@@ -206,7 +206,7 @@ func (m *Intake) intake(ctx context.Context, s *ent.Scoped, src contactsource.So
 	in, warnings := m.dated(in)
 	in.UpsertInput = in.normalized()
 	var res Result
-	err := m.people.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+	err := m.people.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
 		var err error
 		res, err = m.intakeIn(ctx, ts, src, in, mail, mode)
 		return err

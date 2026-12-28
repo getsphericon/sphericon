@@ -796,8 +796,8 @@ var APIVersions = Table{
 
 // TrackingOutcomes is the Live Events vocabulary used when settling a tracking attempt.
 var TrackingOutcomes = Table{
-	Spec: siteSpec, Out: "internal/infra/events/tracking_outcomes_gen.go", Package: "events",
-	Decls: Enum{Schema: "SiteTrackingOutcome", Prefix: "Tracking"}.Decls,
+	Spec: siteSpec, Out: "internal/infra/trackingattempts/outcomes_gen.go", Package: "trackingattempts",
+	Decls: Enum{Schema: "SiteTrackingOutcome", Prefix: "Outcome"}.Decls,
 }
 
 // enumName is the Go name of an enum value: its words, at a colon too, the way goName writes a

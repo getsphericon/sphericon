@@ -20,7 +20,7 @@ func PublishedAutomationOccurrence(ctx context.Context, t *testing.T, env *TestE
 	}
 	id := ulid.Make().String()
 	// test writes: publication records the occurrence whose effect its caller asserts.
-	require.NoError(t, env.Publisher().Publish(ctx, &events.CollectedEvent{
+	require.NoError(t, env.Bus.Publish(ctx, &events.CollectedEvent{
 		WorkspaceID: workspaceID, ContactID: in.ContactID, Action: in.Event.Action,
 		OccurredAt: in.Event.OccurredAt, DedupID: id,
 	}))

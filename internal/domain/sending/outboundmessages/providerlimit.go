@@ -15,7 +15,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/frequencycap"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/dailylimit"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 )
 
@@ -104,7 +103,7 @@ func (call *send) awaitSlot(ctx context.Context, s *ent.Scoped, c claimed, slot 
 // under the Frequency cap are freed, and the Destinations recorded on the message are kept's, so that
 // it names no chat it never reached. A claim that recorded none keeps none.
 func (call *send) drop(ctx context.Context, s *ent.Scoped, msg *ent.OutboundMessage, dropped, kept []target) error {
-	return call.m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+	return call.m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
 		for _, t := range dropped {
 			if err := call.m.caps.Uncount(ctx, ts, frequencycap.UncountInput{MessageID: msg.ID, Destination: t.dest}); err != nil {
 				return err

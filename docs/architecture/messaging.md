@@ -50,7 +50,7 @@ opens its secrets, renders its Contact and Event, executes the protected call an
 result. The module holds the protected HTTP adapter and the Instance clock from `rules.New`, as
 the Step execution does from `automations.NewStepExecution`; each call receives only ordinary attempt data
 (`jobrun.Attempt`) and returns a retry or wait decision without River types. The River
-worker loads the Firing to establish Workspace scope and translates that decision. A final
+worker scopes to the Workspace its args name and translates that decision. A final
 failure belongs to the Action's result; it does not cancel the Firing's other Actions or adopt
 Enrollment lifecycle rules. The call retains its stable request identity and existing delivery
 guarantees: a request accepted before a failed result write may be repeated.
@@ -63,7 +63,7 @@ the limit). The module decides what the run comes to, as a `broadcasts.Outcome` 
 types: a job superseded by a reschedule or stale (unscheduled, sent, failed or cancelled meanwhile) is done,
 a hold, a Deferral or a live claim waits the time it asks for, any other failure spends an
 attempt, and on the last attempt a failed recipient is given up so the Broadcast settles. The
-River workers load the row that names the Workspace, hand over the attempt and turn the outcome
+River workers scope to the Workspace their args name, hand over the attempt and turn the outcome
 into a snooze or an error; the synchronous adapter runs every send as its last attempt.
 
 The queue holds jobs for a few Recipients of each sending account (the Connection, else the

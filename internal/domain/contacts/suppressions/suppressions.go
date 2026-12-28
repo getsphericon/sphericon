@@ -153,16 +153,16 @@ func (m *Module) addLocked(ctx context.Context, s *ent.Scoped, e Entry) (*ent.Su
 	}
 
 	var row *ent.Suppression
-	err = m.bus.WithinDestinationLockEnqueueTx(ctx, s, []int64{DestinationLockKey(s, e.Channel, e.Destination)}, func(l *ent.DestinationLocked, pub events.Publisher, _ events.Enqueuer) error {
+	err = m.bus.WithinDestinationLockTx(ctx, s, []int64{DestinationLockKey(s, e.Channel, e.Destination)}, func(l *ent.DestinationLocked) error {
 		var err error
-		row, _, err = add(ctx, l.Scope(), pub, e, m.now())
+		row, _, err = add(ctx, m.bus, l.Scope(), e, m.now())
 		return err
 	})
 	return row, err
 }
 
 // add is used inside the Destination lock's transaction, including by provider subscribers.
-func add(ctx context.Context, s *ent.Scoped, pub events.Publisher, e Entry, at time.Time) (*ent.Suppression, bool, error) {
+func add(ctx context.Context, bus *events.Bus, s *ent.Scoped, e Entry, at time.Time) (*ent.Suppression, bool, error) {
 	if err := validation.MaxLength(fieldname.Destination, e.Destination, confirmationbounds.ConsentDestinationMaxLength); err != nil {
 		return nil, false, err
 	}
@@ -198,14 +198,14 @@ func add(ctx context.Context, s *ent.Scoped, pub events.Publisher, e Entry, at t
 	if err != nil || !changed {
 		return row, false, err
 	}
-	return row, true, publishChange(ctx, pub, row, e.Origin, at, false)
+	return row, true, bus.PublishIn(ctx, s, changeOf(row, e.Origin, at, false))
 }
 
-func publishChange(ctx context.Context, pub events.Publisher, row *ent.Suppression, origin suppressionfact.Origin, at time.Time, lifted bool) error {
-	return pub.Publish(ctx, &contactevents.SuppressionChange{
+func changeOf(row *ent.Suppression, origin suppressionfact.Origin, at time.Time, lifted bool) *contactevents.SuppressionChange {
+	return &contactevents.SuppressionChange{
 		WorkspaceID: row.WorkspaceID, SuppressionID: row.ID, Channel: row.Channel,
 		Reason: string(row.Reason), Origin: string(origin), OccurredAt: at, Lifted: lifted,
-	})
+	}
 }
 
 // destinationOf is raw as a Destination on the Channel is stored: an email address parsed into
@@ -299,16 +299,16 @@ func (m *Module) Remove(ctx context.Context, s *ent.Scoped, id int64) error {
 	if err != nil {
 		return err
 	}
-	return m.bus.WithinDestinationLockEnqueueTx(ctx, s, []int64{DestinationLockKey(s, row.Channel, row.Destination)}, func(l *ent.DestinationLocked, pub events.Publisher, _ events.Enqueuer) error {
+	return m.bus.WithinDestinationLockTx(ctx, s, []int64{DestinationLockKey(s, row.Channel, row.Destination)}, func(l *ent.DestinationLocked) error {
 		current, err := m.Get(ctx, l.Scope(), id)
 		if err != nil {
 			return err
 		}
-		return m.lift(ctx, l.Scope(), pub, current)
+		return m.lift(ctx, l.Scope(), current)
 	})
 }
 
-func (m *Module) lift(ctx context.Context, s *ent.Scoped, pub events.Publisher, row *ent.Suppression) error {
+func (m *Module) lift(ctx context.Context, s *ent.Scoped, row *ent.Suppression) error {
 	lifted := entsuppression.And(entsuppression.ChannelEQ(row.Channel), entsuppression.DestinationIn(destkey.Keys(row.Channel, row.Destination)...))
 	rows, err := query(s, false).Where(lifted).All(ctx)
 	if err != nil {
@@ -326,7 +326,7 @@ func (m *Module) lift(ctx context.Context, s *ent.Scoped, pub events.Publisher, 
 		return err
 	}
 	for _, entry := range rows {
-		if err := publishChange(ctx, pub, entry, suppressionfact.OriginManual, at, true); err != nil {
+		if err := m.bus.PublishIn(ctx, s, changeOf(entry, suppressionfact.OriginManual, at, true)); err != nil {
 			return err
 		}
 	}

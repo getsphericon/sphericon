@@ -242,8 +242,8 @@ func TestALateRefundRestatesThePurchaseCorrectionOnItsOriginalDay(t *testing.T) 
 	assert.Equal(t, map[string]siteapi.MoneyAmount{reportDay(3): "100.00", reportDay(2): "-80.00", reportDay(1): "-20.00"}, days)
 	for _, kind := range []string{jobs.EvaluateTriggerArgs{}.Kind(), jobs.EvaluateRulesArgs{}.Kind()} {
 		var actions []any
-		for _, args := range env.JobsOf(t, kind) {
-			actions = append(actions, args["action"])
+		for _, row := range env.EvaluatedEvents(t, kind) {
+			actions = append(actions, row.Action)
 		}
 		assert.Equal(t, []any{"Order Refunded"}, actions, "only the live refund triggers marketing")
 	}

@@ -41,7 +41,7 @@ func handStored(t *testing.T, env *testhelper.TestEnv, contactID int64, action s
 func handStoredAs(t *testing.T, env *testhelper.TestEnv, contactID int64, action string, cause events.Cause, ev events.DomainEvent) {
 	t.Helper()
 	// test writes: the Event is the operation under test: every caller hands the Event whose arrival (an entry, an exit, a goal) it asserts
-	require.NoError(t, env.Publisher().Publish(events.WithCause(t.Context(), cause), ev))
+	require.NoError(t, env.Bus.Publish(events.WithCause(t.Context(), cause), ev))
 	in := lastStored(t, env, contactID, action)
 	// test writes: OnEvent is the operation under test: every caller asserts whether the Event entered, exited or reached the goal
 	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(t.Context(), env.DB.Scoped(fixtures.OrScenariosID), in))
@@ -117,7 +117,7 @@ func TestAnEventRunsTheSameQueriesForOneTriggerFilterAndSeveral(t *testing.T) {
 	const sharedAction = "list_filter_order_completed"
 	order := func(action string) automations.OnEventInput {
 		// test writes: a Trigger filter runs on the stored Event
-		require.NoError(t, env.Publisher().Publish(t.Context(), &events.CollectedEvent{
+		require.NoError(t, env.Bus.Publish(t.Context(), &events.CollectedEvent{
 			WorkspaceID: fixtures.OrScenariosID, ContactID: buyer, Action: action, OccurredAt: time.Now(),
 		}))
 		return lastStored(t, env, buyer, action)

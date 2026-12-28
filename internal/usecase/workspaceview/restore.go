@@ -40,7 +40,7 @@ func (u *UseCase) Restore(ctx context.Context, in RestoreInput) (View, error) {
 			return View{}, err
 		}
 	}
-	err = u.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
+	err = u.bus.WithinTx(ctx, func(tx *ent.Client) error {
 		_, err := u.unchecked.RestoreIn(ctx, tx, owner.WorkspaceID, in.Actor)
 		return err
 	})

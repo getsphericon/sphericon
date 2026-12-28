@@ -160,6 +160,7 @@ forbid_symbol:
       - internal/usecase/workspaceview/*.go
       - internal/infra/db/*.go
       - internal/infra/events/*.go
+      - internal/infra/trackingattempts/*.go # the retention of the attempts of every Workspace
       - internal/infra/throttle/throttle.go # the global attempt counter participates in the Form transaction
     because: &unscoped-because access across Workspaces is a type held by the wiring, the job runner, the bus, the test harness and the few domain packages that reach a Workspace-owned entity with no Workspace up front (ADR 0242, docs/architecture/workspace-scoping.md); a function that knows its Workspace takes the *ent.Scoped
   - name: github.com/getsphericon/sphericon/ent.NewUnscoped
@@ -333,7 +334,7 @@ components:
   # The drivers (ADR 0102) are the API surfaces above, MCP and the job runner: each receives input,
   # calls a domain module or a use case and returns or records the result (review rule 5), and no
   # core tier imports one. Only the wiring builds MCP and the runner; a package with jobs of its own
-  # hands them in as a jobextension.Extension.
+  # hands them in as jobextension.Registrations.
   mcp:
     in: internal/mcpserver
     allow_importers: [wiring]
@@ -341,7 +342,7 @@ components:
   runner:
     in: internal/jobs
     allow_importers: [wiring]
-    because: the job runner is a driver (ADR 0102) that only the wiring builds; no domain module imports it, and a package with jobs of its own hands them in as a jobextension.Extension
+    because: the job runner is a driver (ADR 0102) that only the wiring builds; no domain module imports it, and a package with jobs of its own hands them in as jobextension.Registrations
   # The program (cmd/sphericon): a main that runs the core's command line.
   program:
     in: cmd/sphericon
@@ -587,7 +588,8 @@ components:
     because: an unchecked operation leaves its check to the use case that calls it (ADR 0110), so only a use case of the core imports it, after the check, or an unchecked operation of orchestration that only a use case imports in turn (a refusal's reach-back deletes the opens and clicks of the messages it withdrew, reachbackunchecked); call the use case
 
   # The infrastructure tier (ADR 0102): the bus (docs/design/domain-events.md), which stores an Event
-  # and queues the jobs of the consumers the wiring registers on it, the database connection,
+  # and queues the jobs of the consumers the wiring registers on it, the Tracking attempts of intake
+  # (trackingattempts, which names a Visitor as the bus does), the database connection,
   # migrations and schema guard, the message providers, the outbound HTTP calls, the release host's
   # adapter (releasehost, ADR 0195), the throttles, the ent aggregate functions and filtered
   # counts the reports share (aggregates), logging and OpenTelemetry, and the process's

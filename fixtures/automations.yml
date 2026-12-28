@@ -3453,3 +3453,12 @@
   workspace_id: 910300
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Unheld: a live Rule and Automation that start on a click, for a click withdrawn before its evaluations run
+# (internal/jobs event_triggers_test.go); the ones above are inactive.
+- id: 3374010
+  revision: 1
+  name: After a live click
+  activity_state: active
+  workspace_id: 3374000
+  created_at: '{{daysAgo 12}}'
+  updated_at: '{{daysAgo 12}}'

@@ -269,7 +269,7 @@ func (s *Module) Decide(ctx context.Context, d Decision) (string, error) {
 // longer has access (workspaces.ErrNotFound). A first proof of the address (ADR 0170) or a
 // Deactivation either commits first, and no code is stored, or waits and then deletes it.
 func (s *Module) storeCode(ctx context.Context, admitted admission.Admitted, u *ent.User, write func(ts *ent.Scoped, member *ent.Membership) error) error {
-	return s.bus.WithinScopedTx(ctx, admitted.Scoped, func(ts *ent.Scoped, _ events.Publisher) error {
+	return s.bus.WithinScopedTx(ctx, admitted.Scoped, func(ts *ent.Scoped) error {
 		unscoped, err := s.bus.UnscopedIn(ts)
 		if err != nil {
 			return err

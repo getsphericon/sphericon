@@ -13,7 +13,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/jobs"
@@ -53,10 +52,10 @@ func TestAnAutomationTriggeredByAnSMSOptOutEnrollsItsContact(t *testing.T) {
 	textIn(t, env, account, "SM0402", fixtures.ContactTexterPhone, "STOP")
 	onlyEnvelope(t, env, systemevent.SmsUnsubscribed)
 	triggers := triggersOn(t, env, systemevent.SmsUnsubscribed)
-	triggered := triggerContacts(triggers)
+	triggered := contactsOf(triggers)
 	require.Equal(t, []int64{fixtures.ContactTexterID}, triggered)
 
-	require.NoError(t, jobs.NewEvaluateTriggerWorker(env.Unscoped, testhelper.Module[*automations.StepExecution](env)).Work(ctx, job(triggers[0])))
+	env.PerformEnqueuedJobs(t, jobs.EvaluateTriggerArgs{})
 
 	run, err := env.Unscoped.AutomationRun.Query().
 		Where(automationrun.AutomationID(fixtures.AutomationOnSmsUnsubscribedID), automationrun.ContactID(fixtures.ContactTexterID)).

@@ -17,7 +17,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/contactdate"
 	"github.com/getsphericon/sphericon/ent/predicate"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/kernel/optional"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
@@ -271,8 +270,8 @@ func yearsIn(d datetrigger.Date, w window, c *ent.Contact, workspaceZone *string
 func (m *StepExecution) decideOccurrence(ctx context.Context, s *ent.Scoped, c occurrenceCase) error {
 	occurrence := c.date.Occurrence(c.year)
 	o := origin{Cause: byOccurrence{occurrence: occurrence}}
-	_, err := m.start(ctx, s, func(ts *ent.Scoped, pub events.Publisher) (entered, error) {
-		return (entryAttempt{steps: m, automationID: c.automationID, contactID: c.contactID}).enroll(ctx, ts, pub, o, func(a *ent.Automation, held *ent.Contact, o *origin) (bool, error) {
+	_, err := m.start(ctx, s, func(ts *ent.Scoped) (entered, error) {
+		return (entryAttempt{steps: m, automationID: c.automationID, contactID: c.contactID}).enroll(ctx, ts, o, func(a *ent.Automation, held *ent.Contact, o *origin) (bool, error) {
 			live := a.LiveVersion()
 			if !active(a) || live.ID != c.versionID {
 				return false, nil

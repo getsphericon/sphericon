@@ -6,7 +6,6 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/eventsource"
 	"github.com/getsphericon/sphericon/internal/infra/db"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/inputtrust"
 )
@@ -28,7 +27,7 @@ func (m *Module) AddInput(ctx context.Context, s *ent.Scoped, change NewInput) (
 		return Issued{}, err
 	}
 	var out Issued
-	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
+	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked) error {
 		ts := l.Scope()
 		return constraints.Write(ctx, ts, func() error {
 			_, err := db.Inserted(ts.EventSource().Create().SetPlatform(change.Platform).

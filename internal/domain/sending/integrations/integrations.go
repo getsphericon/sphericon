@@ -266,7 +266,7 @@ func (m *Module) create(ctx context.Context, s *ent.Scoped, in CreateInput, acco
 	}
 
 	var row *ent.Integration
-	insert := func(ts *ent.Scoped, q events.Enqueuer, resolveDefault func() (bool, error)) error {
+	insert := func(ts *ent.Scoped, resolveDefault func() (bool, error)) error {
 		if err := m.refuseSecondSender(ctx, ts, use, senderConnection(&in.Config), 0); err != nil {
 			return err
 		}
@@ -306,7 +306,7 @@ func (m *Module) create(ctx context.Context, s *ent.Scoped, in CreateInput, acco
 		if err := m.reportRate(ctx, ts, row.ConnectionID, kind.perSecond); err != nil {
 			return err
 		}
-		return m.discoverQuota(ctx, q, row)
+		return m.discoverQuota(ctx, ts, row)
 	}
 	err = m.writeSender(ctx, s, senderWrite{
 		input: &in, channel: channel, builtIn: use.BuiltIn, account: account,
@@ -330,11 +330,11 @@ type senderWrite struct {
 
 // writeSender holds the Workspace lock while choosing the default and committing the sender.
 // A sender of a Built-in provider that does not request the default needs only its own transaction.
-func (m *Module) writeSender(ctx context.Context, s *ent.Scoped, plan senderWrite, insert func(*ent.Scoped, events.Enqueuer, func() (bool, error)) error) error {
+func (m *Module) writeSender(ctx context.Context, s *ent.Scoped, plan senderWrite, insert func(*ent.Scoped, func() (bool, error)) error) error {
 	if plan.input.IsDefault || !plan.builtIn {
 		// Choose the first Integration under the same Workspace lock that serializes new defaults
 		// with promotions and deletions (ADR 0108).
-		return m.bus.WithinWorkspaceLockEnqueueTx(ctx, s, func(wl *ent.WorkspaceLocked, _ events.Publisher, q events.Enqueuer) error {
+		return m.bus.WithinWorkspaceLockTx(ctx, s, func(wl *ent.WorkspaceLocked) error {
 			if plan.account != nil {
 				account, err := m.connections.InsertAccount(ctx, wl, plan.account)
 				if err != nil {
@@ -342,13 +342,13 @@ func (m *Module) writeSender(ctx context.Context, s *ent.Scoped, plan senderWrit
 				}
 				plan.input.Config.Generic.ConnectionID = &account.ID
 			}
-			return insert(wl.Scope(), q, func() (bool, error) {
+			return insert(wl.Scope(), func() (bool, error) {
 				return prepareDefault(ctx, wl, plan.builtIn, plan.channel, plan.input.IsDefault)
 			})
 		})
 	}
-	return m.bus.WithinScopedEnqueueTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher, q events.Enqueuer) error {
-		return insert(ts, q, func() (bool, error) { return false, nil })
+	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+		return insert(ts, func() (bool, error) { return false, nil })
 	})
 }
 
@@ -410,7 +410,7 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 	// reads under the lock. A deletion that holds it first leaves no row to edit.
 	var updated *ent.Integration
 	promote, _ := in.IsDefault.Get()
-	err = m.bus.WithinWorkspaceLockEnqueueTx(ctx, s, func(wl *ent.WorkspaceLocked, _ events.Publisher, q events.Enqueuer) error {
+	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(wl *ent.WorkspaceLocked) error {
 		// Reload under the Workspace lock so key and webhook state describe the same revision.
 		var err error
 		row, err = m.editableRevision(ctx, wl.Scope(), id, in.Revision)
@@ -462,7 +462,7 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 			return nil
 		}
 		// A new endpoint: what the provider allows may have changed.
-		return m.discoverQuota(ctx, q, updated)
+		return m.discoverQuota(ctx, wl.Scope(), updated)
 	})
 	if err != nil {
 		m.undoHook(ctx, s, id, asked.hook)
@@ -778,21 +778,21 @@ func refuse(field string, key i18n.ID, args map[string]any) error {
 // through on q, the transaction of the save, when its provider can report one (SES), so the lookup
 // is queued iff the save commits. Providers without a quota, and senders with no Connection, are
 // skipped.
-func (m *Module) discoverQuota(ctx context.Context, q events.Enqueuer, row *ent.Integration) error {
+func (m *Module) discoverQuota(ctx context.Context, s *ent.Scoped, row *ent.Integration) error {
 	if row.ConnectionID == nil || !m.reportsQuota(ctx, row) {
 		return nil
 	}
-	return q.Enqueue(ctx, RefreshQuotaArgs{WorkspaceID: row.WorkspaceID, ConnectionID: *row.ConnectionID}, nil)
+	return m.bus.EnqueueIn(ctx, s, RefreshQuotaArgs{WorkspaceID: row.WorkspaceID, ConnectionID: *row.ConnectionID}, nil)
 }
 
 // discoverAccountQuota is discoverQuota for a Connection whose credentials were just saved, which
 // has the readings of the old ones cleared (ADR 0327).
-func (m *Module) discoverAccountQuota(ctx context.Context, q events.Enqueuer, row *ent.Connection) error {
+func (m *Module) discoverAccountQuota(ctx context.Context, s *ent.Scoped, row *ent.Connection) error {
 	periodic, err := m.providerCatalog.PeriodicQuotaProviders(ctx)
 	if err != nil || !slices.Contains(periodic, row.ProviderID) {
 		return err
 	}
-	return q.Enqueue(ctx, RefreshQuotaArgs{WorkspaceID: row.WorkspaceID, ConnectionID: row.ID}, nil)
+	return m.bus.EnqueueIn(ctx, s, RefreshQuotaArgs{WorkspaceID: row.WorkspaceID, ConnectionID: row.ID}, nil)
 }
 
 // reportsQuota reports whether the Integration's provider can say what it allows: whether its

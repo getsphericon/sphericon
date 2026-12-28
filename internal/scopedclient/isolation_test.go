@@ -16,7 +16,6 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/db"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -57,7 +56,7 @@ func remapInto(ctx context.Context, t *testing.T, c *ent.Client, entities []*ent
 // (a write a hook watches, such as a Contact's, is refused anywhere else), and returns its error;
 // the transaction rolls back on one.
 func inAcme(ctx context.Context, env *testhelper.TestEnv, write func(scoped *ent.Scoped) error) error {
-	return env.Bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
+	return env.Bus.WithinTx(ctx, func(tx *ent.Client) error {
 		return write(tx.Scoped(acme))
 	})
 }
@@ -315,7 +314,7 @@ func TestScopedClientIsolation(t *testing.T) {
 					require.ErrorContains(t, err, ref.Name+": "+ref.Target, "the refusal names the edge")
 
 					// Through the refusable-write savepoint the caller's transaction goes on.
-					require.NoError(t, env.Bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
+					require.NoError(t, env.Bus.WithinTx(ctx, func(tx *ent.Client) error {
 						scoped := tx.Scoped(acme)
 						refused := refusable.Write(ctx, scoped, func() error { return ref.Set(ctx, scoped, subject, target) })
 						require.ErrorIs(t, refused, ent.ErrNotInWorkspace, "ref %s -> %s", ref.Name, ref.Target)

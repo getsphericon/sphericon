@@ -38,7 +38,7 @@ func TestCallbacksThatArriveDuringErasureSeeAnUnknownDestination(t *testing.T) {
 			_, ok := e.(*contactevents.ContactErased)
 			return ok
 		},
-		Handle: func(context.Context, *ent.Scoped, events.Publisher, events.Envelope, events.DomainEvent) error {
+		Handle: func(context.Context, *ent.Scoped, events.Envelope, events.DomainEvent) error {
 			close(entered)
 			<-release
 			return nil

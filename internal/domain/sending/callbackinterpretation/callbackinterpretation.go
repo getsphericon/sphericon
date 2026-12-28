@@ -73,9 +73,7 @@ func (ignore) ReachabilityChange(context.Context, Tx, inboundfacts.ReachabilityC
 // callback came to, the Inbound adapter that parsed it, and the hook's clock.
 type Tx struct {
 	// Scoped is the Integration's Workspace, inside the transaction.
-	Scoped *ent.Scoped
-	// Pub publishes System events in the transaction.
-	Pub         events.Publisher
+	Scoped      *ent.Scoped
 	Integration *ent.Integration
 	// Adapter is the Inbound adapter that parsed the request.
 	Adapter inboundadapter.Adapter
@@ -87,8 +85,8 @@ type Tx struct {
 	Now       time.Time
 
 	after *[]func(context.Context)
-	// queue queues a job in the transaction: a notice deferred until its message is committed.
-	queue events.Enqueuer
+	// bus publishes System events and queues jobs in the transaction.
+	bus *events.Bus
 	// attempt is how many times the facts were read before: 0 at the hook, n for a deferred
 	// notice's nth reading again.
 	attempt int
@@ -108,6 +106,11 @@ func (tx Tx) DedupKey(eventID string) string {
 		return ""
 	}
 	return fmt.Sprintf("%s:%d:%s", tx.Integration.Channel, tx.Integration.ID, eventID)
+}
+
+// publish publishes a System event in the transaction.
+func (tx Tx) publish(ctx context.Context, ev events.DomainEvent) error {
+	return tx.bus.PublishIn(ctx, tx.Scoped, ev)
 }
 
 // answerTimeout bounds one acknowledgement to a provider after the commit.
@@ -247,10 +250,10 @@ func (m *Module) recordPart(ctx context.Context, s *ent.Scoped, in InterpretInpu
 		keys = append(keys, noticeKeys...)
 	}
 	var after []func(context.Context)
-	err := m.bus.WithinDestinationLockEnqueueTx(ctx, s, keys, func(l *ent.DestinationLocked, pub events.Publisher, q events.Enqueuer) error {
+	err := m.bus.WithinDestinationLockTx(ctx, s, keys, func(l *ent.DestinationLocked) error {
 		after = after[:0]
 		tx := base
-		tx.Scoped, tx.Pub, tx.queue, tx.after = l.Scope(), pub, q, &after
+		tx.Scoped, tx.bus, tx.after = l.Scope(), m.bus, &after
 		if err := m.holdToBody(ctx, tx.Scoped, in); err != nil {
 			return err
 		}

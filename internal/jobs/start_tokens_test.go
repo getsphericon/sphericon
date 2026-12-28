@@ -2,13 +2,10 @@ package jobs_test
 
 import (
 	"testing"
-	"time"
 
 	"github.com/stretchr/testify/assert"
-	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/starttoken"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/bindings"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -19,9 +16,9 @@ import (
 func TestThePurgeRemovesLapsedAndUsedStartTokensAndKeepsOpenOnes(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	w := jobs.NewPeriodicWorker[jobs.PruneStartTokensArgs](jobs.Deps{Unscoped: env.Unscoped, Chats: bindings.NewChats(env.Bus, time.Now)})
 
-	require.NoError(t, w.Work(ctx, job(jobs.PruneStartTokensArgs{})))
+	env.EnqueueJob(t, jobs.PruneStartTokensArgs{})
+	env.PerformEnqueuedJobs(t, jobs.PruneStartTokensArgs{})
 
 	left := env.Unscoped.StartToken.Query().Where(starttoken.IDIn(
 		fixtures.StartTokenAcmeUsedID, fixtures.StartTokenGlobexUsedID, fixtures.StartTokenAcmeOpenID,

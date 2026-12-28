@@ -11,7 +11,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users/usersunchecked"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/identityevents"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -22,7 +21,7 @@ func deleteProven(t *testing.T, env *testhelper.TestEnv, proven *ent.User) error
 	t.Helper()
 	ctx := t.Context()
 	removal := usersunchecked.New(testhelper.Module[*users.Module](env), env.Bus)
-	return env.Bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
+	return env.Bus.WithinTx(ctx, func(tx *ent.Client) error {
 		d, err := removal.DeletionIn(ctx, tx, proven)
 		if err != nil {
 			return err

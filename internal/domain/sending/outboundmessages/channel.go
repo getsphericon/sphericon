@@ -7,7 +7,6 @@ import (
 	"time"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/contenthosts"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
@@ -60,12 +59,12 @@ type channel interface {
 	// its adapter's classify made of a refusal): a Channel of Bindings removes the Binding and records that it is gone, SMS
 	// suppresses the number. skip is the Skipped reason Send-eligibility now gives the target
 	// (no_destination, suppressed). It runs in a transaction of its own, outside the send's claim.
-	unreachable(ctx context.Context, s *ent.Scoped, pub events.Publisher, call *send, to target, messageID int64) (skip skipreason.Reason, err error)
+	unreachable(ctx context.Context, s *ent.Scoped, call *send, to target, messageID int64) (skip skipreason.Reason, err error)
 	// optedOut records the Channel-wide opt-out of a target whose provider refused the message
 	// because the person stopped at the provider (an optedOutError of classify: a blocked bot, a number
 	// that texted STOP to the sender), attributed to msg, the message that found out (ADR 0077). It
 	// runs in a transaction of its own, outside the send's claim.
-	optedOut(ctx context.Context, s *ent.Scoped, pub events.Publisher, integrationID int64, stop stopObservation) error
+	optedOut(ctx context.Context, s *ent.Scoped, integrationID int64, stop stopObservation) error
 }
 
 // rendering identifies the message whose content is rendered for a Destination.

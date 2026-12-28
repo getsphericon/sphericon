@@ -12,7 +12,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/app/entclient"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/infra/db"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/cleanup"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -25,7 +24,7 @@ func TestCreationGivesTheWorkspaceItsStandingWithAFeedPosition(t *testing.T) {
 	require.NoError(t, err)
 
 	var ws *ent.Workspace
-	err = env.Bus.WithinTx(t.Context(), func(tx *ent.Client, _ events.Publisher) error {
+	err = env.Bus.WithinTx(t.Context(), func(tx *ent.Client) error {
 		var err error
 		// test writes: the Workspace's creation is the operation under test
 		ws, err = testhelper.Module[*workspaces.Module](env).CreateIn(t.Context(), tx, "Fresh", nil)

@@ -34,7 +34,7 @@ func ContentHoldSubscriber() events.Subscriber {
 			_, ok := ev.(*sendingevents.SmsBroadcastContentChanged)
 			return ok
 		},
-		Handle: func(ctx context.Context, s *ent.Scoped, _ events.Publisher, _ events.Envelope, ev events.DomainEvent) error {
+		Handle: func(ctx context.Context, s *ent.Scoped, _ events.Envelope, ev events.DomainEvent) error {
 			e, ok := ev.(*sendingevents.SmsBroadcastContentChanged)
 			if !ok {
 				return nil

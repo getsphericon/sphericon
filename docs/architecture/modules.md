@@ -37,9 +37,8 @@ component `mcp`, with the surfaces' rules), the job runner (`internal/jobs`, com
 commands in `internal/commandline/commands` and their driver package `internal/commandline`, which holds what they
 print, component `cli`, ADR 0111): each receives input, calls one operation of a domain module or
 a use case and returns or records the result (review rule 5, analyzer `driverops`), and no core
-tier imports one. A driver reads no table either: the one read it keeps is the scope lookup of a job, a
-row's Workspace id by its id (`Query().Where(<entity>.ID(...)).Select(<entity>.FieldWorkspaceID)`), and the
-module it then calls reads the row in that scope (`driverops` fails any other read). A domain module
+tier imports one. A driver reads no table either: a job scopes to the Workspace its args name, and the
+module it then calls reads the row in that scope (`driverops` fails any read). A domain module
 or a use case writes to no `io.Writer` (ADR 0104, ADR 0111, analyzer `nowriter`): it returns a value or an iterator
 (`iter.Seq2`), which a command prints and an HTTP handler streams (`internal/kernel/seqreader`
 turns the chunks of an export into the response's body). A domain operation is called the way a use
@@ -50,7 +49,7 @@ and an `error`. A command takes the
 modules and use cases it calls from the command app (`app.NewCommandApp`), whose accessors build
 each from the container only when a command asks for it; the command line is the one driver that
 imports the wiring, and it holds neither the raw client nor the container. Only the wiring imports MCP and the runner, and it hands an
-Edition's jobs to the core's job client as a `jobextension.Extension`. A domain module or a use case does the work as a function
+Edition's jobs to the core's job client as `jobextension.Registration`s. A domain module or a use case does the work as a function
 and may queue a job (its args, river's insert), but declares no worker and no periodic job: a
 runner calls the function, and easement forbids river's `WorkerDefaults`,
 `AddWorker` and `NewPeriodicJob` below them. A new wiring package of the core is added to the `wiring` component, never to a
@@ -77,7 +76,7 @@ outbound HTTP calls (`httpcall`, `webhook`), the release host's adapter (`releas
 Release check and `upgrade` read GitHub Releases through, ADR 0195), the request throttle (`ratelimit`), the Login throttle (`throttle`), `logging`,
 OpenTelemetry (`telemetry`, served by `sidelistener`) and the process's configuration (`config`,
 which stays at the root). Every component may import it, and easement fails its import of
-anything of ours but the kernel and the generated ent client: the bus knows no consumer, and no rule of one: Order recording (the Workspace's order-facts lock, the `FOR SHARE` read of the source Event, the Contact copied for attribution) is `usecase/orderrecording`, which runs its transaction through `Bus.WithinScopedEnqueueTx` and takes the lock with `Bus.LockIn`, and `OrderEvent` is `orders`' (the wiring registers the consumers; `suppressions` handles delivery notices on the publishing transaction, and the send-outcome
+anything of ours but the kernel and the generated ent client: the bus knows no consumer, and no rule of one: Order recording (the Workspace's order-facts lock, the `FOR SHARE` read of the source Event, the Contact copied for attribution) is `usecase/orderrecording`, which runs its transaction through `Bus.WithinScopedTx` and takes the lock with `Bus.LockIn`, and `OrderEvent` is `orders`' (the wiring registers the consumers; `suppressions` handles delivery notices on the publishing transaction, and the send-outcome
 counter of a bounce or a complaint is `jobs.RecordSendOutcome`, registered with `Bus.OnStored`; the intake counters
 of `intakemetrics` count a write through `db.AfterCommit`, once its transaction committed), and
 the database package installs no ent hook (`internal/app/entclient` builds every client). No core
@@ -265,8 +264,9 @@ several is named after the one the others belong to: `contacts` owns the Contact
 and its join rows with Tags, so a Contact's Tags are applied there, `contacts.Module.ApplyTagIn`, over the
 `tags` catalogue's `EnsureIn`); the infrastructure owns the tables of no domain (the bus the Events and external-fact receipts,
 `internal/infra/events`, which stores, prunes, stitches (`StitchVisitor`) and erases them and lists
-the Event log (`ListLog`, `DistinctActions`); the Login
-throttle the attempts; `internal/infra/db` the schema state the migrations keep); a hook package owns
+the Event log (`ListLog`, `DistinctActions`); `internal/infra/trackingattempts` the Tracking attempts,
+which it records with their credentials redacted, stitches, lists and prunes; the Login
+throttle its attempts; `internal/infra/db` the schema state the migrations keep); a hook package owns
 the log it keeps (`usertombstones` the User tombstones, `trackinghostchanges` the Tracking host changes); an
 Edition owns the Audit entries, the Usage rows and the Service credentials. The one other writer of a
 Workspace-owned table is the Workspace erase (`internal/usecase/workspacedeletion`, ADR 0110): it
@@ -343,14 +343,15 @@ where its dependencies come from and the shapes that recur under it; the Tags pa
   `Module`, which takes the scope of the transaction the plan was opened in and the plan
   (`ApplyDeletion(ctx, l, d)`). What applying needs besides comes from `New`: the clock for a time it
   writes, and the bus to publish an event or queue a job in the transaction its scope is bound to.
-  `Bus.PublishIn(ctx, s, ev)` and `Bus.EnqueueIn(ctx, s, args, opts)` do that with the publisher of
+  `Bus.PublishIn(ctx, s, ev)` and `Bus.EnqueueIn(ctx, s, args, opts)` (beside it `EnqueueNewIn`,
+  `EnqueueNowIn`, `EnqueueManyIn` and the question `UnfinishedIn`) do that in
   the bus transaction that scope (or a tx-bound `*ent.Client`, a `*ent.WorkspaceLocked` or a `*ent.DestinationLocked`) runs
   in, which the bus binds to the application's transaction (`db.Tx.Bind`), and refuse one outside
   a bus transaction, a plain `client.Tx` included (`events.ErrNotInBusTx`): they never open a
-  transaction. An
-  operation that publishes therefore takes no `events.Publisher` or `events.Enqueuer` argument, and
-  one that records an explicit Audit entry calls `Bus.RecordAuditIn(ctx, s, entry)`, which is
-  `events.RecordAudit` with that transaction's publisher.
+  transaction. A
+  transaction's callback therefore gets the scope or the client and nothing else (the openers:
+  [events and jobs](events-and-jobs.md#transactions-of-the-bus)), and an operation that records an explicit
+  Audit entry calls `Bus.RecordAuditIn(ctx, s, entry)`.
 - **A `<module>use` reader** exports one type, `Module`, built by `New`, whose methods are the
   questions another module asks of the owner's rows (`segmentsuse.Module.UsingTag` and
   `UnfitForCustomFieldType`). The module that asks holds it as a field its own constructor builds.

@@ -19,8 +19,16 @@ the Notices an event calls for, who is told and what, read when the event is han
 then; what happened in another context is worded from the facts its event carries, as they were
 when it happened (a disabled Webhook endpoint's run of failures), and the Notices' consumer
 (`internal/jobs/notices.go`) queues one send job per Notice, unique on the event and the address,
-which the System sender delivers. Do not mail a person anywhere else: publish the event and add its
+which calls Notice delivery to send it through the System sender: it judges a failed send, alerts
+the operator and answers a `jobrun.Outcome` the worker only maps. Notice delivery also holds that
+nothing about an erased Contact is sent (ADR 0021): it asks the Contacts, through an interface the
+wiring fills, when it issues a Notice about one and again before it sends it. Do not mail a person anywhere else: publish the event and add its
 Notice to Notice delivery.
+
+The webhooks consumer's job hands an event to the Webhook endpoints in the scope of the envelope's
+Workspace. They hold that nothing about an erased Contact leaves (ADR 0021): once an endpoint is
+found that receives the event, they read the Contact it names, and keep no delivery for one that is
+gone. A queued delivery answers a `jobrun.Outcome` the worker only maps.
 
 ## Transactional reactions
 
@@ -52,6 +60,27 @@ drains its history in batches, then fences publication and replay's `FOR KEY SHA
 the Workspace's `FOR UPDATE` row lock
 while purging any final history and jobs and committing the tombstone.
 
+## Transactions of the bus
+
+A transaction's callback gets the scope, or the client where there is none, and nothing else. What it
+publishes and queues goes through the bus with that scope or client: `PublishIn` (`PublishManyIn` for
+several Events), `RecordAuditIn`, and `EnqueueIn`, `EnqueueNewIn` (tells whether the job was new),
+`EnqueueNowIn` (runs now), `EnqueueManyIn` and `UnfinishedIn`. Each refuses a client outside a
+transaction of the bus (`events.ErrNotInBusTx`) and stores nothing. Each opener is there for a
+guarantee of its own:
+
+- `WithinTx`: a plain transaction, over the client;
+- `WithinScopedTx`: over a Workspace's scope; an intake runs in it too;
+- `WithinWorkspaceLockTx`: holding the Workspace's lock ([lifecycles](lifecycles.md#workspace-lock));
+- `WithinDestinationLockTx`: holding the locks of the Destinations (ADR 0178);
+- `TryWithinWorkspaceLockTx`: the lock that does not wait (ADR 0169), a function over the raw client;
+- `WithinSnapshotTx`: read-only, one snapshot (ADR 0064); nothing is published or queued in it;
+- `WithinOneEntryTx`: one Audit entry for one action;
+- `WithinHandOverTx`: a hand-over between two Workspaces;
+- `WithinWorkspacePurgeTx`: the last transaction of a Workspace's erase, the only one
+  `PurgeWorkspaceJobsIn` works in;
+- `WithinAuditTx`: the one the audited scope opens for its writes.
+
 ## Async jobs
 
 **Async**: one queue, river, for jobs and domain events alike (ADR 0101,
@@ -71,14 +100,24 @@ internal Event ID, since a request ID may hold client-supplied text. Other event
 the chain of their envelope (`events.JobChain`), so what they publish is caused by that event.
 `internal/jobs` uses river (Postgres-backed queue, `database/sql` driver, polling). A job that must
 exist iff a state change commits is queued in that transaction with
-`events.Bus.WithinScopedEnqueueTx` (a Broadcast's claim and its send job); never claim first and
+`events.Bus.EnqueueIn` (a Broadcast's claim and its send job); never claim first and
 enqueue after, with a best-effort undo. River keeps a job's args after it ran (a day once
 completed, 30 days once discarded) and a waiting one still runs, so every job of a Workspace names
 it at the top-level args field `workspaceId`: its args embed `jobkind.Workspace`, or, for an event
 job, the envelope carries it. A job of the Instance (a periodic sweep, a Notice to a User) names
 none. The erase of a deleted Workspace deletes every job that names it, any kind, queue or state but
-running, in its last transaction (`events.WorkspacePurger`), and a test of `internal/kernel/jobkind`
-fails on a new args type that neither names a Workspace nor is listed as the Instance's. The job
+running, in its last transaction (`events.Bus.PurgeWorkspaceJobsIn`). The job
 runner keeps both ends: every insert refuses a job of a Workspace whose Workspace is 0
 (`jobs.BaseConfig`), and a job of an erased Workspace is cancelled before its worker runs
 (`jobs.WorkerConfig`), so no consumer writes into a Workspace that is gone.
+
+**One list of jobs**: `jobs.Registrations` is every job the runner works, built from `jobs.Deps`;
+the composition root appends the Instance's ticks and the Edition's jobs (`app.EditionParts.Jobs`)
+and hands the whole list out as `app.JobRegistrations`. A job is added to that list and nowhere
+else: the worker client adds each worker with `river.AddWorker`, and the test harness works the
+same list through river's test executor, over the raw worker of each registration. A
+`jobextension.Registration` (`internal/jobs/jobextension`) is made with `OfWorkspace`, whose args must name their Workspace (by
+embedding `jobkind.Workspace` or, for an event job, the envelope), which the compiler checks, with
+`OfInstance` for a job no Workspace owns, or with `Scheduled` for a periodic job and its schedule.
+The test executor's client holds every worker, so river refuses a job of an unknown kind queued
+from within a job.

@@ -42,17 +42,17 @@ type Joined struct {
 
 // verified is what makes a User Verified, shared by VerifyEmail, SignUpVerified and the
 // provider sign-in: write stores the User's verified state (and whatever else its step writes,
-// on the same publisher, the domain join of a step that proved the address among it, ADR 0051)
+// on the same transaction, the domain join of a step that proved the address among it, ADR 0051)
 // and returns the Workspace it joined, nil for none; then the User's first Workspace is created with the Send cap read from the
 // default Send cap in the same transaction (ADR 0146) and `workspace.create`
 // (memberships.Module.CreateWorkspaceIn), and `user.email_verify` recorded in its Audit log, all in one
 // transaction. landing is the Workspace the User goes to next: the one joined by domain, else the
 // first.
-func (m *Enrollment) verified(ctx context.Context, write func(tx *ent.Client, pub events.Publisher) (usr *ent.User, joined *Joined, err error)) (*ent.User, *ent.Workspace, error) {
+func (m *Enrollment) verified(ctx context.Context, write func(tx *ent.Client) (usr *ent.User, joined *Joined, err error)) (*ent.User, *ent.Workspace, error) {
 	var verified *ent.User
 	var landing *ent.Workspace
-	err := m.bus.WithinTx(ctx, func(tx *ent.Client, pub events.Publisher) error {
-		usr, joined, err := write(tx, pub)
+	err := m.bus.WithinTx(ctx, func(tx *ent.Client) error {
+		usr, joined, err := write(tx)
 		if err != nil {
 			return err
 		}
@@ -81,7 +81,7 @@ func (m *Enrollment) verified(ctx context.Context, write func(tx *ent.Client, pu
 			return err
 		}
 		if usr.EmailProvenAt != nil {
-			return pub.Publish(ctx, &identityevents.UserEmailConfirmed{UserID: usr.ID, OccurredAt: *usr.EmailProvenAt})
+			return m.bus.PublishIn(ctx, tx, &identityevents.UserEmailConfirmed{UserID: usr.ID, OccurredAt: *usr.EmailProvenAt})
 		}
 		return nil
 	})

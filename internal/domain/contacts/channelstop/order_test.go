@@ -93,8 +93,8 @@ func TestAStopOfTheSameMomentAsAReturnStands(t *testing.T) {
 func TestConcurrentObservationsOfANumberApplyInTheOrderTheyOccurred(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.Committed())
 	t1 := time.Date(2026, 11, 1, 10, 0, 0, 0, time.UTC)
-	release := env.HoldOpen(t, env.DB.Scoped(fixtures.AcmeID), func(_ *ent.Scoped, pub events.Publisher) error {
-		return pub.Publish(t.Context(), &sendingevents.SmsStopObserved{
+	release := env.HoldOpen(t, env.DB.Scoped(fixtures.AcmeID), func(ts *ent.Scoped) error {
+		return env.Bus.PublishIn(t.Context(), ts, &sendingevents.SmsStopObserved{
 			WorkspaceID: fixtures.AcmeID, Phone: texter, Via: events.UnsubscribedByKeyword, DedupID: "stop", ObservedAt: t1.Add(time.Minute),
 		})
 	})

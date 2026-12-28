@@ -257,6 +257,42 @@ func pausedAfterABatch(t *testing.T, env *testhelper.TestEnv, membershipID int64
 	return id
 }
 
+// A try a shutdown interrupts, on the last attempt too, fails nothing and does not yield: its error
+// is the cancellation, and the next try goes on from the checkpoint.
+func TestAnInterruptedTryGoesOnFromItsCheckpoint(t *testing.T) {
+	env := testhelper.Setup(t)
+	acme := env.DB.Scoped(fixtures.AcmeID)
+	imports := testhelper.Module[*contactimports.Module](env)
+	id := pausedAfterABatch(t, env, fixtures.AcmeOwnerMembershipID)
+	ctx, shutDown := context.WithCancel(t.Context())
+	var interrupted bool
+	env.Unscoped.ContactImportChunk.Intercept(ent.InterceptFunc(func(next ent.Querier) ent.Querier {
+		return ent.QuerierFunc(func(ctx context.Context, q ent.Query) (ent.Value, error) {
+			if interrupted {
+				return next.Query(ctx, q)
+			}
+			interrupted = true
+			return testhelper.Interrupting(shutDown).Intercept(next).Query(ctx, q)
+		})
+	}))
+
+	// test writes: the interrupted try is the operation under test
+	out := imports.Work(ctx, acme, contactimports.WorkInput{ImportID: id, Attempt: jobrun.Attempt{Number: contactimports.RunAttempts, Limit: contactimports.RunAttempts}})
+	stopped, err := imports.Get(t.Context(), acme, id)
+	require.NoError(t, err)
+	next := imports.Work(t.Context(), acme, contactimports.WorkInput{ImportID: id, Attempt: firstTry})
+	require.NoError(t, next.Err)
+	done, err := imports.Get(t.Context(), acme, id)
+	require.NoError(t, err)
+
+	require.ErrorIs(t, out.Err, context.Canceled)
+	assert.False(t, out.Yield, "the queue puts the job back itself")
+	assert.Equal(t, csvimport.ProgressStateRunning, stopped.Import.ProgressState)
+	assert.Equal(t, 1000, stopped.Import.CheckpointRow)
+	assert.Equal(t, csvimport.ProgressStateDone, done.Import.ProgressState)
+	assert.Equal(t, 2499, done.Import.Created)
+}
+
 // Cancel stops the run before its next batch: it ends cancelled, the Contacts it wrote stay, the
 // file is gone and the report still downloads.
 func TestACancelledRunStopsAfterItsBatchAndKeepsWhatItWrote(t *testing.T) {

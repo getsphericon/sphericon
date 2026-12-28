@@ -13,7 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/visitor"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/events/eventlogpage"
+	"github.com/getsphericon/sphericon/internal/infra/trackingattempts"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
 
@@ -53,7 +53,7 @@ func TestTrackAndIdentifyWithoutStableMessageIDsAreRefusedBeforeAnyEffect(t *tes
 					recorded, err := s.Event().Query().Where(event.ActionIn("License Checked", "page.view", "screen.view")).Exist(t.Context())
 					require.NoError(t, err)
 					assert.False(t, recorded)
-					live, err := eventlogpage.ListAttempts(t.Context(), s, intakeNow, eventlogpage.AttemptFilter{Source: platform.name}, pagination.Params{})
+					live, err := trackingattempts.List(t.Context(), s, intakeNow, trackingattempts.Filter{Source: platform.name}, pagination.Params{})
 					require.NoError(t, err)
 					rejected := lo.ContainsBy(live.Items, func(attempt *ent.TrackingAttempt) bool {
 						return attempt.Outcome == "rejected" && string(attempt.Call) == tc.call &&

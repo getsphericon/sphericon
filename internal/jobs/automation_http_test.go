@@ -181,7 +181,7 @@ func (h *httpStepHarness) attempt(w *jobs.RunHTTPStepWorker, runID int64, attemp
 func (h *httpStepHarness) attemptStep(w *jobs.RunHTTPStepWorker, runID int64, step automationstep.ID, attempt int) error {
 	return w.Work(h.workCtx(), &river.Job[automations.RunHTTPStepArgs]{
 		JobRow: &rivertype.JobRow{Attempt: attempt, MaxAttempts: automations.RunHTTPStepArgs{}.InsertOpts().MaxAttempts, CreatedAt: h.clock},
-		Args:   automations.RunHTTPStepArgs{RunID: runID, StepID: step},
+		Args:   automations.RunHTTPStepArgs{WorkspaceID: fixtures.QuahogID, RunID: runID, StepID: step},
 	})
 }
 
@@ -383,7 +383,7 @@ func TestHTTPStepRateLimitEndsAtTheRetryHorizon(t *testing.T) {
 
 	err := w.Work(h.workCtx(), &river.Job[automations.RunHTTPStepArgs]{
 		JobRow: &rivertype.JobRow{Attempt: 1, MaxAttempts: 3, CreatedAt: h.clock.Add(-webhook.HookRetryHorizon)},
-		Args:   automations.RunHTTPStepArgs{RunID: runID, StepID: h.StepIDAt(t, runID, 0)},
+		Args:   automations.RunHTTPStepArgs{WorkspaceID: fixtures.QuahogID, RunID: runID, StepID: h.StepIDAt(t, runID, 0)},
 	})
 
 	var cancelled *rivertype.JobCancelError

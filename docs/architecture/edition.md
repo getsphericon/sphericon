@@ -36,9 +36,9 @@ Edition's consumer stores it. The Workspace erase (`internal/usecase/workspacede
 Workspace's entries directly (ADR 0110).
 
 An explicit entry, one no audited write produces (a Workspace setting, a login, a membership change), is
-recorded one way: `events.RecordAudit` inside the transaction of the change (`bus.WithinTx`, or
-`bus.WithinScopedTx` with the scope's `Actor()` when there is a scope), which a domain operation given that
-transaction's client reaches through `Bus.RecordAuditIn`; `events.ExplicitAuditActions` lists its actions. Many
+recorded one way: `Bus.RecordAuditIn` inside the transaction of the change (`bus.WithinTx`, or
+`bus.WithinScopedTx` with the scope's `Actor()` when there is a scope), given that transaction's client or
+scope; `events.ExplicitAuditActions` lists its actions. Many
 of them have no scope to take the actor from (a User's action goes to each of their Workspaces, a suspension
 names its Staff actor), so the scoped client has no recorder of its own.
 

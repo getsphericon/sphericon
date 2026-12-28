@@ -287,7 +287,7 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, src contactsource.So
 		return Creation{}, err
 	}
 	var c *ent.Contact
-	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
 		typed, err := m.EnsureCustomFields(ctx, ts, attrs.CustomFields)
 		if err != nil {
 			return err
@@ -340,7 +340,7 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 	if _, err := checked(in.Email.Ptr(), in.bounded()); err != nil {
 		return nil, err
 	}
-	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
 		// Read under the update's lock, so the Custom fields compared are the ones it replaces.
 		locked, err := m.locks.Lock(ctx, ts, id)
 		if err != nil {
@@ -395,7 +395,7 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 // of a Contact this call creates. ErrIdentityRequired when no alias key is given.
 func (m *Module) Upsert(ctx context.Context, s *ent.Scoped, src contactsource.Source, in UpsertInput) (Result, error) {
 	var res Result
-	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
 		var err error
 		res, err = m.UpsertIn(ctx, ts, src, in)
 		return err
@@ -433,8 +433,8 @@ const (
 // s and the row counts, never a Contact or a value. The Contact intake writes its rows through
 // an unaudited scope (events.Unaudited) so only this entry reaches the log.
 func (m *Module) recordImport(ctx context.Context, s *ent.Scoped, sum importSummary) error {
-	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, pub events.Publisher) error {
-		return events.RecordAudit(ctx, pub, &events.AuditEntry{
+	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+		return m.bus.RecordAuditIn(ctx, ts, &events.AuditEntry{
 			WorkspaceID: ts.WorkspaceID(),
 			Actor:       s.Actor(),
 			Action:      events.ActionContactImport,

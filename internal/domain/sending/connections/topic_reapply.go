@@ -14,7 +14,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/connectionproviderstate"
 	"github.com/getsphericon/sphericon/ent/connectiontopicsubscription"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerfeatures"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
@@ -136,7 +135,7 @@ func (m *Module) reapplicable(row *ent.ConnectionTopicSubscription) bool {
 // subscription is in effect while it is asked again. A claim of no row means there is nothing to do.
 func (m *Module) claimReapply(ctx context.Context, s *ent.Scoped, id int64, topic string, account AccountBinding) (topicCall, error) {
 	var call topicCall
-	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
+	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked) error {
 		ts := l.Scope()
 		current, err := lockConnection(ctx, ts, id)
 		if err != nil || current.Paused || m.grantInFlight(current) || current.AuthorizationEncrypted != account.sealed {
@@ -169,7 +168,7 @@ func (m *Module) recordReapply(ctx context.Context, s *ent.Scoped, account Accou
 	if _, ok := errors.AsType[*providerexecutor.ThrottledError](answer.held); ok {
 		answer.held = nil
 	}
-	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
+	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked) error {
 		ts := l.Scope()
 		if answer.held == nil && answer.issue != IssueTemporarilyUnavailable {
 			_, err := m.recordTopicAnswer(ctx, ts, sent, answer, providerfeatures.ReconciledStreams(account.definition))

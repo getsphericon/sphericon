@@ -223,8 +223,8 @@ func TestTurningConfirmedOptInOnGrandfathersTheMailableListAsHistory(t *testing.
 	}, grandfathered, "the mailable list is grandfathered")
 	assert.ElementsMatch(t, grandfathered, history, "each Confirmation has its Event, as history")
 
-	for _, args := range env.JobsOf(t, jobs.EvaluateTriggerArgs{}.Kind()) {
-		assert.NotEqual(t, systemevent.EmailConfirmed, args["action"], "no Automation starts")
+	for _, row := range env.EvaluatedEvents(t, jobs.EvaluateTriggerArgs{}.Kind()) {
+		assert.NotEqual(t, systemevent.EmailConfirmed, row.Action, "no Automation starts")
 	}
 	for _, queued := range env.EventJobs(t, jobs.WebhookEventArgs{}.Kind()) {
 		assert.NotEqual(t, systemevent.EmailConfirmed, queued.Name, "no webhook endpoint receives it")

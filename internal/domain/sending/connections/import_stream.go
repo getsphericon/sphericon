@@ -54,7 +54,7 @@ func customerSelection(binding AccountBinding, stream *v1.ImportStream, settings
 }
 
 func (m *Module) saveImportSettings(ctx context.Context, s *ent.Scoped, id int64, binding AccountBinding, streamID string, nextSettings importstream.Settings) error {
-	return m.bus.WithinWorkspaceLockTx(ctx, s, func(lock *ent.WorkspaceLocked, pub events.Publisher) error {
+	return m.bus.WithinWorkspaceLockTx(ctx, s, func(lock *ent.WorkspaceLocked) error {
 		_, saved, err := m.readImportStream(ctx, lock.Scope(), id, streamID)
 		if err != nil {
 			return err
@@ -72,7 +72,7 @@ func (m *Module) saveImportSettings(ctx context.Context, s *ent.Scoped, id int64
 		if err := m.saveStreamIn(ctx, lock, id, binding, streamUpdate{id: streamID, state: saved}); err != nil {
 			return err
 		}
-		if err := recordConnectionActivity(ctx, lock.Scope(), pub, id, events.ActionConnectionConfigure, map[string]any{
+		if err := m.recordConnectionActivity(ctx, lock.Scope(), id, events.ActionConnectionConfigure, map[string]any{
 			diffImportStream:   events.Became(streamID),
 			diffImportSettings: events.Change(auditedSettings(before.Settings), auditedSettings(nextSettings)),
 		}); err != nil {
@@ -226,7 +226,7 @@ func (m *Module) commitStep(ctx context.Context, s *ent.Scoped, step *importStep
 	id, streamID := step.target.ConnectionID, step.target.StreamID
 	binding, next := step.access.account, step.next
 	phase = step.saved.Phase
-	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(lock *ent.WorkspaceLocked, _ events.Publisher) error {
+	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(lock *ent.WorkspaceLocked) error {
 		ts := lock.Scope()
 		current, actual, err := m.readImportStream(ctx, ts, id, streamID)
 		if err != nil {

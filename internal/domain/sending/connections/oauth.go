@@ -20,7 +20,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/provideroauthattempt"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/infra/db"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -177,7 +176,7 @@ func (m *Module) completeOAuth(ctx context.Context, s *ent.Scoped, callbackQuery
 	if err != nil {
 		return nil, err
 	}
-	return m.changeGrant(ctx, s, leased, request, func(ctx context.Context, ts *ent.Scoped, _ events.Publisher, current *ent.Connection, response *v1.OAuthResponse) error {
+	return m.changeGrant(ctx, s, leased, request, func(ctx context.Context, ts *ent.Scoped, current *ent.Connection, response *v1.OAuthResponse) error {
 		sealed, err := m.sealOAuthTokens(response, attempt.Settings, "")
 		if err != nil {
 			return err
@@ -223,7 +222,7 @@ var errAccountFree = errors.New("connections: the external account is free")
 // answers. A conflict asks the Provider for nothing: a revocation can end the account's whole
 // authorization of the app, the other Workspace's included.
 func (m *Module) refuseTakenAccount(ctx context.Context, s *ent.Scoped, attempt oauthAttempt) error {
-	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
 		if _, err := createOAuthAccount(ctx, ts, attempt, ""); err != nil {
 			return err
 		}
@@ -250,7 +249,7 @@ func (m *Module) connectOAuthAccount(ctx context.Context, s *ent.Scoped, attempt
 	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), answerRecordTimeout)
 	defer cancel()
 	var row *ent.Connection
-	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
 		row, err = createOAuthAccount(ctx, ts, attempt, sealed)
 		return err
 	})
@@ -446,7 +445,7 @@ func (m *Module) currentOAuth(ctx context.Context, s *ent.Scoped, id int64, requ
 	}
 	request := oauthRequest(row.ProviderID, narrow.Uint32(int64(row.SettingsVersion)), *row.ExternalAccount, config.App,
 		&v1.OAuthRequest{Settings: auth.Settings, Operation: &v1.OAuthRequest_Refresh{Refresh: &v1.OAuthRefresh{RefreshToken: auth.RefreshToken}}})
-	row, err = m.changeGrant(ctx, s, row, request, func(ctx context.Context, ts *ent.Scoped, _ events.Publisher, current *ent.Connection, response *v1.OAuthResponse) error {
+	row, err = m.changeGrant(ctx, s, row, request, func(ctx context.Context, ts *ent.Scoped, current *ent.Connection, response *v1.OAuthResponse) error {
 		// The settings as they are now: a rewrite for a newer adapter may have replaced them meanwhile.
 		kept, err := m.openGrant(current)
 		if err != nil {
@@ -531,7 +530,7 @@ func (m *Module) RevokeOAuth(ctx context.Context, s *ent.Scoped, id int64) error
 		}
 		return response, err
 	}
-	_, err = m.changeGrantBy(ctx, s, leased, ask, func(ctx context.Context, ts *ent.Scoped, _ events.Publisher, _ *ent.Connection, _ *v1.OAuthResponse) error {
+	_, err = m.changeGrantBy(ctx, s, leased, ask, func(ctx context.Context, ts *ent.Scoped, _ *ent.Connection, _ *v1.OAuthResponse) error {
 		if err := ts.Connection().UpdateOneID(id).SetAuthorizationEncrypted("").Exec(ctx); err != nil {
 			return err
 		}

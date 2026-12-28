@@ -11,7 +11,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages/engagement"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -30,7 +29,7 @@ func TestAMessageRenderedWhileARefusalIsInFlightIsWithdrawnByItsReachBack(t *tes
 	req := marketing(t, env, "render-meets-refusal", fixtures.ContactAliceID)
 	req.Track = true
 	s := env.DB.Scoped(fixtures.AcmeID)
-	release := env.HoldOpen(t, s, func(ts *ent.Scoped, _ events.Publisher) error {
+	release := env.HoldOpen(t, s, func(ts *ent.Scoped) error {
 		// test writes: the refusal recorded while the message is rendered is the race under test: the reach-back must withdraw it
 		_, err := testhelper.Module[*engagementtracking.Module](env).RecordIn(ctx, ts, engagementtracking.RecordInput{
 			Channel: channels.Email, Destination: req.Destination,

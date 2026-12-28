@@ -216,7 +216,7 @@ func (m *Module) Add(ctx context.Context, staffID int64, in Input) (Item, error)
 	}
 	mailings := in.MailingsConsent && in.Kind == signupitemkind.OptionalConsent
 	var id int64
-	err = m.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
+	err = m.bus.WithinTx(ctx, func(tx *ent.Client) error {
 		if err := lockItems(ctx, tx); err != nil {
 			return err
 		}
@@ -389,7 +389,7 @@ func (m *Module) Update(ctx context.Context, staffID int64, u UpdateInput) (Item
 			return Item{}, err
 		}
 	}
-	err = m.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
+	err = m.bus.WithinTx(ctx, func(tx *ent.Client) error {
 		if err := lockItems(ctx, tx); err != nil {
 			return err
 		}
@@ -462,7 +462,7 @@ func (m *Module) Delete(ctx context.Context, staffID, id int64) error {
 	}
 	// Only an item in use moves: a second delete leaves the first moment, and an item marked as the
 	// mailings consent in between is not deleted.
-	err = m.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
+	err = m.bus.WithinTx(ctx, func(tx *ent.Client) error {
 		if err := lockItems(ctx, tx); err != nil {
 			return err
 		}
@@ -500,7 +500,7 @@ func (m *Module) inUse(ctx context.Context, client *ent.Client, id int64) (*ent.
 // place, which nothing reads. A new order is recorded in the Instance audit log as the Staff member
 // staffID's; the same order records nothing.
 func (m *Module) Reorder(ctx context.Context, staffID int64, ids []int64) ([]Item, error) {
-	err := m.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
+	err := m.bus.WithinTx(ctx, func(tx *ent.Client) error {
 		if err := lockItems(ctx, tx); err != nil {
 			return err
 		}

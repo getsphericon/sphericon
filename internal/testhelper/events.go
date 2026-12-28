@@ -154,15 +154,20 @@ func (env *TestEnv) StoredEvents(t *testing.T, actions ...string) []*ent.Event {
 	return rows
 }
 
-// Publisher is a Publisher onto this test's bus, for a test that publishes an event without a
-// transaction of its own: each event is published in a bus transaction of its own, which rides the
-// test's.
-func (env *TestEnv) Publisher() events.Publisher { return busPublisher{bus: env.Bus} }
-
-type busPublisher struct{ bus *events.Bus }
-
-func (p busPublisher) Publish(ctx context.Context, ev events.DomainEvent) error {
-	return p.bus.WithinTx(ctx, func(_ *ent.Client, pub events.Publisher) error { return pub.Publish(ctx, ev) })
+// EvaluatedEvents are the Event rows the queued jobs of kind name, in the jobs' order, oldest first:
+// the evaluations against the Rules and against the Automations name an Event by its row.
+func (env *TestEnv) EvaluatedEvents(t *testing.T, kind string) []*ent.Event {
+	t.Helper()
+	queued := argsOf[struct {
+		EventRowID int64 `json:"event_row_id"`
+	}](t, env.JobRowsOf(t, kind))
+	out := make([]*ent.Event, 0, len(queued))
+	for _, args := range queued {
+		row, err := env.Unscoped.Event.Get(t.Context(), args.EventRowID)
+		require.NoError(t, err)
+		out = append(out, row)
+	}
+	return out
 }
 
 // recordedArgs is the job of the harness's own consumer of the domain events (recorder): every live

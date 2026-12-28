@@ -61,8 +61,8 @@ func TestAClickThatLosesTheRaceToTheOptOutRecordsNothingMore(t *testing.T) {
 
 // firstOptOut is the write of the click that wins the race: the opt-out of dest from everything,
 // which fails when it was written already, since the race needs this click to write it.
-func firstOptOut(ctx context.Context, dest string) func(ts *ent.Scoped, _ events.Publisher) error {
-	return func(ts *ent.Scoped, _ events.Publisher) error {
+func firstOptOut(ctx context.Context, dest string) func(ts *ent.Scoped) error {
+	return func(ts *ent.Scoped) error {
 		// test writes: the first opt-out is the write the racing opt-out under test is compared with
 		added, err := unsubscribes.New(nil).Add(ctx, ts, unsubscribes.OptOut{
 			Channel: channels.Email, Destination: dest, Source: sendingsource.Everything(),

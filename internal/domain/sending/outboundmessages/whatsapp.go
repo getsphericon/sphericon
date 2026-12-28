@@ -189,7 +189,7 @@ func (whatsAppChannel) targets(_ context.Context, _ *ent.Scoped, _ Request, _ Ro
 
 // unreachable is never reached: Meta's refusals of a number are ambiguous and suppress nothing
 // (ADR 0077).
-func (whatsAppChannel) unreachable(context.Context, *ent.Scoped, events.Publisher, *send, target, int64) (skipreason.Reason, error) {
+func (whatsAppChannel) unreachable(context.Context, *ent.Scoped, *send, target, int64) (skipreason.Reason, error) {
 	return "", errors.New("outbound: whatsapp suppresses no number")
 }
 
@@ -209,8 +209,8 @@ func (m *Module) HoldRefusedWhatsApp(ctx context.Context, s *ent.Scoped, integ *
 }
 
 // optedOut records the Channel-wide opt-out of a person Meta says stopped marketing messages.
-func (whatsAppChannel) optedOut(ctx context.Context, s *ent.Scoped, pub events.Publisher, _ int64, stop stopObservation) error {
-	return pub.Publish(ctx, &sendingevents.WhatsAppStopObserved{WorkspaceID: s.WorkspaceID(), Phone: stop.to.dest, Via: events.UnsubscribedByRefusedSend, DedupID: fmt.Sprintf("whatsapp-send:%d/opted-out", stop.msg.ID), ObservedAt: stop.at})
+func (c whatsAppChannel) optedOut(ctx context.Context, s *ent.Scoped, _ int64, stop stopObservation) error {
+	return c.m.bus.PublishIn(ctx, s, &sendingevents.WhatsAppStopObserved{WorkspaceID: s.WorkspaceID(), Phone: stop.to.dest, Via: events.UnsubscribedByRefusedSend, DedupID: fmt.Sprintf("whatsapp-send:%d/opted-out", stop.msg.ID), ObservedAt: stop.at})
 }
 
 // tracks is the request's Track: WhatsApp content has no switch of its own (ADR 0083).

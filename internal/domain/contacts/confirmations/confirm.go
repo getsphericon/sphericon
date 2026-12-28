@@ -74,7 +74,7 @@ func (r emailReturn) record(ctx context.Context, s *ent.Scoped, target linktarge
 
 	// The sealed link supplies the Workspace. No membership or API token stands behind it.
 	at := m.now()
-	return m.bus.WithinScopedTx(ctx, events.Ingest(s), func(sc *ent.Scoped, _ events.Publisher) error {
+	return m.bus.WithinScopedTx(ctx, events.Ingest(s), func(sc *ent.Scoped) error {
 		// A link of an erased Workspace has nothing left to record into.
 		erased, err := workspaces.NewErasures().Erased(ctx, sc)
 		if err != nil || erased {

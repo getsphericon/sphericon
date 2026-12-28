@@ -1,4 +1,4 @@
-package eventlogpage
+package trackingattempts
 
 import (
 	"context"
@@ -6,20 +6,20 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/trackingattempt"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/vocabulary/trackingcall"
 )
 
-// AttemptFilter narrows the tracking attempts ListAttempts returns; a zero field does not filter.
-type AttemptFilter struct {
+// Filter narrows the tracking attempts List returns; a zero field does not filter.
+type Filter struct {
 	Source, Outcome, Action, Identifier string
 	Call                                trackingcall.Call
 	InputID                             int64
 }
 
-func ListAttempts(ctx context.Context, s *ent.Scoped, now time.Time, f AttemptFilter, p pagination.Params) (pagination.Page[*ent.TrackingAttempt], error) {
-	q := s.TrackingAttempt().Query().Where(trackingattempt.CreatedAtGTE(now.Add(-events.AttemptRetention))).Order(ent.Desc(trackingattempt.FieldCreatedAt, trackingattempt.FieldID))
+// List returns a page of the attempts still within their Retention, the newest first.
+func List(ctx context.Context, s *ent.Scoped, now time.Time, f Filter, p pagination.Params) (pagination.Page[*ent.TrackingAttempt], error) {
+	q := s.TrackingAttempt().Query().Where(trackingattempt.CreatedAtGTE(now.Add(-Retention))).Order(ent.Desc(trackingattempt.FieldCreatedAt, trackingattempt.FieldID))
 	if f.Source != "" {
 		q.Where(trackingattempt.Source(f.Source))
 	}

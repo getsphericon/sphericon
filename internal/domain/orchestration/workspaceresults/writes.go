@@ -12,7 +12,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/resultrecount"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/matchercheck"
 	"github.com/getsphericon/sphericon/internal/infra/db"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds/workspaceresultsbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -47,7 +46,7 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, in CreateInput) (*en
 		return nil, err
 	}
 	var row *ent.WorkspaceResult
-	err = m.write(ctx, s, func(l *ent.WorkspaceLocked, q events.Enqueuer) error {
+	err = m.write(ctx, s, func(l *ent.WorkspaceLocked) error {
 		if err := m.checkNames(ctx, l.Scope(), matcher); err != nil {
 			return err
 		}
@@ -69,7 +68,7 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, in CreateInput) (*en
 		if err != nil {
 			return err
 		}
-		if err := m.startRecount(ctx, l, q, row.ID); err != nil {
+		if err := m.startRecount(ctx, l, row.ID); err != nil {
 			return err
 		}
 		row, err = m.Get(ctx, l.Scope(), row.ID)
@@ -97,7 +96,7 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 		}
 	}
 	var row *ent.WorkspaceResult
-	err = m.write(ctx, s, func(l *ent.WorkspaceLocked, q events.Enqueuer) error {
+	err = m.write(ctx, s, func(l *ent.WorkspaceLocked) error {
 		stored, err := m.Get(ctx, l.Scope(), id)
 		if err != nil {
 			return err
@@ -121,7 +120,7 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 			return err
 		}
 		if set {
-			if err := m.recount(ctx, l, q, id); err != nil {
+			if err := m.recount(ctx, l, id); err != nil {
 				return err
 			}
 		}
@@ -140,20 +139,20 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 // recount drops the Result's credits and its run, which were of the matcher before, and starts the
 // run of the new one. Call it after the Result's row is written: a credit being made and a batch of
 // the run hold it, so they are committed by now and go too.
-func (m *Module) recount(ctx context.Context, l *ent.WorkspaceLocked, q events.Enqueuer, resultID int64) error {
+func (m *Module) recount(ctx context.Context, l *ent.WorkspaceLocked, resultID int64) error {
 	if _, err := l.ResultCredit().Delete().Where(resultcredit.ResultID(resultID)).Exec(ctx); err != nil {
 		return err
 	}
 	if _, err := l.ResultRecount().Delete().Where(resultrecount.ResultID(resultID)).Exec(ctx); err != nil {
 		return err
 	}
-	return m.startRecount(ctx, l, q, resultID)
+	return m.startRecount(ctx, l, resultID)
 }
 
 // Reorder puts the list in the order of ids, which names every Result of the list once
 // (ErrOrderChanged otherwise).
 func (m *Module) Reorder(ctx context.Context, s *ent.Scoped, ids []int64) error {
-	return m.write(ctx, s, func(l *ent.WorkspaceLocked, _ events.Enqueuer) error {
+	return m.write(ctx, s, func(l *ent.WorkspaceLocked) error {
 		listed, err := ordered(l.WorkspaceResult().Query()).All(ctx)
 		if err != nil {
 			return err
@@ -177,7 +176,7 @@ func (m *Module) Reorder(ctx context.Context, s *ent.Scoped, ids []int64) error 
 
 // Delete removes a Result from the list, its credits with it; its Events stay. A missing Result is ErrNotFound.
 func (m *Module) Delete(ctx context.Context, s *ent.Scoped, id int64) error {
-	return m.write(ctx, s, func(l *ent.WorkspaceLocked, _ events.Enqueuer) error {
+	return m.write(ctx, s, func(l *ent.WorkspaceLocked) error {
 		return db.NotFoundAs(l.WorkspaceResult().DeleteOneID(id).Exec(ctx), ErrNotFound)
 	})
 }
@@ -185,9 +184,9 @@ func (m *Module) Delete(ctx context.Context, s *ent.Scoped, id int64) error {
 // write runs a change of the list in a transaction under the Workspace's lock, which the Removal
 // check takes too, so a Tag or Custom field is not removed while a matcher comes to name it. A job
 // the change queues is queued with it.
-func (m *Module) write(ctx context.Context, s *ent.Scoped, change func(*ent.WorkspaceLocked, events.Enqueuer) error) error {
-	return m.bus.WithinWorkspaceLockEnqueueTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher, q events.Enqueuer) error {
-		return change(l, q)
+func (m *Module) write(ctx context.Context, s *ent.Scoped, change func(*ent.WorkspaceLocked) error) error {
+	return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked) error {
+		return change(l)
 	})
 }
 

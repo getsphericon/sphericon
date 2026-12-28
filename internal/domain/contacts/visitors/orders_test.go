@@ -13,7 +13,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/visitors"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -26,7 +25,7 @@ import (
 // bind binds a Visitor of GuestOrders to Bob, as an Identify that names him does.
 func bind(t *testing.T, env *testhelper.TestEnv, visitor visitors.Ref, claimed bool) {
 	t.Helper()
-	err := env.Bus.WithinScopedTx(t.Context(), env.DB.Scoped(fixtures.GuestOrdersID), func(ts *ent.Scoped, _ events.Publisher) error {
+	err := env.Bus.WithinScopedTx(t.Context(), env.DB.Scoped(fixtures.GuestOrdersID), func(ts *ent.Scoped) error {
 		// test writes: the bind is the operation under test: each caller asserts whose the Orders are after it
 		_, err := testhelper.Module[*visitors.Module](env).BindIn(t.Context(), ts, visitors.BindInput{
 			Visitor: visitor, ContactID: fixtures.ContactGuestOrdersBobID, Claimed: claimed,

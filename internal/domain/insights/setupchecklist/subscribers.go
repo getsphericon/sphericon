@@ -21,7 +21,7 @@ func Subscribers(ws *workspaces.Module) []events.Subscriber {
 			e, ok := ev.(*sendingevents.MessageOutcome)
 			return ok && e.Action == systemevent.MessageSent && !e.Captured && completesSetup(e.Surface)
 		},
-		Handle: func(ctx context.Context, s *ent.Scoped, _ events.Publisher, env events.Envelope, _ events.DomainEvent) error {
+		Handle: func(ctx context.Context, s *ent.Scoped, env events.Envelope, _ events.DomainEvent) error {
 			return ws.MarkSetupCompleteIn(ctx, s, env.OccurredAt)
 		},
 	}}

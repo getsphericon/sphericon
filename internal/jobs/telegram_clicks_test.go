@@ -13,11 +13,11 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/trackedlink"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
@@ -241,7 +241,7 @@ func TestAnAutomationTriggeredByATelegramClickIgnoresAMachineClick(t *testing.T)
 	queueStep(t, env, fixtures.AutomationRunJtTelegramJobsOfferLiamID)
 	runSteps(t, env)
 	text, _ := shortPaths(t, env, "70001") // Liam's fixture chat
-	consume := func() []jobs.EvaluateTriggerArgs {
+	consume := func() []*ent.Event {
 		return triggersOn(t, env, systemevent.MessageClicked)
 	}
 
@@ -250,9 +250,9 @@ func TestAnAutomationTriggeredByATelegramClickIgnoresAMachineClick(t *testing.T)
 
 	follow(t, env, text[0], browserUA)
 	triggers := consume()
-	triggered := triggerContacts(triggers)
+	triggered := contactsOf(triggers)
 	require.Equal(t, []int64{fixtures.ContactJtTelegramLiamID}, triggered)
-	require.NoError(t, jobs.NewEvaluateTriggerWorker(env.Unscoped, testhelper.Module[*automations.StepExecution](env)).Work(ctx, job(triggers[0])))
+	env.PerformEnqueuedJobs(t, jobs.EvaluateTriggerArgs{})
 	run, err := env.Unscoped.AutomationRun.Query().
 		Where(automationrun.AutomationID(fixtures.AutomationJtTelegramOnClickedID), automationrun.ContactID(fixtures.ContactJtTelegramLiamID)).Only(ctx)
 	require.NoError(t, err)

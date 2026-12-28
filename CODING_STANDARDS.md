@@ -202,11 +202,9 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
   `TransportOnly` line whose bound the contract no longer declares. A write that gains a bounded field,
   or a bound the contract gains, adds its line to one of the lists.
 - **Rule 6, `one-way-to-record-audit` (ast-grep).** An explicit Audit entry (one no audited write of the
-  scoped client produces) is recorded only by `events.RecordAudit(ctx, pub, entry)` in the transaction of
-  the change, or by `Bus.RecordAuditIn(ctx, in, entry)`, which calls it with the publisher of the bus
-  transaction `in` is bound to (a domain operation that took the bus in its constructor): a call of
-  `RecordAudit` on any other receiver is a finding. Package `events` calls it
-  unqualified for the generated wrappers; `ent/` and `gen/` are not read.
+  scoped client produces) is recorded only by `events.Bus.RecordAuditIn(ctx, in, entry)`, in the bus
+  transaction `in` is bound to, that of the change: a call of `RecordAudit` on any receiver is a finding.
+  The generated wrappers reach the same rule through `ent.AuditPublisher`; `ent/` and `gen/` are not read.
 - **Rule 6, `one-csv-writer` (ast-grep).** Every CSV the app writes goes through
   `internal/kernel/csvfile` (ADR 0138), which begins the file with a UTF-8 BOM and writes a cell a
   spreadsheet would run (beginning with `=`, `+`, `-`, `@`, a tab or a carriage return) with a leading
@@ -376,11 +374,9 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
   control-flow graphs are missing fails the run instead of passing unread. The fix is in the core:
   the composition moves into the domain module that owns its rule, or into a use case when it spans
   several, and the driver makes that one call.
-- **Rule 5, `driverops` (the driver read rule).** A driver reads no table: the one `ent` read it keeps is the scope
-  lookup of a job, a row's Workspace id by its id, spelled
-  `Query().Where(<entity>.ID(...)).Select(<entity>.FieldWorkspaceID).Only(ctx)`, to open the scope the
-  job's module then reads the row in. Any other call of a method the manifest of roles says starts a
-  read (a `Get`, another `Query`, an edge such as `QueryWorkspace`) in a driver other than an HTTP handler
+- **Rule 5, `driverops` (the driver read rule).** A driver reads no table: a job scopes to the Workspace its args
+  name (ADR 0017), and the module it calls reads the row in that scope. A call of a method the manifest of roles
+  says starts a read (a `Get`, a `Query`, an edge such as `QueryWorkspace`) in a driver other than an HTTP handler
   is a finding, one per read chain; the handlers' reads are `entityaccess`'s. The fix is a function of
   the domain module that owns the rows, or a use case, which the driver calls with the row's id.
 - **Rule 5, `contextapi`.** A domain package's API names no entity of a higher context (ADR 0102,

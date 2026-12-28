@@ -10,7 +10,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/workspaceresults"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -27,7 +26,7 @@ func TestARunAndTheLiveCreditOfOneEventCreditItOnce(t *testing.T) {
 		OnlyIDX(t.Context())
 	run := s.ResultRecount().Query().OnlyIDX(t.Context())
 	results := testhelper.Module[*workspaceresults.Module](env)
-	release := env.HoldOpen(t, s, func(ts *ent.Scoped, _ events.Publisher) error {
+	release := env.HoldOpen(t, s, func(ts *ent.Scoped) error {
 		_, err := ts.Event().Query().Where(event.ID(ev)).ForUpdate().Only(t.Context())
 		return err
 	})

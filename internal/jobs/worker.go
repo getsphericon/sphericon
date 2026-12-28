@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"log/slog"
 	"math/rand/v2"
+	"slices"
 	"time"
 
 	"github.com/riverqueue/river"
@@ -55,8 +56,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/logging"
-	"github.com/getsphericon/sphericon/internal/infra/messaging"
-	"github.com/getsphericon/sphericon/internal/kernel/jobextension"
+	"github.com/getsphericon/sphericon/internal/jobs/jobextension"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 	"github.com/getsphericon/sphericon/internal/usecase/deliverabilitywarning"
@@ -90,11 +90,11 @@ type Retention struct {
 // the Instance: a worker builds no module of its own. A test leaves nil what the workers it runs do
 // not reach.
 type Deps struct {
-	// Ent is the raw client of the job entry points (ADR 0017), which scope to a loaded row's
-	// Workspace, and of the instance-wide prunes.
+	// Ent is the raw client of the job entry points (ADR 0017), which scope to the Workspace their
+	// args name, and of the instance-wide prunes.
 	Ent *ent.Client
-	// Unscoped is the access across Workspaces the wiring builds once: the workers that load a row
-	// naming a Workspace and the instance-wide prunes take it (ADR 0242).
+	// Unscoped is the access across Workspaces the wiring builds once: the workers that scope to the
+	// Workspace their args name and the instance-wide prunes take it (ADR 0242).
 	Unscoped *ent.Unscoped
 	// Broadcasts records an unsubscribe on the Broadcast that sent the message, and
 	// BroadcastDelivery plans and sends a Broadcast, its sends scheduled as RecipientJobs.
@@ -105,9 +105,6 @@ type Deps struct {
 	PreferenceRequests   *preferencerequests.Module
 	// Images deletes the stored files of the Images a Workspace's erase removed.
 	Images *images.Module
-	// SystemSender is the platform's own sender, which delivers the Notices (nil on an Instance
-	// with no outbound mail).
-	SystemSender messaging.EmailSender
 	// Notices issues the Notices of the domain events (ADR 0105).
 	Notices *noticedelivery.Module
 	Staff   *staffmembers.Module
@@ -138,7 +135,7 @@ type Deps struct {
 	AdAudiences *adaudiences.Module
 	// MessageObservations records what a provider reported of a message and holds a Broadcast that bounces too much (ADR 0269).
 	MessageObservations *messageobservation.UseCase
-	// Bus queues, in the orders job's transaction, the jobs that wait for the Order (ADR 0235).
+	// Bus is what jobs are queued through, and its registry reads the events they carry.
 	Bus *events.Bus
 	// InstanceActivity records the facts of the Instance activity (ADR 0231).
 	InstanceActivity *instanceactivity.UseCase
@@ -196,97 +193,96 @@ type Deps struct {
 	Webhooks func(next events.WebhookDispatcher) events.WebhookDispatcher
 }
 
-// NewClient builds the river client with every worker registered over deps. ext plugs in the
-// workers and periodic jobs of the Edition and of the Instance. driver is river's database/sql driver over the
+// Registrations is every job the runner works: the core's over deps, its periodic ones with their
+// schedules, and more, those of the Instance's ticks and of the Edition. It is the one list: a job
+// is added here, and the worker client and the test harness both know it.
+func Registrations(deps Deps, more ...jobextension.Registration) []jobextension.Registration {
+	entClient, unscoped := deps.Ent, deps.Unscoped
+	now, stepper := deps.Clock, deps.StepExecution
+	dispatcher := NewWebhookDispatcher(now)
+	if deps.Webhooks != nil {
+		dispatcher = deps.Webhooks(dispatcher)
+	}
+	registrations := []jobextension.Registration{
+		jobextension.OfWorkspace(NewSendBroadcastWorker(unscoped, deps.BroadcastDelivery)),
+		jobextension.OfWorkspace(NewSendRecipientWorker(unscoped, deps.BroadcastDelivery)),
+		jobextension.OfWorkspace(NewSendConfirmationWorker(entClient, deps.ConfirmationRequests)),
+		jobextension.OfWorkspace(NewSendPreferenceWorker(entClient, deps.PreferenceRequests)),
+		jobextension.OfInstance(NewDeleteImageFilesWorker(deps.Images)),
+		jobextension.OfWorkspace(NewEvaluateTriggerWorker(unscoped, stepper)),
+		jobextension.OfWorkspace(NewRunStepWorker(unscoped, stepper)),
+		jobextension.OfWorkspace(NewLateNoticeWorker(unscoped, deps.Callbacks)),
+		jobextension.OfWorkspace(NewEvaluateRulesWorker(unscoped, deps.Rules)),
+		jobextension.OfWorkspace(NewRunRuleActionsWorker(unscoped, deps.Rules, stepper, deps.Unsubscribes)),
+		jobextension.OfWorkspace(NewRunRuleHTTPWorker(unscoped, deps.RuleHTTPExecution, rand.Float64)),
+		jobextension.OfWorkspace(NewRunHTTPStepWorker(unscoped, deps.HTTPStepExecution, rand.Float64)),
+		jobextension.OfWorkspace(NewDeliverWebhookWorker(unscoped, deps.Endpoints, rand.Float64)),
+		jobextension.OfWorkspace(NewRedeliverWebhookWorker(unscoped, deps.Endpoints)),
+		jobextension.OfWorkspace(NewNoticeEventWorker(deps.Notices, deps.Bus.Registry())),
+		jobextension.OfInstance(NewSendNoticeWorker(deps.Notices)),
+		jobextension.OfWorkspace(NewSendNotifyNoticeWorker(deps.Notices)),
+		jobextension.OfInstance(NewDeliverStaffInvitationWorker(deps.Staff)),
+		jobextension.OfWorkspace(NewVerifySendingDomainWorker(unscoped, deps.SendingDomains)),
+		jobextension.OfWorkspace(NewReadSendingDomainEnvelopeWorker(unscoped, deps.SendingDomains)),
+		jobextension.OfWorkspace(NewRunSegmentErasureWorker(unscoped, deps.SegmentErasure)),
+		jobextension.OfWorkspace(NewRecoverSegmentErasureWorker(unscoped, deps.SegmentErasure)),
+		jobextension.OfWorkspace(NewRunContactImportWorker(unscoped, deps.ContactImports, now)),
+		jobextension.OfWorkspace(NewTagBatchWorker(unscoped, deps.Contacts)),
+		jobextension.OfWorkspace(NewRecoverContactImportWorker(deps.ContactImports, unscoped)),
+		jobextension.OfWorkspace(NewVerifyJoinDomainWorker(unscoped, deps.JoinDomains)),
+		jobextension.OfWorkspace(NewVerifyTrackingDomainWorker(unscoped, deps.TrackingDomains)),
+		// An Integration's send quota, refreshed on its save by the API handlers (ADR 0023).
+		jobextension.OfWorkspace(NewRefreshConnectionQuotaWorker(unscoped, deps.EmailProvider)),
+		jobextension.OfWorkspace(NewReleaseWebhookWorker(unscoped, deps.Integrations)),
+		jobextension.OfWorkspace(NewReleaseAccountCallbackWorker(unscoped, deps.Integrations)),
+		jobextension.OfWorkspace(NewDecideOccurrencesWorker(unscoped, stepper)),
+		jobextension.OfWorkspace(NewObserveAttentionWorker(entClient, deps.Attention)),
+		jobextension.OfWorkspace(NewWorkspaceDeliverabilityWarningWorker(deps.DeliverabilityWarning)),
+		// The withdrawal of tracking a default turned to dont_track queues (ADR 0120).
+		jobextension.OfWorkspace(NewWithdrawUngrantedWorker(entClient, deps.TrackingWithdrawal)),
+		// The consumers of the domain events (EventConsumers). Those that queue the work an event
+		// calls for queue it through the client itself, which exists once the workers are registered.
+		jobextension.OfWorkspace(NewBroadcastUnsubscribeEventWorker(entClient, deps.Broadcasts)),
+		jobextension.OfWorkspace(NewMessageObservationWorker(entClient, deps.MessageObservations)),
+		jobextension.OfWorkspace(NewOrderEventWorker(entClient, deps.Orders, deps.Bus)),
+		jobextension.OfWorkspace(NewResultCreditWorker(entClient, deps.Results)),
+		jobextension.OfWorkspace(NewVisitorResultCreditWorker(entClient, deps.Results)),
+		jobextension.OfWorkspace(NewRecountResultWorker(unscoped, deps.Results, now)),
+		jobextension.OfWorkspace(NewProcessBusinessEventDeliveryWorker(unscoped, deps.BusinessEvents)),
+		jobextension.OfWorkspace(&QueueStreamReconciliationWorker{}),
+		jobextension.OfWorkspace(NewReapplyTopicSubscriptionWorker(deps.Unscoped, deps.Connections)),
+		jobextension.OfWorkspace(NewSyncAdAudienceWorker(deps.Unscoped, deps.AdAudiences)),
+		jobextension.OfWorkspace(NewStreamReadWorker(deps.Unscoped, deps.Connections, deps.Clock)),
+		jobextension.OfWorkspace(NewInstanceActivityEventWorker(deps.InstanceActivity)),
+		jobextension.OfWorkspace(NewTrackingWithdrawalWorker(entClient, deps.TrackingWithdrawal)),
+		jobextension.OfWorkspace(NewWebhookEventWorker(unscoped, dispatcher, deps.Bus.Registry())),
+	}
+	return slices.Concat(registrations, corePeriodic(deps), more)
+}
+
+// NewClient builds the river client with every job of Registrations(deps, more...) registered and
+// its periodic ones scheduled. driver is river's database/sql driver over the
 // job queue's pool; built with riverdatabasesql.NewWithPgxListener it carries the LISTEN
 // connection that tells the client of a new job, a cancellation or a paused queue at once, and
 // built with riverdatabasesql.New (tests on one transaction) the client only polls.
-func NewClient(driver *riverdatabasesql.Driver, deps Deps, ext ...jobextension.Extension) (*Client, error) {
-	entClient, systemSender := deps.Ent, deps.SystemSender
-	unscoped := deps.Unscoped
-	now := deps.Clock
-	if now == nil {
+func NewClient(driver *riverdatabasesql.Driver, deps Deps, more ...jobextension.Registration) (*Client, error) {
+	if deps.Clock == nil {
 		return nil, errors.New("jobs: Deps.Clock is required: the workers read the Instance clock")
 	}
 	if deps.Workspaces == nil {
 		return nil, errors.New("jobs: Deps.Workspaces is required: the job runner cancels a job of an erased Workspace")
 	}
 	workers := river.NewWorkers()
-	river.AddWorker(workers, NewSendBroadcastWorker(unscoped, deps.BroadcastDelivery))
-	river.AddWorker(workers, NewSendRecipientWorker(unscoped, deps.BroadcastDelivery))
-	river.AddWorker(workers, NewSendConfirmationWorker(entClient, deps.ConfirmationRequests))
-	river.AddWorker(workers, NewSendPreferenceWorker(entClient, deps.PreferenceRequests))
-	river.AddWorker(workers, NewDeleteImageFilesWorker(deps.Images))
-	stepper := deps.StepExecution
-	river.AddWorker(workers, NewEvaluateTriggerWorker(unscoped, stepper))
-	river.AddWorker(workers, NewRunStepWorker(unscoped, stepper))
-	river.AddWorker(workers, NewLateNoticeWorker(unscoped, deps.Callbacks))
-	river.AddWorker(workers, NewEvaluateRulesWorker(unscoped, deps.Rules))
-	river.AddWorker(workers, NewRunRuleActionsWorker(unscoped, deps.Rules, stepper, deps.Unsubscribes))
-	river.AddWorker(workers, NewRunRuleHTTPWorker(unscoped, deps.RuleHTTPExecution, rand.Float64))
-	river.AddWorker(workers, NewRunHTTPStepWorker(unscoped, deps.HTTPStepExecution, rand.Float64))
-	river.AddWorker(workers, NewDeliverWebhookWorker(unscoped, deps.Endpoints, rand.Float64))
-	river.AddWorker(workers, NewRedeliverWebhookWorker(unscoped, deps.Endpoints))
-	river.AddWorker(workers, NewNoticeEventWorker(unscoped, deps.Notices, systemSender, deps.Bus.Registry()))
-	river.AddWorker(workers, NewSendNoticeWorker(systemSender, now))
-	river.AddWorker(workers, NewSendNotifyNoticeWorker(unscoped, systemSender))
-	river.AddWorker(workers, NewDeliverStaffInvitationWorker(deps.Staff))
-	river.AddWorker(workers, NewVerifySendingDomainWorker(unscoped, deps.SendingDomains))
-	river.AddWorker(workers, NewReadSendingDomainEnvelopeWorker(unscoped, deps.SendingDomains))
-	river.AddWorker(workers, NewRunSegmentErasureWorker(unscoped, deps.SegmentErasure))
-	river.AddWorker(workers, NewRecoverSegmentErasureWorker(unscoped, deps.SegmentErasure))
-	river.AddWorker(workers, NewRunContactImportWorker(unscoped, deps.ContactImports, now))
-	river.AddWorker(workers, NewTagBatchWorker(unscoped, deps.Contacts))
-	river.AddWorker(workers, NewRecoverContactImportWorker(deps.ContactImports, unscoped))
-	river.AddWorker(workers, NewVerifyJoinDomainWorker(unscoped, deps.JoinDomains))
-	river.AddWorker(workers, NewVerifyTrackingDomainWorker(unscoped, deps.TrackingDomains))
-	// An Integration's send quota, refreshed on its save by the API handlers (ADR 0023).
-	river.AddWorker(workers, NewRefreshConnectionQuotaWorker(unscoped, deps.EmailProvider))
-	river.AddWorker(workers, NewReleaseWebhookWorker(unscoped, deps.Integrations))
-	river.AddWorker(workers, NewReleaseAccountCallbackWorker(unscoped, deps.Integrations))
-	river.AddWorker(workers, NewDecideOccurrencesWorker(unscoped, stepper))
-	river.AddWorker(workers, NewObserveAttentionWorker(entClient, deps.Attention))
-	river.AddWorker(workers, NewWorkspaceDeliverabilityWarningWorker(deps.DeliverabilityWarning))
-	// The withdrawal of tracking a default turned to dont_track queues (ADR 0120).
-	river.AddWorker(workers, NewWithdrawUngrantedWorker(entClient, deps.TrackingWithdrawal))
-	// The consumers of the domain events (EventConsumers). Those that queue the work an event
-	// calls for queue it through the client itself, which exists once the workers are registered.
-	river.AddWorker(workers, NewBroadcastUnsubscribeEventWorker(entClient, deps.Broadcasts))
-	river.AddWorker(workers, NewMessageObservationWorker(entClient, deps.MessageObservations))
-	river.AddWorker(workers, NewOrderEventWorker(entClient, deps.Orders))
-	river.AddWorker(workers, NewResultCreditWorker(entClient, deps.Results))
-	river.AddWorker(workers, NewVisitorResultCreditWorker(entClient, deps.Results))
-	river.AddWorker(workers, NewRecountResultWorker(unscoped, deps.Results, now))
-	river.AddWorker(workers, NewProcessBusinessEventDeliveryWorker(unscoped, deps.BusinessEvents))
-	river.AddWorker(workers, &QueueStreamReconciliationWorker{})
-	river.AddWorker(workers, NewReapplyTopicSubscriptionWorker(deps.Unscoped, deps.Connections))
-	river.AddWorker(workers, NewSyncAdAudienceWorker(deps.Unscoped, deps.AdAudiences))
-	river.AddWorker(workers, NewStreamReadWorker(deps.Unscoped, deps.Connections, deps.Clock))
-	river.AddWorker(workers, NewInstanceActivityEventWorker(deps.InstanceActivity))
-	river.AddWorker(workers, NewTrackingWithdrawalWorker(entClient, deps.TrackingWithdrawal))
-	dispatcher := NewWebhookDispatcher(now)
-	if deps.Webhooks != nil {
-		dispatcher = deps.Webhooks(dispatcher)
-	}
-
-	// The core's periodic jobs, each worker registered with its schedule, then the extensions'.
 	var periodicJobs []*river.PeriodicJob
-	for _, p := range corePeriodic(deps) {
-		p.add(workers)
-		periodicJobs = append(periodicJobs, p.job)
-	}
-	for _, e := range ext {
-		if e.Workers != nil {
-			e.Workers(workers)
-		}
-		for _, p := range e.Every {
-			periodicJobs = append(periodicJobs, every(p.Interval)(p.Args))
+	for _, r := range Registrations(deps, more...) {
+		r.Add(workers)
+		if r.Periodic != nil {
+			periodicJobs = append(periodicJobs, r.Periodic)
 		}
 	}
-	river.AddWorker(workers, NewWebhookEventWorker(unscoped, dispatcher, deps.Bus.Registry()))
 
 	logger := slog.Default()
-	cfg := newRiverConfig(deps.Workspaces, NewOrderReactions(entClient, deps.Bus), workers, logger, periodicJobs)
+	cfg := newRiverConfig(deps.Workspaces, workers, logger, periodicJobs)
 	if driver.SupportsListener() {
 		// A notification brings every new job at once. The poll finds the job no notification tells
 		// of: one snoozed or retried for less than the scheduler's interval, which therefore waits
@@ -349,12 +345,10 @@ func BaseConfig() *river.Config {
 
 // WorkerConfig is BaseConfig for a client that works jobs, the worker client and the one a test
 // works a job with: it also cancels a job of an erased Workspace before its worker runs
-// (erasedWorkspace), which the Workspaces tell it, and ends an orders job through reactions
-// (ADR 0235).
-func WorkerConfig(ws *workspaces.Module, reactions *OrderReactions) *river.Config {
+// (erasedWorkspace), which the Workspaces tell it.
+func WorkerConfig(ws *workspaces.Module) *river.Config {
 	cfg := BaseConfig()
 	cfg.Middleware = append(cfg.Middleware, &erasedWorkspace{workspaces: ws}, &RefusalsEnd{}, &providerShare{})
-	cfg.Hooks = append(cfg.Hooks, reactions)
 	return cfg
 }
 
@@ -380,8 +374,8 @@ func Queues() map[string]river.QueueConfig {
 
 // newRiverConfig builds the river config with periodic, the core's periodic jobs and then the
 // extensions'.
-func newRiverConfig(ws *workspaces.Module, orderReactions *OrderReactions, workers *river.Workers, logger *slog.Logger, periodic []*river.PeriodicJob) *river.Config {
-	cfg := WorkerConfig(ws, orderReactions)
+func newRiverConfig(ws *workspaces.Module, workers *river.Workers, logger *slog.Logger, periodic []*river.PeriodicJob) *river.Config {
+	cfg := WorkerConfig(ws)
 	cfg.CompletedJobRetentionPeriod = completedJobRetention
 	cfg.CancelledJobRetentionPeriod = cancelledJobRetention
 	cfg.DiscardedJobRetentionPeriod = discardedJobRetention
@@ -398,24 +392,12 @@ func newRiverConfig(ws *workspaces.Module, orderReactions *OrderReactions, worke
 	return cfg
 }
 
-// schedule makes the periodic job of args: when river queues it.
-type schedule func(args river.JobArgs) *river.PeriodicJob
-
-// every queues args every interval, and once at start.
-func every(interval time.Duration) schedule {
-	return func(args river.JobArgs) *river.PeriodicJob {
-		return river.NewPeriodicJob(river.PeriodicInterval(interval),
-			func() (river.JobArgs, *river.InsertOpts) { return args, nil },
-			&river.PeriodicJobOpts{RunOnStart: true})
-	}
-}
-
-func dailyUTC(hour int) schedule {
+func dailyUTC(hour int) jobextension.Schedule {
 	return cronUTC(fmt.Sprintf("0 %d * * *", hour))
 }
 
 // cronUTC follows the clock across restarts. Starting the scheduler does not queue a job.
-func cronUTC(expression string) schedule {
+func cronUTC(expression string) jobextension.Schedule {
 	when, err := cron.ParseStandard("CRON_TZ=UTC " + expression)
 	if err != nil {
 		panic(fmt.Sprintf("jobs: invalid UTC schedule %q: %v", expression, err))
@@ -426,107 +408,90 @@ func cronUTC(expression string) schedule {
 	}
 }
 
-// periodic is one of the core's periodic jobs: its worker, which add registers, and the job river
-// queues on its schedule.
-type periodic struct {
-	add func(*river.Workers)
-	job *river.PeriodicJob
-}
-
-// scheduled pairs worker with when its args A are queued, so a schedule never names other args
-// than its worker works.
-func scheduled[A river.JobArgs](when schedule, worker river.Worker[A]) periodic {
-	var args A
-	return periodic{
-		add: func(workers *river.Workers) { river.AddWorker(workers, worker) },
-		job: when(args),
-	}
-}
-
 // corePeriodic are the core's periodic jobs over deps, each worker with its schedule: a periodic
 // job is added here and nowhere else.
-func corePeriodic(deps Deps) []periodic {
+func corePeriodic(deps Deps) []jobextension.Registration {
 	unscoped := deps.Unscoped
-	return []periodic{
+	return []jobextension.Registration{
 		// Rewrite the stored settings of an older version row by row and stop the Connections whose
 		// settings cannot be used (ADR 0349): a release starts as fast with many accounts as with few.
 		// A judgment changes with the release or the key set, which restart the app, so the pass the
 		// next leader queues at start sees them, or with the manifest of a remote executor, which an
 		// hour is soon enough for: nothing waits for the rewrite, since an adapter reads older
 		// settings, and a send holds an account it cannot open without it.
-		scheduled[SweepConnectionSettingsArgs](every(time.Hour), NewSweepConnectionSettingsWorker(unscoped, deps.Integrations)),
-		scheduled[SweepStreamReconciliationsArgs](every(reconciliationSweep), NewSweepStreamReconciliationsWorker(unscoped, deps.Connections, deps.Clock)),
-		scheduled(every(time.Minute), NewPeriodicWorker[SweepStreamImportsArgs](deps)),
+		jobextension.Scheduled[SweepConnectionSettingsArgs](jobextension.Every(time.Hour), NewSweepConnectionSettingsWorker(unscoped, deps.Integrations)),
+		jobextension.Scheduled[SweepStreamReconciliationsArgs](jobextension.Every(reconciliationSweep), NewSweepStreamReconciliationsWorker(unscoped, deps.Connections, deps.Clock)),
+		jobextension.Scheduled(jobextension.Every(time.Minute), NewPeriodicWorker[SweepStreamImportsArgs](deps)),
 		// Fill the places of the sending Broadcasts that no ending job filled (ADR 0398).
-		scheduled(every(broadcasts.TopUpInterval), NewPeriodicWorker[TopUpBroadcastsArgs](deps)),
+		jobextension.Scheduled(jobextension.Every(broadcasts.TopUpInterval), NewPeriodicWorker[TopUpBroadcastsArgs](deps)),
 		// Queue the call due for each Ad audience: a new list, a reading of its state or its deletion (ADR 0402).
-		scheduled[SweepAdAudiencesArgs](every(adAudienceSweep), NewSweepAdAudiencesWorker(unscoped, deps.AdAudiences, deps.Clock)),
+		jobextension.Scheduled[SweepAdAudiencesArgs](jobextension.Every(adAudienceSweep), NewSweepAdAudiencesWorker(unscoped, deps.AdAudiences, deps.Clock)),
 		// Apply the confirmed topic subscriptions again, so that one a service removed comes back.
-		scheduled[SweepTopicSubscriptionsArgs](every(topicSweep), NewSweepTopicSubscriptionsWorker(unscoped, deps.Connections, deps.Clock)),
+		jobextension.Scheduled[SweepTopicSubscriptionsArgs](jobextension.Every(topicSweep), NewSweepTopicSubscriptionsWorker(unscoped, deps.Connections, deps.Clock)),
 		// Re-validate every Sending domain's DKIM DNS periodically so a record
 		// that disappears flips the domain back to unverified (ADR 0010).
-		scheduled(every(15*time.Minute), NewPeriodicWorker[RecheckSendingDomainsArgs](deps)),
-		scheduled(every(15*time.Minute), NewPeriodicWorker[RecheckJoinDomainsArgs](deps)),
+		jobextension.Scheduled(jobextension.Every(15*time.Minute), NewPeriodicWorker[RecheckSendingDomainsArgs](deps)),
+		jobextension.Scheduled(jobextension.Every(15*time.Minute), NewPeriodicWorker[RecheckJoinDomainsArgs](deps)),
 		// Tracking domains are re-checked on their own cadence (ADR 0038, ADR 0071).
-		scheduled(every(15*time.Minute), NewPeriodicWorker[RecheckTrackingDomainsArgs](deps)),
+		jobextension.Scheduled(jobextension.Every(15*time.Minute), NewPeriodicWorker[RecheckTrackingDomainsArgs](deps)),
 		// Decide the occurrences of the date Triggers, within a minute of their local time (ADR 0126).
-		scheduled(every(time.Minute), NewPeriodicWorker[DateTickArgs](deps)),
-		scheduled(every(5*time.Minute), NewPeriodicWorker[AttentionTickArgs](deps)),
+		jobextension.Scheduled(jobextension.Every(time.Minute), NewPeriodicWorker[DateTickArgs](deps)),
+		jobextension.Scheduled(jobextension.Every(5*time.Minute), NewPeriodicWorker[AttentionTickArgs](deps)),
 		// Warn the Owners of a Sending domain over a limit of the deliverability warning, once per
 		// episode (ADR 0273).
-		scheduled(every(deliverabilitywarning.Interval), NewPeriodicWorker[DeliverabilityWarningArgs](deps)),
+		jobextension.Scheduled(jobextension.Every(deliverabilitywarning.Interval), NewPeriodicWorker[DeliverabilityWarningArgs](deps)),
 		// Refresh provider quotas hourly (ADR 0023). A restart must neither contact
 		// providers nor postpone the next refresh by another hour.
-		scheduled(cronUTC("0 * * * *"), NewPeriodicWorker[RefreshSendQuotasArgs](deps)),
+		jobextension.Scheduled(cronUTC("0 * * * *"), NewPeriodicWorker[RefreshSendQuotasArgs](deps)),
 		// Drop failed-attempt rows past their window (ADR 0025).
-		scheduled(every(time.Hour), NewPeriodicWorker[PurgeAuthAttemptsArgs](deps)),
+		jobextension.Scheduled(jobextension.Every(time.Hour), NewPeriodicWorker[PurgeAuthAttemptsArgs](deps)),
 		// Remind Users a day before their Two-factor grace ends (ADR 0020).
-		scheduled(every(secondFactorReminderInterval), NewPeriodicWorker[RemindSecondFactorArgs](deps)),
+		jobextension.Scheduled(jobextension.Every(secondFactorReminderInterval), NewPeriodicWorker[RemindSecondFactorArgs](deps)),
 		// Refresh the iCloud Private Relay egress ranges machine detection reads (ADR 0053).
-		scheduled[RefreshPrivateRelayArgs](every(privateRelayRefreshInterval), NewRefreshPrivateRelayWorker(deps.Machine)),
+		jobextension.Scheduled[RefreshPrivateRelayArgs](jobextension.Every(privateRelayRefreshInterval), NewRefreshPrivateRelayWorker(deps.Machine)),
 		// Look up the Mailbox providers of the recipient domains new delivery Events name and of
 		// those due a refresh (ADR 0185); no record is ever deleted (ADR 0215).
-		scheduled[LookUpRecipientDomainsArgs](every(recipientDomainsLookupInterval), NewLookUpRecipientDomainsWorker(deps.MailboxProviders)),
+		jobextension.Scheduled[LookUpRecipientDomainsArgs](jobextension.Every(recipientDomainsLookupInterval), NewLookUpRecipientDomainsWorker(deps.MailboxProviders)),
 		// Delete the receipts of external facts past their 30 days (ADR 0215).
-		scheduled(dailyUTC(3), NewPeriodicWorker[PruneReceiptsArgs](deps)),
-		scheduled(dailyUTC(3), NewPeriodicWorker[PruneSyncRunsArgs](deps)),
+		jobextension.Scheduled(dailyUTC(3), NewPeriodicWorker[PruneReceiptsArgs](deps)),
+		jobextension.Scheduled(dailyUTC(3), NewPeriodicWorker[PruneSyncRunsArgs](deps)),
 		// Delete the Business event deliveries settled more than 30 days ago (ADR 0324).
-		scheduled(dailyUTC(3), NewPeriodicWorker[PruneBusinessEventDeliveriesArgs](deps)),
-		scheduled(every(time.Minute), NewPeriodicWorker[PruneTrackingAttemptsArgs](deps)),
+		jobextension.Scheduled(dailyUTC(3), NewPeriodicWorker[PruneBusinessEventDeliveriesArgs](deps)),
+		jobextension.Scheduled(jobextension.Every(time.Minute), NewPeriodicWorker[PruneTrackingAttemptsArgs](deps)),
 		// Delete the Webhook attempts past their 30 days (ADR 0345).
-		scheduled(dailyUTC(3), NewPeriodicWorker[PruneWebhookAttemptsArgs](deps)),
+		jobextension.Scheduled(dailyUTC(3), NewPeriodicWorker[PruneWebhookAttemptsArgs](deps)),
 		// Delete the Webhook deliveries past their 30 days (ADR 0345).
-		scheduled(dailyUTC(3), NewPeriodicWorker[PruneWebhookDeliveriesArgs](deps)),
+		jobextension.Scheduled(dailyUTC(3), NewPeriodicWorker[PruneWebhookDeliveriesArgs](deps)),
 		// Delete the Frequency cap's count rows past the longest period (ADR 0178).
-		scheduled(dailyUTC(3), NewPeriodicWorker[PruneFrequencyCountsArgs](deps)),
+		jobextension.Scheduled(dailyUTC(3), NewPeriodicWorker[PruneFrequencyCountsArgs](deps)),
 		// Delete the Analytics store's removals past their 30 days (ADR 0347).
-		scheduled(dailyUTC(3), NewPeriodicWorker[PruneAnalyticsRemovalsArgs](deps)),
+		jobextension.Scheduled(dailyUTC(3), NewPeriodicWorker[PruneAnalyticsRemovalsArgs](deps)),
 		// Erase Workspaces whose 30-day deletion window has passed (ADR 0043).
-		scheduled(every(workspaceErasureInterval), NewPeriodicWorker[EraseWorkspacesArgs](deps)),
+		jobextension.Scheduled(jobextension.Every(workspaceErasureInterval), NewPeriodicWorker[EraseWorkspacesArgs](deps)),
 		// Delete stale Unverified Users (ADR 0030).
-		scheduled(dailyUTC(4), NewPeriodicWorker[PruneUnverifiedUsersArgs](deps)),
+		jobextension.Scheduled(dailyUTC(4), NewPeriodicWorker[PruneUnverifiedUsersArgs](deps)),
 		// Delete Captured messages past the Test inbox's retention window (ADR 0058).
-		scheduled(dailyUTC(6), NewPeriodicWorker[PruneCapturedMessagesArgs](deps)),
-		scheduled(dailyUTC(6), NewPeriodicWorker[PruneEventSourceIdentifiesArgs](deps)),
+		jobextension.Scheduled(dailyUTC(6), NewPeriodicWorker[PruneCapturedMessagesArgs](deps)),
+		jobextension.Scheduled(dailyUTC(6), NewPeriodicWorker[PruneEventSourceIdentifiesArgs](deps)),
 		// Delete the Idempotency-Keys past their 24 hours (ADR 0222).
-		scheduled(dailyUTC(5), NewPeriodicWorker[PruneIdempotencyKeysArgs](deps)),
+		jobextension.Scheduled(dailyUTC(5), NewPeriodicWorker[PruneIdempotencyKeysArgs](deps)),
 		// Delete spent Passkey challenges (ADR 0051).
-		scheduled(dailyUTC(5), NewPeriodicWorker[PrunePasskeyChallengesArgs](deps)),
+		jobextension.Scheduled(dailyUTC(5), NewPeriodicWorker[PrunePasskeyChallengesArgs](deps)),
 		// Delete the lapsed and used Start tokens (ADR 0076).
-		scheduled(dailyUTC(4), NewPeriodicWorker[PruneStartTokensArgs](deps)),
+		jobextension.Scheduled(dailyUTC(4), NewPeriodicWorker[PruneStartTokensArgs](deps)),
 		// Delete the CSV imports' abandoned uploads and expired reports, and queue again a run whose
 		// job is gone (ADR 0138).
-		scheduled[SweepContactImportsArgs](every(time.Hour), NewSweepContactImportsWorker(deps.ContactImports, unscoped)),
-		scheduled(every(time.Hour), NewPeriodicWorker[RecoverSegmentErasuresArgs](deps)),
+		jobextension.Scheduled[SweepContactImportsArgs](jobextension.Every(time.Hour), NewSweepContactImportsWorker(deps.ContactImports, unscoped)),
+		jobextension.Scheduled(jobextension.Every(time.Hour), NewPeriodicWorker[RecoverSegmentErasuresArgs](deps)),
 		// Queue again a run that credits a Result over the past whose job is gone (ADR 0404).
-		scheduled[SweepResultRecountsArgs](every(time.Hour), NewSweepResultRecountsWorker(deps.Results, unscoped)),
+		jobextension.Scheduled[SweepResultRecountsArgs](jobextension.Every(time.Hour), NewSweepResultRecountsWorker(deps.Results, unscoped)),
 		// Delete the expired pending sign-ups of the Sign-in providers hourly (ADR 0062).
-		scheduled(every(pendingSignupsInterval), NewPeriodicWorker[PrunePendingSignupsArgs](deps)),
+		jobextension.Scheduled(jobextension.Every(pendingSignupsInterval), NewPeriodicWorker[PrunePendingSignupsArgs](deps)),
 	}
 }
 
 // NewInserter is the insert-only river client over db, for the transactional enqueues of
-// events.Bus.WithinScopedEnqueueTx: a job is inserted on the caller's *sql.Tx, so it exists
+// events.Bus.EnqueueIn: a job is inserted on the caller's *sql.Tx, so it exists
 // iff that transaction commits. It runs no workers; the Client's own river client works the jobs.
 // It has the worker client's plugins and middleware (BaseConfig), so a job it inserts carries
 // the trace context and the chain it was inserted in.

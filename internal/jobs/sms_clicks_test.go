@@ -14,7 +14,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/trackedlink"
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -222,7 +221,7 @@ func TestAnSMSStepsLinkClickRecordsTheAutomationAndTriggersAnother(t *testing.T)
 	require.Equal(t, trackedPaths, paths)
 	trackedURLs := destinationsOf(tracked)
 	require.Equal(t, []string{smsCart}, trackedURLs)
-	consume := func() []jobs.EvaluateTriggerArgs {
+	consume := func() []*ent.Event {
 		return triggersOn(t, env, systemevent.MessageClicked)
 	}
 
@@ -232,9 +231,9 @@ func TestAnSMSStepsLinkClickRecordsTheAutomationAndTriggersAnother(t *testing.T)
 
 	follow(t, env, paths[0], browserUA)
 	triggers := consume()
-	triggered := triggerContacts(triggers)
+	triggered := contactsOf(triggers)
 	require.Equal(t, []int64{fixtures.ContactTexterConfirmedID}, triggered)
-	require.NoError(t, jobs.NewEvaluateTriggerWorker(env.Unscoped, testhelper.Module[*automations.StepExecution](env)).Work(ctx, job(triggers[0])))
+	env.PerformEnqueuedJobs(t, jobs.EvaluateTriggerArgs{})
 	run, err := env.Unscoped.AutomationRun.Query().
 		Where(automationrun.AutomationID(fixtures.AutomationOnSmsClickedID), automationrun.ContactID(fixtures.ContactTexterConfirmedID)).Only(ctx)
 	require.NoError(t, err)

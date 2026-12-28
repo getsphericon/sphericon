@@ -6,21 +6,18 @@ import (
 	"testing"
 	"time"
 
+	"github.com/riverqueue/river/rivertype"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/automationrun"
-	"github.com/getsphericon/sphericon/internal/dnstest"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
-	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
-	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
-	"github.com/getsphericon/sphericon/internal/vocabulary/domainname"
 	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
 )
 
@@ -89,7 +86,7 @@ func TestRunStepOutcomes(t *testing.T) {
 	// queued: the job is finished, not retried.
 	t.Run("an unknown run is finished", func(t *testing.T) {
 		env := testhelper.Setup(t)
-		env.EnqueueJob(t, automations.RunStepArgs{RunID: 424242})
+		env.EnqueueJob(t, automations.RunStepArgs{WorkspaceID: fixtures.AcmeID, RunID: 424242})
 		env.RunQueuedSteps(t, stepperOf(env, resolvingTo(acceptingSender())))
 		queued := queuedSteps(t, env)
 		assert.Empty(t, queued)
@@ -103,7 +100,7 @@ func TestEvaluateTriggerEnrollsOnlyMatchingActiveAutomations(t *testing.T) {
 	// The greeting's trigger is shared by an active and an inactive automation; Bob is in neither.
 	trigger := triggerOf(t, env, fixtures.AutomationJobsGreetingID)
 	// test writes: the trigger Event enrolling Bob, in the active Automation only, is the operation under test.
-	require.NoError(t, env.Publisher().Publish(ctx, &events.CollectedEvent{
+	require.NoError(t, env.Bus.Publish(ctx, &events.CollectedEvent{
 		WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactBobID, Action: trigger, OccurredAt: time.Now(),
 	}))
 	// test writes: execute the Trigger evaluations that decide which Automation enrolls Bob.
@@ -135,26 +132,31 @@ func TestOwnerNoticeIsRetriedWhenTheSystemSenderFails(t *testing.T) {
 // the check.
 func TestSendingDomainVerifyNotifiesOnFlip(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
-	gone := dnstest.Resolver(t, nil).LookupTXT
-	w := jobs.NewVerifySendingDomainWorker(env.Unscoped, sendingdomains.New(env.Bus, nil, gone, testhelper.Module[domainname.MXLookup](env), testhelper.Module[*integrations.EmailProvider](env), time.Now))
+	verify := func(domainID int64) {
+		t.Helper()
+		env.EnqueueJob(t, jobs.VerifySendingDomainArgs{WorkspaceID: fixtures.GoneID, SendingDomainID: domainID})
+		env.PerformEnqueuedJobs(t, jobs.VerifySendingDomainArgs{})
+	}
 
-	err := testhelper.Work(ctx, t, w, jobs.VerifySendingDomainArgs{WorkspaceID: fixtures.GoneID, SendingDomainID: fixtures.SendingDomainGoneAID})
-	require.NoError(t, err)
+	verify(fixtures.SendingDomainGoneAID)
 	alerted := systemMailRecipients(env)
 	require.Equal(t, []string{fixtures.GoneOwnerEmail}, alerted)
 
 	// Already unverified now: no second alert.
-	err = testhelper.Work(ctx, t, w, jobs.VerifySendingDomainArgs{WorkspaceID: fixtures.GoneID, SendingDomainID: fixtures.SendingDomainGoneAID})
-	require.NoError(t, err)
+	env.RetryJobs(t, jobs.VerifySendingDomainArgs{})
+	env.PerformEnqueuedJobs(t, jobs.VerifySendingDomainArgs{})
 	alertedAgain := systemMailRecipients(env)
 	assert.Equal(t, []string{fixtures.GoneOwnerEmail}, alertedAgain)
 
 	// A failing send on a fresh flip (the other Domain, still verified) leaves the check done.
 	env.SystemMail.SetErr(errors.New("smtp down"))
-	err = testhelper.Work(ctx, t, w, jobs.VerifySendingDomainArgs{WorkspaceID: fixtures.GoneID, SendingDomainID: fixtures.SendingDomainGoneBID})
-	require.NoError(t, err)
+	verify(fixtures.SendingDomainGoneBID)
 
-	err = testhelper.Work(ctx, t, w, jobs.VerifySendingDomainArgs{WorkspaceID: fixtures.AcmeID, SendingDomainID: 424242})
-	require.ErrorContains(t, err, "sending_domain not found")
+	env.EnqueueJob(t, jobs.VerifySendingDomainArgs{WorkspaceID: fixtures.AcmeID, SendingDomainID: 424242})
+	env.TryPerformEnqueuedJobs(t, jobs.VerifySendingDomainArgs{})
+	rows := env.JobRowsOf(t, jobs.VerifySendingDomainArgs{}.Kind())
+	missing := rows[len(rows)-1]
+	require.NotEmpty(t, missing.Errors)
+	assert.Contains(t, missing.Errors[0].Error, "sending domain not found")
+	assert.Equal(t, rivertype.JobStateCancelled, missing.State)
 }

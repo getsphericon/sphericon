@@ -308,7 +308,7 @@ func (a *Module) LinkIdentity(ctx context.Context, in LinkIdentityInput) (Identi
 	userID, provider, subject := in.UserID, in.Provider, in.Subject
 	var saved *ent.User
 	added := false
-	err := a.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
+	err := a.bus.WithinTx(ctx, func(tx *ent.Client) error {
 		u, err := a.LockIn(ctx, tx, userID)
 		if err != nil {
 			return err
@@ -367,7 +367,7 @@ func identityHeldBy(ctx context.Context, tx *ent.Client, provider, subject strin
 // of two unlinks racing for the last two identities one is refused.
 func (a *Module) unlinkIdentity(ctx context.Context, userID, identityID int64) (*ent.User, error) {
 	var saved *ent.User
-	err := a.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
+	err := a.bus.WithinTx(ctx, func(tx *ent.Client) error {
 		u, err := a.LockIn(ctx, tx, userID)
 		if err != nil {
 			return err
@@ -506,7 +506,7 @@ func (a *Module) takeOverIn(ctx context.Context, tx *ent.Client, holderID int64,
 // nothing, when the identity is already gone (a link followed twice).
 func (a *Module) UndoLink(ctx context.Context, userID, identityID int64) (bool, error) {
 	removed := false
-	err := a.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
+	err := a.bus.WithinTx(ctx, func(tx *ent.Client) error {
 		identity, err := tx.UserIdentity.Query().Where(useridentity.ID(identityID), useridentity.UserID(userID)).Only(ctx)
 		if ent.IsNotFound(err) {
 			return nil

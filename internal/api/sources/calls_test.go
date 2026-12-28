@@ -85,16 +85,16 @@ func TestAnIgnoredCallWithoutAMessageIDAnswers200AndShowsAsIgnored(t *testing.T)
 func TestATrackOlderThanTheLiveWindowIsABackfillThatEnrollsNoAutomation(t *testing.T) {
 	env := setup(t)
 	late := deliverSegment(t, env, "track_late")
-	afterLate := env.JobsOf(t, jobs.EvaluateTriggerArgs{}.Kind())
+	afterLate := env.EvaluatedEvents(t, jobs.EvaluateTriggerArgs{}.Kind())
 	live := deliverSegment(t, env, "track_server")
-	afterLive := env.JobsOf(t, jobs.EvaluateTriggerArgs{}.Kind())
+	afterLive := env.EvaluatedEvents(t, jobs.EvaluateTriggerArgs{}.Kind())
 
 	require.Equal(t, http.StatusOK, late.Code, late.Body.String())
 	require.Equal(t, http.StatusOK, live.Code, live.Body.String())
 	stored := storedEvents(t, env, "Subscription Renewed")
 	assert.Equal(t, []string{`2026-12-01T09:00:00Z {"plan":"pro"}`, `2026-12-11T11:30:00Z {"plan":"pro","seats":3}`}, stored)
 	assert.Empty(t, afterLate, "a late Event is a Backfill and queues no evaluation")
-	queuedActions := lo.Map(afterLive, func(args map[string]any, _ int) any { return args["action"] })
+	queuedActions := lo.Map(afterLive, func(row *ent.Event, _ int) any { return row.Action })
 	assert.Equal(t, []any{"Subscription Renewed"}, queuedActions, "the same Event live queues its evaluation")
 }
 

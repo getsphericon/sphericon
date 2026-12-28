@@ -19,7 +19,7 @@ func UnderWorkspaceLock[T any](t *testing.T, bus *events.Bus, s *ent.Scoped, rea
 		got    T
 		answer error
 	)
-	err := bus.WithinWorkspaceLockTx(t.Context(), s, func(wl *ent.WorkspaceLocked, _ events.Publisher) error {
+	err := bus.WithinWorkspaceLockTx(t.Context(), s, func(wl *ent.WorkspaceLocked) error {
 		got, answer = read(wl)
 		return nil
 	})

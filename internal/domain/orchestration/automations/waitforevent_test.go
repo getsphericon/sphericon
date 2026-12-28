@@ -97,7 +97,7 @@ func (w waiting) enrollContact(t *testing.T, c *ent.Contact) (contact *ent.Conta
 // send lock's mark (ADR 0132), and hands it to the Automations as its trigger job does.
 func handSendLocked(t *testing.T, env *testhelper.TestEnv, contactID int64, action string, ev events.DomainEvent) {
 	t.Helper()
-	require.NoError(t, env.Publisher().Publish(events.SendLocked(t.Context()), ev))
+	require.NoError(t, env.Bus.Publish(events.SendLocked(t.Context()), ev))
 	stored := env.StoredEvents(t, action)
 	require.NotEmpty(t, stored)
 	last := stored[len(stored)-1]
@@ -313,7 +313,7 @@ func TestTheTimeoutFindsAnEventThatOccurredInTheWindowButWasRecordedLate(t *test
 			w.clock.Set(deadline.Add(5 * time.Minute))
 			// Recorded, its trigger job not yet run.
 			// test writes: the Event recorded late, which the timeout's job finds, is the operation under test
-			require.NoError(t, w.env.Publisher().Publish(t.Context(), collected(contact.ID, "order.created", deadline.Add(-c.occurredBeforeDeadline), nil)))
+			require.NoError(t, w.env.Bus.Publish(t.Context(), collected(contact.ID, "order.created", deadline.Add(-c.occurredBeforeDeadline), nil)))
 			w.timeout(t, runID)
 
 			standsOn := w.standsOn(t, runID)
@@ -473,7 +473,7 @@ func TestTimeoutHonorsFilteredGoalBeforeArrival(t *testing.T) {
 	w.clock.Advance(time.Minute)
 	order := collected(w.contact.ID, "order.created", w.clock.Now(), map[string]any{"status": "paid"})
 	// test writes: the timeout handles the recorded order before its consumer runs.
-	require.NoError(t, w.env.Publisher().Publish(t.Context(), order))
+	require.NoError(t, w.env.Bus.Publish(t.Context(), order))
 	w.clock.Advance(waitTimeout)
 	w.timeout(t, w.runID)
 	state := statusOf(t, w.env, w.runID)

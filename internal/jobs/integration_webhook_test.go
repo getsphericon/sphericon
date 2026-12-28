@@ -10,7 +10,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/telegram/telegramtest"
-	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -29,9 +28,10 @@ func TestReleaseWebhookLetsTheBotOfADeletedTelegramIntegrationGoOfItsWebhook(t *
 	env := testhelper.Setup(t)
 	token := goneBot(env)
 
-	err := jobs.NewReleaseWebhookWorker(env.Unscoped, testhelper.Module[*integrations.Module](env)).Work(t.Context(), job(release))
+	env.EnqueueJob(t, release)
 
-	require.NoError(t, err)
+	env.PerformEnqueuedJobs(t, release)
+
 	deleted, ok := env.Telegram.Last(telegramtest.DeleteWebhook)
 	require.True(t, ok, "the bot's webhook is deleted")
 	assert.Equal(t, token, deleted.Token)
@@ -44,9 +44,10 @@ func TestReleaseWebhookRefusedByTelegramEndsTheJob(t *testing.T) {
 	token := goneBot(env)
 	env.Telegram.FailOnce(telegramtest.DeleteWebhook, telegramtest.Unauthorized)
 
-	err := jobs.NewReleaseWebhookWorker(env.Unscoped, testhelper.Module[*integrations.Module](env)).Work(t.Context(), job(release))
+	env.EnqueueJob(t, release)
 
-	require.NoError(t, err)
+	env.PerformEnqueuedJobs(t, release)
+
 	tried := env.Telegram.RequestsOf(telegramtest.DeleteWebhook)
 	triedTokens := lo.Map(tried, func(r telegramtest.Request, _ int) string { return r.Token })
 	assert.Equal(t, []string{token}, triedTokens)
@@ -57,13 +58,11 @@ func TestReleaseWebhookRefusedByTelegramEndsTheJob(t *testing.T) {
 func TestReleaseWebhookOfAnIntegrationNotDeletedTouchesNoBot(t *testing.T) {
 	env := testhelper.Setup(t)
 	env.AcmeTelegram(t)
-	worker := jobs.NewReleaseWebhookWorker(env.Unscoped, testhelper.Module[*integrations.Module](env))
+	env.EnqueueJob(t, integrations.ReleaseWebhookArgs{WorkspaceID: fixtures.AcmeID, IntegrationID: fixtures.IntegrationAcmeTelegramID})
+	env.EnqueueJob(t, integrations.ReleaseWebhookArgs{WorkspaceID: fixtures.AcmeID, IntegrationID: 999999})
 
-	kept := worker.Work(t.Context(), job(integrations.ReleaseWebhookArgs{WorkspaceID: fixtures.AcmeID, IntegrationID: fixtures.IntegrationAcmeTelegramID}))
-	gone := worker.Work(t.Context(), job(integrations.ReleaseWebhookArgs{WorkspaceID: fixtures.AcmeID, IntegrationID: 999999}))
+	env.PerformEnqueuedJobs(t, release)
 
-	require.NoError(t, kept)
-	require.NoError(t, gone)
 	assert.Empty(t, env.Telegram.RequestsOf(telegramtest.DeleteWebhook))
 }
 

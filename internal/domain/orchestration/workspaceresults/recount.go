@@ -2,7 +2,6 @@ package workspaceresults
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"time"
 
@@ -17,7 +16,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
 	"github.com/getsphericon/sphericon/internal/kernel/jobrun"
 	"github.com/getsphericon/sphericon/internal/kernel/ratio"
@@ -85,7 +83,7 @@ func Counting(r *ent.WorkspaceResult) *float32 {
 
 // startRecount writes the run of the Result over the past, with the Attribution window of this
 // moment, and queues its job.
-func (m *Module) startRecount(ctx context.Context, l *ent.WorkspaceLocked, q events.Enqueuer, resultID int64) error {
+func (m *Module) startRecount(ctx context.Context, l *ent.WorkspaceLocked, resultID int64) error {
 	w, err := l.Scope().Workspace(ctx)
 	if err != nil {
 		return fmt.Errorf("read the Workspace: %w", err)
@@ -94,7 +92,7 @@ func (m *Module) startRecount(ctx context.Context, l *ent.WorkspaceLocked, q eve
 	if err != nil {
 		return err
 	}
-	return q.Enqueue(ctx, RecountArgs{WorkspaceID: l.Scope().WorkspaceID(), RecountID: run.ID}, nil)
+	return m.bus.EnqueueIn(ctx, l, RecountArgs{WorkspaceID: l.Scope().WorkspaceID(), RecountID: run.ID}, nil)
 }
 
 // Unfinished is the job of every run of every Workspace that has not ended, for the sweep to queue
@@ -127,7 +125,8 @@ func (m *Module) Recount(ctx context.Context, s *ent.Scoped, in RecountInput) jo
 	for {
 		more, err := m.recountBatch(ctx, s, in)
 		if err != nil {
-			return jobrun.Outcome{Err: err, Yield: errors.Is(ctx.Err(), context.Canceled)}
+			_, err = jobrun.Interrupted(ctx, err)
+			return jobrun.Outcome{Err: err}
 		}
 		if !more {
 			return jobrun.Outcome{}
@@ -140,7 +139,7 @@ func (m *Module) Recount(ctx context.Context, s *ent.Scoped, in RecountInput) jo
 
 // recountBatch walks the next batch of the run and reports whether one is left.
 func (m *Module) recountBatch(ctx context.Context, s *ent.Scoped, in RecountInput) (more bool, err error) {
-	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
 		run, result, err := holdRecount(ctx, ts, in.RecountID)
 		if err != nil || run == nil {
 			return err

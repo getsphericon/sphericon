@@ -9,7 +9,6 @@ import (
 	entconnection "github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/postgres"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -82,7 +81,7 @@ func (m *Module) prepareSMSSender(ctx context.Context, s *ent.Scoped, id int64, 
 		plaintext, err := json.Marshal(stored)
 		return plaintext, nil, err
 	}
-	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
 		return m.claimSMS(ctx, ts, id, account.Provider, stored.Address)
 	})
 	if err != nil {

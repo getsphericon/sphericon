@@ -12,7 +12,6 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 )
 
 // A race is run on a committed env (Setup with Committed): the Instance as the container builds it,
@@ -150,12 +149,12 @@ func (env *TestEnv) queueBehind(tb testing.TB, holders []int, release func(), wr
 // concurrent writer that meets its rows waits for the release, as one that loses a race to a write
 // in flight does. An error of write ends the test. The release runs at cleanup if the test does not
 // call it.
-func (env *TestEnv) HoldOpen(tb testing.TB, s *ent.Scoped, write func(ts *ent.Scoped, pub events.Publisher) error) (release func()) {
+func (env *TestEnv) HoldOpen(tb testing.TB, s *ent.Scoped, write func(ts *ent.Scoped) error) (release func()) {
 	tb.Helper()
 	env.requireCommitted(tb, "HoldOpen")
 	return holdTx(tb, "the held transaction's write", func(held func() error) error {
-		return env.Bus.WithinScopedTx(context.WithoutCancel(tb.Context()), s, func(ts *ent.Scoped, pub events.Publisher) error {
-			if err := write(ts, pub); err != nil {
+		return env.Bus.WithinScopedTx(context.WithoutCancel(tb.Context()), s, func(ts *ent.Scoped) error {
+			if err := write(ts); err != nil {
 				return err
 			}
 			return held()
@@ -169,7 +168,7 @@ func (env *TestEnv) HoldOpen(tb testing.TB, s *ent.Scoped, write func(ts *ent.Sc
 func (env *TestEnv) holdWorkspaceLock(tb testing.TB, s *ent.Scoped) (release func()) {
 	tb.Helper()
 	return holdTx(tb, "take the Workspace lock", func(held func() error) error {
-		return env.Bus.WithinWorkspaceLockTx(context.WithoutCancel(tb.Context()), s, func(*ent.WorkspaceLocked, events.Publisher) error {
+		return env.Bus.WithinWorkspaceLockTx(context.WithoutCancel(tb.Context()), s, func(*ent.WorkspaceLocked) error {
 			return held()
 		})
 	})

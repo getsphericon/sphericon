@@ -38,8 +38,8 @@ import (
 // publishEvent publishes ev in a bus transaction of its own.
 func publishEvent(t *testing.T, env *testhelper.TestEnv, ev events.DomainEvent) {
 	t.Helper()
-	require.NoError(t, env.Bus.WithinTx(t.Context(), func(_ *ent.Client, pub events.Publisher) error {
-		return pub.Publish(t.Context(), ev)
+	require.NoError(t, env.Bus.WithinTx(t.Context(), func(tx *ent.Client) error {
+		return env.Bus.PublishIn(t.Context(), tx, ev)
 	}))
 }
 
@@ -56,8 +56,8 @@ func TestEmailSuppressionCommitsWithTheNotice(t *testing.T) {
 	env := testhelper.Setup(t)
 	const address = "twice@example.com"
 	boom := errors.New("boom")
-	err := env.Bus.WithinTx(t.Context(), func(_ *ent.Client, pub events.Publisher) error {
-		if err := pub.Publish(t.Context(), notice(systemevent.EmailComplained, "", address)); err != nil {
+	err := env.Bus.WithinTx(t.Context(), func(tx *ent.Client) error {
+		if err := env.Bus.PublishIn(t.Context(), tx, notice(systemevent.EmailComplained, "", address)); err != nil {
 			return err
 		}
 		return boom
@@ -109,8 +109,8 @@ func TestAnEventPublishedByAnEventJobIsCausedByTheHandledEvent(t *testing.T) {
 	})
 	// The handled event is published while handling another, the chain's root.
 	root := events.Handling(ctx, events.Envelope{ID: "01JROOT"})
-	err := bus.WithinTx(root, func(_ *ent.Client, pub events.Publisher) error {
-		return pub.Publish(root, &contactevents.ContactCreated{WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID, Email: "handled@example.com"})
+	err := bus.WithinTx(root, func(tx *ent.Client) error {
+		return bus.PublishIn(root, tx, &contactevents.ContactCreated{WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID, Email: "handled@example.com"})
 	})
 	require.NoError(t, err)
 	queued, err := testhelper.RiverClientOn(t, sqlDB).JobList(ctx, river.NewJobListParams().Kinds(chainArgs{}.Kind()))
@@ -124,8 +124,8 @@ func TestAnEventPublishedByAnEventJobIsCausedByTheHandledEvent(t *testing.T) {
 	require.NoError(t, err)
 	t.Cleanup(func() { _ = tx.Rollback() })
 	w := rivertest.NewWorker(t, riverdatabasesql.New(sqlDB), jobs.BaseConfig(), river.WorkFunc(func(ctx context.Context, _ *river.Job[chainArgs]) error {
-		return bus.WithinTx(ctx, func(_ *ent.Client, pub events.Publisher) error {
-			return pub.Publish(ctx, &contactevents.ContactCreated{WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID, Email: "caused@example.com"})
+		return bus.WithinTx(ctx, func(tx *ent.Client) error {
+			return bus.PublishIn(ctx, tx, &contactevents.ContactCreated{WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID, Email: "caused@example.com"})
 		})
 	}))
 
@@ -175,20 +175,6 @@ func TestPublicationRefusesAnInvalidFinancialJobInput(t *testing.T) {
 	assert.Empty(t, queued)
 }
 
-// collectedActions are the customer's actions of the collected events the envelopes carry.
-func collectedActions(t *testing.T, envelopes []events.Envelope) []string {
-	t.Helper()
-	out := make([]string, 0, len(envelopes))
-	for i := range envelopes {
-		ev, err := registry.Decode(envelopes[i])
-		require.NoError(t, err)
-		collected, ok := ev.(*events.CollectedEvent)
-		require.True(t, ok, "%s is not a collected event", envelopes[i].Name)
-		out = append(out, collected.Action)
-	}
-	return out
-}
-
 // Two order Events of one Order worked at the same moment leave it as working them one after the
 // other does, whichever runs first: the refund either finds the Order or is held until the Order
 // Completed applies it. One transaction at a time reads a Workspace's order Events. The Workspace,
@@ -203,7 +189,7 @@ func TestOrderJobsWorkedConcurrentlyLeaveTheOrderAsWorkedInTurn(t *testing.T) {
 		orderEvent(orders.ActionCompleted, map[string]any{"order_id": "C-1", "total": 100.0, "currency": "USD"}),
 		orderEvent(orders.ActionRefunded, map[string]any{"order_id": "C-1", "total": 10.0, "refund_id": "R-1"}),
 	} {
-		require.NoError(t, bus.WithinTx(ctx, func(_ *ent.Client, pub events.Publisher) error { return pub.Publish(ctx, ev) }))
+		require.NoError(t, bus.WithinTx(ctx, func(tx *ent.Client) error { return bus.PublishIn(ctx, tx, ev) }))
 	}
 	listed, err := inserter.JobList(ctx, river.NewJobListParams().Kinds(jobs.OrderEventArgs{}.Kind()))
 	require.NoError(t, err)
@@ -213,7 +199,8 @@ func TestOrderJobsWorkedConcurrentlyLeaveTheOrderAsWorkedInTurn(t *testing.T) {
 		return args.Action
 	})
 	require.ElementsMatch(t, []string{orders.ActionCompleted, orders.ActionRefunded}, listedActions)
-	worker := jobs.NewOrderEventWorker(client, testhelper.Module[*orderrecording.UseCase](env))
+	// By hand: PerformEnqueuedJobs works one job at a time, and these two have to meet.
+	worker := jobs.NewOrderEventWorker(client, testhelper.Module[*orderrecording.UseCase](env), env.Bus)
 
 	// Each job is worked in a transaction of its own, opened before either starts.
 	txs := make([]*sql.Tx, len(listed.Jobs))

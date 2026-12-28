@@ -58,7 +58,7 @@ func TestARejectedOutcomePublicationRollsBackTheSkippedSend(t *testing.T) {
 	reject := true
 	env.Bus.UseSubscribers(events.Subscriber{
 		Wants: func(env events.Envelope, _ events.DomainEvent) bool { return env.Name == systemevent.MessageSkipped },
-		Handle: func(context.Context, *ent.Scoped, events.Publisher, events.Envelope, events.DomainEvent) error {
+		Handle: func(context.Context, *ent.Scoped, events.Envelope, events.DomainEvent) error {
 			if reject {
 				return rejection
 			}

@@ -16,7 +16,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/orderrecording"
@@ -240,8 +239,8 @@ func TestAClickStoredAfterTheOrderCreditsNothingThoughDatedBeforeIt(t *testing.T
 	ev := completed("C-1", fixtures.ContactClickerNoneID, time.Now().Add(time.Hour))
 	record(t, env, ev)
 
-	require.NoError(t, env.Bus.WithinTx(t.Context(), func(_ *ent.Client, pub events.Publisher) error {
-		return pub.Publish(t.Context(), &sendingevents.MessageClick{
+	require.NoError(t, env.Bus.WithinTx(t.Context(), func(tx *ent.Client) error {
+		return env.Bus.PublishIn(t.Context(), tx, &sendingevents.MessageClick{
 			Channel: channels.Email, WorkspaceID: fixtures.EmporiumID, BroadcastID: fixtures.BroadcastEmporiumID,
 			ContactID: fixtures.ContactClickerNoneID, Email: fixtures.ContactClickerNoneEmail, URL: "https://shop.test/",
 			OutboundMessageID: fixtures.OutboundEmporiumClickerNoneID,

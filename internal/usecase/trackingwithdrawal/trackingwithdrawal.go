@@ -73,7 +73,7 @@ func (u *UseCase) Withdraw(ctx context.Context, s *ent.Scoped, r Refusal) error 
 	var got reachbackunchecked.Progress
 	for {
 		after := got.Last
-		err := u.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+		err := u.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
 			var err error
 			got, err = u.reachBack.Withdraw(ctx, ts, which, after)
 			return err
@@ -114,7 +114,7 @@ type Progress struct {
 func (u *UseCase) WithdrawUngranted(ctx context.Context, s *ent.Scoped, in Ungranted) (Progress, error) {
 	out := Progress{Last: in.After, More: true}
 	for range in.Batches {
-		err := u.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+		err := u.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
 			taken, err := u.withdrawals.WithdrawUngrantedIn(ctx, ts, outboundmessagesunchecked.UngrantedPage{Before: in.Before, After: out.Last, Limit: in.Limit})
 			if err != nil {
 				return err

@@ -51,7 +51,7 @@ func (u *UseCase) Record(ctx context.Context, env events.Envelope) error {
 	if f == nil {
 		return fmt.Errorf("instance activity: %q is no fact of it", env.Name)
 	}
-	return u.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
+	return u.bus.WithinTx(ctx, func(tx *ent.Client) error {
 		// The selection is held to the end of the transaction, so a change of it waits for the Event.
 		destination, err := u.instance.HoldActivityDestinationIn(ctx, tx)
 		if err != nil || destination == nil {

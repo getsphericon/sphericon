@@ -34,26 +34,23 @@ type ExecuteHTTPInput struct {
 }
 
 // ExecuteHTTP makes one attempt at the call of an HTTP Step and tells its job what next
-// (jobrun.Outcome): zero for completed or stale work. A final failure is recorded on the
-// Enrollment before it returns a Cancel or the Err of the last attempt. An error is a failure of ours
-// around the call, which spends an attempt; when no attempt follows it, it ends the Enrollment too
+// (jobrun.Outcome): zero for completed or stale work. A final failure of the call is recorded on the
+// Enrollment before it returns a Cancel or the Err of the last attempt. A failure of ours around the
+// call spends an attempt; when no attempt follows it, it ends the Enrollment too
 // (StepExecution.giveUp). The call runs under the Enrollment's exit fence; an accepted request whose
 // advancement fails can be repeated, so external delivery is not exactly-once.
-func (m *HTTPStepExecution) ExecuteHTTP(ctx context.Context, s *ent.Scoped, in ExecuteHTTPInput) (jobrun.Outcome, error) {
+func (m *HTTPStepExecution) ExecuteHTTP(ctx context.Context, s *ent.Scoped, in ExecuteHTTPInput) jobrun.Outcome {
 	out, err := m.attempt(ctx, s, in)
 	if err == nil {
-		return out, nil
+		return out
 	}
-	out = m.steps.out.AfterFailure(ctx, outboundmessages.FailedAttempt{Err: err, Attempt: in.Attempt, OutcomeOf: outboundmessages.FailureOutcome, GiveUp: func(ctx context.Context) error {
+	return m.steps.out.AfterFailure(ctx, outboundmessages.FailedAttempt{Err: err, Attempt: in.Attempt, OutcomeOf: outboundmessages.FailureOutcome, GiveUp: func(ctx context.Context) error {
 		return m.steps.giveUp(ctx, s, runPosition{runID: in.RunID, step: in.StepID}, outboundmessages.Result{})
 	}})
-	if out.Wait > 0 || out.Yield {
-		return out, nil
-	}
-	return jobrun.Outcome{}, out.Err
 }
 
-// attempt is the attempt of ExecuteHTTP.
+// attempt is the attempt of ExecuteHTTP: the error is a failure of ours around the call, which
+// ExecuteHTTP turns into the Outcome.
 func (m *HTTPStepExecution) attempt(ctx context.Context, s *ent.Scoped, in ExecuteHTTPInput) (jobrun.Outcome, error) {
 	step, attempt := in.StepID, in.Attempt
 	ctx, run, version, err := m.steps.standing(ctx, s, in.RunID, step)
@@ -106,6 +103,9 @@ func (m *HTTPStepExecution) attempt(ctx context.Context, s *ent.Scoped, in Execu
 	if sendErr == nil {
 		// The response is kept on the Step's record for the Steps after it (ADR 0161).
 		return jobrun.Outcome{}, m.steps.advance(ctx, s, run.ID, place{index: version.index, step: step}, stepMove{response: keptAnswer(answer)})
+	}
+	if interrupted, cause := jobrun.Interrupted(ctx, sendErr); interrupted {
+		return jobrun.Outcome{}, cause
 	}
 	decision := httpcall.OneOff.Decide(sendErr, attempt, m.steps.now())
 	if decision.Outcome != httpcall.GiveUp {

@@ -3,7 +3,7 @@ package jobs
 import (
 	"context"
 
-	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/trackingattempts"
 	"github.com/getsphericon/sphericon/internal/kernel/drain"
 )
 
@@ -15,5 +15,5 @@ func (PruneTrackingAttemptsArgs) Kind() string { return "tracking_attempts_prune
 
 // run deletes the diagnostic payloads past their own window, by the Instance clock.
 func (PruneTrackingAttemptsArgs) run(ctx context.Context, d Deps) error {
-	return events.PruneAttempts(ctx, d.Unscoped, d.Clock(), drain.Size)
+	return trackingattempts.Prune(ctx, d.Unscoped, d.Clock(), drain.Size)
 }

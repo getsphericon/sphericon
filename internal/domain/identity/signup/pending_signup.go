@@ -9,7 +9,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/sessions"
 	"github.com/getsphericon/sphericon/internal/domain/identity/stateless/consentanswers"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/vocabulary/consentdecision"
 	"github.com/getsphericon/sphericon/internal/vocabulary/signinreason"
 )
@@ -55,7 +54,7 @@ func (m *PendingSignup) CompletePendingSignup(ctx context.Context, reference str
 	}
 	in := users.CompletePendingSignupInput{ID: id, Consents: consents, SurveyDue: m.enrollment.surveyDue()}
 	var taken *ent.PendingSignup
-	completed, _, err := m.enrollment.verified(ctx, func(tx *ent.Client, _ events.Publisher) (*ent.User, *Joined, error) {
+	completed, _, err := m.enrollment.verified(ctx, func(tx *ent.Client) (*ent.User, *Joined, error) {
 		// The decision, the switch included, is taken again in the transaction that creates the
 		// User: a sign-up closed while the person answered the items is respected (ADR 0237).
 		done, err := m.invited.CompletePendingSignupIn(ctx, tx, in)

@@ -57,7 +57,9 @@ func (e *riverEnv) broadcastRecipients(t *testing.T, id int64) []*ent.BroadcastR
 func (e *riverEnv) planBroadcast(t *testing.T, id int64) {
 	t.Helper()
 	w := jobs.NewSendBroadcastWorker(e.Unscoped, deliveryOf(e.TestEnv, newMod(e.TestEnv, resolvingTo(e.sender.sender))))
-	require.NoError(t, w.Work(e.workCtx(), job(broadcasts.SendArgs{BroadcastID: id})))
+	row := e.Unscoped.Broadcast.GetX(t.Context(), id)
+	plan := job(broadcasts.SendArgs{WorkspaceID: row.WorkspaceID, BroadcastID: id})
+	require.NoError(t, w.Work(e.workCtx(), plan))
 }
 
 // A plan through a limited route queues the account's window, every job due at once: the Provider

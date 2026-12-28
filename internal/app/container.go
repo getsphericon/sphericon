@@ -142,6 +142,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/throttle"
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
 	"github.com/getsphericon/sphericon/internal/jobs"
+	"github.com/getsphericon/sphericon/internal/jobs/jobextension"
 	"github.com/getsphericon/sphericon/internal/kernel/addresscheck"
 	"github.com/getsphericon/sphericon/internal/kernel/authtoken"
 	"github.com/getsphericon/sphericon/internal/kernel/buildinfo"
@@ -326,6 +327,17 @@ func (p *riverPool) Shutdown() {
 	cleanup.Close(p, "the job queue pool")
 }
 
+// JobRegistrations is every job the Instance works: the core's, the Instance's ticks and the
+// Edition's.
+type JobRegistrations []jobextension.Registration
+
+// addedJobs are the jobs the runner is handed beside the core's.
+func addedJobs(i do.Injector) []jobextension.Registration {
+	return slices.Concat(
+		jobs.InstanceRegistrations(do.MustInvoke[*instancestates.Releases](i), do.MustInvoke[*instancestates.Telemetry](i)),
+		do.MustInvoke[EditionParts](i).Jobs)
+}
+
 // jobsClient is the river client that works the jobs; work is queued through the insert-only client.
 type jobsClient struct {
 	*jobs.Client
@@ -499,11 +511,11 @@ var infraPackage = do.Package(
 		confs := confirmations.New(bus, unsubs, clock)
 		stops := channelstop.New(bus, confs, unsubs, do.MustInvoke[*topics.Module](i), clock)
 		bus.UseSubscribers(stops.Subscribers()...)
-		bus.UseSubscribers(suppressions.Subscribers()...)
+		bus.UseSubscribers(suppressions.Subscribers(bus)...)
 		spaces := workspaces.New(do.MustInvoke[*ent.Client](i), bus, clock)
 		bus.UseSubscribers(setupchecklist.Subscribers(spaces)...)
 		bus.UseSubscribers(broadcasts.ContentHoldSubscriber())
-		bus.UseSubscribers(automations.ScopedEmailExitSubscriber())
+		bus.UseSubscribers(automations.ScopedEmailExitSubscriber(bus))
 		bus.UseSubscribers(broadcasts.RefusedTemplateSubscriber(), automations.RefusedTemplateSubscriber())
 		bus.UseSubscribers(onsiteforms.ConfirmationReportSubscriber(bus))
 		// The consumers of the domain events: a publish inserts a job for each that wants it.
@@ -555,11 +567,12 @@ var infraPackage = do.Package(
 		}
 		return &instanceGauges{gauges{release, license}}, nil
 	}),
-	do.Lazy(func(i do.Injector) (*jobsClient, error) {
+	// What the workers drive, and every job they work (jobs.Registrations), which the job client
+	// and the test harness both read.
+	do.Lazy(func(i do.Injector) (jobs.Deps, error) {
 		cfg := do.MustInvoke[*config.Config](i)
 		audit := do.MustInvoke[*auditlog.Log](i)
-		pool := do.MustInvoke[*riverPool](i)
-		jc, err := jobs.NewClient(riverdatabasesql.NewWithPgxListener(pool.DB, pool.listener), jobs.Deps{
+		return jobs.Deps{
 			Ent:                   do.MustInvoke[*ent.Client](i),
 			Unscoped:              do.MustInvoke[*ent.Unscoped](i),
 			Broadcasts:            do.MustInvoke[*broadcasts.Module](i),
@@ -567,7 +580,6 @@ var infraPackage = do.Package(
 			ConfirmationRequests:  do.MustInvoke[*confirmationrequests.Module](i),
 			PreferenceRequests:    do.MustInvoke[*preferencerequests.Module](i),
 			Images:                do.MustInvoke[*images.Module](i),
-			SystemSender:          do.MustInvoke[SystemSender](i).EmailSender,
 			Notices:               do.MustInvoke[*noticedelivery.Module](i),
 			Staff:                 do.MustInvoke[*staffmembers.Module](i),
 			Callbacks:             do.MustInvoke[*callbackinterpretation.Module](i),
@@ -617,7 +629,14 @@ var infraPackage = do.Package(
 			Clock:                 do.MustInvoke[Clock](i),
 			Retention:             jobs.Retention{UnverifiedUsers: cfg.UnverifiedUserRetention, CapturedMessages: cfg.TestInboxRetention},
 			Webhooks:              func(next events.WebhookDispatcher) events.WebhookDispatcher { return auditlog.Forwarder(next, audit) },
-		}, jobs.InstanceExtension(do.MustInvoke[*instancestates.Releases](i), do.MustInvoke[*instancestates.Telemetry](i)), do.MustInvoke[EditionParts](i).Jobs)
+		}, nil
+	}),
+	do.Lazy(func(i do.Injector) (JobRegistrations, error) {
+		return jobs.Registrations(do.MustInvoke[jobs.Deps](i), addedJobs(i)...), nil
+	}),
+	do.Lazy(func(i do.Injector) (*jobsClient, error) {
+		pool := do.MustInvoke[*riverPool](i)
+		jc, err := jobs.NewClient(riverdatabasesql.NewWithPgxListener(pool.DB, pool.listener), do.MustInvoke[jobs.Deps](i), addedJobs(i)...)
 		if err != nil {
 			return nil, err
 		}
@@ -800,14 +819,15 @@ var identityPackage = do.Package(
 			do.MustInvoke[*joinlinks.Module](i), do.MustInvoke[*signupitems.Module](i)), nil
 	}),
 	// Notice delivery (ADR 0105, a domain module of identity): what sphericon tells a User, a Member
-	// or a Workspace's Owners on its own behalf when a domain event calls for it, sent through the
-	// System sender by the Notices' event consumer.
+	// or a Workspace's Owners on its own behalf when a domain event calls for it, and its send through
+	// the System sender. It lies below the Contacts, which answer whether one it names is still there.
 	do.Lazy(func(i do.Injector) (*noticedelivery.AccountNotices, error) {
 		return noticedelivery.NewAccountNotices(do.MustInvoke[*ent.Client](i), do.MustInvoke[*users.Links](i), do.MustInvoke[*signinprovider.Providers](i), do.MustInvoke[*config.Config](i).AppURL), nil
 	}),
 	do.Lazy(func(i do.Injector) (*noticedelivery.Module, error) {
 		cfg := do.MustInvoke[*config.Config](i)
 		return noticedelivery.New(noticedelivery.Deps{
+			Sender: do.MustInvoke[SystemSender](i).EmailSender, Contacts: noticeContacts{do.MustInvoke[*contacts.Module](i)}, Now: do.MustInvoke[Clock](i),
 			Client: do.MustInvoke[*ent.Client](i), Accounts: do.MustInvoke[*noticedelivery.AccountNotices](i),
 			Factors: do.MustInvoke[*secondfactors.Module](i), Tokens: do.MustInvoke[*apitokens.Module](i),
 			Workspaces: do.MustInvoke[*workspaces.Module](i), Owners: do.MustInvoke[*memberships.Module](i),

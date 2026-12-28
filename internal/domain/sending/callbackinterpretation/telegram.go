@@ -107,7 +107,7 @@ func (telegram) stop(ctx context.Context, tx Tx, m inboundfacts.InboundMessage, 
 		e.BroadcastID, e.AutomationID = lo.FromPtr(msg.BroadcastID), lo.FromPtr(msg.AutomationID)
 		e.TopicID = lo.FromPtr(outboundmessages.SourceTopicID(msg))
 	}
-	return tx.Pub.Publish(ctx, e)
+	return tx.publish(ctx, e)
 }
 
 // ReachabilityChange reads Telegram saying the person blocked the bot (their Channel-wide
@@ -123,7 +123,7 @@ func (t telegram) ReachabilityChange(ctx context.Context, tx Tx, c inboundfacts.
 		if err != nil {
 			return err
 		}
-		return tx.Pub.Publish(ctx, &sendingevents.TelegramStopObserved{
+		return tx.publish(ctx, &sendingevents.TelegramStopObserved{
 			WorkspaceID: tx.Scoped.WorkspaceID(),
 			Destination: c.Destination, IntegrationID: tx.Integration.ID, Sequence: seq, Via: events.UnsubscribedByBlock,
 			ObservedAt: occurred(tx, c.OccurredAt), DedupID: tx.DedupKey(c.ID),
@@ -184,7 +184,7 @@ func (telegram) resume(ctx context.Context, tx Tx, r resumption) error {
 	if err != nil {
 		return err
 	}
-	return tx.Pub.Publish(ctx, &sendingevents.TelegramResumeObserved{
+	return tx.publish(ctx, &sendingevents.TelegramResumeObserved{
 		WorkspaceID: tx.Scoped.WorkspaceID(), Destination: r.destination, IntegrationID: tx.Integration.ID,
 		Sequence: seq, By: r.by, DedupID: tx.DedupKey(r.id), ObservedAt: occurred(tx, r.at),
 	})

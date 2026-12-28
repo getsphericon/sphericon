@@ -34,7 +34,7 @@ func (a *Joining) JoinByLink(ctx context.Context, token string, u *ent.User) (*e
 // JoinByLinkID is JoinByLink for the Join link with id, found already, in a transaction of its own.
 func (a *Joining) JoinByLinkID(ctx context.Context, u *ent.User, linkID int64) (*ent.Workspace, error) {
 	var ws *ent.Workspace
-	err := a.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
+	err := a.bus.WithinTx(ctx, func(tx *ent.Client) error {
 		var err error
 		ws, err = a.JoinByLinkIn(ctx, tx, u, linkID)
 		return err

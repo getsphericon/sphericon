@@ -22,7 +22,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/dnstest"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/db"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -300,7 +299,7 @@ func holdActivityWorkspace(t *testing.T, env *testhelper.TestEnv) func() {
 	resume := make(chan struct{})
 	go func() {
 		ctx := context.WithoutCancel(t.Context())
-		done <- env.Bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
+		done <- env.Bus.WithinTx(ctx, func(tx *ent.Client) error {
 			_, err := tx.Workspace.Query().Where(workspace.ID(fixtures.InitechID)).ForUpdate().OnlyID(ctx)
 			locked <- err
 			<-resume

@@ -207,7 +207,7 @@ func TestAnOptOutOfEverythingCommittingWithTheChangeOfAddressIsNotMissedByTheCar
 	unsubs := testhelper.Module[*unsubscribes.Module](env)
 	revision := testhelper.ContactRevisionIn(t.Context(), t, s, id)
 
-	release := env.HoldOpen(t, s, func(ts *ent.Scoped, _ events.Publisher) error {
+	release := env.HoldOpen(t, s, func(ts *ent.Scoped) error {
 		// test writes: the opt-out committing at the same moment is the race under test
 		_, err := unsubs.Add(t.Context(), ts, unsubscribes.OptOut{
 			Channel: channels.Email, Destination: to, Source: sendingsource.Everything(), Via: unsubscribevia.Link, At: consentorder.At(time.Now()),

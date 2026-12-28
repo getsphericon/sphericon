@@ -724,13 +724,15 @@ const ActionsKind = "rule_run_actions"
 
 func (ActionsArgs) Kind() string { return ActionsKind }
 
-// EvaluateOccurrence reloads an Event and checks that it can still fire Rules. The
-// recorded time in the original envelope decides whether a Rule was already active.
-func (m *Module) EvaluateOccurrence(ctx context.Context, s *ent.Scoped, occurrence Event) error {
+// EvaluateOccurrence reloads the Event of the row rowID, in the Workspace s is scoped to, and checks
+// that it can still fire Rules; a row that is gone, or that names no Contact any more (an Erasure, a
+// withdrawal of tracking), fires none. recordedAt, which the row does not hold, decides whether a
+// Rule was already active.
+func (m *Module) EvaluateOccurrence(ctx context.Context, s *ent.Scoped, rowID int64, recordedAt time.Time) error {
 	row, err := s.Event().Query().Where(
-		event.SourceID(occurrence.SourceID),
-		event.Action(occurrence.Action),
-		event.ContactID(occurrence.ContactID),
+		event.ID(rowID),
+		event.ContactIDNotNil(),
+		event.SourceIDNotNil(),
 		event.LinkedOnRecording(true),
 		event.RuleCaused(false),
 		event.SendLocked(false),
@@ -743,12 +745,12 @@ func (m *Module) EvaluateOccurrence(ctx context.Context, s *ent.Scoped, occurren
 		return err
 	}
 	if !PermitsOccurrence(row.Action, row.Properties) ||
-		(systemevent.IsInstanceActivity(row.Action) && !strings.HasPrefix(occurrence.SourceID, events.InstanceSourceIDPrefix(s.WorkspaceID()))) {
+		(systemevent.IsInstanceActivity(row.Action) && !strings.HasPrefix(*row.SourceID, events.InstanceSourceIDPrefix(s.WorkspaceID()))) {
 		return nil
 	}
 	_, err = m.Evaluate(ctx, s, Event{
-		RowID: row.ID, ContactID: occurrence.ContactID, Action: row.Action,
-		SourceID: occurrence.SourceID, RecordedAt: occurrence.RecordedAt, Properties: row.Properties,
+		RowID: row.ID, ContactID: *row.ContactID, Action: row.Action,
+		SourceID: *row.SourceID, RecordedAt: recordedAt, Properties: row.Properties,
 	})
 	return err
 }
@@ -840,7 +842,7 @@ func (m *Module) holds(ctx context.Context, s *ent.Scoped, cond conditiontree.Ru
 // either committed before the check or waits for the Firing (ADR 0098, ADR 0099).
 func (m *Module) fire(ctx context.Context, s *ent.Scoped, v *ent.RuleVersion, ev Event) (int64, error) {
 	var fired int64
-	err := m.bus.WithinScopedEnqueueTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher, q events.Enqueuer) error {
+	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
 		live, still, err := shareFiring(ctx, ts, v, ev)
 		if err != nil || !still {
 			return err
@@ -849,7 +851,7 @@ func (m *Module) fire(ctx context.Context, s *ent.Scoped, v *ent.RuleVersion, ev
 		if err != nil || !inserted {
 			return err
 		}
-		if err := q.Enqueue(ctx, ActionsArgs{WorkspaceID: ts.WorkspaceID(), FiringID: id}, nil); err != nil {
+		if err := m.bus.EnqueueIn(ctx, ts, ActionsArgs{WorkspaceID: ts.WorkspaceID(), FiringID: id}, nil); err != nil {
 			return err
 		}
 		fired = id
@@ -1047,7 +1049,7 @@ type firingAction struct {
 func (m *Module) record(ctx context.Context, s *ent.Scoped, action firingAction, res ruleaction.Result, deferred river.JobArgs) ([]ruleaction.Result, error) {
 	firingID, index, actionCount := action.firingID, action.index, action.count
 	var results []ruleaction.Result
-	err := m.bus.WithinScopedEnqueueTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher, q events.Enqueuer) error {
+	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
 		f, err := ts.RuleFiring().Query().Where(rulefiring.ID(firingID)).ForUpdate().Only(ctx)
 		if err != nil {
 			return err
@@ -1057,7 +1059,7 @@ func (m *Module) record(ctx context.Context, s *ent.Scoped, action firingAction,
 		case index == len(results):
 			results = append(results, res)
 			if deferred != nil {
-				if err := q.Enqueue(ctx, deferred, nil); err != nil {
+				if err := m.bus.EnqueueIn(ctx, ts, deferred, nil); err != nil {
 					return err
 				}
 			}

@@ -14,7 +14,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/tag"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/tags"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds/contactbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
@@ -39,7 +38,7 @@ var ErrTagChangeActive = validation.Conflict("contacts: a bulk change of the tag
 // and returns how many they are. With none nothing is queued and no Tag is created.
 func (m *Module) TagMatching(ctx context.Context, s *ent.Scoped, f Filter, name string) (int, error) {
 	reached := 0
-	err := m.bus.WithinWorkspaceLockEnqueueTx(ctx, s, func(locked *ent.WorkspaceLocked, _ events.Publisher, queue events.Enqueuer) error {
+	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(locked *ent.WorkspaceLocked) error {
 		ts := locked.Scope()
 		ids, err := matchingIDs(ctx, ts, f.Where())
 		if err != nil || len(ids) == 0 {
@@ -50,11 +49,11 @@ func (m *Module) TagMatching(ctx context.Context, s *ent.Scoped, f Filter, name 
 			return err
 		}
 		change := TagBatchArgs{WorkspaceID: ts.WorkspaceID(), TagID: t.ID}
-		if err := refuseActiveTagChange(ctx, queue, change); err != nil {
+		if err := m.refuseActiveTagChange(ctx, ts, change); err != nil {
 			return err
 		}
 		reached = len(ids)
-		return queueTagBatches(ctx, queue, change, ids)
+		return m.queueTagBatches(ctx, ts, change, ids)
 	})
 	return reached, err
 }
@@ -63,7 +62,7 @@ func (m *Module) TagMatching(ctx context.Context, s *ent.Scoped, f Filter, name 
 // and returns how many they are. It reads who has the Tag only once no batch is left to give it to more.
 func (m *Module) UntagMatching(ctx context.Context, s *ent.Scoped, f Filter, name string) (int, error) {
 	reached := 0
-	err := m.bus.WithinWorkspaceLockEnqueueTx(ctx, s, func(locked *ent.WorkspaceLocked, _ events.Publisher, queue events.Enqueuer) error {
+	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(locked *ent.WorkspaceLocked) error {
 		ts := locked.Scope()
 		t, err := ts.Tag().Query().Where(tags.Named(name)).Only(ctx)
 		if ent.IsNotFound(err) {
@@ -73,7 +72,7 @@ func (m *Module) UntagMatching(ctx context.Context, s *ent.Scoped, f Filter, nam
 			return err
 		}
 		change := TagBatchArgs{WorkspaceID: ts.WorkspaceID(), TagID: t.ID, Remove: true}
-		if err := refuseActiveTagChange(ctx, queue, change); err != nil {
+		if err := m.refuseActiveTagChange(ctx, ts, change); err != nil {
 			return err
 		}
 		ids, err := matchingIDs(ctx, ts, append(f.Where(), contact.HasTagsWith(tag.ID(t.ID))))
@@ -81,7 +80,7 @@ func (m *Module) UntagMatching(ctx context.Context, s *ent.Scoped, f Filter, nam
 			return err
 		}
 		reached = len(ids)
-		return queueTagBatches(ctx, queue, change, ids)
+		return m.queueTagBatches(ctx, ts, change, ids)
 	})
 	return reached, err
 }
@@ -93,8 +92,8 @@ func matchingIDs(ctx context.Context, ts *ent.Scoped, where []predicate.Contact)
 
 // refuseActiveTagChange is ErrTagChangeActive while batches of the Tag of change are unfinished. The
 // Workspace lock orders two starts for one Tag, so the second sees the batches of the first.
-func refuseActiveTagChange(ctx context.Context, queue events.Enqueuer, change TagBatchArgs) error {
-	active, err := queue.Unfinished(ctx, change.Kind(), map[string]any{jobkind.WorkspaceArg: change.WorkspaceID, tagBatchTagArg: change.TagID})
+func (m *Module) refuseActiveTagChange(ctx context.Context, s *ent.Scoped, change TagBatchArgs) error {
+	active, err := m.bus.UnfinishedIn(ctx, s, change.Kind(), map[string]any{jobkind.WorkspaceArg: change.WorkspaceID, tagBatchTagArg: change.TagID})
 	if err != nil {
 		return err
 	}
@@ -105,13 +104,13 @@ func refuseActiveTagChange(ctx context.Context, queue events.Enqueuer, change Ta
 }
 
 // queueTagBatches queues change for the Contacts of ids, a bounded batch a job (ADR 0144).
-func queueTagBatches(ctx context.Context, queue events.Enqueuer, change TagBatchArgs, ids []int64) error {
+func (m *Module) queueTagBatches(ctx context.Context, s *ent.Scoped, change TagBatchArgs, ids []int64) error {
 	var batches []river.JobArgs
 	for batch := range slices.Chunk(ids, contactbounds.SelectionMaxItems) {
 		change.ContactIDs = batch
 		batches = append(batches, change)
 	}
-	return queue.EnqueueMany(ctx, batches)
+	return m.bus.EnqueueManyIn(ctx, s, batches)
 }
 
 // tagBatchTagArg is the args field that names a batch's Tag.

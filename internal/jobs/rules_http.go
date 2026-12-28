@@ -28,14 +28,6 @@ func NewRunRuleHTTPWorker(unscoped *ent.Unscoped, mod *rules.HTTPExecution, jitt
 }
 
 func (w *RunRuleHTTPWorker) Work(ctx context.Context, job *river.Job[rules.HTTPArgs]) error {
-	// Job entry point (ADR 0017): the scope is built from the Workspace of the loaded Firing.
-	s, err := firingScope(ctx, w.ent, job.Args.FiringID)
-	if err != nil || s == nil {
-		return err
-	}
-	decision, err := w.mod.ExecuteHTTP(ctx, s, rules.ExecuteHTTPInput{FiringID: job.Args.FiringID, Index: job.Args.Index, Attempt: attemptOf(job.JobRow)})
-	if err != nil {
-		return err
-	}
-	return riverResult(decision)
+	s := w.ent.Scoped(job.Args.WorkspaceID)
+	return riverResult(w.mod.ExecuteHTTP(ctx, s, rules.ExecuteHTTPInput{FiringID: job.Args.FiringID, Index: job.Args.Index, Attempt: attemptOf(job.JobRow)}))
 }

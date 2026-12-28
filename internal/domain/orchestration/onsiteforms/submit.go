@@ -88,7 +88,7 @@ func (m *Submissions) Accept(ctx context.Context, s *ent.Scoped, in Submission) 
 	// The proof comes first: it is refused, while a caught submit is answered as anyone's (ADR 0315).
 	caught := botcheck.Caught(in.Honeypot, m.now().Sub(issued))
 	filling := submittedFilling{module: m, input: in, admission: m.contacts.EmailAdmission(ctx, in.Email)}
-	return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
+	return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked) error {
 		now := m.now()
 		form, version, err := submissionVersion(ctx, l.Scope(), in.ID, in.Version, now)
 		if err != nil {

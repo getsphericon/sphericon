@@ -64,9 +64,8 @@ func TestHTTPExecutionOnTheLastStepCompletesTheEnrollment(t *testing.T) {
 	runID := int64(fixtures.AutomationRunHTTPPendingID)
 	s := env.DB.Scoped(fixtures.AcmeID)
 
-	decision, err := httpExecution(env, env.Cipher, executionNow, httpResponse{status: http.StatusOK}).ExecuteHTTP(t.Context(), s, automations.ExecuteHTTPInput{RunID: runID, StepID: env.StepIDAt(t, runID, 0), Attempt: executionAttempt()})
+	decision := httpExecution(env, env.Cipher, executionNow, httpResponse{status: http.StatusOK}).ExecuteHTTP(t.Context(), s, automations.ExecuteHTTPInput{RunID: runID, StepID: env.StepIDAt(t, runID, 0), Attempt: executionAttempt()})
 
-	require.NoError(t, err)
 	assert.Equal(t, jobrun.Outcome{}, decision)
 	run, err := s.AutomationRun().Get(t.Context(), runID)
 	require.NoError(t, err)
@@ -82,9 +81,8 @@ func TestHTTPExecutionKeepsTemporaryFailuresActiveUntilRecovery(t *testing.T) {
 	runID := int64(fixtures.AutomationRunHTTPPendingID)
 	s := env.DB.Scoped(fixtures.AcmeID)
 
-	decision, err := httpExecution(env, env.Cipher, executionNow, httpResponse{status: http.StatusServiceUnavailable}).ExecuteHTTP(t.Context(), s, automations.ExecuteHTTPInput{RunID: runID, StepID: env.StepIDAt(t, runID, 0), Attempt: executionAttempt()})
+	decision := httpExecution(env, env.Cipher, executionNow, httpResponse{status: http.StatusServiceUnavailable}).ExecuteHTTP(t.Context(), s, automations.ExecuteHTTPInput{RunID: runID, StepID: env.StepIDAt(t, runID, 0), Attempt: executionAttempt()})
 
-	require.NoError(t, err)
 	require.ErrorContains(t, decision.Err, "status 503")
 	require.NoError(t, decision.Cancel)
 	assert.Zero(t, decision.Wait)
@@ -98,8 +96,7 @@ func TestHTTPExecutionKeepsTemporaryFailuresActiveUntilRecovery(t *testing.T) {
 
 	attempt := executionAttempt()
 	attempt.Number = 2
-	decision, err = httpExecution(env, env.Cipher, executionNow, httpResponse{status: http.StatusOK}).ExecuteHTTP(t.Context(), s, automations.ExecuteHTTPInput{RunID: runID, StepID: env.StepIDAt(t, runID, 0), Attempt: attempt})
-	require.NoError(t, err)
+	decision = httpExecution(env, env.Cipher, executionNow, httpResponse{status: http.StatusOK}).ExecuteHTTP(t.Context(), s, automations.ExecuteHTTPInput{RunID: runID, StepID: env.StepIDAt(t, runID, 0), Attempt: attempt})
 	assert.Equal(t, jobrun.Outcome{}, decision)
 	run, err = s.AutomationRun().Get(t.Context(), runID)
 	require.NoError(t, err)
@@ -113,9 +110,8 @@ func TestHTTPExecutionRecordsPermanentRefusalsAndCancels(t *testing.T) {
 	runID := int64(fixtures.AutomationRunHTTPPendingID)
 	s := env.DB.Scoped(fixtures.AcmeID)
 
-	decision, err := httpExecution(env, env.Cipher, executionNow, httpResponse{status: http.StatusNotFound, body: "gone"}).ExecuteHTTP(t.Context(), s, automations.ExecuteHTTPInput{RunID: runID, StepID: env.StepIDAt(t, runID, 0), Attempt: executionAttempt()})
+	decision := httpExecution(env, env.Cipher, executionNow, httpResponse{status: http.StatusNotFound, body: "gone"}).ExecuteHTTP(t.Context(), s, automations.ExecuteHTTPInput{RunID: runID, StepID: env.StepIDAt(t, runID, 0), Attempt: executionAttempt()})
 
-	require.NoError(t, err)
 	require.ErrorContains(t, decision.Cancel, "status 404")
 	require.NoError(t, decision.Err)
 	assert.Zero(t, decision.Wait)
@@ -152,9 +148,8 @@ func TestHTTPExecutionKeepsTheEnrollmentsPinnedVersionAfterPublish(t *testing.T)
 	_, err = a.Publish(t.Context(), s, fixtures.AutomationHTTPExecutionID, testhelper.AutomationRevisionIn(t.Context(), t, s, fixtures.AutomationHTTPExecutionID))
 	require.NoError(t, err)
 
-	decision, err := httpExecution(env, env.Cipher, executionNow, httpResponse{status: http.StatusOK}).ExecuteHTTP(t.Context(), s, automations.ExecuteHTTPInput{RunID: runID, StepID: env.StepIDAt(t, runID, 0), Attempt: executionAttempt()})
+	decision := httpExecution(env, env.Cipher, executionNow, httpResponse{status: http.StatusOK}).ExecuteHTTP(t.Context(), s, automations.ExecuteHTTPInput{RunID: runID, StepID: env.StepIDAt(t, runID, 0), Attempt: executionAttempt()})
 
-	require.NoError(t, err)
 	assert.Equal(t, jobrun.Outcome{}, decision)
 	run, err := s.AutomationRun().Get(t.Context(), runID)
 	require.NoError(t, err)
@@ -170,10 +165,10 @@ func TestHTTPExecutionCannotAdvanceWithoutItsNextQueuedStep(t *testing.T) {
 	s := env.DB.Scoped(fixtures.AcmeID)
 	env.Bus.UseJobs(nil)
 
-	decision, err := httpExecution(env, env.Cipher, executionNow, httpResponse{status: http.StatusOK}).ExecuteHTTP(t.Context(), s, automations.ExecuteHTTPInput{RunID: runID, StepID: env.StepIDAt(t, runID, 0), Attempt: executionAttempt()})
+	decision := httpExecution(env, env.Cipher, executionNow, httpResponse{status: http.StatusOK}).ExecuteHTTP(t.Context(), s, automations.ExecuteHTTPInput{RunID: runID, StepID: env.StepIDAt(t, runID, 0), Attempt: executionAttempt()})
 
-	require.ErrorIs(t, err, events.ErrNoJobQueue)
-	assert.Equal(t, jobrun.Outcome{}, decision)
+	require.ErrorIs(t, decision.Err, events.ErrNoJobQueue)
+	assert.Zero(t, decision.Wait)
 	run, err := s.AutomationRun().Get(t.Context(), runID)
 	require.NoError(t, err)
 	assert.Equal(t, runstate.ProgressStateActive, run.ProgressState)
@@ -188,9 +183,8 @@ func TestHTTPExecutionIgnoresAJobForAnotherStep(t *testing.T) {
 	runID := int64(fixtures.AutomationRunHTTPPendingID)
 	s := env.DB.Scoped(fixtures.AcmeID)
 
-	decision, err := httpExecution(env, env.Cipher, executionNow, httpResponse{status: http.StatusNotFound}).ExecuteHTTP(t.Context(), s, automations.ExecuteHTTPInput{RunID: runID, StepID: env.StepIDAt(t, runID, 1), Attempt: executionAttempt()})
+	decision := httpExecution(env, env.Cipher, executionNow, httpResponse{status: http.StatusNotFound}).ExecuteHTTP(t.Context(), s, automations.ExecuteHTTPInput{RunID: runID, StepID: env.StepIDAt(t, runID, 1), Attempt: executionAttempt()})
 
-	require.NoError(t, err)
 	assert.Equal(t, jobrun.Outcome{}, decision)
 	run, err := s.AutomationRun().Get(t.Context(), runID)
 	require.NoError(t, err)
@@ -205,12 +199,11 @@ func TestHTTPExecutionIgnoresAnAlreadyAdvancedStep(t *testing.T) {
 	env := testhelper.Setup(t)
 	runID := int64(fixtures.AutomationRunHTTPPendingID)
 	s := env.DB.Scoped(fixtures.AcmeID)
-	_, err := httpExecution(env, env.Cipher, executionNow, httpResponse{status: http.StatusOK}).ExecuteHTTP(t.Context(), s, automations.ExecuteHTTPInput{RunID: runID, StepID: env.StepIDAt(t, runID, 0), Attempt: executionAttempt()})
-	require.NoError(t, err)
+	first := httpExecution(env, env.Cipher, executionNow, httpResponse{status: http.StatusOK}).ExecuteHTTP(t.Context(), s, automations.ExecuteHTTPInput{RunID: runID, StepID: env.StepIDAt(t, runID, 0), Attempt: executionAttempt()})
+	require.NoError(t, first.Err)
 
-	decision, err := httpExecution(env, env.Cipher, executionNow, httpResponse{status: http.StatusNotFound}).ExecuteHTTP(t.Context(), s, automations.ExecuteHTTPInput{RunID: runID, StepID: env.StepIDAt(t, runID, 0), Attempt: executionAttempt()})
+	decision := httpExecution(env, env.Cipher, executionNow, httpResponse{status: http.StatusNotFound}).ExecuteHTTP(t.Context(), s, automations.ExecuteHTTPInput{RunID: runID, StepID: env.StepIDAt(t, runID, 0), Attempt: executionAttempt()})
 
-	require.NoError(t, err)
 	assert.Equal(t, jobrun.Outcome{}, decision)
 	run, err := s.AutomationRun().Get(t.Context(), runID)
 	require.NoError(t, err)
@@ -233,9 +226,9 @@ func TestHTTPExecutionThatFailsBeforeTheCallOnItsLastAttemptFailsTheEnrollment(t
 	require.NoError(t, err)
 	last := jobrun.Attempt{Number: 3, Limit: 3, CreatedAt: executionNow()}
 
-	_, err = httpExecution(env, otherKey, executionNow, httpResponse{status: http.StatusOK}).ExecuteHTTP(t.Context(), s, automations.ExecuteHTTPInput{RunID: runID, StepID: env.StepIDAt(t, runID, 0), Attempt: last})
+	decision := httpExecution(env, otherKey, executionNow, httpResponse{status: http.StatusOK}).ExecuteHTTP(t.Context(), s, automations.ExecuteHTTPInput{RunID: runID, StepID: env.StepIDAt(t, runID, 0), Attempt: last})
 
-	require.ErrorContains(t, err, "decryption failed")
+	require.ErrorContains(t, decision.Err, "decryption failed")
 	run, err := s.AutomationRun().Get(t.Context(), runID)
 	require.NoError(t, err)
 	assert.Equal(t, runstate.ProgressStateFailed, run.ProgressState)
@@ -252,9 +245,9 @@ func TestHTTPExecutionThatFailsLateLeavesAMovedEnrollmentActive(t *testing.T) {
 		env.Unscoped.AutomationRun.UpdateOneID(runID).SetCurrentStepID(env.StepIDAt(t, runID, 0)).ExecX(t.Context())
 	}}
 
-	_, err := httpExecution(env, env.Cipher, executionNow, response).ExecuteHTTP(t.Context(), s, automations.ExecuteHTTPInput{RunID: runID, StepID: env.StepIDAt(t, runID, 1), Attempt: executionAttempt()})
+	decision := httpExecution(env, env.Cipher, executionNow, response).ExecuteHTTP(t.Context(), s, automations.ExecuteHTTPInput{RunID: runID, StepID: env.StepIDAt(t, runID, 1), Attempt: executionAttempt()})
 
-	require.NoError(t, err)
+	require.NoError(t, decision.Err)
 	run, err := s.AutomationRun().Get(t.Context(), runID)
 	require.NoError(t, err)
 	assert.Equal(t, runstate.ProgressStateActive, run.ProgressState)
@@ -267,9 +260,8 @@ func TestHTTPExecutionStopsWhenTheResponseCrossesTheRateLimitHorizon(t *testing.
 	now := attempt.CreatedAt.Add(webhook.HookRetryHorizon - time.Second)
 	response := httpResponse{status: http.StatusTooManyRequests, returned: func() { now = now.Add(2 * time.Second) }}
 
-	decision, err := httpExecution(env, env.Cipher, func() time.Time { return now }, response).ExecuteHTTP(t.Context(), s, automations.ExecuteHTTPInput{RunID: fixtures.AutomationRunHTTPPendingID, StepID: env.StepIDAt(t, fixtures.AutomationRunHTTPPendingID, 0), Attempt: attempt})
+	decision := httpExecution(env, env.Cipher, func() time.Time { return now }, response).ExecuteHTTP(t.Context(), s, automations.ExecuteHTTPInput{RunID: fixtures.AutomationRunHTTPPendingID, StepID: env.StepIDAt(t, fixtures.AutomationRunHTTPPendingID, 0), Attempt: attempt})
 
-	require.NoError(t, err)
 	require.ErrorContains(t, decision.Cancel, "status 429")
 	assert.Zero(t, decision.Wait)
 	run, err := s.AutomationRun().Get(t.Context(), fixtures.AutomationRunHTTPPendingID)
@@ -295,8 +287,8 @@ func TestHTTPCallIDNamesTheRunAndTheStepWhereverItStands(t *testing.T) {
 	receiver := &callIDs{}
 	exec := httpExecution(env, env.Cipher, executionNow, receiver)
 
-	_, err := exec.ExecuteHTTP(t.Context(), s, automations.ExecuteHTTPInput{RunID: fixtures.AutomationRunHTTPBelowAWaitID, StepID: env.StepIDAt(t, fixtures.AutomationRunHTTPBelowAWaitID, 1), Attempt: executionAttempt()})
-	require.NoError(t, err)
+	decision := exec.ExecuteHTTP(t.Context(), s, automations.ExecuteHTTPInput{RunID: fixtures.AutomationRunHTTPBelowAWaitID, StepID: env.StepIDAt(t, fixtures.AutomationRunHTTPBelowAWaitID, 1), Attempt: executionAttempt()})
+	require.NoError(t, decision.Err)
 
 	assert.Equal(t, []string{fmt.Sprintf("automation_%d_01900000-0000-0000-0000-000000000001", fixtures.AutomationRunHTTPBelowAWaitID)}, receiver.ids)
 }

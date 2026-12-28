@@ -59,8 +59,8 @@ func TestPurgeWorkspaceJobsRemovesEveryJobOfTheWorkspace(t *testing.T) {
 	env.EnqueueRunningJob(t, automations.RunStepArgs{WorkspaceID: fixtures.InitechID, RunID: 1})
 	env.EnqueueJob(t, jobs.PruneReceiptsArgs{})
 
-	require.NoError(t, env.Bus.WithinWorkspacePurgeTx(ctx, func(_ *ent.Client, purger events.WorkspacePurger) error {
-		return purger.PurgeWorkspaceJobs(ctx, fixtures.InitechID)
+	require.NoError(t, env.Bus.WithinWorkspacePurgeTx(ctx, func(tx *ent.Client) error {
+		return env.Bus.PurgeWorkspaceJobsIn(ctx, tx, fixtures.InitechID)
 	}))
 
 	webhooks := workspacesOfJobs(t, env, jobs.WebhookEventArgs{}.Kind())
@@ -85,10 +85,26 @@ func TestPurgeWorkspaceJobsRemovesTheDeliveriesTheWebhooksConsumerQueued(t *test
 	queued := workspacesOfJobs(t, env, jobs.DeliverWebhookArgs{}.Kind())
 	require.Equal(t, []int64{fixtures.InitechID}, queued, "the delivery names its Workspace")
 
-	require.NoError(t, env.Bus.WithinWorkspacePurgeTx(ctx, func(_ *ent.Client, purger events.WorkspacePurger) error {
-		return purger.PurgeWorkspaceJobs(ctx, fixtures.InitechID)
+	require.NoError(t, env.Bus.WithinWorkspacePurgeTx(ctx, func(tx *ent.Client) error {
+		return env.Bus.PurgeWorkspaceJobsIn(ctx, tx, fixtures.InitechID)
 	}))
 
 	deliveries := env.JobsOf(t, jobs.DeliverWebhookArgs{}.Kind())
 	assert.Empty(t, deliveries)
+}
+
+// Only the erase of a Workspace purges its jobs: a transaction a producer opens is refused, and the
+// jobs stay.
+func TestPurgeWorkspaceJobsInRefusesAnyOtherTransactionOfTheBus(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	env.EnqueueJob(t, jobs.DeliverWebhookArgs{WorkspaceID: fixtures.InitechID, EndpointID: 1, DeliveryID: "d"})
+
+	require.NoError(t, env.Bus.WithinTx(ctx, func(tx *ent.Client) error {
+		assert.ErrorIs(t, env.Bus.PurgeWorkspaceJobsIn(ctx, tx, fixtures.InitechID), events.ErrNotInPurgeTx)
+		return nil
+	}))
+
+	deliveries := workspacesOfJobs(t, env, jobs.DeliverWebhookArgs{}.Kind())
+	assert.Equal(t, []int64{fixtures.InitechID}, deliveries)
 }

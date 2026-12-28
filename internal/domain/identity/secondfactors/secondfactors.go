@@ -193,7 +193,7 @@ func (m *SelfService) StartEnrollment(ctx context.Context, u *ent.User, proof us
 		return nil, err
 	}
 	var enrollment *Enrollment
-	err := m.factors.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
+	err := m.factors.bus.WithinTx(ctx, func(tx *ent.Client) error {
 		before, err := snapshotIn(ctx, tx, u.ID)
 		if err != nil {
 			return err
@@ -238,7 +238,7 @@ func (m *SelfService) ConfirmEnrollment(ctx context.Context, u *ent.User, in Con
 		return nil, err
 	}
 	var issued *CodesIssued
-	err := m.factors.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
+	err := m.factors.bus.WithinTx(ctx, func(tx *ent.Client) error {
 		before, err := snapshotIn(ctx, tx, u.ID)
 		if err != nil {
 			return err
@@ -286,7 +286,7 @@ func (m *SelfService) RegenerateRecoveryCodes(ctx context.Context, u *ent.User, 
 // (users.Profile.ProveWithCode). apply gets the User and the factor as the spent code left them.
 func (m *SelfService) confirmed(ctx context.Context, u *ent.User, in CodeInput, t trigger, apply func(tx *ent.Client, verified snapshot) error) error {
 	return m.profile.ProveWithCode(ctx, u, users.CodeStep{Proof: in.Proof, Wrong: ErrInvalidCode, Check: func() error {
-		return m.factors.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
+		return m.factors.bus.WithinTx(ctx, func(tx *ent.Client) error {
 			before, err := m.factors.lockedIn(ctx, tx, u.ID)
 			if err != nil {
 				return err
@@ -353,7 +353,7 @@ func (m *SelfService) Disable(ctx context.Context, u *ent.User, in CodeInput) (*
 func (m *Module) Verify(ctx context.Context, pending login.Pending[*ent.User], code string) (Method, error) {
 	binding := pending.Binding
 	var method Method
-	err := m.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
+	err := m.bus.WithinTx(ctx, func(tx *ent.Client) error {
 		before, err := m.lockedIn(ctx, tx, pending.Principal.ID)
 		if err != nil {
 			return err
@@ -382,7 +382,7 @@ func (m *Module) Verify(ctx context.Context, pending login.Pending[*ent.User], c
 // User without a Second factor sends none. It keeps the lock order of every change of the factor:
 // the User row, the factor row, then the codes.
 func (m *Module) ProveCode(ctx context.Context, userID int64, code string) error {
-	return m.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
+	return m.bus.WithinTx(ctx, func(tx *ent.Client) error {
 		before, err := m.lockedIn(ctx, tx, userID)
 		if err != nil || !active(before.Factor) {
 			return err

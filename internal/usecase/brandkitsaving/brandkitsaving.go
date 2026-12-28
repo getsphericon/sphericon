@@ -44,7 +44,7 @@ func (u *UseCase) Save(ctx context.Context, s *ent.Scoped, in brandkits.Input) (
 		return brandkits.Kit{}, err
 	}
 	var saved brandkits.SaveResult
-	err = u.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+	err = u.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
 		var err error
 		if saved, err = u.kits.SaveIn(ctx, ts, prepared); err != nil {
 			return err
@@ -73,7 +73,7 @@ func (u *UseCase) RecreateStarterTemplates(ctx context.Context, s *ent.Scoped) (
 		return nil, ErrNotSaved
 	}
 	var made []*ent.EmailTemplate
-	err = u.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+	err = u.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
 		var err error
 		made, err = u.createStarters(ctx, ts, kit)
 		return err

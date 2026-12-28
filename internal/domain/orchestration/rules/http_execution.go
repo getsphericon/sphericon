@@ -64,34 +64,35 @@ func NewHTTPExecution(rules *Module, client webhook.Doer) *HTTPExecution {
 // ExecuteHTTP selects and executes the pending HTTP Action of a Firing through the module's
 // protected HTTP client, and records its result. The adapter supplies only the ordinary attempt
 // information. It needs no queue job, and keeps the Firing's independent Actions and completion
-// semantics. A zero jobrun.Outcome means the Action is decided or no longer exists; an Err and a
-// Wait leave it Pending, and a final failure is recorded on the Firing (it never Cancels).
-func (h *HTTPExecution) ExecuteHTTP(ctx context.Context, s *ent.Scoped, in ExecuteHTTPInput) (jobrun.Outcome, error) {
+// semantics. A zero jobrun.Outcome means the Action is decided or no longer exists; an Err, with
+// or without a Wait, leaves it Pending, and a final failure is recorded on the Firing (it never
+// Cancels).
+func (h *HTTPExecution) ExecuteHTTP(ctx context.Context, s *ent.Scoped, in ExecuteHTTPInput) jobrun.Outcome {
 	m := h.rules
 	index, attempt := in.Index, in.Attempt
 	f, err := s.RuleFiring().Get(ctx, in.FiringID)
 	if ent.IsNotFound(err) {
-		return jobrun.Outcome{}, nil
+		return jobrun.Outcome{}
 	}
 	if err != nil {
-		return jobrun.Outcome{}, err
+		return jobrun.Outcome{Err: err}
 	}
 	actions, pending, err := m.pendingHTTP(ctx, s, f, index)
 	if err != nil || !pending {
-		return jobrun.Outcome{}, err
+		return jobrun.Outcome{Err: err}
 	}
 	action := actions[index]
-	record := func(res ruleaction.Result) (jobrun.Outcome, error) {
+	record := func(res ruleaction.Result) jobrun.Outcome {
 		res.Type = ruleaction.HTTP
 		_, err := m.record(ctx, s, firingAction{firingID: f.ID, index: index, count: len(actions)}, res, nil)
-		return jobrun.Outcome{}, err
+		return jobrun.Outcome{Err: err}
 	}
 	c, err := s.Contact().Get(ctx, f.ContactID)
 	if ent.IsNotFound(err) {
 		return record(rulewords.Said(ruleaction.Failed, i18n.Msg(i18n.ErrorsContactNotFound, nil)))
 	}
 	if err != nil {
-		return jobrun.Outcome{}, err
+		return jobrun.Outcome{Err: err}
 	}
 	opened, err := m.OpenHTTP(action)
 	if err != nil {
@@ -109,9 +110,12 @@ func (h *HTTPExecution) ExecuteHTTP(ctx context.Context, s *ent.Scoped, in Execu
 	if sendErr == nil {
 		return record(ruleaction.Result{Status: ruleaction.Succeeded})
 	}
+	if interrupted, cause := jobrun.Interrupted(ctx, sendErr); interrupted {
+		return jobrun.Outcome{Err: cause}
+	}
 	decision := httpcall.OneOff.Decide(sendErr, attempt, m.now())
 	if decision.Outcome != httpcall.GiveUp {
-		return decision.JobOutcome(sendErr), nil
+		return decision.JobOutcome(sendErr)
 	}
 	// Whatever the reason a call is given up for, its Action is Failed and the job ends.
 	return record(ruleaction.Result{Status: ruleaction.Failed, Detail: failureDetail(sendErr)})

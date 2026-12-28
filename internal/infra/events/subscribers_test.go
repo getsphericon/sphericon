@@ -55,12 +55,12 @@ func TestInternalFactRunsItsSubscriberOnceAndRollsBackFailedConsumption(t *testi
 			_, ok := ev.(*internalObservation)
 			return ok
 		},
-		Handle: func(ctx context.Context, s *ent.Scoped, pub events.Publisher, _ events.Envelope, _ events.DomainEvent) error {
+		Handle: func(ctx context.Context, s *ent.Scoped, _ events.Envelope, _ events.DomainEvent) error {
 			// test writes: the subscriber's change must commit or roll back with publication
 			if err := s.Contact().UpdateOneID(fixtures.ContactAliceID).SetFirstName("Observed").Exec(ctx); err != nil {
 				return err
 			}
-			if err := pub.Publish(ctx, &events.CollectedEvent{WorkspaceID: s.WorkspaceID(), Action: "receipt.handled"}); err != nil {
+			if err := env.Bus.PublishIn(ctx, s, &events.CollectedEvent{WorkspaceID: s.WorkspaceID(), Action: "receipt.handled"}); err != nil {
 				return err
 			}
 			if fail {
@@ -96,9 +96,9 @@ func TestSimultaneousDuplicateSTOPRunsItsReactionOnce(t *testing.T) {
 			_, ok := ev.(*sendingevents.SmsStopObserved)
 			return ok
 		},
-		Handle: func(ctx context.Context, s *ent.Scoped, pub events.Publisher, _ events.Envelope, _ events.DomainEvent) error {
+		Handle: func(ctx context.Context, s *ent.Scoped, _ events.Envelope, _ events.DomainEvent) error {
 			wait.Do(func() { close(entered); <-release })
-			return pub.Publish(ctx, &events.CollectedEvent{WorkspaceID: s.WorkspaceID(), Action: "stop.handled"})
+			return env.Bus.PublishIn(ctx, s, &events.CollectedEvent{WorkspaceID: s.WorkspaceID(), Action: "stop.handled"})
 		},
 	})
 	fact := &sendingevents.SmsStopObserved{WorkspaceID: fixtures.AcmeID, Phone: fixtures.ContactTexterPhone, Via: events.UnsubscribedByKeyword, DedupID: "simultaneous-stop"}
@@ -127,7 +127,7 @@ func TestFailedSMSReactionRollsBackConsentReceiptAndJobsEvenIfCallerIgnoresTheEr
 			_, ok := ev.(*sendingevents.SmsStopObserved)
 			return ok
 		},
-		Handle: func(context.Context, *ent.Scoped, events.Publisher, events.Envelope, events.DomainEvent) error {
+		Handle: func(context.Context, *ent.Scoped, events.Envelope, events.DomainEvent) error {
 			if fail {
 				return boom
 			}
@@ -135,8 +135,8 @@ func TestFailedSMSReactionRollsBackConsentReceiptAndJobsEvenIfCallerIgnoresTheEr
 		},
 	})
 	fact := &sendingevents.SmsStopObserved{WorkspaceID: fixtures.AcmeID, Phone: number, Via: events.UnsubscribedByKeyword, DedupID: "retry-stop"}
-	err := env.Bus.WithinTx(t.Context(), func(_ *ent.Client, pub events.Publisher) error {
-		require.ErrorIs(t, pub.Publish(t.Context(), fact), boom)
+	err := env.Bus.WithinTx(t.Context(), func(tx *ent.Client) error {
+		require.ErrorIs(t, env.Bus.PublishIn(t.Context(), tx, fact), boom)
 		return nil
 	})
 	require.ErrorIs(t, err, boom)

@@ -223,7 +223,7 @@ type Recorded struct {
 // RecordIn.
 func (m *Module) Record(ctx context.Context, s *ent.Scoped, in RecordInput) (Recorded, error) {
 	var out Recorded
-	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
 		var err error
 		out, err = m.RecordIn(ctx, ts, in)
 		return err
@@ -546,7 +546,7 @@ type MemberInput struct {
 // ErrNotTheContacts, and a Contact the Workspace does not have is ErrContactNotFound.
 func (m *Module) RecordByMember(ctx context.Context, s *ent.Scoped, contactID int64, in MemberInput) (Recorded, error) {
 	var out Recorded
-	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
 		c, err := contactOf(ctx, ts, contactID)
 		if err != nil {
 			return err

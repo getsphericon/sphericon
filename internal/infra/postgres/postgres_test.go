@@ -8,7 +8,6 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 
 	"github.com/getsphericon/sphericon/internal/infra/postgres"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -34,7 +33,7 @@ func TestARowOfATransactionStillOpenIsAboveTheHorizonUntilItCommits(t *testing.T
 	env := testhelper.Setup(t, testhelper.Committed())
 	var xid uint64
 
-	release := env.HoldOpen(t, env.DB.Scoped(fixtures.AcmeID), func(ts *ent.Scoped, _ events.Publisher) error {
+	release := env.HoldOpen(t, env.DB.Scoped(fixtures.AcmeID), func(ts *ent.Scoped) error {
 		// test writes: a row whose transaction the test holds open
 		e, err := ts.Event().Create().SetAction("page.viewed").Save(t.Context())
 		xid = e.WrittenXid

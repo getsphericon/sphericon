@@ -293,8 +293,8 @@ func holdsConfirmation(ctx context.Context, s *ent.Scoped, address string) (bool
 
 // enqueue queues the request's email, under a key of its own.
 func (m *Module) enqueue(ctx context.Context, s *ent.Scoped, by outboundmessages.ConfirmationAsker, target linktarget.Confirmation) error {
-	return m.bus.WithinScopedEnqueueTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher, q events.Enqueuer) error {
-		return q.Enqueue(ctx, job(ts.WorkspaceID(), by, target), nil)
+	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+		return m.bus.EnqueueIn(ctx, ts, job(ts.WorkspaceID(), by, target), nil)
 	})
 }
 

@@ -9,7 +9,7 @@
 // move is the module's unchecked operation (workspacesunchecked.Module.TombstoneIn, ADR 0110), which
 // keeps the window and finishes a Workspace no longer pending deletion as a no-op: the erase
 // removes the Workspace's rows, then, in the last transaction, its jobs in the queue
-// (events.WorkspacePurger), and writes the tombstone.
+// (events.Bus.PurgeWorkspaceJobsIn), and writes the tombstone.
 //
 // The use case takes the raw client: it erases Workspaces that have no scope yet and opens a
 // transaction per erase step.

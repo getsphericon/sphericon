@@ -39,7 +39,7 @@ func TestBusWithinTxCommitsStateAndEvent(t *testing.T) {
 	ctx := t.Context()
 
 	var created *ent.Contact
-	err := env.Bus.WithinTx(ctx, func(tx *ent.Client, pub events.Publisher) error {
+	err := env.Bus.WithinTx(ctx, func(tx *ent.Client) error {
 		// test writes: transaction commit and rollback through the bus is the subject
 		c, err := testhelper.UnscopedOf(tx).Contact.Create().SetSource(contactsource.Manual).
 			SetWorkspaceID(fixtures.AcmeID).
@@ -49,7 +49,7 @@ func TestBusWithinTxCommitsStateAndEvent(t *testing.T) {
 			return err
 		}
 		created = c
-		return pub.Publish(ctx, &contactevents.ContactCreated{WorkspaceID: fixtures.AcmeID, ContactID: c.ID, Email: c.Email.String()})
+		return env.Bus.PublishIn(ctx, tx, &contactevents.ContactCreated{WorkspaceID: fixtures.AcmeID, ContactID: c.ID, Email: c.Email.String()})
 	})
 	require.NoError(t, err)
 
@@ -69,7 +69,7 @@ func TestBusWithinTxRollsBackBoth(t *testing.T) {
 	before := env.QueuedEnvelopes(t)
 
 	boom := errors.New("boom")
-	err := env.Bus.WithinTx(ctx, func(tx *ent.Client, pub events.Publisher) error {
+	err := env.Bus.WithinTx(ctx, func(tx *ent.Client) error {
 		// test writes: transaction commit and rollback through the bus is the subject
 		if _, err := testhelper.UnscopedOf(tx).Contact.Create().SetSource(contactsource.Manual).
 			SetWorkspaceID(fixtures.AcmeID).
@@ -77,7 +77,7 @@ func TestBusWithinTxRollsBackBoth(t *testing.T) {
 			Save(ctx); err != nil {
 			return err
 		}
-		if err := pub.Publish(ctx, &contactevents.ContactCreated{WorkspaceID: fixtures.AcmeID, Email: "bus-rollback@example.com"}); err != nil {
+		if err := env.Bus.PublishIn(ctx, tx, &contactevents.ContactCreated{WorkspaceID: fixtures.AcmeID, Email: "bus-rollback@example.com"}); err != nil {
 			return err
 		}
 		return boom
@@ -97,8 +97,8 @@ func TestBusWithinTxRollsBackBoth(t *testing.T) {
 // publishAlone publishes ev in a bus transaction of its own.
 func publishAlone(t *testing.T, env *testhelper.TestEnv, ev events.DomainEvent) {
 	t.Helper()
-	require.NoError(t, env.Bus.WithinTx(t.Context(), func(_ *ent.Client, pub events.Publisher) error {
-		return pub.Publish(t.Context(), ev)
+	require.NoError(t, env.Bus.WithinTx(t.Context(), func(tx *ent.Client) error {
+		return env.Bus.PublishIn(t.Context(), tx, ev)
 	}))
 }
 
@@ -142,8 +142,8 @@ func TestPublishStoresTheEvent(t *testing.T) {
 // A producer may only link its Event to a Contact it holds in the publishing transaction.
 func TestPublishRefusesAnEventLinkedToAForeignContact(t *testing.T) {
 	env := testhelper.Setup(t)
-	err := env.Bus.WithinTx(t.Context(), func(_ *ent.Client, pub events.Publisher) error {
-		return pub.Publish(t.Context(), &events.CollectedEvent{
+	err := env.Bus.WithinTx(t.Context(), func(tx *ent.Client) error {
+		return env.Bus.PublishIn(t.Context(), tx, &events.CollectedEvent{
 			WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactGlobexID, Action: "page_view",
 		})
 	})
@@ -221,8 +221,8 @@ func logIDs(rows []*ent.Event) []int64 {
 func deliveryBody(t *testing.T, env *testhelper.TestEnv, ev events.DomainEvent) []byte {
 	t.Helper()
 	ctx := t.Context()
-	require.NoError(t, env.Bus.WithinTx(ctx, func(_ *ent.Client, pub events.Publisher) error {
-		return pub.Publish(ctx, ev)
+	require.NoError(t, env.Bus.WithinTx(ctx, func(tx *ent.Client) error {
+		return env.Bus.PublishIn(ctx, tx, ev)
 	}))
 	envelopes := env.QueuedEnvelopes(t, ev.EventName())
 	var matches []events.Envelope

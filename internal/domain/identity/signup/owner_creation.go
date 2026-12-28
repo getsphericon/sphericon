@@ -6,7 +6,6 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -40,7 +39,7 @@ func (m *OwnerCreation) CreateOwner(ctx context.Context, email, name string) (st
 		return "", err
 	}
 	// The operator hands the User their password themself: no Sign-up was completed, so no welcome.
-	_, _, err = m.enrollment.verified(ctx, func(tx *ent.Client, _ events.Publisher) (*ent.User, *Joined, error) {
+	_, _, err = m.enrollment.verified(ctx, func(tx *ent.Client) (*ent.User, *Joined, error) {
 		usr, err := m.users.CreateVerifiedIn(ctx, tx, users.NewUser{Name: name, Email: address, PasswordHash: hash})
 		return usr, nil, err
 	})

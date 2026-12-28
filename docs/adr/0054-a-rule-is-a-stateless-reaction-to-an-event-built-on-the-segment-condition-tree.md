@@ -78,7 +78,7 @@ sequence stays an Automation. The Rule belongs to the core (AGPL), like Segment 
   the active Rules for that action, evaluates each Condition, and for each that holds writes a
   **Firing** (unique on Rule and the envelope's id, the `source_id` persist uses, so a redelivered
   Event does nothing twice) and enqueues its Actions job in the same transaction
-  (`WithinScopedEnqueueTx`). A Rule whose Condition is false leaves no Firing. The Actions job runs
+  (`events.Bus.EnqueueIn`). A Rule whose Condition is false leaves no Firing. The Actions job runs
   them in order, each independent: its result is stored on the Firing and a failed Action does not
   cancel the others. An HTTP call is the one Action that outlives the job: it is recorded `pending`
   and runs as a job of its own on the HTTP steps' queue, retried as an HTTP step is (ADR 0039: days,

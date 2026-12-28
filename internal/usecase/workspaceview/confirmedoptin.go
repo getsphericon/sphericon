@@ -9,7 +9,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces/workspacesunchecked"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 )
 
 // SetConfirmedOptInInput turns confirmed opt-in On or off, made on Revision (ADR 0119).
@@ -73,7 +72,7 @@ func (u *UseCase) SetConfirmedOptIn(ctx context.Context, s *ent.Scoped, c member
 			return View{}, err
 		}
 	}
-	err = u.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+	err = u.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
 		if in.On {
 			swept, err := u.grandfather(ctx, ts)
 			if err != nil {
@@ -109,7 +108,7 @@ func (u *UseCase) SetConfirmedOptIn(ctx context.Context, s *ent.Scoped, c member
 func (u *UseCase) grandfatherInPages(ctx context.Context, s *ent.Scoped) (int, error) {
 	recorded := 0
 	for page := (confirmations.Grandfathered{More: true}); page.More; {
-		err := u.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+		err := u.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
 			var err error
 			page, err = u.confirmations.Grandfather(ctx, ts, page.Last, confirmations.GrandfatherPage)
 			return err

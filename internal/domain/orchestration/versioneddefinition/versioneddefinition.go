@@ -171,7 +171,7 @@ type ReviewedVersion[V any] struct {
 // it is (live and active, no draft) is reviewed without the check, as Publish makes no move.
 func (l *Lifecycle[O, V, E, B]) Review(ctx context.Context, s *ent.Scoped, id int64) (ReviewedVersion[V], error) {
 	var result ReviewedVersion[V]
-	err := l.bus.WithinWorkspaceLockTx(ctx, s, func(wl *ent.WorkspaceLocked, _ events.Publisher) error {
+	err := l.bus.WithinWorkspaceLockTx(ctx, s, func(wl *ent.WorkspaceLocked) error {
 		ts := wl.Scope()
 		st, err := l.read(ctx, l.def.Store(ts), id)
 		if err != nil {
@@ -192,7 +192,7 @@ func (l *Lifecycle[O, V, E, B]) Review(ctx context.Context, s *ent.Scoped, id in
 // edit is the whole definition.
 func (l *Lifecycle[O, V, E, B]) Create(ctx context.Context, s *ent.Scoped, owner func(ctx context.Context, ts *ent.Scoped) (int64, error), edit E) (*O, error) {
 	var id int64
-	err := l.bus.WithinWorkspaceLockTx(ctx, s, func(wl *ent.WorkspaceLocked, _ events.Publisher) error {
+	err := l.bus.WithinWorkspaceLockTx(ctx, s, func(wl *ent.WorkspaceLocked) error {
 		ts := wl.Scope()
 		body, err := l.def.Merge(ctx, wl, nil, edit)
 		if err != nil {
@@ -243,7 +243,7 @@ type EditInput[O, V, E any] struct {
 // past it is RevisionChanged and nothing is written. Its name, when given and different, renames
 // the object in the same write as the move, so one save moves the revision once.
 func (l *Lifecycle[O, V, E, B]) Edit(ctx context.Context, s *ent.Scoped, id int64, in EditInput[O, V, E]) (*O, error) {
-	err := l.bus.WithinWorkspaceLockTx(ctx, s, func(wl *ent.WorkspaceLocked, _ events.Publisher) error {
+	err := l.bus.WithinWorkspaceLockTx(ctx, s, func(wl *ent.WorkspaceLocked) error {
 		if err := l.editDraft(ctx, wl, id, in); err != nil {
 			return err
 		}
@@ -330,7 +330,7 @@ func (l *Lifecycle[O, V, E, B]) editDraft(ctx context.Context, wl *ent.Workspace
 // editor shows (ADR 0119): an object that moved past it is RevisionChanged and nothing is published.
 func (l *Lifecycle[O, V, E, B]) Publish(ctx context.Context, s *ent.Scoped, id, revision int64) (*O, error) {
 	var published *O
-	err := l.bus.WithinWorkspaceLockTx(ctx, s, func(wl *ent.WorkspaceLocked, _ events.Publisher) error {
+	err := l.bus.WithinWorkspaceLockTx(ctx, s, func(wl *ent.WorkspaceLocked) error {
 		ts := wl.Scope()
 		st, err := l.read(ctx, l.def.Store(ts), id)
 		if err != nil {
@@ -392,7 +392,7 @@ func (l *Lifecycle[O, V, E, B]) publish(ctx context.Context, wl *ent.WorkspaceLo
 // the one of what the editor shows (ADR 0119): an object that moved past it is RevisionChanged; nil
 // names none (ADR 0205).
 func (l *Lifecycle[O, V, E, B]) Revert(ctx context.Context, s *ent.Scoped, id int64, revision *int64) (*O, error) {
-	err := l.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+	err := l.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
 		store := l.def.Store(ts)
 		st, err := l.position(ctx, store, id)
 		if err != nil {
@@ -426,7 +426,7 @@ func (l *Lifecycle[O, V, E, B]) Deactivate(ctx context.Context, s *ent.Scoped, i
 	}
 
 	var deactivated *O
-	err := l.bus.WithinWorkspaceLockTx(ctx, s, func(wl *ent.WorkspaceLocked, _ events.Publisher) error {
+	err := l.bus.WithinWorkspaceLockTx(ctx, s, func(wl *ent.WorkspaceLocked) error {
 		ts := wl.Scope()
 		store := l.def.Store(ts)
 		st, err := l.position(ctx, store, id)
@@ -451,8 +451,8 @@ func (l *Lifecycle[O, V, E, B]) Deactivate(ctx context.Context, s *ent.Scoped, i
 }
 
 // Then is what a move of a kind whose work in flight ends with it does in the transaction of the
-// move, after it, with the scope and the publisher bound to that transaction (DeactivateThen).
-type Then func(ctx context.Context, ts *ent.Scoped, pub events.Publisher) error
+// move, after it, with the scope bound to that transaction (DeactivateThen).
+type Then func(ctx context.Context, ts *ent.Scoped) error
 
 // DeactivateThen is Deactivate for a kind whose work in flight does not finish (the Automation,
 // ADR 0212): then runs in the transaction of the move, after it. The move takes the object's row
@@ -478,7 +478,7 @@ func (l *Lifecycle[O, V, E, B]) Archive(ctx context.Context, s *ent.Scoped, id i
 	if !ok {
 		return nil, ent.ErrNotArchivable
 	}
-	err := l.bus.WithinWorkspaceLockTx(ctx, s, func(wl *ent.WorkspaceLocked, _ events.Publisher) error {
+	err := l.bus.WithinWorkspaceLockTx(ctx, s, func(wl *ent.WorkspaceLocked) error {
 		store := l.def.Store(wl.Scope())
 		st, err := l.position(ctx, store, id)
 		if err != nil {
@@ -533,7 +533,7 @@ func (l *Lifecycle[O, V, E, B]) step(ctx context.Context, s *ent.Scoped, id int6
 // stepThen is step followed by then, in the same transaction, when it is not nil; a step with a then
 // locks the object's row first (DeactivateThen).
 func (l *Lifecycle[O, V, E, B]) stepThen(ctx context.Context, s *ent.Scoped, id int64, event Trigger, then Then) error {
-	return l.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, pub events.Publisher) error {
+	return l.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
 		store := l.def.Store(ts)
 		if then != nil {
 			// then works on rows that hang on the object's state: lock it before reading the state it
@@ -549,7 +549,7 @@ func (l *Lifecycle[O, V, E, B]) stepThen(ctx context.Context, s *ent.Scoped, id 
 		if err := l.move(ctx, store, st, Change{Trigger: event}, "", nil); err != nil || then == nil {
 			return err
 		}
-		return then(ctx, ts, pub)
+		return then(ctx, ts)
 	})
 }
 

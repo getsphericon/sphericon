@@ -10,7 +10,6 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
@@ -56,7 +55,7 @@ func TestRolledBackContactUpdatePublishesNoProfileFacts(t *testing.T) {
 	before, err := m.Get(ctx, acme, fixtures.ContactAliceID)
 	require.NoError(t, err)
 	rollback := errors.New("roll back profile change")
-	err = env.Bus.WithinScopedTx(ctx, acme, func(scope *ent.Scoped, _ events.Publisher) error {
+	err = env.Bus.WithinScopedTx(ctx, acme, func(scope *ent.Scoped) error {
 		_, err := m.UpsertIn(ctx, scope, contactsource.API, contacts.UpsertInput{
 			Email:     new(fixtures.ContactAliceEmail),
 			FirstName: patch.Set("Rolled Back"),

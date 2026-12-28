@@ -4,12 +4,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/automationrun"
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/jobs"
@@ -32,9 +30,9 @@ func TestAHistoricEventPassingTheTriggerFilterEnrollsNoOne(t *testing.T) {
 	historyTriggers := triggersOn(t, env, "order.completed")
 	publishEvent(t, env, paidOrder(fixtures.ContactCappedDanID))
 	live := triggersOn(t, env, "order.completed")
-	liveContacts := lo.Map(live, func(args jobs.EvaluateTriggerArgs, _ int) int64 { return args.ContactID })
+	liveContacts := contactsOf(live)
 	require.Equal(t, []int64{fixtures.ContactCappedDanID}, liveContacts)
-	require.NoError(t, jobs.NewEvaluateTriggerWorker(env.Unscoped, testhelper.Module[*automations.StepExecution](env)).Work(ctx, job(live[0])))
+	env.PerformEnqueuedJobs(t, jobs.EvaluateTriggerArgs{})
 
 	assert.Empty(t, historyTriggers, "a backfilled Event queues no evaluation")
 	run, err := env.Unscoped.AutomationRun.Query().Where(automationrun.AutomationID(fixtures.AutomationCappedPaidOrdersID)).Only(ctx)

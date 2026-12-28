@@ -5,7 +5,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/infra/eventintake"
-	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/trackingattempts"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
@@ -15,13 +15,13 @@ func (*Messages) sampleDelivery(ctx context.Context, s *ent.Scoped, d delivery) 
 	parsedOrIgnored := false
 	for item, decodeErr := range d.Items {
 		d.Attempt.Call = item.Call
-		result := events.AttemptResult{Outcome: events.TrackingTestParsed, Reason: item.Message.Reason}
+		result := trackingattempts.Result{Outcome: trackingattempts.OutcomeTestParsed, Reason: item.Message.Reason}
 		switch {
 		case decodeErr != nil:
-			result.Outcome = events.TrackingTestRejected
+			result.Outcome = trackingattempts.OutcomeTestRejected
 			result.Reason = validation.Message(decodeErr)
 		case item.Message.Kind == Refusal:
-			result.Outcome = events.TrackingTestRejected
+			result.Outcome = trackingattempts.OutcomeTestRejected
 			in := Input{Message: item.Message, Call: item.Call}
 			switch {
 			case d.Unreadable != nil:
@@ -30,15 +30,15 @@ func (*Messages) sampleDelivery(ctx context.Context, s *ent.Scoped, d delivery) 
 				result.Reason = validation.Message(eventintake.CheckSourceMessageID(item.Message.MessageID))
 			}
 		case item.Message.Kind == Ignore:
-			result.Outcome = events.TrackingTestIgnored
+			result.Outcome = trackingattempts.OutcomeTestIgnored
 		}
-		if _, err := d.Attempt.BeginAttempts(ctx, s, []map[string]any{item.Payload}, result); err != nil {
+		if _, err := d.Attempt.Begin(ctx, s, []map[string]any{item.Payload}, result); err != nil {
 			return err
 		}
 		if decodeErr != nil {
 			return decodeErr
 		}
-		parsedOrIgnored = parsedOrIgnored || result.Outcome != events.TrackingTestRejected
+		parsedOrIgnored = parsedOrIgnored || result.Outcome != trackingattempts.OutcomeTestRejected
 	}
 	if !parsedOrIgnored {
 		return eventintake.Reject(i18n.Msg(i18n.ErrorsMessageNoSamples, nil))

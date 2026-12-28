@@ -192,7 +192,7 @@ func (m *Module) record(ctx context.Context, s *ent.Scoped, inputs []*recording,
 		}
 	}
 	hasOrders := slices.ContainsFunc(inputs, func(in *recording) bool { return orders.IsOrderAction(in.Action) })
-	return m.bus.WithinCollectionTx(ctx, s, func(ts *ent.Scoped) error {
+	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
 		if hasOrders {
 			// Before the first Contact write of the batch: one transaction at a time takes order
 			// facts into a Workspace.

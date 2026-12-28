@@ -129,7 +129,7 @@ func RefusedTemplateSubscriber() events.Subscriber {
 			e, ok := ev.(*sendingevents.WhatsAppTemplateRefused)
 			return ok && e.AutomationID != 0
 		},
-		Handle: func(ctx context.Context, s *ent.Scoped, _ events.Publisher, _ events.Envelope, ev events.DomainEvent) error {
+		Handle: func(ctx context.Context, s *ent.Scoped, _ events.Envelope, ev events.DomainEvent) error {
 			e, ok := ev.(*sendingevents.WhatsAppTemplateRefused)
 			if !ok {
 				return nil

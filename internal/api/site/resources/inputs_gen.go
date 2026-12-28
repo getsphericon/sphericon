@@ -47,6 +47,7 @@ import (
 	sendingwindow "github.com/getsphericon/sphericon/internal/domain/sending/sendingwindow"
 	events "github.com/getsphericon/sphericon/internal/infra/events"
 	eventlogpage "github.com/getsphericon/sphericon/internal/infra/events/eventlogpage"
+	trackingattempts "github.com/getsphericon/sphericon/internal/infra/trackingattempts"
 	pagination "github.com/getsphericon/sphericon/internal/kernel/pagination"
 	postaladdress "github.com/getsphericon/sphericon/internal/kernel/postaladdress"
 	tokenscope "github.com/getsphericon/sphericon/internal/kernel/tokenscope"
@@ -1338,15 +1339,15 @@ func (c *InputsImpl) LinkIdentitySet(source *site.SiteSetLinkIdentityInput) work
 	}
 	return workspaceviewSetLinkIdentityInput
 }
-func (c *InputsImpl) LiveEventsFilter(source site.SiteLiveEventsListParams) eventlogpage.AttemptFilter {
-	var eventlogpageAttemptFilter eventlogpage.AttemptFilter
-	eventlogpageAttemptFilter.Source = trackingSourceIn(source.Source)
-	eventlogpageAttemptFilter.Outcome = trackingOutcomeIn(source.Outcome)
-	eventlogpageAttemptFilter.Action = stringIn(source.Action)
-	eventlogpageAttemptFilter.Identifier = stringIn(source.Identifier)
-	eventlogpageAttemptFilter.Call = trackingCallIn(c, source.Call)
-	eventlogpageAttemptFilter.InputID = entityIDIn(source.InputID)
-	return eventlogpageAttemptFilter
+func (c *InputsImpl) LiveEventsFilter(source site.SiteLiveEventsListParams) trackingattempts.Filter {
+	var trackingattemptsFilter trackingattempts.Filter
+	trackingattemptsFilter.Source = trackingSourceIn(source.Source)
+	trackingattemptsFilter.Outcome = trackingOutcomeIn(source.Outcome)
+	trackingattemptsFilter.Action = stringIn(source.Action)
+	trackingattemptsFilter.Identifier = stringIn(source.Identifier)
+	trackingattemptsFilter.Call = trackingCallIn(c, source.Call)
+	trackingattemptsFilter.InputID = entityIDIn(source.InputID)
+	return trackingattemptsFilter
 }
 func (c *InputsImpl) MembershipRole(source site.SiteMembershipRole) memberrole.Role {
 	var memberroleRole memberrole.Role

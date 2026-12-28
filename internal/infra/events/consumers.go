@@ -1,7 +1,6 @@
 package events
 
 import (
-	"cmp"
 	"context"
 	"encoding/json"
 	"fmt"
@@ -56,18 +55,11 @@ type Consumer struct {
 	// A projection error rolls the publication back with the rest of its transaction.
 	Job func(p Published) (river.JobArgs, error)
 	// Many, when set, is the one job PublishManyIn queues for all the events of one Workspace the
-	// consumer wants, in place of a Job each. Such a consumer has no Replay and no QueuedBy job
-	// waits for it.
+	// consumer wants, in place of a Job each. Such a consumer has no Replay.
 	Many func(ps []Published) (river.JobArgs, error)
 	// Replay opts this consumer's anonymous input into the permanent journal. Its normal
 	// Job must return the declared kind; full-envelope and external-action jobs have none.
 	Replay *ReplayPolicy
-	// QueuedBy is the job kind of the consumer whose worker queues this consumer's job instead of
-	// the producer, once it has done its own work (ADR 0235: an order Event's Rule and Trigger
-	// jobs wait for the orders job). The producer queues the job itself only when no consumer
-	// that wants the event has that kind; so an event the parent does not want keeps ADR 0101's
-	// fan-out.
-	QueuedBy string
 }
 
 // EventJob is what the args of every event consumer's job embed: the whole envelope, so the
@@ -103,8 +95,6 @@ func (b *Bus) UseConsumers(cs ...Consumer) {
 		}
 		b.consumers = append(b.consumers, c)
 	}
-	// A consumer queued by another (Consumer.QueuedBy) comes after those that may queue it.
-	slices.SortStableFunc(b.consumers, func(x, y Consumer) int { return cmp.Compare(x.QueuedBy, y.QueuedBy) })
 }
 
 // journalAndQueueConsumers retains accepted publication metadata and explicitly replayable
@@ -126,10 +116,8 @@ func (p *txPublisher) journalAndQueueConsumers(ctx context.Context, published Pu
 func (p *txPublisher) consumerJobs(published Published, gather func(consumer int)) (params []river.InsertManyParams, inputs map[string]retainedInput, err error) {
 	env := published.Envelope
 	inputs = map[string]retainedInput{}
-	// A consumer queued by another (Consumer.QueuedBy) waits for the others' jobs to be known.
-	queuedKinds := map[string]bool{}
 	for i, c := range p.bus.consumers {
-		if !c.Wants(published) || (c.QueuedBy != "" && queuedKinds[c.QueuedBy]) {
+		if !c.Wants(published) {
 			continue
 		}
 		if c.Many != nil && gather != nil {
@@ -140,7 +128,6 @@ func (p *txPublisher) consumerJobs(published Published, gather func(consumer int
 		if err != nil {
 			return nil, nil, fmt.Errorf("prepare the consumer job for %s: %w", env.Name, err)
 		}
-		queuedKinds[args.Kind()] = true
 		params = append(params, river.InsertManyParams{Args: args})
 		policy := c.Replay
 		if policy == nil {

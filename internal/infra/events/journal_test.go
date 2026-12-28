@@ -60,7 +60,7 @@ func TestJournalSharesDuplicateAndRollbackSemanticsWithPublication(t *testing.T)
 	fail := true
 	env.Bus.UseSubscribers(events.Subscriber{
 		Wants: func(_ events.Envelope, ev events.DomainEvent) bool { _, ok := ev.(*internalObservation); return ok },
-		Handle: func(context.Context, *ent.Scoped, events.Publisher, events.Envelope, events.DomainEvent) error {
+		Handle: func(context.Context, *ent.Scoped, events.Envelope, events.DomainEvent) error {
 			if fail {
 				return boom
 			}
@@ -71,8 +71,8 @@ func TestJournalSharesDuplicateAndRollbackSemanticsWithPublication(t *testing.T)
 	before := env.DB.EventJournalEntry.Query().Where(eventjournalentry.Name(fact.EventName())).IDsX(t.Context())
 	assert.Empty(t, before)
 	fail = false
-	require.NoError(t, env.Bus.WithinTx(t.Context(), func(_ *ent.Client, pub events.Publisher) error {
-		return pub.Publish(t.Context(), fact)
+	require.NoError(t, env.Bus.WithinTx(t.Context(), func(tx *ent.Client) error {
+		return env.Bus.PublishIn(t.Context(), tx, fact)
 	}))
 	require.NoError(t, env.Bus.Publish(t.Context(), fact))
 	row := env.DB.EventJournalEntry.Query().Where(eventjournalentry.Name(fact.EventName())).OnlyX(t.Context())
@@ -80,8 +80,8 @@ func TestJournalSharesDuplicateAndRollbackSemanticsWithPublication(t *testing.T)
 	assert.NotContains(t, encoded, fact.SourceID)
 
 	other := &internalObservation{WorkspaceID: fixtures.AcmeID, SourceID: "another-source"}
-	require.ErrorIs(t, env.Bus.WithinTx(t.Context(), func(_ *ent.Client, pub events.Publisher) error {
-		if err := pub.Publish(t.Context(), other); err != nil {
+	require.ErrorIs(t, env.Bus.WithinTx(t.Context(), func(tx *ent.Client) error {
+		if err := env.Bus.PublishIn(t.Context(), tx, other); err != nil {
 			return err
 		}
 		return boom
@@ -102,12 +102,12 @@ func TestJournalFailureRollsBackTheProducerAndItsQueuedWork(t *testing.T) {
 		})
 	})
 	before := env.Unscoped.Contact.GetX(t.Context(), fixtures.ContactAliceID)
-	err := env.Bus.WithinTx(t.Context(), func(tx *ent.Client, pub events.Publisher) error {
+	err := env.Bus.WithinTx(t.Context(), func(tx *ent.Client) error {
 		// test writes: publication's failure must undo its producer's state change
 		if err := testhelper.UnscopedOf(tx).Contact.UpdateOneID(fixtures.ContactAliceID).SetFirstName("Rolled back").Exec(t.Context()); err != nil {
 			return err
 		}
-		publishErr := pub.Publish(t.Context(), &contactevents.ContactCreated{WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID})
+		publishErr := env.Bus.PublishIn(t.Context(), tx, &contactevents.ContactCreated{WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID})
 		assert.ErrorIs(t, publishErr, boom)
 		return nil
 	})
@@ -147,8 +147,8 @@ func TestJournalPublicationAndFinalWorkspacePurgeCannotLeaveLateHistory(t *testi
 	unblock, published := pauseJournalPublication(ctx, t, client, bus, fact)
 	results := env.QueueBehind(t, unblock, testhelper.Writer{
 		Name: "final purge", Run: func() error {
-			return bus.WithinWorkspacePurgeTx(ctx, func(tx *ent.Client, purger events.WorkspacePurger) error {
-				if err := purger.PurgeWorkspaceJobs(ctx, fixtures.RazedSecondID); err != nil {
+			return bus.WithinWorkspacePurgeTx(ctx, func(tx *ent.Client) error {
+				if err := bus.PurgeWorkspaceJobsIn(ctx, tx, fixtures.RazedSecondID); err != nil {
 					return err
 				}
 				// test writes: the tombstone is the final purge under test: it must leave no late history
@@ -176,7 +176,7 @@ func TestJournalPublicationDoesNotBlockAnOwnersFeedUpdate(t *testing.T) {
 	unblock, published := pauseJournalPublication(ctx, t, env.DB, bus, &internalObservation{WorkspaceID: fixtures.AcmeID, SourceID: "held-during-owner-update"})
 	updated := make(chan error, 1)
 	go func() {
-		updated <- bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
+		updated <- bus.WithinTx(ctx, func(tx *ent.Client) error {
 			// test writes: the owner's update, concurrent with an open publication, must not block on it
 			return tx.User.UpdateOneID(fixtures.OwnerJohnID).SetEmail("owner-changed@example.com").Exec(ctx)
 		})

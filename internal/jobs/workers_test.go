@@ -15,6 +15,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/domain/identity/noticedelivery"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
 
 	"github.com/riverqueue/river"
@@ -33,11 +34,8 @@ import (
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
-	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
-	"github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/kernel/cleanup"
@@ -106,7 +104,7 @@ func riverEnvOf(t *testing.T, env *testhelper.TestEnv) *riverEnv {
 	cipher := env.Cipher
 	fs := newMailbox()
 	client, err := jobs.NewClient(riverdatabasesql.New(pool), jobs.Deps{
-		Ent: env.DB, Bus: env.Bus, SystemSender: env.SystemMail,
+		Ent: env.DB, Bus: env.Bus, Notices: testhelper.Module[*noticedelivery.Module](env),
 		Clock: time.Now, Workspaces: testhelper.Module[*workspaces.Module](env),
 		Retention: jobs.Retention{UnverifiedUsers: cfg.UnverifiedUserRetention},
 	})
@@ -226,32 +224,6 @@ func (e *riverEnv) queuedEndpoints(t *testing.T) []int64 {
 	})
 }
 
-// A Notice is sent through the System sender as it was queued.
-func TestSendNoticeWorker(t *testing.T) {
-	env := testhelper.Setup(t)
-	require.NoError(t, jobs.NewSendNoticeWorker(env.SystemMail, time.Now).Work(t.Context(),
-		job(jobs.SendNoticeArgs{EventID: "01NOTICE", To: "w@example.com", Subject: "Welcome", Text: "Hello Wendy"})))
-	msgs := env.SystemMail.Messages()
-	recipients := testhelper.MailRecipients(msgs)
-	require.Equal(t, []string{"w@example.com"}, recipients)
-	assert.True(t, msgs[0].Unsigned)
-	assert.Equal(t, "w@example.com", msgs[0].To)
-	assert.Equal(t, "Hello Wendy", msgs[0].Text)
-
-	err := jobs.NewSendNoticeWorker(nil, time.Now).Work(t.Context(), job(jobs.SendNoticeArgs{To: "w@example.com"}))
-	require.ErrorContains(t, err, "no system email sender configured", "no system sender configured")
-}
-
-func TestNoticeWithAnUnconfirmedSendIsCancelled(t *testing.T) {
-	env := testhelper.Setup(t)
-	env.SystemMail.SetErr(messaging.ErrAmbiguous)
-	worker := jobs.NewSendNoticeWorker(env.SystemMail, time.Now)
-
-	err := worker.Work(t.Context(), job(jobs.SendNoticeArgs{EventID: "01NOTICE", To: "w@example.com", Subject: "Welcome", Text: "Hello Wendy"}))
-
-	require.ErrorAs(t, err, new(*rivertype.JobCancelError))
-}
-
 // webhookReceiver is an httptest server the Instance allowlist permits: the real hardened
 // client reaches it, and it records what it got and answers with the status set.
 type webhookReceiver struct {
@@ -338,7 +310,7 @@ func TestDeliverWebhookWorker(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	args := func(id int64) jobs.DeliverWebhookArgs {
-		return jobs.DeliverWebhookArgs{EndpointID: id, DeliveryID: "msg_1"}
+		return jobs.DeliverWebhookArgs{WorkspaceID: fixtures.AcmeID, EndpointID: id, DeliveryID: "msg_1"}
 	}
 	rcv := newWebhookReceiver(t)
 	worker := func(allow webhook.Allowlist) *jobs.DeliverWebhookWorker {
@@ -386,7 +358,7 @@ func TestDeliverWebhookWorkerRemembersFailures(t *testing.T) {
 		return deliverWebhookWorker(env, toReceiver(target, webhook.NewClientAllowing(timeout, allow)), func() time.Time { return clock })
 	}
 	deliver := func(w *jobs.DeliverWebhookWorker) error {
-		return w.Work(ctx, job(jobs.DeliverWebhookArgs{EndpointID: fixtures.WebhookCodebasicsID, DeliveryID: "msg_1"}))
+		return w.Work(ctx, job(jobs.DeliverWebhookArgs{WorkspaceID: fixtures.AcmeID, EndpointID: fixtures.WebhookCodebasicsID, DeliveryID: "msg_1"}))
 	}
 	state := func() *ent.WebhookEndpoint {
 		return ws.WebhookEndpoint().Query().Where(webhookendpoint.ID(fixtures.WebhookCodebasicsID)).WithHealth().OnlyX(ctx)
@@ -470,7 +442,8 @@ func TestDeliverWebhookWorkerRemembersFailures(t *testing.T) {
 func TestRecheckSendingDomainsWorkerFansOut(t *testing.T) {
 	e := newRiverEnv(t)
 
-	require.NoError(t, jobs.NewPeriodicWorker[jobs.RecheckSendingDomainsArgs](jobs.Deps{SendingDomainRechecks: sendingdomains.NewRecheckSchedule(e.Unscoped)}).Work(e.workCtx(), job(jobs.RecheckSendingDomainsArgs{})))
+	e.EnqueueJob(t, jobs.RecheckSendingDomainsArgs{})
+	e.PerformEnqueuedJobs(t, jobs.RecheckSendingDomainsArgs{})
 
 	checks := queuedArgs[jobs.VerifySendingDomainArgs](t, e.TestEnv, jobs.VerifySendingDomainArgs{}.Kind())
 	checked := lo.Map(checks, func(args jobs.VerifySendingDomainArgs, _ int) int64 { return args.SendingDomainID })
@@ -480,7 +453,7 @@ func TestRecheckSendingDomainsWorkerFansOut(t *testing.T) {
 	require.True(t, queued, "the never-checked domain is queued")
 	assert.Equal(t, int64(fixtures.AcmeID), unverified.WorkspaceID)
 	assert.NotContains(t, checked, int64(fixtures.SendingDomainArchivedID), "a deleted domain is not checked")
-	for _, k := range e.queued(t) {
+	for _, k := range lo.Without(e.queued(t), jobs.RecheckSendingDomainsArgs{}.Kind()) {
 		assert.Equal(t, "sending_domain_verify", k)
 	}
 }
@@ -489,9 +462,9 @@ func TestRecheckSendingDomainsWorkerFansOut(t *testing.T) {
 // one: Globex's SES Integration, not its SMTP relay nor its Test inbox.
 func TestVerifySendingDomainWorkerQueuesAReadPerEnvelope(t *testing.T) {
 	e := newRiverEnv(t)
-	w := jobs.NewVerifySendingDomainWorker(e.Unscoped, testhelper.Module[*sendingdomains.Module](e.TestEnv))
+	e.EnqueueJob(t, jobs.VerifySendingDomainArgs{WorkspaceID: fixtures.GlobexID, SendingDomainID: fixtures.SendingDomainGlobexID})
 
-	require.NoError(t, w.Work(e.workCtx(), job(jobs.VerifySendingDomainArgs{WorkspaceID: fixtures.GlobexID, SendingDomainID: fixtures.SendingDomainGlobexID})))
+	e.PerformEnqueuedJobs(t, jobs.VerifySendingDomainArgs{})
 
 	reads := queuedArgs[jobs.ReadSendingDomainEnvelopeArgs](t, e.TestEnv, jobs.ReadSendingDomainEnvelopeArgs{}.Kind())
 	assert.Equal(t, []jobs.ReadSendingDomainEnvelopeArgs{{
@@ -503,6 +476,7 @@ func TestPurgeAuthAttemptsWorkerRemovesStaleRowsOnly(t *testing.T) {
 	e := newRiverEnv(t)
 	ctx := e.workCtx()
 
+	// By hand: the purge counts from the fixtures' instant, not from the Instance's clock.
 	require.NoError(t, jobs.NewPeriodicWorker[jobs.PurgeAuthAttemptsArgs](jobs.Deps{Ent: e.DB, Clock: e.FixturesNow}).Work(ctx, job(jobs.PurgeAuthAttemptsArgs{})))
 
 	_, err := e.DB.AuthAttempt.Get(ctx, fixtures.StaleLoginAttemptID)
@@ -535,25 +509,24 @@ func (q failingQueue) JobRetryTx(context.Context, *sql.Tx, int64) (*rivertype.Jo
 func TestEvaluateTriggerRetryAfterTheFirstStepFailedToQueueLeavesAQueuedEnrollment(t *testing.T) {
 	e := newRiverEnv(t)
 	ctx := e.workCtx()
-	args := jobs.EvaluateTriggerArgs{
-		WorkspaceID: fixtures.AcmeID,
-		ContactID:   fixtures.ContactLiamID,
-		Action:      triggerOf(t, e.TestEnv, fixtures.AutomationJobsGreetingID),
-		OccurredAt:  time.Now(),
-		SourceID:    (events.Envelope{Name: events.NameCollected, DedupKey: "evt-liam-greeting"}).SourceID(),
-	}
 	// test writes: the retry must evaluate the same live Event already persisted.
-	require.NoError(t, e.Publisher().Publish(ctx, &events.CollectedEvent{
-		WorkspaceID: args.WorkspaceID, ContactID: args.ContactID, Action: args.Action, OccurredAt: args.OccurredAt, DedupID: "evt-liam-greeting",
+	trigger := triggerOf(t, e.TestEnv, fixtures.AutomationJobsGreetingID)
+	require.NoError(t, e.Bus.Publish(ctx, &events.CollectedEvent{
+		WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactLiamID, Action: trigger, OccurredAt: time.Now(),
 	}))
 	realQueue, err := jobs.NewInserter(e.SQLDB)
 	require.NoError(t, err)
-	w := jobs.NewEvaluateTriggerWorker(e.Unscoped, testhelper.Module[*automations.StepExecution](e.TestEnv))
 
 	e.Bus.UseJobs(failingQueue{err: errors.New("queue is down")})
-	require.ErrorContains(t, w.Work(ctx, job(args)), "queue is down", "the trigger fails when its first step cannot be queued")
+	e.TryPerformEnqueuedJobs(t, jobs.EvaluateTriggerArgs{})
+	failed := e.JobRowsOf(t, jobs.EvaluateTriggerArgs{}.Kind())
+	require.NotEmpty(t, failed)
+	require.NotEmpty(t, failed[0].Errors, "the trigger fails when its first step cannot be queued")
+	failure := failed[0].Errors[0].Error
+	require.Contains(t, failure, "queue is down")
 	e.Bus.UseJobs(realQueue)
-	require.NoError(t, w.Work(ctx, job(args)))
+	e.RetryJobs(t, jobs.EvaluateTriggerArgs{})
+	e.PerformEnqueuedJobs(t, jobs.EvaluateTriggerArgs{})
 
 	run := e.Unscoped.AutomationRun.Query().Where(automationrun.AutomationID(fixtures.AutomationJobsGreetingID), automationrun.ContactID(fixtures.ContactLiamID)).OnlyX(ctx)
 	first := e.StepIDAt(t, run.ID, 0)
@@ -564,12 +537,11 @@ func TestEvaluateTriggerRetryAfterTheFirstStepFailedToQueueLeavesAQueuedEnrollme
 // Every verified host is due, retired ones included: a retired host goes once its CNAME does.
 func TestRecheckTrackingDomainsWorkerFansOutOneJobPerVerifiedHost(t *testing.T) {
 	e := newRiverEnv(t)
-	ctx := e.workCtx()
 	due := []int64{fixtures.TrackingDomainServingID, fixtures.TrackingDomainRetiredID, fixtures.TrackingDomainDNSVerifiedID}
 	notDue := []int64{fixtures.TrackingDomainAcmeID, fixtures.TrackingDomainClaimID}
 
-	mod := trackingdomains.New(e.Unscoped, e.Bus, trackingdomains.Config{Now: time.Now})
-	require.NoError(t, jobs.NewPeriodicWorker[jobs.RecheckTrackingDomainsArgs](jobs.Deps{TrackingDomains: mod}).Work(ctx, job(jobs.RecheckTrackingDomainsArgs{})))
+	e.EnqueueJob(t, jobs.RecheckTrackingDomainsArgs{})
+	e.PerformEnqueuedJobs(t, jobs.RecheckTrackingDomainsArgs{})
 
 	checks := queuedArgs[jobs.VerifyTrackingDomainArgs](t, e.TestEnv, jobs.VerifyTrackingDomainArgs{}.Kind())
 	checked := lo.Map(checks, func(args jobs.VerifyTrackingDomainArgs, _ int) int64 { return args.TrackingDomainID })
@@ -577,7 +549,7 @@ func TestRecheckTrackingDomainsWorkerFansOutOneJobPerVerifiedHost(t *testing.T) 
 	for _, id := range notDue {
 		assert.NotContains(t, checked, id, "a host that is not verified is not checked")
 	}
-	kinds := e.queued(t)
+	kinds := lo.Without(e.queued(t), jobs.RecheckTrackingDomainsArgs{}.Kind())
 	for _, k := range kinds {
 		assert.Equal(t, "tracking_domain_verify", k)
 	}

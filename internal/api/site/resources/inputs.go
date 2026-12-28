@@ -53,6 +53,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/eventlogpage"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
+	"github.com/getsphericon/sphericon/internal/infra/trackingattempts"
 	"github.com/getsphericon/sphericon/internal/kernel/convert"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
@@ -553,7 +554,7 @@ type Inputs interface {
 	// goverter:map Call | trackingCallIn
 	// goverter:map Outcome | trackingOutcomeIn
 	// goverter:map InputID InputID | entityIDIn
-	LiveEventsFilter(source siteapi.SiteLiveEventsListParams) eventlogpage.AttemptFilter
+	LiveEventsFilter(source siteapi.SiteLiveEventsListParams) trackingattempts.Filter
 	// Schedule's time is a local date and time, which the module reads on the Workspace's clock
 	// (ADR 0206). The Workspace time zone is the caller's Workspace's, which the handler assigns.
 	// goverter:map Schedule | localScheduleIn

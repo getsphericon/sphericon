@@ -11,12 +11,21 @@ import (
 
 // Workspace is embedded by the args of every job that works on one Workspace's rows: it names
 // the Workspace at the args' top-level field WorkspaceArg, where the erase of a Workspace finds
-// every job the Workspace still has, whatever its kind or queue (events.WorkspacePurger
-// PurgeWorkspaceJobs). An event consumer's job names it at the same field through its envelope
+// every job the Workspace still has, whatever its kind or queue (events.Bus
+// PurgeWorkspaceJobsIn). An event consumer's job names it at the same field through its envelope
 // (events.EventJob). A job of the Instance (a periodic sweep, a Notice to a User) carries none.
 type Workspace struct {
 	WorkspaceID int64 `json:"workspaceId"`
 }
+
+// NamesWorkspace marks the args as naming their Workspace.
+func (Workspace) NamesWorkspace() {}
+
+// NamesWorkspace is args that name their Workspace at WorkspaceArg, by embedding Workspace or
+// events.Envelope: what the registration of a job of a Workspace asks of its args
+// (jobextension.OfWorkspace). An envelope of an event of the Instance names none, so the runner
+// asks OfWorkspace, not this, for a Workspace that is not 0.
+type NamesWorkspace interface{ NamesWorkspace() }
 
 // JobWorkspace is the Workspace the job works on (OfWorkspace).
 func (w Workspace) JobWorkspace() int64 { return w.WorkspaceID }

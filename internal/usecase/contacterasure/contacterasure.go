@@ -76,6 +76,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/infra/events/eventsunchecked"
 	"github.com/getsphericon/sphericon/internal/infra/intakemetrics"
+	"github.com/getsphericon/sphericon/internal/infra/trackingattempts/trackingattemptsunchecked"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
@@ -233,6 +234,7 @@ type UseCase struct {
 	confirmations *confirmationsunchecked.Module
 	deliveries    *businesseventdeliveriesunchecked.Module
 	events        *eventsunchecked.Module
+	attempts      *trackingattemptsunchecked.Module
 	results       *workspaceresultsunchecked.Module
 	webhooks      *webhookendpointsunchecked.Module
 	automations   *automationsunchecked.Module
@@ -290,6 +292,7 @@ func New(bus *events.Bus, owners ErasureOwners, now func() time.Time) *UseCase {
 		confirmations: confirmationsunchecked.New(),
 		deliveries:    businesseventdeliveriesunchecked.New(owners.Deliveries),
 		events:        eventsunchecked.New(bus.Registry()),
+		attempts:      trackingattemptsunchecked.New(),
 		results:       workspaceresultsunchecked.New(),
 		webhooks:      webhookendpointsunchecked.New(),
 		automations:   automationsunchecked.New(),
@@ -315,7 +318,7 @@ func (u *UseCase) Erase(ctx context.Context, s *ent.Scoped, id Identifier, by Re
 	if err != nil {
 		return err
 	}
-	return u.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+	return u.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
 		return u.erase(ctx, ts, subj, by, origin)
 	})
 }
@@ -390,7 +393,14 @@ func originOf(by Requester) (contactsource.Source, error) {
 
 // events is the subject as its Events are found.
 func (t *Target) events() eventsunchecked.Subject {
-	subject := eventsunchecked.Subject{
+	return eventsunchecked.Subject{
+		ContactID: t.ContactID, Phone: t.Phone, Addresses: t.addresses(), Visitors: t.Visitors,
+	}
+}
+
+// attempts is the subject as its Tracking attempts are found.
+func (t *Target) attempts() trackingattemptsunchecked.Subject {
+	subject := trackingattemptsunchecked.Subject{
 		ContactID: t.ContactID, Phone: t.Phone, Addresses: t.addresses(), Visitors: t.Visitors,
 	}
 	if !t.Internal {
@@ -434,6 +444,9 @@ func (u *UseCase) steps() []step {
 		},
 		func(ctx context.Context, s *ent.Scoped, t *Target) error {
 			return u.events.EraseSubject(ctx, s, t.events())
+		},
+		func(ctx context.Context, s *ent.Scoped, t *Target) error {
+			return u.attempts.EraseSubject(ctx, s, t.attempts())
 		},
 		// The Visitors, and with them their Bindings and Start tokens. Telegram opt-outs are not
 		// here: they are keyed by the user id and stay.

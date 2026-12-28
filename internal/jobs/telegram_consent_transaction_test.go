@@ -32,7 +32,7 @@ func TestTelegramResumeFailureRollsBackTokenBindingConsentAndReceipt(t *testing.
 			_, ok := ev.(*sendingevents.TelegramResumeObserved)
 			return ok
 		},
-		Handle: func(context.Context, *ent.Scoped, events.Publisher, events.Envelope, events.DomainEvent) error {
+		Handle: func(context.Context, *ent.Scoped, events.Envelope, events.DomainEvent) error {
 			if fail {
 				return errors.New("resume reaction failed")
 			}
@@ -88,7 +88,7 @@ func TestTelegramButtonRollbackRetryAndDuplicateAcknowledgement(t *testing.T) {
 			_, ok := ev.(*sendingevents.TelegramStopObserved)
 			return ok
 		},
-		Handle: func(context.Context, *ent.Scoped, events.Publisher, events.Envelope, events.DomainEvent) error {
+		Handle: func(context.Context, *ent.Scoped, events.Envelope, events.DomainEvent) error {
 			if fail {
 				return errors.New("stop reaction failed")
 			}

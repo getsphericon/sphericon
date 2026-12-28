@@ -10,6 +10,7 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
@@ -76,7 +77,6 @@ func (RunHTTPStepArgs) InsertOpts() river.InsertOpts {
 type StepExecution struct {
 	enrollmentEvents
 
-	bus     *events.Bus
 	out     *outboundmessages.Module
 	fence   Fencer
 	now     func() time.Time
@@ -91,8 +91,8 @@ type StepExecution struct {
 // one transaction; out sends messages; effects apply writes named by an Automation Step; fence
 // orders a send against an exit of the Enrollment. The Instance clock times waits and resumes.
 func NewStepExecution(bus *events.Bus, out *outboundmessages.Module, effects *StepEffects, fence Fencer, now func() time.Time) *StepExecution {
-	return &StepExecution{bus: bus, out: out, effects: effects, fence: fence, now: now,
-		enrollmentEvents: newEnrollmentEvents(), conditions: condition.New(now), trees: newVersionTrees()}
+	return &StepExecution{out: out, effects: effects, fence: fence, now: now,
+		enrollmentEvents: newEnrollmentEvents(bus), conditions: condition.New(now), trees: newVersionTrees()}
 }
 
 // StepEffects applies a Step's Contact edits, Notifications and opt-outs while advancing its
@@ -152,8 +152,8 @@ func (m *StepExecution) OnEvent(ctx context.Context, s *ent.Scoped, in OnEventIn
 		// The lifecycle Events its endings publish carry the mark on: they enroll no one either.
 		ctx = events.SendLocked(ctx)
 	}
-	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, pub events.Publisher) error {
-		return m.endOnEvent(ctx, ts, pub, contactID, ev, false)
+	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+		return m.endOnEvent(ctx, ts, contactID, ev, false)
 	})
 	if err != nil || ev.SendLocked {
 		return err
@@ -184,6 +184,30 @@ func (m *StepExecution) OnEvent(ctx context.Context, s *ent.Scoped, in OnEventIn
 	return nil
 }
 
+// OnStoredEventInput names a stored Event by its row, and the Automations its chain passed through
+// (ADR 0127), which the row does not hold.
+type OnStoredEventInput struct {
+	RowID int64
+	Chain []int64
+}
+
+// OnStoredEvent is OnEvent for the Event of a row, in the Workspace s is scoped to. A row that is
+// gone, or that names no Contact any more (an Erasure, a withdrawal of tracking), is no Event of
+// anyone: it ends and makes no Enrollment.
+func (m *StepExecution) OnStoredEvent(ctx context.Context, s *ent.Scoped, in OnStoredEventInput) error {
+	row, err := s.Event().Query().Where(event.ID(in.RowID), event.ContactIDNotNil()).Only(ctx)
+	if ent.IsNotFound(err) {
+		return nil
+	}
+	if err != nil {
+		return fmt.Errorf("read the Event the Automations evaluate: %w", err)
+	}
+	return m.OnEvent(ctx, s, OnEventInput{ContactID: *row.ContactID, Event: Event{
+		Action: row.Action, SourceID: lo.FromPtr(row.SourceID), OccurredAt: row.OccurredAt,
+		SendLocked: row.SendLocked, Chain: in.Chain,
+	}})
+}
+
 // EnrollOnRuleResult is what a Rule's Enroll Action made: whether an Enrollment was made and, when
 // the entry checks refused it, why (the reason its skipped entry records). Neither is set for a
 // Firing run again whose Enrollment is there already.
@@ -209,8 +233,8 @@ func (r EnrollOnRuleResult) SkipDetail() string {
 // made one already. An Enrollment an exit or goal Event recorded since that Event ended at once is
 // made, with no step queued (enrollOnRule).
 func (m *StepExecution) EnrollOnRule(ctx context.Context, s *ent.Scoped, in EnrollOnRuleInput) (EnrollOnRuleResult, error) {
-	return m.start(ctx, s, func(ts *ent.Scoped, pub events.Publisher) (entered, error) {
-		return m.enrollOnRule(ctx, ts, pub, in, m.now())
+	return m.start(ctx, s, func(ts *ent.Scoped) (entered, error) {
+		return m.enrollOnRule(ctx, ts, in, m.now())
 	})
 }
 
@@ -218,24 +242,24 @@ func (m *StepExecution) EnrollOnRule(ctx context.Context, s *ent.Scoped, in Enro
 // nobody unless, when the Enrollment is made, the Automation is still active and started by that
 // Event's action in its live version (enrollOnTrigger).
 func (m *StepExecution) startOnTrigger(ctx context.Context, s *ent.Scoped, automationID, contactID int64, o origin) (EnrollOnRuleResult, error) {
-	return m.start(ctx, s, func(ts *ent.Scoped, pub events.Publisher) (entered, error) {
-		return m.enrollOnTrigger(ctx, ts, pub, automationID, contactID, o)
+	return m.start(ctx, s, func(ts *ent.Scoped) (entered, error) {
+		return m.enrollOnTrigger(ctx, ts, automationID, contactID, o)
 	})
 }
 
 // start makes the Enrollment makeEnrollment makes and, when a step is to run, queues the job of its first
 // step, the one the Enrollment begins on, in one transaction: the transaction the Contact's lock is
 // held in until both commit.
-func (m *StepExecution) start(ctx context.Context, s *ent.Scoped, makeEnrollment func(ts *ent.Scoped, pub events.Publisher) (entered, error)) (EnrollOnRuleResult, error) {
+func (m *StepExecution) start(ctx context.Context, s *ent.Scoped, makeEnrollment func(ts *ent.Scoped) (entered, error)) (EnrollOnRuleResult, error) {
 	var made EnrollOnRuleResult
-	err := m.bus.WithinScopedEnqueueTx(ctx, s, func(ts *ent.Scoped, pub events.Publisher, q events.Enqueuer) error {
-		e, err := makeEnrollment(ts, pub)
+	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+		e, err := makeEnrollment(ts)
 		made = EnrollOnRuleResult{Skipped: e.skipped}
 		if err != nil || e.runID == 0 {
 			return err
 		}
 		made.Enrolled = true
-		return enqueueFirst(ctx, ts, q, e)
+		return m.enqueueFirst(ctx, ts, e)
 	})
 	if err != nil {
 		return EnrollOnRuleResult{}, err
@@ -244,12 +268,12 @@ func (m *StepExecution) start(ctx context.Context, s *ent.Scoped, makeEnrollment
 }
 
 // enqueueFirst queues the job of the first step of the Enrollment e made, when a step is to run.
-func enqueueFirst(ctx context.Context, s *ent.Scoped, q events.Enqueuer, e entered) error {
+func (m *StepExecution) enqueueFirst(ctx context.Context, s *ent.Scoped, e entered) error {
 	if e.first.IsZero() {
 		return nil
 	}
 	// A first Step that is a wait is due later: its job runs then.
-	return q.Enqueue(ctx, RunStepArgs{WorkspaceID: s.WorkspaceID(), RunID: e.runID, StepID: e.first}, scheduled(e.due))
+	return m.bus.EnqueueIn(ctx, s, RunStepArgs{WorkspaceID: s.WorkspaceID(), RunID: e.runID, StepID: e.first}, scheduled(e.due))
 }
 
 // standing loads the Enrollment runID and the version it began on, when the Enrollment can still
@@ -486,13 +510,13 @@ func chosen(b automationstep.Branch, truths []conditiontree.Truth) *pathTaken {
 // has a date Trigger since this version was published (`date_trigger`, ADR 0126). The Enrollment made has
 // its first Step's job queued with it.
 func (m *StepExecution) enrollStep(ctx context.Context, s *ent.Scoped, run *ent.AutomationRun, at place, p automationstep.Enroll) error {
-	return m.advance(ctx, s, run.ID, at, stepMove{contactID: run.ContactID, decide: func(ts *ent.Scoped, pub events.Publisher, q events.Enqueuer, now time.Time) (leaving, error) {
+	return m.advance(ctx, s, run.ID, at, stepMove{contactID: run.ContactID, decide: func(ts *ent.Scoped, now time.Time) (leaving, error) {
 		o := origin{
 			Action: lo.FromPtr(run.EventAction), OccurredAt: now, Properties: run.EventProperties,
 			Cause: byStep{runID: run.ID, step: at.step}, Chain: run.Chain, BegunOnRunID: run.ID,
 		}
 		var reason automationstep.SkipReason
-		e, err := (entryAttempt{steps: m, automationID: p.AutomationID, contactID: run.ContactID}).enroll(ctx, ts, pub, o, func(a *ent.Automation, _ *ent.Contact, _ *origin) (bool, error) {
+		e, err := (entryAttempt{steps: m, automationID: p.AutomationID, contactID: run.ContactID}).enroll(ctx, ts, o, func(a *ent.Automation, _ *ent.Contact, _ *origin) (bool, error) {
 			reason = enrollmentTargetSkip(a)
 			return reason == "", nil
 		})
@@ -510,7 +534,7 @@ func (m *StepExecution) enrollStep(ctx context.Context, s *ent.Scoped, run *ent.
 			}
 			return leaving{skipped: e.skipped}, nil
 		}
-		return leaving{}, enqueueFirst(ctx, ts, q, e)
+		return leaving{}, m.enqueueFirst(ctx, ts, e)
 	}})
 }
 
@@ -539,7 +563,7 @@ func (m *StepEffects) setFieldStep(ctx context.Context, s *ent.Scoped, call exec
 			properties = kept.HTTP[p.Value.Name].Body
 		}
 	}
-	return call.exec.advance(ctx, s, run.ID, at, stepMove{contactID: run.ContactID, decide: func(ts *ent.Scoped, _ events.Publisher, _ events.Enqueuer, _ time.Time) (leaving, error) {
+	return call.exec.advance(ctx, s, run.ID, at, stepMove{contactID: run.ContactID, decide: func(ts *ent.Scoped, _ time.Time) (leaving, error) {
 		write := contacts.FieldWrite{Set: ruleaction.SetFieldMember(p), Source: properties}
 		err := m.contacts.WriteFieldIn(ctx, call.exec.out.AsSystem(ts), run.ContactID, write)
 		if reason, skipped := rules.FieldWriteSkip(err); skipped {
@@ -568,7 +592,7 @@ func (m *StepEffects) notifyStep(ctx context.Context, s *ent.Scoped, call execut
 	if err != nil {
 		return err
 	}
-	return call.exec.advance(ctx, s, run.ID, at, stepMove{decide: func(ts *ent.Scoped, _ events.Publisher, _ events.Enqueuer, _ time.Time) (leaving, error) {
+	return call.exec.advance(ctx, s, run.ID, at, stepMove{decide: func(ts *ent.Scoped, _ time.Time) (leaving, error) {
 		a, err := ts.Automation().Get(ctx, run.AutomationID)
 		if err != nil {
 			return leaving{}, err
@@ -761,11 +785,11 @@ func (m *StepExecution) wait(ctx context.Context, s *ent.Scoped, run *ent.Automa
 	if d.since.IsZero() {
 		d.since = now
 	}
-	err := m.bus.WithinScopedEnqueueTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher, q events.Enqueuer) error {
+	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
 		if err := deferRun(ctx, ts, run.ID, step, d); err != nil {
 			return err
 		}
-		return q.Enqueue(ctx, RunStepArgs{WorkspaceID: ts.WorkspaceID(), RunID: run.ID, StepID: step}, scheduled(&d.until))
+		return m.bus.EnqueueIn(ctx, ts, RunStepArgs{WorkspaceID: ts.WorkspaceID(), RunID: run.ID, StepID: step}, scheduled(&d.until))
 	})
 	if stale(err) {
 		return m.settleLeft(ctx, s, run.ID, step)
@@ -786,7 +810,7 @@ type stepMove struct {
 	// decide makes what the Step does in the transaction of the move, before the Step's record is
 	// stamped, and says how the Enrollment leaves it (an Enroll step, whose entry's verdict is its
 	// record's outcome). It may queue the jobs of what it made.
-	decide func(ts *ent.Scoped, pub events.Publisher, q events.Enqueuer, now time.Time) (leaving, error)
+	decide func(ts *ent.Scoped, now time.Time) (leaving, error)
 }
 
 // place is the Step an Enrollment stands on: its id, and the index of the tree of the
@@ -809,7 +833,7 @@ func (m *StepExecution) advance(ctx context.Context, s *ent.Scoped, runID int64,
 		next, more = from.index.Enter(mv.path.id)
 	}
 	now := m.now()
-	err := m.bus.WithinScopedEnqueueTx(ctx, s, func(ts *ent.Scoped, pub events.Publisher, q events.Enqueuer) error {
+	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
 		if mv.contactID != 0 {
 			_, locked, err := m.lockContact(ctx, ts, mv.contactID)
 			if err != nil || !locked {
@@ -818,7 +842,7 @@ func (m *StepExecution) advance(ctx context.Context, s *ent.Scoped, runID int64,
 		}
 		how := mv.leaving
 		if mv.decide != nil {
-			decided, err := mv.decide(ts, pub, q, now)
+			decided, err := mv.decide(ts, now)
 			if err != nil {
 				return err
 			}
@@ -844,7 +868,7 @@ func (m *StepExecution) advance(ctx context.Context, s *ent.Scoped, runID int64,
 			if err := leave(ctx, ts, runID, from.step, now, how); err != nil {
 				return err
 			}
-		} else if err := (runPosition{runID: runID, step: from.step}).completeOn(ctx, ts, pub, now, how); err != nil {
+		} else if err := (runPosition{runID: runID, step: from.step}).completeOn(ctx, ts, m.bus, now, how); err != nil {
 			return err
 		}
 		if mv.with != nil {
@@ -858,7 +882,7 @@ func (m *StepExecution) advance(ctx context.Context, s *ent.Scoped, runID int64,
 		if err := reach(ctx, ts, runID, next.ID, now, arrived); err != nil {
 			return err
 		}
-		return q.Enqueue(ctx, RunStepArgs{WorkspaceID: ts.WorkspaceID(), RunID: runID, StepID: next.ID}, scheduled(arrival.DueAt(arrived)))
+		return m.bus.EnqueueIn(ctx, ts, RunStepArgs{WorkspaceID: ts.WorkspaceID(), RunID: runID, StepID: next.ID}, scheduled(arrival.DueAt(arrived)))
 	})
 	return quiet(err)
 }
@@ -867,8 +891,8 @@ func (m *StepExecution) advance(ctx context.Context, s *ent.Scoped, runID int64,
 // the same transaction; one that is no longer active or no longer there stays as it is.
 func (m *StepExecution) end(ctx context.Context, s *ent.Scoped, runID int64, at place) error {
 	now := m.now()
-	return quiet(m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, pub events.Publisher) error {
-		return (runPosition{runID: runID, step: at.step}).completeOn(ctx, ts, pub, now, leaving{})
+	return quiet(m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+		return (runPosition{runID: runID, step: at.step}).completeOn(ctx, ts, m.bus, now, leaving{})
 	}))
 }
 
@@ -881,8 +905,8 @@ type runPosition struct {
 // the transaction s is bound to. A Wait for event it leaves keeps no copy of the Event it arrived
 // on, and an HTTP step keeps its status but no response body. The end clears every copy and body
 // (clearKept), and no Step comes after to read them.
-func (p runPosition) completeOn(ctx context.Context, s *ent.Scoped, pub events.Publisher, now time.Time, how leaving) error {
-	if err := completeRun(ctx, s, pub, p.runID, p.step, now); err != nil {
+func (p runPosition) completeOn(ctx context.Context, s *ent.Scoped, bus *events.Bus, now time.Time, how leaving) error {
+	if err := completeRun(ctx, s, bus, p.runID, p.step, now); err != nil {
 		return err
 	}
 	if how.path != nil && how.path.kept != nil {
@@ -902,8 +926,8 @@ func (m *StepExecution) requeue(ctx context.Context, s *ent.Scoped, runID int64,
 }
 
 func (m *StepExecution) enqueue(ctx context.Context, s *ent.Scoped, args river.JobArgs, at *time.Time) error {
-	return m.bus.WithinScopedEnqueueTx(ctx, s, func(_ *ent.Scoped, _ events.Publisher, q events.Enqueuer) error {
-		return q.Enqueue(ctx, args, scheduled(at))
+	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+		return m.bus.EnqueueIn(ctx, ts, args, scheduled(at))
 	})
 }
 
@@ -932,8 +956,8 @@ func (m *StepExecution) fail(ctx context.Context, s *ent.Scoped, at runPosition,
 // leaving of the Step it stood on commit together (moved).
 func (m *StepExecution) failIn(ctx context.Context, s *ent.Scoped, at runPosition, f failure) error {
 	now := m.now()
-	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, pub events.Publisher) error {
-		return failRun(ctx, ts, pub, at, now, f)
+	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+		return failRun(ctx, ts, m.bus, at, now, f)
 	})
 }
 

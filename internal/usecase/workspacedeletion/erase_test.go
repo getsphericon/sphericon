@@ -27,7 +27,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/blobstore"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
@@ -308,8 +307,8 @@ func feedPosition(t *testing.T, env *testhelper.TestEnv) int64 {
 // webhooks fan-out as any producer's publish does.
 func bounceIn(t *testing.T, env *testhelper.TestEnv, workspaceID int64, address string) {
 	t.Helper()
-	require.NoError(t, env.Bus.WithinTx(t.Context(), func(_ *ent.Client, pub events.Publisher) error {
-		return pub.Publish(t.Context(), &sendingevents.MessageDelivery{
+	require.NoError(t, env.Bus.WithinTx(t.Context(), func(tx *ent.Client) error {
+		return env.Bus.PublishIn(t.Context(), tx, &sendingevents.MessageDelivery{
 			Action: systemevent.EmailBounced, WorkspaceID: workspaceID, Email: address,
 			BounceKind: systemevent.BounceKindHard, DedupID: fmt.Sprintf("bounce-%d", workspaceID),
 		})

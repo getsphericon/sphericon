@@ -50,12 +50,12 @@ func (m *Module) ReplaceTemplate(ctx context.Context, s *ent.Scoped, id int64, i
 	if err := m.checkReplacement(ctx, s, b, in.Content); err != nil {
 		return nil, err
 	}
-	err = m.bus.WithinOneEntryEnqueueTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher, q events.Enqueuer) (*ent.AuditChange, error) {
+	err = m.bus.WithinOneEntryTx(ctx, s, func(ts *ent.Scoped) (*ent.AuditChange, error) {
 		change, err := m.writeReplacement(ctx, ts, id, in)
 		if err != nil {
 			return nil, err
 		}
-		return change, q.Enqueue(ctx, SendArgs{WorkspaceID: ts.WorkspaceID(), BroadcastID: id, Resume: true}, nil)
+		return change, m.bus.EnqueueIn(ctx, ts, SendArgs{WorkspaceID: ts.WorkspaceID(), BroadcastID: id, Resume: true}, nil)
 	})
 	if err != nil {
 		return nil, err
@@ -155,7 +155,7 @@ func RefusedTemplateSubscriber() events.Subscriber {
 			e, ok := ev.(*sendingevents.WhatsAppTemplateRefused)
 			return ok && e.BroadcastID != 0
 		},
-		Handle: func(ctx context.Context, s *ent.Scoped, _ events.Publisher, _ events.Envelope, ev events.DomainEvent) error {
+		Handle: func(ctx context.Context, s *ent.Scoped, _ events.Envelope, ev events.DomainEvent) error {
 			e, ok := ev.(*sendingevents.WhatsAppTemplateRefused)
 			if !ok {
 				return nil

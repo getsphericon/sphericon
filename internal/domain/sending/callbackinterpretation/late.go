@@ -50,7 +50,7 @@ func (LateNoticeArgs) InsertOpts() river.InsertOpts { return river.InsertOpts{Ma
 // transaction, so a rolled-back one queues nothing.
 func (tx Tx) deferNotice(ctx context.Context, n inboundfacts.DeliveryNotice) error {
 	n.Destination, n.Reason = "", ""
-	return tx.queue.Enqueue(ctx, LateNoticeArgs{
+	return tx.bus.EnqueueIn(ctx, tx.Scoped, LateNoticeArgs{
 		WorkspaceID:   tx.Integration.WorkspaceID,
 		IntegrationID: tx.Integration.ID, Adapter: tx.Adapter, Provider: tx.Provider, Notice: n, Attempt: tx.attempt + 1,
 	}, &river.InsertOpts{ScheduledAt: tx.Now.Add(LateNoticeDelays[tx.attempt])})

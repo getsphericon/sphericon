@@ -175,7 +175,7 @@ func TestAnAuditEntryReachesOnlyTheEndpointThatSelectsItWithTheStaffMasked(t *te
 	env := testhelper.Setup(t, testhelper.WithEdition(func(i do.Injector) {
 		do.OverrideValue(i, app.EditionGrant{Features: []instancestates.LicenseFeature{instancestates.LicenseStaff}})
 		do.OverrideValue(i, app.EditionParts{Audit: licensedAudit{}})
-	}, nil))
+	}))
 	publishEvent(t, env, &events.AuditEntry{
 		WorkspaceID: fixtures.InitechID, Actor: events.Actor{Kind: events.ActorStaff, ID: "op-42", Name: "Jane Staff"},
 		Action: events.ActionWorkspaceSuspend, TargetType: workspace.Label,

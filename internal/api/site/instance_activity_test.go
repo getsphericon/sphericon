@@ -25,7 +25,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/orchestrationevents"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -459,7 +458,7 @@ func TestAUserWithAnInternalContactIsNotDeletedBeforeItsErasure(t *testing.T) {
 
 	// The foreign key of the Internal Contact refuses the User's deletion; only the Erasure that
 	// comes first lets it through.
-	err := env.Bus.WithinTx(t.Context(), func(tx *ent.Client, _ events.Publisher) error {
+	err := env.Bus.WithinTx(t.Context(), func(tx *ent.Client) error {
 		// test writes: the deletion is what the test checks, the database refuses it while the Internal Contact stands
 		return tx.User.DeleteOneID(usr.ID).Exec(t.Context())
 	})

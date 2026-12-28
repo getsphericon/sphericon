@@ -47,7 +47,7 @@ func TestConcurrentOwnerChangesKeepOneOwner(t *testing.T) {
 			env := testhelper.Setup(t, testhelper.Committed())
 			ms := testhelper.Module[*memberships.Module](env)
 			s := env.DB.Scoped(fixtures.InitechID)
-			release := env.HoldOpen(t, s, func(ts *ent.Scoped, _ events.Publisher) error {
+			release := env.HoldOpen(t, s, func(ts *ent.Scoped) error {
 				_, err := ms.LockSelfIn(t.Context(), ts, fixtures.InitechAdminAdaID)
 				return err
 			})
@@ -72,7 +72,7 @@ func TestConcurrentOwnerChangesKeepOneOwner(t *testing.T) {
 // transaction, the one a use case opens for it.
 func deactivate(t *testing.T, env *testhelper.TestEnv, ms *memberships.Module, s *ent.Scoped, caller memberships.Caller, id int64) error {
 	t.Helper()
-	return env.Bus.WithinScopedTx(t.Context(), s, func(ts *ent.Scoped, _ events.Publisher) error {
+	return env.Bus.WithinScopedTx(t.Context(), s, func(ts *ent.Scoped) error {
 		// test writes: the Deactivation is the operation under test; each caller asserts its outcome
 		_, err := ms.DeactivateIn(t.Context(), ts, caller, id)
 		return err

@@ -16,7 +16,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationsteprecord"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/orchestrationevents"
 	"github.com/getsphericon/sphericon/internal/kernel/reportday"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -135,7 +134,7 @@ func TestDeactivateEndsAnEnrollmentAsAnExitDoes(t *testing.T) {
 	s := env.DB.Scoped(fixtures.AcmeID)
 	exitedByExit, endedByDeactivate := int64(fixtures.AutomationRunWelcomeWaitingID), int64(fixtures.AutomationRunWelcomeWaitingLaterID)
 	contact := env.Unscoped.AutomationRun.GetX(ctx, exitedByExit).ContactID
-	require.NoError(t, env.Bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+	require.NoError(t, env.Bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
 		did, err := m.Exit(ctx, ts, fixtures.AutomationWelcomeSeriesID, contact)
 		assert.True(t, did)
 		return err

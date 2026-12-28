@@ -6,9 +6,8 @@ import (
 	"github.com/riverqueue/river"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/automation"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
-	"github.com/getsphericon/sphericon/internal/kernel/jobextension"
+	"github.com/getsphericon/sphericon/internal/jobs/jobextension"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
 )
 
@@ -55,23 +54,11 @@ type DecideOccurrencesWorker struct {
 	steps *automations.StepExecution
 }
 
-// NewDecideOccurrencesWorker builds the worker over the Unscoped the job entry point scopes from.
+// NewDecideOccurrencesWorker builds the worker over the Unscoped the job entry point scopes from (ADR 0017).
 func NewDecideOccurrencesWorker(unscoped *ent.Unscoped, steps *automations.StepExecution) *DecideOccurrencesWorker {
 	return &DecideOccurrencesWorker{ent: unscoped, steps: steps}
 }
 
 func (w *DecideOccurrencesWorker) Work(ctx context.Context, job *river.Job[DecideOccurrencesArgs]) error {
-	// Job entry point (ADR 0017): the scope is built from the Workspace of the Automation, which
-	// the decision reads again in it.
-	a, err := w.ent.Automation.Query().Where(automation.ID(job.Args.AutomationID)).Select(automation.FieldWorkspaceID).Only(ctx)
-	if ent.IsNotFound(err) {
-		return nil
-	}
-	if err != nil {
-		return err
-	}
-	if a.WorkspaceID != job.Args.WorkspaceID {
-		return nil // stale or forged job args; never decide across Workspaces
-	}
-	return w.steps.DecideOccurrences(ctx, w.ent.Scoped(a.WorkspaceID), job.Args.AutomationID)
+	return w.steps.DecideOccurrences(ctx, w.ent.Scoped(job.Args.WorkspaceID), job.Args.AutomationID)
 }

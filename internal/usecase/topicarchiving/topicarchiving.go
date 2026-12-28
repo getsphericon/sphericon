@@ -39,7 +39,7 @@ func New(bus *events.Bus, check *removalcheck.Module, catalogue *topics.Module) 
 // between the check and the archive.
 func (u *UseCase) Archive(ctx context.Context, s *ent.Scoped, id int64) (*ent.Topic, error) {
 	var archived *ent.Topic
-	err := u.bus.WithinWorkspaceLockTx(ctx, s, func(wl *ent.WorkspaceLocked, _ events.Publisher) error {
+	err := u.bus.WithinWorkspaceLockTx(ctx, s, func(wl *ent.WorkspaceLocked) error {
 		if err := u.check.Topic(ctx, wl, id); err != nil {
 			return err
 		}

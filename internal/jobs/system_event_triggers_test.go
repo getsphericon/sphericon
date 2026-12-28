@@ -10,11 +10,11 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automationrun"
+	"github.com/getsphericon/sphericon/ent/rulefiring"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -39,9 +39,9 @@ func queuedArgs[T any](t *testing.T, env *testhelper.TestEnv, kind string) []T {
 	return out
 }
 
-// triggerContacts are the Contacts the trigger evaluations are of, in their queued order.
-func triggerContacts(triggers []jobs.EvaluateTriggerArgs) []int64 {
-	return lo.Map(triggers, func(args jobs.EvaluateTriggerArgs, _ int) int64 { return args.ContactID })
+// contactsOf are the Contacts of the Events, in their order.
+func contactsOf(rows []*ent.Event) []int64 {
+	return lo.Map(rows, func(row *ent.Event, _ int) int64 { return lo.FromPtr(row.ContactID) })
 }
 
 // onlyEnvelope is the one envelope of the name the test published.
@@ -66,9 +66,9 @@ func TestAnAutomationTriggeredByATagEnrollsTheTaggedContact(t *testing.T) {
 	require.NoError(t, err)
 	onlyEnvelope(t, env, systemevent.ContactTagged)
 	triggers := triggersOn(t, env, systemevent.ContactTagged)
-	triggered := triggerContacts(triggers)
+	triggered := contactsOf(triggers)
 	require.Equal(t, []int64{fixtures.ContactLiamID}, triggered)
-	require.NoError(t, jobs.NewEvaluateTriggerWorker(env.Unscoped, testhelper.Module[*automations.StepExecution](env)).Work(ctx, job(triggers[0])))
+	env.PerformEnqueuedJobs(t, jobs.EvaluateTriggerArgs{})
 
 	run, err := env.Unscoped.AutomationRun.Query().
 		Where(automationrun.AutomationID(fixtures.AutomationOnContactTaggedID), automationrun.ContactID(fixtures.ContactLiamID)).
@@ -85,35 +85,38 @@ func TestARuleTriggeredByACompletedEnrollmentFiresAndItsTagFiresNoRule(t *testin
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	acme := env.DB.Scoped(fixtures.AcmeID)
+	before := env.Unscoped.RuleFiring.Query().IDsX(ctx)
 	queueStep(t, env, fixtures.AutomationRunJobsGreetingStepsAliceID)
 	env.RunQueuedSteps(t, stepperOf(env, resolvingTo(acceptingSender())))
 
 	onlyEnvelope(t, env, systemevent.AutomationCompleted)
-	evaluations := lo.Filter(queuedArgs[jobs.EvaluateRulesArgs](t, env, jobs.EvaluateRulesArgs{}.Kind()),
-		func(args jobs.EvaluateRulesArgs, _ int) bool { return args.Action == systemevent.AutomationCompleted })
-	evaluated := lo.Map(evaluations, func(args jobs.EvaluateRulesArgs, _ int) int64 { return args.ContactID })
+	evaluations := rulesOn(t, env, systemevent.AutomationCompleted)
+	evaluated := contactsOf(evaluations)
 	require.Equal(t, []int64{fixtures.ContactAliceID}, evaluated)
 	m := testhelper.Module[*rules.Module](env)
-	// test writes: evaluating the automation.completed Event is the operation under test: the Rule must fire
-	fired, err := m.Evaluate(ctx, acme, rules.Event{
-		ContactID: evaluations[0].ContactID, Action: evaluations[0].Action, SourceID: evaluations[0].SourceID,
-		RecordedAt: evaluations[0].RecordedAt, Properties: evaluations[0].Properties,
-	})
-	require.NoError(t, err)
-	firedRules := lo.Map(fired, func(id int64, _ int) int64 { return env.Unscoped.RuleFiring.GetX(ctx, id).RuleID })
+	env.PerformEnqueuedJobs(t, jobs.EvaluateRulesArgs{})
+	fired := env.Unscoped.RuleFiring.Query().Where(rulefiring.IDNotIn(before...)).AllX(ctx)
+	firedRules := lo.Map(fired, func(f *ent.RuleFiring, _ int) int64 { return f.RuleID })
 	require.Equal(t, []int64{fixtures.RuleEnrollmentCompletedID}, firedRules)
+	runner := rules.NewRunner(m, ruleEnroller(env), ruleOptOuter(env))
 	// test writes: running the Firing's actions is the operation under test: the Tag it applies must fire no Rule, Rules never chain
-	require.NoError(t, rules.NewRunner(m, ruleEnroller(env), ruleOptOuter(env)).Run(ctx, acme, fired[0]))
+	require.NoError(t, runner.Run(ctx, acme, fired[0].ID))
 	tagged := onlyEnvelope(t, env, systemevent.ContactTagged)
-	taggedEvaluations := lo.Filter(queuedArgs[jobs.EvaluateRulesArgs](t, env, jobs.EvaluateRulesArgs{}.Kind()),
-		func(args jobs.EvaluateRulesArgs, _ int) bool { return args.Action == systemevent.ContactTagged })
+	taggedEvaluations := rulesOn(t, env, systemevent.ContactTagged)
 	aliceTags := tagNames(t, env, fixtures.ContactAliceID)
-	firing := env.Unscoped.RuleFiring.GetX(ctx, fired[0])
+	firing := env.Unscoped.RuleFiring.GetX(ctx, fired[0].ID)
 
 	assert.EqualValues(t, fixtures.RuleEnrollmentCompletedID, firing.RuleID)
 	assert.Contains(t, aliceTags, "completed-an-automation")
 	assert.NotEmpty(t, tagged.CausedBy, "the Action's Tag carries its Rule")
 	assert.Empty(t, taggedEvaluations, "the Action's own contact.tagged queues no evaluation")
+}
+
+// rulesOn are the Events with action whose evaluation against the Rules is queued, oldest first.
+func rulesOn(t *testing.T, env *testhelper.TestEnv, action string) []*ent.Event {
+	t.Helper()
+	return lo.Filter(env.EvaluatedEvents(t, jobs.EvaluateRulesArgs{}.Kind()),
+		func(row *ent.Event, _ int) bool { return row.Action == action })
 }
 
 // triggerRouter plays river for the Automations: deliver runs the trigger evaluations the Events
@@ -125,12 +128,9 @@ type triggerRouter struct {
 
 func (r *triggerRouter) deliver(t *testing.T) []string {
 	t.Helper()
-	triggers := queuedArgs[jobs.EvaluateTriggerArgs](t, r.env, jobs.EvaluateTriggerArgs{}.Kind())
-	actions := make([]string, 0, len(triggers)-r.evaluated)
-	for _, args := range triggers[r.evaluated:] {
-		require.NoError(t, jobs.NewEvaluateTriggerWorker(r.env.Unscoped, testhelper.Module[*automations.StepExecution](r.env)).Work(t.Context(), job(args)))
-		actions = append(actions, args.Action)
-	}
+	triggers := r.env.EvaluatedEvents(t, jobs.EvaluateTriggerArgs{}.Kind())
+	actions := actionsOf(triggers[r.evaluated:])
+	r.env.PerformEnqueuedJobs(t, jobs.EvaluateTriggerArgs{})
 	r.evaluated = len(triggers)
 	return actions
 }

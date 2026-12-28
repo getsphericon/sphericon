@@ -34,7 +34,7 @@ import (
 // ApplyTag gives the Contact the named Tag in a transaction of its own (ApplyTagIn).
 func (m *Module) ApplyTag(ctx context.Context, s *ent.Scoped, contactID int64, name string) (*ent.Tag, error) {
 	var t *ent.Tag
-	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
 		var err error
 		t, err = m.ApplyTagIn(ctx, ts, contactID, name)
 		return err
@@ -44,7 +44,7 @@ func (m *Module) ApplyTag(ctx context.Context, s *ent.Scoped, contactID int64, n
 
 // RemoveTag takes the named Tag off the Contact in a transaction of its own (RemoveTagIn).
 func (m *Module) RemoveTag(ctx context.Context, s *ent.Scoped, contactID int64, name string) error {
-	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
 		return m.RemoveTagIn(ctx, ts, contactID, name)
 	})
 }
@@ -53,7 +53,7 @@ func (m *Module) RemoveTag(ctx context.Context, s *ent.Scoped, contactID int64, 
 // RemoveTagIn does by name. A Tag the Workspace does not hold is the catalogue's not-found; one the
 // Contact does not have changes and records nothing.
 func (m *Module) RemoveTagByID(ctx context.Context, s *ent.Scoped, contactID, tagID int64) error {
-	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
 		c, err := m.lockTagged(ctx, ts, contactID)
 		if err != nil {
 			return err
@@ -127,7 +127,7 @@ func (m *Module) withSelected(ctx context.Context, s *ent.Scoped, contactIDs []i
 	if err := validation.Items(fieldname.ContactIDs, len(contactIDs), contactbounds.SelectionMinItems, contactbounds.SelectionMaxItems); err != nil {
 		return err
 	}
-	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
 		locked, err := m.locks.LockAll(ctx, ts, contactIDs)
 		if err != nil || len(locked) == 0 {
 			return err

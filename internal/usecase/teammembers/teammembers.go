@@ -147,7 +147,7 @@ func (u *UseCase) Leave(ctx context.Context, s *ent.Scoped, userID int64) error 
 
 // locked runs write in a transaction that holds the Workspace's lock.
 func (u *UseCase) locked(ctx context.Context, s *ent.Scoped, write func(ts *ent.Scoped) error) error {
-	return u.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
+	return u.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked) error {
 		return write(l.Scope())
 	})
 }

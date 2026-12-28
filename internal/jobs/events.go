@@ -2,10 +2,7 @@ package jobs
 
 import (
 	"context"
-	"encoding/json"
-	"errors"
 	"fmt"
-	"log/slog"
 	"time"
 
 	"github.com/riverqueue/river"
@@ -37,10 +34,9 @@ import (
 func EventConsumers() []events.Consumer {
 	return []events.Consumer{
 		{Wants: observesMessage, Job: observeMessage, Replay: events.RetainForReplay[MessageObservationArgs](1)},
-		{Wants: isOrder, Job: projectOrder},
-		// An order Event's Rule and Trigger jobs are queued by the orders job (ADR 0235).
-		{Wants: reactions.Reactive, Job: evaluateTrigger, QueuedBy: OrderEventArgs{}.Kind()},
-		{Wants: rules.Fires, Job: evaluateRules, QueuedBy: OrderEventArgs{}.Kind()},
+		{Wants: waitsForOrder, Job: projectOrder},
+		{Wants: unlessWaiting(reactions.Reactive), Job: evaluateTrigger},
+		{Wants: unlessWaiting(rules.Fires), Job: evaluateRules},
 		{Wants: events.ReachesWebhooks, Job: events.EnvelopeJob[WebhookEventArgs]},
 		{Wants: countsOnBroadcast, Job: func(p events.Published) (river.JobArgs, error) {
 			e, _ := p.Event.(*contactevents.MessageUnsubscribed) // countsOnBroadcast established the type.
@@ -53,15 +49,29 @@ func EventConsumers() []events.Consumer {
 	}
 }
 
+// waitsForOrder is the one rule for which Events wait for an Order (ADR 0235): those the orders
+// consumer wants, an order Event the shop reported (orders.Reports), loaded history included. The
+// producer queues the orders job for them and leaves what reads the Order to it (queueWaiting).
+func waitsForOrder(p events.Published) bool {
+	collected, ok := p.Event.(*events.CollectedEvent)
+	return ok && orders.Reports(collected)
+}
+
+// unlessWaiting is wants for the Events that wait for no Order.
+func unlessWaiting(wants func(events.Published) bool) func(events.Published) bool {
+	return func(p events.Published) bool { return !waitsForOrder(p) && wants(p) }
+}
+
 // mayBeCredited wants a stored Event of a known Contact that a Result may name (ADR 0404), loaded
 // history included. An Event of an unknown Visitor is credited once Identify gives it a Contact.
 // The Contact's creation, and what the write that created it says of it (Envelope.NewContact), can
 // have no earlier click and ask for none, so an import of new Contacts queues no job. An Order
-// Completed waits for its Order, so the orders job queues its credit (queueCredit); an order Event of
-// the tracker is no Result (ADR 0404).
+// Completed takes its Order's credit, so it waits for it (waitsForOrder) and the orders job queues
+// its credit; another order Event of the shop reads no Order for its own. An order Event of the
+// tracker is no Result (ADR 0404).
 func mayBeCredited(p events.Published) bool {
 	if e, ok := p.Event.(*events.CollectedEvent); ok && orders.IsOrderAction(e.Action) &&
-		(!orders.Reports(e) || e.Action == orders.ActionCompleted) {
+		(!waitsForOrder(p) || e.Action == orders.ActionCompleted) {
 		return false
 	}
 	return p.EventRowID != 0 && p.Projection.ContactID != 0 &&
@@ -142,10 +152,8 @@ func (WebhookEventArgs) Kind() string { return "event_webhook" }
 // WebhookEventWorker serializes an event into its public webhook body (events.WebhookDeliveryOf)
 // and hands it to the dispatcher, which queues one delivery job per enabled endpoint whose filter
 // matches. It is a raw-client entry (ADR 0017): the envelope carries only a Workspace id, so the
-// scope handed to the dispatcher is built here. An event that names a Contact by id is delivered
-// only while the Contact exists: one erased since the event was published gets no delivery queued
-// (ADR 0021). An event that names only a Destination, and contact.erased, have no Contact to load
-// and are delivered as published.
+// scope handed to the dispatcher is built here. That nothing about an erased Contact leaves is the
+// Webhook endpoints' rule, held where a delivery is kept (webhookendpoints.Subscriptions.Keep).
 type WebhookEventWorker struct {
 	river.WorkerDefaults[WebhookEventArgs]
 
@@ -166,14 +174,7 @@ func (w *WebhookEventWorker) Work(ctx context.Context, job *river.Job[WebhookEve
 	if err != nil || !allowed {
 		return err
 	}
-	if d.ContactID == 0 {
-		return w.dispatcher.Dispatch(ctx, w.ent.Scoped(env.WorkspaceID), d)
-	}
-	s, err := contactScope(ctx, w.ent, d.ContactID, env.WorkspaceID)
-	if err != nil || s == nil {
-		return err // erased after the event was published: nothing about it leaves
-	}
-	return w.dispatcher.Dispatch(ctx, s, d)
+	return w.dispatcher.Dispatch(ctx, w.ent.Scoped(env.WorkspaceID), d)
 }
 
 // evaluateTrigger is the automations consumer's job: the evaluation of the Event against the
@@ -183,15 +184,7 @@ func (w *WebhookEventWorker) Work(ctx context.Context, job *river.Job[WebhookEve
 // A marked Event (Envelope.SendLocked) is evaluated too: it enrolls no one, but it still ends an
 // Enrollment as an exit or goal event.
 func evaluateTrigger(p events.Published) (river.JobArgs, error) {
-	env := p.Envelope
-	return EvaluateTriggerArgs{
-		WorkspaceID: env.WorkspaceID,
-		ContactID:   p.Projection.ContactID,
-		Action:      p.Projection.Action,
-		OccurredAt:  env.OccurredAt,
-		SourceID:    env.SourceID(),
-		SendLocked:  env.SendLocked,
-	}, nil
+	return EvaluateTriggerArgs{WorkspaceID: p.Envelope.WorkspaceID, EventRowID: p.EventRowID}, nil
 }
 
 // evaluateRules is the rules consumer's job (ADR 0054): the evaluation of the Event against the
@@ -199,16 +192,8 @@ func evaluateTrigger(p events.Published) (river.JobArgs, error) {
 // a Condition that counts the Contact's Events counts the one that fired the Rule. A Firing is
 // unique on the Event's source id, so a retried job fires a Rule once.
 func evaluateRules(p events.Published) (river.JobArgs, error) {
-	env := p.Envelope
-	return EvaluateRulesArgs{
-		WorkspaceID: env.WorkspaceID,
-		ContactID:   p.Projection.ContactID,
-		Action:      p.Projection.Action,
-		SourceID:    env.SourceID(),
-		// Rules act only on events recorded after they were activated (ADR 0054).
-		RecordedAt: env.RecordedAt,
-		Properties: events.BoundedProperties(p.Projection.Properties),
-	}, nil
+	// Rules act only on events recorded after they were activated (ADR 0054).
+	return EvaluateRulesArgs{WorkspaceID: p.Envelope.WorkspaceID, EventRowID: p.EventRowID, RecordedAt: p.Envelope.RecordedAt}, nil
 }
 
 // OrderEventArgs keeps the financial input even when a pending personal envelope is erased.
@@ -216,19 +201,17 @@ type OrderEventArgs struct {
 	jobkind.Workspace
 	orders.FinancialInput
 
-	// Reactions says which of the Event's Rule and Trigger jobs the orders job queues once the
-	// Event is recorded (ADR 0235); nil when none waits for it.
+	// Reactions says which of the Event's Rule and Trigger jobs wait for the orders job (ADR 0235);
+	// nil when none does.
 	Reactions *OrderReactionInput `json:"reactions,omitempty"`
 }
 
 // OrderReactionInput is what the orders job needs to queue the Rule and Trigger jobs the producer
-// would have queued for the Event. It holds no personal identifier, as the rest of the job: the
-// Contact, the properties and the source id are read from the Event's row when the jobs are queued, and an Event
-// whose row Erasure removed queues none.
+// would have queued for the Event. It holds no personal identifier, as the rest of the job: it names
+// the Event's row, which those jobs read, so an Event whose row Erasure removed evaluates nothing.
 type OrderReactionInput struct {
 	RowID      int64     `json:"rowId"`
 	RecordedAt time.Time `json:"recordedAt"`
-	SendLocked bool      `json:"sendLocked,omitempty"`
 	Rules      bool      `json:"rules,omitempty"`
 	Triggers   bool      `json:"triggers,omitempty"`
 }
@@ -254,98 +237,10 @@ func projectOrder(p events.Published) (river.JobArgs, error) {
 	if evaluateRules || triggersToo {
 		args.Reactions = &OrderReactionInput{
 			RowID: p.EventRowID, RecordedAt: p.Envelope.RecordedAt,
-			SendLocked: p.Envelope.SendLocked, Rules: evaluateRules, Triggers: triggersToo,
+			Rules: evaluateRules, Triggers: triggersToo,
 		}
 	}
 	return args, nil
-}
-
-// queueReactions queues the Rule and Trigger jobs of the order Event args name, in the transaction s
-// is bound to, for the Contact the Event's row names (events.ReactionTo).
-func queueReactions(ctx context.Context, s *ent.Scoped, q events.Enqueuer, args OrderEventArgs) error {
-	r := args.Reactions
-	if r == nil {
-		return nil
-	}
-	reaction, err := events.ReactionTo(ctx, s, r.RowID)
-	if err != nil || reaction == nil {
-		return err
-	}
-	// River redelivers a job (a rescue, a retry of one that completed), and a worked orders job
-	// runs this again: the same args are queued once (River's unique jobs), so each order Event
-	// queues its reactions exactly once, whatever the number of attempts.
-	once := &river.InsertOpts{UniqueOpts: river.UniqueOpts{ByArgs: true}}
-	if r.Triggers {
-		err = q.Enqueue(ctx, EvaluateTriggerArgs{
-			WorkspaceID: args.WorkspaceID, ContactID: reaction.ContactID, Action: args.Action,
-			OccurredAt: args.OccurredAt, SourceID: reaction.SourceID, SendLocked: r.SendLocked,
-		}, once)
-		if err != nil {
-			return fmt.Errorf("queue the Automations' evaluation of the order Event: %w", err)
-		}
-	}
-	if r.Rules {
-		err = q.Enqueue(ctx, EvaluateRulesArgs{
-			WorkspaceID: args.WorkspaceID, ContactID: reaction.ContactID, Action: args.Action,
-			SourceID: reaction.SourceID, RecordedAt: r.RecordedAt, Properties: reaction.Properties,
-		}, once)
-		if err != nil {
-			return fmt.Errorf("queue the Rules' evaluation of the order Event: %w", err)
-		}
-	}
-	return nil
-}
-
-// OrderReactions is River's end-of-job hook of the orders job: a job that ends without recording its
-// Event (discarded past its attempts, or cancelled by a refusal) still queues the Event's Rule and
-// Trigger jobs, since a Rule reacts to the stored Event and a failure to record the Order must not
-// swallow it (ADR 0235).
-type OrderReactions struct {
-	river.HookDefaults
-
-	ent *ent.Client
-	bus *events.Bus
-}
-
-// isCancel reports whether err cancels the job (river.JobCancel), which ends it as a discard does.
-func isCancel(err error) bool {
-	_, ok := errors.AsType[*rivertype.JobCancelError](err)
-	return ok
-}
-
-var _ rivertype.HookWorkEnd = (*OrderReactions)(nil)
-
-// NewOrderReactions is the hook over the raw client and the bus its jobs are queued through.
-func NewOrderReactions(client *ent.Client, bus *events.Bus) *OrderReactions {
-	return &OrderReactions{ent: client, bus: bus}
-}
-
-// WorkEnd queues the reactions of an orders job that has no attempt left. It returns err as it
-// found it, so the job ends as River decides; a failure to queue is logged, and the Event's Rules
-// are then missed, as they were when the producer's own insert was lost.
-func (h *OrderReactions) WorkEnd(ctx context.Context, job *rivertype.JobRow, err error) error {
-	if err == nil || job.Kind != (OrderEventArgs{}).Kind() || (job.Attempt < job.MaxAttempts && !isCancel(err)) {
-		return err
-	}
-	var args OrderEventArgs
-	if decodeErr := json.Unmarshal(job.EncodedArgs, &args); decodeErr != nil {
-		slog.ErrorContext(ctx, "decode the orders job to queue its reactions", "job_id", job.ID, "error", decodeErr)
-		return err
-	}
-	queued := h.bus.WithinScopedEnqueueTx(ctx, h.ent.Scoped(args.WorkspaceID), func(s *ent.Scoped, _ events.Publisher, q events.Enqueuer) error {
-		return queueReactions(ctx, s, q, args)
-	})
-	if queued != nil {
-		slog.ErrorContext(ctx, "queue the reactions of the ended orders job", "job_id", job.ID, "error", queued)
-	}
-	return err
-}
-
-// isOrder wants an order Event the shop reported (orders.Reports), loaded history included: a Backfill triggers no
-// Automation and no Rule, but its Orders are revenue all the same.
-func isOrder(p events.Published) bool {
-	collected, ok := p.Event.(*events.CollectedEvent)
-	return ok && orders.Reports(collected)
 }
 
 // OrderEventWorker reads an order Event into the Workspace's Orders. Jobs run concurrently and in
@@ -356,12 +251,13 @@ type OrderEventWorker struct {
 
 	ent      *ent.Client
 	recorder *orderrecording.UseCase
+	bus      *events.Bus
 }
 
 // NewOrderEventWorker is the orders consumer's worker over the raw client, whose scope of the Event's
-// Workspace the recording use case opens the Event's transaction on through the bus.
-func NewOrderEventWorker(client *ent.Client, recorder *orderrecording.UseCase) *OrderEventWorker {
-	return &OrderEventWorker{ent: client, recorder: recorder}
+// Workspace the recording use case opens the Event's transaction on through the bus. The jobs that waited for the Order are queued through bus.
+func NewOrderEventWorker(client *ent.Client, recorder *orderrecording.UseCase, bus *events.Bus) *OrderEventWorker {
+	return &OrderEventWorker{ent: client, recorder: recorder, bus: bus}
 }
 
 func (w *OrderEventWorker) Work(ctx context.Context, job *river.Job[OrderEventArgs]) error {
@@ -369,31 +265,50 @@ func (w *OrderEventWorker) Work(ctx context.Context, job *river.Job[OrderEventAr
 	return w.recorder.RecordFromEvent(ctx, w.ent.Scoped(args.WorkspaceID), orderrecording.RecordInput{
 		SourceRowID: args.SourceRowID,
 		Event:       args.OrderEvent(),
-		After: func(ctx context.Context, s *ent.Scoped, q events.Enqueuer) error {
-			if err := w.queueCredit(ctx, s, q, args); err != nil {
-				return err
-			}
-			return queueReactions(ctx, s, q, args)
+		Attempt:     attemptOf(job.JobRow),
+		Queue: func(ctx context.Context, s *ent.Scoped, recorded bool) error {
+			return w.queueWaiting(ctx, s, args, recorded)
 		},
 	})
 }
 
-// queueCredit queues the Result credit of the Order Completed args name, in the transaction s is
-// bound to, once its Order is recorded. An Order with no credit gives a Result with none (ADR 0404),
-// so it queues nothing: a guest's Order, and most of a loaded history.
-func (w *OrderEventWorker) queueCredit(ctx context.Context, s *ent.Scoped, q events.Enqueuer, args OrderEventArgs) error {
-	if args.Action != orders.ActionCompleted || args.Anonymous {
+// queueWaiting queues what waited for the Order of args, in the transaction s is bound to: the
+// Result credit of an Order Completed whose recorded Order has one, and the Event's Rule and Trigger
+// jobs, which run whether or not the Order was recorded, since a Rule reacts to the stored Event.
+// An Order with no credit gives a Result with none (ADR 0404), so it queues no credit: a guest's
+// Order, and most of a loaded history.
+func (w *OrderEventWorker) queueWaiting(ctx context.Context, s *ent.Scoped, args OrderEventArgs, recorded bool) error {
+	// River redelivers a job (a rescue, a retry of one that completed), and a worked orders job
+	// runs this again: the same args are queued once (River's unique jobs), so each order Event
+	// queues its jobs exactly once, whatever the number of attempts.
+	once := &river.InsertOpts{UniqueOpts: river.UniqueOpts{ByArgs: true}}
+	if recorded && args.Action == orders.ActionCompleted && !args.Anonymous {
+		credited, err := w.recorder.HasCredit(ctx, s, args.OriginKey, args.OrderID)
+		if err != nil {
+			return err
+		}
+		if credited {
+			err := w.bus.EnqueueIn(ctx, s, ResultCreditEventArgs{WorkspaceID: args.WorkspaceID, EventRowIDs: []int64{args.SourceRowID}}, once)
+			if err != nil {
+				return fmt.Errorf("queue the Result credit of the order Event: %w", err)
+			}
+		}
+	}
+	r := args.Reactions
+	if r == nil {
 		return nil
 	}
-	credited, err := w.recorder.HasCredit(ctx, s, args.OriginKey, args.OrderID)
-	if err != nil || !credited {
-		return err
+	if r.Triggers {
+		err := w.bus.EnqueueIn(ctx, s, EvaluateTriggerArgs{WorkspaceID: args.WorkspaceID, EventRowID: r.RowID}, once)
+		if err != nil {
+			return fmt.Errorf("queue the Automations' evaluation of the order Event: %w", err)
+		}
 	}
-	// Once per Event, as its reactions are.
-	err = q.Enqueue(ctx, ResultCreditEventArgs{WorkspaceID: args.WorkspaceID, EventRowIDs: []int64{args.SourceRowID}},
-		&river.InsertOpts{UniqueOpts: river.UniqueOpts{ByArgs: true}})
-	if err != nil {
-		return fmt.Errorf("queue the Result credit of the order Event: %w", err)
+	if r.Rules {
+		err := w.bus.EnqueueIn(ctx, s, EvaluateRulesArgs{WorkspaceID: args.WorkspaceID, EventRowID: r.RowID, RecordedAt: r.RecordedAt}, once)
+		if err != nil {
+			return fmt.Errorf("queue the Rules' evaluation of the order Event: %w", err)
+		}
 	}
 	return nil
 }

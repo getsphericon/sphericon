@@ -525,7 +525,7 @@ func stopFrom(t *testing.T, env *testhelper.TestEnv, broadcastID, automationID i
 	if automationID != 0 {
 		msg.AutomationID = &automationID
 	}
-	err := env.Bus.WithinScopedTx(t.Context(), env.DB.Scoped(fixtures.JlTgBobID), func(ts *ent.Scoped, _ events.Publisher) error {
+	err := env.Bus.WithinScopedTx(t.Context(), env.DB.Scoped(fixtures.JlTgBobID), func(ts *ent.Scoped) error {
 		// test writes: the Telegram stop from the button on a received message is the operation under test: its attribution to the Broadcast or Automation is asserted
 		return testhelper.Module[*channelstop.Module](env).StopTelegram(t.Context(), ts, channelstop.TelegramStop{
 			Destination: strconv.Itoa(optOutUser), Via: events.UnsubscribedByButton,

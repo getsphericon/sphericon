@@ -13,7 +13,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/insights/attentionobservation"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/infra/events/orchestrationevents"
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
@@ -74,7 +73,7 @@ func (o *observing) subscribeToAttention() {
 func (o *observing) observe(blocked ...attentionobservation.BlockedItem) {
 	o.t.Helper()
 	ctx := o.t.Context()
-	require.NoError(o.t, o.env.Bus.WithinWorkspaceLockTx(ctx, o.scope(), func(l *ent.WorkspaceLocked, _ events.Publisher) error {
+	require.NoError(o.t, o.env.Bus.WithinWorkspaceLockTx(ctx, o.scope(), func(l *ent.WorkspaceLocked) error {
 		// test writes: Record is the operation under test: every caller asserts the items it observes and resolves
 		return o.module.Record(ctx, l, blocked)
 	}))

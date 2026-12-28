@@ -155,7 +155,7 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, in CreateInput) (Vie
 
 	// Inside a scoped transaction, so the change is captured at the scoped client (ADR 0022).
 	var row *ent.SendingDomain
-	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
 		return constraints.Write(ctx, ts, func() (err error) {
 			create := ts.SendingDomain().Create().
 				SetDomain(domain).
@@ -186,7 +186,7 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 		return View{}, err
 	}
 	var row *ent.SendingDomain
-	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
 		cur, err := m.editable(ctx, ts, id)
 		if err != nil {
 			return err

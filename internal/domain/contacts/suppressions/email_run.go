@@ -16,7 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
-func recordEmailSuppression(ctx context.Context, s *ent.Scoped, pub events.Publisher, observedAt time.Time, e *sendingevents.MessageDelivery) error {
+func recordEmailSuppression(ctx context.Context, bus *events.Bus, s *ent.Scoped, observedAt time.Time, e *sendingevents.MessageDelivery) error {
 	// A recipient that is no address cannot be suppressed: nothing was sent to it.
 	address, err := emailaddress.Parse(e.Email)
 	if err != nil {
@@ -33,11 +33,11 @@ func recordEmailSuppression(ctx context.Context, s *ent.Scoped, pub events.Publi
 		}
 		reason = suppressionfact.SoftBounceRun
 	}
-	_, changed, err := add(ctx, s, pub, Entry{Origin: suppressionfact.OriginProvider, Channel: channels.Email, Destination: address.String(), ContactID: e.ContactID, Reason: reason}, observedAt)
+	_, changed, err := add(ctx, bus, s, Entry{Origin: suppressionfact.OriginProvider, Channel: channels.Email, Destination: address.String(), ContactID: e.ContactID, Reason: reason}, observedAt)
 	if err != nil || !changed {
 		return err
 	}
-	return pub.Publish(ctx, &contactevents.EmailSuppressionRecorded{WorkspaceID: s.WorkspaceID(), Email: address.String(), Reason: string(reason), ObservedAt: observedAt})
+	return bus.PublishIn(ctx, s, &contactevents.EmailSuppressionRecorded{WorkspaceID: s.WorkspaceID(), Email: address.String(), Reason: string(reason), ObservedAt: observedAt})
 }
 
 // softBounceRun reads only the recipient's marked Events, ordered by the send time captured at

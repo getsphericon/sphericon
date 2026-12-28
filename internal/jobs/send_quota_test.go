@@ -12,7 +12,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/connectionproviderstate"
 	"github.com/getsphericon/sphericon/ent/integration"
-	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -28,15 +27,14 @@ func TestRefreshSendQuotasWorkerFansOutOneJobPerSESConnection(t *testing.T) {
 	require.NoError(t, err)
 	require.NotEmpty(t, ses)
 
-	require.NoError(t, jobs.NewPeriodicWorker[jobs.RefreshSendQuotasArgs](jobs.Deps{Unscoped: e.Unscoped, Connections: testhelper.Module[*connections.Module](e.TestEnv)}).Work(e.workCtx(), job(jobs.RefreshSendQuotasArgs{})))
+	e.EnqueueJob(t, jobs.RefreshSendQuotasArgs{})
+	e.PerformEnqueuedJobs(t, jobs.RefreshSendQuotasArgs{})
 
 	refreshes := queuedArgs[integrations.RefreshQuotaArgs](t, e.TestEnv, "connection_quota_refresh")
 	refreshed := lo.Map(refreshes, func(args integrations.RefreshQuotaArgs, _ int) int64 { return args.ConnectionID })
 	assert.ElementsMatch(t, ses, refreshed, "SMTP Connections report no quota and are not queued")
-	kinds := e.queued(t)
-	for _, k := range kinds {
-		assert.Equal(t, "connection_quota_refresh", k)
-	}
+	kinds := lo.Uniq(e.queued(t))
+	assert.ElementsMatch(t, []string{jobs.RefreshSendQuotasArgs{}.Kind(), "connection_quota_refresh"}, kinds)
 }
 
 func TestRefreshConnectionQuotaFollowsAccountGrowthAndRecovers(t *testing.T) {
@@ -45,10 +43,10 @@ func TestRefreshConnectionQuotaFollowsAccountGrowthAndRecovers(t *testing.T) {
 	s := env.DB.Scoped(fixtures.AcmeID)
 	fake := env.SES
 	fake.SetQuotaErr(errors.New("AccessDenied: ses:GetSendQuota"))
-	worker := jobs.NewRefreshConnectionQuotaWorker(env.Unscoped, testhelper.Module[*integrations.EmailProvider](env))
 	account := *env.Unscoped.Integration.GetX(ctx, fixtures.IntegrationAcmeSesID).ConnectionID
 	run := func() {
-		require.NoError(t, worker.Work(ctx, job(integrations.RefreshQuotaArgs{WorkspaceID: fixtures.AcmeID, ConnectionID: account})))
+		env.EnqueueJob(t, integrations.RefreshQuotaArgs{WorkspaceID: fixtures.AcmeID, ConnectionID: account})
+		env.PerformEnqueuedJobs(t, integrations.RefreshQuotaArgs{})
 	}
 	row := func() *ent.Integration {
 		row, err := s.Integration().QueryWithDiscarded().Where(integration.ID(fixtures.IntegrationAcmeSesID)).
@@ -78,8 +76,8 @@ func TestRefreshConnectionQuotaFollowsAccountGrowthAndRecovers(t *testing.T) {
 
 func TestRefreshConnectionQuotaOfADeletedIntegrationIsNothingToDo(t *testing.T) {
 	env := testhelper.Setup(t)
-	worker := jobs.NewRefreshConnectionQuotaWorker(env.Unscoped, testhelper.Module[*integrations.EmailProvider](env))
-	require.NoError(t, worker.Work(t.Context(), job(integrations.RefreshQuotaArgs{WorkspaceID: fixtures.AcmeID, ConnectionID: 424242})))
+	env.EnqueueJob(t, integrations.RefreshQuotaArgs{WorkspaceID: fixtures.AcmeID, ConnectionID: 424242})
+	env.PerformEnqueuedJobs(t, integrations.RefreshQuotaArgs{})
 }
 
 // A refresh queued before the Integration was deleted checks again when it runs and stores nothing.
@@ -88,11 +86,10 @@ func TestRefreshConnectionQuotaOfAnIntegrationDeletedAfterItWasQueuedChangesNoth
 	ctx := t.Context()
 	fake := env.SES
 	fake.SetQuota(messaging.Quota{PerSecond: new(14), PerDay: new(50000)})
-	worker := jobs.NewRefreshConnectionQuotaWorker(env.Unscoped, testhelper.Module[*integrations.EmailProvider](env))
+	env.EnqueueJob(t, integrations.RefreshQuotaArgs{WorkspaceID: fixtures.AcmeID, ConnectionID: *env.Unscoped.Integration.GetX(ctx, fixtures.IntegrationGoneSesID).ConnectionID})
 
-	err := worker.Work(ctx, job(integrations.RefreshQuotaArgs{WorkspaceID: fixtures.AcmeID, ConnectionID: *env.Unscoped.Integration.GetX(ctx, fixtures.IntegrationGoneSesID).ConnectionID}))
+	env.PerformEnqueuedJobs(t, integrations.RefreshQuotaArgs{})
 
-	require.NoError(t, err)
 	state, err := env.Unscoped.ConnectionProviderState.Query().Where(connectionproviderstate.ConnectionID(*env.Unscoped.Integration.GetX(ctx, fixtures.IntegrationGoneSesID).ConnectionID)).Only(ctx)
 	require.NoError(t, err)
 	assert.Nil(t, state.ProviderQuotaCheckedAt)

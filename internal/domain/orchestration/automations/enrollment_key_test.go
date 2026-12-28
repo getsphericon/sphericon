@@ -284,9 +284,9 @@ func TestARulesEnrollActionReadsTheKeyFromTheEventTheRuleFiredOn(t *testing.T) {
 	env := testhelper.Setup(t)
 	automationID := keyedAutomation(entrypolicy.Once)
 	c := contactIn(t, env.DB.Scoped(fixtures.OrScenariosID), fixtures.ContactOrScenariosBeaID)
-	require.NoError(t, env.Publisher().Publish(t.Context(), collected(c.ID, "order.reviewed", moment(30), keyed("R"))))
+	require.NoError(t, env.Bus.Publish(t.Context(), collected(c.ID, "order.reviewed", moment(30), keyed("R"))))
 	made := enrollOnStored(t, env, automationID, c.ID, fixtures.RuleFiringOrScenariosDoneID, "order.reviewed")
-	require.NoError(t, env.Publisher().Publish(t.Context(), collected(c.ID, "order.reviewed", moment(20), nil)))
+	require.NoError(t, env.Bus.Publish(t.Context(), collected(c.ID, "order.reviewed", moment(20), nil)))
 	refused := enrollOnStored(t, env, automationID, c.ID, fixtures.RuleFiringOrScenariosPendingID, "order.reviewed")
 
 	assert.Equal(t, automations.EnrollOnRuleResult{Enrolled: true}, made)

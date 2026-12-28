@@ -24,20 +24,10 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 
-	"github.com/getsphericon/sphericon/internal/domain/sending/businesseventdeliveries"
-	"github.com/getsphericon/sphericon/internal/domain/sending/businesseventintake"
 	"github.com/getsphericon/sphericon/internal/kernel/convert"
 
-	"github.com/getsphericon/sphericon/internal/domain/contacts/bindings"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/eventsources"
-	"github.com/getsphericon/sphericon/internal/domain/identity/passkeys"
-	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/instance/instancestates"
-	"github.com/getsphericon/sphericon/internal/domain/sending/capturedmessages"
 	"github.com/getsphericon/sphericon/internal/kernel/cleanup"
-	"github.com/getsphericon/sphericon/internal/usecase/instanceactivity"
-	"github.com/getsphericon/sphericon/internal/usecase/messageobservation"
-	"github.com/getsphericon/sphericon/internal/usecase/orderrecording"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 
 	providerexec "github.com/getsphericon/integrations"
@@ -49,28 +39,11 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	apisite "github.com/getsphericon/sphericon/internal/api/site"
 	"github.com/getsphericon/sphericon/internal/app"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/contactimports"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
-	"github.com/getsphericon/sphericon/internal/domain/content/images"
-	"github.com/getsphericon/sphericon/internal/domain/identity/idempotencykeys"
-	"github.com/getsphericon/sphericon/internal/domain/identity/noticedelivery"
 	"github.com/getsphericon/sphericon/internal/domain/identity/oauthclients"
-	"github.com/getsphericon/sphericon/internal/domain/identity/staffmembers"
-	"github.com/getsphericon/sphericon/internal/domain/insights/analyticsstore"
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
-	"github.com/getsphericon/sphericon/internal/domain/sending/confirmationrequests"
-	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
-	"github.com/getsphericon/sphericon/internal/domain/sending/frequencycap"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
-	"github.com/getsphericon/sphericon/internal/domain/sending/mailboxproviders"
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
-	"github.com/getsphericon/sphericon/internal/domain/sending/preferencerequests"
 	"github.com/getsphericon/sphericon/internal/domain/sending/privaterelayranges"
-	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/blobstore"
 	"github.com/getsphericon/sphericon/internal/infra/db"
@@ -78,17 +51,9 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/telegram/telegramtest"
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
-	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/kernel/addresscheck"
 	"github.com/getsphericon/sphericon/internal/kernel/buildinfo"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
-	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
-	"github.com/getsphericon/sphericon/internal/usecase/deliverabilitywarning"
-	"github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
-	"github.com/getsphericon/sphericon/internal/usecase/trackingwithdrawal"
-	"github.com/getsphericon/sphericon/internal/usecase/unsubscriberecording"
-	"github.com/getsphericon/sphericon/internal/usecase/unverifieduserprune"
-	"github.com/getsphericon/sphericon/internal/usecase/workspacedeletion"
 	"github.com/getsphericon/sphericon/internal/vocabulary/domainname"
 
 	// The pgx driver behind database/sql.
@@ -189,9 +154,8 @@ type TestEnv struct {
 
 	clockHeldBack *atomic.Int64 // how far Earlier holds the Instance's clock back
 
-	buildWorkers func(testing.TB) performers // builds the workers of PerformEnqueuedJobs (workers)
-	workers      performers                  // built once per env, at the first job worked, as the job client registers each once
-	tb           testing.TB                  // the test, for the Notices' jobs SystemMail works before a read
+	workers performers // built once per env, at the first job worked, as the job client registers each once
+	tb      testing.TB // the test, for the Notices' jobs SystemMail works before a read
 	// working counts the jobs being worked, one inside another (widenForWork).
 	working int
 	// riverClient is river's insert-only client over SQLDB (RiverClientOn), which the job helpers
@@ -246,9 +210,8 @@ type setup struct {
 	database func(*testing.T) string
 	cfg      *config.Config
 	now      func() time.Time
-	// edition is what the Instance adds to the core, with the workers of its jobs (WithEdition).
-	edition        app.Edition
-	editionWorkers func(do.Injector, Workers)
+	// edition is what the Instance adds to the core (WithEdition).
+	edition app.Edition
 	// editionOverride replaces services the Edition registered (WithEditionOverride).
 	editionOverride func(do.Injector)
 	// build is the running build, whose version the Instance module judges releases against; the
@@ -547,12 +510,11 @@ func WithoutLicense() Option { return WithGrant(app.EditionGrant{}) }
 
 // WithGrant builds the core with what an Edition grants and none of its parts, for a test of what
 // the core does with a License feature.
-func WithGrant(grant app.EditionGrant) Option { return WithEdition(grants(grant), nil) }
+func WithGrant(grant app.EditionGrant) Option { return WithEdition(grants(grant)) }
 
-// WithEdition builds the Instance with an Edition, as app.WithEdition does. workers adds the workers
-// of the Edition's jobs, which PerformEnqueuedJobs works beside the core's; nil adds none.
-func WithEdition(edition app.Edition, workers func(do.Injector, Workers)) Option {
-	return func(s *setup) { s.edition, s.editionWorkers = edition, workers }
+// WithEdition builds the Instance with an Edition, as app.WithEdition does.
+func WithEdition(edition app.Edition) Option {
+	return func(s *setup) { s.edition = edition }
 }
 
 // WithEditionOverride replaces services the Instance's Edition registered, whichever option gave the
@@ -695,7 +657,6 @@ func Setup(t *testing.T, opts ...Option) *TestEnv {
 		do.OverrideValue(injector, app.SystemSender{EmailSender: systemSender})
 	}
 	st.wireProviderCatalog(t, injector, &cfg, fakeSES, fakeSMS, certs)
-	systemSender = do.MustInvoke[app.SystemSender](injector).EmailSender
 	st.provideDNS(injector)
 	do.OverrideValue[privaterelayranges.Source](injector, relay)
 	do.Override(injector, fixtureStorage)
@@ -734,54 +695,6 @@ func Setup(t *testing.T, opts ...Option) *TestEnv {
 	// QueuedEnvelopes sees it whether or not a consumer of the application wants it.
 	do.MustInvoke[*events.Bus](injector).UseConsumers(recorder)
 
-	// The workers PerformEnqueuedJobs works the queued jobs with, against the capturing senders,
-	// so a test asserts the real effect.
-	workers := func(tb testing.TB) performers {
-		tb.Helper()
-		client := do.MustInvoke[*ent.Client](injector)
-		unscoped := do.MustInvoke[*ent.Unscoped](injector)
-		cfg := workerConfig(injector)
-		p := performers{}
-		add(tb, p, txDB, cfg, jobs.NewSendNoticeWorker(systemSender, do.MustInvoke[app.Clock](injector)))
-		add(tb, p, txDB, cfg, jobs.NewSendNotifyNoticeWorker(unscoped, systemSender))
-		add(tb, p, txDB, cfg, jobs.NewDeliverStaffInvitationWorker(do.MustInvoke[*staffmembers.Module](injector)))
-		addScheduled(tb, p, txDB, client, injector)
-		// The consumers of the domain events (ADR 0101).
-		add(tb, p, txDB, cfg, jobs.NewOrderEventWorker(client, do.MustInvoke[*orderrecording.UseCase](injector)))
-		addResultCreditWorkers(tb, p, txDB, cfg, injector, client)
-		add(tb, p, txDB, cfg, jobs.NewProcessBusinessEventDeliveryWorker(unscoped, do.MustInvoke[*businesseventintake.Module](injector)))
-		add(tb, p, txDB, cfg, jobs.NewSweepStreamReconciliationsWorker(unscoped, do.MustInvoke[*connections.Module](injector), do.MustInvoke[app.Clock](injector)))
-		add(tb, p, txDB, cfg, &jobs.QueueStreamReconciliationWorker{})
-		addStreamImportWorkers(tb, p, txDB, cfg, injector, unscoped)
-		addAdAudienceWorkers(tb, p, txDB, cfg, injector, unscoped)
-		add(tb, p, txDB, cfg, jobs.NewBroadcastUnsubscribeEventWorker(client, do.MustInvoke[*broadcasts.Module](injector)))
-		add(tb, p, txDB, cfg, jobs.NewMessageObservationWorker(client, do.MustInvoke[*messageobservation.UseCase](injector)))
-		add(tb, p, txDB, cfg, jobs.NewDeleteImageFilesWorker(do.MustInvoke[*images.Module](injector)))
-		add(tb, p, txDB, cfg, jobs.NewSendConfirmationWorker(client, do.MustInvoke[*confirmationrequests.Module](injector)))
-		add(tb, p, txDB, cfg, jobs.NewSendPreferenceWorker(client, do.MustInvoke[*preferencerequests.Module](injector)))
-		add(tb, p, txDB, cfg, jobs.NewTrackingWithdrawalWorker(client, do.MustInvoke[*trackingwithdrawal.UseCase](injector)))
-		add(tb, p, txDB, cfg, jobs.NewWithdrawUngrantedWorker(client, do.MustInvoke[*trackingwithdrawal.UseCase](injector)))
-		add(tb, p, txDB, cfg, jobs.NewInstanceActivityEventWorker(do.MustInvoke[*instanceactivity.UseCase](injector)))
-		add(tb, p, txDB, cfg, jobs.NewNoticeEventWorker(unscoped, do.MustInvoke[*noticedelivery.Module](injector), systemSender, do.MustInvoke[*events.Registry](injector)))
-		add[recordedArgs](tb, p, txDB, cfg, recordedWorker{})
-		addWebhookWorkers(tb, p, txDB, cfg, injector)
-		add(tb, p, txDB, cfg, jobs.NewEvaluateTriggerWorker(do.MustInvoke[*ent.Unscoped](injector), do.MustInvoke[*automations.StepExecution](injector)))
-		// The Steps of the Enrollments the trigger makes, so a test follows a chain of Automations
-		// through the jobs that carry it.
-		add(tb, p, txDB, cfg, jobs.NewRunStepWorker(do.MustInvoke[*ent.Unscoped](injector), do.MustInvoke[*automations.StepExecution](injector)))
-		// The date scheduler's tick and the decision it queues per Automation (ADR 0126).
-		add(tb, p, txDB, cfg, jobs.NewPeriodicWorker[jobs.DateTickArgs](jobs.Deps{Unscoped: do.MustInvoke[*ent.Unscoped](injector), Automations: do.MustInvoke[*automations.Module](injector)}))
-		add(tb, p, txDB, cfg, jobs.NewDecideOccurrencesWorker(do.MustInvoke[*ent.Unscoped](injector), do.MustInvoke[*automations.StepExecution](injector)))
-		add(tb, p, txDB, cfg, jobs.NewEvaluateRulesWorker(do.MustInvoke[*ent.Unscoped](injector), do.MustInvoke[*rules.Module](injector)))
-		// The Actions of the Firings the evaluation makes, so a chain runs through a Rule too.
-		add(tb, p, txDB, cfg, jobs.NewRunRuleActionsWorker(do.MustInvoke[*ent.Unscoped](injector), do.MustInvoke[*rules.Module](injector),
-			do.MustInvoke[*automations.StepExecution](injector), do.MustInvoke[*unsubscriberecording.Hand](injector)))
-		if st.editionWorkers != nil {
-			st.editionWorkers(injector, Workers{tb: tb, performers: p, db: txDB, cfg: cfg})
-		}
-		return p
-	}
-
 	env := &TestEnv{
 		AppURL:        cfg.AppURL.String(),
 		clockHeldBack: st.clockHeldBack,
@@ -794,7 +707,6 @@ func Setup(t *testing.T, opts ...Option) *TestEnv {
 		Internal:      internal.Handler,
 		Tracker:       do.MustInvoke[*messagetoken.Tracker](injector),
 		Cipher:        do.MustInvoke[*secrets.Cipher](injector),
-		buildWorkers:  workers,
 		riverClient:   RiverClientOn(t, txDB),
 		injector:      injector,
 		committed:     st.database != nil,
@@ -1072,60 +984,6 @@ func (env *TestEnv) FixturesNow() time.Time {
 // migrated template, so none is ever behind. The guard's own answers are tested on it directly
 // (internal/server), and asking the database for every test cost a query each.
 var migrated = db.WatchSchema(func(context.Context) (int, error) { return 0, nil }, time.Now)
-
-// workerConfig is the worker client's river configuration over the container's Workspaces and the
-// hook of the orders job.
-func workerConfig(injector do.Injector) *river.Config {
-	return jobs.WorkerConfig(do.MustInvoke[*workspaces.Module](injector),
-		jobs.NewOrderReactions(do.MustInvoke[*ent.Client](injector), do.MustInvoke[*events.Bus](injector)))
-}
-
-// addScheduled registers the workers of the scheduled work a test runs: the Integration quota
-// refresh, the release of a deleted Telegram bot's webhook, the Sending domain check, the
-// prune of the tracking attempts, the CSV import's run with its hourly sweep and the check of a run's job it queues (ADR 0138), the daily
-// prunes of the receipts of external facts (ADR 0215) and of the Frequency cap's count rows (ADR
-// 0178), and the Mailbox providers' lookup (ADR 0185).
-func addScheduled(tb testing.TB, p performers, sqlDB *sql.DB, client *ent.Client, injector do.Injector) {
-	tb.Helper()
-	cfg := workerConfig(injector)
-	add(tb, p, sqlDB, cfg, jobs.NewSweepConnectionSettingsWorker(do.MustInvoke[*ent.Unscoped](injector), do.MustInvoke[*integrations.Module](injector)))
-	add(tb, p, sqlDB, cfg, jobs.NewRefreshConnectionQuotaWorker(do.MustInvoke[*ent.Unscoped](injector), do.MustInvoke[*integrations.EmailProvider](injector)))
-	add(tb, p, sqlDB, cfg, jobs.NewReleaseWebhookWorker(do.MustInvoke[*ent.Unscoped](injector), do.MustInvoke[*integrations.Module](injector)))
-	add(tb, p, sqlDB, cfg, jobs.NewReleaseAccountCallbackWorker(do.MustInvoke[*ent.Unscoped](injector), do.MustInvoke[*integrations.Module](injector)))
-	add(tb, p, sqlDB, cfg, jobs.NewVerifySendingDomainWorker(do.MustInvoke[*ent.Unscoped](injector), do.MustInvoke[*sendingdomains.Module](injector)))
-	add(tb, p, sqlDB, cfg, jobs.NewReadSendingDomainEnvelopeWorker(do.MustInvoke[*ent.Unscoped](injector), do.MustInvoke[*sendingdomains.Module](injector)))
-	add(tb, p, sqlDB, cfg, jobs.NewRunSegmentErasureWorker(do.MustInvoke[*ent.Unscoped](injector), do.MustInvoke[*contacterasure.UseCase](injector)))
-	add(tb, p, sqlDB, cfg, jobs.NewRunContactImportWorker(do.MustInvoke[*ent.Unscoped](injector), do.MustInvoke[*contactimports.Module](injector), do.MustInvoke[app.Clock](injector)))
-	add(tb, p, sqlDB, cfg, jobs.NewTagBatchWorker(do.MustInvoke[*ent.Unscoped](injector), do.MustInvoke[*contacts.Module](injector)))
-	add(tb, p, sqlDB, cfg, jobs.NewSweepContactImportsWorker(do.MustInvoke[*contactimports.Module](injector), do.MustInvoke[*ent.Unscoped](injector)))
-	add(tb, p, sqlDB, cfg, jobs.NewRecoverContactImportWorker(do.MustInvoke[*contactimports.Module](injector), do.MustInvoke[*ent.Unscoped](injector)))
-	add(tb, p, sqlDB, cfg, jobs.NewPeriodicWorker[jobs.AttentionTickArgs](jobs.Deps{Unscoped: do.MustInvoke[*ent.Unscoped](injector), Endpoints: do.MustInvoke[*webhookendpoints.Module](injector)}))
-	add(tb, p, sqlDB, cfg, jobs.NewObserveAttentionWorker(client, do.MustInvoke[*needsattentionreport.UseCase](injector)))
-	add(tb, p, sqlDB, cfg, jobs.NewPeriodicWorker[jobs.PruneBusinessEventDeliveriesArgs](jobs.Deps{EventDeliveries: do.MustInvoke[*businesseventdeliveries.Module](injector)}))
-	add(tb, p, sqlDB, cfg, jobs.NewPeriodicWorker[jobs.PruneEventSourceIdentifiesArgs](jobs.Deps{EventSources: do.MustInvoke[*eventsources.Module](injector)}))
-	add(tb, p, sqlDB, cfg, jobs.NewPeriodicWorker[jobs.PruneTrackingAttemptsArgs](jobs.Deps{Ent: client, Unscoped: do.MustInvoke[*ent.Unscoped](injector), Clock: do.MustInvoke[app.Clock](injector)}))
-	add(tb, p, sqlDB, cfg, jobs.NewPeriodicWorker[jobs.PruneWebhookAttemptsArgs](jobs.Deps{Ent: client, Unscoped: do.MustInvoke[*ent.Unscoped](injector), Endpoints: do.MustInvoke[*webhookendpoints.Module](injector)}))
-	add(tb, p, sqlDB, cfg, jobs.NewPeriodicWorker[jobs.PruneWebhookDeliveriesArgs](jobs.Deps{Ent: client, Unscoped: do.MustInvoke[*ent.Unscoped](injector), Endpoints: do.MustInvoke[*webhookendpoints.Module](injector)}))
-	add(tb, p, sqlDB, cfg, jobs.NewPeriodicWorker[jobs.PruneReceiptsArgs](jobs.Deps{Ent: client, Unscoped: do.MustInvoke[*ent.Unscoped](injector), Clock: do.MustInvoke[app.Clock](injector)}))
-	add(tb, p, sqlDB, cfg, jobs.NewPeriodicWorker[jobs.PruneSyncRunsArgs](jobs.Deps{Unscoped: do.MustInvoke[*ent.Unscoped](injector), Connections: do.MustInvoke[*connections.Module](injector)}))
-	add(tb, p, sqlDB, cfg, jobs.NewPeriodicWorker[jobs.PruneIdempotencyKeysArgs](jobs.Deps{Ent: client, Unscoped: do.MustInvoke[*ent.Unscoped](injector), Idempotency: do.MustInvoke[*idempotencykeys.Module](injector)}))
-	add(tb, p, sqlDB, cfg, jobs.NewPeriodicWorker[jobs.PruneFrequencyCountsArgs](jobs.Deps{Ent: client, Unscoped: do.MustInvoke[*ent.Unscoped](injector), FrequencyCaps: do.MustInvoke[*frequencycap.Module](injector)}))
-	add(tb, p, sqlDB, cfg, jobs.NewPeriodicWorker[jobs.PruneAnalyticsRemovalsArgs](jobs.Deps{Ent: client, Unscoped: do.MustInvoke[*ent.Unscoped](injector), AnalyticsStore: do.MustInvoke[*analyticsstore.Pruner](injector)}))
-	// The daily prunes of the Captured messages, the Unverified Users, the Passkey challenges and the
-	// Start tokens, and the erase of the Workspaces whose deletion is due.
-	appCfg := do.MustInvoke[*config.Config](injector)
-	add(tb, p, sqlDB, cfg, jobs.NewPeriodicWorker[jobs.PruneCapturedMessagesArgs](jobs.Deps{Ent: client, Unscoped: do.MustInvoke[*ent.Unscoped](injector), CapturedMessages: do.MustInvoke[*capturedmessages.Module](injector), Retention: jobs.Retention{CapturedMessages: appCfg.TestInboxRetention}}))
-	add(tb, p, sqlDB, cfg, jobs.NewPeriodicWorker[jobs.PruneUnverifiedUsersArgs](jobs.Deps{Ent: client, Unscoped: do.MustInvoke[*ent.Unscoped](injector), UnverifiedPrune: do.MustInvoke[*unverifieduserprune.UseCase](injector), Retention: jobs.Retention{UnverifiedUsers: appCfg.UnverifiedUserRetention}}))
-	add(tb, p, sqlDB, cfg, jobs.NewPeriodicWorker[jobs.PrunePasskeyChallengesArgs](jobs.Deps{Ent: client, Unscoped: do.MustInvoke[*ent.Unscoped](injector), Passkeys: do.MustInvoke[*passkeys.Module](injector)}))
-	add(tb, p, sqlDB, cfg, jobs.NewPeriodicWorker[jobs.PruneStartTokensArgs](jobs.Deps{Ent: client, Unscoped: do.MustInvoke[*ent.Unscoped](injector), Chats: do.MustInvoke[*bindings.Chats](injector)}))
-	add(tb, p, sqlDB, cfg, jobs.NewPeriodicWorker[jobs.EraseWorkspacesArgs](jobs.Deps{Ent: client, Unscoped: do.MustInvoke[*ent.Unscoped](injector), Deletion: do.MustInvoke[*workspacedeletion.UseCase](injector)}))
-	// The Mailbox providers' lookup (ADR 0185), which LookUpMailboxProviders runs.
-	add(tb, p, sqlDB, cfg, jobs.NewLookUpRecipientDomainsWorker(do.MustInvoke[*mailboxproviders.Module](injector)))
-	// The deliverability warning's tick and the job it fans out into (ADR 0273).
-	warnings := do.MustInvoke[*deliverabilitywarning.UseCase](injector)
-	add(tb, p, sqlDB, cfg, jobs.NewPeriodicWorker[jobs.DeliverabilityWarningArgs](jobs.Deps{DeliverabilityWarning: warnings}))
-	add(tb, p, sqlDB, cfg, jobs.NewWorkspaceDeliverabilityWarningWorker(warnings))
-}
 
 // MailRecipients is the To address of each sent message, in the order they were sent.
 func MailRecipients(msgs []messaging.EmailMessage) []string {

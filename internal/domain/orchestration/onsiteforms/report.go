@@ -175,7 +175,7 @@ func ConfirmationReportSubscriber(bus *events.Bus) events.Subscriber {
 			// A confirmation through a Captured message's link is nobody the form reached.
 			return ok && confirmed.Form != nil && !confirmed.Captured
 		},
-		Handle: func(ctx context.Context, s *ent.Scoped, _ events.Publisher, _ events.Envelope, ev events.DomainEvent) error {
+		Handle: func(ctx context.Context, s *ent.Scoped, _ events.Envelope, ev events.DomainEvent) error {
 			confirmed, _ := ev.(*contactevents.EmailConfirmed) // Wants established the type.
 			form := confirmed.Form
 			first, err := bus.ClaimReceiptIn(ctx, s, "onsite_form.email_confirmation_report", form.Filling)

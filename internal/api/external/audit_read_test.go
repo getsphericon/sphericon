@@ -38,7 +38,7 @@ func TestTheAuditLogOfAnEditionIsReadByATokenWithTheStaffMasked(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithEdition(func(i do.Injector) {
 		do.OverrideValue(i, app.EditionGrant{Licensed: true, Features: []instancestates.LicenseFeature{instancestates.LicenseAudit, instancestates.LicenseStaff}})
 		do.OverrideValue(i, app.EditionParts{Audit: storedAudit{entry: entry}})
-	}, nil))
+	}))
 
 	_, refused := env.ExternalScoped(t, apitokens.ScopeContactsRead).AuditEntriesList(t.Context(), externalapi.AuditEntriesListParams{})
 	page, err := env.ExternalScoped(t, apitokens.ScopeAuditRead).AuditEntriesList(t.Context(), externalapi.AuditEntriesListParams{})

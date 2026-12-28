@@ -82,17 +82,16 @@ func TestAStepReadsItsVersionsStepsOncePerWrite(t *testing.T) {
 	loads := recordStepLoads(env)
 
 	for range 3 {
-		decision, err := steps.ExecuteHTTP(ctx, s, in)
-		require.NoError(t, err)
-		assert.Equal(t, jobrun.Outcome{Wait: 120 * time.Second}, decision)
+		decision := steps.ExecuteHTTP(ctx, s, in)
+		assert.Equal(t, 120*time.Second, decision.Wait)
 	}
 	loaded := loads.all()
 	assert.Equal(t, []int64{version.ID}, loaded, "an unwritten version's steps are read once")
 
 	// test writes: the write is what the cache must notice: a version written again is read again
 	require.NoError(t, s.AutomationVersion().UpdateOneID(version.ID).SetSteps(version.Steps).Exec(ctx))
-	_, err = steps.ExecuteHTTP(ctx, s, in)
-	require.NoError(t, err)
+	rewritten := steps.ExecuteHTTP(ctx, s, in)
+	assert.Equal(t, 120*time.Second, rewritten.Wait)
 	loaded = loads.all()
 	assert.Equal(t, []int64{version.ID, version.ID}, loaded, "a written version's steps are read again")
 }
@@ -116,8 +115,8 @@ func TestAStepOpensTheSealedFieldsTheSweepRewrote(t *testing.T) {
 	require.NoError(t, err)
 	steps, in := pendingHTTPStep(t, env, retired)
 
-	_, err = steps.ExecuteHTTP(ctx, s, in)
-	require.ErrorContains(t, err, "decryption failed", "the version is sealed under the key the cipher no longer holds")
+	sealed := steps.ExecuteHTTP(ctx, s, in)
+	require.ErrorContains(t, sealed.Err, "decryption failed", "the version is sealed under the key the cipher no longer holds")
 
 	sweeps := automations.SecretSweeps(env.Unscoped)
 	columns := lo.Map(sweeps, func(sw secrets.Sweep, _ int) string { return sw.Column })
@@ -126,9 +125,8 @@ func TestAStepOpensTheSealedFieldsTheSweepRewrote(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, secrets.RowRewritten, outcome)
 
-	decision, err := steps.ExecuteHTTP(ctx, s, in)
-	require.NoError(t, err, "the step reads the version as the sweep rewrote it")
-	assert.Equal(t, jobrun.Outcome{Wait: 120 * time.Second}, decision)
+	decision := steps.ExecuteHTTP(ctx, s, in)
+	assert.Equal(t, 120*time.Second, decision.Wait, "the step reads the version as the sweep rewrote it: %v", decision.Err)
 }
 
 // Two deliveries of the pending job must both observe the same wait.
@@ -138,13 +136,10 @@ func TestConcurrentDeliveriesObserveThePendingHTTPWait(t *testing.T) {
 	s := env.DB.Scoped(fixtures.AcmeID)
 	steps, in := pendingHTTPStep(t, env, env.Cipher)
 	var first, second jobrun.Outcome
-	var firstErr, secondErr error
 	var wg sync.WaitGroup
-	wg.Go(func() { first, firstErr = steps.ExecuteHTTP(ctx, s, in) })
-	wg.Go(func() { second, secondErr = steps.ExecuteHTTP(ctx, s, in) })
+	wg.Go(func() { first = steps.ExecuteHTTP(ctx, s, in) })
+	wg.Go(func() { second = steps.ExecuteHTTP(ctx, s, in) })
 	wg.Wait()
-	require.NoError(t, firstErr)
-	require.NoError(t, secondErr)
-	assert.Equal(t, jobrun.Outcome{Wait: 120 * time.Second}, first)
-	assert.Equal(t, first, second)
+	assert.Equal(t, 120*time.Second, first.Wait)
+	assert.Equal(t, 120*time.Second, second.Wait)
 }

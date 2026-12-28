@@ -67,7 +67,7 @@ func connectionOrder(t *testing.T, env *testhelper.TestEnv, workspaceID int64, o
 	t.Helper()
 	order.OccurredAt = report.at.UTC().Format(time.RFC3339Nano)
 	order.UpdatedAt = order.GetOccurredAt()
-	err := env.Bus.WithinCollectionTx(t.Context(), env.DB.Scoped(workspaceID), func(ts *ent.Scoped) error {
+	err := env.Bus.WithinScopedTx(t.Context(), env.DB.Scoped(workspaceID), func(ts *ent.Scoped) error {
 		// test writes: the Connection's order whose credit the callers assert
 		_, err := testhelper.Module[*eventrecording.Module](env).RecordProviderOrderIn(t.Context(), ts, eventrecording.ProviderOrder{
 			Origin: orderorigin.Origin{System: "shopify", Store: "shop"}, Order: order, Historical: report.historical,

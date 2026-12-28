@@ -60,7 +60,7 @@ func (u *Link) record(ctx context.Context, s *ent.Scoped, target linktarget.Unsu
 	at := u.now()
 	// The Workspace comes from the sealed unsubscribe token (no membership or api
 	// token here), so this is a scope source outside the site/external/job list.
-	return u.bus.WithinScopedTx(ctx, events.Ingest(s), func(sc *ent.Scoped, pub events.Publisher) error {
+	return u.bus.WithinScopedTx(ctx, events.Ingest(s), func(sc *ent.Scoped) error {
 		erased, err := workspaces.NewErasures().Erased(ctx, sc)
 		if err != nil || erased {
 			return err
@@ -71,11 +71,11 @@ func (u *Link) record(ctx context.Context, s *ent.Scoped, target linktarget.Unsu
 		}
 		switch target.Channel {
 		case channels.SMS:
-			return u.publishSMSStop(ctx, sc, pub, target, at)
+			return u.publishSMSStop(ctx, sc, target, at)
 		case channels.Email:
-			return u.stopEmail(ctx, sc, pub, target, via, at)
+			return u.stopEmail(ctx, sc, target, via, at)
 		case channels.Telegram:
-			return u.stopTelegram(ctx, sc, pub, target, at)
+			return u.stopTelegram(ctx, sc, target, at)
 		case channels.WhatsApp:
 			return u.stopWhatsApp(ctx, sc, target, at)
 		}
@@ -85,7 +85,7 @@ func (u *Link) record(ctx context.Context, s *ent.Scoped, target linktarget.Unsu
 
 // stopEmail records the Channel stop and publishes the attribution and email.unsubscribed
 // in the same transaction.
-func (u *Link) stopEmail(ctx context.Context, sc *ent.Scoped, pub events.Publisher, target linktarget.Unsubscribe, via string, at time.Time) error {
+func (u *Link) stopEmail(ctx context.Context, sc *ent.Scoped, target linktarget.Unsubscribe, via string, at time.Time) error {
 	address, err := emailaddress.Parse(target.Destination)
 	if err != nil {
 		return err
@@ -105,7 +105,7 @@ func (u *Link) stopEmail(ctx context.Context, sc *ent.Scoped, pub events.Publish
 	if err != nil || !stopped.Recorded() {
 		return err
 	}
-	if err := publishAttribution(ctx, pub, target, at); err != nil {
+	if err := u.publishAttribution(ctx, sc, target, at); err != nil {
 		return err
 	}
 	return u.stops.PublishEmailStop(ctx, sc, stopped)
@@ -115,7 +115,7 @@ func (u *Link) stopEmail(ctx context.Context, sc *ent.Scoped, pub events.Publish
 // row and telegram.unsubscribed say `link`, and the Event names the bot the message went out
 // through) and adds the exit and attribution before the telegram.unsubscribed
 // of every Contact the user is Bound to, in the transaction sc is bound to.
-func (u *Link) stopTelegram(ctx context.Context, sc *ent.Scoped, pub events.Publisher, target linktarget.Unsubscribe, at time.Time) error {
+func (u *Link) stopTelegram(ctx context.Context, sc *ent.Scoped, target linktarget.Unsubscribe, at time.Time) error {
 	var origin outboundmessages.Origin
 	if target.OutboundMessageID != 0 {
 		var err error
@@ -135,7 +135,7 @@ func (u *Link) stopTelegram(ctx context.Context, sc *ent.Scoped, pub events.Publ
 			return err
 		}
 	}
-	if err := publishAttribution(ctx, pub, target, at); err != nil {
+	if err := u.publishAttribution(ctx, sc, target, at); err != nil {
 		return err
 	}
 	return u.stops.PublishTelegramStop(ctx, sc, stopped)
@@ -145,7 +145,7 @@ func (u *Link) stopTelegram(ctx context.Context, sc *ent.Scoped, pub events.Publ
 // effects are its subscriber's (ADR 0114). The link names the Contact the text was sent to and the
 // text's Broadcast but not its Automation, since an SMS link is for everything, so the Broadcast and
 // the Automation are read from the text.
-func (u *Link) publishSMSStop(ctx context.Context, sc *ent.Scoped, pub events.Publisher, target linktarget.Unsubscribe, at time.Time) error {
+func (u *Link) publishSMSStop(ctx context.Context, sc *ent.Scoped, target linktarget.Unsubscribe, at time.Time) error {
 	contactID, err := contactlock.New().Referenced(ctx, sc, target.ContactID)
 	if err != nil {
 		return err
@@ -161,7 +161,7 @@ func (u *Link) publishSMSStop(ctx context.Context, sc *ent.Scoped, pub events.Pu
 		}
 		stop.BroadcastID, stop.AutomationID = origin.BroadcastID, origin.AutomationID
 	}
-	return pub.Publish(ctx, stop)
+	return u.bus.PublishIn(ctx, sc, stop)
 }
 
 // stopWhatsApp records the opt-out of a WhatsApp number whose link was followed, so the Broadcast and the Automation are read from the message.
@@ -183,9 +183,9 @@ func (u *Link) stopWhatsApp(ctx context.Context, sc *ent.Scoped, target linktarg
 
 // publishAttribution records a real opt-out attributed to the message whose signed link was
 // followed. The deferred accounting fact contains no personal data and outlives Contact Erasure.
-func publishAttribution(ctx context.Context, pub events.Publisher, target linktarget.Unsubscribe, at time.Time) error {
+func (u *Link) publishAttribution(ctx context.Context, sc *ent.Scoped, target linktarget.Unsubscribe, at time.Time) error {
 	if target.OutboundMessageID == 0 {
 		return nil
 	}
-	return pub.Publish(ctx, &contactevents.MessageUnsubscribed{WorkspaceID: target.WorkspaceID, OutboundMessageID: target.OutboundMessageID, ObservedAt: at})
+	return u.bus.PublishIn(ctx, sc, &contactevents.MessageUnsubscribed{WorkspaceID: target.WorkspaceID, OutboundMessageID: target.OutboundMessageID, ObservedAt: at})
 }

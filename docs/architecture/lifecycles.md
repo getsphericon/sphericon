@@ -57,8 +57,7 @@ API views and the version lifecycle. The shared reader neither queries nor execu
 ## Workspace lock
 
 **The Workspace lock (ADR 0099, ADR 0108)**: a removal that checks Live use or Definition use and
-a write that moves a use run in `events.Bus.WithinWorkspaceLockTx` (or
-`WithinWorkspaceLockEnqueueTx`), whose first statement takes the Workspace's transaction-scoped
+a write that moves a use run in `events.Bus.WithinWorkspaceLockTx`, whose first statement takes the Workspace's transaction-scoped
 advisory lock, so a check never passes on work that becomes live before the removal commits. A
 write moves a use when, after it, live work uses a different row. The lock is a type: the bus hands
 its callback `*ent.WorkspaceLocked` (`ent/template/scoped_lock.tmpl`) and is the one caller of

@@ -659,7 +659,7 @@ func TestTwoJoinsByOnePersonThroughTheLinkAtOnceBothAnswerAndOneMembershipExists
 	}
 	// The first join's Membership is in flight (written, not committed) as the two requests have read
 	// that the person has none: both then meet it at the insert.
-	release := env.HoldOpen(t, env.DB.Scoped(fixtures.AcmeID), func(ts *ent.Scoped, _ events.Publisher) error {
+	release := env.HoldOpen(t, env.DB.Scoped(fixtures.AcmeID), func(ts *ent.Scoped) error {
 		// test writes: the first join's Membership in flight is the hold the two requests meet at
 		return ts.Membership().Create().SetUserID(person.ID).SetRole(memberrole.Member).SetSource(membershipsource.Link).Exec(t.Context())
 	})

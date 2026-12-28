@@ -180,7 +180,7 @@ func (m *Module) RotateSecret(ctx context.Context, s *ent.Scoped, id int64) (Sec
 	now := m.now().Truncate(time.Microsecond)
 	rotation := SecretRotation{StartedAt: now, PreviousSecretExpiresAt: secretoverlap.End(now)}
 	var row *ent.WebhookEndpoint
-	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
 		current, err := ts.WebhookEndpoint().Get(ctx, id)
 		if err != nil {
 			return err
@@ -263,11 +263,11 @@ func (m *Module) TestSend(ctx context.Context, s *ent.Scoped, id int64, in TestS
 	if err != nil && res.Kind == "" {
 		return TestResult{}, err
 	}
-	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, pub events.Publisher) error {
+	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
 		if err := m.saveAttempt(ctx, ts, saved{endpoint: id, deliveryID: deliveryID, eventType: eventType, origin: webhookattemptorigin.Test, result: res}); err != nil {
 			return err
 		}
-		return m.recordTest(ctx, ts, pub, e, eventType, res)
+		return m.recordTest(ctx, ts, e, eventType, res)
 	})
 	return res, err
 }
@@ -309,7 +309,7 @@ func (m *Module) send(ctx context.Context, e *ent.WebhookEndpoint, secret, previ
 	return TestResult{}, err
 }
 
-func (m *Module) recordTest(ctx context.Context, s *ent.Scoped, pub events.Publisher, e Endpoint, eventType string, res TestResult) error {
+func (m *Module) recordTest(ctx context.Context, s *ent.Scoped, e Endpoint, eventType string, res TestResult) error {
 	if k := s.Actor().Kind; k == "" || k == events.ActorIngest {
 		return nil
 	}
@@ -320,7 +320,7 @@ func (m *Module) recordTest(ctx context.Context, s *ent.Scoped, pub events.Publi
 	if res.Kind != "" {
 		diff["kind"] = string(res.Kind)
 	}
-	return events.RecordAudit(ctx, pub, &events.AuditEntry{
+	return m.bus.RecordAuditIn(ctx, s, &events.AuditEntry{
 		WorkspaceID: s.WorkspaceID(),
 		Actor:       s.Actor(),
 		Action:      events.ActionWebhookEndpointTest,
@@ -414,7 +414,7 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, in CreateInput) (End
 		return Endpoint{}, err
 	}
 	var e *ent.WebhookEndpoint
-	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(ts *ent.WorkspaceLocked, _ events.Publisher) error {
+	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(ts *ent.WorkspaceLocked) error {
 		if err := in.Guard(ctx, ts); err != nil {
 			return err
 		}
@@ -461,7 +461,7 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 	enabled, toggles := in.Enabled.Get()
 	var e *ent.WebhookEndpoint
 	err := retryHealth(ctx, func() error {
-		return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
+		return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked) error {
 			if err := in.Guard(ctx, l); err != nil {
 				return err
 			}
@@ -514,7 +514,7 @@ func allowed(check func() error, needs memberships.Permission) error {
 
 // Delete removes the endpoint. An unknown id is ErrNotFound.
 func (m *Module) Delete(ctx context.Context, s *ent.Scoped, id int64) error {
-	return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
+	return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked) error {
 		if err := l.WebhookEndpoint().DeleteOneID(id).Exec(ctx); err != nil {
 			return db.NotFoundAs(err, ErrNotFound)
 		}

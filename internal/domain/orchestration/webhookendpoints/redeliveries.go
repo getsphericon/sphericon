@@ -9,7 +9,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/webhookdelivery"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/internal/infra/db"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -63,8 +62,8 @@ func (m *Module) RequestRedelivery(ctx context.Context, s *ent.Scoped, id int64,
 	if _, err := m.keptDelivery(ctx, s, id, deliveryID); err != nil {
 		return db.NotFoundAs(err, ErrDeliveryNotFound)
 	}
-	return m.bus.WithinScopedEnqueueTx(ctx, s, func(_ *ent.Scoped, _ events.Publisher, q events.Enqueuer) error {
-		return q.Enqueue(ctx, RedeliverArgs{WorkspaceID: s.WorkspaceID(), EndpointID: id, DeliveryID: deliveryID}, nil)
+	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+		return m.bus.EnqueueIn(ctx, ts, RedeliverArgs{WorkspaceID: s.WorkspaceID(), EndpointID: id, DeliveryID: deliveryID}, nil)
 	})
 }
 
@@ -89,7 +88,7 @@ func (m *Module) Redeliver(ctx context.Context, s *ent.Scoped, id int64, deliver
 	if sent.err != nil && sent.result.Kind == "" {
 		return sent.err
 	}
-	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
 		return m.saveAttempt(ctx, ts, saved{endpoint: id, deliveryID: sent.delivery.DeliveryID, eventType: sent.delivery.EventType, origin: webhookattemptorigin.Redelivery, result: sent.result})
 	})
 }

@@ -90,7 +90,7 @@ func (p Policy) Decide(sendErr error, attempt jobrun.Attempt, now time.Time) Dec
 func (d Decision) JobOutcome(sendErr error) jobrun.Outcome {
 	switch d.Outcome {
 	case Wait:
-		return jobrun.Outcome{Wait: d.Wait}
+		return jobrun.Outcome{Err: sendErr, Wait: d.Wait}
 	case Retry:
 		return jobrun.Outcome{Err: sendErr}
 	case GiveUp:

@@ -8,7 +8,6 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/infra/db"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -58,7 +57,7 @@ type FieldWrite struct {
 
 // WriteField does what the Set field says in a transaction of its own (WriteFieldIn).
 func (m *Module) WriteField(ctx context.Context, s *ent.Scoped, contactID int64, w FieldWrite) error {
-	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
 		return m.WriteFieldIn(ctx, ts, contactID, w)
 	})
 }

@@ -76,7 +76,7 @@ func TestAnEventIsCountedWrittenOnlyOnceItsTransactionCommitted(t *testing.T) {
 	ctx := intakemetrics.WithEntry(t.Context(), intakemetrics.TrackerEntry)
 	acme := env.DB.Scoped(fixtures.AcmeID)
 	publish := func(action string, after error) error {
-		return env.Bus.WithinCollectionTx(ctx, acme, func(ts *ent.Scoped) error {
+		return env.Bus.WithinScopedTx(ctx, acme, func(ts *ent.Scoped) error {
 			ev := &events.CollectedEvent{WorkspaceID: fixtures.AcmeID, VisitorID: "v-1", Action: action}
 			err := env.Bus.ReserveAndPublishIn(ctx, ts, ev, func(context.Context, bool) (bool, error) { return true, nil })
 			require.NoError(t, err)

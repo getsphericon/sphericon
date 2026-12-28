@@ -21,7 +21,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/matchercheck"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/stateless/stepcheck"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds/automationversionbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -368,12 +367,12 @@ func (m *StepExecution) endOnArrival(ctx context.Context, s *ent.Scoped, run *en
 	if err != nil || !ends {
 		return false, err
 	}
-	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, pub events.Publisher) error {
+	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
 		_, locked, err := m.lockContact(ctx, ts, run.ContactID)
 		if err != nil || !locked {
 			return err
 		}
-		return (runTransition{runID: run.ID, trigger: t}).move(ctx, ts, pub, arrival.OccurredAt, eventEndingDetails(t, arrival.Action))
+		return (runTransition{runID: run.ID, trigger: t}).move(ctx, ts, m.bus, arrival.OccurredAt, eventEndingDetails(t, arrival.Action))
 	})
 	if errors.Is(err, lifecycle.ErrInvalidTransition) {
 		return true, nil

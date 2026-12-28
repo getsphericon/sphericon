@@ -12,7 +12,6 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contactimportreportrow"
 	"github.com/getsphericon/sphericon/internal/domain/identity/downloadlinks"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/csvfile"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -162,7 +161,7 @@ func (m *Reports) reportPages(ctx context.Context, s *ent.Scoped, imp *ent.Conta
 
 // dropReport deletes the report of the import id, delivered whole.
 func (m *Reports) dropReport(ctx context.Context, s *ent.Scoped, id int64) error {
-	return m.imports.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+	return m.imports.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
 		if _, err := ts.ContactImportReportRow().Delete().Where(contactimportreportrow.ContactImportID(id)).Exec(ctx); err != nil {
 			return err
 		}

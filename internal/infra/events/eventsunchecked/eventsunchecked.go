@@ -18,7 +18,6 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/predicate"
-	"github.com/getsphericon/sphericon/ent/trackingattempt"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/forgotten"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
@@ -39,7 +38,6 @@ func New(registry *events.Registry) *Module { return &Module{registry: registry}
 // Subject is whom an Erasure erases the Events of: the Contact (0 for a subject without one), its
 // phone and addresses ("" and empty then) and its Visitors.
 type Subject struct {
-	SubjectID string
 	ContactID int64
 	Phone     string
 	Addresses []string
@@ -87,29 +85,7 @@ func (subj Subject) Events() (predicate.Event, bool) {
 // who had the phone or the address before, stays that Contact's and loses it. Run it inside the
 // Erasure's transaction.
 func (m *Module) EraseSubject(ctx context.Context, s *ent.Scoped, subj Subject) error {
-	contactID, phone, visitors := subj.ContactID, subj.Phone, subj.Visitors
-	addresses := subj.emails()
-	var attempts []predicate.TrackingAttempt
-	if contactID != 0 {
-		attempts = append(attempts, trackingattempt.ContactID(contactID))
-	}
-	if subj.SubjectID != "" {
-		attempts = append(attempts, trackingattempt.And(trackingattempt.ContactIDIsNil(), trackingattempt.SubjectID(subj.SubjectID)))
-	}
-	if phone != "" {
-		attempts = append(attempts, trackingattempt.Phone(phone))
-	}
-	if len(addresses) > 0 {
-		attempts = append(attempts, trackingattempt.EmailIn(addresses...))
-	}
-	for _, v := range visitors {
-		attempts = append(attempts, v.AttemptMatch())
-	}
-	if len(attempts) > 0 {
-		if _, err := s.TrackingAttempt().Delete().Where(trackingattempt.Or(attempts...)).Exec(ctx); err != nil {
-			return err
-		}
-	}
+	phone, addresses := subj.Phone, subj.emails()
 	match, ok := subj.Events()
 	if !ok {
 		return nil

@@ -9,14 +9,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/intakemetrics"
 )
 
-// WithinCollectionTx runs an intake in one transaction: fn gets the scope bound to it, whose
-// Events publish in it. A module that needs a lock takes it itself (LockIn).
-func (b *Bus) WithinCollectionTx(ctx context.Context, s *ent.Scoped, fn func(*ent.Scoped) error) error {
-	return b.within(ctx, func(tx *ent.Client, pub *txPublisher) error {
-		return fn(s.InTx(tx, pub))
-	})
-}
-
 type reservableEvent interface {
 	Projected
 	identifiable

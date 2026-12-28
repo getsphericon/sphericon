@@ -18,11 +18,9 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
-	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
 )
@@ -265,7 +263,7 @@ func (env *TestEnv) broadcastWorkers(t *testing.T, mod *outboundmessages.Module)
 	t.Helper()
 	conditions := condition.New(mod.Now)
 	del := broadcasts.NewDelivery(env.Bus, mod, conditions, segments.New(env.Bus, conditions, mod.Now), mod.Now)
-	cfg := jobs.WorkerConfig(Module[*workspaces.Module](env), jobs.NewOrderReactions(env.DB, env.Bus))
+	cfg := env.workerConfig(t)
 	workers := performers{}
 	add(t, workers, env.SQLDB, cfg, jobs.NewSendBroadcastWorker(env.Unscoped, del))
 	add(t, workers, env.SQLDB, cfg, jobs.NewSendRecipientWorker(env.Unscoped, del))
@@ -321,7 +319,7 @@ func (env *TestEnv) claimBroadcast(t *testing.T, b *ent.Broadcast) {
 // ended.
 func (env *TestEnv) ExitEnrollment(ctx context.Context, s *ent.Scoped, automationID, contactID int64) (bool, error) {
 	var exited bool
-	err := env.Bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+	err := env.Bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
 		var err error
 		// test writes: the helper is the Automation exit whose result callers assert
 		exited, err = Module[*automations.Module](env).Exit(ctx, ts, automationID, contactID)
@@ -354,7 +352,7 @@ func (env *TestEnv) RunNextStep(t *testing.T, mod *automations.StepExecution) bo
 func (env *TestEnv) stepWorker(t *testing.T, mod *automations.StepExecution) performFunc {
 	t.Helper()
 	p := performers{}
-	add(t, p, env.SQLDB, jobs.WorkerConfig(Module[*workspaces.Module](env), jobs.NewOrderReactions(env.DB, env.Bus)), jobs.NewRunStepWorker(env.Unscoped, mod))
+	add(t, p, env.SQLDB, env.workerConfig(t), jobs.NewRunStepWorker(env.Unscoped, mod))
 	return p[automations.RunStepArgs{}.Kind()]
 }
 

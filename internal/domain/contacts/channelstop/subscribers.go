@@ -38,7 +38,7 @@ func (m *Module) Subscribers() []events.Subscriber {
 // react applies an observation in the order it occurred (ADR 0154): the envelope's time is when it
 // did (its ObservedAt, else when it was published). One older than the consent standing changes
 // nothing and is recorded as contact.consent_superseded for the Contacts the Destination is theirs.
-func (m *Module) react(ctx context.Context, s *ent.Scoped, _ events.Publisher, env events.Envelope, ev events.DomainEvent) error {
+func (m *Module) react(ctx context.Context, s *ent.Scoped, env events.Envelope, ev events.DomainEvent) error {
 	switch e := ev.(type) {
 	case *sendingevents.TelegramResumeObserved:
 		at := consentorder.Occurrence{At: env.OccurredAt, IntegrationID: e.IntegrationID, Sequence: e.Sequence}

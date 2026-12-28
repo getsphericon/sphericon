@@ -18,7 +18,6 @@ import (
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
@@ -52,8 +51,8 @@ func TestSystemClickAppearsInWorkspaceAndContactHistoryOnlyAfterCommit(t *testin
 	}
 
 	rollback := errors.New("roll back the change")
-	err := env.Bus.WithinTx(ctx, func(_ *ent.Client, pub events.Publisher) error {
-		if err := pub.Publish(ctx, click); err != nil {
+	err := env.Bus.WithinTx(ctx, func(tx *ent.Client) error {
+		if err := env.Bus.PublishIn(ctx, tx, click); err != nil {
 			return err
 		}
 		return rollback

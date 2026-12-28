@@ -80,8 +80,8 @@ func (m *Module) checkDKIM(ctx context.Context, s *ent.Scoped, dom *ent.SendingD
 	if err != nil {
 		return errors.Join(err, stampCheck(ctx, events.Unaudited(s), dom, m.now()))
 	}
-	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, pub events.Publisher) error {
-		return m.recordDKIM(ctx, ts, pub, dom, verified, m.now())
+	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+		return m.recordDKIM(ctx, ts, dom, verified, m.now())
 	})
 }
 
@@ -105,11 +105,10 @@ func (m *Module) checkDMARC(ctx context.Context, s *ent.Scoped, dom *ent.Sending
 // the kept domain as the check read it before its lookup. The write is a compare-and-swap on the
 // state the check read and lands only while the domain is still kept: a check that lost to another
 // one, or a domain deleted during the lookup, stores nothing, and the stored state is the answer.
-// A loss publishes sendingevents.SendingDomainVerificationLost on pub, so the Owners are told once per
-// loss (ADR 0046, ADR 0105), and is no error of the application's to log: s and pub are the
-// transaction's. A check's outcome is not an edit by whoever asked
+// A loss publishes sendingevents.SendingDomainVerificationLost in the transaction of s, so the Owners
+// are told once per loss (ADR 0046, ADR 0105), and is no error of the application's to log. A check's outcome is not an edit by whoever asked
 // for it: the write is left out of the Audit log (events.Unaudited), as is recordDMARC's.
-func (m *Module) recordDKIM(ctx context.Context, s *ent.Scoped, pub events.Publisher, dom *ent.SendingDomain, verified bool, now time.Time) error {
+func (m *Module) recordDKIM(ctx context.Context, s *ent.Scoped, dom *ent.SendingDomain, verified bool, now time.Time) error {
 	actor := s.Actor()
 	s = events.Unaudited(s)
 	trigger := DKIMMissing
@@ -135,12 +134,12 @@ func (m *Module) recordDKIM(ctx context.Context, s *ent.Scoped, pub events.Publi
 		if err != nil {
 			return err
 		}
-		return pub.Publish(ctx, &sendingevents.SendingDomainVerified{
+		return m.bus.PublishIn(ctx, s, &sendingevents.SendingDomainVerified{
 			WorkspaceID: dom.WorkspaceID, SendingDomainID: dom.ID, UserID: userID, OccurredAt: now,
 		})
 	}
 	host, _ := DKIMRecord(dom.DkimSelector, dom.Domain, dom.DkimPublicKey)
-	return pub.Publish(ctx, &sendingevents.SendingDomainVerificationLost{
+	return m.bus.PublishIn(ctx, s, &sendingevents.SendingDomainVerificationLost{
 		WorkspaceID: dom.WorkspaceID, SendingDomainID: dom.ID, Domain: dom.Domain,
 		Record: host,
 	})

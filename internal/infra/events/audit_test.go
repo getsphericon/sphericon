@@ -33,8 +33,8 @@ func TestAuditEntryIsNotProjectedToAnEvent(t *testing.T) {
 	before, err := env.Unscoped.Event.Query().IDs(ctx)
 	require.NoError(t, err)
 
-	require.NoError(t, env.Bus.WithinTx(ctx, func(_ *ent.Client, pub events.Publisher) error {
-		return events.RecordAudit(ctx, pub, auditEntry(events.ActorUser))
+	require.NoError(t, env.Bus.WithinTx(ctx, func(tx *ent.Client) error {
+		return env.Bus.RecordAuditIn(ctx, tx, auditEntry(events.ActorUser))
 	}))
 	published := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
 	expected := auditEntry(events.ActorUser)
@@ -53,9 +53,9 @@ func TestRecordAuditSkipsIngestAndAnonymousActors(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 
-	require.NoError(t, env.Bus.WithinTx(ctx, func(_ *ent.Client, pub events.Publisher) error {
-		require.NoError(t, events.RecordAudit(ctx, pub, auditEntry(events.ActorIngest)))
-		return events.RecordAudit(ctx, pub, auditEntry(""))
+	require.NoError(t, env.Bus.WithinTx(ctx, func(tx *ent.Client) error {
+		require.NoError(t, env.Bus.RecordAuditIn(ctx, tx, auditEntry(events.ActorIngest)))
+		return env.Bus.RecordAuditIn(ctx, tx, auditEntry(""))
 	}))
 	published := env.QueuedEnvelopes(t, events.NameAuditEntry)
 	assert.Empty(t, published)
@@ -67,8 +67,8 @@ func TestRecordAuditRollsBackWithTheMutation(t *testing.T) {
 	ctx := t.Context()
 	boom := errors.New("mutation failed")
 
-	err := env.Bus.WithinTx(ctx, func(_ *ent.Client, pub events.Publisher) error {
-		require.NoError(t, events.RecordAudit(ctx, pub, auditEntry(events.ActorUser)))
+	err := env.Bus.WithinTx(ctx, func(tx *ent.Client) error {
+		require.NoError(t, env.Bus.RecordAuditIn(ctx, tx, auditEntry(events.ActorUser)))
 		return boom
 	})
 	require.ErrorIs(t, err, boom)

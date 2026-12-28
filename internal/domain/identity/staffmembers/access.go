@@ -181,7 +181,7 @@ func keepAccessManager(ctx context.Context, tx *ent.Client, target *ent.StaffMem
 }
 
 func (m *Module) withAccessTx(ctx context.Context, fn func(*ent.Client) error) error {
-	return m.accessBus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
+	return m.accessBus.WithinTx(ctx, func(tx *ent.Client) error {
 		if err := postgres.LockTx(ctx, tx, AccessLockKey); err != nil {
 			return fmt.Errorf("staff access lock: %w", err)
 		}

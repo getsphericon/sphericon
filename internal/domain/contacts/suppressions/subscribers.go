@@ -13,38 +13,38 @@ import (
 )
 
 // Subscribers applies semantic unreachable verdicts synchronously, with one owner of the write.
-func Subscribers() []events.Subscriber {
-	return []events.Subscriber{emailSubscriber(), {
+func Subscribers(bus *events.Bus) []events.Subscriber {
+	return []events.Subscriber{emailSubscriber(bus), {
 		Wants: func(_ events.Envelope, ev events.DomainEvent) bool {
 			_, ok := ev.(*sendingevents.SmsDestinationUnreachable)
 			return ok
 		},
-		Handle: func(ctx context.Context, s *ent.Scoped, pub events.Publisher, env events.Envelope, ev events.DomainEvent) error {
+		Handle: func(ctx context.Context, s *ent.Scoped, env events.Envelope, ev events.DomainEvent) error {
 			e, ok := ev.(*sendingevents.SmsDestinationUnreachable)
 			if !ok {
 				return nil
 			}
-			_, changed, err := add(ctx, s, pub, Entry{Origin: suppressionfact.OriginProvider, Channel: channels.SMS, Destination: e.Phone, ContactID: e.ContactID, Reason: suppressionfact.Bounce}, env.OccurredAt)
+			_, changed, err := add(ctx, bus, s, Entry{Origin: suppressionfact.OriginProvider, Channel: channels.SMS, Destination: e.Phone, ContactID: e.ContactID, Reason: suppressionfact.Bounce}, env.OccurredAt)
 			if err != nil || !changed {
 				return err
 			}
-			return pub.Publish(ctx, &contactevents.SmsSuppressionRecorded{WorkspaceID: s.WorkspaceID(), Phone: e.Phone, ObservedAt: env.OccurredAt})
+			return bus.PublishIn(ctx, s, &contactevents.SmsSuppressionRecorded{WorkspaceID: s.WorkspaceID(), Phone: e.Phone, ObservedAt: env.OccurredAt})
 		},
 	}}
 }
 
-func emailSubscriber() events.Subscriber {
+func emailSubscriber(bus *events.Bus) events.Subscriber {
 	return events.Subscriber{
 		Wants: func(_ events.Envelope, ev events.DomainEvent) bool {
 			e, ok := ev.(*sendingevents.MessageDelivery)
 			return ok && (e.Action == systemevent.EmailBounced || e.Action == systemevent.EmailComplained)
 		},
-		Handle: func(ctx context.Context, s *ent.Scoped, pub events.Publisher, env events.Envelope, ev events.DomainEvent) error {
+		Handle: func(ctx context.Context, s *ent.Scoped, env events.Envelope, ev events.DomainEvent) error {
 			e, ok := ev.(*sendingevents.MessageDelivery)
 			if !ok {
 				return nil
 			}
-			return recordEmailSuppression(ctx, s, pub, env.OccurredAt, e)
+			return recordEmailSuppression(ctx, bus, s, env.OccurredAt, e)
 		},
 	}
 }

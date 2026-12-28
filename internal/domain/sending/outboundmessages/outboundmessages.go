@@ -1062,9 +1062,9 @@ func (call *send) rememberHold(ctx context.Context, s *ent.Scoped, route Route, 
 // also frees the message's place at it, and returns the Skipped reason the target now has.
 func (call *send) dropTarget(ctx context.Context, s *ent.Scoped, t target, messageID int64) (skipreason.Reason, error) {
 	var skip skipreason.Reason
-	err := call.m.freePlace(ctx, s, messageID, t, func(ts *ent.Scoped, pub events.Publisher) error {
+	err := call.m.freePlace(ctx, s, messageID, t, func(ts *ent.Scoped) error {
 		var err error
-		skip, err = call.ch.unreachable(ctx, ts, pub, call, t, messageID)
+		skip, err = call.ch.unreachable(ctx, ts, call, t, messageID)
 		return err
 	})
 	return skip, err
@@ -1072,9 +1072,9 @@ func (call *send) dropTarget(ctx context.Context, s *ent.Scoped, t target, messa
 
 // freePlace runs op in a transaction of its own that also frees the message's place at target t:
 // the message never reaches it (ADR 0178).
-func (m *Module) freePlace(ctx context.Context, s *ent.Scoped, messageID int64, t target, op func(*ent.Scoped, events.Publisher) error) error {
-	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, pub events.Publisher) error {
-		if err := op(ts, pub); err != nil {
+func (m *Module) freePlace(ctx context.Context, s *ent.Scoped, messageID int64, t target, op func(*ent.Scoped) error) error {
+	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+		if err := op(ts); err != nil {
 			return err
 		}
 		return m.caps.Uncount(ctx, ts, frequencycap.UncountInput{MessageID: messageID, Destination: t.dest})
@@ -1472,7 +1472,7 @@ func (call *send) recordSent(ctx context.Context, s *ent.Scoped, msg *ent.Outbou
 	now := call.m.now()
 	req, dest, receipt := call.req, first.to.dest, first.receipt
 	integ := first.integration
-	err := call.m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, pub events.Publisher) error {
+	err := call.m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
 		current, err := ts.OutboundMessage().Query().Where(ownsClaim(msg)...).
 			Select(outboundmessage.FieldContactID, outboundmessage.FieldDestination).ForUpdate().Only(ctx)
 		if ent.IsNotFound(err) {
@@ -1522,7 +1522,7 @@ func (call *send) recordSent(ctx context.Context, s *ent.Scoped, msg *ent.Outbou
 		if err := call.m.publishOutcome(ctx, ts, msg.ID, systemevent.MessageSent, "", req.contactEmail()); err != nil {
 			return err
 		}
-		return publishConfirmedDelivery(ctx, pub, sentFact{
+		return call.m.publishConfirmedDelivery(ctx, ts, sentFact{
 			observedAt: now, workspaceID: s.WorkspaceID(), req: req, messageID: msg.ID,
 			contactID: lo.FromPtr(current.ContactID), dest: dest, as: call.g.as, receipt: receipt, captured: call.g.captured(),
 		})
@@ -1537,7 +1537,7 @@ func (call *send) recordSent(ctx context.Context, s *ent.Scoped, msg *ent.Outbou
 // for it: the Channel's opt-out (channel.optedOut), in a transaction of its own that also frees the
 // message's place at it.
 func (call *send) recordOptedOut(ctx context.Context, s *ent.Scoped, msg *ent.OutboundMessage, t target, integrationID int64) error {
-	return call.m.freePlace(ctx, s, msg.ID, t, func(ts *ent.Scoped, pub events.Publisher) error {
-		return call.ch.optedOut(ctx, ts, pub, integrationID, stopObservation{msg: msg, to: t, at: call.m.now()})
+	return call.m.freePlace(ctx, s, msg.ID, t, func(ts *ent.Scoped) error {
+		return call.ch.optedOut(ctx, ts, integrationID, stopObservation{msg: msg, to: t, at: call.m.now()})
 	})
 }

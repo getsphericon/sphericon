@@ -196,7 +196,7 @@ func (d *Delivery) freezeAudience(ctx context.Context, s *ent.Scoped, b *ent.Bro
 	if b.LocalDate == nil {
 		return d.insertRecipients(ctx, s, b)
 	}
-	return d.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+	return d.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
 		current, err := ts.Broadcast().Query().Where(broadcast.ID(b.ID)).ForUpdate().Only(ctx)
 		if err != nil {
 			return err
@@ -235,7 +235,7 @@ func (d *Delivery) insertRecipients(ctx context.Context, s *ent.Scoped, current 
 	if _, ok := s.Underlying(); ok {
 		return d.writeRecipients(ctx, s, current, planned)
 	}
-	return d.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+	return d.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
 		return d.writeRecipients(ctx, ts, current, planned)
 	})
 }

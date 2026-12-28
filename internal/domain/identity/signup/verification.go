@@ -95,7 +95,7 @@ func (m *Verification) VerifyEmail(ctx context.Context, read users.VerificationL
 // complete is the completion of a Sign-up whose User mark makes Verified on its transaction, with
 // the Consent records of consents, which become the User's current answers.
 func (m *Verification) complete(ctx context.Context, consents consentrecords.Consents, mark func(tx *ent.Client) (*ent.User, error)) (*Verified, error) {
-	verified, landing, err := m.enrollment.verified(ctx, func(tx *ent.Client, pub events.Publisher) (*ent.User, *Joined, error) {
+	verified, landing, err := m.enrollment.verified(ctx, func(tx *ent.Client) (*ent.User, *Joined, error) {
 		usr, err := mark(tx)
 		if err != nil {
 			return nil, nil, err
@@ -103,7 +103,7 @@ func (m *Verification) complete(ctx context.Context, consents consentrecords.Con
 		if err := m.consents.Write(ctx, tx, usr.ID, consents); err != nil {
 			return nil, nil, err
 		}
-		return m.enrollment.provedIn(ctx, tx, usr, pub.Publish(ctx, signUpCompleted(usr)))
+		return m.enrollment.provedIn(ctx, tx, usr, m.bus.PublishIn(ctx, tx, signUpCompleted(usr)))
 	})
 	if err != nil {
 		return nil, err
@@ -140,7 +140,7 @@ func (m *Verification) UndoEmailChange(ctx context.Context, token string) error 
 	if err != nil {
 		return err
 	}
-	return m.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
+	return m.bus.WithinTx(ctx, func(tx *ent.Client) error {
 		since, err := m.links.UndoEmailChangeIn(ctx, tx, read)
 		if err != nil {
 			return err
@@ -185,7 +185,7 @@ func (m *Verification) ResetPasswordLink(ctx context.Context, in ResetPasswordLi
 		// A concurrent link verified the User first: this is now a plain password change.
 	}
 	var reset *ent.User
-	err = m.bus.WithinTx(ctx, func(tx *ent.Client, pub events.Publisher) error {
+	err = m.bus.WithinTx(ctx, func(tx *ent.Client) error {
 		done, err := m.users.ResetVerifiedPasswordIn(ctx, tx, link)
 		if err != nil {
 			return err
@@ -194,7 +194,7 @@ func (m *Verification) ResetPasswordLink(ctx context.Context, in ResetPasswordLi
 		if err != nil {
 			return err
 		}
-		return pub.Publish(ctx, &identityevents.PasswordChanged{UserID: reset.ID, Email: reset.Email.String()})
+		return m.bus.PublishIn(ctx, tx, &identityevents.PasswordChanged{UserID: reset.ID, Email: reset.Email.String()})
 	})
 	if err != nil {
 		return nil, err

@@ -16,7 +16,7 @@ import (
 // its handler calls the owners of the affected rows through the same transaction scope.
 type Subscriber struct {
 	Wants  func(Envelope, DomainEvent) bool
-	Handle func(context.Context, *ent.Scoped, Publisher, Envelope, DomainEvent) error
+	Handle func(context.Context, *ent.Scoped, Envelope, DomainEvent) error
 }
 
 // UseSubscribers registers synchronous reactions at composition time, before publication starts.
@@ -50,7 +50,7 @@ func (p *txPublisher) react(ctx context.Context, env Envelope, ev DomainEvent) e
 	for _, subscriber := range p.bus.subscribers {
 		if subscriber.Wants(env, ev) {
 			s := p.client.Scoped(env.WorkspaceID)
-			if err := subscriber.Handle(ctx, s, p, env, ev); err != nil {
+			if err := subscriber.Handle(ctx, s, env, ev); err != nil {
 				return fmt.Errorf("react to %q: %w", env.Name, err)
 			}
 		}

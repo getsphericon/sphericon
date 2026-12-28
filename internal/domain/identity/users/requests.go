@@ -197,13 +197,13 @@ func (r *Requests) SigninConfirmation(ctx context.Context, in ProviderLogin) (*e
 		messaging.RecordVerificationSenderConfigurationFailure(ctx)
 	}
 	var held *ent.PendingSignup
-	err = r.users.bus.WithinTx(ctx, func(tx *ent.Client, pub events.Publisher) error {
+	err = r.users.bus.WithinTx(ctx, func(tx *ent.Client) error {
 		var err error
 		held, err = r.users.holdPendingIn(ctx, tx, in, SigninConfirmationTTL)
 		if err != nil {
 			return err
 		}
-		return pub.Publish(ctx, &identityevents.SigninConfirmationRequested{PendingSignupID: held.ID})
+		return r.users.bus.PublishIn(ctx, tx, &identityevents.SigninConfirmationRequested{PendingSignupID: held.ID})
 	})
 	return held, err
 }

@@ -5,7 +5,6 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 )
 
 // CreateInput is a Workspace a Verified User creates: its name, and whether the User's session
@@ -29,7 +28,7 @@ func (u *UseCase) Create(ctx context.Context, in CreateInput) (View, error) {
 		ws  *ent.Workspace
 		usr *ent.User
 	)
-	err := u.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
+	err := u.bus.WithinTx(ctx, func(tx *ent.Client) error {
 		var err error
 		if usr, err = u.users.VerifiedIn(ctx, tx, in.UserID); err != nil {
 			return err

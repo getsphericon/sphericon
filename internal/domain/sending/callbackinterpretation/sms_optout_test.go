@@ -97,7 +97,7 @@ func TestALargeCallbackOfTextsKeepsItsSTOPOnARetry(t *testing.T) {
 			_, start := ev.(*sendingevents.SmsStartObserved)
 			return start && failing.Load()
 		},
-		Handle: func(context.Context, *ent.Scoped, events.Publisher, events.Envelope, events.DomainEvent) error {
+		Handle: func(context.Context, *ent.Scoped, events.Envelope, events.DomainEvent) error {
 			return errors.New("the START cannot be recorded")
 		},
 	})

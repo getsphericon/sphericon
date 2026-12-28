@@ -41,7 +41,7 @@ type WebhookDelivery struct {
 	ID       string
 	// ContactID is the Contact the event names by id (its projection's), 0 for one that names none:
 	// an Audit entry, an event that names only a Destination, contact.erased itself, whose Contact
-	// is never stored. The consumer delivers nothing about a Contact it finds gone (ADR 0021).
+	// is never stored. No delivery is kept about a Contact found gone (ADR 0021).
 	ContactID int64
 	Body      func(ctx context.Context) ([]byte, error)
 }

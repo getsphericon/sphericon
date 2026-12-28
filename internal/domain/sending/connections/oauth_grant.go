@@ -12,7 +12,6 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/connectionsystemstate"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 )
 
 // A change of a Connection's OAuth grant (an authorization, a refresh, a revocation) asks the
@@ -67,7 +66,7 @@ func (m *Module) leaseGrant(ctx context.Context, s *ent.Scoped, id int64, needs 
 	expired := time.After(grantWait)
 	for {
 		busy := false
-		err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+		err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
 			row, err = lockConnection(ctx, ts, id)
 			if err != nil {
 				return err
@@ -120,7 +119,7 @@ func (m *Module) askGrant(ctx context.Context, request *v1.OAuthRequest) (*v1.OA
 }
 
 // recordGrant writes the Provider's answer on the transaction of s, current being the locked row.
-type recordGrant func(ctx context.Context, s *ent.Scoped, pub events.Publisher, current *ent.Connection, response *v1.OAuthResponse) error
+type recordGrant func(ctx context.Context, s *ent.Scoped, current *ent.Connection, response *v1.OAuthResponse) error
 
 // changeGrant asks the Provider for the change the lease was taken for, records its answer and ends
 // the lease. A refusal or a failure ends the lease too and leaves the grant as it is.
@@ -134,14 +133,14 @@ func (m *Module) changeGrantBy(ctx context.Context, s *ent.Scoped, leased *ent.C
 	response, err := ask(ctx)
 	var row *ent.Connection
 	if err == nil {
-		row, err = m.settleGrant(ctx, s, leased, func(ctx context.Context, ts *ent.Scoped, pub events.Publisher, current *ent.Connection) error {
-			return record(ctx, ts, pub, current, response)
+		row, err = m.settleGrant(ctx, s, leased, func(ctx context.Context, ts *ent.Scoped, current *ent.Connection) error {
+			return record(ctx, ts, current, response)
 		})
 	}
 	if err == nil {
 		return row, nil
 	}
-	_, released := m.settleGrant(ctx, s, leased, func(context.Context, *ent.Scoped, events.Publisher, *ent.Connection) error { return nil })
+	_, released := m.settleGrant(ctx, s, leased, func(context.Context, *ent.Scoped, *ent.Connection) error { return nil })
 	if released != nil {
 		// The lease ends on its own.
 		slog.WarnContext(ctx, "could not free the OAuth grant of a connection", "connection", leased.ID, "err", released)
@@ -153,12 +152,12 @@ func (m *Module) changeGrantBy(ctx context.Context, s *ent.Scoped, leased *ent.C
 // ended. A change that another took over after its lease, or whose Connection is deleted, records
 // nothing.
 func (m *Module) settleGrant(ctx context.Context, s *ent.Scoped, leased *ent.Connection,
-	record func(ctx context.Context, s *ent.Scoped, pub events.Publisher, current *ent.Connection) error,
+	record func(ctx context.Context, s *ent.Scoped, current *ent.Connection) error,
 ) (*ent.Connection, error) {
 	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), answerRecordTimeout)
 	defer cancel()
 	var row *ent.Connection
-	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, pub events.Publisher) error {
+	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
 		current, err := lockConnection(ctx, ts, leased.ID)
 		if err != nil {
 			return err
@@ -166,7 +165,7 @@ func (m *Module) settleGrant(ctx context.Context, s *ent.Scoped, leased *ent.Con
 		if grantOperationOf(current) != grantOperationOf(leased) {
 			return ErrVerificationUnavailable
 		}
-		if err := record(ctx, ts, pub, current); err != nil {
+		if err := record(ctx, ts, current); err != nil {
 			return err
 		}
 		if _, err := ts.ConnectionSystemState().Update().Where(connectionsystemstate.ConnectionID(leased.ID)).

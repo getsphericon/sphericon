@@ -47,7 +47,7 @@ func (s *Suspender) Suspend(ctx context.Context, workspaceID int64, in SuspendIn
 		return false, fmt.Errorf("suspend workspace %d: %w", workspaceID, ErrReasonRequired)
 	}
 	changed := false
-	err := s.bus.WithinTx(ctx, func(tx *ent.Client, pub events.Publisher) error {
+	err := s.bus.WithinTx(ctx, func(tx *ent.Client) error {
 		ws, err := s.workspaces.ByIDIn(ctx, tx, workspaceID)
 		if err != nil {
 			return err
@@ -57,11 +57,11 @@ func (s *Suspender) Suspend(ctx context.Context, workspaceID int64, in SuspendIn
 			return err
 		}
 		changed = true
-		if err := recordWorkspaceAudit(ctx, pub, ws, by, events.ActionWorkspaceSuspend,
+		if err := s.recordWorkspaceAudit(ctx, tx, ws, by, events.ActionWorkspaceSuspend,
 			map[string]any{diffSuspended: events.Change(false, true), workspace.FieldSuspensionReason: events.Became(reason)}); err != nil {
 			return err
 		}
-		return pub.Publish(ctx, &identityevents.WorkspaceSuspended{WorkspaceID: workspaceID})
+		return s.bus.PublishIn(ctx, tx, &identityevents.WorkspaceSuspended{WorkspaceID: workspaceID})
 	})
 	if err != nil {
 		return false, fmt.Errorf("suspend workspace %d: %w", workspaceID, err)
@@ -79,7 +79,7 @@ func (s *Suspender) Unsuspend(ctx context.Context, workspaceID int64, by Actor) 
 		return false, fmt.Errorf("unsuspend workspace %d: %w", workspaceID, err)
 	}
 	changed := false
-	err := s.bus.WithinTx(ctx, func(tx *ent.Client, pub events.Publisher) error {
+	err := s.bus.WithinTx(ctx, func(tx *ent.Client) error {
 		ws, err := s.workspaces.ByIDIn(ctx, tx, workspaceID)
 		if err != nil {
 			return err
@@ -89,7 +89,7 @@ func (s *Suspender) Unsuspend(ctx context.Context, workspaceID int64, by Actor) 
 			return err
 		}
 		changed = true
-		return recordWorkspaceAudit(ctx, pub, ws, by, events.ActionWorkspaceUnsuspend,
+		return s.recordWorkspaceAudit(ctx, tx, ws, by, events.ActionWorkspaceUnsuspend,
 			map[string]any{diffSuspended: events.Change(true, false)})
 	})
 	if err != nil {

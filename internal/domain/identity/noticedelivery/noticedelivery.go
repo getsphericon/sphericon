@@ -10,10 +10,14 @@
 // nothing of who is told or how; Issue is called by the Notices' event consumer and answers, for
 // one event, the Notices it calls for, each addressed and worded: the recipients and whatever the
 // copy needs are read when the event is handled, and a link that signs in or proves something is
-// minted then, bound to the User as they are. The consumer hands each Notice to the System sender
-// (internal/jobs), one send job per recipient, so a failed send is retried on its own.
+// minted then, bound to the User as they are. The consumer queues one send job per recipient
+// (internal/jobs), so a failed send is retried on its own, and each job calls Send, which hands the
+// Notice to the System sender and judges a failure.
 //
-// It reads only identity's modules: what happened in another context, a disabled Webhook endpoint
+// Nothing about an erased Contact is sent (ADR 0021): Issue and Send ask Contacts, which the
+// Contacts module of the context above answers.
+//
+// It imports only identity's modules: what happened in another context, a disabled Webhook endpoint
 // among them, is worded from the facts its event carries, as they were when it happened.
 //
 // An event of a User's account belongs to no Workspace, and a Workspace's Owners are read across
@@ -25,6 +29,7 @@ import (
 	"cmp"
 	"context"
 	"fmt"
+	"log/slog"
 	"net/url"
 	"strconv"
 	"strings"
@@ -51,6 +56,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events/identityevents"
 	"github.com/getsphericon/sphericon/internal/infra/events/orchestrationevents"
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
+	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/applink"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/origin"
@@ -69,8 +75,8 @@ type Notice struct {
 	Text         string
 	Verification bool
 	// ContactID is the Contact a Notify's Notice is about, 0 for any other Notice. The Contact's
-	// values are in its text, so the Notices' consumer queues none about an erased Contact, and its
-	// send job names the Contact, loads it first and ends when it is erased.
+	// values are in its text, so Issue answers none about an erased Contact, and its send job names
+	// the Contact, for Send to check again.
 	ContactID int64
 }
 
@@ -98,8 +104,16 @@ func NewAccountNotices(client *ent.Client, links *users.Links, providers *signin
 	return &AccountNotices{client: client, links: links, providers: providers, appURL: appURL}
 }
 
-// Module issues the Notices of the domain events.
+// Contacts says whether a Contact is still there.
+type Contacts interface {
+	Exists(ctx context.Context, s *ent.Scoped, id int64) (bool, error)
+}
+
+// Module issues the Notices of the domain events and sends them.
 type Module struct {
+	sender     messaging.EmailSender
+	contacts   Contacts
+	now        func() time.Time
 	client     *ent.Client
 	accounts   *AccountNotices
 	factors    *secondfactors.Module
@@ -110,8 +124,12 @@ type Module struct {
 }
 
 // Deps is what Notice delivery is built over: the account Notice issuer and the modules whose
-// changes it reports.
+// changes it reports, the System sender (nil on an Instance with no outbound mail), the check of a
+// Contact a Notice is about and the Instance's clock.
 type Deps struct {
+	Sender     messaging.EmailSender
+	Contacts   Contacts
+	Now        func() time.Time
 	Client     *ent.Client
 	Accounts   *AccountNotices
 	Factors    *secondfactors.Module
@@ -124,19 +142,25 @@ type Deps struct {
 // New builds Notice delivery.
 func New(deps Deps) *Module {
 	return &Module{
+		sender: deps.Sender, contacts: deps.Contacts, now: deps.Now,
 		client: deps.Client, accounts: deps.Accounts, factors: deps.Factors, tokens: deps.Tokens,
 		workspaces: deps.Workspaces, owners: deps.Owners, cfg: deps.Config,
 	}
 }
 
 // Issue answers the Notices ev calls for (CallsForNotices), none when it calls for none: an event
-// of no Notice, a request that is not delivered, a User gone since, a suspension lifted since. A
+// of no Notice, a request that is not delivered, a User gone since, a suspension lifted since, a
+// Contact erased since, or an Instance with no System sender, which sends no event's Notices. A
 // suspension's notice is recorded on the Workspace (workspaces.Module.MarkAbuseFreezeNotified) when
 // it is issued. An error leaves the event to be handled again: Issue reads and mints nothing it
 // cannot read and mint again.
 func (u *Module) Issue(ctx context.Context, ev events.DomainEvent) ([]Notice, error) {
 	issue := issuerOf(ev)
 	if issue == nil {
+		return nil, nil
+	}
+	if u.sender == nil {
+		slog.InfoContext(ctx, "notice: no system sender, the event's notices are not sent", "event", ev.EventName())
 		return nil, nil
 	}
 	return issue(ctx, u)
@@ -843,6 +867,10 @@ func (u *AccountNotices) emailChanged(ctx context.Context, e *identityevents.Ema
 // source, the Contact as the Notify worded it, a link to the Contact) and the author's text, which
 // the Notify rendered with every Contact-supplied value inert.
 func (u *Module) notify(ctx context.Context, e *orchestrationevents.NotifyQueued) ([]Notice, error) {
+	there, err := u.contactExists(ctx, e.WorkspaceID, e.ContactID)
+	if err != nil || !there {
+		return nil, err // nothing about an erased Contact is issued (ADR 0021)
+	}
 	ws, err := u.workspace(ctx, e.WorkspaceID)
 	if err != nil {
 		return nil, err
