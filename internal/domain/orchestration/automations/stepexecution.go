@@ -152,7 +152,7 @@ func (m *StepExecution) OnEvent(ctx context.Context, s *ent.Scoped, in OnEventIn
 		// The lifecycle Events its endings publish carry the mark on: they enroll no one either.
 		ctx = events.SendLocked(ctx)
 	}
-	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
 		return m.endOnEvent(ctx, ts, contactID, ev, false)
 	})
 	if err != nil || ev.SendLocked {
@@ -252,7 +252,7 @@ func (m *StepExecution) startOnTrigger(ctx context.Context, s *ent.Scoped, autom
 // held in until both commit.
 func (m *StepExecution) start(ctx context.Context, s *ent.Scoped, makeEnrollment func(ts *ent.Scoped) (entered, error)) (EnrollOnRuleResult, error) {
 	var made EnrollOnRuleResult
-	err := m.bus.WithinScopedEnqueueTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher, _ events.Enqueuer) error {
+	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
 		e, err := makeEnrollment(ts)
 		made = EnrollOnRuleResult{Skipped: e.skipped}
 		if err != nil || e.runID == 0 {
@@ -785,7 +785,7 @@ func (m *StepExecution) wait(ctx context.Context, s *ent.Scoped, run *ent.Automa
 	if d.since.IsZero() {
 		d.since = now
 	}
-	err := m.bus.WithinScopedEnqueueTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher, _ events.Enqueuer) error {
+	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
 		if err := deferRun(ctx, ts, run.ID, step, d); err != nil {
 			return err
 		}
@@ -833,7 +833,7 @@ func (m *StepExecution) advance(ctx context.Context, s *ent.Scoped, runID int64,
 		next, more = from.index.Enter(mv.path.id)
 	}
 	now := m.now()
-	err := m.bus.WithinScopedEnqueueTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher, _ events.Enqueuer) error {
+	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
 		if mv.contactID != 0 {
 			_, locked, err := m.lockContact(ctx, ts, mv.contactID)
 			if err != nil || !locked {
@@ -891,7 +891,7 @@ func (m *StepExecution) advance(ctx context.Context, s *ent.Scoped, runID int64,
 // the same transaction; one that is no longer active or no longer there stays as it is.
 func (m *StepExecution) end(ctx context.Context, s *ent.Scoped, runID int64, at place) error {
 	now := m.now()
-	return quiet(m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+	return quiet(m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
 		return (runPosition{runID: runID, step: at.step}).completeOn(ctx, ts, m.bus, now, leaving{})
 	}))
 }
@@ -926,7 +926,7 @@ func (m *StepExecution) requeue(ctx context.Context, s *ent.Scoped, runID int64,
 }
 
 func (m *StepExecution) enqueue(ctx context.Context, s *ent.Scoped, args river.JobArgs, at *time.Time) error {
-	return m.bus.WithinScopedEnqueueTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher, _ events.Enqueuer) error {
+	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
 		return m.bus.EnqueueIn(ctx, ts, args, scheduled(at))
 	})
 }
@@ -956,7 +956,7 @@ func (m *StepExecution) fail(ctx context.Context, s *ent.Scoped, at runPosition,
 // leaving of the Step it stood on commit together (moved).
 func (m *StepExecution) failIn(ctx context.Context, s *ent.Scoped, at runPosition, f failure) error {
 	now := m.now()
-	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
 		return failRun(ctx, ts, m.bus, at, now, f)
 	})
 }

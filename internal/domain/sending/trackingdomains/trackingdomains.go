@@ -349,7 +349,7 @@ func (m *Module) set(ctx context.Context, s *ent.Scoped, raw string) (*ent.Track
 		return nil, ErrOwnHost
 	}
 	var row *ent.TrackingDomain
-	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(wl *ent.WorkspaceLocked, _ events.Publisher) error {
+	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(wl *ent.WorkspaceLocked) error {
 		ts := wl.Scope()
 		rows, err := ts.TrackingDomain().Query().All(ctx)
 		if err != nil {
@@ -404,7 +404,7 @@ func (m *Module) set(ctx context.Context, s *ent.Scoped, raw string) (*ent.Track
 // cancelled; a retired host is forgotten, so links sent on it stop working. An unknown id is
 // ErrNotFound.
 func (m *Module) Remove(ctx context.Context, s *ent.Scoped, id int64) error {
-	return m.bus.WithinWorkspaceLockTx(ctx, s, func(wl *ent.WorkspaceLocked, _ events.Publisher) error {
+	return m.bus.WithinWorkspaceLockTx(ctx, s, func(wl *ent.WorkspaceLocked) error {
 		ts := wl.Scope()
 		row, err := m.get(ctx, ts, id)
 		if err != nil {
@@ -437,8 +437,8 @@ func (m *Module) stepDown(ctx context.Context, ts *ent.Scoped, row *ent.Tracking
 }
 
 // promote makes a serving replacement the current host, stepping the current one down, and returns
-// the new current row. Replacing a current host publishes sendingevents.TrackingDomainReplaced on pub,
-// which tells the Owners.
+// the new current row. Replacing a current host publishes sendingevents.TrackingDomainReplaced in the
+// transaction of ts, which tells the Owners.
 func (m *Module) promote(ctx context.Context, ts *ent.Scoped, rep *ent.TrackingDomain) (*ent.TrackingDomain, error) {
 	replaced, err := ts.TrackingDomain().Query().Where(trackingdomain.RotationStateEQ(trackinghost.Current)).Only(ctx)
 	if err != nil && !ent.IsNotFound(err) {
@@ -525,7 +525,7 @@ func (m *Module) checkRow(ctx context.Context, s *ent.Scoped, row *ent.TrackingD
 		return err
 	}
 	now := m.now()
-	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(wl *ent.WorkspaceLocked, _ events.Publisher) error {
+	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(wl *ent.WorkspaceLocked) error {
 		ts := wl.Scope()
 		if !moves {
 			return ts.TrackingDomain().UpdateOneID(row.ID).SetCheckedAt(now).ClearReason().Exec(ctx)
@@ -577,7 +577,7 @@ func (m *Module) checkRetired(ctx context.Context, s *ent.Scoped, row *ent.Track
 		return ent.MaskNotFound(s.TrackingDomain().UpdateOneID(row.ID).
 			Where(trackingdomain.RotationStateEQ(trackinghost.Retired)).SetCheckedAt(m.now()).Exec(ctx))
 	}
-	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
 		gone, err := ts.TrackingDomain().Delete().
 			Where(trackingdomain.ID(row.ID), trackingdomain.RotationStateEQ(trackinghost.Retired)).Exec(ctx)
 		if err != nil || gone == 0 {

@@ -318,7 +318,7 @@ func (u *UseCase) Erase(ctx context.Context, s *ent.Scoped, id Identifier, by Re
 	if err != nil {
 		return err
 	}
-	return u.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+	return u.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
 		return u.erase(ctx, ts, subj, by, origin)
 	})
 }

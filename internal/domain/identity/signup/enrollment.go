@@ -51,7 +51,7 @@ type Joined struct {
 func (m *Enrollment) verified(ctx context.Context, write func(tx *ent.Client) (usr *ent.User, joined *Joined, err error)) (*ent.User, *ent.Workspace, error) {
 	var verified *ent.User
 	var landing *ent.Workspace
-	err := m.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
+	err := m.bus.WithinTx(ctx, func(tx *ent.Client) error {
 		usr, joined, err := write(tx)
 		if err != nil {
 			return err

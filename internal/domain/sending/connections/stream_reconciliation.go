@@ -15,7 +15,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerfeatures"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/reconcilable"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 	"github.com/getsphericon/sphericon/internal/kernel/jobrun"
 	"github.com/getsphericon/sphericon/internal/vocabulary/importstream"
@@ -62,7 +61,7 @@ func (m *Module) reconcilePage(ctx context.Context, s *ent.Scoped, target Import
 		// The account could not be read: a retry of the job would hold up a Member's import.
 		return m.failReconciliation(ctx, s, &read, err)
 	case read.gone:
-		return true, jobrun.Outcome{Err: m.bus.WithinWorkspaceLockTx(ctx, s, func(lock *ent.WorkspaceLocked, _ events.Publisher) error {
+		return true, jobrun.Outcome{Err: m.bus.WithinWorkspaceLockTx(ctx, s, func(lock *ent.WorkspaceLocked) error {
 			return stopRun(ctx, lock.Scope(), target, syncrun.Reconciliation, m.now())
 		})}
 	case !ok:
@@ -166,7 +165,7 @@ func (m *Module) readWindow(ctx context.Context, read *reconciliationRead) (*v1.
 // dropped.
 func (m *Module) commitReconciliation(ctx context.Context, s *ent.Scoped, read *reconciliationRead, page *v1.ReadImportPageResponse, apply applyRecords) (complete bool, err error) {
 	id, streamID, binding := read.target.ConnectionID, read.target.StreamID, read.binding
-	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(lock *ent.WorkspaceLocked, _ events.Publisher) error {
+	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(lock *ent.WorkspaceLocked) error {
 		ts := lock.Scope()
 		current, err := readConnection(ctx, ts, id, nil)
 		if errors.Is(err, ErrNotFound) {
@@ -281,7 +280,7 @@ func (m *Module) failReconciliation(ctx context.Context, s *ent.Scoped, read *re
 		return true, jobrun.Outcome{}
 	}
 	id, streamID := read.target.ConnectionID, read.target.StreamID
-	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(lock *ent.WorkspaceLocked, _ events.Publisher) error {
+	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(lock *ent.WorkspaceLocked) error {
 		ts := lock.Scope()
 		stored, err := streamRow(ctx, ts, id, streamID)
 		if err != nil {

@@ -42,7 +42,7 @@ func (m *Module) TurnOn(ctx context.Context, s *ent.Scoped, in TurnOnInput) (Aud
 		return Audience{}, err
 	}
 	var id int64
-	err = m.bus.WithinWorkspaceLockEnqueueTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher, _ events.Enqueuer) error {
+	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked) error {
 		ts := l.Scope()
 		seg, version, err := m.statedVersion(ctx, ts, in.SegmentID, in.SegmentVersion)
 		if err != nil {
@@ -172,7 +172,7 @@ func (m *Module) SyncNow(ctx context.Context, s *ent.Scoped, key Key) (Audience,
 // change applies one Member's change under the Workspace lock, records the action it names and
 // queues the call it asks for.
 func (m *Module) change(ctx context.Context, s *ent.Scoped, key Key, apply func(context.Context, *ent.Scoped, *ent.AdAudience) (string, error)) (Audience, error) {
-	err := m.bus.WithinWorkspaceLockEnqueueTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher, _ events.Enqueuer) error {
+	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked) error {
 		ts := l.Scope()
 		row, err := readRow(ctx, ts, key)
 		if err != nil {
@@ -202,7 +202,7 @@ func (m *Module) change(ctx context.Context, s *ent.Scoped, key Key, apply func(
 // TurnOff has the list deleted at the platform and then the Ad audience. One that never handed a
 // list over is deleted at once: nothing stands at the platform.
 func (m *Module) TurnOff(ctx context.Context, s *ent.Scoped, key Key) error {
-	return m.bus.WithinWorkspaceLockEnqueueTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher, _ events.Enqueuer) error {
+	return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked) error {
 		ts := l.Scope()
 		row, err := readRow(ctx, ts, key)
 		if err != nil {
@@ -231,7 +231,7 @@ func (m *Module) TurnOff(ctx context.Context, s *ent.Scoped, key Key) error {
 
 // Leave forgets the Ad audience and leaves its list at the platform.
 func (m *Module) Leave(ctx context.Context, s *ent.Scoped, key Key) error {
-	return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
+	return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked) error {
 		ts := l.Scope()
 		row, err := readRow(ctx, ts, key)
 		if err != nil {

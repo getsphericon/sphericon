@@ -14,7 +14,6 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contactimportchunk"
 	"github.com/getsphericon/sphericon/ent/membership"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds/contactimportbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/cleanup"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -71,7 +70,7 @@ func (m *Module) Upload(ctx context.Context, s *ent.Scoped, in UploadInput) (Vie
 		return View{}, err
 	}
 	var imp *ent.ContactImport
-	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
 		imp, err = ts.ContactImport().Create().
 			SetMembershipID(in.MembershipID).
 			SetProgressState(csvimport.ProgressStateUploaded).

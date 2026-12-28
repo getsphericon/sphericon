@@ -10,7 +10,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/sending/inbound"
 	"github.com/getsphericon/sphericon/internal/infra/db"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/origin"
@@ -157,7 +156,7 @@ func (m *Module) RotateKey(ctx context.Context, s *ent.Scoped, id int64) (KeyRot
 	var row *ent.Integration
 	var rotation KeyRotation
 	var previousKey string
-	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(wl *ent.WorkspaceLocked, _ events.Publisher) error {
+	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(wl *ent.WorkspaceLocked) error {
 		ts := wl.Scope()
 		return constraints.Write(ctx, ts, func() error {
 			current, err := m.editable(ctx, ts, id)

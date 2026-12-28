@@ -115,16 +115,17 @@ They take a `*ent.Scoped` (modules: an explicit `s *ent.Scoped` parameter) and n
    event envelope: an event job is the raw-client entry, an envelope carries only a Workspace
    id, and an event that names a Contact by id is delivered only while that Contact exists: the
    worker loads it first and queues nothing about one erased since (ADR 0021); and the orders consumer (`jobs.OrderEventWorker`, ADR 0064), which scopes the raw client to the financial job's Workspace and hands the scope to
-   `orderrecording.UseCase.RecordFromEvent`: the use case opens the transaction through `Bus.WithinScopedEnqueueTx`, takes the order-facts lock with `Bus.LockIn`, reads the source Event with `FOR SHARE` for its Contact and builds the Orders through
+   `orderrecording.UseCase.RecordFromEvent`: the use case opens the transaction through `Bus.WithinScopedTx`, takes the order-facts lock with `Bus.LockIn`, reads the source Event with `FOR SHARE` for its Contact and builds the Orders through
    `orders.Module.Record`, so the bus knows no consumer. Beside them stand
    `secondfactors.Module.RemindDeadlines` (the deadline reminder job: it lists the Memberships of every
    Workspace with an `*ent.Unscoped` and scopes each claim, `memberships.Module.ClaimSecondFactorReminder`,
    to the Workspace of the Membership it loaded), and `workspacedeletion.UseCase.EraseDue` (`internal/usecase/workspacedeletion`), which has the due Workspaces listed by their owner (`workspaces.Module.DueForErase`) and
    scopes each erase step's transaction (`tx.Scoped(id)`) to the Workspace it is erasing;
-5. transactions: `events.Bus.WithinScopedTx` (and its variants: `WithinScopedEnqueueTx`, and
-   `WithinWorkspaceLockTx` / `WithinWorkspaceLockEnqueueTx`, which first take the Workspace's
-   advisory lock, ADR 0099, and hand over the scope that stands for it, `*ent.WorkspaceLocked`,
-   which only they build, through `ent.Scoped.LockWorkspace`, ADR 0108, and
+5. transactions: `events.Bus.WithinScopedTx` (and its variants: `WithinOneEntryTx`, which records one
+   Audit entry for one action, `WithinAuditTx`, the one the audited scope opens, and
+   `WithinWorkspaceLockTx`, which first takes the Workspace's
+   advisory lock, ADR 0099, and hands over the scope that stands for it, `*ent.WorkspaceLocked`,
+   which only it builds, through `ent.Scoped.LockWorkspace`, ADR 0108, and
    `WithinDestinationLockTx`, which first takes the advisory locks of the Destinations a claim is
    written for and hands over `*ent.DestinationLocked`, which only it builds, through
    `ent.Scoped.LockDestinations`, ADR 0178, and `WithinSnapshotTx`, the read-only repeatable-read

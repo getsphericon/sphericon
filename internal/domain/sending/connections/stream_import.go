@@ -11,7 +11,6 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerfeatures"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
@@ -257,7 +256,7 @@ func (m *Module) run(ctx context.Context, s *ent.Scoped, command StreamImportCom
 	if _, err := importSettings(access, saved.Settings); err != nil {
 		return StreamImport{}, err
 	}
-	err = m.bus.WithinWorkspaceLockEnqueueTx(ctx, s, func(lock *ent.WorkspaceLocked, _ events.Publisher, _ events.Enqueuer) error {
+	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(lock *ent.WorkspaceLocked) error {
 		ts := lock.Scope()
 		_, state, err := m.readImportStream(ctx, ts, id, streamID)
 		if err != nil {
@@ -297,7 +296,7 @@ func (m *Module) PauseStreamImport(ctx context.Context, s *ent.Scoped, command S
 	}
 	target := command.Target
 	id, streamID := target.ConnectionID, target.StreamID
-	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(lock *ent.WorkspaceLocked, _ events.Publisher) error {
+	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(lock *ent.WorkspaceLocked) error {
 		ts := lock.Scope()
 		_, state, err := m.readImportStream(ctx, ts, id, streamID)
 		if err != nil || state.Phase != importstream.InProgress {
@@ -388,7 +387,7 @@ func (m *Module) workPage(ctx context.Context, s *ent.Scoped, target ImportTarge
 // offers: no retry helps. The import keeps its settings, its position and its phase, so a try that
 // finds it offered again goes on, in the same run.
 func (m *Module) stopPage(ctx context.Context, s *ent.Scoped, target ImportTarget, revision int64, code syncrun.ErrorCode) (bool, jobrun.Outcome) {
-	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(lock *ent.WorkspaceLocked, _ events.Publisher) error {
+	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(lock *ent.WorkspaceLocked) error {
 		ts := lock.Scope()
 		_, state, err := m.readImportStream(ctx, ts, target.ConnectionID, target.StreamID)
 		if err != nil || state.Revision != revision {
@@ -413,7 +412,7 @@ func (m *Module) failPage(ctx context.Context, s *ent.Scoped, target ImportTarge
 		return true, jobrun.Outcome{Wait: wait}
 	}
 	var wait time.Duration
-	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(lock *ent.WorkspaceLocked, _ events.Publisher) error {
+	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(lock *ent.WorkspaceLocked) error {
 		ts := lock.Scope()
 		_, state, err := m.readImportStream(ctx, ts, target.ConnectionID, target.StreamID)
 		if err != nil || state.Revision != revision {

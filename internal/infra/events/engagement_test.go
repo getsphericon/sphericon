@@ -8,7 +8,6 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
@@ -23,14 +22,14 @@ func TestMessageOutcomeDedupKeyIsTheMessageID(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 
-	require.NoError(t, env.Bus.WithinTx(ctx, func(_ *ent.Client, pub events.Publisher) error {
-		if err := pub.Publish(ctx, &sendingevents.MessageOutcome{
+	require.NoError(t, env.Bus.WithinTx(ctx, func(tx *ent.Client) error {
+		if err := env.Bus.PublishIn(ctx, tx, &sendingevents.MessageOutcome{
 			Channel: channels.Email, Action: systemevent.MessageSent, WorkspaceID: fixtures.AcmeID,
 			Email: "sent@example.com", BroadcastID: fixtures.BroadcastDraftID, OutboundMessageID: 42,
 		}); err != nil {
 			return err
 		}
-		return pub.Publish(ctx, &sendingevents.EmailEngagement{
+		return env.Bus.PublishIn(ctx, tx, &sendingevents.EmailEngagement{
 			Action: systemevent.EmailOpened, WorkspaceID: fixtures.AcmeID,
 			Email: "sent@example.com", BroadcastID: fixtures.BroadcastDraftID,
 		})

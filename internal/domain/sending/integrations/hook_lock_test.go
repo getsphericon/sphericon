@@ -14,7 +14,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/hookownership"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
@@ -99,7 +98,7 @@ func soon(t *testing.T) context.Context {
 // write commits another write of the Workspace, or says why it could not.
 func (h hookEnv) write(t *testing.T) error {
 	t.Helper()
-	return h.env.Bus.WithinWorkspaceLockTx(soon(t), h.acme, func(*ent.WorkspaceLocked, events.Publisher) error { return nil })
+	return h.env.Bus.WithinWorkspaceLockTx(soon(t), h.acme, func(*ent.WorkspaceLocked) error { return nil })
 }
 
 func (h hookEnv) enable(t *testing.T, id int64) error {

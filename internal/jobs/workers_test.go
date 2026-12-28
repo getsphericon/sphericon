@@ -511,7 +511,7 @@ func TestEvaluateTriggerRetryAfterTheFirstStepFailedToQueueLeavesAQueuedEnrollme
 	ctx := e.workCtx()
 	// test writes: the retry must evaluate the same live Event already persisted.
 	trigger := triggerOf(t, e.TestEnv, fixtures.AutomationJobsGreetingID)
-	require.NoError(t, e.Publisher().Publish(ctx, &events.CollectedEvent{
+	require.NoError(t, e.Bus.Publish(ctx, &events.CollectedEvent{
 		WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactLiamID, Action: trigger, OccurredAt: time.Now(),
 	}))
 	queued := queuedArgs[jobs.EvaluateTriggerArgs](t, e.TestEnv, jobs.EvaluateTriggerArgs{}.Kind())

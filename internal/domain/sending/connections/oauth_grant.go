@@ -12,7 +12,6 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/connectionsystemstate"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 )
 
 // A change of a Connection's OAuth grant (an authorization, a refresh, a revocation) asks the
@@ -67,7 +66,7 @@ func (m *Module) leaseGrant(ctx context.Context, s *ent.Scoped, id int64, needs 
 	expired := time.After(grantWait)
 	for {
 		busy := false
-		err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+		err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
 			row, err = lockConnection(ctx, ts, id)
 			if err != nil {
 				return err
@@ -158,7 +157,7 @@ func (m *Module) settleGrant(ctx context.Context, s *ent.Scoped, leased *ent.Con
 	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), answerRecordTimeout)
 	defer cancel()
 	var row *ent.Connection
-	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
 		current, err := lockConnection(ctx, ts, leased.ID)
 		if err != nil {
 			return err

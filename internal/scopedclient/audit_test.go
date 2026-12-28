@@ -108,7 +108,7 @@ func TestAuditedWriteRollsBackWithItsTransaction(t *testing.T) {
 	assert.Empty(t, entries)
 
 	// An outer transaction that rolls back takes the entry with it.
-	err = env.Bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+	err = env.Bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
 		// test writes: an audited create rolled back with its transaction leaves no entry
 		require.NoError(t, ts.Tag().Create().SetName("rolled-back").SetNameKey("rolled-back").Exec(ctx))
 		return boom
@@ -121,7 +121,7 @@ func TestAuditedWriteRollsBackWithItsTransaction(t *testing.T) {
 	assert.False(t, exists)
 
 	// One that commits keeps the mutation and the entry, under the scope's actor.
-	require.NoError(t, env.Bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+	require.NoError(t, env.Bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
 		// test writes: an audited create committed with its transaction keeps its entry under the scope's actor
 		return ts.Tag().Create().SetName("kept").SetNameKey("kept").Exec(ctx)
 	}))

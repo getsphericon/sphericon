@@ -201,7 +201,7 @@ func blockPublications(bus *events.Bus, name string, attempt int) (allow func())
 	published := 0
 	bus.UseSubscribers(events.Subscriber{
 		Wants: func(_ events.Envelope, event events.DomainEvent) bool { return event.EventName() == name },
-		Handle: func(context.Context, *ent.Scoped, events.Publisher, events.Envelope, events.DomainEvent) error {
+		Handle: func(context.Context, *ent.Scoped, events.Envelope, events.DomainEvent) error {
 			published++
 			if blocked && published >= attempt {
 				return errors.New("interrupted Segment Erasure publication")

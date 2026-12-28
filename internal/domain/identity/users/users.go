@@ -211,7 +211,7 @@ func (n NewUser) checked() (NewUser, error) {
 // ErrEmailTaken. SurveyDue marks the User as owing the Sign-up survey (the Instance asks it).
 func (a *Module) CreateUnverified(ctx context.Context, n NewUser) (*ent.User, error) {
 	var created *ent.User
-	err := a.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
+	err := a.bus.WithinTx(ctx, func(tx *ent.Client) error {
 		var err error
 		created, err = a.CreateUnverifiedIn(ctx, tx, n)
 		return err
@@ -252,7 +252,7 @@ func (a *Module) CreateUnverifiedIn(ctx context.Context, tx *ent.Client, n NewUs
 // it stands afterwards, leaving a Verified User untouched.
 func (a *Module) ReplaceUnverifiedPassword(ctx context.Context, in ReplaceUnverifiedPasswordInput) (*ent.User, error) {
 	var saved *ent.User
-	err := a.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
+	err := a.bus.WithinTx(ctx, func(tx *ent.Client) error {
 		var err error
 		upd := tx.User.UpdateOneID(in.UserID).
 			Where(user.EmailVerifiedAtIsNil()).
@@ -304,7 +304,7 @@ func (a *Module) CreateUser(ctx context.Context, in CreateUserInput) (*ent.User,
 		return nil, err
 	}
 	var u *ent.User
-	err = a.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
+	err = a.bus.WithinTx(ctx, func(tx *ent.Client) error {
 		return constraints.Write(ctx, tx, func() error {
 			var err error
 			u, err = tx.User.Create().SetName(name).SetEmail(email).SetPasswordHash(in.PasswordHash).SetEmailVerifiedAt(a.now()).Save(ctx)
@@ -499,7 +499,7 @@ type profileWrite struct {
 // is recorded as an Audit entry in every Workspace the User belongs to, in the same transaction.
 func (a *Module) updateProfile(ctx context.Context, before *ent.User, w profileWrite) (*ent.User, error) {
 	var saved *ent.User
-	err := a.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
+	err := a.bus.WithinTx(ctx, func(tx *ent.Client) error {
 		var err error
 		if w.PasswordHash != nil {
 			held, err := a.LockIn(ctx, tx, before.ID)
@@ -581,7 +581,7 @@ func (a *Module) ResetVerifiedPasswordIn(ctx context.Context, tx *ent.Client, li
 // it on every device (ADR 0020, "sign out everywhere"), and records
 // `user.sign_out_everywhere` in the same transaction.
 func (a *Module) EndSessions(ctx context.Context, id int64) error {
-	return a.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
+	return a.bus.WithinTx(ctx, func(tx *ent.Client) error {
 		u, err := tx.User.UpdateOneID(id).AddSessionEpoch(1).Save(ctx)
 		if err != nil {
 			return err
@@ -632,7 +632,7 @@ const LoginPasskey = "passkey"
 // or the registry name of the Sign-in provider (ADR 0048). The person is proven when it is
 // written, so an entry that fails is logged and never refuses the sign-in.
 func (a *Module) RecordLogin(ctx context.Context, u *ent.User, method string) {
-	err := a.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
+	err := a.bus.WithinTx(ctx, func(tx *ent.Client) error {
 		return a.RecordUserAction(ctx, tx, UserAction{User: u, Action: events.ActionUserLogin, Diff: map[string]any{"method": method}})
 	})
 	if err != nil {
@@ -712,7 +712,7 @@ func (a *Module) ChangeEmail(ctx context.Context, before *ent.User, typed string
 	}
 	id := before.ID
 	var u *ent.User
-	err = a.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
+	err = a.bus.WithinTx(ctx, func(tx *ent.Client) error {
 		held, err := a.LockIn(ctx, tx, id)
 		if err != nil {
 			return err

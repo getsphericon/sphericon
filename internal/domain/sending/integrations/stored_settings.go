@@ -15,7 +15,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
@@ -210,7 +209,7 @@ func (m *Module) recordSettings(ctx context.Context, s *ent.Scoped, stored store
 	if err != nil || !changes && len(found.senders) == 0 {
 		return false, err
 	}
-	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
 		locked, err := m.connections.LockJudged(ctx, ts, stored.account)
 		if err != nil || !locked {
 			return err

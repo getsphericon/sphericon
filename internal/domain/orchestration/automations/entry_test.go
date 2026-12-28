@@ -25,7 +25,7 @@ func handSourcedEvent(t *testing.T, env *testhelper.TestEnv, contactID int64, ac
 	in := automations.OnEventInput{ContactID: contactID, Event: automations.Event{Action: action, SourceID: testStoredSource(sourceID), OccurredAt: at}}
 	workspaceID := env.Unscoped.Contact.GetX(t.Context(), contactID).WorkspaceID
 	// test writes: persist the live Event the evaluation receives, as publication does before enqueue.
-	require.NoError(t, env.Publisher().Publish(t.Context(), &events.CollectedEvent{
+	require.NoError(t, env.Bus.Publish(t.Context(), &events.CollectedEvent{
 		WorkspaceID: workspaceID, ContactID: contactID, Action: action, DedupID: sourceID, OccurredAt: at,
 	}))
 	// test writes: the hand-over of the Event is what every caller exercises: the Entry policy decides on the history of those handed, and the caller asserts what it enrolled, exited or skipped

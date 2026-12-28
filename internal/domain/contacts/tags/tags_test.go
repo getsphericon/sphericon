@@ -11,7 +11,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/tag"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/tags"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -76,7 +75,7 @@ func TestANameDifferingInCaseIsTheSameTag(t *testing.T) {
 	require.NoError(t, err)
 
 	var got *ent.Tag
-	require.NoError(t, env.Bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
+	require.NoError(t, env.Bus.WithinTx(ctx, func(tx *ent.Client) error {
 		got, err = tags.New().EnsureIn(ctx, tx.Scoped(fixtures.AcmeID), " VIP ")
 		return err
 	}))

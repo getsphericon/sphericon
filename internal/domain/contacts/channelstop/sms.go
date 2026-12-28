@@ -283,7 +283,7 @@ func (m *Module) phoneUnsubscribe(ctx context.Context, s *ent.Scoped, channel ch
 		return nil, narrower
 	}
 	stop := phoneStop{Channel: channel, Phone: number, Via: in.Via, At: in.occurredAt(m.now)}
-	if err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+	if err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
 		return m.recordPhoneStop(ctx, ts, stop)
 	}); err != nil {
 		return nil, err

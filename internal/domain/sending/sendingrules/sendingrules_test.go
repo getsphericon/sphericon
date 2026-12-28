@@ -13,7 +13,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingrules"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingwindow"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/libs/calendar/localcalendar"
@@ -24,7 +23,7 @@ import (
 func newWorkspace(t *testing.T, env *testhelper.TestEnv) *ent.Workspace {
 	t.Helper()
 	var ws *ent.Workspace
-	err := env.Bus.WithinTx(t.Context(), func(tx *ent.Client, _ events.Publisher) error {
+	err := env.Bus.WithinTx(t.Context(), func(tx *ent.Client) error {
 		var err error
 		// test writes: the Workspace's creation is what the test starts from
 		ws, err = testhelper.Module[*workspaces.Module](env).CreateIn(t.Context(), tx, "Fresh", nil)

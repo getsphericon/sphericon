@@ -202,7 +202,7 @@ func (u *Messages) sourceDelivery(in Input) eventrecording.SourceDelivery {
 
 // checkAdmission checks an item that has no live write transaction of its own.
 func (u *Messages) checkAdmission(ctx context.Context, s *ent.Scoped, in Input) error {
-	return u.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+	return u.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
 		return u.sourceDelivery(in).Admit(ctx, ts)
 	})
 }

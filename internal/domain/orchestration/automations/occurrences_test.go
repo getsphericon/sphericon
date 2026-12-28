@@ -15,7 +15,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/kernel/reportday"
@@ -184,7 +183,7 @@ func TestAnOccurrenceDuringLastYearsEnrollmentIsSkippedUntilItEnds(t *testing.T)
 	skipped := c.skips(id, fixtures.ContactOrDatedLocalID)
 	var exited bool
 	// test writes: the Exit under test ends last year's Enrollment, after which the next anniversary year enrolls the Contact again
-	err := c.env.Bus.WithinScopedTx(t.Context(), c.dated, func(ts *ent.Scoped, _ events.Publisher) (err error) {
+	err := c.env.Bus.WithinScopedTx(t.Context(), c.dated, func(ts *ent.Scoped) (err error) {
 		exited, err = c.module.Exit(t.Context(), ts, id, fixtures.ContactOrDatedLocalID)
 		return err
 	})

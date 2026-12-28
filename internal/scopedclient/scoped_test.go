@@ -15,7 +15,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/invitation"
 	"github.com/getsphericon/sphericon/ent/tag"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
@@ -71,7 +70,7 @@ func TestScopedOverEventsBusTx(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 
-	err := env.Bus.WithinTx(ctx, func(c *ent.Client, _ events.Publisher) error {
+	err := env.Bus.WithinTx(ctx, func(c *ent.Client) error {
 		// test writes: the scoped create over the bus transaction is the subject
 		_, err := c.Scoped(acme).Tag().Create().
 			SetName("via-bus").SetNameKey("via-bus").
@@ -83,7 +82,7 @@ func TestScopedOverEventsBusTx(t *testing.T) {
 	require.NoError(t, err)
 	assert.True(t, exists)
 
-	err = env.Bus.WithinTx(ctx, func(c *ent.Client, _ events.Publisher) error {
+	err = env.Bus.WithinTx(ctx, func(c *ent.Client) error {
 		// test writes: the scoped create refusing a foreign reference over the bus transaction is the subject
 		_, err := c.Scoped(acme).ContactTag().Create().
 			SetContactID(fixtures.ContactGlobexID).
@@ -94,7 +93,7 @@ func TestScopedOverEventsBusTx(t *testing.T) {
 	require.ErrorIs(t, err, ent.ErrNotInWorkspace)
 
 	// The scoped read over the bus's client is confined too.
-	err = env.Bus.WithinTx(ctx, func(c *ent.Client, _ events.Publisher) error {
+	err = env.Bus.WithinTx(ctx, func(c *ent.Client) error {
 		_, err := c.Scoped(acme).Tag().Get(ctx, fixtures.TagGlobexID)
 		require.True(t, ent.IsNotFound(err))
 		return nil

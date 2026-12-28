@@ -48,7 +48,7 @@ func anonymously(t *testing.T, env *testhelper.TestEnv, visitorID string, source
 // identifyAs binds the Visitor to Alice as the Identify of an Event source does.
 func identifyAs(t *testing.T, env *testhelper.TestEnv, ref visitors.Ref) {
 	t.Helper()
-	require.NoError(t, env.Bus.WithinScopedTx(t.Context(), env.DB.Scoped(fixtures.AcmeID), func(ts *ent.Scoped, _ events.Publisher) error {
+	require.NoError(t, env.Bus.WithinScopedTx(t.Context(), env.DB.Scoped(fixtures.AcmeID), func(ts *ent.Scoped) error {
 		// test writes: the bind of an Event source's Visitor is the Identify whose credit is asserted
 		_, err := testhelper.Module[*visitors.Module](env).BindIn(t.Context(), ts, visitors.BindInput{Visitor: ref, ContactID: fixtures.ContactAliceID})
 		return err

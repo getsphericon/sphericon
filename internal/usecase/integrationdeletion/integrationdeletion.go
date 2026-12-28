@@ -44,7 +44,7 @@ func New(bus *events.Bus, check *removalcheck.Module, now func() time.Time, send
 // live between them and the Integration is never discarded as its Channel's default; a sender that
 // holds its hook at its Provider lets go of it through a job queued in the discard's transaction.
 func (u *UseCase) Delete(ctx context.Context, s *ent.Scoped, id int64) error {
-	return u.bus.WithinWorkspaceLockTx(ctx, s, func(wl *ent.WorkspaceLocked, _ events.Publisher) error {
+	return u.bus.WithinWorkspaceLockTx(ctx, s, func(wl *ent.WorkspaceLocked) error {
 		deletion, err := u.unchecked.DeletionIn(ctx, wl, id)
 		if err != nil || deletion.Done() {
 			return err

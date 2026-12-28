@@ -35,7 +35,7 @@ func TestSimultaneousTelegramSTOPCallbacksConsumeOneObservation(t *testing.T) {
 			_, ok := ev.(*sendingevents.TelegramStopObserved)
 			return ok
 		},
-		Handle: func(context.Context, *ent.Scoped, events.Publisher, events.Envelope, events.DomainEvent) error {
+		Handle: func(context.Context, *ent.Scoped, events.Envelope, events.DomainEvent) error {
 			first.Do(func() { close(entered); <-release })
 			return nil
 		},

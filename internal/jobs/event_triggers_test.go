@@ -27,8 +27,8 @@ import (
 // publishIn publishes ev in a bus transaction of its own, in ctx.
 func publishIn(ctx context.Context, t *testing.T, env *testhelper.TestEnv, ev events.DomainEvent) {
 	t.Helper()
-	require.NoError(t, env.Bus.WithinTx(ctx, func(_ *ent.Client, pub events.Publisher) error {
-		return pub.Publish(ctx, ev)
+	require.NoError(t, env.Bus.WithinTx(ctx, func(tx *ent.Client) error {
+		return env.Bus.PublishIn(ctx, tx, ev)
 	}))
 }
 

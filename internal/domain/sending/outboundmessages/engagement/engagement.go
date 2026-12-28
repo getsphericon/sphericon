@@ -202,7 +202,7 @@ func (r *Recording) record(ctx context.Context, m messagetoken.Message, hit Hit,
 	}
 	// Judged before the transaction: the detector reads its ranges through a connection of its own.
 	machine := r.detector.IsMachine(ctx, privaterelayranges.IsMachineInput{Kind: kind, UserAgent: hit.UserAgent, ClientAddr: hit.Address})
-	err = r.bus.WithinScopedTx(ctx, r.client.Scoped(m.WorkspaceID), func(ts *ent.Scoped, _ events.Publisher) error {
+	err = r.bus.WithinScopedTx(ctx, r.client.Scoped(m.WorkspaceID), func(ts *ent.Scoped) error {
 		read, ok, err := r.engagedOf(ctx, ts, m.ID)
 		if err != nil || !ok {
 			return err

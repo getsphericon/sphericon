@@ -299,7 +299,7 @@ func TestAnErasureEndsAResolvedReferenceWhoseOperationsNameThePersonByNoAddress(
 			_, collected := ev.(*events.CollectedEvent)
 			return collected
 		},
-		Handle: func(context.Context, *ent.Scoped, events.Publisher, events.Envelope, events.DomainEvent) error {
+		Handle: func(context.Context, *ent.Scoped, events.Envelope, events.DomainEvent) error {
 			return errors.New("the Event cannot be recorded")
 		},
 	})

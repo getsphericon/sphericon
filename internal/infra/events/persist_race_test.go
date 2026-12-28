@@ -26,8 +26,8 @@ func TestPublishingOneClientEventIdConcurrentlyStoresAndPublishesItOnce(t *testi
 	errs := make([]error, 8)
 	for i := range errs {
 		wg.Go(func() {
-			errs[i] = bus.WithinTx(t.Context(), func(_ *ent.Client, pub events.Publisher) error {
-				return pub.Publish(t.Context(), &events.CollectedEvent{
+			errs[i] = bus.WithinTx(t.Context(), func(tx *ent.Client) error {
+				return bus.PublishIn(t.Context(), tx, &events.CollectedEvent{
 					WorkspaceID: fixtures.AcmeID, VisitorID: "v-race", Action: action,
 					DedupID: "collect:race:evt-1",
 				})

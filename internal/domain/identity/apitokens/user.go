@@ -24,7 +24,7 @@ func created(action string, u *ent.User, token *ent.APIToken) *identityevents.Cr
 // proof of identity: it only takes access away.
 func (m *Module) RevokeAllOfUser(ctx context.Context, u *ent.User) error {
 	actor := events.SessionActor(u.ID, u.Name)
-	return m.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
+	return m.bus.WithinTx(ctx, func(tx *ent.Client) error {
 		unscoped, err := m.bus.UnscopedIn(tx)
 		if err != nil {
 			return err

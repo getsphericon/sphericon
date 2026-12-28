@@ -90,7 +90,7 @@ func (m *Module) Submit(ctx context.Context, userID int64, a Answers) error {
 	if err != nil {
 		return err
 	}
-	return m.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
+	return m.bus.WithinTx(ctx, func(tx *ent.Client) error {
 		cleared, err := m.users.ClearSurveyDueIn(ctx, tx, userID)
 		if err != nil {
 			return err

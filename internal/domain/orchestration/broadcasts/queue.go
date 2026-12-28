@@ -24,7 +24,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/stateless/places"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/postgres"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
@@ -185,7 +184,7 @@ func (d *Delivery) Fill(ctx context.Context, s *ent.Scoped, id int64) error {
 // fillAccount gathers what the places rule decides from (ADR 0398) and queues what it picks, in one
 // transaction under the account's lock.
 func (d *Delivery) fillAccount(ctx context.Context, s *ent.Scoped, account sendingAccount) error {
-	return d.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+	return d.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
 		key := placesKey(ts.WorkspaceID(), account.name)
 		// Two jobs that end at once count the places one after the other.
 		if err := d.bus.LockIn(ctx, ts, key); err != nil {

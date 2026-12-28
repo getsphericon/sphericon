@@ -6,7 +6,6 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 )
 
 // Feed makes a test's own write of rows the hooks watch (setup that marks a Workspace deleted,
@@ -17,7 +16,7 @@ import (
 // test never gets the client write is handed: it takes env.DB, or a scope of it.
 func (env *TestEnv) Feed(tb testing.TB, write func(tx *ent.Client) error) {
 	tb.Helper()
-	require.NoError(tb, env.Bus.WithinTx(tb.Context(), func(tx *ent.Client, _ events.Publisher) error {
+	require.NoError(tb, env.Bus.WithinTx(tb.Context(), func(tx *ent.Client) error {
 		return write(tx)
 	}), "the test's write through the bus")
 }

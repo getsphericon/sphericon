@@ -114,7 +114,7 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, input CreateInput) (
 	// An account-free Provider's account has no authorization to change.
 	account.controls.ChangeAuthorization = !account.setup.AccountFree
 	var row *ent.Connection
-	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) (err error) {
+	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) (err error) {
 		row, err = m.insertAccount(ctx, ts, account)
 		return err
 	})
@@ -555,7 +555,7 @@ func (m *Module) SetPaused(ctx context.Context, s *ent.Scoped, id int64, paused 
 
 func (m *Module) setPaused(ctx context.Context, s *ent.Scoped, id int64, paused bool) (*ent.Connection, error) {
 	var row *ent.Connection
-	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
+	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked) error {
 		current, err := m.Get(ctx, l.Scope(), id)
 		if err != nil {
 			return err
@@ -632,7 +632,7 @@ func (m *Module) Dependencies(ctx context.Context, s *ent.Scoped, id int64) (Dep
 }
 
 func (m *Module) Delete(ctx context.Context, s *ent.Scoped, id int64) error {
-	return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
+	return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked) error {
 		scope := l.Scope()
 		// A deleted Connection is read-only to its owner (ADR 0100) and this module's reads hide it:
 		// deleting it again is not found, where Discard would find no kept row to stamp.

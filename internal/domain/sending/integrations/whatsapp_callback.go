@@ -12,7 +12,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerhook"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/hookownership"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 )
@@ -40,7 +39,7 @@ func (m *Module) prepareWhatsAppSender(ctx context.Context, s *ent.Scoped, sende
 		return nil, err
 	}
 	// The save claims the number again, under its own transaction.
-	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
 		return m.claimNumber(ctx, ts, sender.id, stored)
 	})
 	if err != nil {
@@ -101,7 +100,7 @@ func (m *Module) registerWhatsAppCallbacks(ctx context.Context, s *ent.Scoped, r
 	if holds, err := m.hooks.Set(ctx, hook); holds != hookownership.HookOwned {
 		return err
 	}
-	return m.bus.WithinWorkspaceLockTx(ctx, s, func(wl *ent.WorkspaceLocked, _ events.Publisher) error {
+	return m.bus.WithinWorkspaceLockTx(ctx, s, func(wl *ent.WorkspaceLocked) error {
 		current, err := m.editable(ctx, wl.Scope(), row.ID)
 		if err != nil {
 			return err
@@ -193,7 +192,7 @@ func (m *Module) moveNumberCallback(ctx context.Context, s *ent.Scoped, row *ent
 // revertRotation gives the sender row its previous key back and drops the record of the rotation,
 // unless another write changed the key meanwhile.
 func (m *Module) revertRotation(ctx context.Context, s *ent.Scoped, row *ent.Integration, rotationID int64, previousKey string) error {
-	return m.bus.WithinWorkspaceLockTx(ctx, s, func(wl *ent.WorkspaceLocked, _ events.Publisher) error {
+	return m.bus.WithinWorkspaceLockTx(ctx, s, func(wl *ent.WorkspaceLocked) error {
 		ts := wl.Scope()
 		current, err := m.editable(ctx, ts, row.ID)
 		if err != nil || current.IngestKey != row.IngestKey {

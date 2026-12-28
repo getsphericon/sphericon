@@ -18,7 +18,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/workspaceresults"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 )
@@ -34,7 +33,7 @@ func withdraw(t *testing.T, env *testhelper.TestEnv, workspaceID int64, which pr
 	ctx := t.Context()
 	m := reachbackunchecked.New(env.Bus.Registry(), testhelper.Module[*outboundmessages.Module](env), testhelper.Module[*automations.Module](env), testhelper.Module[*orders.Module](env), testhelper.Module[*workspaceresults.Module](env), time.Now)
 	var got reachbackunchecked.Progress
-	err := env.Bus.WithinScopedTx(ctx, env.DB.Scoped(workspaceID), func(ts *ent.Scoped, _ events.Publisher) error {
+	err := env.Bus.WithinScopedTx(ctx, env.DB.Scoped(workspaceID), func(ts *ent.Scoped) error {
 		var err error
 		// test writes: Withdraw is the operation under test: every caller asserts the progress it reports and the messages it withdrew
 		got, err = m.Withdraw(ctx, ts, which, after)

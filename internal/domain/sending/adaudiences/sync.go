@@ -21,7 +21,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/suspension"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/adsync"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
 	"github.com/getsphericon/sphericon/internal/vocabulary/adaudiencestate"
@@ -154,7 +153,7 @@ func (m *Module) Sync(ctx context.Context, s *ent.Scoped, id int64) error {
 // or its Connection or Workspace holds the calls.
 func (m *Module) claim(ctx context.Context, s *ent.Scoped, id int64) (*claim, error) {
 	var out *claim
-	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
+	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked) error {
 		ts := l.Scope()
 		row, err := ts.AdAudience().Query().Where(adaudience.ID(id)).WithSegmentVersion().Only(ctx)
 		if ent.IsNotFound(err) {
@@ -467,7 +466,7 @@ func (m *Module) members(ctx context.Context, s *ent.Scoped, row *ent.AdAudience
 // claimed runs record on the row the claim leased, under the Workspace lock. A claim another job
 // took over, and a row that is gone, record nothing.
 func (m *Module) claimed(ctx context.Context, s *ent.Scoped, c *claim, record func(context.Context, *ent.Scoped, *ent.AdAudience) error) error {
-	return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
+	return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked) error {
 		ts := l.Scope()
 		row, err := ts.AdAudience().Query().Where(adaudience.ID(c.row.ID), adaudience.Operation(c.operation)).Only(ctx)
 		if ent.IsNotFound(err) {

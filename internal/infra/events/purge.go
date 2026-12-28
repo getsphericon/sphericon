@@ -2,6 +2,7 @@ package events
 
 import (
 	"context"
+	"errors"
 
 	"github.com/getsphericon/sphericon/internal/kernel/drain"
 
@@ -20,7 +21,7 @@ const purgeBatch = 1000
 // deleteJobs deletes the jobs params selects through river, on the purge's transaction, a batch
 // at a time until a batch comes back short. river never deletes a running job, nor one that is
 // locked (a fetch about to start it): either is left to finish, and what its worker does then is
-// for the purge to say (WorkspacePurger).
+// for the purge to say (PurgeWorkspaceJobsIn).
 func (p *txPublisher) deleteJobs(ctx context.Context, params *river.JobDeleteManyParams) error {
 	if p.bus.jobs == nil {
 		return ErrNoJobQueue
@@ -36,32 +37,39 @@ func (p *txPublisher) deleteJobs(ctx context.Context, params *river.JobDeleteMan
 	return err
 }
 
-// WorkspacePurger removes what the river job table still holds of a Workspace. Only
-// WithinWorkspacePurgeTx hands one out: the erase of a deleted Workspace is its one caller, so no
-// producer can reach it. A Contact's Erasure purges nothing: its queued work is left to its
-// workers (ADR 0021).
-type WorkspacePurger interface {
-	// PurgeWorkspaceJobs deletes every job of the Workspace, whatever its kind or queue, in any
-	// state but running: available, scheduled, retryable, completed, cancelled and discarded
-	// alike. A job's Workspace is the args' top-level jobkind.WorkspaceArg, which every job of a
-	// Workspace carries (jobkind.Workspace, an event job's envelope); a job of the Instance names
-	// none and stays. A running (or locked) job is left to finish, and one that runs again later
-	// (a retry) is cancelled before its worker starts, its Workspace being erased (the job
-	// runner's worker middleware, jobs.WorkerConfig). Only a job already inside its worker when
-	// the tombstone commits can still write a row: a consumer that writes into the envelope's
-	// Workspace without loading a row of it (the suppression, the orders, the Audit log, the
-	// Erasures stream).
-	PurgeWorkspaceJobs(ctx context.Context, workspaceID int64) error
-}
+// ErrNotInPurgeTx is returned by PurgeWorkspaceJobsIn for a bus transaction that
+// WithinWorkspacePurgeTx did not open.
+var ErrNotInPurgeTx = errors.New("events: the transaction is not the purge of a Workspace")
 
 // WithinWorkspacePurgeTx is WithinTx for the last transaction of a deleted Workspace's erase
-// (workspacedeletion), which removes the Workspace's jobs with the rest of what is left of it, so
-// the purge commits (or rolls back) with the tombstone.
-func (b *Bus) WithinWorkspacePurgeTx(ctx context.Context, fn func(tx *ent.Client, purger WorkspacePurger) error) error {
-	return b.within(ctx, func(tx *ent.Client, pub *txPublisher) error { return fn(tx, pub) })
+// (workspacedeletion), which removes the Workspace's jobs with the rest of what is left of it
+// (PurgeWorkspaceJobsIn), so the purge commits (or rolls back) with the tombstone.
+func (b *Bus) WithinWorkspacePurgeTx(ctx context.Context, fn func(tx *ent.Client) error) error {
+	return b.within(ctx, func(tx *ent.Client, pub *txPublisher) error {
+		pub.purging = true
+		return fn(tx)
+	})
 }
 
-func (p *txPublisher) PurgeWorkspaceJobs(ctx context.Context, workspaceID int64) error {
+// PurgeWorkspaceJobsIn deletes every job of the Workspace, whatever its kind or queue, in any state
+// but running: available, scheduled, retryable, completed, cancelled and discarded alike. Only the
+// transaction of WithinWorkspacePurgeTx takes it: the erase of a deleted Workspace is its one
+// caller, so no producer can reach it. A Contact's Erasure purges nothing: its queued work is left
+// to its workers (ADR 0021). A job's Workspace is the args' top-level jobkind.WorkspaceArg, which
+// every job of a Workspace carries (jobkind.Workspace, an event job's envelope); a job of the
+// Instance names none and stays. A running (or locked) job is left to finish, and one that runs
+// again later (a retry) is cancelled before its worker starts, its Workspace being erased (the job
+// runner's worker middleware, jobs.WorkerConfig). Only a job already inside its worker when the
+// tombstone commits can still write a row: a consumer that writes into the envelope's Workspace
+// without loading a row of it (the suppression, the orders, the Audit log, the Erasures stream).
+func (b *Bus) PurgeWorkspaceJobsIn(ctx context.Context, in InTx, workspaceID int64) error {
+	p, err := b.publisherOf(in)
+	if err != nil {
+		return err
+	}
+	if !p.purging {
+		return ErrNotInPurgeTx
+	}
 	// Fence publications and replays before deleting their history and jobs. Once this
 	// lock is acquired, earlier publishers committed and the following delete sees them;
 	// later ones wait for the tombstone and cannot recreate journal history afterwards.
@@ -82,5 +90,3 @@ func ofWorkspace(params *river.JobDeleteManyParams, workspaceID int64) *river.Jo
 	return params.Where("args @> jsonb_build_object(@purge_workspace_arg::text, @purge_workspace_id::bigint)",
 		river.NamedArgs{"purge_workspace_arg": jobkind.WorkspaceArg, "purge_workspace_id": workspaceID})
 }
-
-var _ WorkspacePurger = (*txPublisher)(nil)

@@ -47,7 +47,7 @@ func NewWorkspaceFactors(factors *Module, members *memberships.Module) *Workspac
 // (memberships.ErrSecondFactorResetElsewhere). The reset is then told as resetAndTellIn tells it.
 // ErrNothingToReset without an active or pending factor or a Passkey (nothing changes).
 func (m *WorkspaceFactors) Reset(ctx context.Context, s *ent.Scoped, membershipID int64, caller memberships.Caller) error {
-	return m.factors.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
+	return m.factors.bus.WithinTx(ctx, func(tx *ent.Client) error {
 		target, err := m.members.SecondFactorResetTarget(ctx, tx.Scoped(s.WorkspaceID()), memberships.SecondFactorResetTargetInput{
 			CallerID: caller.User().ID, TargetID: membershipID,
 		})
@@ -76,7 +76,7 @@ func (m *Module) ResetByStaff(ctx context.Context, email string) error {
 		return fmt.Errorf("user %q: %w", email, ErrNoSuchUser)
 	}
 	actor := events.CLIStaff()
-	return m.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
+	return m.bus.WithinTx(ctx, func(tx *ent.Client) error {
 		target, err := m.users.UserByEmailIn(ctx, tx, address)
 		if err != nil {
 			return fmt.Errorf("user %q: %w", email, err)

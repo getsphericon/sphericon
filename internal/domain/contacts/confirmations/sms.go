@@ -66,7 +66,7 @@ func (m *Module) Confirm(ctx context.Context, s *ent.Scoped, in ConfirmInput) (*
 		return nil, err
 	}
 	var standing *ent.Confirmation
-	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
 		if err := m.confirmIn(ctx, ts, in.Channel, destination, in.Evidence); err != nil {
 			return err
 		}

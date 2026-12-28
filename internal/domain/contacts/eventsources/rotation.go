@@ -6,7 +6,6 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/eventsourcekey"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
@@ -40,7 +39,7 @@ func previousKey(input *ent.EventSourceInput) *PreviousKey {
 // RotateKey issues a replacement and schedules expiry of its predecessor in the same transaction.
 func (m *Module) RotateKey(ctx context.Context, s *ent.Scoped, inputID int64) (Issued, error) {
 	var out Issued
-	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
+	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked) error {
 		ts := l.Scope()
 		return constraints.Write(ctx, ts, func() error {
 			now := m.now().Truncate(time.Microsecond)
@@ -103,7 +102,7 @@ func (m *Module) Keys(ctx context.Context, s *ent.Scoped, inputID int64) ([]KeyV
 
 // RetireKey invalidates one Key of the input; a Key it does not hold is not found.
 func (m *Module) RetireKey(ctx context.Context, s *ent.Scoped, inputID, keyID int64) error {
-	return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
+	return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked) error {
 		ts := l.Scope()
 		input, err := findInput(ctx, ts, inputID, m.now())
 		if err != nil {

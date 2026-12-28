@@ -88,7 +88,7 @@ func (m *Module) Run(ctx context.Context, s *ent.Scoped, id int64, by *ent.Membe
 	if err != nil {
 		return View{}, err
 	}
-	err = m.bus.WithinScopedEnqueueTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher, _ events.Enqueuer) error {
+	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
 		imp, err := locked(ctx, ts, id)
 		if err != nil {
 			return err
@@ -132,7 +132,7 @@ func (m *Module) Recover(ctx context.Context, s *ent.Scoped, id int64) error {
 	if err != nil || imp.ProgressState != csvimport.ProgressStateRunning {
 		return err
 	}
-	err = m.bus.WithinScopedEnqueueTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher, _ events.Enqueuer) error {
+	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
 		queued, err := m.bus.EnqueueNewIn(ctx, ts, RunArgs{WorkspaceID: ts.WorkspaceID(), ImportID: id}, nil)
 		if err != nil || !queued {
 			return err
@@ -339,7 +339,7 @@ func (m *Module) membership(ctx context.Context, s *ent.Scoped, imp *ent.Contact
 // ended, what it wrote, its mapping and its choices.
 func (m *Module) end(ctx context.Context, s *ent.Scoped, imp *ent.ContactImport, t trigger, member *ent.Scoped) error {
 	now := m.now()
-	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
 		err := m.machine(ts, imp.ID, func(u *ent.ContactImportScopedUpdate) {
 			u.SetEndedAt(now).SetReportExpiresAt(now.Add(ReportKept))
 		}).FireCtx(ctx, t)
@@ -469,7 +469,7 @@ func (b batchRun) write(ctx context.Context, recs []record) error {
 		}
 	}
 	last := recs[len(recs)-1]
-	return b.m.bus.WithinScopedTx(ctx, b.s, func(ts *ent.Scoped, _ events.Publisher) error {
+	return b.m.bus.WithinScopedTx(ctx, b.s, func(ts *ent.Scoped) error {
 		if len(t.report) > 0 {
 			err := ts.ContactImportReportRow().CreateBulk(t.report...).
 				OnConflictColumns(contactimportreportrow.FieldWorkspaceID, contactimportreportrow.FieldContactImportID, contactimportreportrow.FieldRow).

@@ -51,7 +51,7 @@ func (m *Module) Create(ctx context.Context, ws *ent.Scoped, in segments.CreateI
 		cond = *in.Condition
 	}
 	var seg *ent.Segment
-	err = m.bus.WithinWorkspaceLockTx(ctx, ws, func(wl *ent.WorkspaceLocked, _ events.Publisher) error {
+	err = m.bus.WithinWorkspaceLockTx(ctx, ws, func(wl *ent.WorkspaceLocked) error {
 		if err := m.segments.Validate(ctx, wl.Scope(), cond); err != nil {
 			return err
 		}
@@ -80,7 +80,7 @@ func (m *Module) Update(ctx context.Context, ws *ent.Scoped, id int64, in segmen
 	}
 	in.Name = name
 	var seg *ent.Segment
-	err = m.bus.WithinWorkspaceLockTx(ctx, ws, func(wl *ent.WorkspaceLocked, _ events.Publisher) error {
+	err = m.bus.WithinWorkspaceLockTx(ctx, ws, func(wl *ent.WorkspaceLocked) error {
 		changed := false
 		var current *ent.Segment
 		if cond, ok := in.Condition.Get(); ok {

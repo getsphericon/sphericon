@@ -47,7 +47,7 @@ func (s *Suspender) Suspend(ctx context.Context, workspaceID int64, in SuspendIn
 		return false, fmt.Errorf("suspend workspace %d: %w", workspaceID, ErrReasonRequired)
 	}
 	changed := false
-	err := s.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
+	err := s.bus.WithinTx(ctx, func(tx *ent.Client) error {
 		ws, err := s.workspaces.ByIDIn(ctx, tx, workspaceID)
 		if err != nil {
 			return err
@@ -79,7 +79,7 @@ func (s *Suspender) Unsuspend(ctx context.Context, workspaceID int64, by Actor) 
 		return false, fmt.Errorf("unsuspend workspace %d: %w", workspaceID, err)
 	}
 	changed := false
-	err := s.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
+	err := s.bus.WithinTx(ctx, func(tx *ent.Client) error {
 		ws, err := s.workspaces.ByIDIn(ctx, tx, workspaceID)
 		if err != nil {
 			return err

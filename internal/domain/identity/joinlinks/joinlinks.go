@@ -103,7 +103,7 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, actor events.Actor, 
 	var made *ent.JoinLink
 	// Under the Workspace's lock, as inviting is: two creates at once take turns, the second ending
 	// the first's link, so the one link per Workspace is never a unique violation.
-	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
+	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked) error {
 		ts := l.Scope()
 		if _, err := m.members.RequireMemberIn(ctx, ts, in.CreatorID, memberships.PermMembersManage); err != nil {
 			return err
@@ -140,7 +140,7 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, actor events.Actor, 
 // Revoke ends the Workspace's Join link and records `join_link.revoke`. ErrNoJoinLink when it has
 // none.
 func (m *Module) Revoke(ctx context.Context, s *ent.Scoped, actor events.Actor) error {
-	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
 		ended, err := m.endIn(ctx, ts, actor)
 		if err == nil && !ended {
 			return ErrNoJoinLink

@@ -216,8 +216,8 @@ func TestReplayAndJournalRespectWorkspacePurge(t *testing.T) {
 		require.NoError(t, env.Bus.Publish(t.Context(), &contactevents.MessageUnsubscribed{WorkspaceID: ws, OutboundMessageID: fixtures.OutboundMessageTrackingSampleID, ObservedAt: at}))
 	}
 	require.NoError(t, env.Bus.Publish(t.Context(), &identityevents.PasskeyChange{Action: identityevents.NameUserPasskeyAdded, Email: "private@example.com"}))
-	require.NoError(t, env.Bus.WithinWorkspacePurgeTx(t.Context(), func(_ *ent.Client, purger events.WorkspacePurger) error {
-		return purger.PurgeWorkspaceJobs(t.Context(), fixtures.InitechID)
+	require.NoError(t, env.Bus.WithinWorkspacePurgeTx(t.Context(), func(tx *ent.Client) error {
+		return env.Bus.PurgeWorkspaceJobsIn(t.Context(), tx, fixtures.InitechID)
 	}))
 	erased := env.DB.EventJournalEntry.Query().Where(eventjournalentry.WorkspaceID(fixtures.InitechID)).IDsX(t.Context())
 	assert.Empty(t, erased)

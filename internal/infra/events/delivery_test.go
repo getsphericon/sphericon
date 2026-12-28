@@ -7,7 +7,6 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
@@ -20,8 +19,8 @@ func TestPublishDeliveryFailureWithLongDedupID(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 
-	err := env.Bus.WithinTx(ctx, func(_ *ent.Client, pub events.Publisher) error {
-		return pub.Publish(ctx, &sendingevents.MessageDelivery{
+	err := env.Bus.WithinTx(ctx, func(tx *ent.Client) error {
+		return env.Bus.PublishIn(ctx, tx, &sendingevents.MessageDelivery{
 			Action:      systemevent.EmailBounced,
 			WorkspaceID: fixtures.AcmeID,
 			Email:       "recipient@example.com",

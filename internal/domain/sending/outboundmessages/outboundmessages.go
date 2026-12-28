@@ -1073,7 +1073,7 @@ func (call *send) dropTarget(ctx context.Context, s *ent.Scoped, t target, messa
 // freePlace runs op in a transaction of its own that also frees the message's place at target t:
 // the message never reaches it (ADR 0178).
 func (m *Module) freePlace(ctx context.Context, s *ent.Scoped, messageID int64, t target, op func(*ent.Scoped) error) error {
-	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
 		if err := op(ts); err != nil {
 			return err
 		}
@@ -1472,7 +1472,7 @@ func (call *send) recordSent(ctx context.Context, s *ent.Scoped, msg *ent.Outbou
 	now := call.m.now()
 	req, dest, receipt := call.req, first.to.dest, first.receipt
 	integ := first.integration
-	err := call.m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+	err := call.m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
 		current, err := ts.OutboundMessage().Query().Where(ownsClaim(msg)...).
 			Select(outboundmessage.FieldContactID, outboundmessage.FieldDestination).ForUpdate().Only(ctx)
 		if ent.IsNotFound(err) {

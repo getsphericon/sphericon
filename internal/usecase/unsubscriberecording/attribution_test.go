@@ -124,7 +124,7 @@ func TestSMSLinkPropagatesMandatorySubscriberConstraintFailures(t *testing.T) {
 			_, ok := ev.(*sendingevents.SmsStopObserved)
 			return ok
 		},
-		Handle: func(context.Context, *ent.Scoped, events.Publisher, events.Envelope, events.DomainEvent) error {
+		Handle: func(context.Context, *ent.Scoped, events.Envelope, events.DomainEvent) error {
 			return failure
 		},
 	})

@@ -267,8 +267,8 @@ func TestContactErasureRemovesTheCreditOfASystemEventItAnonymizes(t *testing.T) 
 		}}, siteapi.SiteWorkspaceResultsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.LumenID)})
 	require.NoError(t, err)
 	// test writes: the Binding's Event, whose credit the Erasure is to remove
-	require.NoError(t, env.Bus.WithinTx(t.Context(), func(_ *ent.Client, pub events.Publisher) error {
-		return pub.Publish(t.Context(), &contactevents.BindingChange{
+	require.NoError(t, env.Bus.WithinTx(t.Context(), func(tx *ent.Client) error {
+		return env.Bus.PublishIn(t.Context(), tx, &contactevents.BindingChange{
 			Action: systemevent.TelegramBound, WorkspaceID: fixtures.LumenID, ContactID: fixtures.ContactLumenBeaID,
 		})
 	}))

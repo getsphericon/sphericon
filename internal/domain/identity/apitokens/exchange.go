@@ -90,7 +90,7 @@ type RefreshInput struct {
 // The owner is told by mail of the Agent connection made (ADR 0382).
 func (m *Module) ExchangeCode(ctx context.Context, in oauthclients.CodeClaim) (*Issued, error) {
 	var out *Issued
-	err := m.bus.WithinTx(ctx, func(client *ent.Client, _ events.Publisher) error {
+	err := m.bus.WithinTx(ctx, func(client *ent.Client) error {
 		tx, err := m.bus.UnscopedIn(client)
 		if err != nil {
 			return err

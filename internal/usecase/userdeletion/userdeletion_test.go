@@ -12,7 +12,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/secondfactors"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/userdeletion"
 )
@@ -81,7 +80,7 @@ func TestTwoCoOwnersDeletingThemselvesAtOnceDeleteExactlyOne(t *testing.T) {
 		return func() error { return deletion.Delete(ctx, userID, users.IdentityProof{ProofAt: time.Now()}) }
 	}
 
-	release := env.HoldOpen(t, initech, func(ts *ent.Scoped, _ events.Publisher) error {
+	release := env.HoldOpen(t, initech, func(ts *ent.Scoped) error {
 		_, err := ts.Membership().Query().Where(memberships.OwnerRole()).ForUpdate().IDs(ctx)
 		return err
 	})

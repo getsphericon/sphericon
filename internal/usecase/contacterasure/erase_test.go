@@ -542,8 +542,8 @@ func TestAnErasureRemovesWhatTheEnrollStepsOfTheContactMade(t *testing.T) {
 	uma := int64(fixtures.ContactEnrollStepUmaID)
 	for _, action := range []string{"en_go", "en_go_second"} {
 		// test writes: the Events that enter Uma into the Automations whose Enroll steps make an Enrollment and a skipped entry are the scenario the Erasure removes
-		require.NoError(t, env.Bus.WithinTx(ctx, func(_ *ent.Client, pub events.Publisher) error {
-			return pub.Publish(ctx, &events.CollectedEvent{WorkspaceID: fixtures.EnrollStepID, ContactID: uma, Action: action})
+		require.NoError(t, env.Bus.WithinTx(ctx, func(tx *ent.Client) error {
+			return env.Bus.PublishIn(ctx, tx, &events.CollectedEvent{WorkspaceID: fixtures.EnrollStepID, ContactID: uma, Action: action})
 		}))
 		env.PerformEnqueuedJobs(t)
 	}

@@ -274,7 +274,7 @@ func (m *Module) TelegramUnsubscribe(ctx context.Context, s *ent.Scoped, in Hand
 		return nil, ErrTelegramSource
 	}
 	at := in.occurredAt(m.now)
-	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
 		return m.StopTelegram(ctx, ts, TelegramStop{
 			Destination: dest, Via: in.Via, At: at, Source: in.Source,
 			DedupKey: in.Via + ":" + dest + ":" + strconv.FormatInt(at.UnixNano(), 10),

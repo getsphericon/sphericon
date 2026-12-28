@@ -69,7 +69,7 @@ func (u *UseCase) RecordFromEvent(ctx context.Context, scope *ent.Scoped, in Rec
 func (u *UseCase) queueUnrecorded(ctx context.Context, scope *ent.Scoped, in RecordInput) {
 	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), queueTimeout)
 	defer cancel()
-	err := u.bus.WithinScopedEnqueueTx(ctx, scope, func(s *ent.Scoped, _ events.Publisher, _ events.Enqueuer) error {
+	err := u.bus.WithinScopedTx(ctx, scope, func(s *ent.Scoped) error {
 		return in.Queue(ctx, s, false)
 	})
 	if err != nil {
@@ -82,7 +82,7 @@ func (u *UseCase) recordFromEvent(ctx context.Context, scope *ent.Scoped, in Rec
 	if err := u.Prepare(ctx, scope, in.Event); err != nil {
 		return err
 	}
-	return u.bus.WithinScopedEnqueueTx(ctx, scope, func(s *ent.Scoped, _ events.Publisher, _ events.Enqueuer) error {
+	return u.bus.WithinScopedTx(ctx, scope, func(s *ent.Scoped) error {
 		// One transaction at a time reads the order Events of a Workspace: an Order Completed that
 		// creates an Order and an Event that finds it missing and is held would otherwise cross, and
 		// the held one would wait for ever.

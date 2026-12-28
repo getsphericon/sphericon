@@ -19,20 +19,13 @@ import (
 // other in a cycle; this bus is the one caller of ent.Scoped.LockWorkspace (forbidigo). A hot path
 // (a Rule firing, an Enrollment) never takes it: it locks the row it acts on and checks it again
 // under that lock.
-func (b *Bus) WithinWorkspaceLockTx(ctx context.Context, s *ent.Scoped, fn func(l *ent.WorkspaceLocked, pub Publisher) error) error {
-	return b.WithinWorkspaceLockEnqueueTx(ctx, s, func(l *ent.WorkspaceLocked, pub Publisher, _ Enqueuer) error { return fn(l, pub) })
-}
-
-// WithinWorkspaceLockEnqueueTx is WithinWorkspaceLockTx for a caller that also queues a job in the
-// same transaction (WithinScopedEnqueueTx): a Broadcast's claim and its send job, an Integration's
-// save and its quota lookup.
-func (b *Bus) WithinWorkspaceLockEnqueueTx(ctx context.Context, s *ent.Scoped, fn func(l *ent.WorkspaceLocked, pub Publisher, q Enqueuer) error) error {
+func (b *Bus) WithinWorkspaceLockTx(ctx context.Context, s *ent.Scoped, fn func(l *ent.WorkspaceLocked) error) error {
 	return b.within(ctx, func(tx *ent.Client, pub *txPublisher) error {
 		l, err := s.InTx(tx, pub).LockWorkspace(ctx, lockWorkspace)
 		if err != nil {
 			return err
 		}
-		return fn(l, pub, pub)
+		return fn(l)
 	})
 }
 

@@ -216,7 +216,7 @@ type source struct {
 // Contact's data is a skip, `render_failed`.
 func (m *Module) ForRule(ctx context.Context, s *ent.Scoped, in RuleNotify) (Outcome, error) {
 	var out Outcome
-	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
 		var err error
 		out, err = m.run(ctx, ts, request{
 			source: source{

@@ -76,7 +76,7 @@ func (m *Module) ask(ctx context.Context, s *ent.Scoped, in PageRequest, email t
 	if err != nil || refusal.Wait > 0 {
 		return err
 	}
-	return m.bus.WithinScopedEnqueueTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher, _ events.Enqueuer) error {
+	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
 		contactID, err := contactlock.New().Referenced(ctx, ts, recipient.contact.ID)
 		if err != nil || contactID == 0 {
 			return err

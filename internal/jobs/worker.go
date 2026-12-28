@@ -491,7 +491,7 @@ func corePeriodic(deps Deps) []jobextension.Registration {
 }
 
 // NewInserter is the insert-only river client over db, for the transactional enqueues of
-// events.Bus.WithinScopedEnqueueTx: a job is inserted on the caller's *sql.Tx, so it exists
+// events.Bus.EnqueueIn: a job is inserted on the caller's *sql.Tx, so it exists
 // iff that transaction commits. It runs no workers; the Client's own river client works the jobs.
 // It has the worker client's plugins and middleware (BaseConfig), so a job it inserts carries
 // the trace context and the chain it was inserted in.

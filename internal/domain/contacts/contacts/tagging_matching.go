@@ -14,7 +14,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/tag"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/tags"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds/contactbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
@@ -39,7 +38,7 @@ var ErrTagChangeActive = validation.Conflict("contacts: a bulk change of the tag
 // and returns how many they are. With none nothing is queued and no Tag is created.
 func (m *Module) TagMatching(ctx context.Context, s *ent.Scoped, f Filter, name string) (int, error) {
 	reached := 0
-	err := m.bus.WithinWorkspaceLockEnqueueTx(ctx, s, func(locked *ent.WorkspaceLocked, _ events.Publisher, _ events.Enqueuer) error {
+	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(locked *ent.WorkspaceLocked) error {
 		ts := locked.Scope()
 		ids, err := matchingIDs(ctx, ts, f.Where())
 		if err != nil || len(ids) == 0 {
@@ -63,7 +62,7 @@ func (m *Module) TagMatching(ctx context.Context, s *ent.Scoped, f Filter, name 
 // and returns how many they are. It reads who has the Tag only once no batch is left to give it to more.
 func (m *Module) UntagMatching(ctx context.Context, s *ent.Scoped, f Filter, name string) (int, error) {
 	reached := 0
-	err := m.bus.WithinWorkspaceLockEnqueueTx(ctx, s, func(locked *ent.WorkspaceLocked, _ events.Publisher, _ events.Enqueuer) error {
+	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(locked *ent.WorkspaceLocked) error {
 		ts := locked.Scope()
 		t, err := ts.Tag().Query().Where(tags.Named(name)).Only(ctx)
 		if ent.IsNotFound(err) {

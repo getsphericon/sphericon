@@ -14,7 +14,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations/integrationsunchecked"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -38,7 +37,7 @@ func deletionIn(t *testing.T, env *testhelper.TestEnv, ws, id int64, then func(c
 	t.Helper()
 	ctx := t.Context()
 	m := integrationsunchecked.New(env.Bus, time.Now, testhelper.Module[*integrations.Module](env))
-	return env.Bus.WithinWorkspaceLockTx(ctx, env.DB.Scoped(ws), func(wl *ent.WorkspaceLocked, _ events.Publisher) error {
+	return env.Bus.WithinWorkspaceLockTx(ctx, env.DB.Scoped(ws), func(wl *ent.WorkspaceLocked) error {
 		d, err := m.DeletionIn(ctx, wl, id)
 		if err != nil {
 			return err

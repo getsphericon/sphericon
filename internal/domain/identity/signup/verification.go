@@ -140,7 +140,7 @@ func (m *Verification) UndoEmailChange(ctx context.Context, token string) error 
 	if err != nil {
 		return err
 	}
-	return m.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
+	return m.bus.WithinTx(ctx, func(tx *ent.Client) error {
 		since, err := m.links.UndoEmailChangeIn(ctx, tx, read)
 		if err != nil {
 			return err
@@ -185,7 +185,7 @@ func (m *Verification) ResetPasswordLink(ctx context.Context, in ResetPasswordLi
 		// A concurrent link verified the User first: this is now a plain password change.
 	}
 	var reset *ent.User
-	err = m.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
+	err = m.bus.WithinTx(ctx, func(tx *ent.Client) error {
 		done, err := m.users.ResetVerifiedPasswordIn(ctx, tx, link)
 		if err != nil {
 			return err

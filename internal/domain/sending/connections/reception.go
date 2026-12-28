@@ -11,7 +11,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/connectiontopicsubscription"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
 	"github.com/getsphericon/sphericon/internal/kernel/origin"
 	"github.com/getsphericon/sphericon/internal/kernel/paths"
@@ -93,7 +92,7 @@ func (m *Module) ConfigureReception(ctx context.Context, s *ent.Scoped, id int64
 	accepted := receptionSettings{ConsentQuestions: consentQuestions}
 	var key string
 	var renewed []topicCall
-	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
+	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked) error {
 		ts := l.Scope()
 		current, err := readConnection(ctx, ts, id, []string{connection.FieldReceptionKey, connection.FieldReceptionVerificationEncrypted, connection.FieldManaged, connection.FieldCanChangeAuthorization})
 		if err != nil {

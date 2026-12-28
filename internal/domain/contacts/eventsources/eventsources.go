@@ -140,7 +140,7 @@ func findInput(ctx context.Context, s *ent.Scoped, inputID int64, now time.Time)
 // ReissueKey restores an input's access when no valid Key remains.
 func (m *Module) ReissueKey(ctx context.Context, s *ent.Scoped, inputID int64) (Issued, error) {
 	var out Issued
-	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
+	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked) error {
 		ts := l.Scope()
 		return constraints.Write(ctx, ts, func() error {
 			now := m.now()
@@ -175,7 +175,7 @@ func revokeIn(ctx context.Context, s *ent.Scoped, inputID int64) error {
 
 // RevokeKey removes all access while preserving the input and Visitor namespace.
 func (m *Module) RevokeKey(ctx context.Context, s *ent.Scoped, inputID int64) error {
-	return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
+	return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked) error {
 		ts := l.Scope()
 		input, err := findInput(ctx, ts, inputID, m.now())
 		if err != nil {
@@ -205,7 +205,7 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, change UpdateInput) 
 		return Issued{}, err
 	}
 	var out Issued
-	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
+	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked) error {
 		ts := l.Scope()
 		return constraints.Write(ctx, ts, func() error {
 			now := m.now()

@@ -11,7 +11,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
@@ -31,7 +30,7 @@ func TestAConfirmationThatLosesTheRaceAnswersWithTheOneThatStands(t *testing.T) 
 	confs := testhelper.Module[*confirmations.Module](env)
 
 	var first *ent.Confirmation
-	release := env.HoldOpen(t, scope, func(ts *ent.Scoped, _ events.Publisher) error {
+	release := env.HoldOpen(t, scope, func(ts *ent.Scoped) error {
 		if err := confs.ImportIn(ctx, ts, confirmations.ConfirmInput{Channel: channels.SMS, Destination: number, Evidence: evidence}); err != nil {
 			return err
 		}

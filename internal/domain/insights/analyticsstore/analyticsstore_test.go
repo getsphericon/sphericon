@@ -16,7 +16,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/insights/analyticsstore"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/db"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/analyticsremovalkind"
 	"github.com/getsphericon/sphericon/internal/vocabulary/orderfactkind"
@@ -91,7 +90,7 @@ func TestARemovalIsRecordedWithTheTransactionThatCommittedIt(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.Committed())
 	module := testhelper.Module[*analyticsstore.Module](env)
 
-	require.NoError(t, env.Bus.WithinScopedTx(t.Context(), env.DB.Scoped(fixtures.AcmeID), func(ts *ent.Scoped, _ events.Publisher) error {
+	require.NoError(t, env.Bus.WithinScopedTx(t.Context(), env.DB.Scoped(fixtures.AcmeID), func(ts *ent.Scoped) error {
 		return module.RecordContact(t.Context(), ts, 42)
 	}))
 
@@ -105,7 +104,7 @@ func TestAWorkspaceRemovalNamesNoSubject(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.Committed())
 	module := testhelper.Module[*analyticsstore.Module](env)
 
-	require.NoError(t, env.Bus.WithinScopedTx(t.Context(), env.DB.Scoped(fixtures.AcmeID), func(ts *ent.Scoped, _ events.Publisher) error {
+	require.NoError(t, env.Bus.WithinScopedTx(t.Context(), env.DB.Scoped(fixtures.AcmeID), func(ts *ent.Scoped) error {
 		return module.RecordWorkspace(t.Context(), ts)
 	}))
 
@@ -117,7 +116,7 @@ func TestARolledBackRemovalLeavesNone(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.Committed())
 	module := testhelper.Module[*analyticsstore.Module](env)
 
-	err := env.Bus.WithinScopedTx(t.Context(), env.DB.Scoped(fixtures.AcmeID), func(ts *ent.Scoped, _ events.Publisher) error {
+	err := env.Bus.WithinScopedTx(t.Context(), env.DB.Scoped(fixtures.AcmeID), func(ts *ent.Scoped) error {
 		if err := module.RecordContact(t.Context(), ts, 42); err != nil {
 			return err
 		}

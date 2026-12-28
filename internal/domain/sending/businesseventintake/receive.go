@@ -140,7 +140,7 @@ func (m *Module) accept(ctx context.Context, row *ent.Connection, delivery *v1.B
 		return err
 	}
 	scope := events.Ingest(m.client.Scoped(row.WorkspaceID))
-	return m.bus.WithinWorkspaceLockTx(ctx, scope, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
+	return m.bus.WithinWorkspaceLockTx(ctx, scope, func(l *ent.WorkspaceLocked) error {
 		ts := l.Scope()
 		query := ts.Connection().Query().Where(connection.ID(row.ID), connection.HasWorkspaceWith(workspaces.Live()))
 		if row.ReceptionVerificationEncrypted == "" {

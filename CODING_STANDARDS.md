@@ -202,11 +202,9 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
   `TransportOnly` line whose bound the contract no longer declares. A write that gains a bounded field,
   or a bound the contract gains, adds its line to one of the lists.
 - **Rule 6, `one-way-to-record-audit` (ast-grep).** An explicit Audit entry (one no audited write of the
-  scoped client produces) is recorded only by `events.RecordAudit(ctx, pub, entry)` in the transaction of
-  the change, or by `Bus.RecordAuditIn(ctx, in, entry)`, which calls it with the publisher of the bus
-  transaction `in` is bound to (a domain operation that took the bus in its constructor): a call of
-  `RecordAudit` on any other receiver is a finding. Package `events` calls it
-  unqualified for the generated wrappers; `ent/` and `gen/` are not read.
+  scoped client produces) is recorded only by `events.Bus.RecordAuditIn(ctx, in, entry)`, in the bus
+  transaction `in` is bound to, that of the change: a call of `RecordAudit` on any receiver is a finding.
+  The generated wrappers reach the same rule through `ent.AuditPublisher`; `ent/` and `gen/` are not read.
 - **Rule 6, `one-csv-writer` (ast-grep).** Every CSV the app writes goes through
   `internal/kernel/csvfile` (ADR 0138), which begins the file with a UTF-8 BOM and writes a cell a
   spreadsheet would run (beginning with `=`, `+`, `-`, `@`, a tab or a carriage return) with a leading

@@ -20,7 +20,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/provideroauthattempt"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/infra/db"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -223,7 +222,7 @@ var errAccountFree = errors.New("connections: the external account is free")
 // answers. A conflict asks the Provider for nothing: a revocation can end the account's whole
 // authorization of the app, the other Workspace's included.
 func (m *Module) refuseTakenAccount(ctx context.Context, s *ent.Scoped, attempt oauthAttempt) error {
-	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
 		if _, err := createOAuthAccount(ctx, ts, attempt, ""); err != nil {
 			return err
 		}
@@ -250,7 +249,7 @@ func (m *Module) connectOAuthAccount(ctx context.Context, s *ent.Scoped, attempt
 	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), answerRecordTimeout)
 	defer cancel()
 	var row *ent.Connection
-	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
 		row, err = createOAuthAccount(ctx, ts, attempt, sealed)
 		return err
 	})

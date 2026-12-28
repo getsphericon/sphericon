@@ -11,7 +11,6 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/identityevents"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
@@ -31,7 +30,7 @@ func TestACommittedEnvsWriteIsSeenByAnotherConnectionOnceItCommits(t *testing.T)
 		return found
 	}
 
-	release := env.HoldOpen(t, s, func(ts *ent.Scoped, _ events.Publisher) error {
+	release := env.HoldOpen(t, s, func(ts *ent.Scoped) error {
 		// test writes: a row no other connection may see before its transaction commits
 		return ts.Contact().Create().SetSource(contactsource.Manual).SetEmail(email).Exec(t.Context())
 	})

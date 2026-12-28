@@ -62,7 +62,7 @@ func (m *Module) ProcessEvent(ctx context.Context, s *ent.Scoped, eventID int64,
 
 func (m *Module) processOperation(ctx context.Context, s *ent.Scoped, eventID int64) (more bool, position int, err error) {
 	position = -1
-	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
+	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked) error {
 		ts := l.Scope()
 		event, err := m.deliveries.HoldPendingIn(ctx, ts, eventID)
 		if err != nil || event == nil {

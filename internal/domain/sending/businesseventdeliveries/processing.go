@@ -10,7 +10,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/businesseventdelivery"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/deliveryperson"
 	"github.com/getsphericon/sphericon/internal/infra/db"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/vocabulary/businesseventprocessing"
 )
 
@@ -125,7 +124,7 @@ func (m *Module) SaveResolutionIn(ctx context.Context, ts *ent.Scoped, delivery 
 // reference (UnresolvedPosition), failed: the delivery waits for a Member's Retry or Discard. A delivery that
 // moved on meanwhile is left as it is.
 func (m *Module) MarkFailed(ctx context.Context, s *ent.Scoped, eventID int64, attemptedPosition int) error {
-	return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
+	return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked) error {
 		ts := l.Scope()
 		event, err := m.HoldPendingIn(ctx, ts, eventID)
 		if err != nil || event == nil {

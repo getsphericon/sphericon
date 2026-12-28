@@ -89,7 +89,7 @@ func (u *UseCase) Judge(ctx context.Context, workspaceID int64) (bool, error) {
 // the first Sending domain over a limit; Needs attention lists them all.
 func (u *UseCase) warn(ctx context.Context, workspaceID int64, w reputation.Warning) error {
 	names := map[reputation.Metric]i18n.ID{reputation.MetricComplaint: i18n.MetricComplaint, reputation.MetricBounce: i18n.MetricBounce}
-	err := u.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
+	err := u.bus.WithinTx(ctx, func(tx *ent.Client) error {
 		if err := u.workspaces.MarkAbuseWarned(ctx, tx, workspaceID); err != nil {
 			return fmt.Errorf("record the warning of workspace %d: %w", workspaceID, err)
 		}
@@ -107,7 +107,7 @@ func (u *UseCase) warn(ctx context.Context, workspaceID int64, w reputation.Warn
 
 // end ends the episode, so a new one warns the Owners again.
 func (u *UseCase) end(ctx context.Context, workspaceID int64) error {
-	err := u.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
+	err := u.bus.WithinTx(ctx, func(tx *ent.Client) error {
 		return u.workspaces.ClearAbuseWarning(ctx, tx, workspaceID)
 	})
 	if err != nil {

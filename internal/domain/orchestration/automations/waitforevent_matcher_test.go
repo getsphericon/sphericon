@@ -164,7 +164,7 @@ func TestTheTimeoutSkipsAnEventThatFailsTheFilterOrTheCondition(t *testing.T) {
 			// Recorded within the window, its trigger job not yet run.
 			order := collected(contact.ID, "order.completed", deadline.Add(-time.Minute), map[string]any{"total": c.total})
 			// test writes: the order recorded within the window, which the timeout's job finds, is the operation under test
-			require.NoError(t, w.env.Publisher().Publish(t.Context(), order))
+			require.NoError(t, w.env.Bus.Publish(t.Context(), order))
 			w.timeout(t, runID)
 
 			standsOn := w.standsOn(t, runID)
@@ -192,7 +192,7 @@ func TestTheTimeoutTakesNoEventWhoseConditionFailedWhenItWasHandled(t *testing.T
 				// Recorded within the window, its trigger job not yet run.
 				late := collected(contact.ID, "order.completed", deadline.Add(-time.Minute), map[string]any{"total": 20})
 				// test writes: the order recorded late, which the timeout's job reads, is the operation under test
-				require.NoError(t, w.env.Publisher().Publish(t.Context(), late))
+				require.NoError(t, w.env.Bus.Publish(t.Context(), late))
 			},
 			func(w waiting) automationstep.ID { return w.arrived },
 		},
@@ -251,7 +251,7 @@ func TestTheTimeoutReadsAnyNumberOfDeclinedEvents(t *testing.T) {
 	w.clock.Set(deadline.Add(5 * time.Minute))
 	// Recorded within the window, its trigger job not yet run.
 	// test writes: the order recorded late, which the timeout's job finds, is the operation under test
-	require.NoError(t, w.env.Publisher().Publish(t.Context(), collected(w.contact.ID, "order.completed", deadline.Add(-time.Minute), nil)))
+	require.NoError(t, w.env.Bus.Publish(t.Context(), collected(w.contact.ID, "order.completed", deadline.Add(-time.Minute), nil)))
 	w.timeout(t, runID)
 
 	standsOn := w.standsOn(t, runID)

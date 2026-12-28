@@ -40,11 +40,11 @@ that call them:
   domain. A Tag is deleted outright, so a second deletion finds none, and a Custom field edit that
   changes nothing is still a write, as before. The operation exposes what the Removal check reads
   (`Name`, `Domain`, `Key` with `Retype`), the use case runs that check, and `Apply` writes, taking
-  the time and an `events.Enqueuer` where it needs them. `Apply` keeps the owner's rules itself:
+  the time where it needs it. `Apply` keeps the owner's rules itself:
   applied to a deletion that is `Done`, it writes and queues nothing.
 - **The owner's work after the commit is a job queued in the same transaction.** A deletion of a
   Telegram Integration that held its webhook (enabled) queues `integrations.ReleaseWebhookArgs` in
-  the discard's transaction (`WithinWorkspaceLockEnqueueTx`), so the release runs iff the discard
+  the discard's transaction (`events.Bus.EnqueueIn`), so the release runs iff the discard
   commits, and survives a crash after it. Its worker is in `internal/jobs`, as the quota refresh's
   is, and calls `integrations.Module.ReleaseWebhook`, which releases only a deleted Telegram
   Integration. The release stays best effort, as on disabling a bot: a refusal of Telegram is

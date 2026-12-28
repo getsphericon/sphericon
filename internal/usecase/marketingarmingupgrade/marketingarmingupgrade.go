@@ -82,7 +82,7 @@ func (u *UseCase) Apply(ctx context.Context) error {
 }
 
 func (u *UseCase) applyWorkspace(ctx context.Context, s *ent.Scoped) error {
-	return u.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
+	return u.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked) error {
 		s := l.Scope()
 		ws, err := s.Workspace(ctx)
 		if ent.IsNotFound(err) {

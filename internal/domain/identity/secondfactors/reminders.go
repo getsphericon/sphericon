@@ -9,7 +9,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships/access"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/identityevents"
 )
 
@@ -58,7 +57,7 @@ func (m *WorkspaceFactors) RemindDeadlines(ctx context.Context, u *ent.Unscoped)
 // remindOnce claims the Membership's reminder for the grace that ends at deadline and publishes
 // it, in one transaction.
 func (m *WorkspaceFactors) remindOnce(ctx context.Context, s *ent.Scoped, ms *ent.Membership, deadline time.Time) error {
-	return m.factors.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+	return m.factors.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
 		claimed, err := m.members.ClaimSecondFactorReminder(ctx, ts, ms, deadline.Add(-GracePeriod))
 		if err != nil || !claimed {
 			return err

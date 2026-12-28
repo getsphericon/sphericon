@@ -225,7 +225,7 @@ func (m *Module) Invite(ctx context.Context, s *ent.Scoped, actor events.Actor, 
 		return Invited{}, err
 	}
 	var out Invited
-	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
+	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked) error {
 		ts := l.Scope()
 		if err := m.requireInviterIn(ctx, ts, in.InvitedBy); err != nil {
 			return err
@@ -285,7 +285,7 @@ type ResendInput struct {
 // It asks of whoever resends what Invite asks.
 func (m *Module) Resend(ctx context.Context, s *ent.Scoped, actor events.Actor, in ResendInput) (Issued, error) {
 	var out Issued
-	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
+	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked) error {
 		ts := l.Scope()
 		if err := m.requireInviterIn(ctx, ts, in.InvitedBy); err != nil {
 			return err
@@ -415,7 +415,7 @@ func (i issuance) issue(ctx context.Context, ts *ent.Scoped, email emailaddress.
 // RevokeInvitation deletes a pending Invitation and records `invitation.revoke`.
 // ErrInvitationNotFound when the Invitation is not in the scoped Workspace.
 func (m *Module) RevokeInvitation(ctx context.Context, s *ent.Scoped, actor events.Actor, id int64) error {
-	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
 		_, err := ts.Invitation().Query().Where(invitation.ID(id), invitation.AcceptedAtIsNil()).Only(ctx)
 		if err != nil {
 			return db.NotFoundAs(err, ErrInvitationNotFound)

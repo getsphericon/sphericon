@@ -94,7 +94,7 @@ func (s *Suspender) SetAbuseExempt(ctx context.Context, workspaceID int64, in Se
 		action = events.ActionWorkspaceAbuseExempt
 	}
 	changed := false
-	err := s.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
+	err := s.bus.WithinTx(ctx, func(tx *ent.Client) error {
 		n, err := s.workspaces.SetAbuseExemptIn(ctx, tx, workspaceID, exempt)
 		if err != nil || n == 0 {
 			return err
@@ -134,7 +134,7 @@ func (s *Suspender) SetSendCap(ctx context.Context, workspaceID int64, in SetSen
 	}
 
 	changed := false
-	err := s.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
+	err := s.bus.WithinTx(ctx, func(tx *ent.Client) error {
 		w, err := tx.Workspace.Query().Where(workspace.ID(workspaceID)).ForUpdate().Only(ctx)
 		if err != nil {
 			return err

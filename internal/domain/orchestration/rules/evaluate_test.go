@@ -231,8 +231,8 @@ func TestEvaluateComparesANumberProperty(t *testing.T) {
 func record(t *testing.T, env *testhelper.TestEnv, id string, contactID int64, action string) {
 	t.Helper()
 	ev := &events.CollectedEvent{WorkspaceID: fixtures.AcmeID, ContactID: contactID, SubjectID: id, Action: action}
-	require.NoError(t, env.Bus.WithinTx(t.Context(), func(_ *ent.Client, pub events.Publisher) error {
-		return pub.Publish(t.Context(), ev)
+	require.NoError(t, env.Bus.WithinTx(t.Context(), func(tx *ent.Client) error {
+		return env.Bus.PublishIn(t.Context(), tx, ev)
 	}))
 }
 

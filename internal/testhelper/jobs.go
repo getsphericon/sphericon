@@ -21,7 +21,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
 )
@@ -320,7 +319,7 @@ func (env *TestEnv) claimBroadcast(t *testing.T, b *ent.Broadcast) {
 // ended.
 func (env *TestEnv) ExitEnrollment(ctx context.Context, s *ent.Scoped, automationID, contactID int64) (bool, error) {
 	var exited bool
-	err := env.Bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+	err := env.Bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
 		var err error
 		// test writes: the helper is the Automation exit whose result callers assert
 		exited, err = Module[*automations.Module](env).Exit(ctx, ts, automationID, contactID)

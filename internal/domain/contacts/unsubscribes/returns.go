@@ -31,7 +31,7 @@ func NewReturns(optOuts *Module, now func() time.Time) *Returns {
 // LiftAPI lifts an API-recorded email opt-out and publishes the return and its audit entry.
 func (m *Returns) LiftAPI(ctx context.Context, s *ent.Scoped, in Key) (bool, error) {
 	var lifted bool
-	err := m.optOuts.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+	err := m.optOuts.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
 		at := m.now()
 		result, err := m.optOuts.LiftRecorded(ctx, ts, LiftInput{
 			Channel: in.Channel, Destination: in.Destination, Source: in.Source, At: consentorder.At(at),
@@ -73,7 +73,7 @@ func (m *Returns) LiftPreference(ctx context.Context, s *ent.Scoped, in Preferen
 		return ErrPreferenceSourceUnavailable
 	}
 	at := m.now()
-	return m.optOuts.bus.WithinScopedTx(ctx, events.Ingest(s), func(sc *ent.Scoped, _ events.Publisher) error {
+	return m.optOuts.bus.WithinScopedTx(ctx, events.Ingest(s), func(sc *ent.Scoped) error {
 		if err := workspaces.NewErasures().RequirePreferenceWorkspace(ctx, sc); err != nil {
 			return err
 		}

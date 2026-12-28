@@ -52,7 +52,7 @@ func TestWriteRefusesUnderASavepointOfTheCallersTransaction(t *testing.T) {
 	bus := newBus(sqlDB)
 
 	var refused error
-	err := bus.WithinTx(t.Context(), func(tx *ent.Client, _ events.Publisher) error {
+	err := bus.WithinTx(t.Context(), func(tx *ent.Client) error {
 		refused = tags.Write(t.Context(), tx, addTag(t, tx, fixtures.TagNewsletterName))
 		return tags.Write(t.Context(), tx, addTag(t, tx, "after-the-refusal"))
 	})
@@ -98,7 +98,7 @@ func TestWriteReturnsAnyOtherViolationUnchanged(t *testing.T) {
 	for name, c := range cases {
 		t.Run(name, func(t *testing.T) {
 			var got error
-			err := bus.WithinTx(t.Context(), func(tx *ent.Client, _ events.Publisher) error {
+			err := bus.WithinTx(t.Context(), func(tx *ent.Client) error {
 				got = c.constraints.Write(t.Context(), tx, func() error { return c.write(tx) })
 				return nil
 			})

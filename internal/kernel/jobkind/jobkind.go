@@ -11,8 +11,8 @@ import (
 
 // Workspace is embedded by the args of every job that works on one Workspace's rows: it names
 // the Workspace at the args' top-level field WorkspaceArg, where the erase of a Workspace finds
-// every job the Workspace still has, whatever its kind or queue (events.WorkspacePurger
-// PurgeWorkspaceJobs). An event consumer's job names it at the same field through its envelope
+// every job the Workspace still has, whatever its kind or queue (events.Bus
+// PurgeWorkspaceJobsIn). An event consumer's job names it at the same field through its envelope
 // (events.EventJob). A job of the Instance (a periodic sweep, a Notice to a User) carries none.
 type Workspace struct {
 	WorkspaceID int64 `json:"workspaceId"`

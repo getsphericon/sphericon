@@ -13,7 +13,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/businesseventdeliveries"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/inboundfacts"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/vocabulary/businesseventprocessing"
 )
 
@@ -71,7 +70,7 @@ func (m *Module) resolveBusinessDelivery(ctx context.Context, s *ent.Scoped, id 
 		}
 	}
 	ready := false
-	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
+	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked) error {
 		ts := l.Scope()
 		current, err := m.deliveries.HoldPendingIn(ctx, ts, id)
 		if err != nil || current == nil {

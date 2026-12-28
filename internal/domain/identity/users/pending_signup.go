@@ -15,7 +15,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/joinlinks"
 	"github.com/getsphericon/sphericon/internal/domain/identity/stateless/signinjoin"
 	"github.com/getsphericon/sphericon/internal/infra/db"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/drain"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -36,7 +35,7 @@ var ErrPendingSignupGone = validation.InvalidReference("users: the pending sign-
 // both answer with the one that was written.
 func (a *Module) HoldPending(ctx context.Context, in ProviderLogin) (*ent.PendingSignup, error) {
 	var held *ent.PendingSignup
-	err := a.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
+	err := a.bus.WithinTx(ctx, func(tx *ent.Client) error {
 		var err error
 		held, err = a.holdPendingIn(ctx, tx, in, PendingSignupTTL)
 		return err
@@ -220,7 +219,7 @@ type ClaimedSignin struct {
 func (a *Module) ClaimSigninConfirmation(ctx context.Context, id int64) (ClaimedSignin, error) {
 	now := a.now()
 	var claimed ClaimedSignin
-	err := a.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
+	err := a.bus.WithinTx(ctx, func(tx *ent.Client) error {
 		p, err := tx.PendingSignup.Query().
 			Where(pendingsignup.ID(id), openAt(now)).
 			ForUpdate().

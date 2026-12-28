@@ -70,7 +70,7 @@ type SegmentErasureConfirmation struct {
 // compared with the Member's confirmation. A mismatch or empty population persists nothing.
 func (u *UseCase) StartSegmentErasure(ctx context.Context, s *ent.Scoped, in SegmentErasureConfirmation) (SegmentErasureView, error) {
 	var view SegmentErasureView
-	err := u.bus.WithinWorkspaceLockEnqueueTx(ctx, s, func(locked *ent.WorkspaceLocked, _ events.Publisher, _ events.Enqueuer) error {
+	err := u.bus.WithinWorkspaceLockTx(ctx, s, func(locked *ent.WorkspaceLocked) error {
 		ts := locked.Scope()
 		seg, err := u.segments.Get(ctx, ts, in.SegmentID)
 		if err != nil {
@@ -119,7 +119,7 @@ func (u *UseCase) StartSelectionErasure(ctx context.Context, s *ent.Scoped, in S
 		where = append(where, contact.IDIn(in.ContactIDs...))
 	}
 	var start ErasureStart
-	err := u.bus.WithinWorkspaceLockEnqueueTx(ctx, s, func(locked *ent.WorkspaceLocked, _ events.Publisher, _ events.Enqueuer) error {
+	err := u.bus.WithinWorkspaceLockTx(ctx, s, func(locked *ent.WorkspaceLocked) error {
 		var err error
 		start, err = u.startErasure(ctx, locked, newErasure{Actor: in.Actor, Where: where, Confirmed: in.Count})
 		return err
@@ -193,7 +193,7 @@ func (u *UseCase) SegmentErasure(ctx context.Context, s *ent.Scoped, id int64) (
 // immediately. A request for a terminal job returns its existing outcome.
 func (u *UseCase) StopSegmentErasure(ctx context.Context, s *ent.Scoped, jobID int64) (*ent.SegmentErasure, error) {
 	var job *ent.SegmentErasure
-	err := u.bus.WithinScopedEnqueueTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher, _ events.Enqueuer) error {
+	err := u.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
 		var err error
 		job, err = u.segments.LockStoppableErasure(ctx, ts, jobID)
 		if err != nil {
@@ -223,7 +223,7 @@ func (u *UseCase) StopSegmentErasure(ctx context.Context, s *ent.Scoped, jobID i
 // RecoverSegmentErasure replaces an active batch's discarded River job or settles the Erasure
 // when its recovery budget is spent. Its row lock prevents a replacement for a superseded batch.
 func (u *UseCase) RecoverSegmentErasure(ctx context.Context, s *ent.Scoped, id int64) error {
-	return u.bus.WithinScopedEnqueueTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher, _ events.Enqueuer) error {
+	return u.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
 		job, err := u.segments.LockErasure(ctx, ts, id)
 		if ent.IsNotFound(err) {
 			return nil
@@ -262,7 +262,7 @@ func (u *UseCase) RunSegmentErasureBatch(ctx context.Context, s *ent.Scoped, arg
 			return err
 		}
 	}
-	return u.bus.WithinScopedEnqueueTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher, _ events.Enqueuer) error {
+	return u.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
 		job, err := u.segments.LockErasure(ctx, ts, args.ErasureID)
 		if ent.IsNotFound(err) {
 			return nil
@@ -291,7 +291,7 @@ func (u *UseCase) RunSegmentErasureBatch(ctx context.Context, s *ent.Scoped, arg
 
 func (u *UseCase) admitBatch(ctx context.Context, s *ent.Scoped, args RunSegmentErasureArgs) ([]*ent.SegmentErasureCandidate, error) {
 	var pending []*ent.SegmentErasureCandidate
-	err := u.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+	err := u.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
 		job, err := u.segments.LockErasure(ctx, ts, args.ErasureID)
 		if ent.IsNotFound(err) {
 			return nil
@@ -336,7 +336,7 @@ func segmentErasureActive(job *ent.SegmentErasure) bool {
 }
 
 func (u *UseCase) processCandidate(ctx context.Context, s *ent.Scoped, args RunSegmentErasureArgs, candidate *ent.SegmentErasureCandidate) error {
-	return u.bus.WithinScopedTx(ctx, events.Unaudited(s), func(ts *ent.Scoped, _ events.Publisher) error {
+	return u.bus.WithinScopedTx(ctx, events.Unaudited(s), func(ts *ent.Scoped) error {
 		job, err := u.segments.LockErasure(ctx, ts, args.ErasureID)
 		if ent.IsNotFound(err) {
 			return nil

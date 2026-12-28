@@ -7,7 +7,6 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/staffinvitation"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
@@ -85,7 +84,7 @@ func (DeliverInvitationArgs) Kind() string { return "staff_invitation_deliver" }
 // job was queued makes it do nothing.
 func (m *Module) DeliverInvitation(ctx context.Context, args DeliverInvitationArgs) error {
 	var deliveryErr error
-	err := m.accessBus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
+	err := m.accessBus.WithinTx(ctx, func(tx *ent.Client) error {
 		row, err := tx.StaffInvitation.Query().Where(
 			staffinvitation.ID(args.InvitationID),
 			staffinvitation.TokenHash(args.Generation),

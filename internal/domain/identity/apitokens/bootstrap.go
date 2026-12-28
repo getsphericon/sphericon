@@ -43,7 +43,7 @@ func (b *Bootstrap) Mint(ctx context.Context, presented string, in Input) (Minte
 		return Minted{}, ErrBootstrapTokenInvalid
 	}
 	var minted Minted
-	err := b.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
+	err := b.bus.WithinTx(ctx, func(tx *ent.Client) error {
 		if err := spend(ctx, tx); err != nil {
 			return err
 		}

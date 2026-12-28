@@ -42,7 +42,7 @@ func New(bus *events.Bus, check *removalcheck.Module, now func() time.Time) *Use
 // a deleted domain changes nothing; an unknown id is sendingdomains.ErrNotFound. The read, the
 // check and the discard hold the Workspace's lock (ADR 0099), so no work becomes live between them.
 func (u *UseCase) Delete(ctx context.Context, s *ent.Scoped, id int64) error {
-	return u.bus.WithinWorkspaceLockTx(ctx, s, func(wl *ent.WorkspaceLocked, _ events.Publisher) error {
+	return u.bus.WithinWorkspaceLockTx(ctx, s, func(wl *ent.WorkspaceLocked) error {
 		deletion, err := u.unchecked.DeletionIn(ctx, wl, id)
 		if err != nil || deletion.Done() {
 			return err

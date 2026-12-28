@@ -10,7 +10,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventsources"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/visitors"
 	"github.com/getsphericon/sphericon/internal/infra/eventintake"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/intakemetrics"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/trackingintake"
@@ -59,7 +58,7 @@ func (u *Messages) identify(ctx context.Context, s *ent.Scoped, in Input) (Resul
 		return Result{}, err
 	}
 	var reason string
-	err = u.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+	err = u.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
 		current, err := u.sources.AdmitIn(ctx, ts, in.SourceInput.ID, in.KeyID)
 		if err != nil {
 			return err

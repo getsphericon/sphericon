@@ -55,8 +55,8 @@ producer (one transaction):
 commit
 ```
 
-`events.Bus.WithinTx` (and its scoped variants) opens the transaction; the `Publisher` it hands out
-does the rest. A request that changes no state of its own and only asks for something to happen (a
+`events.Bus.WithinTx` (and its scoped variants) opens the transaction, and `events.Bus.PublishIn`,
+given its client or scope, does the rest. A request that changes no state of its own and only asks for something to happen (a
 password reset, a verification link sent again) publishes in a transaction of its own
 (`events.Bus.Publish`):
 

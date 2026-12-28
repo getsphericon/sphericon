@@ -13,7 +13,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages/engagement"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages/outboundmessagesunchecked"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
@@ -29,7 +28,7 @@ func TestAnOpenThatMeetsAWithdrawalInFlightWaitsAndRecordsNothing(t *testing.T) 
 	token := openToken(t, env, id)
 
 	// The withdrawal as its writer makes it: an update of the message's row, held uncommitted.
-	release := env.HoldOpen(t, env.DB.Scoped(fixtures.AcmeID), func(ts *ent.Scoped, _ events.Publisher) error {
+	release := env.HoldOpen(t, env.DB.Scoped(fixtures.AcmeID), func(ts *ent.Scoped) error {
 		// test writes: a withdrawal in flight is the concurrent writer the open is recorded against
 		return ts.OutboundMessage().Update().
 			Where(outboundmessage.ID(id), outboundmessage.TrackingWithdrawnAtIsNil()).
@@ -53,7 +52,7 @@ func TestAnOpenThatMeetsTheWithdrawalByTheDefaultWaitsAndRecordsNothing(t *testi
 	token := openToken(t, env, fixtures.OutboundMessageTrackingSampleID)
 	out := outboundmessagesunchecked.New(testhelper.Module[*outboundmessages.Module](env), time.Now)
 
-	release := env.HoldOpen(t, env.DB.Scoped(fixtures.AcmeID), func(ts *ent.Scoped, _ events.Publisher) error {
+	release := env.HoldOpen(t, env.DB.Scoped(fixtures.AcmeID), func(ts *ent.Scoped) error {
 		// test writes: the withdrawal by the default is the write under test: the open must wait for it and record nothing
 		_, err := out.WithdrawUngrantedIn(ctx, ts, outboundmessagesunchecked.UngrantedPage{Before: time.Now(), Limit: outboundmessages.UngrantedBatch})
 		return err

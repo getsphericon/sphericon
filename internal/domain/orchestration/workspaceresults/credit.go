@@ -64,7 +64,7 @@ func (m *Module) Credit(ctx context.Context, s *ent.Scoped, eventRowIDs []int64)
 		if len(named) == 0 {
 			continue
 		}
-		err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+		err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
 			return m.credit(ctx, ts, ev.ID, named)
 		})
 		if err != nil {
@@ -186,7 +186,7 @@ func (m *Module) CreditStitched(ctx context.Context, s *ent.Scoped, args visitor
 		return nil
 	}
 	args.AfterEventID = part[len(part)-1].ID
-	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
 		return m.bus.EnqueueIn(ctx, ts, args, nil)
 	})
 }

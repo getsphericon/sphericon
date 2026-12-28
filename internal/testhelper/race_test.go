@@ -12,7 +12,6 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/postgres"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -86,7 +85,7 @@ func TestARaceRefusesARolledBackEnv(t *testing.T) {
 		},
 		"HoldOpen": func(tb testing.TB) {
 			tb.Helper()
-			env.HoldOpen(tb, s, func(*ent.Scoped, events.Publisher) error { return nil })
+			env.HoldOpen(tb, s, func(*ent.Scoped) error { return nil })
 		},
 	}
 	for name, race := range races {

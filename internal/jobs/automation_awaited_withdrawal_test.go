@@ -57,7 +57,7 @@ func clickAs(t *testing.T, env *testhelper.TestEnv, messageID int64) {
 func orderAs(t *testing.T, env *testhelper.TestEnv, clock *testhelper.Clock, contactID int64) {
 	t.Helper()
 	ev := &events.CollectedEvent{WorkspaceID: fixtures.JcTrackID, ContactID: contactID, Action: "order.created", Properties: map[string]any{"product": "Lamp"}, OccurredAt: clock.Now()}
-	require.NoError(t, env.Publisher().Publish(t.Context(), ev))
+	require.NoError(t, env.Bus.Publish(t.Context(), ev))
 	env.PerformEnqueuedJobs(t, jobs.EvaluateTriggerArgs{})
 }
 

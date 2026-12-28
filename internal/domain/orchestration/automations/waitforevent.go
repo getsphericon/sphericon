@@ -21,7 +21,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/matchercheck"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/stateless/stepcheck"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds/automationversionbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -368,7 +367,7 @@ func (m *StepExecution) endOnArrival(ctx context.Context, s *ent.Scoped, run *en
 	if err != nil || !ends {
 		return false, err
 	}
-	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
 		_, locked, err := m.lockContact(ctx, ts, run.ContactID)
 		if err != nil || !locked {
 			return err

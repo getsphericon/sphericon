@@ -33,7 +33,7 @@ func eraseWhileRecording(t *testing.T, env *testhelper.TestEnv, deliveryID int64
 		Wants: func(envelope events.Envelope, ev events.DomainEvent) bool {
 			return envelope.WorkspaceID == fixtures.UnheldID && wants(ev)
 		},
-		Handle: func(context.Context, *ent.Scoped, events.Publisher, events.Envelope, events.DomainEvent) error {
+		Handle: func(context.Context, *ent.Scoped, events.Envelope, events.DomainEvent) error {
 			first.Do(func() { close(recording); <-release })
 			return nil
 		},

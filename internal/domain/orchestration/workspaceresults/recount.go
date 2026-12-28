@@ -16,7 +16,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
 	"github.com/getsphericon/sphericon/internal/kernel/jobrun"
 	"github.com/getsphericon/sphericon/internal/kernel/ratio"
@@ -140,7 +139,7 @@ func (m *Module) Recount(ctx context.Context, s *ent.Scoped, in RecountInput) jo
 
 // recountBatch walks the next batch of the run and reports whether one is left.
 func (m *Module) recountBatch(ctx context.Context, s *ent.Scoped, in RecountInput) (more bool, err error) {
-	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
 		run, result, err := holdRecount(ctx, ts, in.RecountID)
 		if err != nil || run == nil {
 			return err

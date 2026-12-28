@@ -157,13 +157,13 @@ func (m *Module) recordDelivery(ctx context.Context, s *ent.Scoped, e *ent.Webho
 	}
 	s = events.Unaudited(s)
 	return retryHealth(ctx, func() error {
-		err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+		err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
 			return record(ts, false)
 		})
 		if !errors.Is(err, errDisableNeedsLock) {
 			return err
 		}
-		return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
+		return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked) error {
 			return record(l.Scope(), true)
 		})
 	})

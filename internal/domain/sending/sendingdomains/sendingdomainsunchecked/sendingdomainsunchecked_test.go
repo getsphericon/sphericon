@@ -12,7 +12,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains/sendingdomainsunchecked"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -21,7 +20,7 @@ import (
 func deletion(t *testing.T, env *testhelper.TestEnv, id int64, then func(ctx context.Context, l *ent.WorkspaceLocked, d *sendingdomainsunchecked.Deletion) error) error {
 	t.Helper()
 	ctx := t.Context()
-	return env.Bus.WithinWorkspaceLockTx(ctx, env.DB.Scoped(fixtures.AcmeID), func(wl *ent.WorkspaceLocked, _ events.Publisher) error {
+	return env.Bus.WithinWorkspaceLockTx(ctx, env.DB.Scoped(fixtures.AcmeID), func(wl *ent.WorkspaceLocked) error {
 		d, err := unchecked.DeletionIn(ctx, wl, id)
 		if err != nil {
 			return err

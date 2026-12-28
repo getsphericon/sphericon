@@ -192,7 +192,7 @@ linters:
         # events.InTx, to publish and queue in that transaction.
         - pattern: ^ent\.(Client|Scoped|WorkspaceLocked|DestinationLocked)\.TxDriver$
           pkg: '^github\.com/getsphericon/sphericon/ent$'
-          msg: the driver of a transaction is the events bus's; publish or queue with events.Bus.PublishIn or EnqueueIn
+          msg: the driver of a transaction is the events bus's; publish with events.Bus.PublishIn and queue with its EnqueueIn, EnqueueNewIn, EnqueueNowIn or EnqueueManyIn
         - pattern: ^print(ln)?$
           msg: the builtin writes to stderr past the logger; log through log/slog
         - pattern: ^errors\.As$

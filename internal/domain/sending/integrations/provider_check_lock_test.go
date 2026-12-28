@@ -11,7 +11,6 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
@@ -26,7 +25,7 @@ func TestAnotherWriteTakesTheWorkspaceLockWhileTheProviderIsAsked(t *testing.T) 
 	env.SES.OnAccountCheck(func() {
 		ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
 		defer cancel()
-		locked = env.Bus.WithinWorkspaceLockTx(ctx, env.DB.Scoped(fixtures.AcmeID), func(*ent.WorkspaceLocked, events.Publisher) error { return nil })
+		locked = env.Bus.WithinWorkspaceLockTx(ctx, env.DB.Scoped(fixtures.AcmeID), func(*ent.WorkspaceLocked) error { return nil })
 	})
 
 	// test writes: Create is the save that asks the Provider about the account

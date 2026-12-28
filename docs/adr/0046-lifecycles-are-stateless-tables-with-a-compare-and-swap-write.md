@@ -83,7 +83,7 @@ domain's `tracking_state` is written from a row that was read earlier.
   re-entry there (a re-plan converges on the same recipient rows). Plan is refused from `sent` and
   `failed`, which is the regression this ADR set out to fix.
 - **No revert: the claim and its job are one transaction.** `Send` and `Schedule` queue the send
-  job on the same `*sql.Tx` as the claim (`events.Bus.WithinScopedEnqueueTx`, an insert-only river
+  job on the same `*sql.Tx` as the claim (`events.Bus.EnqueueIn`, an insert-only river
   client over `database/sql`), so a job that cannot be queued rolls the claim back and a Broadcast
   is never left in `sending` with no job behind it. The table has no move back to `draft` except
   `unschedule`.

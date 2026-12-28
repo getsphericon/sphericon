@@ -352,7 +352,7 @@ type SetSecondFactorRequirementInput struct {
 func (m *Module) SetSecondFactorRequirement(ctx context.Context, s *ent.Scoped, in SetSecondFactorRequirementInput) (*ent.Workspace, error) {
 	now := m.now()
 	var updated *ent.Workspace
-	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
+	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked) error {
 		ts := l.Scope()
 		before, err := ts.Workspace(ctx)
 		if err != nil {
@@ -504,7 +504,7 @@ type SetDomainJoinInput struct {
 // (ADR 0325). The Workspace lock the transaction takes makes the read of the switch current.
 func (m *Module) SetDomainJoin(ctx context.Context, s *ent.Scoped, revision *int64, in SetDomainJoinInput) (*ent.Workspace, error) {
 	var saved *ent.Workspace
-	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
+	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked) error {
 		ts := l.Scope()
 		current, err := ts.Workspace(ctx)
 		if err != nil {

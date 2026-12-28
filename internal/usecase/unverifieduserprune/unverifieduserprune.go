@@ -41,7 +41,7 @@ func New(bus *events.Bus, usersModule *users.Module, erasure *contacterasure.Use
 func (uc *UseCase) Prune(ctx context.Context, retention time.Duration, batch int) (int64, error) {
 	total, err := drain.Batches(batch, func() (int, error) {
 		var n int
-		err := uc.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
+		err := uc.bus.WithinTx(ctx, func(tx *ent.Client) error {
 			ids, err := uc.users.StaleUnverifiedIn(ctx, tx, retention, batch)
 			if err != nil || len(ids) == 0 {
 				return err

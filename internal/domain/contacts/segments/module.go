@@ -510,7 +510,7 @@ var _ = db.Declare(
 // holds the Workspace's lock (ADR 0099), so a draft being scheduled meanwhile either took its pin
 // first or finds the Segment archived.
 func (s *Module) Archive(ctx context.Context, ws *ent.Scoped, id int64) (*ent.Segment, error) {
-	err := s.bus.WithinWorkspaceLockTx(ctx, ws, func(wl *ent.WorkspaceLocked, _ events.Publisher) error {
+	err := s.bus.WithinWorkspaceLockTx(ctx, ws, func(wl *ent.WorkspaceLocked) error {
 		seg, err := wl.Segment().Get(ctx, id)
 		if err != nil {
 			return db.NotFoundAs(err, ErrNotFound)

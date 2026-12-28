@@ -39,7 +39,7 @@ func New(bus *events.Bus, check *removalcheck.Module, catalogue *tags.Module) *U
 // transaction under the Workspace's lock (ADR 0099), which saving a Segment, a Rule or an
 // Automation takes too, so none of them names the Tag between the check and the delete.
 func (u *UseCase) Delete(ctx context.Context, s *ent.Scoped, id int64) error {
-	return u.bus.WithinWorkspaceLockTx(ctx, s, func(wl *ent.WorkspaceLocked, _ events.Publisher) error {
+	return u.bus.WithinWorkspaceLockTx(ctx, s, func(wl *ent.WorkspaceLocked) error {
 		deletion, err := u.unchecked.DeletionIn(ctx, wl, id)
 		if err != nil {
 			return err

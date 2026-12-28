@@ -8,7 +8,6 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/identity/stateless/consentanswers"
 	"github.com/getsphericon/sphericon/internal/domain/identity/stateless/optionalconsents"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/consentdecision"
@@ -73,7 +72,7 @@ func (m *Module) SetOptionalConsent(ctx context.Context, userID int64, in SetOpt
 	}
 	if entry != nil {
 		consents := Consents{Source: consentdecision.AccountSettings, Entries: []consentanswers.Entry{*entry}}
-		err := m.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
+		err := m.bus.WithinTx(ctx, func(tx *ent.Client) error {
 			return m.Write(ctx, tx, userID, consents)
 		})
 		if err != nil {

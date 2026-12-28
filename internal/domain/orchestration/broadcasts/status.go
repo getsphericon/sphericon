@@ -223,7 +223,7 @@ func load(ctx context.Context, s *ent.Scoped, id int64) (*ent.Broadcast, error) 
 // draft for triggerResume, is lifecycle.ErrInvalidTransition and keeps its status.
 func (d *Delivery) begin(ctx context.Context, s *ent.Scoped, id int64, c change) error {
 	at := d.now()
-	return d.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+	return d.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
 		return tableOn(d.bus, d.segments).fire(ctx, ts, id, c, at, nil)
 	})
 }

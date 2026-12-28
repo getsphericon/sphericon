@@ -205,7 +205,7 @@ func TestTheTimeoutKeepsTheFirstEventToOccur(t *testing.T) {
 		at      time.Time
 	}{{"Second", deadline.Add(-time.Minute)}, {"First", deadline.Add(-30 * time.Minute)}} {
 		// test writes: the late-recorded orders are the Events the timeout's job finds, the operation under test
-		require.NoError(t, f.env.Publisher().Publish(t.Context(), collected(contact.ID, awaitedAction, order.at, map[string]any{"product": order.product})))
+		require.NoError(t, f.env.Bus.Publish(t.Context(), collected(contact.ID, awaitedAction, order.at, map[string]any{"product": order.product})))
 	}
 	f.run(t)
 
@@ -325,7 +325,7 @@ func TestAnArrivalWhoseEventIsDeletedBeforeTheMoveKeepsNoCopy(t *testing.T) {
 			t.Helper()
 			f.clock.Advance(time.Minute)
 			// test writes: the arrival of the awaited Event, which the refusal then deletes, is the operation under test
-			require.NoError(t, f.env.Publisher().Publish(t.Context(), collected(c.ID, awaitedAction, f.clock.Now(), map[string]any{"product": "Lamp"})))
+			require.NoError(t, f.env.Bus.Publish(t.Context(), collected(c.ID, awaitedAction, f.clock.Now(), map[string]any{"product": "Lamp"})))
 			stored := storedFor(t, f.env, c.ID, awaitedAction)
 			require.Equal(t, []int64{c.ID}, lo.Map(stored, func(e *ent.Event, _ int) int64 { return lo.FromPtr(e.ContactID) }), "one Event is stored for the Contact")
 			deleteOnceRead(f.env, c.ID, awaitedAction)
@@ -337,7 +337,7 @@ func TestAnArrivalWhoseEventIsDeletedBeforeTheMoveKeepsNoCopy(t *testing.T) {
 			f.clock.Advance(waitTimeout + 5*time.Minute)
 			// Recorded within the window, its trigger job not yet run.
 			// test writes: the Event recorded within the window, which the refusal then deletes, is what the timeout reads, the operation under test
-			require.NoError(t, f.env.Publisher().Publish(t.Context(), collected(c.ID, awaitedAction, f.clock.Now().Add(-30*time.Minute), map[string]any{"product": "Lamp"})))
+			require.NoError(t, f.env.Bus.Publish(t.Context(), collected(c.ID, awaitedAction, f.clock.Now().Add(-30*time.Minute), map[string]any{"product": "Lamp"})))
 			deleteOnceRead(f.env, c.ID, awaitedAction)
 			require.NoError(t, testhelper.Module[*automations.StepExecution](f.env).Step(t.Context(), f.env.DB.Scoped(fixtures.OrScenariosID), runID, f.wait))
 		},

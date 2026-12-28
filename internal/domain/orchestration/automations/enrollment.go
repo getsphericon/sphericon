@@ -575,7 +575,7 @@ func ScopedEmailExitSubscriber(bus *events.Bus) events.Subscriber {
 			e, ok := ev.(*contactevents.EmailUnsubscribed)
 			return ok && e.ContactID != 0 && !events.IsHistory(env)
 		},
-		Handle: func(ctx context.Context, s *ent.Scoped, _ events.Publisher, env events.Envelope, ev events.DomainEvent) error {
+		Handle: func(ctx context.Context, s *ent.Scoped, env events.Envelope, ev events.DomainEvent) error {
 			e, _ := ev.(*contactevents.EmailUnsubscribed) // Wants established the type.
 			if env.SendLocked {
 				ctx = events.SendLocked(ctx)

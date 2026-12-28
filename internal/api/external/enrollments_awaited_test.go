@@ -23,7 +23,7 @@ import (
 func recordFor(t *testing.T, env *testhelper.TestEnv, action string, properties map[string]any) {
 	t.Helper()
 	ev := &events.CollectedEvent{WorkspaceID: fixtures.EnrollingID, ContactID: fixtures.ContactEnrollingEliID, Action: action, Properties: properties, OccurredAt: env.FixturesNow()}
-	require.NoError(t, env.Publisher().Publish(t.Context(), ev))
+	require.NoError(t, env.Bus.Publish(t.Context(), ev))
 	stored := env.StoredEvents(t, action)
 	require.NotEmpty(t, stored)
 	last := stored[len(stored)-1]

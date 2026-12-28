@@ -47,8 +47,8 @@ func TestAFactRedeliveredAfterItsReceiptEndsIsADuplicateOfItsEvent(t *testing.T)
 			fact, ok := ev.(*events.CollectedEvent)
 			return ok && fact.Action == "provider.delivered"
 		},
-		Handle: func(ctx context.Context, s *ent.Scoped, pub events.Publisher, _ events.Envelope, _ events.DomainEvent) error {
-			return pub.Publish(ctx, &events.CollectedEvent{WorkspaceID: s.WorkspaceID(), Action: "provider.handled"})
+		Handle: func(ctx context.Context, s *ent.Scoped, _ events.Envelope, _ events.DomainEvent) error {
+			return env.Bus.PublishIn(ctx, s, &events.CollectedEvent{WorkspaceID: s.WorkspaceID(), Action: "provider.handled"})
 		},
 	})
 	fact := &events.CollectedEvent{WorkspaceID: fixtures.AcmeID, Action: "provider.delivered", DedupID: "provider-delivery-1"}

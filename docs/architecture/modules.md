@@ -77,7 +77,7 @@ outbound HTTP calls (`httpcall`, `webhook`), the release host's adapter (`releas
 Release check and `upgrade` read GitHub Releases through, ADR 0195), the request throttle (`ratelimit`), the Login throttle (`throttle`), `logging`,
 OpenTelemetry (`telemetry`, served by `sidelistener`) and the process's configuration (`config`,
 which stays at the root). Every component may import it, and easement fails its import of
-anything of ours but the kernel and the generated ent client: the bus knows no consumer, and no rule of one: Order recording (the Workspace's order-facts lock, the `FOR SHARE` read of the source Event, the Contact copied for attribution) is `usecase/orderrecording`, which runs its transaction through `Bus.WithinScopedEnqueueTx` and takes the lock with `Bus.LockIn`, and `OrderEvent` is `orders`' (the wiring registers the consumers; `suppressions` handles delivery notices on the publishing transaction, and the send-outcome
+anything of ours but the kernel and the generated ent client: the bus knows no consumer, and no rule of one: Order recording (the Workspace's order-facts lock, the `FOR SHARE` read of the source Event, the Contact copied for attribution) is `usecase/orderrecording`, which runs its transaction through `Bus.WithinScopedTx` and takes the lock with `Bus.LockIn`, and `OrderEvent` is `orders`' (the wiring registers the consumers; `suppressions` handles delivery notices on the publishing transaction, and the send-outcome
 counter of a bounce or a complaint is `jobs.RecordSendOutcome`, registered with `Bus.OnStored`; the intake counters
 of `intakemetrics` count a write through `db.AfterCommit`, once its transaction committed), and
 the database package installs no ent hook (`internal/app/entclient` builds every client). No core
@@ -345,14 +345,14 @@ where its dependencies come from and the shapes that recur under it; the Tags pa
   (`ApplyDeletion(ctx, l, d)`). What applying needs besides comes from `New`: the clock for a time it
   writes, and the bus to publish an event or queue a job in the transaction its scope is bound to.
   `Bus.PublishIn(ctx, s, ev)` and `Bus.EnqueueIn(ctx, s, args, opts)` (beside it `EnqueueNewIn`,
-  `EnqueueNowIn`, `EnqueueManyIn` and the question `UnfinishedIn`) do that with the publisher of
+  `EnqueueNowIn`, `EnqueueManyIn` and the question `UnfinishedIn`) do that in
   the bus transaction that scope (or a tx-bound `*ent.Client`, a `*ent.WorkspaceLocked` or a `*ent.DestinationLocked`) runs
   in, which the bus binds to the application's transaction (`db.Tx.Bind`), and refuse one outside
   a bus transaction, a plain `client.Tx` included (`events.ErrNotInBusTx`): they never open a
-  transaction. An
-  operation that publishes therefore takes no `events.Publisher` or `events.Enqueuer` argument, and
-  one that records an explicit Audit entry calls `Bus.RecordAuditIn(ctx, s, entry)`, which is
-  `events.RecordAudit` with that transaction's publisher.
+  transaction. A
+  transaction's callback therefore gets the scope or the client and nothing else (the openers:
+  [events and jobs](events-and-jobs.md#transactions-of-the-bus)), and an operation that records an explicit
+  Audit entry calls `Bus.RecordAuditIn(ctx, s, entry)`.
 - **A `<module>use` reader** exports one type, `Module`, built by `New`, whose methods are the
   questions another module asks of the owner's rows (`segmentsuse.Module.UsingTag` and
   `UnfitForCustomFieldType`). The module that asks holds it as a field its own constructor builds.

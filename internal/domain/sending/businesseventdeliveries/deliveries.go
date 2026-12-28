@@ -76,7 +76,7 @@ func (m *Module) RetryDelivery(ctx context.Context, s *ent.Scoped, deliveryID in
 		return nil, ErrSendLocked
 	}
 	var retried *ent.BusinessEventDelivery
-	err := m.bus.WithinWorkspaceLockEnqueueTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher, _ events.Enqueuer) error {
+	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked) error {
 		ts := l.Scope()
 		account, delivery, err := m.settleable(ctx, ts, deliveryID)
 		if err != nil {
@@ -112,7 +112,7 @@ func (m *Module) RetryDelivery(ctx context.Context, s *ent.Scoped, deliveryID in
 // DiscardEvent drops a failed delivery and its order data without applying it. A delivery that is not failed
 // is left as it is, so a repeated request changes nothing.
 func (m *Module) DiscardEvent(ctx context.Context, s *ent.Scoped, eventID int64) error {
-	return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
+	return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked) error {
 		ts := l.Scope()
 		account, event, err := m.settleable(ctx, ts, eventID)
 		if err != nil || event.ProcessingState != businesseventprocessing.Failed {
@@ -132,7 +132,7 @@ func (m *Module) AcknowledgeConflict(ctx context.Context, s *ent.Scoped, eventID
 	if err != nil {
 		return err
 	}
-	return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
+	return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked) error {
 		ts := l.Scope()
 		account, event, err := m.settleable(ctx, ts, eventID)
 		if err != nil || event.ProcessingState != businesseventprocessing.Conflict {

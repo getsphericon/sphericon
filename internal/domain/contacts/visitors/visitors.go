@@ -237,7 +237,7 @@ func (c *collection) record(ctx context.Context, evt CollectEventInput) error {
 		DedupID: events.DedupKey(events.SourceCollect, c.scoped.WorkspaceID(), evt.ClientEventID),
 	}
 	who, known := c.resolved[ev.VisitorID]
-	if err := c.module.bus.WithinCollectionTx(ctx, c.scoped, func(ts *ent.Scoped) error {
+	if err := c.module.bus.WithinScopedTx(ctx, c.scoped, func(ts *ent.Scoped) error {
 		return c.module.orders.AcceptIn(ctx, ts, ev, func(context.Context) error {
 			if !known {
 				var err error

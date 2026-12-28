@@ -251,7 +251,7 @@ func (m *Module) RecordAutomationEmailByHand(ctx context.Context, s *ent.Scoped,
 }
 
 func (m *Module) recordEmailHand(ctx context.Context, s *ent.Scoped, in HandStop) error {
-	return m.bus.WithinScopedTx(ctx, events.Ingest(s), func(ts *ent.Scoped, _ events.Publisher) error {
+	return m.bus.WithinScopedTx(ctx, events.Ingest(s), func(ts *ent.Scoped) error {
 		return m.recordEmailHandIn(ctx, ts, in)
 	})
 }

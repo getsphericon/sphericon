@@ -109,7 +109,7 @@ func (m *ControlGroups) SetControlGroup(ctx context.Context, s *ent.Scoped, in S
 			return ControlGroup{}, err
 		}
 	}
-	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
 		before, err := groupOf(ctx, ts)
 		if err != nil {
 			return err

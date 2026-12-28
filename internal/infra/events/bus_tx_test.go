@@ -12,7 +12,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/db"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
@@ -37,10 +36,10 @@ func TestWithinTxOwnsTheCommitOfAnUpdate(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	rename := func(name, email string, result error) error {
-		return env.Bus.WithinTx(ctx, func(tx *ent.Client, pub events.Publisher) error {
+		return env.Bus.WithinTx(ctx, func(tx *ent.Client) error {
 			// test writes: an update committing or rolling back with the bus transaction is the subject
 			testhelper.UnscopedOf(tx).Contact.UpdateOneID(fixtures.ContactAliceID).SetFirstName(name).ExecX(ctx)
-			require.NoError(t, pub.Publish(ctx, &contactevents.ContactCreated{WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID, Email: email}))
+			require.NoError(t, env.Bus.PublishIn(ctx, tx, &contactevents.ContactCreated{WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID, Email: email}))
 			return result
 		})
 	}
@@ -62,8 +61,8 @@ func TestWithinTxRollsBackAndRepanics(t *testing.T) {
 	ctx := t.Context()
 
 	assert.PanicsWithValue(t, "kaboom", func() {
-		err := env.Bus.WithinTx(ctx, func(_ *ent.Client, pub events.Publisher) error {
-			require.NoError(t, pub.Publish(ctx, &contactevents.ContactCreated{WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID, Email: "panicked@example.com"}))
+		err := env.Bus.WithinTx(ctx, func(tx *ent.Client) error {
+			require.NoError(t, env.Bus.PublishIn(ctx, tx, &contactevents.ContactCreated{WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID, Email: "panicked@example.com"}))
 			panic("kaboom")
 		})
 		require.NoError(t, err) // not reached: the callback panics, and WithinTx rolls back and repanics
@@ -90,7 +89,7 @@ func TestWithinTxRollsBackWhenWorkBeforeCommitFails(t *testing.T) {
 	ctx := t.Context()
 	boom := errors.New("work failed")
 
-	err := env.Bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
+	err := env.Bus.WithinTx(ctx, func(tx *ent.Client) error {
 		// test writes: the rollback of this write is the subject
 		testhelper.UnscopedOf(tx).Event.Create().SetWorkspaceID(fixtures.AcmeID).SetSubjectID("before-commit@example.com").SetAction("x").ExecX(ctx)
 		u, ok := tx.Underlying()

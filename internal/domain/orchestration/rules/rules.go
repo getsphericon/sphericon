@@ -842,7 +842,7 @@ func (m *Module) holds(ctx context.Context, s *ent.Scoped, cond conditiontree.Ru
 // either committed before the check or waits for the Firing (ADR 0098, ADR 0099).
 func (m *Module) fire(ctx context.Context, s *ent.Scoped, v *ent.RuleVersion, ev Event) (int64, error) {
 	var fired int64
-	err := m.bus.WithinScopedEnqueueTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher, _ events.Enqueuer) error {
+	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
 		live, still, err := shareFiring(ctx, ts, v, ev)
 		if err != nil || !still {
 			return err
@@ -1049,7 +1049,7 @@ type firingAction struct {
 func (m *Module) record(ctx context.Context, s *ent.Scoped, action firingAction, res ruleaction.Result, deferred river.JobArgs) ([]ruleaction.Result, error) {
 	firingID, index, actionCount := action.firingID, action.index, action.count
 	var results []ruleaction.Result
-	err := m.bus.WithinScopedEnqueueTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher, _ events.Enqueuer) error {
+	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
 		f, err := ts.RuleFiring().Query().Where(rulefiring.ID(firingID)).ForUpdate().Only(ctx)
 		if err != nil {
 			return err

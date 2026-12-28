@@ -12,8 +12,8 @@ import (
 // a module can write through it without ever naming the Workspace as an int64. The
 // scope keeps its actor, and an audited write through it joins this transaction (its
 // entry is published here) instead of opening another one (ADR 0022).
-func (b *Bus) WithinScopedTx(ctx context.Context, s *ent.Scoped, fn func(ts *ent.Scoped, pub Publisher) error) error {
-	return b.WithinScopedEnqueueTx(ctx, s, func(ts *ent.Scoped, pub Publisher, _ Enqueuer) error { return fn(ts, pub) })
+func (b *Bus) WithinScopedTx(ctx context.Context, s *ent.Scoped, fn func(ts *ent.Scoped) error) error {
+	return b.within(ctx, func(tx *ent.Client, pub *txPublisher) error { return fn(s.InTx(tx, pub)) })
 }
 
 // WithinOneEntryTx is WithinScopedTx for one action on an audited row part of whose content lives in
@@ -21,16 +21,10 @@ func (b *Bus) WithinScopedTx(ctx context.Context, s *ent.Scoped, fn func(ts *ent
 // the change fn returns of that content joins the diff of the entry of the same target, so the action
 // records one. With no such entry (the write changed no audited field) the change is the entry. A nil
 // change adds nothing.
-func (b *Bus) WithinOneEntryTx(ctx context.Context, s *ent.Scoped, fn func(ts *ent.Scoped, pub Publisher) (*ent.AuditChange, error)) error {
-	return b.WithinOneEntryEnqueueTx(ctx, s, func(ts *ent.Scoped, pub Publisher, _ Enqueuer) (*ent.AuditChange, error) { return fn(ts, pub) })
-}
-
-// WithinOneEntryEnqueueTx is WithinOneEntryTx for a caller that also queues a job in the same
-// transaction.
-func (b *Bus) WithinOneEntryEnqueueTx(ctx context.Context, s *ent.Scoped, fn func(ts *ent.Scoped, pub Publisher, q Enqueuer) (*ent.AuditChange, error)) error {
+func (b *Bus) WithinOneEntryTx(ctx context.Context, s *ent.Scoped, fn func(ts *ent.Scoped) (*ent.AuditChange, error)) error {
 	return b.within(ctx, func(tx *ent.Client, pub *txPublisher) error {
 		held := &heldAudit{}
-		content, err := fn(s.InTx(tx, held), pub, pub)
+		content, err := fn(s.InTx(tx, held))
 		if err != nil {
 			return err
 		}
@@ -71,12 +65,11 @@ func (h *heldAudit) join(actor Actor, c ent.AuditChange) {
 // domain moving to the Workspace that now proves it): fn receives to, the caller's scope
 // bound to the transaction, and from, a scope over the Workspace named by fromID acting as
 // the system, in the same transaction, so both sides commit or neither does. The
-// hand-over is the one place a transaction is scoped to a Workspace other than the caller's. pub
-// publishes in the same transaction, for either side.
-func (b *Bus) WithinHandOverTx(ctx context.Context, s *ent.Scoped, fromID int64, fn func(to, from *ent.Scoped, pub Publisher) error) error {
+// hand-over is the one place a transaction is scoped to a Workspace other than the caller's.
+func (b *Bus) WithinHandOverTx(ctx context.Context, s *ent.Scoped, fromID int64, fn func(to, from *ent.Scoped) error) error {
 	return b.within(ctx, func(tx *ent.Client, pub *txPublisher) error {
 		from := tx.Scoped(fromID).As(Actor{Kind: ActorSystem}, b).InTx(tx, pub)
-		return fn(s.InTx(tx, pub), from, pub)
+		return fn(s.InTx(tx, pub), from)
 	})
 }
 
@@ -84,7 +77,7 @@ func (b *Bus) WithinHandOverTx(ctx context.Context, s *ent.Scoped, fromID int64,
 // (ent.AuditOpener): the wrapper of an audited entity runs its mutation in a
 // transaction opened here and publishes the entry in it.
 func (b *Bus) WithinAuditTx(ctx context.Context, s *ent.Scoped, fn func(ts *ent.Scoped) error) error {
-	return b.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ Publisher) error { return fn(ts) })
+	return b.WithinScopedTx(ctx, s, fn)
 }
 
 // Act returns the scope with the actor of its writes (ADR 0022). Every construction
@@ -105,7 +98,7 @@ func Unaudited(s *ent.Scoped) *ent.Scoped { return s.As(Actor{Kind: ActorIngest}
 // PublishAudit publishes the scoped client's audit changes through the seam, in the publisher's
 // transaction (ent.AuditPublisher).
 func (p *txPublisher) PublishAudit(ctx context.Context, workspaceID int64, c ent.AuditChange) error {
-	return RecordAudit(ctx, p, &AuditEntry{
+	return p.recordAudit(ctx, &AuditEntry{
 		WorkspaceID: workspaceID,
 		Actor:       c.Actor,
 		Action:      c.Action,

@@ -67,8 +67,8 @@ func TestAnEventCarriesTheAutomationsItsChainPassedThrough(t *testing.T) {
 // publishIn publishes a ContactCreated in ctx.
 func publishIn(ctx context.Context, t *testing.T, env *testhelper.TestEnv, email string) {
 	t.Helper()
-	require.NoError(t, env.Bus.WithinTx(ctx, func(_ *ent.Client, pub events.Publisher) error {
-		return pub.Publish(ctx, &contactevents.ContactCreated{WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID, Email: email})
+	require.NoError(t, env.Bus.WithinTx(ctx, func(tx *ent.Client) error {
+		return env.Bus.PublishIn(ctx, tx, &contactevents.ContactCreated{WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID, Email: email})
 	}))
 }
 
@@ -99,8 +99,8 @@ func TestAJobKeepsTheChainItWasQueuedIn(t *testing.T) {
 	queued, err := inserter.InsertTx(events.Handling(ctx, parent), tx, chainedArgs{}, nil)
 	require.NoError(t, err)
 	w := rivertest.NewWorker(t, riverdatabasesql.New(sqlDB), cfg, river.WorkFunc(func(ctx context.Context, _ *river.Job[chainedArgs]) error {
-		return bus.WithinTx(ctx, func(_ *ent.Client, pub events.Publisher) error {
-			return pub.Publish(ctx, &contactevents.ContactCreated{WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID, Email: "job@example.com"})
+		return bus.WithinTx(ctx, func(tx *ent.Client) error {
+			return bus.PublishIn(ctx, tx, &contactevents.ContactCreated{WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID, Email: "job@example.com"})
 		})
 	}))
 
@@ -131,8 +131,8 @@ func TestAJobKeepsTheAutomationsItsChainPassedThrough(t *testing.T) {
 	var during []int64
 	w := rivertest.NewWorker(t, riverdatabasesql.New(sqlDB), cfg, river.WorkFunc(func(ctx context.Context, _ *river.Job[chainedArgs]) error {
 		during = events.AutomationsOf(ctx)
-		return bus.WithinTx(ctx, func(_ *ent.Client, pub events.Publisher) error {
-			return pub.Publish(ctx, &contactevents.ContactCreated{WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID, Email: "job@example.com"})
+		return bus.WithinTx(ctx, func(tx *ent.Client) error {
+			return bus.PublishIn(ctx, tx, &contactevents.ContactCreated{WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID, Email: "job@example.com"})
 		})
 	}))
 

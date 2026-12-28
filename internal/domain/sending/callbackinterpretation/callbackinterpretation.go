@@ -250,7 +250,7 @@ func (m *Module) recordPart(ctx context.Context, s *ent.Scoped, in InterpretInpu
 		keys = append(keys, noticeKeys...)
 	}
 	var after []func(context.Context)
-	err := m.bus.WithinDestinationLockEnqueueTx(ctx, s, keys, func(l *ent.DestinationLocked, _ events.Publisher, _ events.Enqueuer) error {
+	err := m.bus.WithinDestinationLockTx(ctx, s, keys, func(l *ent.DestinationLocked) error {
 		after = after[:0]
 		tx := base
 		tx.Scoped, tx.bus, tx.after = l.Scope(), m.bus, &after

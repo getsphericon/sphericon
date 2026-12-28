@@ -153,7 +153,7 @@ func (m *Module) addLocked(ctx context.Context, s *ent.Scoped, e Entry) (*ent.Su
 	}
 
 	var row *ent.Suppression
-	err = m.bus.WithinDestinationLockEnqueueTx(ctx, s, []int64{DestinationLockKey(s, e.Channel, e.Destination)}, func(l *ent.DestinationLocked, _ events.Publisher, _ events.Enqueuer) error {
+	err = m.bus.WithinDestinationLockTx(ctx, s, []int64{DestinationLockKey(s, e.Channel, e.Destination)}, func(l *ent.DestinationLocked) error {
 		var err error
 		row, _, err = add(ctx, m.bus, l.Scope(), e, m.now())
 		return err
@@ -299,7 +299,7 @@ func (m *Module) Remove(ctx context.Context, s *ent.Scoped, id int64) error {
 	if err != nil {
 		return err
 	}
-	return m.bus.WithinDestinationLockEnqueueTx(ctx, s, []int64{DestinationLockKey(s, row.Channel, row.Destination)}, func(l *ent.DestinationLocked, _ events.Publisher, _ events.Enqueuer) error {
+	return m.bus.WithinDestinationLockTx(ctx, s, []int64{DestinationLockKey(s, row.Channel, row.Destination)}, func(l *ent.DestinationLocked) error {
 		current, err := m.Get(ctx, l.Scope(), id)
 		if err != nil {
 			return err

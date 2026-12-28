@@ -334,7 +334,7 @@ func (m *Module) writeSender(ctx context.Context, s *ent.Scoped, plan senderWrit
 	if plan.input.IsDefault || !plan.builtIn {
 		// Choose the first Integration under the same Workspace lock that serializes new defaults
 		// with promotions and deletions (ADR 0108).
-		return m.bus.WithinWorkspaceLockEnqueueTx(ctx, s, func(wl *ent.WorkspaceLocked, _ events.Publisher, _ events.Enqueuer) error {
+		return m.bus.WithinWorkspaceLockTx(ctx, s, func(wl *ent.WorkspaceLocked) error {
 			if plan.account != nil {
 				account, err := m.connections.InsertAccount(ctx, wl, plan.account)
 				if err != nil {
@@ -347,7 +347,7 @@ func (m *Module) writeSender(ctx context.Context, s *ent.Scoped, plan senderWrit
 			})
 		})
 	}
-	return m.bus.WithinScopedEnqueueTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher, _ events.Enqueuer) error {
+	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
 		return insert(ts, func() (bool, error) { return false, nil })
 	})
 }
@@ -410,7 +410,7 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 	// reads under the lock. A deletion that holds it first leaves no row to edit.
 	var updated *ent.Integration
 	promote, _ := in.IsDefault.Get()
-	err = m.bus.WithinWorkspaceLockEnqueueTx(ctx, s, func(wl *ent.WorkspaceLocked, _ events.Publisher, _ events.Enqueuer) error {
+	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(wl *ent.WorkspaceLocked) error {
 		// Reload under the Workspace lock so key and webhook state describe the same revision.
 		var err error
 		row, err = m.editableRevision(ctx, wl.Scope(), id, in.Revision)

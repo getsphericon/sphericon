@@ -16,7 +16,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/signupswitch"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/signinreason"
 )
@@ -49,7 +48,7 @@ func TestAProviderUserOfAnInvitationIsCreatedWhateverTheSwitch(t *testing.T) {
 	invitation := env.Unscoped.Invitation.GetX(t.Context(), fixtures.InvitationAcmeColleagueID)
 
 	var created *ent.User
-	err := env.Bus.WithinTx(t.Context(), func(tx *ent.Client, _ events.Publisher) error {
+	err := env.Bus.WithinTx(t.Context(), func(tx *ent.Client) error {
 		var err error
 		// test writes: CreateProviderUserIn of an invited sign-in is the operation under test: it creates the User on a closed sign-up
 		created, err = usersOnClosedSignUp(env).CreateProviderUserIn(t.Context(), tx,

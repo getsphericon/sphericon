@@ -113,7 +113,7 @@ func TestAGuestOrderRecordedAfterTheIdentifyIsTheContacts(t *testing.T) {
 		WorkspaceID: fixtures.AcmeID, VisitorID: guest.VisitorID, EventSourceID: *guest.EventSourceID, Action: orders.ActionCompleted,
 		Properties: map[string]any{"order_id": "LATE-1", "total": 20.0, "currency": "USD"},
 	})
-	err := env.Bus.WithinScopedTx(t.Context(), env.DB.Scoped(fixtures.AcmeID), func(ts *ent.Scoped, _ events.Publisher) error {
+	err := env.Bus.WithinScopedTx(t.Context(), env.DB.Scoped(fixtures.AcmeID), func(ts *ent.Scoped) error {
 		// test writes: the bind of the guest is the step after which the orders job is asserted to record the Order
 		_, err := testhelper.Module[*visitors.Module](env).BindIn(t.Context(), ts, visitors.BindInput{Visitor: guest, ContactID: fixtures.ContactAliceID})
 		return err

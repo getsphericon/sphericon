@@ -34,7 +34,7 @@ func (m *Module) withPreferenceWorkspace(ctx context.Context, s *ent.Scoped, tar
 	if err := target.RequireWorkspace(s.WorkspaceID()); err != nil {
 		return err
 	}
-	return m.bus.WithinScopedTx(ctx, events.Ingest(s), func(sc *ent.Scoped, _ events.Publisher) error {
+	return m.bus.WithinScopedTx(ctx, events.Ingest(s), func(sc *ent.Scoped) error {
 		if err := workspaces.NewErasures().RequirePreferenceWorkspace(ctx, sc); err != nil {
 			return err
 		}

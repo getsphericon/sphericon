@@ -15,7 +15,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/login"
 	"github.com/getsphericon/sphericon/internal/domain/identity/sessions"
 	"github.com/getsphericon/sphericon/internal/infra/db"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -137,7 +136,7 @@ func (p *Module) finishAssertion(ctx context.Context, u *ent.User, purpose cerem
 	if err != nil {
 		return fmt.Errorf("%w: %w", ErrPasskeyRefused, err)
 	}
-	return p.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
+	return p.bus.WithinTx(ctx, func(tx *ent.Client) error {
 		rows, err := tx.Passkey.Query().Where(passkey.UserID(u.ID)).Order(passkey.ByID()).All(ctx)
 		if err != nil {
 			return err

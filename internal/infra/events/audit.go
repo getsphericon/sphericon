@@ -199,7 +199,7 @@ const (
 	ActionWebhookEndpointTest = "webhook_endpoint.test"
 )
 
-// ExplicitAuditActions lists every action emitted by an explicit RecordAudit call.
+// ExplicitAuditActions lists every action emitted by an explicit RecordAuditIn call.
 var ExplicitAuditActions = []string{
 	ActionAdAudienceEnable,
 	ActionAdAudienceTakeVersion,
@@ -358,17 +358,16 @@ func (e *AuditEntry) Workspace() int64 { return e.WorkspaceID }
 // WebhookOptIn marks the entry as an event an endpoint receives only when its filter names it.
 func (*AuditEntry) WebhookOptIn() {}
 
-// RecordAudit publishes an Audit entry through pub, inside the caller's transaction
-// (the seam, ADR 0022). A missing or ingest actor is skipped: ingest traffic never
-// reaches the log. The request id, address and user agent come from ctx.
-func RecordAudit(ctx context.Context, pub Publisher, entry *AuditEntry) error {
+// recordAudit is RecordAuditIn on the publisher's transaction, which the scoped client's audited
+// writes reach too (PublishAudit).
+func (p *txPublisher) recordAudit(ctx context.Context, entry *AuditEntry) error {
 	if entry.Actor.Kind == "" || entry.Actor.Kind == ActorIngest {
 		return nil
 	}
 	entry.RequestID, _ = logging.RequestIDFromContext(ctx)
 	entry.IP = clientip.FromContext(ctx)
 	entry.UserAgent = clientip.UserAgentFromContext(ctx)
-	return pub.Publish(ctx, entry)
+	return p.Publish(ctx, entry)
 }
 
 // AuditFilter narrows the Audit log. Every field is optional and they combine with AND;

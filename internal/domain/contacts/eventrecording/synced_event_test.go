@@ -51,7 +51,7 @@ func recordSynced(t *testing.T, env *testhelper.TestEnv, item eventrecording.Syn
 	t.Helper()
 	// test writes: the preparation reads domains only.
 	record := newModule(env).PrepareSyncedEvents(t.Context(), []eventrecording.SyncedEvent{item})
-	err = env.Bus.WithinCollectionTx(t.Context(), env.DB.Scoped(fixtures.AcmeID), func(ts *ent.Scoped) error {
+	err = env.Bus.WithinScopedTx(t.Context(), env.DB.Scoped(fixtures.AcmeID), func(ts *ent.Scoped) error {
 		// test writes: the Event whose recording every caller checks.
 		recorded, err = record(t.Context(), ts, item)
 		return err
@@ -174,7 +174,7 @@ func TestASyncedEventOfAPersonCreatedMeanwhileIsTheirs(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.Committed())
 	acme := env.DB.Scoped(fixtures.AcmeID)
 	var winner int64
-	release := env.HoldOpen(t, acme, func(ts *ent.Scoped, _ events.Publisher) error {
+	release := env.HoldOpen(t, acme, func(ts *ent.Scoped) error {
 		// test writes: the other request's Contact in flight is the hold the Event meets
 		c, err := ts.Contact().Create().SetSubjectID("new-1").SetSource(contactsource.DataSource).Save(t.Context())
 		if err == nil {
@@ -228,7 +228,7 @@ func TestAnOrderNamesItsBuyerByAPhone(t *testing.T) {
 			order := &v1.Order{ExternalId: "order-1", OccurredAt: at, UpdatedAt: at, Currency: "USD", Total: "9.00"}
 			var taken bool
 
-			err := env.Bus.WithinCollectionTx(t.Context(), env.DB.Scoped(fixtures.AcmeID), func(ts *ent.Scoped) (err error) {
+			err := env.Bus.WithinScopedTx(t.Context(), env.DB.Scoped(fixtures.AcmeID), func(ts *ent.Scoped) (err error) {
 				taken, err = newModule(env).RecordProviderOrderIn(t.Context(), ts, eventrecording.ProviderOrder{
 					Origin: orderorigin.Origin{System: "shop", Store: "store-1"}, Order: order, Historical: tc.historical,
 					Delivery: eventrecording.BusinessEvent{ReceivedAt: testNow, Operation: &v1.EventSourceResult{

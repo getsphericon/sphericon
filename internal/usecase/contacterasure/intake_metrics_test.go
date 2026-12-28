@@ -9,7 +9,6 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/testhelper/metricstest"
@@ -69,7 +68,7 @@ func TestTheErasureOfAnInternalContactIsCountedUnderTheInstanceOrigin(t *testing
 	require.NoError(t, err)
 	metricstest.StartMetrics(t)
 
-	err = env.Bus.WithinTx(t.Context(), func(tx *ent.Client, _ events.Publisher) error {
+	err = env.Bus.WithinTx(t.Context(), func(tx *ent.Client) error {
 		return testhelper.Module[*contacterasure.UseCase](env).EraseInternalIn(t.Context(), tx, fixtures.OwnerJohnID)
 	})
 

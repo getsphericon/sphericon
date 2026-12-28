@@ -60,7 +60,7 @@ func (u *Link) record(ctx context.Context, s *ent.Scoped, target linktarget.Unsu
 	at := u.now()
 	// The Workspace comes from the sealed unsubscribe token (no membership or api
 	// token here), so this is a scope source outside the site/external/job list.
-	return u.bus.WithinScopedTx(ctx, events.Ingest(s), func(sc *ent.Scoped, _ events.Publisher) error {
+	return u.bus.WithinScopedTx(ctx, events.Ingest(s), func(sc *ent.Scoped) error {
 		erased, err := workspaces.NewErasures().Erased(ctx, sc)
 		if err != nil || erased {
 			return err

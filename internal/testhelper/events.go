@@ -170,17 +170,6 @@ func (env *TestEnv) EvaluatedEvents(t *testing.T, kind string) []*ent.Event {
 	return out
 }
 
-// Publisher is a Publisher onto this test's bus, for a test that publishes an event without a
-// transaction of its own: each event is published in a bus transaction of its own, which rides the
-// test's.
-func (env *TestEnv) Publisher() events.Publisher { return busPublisher{bus: env.Bus} }
-
-type busPublisher struct{ bus *events.Bus }
-
-func (p busPublisher) Publish(ctx context.Context, ev events.DomainEvent) error {
-	return p.bus.WithinTx(ctx, func(_ *ent.Client, pub events.Publisher) error { return pub.Publish(ctx, ev) })
-}
-
 // recordedArgs is the job of the harness's own consumer of the domain events (recorder): every live
 // event a test publishes is handed to it, whether or not a consumer of the application wants it,
 // so QueuedEnvelopes sees an event no consumer reacts to yet. Working it does nothing.

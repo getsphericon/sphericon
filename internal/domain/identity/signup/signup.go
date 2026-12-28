@@ -302,7 +302,7 @@ func (m *Registration) signUpUser(ctx context.Context, n users.NewUser) (*ent.Us
 // the transaction that creates it (ADR 0237): a sign-up closed since the first question refuses it.
 func (m *Registration) createUnverified(ctx context.Context, n users.NewUser) (*ent.User, error) {
 	var created *ent.User
-	err := m.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
+	err := m.bus.WithinTx(ctx, func(tx *ent.Client) error {
 		if err := m.requireOpenOrLink(ctx, tx, n); err != nil {
 			return err
 		}

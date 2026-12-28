@@ -9,7 +9,6 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
@@ -60,7 +59,7 @@ func (m *Module) AuthorizePreparedSMS(ctx context.Context, s *ent.Scoped, p *Pre
 
 func (m *Module) authorizePrepared(ctx context.Context, s *ent.Scoped, p *PreparedAccount, setupOf func(context.Context, providers.ID) (providercatalog.Setup, error)) (SMSAccount, error) {
 	if p.identity != "" {
-		err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+		err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
 			return m.refuseClaimed(ctx, ts, p.setup, p.authorization, 0)
 		})
 		if err != nil {

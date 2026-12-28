@@ -100,7 +100,7 @@ func TestEvaluateTriggerEnrollsOnlyMatchingActiveAutomations(t *testing.T) {
 	// The greeting's trigger is shared by an active and an inactive automation; Bob is in neither.
 	trigger := triggerOf(t, env, fixtures.AutomationJobsGreetingID)
 	// test writes: the trigger Event enrolling Bob, in the active Automation only, is the operation under test.
-	require.NoError(t, env.Publisher().Publish(ctx, &events.CollectedEvent{
+	require.NoError(t, env.Bus.Publish(ctx, &events.CollectedEvent{
 		WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactBobID, Action: trigger, OccurredAt: time.Now(),
 	}))
 	// test writes: execute the Trigger evaluations that decide which Automation enrolls Bob.

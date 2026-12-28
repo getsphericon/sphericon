@@ -18,7 +18,7 @@ import (
 func storedOrder(t *testing.T, env *testhelper.TestEnv, action, status string) rules.Event {
 	t.Helper()
 	// test writes: a Trigger filter runs on the stored Event, which every caller hands to Evaluate
-	require.NoError(t, env.Publisher().Publish(t.Context(), &events.CollectedEvent{
+	require.NoError(t, env.Bus.Publish(t.Context(), &events.CollectedEvent{
 		WorkspaceID: fixtures.OrScenariosID, ContactID: fixtures.ContactOrScenariosBeaID, Action: action,
 		Properties: map[string]any{"status": status}, OccurredAt: time.Now(),
 	}))

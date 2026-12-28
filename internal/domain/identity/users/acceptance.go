@@ -127,7 +127,7 @@ func (a *InvitedAccounts) AcceptInvitation(ctx context.Context, inv *ent.Invitat
 		return err
 	}
 	account := newAccount{name: in.Name, password: in.Password, consents: consents, refused: refused}
-	err = a.users.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
+	err = a.users.bus.WithinTx(ctx, func(tx *ent.Client) error {
 		return a.acceptInvitationIn(ctx, tx, inv, account, in.SessionEmail)
 	})
 	if errors.Is(err, ErrAlreadyVerified) {

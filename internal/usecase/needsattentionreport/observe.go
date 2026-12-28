@@ -10,14 +10,13 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/insights/attentionobservation"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/orchestrationevents"
 )
 
 // Observe compares the current report with the prior observation under the same lock that
 // protects subscription changes. An already queued job may find the last subscriber gone.
 func (m *UseCase) Observe(ctx context.Context, s *ent.Scoped) error {
-	return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
+	return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked) error {
 		subscribed, err := m.endpoints.SubscribesToAttention(ctx, l.Scope())
 		if err != nil {
 			return err

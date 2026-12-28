@@ -18,7 +18,7 @@ func (b *Bus) EraseWorkspaceJournalBatch(ctx context.Context, s *ent.Scoped, lim
 		return 0, errors.New("events: journal erase batch must be positive")
 	}
 	removed := 0
-	err := b.WithinTx(ctx, func(client *ent.Client, _ Publisher) error {
+	err := b.WithinTx(ctx, func(client *ent.Client) error {
 		ws := eventjournalentry.WorkspaceID(s.WorkspaceID())
 		var err error
 		removed, err = client.EventJournalEntry.Delete().Where(ws, db.BatchBy(limit, eventjournalentry.FieldID, ws)).Exec(ctx)

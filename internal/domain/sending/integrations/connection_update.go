@@ -5,7 +5,6 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 )
 
 // UpdateConnection edits a Connection. A new authorization, which the Provider accepted before the
@@ -21,7 +20,7 @@ func (m *Module) UpdateConnection(ctx context.Context, s *ent.Scoped, id int64, 
 	if err != nil {
 		return connections.Account{}, err
 	}
-	err = m.bus.WithinScopedEnqueueTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher, _ events.Enqueuer) error {
+	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
 		row, err := m.connections.ApplyUpdate(ctx, ts, prepared)
 		if err != nil || !prepared.ReplacesAuthorization() {
 			return err

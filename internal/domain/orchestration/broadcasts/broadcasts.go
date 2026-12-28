@@ -551,7 +551,7 @@ type sendClaim struct {
 // the removal, and the one that waits reads what the other committed.
 func (c sendClaim) commit(ctx context.Context, s *ent.Scoped, at *time.Time, check func(context.Context, *ent.Scoped, *ent.Broadcast) error) (*ent.Broadcast, error) {
 	var claimed *ent.Broadcast
-	err := c.module.bus.WithinWorkspaceLockEnqueueTx(ctx, s, func(wl *ent.WorkspaceLocked, _ events.Publisher, _ events.Enqueuer) error {
+	err := c.module.bus.WithinWorkspaceLockTx(ctx, s, func(wl *ent.WorkspaceLocked) error {
 		if err := c.arm(ctx, wl); err != nil {
 			return err
 		}
@@ -767,7 +767,7 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, f CreateInput) (*ent
 		return nil, err
 	}
 	var created *ent.Broadcast
-	err = m.bus.WithinOneEntryTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) (*ent.AuditChange, error) {
+	err = m.bus.WithinOneEntryTx(ctx, s, func(ts *ent.Scoped) (*ent.AuditChange, error) {
 		q := ts.Broadcast().Create().
 			SetChannel(channel).
 			SetName(name).
@@ -1075,7 +1075,7 @@ func (m *Module) update(ctx context.Context, s *ent.Scoped, cur *ent.Broadcast, 
 // writeDraft writes the patch of the draft id: its row and its Variant's, in one transaction. The
 // row is locked first, so two edits of one revision cannot both write the content.
 func (m *Module) writeDraft(ctx context.Context, s *ent.Scoped, id int64, f UpdateInput) error {
-	return m.bus.WithinOneEntryTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) (*ent.AuditChange, error) {
+	return m.bus.WithinOneEntryTx(ctx, s, func(ts *ent.Scoped) (*ent.AuditChange, error) {
 		cur, err := withVariants(ts, ts.Broadcast().QueryWithArchived().Where(broadcast.ID(id))).ForUpdate().Only(ctx)
 		if err != nil {
 			return nil, db.NotFoundAs(err, ErrNotFound)
@@ -1169,7 +1169,7 @@ var archivable = []sendstate.State{sendstate.Draft, sendstate.Sent, sendstate.Fa
 // that race cannot leave an archived Broadcast scheduled.
 func (m *Module) Archive(ctx context.Context, s *ent.Scoped, id int64) (*ent.Broadcast, error) {
 	var archived *ent.Broadcast
-	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(wl *ent.WorkspaceLocked, _ events.Publisher) error {
+	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(wl *ent.WorkspaceLocked) error {
 		err := wl.Broadcast().Archive(ctx, id, m.now(), broadcast.SendStateIn(archivable...))
 		if err != nil && !ent.IsNotFound(err) {
 			return err

@@ -200,7 +200,7 @@ func TestConcurrentDeliveryReportsCanTogetherTriggerTheContentHold(t *testing.T)
 		reportStatus(t, env, text(i), contentRefused)
 	}
 
-	release := env.HoldOpen(t, env.DB.Scoped(fixtures.SmsContentHoldID), func(ts *ent.Scoped, _ events.Publisher) error {
+	release := env.HoldOpen(t, env.DB.Scoped(fixtures.SmsContentHoldID), func(ts *ent.Scoped) error {
 		_, err := ts.Broadcast().Query().Where(broadcast.ID(id)).ForUpdate().OnlyID(ctx)
 		return err
 	})

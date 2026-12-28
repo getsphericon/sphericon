@@ -32,7 +32,7 @@ func (m *Module) recordConnectionSetupIssue(ctx context.Context, s *ent.Scoped, 
 	if issue == "" {
 		issue = IssueTemporarilyUnavailable
 	}
-	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
 		return m.recordConnectionActivity(ctx, ts, id, events.ActionConnectionSetupFailed,
 			map[string]any{diffOperation: events.Became(operation), diffIssue: events.Became(issue)})
 	})

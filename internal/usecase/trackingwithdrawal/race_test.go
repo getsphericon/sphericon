@@ -70,7 +70,7 @@ func writers(t *testing.T, env *testhelper.TestEnv) map[string]testhelper.Writer
 			})
 		}},
 		"credit": {Name: "credit", Run: func() error {
-			return env.Bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+			return env.Bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
 				// test writes: the order record is the write under test: it must race the withdrawal
 				return ordersModule.Record(ctx, ts, placed)
 			})
@@ -150,7 +150,7 @@ func TestWorkThatMeetsAWithdrawalInFlightWaitsAndRecordsNothing(t *testing.T) {
 	w := writers(t, env)
 	// The click Event held by a transaction of its own: the withdrawal takes the message's row,
 	// then waits on the Event it deletes.
-	release := env.HoldOpen(t, env.DB.Scoped(fixtures.EmporiumID), func(ts *ent.Scoped, _ events.Publisher) error {
+	release := env.HoldOpen(t, env.DB.Scoped(fixtures.EmporiumID), func(ts *ent.Scoped) error {
 		_, err := ts.Event().Query().Where(event.ID(fixtures.EventClickerBroadcastClickID)).ForUpdate().Only(t.Context())
 		return err
 	})
@@ -168,7 +168,7 @@ func TestAWithdrawalThatMeetsWorkInFlightWaitsAndDeletesWhatItRecorded(t *testin
 	// The clicker's row and the message's held by a transaction of its own: the open and the credits
 	// take the message's row and then wait on the Contact their rows name; the projection
 	// waits on the message's row.
-	release := env.HoldOpen(t, env.DB.Scoped(fixtures.EmporiumID), func(ts *ent.Scoped, _ events.Publisher) error {
+	release := env.HoldOpen(t, env.DB.Scoped(fixtures.EmporiumID), func(ts *ent.Scoped) error {
 		ctx := t.Context()
 		if _, err := ts.Contact().Query().Where(contact.ID(clicker)).ForUpdate().Only(ctx); err != nil {
 			return err

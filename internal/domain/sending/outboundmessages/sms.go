@@ -279,7 +279,7 @@ func (e smsContentRefusalError) Error() string {
 
 func (m *Module) recordContentRefusal(ctx context.Context, s *ent.Scoped, msg *ent.OutboundMessage, refusal smsContentRefusalError) (Result, error) {
 	failure := refusal.Error()
-	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
 		if err := moveOrStale(ctx, ts, msg, deliverystate.Failed, func(u *ent.OutboundMessageScopedUpdate) {
 			u.SetFailure(failure)
 		}); err != nil {

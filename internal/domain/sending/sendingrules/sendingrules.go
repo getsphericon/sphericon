@@ -107,7 +107,7 @@ func (m *Module) Replace(ctx context.Context, s *ent.Scoped, in ReplaceInput) (R
 	// A Channel with a default that the request leaves out gets the row that lifts it, so what is
 	// left out stays unlimited as it was before the defaults.
 	caps, windows = frequencycap.WithoutFallback(caps), sendingwindow.WithoutFallback(windows)
-	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
 		before, err := m.read(ctx, ts)
 		if err != nil {
 			return err

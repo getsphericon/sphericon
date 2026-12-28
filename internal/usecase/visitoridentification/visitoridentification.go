@@ -153,7 +153,7 @@ func (u *UseCase) identify(ctx context.Context, s *ent.Scoped, input Input) erro
 		return err
 	}
 
-	return u.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+	return u.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
 		// The token's keys are the customer's server vouching for them (ADR 0265).
 		res, err := u.contacts.UpsertIn(ctx, ts, contactsource.Tracker, contacts.UpsertInput{
 			SubjectID:       input.SubjectID,
@@ -214,7 +214,7 @@ func (u *LinkIdentity) BindLinkIdentity(ctx context.Context, s *ent.Scoped, in L
 	if !ok || id.WorkspaceID != s.WorkspaceID() {
 		return nil
 	}
-	return u.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+	return u.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
 		// Turning the switch off ends the tokens already sent too.
 		ws, err := ts.Workspace(ctx)
 		if err != nil || !ws.LinkIdentityEnabled {

@@ -12,7 +12,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/resultrecount"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/matchercheck"
 	"github.com/getsphericon/sphericon/internal/infra/db"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds/workspaceresultsbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -186,7 +185,7 @@ func (m *Module) Delete(ctx context.Context, s *ent.Scoped, id int64) error {
 // check takes too, so a Tag or Custom field is not removed while a matcher comes to name it. A job
 // the change queues is queued with it.
 func (m *Module) write(ctx context.Context, s *ent.Scoped, change func(*ent.WorkspaceLocked) error) error {
-	return m.bus.WithinWorkspaceLockEnqueueTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher, _ events.Enqueuer) error {
+	return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked) error {
 		return change(l)
 	})
 }

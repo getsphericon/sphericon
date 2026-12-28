@@ -14,13 +14,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/trackingintake"
 )
 
-// Publisher publishes a typed domain event. The implementation handed to Bus.WithinTx writes in
-// the same transaction as the state change: the Event's row and its consumers' jobs, so the event
-// is published iff the state commits.
-type Publisher interface {
-	Publish(_ context.Context, ev DomainEvent) error
-}
-
 // Bus is the producer-side entry point. It opens a transaction of the application's client per
 // WithinTx call that carries the ent writes, the Event rows and the event jobs.
 type Bus struct {
@@ -64,27 +57,27 @@ func (b *Bus) OnStored(fs ...func(context.Context, DomainEvent)) {
 }
 
 // WithinTx runs fn inside a single SQL transaction. The *ent.Client handed to fn is bound to
-// that transaction, and so is the Publisher: what an event published via pub writes, its Event
-// row and its consumers' jobs, joins the transaction. The tx commits iff fn returns nil, so state
+// that transaction: what fn publishes and queues with it (PublishIn, EnqueueIn), an Event's row
+// and its consumers' jobs, joins the transaction. The tx commits iff fn returns nil, so state
 // and events commit (or roll back) together. Right before it commits, the transaction runs the
 // work its writes registered with db.Tx.BeforeCommit, and a failure of it rolls it back.
 //
 // In tests this rides go-txdb's savepoint nesting, so the commit here is a
 // RELEASE SAVEPOINT contained by the per-test rollback.
-func (b *Bus) WithinTx(ctx context.Context, fn func(tx *ent.Client, pub Publisher) error) error {
-	return b.within(ctx, func(tx *ent.Client, pub *txPublisher) error { return fn(tx, pub) })
+func (b *Bus) WithinTx(ctx context.Context, fn func(tx *ent.Client) error) error {
+	return b.within(ctx, func(tx *ent.Client, _ *txPublisher) error { return fn(tx) })
 }
 
 // Publish publishes ev in a transaction of its own, for a request that changes no state of its
 // own and only asks for something to happen: a password reset, a verification link sent again.
-// A change of state publishes its event in the transaction of the change instead (WithinTx and
-// its scoped variants), so the event exists iff the change commits.
+// A change of state publishes its event in the transaction of the change instead (PublishIn),
+// so the event exists iff the change commits.
 func (b *Bus) Publish(ctx context.Context, ev DomainEvent) error {
-	return b.WithinTx(ctx, func(_ *ent.Client, pub Publisher) error { return pub.Publish(ctx, ev) })
+	return b.WithinTx(ctx, func(tx *ent.Client) error { return b.PublishIn(ctx, tx, ev) })
 }
 
-// within is WithinTx over the concrete transaction publisher, which also implements
-// WorkspacePurger (see WithinWorkspacePurgeTx).
+// within opens the transaction every Within… method runs in and binds its txPublisher to it,
+// which PublishIn and the ways of queuing find through the client they are given.
 func (b *Bus) within(ctx context.Context, fn func(tx *ent.Client, pub *txPublisher) error) (err error) {
 	tx, err := b.client.Tx(ctx)
 	if err != nil {
@@ -122,6 +115,8 @@ type txPublisher struct {
 	// client is the ent client bound to tx, which the Event rows are written with.
 	client *ent.Client
 	failed error
+	// purging says the transaction is the purge of a Workspace (WithinWorkspacePurgeTx).
+	purging bool
 	// committed runs once the transaction has committed, in order (afterCommit).
 	committed []func()
 }

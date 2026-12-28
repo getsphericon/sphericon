@@ -13,7 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/postgres"
 )
 
-// ErrNotInBusTx is returned by PublishIn, RecordAuditIn and the ways of queuing (EnqueueIn) for a client that is not bound to a
+// ErrNotInBusTx is returned by PublishIn, RecordAuditIn, the ways of queuing (EnqueueIn) and the other methods that take a client for a client that is not bound to a
 // transaction the bus opened: one on the pool, in ent's own Tx, or in another bus's transaction.
 // The bus never opens a transaction for it.
 var ErrNotInBusTx = errors.New("events: the client is not bound to a transaction of this bus")
@@ -24,10 +24,11 @@ type InTx interface {
 	Underlying() (dialect.Tx, bool)
 }
 
-// PublishIn publishes ev in the transaction in is bound to, through that transaction's own
-// publisher (the one its Within… method hands out), so the event exists iff the transaction
-// commits. It is how a domain type that took the bus in its constructor publishes in the
-// transaction of the scope its operation is given (ADR 0167).
+// PublishIn publishes ev in the transaction in is bound to, so the event exists iff the
+// transaction commits: the Event's row and its consumers' jobs are written there. It is how a
+// domain type that took the bus in its constructor publishes in the transaction of the scope its
+// operation is given (ADR 0167). Any publication error keeps the transaction from committing,
+// even if the caller ignores it.
 func (b *Bus) PublishIn(ctx context.Context, in InTx, ev DomainEvent) error {
 	pub, err := b.publisherOf(in)
 	if err != nil {
@@ -47,18 +48,21 @@ func (b *Bus) LockIn(ctx context.Context, in InTx, key int64) error {
 	return postgres.LockTx(ctx, pub.client, key)
 }
 
-// RecordAuditIn records the explicit Audit entry in the transaction in is bound to: RecordAudit
-// through that transaction's own publisher (PublishIn). It is how a domain type that took the bus
+// RecordAuditIn records the explicit Audit entry in the transaction in is bound to (ADR 0022). A
+// missing or ingest actor is skipped: ingest traffic never reaches the log. The request id,
+// address and user agent come from ctx. It is how a domain type that took the bus
 // in its constructor records an entry in the transaction of the scope its operation is given.
 func (b *Bus) RecordAuditIn(ctx context.Context, in InTx, entry *AuditEntry) error {
 	pub, err := b.publisherOf(in)
 	if err != nil {
 		return err
 	}
-	return RecordAudit(ctx, pub, entry)
+	return pub.recordAudit(ctx, entry)
 }
 
-// EnqueueIn queues a job in the transaction in is bound to (PublishIn, Enqueuer.Enqueue).
+// EnqueueIn queues a job in the transaction in is bound to, so a state change and the job it needs
+// commit or roll back together: no claim is left behind by a job that was never queued, and no job
+// runs for a claim that was never written.
 func (b *Bus) EnqueueIn(ctx context.Context, in InTx, args river.JobArgs, opts *river.InsertOpts) error {
 	pub, err := b.publisherOf(in)
 	if err != nil {
@@ -68,7 +72,7 @@ func (b *Bus) EnqueueIn(ctx context.Context, in InTx, args river.JobArgs, opts *
 }
 
 // EnqueueNewIn is EnqueueIn for a job unique by its options: false when a job they match stands
-// already (Enqueuer.EnqueueNew).
+// already, which is left as it is and none inserted.
 func (b *Bus) EnqueueNewIn(ctx context.Context, in InTx, args river.JobArgs, opts *river.InsertOpts) (bool, error) {
 	pub, err := b.publisherOf(in)
 	if err != nil {
@@ -77,8 +81,8 @@ func (b *Bus) EnqueueNewIn(ctx context.Context, in InTx, args river.JobArgs, opt
 	return pub.EnqueueNew(ctx, args, opts)
 }
 
-// EnqueueNowIn is EnqueueIn for a job unique by its options that must not wait
-// (Enqueuer.EnqueueNow).
+// EnqueueNowIn is EnqueueIn for a job unique by its options that must not wait: a job they match
+// that was put off runs at once. A running one is left as it is.
 func (b *Bus) EnqueueNowIn(ctx context.Context, in InTx, args river.JobArgs, opts *river.InsertOpts) error {
 	pub, err := b.publisherOf(in)
 	if err != nil {
@@ -87,7 +91,7 @@ func (b *Bus) EnqueueNowIn(ctx context.Context, in InTx, args river.JobArgs, opt
 	return pub.EnqueueNow(ctx, args, opts)
 }
 
-// EnqueueManyIn is EnqueueIn of several jobs in one statement (Enqueuer.EnqueueMany).
+// EnqueueManyIn is EnqueueIn of several jobs in one statement, each with the options of its kind.
 func (b *Bus) EnqueueManyIn(ctx context.Context, in InTx, args []river.JobArgs) error {
 	pub, err := b.publisherOf(in)
 	if err != nil {
@@ -96,8 +100,8 @@ func (b *Bus) EnqueueManyIn(ctx context.Context, in InTx, args []river.JobArgs) 
 	return pub.EnqueueMany(ctx, args)
 }
 
-// UnfinishedIn reports whether a job of the kind whose args hold match is unfinished, as the
-// transaction in is bound to sees it (Enqueuer.Unfinished).
+// UnfinishedIn reports whether a job of the kind whose args hold match waits, runs or is to be
+// tried again, as the transaction in is bound to sees it.
 func (b *Bus) UnfinishedIn(ctx context.Context, in InTx, kind string, match map[string]any) (bool, error) {
 	pub, err := b.publisherOf(in)
 	if err != nil {

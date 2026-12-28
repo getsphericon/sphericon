@@ -47,7 +47,7 @@ func New(bus *events.Bus, check *removalcheck.Module, people *contacts.Module) *
 // and one saved after is checked against the new type. A rename takes the same path.
 func (u *UseCase) Update(ctx context.Context, s *ent.Scoped, id int64, in contacts.CustomFieldUpdateInput) (*ent.CustomField, error) {
 	var updated *ent.CustomField
-	err := u.bus.WithinWorkspaceLockTx(ctx, s, func(wl *ent.WorkspaceLocked, _ events.Publisher) error {
+	err := u.bus.WithinWorkspaceLockTx(ctx, s, func(wl *ent.WorkspaceLocked) error {
 		edit, err := u.edits.CustomFieldUpdateIn(ctx, wl, id, in)
 		if err != nil {
 			return err

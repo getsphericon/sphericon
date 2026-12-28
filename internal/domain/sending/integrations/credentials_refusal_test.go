@@ -13,7 +13,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 )
@@ -127,7 +126,7 @@ func TestARefusalBehindASaveOfNewCredentialsHoldsNothing(t *testing.T) {
 	id := int64(fixtures.IntegrationAcmeDefaultID)
 	sentWith := reload(t, s, id)
 	account := accountOf(t, s, id)
-	release := env.HoldOpen(t, s, func(ts *ent.Scoped, _ events.Publisher) error {
+	release := env.HoldOpen(t, s, func(ts *ent.Scoped) error {
 		// test writes: the provider state that a save of new credentials writes in its transaction is the concurrent writer the refusal is recorded against
 		return ts.ConnectionProviderState().Update().Where(connectionproviderstate.ConnectionID(account)).
 			ClearProviderEnforcement().SetProviderSandbox(false).Exec(t.Context())

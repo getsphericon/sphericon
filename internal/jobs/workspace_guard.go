@@ -14,7 +14,7 @@ import (
 )
 
 // A job of a Workspace names it at jobkind.WorkspaceArg, where the erase of the Workspace finds and
-// deletes it (events.WorkspacePurger). Two guards keep that true at the ends a purge cannot reach:
+// deletes it (events.Bus.PurgeWorkspaceJobsIn). Two guards keep that true at the ends a purge cannot reach:
 // a job is never queued without its Workspace, and a job of an erased Workspace never runs.
 
 // ErrNoWorkspace refuses to queue a job of a Workspace (jobkind.OfWorkspace) whose Workspace is 0:

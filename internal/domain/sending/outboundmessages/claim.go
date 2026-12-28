@@ -16,7 +16,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/sendpolicy"
 	"github.com/getsphericon/sphericon/internal/infra/db"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
@@ -468,7 +467,7 @@ func (call *send) handOver(ctx context.Context, s *ent.Scoped, msg *ent.Outbound
 	var stopped *Result
 	var spent providerlimit.Spent
 	var rerouted bool
-	err := call.m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+	err := call.m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
 		if call.req.BeforePendingOutcome != nil {
 			var err error
 			stopped, err = call.req.BeforePendingOutcome(ctx, ts)
@@ -627,7 +626,7 @@ func (call *claimAttempt) takeOver(ctx context.Context, s *ent.Scoped, existing 
 		// The sender is held, and compared with the Topic the attempt was checked under, in the
 		// transaction of the takeover as in a new claim's (ErrSourceMoved): a Topic given to the
 		// Automation since the attempt read it must not be sent under the source it read.
-		err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+		err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
 			if err := req.HoldSource(ctx, ts); err != nil {
 				return err
 			}
@@ -707,7 +706,7 @@ func (m *Module) releaseAfterProviderRefusal(ctx context.Context, s *ent.Scoped,
 		m.release(ctx, s, msg)
 		return nil
 	}
-	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
 		if _, err := req.BeforePendingOutcome(ctx, ts); err != nil {
 			return err
 		}

@@ -198,7 +198,7 @@ func TestTwoEventsOfOneNewPersonAtOnceShareTheContact(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.Committed())
 	acme := env.DB.Scoped(fixtures.AcmeID)
 	var winner int64
-	release := env.HoldOpen(t, acme, func(ts *ent.Scoped, _ events.Publisher) error {
+	release := env.HoldOpen(t, acme, func(ts *ent.Scoped) error {
 		// test writes: the first request's Contact in flight is the hold the second meets at
 		c, err := ts.Contact().Create().SetSubjectID("new-1").SetSource(contactsource.DataSource).Save(t.Context())
 		if err == nil {

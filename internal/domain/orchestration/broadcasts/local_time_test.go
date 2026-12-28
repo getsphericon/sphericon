@@ -15,7 +15,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/jobrun"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
@@ -109,7 +108,7 @@ func TestAZoneChangedAfterTheFreezeMovesNothing(t *testing.T) {
 	first, err := d.run(fixtures.BroadcastBcZonedLocalID)
 	require.NoError(t, err)
 	before := d.dueOf(first)[fixtures.ContactBcZonedBerlinID]
-	require.NoError(t, d.env.Bus.WithinScopedTx(t.Context(), d.s, func(ts *ent.Scoped, _ events.Publisher) error {
+	require.NoError(t, d.env.Bus.WithinScopedTx(t.Context(), d.s, func(ts *ent.Scoped) error {
 		// test writes: the change of zone between the freeze and the replan is what the replan is asked about, and no fixture holds a Recipient frozen by a plan that ran here
 		return ts.Contact().UpdateOneID(fixtures.ContactBcZonedBerlinID).SetTimeZone("Asia/Tokyo").Exec(t.Context())
 	}))
@@ -127,7 +126,7 @@ func TestAZoneChangedAfterTheFreezeMovesNothing(t *testing.T) {
 func TestAContactAddedBeforeTheStartIsARecipient(t *testing.T) {
 	d := newDeliveryOf(t, func() time.Time { return utc(2026, time.November, 20, 20, 0) }, fixtures.BcZonedID, fixtures.BroadcastBcZonedLocalID)
 	var late *ent.Contact
-	require.NoError(t, d.env.Bus.WithinScopedTx(t.Context(), d.s, func(ts *ent.Scoped, _ events.Publisher) (err error) {
+	require.NoError(t, d.env.Bus.WithinScopedTx(t.Context(), d.s, func(ts *ent.Scoped) (err error) {
 		// test writes: the Contact that joins the Segment after Schedule is the operation under test: the plan resolves its audience at the start, no fixture can hold a Contact that did not exist at Schedule
 		late, err = ts.Contact().Create().SetSource(contactsource.Manual).SetEmail("late@bczoned.example.com").SetTimeZone("Australia/Adelaide").Save(t.Context())
 		return err
@@ -280,7 +279,7 @@ func TestReplanningKeepsTheFrozenAudience(t *testing.T) {
 	first, err := d.del.Plan(t.Context(), d.s, d.broadcastID)
 	require.NoError(t, err)
 	require.NotEmpty(t, first)
-	require.NoError(t, d.env.Bus.WithinScopedTx(t.Context(), d.s, func(ts *ent.Scoped, _ events.Publisher) error {
+	require.NoError(t, d.env.Bus.WithinScopedTx(t.Context(), d.s, func(ts *ent.Scoped) error {
 		// test writes: the Contact joins after the first plan has frozen its audience and before the retry
 		return ts.Contact().Create().SetSource(contactsource.Manual).SetEmail("later@bczoned.example.com").SetTimeZone("Australia/Adelaide").Exec(t.Context())
 	}))
