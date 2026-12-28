@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
+	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
@@ -147,13 +148,14 @@ func reportsQuota(ctx context.Context, cipher *secrets.Cipher, catalog *provider
 // module.
 type Standing struct {
 	connections *connections.Module
+	bus         *events.Bus
 	now         func() time.Time
 }
 
 // NewStanding builds the role. The accounts module keeps the Connection's provider state and now is the clock a
-// refusal is dated by.
-func NewStanding(accounts *connections.Module, now func() time.Time) *Standing {
-	return &Standing{connections: accounts, now: now}
+// refusal is dated by; bus publishes what a refusal stops.
+func NewStanding(accounts *connections.Module, bus *events.Bus, now func() time.Time) *Standing {
+	return &Standing{connections: accounts, bus: bus, now: now}
 }
 
 // RecordRefused stores, at the clock, that the provider refused the credentials integ was sent
@@ -175,5 +177,5 @@ func (p *Standing) RecordSenderRefused(ctx context.Context, s *ent.Scoped, integ
 	if integ.Edges.ProviderState == nil {
 		return fmt.Errorf("integrations: sender %d was read without its provider state", integ.ID)
 	}
-	return recordSenderRefused(ctx, s, integ, p.now())
+	return recordSenderRefused(ctx, sendersStop{accounts: p.connections, bus: p.bus}, s, integ, p.now())
 }

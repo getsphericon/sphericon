@@ -15,6 +15,16 @@ import (
 // Needs attention raises one item for it and none per Integration. A paused or discarded Connection
 // sends nothing and is left out.
 func (m *Module) Standings(ctx context.Context, s *ent.Scoped) ([]*ent.Connection, error) {
+	return standings(s).All(ctx)
+}
+
+// StandingsOf is what Standings lists of the Connection id: its row, or none when it is left out.
+func (m *Module) StandingsOf(ctx context.Context, s *ent.Scoped, id int64) ([]*ent.Connection, error) {
+	return standings(s).Where(entconnection.ID(id)).All(ctx)
+}
+
+// standings is the query of Standings: the one rule of which Connections Needs attention shows.
+func standings(s *ent.Scoped) *ent.ConnectionQuery {
 	return s.Connection().Query().
 		Where(entconnection.Paused(false), entconnection.DiscardedAtIsNil(),
 			entconnection.Or(
@@ -23,6 +33,5 @@ func (m *Module) Standings(ctx context.Context, s *ent.Scoped) ([]*ent.Connectio
 				entconnection.HasProviderStateWith(connectionproviderstate.SettingsStoppedAtNotNil()),
 			)).
 		Order(ent.Asc(entconnection.FieldID)).
-		WithProviderState().
-		All(ctx)
+		WithProviderState()
 }

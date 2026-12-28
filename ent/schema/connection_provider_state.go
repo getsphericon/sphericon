@@ -45,7 +45,8 @@ func (ConnectionProviderState) Fields() []ent.Field {
 		// The account's standing (ADR 0067) is, like provider_max_*, a reading of the provider
 		// that each successful read overwrites whole, not a state the platform moves: nobody
 		// asks when it changed, and provider_quota_checked_at says when it was read. A save of
-		// new credentials clears it, as it may name another account.
+		// new credentials clears it, as it may name another account. The Owners are told of a change
+		// (ADR 0327): the writer of a reading locks the row and compares it with the one before.
 		//
 		// What the provider last said it is doing about the account (SES EnforcementStatus);
 		// nil is nothing. `shutdown` holds every send through the Connection until a read

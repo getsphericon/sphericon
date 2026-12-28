@@ -824,7 +824,8 @@ var identityPackage = do.Package(
 		cfg := do.MustInvoke[*config.Config](i)
 		return noticedelivery.New(noticedelivery.Deps{
 			Sender: do.MustInvoke[SystemSender](i).EmailSender, Contacts: noticeContacts{do.MustInvoke[*contacts.Module](i)}, Now: do.MustInvoke[Clock](i),
-			Client: do.MustInvoke[*ent.Client](i), Accounts: do.MustInvoke[*noticedelivery.AccountNotices](i),
+			Connections: noticeConnections{do.MustInvoke[*integrations.ConnectionNotices](i)},
+			Client:      do.MustInvoke[*ent.Client](i), Accounts: do.MustInvoke[*noticedelivery.AccountNotices](i),
 			Factors: do.MustInvoke[*secondfactors.Module](i), Tokens: do.MustInvoke[*apitokens.Module](i),
 			Workspaces: do.MustInvoke[*workspaces.Module](i), Owners: do.MustInvoke[*memberships.Module](i),
 			Config: noticedelivery.Config{
@@ -1259,7 +1260,10 @@ var sendingPackage = do.Package(
 	// The record of a provider's refusal of a Connection's credentials, which Outbound send
 	// writes.
 	do.Lazy(func(i do.Injector) (*integrations.Standing, error) {
-		return integrations.NewStanding(do.MustInvoke[*connections.Module](i), do.MustInvoke[Clock](i)), nil
+		return integrations.NewStanding(do.MustInvoke[*connections.Module](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[Clock](i)), nil
+	}),
+	do.Lazy(func(i do.Injector) (*integrations.ConnectionNotices, error) {
+		return integrations.NewConnectionNotices(do.MustInvoke[*connections.Module](i), do.MustInvoke[*integrations.Attention](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*sendingdomains.RecheckSchedule, error) {
 		return sendingdomains.NewRecheckSchedule(do.MustInvoke[*ent.Unscoped](i)), nil

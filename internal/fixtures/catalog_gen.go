@@ -5239,6 +5239,10 @@ const (
 	ConnectionDaycapSharedID = 977001
 	// ConnectionDaycapSharedName is from fixtures/connections.
 	ConnectionDaycapSharedName = "Daycap shared"
+	// ConnectionDoomedPausedID is from fixtures/connections.
+	ConnectionDoomedPausedID = 4062000
+	// ConnectionDoomedPausedName is from fixtures/connections.
+	ConnectionDoomedPausedName = "Doomed paused relay"
 	// ConnectionGlobexVonageID is from fixtures/connections.
 	ConnectionGlobexVonageID = 900
 	// ConnectionGlobexVonageName is from fixtures/connections.
@@ -11191,6 +11195,12 @@ const (
 	IntegrationDoomedGenericIngestKey = "omik_test_integrationdoomedgeneric"
 	// IntegrationDoomedGenericName is from fixtures/integrations.
 	IntegrationDoomedGenericName = "Doomed relay (SES feedback)"
+	// IntegrationDoomedPausedID is from fixtures/integrations.
+	IntegrationDoomedPausedID = 4062000
+	// IntegrationDoomedPausedIngestKey is from fixtures/integrations.
+	IntegrationDoomedPausedIngestKey = "omik_test_integrationdoomedpaused"
+	// IntegrationDoomedPausedName is from fixtures/integrations.
+	IntegrationDoomedPausedName = "Doomed paused relay"
 	// IntegrationDuffTelegramID is from fixtures/integrations.
 	IntegrationDuffTelegramID = 7700
 	// IntegrationDuffTelegramIngestKey is from fixtures/integrations.

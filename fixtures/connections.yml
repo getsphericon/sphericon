@@ -3533,3 +3533,18 @@
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
+# Doomed: a paused Connection with an enabled Integration, which nothing is told of (ADR 0327).
+- id: 4062000 # fixture: ConnectionDoomedPaused
+  workspace_id: 902100
+  name: Doomed paused relay
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  paused: true
+  provider_id: smtp
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
+  created_at: '{{daysAgo 180}}'
+  updated_at: '{{daysAgo 180}}'

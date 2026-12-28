@@ -90,7 +90,7 @@ func newModule(env *testhelper.TestEnv) *outboundmessages.Module {
 // modules a send reads the clock through (Chats, Limits, Standing, Caps) read now too.
 func moduleOn(env *testhelper.TestEnv, now func() time.Time) *outboundmessages.Module {
 	return outboundmessages.New(
-		outboundmessages.NewRouting(senders{sender: env.CustomerMail}, nil, nil, testhelper.Module[*integrations.Module](env), testhelper.Module[*sendingdomains.Module](env), integrations.NewStanding(testhelper.Module[*connections.Module](env), now)),
+		outboundmessages.NewRouting(senders{sender: env.CustomerMail}, nil, nil, testhelper.Module[*integrations.Module](env), testhelper.Module[*sendingdomains.Module](env), integrations.NewStanding(testhelper.Module[*connections.Module](env), env.Bus, now)),
 		outboundmessages.NewLinks(messagetoken.New(env.Cipher, "test-secret", "http://local", time.Now), testhelper.Module[*trackingdomains.Module](env), testhelper.Module[*integrations.StartLinks](env)),
 		outboundmessages.NewClaims(env.Bus, frequencycap.New(env.Bus, now), providerlimit.New(env.Unscoped, now), noWaits(outboundmessages.Config{}), now),
 		outboundmessages.NewRecipients(testhelper.Module[*contacts.Module](env), bindings.NewChats(env.Bus, now), testhelper.Module[*engagementtracking.Module](env)),

@@ -84,8 +84,15 @@ type RecordQuotaInput struct {
 }
 
 // RecordQuota stores the quota and standing the provider reported for the Connection id, with the
-// moment it was read, and ends a recorded failure.
+// moment it was read, and ends a recorded failure. A change of the account's enforcement is
+// published (announce).
 func (m *Module) RecordQuota(ctx context.Context, s *ent.Scoped, id int64, in RecordQuotaInput) error {
+	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+		return m.changeStanding(ctx, ts, id, func() error { return writeQuota(ctx, ts, id, in) })
+	})
+}
+
+func writeQuota(ctx context.Context, s *ent.Scoped, id int64, in RecordQuotaInput) error {
 	quota := in.Quota
 	upd := stateOf(s, id).SetProviderQuotaCheckedAt(in.At).
 		SetNillableProviderMaxPerSecond(quota.PerSecond).
@@ -177,8 +184,15 @@ func wroteState(n int, err error) error {
 // credentials are saved. read is the state as the send that the provider refused read it: the
 // refusal is of those credentials only, so one that lands after any other write of the state, a
 // save of new credentials among them (RenewCredentials), changes nothing, and the next send the
-// provider refuses records it. A refusal already recorded changes nothing either.
+// provider refuses records it. A refusal already recorded changes nothing either. A refusal stored
+// is published (announce).
 func (m *Module) RecordRefused(ctx context.Context, s *ent.Scoped, read *ent.ConnectionProviderState, at time.Time) error {
+	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+		return m.changeStanding(ctx, ts, read.ConnectionID, func() error { return writeRefusal(ctx, ts, read, at) })
+	})
+}
+
+func writeRefusal(ctx context.Context, s *ent.Scoped, read *ent.ConnectionProviderState, at time.Time) error {
 	err := refusalMachine(lifecycle.Storage[refusal]{
 		Read: func(context.Context) (refusal, error) { return refusalOf(read.ProviderRefusedAt), nil },
 		Write: func(ctx context.Context, _, _ refusal) (bool, error) {

@@ -15,9 +15,11 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/senderreading"
+	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 )
 
 // What the provider says of one route alone (ADR 0403), a WhatsApp number's readings and refusals,
@@ -150,7 +152,7 @@ func answerOf(report *integrationv1.CheckConnectionResponse) senderreading.Answe
 func (m *Module) recordSender(ctx context.Context, s *ent.Scoped, row *ent.Integration, reading senderreading.Reading) error {
 	state := row.Edges.ProviderState
 	if reading.SenderRefused {
-		if err := recordSenderRefused(ctx, s, row, m.now()); err != nil {
+		if err := recordSenderRefused(ctx, sendersStop{accounts: m.connections, bus: m.bus}, s, row, m.now()); err != nil {
 			return err
 		}
 	}
@@ -219,10 +221,34 @@ func saveSender(ctx context.Context, s *ent.Scoped, id int64, settingsChanged bo
 // recordSenderRefused stores, at the clock, that the Provider refused this sender alone, which holds
 // its Integration until it is saved again. sent is the sender, with its provider state, as whoever
 // was refused read it, so a refusal that lands after a save of it changes nothing. The state's own
-// writes, a delivery notice's receipt among them, do not stand in its way.
-func recordSenderRefused(ctx context.Context, s *ent.Scoped, sent *ent.Integration, at time.Time) error {
+// writes, a delivery notice's receipt among them, do not stand in its way. A refusal stored is
+// published through stop, in its transaction.
+func recordSenderRefused(ctx context.Context, stop sendersStop, s *ent.Scoped, sent *ent.Integration, at time.Time) error {
+	return stop.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+		stored, err := writeSenderRefusal(ctx, ts, sent, at)
+		// A sender with no account has no Connection to name, and no page to send its Owners to.
+		if err != nil || !stored || sent.ConnectionID == nil {
+			return err
+		}
+		return stop.accounts.AnnounceStop(ctx, ts, connections.Stop{
+			ConnectionID: *sent.ConnectionID, Reason: holdreason.ProviderRefused,
+			IntegrationID: sent.ID, IntegrationName: sent.Name,
+		})
+	})
+}
+
+// sendersStop is what publishes the stop of one sender: the module that words its Connection's
+// stops, and the bus of the transaction.
+type sendersStop struct {
+	accounts *connections.Module
+	bus      *events.Bus
+}
+
+// writeSenderRefusal stores the refusal; stored is false when one is already recorded, or the sender
+// was saved since it was read.
+func writeSenderRefusal(ctx context.Context, s *ent.Scoped, sent *ent.Integration, at time.Time) (stored bool, err error) {
 	read := sent.Edges.ProviderState
-	err := senderRefusalMachine(lifecycle.Storage[senderStanding]{
+	err = senderRefusalMachine(lifecycle.Storage[senderStanding]{
 		Read: func(context.Context) (senderStanding, error) { return senderStandingOf(read), nil },
 		Write: func(ctx context.Context, _, _ senderStanding) (bool, error) {
 			n, err := senderStateOf(s, read.IntegrationID).
@@ -230,13 +256,14 @@ func recordSenderRefused(ctx context.Context, s *ent.Scoped, sent *ent.Integrati
 					integrationproviderstate.ProviderRefusedAtIsNil()).
 				SetProviderRefusedAt(at).
 				Save(ctx)
-			return n == 1, err
+			stored = n == 1
+			return stored, err
 		},
 	}).FireCtx(ctx, triggerSenderRefuse)
 	if errors.Is(err, lifecycle.ErrInvalidTransition) {
-		return nil
+		return false, nil
 	}
-	return err
+	return stored, err
 }
 
 func senderStateOf(s *ent.Scoped, id int64) *ent.IntegrationProviderStateScopedUpdate {

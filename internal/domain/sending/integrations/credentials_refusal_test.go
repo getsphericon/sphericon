@@ -25,7 +25,7 @@ func standingOf(t *testing.T, s *ent.Scoped, id int64) *ent.ConnectionProviderSt
 }
 
 func standing(env *testhelper.TestEnv) *integrations.Standing {
-	return integrations.NewStanding(testhelper.Module[*connections.Module](env), time.Now)
+	return integrations.NewStanding(testhelper.Module[*connections.Module](env), env.Bus, time.Now)
 }
 
 // newCredentials is a save of new credentials of the Connection: it clears what the provider said of

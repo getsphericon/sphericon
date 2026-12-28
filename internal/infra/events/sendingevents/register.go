@@ -1,7 +1,7 @@
 // Package sendingevents holds the domain events of the sending context: what a Channel's provider
 // reported of a message (delivery, engagement, clicks, a text received), the observations of a
-// stop or a start that the contacts consume, and the changes of the Sending domains and Tracking
-// hosts. Its types, their webhook shapes and samples and their erasure policy live here (ADR
+// stop or a start that the contacts consume, and the changes of the Sending domains, Tracking
+// hosts and Connections. Its types, their webhook shapes and samples and their erasure policy live here (ADR
 // 0263), so a change to one rebuilds the packages that read sending's events and not the bus.
 package sendingevents
 
@@ -17,6 +17,10 @@ func Register(r *events.Registry) {
 	r.Register(NameTrackingDomainChanged, func() events.DomainEvent { return &TrackingDomainChanged{} })
 	r.Register(NameTrackingDomainReplaced, func() events.DomainEvent { return &TrackingDomainReplaced{} })
 	r.Register(NameTrackingDomainRemoved, func() events.DomainEvent { return &TrackingDomainRemoved{} })
+
+	r.Register(NameConnectionSendingStopped, func() events.DomainEvent { return &ConnectionSendingStopped{} })
+	r.Register(NameConnectionProbationStarted, func() events.DomainEvent { return &ConnectionProbationStarted{} })
+	r.Register(NameConnectionSendingResumed, func() events.DomainEvent { return &ConnectionSendingResumed{} })
 
 	r.Register(NameTelegramResumeObserved, func() events.DomainEvent { return &TelegramResumeObserved{} })
 	r.Register(NameTelegramStopObserved, func() events.DomainEvent { return &TelegramStopObserved{} })
