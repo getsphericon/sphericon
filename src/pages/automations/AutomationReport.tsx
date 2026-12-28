@@ -651,6 +651,7 @@ function ReportView({
             automationId={automationId}
             report={report}
             liveNumber={liveNumber}
+            resultId={picked?.id}
           />
         </Tabs.Panel>
         <Tabs.Panel value="engagement" pt="md">

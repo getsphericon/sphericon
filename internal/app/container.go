@@ -941,7 +941,7 @@ var contactsPackage = do.Package(
 	}),
 	do.Lazy(func(i do.Injector) (*workspaceresults.Module, error) {
 		return workspaceresults.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*contacts.Module](i),
-			do.MustInvoke[*orders.Module](i), do.MustInvoke[Clock](i)), nil
+			do.MustInvoke[*orders.Module](i), do.MustInvoke[*orders.Revenues](i), do.MustInvoke[Clock](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*topics.Module, error) {
 		return topics.New(do.MustInvoke[Clock](i)), nil
@@ -1833,7 +1833,6 @@ func sharedDeps(i do.Injector) (apisurface.Shared, error) {
 		Clock:                do.MustInvoke[Clock](i),
 		Audit:                do.MustInvoke[*auditlog.Log](i),
 		WorkspaceView:        do.MustInvoke[*workspaceview.UseCase](i),
-		Revenues:             do.MustInvoke[*orders.Revenues](i),
 		SendingRules:         do.MustInvoke[*sendingrules.Module](i),
 		Contacts:             do.MustInvoke[*contacts.Module](i),
 		Erasure:              do.MustInvoke[*contacterasure.UseCase](i),

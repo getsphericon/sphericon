@@ -174,8 +174,9 @@ type Invoker interface {
 	// revenue credited to it and its Revenue per recipient, and its results over a period of Report days
 	// in the Workspace time zone (entered, completed, goal_reached, exited and failed enrollments, their
 	// average duration and the revenue credited), each with the period just before it, and each Split of a
-	// version (the live one by default) with its paths compared with the first on the goal rate (ADR
-	// 0192). Needs the automations:read scope.
+	// version (the live one by default) with its paths compared with the first on the goal rate (ADR 0192)
+	// and, beside it, on every Result of the Workspace's list (ADR 0404). Needs the automations:read
+	// scope.
 	//
 	// GET /automations/{automationId}/report
 	AutomationsReport(ctx context.Context, params AutomationsReportParams, options ...RequestOption) (*AutomationReport, error)
@@ -1875,11 +1876,12 @@ type Invoker interface {
 	// WorkspaceControlGroupReport invokes Workspace_controlGroupReport operation.
 	//
 	// Read the Control group report (ADR 0163): per period, the Contacts held back from every marketing
-	// message and the rest, their net revenue per Contact, the share of them that ordered and their Orders
-	// per Contact, with each difference (the rest's minus the Control group's) and its 95% confidence
-	// interval. Use it, not credited revenue, to tell what the marketing adds: a credited Order may have
-	// come anyway. Empty while the Control group was never on; only a person turns it on, resets it or
-	// changes its share, in the console.
+	// message and the rest, their net revenue per Contact, the share of them that ordered, their Orders
+	// per Contact and, per Result of the Results list, the share of them with it, with each difference
+	// (the rest's minus the Control group's) and its 95% confidence interval. Use it, not credited
+	// figures, to tell what the marketing adds: a credited Order or Result may have come anyway. Empty
+	// while the Control group was never on; only a person turns it on, resets it or changes its share, in
+	// the console.
 	//
 	// GET /workspace/control-group-report
 	WorkspaceControlGroupReport(ctx context.Context, options ...RequestOption) (*ControlGroupReport, error)
@@ -3938,8 +3940,9 @@ func (c *Client) sendAutomationsPublish(ctx context.Context, params AutomationsP
 // revenue credited to it and its Revenue per recipient, and its results over a period of Report days
 // in the Workspace time zone (entered, completed, goal_reached, exited and failed enrollments, their
 // average duration and the revenue credited), each with the period just before it, and each Split of a
-// version (the live one by default) with its paths compared with the first on the goal rate (ADR
-// 0192). Needs the automations:read scope.
+// version (the live one by default) with its paths compared with the first on the goal rate (ADR 0192)
+// and, beside it, on every Result of the Workspace's list (ADR 0404). Needs the automations:read
+// scope.
 //
 // GET /automations/{automationId}/report
 func (c *Client) AutomationsReport(ctx context.Context, params AutomationsReportParams, options ...RequestOption) (*AutomationReport, error) {
@@ -41559,11 +41562,12 @@ func (c *Client) sendWhatsappStartLinksIssue(ctx context.Context, request *Issue
 // WorkspaceControlGroupReport invokes Workspace_controlGroupReport operation.
 //
 // Read the Control group report (ADR 0163): per period, the Contacts held back from every marketing
-// message and the rest, their net revenue per Contact, the share of them that ordered and their Orders
-// per Contact, with each difference (the rest's minus the Control group's) and its 95% confidence
-// interval. Use it, not credited revenue, to tell what the marketing adds: a credited Order may have
-// come anyway. Empty while the Control group was never on; only a person turns it on, resets it or
-// changes its share, in the console.
+// message and the rest, their net revenue per Contact, the share of them that ordered, their Orders
+// per Contact and, per Result of the Results list, the share of them with it, with each difference
+// (the rest's minus the Control group's) and its 95% confidence interval. Use it, not credited
+// figures, to tell what the marketing adds: a credited Order or Result may have come anyway. Empty
+// while the Control group was never on; only a person turns it on, resets it or changes its share, in
+// the console.
 //
 // GET /workspace/control-group-report
 func (c *Client) WorkspaceControlGroupReport(ctx context.Context, options ...RequestOption) (*ControlGroupReport, error) {

@@ -3338,9 +3338,9 @@ export type AutomationSplitPathFiguresOutput = zod.output<typeof AutomationSplit
 export const ComparedPath = zod.object({
   "pathId": StepId.describe('The path\'s id, the same in every version that has it'),
   "count": zod.int().describe('Counted samples: for the goal rate, the enrollments that left the Split at least the Conversion window ago'),
-  "successes": zod.int().describe('Samples that succeeded: conversions, clicked messages or credited orders'),
+  "successes": zod.int().describe('Samples that succeeded: conversions, enrollments with the Result, clicked messages or credited\norders'),
   "value": zod.number().describe('The figure\'s value over the samples: a rate in [0,1], or revenue per message in the main unit of the Reporting currency (dollars for USD)')
-}).describe('One side of a comparison: a path, its counted samples, how many of them succeeded and the\nfigure\'s value over them');
+}).describe('One side of a comparison: a path, its counted samples, how many of them succeeded and the\nfigure\'s value over them. For a Result the samples are the counted enrollments and the successes\nthose with the Result');
 
 export type ComparedPath = zod.input<typeof ComparedPath>;
 export type ComparedPathOutput = zod.output<typeof ComparedPath>;
@@ -3369,13 +3369,47 @@ export const PathComparison = zod.object({
 export type PathComparison = zod.input<typeof PathComparison>;
 export type PathComparisonOutput = zod.output<typeof PathComparison>;
 
+export const AutomationSplitResultPath = zod.object({
+  "pathId": StepId.describe('The path\'s id, the same in every version that has it'),
+  "conversions": zod.int().describe('Enrollments among the path\'s counted ones whose contact had the Result within the Conversion\nwindow after leaving the Split, each once however many times it happened')
+}).describe('The counted enrollments of one path of a Split whose contact had a Result');
+
+export type AutomationSplitResultPath = zod.input<typeof AutomationSplitResultPath>;
+export type AutomationSplitResultPathOutput = zod.output<typeof AutomationSplitResultPath>;
+
+export const WorkspaceResultComparison = zod.object({
+  "control": ComparedPath.describe('The first path of the Split'),
+  "path": ComparedPath.describe('The path compared with it'),
+  "difference": zod.number().describe('The path\'s share minus the control\'s'),
+  "lower": zod.number().exactOptional().describe('The lower bound of the true difference, at the level the Split\'s other figures share (a Result\nis not one of the comparisons that level is divided over; with no other figure it is divided\nover the paths compared with the first); absent while the interval has no width to give'),
+  "upper": zod.number().exactOptional().describe('The upper bound of the true difference, absent as `lower` is')
+}).describe('A path of a Split against the first on one Result. It has no status and no direction: no Result\nis called significant, since among many comparisons some differ by chance (ADR 0404)');
+
+export type WorkspaceResultComparison = zod.input<typeof WorkspaceResultComparison>;
+export type WorkspaceResultComparisonOutput = zod.output<typeof WorkspaceResultComparison>;
+
+export const AutomationSplitWorkspaceResult = zod.object({
+  "resultId": EntityId,
+  "name": Name,
+  "paths": zod.array(AutomationSplitResultPath).describe('The Split\'s paths in order, the control first'),
+  "comparisons": zod.array(WorkspaceResultComparison).describe('Each path other than the first against it')
+}).describe('One Result of the Workspace\'s list over the paths of a Split (ADR 0404). It counts Events, not\ncredited clicks: the live Events the Result\'s matcher selects, by a person, that had their Contact\nwhen they were recorded, within the Conversion window after the enrollment left the Split,\nwhatever the enrollment did afterwards. An Event loaded as history, one linked to its Contact\nlater and an order Event of the tracker count for no path, so the figure may differ from the\nSummary\'s');
+
+export type AutomationSplitWorkspaceResult = zod.input<typeof AutomationSplitWorkspaceResult>;
+export type AutomationSplitWorkspaceResultOutput = zod.output<typeof AutomationSplitWorkspaceResult>;
+
+export const automationSplitFiguresWorkspaceResultsMax = 20;
+
+
+
 export const AutomationSplitFigures = zod.object({
   "stepId": StepId.describe('The Split\'s Step id, the same in every version'),
   "version": zod.int().describe('The version\'s number'),
   "conversionWindowDays": zod.int().describe('How long after an enrollment passes the Split its goal still counts for its path, in days'),
   "paths": zod.array(AutomationSplitPathFigures).describe('The Split\'s paths in order, the control first'),
   "comparisons": zod.array(PathComparison).describe('Each path other than the first against it, on every figure given'),
-  "absent": zod.array(AbsentFigure).describe('The figures not given, each with its reason')
+  "absent": zod.array(AbsentFigure).describe('The figures not given, each with its reason'),
+  "workspaceResults": zod.array(AutomationSplitWorkspaceResult).max(automationSplitFiguresWorkspaceResultsMax).describe('Every Result of the Workspace\'s list over the Split\'s paths, in the list\'s order; empty while\nthe list is')
 }).describe('A Split of one version, its paths compared with the first (ADR 0192). The figures are those of\nthat version\'s enrollments alone');
 
 export type AutomationSplitFigures = zod.input<typeof AutomationSplitFigures>;
@@ -5131,6 +5165,15 @@ export const ControlGroupShare = zod.int().min(ControlGroupShareMin).max(Control
 export type ControlGroupShare = zod.input<typeof ControlGroupShare>;
 export type ControlGroupShareOutput = zod.output<typeof ControlGroupShare>;
 
+export const ControlGroupResultComparison = zod.object({
+  "resultId": EntityId,
+  "name": Name,
+  "contactShare": ControlGroupComparison.describe('The share of the Contacts of each side, 0 to 1, with at least one Event of the Result from the\nstart of the period to its end, by the Event\'s own time: a Contact counts once, however many it\nhad. The Events counted are those of the Summary that have a Contact: loaded history and Events\na later Identify linked are in, an order Event sent by the tracker is not. Read from the Events\nwhen the report is, so a new Result has its figures for every period at once.')
+}).describe('One Result of the Workspace\'s Results list in a Control group period (ADR 0404)');
+
+export type ControlGroupResultComparison = zod.input<typeof ControlGroupResultComparison>;
+export type ControlGroupResultComparisonOutput = zod.output<typeof ControlGroupResultComparison>;
+
 export const ControlGroupPeriodReport = zod.object({
   "startedAt": Timestamp.describe('When the period began'),
   "endedAt": zod.union([Timestamp,zod.null()]).describe('When it ended; null for the period that runs now'),
@@ -5140,15 +5183,16 @@ export const ControlGroupPeriodReport = zod.object({
   "restContacts": zod.int().describe('Every other Contact'),
   "revenuePerContact": ControlGroupComparison.describe('Net revenue per Contact of the Orders\' Movements in the period, in the main unit of the\nReporting currency (dollars for USD); Orders in another currency count nowhere'),
   "orderingShare": ControlGroupComparison.describe('The share of the Contacts with at least one Order completed in the period, 0 to 1'),
-  "ordersPerContact": ControlGroupComparison.describe('Orders completed in the period per Contact')
-}).describe('One period of the Control group, from when it was set until it was reset or turned off (null\nwhile it runs): the Contacts of each side and their Orders over the period, read from the Order\nMovements and never stored. A Contact counts on its side from its creation, as long as it was\ncreated before the period ended.');
+  "ordersPerContact": ControlGroupComparison.describe('Orders completed in the period per Contact'),
+  "results": zod.array(ControlGroupResultComparison).describe('Every Result of the Workspace\'s Results list, in the list\'s order; empty while the list is')
+}).describe('One period of the Control group, from when it was set until it was reset or turned off (null\nwhile it runs): the Contacts of each side, their Orders over the period, read from the Order\nMovements, and their Results, read from the Events; nothing of it is stored. A Contact counts on its side from its creation, as long as it was\ncreated before the period ended.');
 
 export type ControlGroupPeriodReport = zod.input<typeof ControlGroupPeriodReport>;
 export type ControlGroupPeriodReportOutput = zod.output<typeof ControlGroupPeriodReport>;
 
 export const ControlGroupReport = zod.object({
   "periods": zod.array(ControlGroupPeriodReport).describe('The periods; empty while the Control group was never turned on')
-}).describe('The Control group report (ADR 0163): every period, the one that runs first, then the earlier\nones newest first. Credited revenue (ADR 0064) is a figure of its own and is not compared here:\nthe comparison measures what the marketing adds beyond the Orders that would come anyway.');
+}).describe('The Control group report (ADR 0163): every period, the one that runs first, then the earlier\nones newest first. Credited revenue (ADR 0064) is a figure of its own and is not compared here:\nthe comparison measures what the marketing adds beyond the Orders and Results that would come\nanyway. No figure is called significant.');
 
 export type ControlGroupReport = zod.input<typeof ControlGroupReport>;
 export type ControlGroupReportOutput = zod.output<typeof ControlGroupReport>;
@@ -16989,8 +17033,9 @@ export const SiteWorkspacesUpdateControlGroupResponse = SiteControlGroupResource
 
 /**
  * Read the Control group report (ADR 0163): per period, the Contacts of the Control group and of
- * the rest, their revenue per Contact, the share of them that ordered and their Orders per
- * Contact, with each difference and its 95% confidence interval. Open to every member.
+ * the rest, their revenue per Contact, the share of them that ordered, their Orders per Contact
+ * and, per Result of the Results list, the share of them with it, with each difference and its
+ * 95% confidence interval. Open to every member.
  */
 export const SiteWorkspacesGetControlGroupReportParams = zod.object({
   "workspaceId": EntityId

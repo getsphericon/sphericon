@@ -2450,20 +2450,24 @@ func (c *ConverterImpl) ControlGroupComparisonToResource(source orders.Compariso
 	externalapiControlGroupComparison.Upper = external.NewNilFloat64FromPtr(source.Upper)
 	return externalapiControlGroupComparison
 }
-func (c *ConverterImpl) ControlGroupPeriodToResource(source orders.ControlGroupPeriod) external.ControlGroupPeriodReport {
+func (c *ConverterImpl) ControlGroupPeriodToResource(source workspaceresults.ControlGroupPeriod) external.ControlGroupPeriodReport {
 	var externalapiControlGroupPeriodReport external.ControlGroupPeriodReport
-	externalapiControlGroupPeriodReport.StartedAt = timestamp(source.StartedAt)
-	externalapiControlGroupPeriodReport.EndedAt = nilTimestamp(source.EndedAt)
-	externalapiControlGroupPeriodReport.Share = controlGroupShare(source.Share)
-	externalapiControlGroupPeriodReport.ReportingCurrency = nilCurrencyCode(source.Currency)
-	externalapiControlGroupPeriodReport.ControlGroupContacts = count(source.ControlGroupContacts)
-	externalapiControlGroupPeriodReport.RestContacts = count(source.RestContacts)
-	externalapiControlGroupPeriodReport.RevenuePerContact = c.ControlGroupComparisonToResource(source.RevenuePerContact)
-	externalapiControlGroupPeriodReport.OrderingShare = c.ControlGroupComparisonToResource(source.OrderingShare)
-	externalapiControlGroupPeriodReport.OrdersPerContact = c.ControlGroupComparisonToResource(source.OrdersPerContact)
+	externalapiControlGroupPeriodReport.StartedAt = timestamp(source.ControlGroupPeriod.StartedAt)
+	externalapiControlGroupPeriodReport.EndedAt = nilTimestamp(source.ControlGroupPeriod.EndedAt)
+	externalapiControlGroupPeriodReport.Share = controlGroupShare(source.ControlGroupPeriod.Share)
+	externalapiControlGroupPeriodReport.ReportingCurrency = nilCurrencyCode(source.ControlGroupPeriod.Currency)
+	externalapiControlGroupPeriodReport.ControlGroupContacts = count(source.ControlGroupPeriod.ControlGroupContacts)
+	externalapiControlGroupPeriodReport.RestContacts = count(source.ControlGroupPeriod.RestContacts)
+	externalapiControlGroupPeriodReport.RevenuePerContact = c.ControlGroupComparisonToResource(source.ControlGroupPeriod.RevenuePerContact)
+	externalapiControlGroupPeriodReport.OrderingShare = c.ControlGroupComparisonToResource(source.ControlGroupPeriod.OrderingShare)
+	externalapiControlGroupPeriodReport.OrdersPerContact = c.ControlGroupComparisonToResource(source.ControlGroupPeriod.OrdersPerContact)
+	externalapiControlGroupPeriodReport.Results = make([]external.ControlGroupResultComparison, len(source.Results))
+	for i := 0; i < len(source.Results); i++ {
+		externalapiControlGroupPeriodReport.Results[i] = c.workspaceresultsControlGroupResultToExternalapiControlGroupResultComparison(source.Results[i])
+	}
 	return externalapiControlGroupPeriodReport
 }
-func (c *ConverterImpl) ControlGroupPeriodsToResource(source []orders.ControlGroupPeriod) []external.ControlGroupPeriodReport {
+func (c *ConverterImpl) ControlGroupPeriodsToResource(source []workspaceresults.ControlGroupPeriod) []external.ControlGroupPeriodReport {
 	var externalapiControlGroupPeriodReportList []external.ControlGroupPeriodReport
 	externalapiControlGroupPeriodReportList = make([]external.ControlGroupPeriodReport, len(source))
 	for i := 0; i < len(source); i++ {
@@ -2471,7 +2475,7 @@ func (c *ConverterImpl) ControlGroupPeriodsToResource(source []orders.ControlGro
 	}
 	return externalapiControlGroupPeriodReportList
 }
-func (c *ConverterImpl) ControlGroupReportPage(source pagination.Page[orders.ControlGroupPeriod]) *external.ControlGroupReport {
+func (c *ConverterImpl) ControlGroupReportPage(source pagination.Page[workspaceresults.ControlGroupPeriod]) *external.ControlGroupReport {
 	var externalapiControlGroupReport external.ControlGroupReport
 	externalapiControlGroupReport.Periods = c.ControlGroupPeriodsToResource(source.Items)
 	return &externalapiControlGroupReport
@@ -3872,11 +3876,11 @@ func (c *ConverterImpl) OwnershipRecordToResource(source trackingdomains.Ownersh
 func (c *ConverterImpl) PathComparisonToResource(source automations.PathComparison) external.PathComparison {
 	var externalapiPathComparison external.PathComparison
 	externalapiPathComparison.Figure = c.ComparedFigureToResource(source.Figure)
-	externalapiPathComparison.Control = c.automationsComparedPathToExternalapiComparedPath(source.Control)
-	externalapiPathComparison.Path = c.automationsComparedPathToExternalapiComparedPath(source.Path)
-	externalapiPathComparison.Difference = source.Difference
-	externalapiPathComparison.Lower = external.NewOptFloat64FromPtr(source.Lower)
-	externalapiPathComparison.Upper = external.NewOptFloat64FromPtr(source.Upper)
+	externalapiPathComparison.Control = c.automationsComparedPathToExternalapiComparedPath(source.ResultComparison.Control)
+	externalapiPathComparison.Path = c.automationsComparedPathToExternalapiComparedPath(source.ResultComparison.Path)
+	externalapiPathComparison.Difference = source.ResultComparison.Difference
+	externalapiPathComparison.Lower = external.NewOptFloat64FromPtr(source.ResultComparison.Lower)
+	externalapiPathComparison.Upper = external.NewOptFloat64FromPtr(source.ResultComparison.Upper)
 	externalapiPathComparison.Status = c.ComparisonStatusToResource(source.Status)
 	externalapiPathComparison.Direction = optComparisonDirection(c, source.Direction)
 	return externalapiPathComparison
@@ -4240,6 +4244,15 @@ func (c *ConverterImpl) RemoveTagStepToResource(source automations.TagView) exte
 	externalapiRemoveTagStep.Type = removeTagStepType(source.Type)
 	externalapiRemoveTagStep.Tag = source.Tag
 	return externalapiRemoveTagStep
+}
+func (c *ConverterImpl) ResultComparisonToResource(source automations.ResultComparison) external.WorkspaceResultComparison {
+	var externalapiWorkspaceResultComparison external.WorkspaceResultComparison
+	externalapiWorkspaceResultComparison.Control = c.automationsComparedPathToExternalapiComparedPath(source.Control)
+	externalapiWorkspaceResultComparison.Path = c.automationsComparedPathToExternalapiComparedPath(source.Path)
+	externalapiWorkspaceResultComparison.Difference = source.Difference
+	externalapiWorkspaceResultComparison.Lower = external.NewOptFloat64FromPtr(source.Lower)
+	externalapiWorkspaceResultComparison.Upper = external.NewOptFloat64FromPtr(source.Upper)
+	return externalapiWorkspaceResultComparison
 }
 func (c *ConverterImpl) RevenuePerRecipientToResource(source orders.PerRecipient) external.RevenuePerRecipient {
 	var externalapiRevenuePerRecipient external.RevenuePerRecipient
@@ -6640,6 +6653,10 @@ func (c *ConverterImpl) automationsSplitFiguresToExternalapiAutomationSplitFigur
 	for k := 0; k < len(source.Absent); k++ {
 		externalapiAutomationSplitFigures.Absent[k] = c.automationsAbsentFigureToExternalapiAbsentFigure(source.Absent[k])
 	}
+	externalapiAutomationSplitFigures.WorkspaceResults = make([]external.AutomationSplitWorkspaceResult, len(source.WorkspaceResults))
+	for l := 0; l < len(source.WorkspaceResults); l++ {
+		externalapiAutomationSplitFigures.WorkspaceResults[l] = c.automationsSplitResultToExternalapiAutomationSplitWorkspaceResult(source.WorkspaceResults[l])
+	}
 	return externalapiAutomationSplitFigures
 }
 func (c *ConverterImpl) automationsSplitPathFiguresToExternalapiAutomationSplitPathFigures(source automations.SplitPathFigures) external.AutomationSplitPathFigures {
@@ -6649,6 +6666,26 @@ func (c *ConverterImpl) automationsSplitPathFiguresToExternalapiAutomationSplitP
 	externalapiAutomationSplitPathFigures.Counted = count(source.Counted)
 	externalapiAutomationSplitPathFigures.Conversions = optInt32(source.Conversions)
 	return externalapiAutomationSplitPathFigures
+}
+func (c *ConverterImpl) automationsSplitResultPathToExternalapiAutomationSplitResultPath(source automations.SplitResultPath) external.AutomationSplitResultPath {
+	var externalapiAutomationSplitResultPath external.AutomationSplitResultPath
+	externalapiAutomationSplitResultPath.PathID = c.automationstepIDToExternalapiStepID(source.PathID)
+	externalapiAutomationSplitResultPath.Conversions = count(source.Conversions)
+	return externalapiAutomationSplitResultPath
+}
+func (c *ConverterImpl) automationsSplitResultToExternalapiAutomationSplitWorkspaceResult(source automations.SplitResult) external.AutomationSplitWorkspaceResult {
+	var externalapiAutomationSplitWorkspaceResult external.AutomationSplitWorkspaceResult
+	externalapiAutomationSplitWorkspaceResult.ResultID = EntityID(source.ResultID)
+	externalapiAutomationSplitWorkspaceResult.Name = external.Name(source.Name)
+	externalapiAutomationSplitWorkspaceResult.Paths = make([]external.AutomationSplitResultPath, len(source.Paths))
+	for i := 0; i < len(source.Paths); i++ {
+		externalapiAutomationSplitWorkspaceResult.Paths[i] = c.automationsSplitResultPathToExternalapiAutomationSplitResultPath(source.Paths[i])
+	}
+	externalapiAutomationSplitWorkspaceResult.Comparisons = make([]external.WorkspaceResultComparison, len(source.Comparisons))
+	for j := 0; j < len(source.Comparisons); j++ {
+		externalapiAutomationSplitWorkspaceResult.Comparisons[j] = c.ResultComparisonToResource(source.Comparisons[j])
+	}
+	return externalapiAutomationSplitWorkspaceResult
 }
 func (c *ConverterImpl) automationsStepFiguresToExternalapiAutomationStepFigures(source automations.StepFigures) external.AutomationStepFigures {
 	var externalapiAutomationStepFigures external.AutomationStepFigures
@@ -6851,4 +6888,11 @@ func (c *ConverterImpl) whatsappmessageButtonToExternalapiStoredWhatsAppButtonVa
 	externalapiStoredWhatsAppButtonValue.URL = source.URL
 	externalapiStoredWhatsAppButtonValue.Suffix = source.Suffix
 	return externalapiStoredWhatsAppButtonValue
+}
+func (c *ConverterImpl) workspaceresultsControlGroupResultToExternalapiControlGroupResultComparison(source workspaceresults.ControlGroupResult) external.ControlGroupResultComparison {
+	var externalapiControlGroupResultComparison external.ControlGroupResultComparison
+	externalapiControlGroupResultComparison.ResultID = EntityID(source.ResultID)
+	externalapiControlGroupResultComparison.Name = external.Name(source.Name)
+	externalapiControlGroupResultComparison.ContactShare = c.ControlGroupComparisonToResource(source.ContactShare)
+	return externalapiControlGroupResultComparison
 }

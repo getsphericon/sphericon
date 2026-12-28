@@ -5570,14 +5570,18 @@ export interface AutomationSplitPathFigures {
 
 /**
  * One side of a comparison: a path, its counted samples, how many of them succeeded and the
- * figure's value over them
+ * figure's value over them. For a Result the samples are the counted enrollments and the successes
+ * those with the Result
  */
 export interface ComparedPath {
   /** The path's id, the same in every version that has it */
   pathId: StepId;
   /** Counted samples: for the goal rate, the enrollments that left the Split at least the Conversion window ago */
   count: number;
-  /** Samples that succeeded: conversions, clicked messages or credited orders */
+  /**
+     * Samples that succeeded: conversions, enrollments with the Result, clicked messages or credited
+     * orders
+     */
   successes: number;
   /** The figure's value over the samples: a rate in [0,1], or revenue per message in the main unit of the Reporting currency (dollars for USD) */
   value: number;
@@ -5629,6 +5633,57 @@ export interface PathComparison {
 }
 
 /**
+ * The counted enrollments of one path of a Split whose contact had a Result
+ */
+export interface AutomationSplitResultPath {
+  /** The path's id, the same in every version that has it */
+  pathId: StepId;
+  /**
+     * Enrollments among the path's counted ones whose contact had the Result within the Conversion
+     * window after leaving the Split, each once however many times it happened
+     */
+  conversions: number;
+}
+
+/**
+ * A path of a Split against the first on one Result. It has no status and no direction: no Result
+ * is called significant, since among many comparisons some differ by chance (ADR 0404)
+ */
+export interface WorkspaceResultComparison {
+  /** The first path of the Split */
+  control: ComparedPath;
+  /** The path compared with it */
+  path: ComparedPath;
+  /** The path's share minus the control's */
+  difference: number;
+  /**
+     * The lower bound of the true difference, at the level the Split's other figures share (a Result
+     * is not one of the comparisons that level is divided over; with no other figure it is divided
+     * over the paths compared with the first); absent while the interval has no width to give
+     */
+  lower?: number;
+  /** The upper bound of the true difference, absent as `lower` is */
+  upper?: number;
+}
+
+/**
+ * One Result of the Workspace's list over the paths of a Split (ADR 0404). It counts Events, not
+ * credited clicks: the live Events the Result's matcher selects, by a person, that had their Contact
+ * when they were recorded, within the Conversion window after the enrollment left the Split,
+ * whatever the enrollment did afterwards. An Event loaded as history, one linked to its Contact
+ * later and an order Event of the tracker count for no path, so the figure may differ from the
+ * Summary's
+ */
+export interface AutomationSplitWorkspaceResult {
+  resultId: EntityId;
+  name: Name;
+  /** The Split's paths in order, the control first */
+  paths: AutomationSplitResultPath[];
+  /** Each path other than the first against it */
+  comparisons: WorkspaceResultComparison[];
+}
+
+/**
  * A Split of one version, its paths compared with the first (ADR 0192). The figures are those of
  * that version's enrollments alone
  */
@@ -5645,6 +5700,12 @@ export interface AutomationSplitFigures {
   comparisons: PathComparison[];
   /** The figures not given, each with its reason */
   absent: AbsentFigure[];
+  /**
+     * Every Result of the Workspace's list over the Split's paths, in the list's order; empty while
+     * the list is
+     * @maxItems 20
+     */
+  workspaceResults: AutomationSplitWorkspaceResult[];
 }
 
 /**
@@ -8748,9 +8809,25 @@ export interface ControlGroupComparison {
 export type ControlGroupShare = number;
 
 /**
+ * One Result of the Workspace's Results list in a Control group period (ADR 0404)
+ */
+export interface ControlGroupResultComparison {
+  resultId: EntityId;
+  name: Name;
+  /**
+     * The share of the Contacts of each side, 0 to 1, with at least one Event of the Result from the
+     * start of the period to its end, by the Event's own time: a Contact counts once, however many it
+     * had. The Events counted are those of the Summary that have a Contact: loaded history and Events
+     * a later Identify linked are in, an order Event sent by the tracker is not. Read from the Events
+     * when the report is, so a new Result has its figures for every period at once.
+     */
+  contactShare: ControlGroupComparison;
+}
+
+/**
  * One period of the Control group, from when it was set until it was reset or turned off (null
- * while it runs): the Contacts of each side and their Orders over the period, read from the Order
- * Movements and never stored. A Contact counts on its side from its creation, as long as it was
+ * while it runs): the Contacts of each side, their Orders over the period, read from the Order
+ * Movements, and their Results, read from the Events; nothing of it is stored. A Contact counts on its side from its creation, as long as it was
  * created before the period ended.
  */
 export interface ControlGroupPeriodReport {
@@ -8778,12 +8855,15 @@ export interface ControlGroupPeriodReport {
   orderingShare: ControlGroupComparison;
   /** Orders completed in the period per Contact */
   ordersPerContact: ControlGroupComparison;
+  /** Every Result of the Workspace's Results list, in the list's order; empty while the list is */
+  results: ControlGroupResultComparison[];
 }
 
 /**
  * The Control group report (ADR 0163): every period, the one that runs first, then the earlier
  * ones newest first. Credited revenue (ADR 0064) is a figure of its own and is not compared here:
- * the comparison measures what the marketing adds beyond the Orders that would come anyway.
+ * the comparison measures what the marketing adds beyond the Orders and Results that would come
+ * anyway. No figure is called significant.
  */
 export interface ControlGroupReport {
   /** The periods; empty while the Control group was never turned on */

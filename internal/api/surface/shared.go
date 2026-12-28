@@ -15,7 +15,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/suppressions"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/tags"
@@ -74,8 +73,6 @@ type Shared struct {
 	// WorkspaceView reads a Workspace as its members and its agents see it (a use case, ADR 0111):
 	// its Holds come from the module the send path reads, so the same license gate applies (ADR 0009).
 	WorkspaceView *workspaceview.UseCase
-	// Revenues reads revenue from the Order Movements: the Control group report (ADR 0163).
-	Revenues *orders.Revenues
 	// SendingRules are the Workspace's Frequency caps and Sending windows (ADR 0134, ADR 0137).
 	SendingRules   *sendingrules.Module
 	Contacts       *contacts.Module

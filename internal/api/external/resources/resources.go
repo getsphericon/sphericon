@@ -1047,10 +1047,15 @@ type Converter interface {
 	AutomationVersionStepFiguresToResource(source automations.VersionStepFigures) externalapi.AutomationVersionStepFigures
 	// A comparison's interval bounds are absent while they are infinite (the domain holds nil), and
 	// its direction while it is not significant.
+	// goverter:map ResultComparison.Lower Lower | github.com/getsphericon/sphericon/gen/external:NewOptFloat64FromPtr
+	// goverter:map ResultComparison.Upper Upper | github.com/getsphericon/sphericon/gen/external:NewOptFloat64FromPtr
+	// goverter:map Direction Direction | optComparisonDirection
+	// goverter:autoMap ResultComparison
+	PathComparisonToResource(source automations.PathComparison) externalapi.PathComparison
+	// A Result's comparison has no status (ADR 0404); its bounds are absent as a PathComparison's are.
 	// goverter:map Lower Lower | github.com/getsphericon/sphericon/gen/external:NewOptFloat64FromPtr
 	// goverter:map Upper Upper | github.com/getsphericon/sphericon/gen/external:NewOptFloat64FromPtr
-	// goverter:map Direction Direction | optComparisonDirection
-	PathComparisonToResource(source automations.PathComparison) externalapi.PathComparison
+	ResultComparisonToResource(source automations.ResultComparison) externalapi.WorkspaceResultComparison
 	// goverter:enum:transform value
 	ComparedFigureToResource(source automations.Figure) externalapi.ComparedFigure
 	// goverter:enum:transform value
@@ -1362,13 +1367,14 @@ type Converter interface {
 	AddressToResource(source postaladdress.Address) externalapi.PostalAddress
 
 	// The periods of the Control group report, the running one first (ADR 0163).
-	ControlGroupPeriodsToResource(source []orders.ControlGroupPeriod) []externalapi.ControlGroupPeriodReport
+	ControlGroupPeriodsToResource(source []workspaceresults.ControlGroupPeriod) []externalapi.ControlGroupPeriodReport
 	// The Control group report is its periods.
 	// goverter:map Items Periods
-	ControlGroupReportPage(source pagination.Page[orders.ControlGroupPeriod]) *externalapi.ControlGroupReport
+	ControlGroupReportPage(source pagination.Page[workspaceresults.ControlGroupPeriod]) *externalapi.ControlGroupReport
 	// The Reporting currency is the Workspace's, null until chosen.
-	// goverter:map Currency ReportingCurrency
-	ControlGroupPeriodToResource(source orders.ControlGroupPeriod) externalapi.ControlGroupPeriodReport
+	// goverter:map ControlGroupPeriod.Currency ReportingCurrency
+	// goverter:autoMap ControlGroupPeriod
+	ControlGroupPeriodToResource(source workspaceresults.ControlGroupPeriod) externalapi.ControlGroupPeriodReport
 	ControlGroupComparisonToResource(source orders.Comparison) externalapi.ControlGroupComparison
 	// The Workspace's sending rules (ADR 0134, ADR 0137), read only on this surface.
 	SendingRulesToResource(source sendingrules.Rules) externalapi.SendingRules

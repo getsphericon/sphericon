@@ -76,9 +76,12 @@ func Compare(control, rest Sample) Comparison {
 // Orders over it, in the Reporting currency (Currency, nil while unset and every revenue figure
 // zero).
 type ControlGroupPeriod struct {
-	StartedAt            time.Time
-	EndedAt              *time.Time
-	Share                int
+	StartedAt time.Time
+	EndedAt   *time.Time
+	Share     int
+	// Salt draws, with Share, the period's Control group (eligibility.Drawn): what another figure
+	// of the period splits its Contacts by.
+	Salt                 string
 	Currency             *string
 	ControlGroupContacts int
 	RestContacts         int
@@ -130,7 +133,7 @@ func controlGroupPeriodOf(ctx context.Context, s *ent.Scoped, p *ent.ControlGrou
 	}
 	control, rest := sides[true], sides[false]
 	return ControlGroupPeriod{
-		StartedAt: p.StartedAt, EndedAt: p.EndedAt, Share: p.Share, Currency: cur,
+		StartedAt: p.StartedAt, EndedAt: p.EndedAt, Share: p.Share, Salt: p.Salt, Currency: cur,
 		ControlGroupContacts: control.revenue.N, RestContacts: rest.revenue.N,
 		RevenuePerContact: Compare(control.revenue, rest.revenue),
 		OrderingShare:     Compare(control.ordering, rest.ordering),

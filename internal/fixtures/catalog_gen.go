@@ -19425,6 +19425,18 @@ const (
 	WorkspaceResultAcmeID = 1
 	// WorkspaceResultAcmeName is from fixtures/workspace_results.
 	WorkspaceResultAcmeName = "Demo booked"
+	// WorkspaceResultControlledCallID is from fixtures/workspace_results.
+	WorkspaceResultControlledCallID = 904101
+	// WorkspaceResultControlledCallName is from fixtures/workspace_results.
+	WorkspaceResultControlledCallName = "Call Booked"
+	// WorkspaceResultControlledOrderID is from fixtures/workspace_results.
+	WorkspaceResultControlledOrderID = 904102
+	// WorkspaceResultControlledOrderName is from fixtures/workspace_results.
+	WorkspaceResultControlledOrderName = "Order Completed"
+	// WorkspaceResultControlledTrialID is from fixtures/workspace_results.
+	WorkspaceResultControlledTrialID = 904100
+	// WorkspaceResultControlledTrialName is from fixtures/workspace_results.
+	WorkspaceResultControlledTrialName = "Trial Started"
 	// WorkspaceResultGlobexID is from fixtures/workspace_results.
 	WorkspaceResultGlobexID = 900
 	// WorkspaceResultGlobexName is from fixtures/workspace_results.

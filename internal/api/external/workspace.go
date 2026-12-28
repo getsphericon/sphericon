@@ -31,7 +31,7 @@ func (h *Handlers) WorkspaceSendingRules(ctx context.Context) (*externalapi.Send
 // WorkspaceControlGroupReport reads the Control group report of the Workspace the token acts in
 // (ADR 0163).
 func (h *Handlers) WorkspaceControlGroupReport(ctx context.Context) (*externalapi.ControlGroupReport, error) {
-	periods, err := h.Revenues.ControlGroupReport(ctx, auth.TokenScoped(ctx))
+	periods, err := h.WorkspaceResults.ControlGroupReport(ctx, auth.TokenScoped(ctx))
 	if err != nil {
 		return nil, err
 	}

@@ -6782,6 +6782,9 @@ type AutomationSplitFigures struct {
 	Comparisons []PathComparison `json:"comparisons"`
 	// The figures not given, each with its reason.
 	Absent []AbsentFigure `json:"absent"`
+	// Every Result of the Workspace's list over the Split's paths, in the list's order; empty while the
+	// list is.
+	WorkspaceResults []AutomationSplitWorkspaceResult `json:"workspaceResults"`
 }
 
 // GetStepID returns the value of StepID.
@@ -6814,6 +6817,11 @@ func (s *AutomationSplitFigures) GetAbsent() []AbsentFigure {
 	return s.Absent
 }
 
+// GetWorkspaceResults returns the value of WorkspaceResults.
+func (s *AutomationSplitFigures) GetWorkspaceResults() []AutomationSplitWorkspaceResult {
+	return s.WorkspaceResults
+}
+
 // SetStepID sets the value of StepID.
 func (s *AutomationSplitFigures) SetStepID(val StepID) {
 	s.StepID = val
@@ -6842,6 +6850,11 @@ func (s *AutomationSplitFigures) SetComparisons(val []PathComparison) {
 // SetAbsent sets the value of Absent.
 func (s *AutomationSplitFigures) SetAbsent(val []AbsentFigure) {
 	s.Absent = val
+}
+
+// SetWorkspaceResults sets the value of WorkspaceResults.
+func (s *AutomationSplitFigures) SetWorkspaceResults(val []AutomationSplitWorkspaceResult) {
+	s.WorkspaceResults = val
 }
 
 // One path of a Split over the version read.
@@ -6896,6 +6909,91 @@ func (s *AutomationSplitPathFigures) SetCounted(val int32) {
 // SetConversions sets the value of Conversions.
 func (s *AutomationSplitPathFigures) SetConversions(val OptInt32) {
 	s.Conversions = val
+}
+
+// The counted enrollments of one path of a Split whose contact had a Result.
+// Ref: #/components/schemas/AutomationSplitResultPath
+type AutomationSplitResultPath struct {
+	// The path's id, the same in every version that has it.
+	PathID StepID `json:"pathId"`
+	// Enrollments among the path's counted ones whose contact had the Result within the Conversion window
+	// after leaving the Split, each once however many times it happened.
+	Conversions int32 `json:"conversions"`
+}
+
+// GetPathID returns the value of PathID.
+func (s *AutomationSplitResultPath) GetPathID() StepID {
+	return s.PathID
+}
+
+// GetConversions returns the value of Conversions.
+func (s *AutomationSplitResultPath) GetConversions() int32 {
+	return s.Conversions
+}
+
+// SetPathID sets the value of PathID.
+func (s *AutomationSplitResultPath) SetPathID(val StepID) {
+	s.PathID = val
+}
+
+// SetConversions sets the value of Conversions.
+func (s *AutomationSplitResultPath) SetConversions(val int32) {
+	s.Conversions = val
+}
+
+// One Result of the Workspace's list over the paths of a Split (ADR 0404). It counts Events, not
+// credited clicks: the live Events the Result's matcher selects, by a person, that had their Contact
+// when they were recorded, within the Conversion window after the enrollment left the Split, whatever
+// the enrollment did afterwards. An Event loaded as history, one linked to its Contact later and an
+// order Event of the tracker count for no path, so the figure may differ from the Summary's.
+// Ref: #/components/schemas/AutomationSplitWorkspaceResult
+type AutomationSplitWorkspaceResult struct {
+	ResultID EntityID `json:"resultId"`
+	Name     Name     `json:"name"`
+	// The Split's paths in order, the control first.
+	Paths []AutomationSplitResultPath `json:"paths"`
+	// Each path other than the first against it.
+	Comparisons []WorkspaceResultComparison `json:"comparisons"`
+}
+
+// GetResultID returns the value of ResultID.
+func (s *AutomationSplitWorkspaceResult) GetResultID() EntityID {
+	return s.ResultID
+}
+
+// GetName returns the value of Name.
+func (s *AutomationSplitWorkspaceResult) GetName() Name {
+	return s.Name
+}
+
+// GetPaths returns the value of Paths.
+func (s *AutomationSplitWorkspaceResult) GetPaths() []AutomationSplitResultPath {
+	return s.Paths
+}
+
+// GetComparisons returns the value of Comparisons.
+func (s *AutomationSplitWorkspaceResult) GetComparisons() []WorkspaceResultComparison {
+	return s.Comparisons
+}
+
+// SetResultID sets the value of ResultID.
+func (s *AutomationSplitWorkspaceResult) SetResultID(val EntityID) {
+	s.ResultID = val
+}
+
+// SetName sets the value of Name.
+func (s *AutomationSplitWorkspaceResult) SetName(val Name) {
+	s.Name = val
+}
+
+// SetPaths sets the value of Paths.
+func (s *AutomationSplitWorkspaceResult) SetPaths(val []AutomationSplitResultPath) {
+	s.Paths = val
+}
+
+// SetComparisons sets the value of Comparisons.
+func (s *AutomationSplitWorkspaceResult) SetComparisons(val []WorkspaceResultComparison) {
+	s.Comparisons = val
 }
 
 // System Event actions eligible to start an Automation on at least one Channel.
@@ -14730,7 +14828,8 @@ func (s *ComparedFigure) UnmarshalText(data []byte) error {
 }
 
 // One side of a comparison: a path, its counted samples, how many of them succeeded and the figure's
-// value over them.
+// value over them. For a Result the samples are the counted enrollments and the successes those with
+// the Result.
 // Ref: #/components/schemas/ComparedPath
 type ComparedPath struct {
 	// The path's id, the same in every version that has it.
@@ -14738,7 +14837,8 @@ type ComparedPath struct {
 	// Counted samples: for the goal rate, the enrollments that left the Split at least the Conversion
 	// window ago.
 	Count int32 `json:"count"`
-	// Samples that succeeded: conversions, clicked messages or credited orders.
+	// Samples that succeeded: conversions, enrollments with the Result, clicked messages or credited
+	// orders.
 	Successes int32 `json:"successes"`
 	// The figure's value over the samples: a rate in [0,1], or revenue per message in the main unit of the
 	// Reporting currency (dollars for USD).
@@ -23544,9 +23644,9 @@ func (s *ControlGroupComparison) SetUpper(val NilFloat64) {
 }
 
 // One period of the Control group, from when it was set until it was reset or turned off (null while
-// it runs): the Contacts of each side and their Orders over the period, read from the Order Movements
-// and never stored. A Contact counts on its side from its creation, as long as it was created before
-// the period ended.
+// it runs): the Contacts of each side, their Orders over the period, read from the Order Movements,
+// and their Results, read from the Events; nothing of it is stored. A Contact counts on its side from
+// its creation, as long as it was created before the period ended.
 // Ref: #/components/schemas/ControlGroupPeriodReport
 type ControlGroupPeriodReport struct {
 	// When the period began.
@@ -23569,6 +23669,8 @@ type ControlGroupPeriodReport struct {
 	OrderingShare ControlGroupComparison `json:"orderingShare"`
 	// Orders completed in the period per Contact.
 	OrdersPerContact ControlGroupComparison `json:"ordersPerContact"`
+	// Every Result of the Workspace's Results list, in the list's order; empty while the list is.
+	Results []ControlGroupResultComparison `json:"results"`
 }
 
 // GetStartedAt returns the value of StartedAt.
@@ -23616,6 +23718,11 @@ func (s *ControlGroupPeriodReport) GetOrdersPerContact() ControlGroupComparison 
 	return s.OrdersPerContact
 }
 
+// GetResults returns the value of Results.
+func (s *ControlGroupPeriodReport) GetResults() []ControlGroupResultComparison {
+	return s.Results
+}
+
 // SetStartedAt sets the value of StartedAt.
 func (s *ControlGroupPeriodReport) SetStartedAt(val Timestamp) {
 	s.StartedAt = val
@@ -23661,9 +23768,15 @@ func (s *ControlGroupPeriodReport) SetOrdersPerContact(val ControlGroupCompariso
 	s.OrdersPerContact = val
 }
 
+// SetResults sets the value of Results.
+func (s *ControlGroupPeriodReport) SetResults(val []ControlGroupResultComparison) {
+	s.Results = val
+}
+
 // The Control group report (ADR 0163): every period, the one that runs first, then the earlier ones
 // newest first. Credited revenue (ADR 0064) is a figure of its own and is not compared here: the
-// comparison measures what the marketing adds beyond the Orders that would come anyway.
+// comparison measures what the marketing adds beyond the Orders and Results that would come anyway. No
+// figure is called significant.
 // Ref: #/components/schemas/ControlGroupReport
 type ControlGroupReport struct {
 	// The periods; empty while the Control group was never turned on.
@@ -23678,6 +23791,49 @@ func (s *ControlGroupReport) GetPeriods() []ControlGroupPeriodReport {
 // SetPeriods sets the value of Periods.
 func (s *ControlGroupReport) SetPeriods(val []ControlGroupPeriodReport) {
 	s.Periods = val
+}
+
+// One Result of the Workspace's Results list in a Control group period (ADR 0404).
+// Ref: #/components/schemas/ControlGroupResultComparison
+type ControlGroupResultComparison struct {
+	ResultID EntityID `json:"resultId"`
+	Name     Name     `json:"name"`
+	// The share of the Contacts of each side, 0 to 1, with at least one Event of the Result from the start
+	// of the period to its end, by the Event's own time: a Contact counts once, however many it had. The
+	// Events counted are those of the Summary that have a Contact: loaded history and Events a later
+	// Identify linked are in, an order Event sent by the tracker is not. Read from the Events when the
+	// report is, so a new Result has its figures for every period at once.
+	ContactShare ControlGroupComparison `json:"contactShare"`
+}
+
+// GetResultID returns the value of ResultID.
+func (s *ControlGroupResultComparison) GetResultID() EntityID {
+	return s.ResultID
+}
+
+// GetName returns the value of Name.
+func (s *ControlGroupResultComparison) GetName() Name {
+	return s.Name
+}
+
+// GetContactShare returns the value of ContactShare.
+func (s *ControlGroupResultComparison) GetContactShare() ControlGroupComparison {
+	return s.ContactShare
+}
+
+// SetResultID sets the value of ResultID.
+func (s *ControlGroupResultComparison) SetResultID(val EntityID) {
+	s.ResultID = val
+}
+
+// SetName sets the value of Name.
+func (s *ControlGroupResultComparison) SetName(val Name) {
+	s.Name = val
+}
+
+// SetContactShare sets the value of ContactShare.
+func (s *ControlGroupResultComparison) SetContactShare(val ControlGroupComparison) {
+	s.ContactShare = val
 }
 
 type ControlGroupShare int32
@@ -121686,6 +121842,74 @@ func (s *WorkspaceResultAction) UnmarshalText(data []byte) error {
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
+}
+
+// A path of a Split against the first on one Result. It has no status and no direction: no Result is
+// called significant, since among many comparisons some differ by chance (ADR 0404).
+// Ref: #/components/schemas/WorkspaceResultComparison
+type WorkspaceResultComparison struct {
+	// The first path of the Split.
+	Control ComparedPath `json:"control"`
+	// The path compared with it.
+	Path ComparedPath `json:"path"`
+	// The path's share minus the control's.
+	Difference float64 `json:"difference"`
+	// The lower bound of the true difference, at the level the Split's other figures share (a Result is
+	// not one of the comparisons that level is divided over; with no other figure it is divided over the
+	// paths compared with the first); absent while the interval has no width to give.
+	Lower OptFloat64 `json:"lower"`
+	// The upper bound of the true difference, absent as `lower` is.
+	Upper OptFloat64 `json:"upper"`
+}
+
+// GetControl returns the value of Control.
+func (s *WorkspaceResultComparison) GetControl() ComparedPath {
+	return s.Control
+}
+
+// GetPath returns the value of Path.
+func (s *WorkspaceResultComparison) GetPath() ComparedPath {
+	return s.Path
+}
+
+// GetDifference returns the value of Difference.
+func (s *WorkspaceResultComparison) GetDifference() float64 {
+	return s.Difference
+}
+
+// GetLower returns the value of Lower.
+func (s *WorkspaceResultComparison) GetLower() OptFloat64 {
+	return s.Lower
+}
+
+// GetUpper returns the value of Upper.
+func (s *WorkspaceResultComparison) GetUpper() OptFloat64 {
+	return s.Upper
+}
+
+// SetControl sets the value of Control.
+func (s *WorkspaceResultComparison) SetControl(val ComparedPath) {
+	s.Control = val
+}
+
+// SetPath sets the value of Path.
+func (s *WorkspaceResultComparison) SetPath(val ComparedPath) {
+	s.Path = val
+}
+
+// SetDifference sets the value of Difference.
+func (s *WorkspaceResultComparison) SetDifference(val float64) {
+	s.Difference = val
+}
+
+// SetLower sets the value of Lower.
+func (s *WorkspaceResultComparison) SetLower(val OptFloat64) {
+	s.Lower = val
+}
+
+// SetUpper sets the value of Upper.
+func (s *WorkspaceResultComparison) SetUpper(val OptFloat64) {
+	s.Upper = val
 }
 
 // A report's figure of one Result over its messages (ADR 0404).

@@ -322,6 +322,12 @@ function PeriodReport({ period }: { period: ControlGroupPeriodReport }) {
               <Table.Td>{t(($) => $.settings.controlGroup.ordersPerContact)}</Table.Td>
               <ComparisonCells value={period.ordersPerContact} format={number} />
             </Table.Tr>
+            {period.results.map((result) => (
+              <Table.Tr key={result.resultId}>
+                <Table.Td>{result.name}</Table.Td>
+                <ComparisonCells value={result.contactShare} format={f.formatPercent} />
+              </Table.Tr>
+            ))}
           </Table.Tbody>
         </Table>
       </Table.ScrollContainer>
@@ -376,7 +382,8 @@ function ControlGroup({ workspace }: { workspace: SiteWorkspaceResource }) {
 }
 
 // ControlGroupSection holds the Workspace's Control group (ADR 0163): a share of its Contacts that
-// receives no marketing, and the report that compares their Orders with everyone else's per period.
+// receives no marketing, and the report that compares their Orders and Results with everyone else's
+// per period.
 export function ControlGroupSection({ workspace }: { workspace: SiteWorkspaceResource }) {
   const { t } = useTranslation()
   return (

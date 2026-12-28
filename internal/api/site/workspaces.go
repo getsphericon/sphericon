@@ -332,7 +332,7 @@ func (h *Handlers) SiteWorkspacesUpdateControlGroup(ctx context.Context, req *si
 
 // SiteWorkspacesGetControlGroupReport reads the Control group report (every member, ADR 0163).
 func (h *Handlers) SiteWorkspacesGetControlGroupReport(ctx context.Context, _ siteapi.SiteWorkspacesGetControlGroupReportParams) (*siteapi.ControlGroupReport, error) {
-	periods, err := h.Revenues.ControlGroupReport(ctx, workspaceScope(ctx))
+	periods, err := h.WorkspaceResults.ControlGroupReport(ctx, workspaceScope(ctx))
 	if err != nil {
 		return nil, err
 	}

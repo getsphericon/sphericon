@@ -2877,8 +2877,9 @@ type Invoker interface {
 	// SiteWorkspacesGetControlGroupReport invokes SiteWorkspaces_getControlGroupReport operation.
 	//
 	// Read the Control group report (ADR 0163): per period, the Contacts of the Control group and of the
-	// rest, their revenue per Contact, the share of them that ordered and their Orders per Contact, with
-	// each difference and its 95% confidence interval. Open to every member.
+	// rest, their revenue per Contact, the share of them that ordered, their Orders per Contact and, per
+	// Result of the Results list, the share of them with it, with each difference and its 95% confidence
+	// interval. Open to every member.
 	//
 	// GET /workspaces/{workspaceId}/control-group/report
 	SiteWorkspacesGetControlGroupReport(ctx context.Context, params SiteWorkspacesGetControlGroupReportParams, options ...RequestOption) (*ControlGroupReport, error)
@@ -73012,8 +73013,9 @@ func (c *Client) sendSiteWorkspacesGetControlGroup(ctx context.Context, params S
 // SiteWorkspacesGetControlGroupReport invokes SiteWorkspaces_getControlGroupReport operation.
 //
 // Read the Control group report (ADR 0163): per period, the Contacts of the Control group and of the
-// rest, their revenue per Contact, the share of them that ordered and their Orders per Contact, with
-// each difference and its 95% confidence interval. Open to every member.
+// rest, their revenue per Contact, the share of them that ordered, their Orders per Contact and, per
+// Result of the Results list, the share of them with it, with each difference and its 95% confidence
+// interval. Open to every member.
 //
 // GET /workspaces/{workspaceId}/control-group/report
 func (c *Client) SiteWorkspacesGetControlGroupReport(ctx context.Context, params SiteWorkspacesGetControlGroupReportParams, options ...RequestOption) (*ControlGroupReport, error) {

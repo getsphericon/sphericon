@@ -1,5 +1,5 @@
-// Package aggregates holds the ent aggregate functions and the filtered counts the report modules
-// share.
+// Package aggregates holds the ent aggregate functions, the filtered counts and the other
+// conditional aggregates of the report modules.
 package aggregates
 
 import (
@@ -38,16 +38,41 @@ func CountEQ(column, value, alias string) ent.AggregateFunc {
 // arguments, so it is a select expression and not an ent.AggregateFunc: append it with
 // sel.AppendSelectExprAs, after any sel.Select, which replaces the selection.
 func CountMatching(sel *sql.Selector, where func(*sql.Selector)) sql.Querier {
-	// The predicate writes its condition onto a copy of sel with no WHERE of its own, so its columns
-	// name sel's table as they would in sel's WHERE.
-	probe := sel.Clone().SetP(nil)
-	where(probe)
-	condition := probe.P()
+	condition := conditionOf(sel, where)
 	// raw sql: ent has no filtered aggregate (COUNT(*) FILTER (WHERE ...)); the condition is ent's
 	// own predicate.
 	return sql.ExprFunc(func(b *sql.Builder) {
 		b.WriteString("COUNT(*) FILTER (WHERE ").Join(condition).WriteString(")")
 	})
+}
+
+// MatchingBits is the bits of a group of rows of sel: bit i is set when a row of the group matches
+// where[i], each as CountMatching reads its predicate, so one statement tells which of several cuts
+// each group is in. The result is a bigint, so where holds at most 63 predicates.
+func MatchingBits[P ~func(*sql.Selector)](sel *sql.Selector, where []P) sql.Querier {
+	conditions := make([]*sql.Predicate, len(where))
+	for i, w := range where {
+		conditions[i] = conditionOf(sel, w)
+	}
+	// raw sql: ent has no bit_or and no CASE; each condition is ent's own predicate.
+	return sql.ExprFunc(func(b *sql.Builder) {
+		b.WriteString("bit_or(")
+		for i, condition := range conditions {
+			if i > 0 {
+				b.WriteString(" | ")
+			}
+			b.WriteString("CASE WHEN ").Join(condition).WriteString(" THEN ").Arg(int64(1) << i).WriteString("::bigint ELSE 0 END")
+		}
+		b.WriteString(")")
+	})
+}
+
+// conditionOf is the condition where writes: onto a copy of sel with no WHERE of its own, so its
+// columns name sel's table as they would in sel's WHERE.
+func conditionOf(sel *sql.Selector, where func(*sql.Selector)) *sql.Predicate {
+	probe := sel.Clone().SetP(nil)
+	where(probe)
+	return probe.P()
 }
 
 func countWhere(condition, alias string) string {

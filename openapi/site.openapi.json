@@ -13866,7 +13866,7 @@
     "/workspaces/{workspaceId}/control-group/report": {
       "get": {
         "operationId": "SiteWorkspaces_getControlGroupReport",
-        "description": "Read the Control group report (ADR 0163): per period, the Contacts of the Control group and of\nthe rest, their revenue per Contact, the share of them that ordered and their Orders per\nContact, with each difference and its 95% confidence interval. Open to every member.",
+        "description": "Read the Control group report (ADR 0163): per period, the Contacts of the Control group and of\nthe rest, their revenue per Contact, the share of them that ordered, their Orders per Contact\nand, per Result of the Results list, the share of them with it, with each difference and its\n95% confidence interval. Open to every member.",
         "parameters": [
           {
             "name": "workspaceId",
@@ -31095,7 +31095,15 @@
       },
       "AutomationSplitFigures": {
         "type": "object",
-        "required": ["stepId", "version", "conversionWindowDays", "paths", "comparisons", "absent"],
+        "required": [
+          "stepId",
+          "version",
+          "conversionWindowDays",
+          "paths",
+          "comparisons",
+          "absent",
+          "workspaceResults"
+        ],
         "properties": {
           "stepId": {
             "$ref": "#/components/schemas/StepId",
@@ -31131,6 +31139,14 @@
               "$ref": "#/components/schemas/AbsentFigure"
             },
             "description": "The figures not given, each with its reason"
+          },
+          "workspaceResults": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AutomationSplitWorkspaceResult"
+            },
+            "maxItems": 20,
+            "description": "Every Result of the Workspace's list over the Split's paths, in the list's order; empty while\nthe list is"
           }
         },
         "description": "A Split of one version, its paths compared with the first (ADR 0192). The figures are those of\nthat version's enrollments alone"
@@ -31160,6 +31176,49 @@
           }
         },
         "description": "One path of a Split over the version read"
+      },
+      "AutomationSplitResultPath": {
+        "type": "object",
+        "required": ["pathId", "conversions"],
+        "properties": {
+          "pathId": {
+            "$ref": "#/components/schemas/StepId",
+            "description": "The path's id, the same in every version that has it"
+          },
+          "conversions": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Enrollments among the path's counted ones whose contact had the Result within the Conversion\nwindow after leaving the Split, each once however many times it happened"
+          }
+        },
+        "description": "The counted enrollments of one path of a Split whose contact had a Result"
+      },
+      "AutomationSplitWorkspaceResult": {
+        "type": "object",
+        "required": ["resultId", "name", "paths", "comparisons"],
+        "properties": {
+          "resultId": {
+            "$ref": "#/components/schemas/EntityId"
+          },
+          "name": {
+            "$ref": "#/components/schemas/Name"
+          },
+          "paths": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AutomationSplitResultPath"
+            },
+            "description": "The Split's paths in order, the control first"
+          },
+          "comparisons": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkspaceResultComparison"
+            },
+            "description": "Each path other than the first against it"
+          }
+        },
+        "description": "One Result of the Workspace's list over the paths of a Split (ADR 0404). It counts Events, not\ncredited clicks: the live Events the Result's matcher selects, by a person, that had their Contact\nwhen they were recorded, within the Conversion window after the enrollment left the Split,\nwhatever the enrollment did afterwards. An Event loaded as history, one linked to its Contact\nlater and an order Event of the tracker count for no path, so the figure may differ from the\nSummary's"
       },
       "AutomationStartAction": {
         "type": "string",
@@ -33349,7 +33408,7 @@
           "successes": {
             "type": "integer",
             "format": "int32",
-            "description": "Samples that succeeded: conversions, clicked messages or credited orders"
+            "description": "Samples that succeeded: conversions, enrollments with the Result, clicked messages or credited\norders"
           },
           "value": {
             "type": "number",
@@ -33357,7 +33416,7 @@
             "description": "The figure's value over the samples: a rate in [0,1], or revenue per message in the main unit of the Reporting currency (dollars for USD)"
           }
         },
-        "description": "One side of a comparison: a path, its counted samples, how many of them succeeded and the\nfigure's value over them"
+        "description": "One side of a comparison: a path, its counted samples, how many of them succeeded and the\nfigure's value over them. For a Result the samples are the counted enrollments and the successes\nthose with the Result"
       },
       "ComparisonDirection": {
         "type": "string",
@@ -37250,7 +37309,8 @@
           "restContacts",
           "revenuePerContact",
           "orderingShare",
-          "ordersPerContact"
+          "ordersPerContact",
+          "results"
         ],
         "properties": {
           "startedAt": {
@@ -37304,9 +37364,16 @@
           "ordersPerContact": {
             "$ref": "#/components/schemas/ControlGroupComparison",
             "description": "Orders completed in the period per Contact"
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ControlGroupResultComparison"
+            },
+            "description": "Every Result of the Workspace's Results list, in the list's order; empty while the list is"
           }
         },
-        "description": "One period of the Control group, from when it was set until it was reset or turned off (null\nwhile it runs): the Contacts of each side and their Orders over the period, read from the Order\nMovements and never stored. A Contact counts on its side from its creation, as long as it was\ncreated before the period ended."
+        "description": "One period of the Control group, from when it was set until it was reset or turned off (null\nwhile it runs): the Contacts of each side, their Orders over the period, read from the Order\nMovements, and their Results, read from the Events; nothing of it is stored. A Contact counts on its side from its creation, as long as it was\ncreated before the period ended."
       },
       "ControlGroupReport": {
         "type": "object",
@@ -37320,7 +37387,7 @@
             "description": "The periods; empty while the Control group was never turned on"
           }
         },
-        "description": "The Control group report (ADR 0163): every period, the one that runs first, then the earlier\nones newest first. Credited revenue (ADR 0064) is a figure of its own and is not compared here:\nthe comparison measures what the marketing adds beyond the Orders that would come anyway.",
+        "description": "The Control group report (ADR 0163): every period, the one that runs first, then the earlier\nones newest first. Credited revenue (ADR 0064) is a figure of its own and is not compared here:\nthe comparison measures what the marketing adds beyond the Orders and Results that would come\nanyway. No figure is called significant.",
         "examples": [
           {
             "periods": [
@@ -37351,11 +37418,41 @@
                   "difference": 0.09,
                   "lower": 0.02,
                   "upper": 0.16
-                }
+                },
+                "results": [
+                  {
+                    "resultId": "3",
+                    "name": "Trial started",
+                    "contactShare": {
+                      "controlGroup": 0.05,
+                      "rest": 0.09,
+                      "difference": 0.04,
+                      "lower": 0.01,
+                      "upper": 0.07
+                    }
+                  }
+                ]
               }
             ]
           }
         ]
+      },
+      "ControlGroupResultComparison": {
+        "type": "object",
+        "required": ["resultId", "name", "contactShare"],
+        "properties": {
+          "resultId": {
+            "$ref": "#/components/schemas/EntityId"
+          },
+          "name": {
+            "$ref": "#/components/schemas/Name"
+          },
+          "contactShare": {
+            "$ref": "#/components/schemas/ControlGroupComparison",
+            "description": "The share of the Contacts of each side, 0 to 1, with at least one Event of the Result from the\nstart of the period to its end, by the Event's own time: a Contact counts once, however many it\nhad. The Events counted are those of the Summary that have a Contact: loaded history and Events\na later Identify linked are in, an order Event sent by the tracker is not. Read from the Events\nwhen the report is, so a new Result has its figures for every period at once."
+          }
+        },
+        "description": "One Result of the Workspace's Results list in a Control group period (ADR 0404)"
       },
       "ControlGroupShare": {
         "type": "integer",
@@ -69674,6 +69771,36 @@
           "telegram.engagement_tracking_denied"
         ],
         "description": "System Event actions that may be a Result on at least one Channel (ADR 0404): those a goal may\nname, less every Event about a message."
+      },
+      "WorkspaceResultComparison": {
+        "type": "object",
+        "required": ["control", "path", "difference"],
+        "properties": {
+          "control": {
+            "$ref": "#/components/schemas/ComparedPath",
+            "description": "The first path of the Split"
+          },
+          "path": {
+            "$ref": "#/components/schemas/ComparedPath",
+            "description": "The path compared with it"
+          },
+          "difference": {
+            "type": "number",
+            "format": "double",
+            "description": "The path's share minus the control's"
+          },
+          "lower": {
+            "type": "number",
+            "format": "double",
+            "description": "The lower bound of the true difference, at the level the Split's other figures share (a Result\nis not one of the comparisons that level is divided over; with no other figure it is divided\nover the paths compared with the first); absent while the interval has no width to give"
+          },
+          "upper": {
+            "type": "number",
+            "format": "double",
+            "description": "The upper bound of the true difference, absent as `lower` is"
+          }
+        },
+        "description": "A path of a Split against the first on one Result. It has no status and no direction: no Result\nis called significant, since among many comparisons some differ by chance (ADR 0404)"
       },
       "WorkspaceResultFigure": {
         "type": "object",

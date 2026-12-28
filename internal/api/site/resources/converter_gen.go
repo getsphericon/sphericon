@@ -3481,20 +3481,24 @@ func (c *ConverterImpl) ControlGroupComparisonToResource(source orders.Compariso
 	siteapiControlGroupComparison.Upper = site.NewNilFloat64FromPtr(source.Upper)
 	return siteapiControlGroupComparison
 }
-func (c *ConverterImpl) ControlGroupPeriodToResource(source orders.ControlGroupPeriod) site.ControlGroupPeriodReport {
+func (c *ConverterImpl) ControlGroupPeriodToResource(source workspaceresults.ControlGroupPeriod) site.ControlGroupPeriodReport {
 	var siteapiControlGroupPeriodReport site.ControlGroupPeriodReport
-	siteapiControlGroupPeriodReport.StartedAt = timestamp(source.StartedAt)
-	siteapiControlGroupPeriodReport.EndedAt = nilTimestamp(source.EndedAt)
-	siteapiControlGroupPeriodReport.Share = controlGroupShare(source.Share)
-	siteapiControlGroupPeriodReport.ReportingCurrency = nilCurrencyCode(source.Currency)
-	siteapiControlGroupPeriodReport.ControlGroupContacts = count(source.ControlGroupContacts)
-	siteapiControlGroupPeriodReport.RestContacts = count(source.RestContacts)
-	siteapiControlGroupPeriodReport.RevenuePerContact = c.ControlGroupComparisonToResource(source.RevenuePerContact)
-	siteapiControlGroupPeriodReport.OrderingShare = c.ControlGroupComparisonToResource(source.OrderingShare)
-	siteapiControlGroupPeriodReport.OrdersPerContact = c.ControlGroupComparisonToResource(source.OrdersPerContact)
+	siteapiControlGroupPeriodReport.StartedAt = timestamp(source.ControlGroupPeriod.StartedAt)
+	siteapiControlGroupPeriodReport.EndedAt = nilTimestamp(source.ControlGroupPeriod.EndedAt)
+	siteapiControlGroupPeriodReport.Share = controlGroupShare(source.ControlGroupPeriod.Share)
+	siteapiControlGroupPeriodReport.ReportingCurrency = nilCurrencyCode(source.ControlGroupPeriod.Currency)
+	siteapiControlGroupPeriodReport.ControlGroupContacts = count(source.ControlGroupPeriod.ControlGroupContacts)
+	siteapiControlGroupPeriodReport.RestContacts = count(source.ControlGroupPeriod.RestContacts)
+	siteapiControlGroupPeriodReport.RevenuePerContact = c.ControlGroupComparisonToResource(source.ControlGroupPeriod.RevenuePerContact)
+	siteapiControlGroupPeriodReport.OrderingShare = c.ControlGroupComparisonToResource(source.ControlGroupPeriod.OrderingShare)
+	siteapiControlGroupPeriodReport.OrdersPerContact = c.ControlGroupComparisonToResource(source.ControlGroupPeriod.OrdersPerContact)
+	siteapiControlGroupPeriodReport.Results = make([]site.ControlGroupResultComparison, len(source.Results))
+	for i := 0; i < len(source.Results); i++ {
+		siteapiControlGroupPeriodReport.Results[i] = c.workspaceresultsControlGroupResultToSiteapiControlGroupResultComparison(source.Results[i])
+	}
 	return siteapiControlGroupPeriodReport
 }
-func (c *ConverterImpl) ControlGroupPeriodsToResource(source []orders.ControlGroupPeriod) []site.ControlGroupPeriodReport {
+func (c *ConverterImpl) ControlGroupPeriodsToResource(source []workspaceresults.ControlGroupPeriod) []site.ControlGroupPeriodReport {
 	var siteapiControlGroupPeriodReportList []site.ControlGroupPeriodReport
 	siteapiControlGroupPeriodReportList = make([]site.ControlGroupPeriodReport, len(source))
 	for i := 0; i < len(source); i++ {
@@ -3502,7 +3506,7 @@ func (c *ConverterImpl) ControlGroupPeriodsToResource(source []orders.ControlGro
 	}
 	return siteapiControlGroupPeriodReportList
 }
-func (c *ConverterImpl) ControlGroupReportPage(source pagination.Page[orders.ControlGroupPeriod]) *site.ControlGroupReport {
+func (c *ConverterImpl) ControlGroupReportPage(source pagination.Page[workspaceresults.ControlGroupPeriod]) *site.ControlGroupReport {
 	var siteapiControlGroupReport site.ControlGroupReport
 	siteapiControlGroupReport.Periods = c.ControlGroupPeriodsToResource(source.Items)
 	return &siteapiControlGroupReport
@@ -5889,11 +5893,11 @@ func (c *ConverterImpl) PasskeysToResources(source []*ent.Passkey) []site.SitePa
 func (c *ConverterImpl) PathComparisonToResource(source automations.PathComparison) site.PathComparison {
 	var siteapiPathComparison site.PathComparison
 	siteapiPathComparison.Figure = c.ComparedFigureToResource(source.Figure)
-	siteapiPathComparison.Control = c.automationsComparedPathToSiteapiComparedPath(source.Control)
-	siteapiPathComparison.Path = c.automationsComparedPathToSiteapiComparedPath(source.Path)
-	siteapiPathComparison.Difference = source.Difference
-	siteapiPathComparison.Lower = site.NewOptFloat64FromPtr(source.Lower)
-	siteapiPathComparison.Upper = site.NewOptFloat64FromPtr(source.Upper)
+	siteapiPathComparison.Control = c.automationsComparedPathToSiteapiComparedPath(source.ResultComparison.Control)
+	siteapiPathComparison.Path = c.automationsComparedPathToSiteapiComparedPath(source.ResultComparison.Path)
+	siteapiPathComparison.Difference = source.ResultComparison.Difference
+	siteapiPathComparison.Lower = site.NewOptFloat64FromPtr(source.ResultComparison.Lower)
+	siteapiPathComparison.Upper = site.NewOptFloat64FromPtr(source.ResultComparison.Upper)
 	siteapiPathComparison.Status = c.ComparisonStatusToResource(source.Status)
 	siteapiPathComparison.Direction = optComparisonDirection(c, source.Direction)
 	return siteapiPathComparison
@@ -6781,6 +6785,15 @@ func (c *ConverterImpl) RequiredPermissionsToResource(source map[string]membersh
 		siteapiSiteOAuthAuthorizationRequestRequiredPermissions[key] = c.PermissionToResource(value)
 	}
 	return siteapiSiteOAuthAuthorizationRequestRequiredPermissions
+}
+func (c *ConverterImpl) ResultComparisonToResource(source automations.ResultComparison) site.WorkspaceResultComparison {
+	var siteapiWorkspaceResultComparison site.WorkspaceResultComparison
+	siteapiWorkspaceResultComparison.Control = c.automationsComparedPathToSiteapiComparedPath(source.Control)
+	siteapiWorkspaceResultComparison.Path = c.automationsComparedPathToSiteapiComparedPath(source.Path)
+	siteapiWorkspaceResultComparison.Difference = source.Difference
+	siteapiWorkspaceResultComparison.Lower = site.NewOptFloat64FromPtr(source.Lower)
+	siteapiWorkspaceResultComparison.Upper = site.NewOptFloat64FromPtr(source.Upper)
+	return siteapiWorkspaceResultComparison
 }
 func (c *ConverterImpl) RevenuePerRecipientToResource(source orders.PerRecipient) site.RevenuePerRecipient {
 	var siteapiRevenuePerRecipient site.RevenuePerRecipient
@@ -10324,6 +10337,10 @@ func (c *ConverterImpl) automationsSplitFiguresToSiteapiAutomationSplitFigures(s
 	for k := 0; k < len(source.Absent); k++ {
 		siteapiAutomationSplitFigures.Absent[k] = c.automationsAbsentFigureToSiteapiAbsentFigure(source.Absent[k])
 	}
+	siteapiAutomationSplitFigures.WorkspaceResults = make([]site.AutomationSplitWorkspaceResult, len(source.WorkspaceResults))
+	for l := 0; l < len(source.WorkspaceResults); l++ {
+		siteapiAutomationSplitFigures.WorkspaceResults[l] = c.automationsSplitResultToSiteapiAutomationSplitWorkspaceResult(source.WorkspaceResults[l])
+	}
 	return siteapiAutomationSplitFigures
 }
 func (c *ConverterImpl) automationsSplitPathFiguresToSiteapiAutomationSplitPathFigures(source automations.SplitPathFigures) site.AutomationSplitPathFigures {
@@ -10333,6 +10350,26 @@ func (c *ConverterImpl) automationsSplitPathFiguresToSiteapiAutomationSplitPathF
 	siteapiAutomationSplitPathFigures.Counted = count(source.Counted)
 	siteapiAutomationSplitPathFigures.Conversions = optInt32(source.Conversions)
 	return siteapiAutomationSplitPathFigures
+}
+func (c *ConverterImpl) automationsSplitResultPathToSiteapiAutomationSplitResultPath(source automations.SplitResultPath) site.AutomationSplitResultPath {
+	var siteapiAutomationSplitResultPath site.AutomationSplitResultPath
+	siteapiAutomationSplitResultPath.PathID = c.automationstepIDToSiteapiStepID(source.PathID)
+	siteapiAutomationSplitResultPath.Conversions = count(source.Conversions)
+	return siteapiAutomationSplitResultPath
+}
+func (c *ConverterImpl) automationsSplitResultToSiteapiAutomationSplitWorkspaceResult(source automations.SplitResult) site.AutomationSplitWorkspaceResult {
+	var siteapiAutomationSplitWorkspaceResult site.AutomationSplitWorkspaceResult
+	siteapiAutomationSplitWorkspaceResult.ResultID = EntityID(source.ResultID)
+	siteapiAutomationSplitWorkspaceResult.Name = site.Name(source.Name)
+	siteapiAutomationSplitWorkspaceResult.Paths = make([]site.AutomationSplitResultPath, len(source.Paths))
+	for i := 0; i < len(source.Paths); i++ {
+		siteapiAutomationSplitWorkspaceResult.Paths[i] = c.automationsSplitResultPathToSiteapiAutomationSplitResultPath(source.Paths[i])
+	}
+	siteapiAutomationSplitWorkspaceResult.Comparisons = make([]site.WorkspaceResultComparison, len(source.Comparisons))
+	for j := 0; j < len(source.Comparisons); j++ {
+		siteapiAutomationSplitWorkspaceResult.Comparisons[j] = c.ResultComparisonToResource(source.Comparisons[j])
+	}
+	return siteapiAutomationSplitWorkspaceResult
 }
 func (c *ConverterImpl) automationsStepFiguresToSiteapiAutomationStepFigures(source automations.StepFigures) site.AutomationStepFigures {
 	var siteapiAutomationStepFigures site.AutomationStepFigures
@@ -10632,6 +10669,13 @@ func (c *ConverterImpl) whatsappmessageButtonToSiteapiStoredWhatsAppButtonValue(
 	siteapiStoredWhatsAppButtonValue.URL = source.URL
 	siteapiStoredWhatsAppButtonValue.Suffix = source.Suffix
 	return siteapiStoredWhatsAppButtonValue
+}
+func (c *ConverterImpl) workspaceresultsControlGroupResultToSiteapiControlGroupResultComparison(source workspaceresults.ControlGroupResult) site.ControlGroupResultComparison {
+	var siteapiControlGroupResultComparison site.ControlGroupResultComparison
+	siteapiControlGroupResultComparison.ResultID = EntityID(source.ResultID)
+	siteapiControlGroupResultComparison.Name = site.Name(source.Name)
+	siteapiControlGroupResultComparison.ContactShare = c.ControlGroupComparisonToResource(source.ContactShare)
+	return siteapiControlGroupResultComparison
 }
 func (c *ConverterImpl) workspaceresultsFigureToSiteapiWorkspaceResultFigure(source workspaceresults.Figure) site.WorkspaceResultFigure {
 	var siteapiWorkspaceResultFigure site.WorkspaceResultFigure
