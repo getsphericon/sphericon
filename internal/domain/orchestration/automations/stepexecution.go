@@ -648,13 +648,13 @@ func (m *StepEffects) removeTag(ctx context.Context, s *ent.Scoped, call executi
 
 // tag runs a tag step: change changes the Contact's Tags, and the Enrollment moves straight on;
 // it sends nothing. It writes the Contact's row, so it locks the Contact before it moves the
-// Enrollment, in the order an exit takes them (lockContact, #811). The move comes before the
-// change, so a step that lost a race tags nothing, and the change commits with it. The change is
+// Enrollment, in the order an exit takes them (lockContact, #811). The change commits with the
+// move, so a step that lost a race tags nothing. The change is
 // the `system` actor's (ADR 0022): a Tag the step creates is audited.
 func (call executingStep) tag(ctx context.Context, s *ent.Scoped, change func(sys *ent.Scoped) error) error {
 	m, run, at := call.exec, call.run, call.at
-	return m.advance(ctx, s, run.ID, at, stepMove{contactID: run.ContactID, with: func(ts *ent.Scoped) error {
-		return change(m.out.AsSystem(ts))
+	return m.advance(ctx, s, run.ID, at, stepMove{contactID: run.ContactID, decide: func(ts *ent.Scoped, _ time.Time) (leaving, error) {
+		return leaving{}, change(m.out.AsSystem(ts))
 	}})
 }
 
@@ -799,14 +799,12 @@ func (m *StepExecution) wait(ctx context.Context, s *ent.Scoped, run *ent.Automa
 
 // stepMove is what an advance does besides moving the Enrollment: leaving is how the Enrollment
 // leaves the Step, which its record keeps (skipped, or down a fork's path, which is where the move
-// goes); with makes writes of its own in the same transaction. contactID, set when with writes the
-// Contact's row, is that Contact: its lock is taken before the Enrollment's (the lock order of
-// lockContact).
+// goes). contactID, set when decide writes the Contact's row, is that Contact: its lock is taken
+// before the Enrollment's (the lock order of lockContact).
 type stepMove struct {
 	leaving
 
 	contactID int64
-	with      func(*ent.Scoped) error
 	// decide makes what the Step does in the transaction of the move, before the Step's record is
 	// stamped, and says how the Enrollment leaves it (an Enroll step, whose entry's verdict is its
 	// record's outcome). It may queue the jobs of what it made.
@@ -870,11 +868,6 @@ func (m *StepExecution) advance(ctx context.Context, s *ent.Scoped, runID int64,
 			}
 		} else if err := (runPosition{runID: runID, step: from.step}).completeOn(ctx, ts, m.bus, now, how); err != nil {
 			return err
-		}
-		if mv.with != nil {
-			if err := mv.with(ts); err != nil {
-				return err
-			}
 		}
 		if !more {
 			return nil

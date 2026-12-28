@@ -179,6 +179,8 @@ func TestABlankSMSStepIsRefusedAtPublish(t *testing.T) {
 	_, err = m.Publish(t.Context(), s, fixtures.AutomationHoldDemoID, testhelper.AutomationRevisionIn(t.Context(), t, s, fixtures.AutomationHoldDemoID))
 
 	require.ErrorIs(t, err, automations.ErrInvalidStep)
+	fields := refusedFields(t, err)
+	assert.Equal(t, []string{"steps.steps[0]"}, fields)
 }
 
 // A Provider sends up to 700 UCS-2 characters (eleven segments and more): 700 save, one more is refused.
