@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/getsphericon/sphericon/ent"
+	entconnection "github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
@@ -40,6 +41,14 @@ const quotaTimeout = 15 * time.Second
 // do.
 func (m *EmailProvider) RefreshQuota(ctx context.Context, s *ent.Scoped, id int64) error {
 	senders, err := s.Integration().Query().Where(integration.ConnectionID(id)).Order(ent.Asc(integration.FieldID)).All(ctx)
+	if err != nil {
+		return err
+	}
+	if len(senders) == 0 {
+		return nil
+	}
+	// Read before the credentials are, so that an answer about replaced ones is dropped.
+	began, err := s.Connection().QueryWithDiscarded().Where(entconnection.ID(id)).Only(ctx)
 	if err != nil {
 		return err
 	}
@@ -84,8 +93,9 @@ func (m *EmailProvider) RefreshQuota(ctx context.Context, s *ent.Scoped, id int6
 		return nil
 	}
 	return m.connections.RecordQuota(ctx, s, id, connections.RecordQuotaInput{
-		Quota: quota,
-		At:    now,
+		Quota:         quota,
+		At:            now,
+		Authorization: began.AuthorizationEncrypted,
 	})
 }
 
@@ -175,5 +185,5 @@ func (p *Standing) RecordSenderRefused(ctx context.Context, s *ent.Scoped, integ
 	if integ.Edges.ProviderState == nil {
 		return fmt.Errorf("integrations: sender %d was read without its provider state", integ.ID)
 	}
-	return recordSenderRefused(ctx, s, integ, p.now())
+	return recordSenderRefused(ctx, p.connections, s, integ, p.now())
 }

@@ -22,7 +22,9 @@ when it happened (a disabled Webhook endpoint's run of failures), and the Notice
 which calls Notice delivery to send it through the System sender: it judges a failed send, alerts
 the operator and answers a `jobrun.Outcome` the worker only maps. Notice delivery also holds that
 nothing about an erased Contact is sent (ADR 0021): it asks the Contacts, through an interface the
-wiring fills, when it issues a Notice about one and again before it sends it. Do not mail a person anywhere else: publish the event and add its
+wiring fills, when it issues a Notice about one and again before it sends it. A change of a
+Connection's sending is told only while it stands: it asks sending, through such an interface too,
+when it issues the Notice. Do not mail a person anywhere else: publish the event and add its
 Notice to Notice delivery.
 
 The webhooks consumer's job hands an event to the Webhook endpoints in the scope of the envelope's

@@ -110,6 +110,11 @@ func StandingOf(connection *ent.Connection) Standing {
 	return standingOf(connectionState(connection))
 }
 
+// StandingOfState is the standing a provider state says, for a writer of the state.
+func StandingOfState(state *ent.ConnectionProviderState) Standing {
+	return standingOf(state)
+}
+
 // StandingOfSender is the standing of the account integ sends through (StateOf); the zero Standing
 // for a sender with no Connection.
 func StandingOfSender(integ *ent.Integration) Standing {
@@ -133,20 +138,41 @@ func standingOf(state *ent.ConnectionProviderState) Standing {
 	}
 }
 
-// Hold is why the Connection holds every Integration through it: settings the app cannot use
-// (holdreason.SettingsUnusable) before a stopped account
-// (holdreason.ProviderStopped) before a refusal of its credentials (holdreason.ProviderRefused); ""
-// when it holds none.
-func (s Standing) Hold() holdreason.Reason {
-	switch {
-	case s.SettingsFault != "":
-		return holdreason.SettingsUnusable
-	case s.Enforcement == providers.EnforcementShutdown:
-		return holdreason.ProviderStopped
-	case s.RefusedAt != nil:
-		return holdreason.ProviderRefused
+// Since is when reason began to hold, zero for one that is not dated.
+func (s Standing) Since(reason holdreason.Reason) time.Time {
+	if reason == holdreason.ProviderRefused {
+		return lo.FromPtr(s.RefusedAt)
 	}
-	return ""
+	if reason == holdreason.SettingsUnusable {
+		return lo.FromPtr(s.SettingsStoppedAt)
+	}
+	return time.Time{}
+}
+
+// Hold is the first of Holds, "" when the Connection holds nothing.
+func (s Standing) Hold() holdreason.Reason {
+	holds := s.Holds()
+	if len(holds) == 0 {
+		return ""
+	}
+	return holds[0]
+}
+
+// Holds is every reason the Connection holds every Integration through it: settings the app cannot
+// use (holdreason.SettingsUnusable) before a stopped account (holdreason.ProviderStopped) before a
+// refusal of its credentials (holdreason.ProviderRefused).
+func (s Standing) Holds() []holdreason.Reason {
+	var holds []holdreason.Reason
+	if s.SettingsFault != "" {
+		holds = append(holds, holdreason.SettingsUnusable)
+	}
+	if s.Enforcement == providers.EnforcementShutdown {
+		holds = append(holds, holdreason.ProviderStopped)
+	}
+	if s.RefusedAt != nil {
+		holds = append(holds, holdreason.ProviderRefused)
+	}
+	return holds
 }
 
 // NeedsAttention says a Member should look at the account (ADR 0305): it holds its senders, or its

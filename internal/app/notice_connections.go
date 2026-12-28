@@ -1,0 +1,24 @@
+package app
+
+import (
+	"context"
+
+	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/internal/domain/identity/noticedelivery"
+	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
+	"github.com/getsphericon/sphericon/internal/infra/events"
+)
+
+// noticeConnections reads for Notice delivery the Connection a Notice is about. Notice delivery is
+// identity's, below sending, and may not import it, so the wiring fills its port (ADR 0195).
+type noticeConnections struct {
+	notices *integrations.ConnectionNotices
+}
+
+func (c noticeConnections) Read(ctx context.Context, s *ent.Scoped, ev events.DomainEvent) (*noticedelivery.ConnectionNow, error) {
+	now, err := c.notices.Read(ctx, s, ev)
+	if err != nil || now == nil {
+		return nil, err
+	}
+	return &noticedelivery.ConnectionNow{SendsNothing: now.SendsNothing, Page: now.Page}, nil
+}

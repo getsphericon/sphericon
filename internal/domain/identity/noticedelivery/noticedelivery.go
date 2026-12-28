@@ -4,7 +4,7 @@
 // must know of. A User is sent their account's links and notices (a verification link, a password
 // reset, a deleted Passkey, a Second factor reset, …), a Member their Workspace's invitation and
 // Second factor deadline, and the Owners of a Workspace what happened to its standing and its configuration (a suspension,
-// a lost domain, a disabled Webhook endpoint, …).
+// a lost domain, a Connection that stopped sending, a disabled Webhook endpoint, …).
 //
 // The events are published by the modules that make the change, in its transaction, and know
 // nothing of who is told or how; Issue is called by the Notices' event consumer and answers, for
@@ -15,7 +15,8 @@
 // Notice to the System sender and judges a failure.
 //
 // Nothing about an erased Contact is sent (ADR 0021): Issue and Send ask Contacts, which the
-// Contacts module of the context above answers.
+// Contacts module of the context above answers. A change of a Connection's sending is told only
+// while it stands: Issue asks Connections, which sending answers.
 //
 // It imports only identity's modules: what happened in another context, a disabled Webhook endpoint
 // among them, is worded from the facts its event carries, as they were when it happened.
@@ -109,40 +110,57 @@ type Contacts interface {
 	Exists(ctx context.Context, s *ent.Scoped, id int64) (bool, error)
 }
 
+// Connections reads a Connection when the Notice of a change of its sending is issued.
+type Connections interface {
+	// Read answers nil when what ev says no longer holds, or is of what Needs attention does not
+	// show: the change is not told.
+	Read(ctx context.Context, s *ent.Scoped, ev events.DomainEvent) (*ConnectionNow, error)
+}
+
+// ConnectionNow is what a Notice says of a Connection that its event does not carry.
+type ConnectionNow struct {
+	// SendsNothing says no enabled Integration sends through the Connection.
+	SendsNothing bool
+	// Page is the console page the Connection is looked after on.
+	Page applink.Link
+}
+
 // Module issues the Notices of the domain events and sends them.
 type Module struct {
-	sender     messaging.EmailSender
-	contacts   Contacts
-	now        func() time.Time
-	client     *ent.Client
-	accounts   *AccountNotices
-	factors    *secondfactors.Module
-	tokens     *apitokens.Module
-	workspaces *workspaces.Module
-	owners     *memberships.Module
-	cfg        Config
+	sender      messaging.EmailSender
+	contacts    Contacts
+	connections Connections
+	now         func() time.Time
+	client      *ent.Client
+	accounts    *AccountNotices
+	factors     *secondfactors.Module
+	tokens      *apitokens.Module
+	workspaces  *workspaces.Module
+	owners      *memberships.Module
+	cfg         Config
 }
 
 // Deps is what Notice delivery is built over: the account Notice issuer and the modules whose
 // changes it reports, the System sender (nil on an Instance with no outbound mail), the check of a
-// Contact a Notice is about and the Instance's clock.
+// Contact a Notice is about, the check of a Connection's change and the Instance's clock.
 type Deps struct {
-	Sender     messaging.EmailSender
-	Contacts   Contacts
-	Now        func() time.Time
-	Client     *ent.Client
-	Accounts   *AccountNotices
-	Factors    *secondfactors.Module
-	Tokens     *apitokens.Module
-	Workspaces *workspaces.Module
-	Owners     *memberships.Module
-	Config     Config
+	Sender      messaging.EmailSender
+	Contacts    Contacts
+	Connections Connections
+	Now         func() time.Time
+	Client      *ent.Client
+	Accounts    *AccountNotices
+	Factors     *secondfactors.Module
+	Tokens      *apitokens.Module
+	Workspaces  *workspaces.Module
+	Owners      *memberships.Module
+	Config      Config
 }
 
 // New builds Notice delivery.
 func New(deps Deps) *Module {
 	return &Module{
-		sender: deps.Sender, contacts: deps.Contacts, now: deps.Now,
+		sender: deps.Sender, contacts: deps.Contacts, connections: deps.Connections, now: deps.Now,
 		client: deps.Client, accounts: deps.Accounts, factors: deps.Factors, tokens: deps.Tokens,
 		workspaces: deps.Workspaces, owners: deps.Owners, cfg: deps.Config,
 	}
@@ -178,7 +196,8 @@ type issuer func(ctx context.Context, u *Module) ([]Notice, error)
 
 // issuerOf is the one place that says which events call for Notices and how each is issued: nil
 // for an event that calls for none. It reads the event alone; the issuer it returns does the reads.
-// A new Notice is added here, and both CallsForNotices and Issue follow.
+// A new Notice is added here (the sending context's in sendingIssuerOf), and both CallsForNotices
+// and Issue follow.
 func issuerOf(ev events.DomainEvent) issuer {
 	switch e := ev.(type) {
 	case *identityevents.LinkRequested:
@@ -220,11 +239,34 @@ func issuerOf(ev events.DomainEvent) issuer {
 			return u.toOwners(ctx, e.WorkspaceID, i18n.EmailJoinDomainUnverifiedSubject, i18n.EmailJoinDomainUnverifiedBody,
 				map[string]any{"Domain": e.Domain, "Record": e.Record})
 		}
+	case *orchestrationevents.WebhookEndpointDisabled:
+		return func(ctx context.Context, u *Module) ([]Notice, error) { return u.webhookDisabled(ctx, e) }
+	case *orchestrationevents.NotifyQueued:
+		return func(ctx context.Context, u *Module) ([]Notice, error) { return u.notify(ctx, e) }
+	case *events.AuditEntry:
+		// Only a join is told of; every other Audit entry calls for no Notice.
+		if _, ok := joinWays[e.Action]; !ok {
+			return nil
+		}
+		return func(ctx context.Context, u *Module) ([]Notice, error) { return u.memberJoined(ctx, e) }
+	}
+	return sendingIssuerOf(ev)
+}
+
+// sendingIssuerOf is issuerOf for the events of the sending context.
+func sendingIssuerOf(ev events.DomainEvent) issuer {
+	switch e := ev.(type) {
 	case *sendingevents.SendingDomainVerificationLost:
 		return func(ctx context.Context, u *Module) ([]Notice, error) {
 			return u.toOwners(ctx, e.WorkspaceID, i18n.EmailSendingDomainUnverifiedSubject, i18n.EmailSendingDomainUnverifiedBody,
 				map[string]any{"Domain": e.Domain, "Record": e.Record})
 		}
+	case *sendingevents.ConnectionSendingStopped:
+		return func(ctx context.Context, u *Module) ([]Notice, error) { return u.connectionStopped(ctx, e) }
+	case *sendingevents.ConnectionProbationStarted:
+		return func(ctx context.Context, u *Module) ([]Notice, error) { return u.connectionOnProbation(ctx, e) }
+	case *sendingevents.ConnectionSendingResumed:
+		return func(ctx context.Context, u *Module) ([]Notice, error) { return u.connectionResumed(ctx, e) }
 	case *sendingevents.TrackingDomainChanged:
 		// Only a current host that fell back is told of; any other move of a Tracking host is not.
 		if !e.Regressed {
@@ -244,16 +286,6 @@ func issuerOf(ev events.DomainEvent) issuer {
 			return u.toOwners(ctx, e.WorkspaceID, i18n.EmailTrackingDomainRetiredGoneSubject, i18n.EmailTrackingDomainRetiredGoneBody,
 				map[string]any{"Host": e.Host, "Target": u.cfg.TrackingTarget})
 		}
-	case *orchestrationevents.WebhookEndpointDisabled:
-		return func(ctx context.Context, u *Module) ([]Notice, error) { return u.webhookDisabled(ctx, e) }
-	case *orchestrationevents.NotifyQueued:
-		return func(ctx context.Context, u *Module) ([]Notice, error) { return u.notify(ctx, e) }
-	case *events.AuditEntry:
-		// Only a join is told of; every other Audit entry calls for no Notice.
-		if _, ok := joinWays[e.Action]; !ok {
-			return nil
-		}
-		return func(ctx context.Context, u *Module) ([]Notice, error) { return u.memberJoined(ctx, e) }
 	}
 	return nil
 }

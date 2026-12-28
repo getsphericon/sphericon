@@ -105,7 +105,7 @@ func TestARefusalHoldsEveryIntegrationOfTheConnection(t *testing.T) {
 	firstRow, secondRow := reload(t, s, first), reload(t, s, second)
 	require.Equal(t, *firstRow.ConnectionID, *secondRow.ConnectionID, "the fixture Integrations share a Connection")
 	// test writes: the account recovered, so that only the refusal holds the Connection
-	recovered := testhelper.Module[*connections.Module](env).RecordQuota(t.Context(), s, *firstRow.ConnectionID, connections.RecordQuotaInput{At: time.Now()})
+	recovered := testhelper.Module[*connections.Module](env).RecordQuota(t.Context(), s, *firstRow.ConnectionID, connections.RecordQuotaInput{At: time.Now(), Authorization: authorizationOf(t, s, *firstRow.ConnectionID)})
 	require.NoError(t, recovered)
 	sentWith := reload(t, s, first)
 

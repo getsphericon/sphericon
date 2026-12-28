@@ -96,8 +96,16 @@ func (*Module) LockJudged(ctx context.Context, s *ent.Scoped, row *ent.Connectio
 	return err == nil, err
 }
 
-// RecordJudgment stores the judgment of the Connection id, which LockJudged holds on the transaction s.
+// RecordJudgment stores the judgment of the Connection id, which LockJudged holds on the
+// bus transaction s: settings that stop it, or are read again, are published
+// (announce).
 func (m *Module) RecordJudgment(ctx context.Context, s *ent.Scoped, id int64, j AccountJudgment) error {
+	return m.changeStanding(ctx, s, id, func(*ent.ConnectionProviderState) (bool, error) {
+		return true, m.writeJudgment(ctx, s, id, j)
+	})
+}
+
+func (m *Module) writeJudgment(ctx context.Context, s *ent.Scoped, id int64, j AccountJudgment) error {
 	if j.fault != "" {
 		return stopSettings(ctx, s, id, j.fault, m.now())
 	}

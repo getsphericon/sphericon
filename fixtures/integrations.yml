@@ -3860,3 +3860,15 @@
   workspace_id: 977200
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+- id: 4062000 # fixture: IntegrationDoomedPaused
+  revision: 1
+  ingest_key: omik_test_integrationdoomedpaused
+  name: Doomed paused relay
+  channel: email
+  connection_id: 4062000
+  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@doomed.test\"},\"address\":\"hello@doomed.test\"}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 902100
+  created_at: '{{daysAgo 180}}'
+  updated_at: '{{daysAgo 180}}'

@@ -9,6 +9,7 @@ import (
 	"github.com/qmuntal/stateless"
 
 	"github.com/getsphericon/sphericon/ent"
+	entconnection "github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/connectionproviderstate"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/infra/db"
@@ -77,15 +78,35 @@ func (m *Module) SenderCallbacksAccount(ctx context.Context, s *ent.Scoped, id i
 	return m.Authorize(ctx, s, id)
 }
 
-// RecordQuotaInput is what the provider reported for a Connection (Quota) and the moment it was read (At).
+// RecordQuotaInput is what the provider reported for a Connection (Quota), the moment it was read
+// (At) and the Connection's sealed authorization as it was before the read began (Authorization),
+// which says whose account the answer is of.
 type RecordQuotaInput struct {
-	Quota messaging.Quota
-	At    time.Time
+	Quota         messaging.Quota
+	At            time.Time
+	Authorization string
 }
 
 // RecordQuota stores the quota and standing the provider reported for the Connection id, with the
-// moment it was read, and ends a recorded failure.
+// moment it was read, and ends a recorded failure. A change of the account's enforcement is
+// published (announce). An answer that lands after a save of new credentials, which may name another
+// account, is dropped: the read that save queues says what stands. Every such save replaces the
+// sealed authorization, which is read here under the lock of the state (changeStanding), that
+// RenewCredentials writes too. No other write of the state, an OAuth token refresh among them, drops
+// an answer.
 func (m *Module) RecordQuota(ctx context.Context, s *ent.Scoped, id int64, in RecordQuotaInput) error {
+	return m.Within(ctx, s, func(ts *ent.Scoped) error {
+		return m.changeStanding(ctx, ts, id, func(*ent.ConnectionProviderState) (bool, error) {
+			row, err := ts.Connection().QueryWithDiscarded().Where(entconnection.ID(id)).Only(ctx)
+			if err != nil || row.AuthorizationEncrypted != in.Authorization {
+				return false, err
+			}
+			return true, writeQuota(ctx, ts, id, in)
+		})
+	})
+}
+
+func writeQuota(ctx context.Context, s *ent.Scoped, id int64, in RecordQuotaInput) error {
 	quota := in.Quota
 	upd := stateOf(s, id).SetProviderQuotaCheckedAt(in.At).
 		SetNillableProviderMaxPerSecond(quota.PerSecond).
@@ -177,8 +198,21 @@ func wroteState(n int, err error) error {
 // credentials are saved. read is the state as the send that the provider refused read it: the
 // refusal is of those credentials only, so one that lands after any other write of the state, a
 // save of new credentials among them (RenewCredentials), changes nothing, and the next send the
-// provider refuses records it. A refusal already recorded changes nothing either.
+// provider refuses records it. A refusal already recorded changes nothing either. A refusal stored
+// is published (announce).
 func (m *Module) RecordRefused(ctx context.Context, s *ent.Scoped, read *ent.ConnectionProviderState, at time.Time) error {
+	return m.Within(ctx, s, func(ts *ent.Scoped) error {
+		return m.changeStanding(ctx, ts, read.ConnectionID, func(before *ent.ConnectionProviderState) (bool, error) {
+			// Every send in flight is refused alike: the ones after the first write and read nothing.
+			if before.ProviderRefusedAt != nil {
+				return false, nil
+			}
+			return true, writeRefusal(ctx, ts, read, at)
+		})
+	})
+}
+
+func writeRefusal(ctx context.Context, s *ent.Scoped, read *ent.ConnectionProviderState, at time.Time) error {
 	err := refusalMachine(lifecycle.Storage[refusal]{
 		Read: func(context.Context) (refusal, error) { return refusalOf(read.ProviderRefusedAt), nil },
 		Write: func(ctx context.Context, _, _ refusal) (bool, error) {
