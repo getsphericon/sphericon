@@ -115,7 +115,8 @@ type Ceiling struct {
 	Cause deferralcause.Cause
 	// Elsewhere are the messages of other Broadcasts that go out under this limit and not under the
 	// Queue's others: those of a Workspace's other accounts, under its Send cap. Once they may go, they
-	// are taken to go first.
+	// are taken to go first. An estimate from now takes them all to go at once; only that of a later
+	// start lets each go from its own moment (PlannedEnd).
 	Elsewhere []Batch
 }
 
@@ -173,22 +174,29 @@ func (q Queue) Last(from, until time.Time, batches ...Batch) End {
 	return q.walk(from, until, from, batches)
 }
 
-// LastFrom is Last, going from now on, of messages planned to start at start, one of the batches: it
-// ends when they are all out, never before start, and only what holds a message back from start on is
-// waited for.
-func (q Queue) LastFrom(now, start time.Time, batches ...Batch) End {
+// PlannedEnd is Last, going from now on, of messages planned to start at start, one of the batches: it
+// ends when they are all out, never before start. Unlike Last it forgets the waits that are over before
+// start: only what holds a message back from start on is waited for.
+func (q Queue) PlannedEnd(now, start time.Time, batches ...Batch) End {
 	end := q.walk(now, start, start, batches)
 	end.At = lo.Latest(end.At, start)
 	return end
 }
 
-// walk is Last, where a wait that is over by since is forgotten.
+// walk is Last, where a wait that is over by since is forgotten. With since at from, the estimate is
+// from now.
 func (q Queue) walk(from, until, since time.Time, batches []Batch) End {
+	fromNow := !since.After(from)
 	run := queueRun{
 		PerSecond: q.PerSecond, Ceilings: slices.Clone(q.Ceilings),
 		coming:    inOrder(batches),
 		elsewhere: make([]int, len(q.Ceilings)),
-		ahead:     lo.Map(q.Ceilings, func(c Ceiling, _ int) []Batch { return inOrder(c.Elsewhere) }),
+		ahead: lo.Map(q.Ceilings, func(c Ceiling, _ int) []Batch {
+			if fromNow {
+				return lo.Map(c.Elsewhere, func(b Batch, _ int) Batch { return Batch{Messages: b.Messages} })
+			}
+			return inOrder(c.Elsewhere)
+		}),
 	}
 	run.arrive(from)
 	end := End{At: from}

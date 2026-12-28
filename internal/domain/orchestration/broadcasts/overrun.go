@@ -65,13 +65,13 @@ func (l *leftToSend) overrunsOf(ctx context.Context, s *ent.Scoped, b *ent.Broad
 	if err := l.add(ctx, s, b, dailylimit.Batch{From: start, Messages: recipients}); err != nil {
 		return found, err
 	}
-	queue, batches, err := l.queueOf(ctx, s, b, !start.After(now))
+	queue, batches, err := l.queueOf(ctx, s, b)
 	if err != nil {
 		return found, err
 	}
-	finishAt := queue.LastFrom(now, start, batches...).At
+	finishAt := queue.PlannedEnd(now, start, batches...).At
 	for _, ceiling := range queue.Ceilings {
-		alone := queue.Under(ceiling.Cause).LastFrom(now, start, batches...)
+		alone := queue.Under(ceiling.Cause).PlannedEnd(now, start, batches...)
 		if alone.WaitedFor == "" {
 			continue
 		}

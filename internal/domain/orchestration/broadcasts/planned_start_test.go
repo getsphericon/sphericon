@@ -29,9 +29,22 @@ func plannedIn(env *testhelper.TestEnv, n int) broadcasts.Schedule {
 // finishes asserts that the only warning is of code and names the end want.
 func finishes(t *testing.T, warnings []broadcasts.Warning, code broadcasts.WarningCode, want time.Time) {
 	t.Helper()
-	require.Equal(t, []broadcasts.WarningCode{code}, codes(warnings))
-	got := *warnings[0].Figures.FinishesAt
-	assert.True(t, want.Equal(got), "expected to finish at %v, got %v", want, got)
+	got := codes(warnings)
+	require.Equal(t, []broadcasts.WarningCode{code}, got)
+	assert.WithinDuration(t, want, *warnings[0].Figures.FinishesAt, 0)
+}
+
+// agrees asserts that Needs attention, under a Send cap of sendCap, lists the Broadcasts want, and that
+// the review of id, the last of them, warns of code and both name the end finish.
+func agrees(t *testing.T, env *testhelper.TestEnv, workspaceID int64, sendCap *int, want []int64, id int64, code broadcasts.WarningCode, finish time.Time) {
+	t.Helper()
+	over := overLimits(t, env, workspaceID, sendCap)
+	warnings := limitWarnings(t, env, workspaceID, id)
+	listed := overIDs(over)
+	require.Equal(t, want, listed)
+	finishes(t, warnings, code, finish)
+	last := over[len(over)-1]
+	assert.WithinDuration(t, finish, last.FinishAt, 0)
 }
 
 func TestWhatASendingBroadcastHasLeftIsGoneByALaterStart(t *testing.T) {
@@ -48,18 +61,16 @@ func TestWhatASendingBroadcastHasLeftStillCountsAtAStartSoonAfter(t *testing.T) 
 
 	warnings := limitWarningsAt(t, env, fixtures.BacklogID, fixtures.BroadcastBacklogDraftID, plannedIn(env, 2))
 
-	finishes(t, warnings, broadcasts.WarningProviderLimit, hourAfterNow(env, 25))
+	finish := hourAfterNow(env, 25)
+	finishes(t, warnings, broadcasts.WarningProviderLimit, finish)
 }
 
 func TestNeedsAttentionAgreesWithTheReviewBehindASendingBroadcast(t *testing.T) {
 	env := testhelper.SetupAtFixturesNow(t)
+	finish := hourAfterNow(env, 25)
 
-	over := overLimits(t, env, fixtures.BacklogID, nil)
-	warnings := limitWarnings(t, env, fixtures.BacklogID, fixtures.BroadcastBacklogScheduledID)
-
-	require.Equal(t, []int64{fixtures.BroadcastBacklogScheduledID}, overIDs(over))
-	finishes(t, warnings, broadcasts.WarningProviderLimit, hourAfterNow(env, 25))
-	assert.True(t, over[0].FinishAt.Equal(*warnings[0].Figures.FinishesAt), "%v", over[0].FinishAt)
+	agrees(t, env, fixtures.BacklogID, nil, []int64{fixtures.BroadcastBacklogScheduledID},
+		fixtures.BroadcastBacklogScheduledID, broadcasts.WarningProviderLimit, finish)
 }
 
 // Nextday's three go one a day, at 20, 45 and 70 hours, and the last comes back at 95.
@@ -78,19 +89,17 @@ func TestAScheduledBroadcastNotDoneByThePlannedStartCountsHoweverLongBeforeItSta
 
 		warnings := limitWarningsAt(t, env, fixtures.NextdayID, fixtures.BroadcastNextdayAnnID, plannedIn(env, hours))
 
-		finishes(t, warnings, broadcasts.WarningProviderLimit, hourAfterNow(env, 95))
+		finish := hourAfterNow(env, 95)
+		finishes(t, warnings, broadcasts.WarningProviderLimit, finish)
 	}
 }
 
 func TestNeedsAttentionAgreesWithTheReviewBehindAScheduledBroadcast(t *testing.T) {
 	env := testhelper.SetupAtFixturesNow(t)
+	finish := hourAfterNow(env, 95)
 
-	over := overLimits(t, env, fixtures.NextdayID, nil)
-	warnings := limitWarnings(t, env, fixtures.NextdayID, fixtures.BroadcastNextdayAnnID)
-
-	require.Equal(t, []int64{fixtures.BroadcastNextdayAllID, fixtures.BroadcastNextdayAnnID}, overIDs(over))
-	finishes(t, warnings, broadcasts.WarningProviderLimit, hourAfterNow(env, 95))
-	assert.True(t, over[1].FinishAt.Equal(*warnings[0].Figures.FinishesAt), "%v", over[1].FinishAt)
+	agrees(t, env, fixtures.NextdayID, nil, []int64{fixtures.BroadcastNextdayAllID, fixtures.BroadcastNextdayAnnID},
+		fixtures.BroadcastNextdayAnnID, broadcasts.WarningProviderLimit, finish)
 }
 
 // The scheduled Broadcast of three is over the Send cap of 2 by itself. What the other account has left
@@ -100,16 +109,14 @@ func TestWhatAnotherAccountHasLeftUnderTheSendCapIsGoneByALaterStart(t *testing.
 
 	warnings := limitWarningsAt(t, env, fixtures.TwinrouteID, fixtures.BroadcastTwinrouteScheduledID, plannedIn(env, 72))
 
-	finishes(t, warnings, broadcasts.WarningSendCap, hourAfterNow(env, 72+25))
+	finish := hourAfterNow(env, 72+25)
+	finishes(t, warnings, broadcasts.WarningSendCap, finish)
 }
 
 func TestWhatAnotherAccountHasLeftUnderTheSendCapDelaysAStartSoonAfter(t *testing.T) {
 	env := testhelper.SetupAtFixturesNow(t)
+	finish := hourAfterNow(env, 50)
 
-	over := overLimits(t, env, fixtures.TwinrouteID, new(2))
-	warnings := limitWarnings(t, env, fixtures.TwinrouteID, fixtures.BroadcastTwinrouteScheduledID)
-
-	finishes(t, warnings, broadcasts.WarningSendCap, hourAfterNow(env, 50))
-	require.Equal(t, []int64{fixtures.BroadcastTwinrouteScheduledID}, overIDs(over))
-	assert.True(t, over[0].FinishAt.Equal(*warnings[0].Figures.FinishesAt), "%v", over[0].FinishAt)
+	agrees(t, env, fixtures.TwinrouteID, new(2), []int64{fixtures.BroadcastTwinrouteScheduledID},
+		fixtures.BroadcastTwinrouteScheduledID, broadcasts.WarningSendCap, finish)
 }
