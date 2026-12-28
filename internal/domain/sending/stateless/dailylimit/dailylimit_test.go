@@ -286,6 +286,26 @@ func TestAPlannedStartYearsAheadIsReached(t *testing.T) {
 	assert.Equal(t, dailylimit.End{At: start.Add(500 * time.Millisecond)}, end)
 }
 
+// The thousand counted before are gone long before the start, and nothing is planned there.
+func TestNothingPlannedWaitsForNothing(t *testing.T) {
+	q := dailylimit.Queue{Ceilings: []dailylimit.Ceiling{{PerDay: 1_000, Cause: deferralcause.ProviderLimit}}}
+
+	end := q.LastFrom(at(0, 0), at(72, 0), dailylimit.Batch{Messages: 1_000}, dailylimit.Batch{From: at(72, 0)})
+
+	assert.Equal(t, dailylimit.End{At: at(72, 0)}, end)
+}
+
+// A thousand at one a day are still going 420 days on, more hours than an estimate walks one by one:
+// the planned one goes after them.
+func TestABacklogLongerThanTheWalkReachesThePlannedStart(t *testing.T) {
+	q := dailylimit.Queue{Ceilings: []dailylimit.Ceiling{{PerDay: 1, Cause: deferralcause.ProviderLimit}}}
+	start := at(420*24, 0)
+
+	end := q.LastFrom(at(0, 0), start, dailylimit.Batch{Messages: 1_000}, dailylimit.Batch{From: start, Messages: 1})
+
+	assert.Equal(t, dailylimit.End{At: at(1_000*25, 0), WaitedFor: deferralcause.ProviderLimit}, end)
+}
+
 // The messages of other accounts go first under the Send cap they share, and leave the account alone.
 func TestMessagesElsewhereGoFirstUnderTheirLimit(t *testing.T) {
 	q := dailylimit.Queue{Ceilings: []dailylimit.Ceiling{

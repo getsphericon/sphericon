@@ -78,10 +78,11 @@ func TestScheduledBroadcastsTheSendCapLetsOutAreNotOverIt(t *testing.T) {
 }
 
 // Under a Send cap of 4 each Broadcast fits alone, but they go under the same cap: the later one
-// waits for the earlier one's audience too, and 2 of the 6 go when the first 4 come back.
+// waits for the earlier one's audience too, and 2 of the 6 go when the first 3 come back, a day after the
+// sooner one started.
 func TestScheduledBroadcastsAreJudgedTogetherInTheOrderTheyStart(t *testing.T) {
 	env := testhelper.SetupAtFixturesNow(t)
-	finish := startOf(t, env, fixtures.CaptonID, fixtures.BroadcastCaptonLaterID).Truncate(time.Hour).Add(25 * time.Hour)
+	finish := startOf(t, env, fixtures.CaptonID, fixtures.BroadcastCaptonSoonerID).Truncate(time.Hour).Add(25 * time.Hour)
 
 	over := overSendCap(t, env, fixtures.CaptonID, 4)
 
@@ -95,7 +96,8 @@ func TestScheduledBroadcastsAreJudgedTogetherInTheOrderTheyStart(t *testing.T) {
 // they come back. SendcapOpen's sending Broadcast is not held.
 func TestTheRecipientsLeftToASendingBroadcastComeBeforeTheScheduledOnes(t *testing.T) {
 	env := testhelper.SetupAtFixturesNow(t)
-	finish := startOf(t, env, fixtures.BcSendcapOpenID, fixtures.BroadcastBcSendcapOpenLaterID).Truncate(time.Hour).Add(25 * time.Hour)
+	// The sending one's three go now.
+	finish := env.FixturesNow().Truncate(time.Hour).Add(25 * time.Hour)
 
 	over := overSendCap(t, env, fixtures.BcSendcapOpenID, 6)
 

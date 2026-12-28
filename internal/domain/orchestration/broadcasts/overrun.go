@@ -58,6 +58,10 @@ func (o overruns) of(limit warnedlimit.Limit) *Overrun {
 // 24 hours hold b back once it starts.
 func (l *leftToSend) overrunsOf(ctx context.Context, s *ent.Scoped, b *ent.Broadcast, recipients int, now, start time.Time) (overruns, error) {
 	var found overruns
+	// Nobody to reach waits for nothing, whatever the others still have to send.
+	if recipients == 0 {
+		return found, nil
+	}
 	if err := l.add(ctx, s, b, dailylimit.Batch{From: start, Messages: recipients}); err != nil {
 		return found, err
 	}
