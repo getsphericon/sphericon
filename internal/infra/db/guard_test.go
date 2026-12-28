@@ -108,7 +108,9 @@ func TestGuardComparesTheVersionAsTheReleaseBuildNamesItWithTheFloor(t *testing.
 	var refusal *db.RefusalError
 	require.ErrorAs(t, err, &refusal)
 	assert.Contains(t, err.Error(), was.Floor+" or newer")
-	require.NoError(t, guard(buildinfo.Bare(was.Floor), false, tableFrom(was, 0)).Check(t.Context(), sqlDB))
+
+	err = guard(buildinfo.Bare(was.Floor), false, tableFrom(was, 0)).Check(t.Context(), sqlDB)
+	require.NoError(t, err)
 }
 
 // The last release of a Major is the floor of the next one: it runs on the next schema.
