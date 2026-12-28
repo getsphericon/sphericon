@@ -142,6 +142,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/throttle"
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
 	"github.com/getsphericon/sphericon/internal/jobs"
+	"github.com/getsphericon/sphericon/internal/jobs/jobextension"
 	"github.com/getsphericon/sphericon/internal/kernel/addresscheck"
 	"github.com/getsphericon/sphericon/internal/kernel/authtoken"
 	"github.com/getsphericon/sphericon/internal/kernel/buildinfo"
@@ -324,6 +325,17 @@ func (p *riverPool) Shutdown() {
 	cleanup.Report("unregister the pool metrics", p.unregisterMetrics())
 	p.listener.Close()
 	cleanup.Close(p, "the job queue pool")
+}
+
+// JobRegistrations is every job the Instance works: the core's, the Instance's ticks and the
+// Edition's.
+type JobRegistrations []jobextension.Registration
+
+// addedJobs are the jobs the runner is handed beside the core's.
+func addedJobs(i do.Injector) []jobextension.Registration {
+	return slices.Concat(
+		jobs.InstanceRegistrations(do.MustInvoke[*instancestates.Releases](i), do.MustInvoke[*instancestates.Telemetry](i)),
+		do.MustInvoke[EditionParts](i).Jobs)
 }
 
 // jobsClient is the river client that works the jobs; work is queued through the insert-only client.
@@ -555,11 +567,12 @@ var infraPackage = do.Package(
 		}
 		return &instanceGauges{gauges{release, license}}, nil
 	}),
-	do.Lazy(func(i do.Injector) (*jobsClient, error) {
+	// What the workers drive, and every job they work (jobs.Registrations), which the job client
+	// and the test harness both read.
+	do.Lazy(func(i do.Injector) (jobs.Deps, error) {
 		cfg := do.MustInvoke[*config.Config](i)
 		audit := do.MustInvoke[*auditlog.Log](i)
-		pool := do.MustInvoke[*riverPool](i)
-		jc, err := jobs.NewClient(riverdatabasesql.NewWithPgxListener(pool.DB, pool.listener), jobs.Deps{
+		return jobs.Deps{
 			Ent:                   do.MustInvoke[*ent.Client](i),
 			Unscoped:              do.MustInvoke[*ent.Unscoped](i),
 			Broadcasts:            do.MustInvoke[*broadcasts.Module](i),
@@ -616,7 +629,14 @@ var infraPackage = do.Package(
 			Clock:                 do.MustInvoke[Clock](i),
 			Retention:             jobs.Retention{UnverifiedUsers: cfg.UnverifiedUserRetention, CapturedMessages: cfg.TestInboxRetention},
 			Webhooks:              func(next events.WebhookDispatcher) events.WebhookDispatcher { return auditlog.Forwarder(next, audit) },
-		}, jobs.InstanceExtension(do.MustInvoke[*instancestates.Releases](i), do.MustInvoke[*instancestates.Telemetry](i)), do.MustInvoke[EditionParts](i).Jobs)
+		}, nil
+	}),
+	do.Lazy(func(i do.Injector) (JobRegistrations, error) {
+		return jobs.Registrations(do.MustInvoke[jobs.Deps](i), addedJobs(i)...), nil
+	}),
+	do.Lazy(func(i do.Injector) (*jobsClient, error) {
+		pool := do.MustInvoke[*riverPool](i)
+		jc, err := jobs.NewClient(riverdatabasesql.NewWithPgxListener(pool.DB, pool.listener), do.MustInvoke[jobs.Deps](i), addedJobs(i)...)
 		if err != nil {
 			return nil, err
 		}

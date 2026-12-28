@@ -85,8 +85,18 @@ completed, 30 days once discarded) and a waiting one still runs, so every job of
 it at the top-level args field `workspaceId`: its args embed `jobkind.Workspace`, or, for an event
 job, the envelope carries it. A job of the Instance (a periodic sweep, a Notice to a User) names
 none. The erase of a deleted Workspace deletes every job that names it, any kind, queue or state but
-running, in its last transaction (`events.WorkspacePurger`), and a test of `internal/kernel/jobkind`
-fails on a new args type that neither names a Workspace nor is listed as the Instance's. The job
+running, in its last transaction (`events.WorkspacePurger`). The job
 runner keeps both ends: every insert refuses a job of a Workspace whose Workspace is 0
 (`jobs.BaseConfig`), and a job of an erased Workspace is cancelled before its worker runs
 (`jobs.WorkerConfig`), so no consumer writes into a Workspace that is gone.
+
+**One list of jobs**: `jobs.Registrations` is every job the runner works, built from `jobs.Deps`;
+the composition root appends the Instance's ticks and the Edition's jobs (`app.EditionParts.Jobs`)
+and hands the whole list out as `app.JobRegistrations`. A job is added to that list and nowhere
+else: the worker client adds each worker with `river.AddWorker`, and the test harness works the
+same list through river's test executor, over the erased worker of each registration. A
+`jobextension.Registration` (`internal/jobs/jobextension`) is made with `OfWorkspace`, whose args must name their Workspace (by
+embedding `jobkind.Workspace` or, for an event job, the envelope), which the compiler checks, with
+`OfInstance` for a job no Workspace owns, or with `Scheduled` for a periodic job and its schedule.
+The test executor's client holds every worker, so river refuses a job of an unknown kind queued
+from within a job.

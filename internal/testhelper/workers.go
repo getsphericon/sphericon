@@ -8,7 +8,6 @@ import (
 	"github.com/riverqueue/river/riverdriver/riverdatabasesql"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/jobs"
 )
@@ -21,13 +20,8 @@ import (
 func (env *TestEnv) StartBroadcastWorkers(t *testing.T) (stop func()) {
 	t.Helper()
 	require.True(t, env.committed, "testhelper: a river runtime needs a Committed env")
-	cfg := jobs.WorkerConfig(Module[*workspaces.Module](env), jobs.NewOrderReactions(env.DB, env.Bus))
+	cfg := env.workerConfig(t)
 	cfg.Queues = map[string]river.QueueConfig{broadcasts.Queue: jobs.Queues()[broadcasts.Queue]}
-	delivery := Module[*broadcasts.Delivery](env)
-	workers := river.NewWorkers()
-	river.AddWorker(workers, jobs.NewSendBroadcastWorker(env.Unscoped, delivery))
-	river.AddWorker(workers, jobs.NewSendRecipientWorker(env.Unscoped, delivery))
-	cfg.Workers = workers
 	runtime, err := river.NewClient(riverdatabasesql.New(env.SQLDB), cfg)
 	require.NoError(t, err)
 	err = runtime.Start(context.WithoutCancel(t.Context()))

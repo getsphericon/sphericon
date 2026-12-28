@@ -154,6 +154,9 @@ type Envelope struct {
 	Automations []int64 `json:"automations,omitempty"`
 }
 
+// NamesWorkspace marks the args of an event job as naming their Workspace (jobkind.NamesWorkspace).
+func (Envelope) NamesWorkspace() {}
+
 // SourceID is the id the Event's row is stored under (events.source_id): the event name and
 // natural upstream identity when present, else the envelope ULID. A Firing is unique on it, and a
 // trigger job carries it so an Enrollment can copy the stored Event's properties (#752).

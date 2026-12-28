@@ -7,7 +7,7 @@ import (
 	"github.com/riverqueue/river"
 
 	"github.com/getsphericon/sphericon/internal/domain/instance/instancestates"
-	"github.com/getsphericon/sphericon/internal/kernel/jobextension"
+	"github.com/getsphericon/sphericon/internal/jobs/jobextension"
 )
 
 // The Instance's own ticks: the Release check and the Telemetry report. The Instance state module
@@ -65,17 +65,11 @@ func (w *TelemetryReportWorker) Work(ctx context.Context, _ *river.Job[Telemetry
 	return w.instance.SendTelemetryReport(ctx)
 }
 
-// InstanceExtension is the workers and the schedules of the Instance's ticks over the Instance
-// state, which the composition root hands NewClient beside the Edition's.
-func InstanceExtension(releases *instancestates.Releases, telemetry *instancestates.Telemetry) jobextension.Extension {
-	return jobextension.Extension{
-		Workers: func(workers *river.Workers) {
-			river.AddWorker(workers, NewReleaseCheckWorker(releases))
-			river.AddWorker(workers, NewTelemetryReportWorker(telemetry))
-		},
-		Every: []jobextension.Every{
-			{Interval: 24 * time.Hour, Args: ReleaseCheckArgs{}},
-			{Interval: telemetryReportCheckInterval, Args: TelemetryReportArgs{}},
-		},
+// InstanceRegistrations are the Instance's ticks over the Instance state, which the composition
+// root hands Registrations beside the Edition's.
+func InstanceRegistrations(releases *instancestates.Releases, telemetry *instancestates.Telemetry) []jobextension.Registration {
+	return []jobextension.Registration{
+		jobextension.Scheduled(jobextension.Every(24*time.Hour), NewReleaseCheckWorker(releases)),
+		jobextension.Scheduled(jobextension.Every(telemetryReportCheckInterval), NewTelemetryReportWorker(telemetry)),
 	}
 }

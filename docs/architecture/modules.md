@@ -50,7 +50,7 @@ and an `error`. A command takes the
 modules and use cases it calls from the command app (`app.NewCommandApp`), whose accessors build
 each from the container only when a command asks for it; the command line is the one driver that
 imports the wiring, and it holds neither the raw client nor the container. Only the wiring imports MCP and the runner, and it hands an
-Edition's jobs to the core's job client as a `jobextension.Extension`. A domain module or a use case does the work as a function
+Edition's jobs to the core's job client as `jobextension.Registration`s. A domain module or a use case does the work as a function
 and may queue a job (its args, river's insert), but declares no worker and no periodic job: a
 runner calls the function, and easement forbids river's `WorkerDefaults`,
 `AddWorker` and `NewPeriodicJob` below them. A new wiring package of the core is added to the `wiring` component, never to a

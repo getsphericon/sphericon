@@ -3,27 +3,21 @@ package testhelper
 import (
 	"context"
 	"database/sql"
-	mathrand "math/rand/v2"
+	"slices"
 	"testing"
 
 	"github.com/riverqueue/river"
 	"github.com/riverqueue/river/riverdriver/riverdatabasesql"
 	"github.com/riverqueue/river/rivertest"
 	"github.com/riverqueue/river/rivertype"
+	"github.com/samber/do/v2"
 	"github.com/stretchr/testify/require"
 
-	"github.com/samber/do/v2"
-
-	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/app"
 	"github.com/getsphericon/sphericon/internal/domain/identity/staffmembers"
-	"github.com/getsphericon/sphericon/internal/domain/insights/auditlog"
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/workspaceresults"
-	"github.com/getsphericon/sphericon/internal/domain/sending/adaudiences"
-	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
-	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/jobs"
+	"github.com/getsphericon/sphericon/internal/jobs/jobextension"
 )
 
 // A test works the jobs it queued the way ActiveJob's perform_enqueued_jobs does: the code under
@@ -38,37 +32,44 @@ const maxPerformRounds = 20
 // performFunc works one queued job in tx, as rivertest.Worker.WorkJob does.
 type performFunc func(ctx context.Context, tb testing.TB, tx *sql.Tx, job *rivertype.JobRow) (*rivertest.WorkResult, error)
 
-// performers are the workers PerformEnqueuedJobs works the jobs of, by kind, built over the test's
-// connection with the test's senders. river keeps the kind of each worker it is given to itself,
-// so the list is written out here; a kind missing from it fails PerformEnqueuedJobs by name.
+// performers are workers PerformEnqueuedJobs works the jobs of, by kind, over the test's
+// connection.
 type performers map[string]performFunc
 
 // add registers worker under the kind of its args, worked with the worker client's configuration
-// cfg (jobs.WorkerConfig).
+// cfg (workerConfig).
 func add[T river.JobArgs](tb testing.TB, p performers, sqlDB *sql.DB, cfg *river.Config, worker river.Worker[T]) {
 	tb.Helper()
 	var args T
 	p[args.Kind()] = rivertest.NewWorker(tb, riverdatabasesql.New(sqlDB), cfg, worker).WorkJob
 }
 
-// Workers takes the workers of an Edition's jobs (WithEdition), through AddWorker.
-type Workers struct {
-	tb         testing.TB
-	performers performers
-	db         *sql.DB
-	cfg        *river.Config
+// registrations are the jobs of the Instance as production registers them (app.JobRegistrations),
+// and the job of the harness's own consumer of the events.
+func (env *TestEnv) registrations(tb testing.TB) []jobextension.Registration {
+	tb.Helper()
+	registered, err := do.Invoke[app.JobRegistrations](env.injector)
+	require.NoError(tb, err)
+	return append(slices.Clone(registered), jobextension.OfWorkspace(recordedWorker{}))
 }
 
-// AddWorker has PerformEnqueuedJobs work the jobs of T with worker.
-func AddWorker[T river.JobArgs](w Workers, worker river.Worker[T]) {
-	w.tb.Helper()
-	add(w.tb, w.performers, w.db, w.cfg, worker)
+// workerConfig is the worker client's river configuration (jobs.WorkerConfig) over the container's
+// Workspaces and the hook of the orders job, with every worker registered, so that river refuses a
+// job of an unknown kind queued from within a job.
+func (env *TestEnv) workerConfig(tb testing.TB) *river.Config {
+	tb.Helper()
+	cfg := jobs.WorkerConfig(Module[*workspaces.Module](env), jobs.NewOrderReactions(env.DB, env.Bus))
+	cfg.Workers = river.NewWorkers()
+	for _, r := range env.registrations(tb) {
+		r.Add(cfg.Workers)
+	}
+	return cfg
 }
 
 // PerformEnqueuedJobs works the jobs waiting in the test's queue, oldest first, each by its real
 // worker in a transaction on the test's connection, until none is left, so a job a job queues is
 // worked too. With only, it works the jobs of those kinds and leaves the others waiting. A worker
-// that fails, or a waiting job with no worker in performers, fails the test.
+// that fails, or a waiting job with no registration, fails the test.
 func (env *TestEnv) PerformEnqueuedJobs(t *testing.T, only ...river.JobArgs) {
 	t.Helper()
 	env.performEnqueuedJobs(t, true, nil, river.SortOrderAsc, only...)
@@ -122,7 +123,7 @@ func (env *TestEnv) performEnqueuedJobs(tb testing.TB, mustSucceed bool, match f
 			}
 			worked++
 			perform, ok := env.workersFor(tb)[job.Kind]
-			require.Truef(tb, ok, "testhelper: no worker for the job kind %q in performers", job.Kind)
+			require.Truef(tb, ok, "testhelper: no job of the kind %q is registered", job.Kind)
 			_, workErr := env.performIn(tb.Context(), tb, perform, job)
 			if mustSucceed {
 				require.NoError(tb, workErr, job.Kind)
@@ -140,7 +141,11 @@ func (env *TestEnv) performEnqueuedJobs(tb testing.TB, mustSucceed bool, match f
 func (env *TestEnv) workersFor(tb testing.TB) performers {
 	tb.Helper()
 	if env.workers == nil {
-		env.workers = env.buildWorkers(tb)
+		cfg := env.workerConfig(tb)
+		env.workers = performers{}
+		for _, r := range env.registrations(tb) {
+			env.workers[r.Kind] = rivertest.NewWorker(tb, riverdatabasesql.New(env.SQLDB), cfg, r.Erased).WorkJob
+		}
 	}
 	return env.workers
 }
@@ -179,43 +184,4 @@ func (env *TestEnv) widenForWork() (narrow func()) {
 		env.working--
 		env.SQLDB.SetMaxOpenConns(1 + env.working)
 	}
-}
-
-// addStreamImportWorkers registers the workers of the Import streams and of their sweep.
-func addStreamImportWorkers(tb testing.TB, p performers, sqlDB *sql.DB, cfg *river.Config, injector do.Injector, unscoped *ent.Unscoped) {
-	tb.Helper()
-	add(tb, p, sqlDB, cfg, jobs.NewPeriodicWorker[jobs.SweepStreamImportsArgs](jobs.Deps{Unscoped: unscoped, Connections: do.MustInvoke[*connections.Module](injector)}))
-	add(tb, p, sqlDB, cfg, jobs.NewSweepTopicSubscriptionsWorker(unscoped, do.MustInvoke[*connections.Module](injector), do.MustInvoke[app.Clock](injector)))
-	add(tb, p, sqlDB, cfg, jobs.NewReapplyTopicSubscriptionWorker(unscoped, do.MustInvoke[*connections.Module](injector)))
-	add(tb, p, sqlDB, cfg, jobs.NewStreamReadWorker(unscoped, do.MustInvoke[*connections.Module](injector), do.MustInvoke[app.Clock](injector)))
-}
-
-// addAdAudienceWorkers registers the workers of the Ad audiences and of their sweep.
-func addAdAudienceWorkers(tb testing.TB, p performers, sqlDB *sql.DB, cfg *river.Config, injector do.Injector, unscoped *ent.Unscoped) {
-	tb.Helper()
-	audiences := do.MustInvoke[*adaudiences.Module](injector)
-	add(tb, p, sqlDB, cfg, jobs.NewSweepAdAudiencesWorker(unscoped, audiences, do.MustInvoke[app.Clock](injector)))
-	add(tb, p, sqlDB, cfg, jobs.NewSyncAdAudienceWorker(unscoped, audiences))
-}
-
-// addResultCreditWorkers adds the workers that credit the Results: of a recorded Event, of the
-// Events an Identify stitched onto its Contact, and of the past with its sweep.
-func addResultCreditWorkers(tb testing.TB, p performers, sqlDB *sql.DB, cfg *river.Config, injector do.Injector, client *ent.Client) {
-	tb.Helper()
-	results := do.MustInvoke[*workspaceresults.Module](injector)
-	add(tb, p, sqlDB, cfg, jobs.NewResultCreditWorker(client, results))
-	add(tb, p, sqlDB, cfg, jobs.NewVisitorResultCreditWorker(client, results))
-	unscoped := do.MustInvoke[*ent.Unscoped](injector)
-	add(tb, p, sqlDB, cfg, jobs.NewRecountResultWorker(unscoped, results, do.MustInvoke[app.Clock](injector)))
-	add(tb, p, sqlDB, cfg, jobs.NewSweepResultRecountsWorker(results, unscoped))
-}
-
-// addWebhookWorkers adds the workers of a Webhook endpoint's deliveries: the fan-out of a domain
-// event, a delivery's attempt and its redelivery.
-func addWebhookWorkers(tb testing.TB, p performers, sqlDB *sql.DB, cfg *river.Config, injector do.Injector) {
-	tb.Helper()
-	unscoped, endpoints := do.MustInvoke[*ent.Unscoped](injector), do.MustInvoke[*webhookendpoints.Module](injector)
-	add(tb, p, sqlDB, cfg, jobs.NewDeliverWebhookWorker(unscoped, endpoints, mathrand.Float64))
-	add(tb, p, sqlDB, cfg, jobs.NewRedeliverWebhookWorker(unscoped, endpoints))
-	add(tb, p, sqlDB, cfg, jobs.NewWebhookEventWorker(unscoped, auditlog.Forwarder(jobs.NewWebhookDispatcher(do.MustInvoke[app.Clock](injector)), do.MustInvoke[*auditlog.Log](injector)), do.MustInvoke[*events.Registry](injector)))
 }

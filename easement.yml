@@ -333,7 +333,7 @@ components:
   # The drivers (ADR 0102) are the API surfaces above, MCP and the job runner: each receives input,
   # calls a domain module or a use case and returns or records the result (review rule 5), and no
   # core tier imports one. Only the wiring builds MCP and the runner; a package with jobs of its own
-  # hands them in as a jobextension.Extension.
+  # hands them in as jobextension.Registrations.
   mcp:
     in: internal/mcpserver
     allow_importers: [wiring]
@@ -341,7 +341,7 @@ components:
   runner:
     in: internal/jobs
     allow_importers: [wiring]
-    because: the job runner is a driver (ADR 0102) that only the wiring builds; no domain module imports it, and a package with jobs of its own hands them in as a jobextension.Extension
+    because: the job runner is a driver (ADR 0102) that only the wiring builds; no domain module imports it, and a package with jobs of its own hands them in as jobextension.Registrations
   # The program (cmd/sphericon): a main that runs the core's command line.
   program:
     in: cmd/sphericon

@@ -155,3 +155,15 @@ func TestJoinDomainsDueAreTheVerifiedOnes(t *testing.T) {
 	assert.NotContains(t, ids, int64(fixtures.JoinDomainJtJoinPendingID), "a pending domain is not due")
 	assert.NotContains(t, ids, int64(fixtures.JoinDomainPendingID), "a pending domain is not due")
 }
+
+// The hourly tick and the check it queues for each verified domain are worked as production works
+// them: the Instance's DNS publishes no record, so the domain stops being verified.
+func TestTheRecheckOfTheJoinDomainsRevertsADomainThatPublishesNoRecord(t *testing.T) {
+	env := testhelper.Setup(t)
+	env.EnqueueJob(t, jobs.RecheckJoinDomainsArgs{})
+
+	env.PerformEnqueuedJobs(t, jobs.RecheckJoinDomainsArgs{}, jobs.VerifyJoinDomainArgs{})
+
+	row := env.Unscoped.JoinDomain.GetX(t.Context(), fixtures.JoinDomainJtJoinVerifiedID)
+	assert.Nil(t, row.VerifiedAt)
+}

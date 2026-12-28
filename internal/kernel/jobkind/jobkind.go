@@ -18,6 +18,15 @@ type Workspace struct {
 	WorkspaceID int64 `json:"workspaceId"`
 }
 
+// NamesWorkspace marks the args as naming their Workspace.
+func (Workspace) NamesWorkspace() {}
+
+// NamesWorkspace is args that name their Workspace at WorkspaceArg, by embedding Workspace or
+// events.Envelope: what the registration of a job of a Workspace asks of its args
+// (jobextension.OfWorkspace). An envelope of an event of the Instance names none, so the runner
+// asks OfWorkspace, not this, for a Workspace that is not 0.
+type NamesWorkspace interface{ NamesWorkspace() }
+
 // JobWorkspace is the Workspace the job works on (OfWorkspace).
 func (w Workspace) JobWorkspace() int64 { return w.WorkspaceID }
 

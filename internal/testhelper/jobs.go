@@ -18,7 +18,6 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
-	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
@@ -265,7 +264,7 @@ func (env *TestEnv) broadcastWorkers(t *testing.T, mod *outboundmessages.Module)
 	t.Helper()
 	conditions := condition.New(mod.Now)
 	del := broadcasts.NewDelivery(env.Bus, mod, conditions, segments.New(env.Bus, conditions, mod.Now), mod.Now)
-	cfg := jobs.WorkerConfig(Module[*workspaces.Module](env), jobs.NewOrderReactions(env.DB, env.Bus))
+	cfg := env.workerConfig(t)
 	workers := performers{}
 	add(t, workers, env.SQLDB, cfg, jobs.NewSendBroadcastWorker(env.Unscoped, del))
 	add(t, workers, env.SQLDB, cfg, jobs.NewSendRecipientWorker(env.Unscoped, del))
@@ -354,7 +353,7 @@ func (env *TestEnv) RunNextStep(t *testing.T, mod *automations.StepExecution) bo
 func (env *TestEnv) stepWorker(t *testing.T, mod *automations.StepExecution) performFunc {
 	t.Helper()
 	p := performers{}
-	add(t, p, env.SQLDB, jobs.WorkerConfig(Module[*workspaces.Module](env), jobs.NewOrderReactions(env.DB, env.Bus)), jobs.NewRunStepWorker(env.Unscoped, mod))
+	add(t, p, env.SQLDB, env.workerConfig(t), jobs.NewRunStepWorker(env.Unscoped, mod))
 	return p[automations.RunStepArgs{}.Kind()]
 }
 

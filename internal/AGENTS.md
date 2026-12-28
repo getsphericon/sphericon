@@ -22,8 +22,10 @@ window comes through `WithConfig`.
 
 Code under test queues jobs through the real river client, and they wait in the test's transaction.
 `env.PerformEnqueuedJobs(t, only...)` works them with their real workers through river's test
-executor, ActiveJob's `perform_enqueued_jobs`; a worker it does not know is added to the list in
-`Setup`. `env.SystemMail.Messages()` works the queued Notices first (their event consumer and their
+executor, ActiveJob's `perform_enqueued_jobs`. It works every job production registers
+(`app.JobRegistrations`), an Edition's included (`WithEdition`): the harness holds no list of its
+own, and river refuses a job of an unknown kind queued from within a job. A test builds a worker by
+hand only to replace something in it (a clock, a DNS zone, a sender, a fence). `env.SystemMail.Messages()` works the queued Notices first (their event consumer and their
 sends, ADR 0105), so a test reads them as sent. A test that runs a real river runtime on its
 database passes that runtime a sender of its own. The harness registers a consumer of its own that
 wants every live event, so `env.QueuedEnvelopes` shows every event a test published, one no

@@ -14,7 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/insights/auditlog"
 	"github.com/getsphericon/sphericon/internal/domain/instance/instancestates"
 	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/kernel/jobextension"
+	"github.com/getsphericon/sphericon/internal/jobs/jobextension"
 	"github.com/getsphericon/sphericon/internal/server"
 	"github.com/getsphericon/sphericon/internal/usecase/marketingarmingupgrade"
 )
@@ -73,7 +73,7 @@ type EditionParts struct {
 	// Service is served on the internal listener (ADR 0026).
 	Service server.ServiceSurface
 	// Jobs are worked beside the core's (ADR 0111).
-	Jobs jobextension.Extension
+	Jobs []jobextension.Registration
 	// Frontend is the built SPA with the Edition's own screens, served in place of the one the core
 	// embeds; nil leaves that.
 	Frontend fs.FS

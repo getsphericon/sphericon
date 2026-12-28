@@ -53,7 +53,7 @@ func withStoredAudit(t *testing.T) *testhelper.TestEnv {
 	return testhelper.Setup(t, testhelper.WithEdition(func(i do.Injector) {
 		do.OverrideValue(i, app.EditionGrant{Licensed: true, Features: []instancestates.LicenseFeature{instancestates.LicenseAudit, instancestates.LicenseStaff}})
 		do.OverrideValue(i, app.EditionParts{Audit: storedAudit{entry: entry}})
-	}, nil))
+	}))
 }
 
 func TestTheAuditLogOfAnEditionIsListedWithTheStaffMasked(t *testing.T) {
