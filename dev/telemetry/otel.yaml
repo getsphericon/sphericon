@@ -1,6 +1,8 @@
 # What the dev backend exports when SPHERICON_DEV_TELEMETRY is set: OTLP straight to the containers of
 # compose.yaml, with no collector between. An operator's example is docs/otel.example.yaml.
 file_format: '1.0'
+# The SDK's own diagnostics on stderr. The default, info, writes a line for every meter and tracer.
+log_level: warn
 resource:
   attributes:
     # Every checkout exports to the same containers: this tells their series apart.

@@ -176,11 +176,13 @@ func observe(name, description string, report func(context.Context, otelmetric.O
 }
 
 // loadConfig parses the file OTEL_CONFIG_FILE names (environment references in it
-// are resolved by otelconf), or returns an empty configuration when it is unset.
+// are resolved by otelconf), or returns a configuration that exports nothing when it is
+// unset. Its log level is warn: at otelconf's default, info, the SDK writes a line to
+// stderr for every meter and tracer it makes.
 func loadConfig() (*otelconf.OpenTelemetryConfiguration, error) {
 	path := os.Getenv(configFileEnv)
 	if path == "" {
-		return &otelconf.OpenTelemetryConfiguration{FileFormat: "1.0"}, nil
+		return &otelconf.OpenTelemetryConfiguration{FileFormat: "1.0", LogLevel: new(otelconf.SeverityNumberWarn)}, nil
 	}
 	raw, err := os.ReadFile(path)
 	if err != nil {
