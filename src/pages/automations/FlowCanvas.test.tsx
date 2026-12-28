@@ -277,6 +277,70 @@ test("a send Step's node shows what it sent and skipped by its id, none of them 
   await expect.element(nodeButton(screen, 'Wait')).not.toMatchTextContent('sent')
 })
 
+test("a Split's path is marked by its goal, whatever its Results show", async () => {
+  const split: AutomationStep = {
+    id: stepId(40),
+    type: 'split',
+    conversionWindowDays: 7,
+    paths: [
+      { id: stepId(41), weight: 50, steps: [] },
+      { id: stepId(42), weight: 50, steps: [] },
+    ],
+  }
+  const first = { pathId: stepId(41), count: 200, successes: 60, value: 0.3 }
+  const second = { pathId: stepId(42), count: 200, successes: 20, value: 0.1 }
+  // Worse on the goal, and above the first path on a Result by an interval that leaves zero out.
+  const { screen } = await editing([split], {
+    ...NO_AUTOMATION_REPORT,
+    splits: [
+      {
+        stepId: split.id,
+        version: 1,
+        conversionWindowDays: 7,
+        paths: [
+          { pathId: stepId(41), enrollments: 200, counted: 200, conversions: 60 },
+          { pathId: stepId(42), enrollments: 200, counted: 200, conversions: 20 },
+        ],
+        comparisons: [
+          {
+            figure: 'goal_rate',
+            control: first,
+            path: second,
+            difference: -0.2,
+            lower: -0.3,
+            upper: -0.1,
+            status: 'significant',
+            direction: 'worse',
+          },
+        ],
+        absent: [],
+        workspaceResults: [
+          {
+            resultId: testId(1),
+            name: 'Trial started',
+            paths: [
+              { pathId: stepId(41), conversions: 20 },
+              { pathId: stepId(42), conversions: 100 },
+            ],
+            comparisons: [
+              {
+                control: { ...first, successes: 20, value: 0.1 },
+                path: { ...second, successes: 100, value: 0.5 },
+                difference: 0.4,
+                lower: 0.3,
+                upper: 0.5,
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  })
+
+  await expect.element(nodeButton(screen, 'Path 2')).toMatchTextContent('Worse')
+  await expect.element(nodeButton(screen, 'Path 2')).not.toMatchTextContent('Better')
+})
+
 test('a Set field, Notify, Enroll and Record opt-out node show what each did and skipped by its id', async () => {
   const steps: AutomationStep[] = [
     { id: stepId(30), type: 'set_field', field: 'plan', value: { kind: 'clear' } },

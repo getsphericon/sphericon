@@ -216,7 +216,8 @@ test('a Split shows the picked Result with its interval and no verdict, in each 
     .element(trial.getByRole('row', { name: /Path 2[^\n\r6\u2028\u2029]*6.*15%.*5 points/ }))
     .toBeVisible()
   await expect.element(trial.getByRole('img', { name: /interval/ })).toBeVisible()
-  await expect.element(trial.getByText(/significant/i)).not.toBeInTheDocument()
+  await expect.element(trial.getByText('Better', { exact: true })).not.toBeInTheDocument()
+  await expect.element(trial.getByText('Worse', { exact: true })).not.toBeInTheDocument()
   await expect.element(screen.getByText(/Results are shown without a verdict/)).toBeVisible()
   await expectAccessible()
 
