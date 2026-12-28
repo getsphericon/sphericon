@@ -5,6 +5,9 @@ amended-by: 0049 (the deleted_at column is discarded_at)
 
 # Workspaces have no slug and are deleted softly
 
+> **Amended by [[0411-every-workspace-belongs-to-an-organization]]:** on `saas` a Workspace is created in an Organization the
+> User owns, and the first one is named by the domain of their address, not "Personal".
+
 A Workspace was addressed by a slug derived from its name, immutable and globally unique, so the
 name and the address were coupled: a name could not change freely and a taken name got a silent
 `-2`. A Workspace has no public page or subdomain, so the slug bought only a readable URL. Prior

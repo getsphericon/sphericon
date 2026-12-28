@@ -202,6 +202,7 @@ The rest of this file is for maintainers and the agents they run: how work lands
 - **The open app stays neutral about the hosted offering.** No plans, prices, trials, payment
   providers, billing or the words that describe them in code, docs, UI strings or contracts. A Staff hold carries a free-form reason code, a
   message and an optional action URL, and the core attaches no meaning to the code.
+  One word is allowed: Billing, as the name of an Organization's page and of the Billing member role (ADR 0411).
   The rule is about the hosted offering's own billing: a payment or billing service of the customer's,
   connected as a Data source to report its customers' events, is an ordinary Provider.
 - ADR numbers are unique (`mise run check:adr`). Take the next free number when you add an ADR,

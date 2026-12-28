@@ -4,6 +4,9 @@ status: accepted
 
 # A User deletes themself at once, and the Audit log keeps their name
 
+> **Amended by [[0411-every-workspace-belongs-to-an-organization]]:** the last Organization Owner hands the Organization over
+> or deletes it before deleting themself.
+
 > **Amended by [[0318-a-removed-member-is-deactivated-and-comes-back-only-by-reactivation]]:** removing another member is a Deactivation that keeps the
 > Membership; Leaving and User deletion still delete it, User deletion the deactivated ones too.
 >

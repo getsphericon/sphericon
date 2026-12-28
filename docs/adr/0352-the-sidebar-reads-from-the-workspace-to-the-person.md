@@ -5,6 +5,9 @@ build: done
 
 # The sidebar reads from the Workspace to the person
 
+> **Amended by [[0411-every-workspace-belongs-to-an-organization]]:** the Workspace's menu names the Organization above its
+> Workspaces and leads to its page, which holds the Account link as Billing.
+
 > **Amended by [[0353-the-path-to-a-page-is-in-the-header]]:** the header also shows the path to the page.
 
 > Amends [[0219-needs-attention-sits-at-the-foot-of-the-navigation]] (the place of Needs attention and

@@ -4,6 +4,9 @@ status: accepted
 
 # MCP surface: a projection of the external `/api`, not a second implementation
 
+> **Amended by [[0412-an-organization-token-manages-workspaces-and-people-never-data]]:** an agent may be connected to an
+> Organization, and then manages its Workspaces and people and reads none of their data.
+
 > **Amended by [[0365-a-person-approves-what-an-agent-sends]]:** a send over `/mcp` also needs a
 > person's Approval, each time or, for one address, in advance; `/mcp` leaves `Origin` unchecked and a
 > missing scope a tool error, on purpose.
