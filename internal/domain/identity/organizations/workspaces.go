@@ -2,6 +2,7 @@ package organizations
 
 import (
 	"context"
+	"errors"
 	"strings"
 
 	"github.com/samber/lo"
@@ -102,14 +103,22 @@ func (m *Module) chooseIn(ctx context.Context, tx *ent.Client, owner *ent.User, 
 		if err != nil {
 			return 0, err
 		}
-		return *in.OrganizationID, Caller{Role: held.Role}.Require(orgrole.Owner)
+		if err := (Caller{Role: held.Role}).Require(orgrole.Owner); err != nil {
+			return 0, err
+		}
+		return *in.OrganizationID, m.HoldIn(ctx, tx, *in.OrganizationID)
 	}
 	owned, err := roles.Where(entorganizationrole.RoleEQ(orgrole.Owner)).All(ctx)
 	switch {
 	case err != nil:
 		return 0, err
 	case len(owned) == 1:
-		return owned[0].OrganizationID, nil
+		err := m.HoldIn(ctx, tx, owned[0].OrganizationID)
+		if errors.Is(err, ErrNotFound) {
+			// Deleted while the lock was waited for: the roles are read again.
+			return m.chooseIn(ctx, tx, owner, name, in)
+		}
+		return owned[0].OrganizationID, err
 	case len(owned) > 1:
 		return 0, ErrNotChosen
 	case strings.TrimSpace(in.OrganizationName) == "":

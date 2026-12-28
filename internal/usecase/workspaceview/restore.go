@@ -2,8 +2,11 @@ package workspaceview
 
 import (
 	"context"
+	"errors"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/internal/domain/identity/organizations"
+	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 )
 
@@ -40,7 +43,19 @@ func (u *UseCase) Restore(ctx context.Context, in RestoreInput) (View, error) {
 			return View{}, err
 		}
 	}
+	// One the release before this one made may have no Organization yet (ADR 0368).
+	if owner.Edges.Workspace.OrganizationID == nil {
+		if err := u.organizations.Place(ctx, owner.WorkspaceID); err != nil {
+			return View{}, err
+		}
+	}
 	err = u.bus.WithinTx(ctx, func(tx *ent.Client) error {
+		// Against a deletion of its Organization (ADR 0411), after which nothing is restored.
+		if err := u.organizations.HoldOfIn(ctx, tx, owner.WorkspaceID); errors.Is(err, organizations.ErrNotFound) {
+			return workspaces.RefuseRestore()
+		} else if err != nil {
+			return err
+		}
 		_, err := u.unchecked.RestoreIn(ctx, tx, owner.WorkspaceID, in.Actor)
 		return err
 	})

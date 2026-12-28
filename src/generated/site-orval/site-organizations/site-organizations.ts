@@ -34,6 +34,7 @@ import type {
   SiteCreateOrganizationTokenInput,
   SiteCreateOrganizationTokenResponse,
   SiteError,
+  SiteOrganizationDeletion,
   SiteOrganizationHold,
   SiteOrganizationResource,
   SiteOrganizationTokenResource,
@@ -342,6 +343,104 @@ export const useSiteOrganizationsUpdate = <TError = globalThis.Error & { info?: 
       > => {
       return useMutation(getSiteOrganizationsUpdateMutationOptions(options), queryClient);
     }
+    export const getSiteOrganizationsDeleteUrl = (organizationId: EntityId,) => {
+
+
+
+
+  return `/ui/organizations/${organizationId}`
+}
+
+/**
+ * Delete the Organization. Its deleted Workspaces are erased at once, its roles, pending
+ * Invitations and Staff holds end, and a person left with no role and no Membership names an
+ * Organization at the next sign-in. 409 on a `selfhosted` installation, while a Workspace of it is
+ * live (the answer names them) and while a deletion block is set (the answer gives its message and
+ * link). Recorded in the Organization audit log.
+ */
+export const siteOrganizationsDelete = async (organizationId: EntityId, options?: RequestInit): Promise<void> => {
+
+  const res = await fetch(getSiteOrganizationsDeleteUrl(organizationId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+  if (!res.ok) {
+
+    const err: globalThis.Error & {info?: void, status?: number} = new globalThis.Error();
+    err.status = res.status;
+    try {
+      err.info = body ? JSON.parse(body) : {};
+    } catch (cause) {
+      Object.defineProperty(err, 'cause', { value: cause, configurable: true, writable: true });
+    }
+    throw err;
+  }
+  const data: void = body ? JSON.parse(body) : undefined
+  return data
+}
+
+
+
+
+
+export const getSiteOrganizationsDeleteMutationKey = () => ['siteOrganizationsDelete'] as const;
+
+export const getSiteOrganizationsDeleteMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteOrganizationsDelete>>, TError,SiteOrganizationsDeleteMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof siteOrganizationsDelete>>, TError,SiteOrganizationsDeleteMutationVariables, TContext> => {
+
+const mutationKey = getSiteOrganizationsDeleteMutationKey();
+const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, fetch: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof siteOrganizationsDelete>>, SiteOrganizationsDeleteMutationVariables> = (props) => {
+          const {organizationId} = props ?? {};
+
+          return  siteOrganizationsDelete(organizationId,fetchOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SiteOrganizationsDeleteMutationResult = NonNullable<Awaited<ReturnType<typeof siteOrganizationsDelete>>>
+
+    export type SiteOrganizationsDeleteMutationError = globalThis.Error & { info?: SiteError; status?: number }
+    export type SiteOrganizationsDeleteMutationVariables = {organizationId: EntityId}
+
+    /**
+ * Delete the Organization. Its deleted Workspaces are erased at once, its roles, pending
+ * Invitations and Staff holds end, and a person left with no role and no Membership names an
+ * Organization at the next sign-in. 409 on a `selfhosted` installation, while a Workspace of it is
+ * live (the answer names them) and while a deletion block is set (the answer gives its message and
+ * link). Recorded in the Organization audit log.
+ */
+export const useSiteOrganizationsDelete = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteOrganizationsDelete>>, TError,SiteOrganizationsDeleteMutationVariables, TContext>, fetch?: RequestInit}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof siteOrganizationsDelete>>,
+        TError,
+        SiteOrganizationsDeleteMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSiteOrganizationsDeleteMutationOptions(options), queryClient);
+    }
     export const getSiteOrganizationsCreateAccountLinkTokenUrl = (organizationId: EntityId,) => {
 
 
@@ -434,7 +533,205 @@ export const useSiteOrganizationsCreateAccountLinkToken = <TError = globalThis.E
       > => {
       return useMutation(getSiteOrganizationsCreateAccountLinkTokenMutationOptions(options), queryClient);
     }
-    export const getSiteOrganizationsListHoldsUrl = (organizationId: EntityId,) => {
+    export const getSiteOrganizationsPreviewDeletionUrl = (organizationId: EntityId,) => {
+
+
+
+
+  return `/ui/organizations/${organizationId}/deletion`
+}
+
+/**
+ * What a deletion of the Organization would meet now. It changes nothing. 409 on a
+ * `selfhosted` installation, which keeps its Organization.
+ */
+export const siteOrganizationsPreviewDeletion = async (organizationId: EntityId, options?: RequestInit): Promise<SiteOrganizationDeletion> => {
+
+  const res = await fetch(getSiteOrganizationsPreviewDeletionUrl(organizationId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+  if (!res.ok) {
+
+    const err: globalThis.Error & {info?: SiteOrganizationDeletion, status?: number} = new globalThis.Error();
+    err.status = res.status;
+    try {
+      err.info = body ? JSON.parse(body) : {};
+    } catch (cause) {
+      Object.defineProperty(err, 'cause', { value: cause, configurable: true, writable: true });
+    }
+    throw err;
+  }
+  const data: SiteOrganizationDeletion = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+
+
+export const getSiteOrganizationsPreviewDeletionQueryKey = (organizationId: EntityId,) => {
+    const queryKey = [
+    `/ui/organizations/${organizationId}/deletion`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteOrganizationsPreviewDeletion>>, globalThis.Error & { info?: SiteError; status?: number }>;
+    }
+
+
+export const getSiteOrganizationsPreviewDeletionQueryOptions = <TData = Awaited<ReturnType<typeof siteOrganizationsPreviewDeletion>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(organizationId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteOrganizationsPreviewDeletion>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteOrganizationsPreviewDeletionQueryKey(organizationId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteOrganizationsPreviewDeletion>>> = ({ signal }) => siteOrganizationsPreviewDeletion(organizationId, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: organizationId !== null && organizationId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof siteOrganizationsPreviewDeletion>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteOrganizationsPreviewDeletion>>, TError> }
+}
+
+export type SiteOrganizationsPreviewDeletionQueryResult = NonNullable<Awaited<ReturnType<typeof siteOrganizationsPreviewDeletion>>>
+export type SiteOrganizationsPreviewDeletionQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/**
+ * What a deletion of the Organization would meet now. It changes nothing. 409 on a
+ * `selfhosted` installation, which keeps its Organization.
+ */
+export function useSiteOrganizationsPreviewDeletion<TData = Awaited<ReturnType<typeof siteOrganizationsPreviewDeletion>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ organizationId: EntityId, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteOrganizationsPreviewDeletion>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof siteOrganizationsPreviewDeletion>>,
+          TError,
+          Awaited<ReturnType<typeof siteOrganizationsPreviewDeletion>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteOrganizationsPreviewDeletion>>, TError> }
+/**
+ * What a deletion of the Organization would meet now. It changes nothing. 409 on a
+ * `selfhosted` installation, which keeps its Organization.
+ */
+export function useSiteOrganizationsPreviewDeletion<TData = Awaited<ReturnType<typeof siteOrganizationsPreviewDeletion>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ organizationId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteOrganizationsPreviewDeletion>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof siteOrganizationsPreviewDeletion>>,
+          TError,
+          Awaited<ReturnType<typeof siteOrganizationsPreviewDeletion>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteOrganizationsPreviewDeletion>>, TError> }
+/**
+ * What a deletion of the Organization would meet now. It changes nothing. 409 on a
+ * `selfhosted` installation, which keeps its Organization.
+ */
+export function useSiteOrganizationsPreviewDeletion<TData = Awaited<ReturnType<typeof siteOrganizationsPreviewDeletion>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ organizationId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteOrganizationsPreviewDeletion>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteOrganizationsPreviewDeletion>>, TError> }
+/**
+ * What a deletion of the Organization would meet now. It changes nothing. 409 on a
+ * `selfhosted` installation, which keeps its Organization.
+ */
+export function useSiteOrganizationsPreviewDeletion<TData = Awaited<ReturnType<typeof siteOrganizationsPreviewDeletion>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ organizationId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteOrganizationsPreviewDeletion>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteOrganizationsPreviewDeletion>>, TError> } {
+
+  const queryOptions = getSiteOrganizationsPreviewDeletionQueryOptions(organizationId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteOrganizationsPreviewDeletion>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteOrganizationsPreviewDeletionSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteOrganizationsPreviewDeletion>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(organizationId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteOrganizationsPreviewDeletion>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteOrganizationsPreviewDeletionQueryKey(organizationId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteOrganizationsPreviewDeletion>>> = ({ signal }) => siteOrganizationsPreviewDeletion(organizationId, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteOrganizationsPreviewDeletion>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteOrganizationsPreviewDeletion>>, TError> } & { queryFn: typeof queryFn; throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteOrganizationsPreviewDeletionSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteOrganizationsPreviewDeletion>>>
+export type SiteOrganizationsPreviewDeletionSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/**
+ * What a deletion of the Organization would meet now. It changes nothing. 409 on a
+ * `selfhosted` installation, which keeps its Organization.
+ */
+export function useSiteOrganizationsPreviewDeletionSuspense<TData = Awaited<ReturnType<typeof siteOrganizationsPreviewDeletion>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ organizationId: EntityId, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteOrganizationsPreviewDeletion>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteOrganizationsPreviewDeletion>>, TError> }
+/**
+ * What a deletion of the Organization would meet now. It changes nothing. 409 on a
+ * `selfhosted` installation, which keeps its Organization.
+ */
+export function useSiteOrganizationsPreviewDeletionSuspense<TData = Awaited<ReturnType<typeof siteOrganizationsPreviewDeletion>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ organizationId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteOrganizationsPreviewDeletion>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteOrganizationsPreviewDeletion>>, TError> }
+/**
+ * What a deletion of the Organization would meet now. It changes nothing. 409 on a
+ * `selfhosted` installation, which keeps its Organization.
+ */
+export function useSiteOrganizationsPreviewDeletionSuspense<TData = Awaited<ReturnType<typeof siteOrganizationsPreviewDeletion>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ organizationId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteOrganizationsPreviewDeletion>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteOrganizationsPreviewDeletion>>, TError> }
+/**
+ * What a deletion of the Organization would meet now. It changes nothing. 409 on a
+ * `selfhosted` installation, which keeps its Organization.
+ */
+export function useSiteOrganizationsPreviewDeletionSuspense<TData = Awaited<ReturnType<typeof siteOrganizationsPreviewDeletion>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ organizationId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteOrganizationsPreviewDeletion>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteOrganizationsPreviewDeletion>>, TError> } {
+
+  const queryOptions = getSiteOrganizationsPreviewDeletionSuspenseQueryOptions(organizationId,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteOrganizationsPreviewDeletion>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteOrganizationsListHoldsUrl = (organizationId: EntityId,) => {
 
 
 

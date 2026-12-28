@@ -103,6 +103,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/orderreport"
 	"github.com/getsphericon/sphericon/ent/organization"
 	"github.com/getsphericon/sphericon/ent/organizationauditentry"
+	"github.com/getsphericon/sphericon/ent/organizationdeletionblock"
 	"github.com/getsphericon/sphericon/ent/organizationhold"
 	"github.com/getsphericon/sphericon/ent/organizationidempotencykey"
 
@@ -316,6 +317,7 @@ func checkColumn(t, c string) error {
 			orderreport.Table:                   orderreport.ValidColumn,
 			organization.Table:                  organization.ValidColumn,
 			organizationauditentry.Table:        organizationauditentry.ValidColumn,
+			organizationdeletionblock.Table:     organizationdeletionblock.ValidColumn,
 			organizationhold.Table:              organizationhold.ValidColumn,
 			organizationidempotencykey.Table:    organizationidempotencykey.ValidColumn,
 			entorganizationrole.Table:           entorganizationrole.ValidColumn,

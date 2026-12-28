@@ -40163,6 +40163,86 @@ func decodeSiteOrganizationsCreateAccountLinkTokenParams(args [1]string, argsEsc
 	return params, nil
 }
 
+// SiteOrganizationsDeleteParams is parameters of SiteOrganizations_delete operation.
+type SiteOrganizationsDeleteParams struct {
+	OrganizationID EntityID
+}
+
+func unpackSiteOrganizationsDeleteParams(packed middleware.Parameters) (params SiteOrganizationsDeleteParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "organizationId",
+			In:   "path",
+		}
+		params.OrganizationID = packed[key].(EntityID)
+	}
+	return params
+}
+
+func decodeSiteOrganizationsDeleteParams(args [1]string, argsEscaped bool, r *http.Request) (params SiteOrganizationsDeleteParams, _ error) {
+	// Decode path: organizationId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "organizationId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotOrganizationIDVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotOrganizationIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.OrganizationID = EntityID(paramsDotOrganizationIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.OrganizationID.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "organizationId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
 // SiteOrganizationsGetParams is parameters of SiteOrganizations_get operation.
 type SiteOrganizationsGetParams struct {
 	OrganizationID EntityID
@@ -40260,6 +40340,86 @@ func unpackSiteOrganizationsListHoldsParams(packed middleware.Parameters) (param
 }
 
 func decodeSiteOrganizationsListHoldsParams(args [1]string, argsEscaped bool, r *http.Request) (params SiteOrganizationsListHoldsParams, _ error) {
+	// Decode path: organizationId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "organizationId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotOrganizationIDVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotOrganizationIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.OrganizationID = EntityID(paramsDotOrganizationIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.OrganizationID.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "organizationId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// SiteOrganizationsPreviewDeletionParams is parameters of SiteOrganizations_previewDeletion operation.
+type SiteOrganizationsPreviewDeletionParams struct {
+	OrganizationID EntityID
+}
+
+func unpackSiteOrganizationsPreviewDeletionParams(packed middleware.Parameters) (params SiteOrganizationsPreviewDeletionParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "organizationId",
+			In:   "path",
+		}
+		params.OrganizationID = packed[key].(EntityID)
+	}
+	return params
+}
+
+func decodeSiteOrganizationsPreviewDeletionParams(args [1]string, argsEscaped bool, r *http.Request) (params SiteOrganizationsPreviewDeletionParams, _ error) {
 	// Decode path: organizationId.
 	if err := func() error {
 		param := args[0]

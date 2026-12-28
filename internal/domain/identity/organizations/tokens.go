@@ -67,7 +67,7 @@ func (m *Module) CreateWorkspaceByToken(ctx context.Context, c Caller, in TokenW
 				return err
 			}
 		}
-		owner, err := ownerForIn(ctx, tx, c.OrganizationID, in)
+		owner, err := m.ownerForIn(ctx, tx, c.OrganizationID, in)
 		if err != nil {
 			return err
 		}
@@ -92,14 +92,18 @@ func (m *Module) CreateWorkspaceByToken(ctx context.Context, c Caller, in TokenW
 }
 
 // ownerForIn is the Organization Owner who is to own the Workspace in describes. The rows of the
-// Owners and then their roles are held against a change until tx ends: a change of Owners and a
-// User deletion take the User's row first too.
-func ownerForIn(ctx context.Context, tx *ent.Client, organizationID int64, in TokenWorkspaceInput) (*ent.User, error) {
+// Owners, the Organization (HoldIn) and then their roles are held against a change until tx ends:
+// a change of Owners and a User deletion take the User's row first too, and the deletion of the
+// Organization claims it before it ends the roles.
+func (m *Module) ownerForIn(ctx context.Context, tx *ent.Client, organizationID int64, in TokenWorkspaceInput) (*ent.User, error) {
 	if _, err := tx.User.Query().
 		Where(user.HasOrganizationRolesWith(entorganizationrole.OrganizationID(organizationID), entorganizationrole.RoleEQ(orgrole.Owner))).
 		Order(ent.Asc(user.FieldID)).
 		ForShare(func(o *sql.LockOptions) { o.Strength = sql.LockKeyShare }).
 		All(ctx); err != nil {
+		return nil, err
+	}
+	if err := m.HoldIn(ctx, tx, organizationID); err != nil {
 		return nil, err
 	}
 	owners, err := tx.OrganizationRole.Query().

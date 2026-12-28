@@ -179,6 +179,7 @@ var owners = map[string]string{
 	"JoinLink":                      "internal/domain/identity/joinlinks",
 	"Membership":                    "internal/domain/identity/memberships",
 	"Organization":                  "internal/domain/identity/organizations",
+	"OrganizationDeletionBlock":     "internal/domain/identity/organizations",
 	"OrganizationHold":              "internal/domain/sending/holds",
 	"OrganizationAuditEntry":        "internal/domain/identity/organizationaudit",
 	"OrganizationIdempotencyKey":    "internal/domain/identity/idempotencykeys",

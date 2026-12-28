@@ -46,18 +46,19 @@ var (
 
 // Module makes, lists, revokes and accepts Organization tokens.
 type Module struct {
-	ent   *ent.Unscoped
-	bus   *events.Bus
-	audit *organizationaudit.Log
-	now   func() time.Time
+	ent           *ent.Unscoped
+	bus           *events.Bus
+	organizations *organizations.Module
+	audit         *organizationaudit.Log
+	now           func() time.Time
 }
 
 // New builds the module over the Instance clock.
-func New(unscoped *ent.Unscoped, bus *events.Bus, now func() time.Time) *Module {
+func New(unscoped *ent.Unscoped, bus *events.Bus, organizationModule *organizations.Module, now func() time.Time) *Module {
 	if now == nil {
 		panic("organizationtokens: the Instance clock is required")
 	}
-	return &Module{ent: unscoped, bus: bus, audit: organizationaudit.New(), now: now}
+	return &Module{ent: unscoped, bus: bus, organizations: organizationModule, audit: organizationaudit.New(), now: now}
 }
 
 // Input is what an Organization Owner chooses when making a token.
@@ -93,6 +94,10 @@ func (m *Module) Mint(ctx context.Context, c organizations.Caller, in Input) (Mi
 	issued := credentials.OrganizationToken.Generate()
 	var token *ent.OrganizationToken
 	err = m.bus.WithinTx(ctx, func(tx *ent.Client) error {
+		// No token outlives the deletion of its Organization (ADR 0411).
+		if err := m.organizations.HoldIn(ctx, tx, c.OrganizationID); err != nil {
+			return err
+		}
 		token, err = tx.OrganizationToken.Create().
 			SetOrganizationID(c.OrganizationID).
 			SetName(name).
@@ -156,6 +161,17 @@ func (m *Module) Revoke(ctx context.Context, c organizations.Caller, id int64) e
 			OrganizationID: c.OrganizationID, Actor: c.Actor, Entry: organizationaudit.TokenRevoke(token),
 		})
 	})
+}
+
+// EndOfOrganizationIn removes, on tx, the tokens of the Organization id and the Idempotency-Keys
+// they sent, for its deletion, which has claimed it (organizations.Module.ClaimIn).
+func (m *Module) EndOfOrganizationIn(ctx context.Context, tx events.InTx, id int64) error {
+	u, err := m.bus.UnscopedIn(tx)
+	if err != nil {
+		return err
+	}
+	_, err = u.OrganizationToken.Delete().Where(organizationtoken.OrganizationID(id)).Exec(ctx)
+	return err
 }
 
 // Authenticated is a token Authenticate accepted and who acts with it: the token itself.

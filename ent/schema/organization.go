@@ -25,6 +25,13 @@ func (Organization) Mixin() []ent.Mixin {
 func (Organization) Fields() []ent.Field {
 	return []ent.Field{
 		field.String(NameColumn),
+		// When the Organization was deleted (ADR 0411); nil while it is live. A deleted one is a
+		// tombstone: its name is blank and it has no role, Invitation, hold or deletion block, and it
+		// stays because the tombstones of its Workspaces refer to it.
+		field.Time("deleted_at").
+			Optional().
+			Nillable().
+			Annotations(Latch()),
 	}
 }
 
@@ -42,6 +49,8 @@ func (Organization) Edges() []ent.Edge {
 		edge.To("invitations", Invitation.Type).
 			Annotations(entsql.OnDelete(entsql.Cascade)),
 		edge.To("holds", OrganizationHold.Type).
+			Annotations(entsql.OnDelete(entsql.Cascade)),
+		edge.To("deletion_blocks", OrganizationDeletionBlock.Type).
 			Annotations(entsql.OnDelete(entsql.Cascade)),
 		edge.To("invited_addresses", InvitedAddress.Type).
 			Annotations(entsql.OnDelete(entsql.Cascade)),

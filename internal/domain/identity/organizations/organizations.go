@@ -4,6 +4,7 @@ package organizations
 
 import (
 	"context"
+	"errors"
 	"fmt"
 
 	"entgo.io/ent/dialect/sql"
@@ -125,7 +126,7 @@ func (m *Module) InstanceOrganizationIn(ctx context.Context, tx *ent.Client) (*e
 	if m.mode.SaaS() {
 		return nil, nil
 	}
-	found, err := tx.Organization.Query().Order(ent.Asc(organization.FieldID)).First(ctx)
+	found, err := tx.Organization.Query().Where(organization.DeletedAtIsNil()).Order(ent.Asc(organization.FieldID)).First(ctx)
 	if ent.IsNotFound(err) {
 		return nil, nil
 	}
@@ -162,7 +163,7 @@ func (m *Module) namingDue(ctx context.Context, u *ent.Unscoped, userID int64) (
 	if m.mode.SaaS() {
 		return true, nil
 	}
-	named, err := u.Organization.Query().Exist(ctx)
+	named, err := u.Organization.Query().Where(organization.DeletedAtIsNil()).Exist(ctx)
 	return !named && err == nil, err
 }
 
@@ -231,9 +232,9 @@ func (m *Module) OwnerNames(ctx context.Context, ids []int64) (map[int64][]strin
 	return names, nil
 }
 
-// Get is the Organization id.
+// Get is the live Organization id.
 func (m *Module) Get(ctx context.Context, id int64) (*ent.Organization, error) {
-	o, err := m.unscoped.Organization.Get(ctx, id)
+	o, err := m.unscoped.Organization.Query().Where(organization.ID(id), organization.DeletedAtIsNil()).Only(ctx)
 	if ent.IsNotFound(err) {
 		return nil, ErrNotFound
 	}
@@ -257,9 +258,12 @@ func (m *Module) Rename(ctx context.Context, c Caller, in RenameInput) (*ent.Org
 	var renamed *ent.Organization
 	err = m.bus.WithinTx(ctx, func(tx *ent.Client) error {
 		// Held against a concurrent rename, so the entry names the name this one replaces.
-		was, err := tx.Organization.Query().Where(organization.ID(c.OrganizationID)).
+		was, err := tx.Organization.Query().Where(organization.ID(c.OrganizationID), organization.DeletedAtIsNil()).
 			ForUpdate(func(o *sql.LockOptions) { o.Strength = sql.LockNoKeyUpdate }).
 			Only(ctx)
+		if ent.IsNotFound(err) {
+			return ErrNotFound
+		}
 		if err != nil {
 			return err
 		}
@@ -359,9 +363,9 @@ func (m *Module) lockHomeIn(ctx context.Context, tx *ent.Client, owner *ent.User
 }
 
 // homeIn is the existing Organization of owner's Workspaces, or a new one they own, under the lock
-// of lockHomeIn. A nil owner gets an Organization nobody owns.
+// of lockHomeIn, held against its deletion (HoldIn). A nil owner gets an Organization nobody owns.
 func (m *Module) homeIn(ctx context.Context, tx *ent.Client, owner *ent.User, workspaceName string) (int64, error) {
-	homes := tx.Organization.Query()
+	homes := tx.Organization.Query().Where(organization.DeletedAtIsNil())
 	if m.mode.SaaS() {
 		var ownerID int64
 		if owner != nil {
@@ -370,8 +374,15 @@ func (m *Module) homeIn(ctx context.Context, tx *ent.Client, owner *ent.User, wo
 		homes = homes.Where(organization.HasRolesWith(entorganizationrole.UserID(ownerID), entorganizationrole.RoleEQ(orgrole.Owner)))
 	}
 	id, err := homes.Order(ent.Asc(organization.FieldID)).FirstID(ctx)
-	if !ent.IsNotFound(err) {
+	if err == nil {
+		if err = m.HoldIn(ctx, tx, id); errors.Is(err, ErrNotFound) {
+			// Deleted while the lock was waited for: there is another, or a new one.
+			return m.homeIn(ctx, tx, owner, workspaceName)
+		}
 		return id, err
+	}
+	if !ent.IsNotFound(err) {
+		return 0, err
 	}
 	name, err := m.nameIn(ctx, tx, owner, workspaceName)
 	if err != nil {

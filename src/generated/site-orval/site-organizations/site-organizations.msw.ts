@@ -25,6 +25,7 @@ import type {
   SiteAccountLinkResource,
   SiteCreateOrganizationTokenInput,
   SiteCreateOrganizationTokenResponse,
+  SiteOrganizationDeletion,
   SiteOrganizationHold,
   SiteOrganizationResource,
   SiteOrganizationTokenResource,
@@ -38,6 +39,8 @@ export const getSiteOrganizationsGetResponseMock = (overrideResponse: Partial<Ex
 export const getSiteOrganizationsUpdateResponseMock = (overrideResponse: Partial<Extract<SiteOrganizationResource, object>> = {}): SiteOrganizationResource => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), name: faker.string.alpha({length: {min: 10, max: 20}}), revision: faker.number.int({min: 1}), ...overrideResponse})
 
 export const getSiteOrganizationsCreateAccountLinkTokenResponseMock = (overrideResponse: Partial<Extract<SiteAccountLinkResource, object>> = {}): SiteAccountLinkResource => ({url: faker.string.alpha({length: {min: 10, max: 20}}), token: faker.string.alpha({length: {min: 10, max: 20}}), expiresAt: faker.date.past().toISOString().slice(0, 19) + 'Z', ...overrideResponse})
+
+export const getSiteOrganizationsPreviewDeletionResponseMock = (overrideResponse: Partial<Extract<SiteOrganizationDeletion, object>> = {}): SiteOrganizationDeletion => ({liveWorkspaces: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), name: faker.string.alpha({length: {min: 10, max: 20}})})), deletedWorkspaces: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), name: faker.string.alpha({length: {min: 10, max: 20}})})), blocks: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({message: faker.string.alpha({length: {min: 10, max: 20}}), actionUrl: faker.helpers.arrayElement([faker.helpers.fromRegExp("^https://"),null,])})), ...overrideResponse})
 
 export const getSiteOrganizationsListHoldsResponseMock = (overrideResponse?: SiteOrganizationHold[]): SiteOrganizationHold[] => (overrideResponse ?? Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), key: faker.string.alpha({length: {min: 10, max: 20}}), reasonCode: faker.helpers.fromRegExp("^[a-z0-9_]+$"), message: faker.string.alpha({length: {min: 1, max: 1000}}), since: faker.date.past().toISOString().slice(0, 19) + 'Z', actionUrl: faker.helpers.arrayElement([faker.helpers.fromRegExp("^https://"),null,])})))
 
@@ -72,6 +75,16 @@ export const getSiteOrganizationsUpdateMockHandler = (overrideResponse?: SiteOrg
   }, options)
 }
 
+export const getSiteOrganizationsDeleteMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver<{ organizationId: string }>>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
+  return http.delete<{ organizationId: string }>('*/ui/organizations/:organizationId', async (info: Parameters<HttpResponseResolver<{ organizationId: string }>>[0]) => {
+  if (typeof overrideResponse === 'function') {await overrideResponse(info); }
+
+    return new HttpResponse(null,
+      { status: 204
+      })
+  }, options)
+}
+
 export const getSiteOrganizationsCreateAccountLinkTokenMockHandler = (overrideResponse?: SiteAccountLinkResource | ((info: Parameters<HttpResponseResolver<{ organizationId: string }>>[0]) => Promise<SiteAccountLinkResource> | SiteAccountLinkResource), options?: RequestHandlerOptions) => {
   return http.post<{ organizationId: string }>('*/ui/organizations/:organizationId/account-link-tokens', async (info: Parameters<HttpResponseResolver<{ organizationId: string }>>[0]) => {
 
@@ -79,6 +92,18 @@ export const getSiteOrganizationsCreateAccountLinkTokenMockHandler = (overrideRe
     return HttpResponse.json(overrideResponse !== undefined
     ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
     : getSiteOrganizationsCreateAccountLinkTokenResponseMock(),
+      { status: 200
+      })
+  }, options)
+}
+
+export const getSiteOrganizationsPreviewDeletionMockHandler = (overrideResponse?: SiteOrganizationDeletion | ((info: Parameters<HttpResponseResolver<{ organizationId: string }>>[0]) => Promise<SiteOrganizationDeletion> | SiteOrganizationDeletion), options?: RequestHandlerOptions) => {
+  return http.get<{ organizationId: string }>('*/ui/organizations/:organizationId/deletion', async (info: Parameters<HttpResponseResolver<{ organizationId: string }>>[0]) => {
+
+
+    return HttpResponse.json(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getSiteOrganizationsPreviewDeletionResponseMock(),
       { status: 200
       })
   }, options)
@@ -154,7 +179,9 @@ export const getSiteOrganizationWorkspacesTakeOwnershipMockHandler = (overrideRe
 export const getSiteOrganizationsMock = () => [
   getSiteOrganizationsGetMockHandler(),
   getSiteOrganizationsUpdateMockHandler(),
+  getSiteOrganizationsDeleteMockHandler(),
   getSiteOrganizationsCreateAccountLinkTokenMockHandler(),
+  getSiteOrganizationsPreviewDeletionMockHandler(),
   getSiteOrganizationsListHoldsMockHandler(),
   getSiteOrganizationTokensListMockHandler(),
   getSiteOrganizationTokensCreateMockHandler(),

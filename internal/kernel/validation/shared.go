@@ -2,6 +2,7 @@ package validation
 
 import (
 	"errors"
+	"net/url"
 	"strings"
 	"unicode/utf8"
 
@@ -129,4 +130,11 @@ func Password(field, password string) error {
 		return ErrPasswordBlank.On(field)
 	}
 	return nil
+}
+
+// AbsoluteHTTPS reports whether raw is an absolute https URL with a host and no credentials in it:
+// what a link shown to a person for someone else to follow has to be.
+func AbsoluteHTTPS(raw string) bool {
+	u, err := url.Parse(raw)
+	return err == nil && u.Scheme == "https" && u.Host != "" && u.User == nil
 }

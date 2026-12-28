@@ -33,6 +33,8 @@ const (
 	// ActionHandOver records the Organization handed over: one person got the role and the one who
 	// handed it over lost it.
 	ActionHandOver = "organization.hand_over"
+	// ActionDelete records an Organization Owner deleting the Organization.
+	ActionDelete = "organization.delete"
 	// ActionBillingMemberInvite records an Invitation to be a Billing member made or renewed.
 	ActionBillingMemberInvite = "organization.billing_member_invite"
 	// ActionBillingMemberInviteRevoke records such an Invitation ended before it was accepted.
@@ -49,6 +51,9 @@ const (
 	billingMemberField = "billingMember"
 	invitationField    = "invitationId"
 )
+
+// deletedField is the Diff field of whether the Organization is deleted.
+const deletedField = "deleted"
 
 // Person is a User as an entry names them: the id, and the name they had, which stays readable
 // after the User is deleted.
@@ -130,6 +135,11 @@ func OwnerRemove(who Person) Entry {
 // HandOver is the role moved from one person to another.
 func HandOver(from, to Person) Entry {
 	return Entry{action: ActionHandOver, diff: map[string]any{ownerField: events.Change(from, to)}}
+}
+
+// Delete is the Organization deleted: what is left of it is a tombstone.
+func Delete() Entry {
+	return Entry{action: ActionDelete, diff: map[string]any{deletedField: events.Change(false, true)}}
 }
 
 // Log writes the Organization audit log. New builds one.

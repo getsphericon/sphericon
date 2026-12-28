@@ -502,6 +502,11 @@ func OrganizationsListHolds(organizationId string) applink.Link {
 	return applink.NewEndpoint(paths.Site + "/organizations/{organizationId}/holds").Link(organizationId)
 }
 
+// OrganizationsPreviewDeletion is the link of GET /ui/organizations/{organizationId}/deletion (SiteOrganizations_previewDeletion).
+func OrganizationsPreviewDeletion(organizationId string) applink.Link {
+	return applink.NewEndpoint(paths.Site + "/organizations/{organizationId}/deletion").Link(organizationId)
+}
+
 // PasskeysList is the link of GET /ui/me/passkeys (SitePasskeys_list).
 func PasskeysList() applink.Link {
 	return applink.NewEndpoint(paths.Site + "/me/passkeys").Link()

@@ -4506,6 +4506,7 @@ var (
 		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "revision", Type: field.TypeInt64},
 		{Name: "name", Type: field.TypeString},
+		{Name: "deleted_at", Type: field.TypeTime, Nullable: true},
 	}
 	// OrganizationsTable holds the schema information for the "organizations" table.
 	OrganizationsTable = &schema.Table{
@@ -4543,6 +4544,37 @@ var (
 				Name:    "organizationauditentry_organization_id",
 				Unique:  false,
 				Columns: []*schema.Column{OrganizationAuditEntriesColumns[8]},
+			},
+		},
+	}
+	// OrganizationDeletionBlocksColumns holds the columns for the "organization_deletion_blocks" table.
+	OrganizationDeletionBlocksColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "key", Type: field.TypeString},
+		{Name: "message", Type: field.TypeString},
+		{Name: "action_url", Type: field.TypeString, Nullable: true},
+		{Name: "organization_id", Type: field.TypeInt64},
+	}
+	// OrganizationDeletionBlocksTable holds the schema information for the "organization_deletion_blocks" table.
+	OrganizationDeletionBlocksTable = &schema.Table{
+		Name:       "organization_deletion_blocks",
+		Columns:    OrganizationDeletionBlocksColumns,
+		PrimaryKey: []*schema.Column{OrganizationDeletionBlocksColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "organization_deletion_blocks_organizations_deletion_blocks",
+				Columns:    []*schema.Column{OrganizationDeletionBlocksColumns[6]},
+				RefColumns: []*schema.Column{OrganizationsColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "organizationdeletionblock_organization_id_key",
+				Unique:  true,
+				Columns: []*schema.Column{OrganizationDeletionBlocksColumns[6], OrganizationDeletionBlocksColumns[3]},
 			},
 		},
 	}
@@ -7406,6 +7438,7 @@ var (
 		OrderReportsTable,
 		OrganizationsTable,
 		OrganizationAuditEntriesTable,
+		OrganizationDeletionBlocksTable,
 		OrganizationHoldsTable,
 		OrganizationIdempotencyKeysTable,
 		OrganizationRolesTable,
@@ -7914,6 +7947,10 @@ func init() {
 	OrganizationAuditEntriesTable.ForeignKeys[0].RefTable = OrganizationsTable
 	OrganizationAuditEntriesTable.Annotation = &entsql.Annotation{
 		Table: "organization_audit_entries",
+	}
+	OrganizationDeletionBlocksTable.ForeignKeys[0].RefTable = OrganizationsTable
+	OrganizationDeletionBlocksTable.Annotation = &entsql.Annotation{
+		Table: "organization_deletion_blocks",
 	}
 	OrganizationHoldsTable.ForeignKeys[0].RefTable = OrganizationsTable
 	OrganizationHoldsTable.Annotation = &entsql.Annotation{

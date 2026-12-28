@@ -17,7 +17,15 @@ const PAGE = '/organizations/10/workspaces'
 
 const me = siteUser({
   id: '1',
-  organizations: [{ id: '10', name: 'Acme Group', role: 'owner', accountLinkAvailable: false }],
+  organizations: [
+    {
+      id: '10',
+      name: 'Acme Group',
+      role: 'owner',
+      accountLinkAvailable: false,
+      deletionAvailable: false,
+    },
+  ],
 })
 
 const row = (

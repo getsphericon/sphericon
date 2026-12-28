@@ -106,6 +106,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/orderreport"
 	"github.com/getsphericon/sphericon/ent/organization"
 	"github.com/getsphericon/sphericon/ent/organizationauditentry"
+	"github.com/getsphericon/sphericon/ent/organizationdeletionblock"
 	"github.com/getsphericon/sphericon/ent/organizationhold"
 	"github.com/getsphericon/sphericon/ent/organizationidempotencykey"
 	entorganizationrole "github.com/getsphericon/sphericon/ent/organizationrole"
@@ -358,6 +359,8 @@ type Client struct {
 	Organization *OrganizationClient
 	// OrganizationAuditEntry is the client for interacting with the OrganizationAuditEntry builders.
 	OrganizationAuditEntry *OrganizationAuditEntryClient
+	// OrganizationDeletionBlock is the client for interacting with the OrganizationDeletionBlock builders.
+	OrganizationDeletionBlock *OrganizationDeletionBlockClient
 	// OrganizationHold is the client for interacting with the OrganizationHold builders.
 	OrganizationHold *OrganizationHoldClient
 	// OrganizationIdempotencyKey is the client for interacting with the OrganizationIdempotencyKey builders.
@@ -582,6 +585,7 @@ func (c *Client) init() {
 	c.OrderReport = NewOrderReportClient(c.config)
 	c.Organization = NewOrganizationClient(c.config)
 	c.OrganizationAuditEntry = NewOrganizationAuditEntryClient(c.config)
+	c.OrganizationDeletionBlock = NewOrganizationDeletionBlockClient(c.config)
 	c.OrganizationHold = NewOrganizationHoldClient(c.config)
 	c.OrganizationIdempotencyKey = NewOrganizationIdempotencyKeyClient(c.config)
 	c.OrganizationRole = NewOrganizationRoleClient(c.config)
@@ -826,6 +830,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		OrderReport:                   NewOrderReportClient(cfg),
 		Organization:                  NewOrganizationClient(cfg),
 		OrganizationAuditEntry:        NewOrganizationAuditEntryClient(cfg),
+		OrganizationDeletionBlock:     NewOrganizationDeletionBlockClient(cfg),
 		OrganizationHold:              NewOrganizationHoldClient(cfg),
 		OrganizationIdempotencyKey:    NewOrganizationIdempotencyKeyClient(cfg),
 		OrganizationRole:              NewOrganizationRoleClient(cfg),
@@ -997,6 +1002,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		OrderReport:                   NewOrderReportClient(cfg),
 		Organization:                  NewOrganizationClient(cfg),
 		OrganizationAuditEntry:        NewOrganizationAuditEntryClient(cfg),
+		OrganizationDeletionBlock:     NewOrganizationDeletionBlockClient(cfg),
 		OrganizationHold:              NewOrganizationHoldClient(cfg),
 		OrganizationIdempotencyKey:    NewOrganizationIdempotencyKeyClient(cfg),
 		OrganizationRole:              NewOrganizationRoleClient(cfg),
@@ -1110,12 +1116,12 @@ func (c *Client) Use(hooks ...Hook) {
 		c.OnsiteForm, c.OnsiteFormAuthor, c.OnsiteFormDailyFigures,
 		c.OnsiteFormDailyStepFigures, c.OnsiteFormVersion, c.Order, c.OrderFact,
 		c.OrderFactIdentity, c.OrderMovement, c.OrderReport, c.Organization,
-		c.OrganizationAuditEntry, c.OrganizationHold, c.OrganizationIdempotencyKey,
-		c.OrganizationRole, c.OrganizationToken, c.OutboundMessage, c.Passkey,
-		c.PasskeyChallenge, c.PendingSignup, c.PrivateRelayRange,
-		c.ProviderOAuthAttempt, c.RecipientDomain, c.RecoveryCode, c.ResultCredit,
-		c.ResultRecount, c.Rule, c.RuleAuthor, c.RuleFiring, c.RuleVersion,
-		c.RuleVersionTrigger, c.SchemaState, c.SecondFactor, c.Segment,
+		c.OrganizationAuditEntry, c.OrganizationDeletionBlock, c.OrganizationHold,
+		c.OrganizationIdempotencyKey, c.OrganizationRole, c.OrganizationToken,
+		c.OutboundMessage, c.Passkey, c.PasskeyChallenge, c.PendingSignup,
+		c.PrivateRelayRange, c.ProviderOAuthAttempt, c.RecipientDomain, c.RecoveryCode,
+		c.ResultCredit, c.ResultRecount, c.Rule, c.RuleAuthor, c.RuleFiring,
+		c.RuleVersion, c.RuleVersionTrigger, c.SchemaState, c.SecondFactor, c.Segment,
 		c.SegmentAuthor, c.SegmentErasure, c.SegmentErasureCandidate, c.SegmentVersion,
 		c.SendCapLimiter, c.SendingDomain, c.SendingDomainEnvelope, c.SendingWindow,
 		c.ServiceCredential, c.SignUpSetting, c.SignupItem, c.SignupItemVersion,
@@ -1158,12 +1164,12 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 		c.OnsiteForm, c.OnsiteFormAuthor, c.OnsiteFormDailyFigures,
 		c.OnsiteFormDailyStepFigures, c.OnsiteFormVersion, c.Order, c.OrderFact,
 		c.OrderFactIdentity, c.OrderMovement, c.OrderReport, c.Organization,
-		c.OrganizationAuditEntry, c.OrganizationHold, c.OrganizationIdempotencyKey,
-		c.OrganizationRole, c.OrganizationToken, c.OutboundMessage, c.Passkey,
-		c.PasskeyChallenge, c.PendingSignup, c.PrivateRelayRange,
-		c.ProviderOAuthAttempt, c.RecipientDomain, c.RecoveryCode, c.ResultCredit,
-		c.ResultRecount, c.Rule, c.RuleAuthor, c.RuleFiring, c.RuleVersion,
-		c.RuleVersionTrigger, c.SchemaState, c.SecondFactor, c.Segment,
+		c.OrganizationAuditEntry, c.OrganizationDeletionBlock, c.OrganizationHold,
+		c.OrganizationIdempotencyKey, c.OrganizationRole, c.OrganizationToken,
+		c.OutboundMessage, c.Passkey, c.PasskeyChallenge, c.PendingSignup,
+		c.PrivateRelayRange, c.ProviderOAuthAttempt, c.RecipientDomain, c.RecoveryCode,
+		c.ResultCredit, c.ResultRecount, c.Rule, c.RuleAuthor, c.RuleFiring,
+		c.RuleVersion, c.RuleVersionTrigger, c.SchemaState, c.SecondFactor, c.Segment,
 		c.SegmentAuthor, c.SegmentErasure, c.SegmentErasureCandidate, c.SegmentVersion,
 		c.SendCapLimiter, c.SendingDomain, c.SendingDomainEnvelope, c.SendingWindow,
 		c.ServiceCredential, c.SignUpSetting, c.SignupItem, c.SignupItemVersion,
@@ -1364,6 +1370,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.Organization.mutate(ctx, m)
 	case *OrganizationAuditEntryMutation:
 		return c.OrganizationAuditEntry.mutate(ctx, m)
+	case *OrganizationDeletionBlockMutation:
+		return c.OrganizationDeletionBlock.mutate(ctx, m)
 	case *OrganizationHoldMutation:
 		return c.OrganizationHold.mutate(ctx, m)
 	case *OrganizationIdempotencyKeyMutation:
@@ -17314,6 +17322,22 @@ func (c *OrganizationClient) QueryHolds(_m *Organization) *OrganizationHoldQuery
 	return query
 }
 
+// QueryDeletionBlocks queries the deletion_blocks edge of a Organization.
+func (c *OrganizationClient) QueryDeletionBlocks(_m *Organization) *OrganizationDeletionBlockQuery {
+	query := (&OrganizationDeletionBlockClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(organization.Table, organization.FieldID, id),
+			sqlgraph.To(organizationdeletionblock.Table, organizationdeletionblock.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, organization.DeletionBlocksTable, organization.DeletionBlocksColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // QueryInvitedAddresses queries the invited_addresses edge of a Organization.
 func (c *OrganizationClient) QueryInvitedAddresses(_m *Organization) *InvitedAddressQuery {
 	query := (&InvitedAddressClient{config: c.config}).Query()
@@ -17501,6 +17525,155 @@ func (c *OrganizationAuditEntryClient) mutate(ctx context.Context, m *Organizati
 		return (&OrganizationAuditEntryDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown OrganizationAuditEntry mutation op: %q", m.Op())
+	}
+}
+
+// OrganizationDeletionBlockClient is a client for the OrganizationDeletionBlock schema.
+type OrganizationDeletionBlockClient struct {
+	config
+}
+
+// NewOrganizationDeletionBlockClient returns a client for the OrganizationDeletionBlock from the given config.
+func NewOrganizationDeletionBlockClient(c config) *OrganizationDeletionBlockClient {
+	return &OrganizationDeletionBlockClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `organizationdeletionblock.Hooks(f(g(h())))`.
+func (c *OrganizationDeletionBlockClient) Use(hooks ...Hook) {
+	c.hooks.OrganizationDeletionBlock = append(c.hooks.OrganizationDeletionBlock, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `organizationdeletionblock.Intercept(f(g(h())))`.
+func (c *OrganizationDeletionBlockClient) Intercept(interceptors ...Interceptor) {
+	c.inters.OrganizationDeletionBlock = append(c.inters.OrganizationDeletionBlock, interceptors...)
+}
+
+// Create returns a builder for creating a OrganizationDeletionBlock entity.
+func (c *OrganizationDeletionBlockClient) Create() *OrganizationDeletionBlockCreate {
+	mutation := newOrganizationDeletionBlockMutation(c.config, OpCreate)
+	return &OrganizationDeletionBlockCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of OrganizationDeletionBlock entities.
+func (c *OrganizationDeletionBlockClient) CreateBulk(builders ...*OrganizationDeletionBlockCreate) *OrganizationDeletionBlockCreateBulk {
+	return &OrganizationDeletionBlockCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *OrganizationDeletionBlockClient) MapCreateBulk(slice any, setFunc func(*OrganizationDeletionBlockCreate, int)) *OrganizationDeletionBlockCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &OrganizationDeletionBlockCreateBulk{err: fmt.Errorf("calling to OrganizationDeletionBlockClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*OrganizationDeletionBlockCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &OrganizationDeletionBlockCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for OrganizationDeletionBlock.
+func (c *OrganizationDeletionBlockClient) Update() *OrganizationDeletionBlockUpdate {
+	mutation := newOrganizationDeletionBlockMutation(c.config, OpUpdate)
+	return &OrganizationDeletionBlockUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *OrganizationDeletionBlockClient) UpdateOne(_m *OrganizationDeletionBlock) *OrganizationDeletionBlockUpdateOne {
+	mutation := newOrganizationDeletionBlockMutation(c.config, OpUpdateOne, withOrganizationDeletionBlock(_m))
+	return &OrganizationDeletionBlockUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *OrganizationDeletionBlockClient) UpdateOneID(id int64) *OrganizationDeletionBlockUpdateOne {
+	mutation := newOrganizationDeletionBlockMutation(c.config, OpUpdateOne, withOrganizationDeletionBlockID(id))
+	return &OrganizationDeletionBlockUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for OrganizationDeletionBlock.
+func (c *OrganizationDeletionBlockClient) Delete() *OrganizationDeletionBlockDelete {
+	mutation := newOrganizationDeletionBlockMutation(c.config, OpDelete)
+	return &OrganizationDeletionBlockDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *OrganizationDeletionBlockClient) DeleteOne(_m *OrganizationDeletionBlock) *OrganizationDeletionBlockDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *OrganizationDeletionBlockClient) DeleteOneID(id int64) *OrganizationDeletionBlockDeleteOne {
+	builder := c.Delete().Where(organizationdeletionblock.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.SetOp(OpDeleteOne)
+	return &OrganizationDeletionBlockDeleteOne{builder}
+}
+
+// Query returns a query builder for OrganizationDeletionBlock.
+func (c *OrganizationDeletionBlockClient) Query() *OrganizationDeletionBlockQuery {
+	return &OrganizationDeletionBlockQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeOrganizationDeletionBlock},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a OrganizationDeletionBlock entity by its id.
+func (c *OrganizationDeletionBlockClient) Get(ctx context.Context, id int64) (*OrganizationDeletionBlock, error) {
+	return c.Query().Where(organizationdeletionblock.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *OrganizationDeletionBlockClient) GetX(ctx context.Context, id int64) *OrganizationDeletionBlock {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryOrganization queries the organization edge of a OrganizationDeletionBlock.
+func (c *OrganizationDeletionBlockClient) QueryOrganization(_m *OrganizationDeletionBlock) *OrganizationQuery {
+	query := (&OrganizationClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(organizationdeletionblock.Table, organizationdeletionblock.FieldID, id),
+			sqlgraph.To(organization.Table, organization.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, organizationdeletionblock.OrganizationTable, organizationdeletionblock.OrganizationColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *OrganizationDeletionBlockClient) Hooks() []Hook {
+	return c.hooks.OrganizationDeletionBlock
+}
+
+// Interceptors returns the client interceptors.
+func (c *OrganizationDeletionBlockClient) Interceptors() []Interceptor {
+	return c.inters.OrganizationDeletionBlock
+}
+
+func (c *OrganizationDeletionBlockClient) mutate(ctx context.Context, m *OrganizationDeletionBlockMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&OrganizationDeletionBlockCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&OrganizationDeletionBlockUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&OrganizationDeletionBlockUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&OrganizationDeletionBlockDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown OrganizationDeletionBlock mutation op: %q", m.Op())
 	}
 }
 
@@ -29801,20 +29974,20 @@ type (
 		OAuthRefreshToken, OnsiteForm, OnsiteFormAuthor, OnsiteFormDailyFigures,
 		OnsiteFormDailyStepFigures, OnsiteFormVersion, Order, OrderFact,
 		OrderFactIdentity, OrderMovement, OrderReport, Organization,
-		OrganizationAuditEntry, OrganizationHold, OrganizationIdempotencyKey,
-		OrganizationRole, OrganizationToken, OutboundMessage, Passkey,
-		PasskeyChallenge, PendingSignup, PrivateRelayRange, ProviderOAuthAttempt,
-		RecipientDomain, RecoveryCode, ResultCredit, ResultRecount, Rule, RuleAuthor,
-		RuleFiring, RuleVersion, RuleVersionTrigger, SchemaState, SecondFactor,
-		Segment, SegmentAuthor, SegmentErasure, SegmentErasureCandidate,
-		SegmentVersion, SendCapLimiter, SendingDomain, SendingDomainEnvelope,
-		SendingWindow, ServiceCredential, SignUpSetting, SignupItem, SignupItemVersion,
-		SignupSurveyResponse, StaffInvitation, StaffMember, StartToken, Suppression,
-		Tag, TemplateHold, TestSendReceipt, Topic, TrackedLink, TrackingAttempt,
-		TrackingDomain, TrackingHostChange, Unsubscribe, Usage, User, UserIdentity,
-		UserTombstone, Visitor, WebhookAttempt, WebhookDelivery, WebhookEndpoint,
-		WebhookEndpointHealth, WhatsAppUserKey, Workspace, WorkspaceResult,
-		WorkspaceStanding []ent.Hook
+		OrganizationAuditEntry, OrganizationDeletionBlock, OrganizationHold,
+		OrganizationIdempotencyKey, OrganizationRole, OrganizationToken,
+		OutboundMessage, Passkey, PasskeyChallenge, PendingSignup, PrivateRelayRange,
+		ProviderOAuthAttempt, RecipientDomain, RecoveryCode, ResultCredit,
+		ResultRecount, Rule, RuleAuthor, RuleFiring, RuleVersion, RuleVersionTrigger,
+		SchemaState, SecondFactor, Segment, SegmentAuthor, SegmentErasure,
+		SegmentErasureCandidate, SegmentVersion, SendCapLimiter, SendingDomain,
+		SendingDomainEnvelope, SendingWindow, ServiceCredential, SignUpSetting,
+		SignupItem, SignupItemVersion, SignupSurveyResponse, StaffInvitation,
+		StaffMember, StartToken, Suppression, Tag, TemplateHold, TestSendReceipt,
+		Topic, TrackedLink, TrackingAttempt, TrackingDomain, TrackingHostChange,
+		Unsubscribe, Usage, User, UserIdentity, UserTombstone, Visitor, WebhookAttempt,
+		WebhookDelivery, WebhookEndpoint, WebhookEndpointHealth, WhatsAppUserKey,
+		Workspace, WorkspaceResult, WorkspaceStanding []ent.Hook
 	}
 	inters struct {
 		APIToken, AdAudience, AnalyticsRemoval, AttentionBaseline, AttentionItem,
@@ -29838,20 +30011,20 @@ type (
 		OAuthRefreshToken, OnsiteForm, OnsiteFormAuthor, OnsiteFormDailyFigures,
 		OnsiteFormDailyStepFigures, OnsiteFormVersion, Order, OrderFact,
 		OrderFactIdentity, OrderMovement, OrderReport, Organization,
-		OrganizationAuditEntry, OrganizationHold, OrganizationIdempotencyKey,
-		OrganizationRole, OrganizationToken, OutboundMessage, Passkey,
-		PasskeyChallenge, PendingSignup, PrivateRelayRange, ProviderOAuthAttempt,
-		RecipientDomain, RecoveryCode, ResultCredit, ResultRecount, Rule, RuleAuthor,
-		RuleFiring, RuleVersion, RuleVersionTrigger, SchemaState, SecondFactor,
-		Segment, SegmentAuthor, SegmentErasure, SegmentErasureCandidate,
-		SegmentVersion, SendCapLimiter, SendingDomain, SendingDomainEnvelope,
-		SendingWindow, ServiceCredential, SignUpSetting, SignupItem, SignupItemVersion,
-		SignupSurveyResponse, StaffInvitation, StaffMember, StartToken, Suppression,
-		Tag, TemplateHold, TestSendReceipt, Topic, TrackedLink, TrackingAttempt,
-		TrackingDomain, TrackingHostChange, Unsubscribe, Usage, User, UserIdentity,
-		UserTombstone, Visitor, WebhookAttempt, WebhookDelivery, WebhookEndpoint,
-		WebhookEndpointHealth, WhatsAppUserKey, Workspace, WorkspaceResult,
-		WorkspaceStanding []ent.Interceptor
+		OrganizationAuditEntry, OrganizationDeletionBlock, OrganizationHold,
+		OrganizationIdempotencyKey, OrganizationRole, OrganizationToken,
+		OutboundMessage, Passkey, PasskeyChallenge, PendingSignup, PrivateRelayRange,
+		ProviderOAuthAttempt, RecipientDomain, RecoveryCode, ResultCredit,
+		ResultRecount, Rule, RuleAuthor, RuleFiring, RuleVersion, RuleVersionTrigger,
+		SchemaState, SecondFactor, Segment, SegmentAuthor, SegmentErasure,
+		SegmentErasureCandidate, SegmentVersion, SendCapLimiter, SendingDomain,
+		SendingDomainEnvelope, SendingWindow, ServiceCredential, SignUpSetting,
+		SignupItem, SignupItemVersion, SignupSurveyResponse, StaffInvitation,
+		StaffMember, StartToken, Suppression, Tag, TemplateHold, TestSendReceipt,
+		Topic, TrackedLink, TrackingAttempt, TrackingDomain, TrackingHostChange,
+		Unsubscribe, Usage, User, UserIdentity, UserTombstone, Visitor, WebhookAttempt,
+		WebhookDelivery, WebhookEndpoint, WebhookEndpointHealth, WhatsAppUserKey,
+		Workspace, WorkspaceResult, WorkspaceStanding []ent.Interceptor
 	}
 )
 

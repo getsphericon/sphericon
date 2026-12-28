@@ -15,7 +15,9 @@ _Avoid_: Account, tenant, project, organization (that is the group a Workspace b
 
 **Organization**:
 The group of Workspaces that one party runs. It holds no Contacts, content or settings of theirs, and
-its Workspaces share none with each other: the tenant boundary stays the Workspace.
+its Workspaces share none with each other: the tenant boundary stays the Workspace. On `saas` an
+Organization Owner deletes one with no live Workspace and no Deletion block; what stays is a tombstone
+with a blank name.
 _Avoid_: Account, company, team, parent Workspace, sub-account
 
 **Organization Owner**:
@@ -27,6 +29,11 @@ _Avoid_: Owner (unqualified: that is the Role in a Workspace), organization admi
 A User who opens an Organization's Billing page and nothing else of it: the role gives no list of its
 people and no access to a Workspace.
 _Avoid_: Finance, payer, Account manager
+
+**Deletion block**:
+A mark an outside service sets on an Organization under a key of its own, with a message and an
+optional link: while it is there the Organization is not deleted. The app gives it no meaning.
+_Avoid_: Staff hold (that freezes sending), lock
 
 **Organization token**:
 An Organization's own scoped bearer credential for managing its Workspaces and people through `/api` and

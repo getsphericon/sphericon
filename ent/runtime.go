@@ -95,6 +95,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/orderreport"
 	"github.com/getsphericon/sphericon/ent/organization"
 	"github.com/getsphericon/sphericon/ent/organizationauditentry"
+	"github.com/getsphericon/sphericon/ent/organizationdeletionblock"
 	"github.com/getsphericon/sphericon/ent/organizationhold"
 	"github.com/getsphericon/sphericon/ent/organizationidempotencykey"
 	entorganizationrole "github.com/getsphericon/sphericon/ent/organizationrole"
@@ -2250,6 +2251,25 @@ func init() {
 	organizationauditentryDescAction := organizationauditentryFields[4].Descriptor()
 	// organizationauditentry.ActionValidator is a validator for the "action" field. It is called by the builders before save.
 	organizationauditentry.ActionValidator = organizationauditentryDescAction.Validators[0].(func(string) error)
+	organizationdeletionblockMixin := schema.OrganizationDeletionBlock{}.Mixin()
+	organizationdeletionblockMixinFields0 := organizationdeletionblockMixin[0].Fields()
+	_ = organizationdeletionblockMixinFields0
+	organizationdeletionblockFields := schema.OrganizationDeletionBlock{}.Fields()
+	_ = organizationdeletionblockFields
+	// organizationdeletionblockDescCreatedAt is the schema descriptor for created_at field.
+	organizationdeletionblockDescCreatedAt := organizationdeletionblockMixinFields0[0].Descriptor()
+	// organizationdeletionblock.DefaultCreatedAt holds the default value on creation for the created_at field.
+	organizationdeletionblock.DefaultCreatedAt = organizationdeletionblockDescCreatedAt.Default.(func() time.Time)
+	// organizationdeletionblockDescUpdatedAt is the schema descriptor for updated_at field.
+	organizationdeletionblockDescUpdatedAt := organizationdeletionblockMixinFields0[1].Descriptor()
+	// organizationdeletionblock.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	organizationdeletionblock.DefaultUpdatedAt = organizationdeletionblockDescUpdatedAt.Default.(func() time.Time)
+	// organizationdeletionblock.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	organizationdeletionblock.UpdateDefaultUpdatedAt = organizationdeletionblockDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// organizationdeletionblockDescKey is the schema descriptor for key field.
+	organizationdeletionblockDescKey := organizationdeletionblockFields[1].Descriptor()
+	// organizationdeletionblock.KeyValidator is a validator for the "key" field. It is called by the builders before save.
+	organizationdeletionblock.KeyValidator = organizationdeletionblockDescKey.Validators[0].(func(string) error)
 	organizationholdMixin := schema.OrganizationHold{}.Mixin()
 	organizationholdMixinFields0 := organizationholdMixin[0].Fields()
 	_ = organizationholdMixinFields0
