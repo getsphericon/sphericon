@@ -153,7 +153,7 @@ model EventInput {
    * financial identity must agree on the Order, action, amount, currency, any refund_id and,
    * when both send a products list, the products (a repeat without products agrees with any).
    * An explicit occurredAt must match the accepted time. Omitting it on a retry reuses that time.
-   * Conflicting financial input is refused. Other Events without an ID are recorded individually.
+   * Conflicting financial input is refused. Other live Events without an ID are recorded individually. A backfilled Event (`backfill: true`) must have one.
    */
   clientEventId?: ClientEventId | null;
 }
@@ -175,7 +175,8 @@ model RecordEventsInput {
   /**
    * Load history: the events are only recorded, so segments see them but no Automation
    * enrolls on them and no webhook endpoint receives them. Use it to bring the events of
-   * an earlier system into a new setup. Defaults to false.
+   * an earlier system into a new setup. Each backfilled Event needs a `clientEventId`, which
+   * makes a repeated load record nothing twice. Defaults to false.
    */
   backfill?: boolean;
 
@@ -263,6 +264,11 @@ interface Events {
    * address at a domain that cannot receive mail or a phone that is no international number. Events with `backfill: true` create no
    * Contact: those of an unknown person are recorded without one and are not linked later, so load
    * the Contacts first, through `POST /contacts/batch`.
+   *
+   * The time of a request is limited, so the answer may come before every Event is done: an Event left
+   * is `failed` with the code `not_processed`, and the response has `Retry-After`. Send those Events
+   * again. A request you gave up on may still have been recorded, so send it again in full, with the
+   * same `clientEventId`s.
    *
    * The Events are written as the HTTP API Data source. A Contact an Event creates is a claim
    * without consent: it is not a confirmation of a subscription, and it gets no marketing email

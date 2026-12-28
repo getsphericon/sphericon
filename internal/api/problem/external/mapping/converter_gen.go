@@ -67,6 +67,8 @@ func (c *ConverterImpl) Code(source validation.Code) external.ProblemCode {
 		externalapiProblemCode = external.ProblemCodeMigrationsPending
 	case validation.CodeNotFound:
 		externalapiProblemCode = external.ProblemCodeNotFound
+	case validation.CodeNotProcessed:
+		externalapiProblemCode = external.ProblemCodeNotProcessed
 	case validation.CodePayloadTooLarge:
 		externalapiProblemCode = external.ProblemCodePayloadTooLarge
 	case validation.CodePermissionRequired:

@@ -1,6 +1,7 @@
 package site_test
 
 import (
+	"crypto/rand"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
@@ -231,7 +232,7 @@ func (w *acmeSplit) recordFromHistory(t *testing.T, action string, emails []stri
 	for _, email := range emails {
 		in.Events = append(in.Events, externalapi.EventInput{
 			SubjectID: externalapi.NewOptNilString("shopper-" + email), Email: externalapi.NewOptNilEmailAddress(externalapi.EmailAddress(email)), Action: action,
-			OccurredAt: externalapi.NewOptNilTimestamp(externalapi.Timestamp(at)),
+			OccurredAt: externalapi.NewOptNilTimestamp(externalapi.Timestamp(at)), ClientEventID: externalapi.NewOptNilClientEventID(externalapi.ClientEventID(rand.Text())),
 		})
 	}
 	shop := w.env.ExternalWithToken(t, w.env.ScopedBearerFor(t, fixtures.AcmeID, apitokens.ScopeEventsWrite))

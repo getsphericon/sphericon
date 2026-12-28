@@ -1,6 +1,7 @@
 package site_test
 
 import (
+	"crypto/rand"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
@@ -41,6 +42,9 @@ func (s shop) at(at time.Time, action string, props map[string]string) {
 func (s shop) backfill(in externalapi.EventInput) {
 	s.t.Helper()
 	// A Backfill takes any age, so a test does not depend on the time of day it runs at.
+	if !in.ClientEventID.IsSet() {
+		in.ClientEventID = externalapi.NewOptNilClientEventID(externalapi.ClientEventID(rand.Text()))
+	}
 	// test writes: callers assert what the backfilled Order Event does to the revenue, the Orders' lines or the Segments over them: its movement, update or refund
 	got, err := s.api.EventsCreate(s.t.Context(), &externalapi.RecordEventsInput{Backfill: externalapi.NewOptBool(true), Events: []externalapi.EventInput{in}}, externalapi.EventsCreateParams{})
 	require.NoError(s.t, err)

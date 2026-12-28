@@ -10,6 +10,7 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/intakemetrics"
+	"github.com/getsphericon/sphericon/internal/kernel/batch"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/trackingintake"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -18,10 +19,12 @@ import (
 // IntakeReason is the reason an intake counts a refusal of err under (ADR 0260): the system's
 // reserved actions, the platform's own refusals of an Event (events.ErrRejected), any other refusal of
 // the call or its fields, an Event over its size among them, and, for an error that is no refusal, the
-// Instance's own failure.
+// Instance's own failure, an Event it did not get to in time (batch.ErrNotProcessed) included.
 func IntakeReason(err error) intakemetrics.Reason {
 	_, tooLarge := errors.AsType[*http.MaxBytesError](err)
 	switch {
+	case errors.Is(err, batch.ErrNotProcessed):
+		return intakemetrics.ReasonFailed
 	case errors.Is(err, events.ErrReservedAction):
 		return intakemetrics.ReasonReservedAction
 	case errors.Is(err, events.ErrRejected):

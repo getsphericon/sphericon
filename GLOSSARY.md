@@ -257,8 +257,9 @@ to the Contact on the days they occurred.
 **Event recording**:
 A customer's Events entering the **Event log** through the API: each is attached to an existing
 Contact by stable identity, an order Event's properties are checked, and the batch is recorded in
-one transaction, or each Event in one of its own. A **Backfill** needs a time that has passed, and
-a live Event older than the live window is refused as history.
+one transaction, or each Event in one of its own. A **Backfill** needs a time that has passed (and,
+through the API, a client event id, so that a load of history can be sent again), and a live Event
+older than the live window is refused as history.
 _Avoid_: Event submission, track call
 
 **Data source**:

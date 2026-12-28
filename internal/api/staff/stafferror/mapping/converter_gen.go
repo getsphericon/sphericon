@@ -67,6 +67,8 @@ func (c *ConverterImpl) Code(source validation.Code) staff.ProblemCode {
 		staffapiProblemCode = staff.ProblemCodeMigrationsPending
 	case validation.CodeNotFound:
 		staffapiProblemCode = staff.ProblemCodeNotFound
+	case validation.CodeNotProcessed:
+		staffapiProblemCode = staff.ProblemCodeNotProcessed
 	case validation.CodePayloadTooLarge:
 		staffapiProblemCode = staff.ProblemCodePayloadTooLarge
 	case validation.CodePermissionRequired:

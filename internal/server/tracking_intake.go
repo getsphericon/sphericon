@@ -24,6 +24,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/eventintake"
 	"github.com/getsphericon/sphericon/internal/infra/intakemetrics"
 	"github.com/getsphericon/sphericon/internal/infra/trackingattempts"
+	"github.com/getsphericon/sphericon/internal/kernel/batch"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/trackingintake"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -68,6 +69,7 @@ func (o intakeObserver) observeTracking(req middleware.Request, next middleware.
 	req.SetContext(ctx)
 	answer, err := next(req)
 	failed := failedItems(answer.Type)
+	settled := make([]trackingattempts.Settlement, len(rows))
 	for i, row := range rows {
 		result := trackingattempts.Result{
 			Outcome: trackingattempts.OutcomeAccepted, Reason: observation.Items[i].Note, Verification: observation.Verification, ContactID: observation.Items[i].ContactID,
@@ -85,9 +87,13 @@ func (o intakeObserver) observeTracking(req middleware.Request, next middleware.
 		case observation.Items[i].Duplicate:
 			result.Outcome = "duplicate"
 		}
-		if finishErr := r.Finish(ctx, s, row, result); finishErr != nil {
-			slog.WarnContext(ctx, "could not finish tracking attempt", "request_id", r.ID)
-		}
+		settled[i] = trackingattempts.Settlement{Row: row, Result: result}
+	}
+	// The attempts are settled whatever became of the request's context.
+	finishing, cancel := context.WithTimeout(context.WithoutCancel(ctx), batch.RecordTimeout)
+	defer cancel()
+	if finishErr := r.Finish(finishing, s, settled); finishErr != nil {
+		slog.WarnContext(ctx, "could not finish tracking attempts", "request_id", r.ID, "error", finishErr)
 	}
 	return answer, err
 }

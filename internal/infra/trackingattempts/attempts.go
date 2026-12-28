@@ -9,6 +9,8 @@ import (
 	"strings"
 	"time"
 
+	"entgo.io/ent/dialect/sql"
+
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/trackingattempt"
 	"github.com/getsphericon/sphericon/internal/infra/db"
@@ -89,16 +91,59 @@ func (r *Request) Begin(ctx context.Context, s *ent.Scoped, items []map[string]a
 	return s.TrackingAttempt().CreateBulk(builders...).Save(ctx)
 }
 
-func (r *Request) Finish(ctx context.Context, s *ent.Scoped, row *ent.TrackingAttempt, result Result) error {
-	w := s.TrackingAttempt().Update().Where(trackingattempt.ID(row.ID)).SetOutcome(result.Outcome).SetReason(r.clean(result.Reason))
-	if row.IdentityTokenPresent {
-		w.SetIdentityVerification(string(result.Verification))
+// Settlement is what became of the attempt Row.
+type Settlement struct {
+	Row    *ent.TrackingAttempt
+	Result Result
+}
+
+// Finish settles the attempts of a request in one statement, however many they are.
+func (r *Request) Finish(ctx context.Context, s *ent.Scoped, settled []Settlement) error {
+	if len(settled) == 0 {
+		return nil
 	}
-	if result.ContactID != 0 {
-		w.SetContactID(result.ContactID)
+	ids := make([]int64, len(settled))
+	for i, d := range settled {
+		ids[i] = d.Row.ID
 	}
-	_, err := w.Save(ctx)
-	return err
+	columns := []struct {
+		name string
+		pick func(Settlement) (any, bool)
+	}{
+		{trackingattempt.FieldOutcome, func(d Settlement) (any, bool) { return d.Result.Outcome, true }},
+		{trackingattempt.FieldReason, func(d Settlement) (any, bool) { return r.clean(d.Result.Reason), true }},
+		{trackingattempt.FieldIdentityVerification, func(d Settlement) (any, bool) {
+			return string(d.Result.Verification), d.Row.IdentityTokenPresent
+		}},
+		{trackingattempt.FieldContactID, func(d Settlement) (any, bool) { return d.Result.ContactID, d.Result.ContactID != 0 }},
+	}
+	return s.TrackingAttempt().Update().Where(trackingattempt.IDIn(ids...)).Modify(func(a *ent.ScopedAssign) {
+		for _, column := range columns {
+			if value, found := byRow(column.name, settled, column.pick); found {
+				a.Set(column.name, value)
+			}
+		}
+	}).Exec(ctx)
+}
+
+// byRow is the value column takes in each row: `CASE id WHEN … THEN … ELSE column END`, where a row
+// pick says no of keeps what it has. It is false when pick says no of every row.
+func byRow(column string, settled []Settlement, pick func(Settlement) (any, bool)) (sql.Querier, bool) {
+	ids, values := make([]int64, 0, len(settled)), make([]any, 0, len(settled))
+	for _, d := range settled {
+		if value, ok := pick(d); ok {
+			ids, values = append(ids, d.Row.ID), append(values, value)
+		}
+	}
+	// raw sql: ent has no CASE, and an update of its own for each row would make a statement for each
+	// Event of a batch.
+	return sql.ExprFunc(func(b *sql.Builder) {
+		b.WriteString("CASE ").Ident(trackingattempt.FieldID)
+		for i, id := range ids {
+			b.WriteString(" WHEN ").Arg(id).WriteString(" THEN ").Arg(values[i])
+		}
+		b.WriteString(" ELSE ").Ident(column).WriteString(" END")
+	}), len(ids) > 0
 }
 
 // parsedEmail is raw in its Email case, so a lookup by address (an Erasure) finds it however it was

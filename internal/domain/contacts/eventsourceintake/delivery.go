@@ -107,10 +107,12 @@ func (u *Messages) receiveItem(ctx context.Context, s *ent.Scoped, in Input, att
 			slog.WarnContext(ctx, "could not record the delivery of an Event source", "event_source_input_id", in.SourceInput.ID, "error", deliveryErr)
 		}
 	}
-	for _, row := range rows {
-		if finishErr := attempt.Finish(ctx, s, row, settled); finishErr != nil {
-			slog.WarnContext(ctx, "could not finish tracking attempt", "request_id", attempt.ID)
-		}
+	finished := make([]trackingattempts.Settlement, len(rows))
+	for i, row := range rows {
+		finished[i] = trackingattempts.Settlement{Row: row, Result: settled}
+	}
+	if finishErr := attempt.Finish(ctx, s, finished); finishErr != nil {
+		slog.WarnContext(ctx, "could not finish tracking attempt", "request_id", attempt.ID)
 	}
 	return err
 }

@@ -52,6 +52,7 @@ func TestABackfillOfTheExternalAPIIsCountedWritten(t *testing.T) {
 
 	past := apiEvent("Plan Viewed")
 	past.OccurredAt = externalapi.NewOptNilTimestamp(externalapi.Timestamp(env.FixturesNow().AddDate(0, 0, -30)))
+	past.ClientEventID = externalapi.NewOptNilClientEventID("metrics-past")
 	_, err := c.EventsCreate(t.Context(), &externalapi.RecordEventsInput{Backfill: externalapi.NewOptBool(true), Events: []externalapi.EventInput{past}}, externalapi.EventsCreateParams{})
 	require.NoError(t, err)
 

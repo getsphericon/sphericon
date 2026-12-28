@@ -96,7 +96,8 @@ func NewIntake(people *Module, tracking *engagementtracking.Module) *Intake {
 }
 
 // UpsertBatch is the Contact intake of the API's batch upsert: it upserts each item in its own
-// transaction, in order, so a failing item neither rolls back nor blocks the others; each new
+// transaction, in order, so a failing item neither rolls back nor blocks the others; it stops before
+// ctx's time is up, the items left batch.ErrNotProcessed; each new
 // Contact publishes contact.created with its own commit, and a row's Tags and consent are written
 // in the row's transaction. The outcomes are in the order of items: the Contact's Result, or the
 // domain or storage error of its row (intake says what a row does and refuses).
@@ -110,7 +111,7 @@ func NewIntake(people *Module, tracking *engagementtracking.Module) *Intake {
 // that happened. A batch of fewer or more items than the contract's ContactBatch is refused whole,
 // before any row.
 func (m *Intake) UpsertBatch(ctx context.Context, s *ent.Scoped, src contactsource.Source, items []IntakeInput) (batch.Result[Result], error) {
-	out, err := m.rows(ctx, s, src, items, intakeMode{})
+	out, err := m.rowsInTime(ctx, s, src, items)
 	if err != nil {
 		return batch.Result[Result]{}, err
 	}
@@ -122,7 +123,7 @@ func (m *Intake) UpsertBatch(ctx context.Context, s *ent.Scoped, src contactsour
 // publish is history, so it starts nothing. The batch's contact.import entry is what the token did
 // now, not history, so it is recorded outside the cause and reaches the endpoints that opted into it.
 func (m *Intake) BackfillBatch(ctx context.Context, s *ent.Scoped, src contactsource.Source, items []IntakeInput) (batch.Result[Result], error) {
-	out, err := m.rows(events.WithCause(ctx, events.Backfill()), s, src, items, intakeMode{})
+	out, err := m.rowsInTime(events.WithCause(ctx, events.Backfill()), s, src, items)
 	if err != nil {
 		return batch.Result[Result]{}, err
 	}
@@ -130,8 +131,15 @@ func (m *Intake) BackfillBatch(ctx context.Context, s *ent.Scoped, src contactso
 	return out, nil
 }
 
-// recordBatch records the one contact.import entry of a batch whose rows are committed; a failure
-// is logged, since the import happened.
+// rowsInTime is rows for a batch a client waits for: the rows there is time for (batch.InTime).
+func (m *Intake) rowsInTime(ctx context.Context, s *ent.Scoped, src contactsource.Source, items []IntakeInput) (batch.Result[Result], error) {
+	ctx, cancel := batch.Deadline(ctx)
+	defer cancel()
+	return m.rows(ctx, s, src, items, intakeMode{}, batch.InTime)
+}
+
+// recordBatch records the one contact.import entry of a batch whose rows are committed, whatever
+// became of ctx; a failure is logged, since the import happened.
 func (m *Intake) recordBatch(ctx context.Context, s *ent.Scoped, out batch.Result[Result]) {
 	var sum importSummary
 	for _, o := range out.Items {
@@ -144,6 +152,8 @@ func (m *Intake) recordBatch(ctx context.Context, s *ent.Scoped, out batch.Resul
 			sum.Updated++
 		}
 	}
+	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), batch.RecordTimeout)
+	defer cancel()
 	if err := m.people.recordImport(ctx, s, sum); err != nil {
 		slog.ErrorContext(ctx, "record contact.import audit entry", "workspace_id", s.WorkspaceID(), "error", err)
 	}
@@ -169,18 +179,27 @@ type ImportInput struct {
 // such as one without a country code where no country is known, is left out of a row that has
 // another key.
 func (m *Intake) Import(ctx context.Context, s *ent.Scoped, in ImportInput) (batch.Result[Result], error) {
-	return m.rows(events.WithCause(ctx, in.Cause), s, contactsource.Import, in.Rows, intakeMode{onlyNew: in.OnlyAddNew, rankKeys: true})
+	each := func(ctx context.Context, rows []IntakeInput, do func(context.Context, IntakeInput) (Result, error)) batch.Result[Result] {
+		return batch.Each(rows, func(row IntakeInput) (Result, error) { return do(ctx, row) })
+	}
+	return m.rows(events.WithCause(ctx, in.Cause), s, contactsource.Import, in.Rows, intakeMode{onlyNew: in.OnlyAddNew, rankKeys: true}, each)
 }
+
+// eachRow runs an intake's write for every row: batch.InTime for a client that waits, every row for
+// a job.
+type eachRow func(context.Context, []IntakeInput, func(context.Context, IntakeInput) (Result, error)) batch.Result[Result]
 
 // rows writes each item through an unaudited scope, in order, each in a transaction of its own
 // (intake), after reading the mail verdicts of their domains once.
-func (m *Intake) rows(ctx context.Context, s *ent.Scoped, src contactsource.Source, items []IntakeInput, mode intakeMode) (batch.Result[Result], error) {
+func (m *Intake) rows(ctx context.Context, s *ent.Scoped, src contactsource.Source, items []IntakeInput, mode intakeMode, each eachRow) (batch.Result[Result], error) {
 	if err := validation.Items(fieldname.Contacts, len(items), contactbounds.BatchMinItems, contactbounds.BatchMaxItems); err != nil {
 		return batch.Result[Result]{}, err
 	}
 	rows := events.Unaudited(s)
 	mail := m.mailVerdicts(ctx, items)
-	return batch.Each(items, func(in IntakeInput) (Result, error) { return m.intake(ctx, rows, src, in, mail, mode) }), nil
+	return each(ctx, items, func(ctx context.Context, in IntakeInput) (Result, error) {
+		return m.intake(ctx, rows, src, in, mail, mode)
+	}), nil
 }
 
 // mailVerdicts reads whether the domain of each address the batch asserts accepts mail, one
@@ -206,7 +225,9 @@ func (m *Intake) intake(ctx context.Context, s *ent.Scoped, src contactsource.So
 	in, warnings := m.dated(in)
 	in.UpsertInput = in.normalized()
 	var res Result
-	err := m.people.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+	txCtx, cancel := batch.Commit(ctx)
+	defer cancel()
+	err := m.people.bus.WithinScopedTx(txCtx, s, func(ts *ent.Scoped) error {
 		var err error
 		res, err = m.intakeIn(ctx, ts, src, in, mail, mode)
 		return err
