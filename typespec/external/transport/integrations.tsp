@@ -166,12 +166,12 @@ model InboundResource {
 @openMap
 model IntegrationOptionDependencies is Record<string>;
 
-/** How an SMS sender's callbacks reach the Integration's hook (ADR 0308). */
+/** How the callbacks of an SMS or a WhatsApp sender reach the Integration's hook (ADR 0308). */
 enum CallbackSetup {
   /** The app set the address at the Provider. */
   registered,
 
-  /** The adapter cannot set it, or the Provider would not let it: the hook URL is shown to paste. */
+  /** The app has not confirmed that it set the address: the hook URL is shown to paste. */
   manual,
 
   /** The sender has no callback, as an alphanumeric sender ID has none. */

@@ -476,3 +476,40 @@ test('checks a callback endpoint before offering registration or release', async
   await expect.element(register).toBeEnabled()
   await expect.element(release).not.toBeInTheDocument()
 })
+
+test('records a callback found registered on a sender stored as manual', async () => {
+  const bodies: HookActionInput[] = []
+  const manual: SiteIntegrationResource = {
+    ...telegramBot,
+    name: 'SMS number',
+    channel: 'sms',
+    provider: 'twilio',
+    config: { ...telegramConfig, providerId: 'twilio', channel: 'sms', callbackSetup: 'manual' },
+    inbound: null,
+  }
+  worker.use(
+    ...list([manual]),
+    http.get<{ workspaceId: string; connectionId: string }>(
+      getSiteConnectionsGetUrl(':workspaceId', ':connectionId'),
+      ({ params }) => HttpResponse.json({ ...relayConnection, id: params.connectionId }),
+    ),
+    getSiteConnectionsCatalogMockHandler([
+      siteProvider({ providerId: 'twilio', capabilities: ['smsSend', 'hookSetup'] }),
+    ]),
+    http.get(getSiteIntegrationsInspectHookUrl(':workspaceId', ':integrationId'), () =>
+      HttpResponse.json({ ownership: 'owned' }),
+    ),
+    http.put<{ workspaceId: string; integrationId: string }, HookActionInput>(
+      getSiteIntegrationsConfigureHookUrl(':workspaceId', ':integrationId'),
+      async ({ request }) => {
+        bodies.push(await request.json())
+        return HttpResponse.json({ ownership: 'owned' })
+      },
+    ),
+  )
+  const screen = await render(manager, 'edit')
+  await screen.getByRole('button', { name: 'Check callback endpoint' }).click()
+  await screen.getByRole('button', { name: 'Register callback' }).click()
+
+  await expect.poll(() => bodies).toEqual([{ action: 'register' }])
+})

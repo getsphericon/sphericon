@@ -166,6 +166,49 @@ func TestSiteSMSSenderCallbackGoesThroughTheHookOperation(t *testing.T) {
 	assert.Equal(t, moved.HookURL, last.URL)
 }
 
+// A Provider that set the callback and whose answer was lost, the read after it too, leaves the sender
+// manual. The repair finds the address set and records it, so the next Key rotation moves it.
+func TestSiteHookRepairRecordsACallbackWhoseAnswerWasLost(t *testing.T) {
+	executor, hooks := testhelper.FixtureSMSHookExecutor(t, false)
+	env := testhelper.Setup(t, testhelper.WithProviderExecutor(executor))
+	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	ctx, workspace := t.Context(), testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
+	hooks.LoseNextReply()
+	// test writes: connecting the sender is the write whose answer is lost.
+	created, err := c.SiteConnectionsCreate(ctx, &siteapi.SiteCreateConnectionInput{
+		Name: "Lost answer", ProviderID: testhelper.FixtureSMSHookProviderID, Authorization: siteapi.ConnectionSettings{"apiKey": "lost-answer"},
+		Sender: firstSenderOf(testhelper.FixtureSMSHookProviderID, siteapi.IntegrationChannelSMS, siteapi.SiteSenderValues{"from": "NUMBER1"}),
+	}, siteapi.SiteConnectionsCreateParams{WorkspaceID: workspace})
+	require.NoError(t, err)
+	unconfirmed := senderOfAccount(ctx, t, c, workspace, created.ID)
+	before := callbackSetupOf(t, &unconfirmed)
+	require.Equal(t, siteapi.CallbackSetupManual, before)
+
+	// test writes: the repair is the operation under test.
+	repaired, err := c.SiteIntegrationsConfigureHook(ctx, &siteapi.HookActionInput{Action: siteapi.HookActionInputActionRegister},
+		siteapi.SiteIntegrationsConfigureHookParams{WorkspaceID: workspace, IntegrationID: unconfirmed.ID})
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.HookOwnershipOwned, repaired.Ownership)
+	recorded := senderOfAccount(ctx, t, c, workspace, created.ID)
+	afterRepair := callbackSetupOf(t, &recorded)
+	assert.Equal(t, siteapi.CallbackSetupRegistered, afterRepair)
+
+	moved, err := rotateIntegrationKey(ctx, t, c, siteapi.SiteIntegrationsCreateKeyRotationParams{WorkspaceID: workspace, IntegrationID: unconfirmed.ID})
+	require.NoError(t, err)
+	assert.Equal(t, moved.HookURL, hooks.URL("lost-answer", "NUMBER1"))
+
+	// A route that took the number since is recorded as well.
+	hooks.HoldURL("lost-answer", "NUMBER1", "https://foreign.example/callback")
+	// test writes: the repair is the operation under test.
+	taken, err := c.SiteIntegrationsConfigureHook(ctx, &siteapi.HookActionInput{Action: siteapi.HookActionInputActionRegister},
+		siteapi.SiteIntegrationsConfigureHookParams{WorkspaceID: workspace, IntegrationID: unconfirmed.ID})
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.HookOwnershipHeld, taken.Ownership)
+	lost := senderOfAccount(ctx, t, c, workspace, created.ID)
+	afterLoss := callbackSetupOf(t, &lost)
+	assert.Equal(t, siteapi.CallbackSetupManual, afterLoss)
+}
+
 func TestSiteHookRepairsOnlyAFreeEndpoint(t *testing.T) {
 	for _, transport := range []string{"embedded", "remote"} {
 		t.Run(transport, func(t *testing.T) {

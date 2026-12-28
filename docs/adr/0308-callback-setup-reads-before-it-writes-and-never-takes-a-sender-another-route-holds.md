@@ -33,22 +33,27 @@ doing it for one Provider in the core is not.
   capability means this sender has no callback to set, as an alphanumeric sender ID has none: the sender
   connects with no Callback setup. The app judges ours, free or held.
 - **Read before writing again.** After a lost reply the app reads. Its own address confirms the change;
-  anything else, or a failed read, leaves the setup unconfirmed (ADR 0306). Repeating the write blind
-  could take a sender that changed hands meanwhile.
+  anything else, or a failed read, leaves the setup unconfirmed (ADR 0306), which is stored as `manual`.
+  Repeating the write blind could take a sender that changed hands meanwhile.
 - **Repair takes only a free sender.** The explicit repair applies the address when the read shows no
   address and nothing holding the route. A sender pointed elsewhere stays as it is, whoever pointed it:
-  the user frees it at the Provider, or pastes the hook URL. One repair operation serves every sender
+  the user frees it at the Provider, or pastes the hook URL. The repair records what it finds, changed or
+  not: its own address already set makes the sender `registered`. One repair operation serves every sender
   setup, SMS and Telegram alike; the domain picks the path by the sender's Channel.
 - **The hook key of a setup attempt is derived, so a retry can recognise it.** HKDF over the attempt's
   seed, the Provider id, the values of the account schema's `x-identity` fields (ADR 0307) and the
   sender. A Connection's identity never changes (ADR 0292), so the key stays bound to one account and one
   sender without the app naming either field.
 - **A sender's Callback setup is one of three states**: `registered` (the app set the address),
-  `manual` (the adapter cannot set it, or the Provider would not let it: the hook URL is shown to paste)
+  `manual` (the app has not confirmed that it set it, because the adapter cannot, the Provider would not
+  let it or did not answer: the hook URL is shown to paste)
   and `none` (the sender has no callback). It replaces a boolean that could not tell the last two apart.
 - **A new hook key moves the address first.** Regenerating the key points every registered sender at the
   new URL before the key changes; a refusal keeps the old key. No intent is recorded: the key is new and
   random, and the user can regenerate again.
+- **Only what says the sender cannot send refuses its save**: credentials the Provider does not accept,
+  or a sender the account does not have. Any other refusal of the address leaves the sender `manual`. A
+  Provider with no place to paste a URL refuses the save, since nobody could finish the setup by hand.
 - **Refusals speak of the Provider by its display name**, from the manifest. What a field of one
   Provider means belongs to its documentation page, not to the core's messages.
 

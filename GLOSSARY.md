@@ -2066,9 +2066,10 @@ Suppression, Unsubscribes, Bindings and System events, and never creates a Conta
 _Avoid_: Webhook (unqualified), inbound webhook
 
 **Callback setup**:
-How an SMS sender's callbacks come to reach its Integration's **Ingest hook**: `registered` when the app
-pointed them there through the Provider's API, `manual` when the user pastes the hook URL at the
-Provider, `none` when the sender has no callback. The app registers only where the Provider's adapter
+How the callbacks of an SMS or a WhatsApp sender come to reach its Integration's **Ingest hook**:
+`registered` when the app pointed them there through the Provider's API, `manual` when the app has not
+confirmed that it did, so the user pastes the hook URL at the Provider or has the app check it, `none`
+when the sender has no callback. The app registers only where the Provider's adapter
 declares it can, and never takes a sender whose callbacks something else holds. A callback the Provider
 sends only to the account's address reaches the Integration through its **Connection** (ADR 0309).
 _Avoid_: Webhook registration, callbacks set

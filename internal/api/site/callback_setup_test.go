@@ -182,10 +182,13 @@ func TestSiteSMSCallbackSetupFollowsTheManifestForAnyProvider(t *testing.T) {
 	state = callbackSetupOf(t, none)
 	assert.Equal(t, siteapi.CallbackSetupNone, state)
 	capable.answer("REFUSED", &integrationv1.ConfigureHookResponse{Issue: &integrationv1.Issue{Kind: integrationv1.IssueKind_ISSUE_KIND_REQUEST_REFUSED}})
-	refused, err := f.sender(capableAccount, "REFUSED")
-	require.NoError(t, err)
-	state = callbackSetupOf(t, refused)
-	assert.Equal(t, siteapi.CallbackSetupManual, state)
+	capable.answer("CODED", &integrationv1.ConfigureHookResponse{Issue: &integrationv1.Issue{Kind: integrationv1.IssueKind(99), ErrorCode: 20003}})
+	for _, from := range []string{"REFUSED", "CODED"} {
+		refused, err := f.sender(capableAccount, from)
+		require.NoError(t, err)
+		setup := callbackSetupOf(t, refused)
+		assert.Equal(t, siteapi.CallbackSetupManual, setup, from)
+	}
 	forbidden, err := f.sender(capableAccount, "FORBIDDEN")
 	require.NoError(t, err)
 	state = callbackSetupOf(t, forbidden)
@@ -235,7 +238,6 @@ func TestSiteSMSCallbackSetupRefusalsNameTheProviderAndTheField(t *testing.T) {
 	}{
 		{"BADKEY", integrationv1.IssueKind_ISSUE_KIND_INVALID_CREDENTIALS, "config.connectionId", "Fixture SMS vonage does not accept"},
 		{"NOSENDER", integrationv1.IssueKind_ISSUE_KIND_SETUP_REQUIRED, "config.values.senderAlias", "Fixture SMS vonage account has no NOSENDER"},
-		{"OTHER", integrationv1.IssueKind(99), "config", "Fixture SMS vonage refused"},
 	} {
 		from := want.from
 		capable.answer(from, &integrationv1.ConfigureHookResponse{Issue: &integrationv1.Issue{Kind: want.issue}})
@@ -245,27 +247,4 @@ func TestSiteSMSCallbackSetupRefusalsNameTheProviderAndTheField(t *testing.T) {
 		require.Contains(t, details, want.field, from)
 		assert.Contains(t, details[want.field], want.text, from)
 	}
-}
-
-// test writes: a refused Callback setup names the Provider's error code when it gave one.
-func TestSiteSMSCallbackSetupRefusalCarriesTheProviderErrorCode(t *testing.T) {
-	capable := newCallbackSMSProvider(capableProvider)
-	registry := providerexec.NewRegistry()
-	require.NoError(t, registry.Register(capable.Provider()))
-	env := testhelper.Setup(t, testhelper.WithProviderExecutor(registry))
-	f := callbackSetupFixture{owner: env.SiteActor(t, fixtures.OwnerJohnEmail), workspace: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)}
-
-	capable.answer("CODED", &integrationv1.ConfigureHookResponse{Issue: &integrationv1.Issue{Kind: integrationv1.IssueKind(99), ErrorCode: 20003}})
-	_, err := f.sender(capableAccount, "CODED")
-	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	details := map[string]string(problem.Fields)
-	require.Contains(t, details, "config")
-	assert.Equal(t, "Fixture SMS vonage refused the callback setup (error 20003)", details["config"])
-
-	capable.answer("PLAIN", &integrationv1.ConfigureHookResponse{Issue: &integrationv1.Issue{Kind: integrationv1.IssueKind(99)}})
-	_, err = f.sender(capableAccount, "PLAIN")
-	problem = testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	details = map[string]string(problem.Fields)
-	require.Contains(t, details, "config")
-	assert.Equal(t, "Fixture SMS vonage refused the callback setup", details["config"])
 }

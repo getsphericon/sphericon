@@ -7,16 +7,13 @@ import (
 	"errors"
 	"log/slog"
 
-	v1 "github.com/getsphericon/integrations/gen/integration/v1"
-
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/integrationkeyrotation"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
-	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
+	"github.com/getsphericon/sphericon/internal/domain/sending/providerhook"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/hookownership"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
-	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 )
 
@@ -91,8 +88,8 @@ func (m *Module) registerWhatsAppCallbacks(ctx context.Context, s *ent.Scoped, r
 		return err
 	}
 	// Both addresses are read before the first write.
-	req := m.numberHookRequest(account, cfg, row.IngestKey)
-	number := m.inspectHook(ctx, req)
+	hook := m.numberHook(account, cfg, row.IngestKey)
+	number := m.hooks.Read(ctx, hook)
 	app, err := m.appCallback(ctx, s, account)
 	if err != nil {
 		return err
@@ -101,8 +98,8 @@ func (m *Module) registerWhatsAppCallbacks(ctx context.Context, s *ent.Scoped, r
 	if !hookownership.AllowsNumber(number, app) {
 		return nil
 	}
-	if state := m.registerAddress(ctx, req); state != messaging.CallbacksRegistered {
-		return nil
+	if holds, err := m.hooks.Set(ctx, hook); holds != hookownership.HookOwned {
+		return err
 	}
 	return m.bus.WithinWorkspaceLockTx(ctx, s, func(wl *ent.WorkspaceLocked, _ events.Publisher) error {
 		current, err := m.editable(ctx, wl.Scope(), row.ID)
@@ -113,61 +110,31 @@ func (m *Module) registerWhatsAppCallbacks(ctx context.Context, s *ent.Scoped, r
 		if !sameSender(row, current) {
 			return nil
 		}
-		return m.storeSMSHookState(ctx, wl.Scope(), current, hookownership.HookOwned)
+		return m.storeCallbackSetup(ctx, wl.Scope(), current, messaging.CallbacksRegistered)
 	})
 }
 
-// numberHookRequest is the registration of the number's own address at the hook of key.
-func (m *Module) numberHookRequest(account connections.SMSAccount, stored messaging.GenericSenderConfig, key string) *v1.ConfigureHookRequest {
-	return &v1.ConfigureHookRequest{
-		ProviderId: string(account.Provider), SettingsVersion: account.Version, Credentials: account.SendCredentials(),
-		Settings: stored.Values, Capability: providercatalog.ContractSenderCapability(channels.WhatsApp),
-		Action: v1.HookAction_HOOK_ACTION_REGISTER, Url: m.hookURL(key), Secret: stored.VerifyToken,
-	}
-}
-
-// registerAddress asks the Provider to point a number's address, or the account's, at the URL of
-// req, and answers the state of it. A refusal is manual, and so
-// is an answer that never came, unless a read finds the address set.
-func (m *Module) registerAddress(ctx context.Context, req *v1.ConfigureHookRequest) messaging.CallbackSetup {
-	ctx, cancel := context.WithTimeout(ctx, callbackTimeout)
-	defer cancel()
-	reply, err := m.hooks.ConfigureHook(ctx, req)
-	if err != nil || reply == nil || providerexecutor.Busy(reply.GetIssue()) {
-		if m.inspectHook(ctx, req) == hookownership.HookOwned {
-			return messaging.CallbacksRegistered
-		}
-		return messaging.CallbacksManual
-	}
-	if reply.GetIssue().GetKind() == v1.IssueKind_ISSUE_KIND_UNSPECIFIED && reply.GetRegistered() {
-		return messaging.CallbacksRegistered
-	}
-	return messaging.CallbacksManual
+// numberHook is the number's own address at the hook of key.
+func (m *Module) numberHook(account connections.SMSAccount, stored messaging.GenericSenderConfig, key string) providerhook.Hook {
+	hook := m.hookOf(account, channels.WhatsApp, stored.Values, key)
+	hook.Secret = stored.VerifyToken
+	return hook
 }
 
 // appCallback reads the app's callback address: free, the Connection's own, another system's, or
 // unknown when the Provider would not say.
 func (m *Module) appCallback(ctx context.Context, s *ent.Scoped, account connections.SMSAccount) (hookownership.HookOwnership, error) {
-	ctx, cancel := context.WithTimeout(ctx, callbackTimeout)
-	defer cancel()
 	own, err := m.connections.DirectAddress(ctx, s, account.ID, m.ingestURL)
 	if err != nil {
 		return "", err
 	}
-	reply, err := m.hooks.InspectHook(ctx, &v1.InspectHookRequest{
-		ProviderId: string(account.Provider), SettingsVersion: account.Version, Credentials: account.SendCredentials(),
-		Capability: providercatalog.ContractSenderCapability(channels.WhatsApp),
-	})
-	if err != nil || reply == nil || reply.GetIssue().GetKind() != v1.IssueKind_ISSUE_KIND_UNSPECIFIED {
-		return hookownership.HookUnknown, nil
-	}
-	return hookownership.Inspect(reply.GetUrl(), own, reply.GetHeldElsewhere()), nil
+	return m.hooks.Read(ctx, accountHook(account, own)), nil
 }
 
-// senderOwnership is who holds the callbacks of the sender row, whose registration req is. A WhatsApp
+// senderOwnership is who holds the callbacks of the sender row, whose address hook is. A WhatsApp
 // number with no address of its own is held by another system's app address.
-func (m *Module) senderOwnership(ctx context.Context, s *ent.Scoped, row *ent.Integration, req *v1.ConfigureHookRequest) (hookownership.HookOwnership, error) {
-	status := m.inspectHook(ctx, req)
+func (m *Module) senderOwnership(ctx context.Context, s *ent.Scoped, row *ent.Integration, hook providerhook.Hook) (hookownership.HookOwnership, error) {
+	status := m.hooks.Read(ctx, hook)
 	switch row.Channel {
 	case channels.WhatsApp:
 	case channels.Email, channels.SMS, channels.Telegram:
@@ -190,22 +157,6 @@ func (m *Module) senderOwnership(ctx context.Context, s *ent.Scoped, row *ent.In
 	return app, nil
 }
 
-// numberRegistration is what takes back the callback set for the number stored on the account.
-func (m *Module) numberRegistration(account connections.SMSAccount, stored messaging.GenericSenderConfig, key, previousKey string) *hookRegistration {
-	sender := hooked{
-		provider: account.Provider, channel: channels.WhatsApp,
-		capability: providercatalog.ContractSenderCapability(channels.WhatsApp),
-		use:        providercatalog.SenderUse{DisplayName: account.Setup.DisplayName},
-	}
-	return &hookRegistration{
-		call: hookCall{
-			module: m, sender: sender, version: account.Version, credentials: account.SendCredentials(), values: stored.Values,
-			key: key, previousKey: previousKey, secret: stored.VerifyToken,
-		},
-		connectionID: account.ID, number: stored.Address,
-	}
-}
-
 // moveNumberCallback moves a registered WhatsApp number to the hook of the key the rotation gave
 // the sender row, after the rotation is saved: Meta checks the address before it takes it, and only a
 // saved key answers. A refusal takes the rotation back, so the old key stays, and points the number
@@ -220,22 +171,22 @@ func (m *Module) moveNumberCallback(ctx context.Context, s *ent.Scoped, row *ent
 		return err
 	}
 	ctx = context.WithoutCancel(ctx)
-	var hook *hookRegistration
+	var moved *hookRegistration
 	account, err := m.connections.Authorize(ctx, s, *row.ConnectionID, false)
 	if err == nil {
-		req := m.numberHookRequest(account, cfg, row.IngestKey)
-		req.PreviousUrl = m.hookURL(previousKey)
-		if state := m.registerAddress(ctx, req); state == messaging.CallbacksRegistered {
+		hook := m.numberHook(account, cfg, row.IngestKey)
+		hook.PreviousURL = m.hookURL(previousKey)
+		var holds hookownership.HookOwnership
+		if holds, err = m.hooks.Set(ctx, hook); holds == hookownership.HookOwned {
 			return nil
 		}
-		hook = m.numberRegistration(account, cfg, row.IngestKey, previousKey)
-		refused := hooked{use: providercatalog.SenderUse{DisplayName: account.Setup.DisplayName}}
-		err = refused.refusal(&v1.Issue{Kind: v1.IssueKind_ISSUE_KIND_SETUP_REQUIRED})
+		moved = &hookRegistration{hook: hook, connectionID: account.ID, number: cfg.Address}
+		err = hookRefusal(account.Setup.DisplayName, err)
 	}
 	if revertErr := m.revertRotation(ctx, s, row, rotationID, previousKey); revertErr != nil {
 		return errors.Join(err, revertErr)
 	}
-	m.undoHook(ctx, s, row.ID, hook)
+	m.undoHook(ctx, s, row.ID, moved)
 	return err
 }
 
