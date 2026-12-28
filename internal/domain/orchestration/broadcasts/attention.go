@@ -56,12 +56,11 @@ const overLimitWindow = 24 * time.Hour
 // ScheduledOverLimits reads the scheduled Broadcasts, held ones aside, that start within the 24
 // hours after now, on Outbound send's clock, and that a maximum per 24 hours will not let out in full
 // when they start, in the order they start: a Send cap of sendCap, nil for none, or the Provider
-// limit of the Connection each goes through. Each is judged by what the limits count at its start
-// (now, for one past due that has not started yet), with the recipients the sending Broadcasts have
-// left and the estimated audience of every one starting before it: all of them draw from the same
-// Send cap, those through the same Connection from its maximum too. Taking them at its start leaves
-// out what goes before it, so the read errs towards a Broadcast over a limit. One whose plan would
-// fail it draws nothing.
+// limit of the Connection each goes through. Each is judged at its start (now, for one past due that
+// has not started yet), as the review judges it: the recipients the sending Broadcasts have left go
+// from now on and the estimated audience of every one starting before it from its own start, all of
+// them under the same Send cap, those through the same Connection under its maximum too. One whose
+// plan would fail it draws nothing.
 func (m *Module) ScheduledOverLimits(ctx context.Context, s *ent.Scoped, sendCap *int) ([]OverLimit, error) {
 	now := m.now()
 	scheduled, err := scheduledToStart(s).
@@ -84,7 +83,7 @@ func (m *Module) ScheduledOverLimits(ctx context.Context, s *ent.Scoped, sendCap
 		if !draws {
 			continue
 		}
-		found, err := left.overrunsOf(ctx, s, b, audience, lo.Latest(*b.ScheduledAt, now))
+		found, err := left.overrunsOf(ctx, s, b, audience, now, lo.Latest(*b.ScheduledAt, now))
 		if err != nil {
 			return nil, err
 		}

@@ -487,7 +487,7 @@ func integrationBucket(perSecond int, row *ent.IntegrationLimiter) ratebucket.Bu
 // per 24 hours of the reservation: all of them from its Send cap, those through the same Connection
 // from the Connection's.
 type Elsewhere struct {
-	SendCap, Connection int
+	SendCap, Connection []dailylimit.Batch
 }
 
 // Queue is what the Broadcasts that spend r go out under now: the per-second ceiling and every maximum

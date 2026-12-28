@@ -5661,3 +5661,66 @@
   send_cap: 2
   engagement_tracking_default: track
   attribution_window_days: 5
+# Backlog, Nextday and Twinroute: what goes before a planned start is sent by then (ADR 0272).
+# Backlog: a sending Broadcast with three left through a Connection of 4 a day.
+- id: 977300 # fixture: Backlog
+  revision: 1
+  name: Backlog
+  collect_key: omck_test_backlog_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+# Nextday: a Connection of 1 a day, three scheduled for tomorrow and one, to Ann, after them.
+- id: 977400 # fixture: Nextday
+  revision: 1
+  name: Nextday
+  collect_key: omck_test_nextday_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+# Twinroute: a Send cap of 2 and two accounts, a sending Broadcast with three left through the first.
+- id: 977500 # fixture: Twinroute
+  revision: 1
+  name: Twinroute
+  collect_key: omck_test_twinroute_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  send_cap: 2
+  engagement_tracking_default: track
+  attribution_window_days: 5
+# Widecap: a Send cap of 4, which three fit, and two accounts, a sending Broadcast with three left through the first.
+- id: 977600 # fixture: Widecap
+  revision: 1
+  name: Widecap
+  collect_key: omck_test_widecap_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  send_cap: 4
+  engagement_tracking_default: track
+  attribution_window_days: 5

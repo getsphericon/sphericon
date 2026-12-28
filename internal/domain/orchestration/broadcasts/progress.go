@@ -235,7 +235,8 @@ func (l *leftToSend) add(ctx context.Context, s *ent.Scoped, b *ent.Broadcast, b
 }
 
 // queueOf is what the messages of b's account go out under, and those left to it. Those of the other
-// accounts draw from the Send cap, and those of the same Connection from its maximum per 24 hours too.
+// accounts draw from the Send cap, and those of the same Connection from its maximum per 24 hours too,
+// each from its own moment (dailylimit says when that counts).
 func (l *leftToSend) queueOf(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) (dailylimit.Queue, []dailylimit.Batch, error) {
 	account, err := l.routes.of(ctx, s, b)
 	if err != nil {
@@ -247,10 +248,9 @@ func (l *leftToSend) queueOf(ctx context.Context, s *ent.Scoped, b *ent.Broadcas
 	}
 	var elsewhere providerlimit.Elsewhere
 	for name, batches := range lo.OmitByKeys(l.byAccount, []string{account.name}) {
-		messages := lo.SumBy(batches, func(b dailylimit.Batch) int { return b.Messages })
-		elsewhere.SendCap += messages
+		elsewhere.SendCap = append(elsewhere.SendCap, batches...)
 		if account.connection != 0 && l.connections[name] == account.connection {
-			elsewhere.Connection += messages
+			elsewhere.Connection = append(elsewhere.Connection, batches...)
 		}
 	}
 	queue, err := l.out.BroadcastQueue(ctx, s, outboundmessages.BroadcastQueueInput{Route: route, SendCap: l.sendCap, Elsewhere: elsewhere})

@@ -251,12 +251,14 @@ func TestTheQueueCountsTheOtherAccountsUnderTheLimitsTheyShare(t *testing.T) {
 	env := testhelper.Setup(t)
 	limits := providerlimit.Reservation{ConnectionID: fixtures.ConnectionAcmeVonageID, Limits: providerlimit.Limits{PerDay: new(100)}, SendCap: new(100)}
 
-	queue, err := reads.Queue(t.Context(), env.DB.Scoped(fixtures.DomDrainFullID), limits, providerlimit.Elsewhere{SendCap: 7, Connection: 2})
+	queue, err := reads.Queue(t.Context(), env.DB.Scoped(fixtures.DomDrainFullID), limits, providerlimit.Elsewhere{
+		SendCap: []dailylimit.Batch{{Messages: 7}}, Connection: []dailylimit.Batch{{Messages: 2}},
+	})
 
 	require.NoError(t, err)
 	assert.Equal(t, []dailylimit.Ceiling{
-		{PerDay: 100, Sent: dailylimit.Sent{}, Cause: deferralcause.SendCap, Elsewhere: 7},
-		{PerDay: 100, Cause: deferralcause.ProviderLimit, Elsewhere: 2},
+		{PerDay: 100, Sent: dailylimit.Sent{}, Cause: deferralcause.SendCap, Elsewhere: []dailylimit.Batch{{Messages: 7}}},
+		{PerDay: 100, Cause: deferralcause.ProviderLimit, Elsewhere: []dailylimit.Batch{{Messages: 2}}},
 	}, queue.Ceilings)
 }
 

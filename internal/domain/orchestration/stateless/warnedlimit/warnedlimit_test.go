@@ -48,6 +48,14 @@ func TestWhatAReviewWarnsOf(t *testing.T) {
 			warnedlimit.Review{ToStart: true},
 			warnedlimit.None,
 		},
+		{
+			"within the Send cap's day, held back at a later start",
+			warnedlimit.Ends{SendCap: later},
+			warnedlimit.Review{ToStart: true, StartsLater: true},
+			warnedlimit.SendCap,
+		},
+		{"a later start nothing holds back", warnedlimit.Ends{}, warnedlimit.Review{ToStart: true, StartsLater: true}, warnedlimit.None},
+		{"a later time of one that is not to start", warnedlimit.Ends{SendCap: later}, warnedlimit.Review{StartsLater: true}, warnedlimit.None},
 		{"more than the Send cap's day", warnedlimit.Ends{SendCap: later}, warnedlimit.Review{OverSendCap: true}, warnedlimit.SendCap},
 		{"within that day, held back by both", both, warnedlimit.Review{ToStart: true}, warnedlimit.SendCap},
 		{

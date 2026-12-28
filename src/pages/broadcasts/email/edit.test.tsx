@@ -269,7 +269,7 @@ test('a draft larger than the Send cap is warned about in the dialog and can sti
   await expect
     .element(
       dialog.getByText(
-        /send cap lets broadcasts send 1,000 messages per 24 hours, not enough for the 2,500 recipients when the broadcast starts, so it would finish at about .*2030/,
+        /send cap lets broadcasts send 1,000 messages per 24 hours, and too few of them are left for the 2,500 recipients when the broadcast starts, so it would finish at about .*2030/,
       ),
     )
     .toBeVisible()
@@ -311,7 +311,7 @@ test('a draft the Connection cannot let out in a day is warned about, naming the
       screen
         .getByRole('dialog', { name: 'Send this broadcast now?' })
         .getByText(
-          /Provider limit of Main SES lets broadcasts send 1,000 messages per 24 hours, not enough for the 2,500 recipients .*2030/,
+          /Provider limit of Main SES lets broadcasts send 1,000 messages per 24 hours, and too few of them are left for the 2,500 recipients .*2030/,
         ),
     )
     .toBeVisible()

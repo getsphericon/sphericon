@@ -3872,3 +3872,75 @@
   workspace_id: 902100
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
+- id: 977301 # fixture: IntegrationBacklog
+  revision: 1
+  ingest_key: omik_test_integrationbacklog
+  name: Backlog SMTP
+  channel: email
+  connection_id: 977301
+  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.backlog.test\",\"fromName\":\"Backlog\"},\"address\":\"hello@mail.backlog.test\",\"fromName\":\"Backlog\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 977300
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 977401 # fixture: IntegrationNextday
+  revision: 1
+  ingest_key: omik_test_integrationnextday
+  name: Nextday SMTP
+  channel: email
+  connection_id: 977401
+  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.nextday.test\",\"fromName\":\"Nextday\"},\"address\":\"hello@mail.nextday.test\",\"fromName\":\"Nextday\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 977400
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 977501 # fixture: IntegrationTwinroute
+  revision: 1
+  ingest_key: omik_test_integrationtwinroute
+  name: Twinroute SMTP
+  channel: email
+  connection_id: 977501
+  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.twinroute.test\",\"fromName\":\"Twinroute\"},\"address\":\"hello@mail.twinroute.test\",\"fromName\":\"Twinroute\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 977500
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 977502 # fixture: IntegrationTwinrouteSecond
+  revision: 1
+  ingest_key: omik_test_integrationtwinroutesecond
+  name: TwinrouteSecond SMTP
+  channel: email
+  connection_id: 977502
+  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.twinroute.test\",\"fromName\":\"TwinrouteSecond\"},\"address\":\"hello@mail.twinroute.test\",\"fromName\":\"TwinrouteSecond\"}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 977500
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 977601 # fixture: IntegrationWidecap
+  revision: 1
+  ingest_key: omik_test_integrationwidecap
+  name: Widecap SMTP
+  channel: email
+  connection_id: 977601
+  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.widecap.test\",\"fromName\":\"Widecap\"},\"address\":\"hello@mail.widecap.test\",\"fromName\":\"Widecap\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 977600
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 977602 # fixture: IntegrationWidecapSecond
+  revision: 1
+  ingest_key: omik_test_integrationwidecapsecond
+  name: WidecapSecond SMTP
+  channel: email
+  connection_id: 977602
+  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.widecap.test\",\"fromName\":\"WidecapSecond\"},\"address\":\"hello@mail.widecap.test\",\"fromName\":\"WidecapSecond\"}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 977600
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
