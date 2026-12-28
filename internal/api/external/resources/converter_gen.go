@@ -2557,7 +2557,7 @@ func (c *ConverterImpl) CustomerImportPreviewToResource(source connections.Custo
 	var externalapiCustomerImportPreview external.CustomerImportPreview
 	externalapiCustomerImportPreview.Fields = make([]external.CustomerImportField, len(source.Fields))
 	for i := 0; i < len(source.Fields); i++ {
-		externalapiCustomerImportPreview.Fields[i] = c.syncedrecordsCustomerFieldToExternalapiCustomerImportField(source.Fields[i])
+		externalapiCustomerImportPreview.Fields[i] = c.syncedrecordsFieldExampleToExternalapiCustomerImportField(source.Fields[i])
 	}
 	externalapiCustomerImportPreview.NextPageToken = source.NextPageToken
 	return externalapiCustomerImportPreview
@@ -6878,7 +6878,7 @@ func (c *ConverterImpl) rulesPlannedActionToExternalapiRuleDryRunAction(source r
 	externalapiRuleDryRunAction.Summary = source.Summary
 	return externalapiRuleDryRunAction
 }
-func (c *ConverterImpl) syncedrecordsCustomerFieldToExternalapiCustomerImportField(source syncedrecords.FieldExample) external.CustomerImportField {
+func (c *ConverterImpl) syncedrecordsFieldExampleToExternalapiCustomerImportField(source syncedrecords.FieldExample) external.CustomerImportField {
 	var externalapiCustomerImportField external.CustomerImportField
 	externalapiCustomerImportField.Key = source.Key
 	externalapiCustomerImportField.Example = source.Example

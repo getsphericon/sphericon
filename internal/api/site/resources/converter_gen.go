@@ -3590,7 +3590,7 @@ func (c *ConverterImpl) CustomerImportPreviewToResource(source connections.Custo
 	var siteapiCustomerImportPreview site.CustomerImportPreview
 	siteapiCustomerImportPreview.Fields = make([]site.CustomerImportField, len(source.Fields))
 	for i := 0; i < len(source.Fields); i++ {
-		siteapiCustomerImportPreview.Fields[i] = c.syncedrecordsCustomerFieldToSiteapiCustomerImportField(source.Fields[i])
+		siteapiCustomerImportPreview.Fields[i] = c.syncedrecordsFieldExampleToSiteapiCustomerImportField(source.Fields[i])
 	}
 	siteapiCustomerImportPreview.NextPageToken = source.NextPageToken
 	return siteapiCustomerImportPreview
@@ -10659,7 +10659,7 @@ func (c *ConverterImpl) signinproviderInfoToSiteapiSiteSigninProvider(source sig
 	siteapiSiteSigninProvider.DisplayName = source.DisplayName
 	return siteapiSiteSigninProvider
 }
-func (c *ConverterImpl) syncedrecordsCustomerFieldToSiteapiCustomerImportField(source syncedrecords.FieldExample) site.CustomerImportField {
+func (c *ConverterImpl) syncedrecordsFieldExampleToSiteapiCustomerImportField(source syncedrecords.FieldExample) site.CustomerImportField {
 	var siteapiCustomerImportField site.CustomerImportField
 	siteapiCustomerImportField.Key = source.Key
 	siteapiCustomerImportField.Example = source.Example
