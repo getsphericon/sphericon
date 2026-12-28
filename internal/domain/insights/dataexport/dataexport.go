@@ -83,8 +83,8 @@ func (e *Exporter) Open(ctx context.Context, s *ent.Scoped, in OpenInput) (Downl
 	if err != nil {
 		return Download{}, err
 	}
-	err = e.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, pub events.Publisher) error {
-		return events.RecordAudit(ctx, pub, &events.AuditEntry{
+	err = e.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+		return e.bus.RecordAuditIn(ctx, ts, &events.AuditEntry{
 			WorkspaceID: ts.WorkspaceID(),
 			Actor:       ts.Actor(),
 			Action:      events.ActionContactExport,

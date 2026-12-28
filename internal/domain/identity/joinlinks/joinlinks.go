@@ -103,7 +103,7 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, actor events.Actor, 
 	var made *ent.JoinLink
 	// Under the Workspace's lock, as inviting is: two creates at once take turns, the second ending
 	// the first's link, so the one link per Workspace is never a unique violation.
-	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, pub events.Publisher) error {
+	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
 		ts := l.Scope()
 		if _, err := m.members.RequireMemberIn(ctx, ts, in.CreatorID, memberships.PermMembersManage); err != nil {
 			return err
@@ -122,7 +122,7 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, actor events.Actor, 
 		if err != nil {
 			return err
 		}
-		return events.RecordAudit(ctx, pub, &events.AuditEntry{
+		return m.bus.RecordAuditIn(ctx, l.Scope(), &events.AuditEntry{
 			WorkspaceID: s.WorkspaceID(),
 			Actor:       actor,
 			Action:      events.ActionJoinLinkCreate,

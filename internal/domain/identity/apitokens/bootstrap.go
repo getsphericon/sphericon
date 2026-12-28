@@ -43,7 +43,7 @@ func (b *Bootstrap) Mint(ctx context.Context, presented string, in Input) (Minte
 		return Minted{}, ErrBootstrapTokenInvalid
 	}
 	var minted Minted
-	err := b.bus.WithinTx(ctx, func(tx *ent.Client, pub events.Publisher) error {
+	err := b.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
 		if err := spend(ctx, tx); err != nil {
 			return err
 		}
@@ -63,7 +63,7 @@ func (b *Bootstrap) Mint(ctx context.Context, presented string, in Input) (Minte
 		if err != nil {
 			return err
 		}
-		return events.RecordAudit(ctx, pub, &events.AuditEntry{
+		return b.bus.RecordAuditIn(ctx, tx, &events.AuditEntry{
 			WorkspaceID: workspaceID,
 			Actor:       events.Actor{Kind: events.ActorSystem},
 			Action:      events.ActionAPITokenBootstrap,

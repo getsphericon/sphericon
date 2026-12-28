@@ -72,7 +72,7 @@ func (m *Module) MintPersonal(ctx context.Context, s *ent.Scoped, caller *ent.Me
 		expiresAt = new(m.now().AddDate(0, 0, *in.LifetimeDays))
 	}
 	var minted Minted
-	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, pub events.Publisher) error {
+	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
 		unscoped, err := m.bus.UnscopedIn(ts)
 		if err != nil {
 			return err
@@ -95,7 +95,7 @@ func (m *Module) MintPersonal(ctx context.Context, s *ent.Scoped, caller *ent.Me
 		if err != nil {
 			return err
 		}
-		return pub.Publish(ctx, created(identityevents.NameUserPersonalTokenCreated, held, minted.Token))
+		return m.bus.PublishIn(ctx, ts, created(identityevents.NameUserPersonalTokenCreated, held, minted.Token))
 	})
 	if err != nil {
 		return Minted{}, err

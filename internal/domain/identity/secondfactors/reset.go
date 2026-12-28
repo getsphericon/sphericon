@@ -47,7 +47,7 @@ func NewWorkspaceFactors(factors *Module, members *memberships.Module) *Workspac
 // (memberships.ErrSecondFactorResetElsewhere). The reset is then told as resetAndTellIn tells it.
 // ErrNothingToReset without an active or pending factor or a Passkey (nothing changes).
 func (m *WorkspaceFactors) Reset(ctx context.Context, s *ent.Scoped, membershipID int64, caller memberships.Caller) error {
-	return m.factors.bus.WithinTx(ctx, func(tx *ent.Client, pub events.Publisher) error {
+	return m.factors.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
 		target, err := m.members.SecondFactorResetTarget(ctx, tx.Scoped(s.WorkspaceID()), memberships.SecondFactorResetTargetInput{
 			CallerID: caller.User().ID, TargetID: membershipID,
 		})
@@ -62,7 +62,7 @@ func (m *WorkspaceFactors) Reset(ctx context.Context, s *ent.Scoped, membershipI
 		if err != nil {
 			return err
 		}
-		return m.factors.resetAndTellIn(ctx, tx, pub, target.UserID, caller.Actor)
+		return m.factors.resetAndTellIn(ctx, tx, target.UserID, caller.Actor)
 	})
 }
 
@@ -76,19 +76,19 @@ func (m *Module) ResetByStaff(ctx context.Context, email string) error {
 		return fmt.Errorf("user %q: %w", email, ErrNoSuchUser)
 	}
 	actor := events.CLIStaff()
-	return m.bus.WithinTx(ctx, func(tx *ent.Client, pub events.Publisher) error {
+	return m.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
 		target, err := m.users.UserByEmailIn(ctx, tx, address)
 		if err != nil {
 			return fmt.Errorf("user %q: %w", email, err)
 		}
-		return m.resetAndTellIn(ctx, tx, pub, target.ID, actor)
+		return m.resetAndTellIn(ctx, tx, target.ID, actor)
 	})
 }
 
 // resetAndTellIn resets the User's Second factor on the transaction tx (resetIn) and tells of it:
 // `user.second_factor_reset` by actor in the log of every Workspace the User holds a Membership in,
 // and identityevents.SecondFactorReset, whose Notice mails the User (ADR 0177).
-func (m *Module) resetAndTellIn(ctx context.Context, tx *ent.Client, pub events.Publisher, userID int64, actor events.Actor) error {
+func (m *Module) resetAndTellIn(ctx context.Context, tx *ent.Client, userID int64, actor events.Actor) error {
 	u, err := m.resetIn(ctx, tx, userID)
 	if err != nil {
 		return err
@@ -96,7 +96,7 @@ func (m *Module) resetAndTellIn(ctx context.Context, tx *ent.Client, pub events.
 	if err := m.users.RecordActionOnUser(ctx, tx, users.ActionOnUser{Actor: actor, User: u, Action: events.ActionUserSecondFactorReset}); err != nil {
 		return err
 	}
-	return pub.Publish(ctx, &identityevents.SecondFactorReset{UserID: u.ID, Email: u.Email.String()})
+	return m.bus.PublishIn(ctx, tx, &identityevents.SecondFactorReset{UserID: u.ID, Email: u.Email.String()})
 }
 
 // ClearFactorAndPasskeysIn clears whatever Second factor, Recovery codes and Passkeys the User holds on the

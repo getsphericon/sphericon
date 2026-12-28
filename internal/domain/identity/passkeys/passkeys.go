@@ -247,7 +247,7 @@ func (p *Module) Remove(ctx context.Context, u *ent.User, in RemoveInput) (Remov
 	}
 	userID, id := u.ID, in.ID
 	var removal Removal
-	err := p.bus.WithinTx(ctx, func(tx *ent.Client, pub events.Publisher) error {
+	err := p.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
 		// The User row is locked first, the order of every change of the User's Second factor and
 		// Passkeys (a Second factor reset bumps the User, then removes the Passkeys): a removal and
 		// a reset queue on it rather than deadlock, and two removals of one User's last ways to sign
@@ -285,7 +285,7 @@ func (p *Module) Remove(ctx context.Context, u *ent.User, in RemoveInput) (Remov
 			return err
 		}
 		removal = Removal{User: saved, Passkey: row, NoneLeft: !others}
-		return pub.Publish(ctx, &identityevents.PasskeyChange{Action: identityevents.NameUserPasskeyRemoved, UserID: held.ID, Email: held.Email.String(), Name: row.Name})
+		return p.bus.PublishIn(ctx, tx, &identityevents.PasskeyChange{Action: identityevents.NameUserPasskeyRemoved, UserID: held.ID, Email: held.Email.String(), Name: row.Name})
 	})
 	if err != nil {
 		return Removal{}, err
@@ -381,7 +381,7 @@ func (p *Module) finishRegistration(ctx context.Context, userID int64, ceremony 
 		return nil, fmt.Errorf("%w: %w", ErrPasskeyRefused, err)
 	}
 	var row *ent.Passkey
-	err = p.bus.WithinTx(ctx, func(tx *ent.Client, pub events.Publisher) error {
+	err = p.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
 		// The User row is locked before the epoch is checked, as Remove locks it: a Second factor reset
 		// or a first proof of the address either commits first, and the ceremony's epoch is past, or
 		// waits for this registration and then removes its Passkey.
@@ -423,7 +423,7 @@ func (p *Module) finishRegistration(ctx context.Context, userID int64, ceremony 
 		}); err != nil {
 			return err
 		}
-		return pub.Publish(ctx, &identityevents.PasskeyChange{Action: identityevents.NameUserPasskeyAdded, UserID: u.ID, Email: u.Email.String(), Name: row.Name})
+		return p.bus.PublishIn(ctx, tx, &identityevents.PasskeyChange{Action: identityevents.NameUserPasskeyAdded, UserID: u.ID, Email: u.Email.String(), Name: row.Name})
 	})
 	if err != nil {
 		return nil, err

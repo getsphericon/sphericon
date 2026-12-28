@@ -352,7 +352,7 @@ type SetSecondFactorRequirementInput struct {
 func (m *Module) SetSecondFactorRequirement(ctx context.Context, s *ent.Scoped, in SetSecondFactorRequirementInput) (*ent.Workspace, error) {
 	now := m.now()
 	var updated *ent.Workspace
-	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, pub events.Publisher) error {
+	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
 		ts := l.Scope()
 		before, err := ts.Workspace(ctx)
 		if err != nil {
@@ -373,7 +373,7 @@ func (m *Module) SetSecondFactorRequirement(ctx context.Context, s *ent.Scoped, 
 		if err != nil || !in.Required || before.SecondFactorRequiredAt != nil {
 			return err
 		}
-		return pub.Publish(ctx, &identityevents.SecondFactorRequired{WorkspaceID: ts.WorkspaceID()})
+		return m.bus.PublishIn(ctx, ts, &identityevents.SecondFactorRequired{WorkspaceID: ts.WorkspaceID()})
 	})
 	return updated, err
 }

@@ -181,7 +181,7 @@ func (m *Module) Verify(ctx context.Context, s *ent.Scoped, id int64) (*ent.Join
 	} else {
 		// The holder's row goes first: the verified-only unique index admits one at a time. Only
 		// the verification whose record was just found gone is cleared.
-		err = m.bus.WithinHandOverTx(ctx, s, holder.WorkspaceID, func(to, from *ent.Scoped, pub events.Publisher) error {
+		err = m.bus.WithinHandOverTx(ctx, s, holder.WorkspaceID, func(to, from *ent.Scoped, _ events.Publisher) error {
 			err := verification(from, holder, now).FireCtx(ctx, lose)
 			switch {
 			case errors.Is(err, lifecycle.ErrInvalidTransition):
@@ -191,7 +191,7 @@ func (m *Module) Verify(ctx context.Context, s *ent.Scoped, id int64) (*ent.Join
 			case err != nil:
 				return err
 			default:
-				if err := pub.Publish(ctx, lost(holder)); err != nil {
+				if err := m.bus.PublishIn(ctx, from, lost(holder)); err != nil {
 					return err
 				}
 			}
@@ -245,11 +245,11 @@ func (m *Module) Recheck(ctx context.Context, s *ent.Scoped, id int64) (bool, er
 		return false, events.Unaudited(s).JoinDomain().UpdateOneID(id).SetLastCheckedAt(m.now()).Exec(ctx)
 	}
 	system := m.bus.Act(s, events.Actor{Kind: events.ActorSystem})
-	err = m.bus.WithinScopedTx(ctx, system, func(ts *ent.Scoped, pub events.Publisher) error {
+	err = m.bus.WithinScopedTx(ctx, system, func(ts *ent.Scoped, _ events.Publisher) error {
 		if err := verification(ts, row, m.now()).FireCtx(ctx, lose); err != nil {
 			return err
 		}
-		return pub.Publish(ctx, lost(row))
+		return m.bus.PublishIn(ctx, ts, lost(row))
 	})
 	if errors.Is(err, lifecycle.ErrInvalidTransition) {
 		// Lost the swap: another re-check or a hand-over already reverted the verification read,

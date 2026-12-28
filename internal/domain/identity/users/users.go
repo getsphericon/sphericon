@@ -499,7 +499,7 @@ type profileWrite struct {
 // is recorded as an Audit entry in every Workspace the User belongs to, in the same transaction.
 func (a *Module) updateProfile(ctx context.Context, before *ent.User, w profileWrite) (*ent.User, error) {
 	var saved *ent.User
-	err := a.bus.WithinTx(ctx, func(tx *ent.Client, pub events.Publisher) error {
+	err := a.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
 		var err error
 		if w.PasswordHash != nil {
 			held, err := a.LockIn(ctx, tx, before.ID)
@@ -514,7 +514,7 @@ func (a *Module) updateProfile(ctx context.Context, before *ent.User, w profileW
 		if err != nil || w.PasswordHash == nil {
 			return err
 		}
-		return pub.Publish(ctx, &identityevents.PasswordChanged{UserID: saved.ID, Email: saved.Email.String()})
+		return a.bus.PublishIn(ctx, tx, &identityevents.PasswordChanged{UserID: saved.ID, Email: saved.Email.String()})
 	})
 	return saved, err
 }
@@ -712,7 +712,7 @@ func (a *Module) ChangeEmail(ctx context.Context, before *ent.User, typed string
 	}
 	id := before.ID
 	var u *ent.User
-	err = a.bus.WithinTx(ctx, func(tx *ent.Client, pub events.Publisher) error {
+	err = a.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
 		held, err := a.LockIn(ctx, tx, id)
 		if err != nil {
 			return err
@@ -758,7 +758,7 @@ func (a *Module) ChangeEmail(ctx context.Context, before *ent.User, typed string
 			}
 			change.RecoveryID = recovery.ID
 		}
-		return pub.Publish(ctx, change)
+		return a.bus.PublishIn(ctx, tx, change)
 	})
 	if err != nil {
 		return nil, err

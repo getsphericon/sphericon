@@ -17,7 +17,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/signupitems"
 	"github.com/getsphericon/sphericon/internal/domain/identity/stateless/signinjoin"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/signinreason"
@@ -495,7 +494,7 @@ func lostRace(err error) bool {
 // sign-in began from is accepted in the same transaction, so one that ended since it was read
 // creates nobody.
 func (m *ProviderSignIn) createFromProvider(ctx context.Context, in users.ProviderLogin) (*ent.User, error) {
-	created, _, err := m.enrollment.verified(ctx, func(tx *ent.Client, _ events.Publisher) (*ent.User, *Joined, error) {
+	created, _, err := m.enrollment.verified(ctx, func(tx *ent.Client) (*ent.User, *Joined, error) {
 		usr, err := m.users.CreateProviderUserIn(ctx, tx, in)
 		if err == nil && acceptsAsCreated(in) {
 			err = m.entry.invitedAccounts.AcceptInvitationByProofIn(ctx, tx, in.Invitation, usr.Email)
@@ -514,7 +513,7 @@ func (m *ProviderSignIn) createFromProvider(ctx context.Context, in users.Provid
 // give it. A pending Invitation to the address is not touched. users.ErrAlreadyVerified when the
 // User is no longer Unverified.
 func (m *ProviderSignIn) takeOver(ctx context.Context, holderID int64, in users.ProviderLogin) (*ent.User, error) {
-	taken, _, err := m.enrollment.verified(ctx, func(tx *ent.Client, _ events.Publisher) (*ent.User, *Joined, error) {
+	taken, _, err := m.enrollment.verified(ctx, func(tx *ent.Client) (*ent.User, *Joined, error) {
 		usr, err := m.users.TakeOverIn(ctx, tx, holderID, in)
 		return m.enrollment.provedByProviderIn(ctx, tx, usr, in.MailboxProven, err)
 	})

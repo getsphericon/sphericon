@@ -322,7 +322,7 @@ func (m *Registration) createUnverified(ctx context.Context, n users.NewUser) (*
 // session starts; the User signs in next.
 func (m *Registration) SignUpVerified(ctx context.Context, n users.NewUser) (*ent.User, error) {
 	// Verification is off: the address is recorded as verified, never proven, so nothing joins.
-	created, _, err := m.enrollment.verified(ctx, func(tx *ent.Client, pub events.Publisher) (*ent.User, *Joined, error) {
+	created, _, err := m.enrollment.verified(ctx, func(tx *ent.Client) (*ent.User, *Joined, error) {
 		// A Sign-up asks the switch in the transaction that creates the User (ADR 0237).
 		if err := m.requireOpenOrLink(ctx, tx, n); err != nil {
 			return nil, nil, err
@@ -340,7 +340,7 @@ func (m *Registration) SignUpVerified(ctx context.Context, n users.NewUser) (*en
 		if byLink != nil {
 			joined = &Joined{Workspace: byLink, ByLink: true}
 		}
-		return usr, joined, pub.Publish(ctx, signUpCompleted(usr))
+		return usr, joined, m.bus.PublishIn(ctx, tx, signUpCompleted(usr))
 	})
 	return created, err
 }

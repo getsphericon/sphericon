@@ -225,7 +225,7 @@ func (m *Module) Invite(ctx context.Context, s *ent.Scoped, actor events.Actor, 
 		return Invited{}, err
 	}
 	var out Invited
-	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, pub events.Publisher) error {
+	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
 		ts := l.Scope()
 		if err := m.requireInviterIn(ctx, ts, in.InvitedBy); err != nil {
 			return err
@@ -257,7 +257,7 @@ func (m *Module) Invite(ctx context.Context, s *ent.Scoped, actor events.Actor, 
 		}
 		issuance := issuance{module: m, actor: actor, role: in.Role, invitedBy: in.InvitedBy}
 		for _, email := range invitable {
-			issued, err := issuance.issue(ctx, ts, pub, email)
+			issued, err := issuance.issue(ctx, ts, email)
 			if err != nil {
 				return err
 			}
@@ -285,7 +285,7 @@ type ResendInput struct {
 // It asks of whoever resends what Invite asks.
 func (m *Module) Resend(ctx context.Context, s *ent.Scoped, actor events.Actor, in ResendInput) (Issued, error) {
 	var out Issued
-	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, pub events.Publisher) error {
+	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
 		ts := l.Scope()
 		if err := m.requireInviterIn(ctx, ts, in.InvitedBy); err != nil {
 			return err
@@ -298,7 +298,7 @@ func (m *Module) Resend(ctx context.Context, s *ent.Scoped, actor events.Actor, 
 			return err
 		}
 		issuance := issuance{module: m, actor: actor, role: inv.Role, invitedBy: in.InvitedBy}
-		out, err = issuance.issue(ctx, ts, pub, lo.FromPtr(inv.Email))
+		out, err = issuance.issue(ctx, ts, lo.FromPtr(inv.Email))
 		return err
 	})
 	if err != nil {
@@ -369,7 +369,7 @@ type issuance struct {
 
 // issue writes the Invitation of one address: the pending one renewed (a fresh link, the new
 // role), or a new one, with its Audit entry and the event that mails it.
-func (i issuance) issue(ctx context.Context, ts *ent.Scoped, pub events.Publisher, email emailaddress.Address) (Issued, error) {
+func (i issuance) issue(ctx context.Context, ts *ent.Scoped, email emailaddress.Address) (Issued, error) {
 	// The raw token travels in the invite link and is never stored.
 	token := credentials.GenerateTokenSecret()
 	// One pending Invitation per address: a second invite renews it (a fresh link, the new role).
@@ -394,7 +394,7 @@ func (i issuance) issue(ctx context.Context, ts *ent.Scoped, pub events.Publishe
 	if err := ts.InvitationIssue().Create().SetCreatedAt(i.module.now()).Exec(ctx); err != nil {
 		return Issued{}, err
 	}
-	if err := events.RecordAudit(ctx, pub, &events.AuditEntry{
+	if err := i.module.bus.RecordAuditIn(ctx, ts, &events.AuditEntry{
 		WorkspaceID: ts.WorkspaceID(),
 		Actor:       i.actor,
 		Action:      events.ActionInvitationCreate,
@@ -404,7 +404,7 @@ func (i issuance) issue(ctx context.Context, ts *ent.Scoped, pub events.Publishe
 	}); err != nil {
 		return Issued{}, err
 	}
-	if err := pub.Publish(ctx, &identityevents.InvitationCreated{
+	if err := i.module.bus.PublishIn(ctx, ts, &identityevents.InvitationCreated{
 		WorkspaceID: ts.WorkspaceID(), InvitationID: inv.ID, Email: email.String(), Token: token, InvitedBy: i.invitedBy,
 	}); err != nil {
 		return Issued{}, err

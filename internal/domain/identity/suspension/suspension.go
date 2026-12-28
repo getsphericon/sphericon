@@ -94,7 +94,7 @@ func (s *Suspender) SetAbuseExempt(ctx context.Context, workspaceID int64, in Se
 		action = events.ActionWorkspaceAbuseExempt
 	}
 	changed := false
-	err := s.bus.WithinTx(ctx, func(tx *ent.Client, pub events.Publisher) error {
+	err := s.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
 		n, err := s.workspaces.SetAbuseExemptIn(ctx, tx, workspaceID, exempt)
 		if err != nil || n == 0 {
 			return err
@@ -104,7 +104,7 @@ func (s *Suspender) SetAbuseExempt(ctx context.Context, workspaceID int64, in Se
 		if err != nil {
 			return err
 		}
-		return recordWorkspaceAudit(ctx, pub, ws, by, action,
+		return s.recordWorkspaceAudit(ctx, tx, ws, by, action,
 			map[string]any{workspace.FieldAbuseExempt: events.Change(!exempt, exempt)})
 	})
 	if err != nil {
@@ -134,7 +134,7 @@ func (s *Suspender) SetSendCap(ctx context.Context, workspaceID int64, in SetSen
 	}
 
 	changed := false
-	err := s.bus.WithinTx(ctx, func(tx *ent.Client, pub events.Publisher) error {
+	err := s.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
 		w, err := tx.Workspace.Query().Where(workspace.ID(workspaceID)).ForUpdate().Only(ctx)
 		if err != nil {
 			return err
@@ -147,7 +147,7 @@ func (s *Suspender) SetSendCap(ctx context.Context, workspaceID int64, in SetSen
 			return err
 		}
 		changed = true
-		return recordWorkspaceAudit(ctx, pub, w, by, events.ActionWorkspaceSendCapChange,
+		return s.recordWorkspaceAudit(ctx, tx, w, by, events.ActionWorkspaceSendCapChange,
 			map[string]any{workspace.FieldSendCap: diff})
 	})
 	if err != nil {
@@ -162,6 +162,6 @@ const diffSuspended = "suspended"
 
 // recordWorkspaceAudit publishes the Audit entry of a change to the sending standing of ws, the
 // Workspace as the change read it (its name is what the entry shows).
-func recordWorkspaceAudit(ctx context.Context, pub events.Publisher, ws *ent.Workspace, by Actor, action string, diff map[string]any) error {
-	return events.RecordAudit(ctx, pub, events.WorkspaceAudit(ws, by.auditActor(), action, diff))
+func (s *Suspender) recordWorkspaceAudit(ctx context.Context, tx *ent.Client, ws *ent.Workspace, by Actor, action string, diff map[string]any) error {
+	return s.bus.RecordAuditIn(ctx, tx, events.WorkspaceAudit(ws, by.auditActor(), action, diff))
 }

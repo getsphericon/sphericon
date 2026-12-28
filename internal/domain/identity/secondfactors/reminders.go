@@ -58,11 +58,11 @@ func (m *WorkspaceFactors) RemindDeadlines(ctx context.Context, u *ent.Unscoped)
 // remindOnce claims the Membership's reminder for the grace that ends at deadline and publishes
 // it, in one transaction.
 func (m *WorkspaceFactors) remindOnce(ctx context.Context, s *ent.Scoped, ms *ent.Membership, deadline time.Time) error {
-	return m.factors.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, pub events.Publisher) error {
+	return m.factors.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
 		claimed, err := m.members.ClaimSecondFactorReminder(ctx, ts, ms, deadline.Add(-GracePeriod))
 		if err != nil || !claimed {
 			return err
 		}
-		return pub.Publish(ctx, &identityevents.SecondFactorReminderDue{WorkspaceID: ms.WorkspaceID, MembershipID: ms.ID, Deadline: deadline})
+		return m.factors.bus.PublishIn(ctx, ts, &identityevents.SecondFactorReminderDue{WorkspaceID: ms.WorkspaceID, MembershipID: ms.ID, Deadline: deadline})
 	})
 }
