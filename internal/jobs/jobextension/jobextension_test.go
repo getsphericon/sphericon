@@ -59,11 +59,16 @@ func TestTheErasedWorkerIsTheTypedWorkerOverEncodedArgs(t *testing.T) {
 		Args:   jobextension.RawArgs{RawMessage: []byte(`{"name":"Ada"}`)},
 	}
 
-	require.NoError(t, registration.Erased.Work(t.Context(), job))
+	err := registration.Raw.Work(t.Context(), job)
+	timeout := registration.Raw.Timeout(job)
+	nextRetry := registration.Raw.NextRetry(job)
+	middleware := registration.Raw.Middleware(job.JobRow)
 
+	require.NoError(t, err)
 	assert.Equal(t, "greet", registration.Kind)
 	assert.Equal(t, []string{"Ada"}, worker.greeted)
-	assert.Equal(t, 3*time.Second, registration.Erased.Timeout(job))
-	assert.Equal(t, created.Add(3*time.Minute), registration.Erased.NextRetry(job))
-	assert.Equal(t, []rivertype.WorkerMiddleware{&greetMiddleware{}}, registration.Erased.Middleware(job.JobRow))
+	assert.Equal(t, 3*time.Second, timeout)
+	wantRetry := created.Add(3 * time.Minute)
+	assert.Equal(t, wantRetry, nextRetry)
+	assert.Equal(t, []rivertype.WorkerMiddleware{&greetMiddleware{}}, middleware)
 }

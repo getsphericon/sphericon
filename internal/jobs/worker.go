@@ -90,11 +90,11 @@ type Retention struct {
 // the Instance: a worker builds no module of its own. A test leaves nil what the workers it runs do
 // not reach.
 type Deps struct {
-	// Ent is the raw client of the job entry points (ADR 0017), which scope to a loaded row's
-	// Workspace, and of the instance-wide prunes.
+	// Ent is the raw client of the job entry points (ADR 0017), which scope to the Workspace their
+	// args name, and of the instance-wide prunes.
 	Ent *ent.Client
-	// Unscoped is the access across Workspaces the wiring builds once: the workers that load a row
-	// naming a Workspace and the instance-wide prunes take it (ADR 0242).
+	// Unscoped is the access across Workspaces the wiring builds once: the workers that scope to the
+	// Workspace their args name and the instance-wide prunes take it (ADR 0242).
 	Unscoped *ent.Unscoped
 	// Broadcasts records an unsubscribe on the Broadcast that sent the message, and
 	// BroadcastDelivery plans and sends a Broadcast, its sends scheduled as RecipientJobs.

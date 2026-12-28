@@ -115,7 +115,7 @@ runner keeps both ends: every insert refuses a job of a Workspace whose Workspac
 the composition root appends the Instance's ticks and the Edition's jobs (`app.EditionParts.Jobs`)
 and hands the whole list out as `app.JobRegistrations`. A job is added to that list and nowhere
 else: the worker client adds each worker with `river.AddWorker`, and the test harness works the
-same list through river's test executor, over the erased worker of each registration. A
+same list through river's test executor, over the raw worker of each registration. A
 `jobextension.Registration` (`internal/jobs/jobextension`) is made with `OfWorkspace`, whose args must name their Workspace (by
 embedding `jobkind.Workspace` or, for an event job, the envelope), which the compiler checks, with
 `OfInstance` for a job no Workspace owns, or with `Scheduled` for a periodic job and its schedule.

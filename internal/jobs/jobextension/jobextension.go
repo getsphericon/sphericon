@@ -21,10 +21,10 @@ type Registration struct {
 	Kind string
 	// Add adds the typed worker to river's workers.
 	Add func(*river.Workers)
-	// Erased is the same worker with its args left encoded, for rivertest.NewWorker, which needs a
+	// Raw is the same worker with its args left encoded, for rivertest.NewWorker, which needs a
 	// typed worker of each registration of a list. Plugins that the args declare for the work
 	// phase are not seen through it.
-	Erased river.Worker[RawArgs]
+	Raw river.Worker[RawArgs]
 	// Periodic is the job river queues on the schedule of a periodic job, nil for any other.
 	Periodic *river.PeriodicJob
 }
@@ -67,28 +67,28 @@ func Every(interval time.Duration) Schedule {
 func register[A river.JobArgs](worker river.Worker[A]) Registration {
 	var args A
 	return Registration{
-		Kind:   args.Kind(),
-		Add:    func(workers *river.Workers) { river.AddWorker(workers, worker) },
-		Erased: erasedWorker[A]{worker},
+		Kind: args.Kind(),
+		Add:  func(workers *river.Workers) { river.AddWorker(workers, worker) },
+		Raw:  rawWorker[A]{worker},
 	}
 }
 
-// RawArgs are the args of a job as river stored them, which a Registration's Erased worker decodes.
+// RawArgs are the args of a job as river stored them, which a Registration's Raw worker decodes.
 type RawArgs struct{ json.RawMessage }
 
 // Kind is empty: the args stand for those of any kind.
 func (RawArgs) Kind() string { return "" }
 
-// erasedWorker is worker over encoded args: it decodes them and passes on the worker's middleware,
+// rawWorker is worker over encoded args: it decodes them and passes on the worker's middleware,
 // timeout, next retry and work.
-type erasedWorker[A river.JobArgs] struct{ worker river.Worker[A] }
+type rawWorker[A river.JobArgs] struct{ worker river.Worker[A] }
 
-func (e erasedWorker[A]) Middleware(job *rivertype.JobRow) []rivertype.WorkerMiddleware {
+func (e rawWorker[A]) Middleware(job *rivertype.JobRow) []rivertype.WorkerMiddleware {
 	return e.worker.Middleware(job)
 }
 
 // NextRetry and Timeout of args that do not decode are river's defaults; Work reports the failure.
-func (e erasedWorker[A]) NextRetry(job *river.Job[RawArgs]) time.Time {
+func (e rawWorker[A]) NextRetry(job *river.Job[RawArgs]) time.Time {
 	typed, err := decode[A](job)
 	if err != nil {
 		return time.Time{}
@@ -96,7 +96,7 @@ func (e erasedWorker[A]) NextRetry(job *river.Job[RawArgs]) time.Time {
 	return e.worker.NextRetry(typed)
 }
 
-func (e erasedWorker[A]) Timeout(job *river.Job[RawArgs]) time.Duration {
+func (e rawWorker[A]) Timeout(job *river.Job[RawArgs]) time.Duration {
 	typed, err := decode[A](job)
 	if err != nil {
 		return 0
@@ -104,7 +104,7 @@ func (e erasedWorker[A]) Timeout(job *river.Job[RawArgs]) time.Duration {
 	return e.worker.Timeout(typed)
 }
 
-func (e erasedWorker[A]) Work(ctx context.Context, job *river.Job[RawArgs]) error {
+func (e rawWorker[A]) Work(ctx context.Context, job *river.Job[RawArgs]) error {
 	typed, err := decode[A](job)
 	if err != nil {
 		return err

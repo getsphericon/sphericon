@@ -144,7 +144,7 @@ func (env *TestEnv) workersFor(tb testing.TB) performers {
 		cfg := env.workerConfig(tb)
 		env.workers = performers{}
 		for _, r := range env.registrations(tb) {
-			env.workers[r.Kind] = rivertest.NewWorker(tb, riverdatabasesql.New(env.SQLDB), cfg, r.Erased).WorkJob
+			env.workers[r.Kind] = rivertest.NewWorker(tb, riverdatabasesql.New(env.SQLDB), cfg, r.Raw).WorkJob
 		}
 	}
 	return env.workers
