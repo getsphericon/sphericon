@@ -1,5 +1,34 @@
 # Changelog
 
+## [0.29.0](https://github.com/getsphericon/sphericon/compare/v0.28.0...v0.29.0) (2026-12-28)
+
+
+### ⚠ BREAKING CHANGES
+
+* **organizations:** the Workspace's account-link-tokens operation, the account_link:open Permission and accountLinkAvailable of a Workspace are gone, and the Account link's token names organization_id and the role in the Organization in place of workspace_id and the Role. Upgrade: if you set an Account link, change the page behind it to read organization_id and role. SPHERICON_INVITATIONS_PER_WORKSPACE_PER_DAY is renamed to SPHERICON_INVITATIONS_PER_ORGANIZATION_PER_DAY, and its limit is shared by all of an Organization's Workspaces. Upgrade: if you set the old variable, set the new one instead.
+
+### Features
+
+* **automations:** preview the Steps after a wait with a sample of its Event ([#4175](https://github.com/getsphericon/sphericon/issues/4175)) ([e0d6047](https://github.com/getsphericon/sphericon/commit/e0d6047b339c0f0c9772117faf7fcaf3b0ed8bfc))
+* **organizations:** put an Organization above Workspaces, with its people and its token ([#4146](https://github.com/getsphericon/sphericon/issues/4146)) ([0b3c4b9](https://github.com/getsphericon/sphericon/commit/0b3c4b9381aaa0d9b1a5ecb5b915f5546c4adfbd))
+* **sending:** tell a Workspace's Owners when a Connection stops sending ([#4151](https://github.com/getsphericon/sphericon/issues/4151)) ([b7d7200](https://github.com/getsphericon/sphericon/commit/b7d72009a36e860df1e872cced94b8cdd73c7145))
+* **sending:** tell the Owners when a provider does not answer an account for hours ([#4187](https://github.com/getsphericon/sphericon/issues/4187)) ([2b35694](https://github.com/getsphericon/sphericon/commit/2b356949795e426f9346ff32e8bbcd3fb9047f75))
+* **sources:** say in the Instance's language why an Event source message is refused or ignored ([#4154](https://github.com/getsphericon/sphericon/issues/4154)) ([708ddf1](https://github.com/getsphericon/sphericon/commit/708ddf1ee1a6ae567447fd22c5c9c355fed153b7))
+* **usage:** keep the number a peak metric stands at beside the peak ([#4190](https://github.com/getsphericon/sphericon/issues/4190)) ([203dbd1](https://github.com/getsphericon/sphericon/commit/203dbd11e6073b326e2927c5d634b115d6689330))
+
+
+### Bug Fixes
+
+* **api:** say which items of a batch that ran out of time to send again ([#4178](https://github.com/getsphericon/sphericon/issues/4178)) ([4286875](https://github.com/getsphericon/sphericon/commit/4286875017377326cecb9bc6c4280f3a25facea7))
+* **api:** show the Audit entries of Ad audiences ([#4181](https://github.com/getsphericon/sphericon/issues/4181)) ([0240836](https://github.com/getsphericon/sphericon/commit/0240836b89c09d5467f3c1deb560962276d58163))
+* **automations:** check every Step again at Publish and say where it is refused ([#4173](https://github.com/getsphericon/sphericon/issues/4173)) ([e8b42bf](https://github.com/getsphericon/sphericon/commit/e8b42bf01f7ff3b13933e9770b4569368fadaf90))
+* **automations:** end an Enrollment at its goal when the wait's own job handles the open or click first ([#4170](https://github.com/getsphericon/sphericon/issues/4170)) ([999be91](https://github.com/getsphericon/sphericon/commit/999be9197088b6744e39855e87a3ae720ce715e2))
+* **broadcasts:** count what is sent before a planned start when judging a limit ([#4174](https://github.com/getsphericon/sphericon/issues/4174)) ([a8612ec](https://github.com/getsphericon/sphericon/commit/a8612ec6ecca3141c9a4e4ac0462a1f63359e3e6))
+* **connections:** drop a failed quota read of replaced credentials ([#4169](https://github.com/getsphericon/sphericon/issues/4169)) ([caefabb](https://github.com/getsphericon/sphericon/commit/caefabb92d312e065c9248da9f094f257a7751d4))
+* **rules:** refuse a Condition at the test that names what the Workspace lacks ([#4185](https://github.com/getsphericon/sphericon/issues/4185)) ([9fe1885](https://github.com/getsphericon/sphericon/commit/9fe18852602e843704e5f97e89bf17e03b79bf11))
+* **segments:** count the members of the version asked for ([#4188](https://github.com/getsphericon/sphericon/issues/4188)) ([c3fb992](https://github.com/getsphericon/sphericon/commit/c3fb992de81d6056c0566ed9f359558c5df63279))
+* **sending:** put off a Telegram message that never reached the Bot API ([#4157](https://github.com/getsphericon/sphericon/issues/4157)) ([0ac7ab8](https://github.com/getsphericon/sphericon/commit/0ac7ab8e5f0149824f4ebf2265d6161103b714f9))
+
 ## [0.28.0](https://github.com/getsphericon/sphericon/compare/v0.27.0...v0.28.0) (2026-12-28)
 
 
