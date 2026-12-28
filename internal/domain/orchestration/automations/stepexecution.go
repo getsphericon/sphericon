@@ -399,9 +399,9 @@ func (m *StepExecution) Step(ctx context.Context, s *ent.Scoped, runID int64, st
 		// reads no position.
 		return call.send(ctx, s)
 
-	default:
-		return m.fail(ctx, s, runPosition{runID: run.ID, step: step}, fmt.Errorf("unknown step type %q", st.Kind()))
+	case nil:
 	}
+	return m.fail(ctx, s, runPosition{runID: run.ID, step: step}, fmt.Errorf("step %s does nothing", step))
 }
 
 // splitRound is the round the Enrollment's Contact draws in at a Split: the anniversary year of an

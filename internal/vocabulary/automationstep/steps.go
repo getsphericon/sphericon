@@ -105,12 +105,16 @@ func New(p Payload) Step { return Step{Payload: p} }
 
 // Payload is what a Step does, one type per kind: Email, Telegram, SMS, WhatsApp, Wait, WaitUntil,
 // ApplyTag, RemoveTag, HTTP, End, Branch, Split, WaitForEvent, Enroll, SetField, Notify and OptOut.
+// A type switch over it that misses a kind and has no default fails the lint (gochecksumtype); one
+// that is about a few kinds says so in its default.
+//
+//sumtype:decl
 type Payload interface {
 	Kind() Kind
-	// Stored is the payload as a version stores it: tag names, a Telegram step's image and
+	// stored is the payload as a version stores it: tag names, a Telegram step's image and
 	// unsubscribe button trimmed, an SMS step's link tracking stored only when it is off, an email
 	// step's editor version only with its document, and an HTTP step's ClearSecret dropped.
-	Stored() Payload
+	stored() Payload
 }
 
 // Sending is a send Step, Email, Telegram, SMS or WhatsApp: what they share.
@@ -119,6 +123,9 @@ type Sending interface {
 	// Integration is the Integration it sends through, nil for its Channel's default (ADR 0081).
 	Integration() *int64
 }
+
+// Stored is the Step as a version stores it, its payload in its stored form.
+func (s Step) Stored() Step { return Step{ID: s.ID, Payload: s.Payload.stored()} }
 
 // Kind is the Step's kind; "" for a Step with no payload.
 func (s Step) Kind() Kind {
@@ -429,52 +436,52 @@ func (p Telegram) Integration() *int64 { return p.IntegrationID }
 func (s SMS) Integration() *int64      { return s.IntegrationID }
 func (p WhatsApp) Integration() *int64 { return p.IntegrationID }
 
-func (p Email) Stored() Payload {
+func (p Email) stored() Payload {
 	if len(p.Doc) == 0 {
 		p.Doc = nil
 	}
 	return p
 }
 
-func (p Telegram) Stored() Payload {
+func (p Telegram) stored() Payload {
 	p.ImageURL, p.UnsubscribeButton = strings.TrimSpace(p.ImageURL), strings.TrimSpace(p.UnsubscribeButton)
 	return p
 }
 
-func (s SMS) Stored() Payload {
+func (s SMS) stored() Payload {
 	if s.TracksLinks() {
 		s.LinkTracking = nil // on is the default, stored as nothing
 	}
 	return s
 }
 
-func (p WhatsApp) Stored() Payload  { return p }
-func (p Wait) Stored() Payload      { return p }
-func (p ApplyTag) Stored() Payload  { return ApplyTag{Tag: strings.TrimSpace(p.Tag)} }
-func (p RemoveTag) Stored() Payload { return RemoveTag{Tag: strings.TrimSpace(p.Tag)} }
-func (p HTTP) Stored() Payload {
+func (p WhatsApp) stored() Payload  { return p }
+func (p Wait) stored() Payload      { return p }
+func (p ApplyTag) stored() Payload  { return ApplyTag{Tag: strings.TrimSpace(p.Tag)} }
+func (p RemoveTag) stored() Payload { return RemoveTag{Tag: strings.TrimSpace(p.Tag)} }
+func (p HTTP) stored() Payload {
 	p.ClearSecret = false
 	return p
 }
-func (p End) Stored() Payload    { return p }
-func (p Enroll) Stored() Payload { return p }
+func (p End) stored() Payload    { return p }
+func (p Enroll) stored() Payload { return p }
 
-// Stored is the SetField with the fields of its value that do not belong to its kind dropped.
-func (p SetField) Stored() Payload { return SetField(ruleaction.SetFieldMember(p).Stored()) }
+// stored is the SetField with the fields of its value that do not belong to its kind dropped.
+func (p SetField) stored() Payload { return SetField(ruleaction.SetFieldMember(p).Stored()) }
 
-// Stored is the Notify with its Members as given.
-func (p Notify) Stored() Payload {
+// stored is the Notify with its Members as given.
+func (p Notify) stored() Payload {
 	return Notify{MembershipIDs: slices.Clone(p.MembershipIDs), Text: p.Text}
 }
 
-// Stored is the OptOut as it is.
-func (p OptOut) Stored() Payload { return p }
+// stored is the OptOut as it is.
+func (p OptOut) stored() Payload { return p }
 
-// Stored is the Branch as it is: the walker stores the Steps of its paths (Rewrite).
-func (b Branch) Stored() Payload { return b }
+// stored is the Branch as it is: the walker stores the Steps of its paths (Rewrite).
+func (b Branch) stored() Payload { return b }
 
-// Stored is the Split as it is: the walker stores the Steps of its paths (Rewrite).
-func (s Split) Stored() Payload { return s }
+// stored is the Split as it is: the walker stores the Steps of its paths (Rewrite).
+func (s Split) stored() Payload { return s }
 
 func (Email) Kind() Kind     { return KindEmail }
 func (Telegram) Kind() Kind  { return KindTelegram }

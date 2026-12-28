@@ -162,7 +162,7 @@ func checkStep(st *automationstep.Step, b Bounds, owned Owned) error {
 		if err := owned.WaitForEvent(st, s); err != nil {
 			return err
 		}
-	default:
+	case nil:
 		return wrong(st, "", i18n.Msg(i18n.ReasonsStepUnknownKind, nil))
 	}
 	return nil
@@ -347,6 +347,7 @@ func Messages(steps automationstep.Path, tests func(conditiontree.Branch) []auto
 			if why := refusal.problem(before()[m.Step], m.Step, m.Engagement); why != nil {
 				return wrong(st, "", why)
 			}
+		default: // no other Step reads the message of one before it
 		}
 	}
 	return nil
@@ -469,6 +470,7 @@ func AwaitedTests(steps automationstep.Path, awaited func(conditiontree.Group) [
 				at := validation.Nested(fieldname.Awaits, fieldname.Condition)
 				return wrong(st, validation.Nested(at, field), i18n.Msg(i18n.ReasonsCondition, map[string]any{i18n.ArgWhy: why}))
 			}
+		default: // no other Step is checked for what it reads of an awaited Event or a response
 		}
 	}
 	return nil

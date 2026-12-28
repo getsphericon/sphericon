@@ -80,6 +80,7 @@ func Timeline(run *ent.AutomationRun) []TimelineStep {
 					t.EntryVerdict = new(EntrySkipped)
 				}
 			}
+		default: // the record says all there is to show of any other Step
 		}
 		if record.Effect != nil {
 			t.FieldValue = record.Effect.FieldValue

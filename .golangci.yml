@@ -151,6 +151,9 @@ linters:
         - ^reflect\.Kind$
         - ^golang\.org/x/net/html\.TokenType$
         - ^go\.yaml\.in/yaml/v4/internal/libyaml\.Kind$
+    gochecksumtype:
+      # A case of a shared interface (automationstep.Sending) names each member that implements it.
+      include-shared-interfaces: true
     sloglint:
       # Where a context is in scope, a line is logged with it (slog.*Context), so the logger
       # tags the line with the request id and the correlation id it carries.

@@ -72,6 +72,7 @@ func (m *DefinitionChecks) checkEffects(ctx context.Context, s *ent.Scoped, step
 			if err != nil {
 				return err
 			}
+		default: // the other kinds are checked elsewhere (stepcheck, checkEnrollTargets)
 		}
 	}
 	return nil
