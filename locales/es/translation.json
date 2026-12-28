@@ -3476,7 +3476,8 @@
       "empty": "No hay agentes conectados",
       "error": "No se pudo desconectar el agente",
       "loadError": "No se pudieron cargar los agentes",
-      "title": "Agentes conectados"
+      "title": "Agentes conectados",
+      "titleOf": "Agentes que conectaste a {{name}}"
     },
     "billing": "Facturación",
     "billingErrorTitle": "No se pudo abrir la página de facturación",

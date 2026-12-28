@@ -3396,7 +3396,8 @@
       "empty": "No agents are connected",
       "error": "The agent could not be disconnected",
       "loadError": "The agents could not be loaded",
-      "title": "Connected agents"
+      "title": "Connected agents",
+      "titleOf": "Agents you connected to {{name}}"
     },
     "billing": "Billing",
     "billingErrorTitle": "Could not open the billing page",

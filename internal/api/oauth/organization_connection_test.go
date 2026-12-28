@@ -3,12 +3,16 @@ package oauth_test
 import (
 	"net/http"
 	"testing"
+	"time"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/invitation"
+	"github.com/getsphericon/sphericon/ent/membership"
+	"github.com/getsphericon/sphericon/ent/workspace"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -166,6 +170,49 @@ func TestRevokingAllOfAUsersCredentialsEndsTheirOrganizationConnection(t *testin
 
 	// test writes: the revocation is the transition under test
 	err := env.SiteActor(t, fixtures.HarborOrgOwnerNadiaEmail).SiteUserCredentialsDelete(t.Context())
+
+	require.NoError(t, err)
+	status := mcpStatus(t, env, tok.AccessToken)
+	assert.Equal(t, http.StatusUnauthorized, status)
+}
+
+// What the agent does is done as its User: a new Workspace has them as its Owner, and its
+// Invitations outlive the hour of its access token.
+func TestAnOrganizationConnectionActsAsItsUser(t *testing.T) {
+	clock := testhelper.NewClock(time.Date(2027, 3, 1, 12, 0, 0, 0, time.UTC))
+	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
+	s := env.MCPClient(t, connectNadia(t, env).AccessToken)
+
+	created, err := s.CallTool(t.Context(), &mcp.CallToolParams{Name: "organization_workspaces_create", Arguments: map[string]any{"name": "Harbor Bikes"}})
+	require.NoError(t, err)
+	require.False(t, created.IsError, "%v", created.Content)
+	invited, err := s.CallTool(t.Context(), &mcp.CallToolParams{Name: "organization_people_invite", Arguments: map[string]any{
+		"emails":     []any{"ada@example.com"},
+		"workspaces": []any{map[string]any{"workspaceId": testhelper.ID(fixtures.HarborBakeryID), "role": "member"}},
+	}})
+	require.NoError(t, err)
+	require.False(t, invited.IsError, "%v", invited.Content)
+
+	ws, err := env.Unscoped.Workspace.Query().Where(workspace.Name("Harbor Bikes")).Only(t.Context())
+	require.NoError(t, err)
+	owner, err := env.Unscoped.Membership.Query().Where(membership.WorkspaceID(ws.ID)).Only(t.Context())
+	require.NoError(t, err)
+	assert.Equal(t, int64(fixtures.HarborOrgOwnerNadiaID), owner.UserID)
+	sent, err := env.Unscoped.Invitation.Query().Where(invitation.Email("ada@example.com")).Only(t.Context())
+	require.NoError(t, err)
+	assert.Greater(t, sent.ExpiresAt, clock.Now().Add(24*time.Hour))
+}
+
+func TestAnOrganizationConnectionEndsWhenItsUserDeletesThemself(t *testing.T) {
+	env := testhelper.Setup(t)
+	tok := connectNadia(t, env)
+	// test writes: a second Owner, without whom the last one cannot delete themself
+	err := env.SiteActor(t, fixtures.HarborOrgOwnerNadiaEmail).SiteOrganizationOwnersAppoint(t.Context(),
+		siteapi.SiteOrganizationOwnersAppointParams{OrganizationID: harborID, UserID: testhelper.EID[siteapi.EntityID](fixtures.HarborWorkspaceOwnerWesID)})
+	require.NoError(t, err)
+
+	// test writes: the User deletion is the transition under test
+	_, err = env.SiteActorProven(t, fixtures.HarborOrgOwnerNadiaEmail).SiteUserDeleteMe(t.Context())
 
 	require.NoError(t, err)
 	status := mcpStatus(t, env, tok.AccessToken)

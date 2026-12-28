@@ -40,7 +40,7 @@ func harborWorkspaces(t *testing.T, env *testhelper.TestEnv, name string) int {
 	return n
 }
 
-func invitation(email string) map[string]any {
+func invitationArguments(email string) map[string]any {
 	return map[string]any{
 		"emails": []any{email},
 		"workspaces": []any{
@@ -134,7 +134,7 @@ func TestAnInvitationsQuestionNamesWhoGetsAccessToWhat(t *testing.T) {
 	approver := &person{action: "accept"}
 	s := env.MCPClientAsking(t, harborBearer(t, env), approver.answer)
 
-	reply := call(t, s, "organization_people_invite", invitation("ada@example.com"))
+	reply := call(t, s, "organization_people_invite", invitationArguments("ada@example.com"))
 
 	require.False(t, reply.IsError, reply.Text)
 	acts := approver.acts()

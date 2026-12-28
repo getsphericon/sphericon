@@ -23,6 +23,7 @@ import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
 import { Route as aiAgentsRoute } from '../../../routes/workspaces/$workspaceId/settings/ai-agents.tsx'
 import { docsLink } from '../../../utils/docs.ts'
 import { can } from '../../../utils/permissions.ts'
+import { OwnAgentConnections } from '../../organization/AgentConnections.tsx'
 import { RevokeAllCredentials } from '../RevokeAllCredentials.tsx'
 import { SettingsFrame } from './SettingsFrame.tsx'
 
@@ -166,6 +167,7 @@ export function AiAgentsPage() {
         <Stack>
           <McpSection workspace={workspace} />
           <AgentConnectionsSection workspace={workspace} />
+          <OwnAgentConnections />
         </Stack>
       )}
     </SettingsFrame>
