@@ -184,6 +184,126 @@ func (_u *ConnectionProviderStateUpdate) ClearSettingsStoppedAt() *ConnectionPro
 	return _u
 }
 
+// SetSilentSince sets the "silent_since" field.
+func (_u *ConnectionProviderStateUpdate) SetSilentSince(v time.Time) *ConnectionProviderStateUpdate {
+	_u.mutation.SetSilentSince(v)
+	return _u
+}
+
+// SetNillableSilentSince sets the "silent_since" field if the given value is not nil.
+func (_u *ConnectionProviderStateUpdate) SetNillableSilentSince(v *time.Time) *ConnectionProviderStateUpdate {
+	if v != nil {
+		_u.SetSilentSince(*v)
+	}
+	return _u
+}
+
+// ClearSilentSince clears the value of the "silent_since" field.
+func (_u *ConnectionProviderStateUpdate) ClearSilentSince() *ConnectionProviderStateUpdate {
+	_u.mutation.ClearSilentSince()
+	return _u
+}
+
+// SetSilentHeardAt sets the "silent_heard_at" field.
+func (_u *ConnectionProviderStateUpdate) SetSilentHeardAt(v time.Time) *ConnectionProviderStateUpdate {
+	_u.mutation.SetSilentHeardAt(v)
+	return _u
+}
+
+// SetNillableSilentHeardAt sets the "silent_heard_at" field if the given value is not nil.
+func (_u *ConnectionProviderStateUpdate) SetNillableSilentHeardAt(v *time.Time) *ConnectionProviderStateUpdate {
+	if v != nil {
+		_u.SetSilentHeardAt(*v)
+	}
+	return _u
+}
+
+// ClearSilentHeardAt clears the value of the "silent_heard_at" field.
+func (_u *ConnectionProviderStateUpdate) ClearSilentHeardAt() *ConnectionProviderStateUpdate {
+	_u.mutation.ClearSilentHeardAt()
+	return _u
+}
+
+// SetSilentWaitingUntil sets the "silent_waiting_until" field.
+func (_u *ConnectionProviderStateUpdate) SetSilentWaitingUntil(v time.Time) *ConnectionProviderStateUpdate {
+	_u.mutation.SetSilentWaitingUntil(v)
+	return _u
+}
+
+// SetNillableSilentWaitingUntil sets the "silent_waiting_until" field if the given value is not nil.
+func (_u *ConnectionProviderStateUpdate) SetNillableSilentWaitingUntil(v *time.Time) *ConnectionProviderStateUpdate {
+	if v != nil {
+		_u.SetSilentWaitingUntil(*v)
+	}
+	return _u
+}
+
+// ClearSilentWaitingUntil clears the value of the "silent_waiting_until" field.
+func (_u *ConnectionProviderStateUpdate) ClearSilentWaitingUntil() *ConnectionProviderStateUpdate {
+	_u.mutation.ClearSilentWaitingUntil()
+	return _u
+}
+
+// SetSilenceReportedAt sets the "silence_reported_at" field.
+func (_u *ConnectionProviderStateUpdate) SetSilenceReportedAt(v time.Time) *ConnectionProviderStateUpdate {
+	_u.mutation.SetSilenceReportedAt(v)
+	return _u
+}
+
+// SetNillableSilenceReportedAt sets the "silence_reported_at" field if the given value is not nil.
+func (_u *ConnectionProviderStateUpdate) SetNillableSilenceReportedAt(v *time.Time) *ConnectionProviderStateUpdate {
+	if v != nil {
+		_u.SetSilenceReportedAt(*v)
+	}
+	return _u
+}
+
+// ClearSilenceReportedAt clears the value of the "silence_reported_at" field.
+func (_u *ConnectionProviderStateUpdate) ClearSilenceReportedAt() *ConnectionProviderStateUpdate {
+	_u.mutation.ClearSilenceReportedAt()
+	return _u
+}
+
+// SetSilenceToldAt sets the "silence_told_at" field.
+func (_u *ConnectionProviderStateUpdate) SetSilenceToldAt(v time.Time) *ConnectionProviderStateUpdate {
+	_u.mutation.SetSilenceToldAt(v)
+	return _u
+}
+
+// SetNillableSilenceToldAt sets the "silence_told_at" field if the given value is not nil.
+func (_u *ConnectionProviderStateUpdate) SetNillableSilenceToldAt(v *time.Time) *ConnectionProviderStateUpdate {
+	if v != nil {
+		_u.SetSilenceToldAt(*v)
+	}
+	return _u
+}
+
+// ClearSilenceToldAt clears the value of the "silence_told_at" field.
+func (_u *ConnectionProviderStateUpdate) ClearSilenceToldAt() *ConnectionProviderStateUpdate {
+	_u.mutation.ClearSilenceToldAt()
+	return _u
+}
+
+// SetStopToldAt sets the "stop_told_at" field.
+func (_u *ConnectionProviderStateUpdate) SetStopToldAt(v time.Time) *ConnectionProviderStateUpdate {
+	_u.mutation.SetStopToldAt(v)
+	return _u
+}
+
+// SetNillableStopToldAt sets the "stop_told_at" field if the given value is not nil.
+func (_u *ConnectionProviderStateUpdate) SetNillableStopToldAt(v *time.Time) *ConnectionProviderStateUpdate {
+	if v != nil {
+		_u.SetStopToldAt(*v)
+	}
+	return _u
+}
+
+// ClearStopToldAt clears the value of the "stop_told_at" field.
+func (_u *ConnectionProviderStateUpdate) ClearStopToldAt() *ConnectionProviderStateUpdate {
+	_u.mutation.ClearStopToldAt()
+	return _u
+}
+
 // SetAccountCallback sets the "account_callback" field.
 func (_u *ConnectionProviderStateUpdate) SetAccountCallback(v providers.AccountCallback) *ConnectionProviderStateUpdate {
 	_u.mutation.SetAccountCallback(v)
@@ -377,6 +497,42 @@ func (_u *ConnectionProviderStateUpdate) sqlSave(ctx context.Context) (_node int
 	if _u.mutation.SettingsStoppedAtCleared() {
 		_spec.ClearField(connectionproviderstate.FieldSettingsStoppedAt, field.TypeTime)
 	}
+	if value, ok := _u.mutation.SilentSince(); ok {
+		_spec.SetField(connectionproviderstate.FieldSilentSince, field.TypeTime, value)
+	}
+	if _u.mutation.SilentSinceCleared() {
+		_spec.ClearField(connectionproviderstate.FieldSilentSince, field.TypeTime)
+	}
+	if value, ok := _u.mutation.SilentHeardAt(); ok {
+		_spec.SetField(connectionproviderstate.FieldSilentHeardAt, field.TypeTime, value)
+	}
+	if _u.mutation.SilentHeardAtCleared() {
+		_spec.ClearField(connectionproviderstate.FieldSilentHeardAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.SilentWaitingUntil(); ok {
+		_spec.SetField(connectionproviderstate.FieldSilentWaitingUntil, field.TypeTime, value)
+	}
+	if _u.mutation.SilentWaitingUntilCleared() {
+		_spec.ClearField(connectionproviderstate.FieldSilentWaitingUntil, field.TypeTime)
+	}
+	if value, ok := _u.mutation.SilenceReportedAt(); ok {
+		_spec.SetField(connectionproviderstate.FieldSilenceReportedAt, field.TypeTime, value)
+	}
+	if _u.mutation.SilenceReportedAtCleared() {
+		_spec.ClearField(connectionproviderstate.FieldSilenceReportedAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.SilenceToldAt(); ok {
+		_spec.SetField(connectionproviderstate.FieldSilenceToldAt, field.TypeTime, value)
+	}
+	if _u.mutation.SilenceToldAtCleared() {
+		_spec.ClearField(connectionproviderstate.FieldSilenceToldAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.StopToldAt(); ok {
+		_spec.SetField(connectionproviderstate.FieldStopToldAt, field.TypeTime, value)
+	}
+	if _u.mutation.StopToldAtCleared() {
+		_spec.ClearField(connectionproviderstate.FieldStopToldAt, field.TypeTime)
+	}
 	if value, ok := _u.mutation.AccountCallback(); ok {
 		_spec.SetField(connectionproviderstate.FieldAccountCallback, field.TypeEnum, value)
 	}
@@ -568,6 +724,126 @@ func (_u *ConnectionProviderStateUpdateOne) SetNillableSettingsStoppedAt(v *time
 // ClearSettingsStoppedAt clears the value of the "settings_stopped_at" field.
 func (_u *ConnectionProviderStateUpdateOne) ClearSettingsStoppedAt() *ConnectionProviderStateUpdateOne {
 	_u.mutation.ClearSettingsStoppedAt()
+	return _u
+}
+
+// SetSilentSince sets the "silent_since" field.
+func (_u *ConnectionProviderStateUpdateOne) SetSilentSince(v time.Time) *ConnectionProviderStateUpdateOne {
+	_u.mutation.SetSilentSince(v)
+	return _u
+}
+
+// SetNillableSilentSince sets the "silent_since" field if the given value is not nil.
+func (_u *ConnectionProviderStateUpdateOne) SetNillableSilentSince(v *time.Time) *ConnectionProviderStateUpdateOne {
+	if v != nil {
+		_u.SetSilentSince(*v)
+	}
+	return _u
+}
+
+// ClearSilentSince clears the value of the "silent_since" field.
+func (_u *ConnectionProviderStateUpdateOne) ClearSilentSince() *ConnectionProviderStateUpdateOne {
+	_u.mutation.ClearSilentSince()
+	return _u
+}
+
+// SetSilentHeardAt sets the "silent_heard_at" field.
+func (_u *ConnectionProviderStateUpdateOne) SetSilentHeardAt(v time.Time) *ConnectionProviderStateUpdateOne {
+	_u.mutation.SetSilentHeardAt(v)
+	return _u
+}
+
+// SetNillableSilentHeardAt sets the "silent_heard_at" field if the given value is not nil.
+func (_u *ConnectionProviderStateUpdateOne) SetNillableSilentHeardAt(v *time.Time) *ConnectionProviderStateUpdateOne {
+	if v != nil {
+		_u.SetSilentHeardAt(*v)
+	}
+	return _u
+}
+
+// ClearSilentHeardAt clears the value of the "silent_heard_at" field.
+func (_u *ConnectionProviderStateUpdateOne) ClearSilentHeardAt() *ConnectionProviderStateUpdateOne {
+	_u.mutation.ClearSilentHeardAt()
+	return _u
+}
+
+// SetSilentWaitingUntil sets the "silent_waiting_until" field.
+func (_u *ConnectionProviderStateUpdateOne) SetSilentWaitingUntil(v time.Time) *ConnectionProviderStateUpdateOne {
+	_u.mutation.SetSilentWaitingUntil(v)
+	return _u
+}
+
+// SetNillableSilentWaitingUntil sets the "silent_waiting_until" field if the given value is not nil.
+func (_u *ConnectionProviderStateUpdateOne) SetNillableSilentWaitingUntil(v *time.Time) *ConnectionProviderStateUpdateOne {
+	if v != nil {
+		_u.SetSilentWaitingUntil(*v)
+	}
+	return _u
+}
+
+// ClearSilentWaitingUntil clears the value of the "silent_waiting_until" field.
+func (_u *ConnectionProviderStateUpdateOne) ClearSilentWaitingUntil() *ConnectionProviderStateUpdateOne {
+	_u.mutation.ClearSilentWaitingUntil()
+	return _u
+}
+
+// SetSilenceReportedAt sets the "silence_reported_at" field.
+func (_u *ConnectionProviderStateUpdateOne) SetSilenceReportedAt(v time.Time) *ConnectionProviderStateUpdateOne {
+	_u.mutation.SetSilenceReportedAt(v)
+	return _u
+}
+
+// SetNillableSilenceReportedAt sets the "silence_reported_at" field if the given value is not nil.
+func (_u *ConnectionProviderStateUpdateOne) SetNillableSilenceReportedAt(v *time.Time) *ConnectionProviderStateUpdateOne {
+	if v != nil {
+		_u.SetSilenceReportedAt(*v)
+	}
+	return _u
+}
+
+// ClearSilenceReportedAt clears the value of the "silence_reported_at" field.
+func (_u *ConnectionProviderStateUpdateOne) ClearSilenceReportedAt() *ConnectionProviderStateUpdateOne {
+	_u.mutation.ClearSilenceReportedAt()
+	return _u
+}
+
+// SetSilenceToldAt sets the "silence_told_at" field.
+func (_u *ConnectionProviderStateUpdateOne) SetSilenceToldAt(v time.Time) *ConnectionProviderStateUpdateOne {
+	_u.mutation.SetSilenceToldAt(v)
+	return _u
+}
+
+// SetNillableSilenceToldAt sets the "silence_told_at" field if the given value is not nil.
+func (_u *ConnectionProviderStateUpdateOne) SetNillableSilenceToldAt(v *time.Time) *ConnectionProviderStateUpdateOne {
+	if v != nil {
+		_u.SetSilenceToldAt(*v)
+	}
+	return _u
+}
+
+// ClearSilenceToldAt clears the value of the "silence_told_at" field.
+func (_u *ConnectionProviderStateUpdateOne) ClearSilenceToldAt() *ConnectionProviderStateUpdateOne {
+	_u.mutation.ClearSilenceToldAt()
+	return _u
+}
+
+// SetStopToldAt sets the "stop_told_at" field.
+func (_u *ConnectionProviderStateUpdateOne) SetStopToldAt(v time.Time) *ConnectionProviderStateUpdateOne {
+	_u.mutation.SetStopToldAt(v)
+	return _u
+}
+
+// SetNillableStopToldAt sets the "stop_told_at" field if the given value is not nil.
+func (_u *ConnectionProviderStateUpdateOne) SetNillableStopToldAt(v *time.Time) *ConnectionProviderStateUpdateOne {
+	if v != nil {
+		_u.SetStopToldAt(*v)
+	}
+	return _u
+}
+
+// ClearStopToldAt clears the value of the "stop_told_at" field.
+func (_u *ConnectionProviderStateUpdateOne) ClearStopToldAt() *ConnectionProviderStateUpdateOne {
+	_u.mutation.ClearStopToldAt()
 	return _u
 }
 
@@ -793,6 +1069,42 @@ func (_u *ConnectionProviderStateUpdateOne) sqlSave(ctx context.Context) (_node 
 	}
 	if _u.mutation.SettingsStoppedAtCleared() {
 		_spec.ClearField(connectionproviderstate.FieldSettingsStoppedAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.SilentSince(); ok {
+		_spec.SetField(connectionproviderstate.FieldSilentSince, field.TypeTime, value)
+	}
+	if _u.mutation.SilentSinceCleared() {
+		_spec.ClearField(connectionproviderstate.FieldSilentSince, field.TypeTime)
+	}
+	if value, ok := _u.mutation.SilentHeardAt(); ok {
+		_spec.SetField(connectionproviderstate.FieldSilentHeardAt, field.TypeTime, value)
+	}
+	if _u.mutation.SilentHeardAtCleared() {
+		_spec.ClearField(connectionproviderstate.FieldSilentHeardAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.SilentWaitingUntil(); ok {
+		_spec.SetField(connectionproviderstate.FieldSilentWaitingUntil, field.TypeTime, value)
+	}
+	if _u.mutation.SilentWaitingUntilCleared() {
+		_spec.ClearField(connectionproviderstate.FieldSilentWaitingUntil, field.TypeTime)
+	}
+	if value, ok := _u.mutation.SilenceReportedAt(); ok {
+		_spec.SetField(connectionproviderstate.FieldSilenceReportedAt, field.TypeTime, value)
+	}
+	if _u.mutation.SilenceReportedAtCleared() {
+		_spec.ClearField(connectionproviderstate.FieldSilenceReportedAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.SilenceToldAt(); ok {
+		_spec.SetField(connectionproviderstate.FieldSilenceToldAt, field.TypeTime, value)
+	}
+	if _u.mutation.SilenceToldAtCleared() {
+		_spec.ClearField(connectionproviderstate.FieldSilenceToldAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.StopToldAt(); ok {
+		_spec.SetField(connectionproviderstate.FieldStopToldAt, field.TypeTime, value)
+	}
+	if _u.mutation.StopToldAtCleared() {
+		_spec.ClearField(connectionproviderstate.FieldStopToldAt, field.TypeTime)
 	}
 	if value, ok := _u.mutation.AccountCallback(); ok {
 		_spec.SetField(connectionproviderstate.FieldAccountCallback, field.TypeEnum, value)

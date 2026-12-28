@@ -28,6 +28,12 @@ type Mutation struct {
 	provider_refused_at        *time.Time
 	settings_fault             *providers.SettingsFault
 	settings_stopped_at        *time.Time
+	silent_since               *time.Time
+	silent_heard_at            *time.Time
+	silent_waiting_until       *time.Time
+	silence_reported_at        *time.Time
+	silence_told_at            *time.Time
+	stop_told_at               *time.Time
 	account_callback           *providers.AccountCallback
 	provider_quota_checked_at  *time.Time
 	provider_quota_failed_at   *time.Time
@@ -382,6 +388,198 @@ func (m *Mutation) ResetSettingsStoppedAt() {
 	delete(m.clearedFields, FieldSettingsStoppedAt)
 }
 
+// SetSilentSince sets the "silent_since" field.
+func (m *Mutation) SetSilentSince(t time.Time) {
+	m.silent_since = &t
+}
+
+// SilentSince returns the value of the "silent_since" field in the mutation.
+func (m *Mutation) SilentSince() (r time.Time, exists bool) {
+	v := m.silent_since
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearSilentSince clears the value of the "silent_since" field.
+func (m *Mutation) ClearSilentSince() {
+	m.silent_since = nil
+	m.clearedFields[FieldSilentSince] = struct{}{}
+}
+
+// SilentSinceCleared returns if the "silent_since" field was cleared in this mutation.
+func (m *Mutation) SilentSinceCleared() bool {
+	_, ok := m.clearedFields[FieldSilentSince]
+	return ok
+}
+
+// ResetSilentSince resets all changes to the "silent_since" field.
+func (m *Mutation) ResetSilentSince() {
+	m.silent_since = nil
+	delete(m.clearedFields, FieldSilentSince)
+}
+
+// SetSilentHeardAt sets the "silent_heard_at" field.
+func (m *Mutation) SetSilentHeardAt(t time.Time) {
+	m.silent_heard_at = &t
+}
+
+// SilentHeardAt returns the value of the "silent_heard_at" field in the mutation.
+func (m *Mutation) SilentHeardAt() (r time.Time, exists bool) {
+	v := m.silent_heard_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearSilentHeardAt clears the value of the "silent_heard_at" field.
+func (m *Mutation) ClearSilentHeardAt() {
+	m.silent_heard_at = nil
+	m.clearedFields[FieldSilentHeardAt] = struct{}{}
+}
+
+// SilentHeardAtCleared returns if the "silent_heard_at" field was cleared in this mutation.
+func (m *Mutation) SilentHeardAtCleared() bool {
+	_, ok := m.clearedFields[FieldSilentHeardAt]
+	return ok
+}
+
+// ResetSilentHeardAt resets all changes to the "silent_heard_at" field.
+func (m *Mutation) ResetSilentHeardAt() {
+	m.silent_heard_at = nil
+	delete(m.clearedFields, FieldSilentHeardAt)
+}
+
+// SetSilentWaitingUntil sets the "silent_waiting_until" field.
+func (m *Mutation) SetSilentWaitingUntil(t time.Time) {
+	m.silent_waiting_until = &t
+}
+
+// SilentWaitingUntil returns the value of the "silent_waiting_until" field in the mutation.
+func (m *Mutation) SilentWaitingUntil() (r time.Time, exists bool) {
+	v := m.silent_waiting_until
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearSilentWaitingUntil clears the value of the "silent_waiting_until" field.
+func (m *Mutation) ClearSilentWaitingUntil() {
+	m.silent_waiting_until = nil
+	m.clearedFields[FieldSilentWaitingUntil] = struct{}{}
+}
+
+// SilentWaitingUntilCleared returns if the "silent_waiting_until" field was cleared in this mutation.
+func (m *Mutation) SilentWaitingUntilCleared() bool {
+	_, ok := m.clearedFields[FieldSilentWaitingUntil]
+	return ok
+}
+
+// ResetSilentWaitingUntil resets all changes to the "silent_waiting_until" field.
+func (m *Mutation) ResetSilentWaitingUntil() {
+	m.silent_waiting_until = nil
+	delete(m.clearedFields, FieldSilentWaitingUntil)
+}
+
+// SetSilenceReportedAt sets the "silence_reported_at" field.
+func (m *Mutation) SetSilenceReportedAt(t time.Time) {
+	m.silence_reported_at = &t
+}
+
+// SilenceReportedAt returns the value of the "silence_reported_at" field in the mutation.
+func (m *Mutation) SilenceReportedAt() (r time.Time, exists bool) {
+	v := m.silence_reported_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearSilenceReportedAt clears the value of the "silence_reported_at" field.
+func (m *Mutation) ClearSilenceReportedAt() {
+	m.silence_reported_at = nil
+	m.clearedFields[FieldSilenceReportedAt] = struct{}{}
+}
+
+// SilenceReportedAtCleared returns if the "silence_reported_at" field was cleared in this mutation.
+func (m *Mutation) SilenceReportedAtCleared() bool {
+	_, ok := m.clearedFields[FieldSilenceReportedAt]
+	return ok
+}
+
+// ResetSilenceReportedAt resets all changes to the "silence_reported_at" field.
+func (m *Mutation) ResetSilenceReportedAt() {
+	m.silence_reported_at = nil
+	delete(m.clearedFields, FieldSilenceReportedAt)
+}
+
+// SetSilenceToldAt sets the "silence_told_at" field.
+func (m *Mutation) SetSilenceToldAt(t time.Time) {
+	m.silence_told_at = &t
+}
+
+// SilenceToldAt returns the value of the "silence_told_at" field in the mutation.
+func (m *Mutation) SilenceToldAt() (r time.Time, exists bool) {
+	v := m.silence_told_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearSilenceToldAt clears the value of the "silence_told_at" field.
+func (m *Mutation) ClearSilenceToldAt() {
+	m.silence_told_at = nil
+	m.clearedFields[FieldSilenceToldAt] = struct{}{}
+}
+
+// SilenceToldAtCleared returns if the "silence_told_at" field was cleared in this mutation.
+func (m *Mutation) SilenceToldAtCleared() bool {
+	_, ok := m.clearedFields[FieldSilenceToldAt]
+	return ok
+}
+
+// ResetSilenceToldAt resets all changes to the "silence_told_at" field.
+func (m *Mutation) ResetSilenceToldAt() {
+	m.silence_told_at = nil
+	delete(m.clearedFields, FieldSilenceToldAt)
+}
+
+// SetStopToldAt sets the "stop_told_at" field.
+func (m *Mutation) SetStopToldAt(t time.Time) {
+	m.stop_told_at = &t
+}
+
+// StopToldAt returns the value of the "stop_told_at" field in the mutation.
+func (m *Mutation) StopToldAt() (r time.Time, exists bool) {
+	v := m.stop_told_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearStopToldAt clears the value of the "stop_told_at" field.
+func (m *Mutation) ClearStopToldAt() {
+	m.stop_told_at = nil
+	m.clearedFields[FieldStopToldAt] = struct{}{}
+}
+
+// StopToldAtCleared returns if the "stop_told_at" field was cleared in this mutation.
+func (m *Mutation) StopToldAtCleared() bool {
+	_, ok := m.clearedFields[FieldStopToldAt]
+	return ok
+}
+
+// ResetStopToldAt resets all changes to the "stop_told_at" field.
+func (m *Mutation) ResetStopToldAt() {
+	m.stop_told_at = nil
+	delete(m.clearedFields, FieldStopToldAt)
+}
+
 // SetAccountCallback sets the "account_callback" field.
 func (m *Mutation) SetAccountCallback(pc providers.AccountCallback) {
 	m.account_callback = &pc
@@ -566,7 +764,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 14)
+	fields := make([]string, 0, 20)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -599,6 +797,24 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.settings_stopped_at != nil {
 		fields = append(fields, FieldSettingsStoppedAt)
+	}
+	if m.silent_since != nil {
+		fields = append(fields, FieldSilentSince)
+	}
+	if m.silent_heard_at != nil {
+		fields = append(fields, FieldSilentHeardAt)
+	}
+	if m.silent_waiting_until != nil {
+		fields = append(fields, FieldSilentWaitingUntil)
+	}
+	if m.silence_reported_at != nil {
+		fields = append(fields, FieldSilenceReportedAt)
+	}
+	if m.silence_told_at != nil {
+		fields = append(fields, FieldSilenceToldAt)
+	}
+	if m.stop_told_at != nil {
+		fields = append(fields, FieldStopToldAt)
 	}
 	if m.account_callback != nil {
 		fields = append(fields, FieldAccountCallback)
@@ -639,6 +855,18 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.SettingsFault()
 	case FieldSettingsStoppedAt:
 		return m.SettingsStoppedAt()
+	case FieldSilentSince:
+		return m.SilentSince()
+	case FieldSilentHeardAt:
+		return m.SilentHeardAt()
+	case FieldSilentWaitingUntil:
+		return m.SilentWaitingUntil()
+	case FieldSilenceReportedAt:
+		return m.SilenceReportedAt()
+	case FieldSilenceToldAt:
+		return m.SilenceToldAt()
+	case FieldStopToldAt:
+		return m.StopToldAt()
 	case FieldAccountCallback:
 		return m.AccountCallback()
 	case FieldProviderQuotaCheckedAt:
@@ -738,6 +966,48 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetSettingsStoppedAt(v)
 		return nil
+	case FieldSilentSince:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSilentSince(v)
+		return nil
+	case FieldSilentHeardAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSilentHeardAt(v)
+		return nil
+	case FieldSilentWaitingUntil:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSilentWaitingUntil(v)
+		return nil
+	case FieldSilenceReportedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSilenceReportedAt(v)
+		return nil
+	case FieldSilenceToldAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSilenceToldAt(v)
+		return nil
+	case FieldStopToldAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetStopToldAt(v)
+		return nil
 	case FieldAccountCallback:
 		v, ok := value.(providers.AccountCallback)
 		if !ok {
@@ -834,6 +1104,24 @@ func (m *Mutation) ClearedFields() []string {
 	if m.FieldCleared(FieldSettingsStoppedAt) {
 		fields = append(fields, FieldSettingsStoppedAt)
 	}
+	if m.FieldCleared(FieldSilentSince) {
+		fields = append(fields, FieldSilentSince)
+	}
+	if m.FieldCleared(FieldSilentHeardAt) {
+		fields = append(fields, FieldSilentHeardAt)
+	}
+	if m.FieldCleared(FieldSilentWaitingUntil) {
+		fields = append(fields, FieldSilentWaitingUntil)
+	}
+	if m.FieldCleared(FieldSilenceReportedAt) {
+		fields = append(fields, FieldSilenceReportedAt)
+	}
+	if m.FieldCleared(FieldSilenceToldAt) {
+		fields = append(fields, FieldSilenceToldAt)
+	}
+	if m.FieldCleared(FieldStopToldAt) {
+		fields = append(fields, FieldStopToldAt)
+	}
 	if m.FieldCleared(FieldAccountCallback) {
 		fields = append(fields, FieldAccountCallback)
 	}
@@ -874,6 +1162,24 @@ func (m *Mutation) ClearField(name string) error {
 		return nil
 	case FieldSettingsStoppedAt:
 		m.ClearSettingsStoppedAt()
+		return nil
+	case FieldSilentSince:
+		m.ClearSilentSince()
+		return nil
+	case FieldSilentHeardAt:
+		m.ClearSilentHeardAt()
+		return nil
+	case FieldSilentWaitingUntil:
+		m.ClearSilentWaitingUntil()
+		return nil
+	case FieldSilenceReportedAt:
+		m.ClearSilenceReportedAt()
+		return nil
+	case FieldSilenceToldAt:
+		m.ClearSilenceToldAt()
+		return nil
+	case FieldStopToldAt:
+		m.ClearStopToldAt()
 		return nil
 	case FieldAccountCallback:
 		m.ClearAccountCallback()
@@ -924,6 +1230,24 @@ func (m *Mutation) ResetField(name string) error {
 		return nil
 	case FieldSettingsStoppedAt:
 		m.ResetSettingsStoppedAt()
+		return nil
+	case FieldSilentSince:
+		m.ResetSilentSince()
+		return nil
+	case FieldSilentHeardAt:
+		m.ResetSilentHeardAt()
+		return nil
+	case FieldSilentWaitingUntil:
+		m.ResetSilentWaitingUntil()
+		return nil
+	case FieldSilenceReportedAt:
+		m.ResetSilenceReportedAt()
+		return nil
+	case FieldSilenceToldAt:
+		m.ResetSilenceToldAt()
+		return nil
+	case FieldStopToldAt:
+		m.ResetStopToldAt()
 		return nil
 	case FieldAccountCallback:
 		m.ResetAccountCallback()

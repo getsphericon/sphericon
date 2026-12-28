@@ -169,7 +169,7 @@ func severitiesOf(kind Kind) []Severity {
 		return []Severity{SeverityBlocked}
 	case KindDeliverabilityWarning, KindSendCapSpent, KindNotifyCapReached, KindScheduledBroadcastOverSendCap,
 		KindScheduledBroadcastOverProviderLimit, KindProviderLimitSpent,
-		KindConnectionProviderProbation, KindConnectionProviderSandbox, KindSendingDomainNotBulkReady, KindIntegrationNoInboundAdapter,
+		KindConnectionProviderProbation, KindConnectionProviderSandbox, KindConnectionProviderSilent, KindSendingDomainNotBulkReady, KindIntegrationNoInboundAdapter,
 		KindMailboxProviderRejectsSendingDomain, KindEventSourceQuiet, KindAutomationTriggerQuiet, KindIntegrationSilentIngestHook,
 		KindIntegrationNumberlessMessages:
 		return []Severity{SeverityDegraded}
@@ -280,7 +280,7 @@ func (m *UseCase) readers() []reader {
 		{m.domainsLost, []Kind{KindSendingDomainVerificationLost}},
 		{m.brokenEnvelopes, []Kind{KindSendingDomainEnvelopeBroken}},
 		{m.connectionStandings, []Kind{KindConnectionSettingsUnusable, KindConnectionProviderRefused, KindConnectionProviderStopped,
-			KindConnectionProviderProbation, KindConnectionProviderSandbox}},
+			KindConnectionProviderProbation, KindConnectionProviderSandbox, KindConnectionProviderSilent}},
 		{m.integrationsRefused, []Kind{KindIntegrationProviderRefused}},
 		{m.notOffered, []Kind{KindConnectionImportStreamNotOffered, KindConnectionTopicNotOffered}},
 		{m.providerLimitSpent, []Kind{KindProviderLimitSpent}},
@@ -421,6 +421,9 @@ func (m *UseCase) connectionStandings(ctx context.Context, s *ent.Scoped, _ at) 
 		}
 		if standing.Sandbox {
 			items = append(items, Item{Kind: KindConnectionProviderSandbox, Count: 1, Subject: subject})
+		}
+		if standing.SilentSince != nil {
+			items = append(items, Item{Kind: KindConnectionProviderSilent, Count: 1, Subject: subject, Since: standing.SilentSince})
 		}
 	}
 	return items, nil

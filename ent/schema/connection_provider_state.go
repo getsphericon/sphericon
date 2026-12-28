@@ -78,6 +78,42 @@ func (ConnectionProviderState) Fields() []ent.Field {
 			Annotations(Machine()).
 			Optional().
 			Nillable(),
+		// Since when the provider has not answered the account (ADR 0327): the first pause of its
+		// calls that a send met. Nil is an account that answers, or nothing known of it. Any answer
+		// of the provider clears the five silent_ columns, and a save of new credentials too.
+		field.Time("silent_since").
+			Annotations(Attribute("stamped by the first pause a send meets and cleared by any answer")).
+			Optional().
+			Nillable(),
+		// When a send last found the account silent. A silence not heard of for long, and not told of,
+		// is over: the next pause starts it anew.
+		field.Time("silent_heard_at").
+			Annotations(Attribute(reasonLatest)).
+			Optional().
+			Nillable(),
+		// Until when a send put off for the silence waits: whether anything waits for the account.
+		field.Time("silent_waiting_until").
+			Annotations(Attribute(reasonLatest)).
+			Optional().
+			Nillable(),
+		// When the silence had lasted an hour with something waiting: its Notice was published, and
+		// Needs attention shows it until the provider answers.
+		field.Time("silence_reported_at").
+			Annotations(Attribute("published once for one silence, cleared with it")).
+			Optional().
+			Nillable(),
+		// When the Notice of the silence was issued to the Owners, so that its end is told to those
+		// who were told of it, and only to them. Cleared as its end is published.
+		field.Time("silence_told_at").
+			Annotations(Attribute("stamped as the Notice of a silence is issued, cleared by its end")).
+			Optional().
+			Nillable(),
+		// When the Notice of a stop of the whole Connection was issued to the Owners, so that its end
+		// is told to those who were told of it, and only to them. Cleared as its end is published.
+		field.Time("stop_told_at").
+			Annotations(Attribute("stamped as the Notice of a stop is issued, cleared by its end")).
+			Optional().
+			Nillable(),
 		// How the account's own callback address is set up at the Provider (ADR 0309), where the
 		// Provider sends some callbacks of its senders only there. Nil is a Provider with no such
 		// address, or one not asked yet.
@@ -114,5 +150,7 @@ func (ConnectionProviderState) Indexes() []ent.Index {
 	return []ent.Index{
 		// Serves both foreign keys: the Workspace's and the Connection's composite one.
 		index.Fields("workspace_id", "connection_id"),
+		// The minute's look for a silence that has lasted an hour reads the few silent accounts.
+		index.Fields("silent_since").Annotations(entsql.IndexWhere("silent_since IS NOT NULL")),
 	}
 }

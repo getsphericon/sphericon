@@ -101,6 +101,36 @@ func SettingsStoppedAt(v time.Time) predicate.ConnectionProviderState {
 	return predicate.ConnectionProviderState(sql.FieldEQ(FieldSettingsStoppedAt, v))
 }
 
+// SilentSince applies equality check predicate on the "silent_since" field. It's identical to SilentSinceEQ.
+func SilentSince(v time.Time) predicate.ConnectionProviderState {
+	return predicate.ConnectionProviderState(sql.FieldEQ(FieldSilentSince, v))
+}
+
+// SilentHeardAt applies equality check predicate on the "silent_heard_at" field. It's identical to SilentHeardAtEQ.
+func SilentHeardAt(v time.Time) predicate.ConnectionProviderState {
+	return predicate.ConnectionProviderState(sql.FieldEQ(FieldSilentHeardAt, v))
+}
+
+// SilentWaitingUntil applies equality check predicate on the "silent_waiting_until" field. It's identical to SilentWaitingUntilEQ.
+func SilentWaitingUntil(v time.Time) predicate.ConnectionProviderState {
+	return predicate.ConnectionProviderState(sql.FieldEQ(FieldSilentWaitingUntil, v))
+}
+
+// SilenceReportedAt applies equality check predicate on the "silence_reported_at" field. It's identical to SilenceReportedAtEQ.
+func SilenceReportedAt(v time.Time) predicate.ConnectionProviderState {
+	return predicate.ConnectionProviderState(sql.FieldEQ(FieldSilenceReportedAt, v))
+}
+
+// SilenceToldAt applies equality check predicate on the "silence_told_at" field. It's identical to SilenceToldAtEQ.
+func SilenceToldAt(v time.Time) predicate.ConnectionProviderState {
+	return predicate.ConnectionProviderState(sql.FieldEQ(FieldSilenceToldAt, v))
+}
+
+// StopToldAt applies equality check predicate on the "stop_told_at" field. It's identical to StopToldAtEQ.
+func StopToldAt(v time.Time) predicate.ConnectionProviderState {
+	return predicate.ConnectionProviderState(sql.FieldEQ(FieldStopToldAt, v))
+}
+
 // ProviderQuotaCheckedAt applies equality check predicate on the "provider_quota_checked_at" field. It's identical to ProviderQuotaCheckedAtEQ.
 func ProviderQuotaCheckedAt(v time.Time) predicate.ConnectionProviderState {
 	return predicate.ConnectionProviderState(sql.FieldEQ(FieldProviderQuotaCheckedAt, v))
@@ -519,6 +549,306 @@ func SettingsStoppedAtIsNil() predicate.ConnectionProviderState {
 // SettingsStoppedAtNotNil applies the NotNil predicate on the "settings_stopped_at" field.
 func SettingsStoppedAtNotNil() predicate.ConnectionProviderState {
 	return predicate.ConnectionProviderState(sql.FieldNotNull(FieldSettingsStoppedAt))
+}
+
+// SilentSinceEQ applies the EQ predicate on the "silent_since" field.
+func SilentSinceEQ(v time.Time) predicate.ConnectionProviderState {
+	return predicate.ConnectionProviderState(sql.FieldEQ(FieldSilentSince, v))
+}
+
+// SilentSinceNEQ applies the NEQ predicate on the "silent_since" field.
+func SilentSinceNEQ(v time.Time) predicate.ConnectionProviderState {
+	return predicate.ConnectionProviderState(sql.FieldNEQ(FieldSilentSince, v))
+}
+
+// SilentSinceIn applies the In predicate on the "silent_since" field.
+func SilentSinceIn(vs ...time.Time) predicate.ConnectionProviderState {
+	return predicate.ConnectionProviderState(sql.FieldIn(FieldSilentSince, vs...))
+}
+
+// SilentSinceNotIn applies the NotIn predicate on the "silent_since" field.
+func SilentSinceNotIn(vs ...time.Time) predicate.ConnectionProviderState {
+	return predicate.ConnectionProviderState(sql.FieldNotIn(FieldSilentSince, vs...))
+}
+
+// SilentSinceGT applies the GT predicate on the "silent_since" field.
+func SilentSinceGT(v time.Time) predicate.ConnectionProviderState {
+	return predicate.ConnectionProviderState(sql.FieldGT(FieldSilentSince, v))
+}
+
+// SilentSinceGTE applies the GTE predicate on the "silent_since" field.
+func SilentSinceGTE(v time.Time) predicate.ConnectionProviderState {
+	return predicate.ConnectionProviderState(sql.FieldGTE(FieldSilentSince, v))
+}
+
+// SilentSinceLT applies the LT predicate on the "silent_since" field.
+func SilentSinceLT(v time.Time) predicate.ConnectionProviderState {
+	return predicate.ConnectionProviderState(sql.FieldLT(FieldSilentSince, v))
+}
+
+// SilentSinceLTE applies the LTE predicate on the "silent_since" field.
+func SilentSinceLTE(v time.Time) predicate.ConnectionProviderState {
+	return predicate.ConnectionProviderState(sql.FieldLTE(FieldSilentSince, v))
+}
+
+// SilentSinceIsNil applies the IsNil predicate on the "silent_since" field.
+func SilentSinceIsNil() predicate.ConnectionProviderState {
+	return predicate.ConnectionProviderState(sql.FieldIsNull(FieldSilentSince))
+}
+
+// SilentSinceNotNil applies the NotNil predicate on the "silent_since" field.
+func SilentSinceNotNil() predicate.ConnectionProviderState {
+	return predicate.ConnectionProviderState(sql.FieldNotNull(FieldSilentSince))
+}
+
+// SilentHeardAtEQ applies the EQ predicate on the "silent_heard_at" field.
+func SilentHeardAtEQ(v time.Time) predicate.ConnectionProviderState {
+	return predicate.ConnectionProviderState(sql.FieldEQ(FieldSilentHeardAt, v))
+}
+
+// SilentHeardAtNEQ applies the NEQ predicate on the "silent_heard_at" field.
+func SilentHeardAtNEQ(v time.Time) predicate.ConnectionProviderState {
+	return predicate.ConnectionProviderState(sql.FieldNEQ(FieldSilentHeardAt, v))
+}
+
+// SilentHeardAtIn applies the In predicate on the "silent_heard_at" field.
+func SilentHeardAtIn(vs ...time.Time) predicate.ConnectionProviderState {
+	return predicate.ConnectionProviderState(sql.FieldIn(FieldSilentHeardAt, vs...))
+}
+
+// SilentHeardAtNotIn applies the NotIn predicate on the "silent_heard_at" field.
+func SilentHeardAtNotIn(vs ...time.Time) predicate.ConnectionProviderState {
+	return predicate.ConnectionProviderState(sql.FieldNotIn(FieldSilentHeardAt, vs...))
+}
+
+// SilentHeardAtGT applies the GT predicate on the "silent_heard_at" field.
+func SilentHeardAtGT(v time.Time) predicate.ConnectionProviderState {
+	return predicate.ConnectionProviderState(sql.FieldGT(FieldSilentHeardAt, v))
+}
+
+// SilentHeardAtGTE applies the GTE predicate on the "silent_heard_at" field.
+func SilentHeardAtGTE(v time.Time) predicate.ConnectionProviderState {
+	return predicate.ConnectionProviderState(sql.FieldGTE(FieldSilentHeardAt, v))
+}
+
+// SilentHeardAtLT applies the LT predicate on the "silent_heard_at" field.
+func SilentHeardAtLT(v time.Time) predicate.ConnectionProviderState {
+	return predicate.ConnectionProviderState(sql.FieldLT(FieldSilentHeardAt, v))
+}
+
+// SilentHeardAtLTE applies the LTE predicate on the "silent_heard_at" field.
+func SilentHeardAtLTE(v time.Time) predicate.ConnectionProviderState {
+	return predicate.ConnectionProviderState(sql.FieldLTE(FieldSilentHeardAt, v))
+}
+
+// SilentHeardAtIsNil applies the IsNil predicate on the "silent_heard_at" field.
+func SilentHeardAtIsNil() predicate.ConnectionProviderState {
+	return predicate.ConnectionProviderState(sql.FieldIsNull(FieldSilentHeardAt))
+}
+
+// SilentHeardAtNotNil applies the NotNil predicate on the "silent_heard_at" field.
+func SilentHeardAtNotNil() predicate.ConnectionProviderState {
+	return predicate.ConnectionProviderState(sql.FieldNotNull(FieldSilentHeardAt))
+}
+
+// SilentWaitingUntilEQ applies the EQ predicate on the "silent_waiting_until" field.
+func SilentWaitingUntilEQ(v time.Time) predicate.ConnectionProviderState {
+	return predicate.ConnectionProviderState(sql.FieldEQ(FieldSilentWaitingUntil, v))
+}
+
+// SilentWaitingUntilNEQ applies the NEQ predicate on the "silent_waiting_until" field.
+func SilentWaitingUntilNEQ(v time.Time) predicate.ConnectionProviderState {
+	return predicate.ConnectionProviderState(sql.FieldNEQ(FieldSilentWaitingUntil, v))
+}
+
+// SilentWaitingUntilIn applies the In predicate on the "silent_waiting_until" field.
+func SilentWaitingUntilIn(vs ...time.Time) predicate.ConnectionProviderState {
+	return predicate.ConnectionProviderState(sql.FieldIn(FieldSilentWaitingUntil, vs...))
+}
+
+// SilentWaitingUntilNotIn applies the NotIn predicate on the "silent_waiting_until" field.
+func SilentWaitingUntilNotIn(vs ...time.Time) predicate.ConnectionProviderState {
+	return predicate.ConnectionProviderState(sql.FieldNotIn(FieldSilentWaitingUntil, vs...))
+}
+
+// SilentWaitingUntilGT applies the GT predicate on the "silent_waiting_until" field.
+func SilentWaitingUntilGT(v time.Time) predicate.ConnectionProviderState {
+	return predicate.ConnectionProviderState(sql.FieldGT(FieldSilentWaitingUntil, v))
+}
+
+// SilentWaitingUntilGTE applies the GTE predicate on the "silent_waiting_until" field.
+func SilentWaitingUntilGTE(v time.Time) predicate.ConnectionProviderState {
+	return predicate.ConnectionProviderState(sql.FieldGTE(FieldSilentWaitingUntil, v))
+}
+
+// SilentWaitingUntilLT applies the LT predicate on the "silent_waiting_until" field.
+func SilentWaitingUntilLT(v time.Time) predicate.ConnectionProviderState {
+	return predicate.ConnectionProviderState(sql.FieldLT(FieldSilentWaitingUntil, v))
+}
+
+// SilentWaitingUntilLTE applies the LTE predicate on the "silent_waiting_until" field.
+func SilentWaitingUntilLTE(v time.Time) predicate.ConnectionProviderState {
+	return predicate.ConnectionProviderState(sql.FieldLTE(FieldSilentWaitingUntil, v))
+}
+
+// SilentWaitingUntilIsNil applies the IsNil predicate on the "silent_waiting_until" field.
+func SilentWaitingUntilIsNil() predicate.ConnectionProviderState {
+	return predicate.ConnectionProviderState(sql.FieldIsNull(FieldSilentWaitingUntil))
+}
+
+// SilentWaitingUntilNotNil applies the NotNil predicate on the "silent_waiting_until" field.
+func SilentWaitingUntilNotNil() predicate.ConnectionProviderState {
+	return predicate.ConnectionProviderState(sql.FieldNotNull(FieldSilentWaitingUntil))
+}
+
+// SilenceReportedAtEQ applies the EQ predicate on the "silence_reported_at" field.
+func SilenceReportedAtEQ(v time.Time) predicate.ConnectionProviderState {
+	return predicate.ConnectionProviderState(sql.FieldEQ(FieldSilenceReportedAt, v))
+}
+
+// SilenceReportedAtNEQ applies the NEQ predicate on the "silence_reported_at" field.
+func SilenceReportedAtNEQ(v time.Time) predicate.ConnectionProviderState {
+	return predicate.ConnectionProviderState(sql.FieldNEQ(FieldSilenceReportedAt, v))
+}
+
+// SilenceReportedAtIn applies the In predicate on the "silence_reported_at" field.
+func SilenceReportedAtIn(vs ...time.Time) predicate.ConnectionProviderState {
+	return predicate.ConnectionProviderState(sql.FieldIn(FieldSilenceReportedAt, vs...))
+}
+
+// SilenceReportedAtNotIn applies the NotIn predicate on the "silence_reported_at" field.
+func SilenceReportedAtNotIn(vs ...time.Time) predicate.ConnectionProviderState {
+	return predicate.ConnectionProviderState(sql.FieldNotIn(FieldSilenceReportedAt, vs...))
+}
+
+// SilenceReportedAtGT applies the GT predicate on the "silence_reported_at" field.
+func SilenceReportedAtGT(v time.Time) predicate.ConnectionProviderState {
+	return predicate.ConnectionProviderState(sql.FieldGT(FieldSilenceReportedAt, v))
+}
+
+// SilenceReportedAtGTE applies the GTE predicate on the "silence_reported_at" field.
+func SilenceReportedAtGTE(v time.Time) predicate.ConnectionProviderState {
+	return predicate.ConnectionProviderState(sql.FieldGTE(FieldSilenceReportedAt, v))
+}
+
+// SilenceReportedAtLT applies the LT predicate on the "silence_reported_at" field.
+func SilenceReportedAtLT(v time.Time) predicate.ConnectionProviderState {
+	return predicate.ConnectionProviderState(sql.FieldLT(FieldSilenceReportedAt, v))
+}
+
+// SilenceReportedAtLTE applies the LTE predicate on the "silence_reported_at" field.
+func SilenceReportedAtLTE(v time.Time) predicate.ConnectionProviderState {
+	return predicate.ConnectionProviderState(sql.FieldLTE(FieldSilenceReportedAt, v))
+}
+
+// SilenceReportedAtIsNil applies the IsNil predicate on the "silence_reported_at" field.
+func SilenceReportedAtIsNil() predicate.ConnectionProviderState {
+	return predicate.ConnectionProviderState(sql.FieldIsNull(FieldSilenceReportedAt))
+}
+
+// SilenceReportedAtNotNil applies the NotNil predicate on the "silence_reported_at" field.
+func SilenceReportedAtNotNil() predicate.ConnectionProviderState {
+	return predicate.ConnectionProviderState(sql.FieldNotNull(FieldSilenceReportedAt))
+}
+
+// SilenceToldAtEQ applies the EQ predicate on the "silence_told_at" field.
+func SilenceToldAtEQ(v time.Time) predicate.ConnectionProviderState {
+	return predicate.ConnectionProviderState(sql.FieldEQ(FieldSilenceToldAt, v))
+}
+
+// SilenceToldAtNEQ applies the NEQ predicate on the "silence_told_at" field.
+func SilenceToldAtNEQ(v time.Time) predicate.ConnectionProviderState {
+	return predicate.ConnectionProviderState(sql.FieldNEQ(FieldSilenceToldAt, v))
+}
+
+// SilenceToldAtIn applies the In predicate on the "silence_told_at" field.
+func SilenceToldAtIn(vs ...time.Time) predicate.ConnectionProviderState {
+	return predicate.ConnectionProviderState(sql.FieldIn(FieldSilenceToldAt, vs...))
+}
+
+// SilenceToldAtNotIn applies the NotIn predicate on the "silence_told_at" field.
+func SilenceToldAtNotIn(vs ...time.Time) predicate.ConnectionProviderState {
+	return predicate.ConnectionProviderState(sql.FieldNotIn(FieldSilenceToldAt, vs...))
+}
+
+// SilenceToldAtGT applies the GT predicate on the "silence_told_at" field.
+func SilenceToldAtGT(v time.Time) predicate.ConnectionProviderState {
+	return predicate.ConnectionProviderState(sql.FieldGT(FieldSilenceToldAt, v))
+}
+
+// SilenceToldAtGTE applies the GTE predicate on the "silence_told_at" field.
+func SilenceToldAtGTE(v time.Time) predicate.ConnectionProviderState {
+	return predicate.ConnectionProviderState(sql.FieldGTE(FieldSilenceToldAt, v))
+}
+
+// SilenceToldAtLT applies the LT predicate on the "silence_told_at" field.
+func SilenceToldAtLT(v time.Time) predicate.ConnectionProviderState {
+	return predicate.ConnectionProviderState(sql.FieldLT(FieldSilenceToldAt, v))
+}
+
+// SilenceToldAtLTE applies the LTE predicate on the "silence_told_at" field.
+func SilenceToldAtLTE(v time.Time) predicate.ConnectionProviderState {
+	return predicate.ConnectionProviderState(sql.FieldLTE(FieldSilenceToldAt, v))
+}
+
+// SilenceToldAtIsNil applies the IsNil predicate on the "silence_told_at" field.
+func SilenceToldAtIsNil() predicate.ConnectionProviderState {
+	return predicate.ConnectionProviderState(sql.FieldIsNull(FieldSilenceToldAt))
+}
+
+// SilenceToldAtNotNil applies the NotNil predicate on the "silence_told_at" field.
+func SilenceToldAtNotNil() predicate.ConnectionProviderState {
+	return predicate.ConnectionProviderState(sql.FieldNotNull(FieldSilenceToldAt))
+}
+
+// StopToldAtEQ applies the EQ predicate on the "stop_told_at" field.
+func StopToldAtEQ(v time.Time) predicate.ConnectionProviderState {
+	return predicate.ConnectionProviderState(sql.FieldEQ(FieldStopToldAt, v))
+}
+
+// StopToldAtNEQ applies the NEQ predicate on the "stop_told_at" field.
+func StopToldAtNEQ(v time.Time) predicate.ConnectionProviderState {
+	return predicate.ConnectionProviderState(sql.FieldNEQ(FieldStopToldAt, v))
+}
+
+// StopToldAtIn applies the In predicate on the "stop_told_at" field.
+func StopToldAtIn(vs ...time.Time) predicate.ConnectionProviderState {
+	return predicate.ConnectionProviderState(sql.FieldIn(FieldStopToldAt, vs...))
+}
+
+// StopToldAtNotIn applies the NotIn predicate on the "stop_told_at" field.
+func StopToldAtNotIn(vs ...time.Time) predicate.ConnectionProviderState {
+	return predicate.ConnectionProviderState(sql.FieldNotIn(FieldStopToldAt, vs...))
+}
+
+// StopToldAtGT applies the GT predicate on the "stop_told_at" field.
+func StopToldAtGT(v time.Time) predicate.ConnectionProviderState {
+	return predicate.ConnectionProviderState(sql.FieldGT(FieldStopToldAt, v))
+}
+
+// StopToldAtGTE applies the GTE predicate on the "stop_told_at" field.
+func StopToldAtGTE(v time.Time) predicate.ConnectionProviderState {
+	return predicate.ConnectionProviderState(sql.FieldGTE(FieldStopToldAt, v))
+}
+
+// StopToldAtLT applies the LT predicate on the "stop_told_at" field.
+func StopToldAtLT(v time.Time) predicate.ConnectionProviderState {
+	return predicate.ConnectionProviderState(sql.FieldLT(FieldStopToldAt, v))
+}
+
+// StopToldAtLTE applies the LTE predicate on the "stop_told_at" field.
+func StopToldAtLTE(v time.Time) predicate.ConnectionProviderState {
+	return predicate.ConnectionProviderState(sql.FieldLTE(FieldStopToldAt, v))
+}
+
+// StopToldAtIsNil applies the IsNil predicate on the "stop_told_at" field.
+func StopToldAtIsNil() predicate.ConnectionProviderState {
+	return predicate.ConnectionProviderState(sql.FieldIsNull(FieldStopToldAt))
+}
+
+// StopToldAtNotNil applies the NotNil predicate on the "stop_told_at" field.
+func StopToldAtNotNil() predicate.ConnectionProviderState {
+	return predicate.ConnectionProviderState(sql.FieldNotNull(FieldStopToldAt))
 }
 
 // AccountCallbackEQ applies the EQ predicate on the "account_callback" field.

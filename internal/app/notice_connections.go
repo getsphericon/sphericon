@@ -15,8 +15,8 @@ type noticeConnections struct {
 	notices *integrations.ConnectionNotices
 }
 
-func (c noticeConnections) Read(ctx context.Context, s *ent.Scoped, ev events.DomainEvent) (*noticedelivery.ConnectionNow, error) {
-	now, err := c.notices.Read(ctx, s, ev)
+func (c noticeConnections) Tell(ctx context.Context, s *ent.Scoped, ev events.DomainEvent) (*noticedelivery.ConnectionNow, error) {
+	now, err := c.notices.Tell(ctx, s, ev)
 	if err != nil || now == nil {
 		return nil, err
 	}

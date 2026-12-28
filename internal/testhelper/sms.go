@@ -89,6 +89,16 @@ func (f *FakeSMS) RefuseAll(kind integrationv1.FailureKind, code int32) {
 	f.refuseAll = smsRefusal(kind, code)
 }
 
+// GoSilent has the Provider answer no send from now on, until AcceptAll: every send fails on its way
+// to it, so nothing was taken.
+func (f *FakeSMS) GoSilent() {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.refuseAll = &integrationv1.SendSMSResponse{
+		Outcome: integrationv1.SendOutcome_SEND_OUTCOME_REFUSED, Diagnostic: integrationv1.Diagnostic_DIAGNOSTIC_PROVIDER_TRANSPORT,
+	}
+}
+
 // AcceptAll ends RefuseAll.
 func (f *FakeSMS) AcceptAll() {
 	f.mu.Lock()

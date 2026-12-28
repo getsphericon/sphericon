@@ -63,6 +63,11 @@ enum AttentionKind {
   /** The provider keeps the Connection's account in its sandbox: it sends only to verified addresses. The item is about the Connection. */
   connectionProviderSandbox,
 
+  /** The provider has not answered the Connection's account for an hour or more while something
+   * waited for it: what waits goes out by itself once it answers. The item stays until then, is
+   * about the Connection, and `since` is when the silence began (ADR 0327). */
+  connectionProviderSilent,
+
   /** Runs of an Automation failed in the last 7 days; `count` says how many */
   enrollmentsFailed,
 

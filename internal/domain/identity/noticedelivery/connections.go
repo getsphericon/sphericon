@@ -79,8 +79,31 @@ func (u *Module) connectionResumed(ctx context.Context, e *sendingevents.Connect
 	if err != nil || now == nil {
 		return nil, err
 	}
-	return u.ofConnection(ctx, e.Connection, now, i18n.EmailConnectionResumedSubject, i18n.EmailConnectionResumedBody,
-		map[string]any{"Probation": e.Probation})
+	subject, body := i18n.EmailConnectionResumedSubject, i18n.EmailConnectionResumedBody
+	if now.SendsNothing {
+		subject, body = i18n.EmailConnectionResumedIdleSubject, i18n.EmailConnectionResumedIdleBody
+	}
+	return u.ofConnection(ctx, e.Connection, now, subject, body, map[string]any{"Probation": e.Probation})
+}
+
+// connectionSilent tells the Owners that a provider has not answered a Connection's account for an
+// hour.
+func (u *Module) connectionSilent(ctx context.Context, e *sendingevents.ConnectionProviderSilent) ([]Notice, error) {
+	now, err := u.readConnection(ctx, e.WorkspaceID, e)
+	if err != nil || now == nil {
+		return nil, err
+	}
+	return u.ofConnection(ctx, e.Connection, now, i18n.EmailConnectionSilentSubject, i18n.EmailConnectionSilentBody, map[string]any{})
+}
+
+// connectionAnswered tells the Owners who were told of a silence that the provider answers again.
+func (u *Module) connectionAnswered(ctx context.Context, e *sendingevents.ConnectionProviderAnswered) ([]Notice, error) {
+	now, err := u.readConnection(ctx, e.WorkspaceID, e)
+	if err != nil || now == nil {
+		return nil, err
+	}
+	return u.ofConnection(ctx, e.Connection, now, i18n.EmailConnectionAnsweredSubject, i18n.EmailConnectionAnsweredBody,
+		map[string]any{"Sends": !now.SendsNothing})
 }
 
 // ofConnection is the Notice of a change of a Connection's sending, to the Owners, with a link to the
@@ -98,7 +121,7 @@ func (u *Module) ofConnection(ctx context.Context, c sendingevents.Connection, n
 // readConnection reads the Connection of ev in the Workspace as it is now, nil when the change is
 // not to be told: one undone before its Notice is issued is not.
 func (u *Module) readConnection(ctx context.Context, workspaceID int64, ev events.DomainEvent) (*ConnectionNow, error) {
-	now, err := u.connections.Read(ctx, u.client.Scoped(workspaceID), ev)
+	now, err := u.connections.Tell(ctx, u.client.Scoped(workspaceID), ev)
 	if err != nil {
 		return nil, fmt.Errorf("notice: read what %q says of a connection: %w", ev.EventName(), err)
 	}

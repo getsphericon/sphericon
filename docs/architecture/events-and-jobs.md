@@ -24,7 +24,9 @@ the operator and answers a `jobrun.Outcome` the worker only maps. Notice deliver
 nothing about an erased Contact is sent (ADR 0021): it asks the Contacts, through an interface the
 wiring fills, when it issues a Notice about one and again before it sends it. A change of a
 Connection's sending is told only while it stands: it asks sending, through such an interface too,
-when it issues the Notice. Do not mail a person anywhere else: publish the event and add its
+when it issues the Notice, and sending records that the Owners were told, so that the end of a stop or
+of a silence is published only for one they were told of (ADR 0327). A provider's silence is the one
+change no write finds: a periodic job publishes it once it has lasted an hour. Do not mail a person anywhere else: publish the event and add its
 Notice to Notice delivery.
 
 The webhooks consumer's job hands an event to the Webhook endpoints in the scope of the envelope's

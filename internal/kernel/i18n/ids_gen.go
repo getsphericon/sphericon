@@ -139,10 +139,16 @@ var (
 	EmailConfirmationRequestIntro                         = ID{key: "email.confirmation_request.intro"}
 	EmailConfirmationRequestNotAsked                      = ID{key: "email.confirmation_request.not_asked"}
 	EmailConfirmationRequestSubject                       = ID{key: "email.confirmation_request.subject"}
+	EmailConnectionAnsweredBody                           = ID{key: "email.connection_answered.body"}
+	EmailConnectionAnsweredSubject                        = ID{key: "email.connection_answered.subject"}
 	EmailConnectionProbationBody                          = ID{key: "email.connection_probation.body"}
 	EmailConnectionProbationSubject                       = ID{key: "email.connection_probation.subject"}
 	EmailConnectionResumedBody                            = ID{key: "email.connection_resumed.body"}
+	EmailConnectionResumedIdleBody                        = ID{key: "email.connection_resumed.idle_body"}
+	EmailConnectionResumedIdleSubject                     = ID{key: "email.connection_resumed.idle_subject"}
 	EmailConnectionResumedSubject                         = ID{key: "email.connection_resumed.subject"}
+	EmailConnectionSilentBody                             = ID{key: "email.connection_silent.body"}
+	EmailConnectionSilentSubject                          = ID{key: "email.connection_silent.subject"}
 	EmailConnectionStoppedActionManaged                   = ID{key: "email.connection_stopped.action_managed"}
 	EmailConnectionStoppedActionProviderRefused           = ID{key: "email.connection_stopped.action_provider_refused"}
 	EmailConnectionStoppedActionProviderStopped           = ID{key: "email.connection_stopped.action_provider_stopped"}

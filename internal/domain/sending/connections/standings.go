@@ -23,6 +23,16 @@ func (m *Module) StandingsOf(ctx context.Context, s *ent.Scoped, id int64) ([]*e
 	return standings(s).Where(entconnection.ID(id)).All(ctx)
 }
 
+// Kept reads the Connection id with its provider state, whether or not Standings lists it: nil for a
+// deleted one.
+func (m *Module) Kept(ctx context.Context, s *ent.Scoped, id int64) (*ent.Connection, error) {
+	row, err := s.Connection().Query().Where(entconnection.ID(id), entconnection.DiscardedAtIsNil()).WithProviderState().Only(ctx)
+	if ent.IsNotFound(err) {
+		return nil, nil
+	}
+	return row, err
+}
+
 // SendsThrough reports whether an enabled Integration sends through the Connection id.
 func (m *Module) SendsThrough(ctx context.Context, s *ent.Scoped, id int64) (bool, error) {
 	return s.Integration().Query().Where(integration.ConnectionID(id), integration.Enabled(true)).Exist(ctx)

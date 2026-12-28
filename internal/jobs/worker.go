@@ -444,6 +444,8 @@ func corePeriodic(deps Deps) []jobextension.Registration {
 		// Refresh provider quotas hourly (ADR 0023). A restart must neither contact
 		// providers nor postpone the next refresh by another hour.
 		jobextension.Scheduled(cronUTC("0 * * * *"), NewPeriodicWorker[RefreshSendQuotasArgs](deps)),
+		// Tell the Owners of an account its provider has not answered for an hour (ADR 0327).
+		jobextension.Scheduled(jobextension.Every(time.Minute), NewPeriodicWorker[SweepSilentAccountsArgs](deps)),
 		// Drop failed-attempt rows past their window (ADR 0025).
 		jobextension.Scheduled(jobextension.Every(time.Hour), NewPeriodicWorker[PurgeAuthAttemptsArgs](deps)),
 		// Remind Users a day before their Two-factor grace ends (ADR 0020).

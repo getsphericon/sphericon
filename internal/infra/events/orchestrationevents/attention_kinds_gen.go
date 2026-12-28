@@ -23,6 +23,7 @@ const (
 	AttentionScheduledBroadcastOverProviderLimit AttentionKind = "scheduledBroadcastOverProviderLimit"
 	AttentionConnectionProviderProbation         AttentionKind = "connectionProviderProbation"
 	AttentionConnectionProviderSandbox           AttentionKind = "connectionProviderSandbox"
+	AttentionConnectionProviderSilent            AttentionKind = "connectionProviderSilent"
 	AttentionEnrollmentsFailed                   AttentionKind = "enrollmentsFailed"
 	AttentionBroadcastFailed                     AttentionKind = "broadcastFailed"
 	AttentionWebhookDisabled                     AttentionKind = "webhookDisabled"
@@ -59,6 +60,7 @@ var AttentionKinds = []AttentionKind{
 	AttentionScheduledBroadcastOverProviderLimit,
 	AttentionConnectionProviderProbation,
 	AttentionConnectionProviderSandbox,
+	AttentionConnectionProviderSilent,
 	AttentionEnrollmentsFailed,
 	AttentionBroadcastFailed,
 	AttentionWebhookDisabled,

@@ -112,9 +112,9 @@ type Contacts interface {
 
 // Connections reads a Connection when the Notice of a change of its sending is issued.
 type Connections interface {
-	// Read answers nil when what ev says no longer holds, or is of what Needs attention does not
-	// show: the change is not told.
-	Read(ctx context.Context, s *ent.Scoped, ev events.DomainEvent) (*ConnectionNow, error)
+	// Tell answers nil when what ev says no longer holds, or is of what Needs attention does not
+	// show: the change is not told. What it answers it records as told, so that the end of it is.
+	Tell(ctx context.Context, s *ent.Scoped, ev events.DomainEvent) (*ConnectionNow, error)
 }
 
 // ConnectionNow is what a Notice says of a Connection that its event does not carry.
@@ -267,6 +267,10 @@ func sendingIssuerOf(ev events.DomainEvent) issuer {
 		return func(ctx context.Context, u *Module) ([]Notice, error) { return u.connectionOnProbation(ctx, e) }
 	case *sendingevents.ConnectionSendingResumed:
 		return func(ctx context.Context, u *Module) ([]Notice, error) { return u.connectionResumed(ctx, e) }
+	case *sendingevents.ConnectionProviderSilent:
+		return func(ctx context.Context, u *Module) ([]Notice, error) { return u.connectionSilent(ctx, e) }
+	case *sendingevents.ConnectionProviderAnswered:
+		return func(ctx context.Context, u *Module) ([]Notice, error) { return u.connectionAnswered(ctx, e) }
 	case *sendingevents.TrackingDomainChanged:
 		// Only a current host that fell back is told of; any other move of a Tracking host is not.
 		if !e.Regressed {

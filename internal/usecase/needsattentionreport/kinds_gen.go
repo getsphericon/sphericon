@@ -24,6 +24,7 @@ const (
 	KindScheduledBroadcastOverProviderLimit Kind = "scheduledBroadcastOverProviderLimit"
 	KindConnectionProviderProbation         Kind = "connectionProviderProbation"
 	KindConnectionProviderSandbox           Kind = "connectionProviderSandbox"
+	KindConnectionProviderSilent            Kind = "connectionProviderSilent"
 	KindEnrollmentsFailed                   Kind = "enrollmentsFailed"
 	KindBroadcastFailed                     Kind = "broadcastFailed"
 	KindWebhookDisabled                     Kind = "webhookDisabled"

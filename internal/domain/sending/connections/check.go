@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/accountcheck"
+	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 	"github.com/getsphericon/sphericon/internal/kernel/paths"
@@ -110,11 +111,26 @@ func (m *Module) Check(ctx context.Context, s *ent.Scoped, id int64) (CheckRepor
 	if err != nil {
 		return CheckReport{}, err
 	}
-	report, err := m.checkProvider(ctx, s, row)
+	listened, heard := providerexecutor.Listen(ctx)
+	report, err := m.checkProvider(listened, s, row)
+	if heard.Answered() {
+		if heardErr := m.checkAnswered(ctx, s, id); heardErr != nil {
+			return report, errors.Join(err, heardErr)
+		}
+	}
 	if err != nil || report.Issue == "" && report.Access == CheckAvailable {
 		return report, err
 	}
 	return report, m.recordConnectionSetupIssue(ctx, s, id, "check", report.Issue)
+}
+
+// checkAnswered ends a silence towards the account a check was answered for.
+func (m *Module) checkAnswered(ctx context.Context, s *ent.Scoped, id int64) error {
+	state, err := readState(ctx, s, id)
+	if err != nil {
+		return err
+	}
+	return m.HeardAnswer(ctx, s, state)
 }
 
 func (m *Module) checkProvider(ctx context.Context, s *ent.Scoped, row *ent.Connection) (CheckReport, error) {

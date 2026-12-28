@@ -64,6 +64,9 @@ type Standing struct {
 	// RefusedAt is when a send found the provider refusing the Connection's credentials, nil while
 	// none has.
 	RefusedAt *time.Time
+	// SilentSince is since when the provider has not answered the account, nil until that has lasted
+	// long enough to be told.
+	SilentSince *time.Time
 	// QuotaCheckedAt is when the quota was last looked up, successfully or not.
 	QuotaCheckedAt *time.Time
 	// QuotaFailedAt is when the lookup first failed in the failing run it is still in.
@@ -122,7 +125,12 @@ func StandingOfSender(integ *ent.Integration) Standing {
 }
 
 func standingOf(state *ent.ConnectionProviderState) Standing {
+	var silentSince *time.Time
+	if state.SilenceReportedAt != nil {
+		silentSince = state.SilentSince
+	}
 	return Standing{
+		SilentSince:       silentSince,
 		SettingsFault:     lo.FromPtr(state.SettingsFault),
 		SettingsStoppedAt: state.SettingsStoppedAt,
 		Enforcement:       enforcementOf(state),

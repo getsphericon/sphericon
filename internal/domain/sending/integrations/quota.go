@@ -175,6 +175,38 @@ func (p *Standing) RecordRefused(ctx context.Context, s *ent.Scoped, integ *ent.
 	return p.connections.RecordRefused(ctx, s, providerlimit.StateOf(integ), p.now())
 }
 
+// HeardInput is what one send heard of the account of its sender.
+type HeardInput struct {
+	// Integration is the sender, read with its Connection's provider state (providerlimit.StateOf), as
+	// the send judged it.
+	Integration *ent.Integration
+	Heard       *providerexecutor.Heard
+	// WaitingUntil is the moment the send was put off until, zero when nothing of it waits.
+	WaitingUntil time.Time
+}
+
+// Heard stores what a send heard of its Connection's account (ADR 0327): an answer ends a silence,
+// and a silence of the provider starts or continues one.
+func (p *Standing) Heard(ctx context.Context, s *ent.Scoped, in HeardInput) error {
+	integ, heard, waitingUntil := in.Integration, in.Heard, in.WaitingUntil
+	if integ == nil || integ.ConnectionID == nil {
+		return nil // A sender with no account.
+	}
+	read := providerlimit.StateOf(integ)
+	switch {
+	case read.ConnectionID == 0:
+		return nil // Its Connection is deleted.
+	case heard.Answered():
+		return p.connections.HeardAnswer(ctx, s, read)
+	case heard.Silent():
+		return p.connections.HeardSilence(ctx, s, read, connections.Silence{Paused: heard.Paused(), WaitingUntil: waitingUntil})
+	}
+	return nil
+}
+
+// Now is the clock the role dates by.
+func (p *Standing) Now() time.Time { return p.now() }
+
 // RecordSenderRefused stores, at the clock, that the provider refused the sender integ alone, which
 // holds its Integration and no other of its Connection until it is saved again (ADR 0403). integ is
 // read with its provider state, as the send judged it.

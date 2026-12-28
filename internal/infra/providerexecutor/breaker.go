@@ -30,7 +30,12 @@ const (
 
 // PausedError refuses a call a breaker holds back: it reached no executor, and Wait is how long
 // until a call is tried again.
-type PausedError struct{ Wait time.Duration }
+type PausedError struct {
+	Wait time.Duration
+	// Silent says the pause is for a service that did not answer, not for an executor that could not
+	// be reached.
+	Silent bool
+}
 
 func (*PausedError) Error() string { return "calls to the provider are paused" }
 
@@ -41,7 +46,11 @@ const (
 	// unknown says nothing: the caller cancelled, or the answer never came from the service.
 	unknown verdict = iota
 	answered
+	// failed is a service that did not answer.
 	failed
+	// unreached is an executor that could not be reached: a failure to a breaker, and no silence of
+	// the service.
+	unreached
 )
 
 // circuit is one breaker with a series of failures or a pause; one with neither is not kept.
@@ -55,6 +64,8 @@ type circuit struct {
 	pause   time.Duration
 	until   time.Time
 	testing bool
+	// silent says the failure that last opened the breaker was the service's own silence.
+	silent bool
 }
 
 // scope is which breaker: the Provider's, whose key names no account, or an account's.
@@ -95,15 +106,17 @@ func (b *breakers) admit(ctx context.Context, key accountKey, long bool) (pass, 
 	b.mu.Lock()
 	defer b.mu.Unlock()
 	account, wait := b.enter(key, long)
+	paused := key
 	if wait == 0 {
 		var provider ticket
-		if provider, wait = b.enter(accountKey{provider: key.provider}, long); wait == 0 {
+		paused = accountKey{provider: key.provider}
+		if provider, wait = b.enter(paused, long); wait == 0 {
 			return pass{account: account, provider: provider}, nil
 		}
 		b.leave(account)
 	}
 	count(ctx, "provider.breaker.deferred", "Calls to a Provider held back by a breaker.", attribute.String("provider", key.provider))
-	return pass{}, &PausedError{Wait: wait}
+	return pass{}, &PausedError{Wait: wait, Silent: b.circuits[paused].silent}
 }
 
 // enter admits a call past one breaker, or answers how long it waits.
@@ -130,12 +143,19 @@ func (b *breakers) leave(t ticket) {
 	}
 }
 
-// done records how an admitted call went.
-func (b *breakers) done(ctx context.Context, p pass, v verdict) {
+// done records how an admitted call went, and says whether the account's calls are now paused for a
+// service that did not answer.
+func (b *breakers) done(ctx context.Context, p pass, v verdict) bool {
 	b.mu.Lock()
 	defer b.mu.Unlock()
 	b.record(ctx, p.account, p, accountScope, v)
 	b.record(ctx, p.provider, p, providerScope, v)
+	return b.silenced(p.account.key) || b.silenced(p.provider.key)
+}
+
+func (b *breakers) silenced(key accountKey) bool {
+	c := b.circuits[key]
+	return c != nil && c.pause != 0 && c.silent
 }
 
 func (b *breakers) record(ctx context.Context, t ticket, p pass, of scope, v verdict) {
@@ -158,13 +178,14 @@ func (b *breakers) record(ctx context.Context, t ticket, p pass, of scope, v ver
 			slog.InfoContext(ctx, "calls to the provider resumed", "provider", t.key.provider, "scope", of)
 		}
 		delete(b.circuits, t.key)
-	case failed:
+	case failed, unreached:
 		if c == nil {
 			c = &circuit{byAccount: make(map[accountKey]int)}
 			b.circuits[t.key] = c
 		}
 		if c.pause != 0 {
 			c.testing = false
+			c.silent = v == failed
 			b.open(t.key, c, min(2*c.pause, longestPause))
 			return
 		}
@@ -178,6 +199,7 @@ func (b *breakers) record(ctx context.Context, t ticket, p pass, of scope, v ver
 			c.failures++
 		}
 		if c.failures >= seriesLimit {
+			c.silent = v == failed
 			b.open(t.key, c, firstPause)
 			slog.WarnContext(ctx, "calls to the provider are paused after repeated failures", "provider", t.key.provider, "scope", of)
 			count(ctx, "provider.breaker.openings", "Times a breaker paused the calls to a Provider.",

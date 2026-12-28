@@ -433,6 +433,12 @@
         "title_one": "{{name}} is in its provider's sandbox",
         "title_other": "{{count, number}} connections are in their provider's sandbox"
       },
+      "connectionProviderSilent": {
+        "detail_one": "What waits for this connection goes out by itself once the provider answers.",
+        "detail_other": "What waits for these connections goes out by itself once their providers answer.",
+        "title_one": "{{name}}: the provider does not answer",
+        "title_other": "{{count, number}} connections: the providers do not answer"
+      },
       "connectionProviderStopped": {
         "detail_one": "Nothing sends through its integrations until the provider reinstates the account. Resolve it with the provider.",
         "detail_other": "Nothing sends through their integrations until the providers reinstate the accounts. Resolve it with each provider.",

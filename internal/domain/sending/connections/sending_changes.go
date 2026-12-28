@@ -75,26 +75,31 @@ func (m *Module) changeStanding(ctx context.Context, s *ent.Scoped, id int64, wr
 	if err != nil {
 		return err
 	}
-	return m.announce(ctx, s, id, providerlimit.StandingOfState(before), providerlimit.StandingOfState(after))
+	return m.announce(ctx, s, id, providerlimit.StandingOfState(before), providerlimit.StandingOfState(after), before.StopToldAt != nil)
 }
 
 // announce publishes the change of a Connection's sending from before to after
 // (standingchange.Between). A save of new credentials is not announced: its Owner knows (ADR 0327).
-func (m *Module) announce(ctx context.Context, s *ent.Scoped, id int64, before, after providerlimit.Standing) error {
+// The end of a stop is published only where toldStop says the Owners were told of the stop.
+func (m *Module) announce(ctx context.Context, s *ent.Scoped, id int64, before, after providerlimit.Standing, toldStop bool) error {
 	change := standingchange.Between(changeableOf(before), changeableOf(after))
 	for _, reason := range change.Stopped {
 		if err := m.AnnounceStop(ctx, s, Stop{ConnectionID: id, Reason: reason, Since: after.Since(reason)}); err != nil {
 			return err
 		}
 	}
-	if !change.Resumed && !change.ProbationStarted {
+	resumed := change.Resumed && toldStop
+	if !resumed && !change.ProbationStarted {
 		return nil
 	}
 	connection, err := changed(ctx, s, id)
 	if err != nil {
 		return err
 	}
-	if change.Resumed {
+	if resumed {
+		if err := wroteState(stateOf(s, id).ClearStopToldAt().Save(ctx)); err != nil {
+			return err
+		}
 		probation := after.Enforcement == providers.EnforcementProbation
 		return m.bus.PublishIn(ctx, s, &sendingevents.ConnectionSendingResumed{Connection: connection, Probation: probation})
 	}

@@ -309,6 +309,9 @@ func newGuard(now func() time.Time, share, perAccount int) guard {
 func execute[Request, Response any](ctx context.Context, g *guard, c call, operation func(context.Context, *Request) (*Response, error), req *Request) (*Response, error) {
 	admitted, release, err := g.admit(ctx, c)
 	if err != nil {
+		if paused, ok := errors.AsType[*PausedError](err); ok && paused.Silent {
+			heardOf(ctx).pause()
+		}
 		return nil, err
 	}
 	said := unknown
@@ -317,7 +320,8 @@ func execute[Request, Response any](ctx context.Context, g *guard, c call, opera
 	// left them.
 	defer func() {
 		if c.judge != nil {
-			g.breakers.done(context.WithoutCancel(ctx), admitted, said)
+			paused := g.breakers.done(context.WithoutCancel(ctx), admitted, said)
+			heardOf(ctx).call(said, paused)
 		}
 		release(c.waits && said == answered)
 	}()
@@ -328,6 +332,9 @@ func execute[Request, Response any](ctx context.Context, g *guard, c call, opera
 	// A caller's own cancellation or deadline says nothing about the service.
 	if c.judge != nil && ctx.Err() == nil {
 		said = c.judge(response, err)
+		if said == failed && unreachedExecutor(response, err, sent) {
+			said = unreached
+		}
 	}
 	if err != nil && sent.neverSent() {
 		err = fmt.Errorf("%w: %w", errNeverSent, err)

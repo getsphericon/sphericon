@@ -75,5 +75,26 @@ Region, never per sender.
   - Also when the provider is down for everyone: the mail waits all the same, and an Instance with one account
     cannot tell the two apart. A remote executor that cannot be reached is the operator's fault to mend, and is
     never told to the Owners as the provider's silence.
-  - Needs attention shows it from the same moment, as degraded: the mail goes out later. The end is told to
-    those who were told of the silence.
+  - Needs attention shows it from the same moment, as degraded: the mail goes out later, and the item stays until
+    the provider answers. The end is told to those who were told of the silence.
+- **The end of a stop or a silence is told to those who were told of its start, and only to them.** The
+  Connection's provider state keeps the moment each Notice was issued, and a save of new credentials clears it.
+  So a stop undone before its Notice, or found while the Connection was paused, has no end to tell, and one
+  told of a Connection that sends nothing has, in words that do not speak of sending.
+- **The send is what learns of a silence.** A breaker knows an account by its credentials and no Connection, so
+  the send path listens to what its calls heard and writes it: a pause starts the silence, another silent
+  call continues it, an answer ends it. A send, a read of the quota and a check of the Connection are the
+  answers that count. A silence not heard of for 15 minutes, and not yet told, is over: the next pause
+  starts it anew. Something waits while a send put off for the silence is due to try again, or was at most
+  10 minutes ago. A sweep every minute finds the silences that have lasted an hour.
+
+## Known limits of the silence
+
+- **Only a send, a read of the quota and a check end it.** When nothing that waited is left and the Provider has
+  no periodic read, a silence that was told of stays in Needs attention until the next send or check.
+- **A read that is answered ends a silence of sends that are not.** A provider whose quota read answers while
+  its sends hang has its silence start over with each hourly read, so it may never reach the hour.
+- **A remote executor is told apart by how its call ended.** A call that left and ran out of time is read as
+  the provider's silence, so an executor that hangs itself is told to the Owners as one.
+- **A pause of the Provider's breaker counts for every account of it**, one that never failed among them,
+  until a call of that account is answered.
