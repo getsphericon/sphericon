@@ -1,8 +1,11 @@
-// Package organizationtokens owns the Organization tokens (ADR 0412): the credential with which a
-// script manages an Organization's Workspaces through /api. An Organization Owner makes and revokes
-// one in the console and the Organization audit log records both; no operation of /api makes one.
-// It shares the API token's secret format, hashing, expiry, revocation and last use, under a prefix
-// of its own, belongs to the Organization and outlives the User who made it.
+// Package organizationtokens owns the credentials of an Organization (ADR 0412). An Organization
+// token is what a script manages an Organization's Workspaces and people with through /api. An
+// Organization Owner makes and revokes one in the console and the Organization audit log records
+// both; no operation of /api makes one. It shares the API token's secret format, hashing, expiry,
+// revocation and last use, under a prefix of its own, belongs to the Organization and outlives the
+// User who made it. An agent connection (agent_connections.go) is a row of the same kind that an
+// Organization Owner's consent made for an OAuth client: it also names that User and ends with their
+// Organization Owner role.
 package organizationtokens
 
 import (
@@ -13,6 +16,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/organizationtoken"
+	"github.com/getsphericon/sphericon/internal/domain/identity/oauthclients"
 	"github.com/getsphericon/sphericon/internal/domain/identity/organizationaudit"
 	"github.com/getsphericon/sphericon/internal/domain/identity/organizations"
 	"github.com/getsphericon/sphericon/internal/infra/db"
@@ -29,6 +33,7 @@ import (
 // The unique constraints of the tables this package writes (ADR 0106).
 var _ = db.Declare(
 	db.Fault("organization_tokens_prefix_key", "the prefix is drawn at random (credentials.OrganizationToken.Generate)"),
+	db.Fault("organization_oauth_refresh_tokens_token_hash_key", "the refresh token is drawn at random and stored as its hash"),
 )
 
 // lastUseGranularity is how often a token's last use is written: a script calls many times a minute.
@@ -50,22 +55,23 @@ type Modules struct {
 	Revoked func(ctx context.Context, tx *ent.Client, tokenID int64) error
 }
 
-// Module makes, lists, revokes and accepts Organization tokens.
+// Module makes, lists, revokes and accepts Organization tokens and agent connections.
 type Module struct {
 	ent           *ent.Unscoped
 	bus           *events.Bus
 	organizations *organizations.Module
+	clients       *oauthclients.Module
 	audit         *organizationaudit.Log
 	now           func() time.Time
 	ended         func(ctx context.Context, tx *ent.Client, tokenID int64) error
 }
 
 // New builds the module over the Instance clock.
-func New(unscoped *ent.Unscoped, bus *events.Bus, organizationModule *organizations.Module, now func() time.Time, mods Modules) *Module {
+func New(unscoped *ent.Unscoped, bus *events.Bus, organizationModule *organizations.Module, clients *oauthclients.Module, now func() time.Time, mods Modules) *Module {
 	if now == nil {
 		panic("organizationtokens: the Instance clock is required")
 	}
-	return &Module{ent: unscoped, bus: bus, organizations: organizationModule, audit: organizationaudit.New(), now: now, ended: mods.Revoked}
+	return &Module{ent: unscoped, bus: bus, organizations: organizationModule, clients: clients, audit: organizationaudit.New(), now: now, ended: mods.Revoked}
 }
 
 // Input is what an Organization Owner chooses when making a token.
@@ -135,7 +141,7 @@ func (m *Module) List(ctx context.Context, c organizations.Caller) ([]*ent.Organ
 		return nil, err
 	}
 	return m.ent.OrganizationToken.Query().
-		Where(organizationtoken.OrganizationID(c.OrganizationID)).
+		Where(organizationtoken.OrganizationID(c.OrganizationID), organizationtoken.OauthClientIDIsNil()).
 		Order(ent.Asc(organizationtoken.FieldID)).
 		All(ctx)
 }
@@ -149,7 +155,9 @@ func (m *Module) Revoke(ctx context.Context, c organizations.Caller, id int64) e
 	return m.bus.WithinTx(ctx, func(tx *ent.Client) error {
 		err := lifecycle.Latch(ctx, func(ctx context.Context) (bool, error) {
 			n, err := tx.OrganizationToken.Update().
-				Where(organizationtoken.ID(id), organizationtoken.OrganizationID(c.OrganizationID), organizationtoken.RevokedAtIsNil()).
+				Where(organizationtoken.ID(id), organizationtoken.OrganizationID(c.OrganizationID), organizationtoken.RevokedAtIsNil(),
+					// An agent connection is ended where it is listed (RevokeAgentConnection).
+					organizationtoken.OauthClientIDIsNil()).
 				SetRevokedAt(m.now()).
 				Save(ctx)
 			return n > 0, err
@@ -173,21 +181,27 @@ func (m *Module) Revoke(ctx context.Context, c organizations.Caller, id int64) e
 	})
 }
 
-// EndOfOrganizationIn removes, on tx, the tokens of the Organization id and the Idempotency-Keys
-// they sent, for its deletion, which has claimed it (organizations.Module.ClaimIn).
+// EndOfOrganizationIn removes, on tx, the tokens and agent connections of the Organization id, the
+// codes that would still become one and the Idempotency-Keys they sent, for its deletion, which has claimed it (organizations.Module.ClaimIn).
 func (m *Module) EndOfOrganizationIn(ctx context.Context, tx events.InTx, id int64) error {
 	u, err := m.bus.UnscopedIn(tx)
 	if err != nil {
+		return err
+	}
+	if err := m.clients.EndOrganizationCodesIn(ctx, tx, oauthclients.OrganizationCodes{OrganizationID: id}); err != nil {
 		return err
 	}
 	_, err = u.OrganizationToken.Delete().Where(organizationtoken.OrganizationID(id)).Exec(ctx)
 	return err
 }
 
-// Authenticated is a token Authenticate accepted and who acts with it: the token itself.
+// Authenticated is a token Authenticate accepted and who acts with it: an Organization token
+// itself, or an agent connection's User.
 type Authenticated struct {
 	Token *ent.OrganizationToken
 	Actor events.Actor
+	// UserID is the User an agent connection acts for, 0 for an Organization token.
+	UserID int64
 }
 
 // Authenticate accepts the presented token and notes its use, at most once a minute. A token that
@@ -197,7 +211,11 @@ func (m *Module) Authenticate(ctx context.Context, presented string) (Authentica
 	if parsed == nil {
 		return Authenticated{}, ErrInvalidToken
 	}
-	token, err := m.ent.OrganizationToken.Query().Where(organizationtoken.Prefix(parsed.Prefix)).Only(ctx)
+	token, err := m.ent.OrganizationToken.Query().
+		Where(organizationtoken.Prefix(parsed.Prefix)).
+		WithCreatedBy().
+		WithOauthClient().
+		Only(ctx)
 	if ent.IsNotFound(err) {
 		return Authenticated{}, ErrInvalidToken
 	}
@@ -212,7 +230,18 @@ func (m *Module) Authenticate(ctx context.Context, presented string) (Authentica
 	if err := m.recordUse(ctx, token, now); err != nil {
 		return Authenticated{}, err
 	}
-	return Authenticated{Token: token, Actor: events.OrganizationTokenActor(events.ActorToken{ID: token.ID, Name: token.Name})}, nil
+	tok := events.ActorToken{ID: token.ID, Name: token.Name}
+	client := token.Edges.OauthClient
+	if client == nil {
+		return Authenticated{Token: token, Actor: events.OrganizationTokenActor(tok)}, nil
+	}
+	user := token.Edges.CreatedBy
+	if user == nil {
+		return Authenticated{}, ErrInvalidToken
+	}
+	actor := events.AgentConnectionActor(user.ID, user.Name, tok,
+		events.AgentConnectionClient{Name: client.Name, Host: oauthclients.ClientHost(client.ClientID)})
+	return Authenticated{Token: token, Actor: actor, UserID: user.ID}, nil
 }
 
 // recordUse stores now as the token's last use, unless one within lastUseGranularity is stored.

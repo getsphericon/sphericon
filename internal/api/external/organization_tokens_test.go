@@ -310,16 +310,6 @@ func TestEveryOperationRefusesTheOtherKindOfCredential(t *testing.T) {
 	}, lo.Keys(ofOrganization))
 }
 
-func TestMCPRefusesAnOrganizationToken(t *testing.T) {
-	env := testhelper.Setup(t)
-	bearer := acmeToken(t, env, fixtures.OwnerJohnEmail, workspacesRead)
-
-	_, err := env.ExternalOverMCP(t, bearer).WorkspaceGet(t.Context())
-
-	problem := testhelper.ExternalRefusal(t, err, http.StatusForbidden)
-	assert.EqualValues(t, validation.CodeAPITokenRequired, problem.Code)
-}
-
 func TestARepeatedIdempotencyKeyCreatesOneWorkspace(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalWithToken(t, acmeToken(t, env, fixtures.OwnerJohnEmail, workspacesRead, workspacesWrite))

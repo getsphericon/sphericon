@@ -3268,6 +3268,8 @@
     "localhostDescription": "Cuando permitas el acceso, el token se envía a un programa que escucha en este equipo (localhost). Continúa solo si has iniciado tú la conexión de este agente.",
     "localhostTitle": "Esta aplicación se conecta a través de localhost",
     "nothingToGrant": "Tu rol en este espacio de trabajo no permite conceder ninguno de los permisos que ha pedido esta aplicación",
+    "organizationIntro": "{{client}} pide gestionar en tu nombre los espacios de trabajo y las personas de esta organización. No lee datos de ningún espacio de trabajo y te pregunta antes de cada cambio. El acceso termina cuando dejas de ser propietario de la organización, y puedes desconectarlo en la página de tokens de la organización.",
+    "organizationsGroup": "Organizaciones",
     "persistentApprovalCheckbox": "Enviar a direcciones individuales sin preguntarme",
     "persistentApprovalDescription": "Esto incluye correos transaccionales, envíos de prueba, solicitudes de confirmación y cambios en las plantillas que usan. Las campañas y las automatizaciones siempre preguntan.",
     "providerLoginHint": "Para permitir el acceso, demuestra primero que eres tú: verifica una llave de acceso o inicia sesión de nuevo con tu proveedor.",
@@ -3279,8 +3281,10 @@
     "setupCheckbox": "Permitir también cambiar la configuración de envío ({{scopes, list}})",
     "setupDescription": "Esta aplicación también ha pedido añadir y cambiar dominios de envío e integraciones, incluidas las credenciales del proveedor que guarda una integración, y endpoints de webhook, que envían los eventos del espacio de trabajo a una dirección externa. Está desactivado salvo que lo permitas aquí.",
     "setupTitle": "Cambiar la configuración de envío requiere tu autorización",
+    "targetLabel": "Espacio de trabajo u organización",
     "title": "Conectar {{client}} con Sphericon",
-    "workspaceLabel": "Espacio de trabajo"
+    "workspaceLabel": "Espacio de trabajo",
+    "workspacesGroup": "Espacios de trabajo"
   },
   "oneTimeCode": {
     "digit": "Dígito {{n, number}}",
@@ -3463,6 +3467,17 @@
     "machineOpens": "Aperturas automáticas"
   },
   "organization": {
+    "agents": {
+      "confirmDescription": "El agente deja de funcionar de inmediato y las invitaciones que envió y aún no se han aceptado dejan de valer.",
+      "confirmTitle": "Desconectar agente",
+      "connected": "Conectado",
+      "connectedBy": "Conectado por",
+      "disconnect": "Desconectar",
+      "empty": "No hay agentes conectados",
+      "error": "No se pudo desconectar el agente",
+      "loadError": "No se pudieron cargar los agentes",
+      "title": "Agentes conectados"
+    },
     "billing": "Facturación",
     "billingErrorTitle": "No se pudo abrir la página de facturación",
     "billingIntro": "La facturación de esta organización está en una página externa a la aplicación.",

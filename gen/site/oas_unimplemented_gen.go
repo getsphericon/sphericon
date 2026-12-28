@@ -2360,6 +2360,25 @@ func (UnimplementedHandler) SiteOptionalConsentsWithdraw(ctx context.Context, re
 	return r, ht.ErrNotImplemented
 }
 
+// SiteOrganizationAgentConnectionsList implements SiteOrganizationAgentConnections_list operation.
+//
+// List the agents connected to the Organization, the oldest first.
+//
+// GET /organizations/{organizationId}/agent-connections
+func (UnimplementedHandler) SiteOrganizationAgentConnectionsList(ctx context.Context, params SiteOrganizationAgentConnectionsListParams) (r []SiteOrganizationAgentConnectionResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteOrganizationAgentConnectionsRevoke implements SiteOrganizationAgentConnections_revoke operation.
+//
+// Disconnect an agent, whoever connected it. The Invitations it sent stop working. Recorded in the
+// Organization audit log.
+//
+// DELETE /organizations/{organizationId}/agent-connections/{agentConnectionId}
+func (UnimplementedHandler) SiteOrganizationAgentConnectionsRevoke(ctx context.Context, params SiteOrganizationAgentConnectionsRevokeParams) error {
+	return ht.ErrNotImplemented
+}
+
 // SiteOrganizationBillingMembersCreate implements SiteOrganizationBillingMembers_create operation.
 //
 // Make the holder of an address a Billing member (ADR 0411), who opens the Billing page and nothing

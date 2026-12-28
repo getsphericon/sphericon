@@ -150,7 +150,7 @@ func TestSiteOAuthConsentErrorBranches(t *testing.T) {
 
 	in := func() *siteapi.SiteOAuthConsentInput {
 		return &siteapi.SiteOAuthConsentInput{
-			ClientID: clientID, RedirectURI: redirect, WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID),
+			ClientID: clientID, RedirectURI: redirect, WorkspaceID: siteapi.NewOptEntityID(testhelper.EID[siteapi.EntityID](fixtures.AcmeID)),
 			CodeChallenge:   oauth2.S256ChallengeFromVerifier(verifier),
 			CurrentPassword: siteapi.NewOptString(fixtures.OwnerJohnPassword),
 		}
@@ -158,7 +158,7 @@ func TestSiteOAuthConsentErrorBranches(t *testing.T) {
 
 	// Decide: foreign workspace, unknown client, bad redirect, bad PKCE, bad scope.
 	foreignIn := in()
-	foreignIn.WorkspaceID = testhelper.EID[siteapi.EntityID](fixtures.GlobexID)
+	foreignIn.WorkspaceID = siteapi.NewOptEntityID(testhelper.EID[siteapi.EntityID](fixtures.GlobexID))
 	_, err = owner.SiteOAuthConsent(ctx, foreignIn)
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 	unknown := in()
@@ -183,7 +183,7 @@ func TestSiteOAuthConsentErrorBranches(t *testing.T) {
 
 	// A denial redirects with access_denied and mints no code.
 	e6, err := owner.SiteOAuthDenialsCreate(ctx, &siteapi.SiteOAuthDenialInput{
-		ClientID: clientID, RedirectURI: redirect, WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID),
+		ClientID: clientID, RedirectURI: redirect, WorkspaceID: siteapi.NewOptEntityID(testhelper.EID[siteapi.EntityID](fixtures.AcmeID)),
 		State: siteapi.NewOptString("st"),
 	})
 	require.NoError(t, err)

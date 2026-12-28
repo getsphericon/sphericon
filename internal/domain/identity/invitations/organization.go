@@ -229,7 +229,8 @@ func (m *Module) planIn(ctx context.Context, tx events.InTx, c organizations.Cal
 }
 
 // organizationIssuance is how c invites from the Organization: a person by their role, a token by
-// itself, for no longer than it lasts.
+// itself, for no longer than it lasts. An agent connection invites as a token does: its expiry is
+// that of an access token, which a refresh moves, so it bounds nothing (ADR 0412).
 func (m *Module) organizationIssuance(ctx context.Context, u *ent.Unscoped, c organizations.Caller) (issuance, error) {
 	out := issuance{module: m, actor: c.Actor, source: invitationsource.Organization, organizationID: c.OrganizationID, invitedBy: c.UserID}
 	if c.TokenID == 0 {
@@ -239,7 +240,12 @@ func (m *Module) organizationIssuance(ctx context.Context, u *ent.Unscoped, c or
 	if err != nil {
 		return issuance{}, err
 	}
-	out.source, out.tokenID, out.until = invitationsource.Token, c.TokenID, token.ExpiresAt
+	out.source, out.tokenID = invitationsource.Token, c.TokenID
+	if token.OauthClientID != nil {
+		out.invitedBy = 0
+		return out, nil
+	}
+	out.until = token.ExpiresAt
 	return out, nil
 }
 

@@ -37690,6 +37690,234 @@ func decodeSiteOptionalConsentsWithdrawParams(args [1]string, argsEscaped bool, 
 	return params, nil
 }
 
+// SiteOrganizationAgentConnectionsListParams is parameters of SiteOrganizationAgentConnections_list operation.
+type SiteOrganizationAgentConnectionsListParams struct {
+	OrganizationID EntityID
+}
+
+func unpackSiteOrganizationAgentConnectionsListParams(packed middleware.Parameters) (params SiteOrganizationAgentConnectionsListParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "organizationId",
+			In:   "path",
+		}
+		params.OrganizationID = packed[key].(EntityID)
+	}
+	return params
+}
+
+func decodeSiteOrganizationAgentConnectionsListParams(args [1]string, argsEscaped bool, r *http.Request) (params SiteOrganizationAgentConnectionsListParams, _ error) {
+	// Decode path: organizationId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "organizationId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotOrganizationIDVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotOrganizationIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.OrganizationID = EntityID(paramsDotOrganizationIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.OrganizationID.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "organizationId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// SiteOrganizationAgentConnectionsRevokeParams is parameters of SiteOrganizationAgentConnections_revoke operation.
+type SiteOrganizationAgentConnectionsRevokeParams struct {
+	OrganizationID    EntityID
+	AgentConnectionID EntityID
+}
+
+func unpackSiteOrganizationAgentConnectionsRevokeParams(packed middleware.Parameters) (params SiteOrganizationAgentConnectionsRevokeParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "organizationId",
+			In:   "path",
+		}
+		params.OrganizationID = packed[key].(EntityID)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "agentConnectionId",
+			In:   "path",
+		}
+		params.AgentConnectionID = packed[key].(EntityID)
+	}
+	return params
+}
+
+func decodeSiteOrganizationAgentConnectionsRevokeParams(args [2]string, argsEscaped bool, r *http.Request) (params SiteOrganizationAgentConnectionsRevokeParams, _ error) {
+	// Decode path: organizationId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "organizationId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotOrganizationIDVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotOrganizationIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.OrganizationID = EntityID(paramsDotOrganizationIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.OrganizationID.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "organizationId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode path: agentConnectionId.
+	if err := func() error {
+		param := args[1]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[1])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "agentConnectionId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotAgentConnectionIDVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotAgentConnectionIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.AgentConnectionID = EntityID(paramsDotAgentConnectionIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.AgentConnectionID.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "agentConnectionId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
 // SiteOrganizationBillingMembersCreateParams is parameters of SiteOrganizationBillingMembers_create operation.
 type SiteOrganizationBillingMembersCreateParams struct {
 	OrganizationID EntityID

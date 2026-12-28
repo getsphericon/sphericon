@@ -3252,6 +3252,132 @@
         "x-required-organization-role": "billing_member"
       }
     },
+    "/organizations/{organizationId}/agent-connections": {
+      "get": {
+        "operationId": "SiteOrganizationAgentConnections_list",
+        "description": "List the agents connected to the Organization, the oldest first",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SiteOrganizationAgentConnectionResource"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Organizations"],
+        "x-required-organization-role": "owner"
+      }
+    },
+    "/organizations/{organizationId}/agent-connections/{agentConnectionId}": {
+      "delete": {
+        "operationId": "SiteOrganizationAgentConnections_revoke",
+        "description": "Disconnect an agent, whoever connected it. The Invitations it sent stop working. Recorded in\nthe Organization audit log.",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          },
+          {
+            "name": "agentConnectionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "There is no content to send for this request, but the headers may be useful."
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Organizations"],
+        "x-required-organization-role": "owner"
+      }
+    },
     "/organizations/{organizationId}/billing-members": {
       "post": {
         "operationId": "SiteOrganizationBillingMembers_create",
@@ -58457,7 +58583,8 @@
           "scopes",
           "sendScopes",
           "setupScopes",
-          "requiredPermissions"
+          "requiredPermissions",
+          "organizationScopes"
         ],
         "properties": {
           "clientName": {
@@ -58503,13 +58630,20 @@
               "$ref": "#/components/schemas/Permission"
             },
             "description": "The Permission a User must hold in the chosen Workspace to grant a requested scope, keyed by the scope; a scope absent here is any member's to grant (ADR 0061). The consent screen offers only what the User may grant, and the server refuses the rest."
+          },
+          "organizationScopes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrganizationTokenScope"
+            },
+            "description": "The scopes of a connection to an Organization, which a consent that names one grants whole, whatever the client asked for (ADR 0412)"
           }
         },
         "description": "What an MCP client (dynamically registered) is asking permission for, as\nvalidated by the authorization server. Rendered on the consent screen."
       },
       "SiteOAuthConsentInput": {
         "type": "object",
-        "required": ["clientId", "redirectUri", "codeChallenge", "workspaceId"],
+        "required": ["clientId", "redirectUri", "codeChallenge"],
         "properties": {
           "clientId": {
             "type": "string"
@@ -58531,7 +58665,11 @@
           },
           "workspaceId": {
             "$ref": "#/components/schemas/EntityId",
-            "description": "Id of the Workspace the Agent connection will belong to (the signed-in User must be a member)"
+            "description": "Id of the Workspace the Agent connection will belong to (the signed-in User must be a member). A consent names it or `organizationId`, not both"
+          },
+          "organizationId": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "Id of the Organization the agent connection will belong to, in place of a Workspace: the signed-in User must be an Organization Owner of it. The connection manages its Workspaces and people and reads none of their data; the send, setup and Persistent approval choices mean nothing for it (ADR 0412)"
           },
           "allowSend": {
             "type": "boolean",
@@ -58565,7 +58703,7 @@
       },
       "SiteOAuthDenialInput": {
         "type": "object",
-        "required": ["clientId", "redirectUri", "workspaceId"],
+        "required": ["clientId", "redirectUri"],
         "properties": {
           "clientId": {
             "type": "string"
@@ -58579,7 +58717,11 @@
           },
           "workspaceId": {
             "$ref": "#/components/schemas/EntityId",
-            "description": "Id of the Workspace the request was made for (the signed-in User must be a member)"
+            "description": "Id of the Workspace the request was made for (the signed-in User must be a member). A denial names it or `organizationId`"
+          },
+          "organizationId": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "Id of the Organization the request was made for (the signed-in User must be an Organization Owner of it)"
           }
         },
         "description": "The user's denial of an authorization request",
@@ -59367,6 +59509,37 @@
           }
         },
         "description": "Orders completed in a period in one currency other than the Reporting currency"
+      },
+      "SiteOrganizationAgentConnectionResource": {
+        "type": "object",
+        "required": ["id", "name", "userId", "userName", "userEmail", "createdAt"],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "The connection id"
+          },
+          "name": {
+            "type": "string",
+            "description": "The application's name, as it registered itself (untrusted: show as text)"
+          },
+          "userId": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "The User who connected it"
+          },
+          "userName": {
+            "type": "string",
+            "description": "That User's display name"
+          },
+          "userEmail": {
+            "$ref": "#/components/schemas/EmailAddress",
+            "description": "That User's email"
+          },
+          "createdAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "When the User consented to the application"
+          }
+        },
+        "description": "An agent connected to the Organization by an Organization Owner's consent (ADR 0412). It does\nwhat an Organization token does, asks a person before every change, and ends with that person's\nOrganization Owner role"
       },
       "SiteOrganizationDeactivationPreview": {
         "type": "object",

@@ -34,10 +34,13 @@ import (
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/oauthclient"
 	"github.com/getsphericon/sphericon/ent/oauthcode"
+	"github.com/getsphericon/sphericon/ent/organizationoauthcode"
+	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/user"
 	"github.com/getsphericon/sphericon/internal/domain/identity/admission"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships/access"
+	"github.com/getsphericon/sphericon/internal/domain/identity/organizations"
 	"github.com/getsphericon/sphericon/internal/domain/identity/sessions"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
@@ -49,12 +52,14 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/kernel/origin"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	orgrole "github.com/getsphericon/sphericon/internal/vocabulary/organizationrole"
 )
 
 // The unique constraints of the tables this package writes (ADR 0106).
 var _ = db.Declare(
 	db.Fault("oauth_clients_client_id_key", "Register draws the client_id at random, and a client of a metadata document is written with ON CONFLICT on its URL"),
 	db.Fault("oauth_codes_code_hash_key", "the code is drawn at random and stored as its hash"),
+	db.Fault("organization_oauth_codes_code_hash_key", "the code is drawn at random and stored as its hash"),
 )
 
 var (
@@ -102,6 +107,8 @@ type Module struct {
 	bus *events.Bus
 	// admit admits the User deciding to the Workspace their decision names.
 	admit *admission.Module
+	// orgs says who may decide for an Organization.
+	orgs *organizations.Module
 	// profile proves the identity of a User who approves.
 	profile *users.Profile
 	// issuer is this authorization server's issuer, the app's public origin.
@@ -119,14 +126,16 @@ type Deps struct {
 	Bus     *events.Bus
 	Fetcher webhook.Doer
 	Admit   *admission.Module
-	Profile *users.Profile
-	Issuer  origin.Origin
-	Now     func() time.Time
+	// Organizations says who may consent to a connection to an Organization (ADR 0412).
+	Organizations *organizations.Module
+	Profile       *users.Profile
+	Issuer        origin.Origin
+	Now           func() time.Time
 }
 
 // New builds the module.
 func New(deps Deps) *Module {
-	return &Module{ent: deps.Client, bus: deps.Bus, fetcher: deps.Fetcher, admit: deps.Admit, profile: deps.Profile, issuer: deps.Issuer, now: deps.Now}
+	return &Module{ent: deps.Client, bus: deps.Bus, fetcher: deps.Fetcher, admit: deps.Admit, orgs: deps.Organizations, profile: deps.Profile, issuer: deps.Issuer, now: deps.Now}
 }
 
 // Request is a validated authorization request, ready for the consent screen.
@@ -151,13 +160,16 @@ type Request struct {
 // Decision is the signed-in user's answer to an authorization request. Admission is the request
 // made on the User's session, naming the Workspace the Agent connection will belong to.
 type Decision struct {
-	ClientID      string
-	RedirectURI   string
-	State         string
-	CodeChallenge string
-	Scope         string
-	Admission     admission.Request
-	Consent       bool
+	// OrganizationID is the Organization the connection will belong to (ADR 0412), 0 for one to the
+	// Workspace Admission names. The send, setup and Persistent approval choices mean nothing for it.
+	OrganizationID int64
+	ClientID       string
+	RedirectURI    string
+	State          string
+	CodeChallenge  string
+	Scope          string
+	Admission      admission.Request
+	Consent        bool
 	// Proof is the proof of identity the User offers to approve (users.Profile.ProveIdentity). A
 	// denial takes none.
 	Proof     users.IdentityProof
@@ -206,6 +218,12 @@ func (s *Module) Describe(ctx context.Context, a Authorization) (*Request, error
 // nothing is checked about the User before a wait of its choosing. The code is stored in a
 // transaction that reads the User and the Membership again (storeCode).
 func (s *Module) Decide(ctx context.Context, d Decision) (string, error) {
+	if d.OrganizationID != 0 {
+		if d.Admission.WorkspaceID != 0 {
+			return "", ErrInvalidRequest.With(i18n.Raw("a connection is of a Workspace or of an Organization, not both"))
+		}
+		return s.decideOrganization(ctx, d)
+	}
 	if d.Admission.WorkspaceID == 0 {
 		return "", workspaces.ErrNotFound
 	}
@@ -262,6 +280,82 @@ func (s *Module) Decide(ctx context.Context, d Decision) (string, error) {
 	return s.RedirectWith(d.RedirectURI, url.Values{"code": {code}}, d.State)
 }
 
+// decideOrganization is Decide for a connection to an Organization (ADR 0412): the User is one of
+// its Organization Owners (organizations.ErrNotFound without a role in it,
+// organizations.ErrOwnerRequired for a Billing member). The connection takes the scopes of an
+// Organization whatever the client asked for, so the code keeps none.
+func (s *Module) decideOrganization(ctx context.Context, d Decision) (string, error) {
+	client, err := s.Client(ctx, d.ClientID, d.RedirectURI)
+	if err != nil {
+		return "", err
+	}
+	u := d.Admission.User
+	held, err := s.orgs.Admit(ctx, u.ID, d.OrganizationID)
+	if err != nil {
+		return "", err
+	}
+	if err := held.Require(orgrole.Owner); err != nil {
+		return "", err
+	}
+	if !d.Consent {
+		return s.RedirectWith(d.RedirectURI, url.Values{"error": {"access_denied"}}, d.State)
+	}
+	if !ValidPKCE(d.CodeChallenge) {
+		return "", ErrInvalidRequest.With(i18n.Raw("code_challenge must be a PKCE S256 challenge"))
+	}
+	if err := s.profile.ProveIdentity(ctx, u, d.Proof); err != nil {
+		return "", err
+	}
+	code := credentials.GenerateTokenSecret()
+	err = s.bus.WithinTx(ctx, func(tx *ent.Client) error {
+		unscoped, err := s.bus.UnscopedIn(tx)
+		if err != nil {
+			return err
+		}
+		if err := requireSession(ctx, unscoped, u); err != nil {
+			return err
+		}
+		// The loss of the role, which deletes the codes, and the deletion of the Organization wait.
+		if err := s.orgs.LockOwnersIn(ctx, tx, d.OrganizationID); err != nil {
+			return err
+		}
+		if err := s.orgs.HoldIn(ctx, tx, d.OrganizationID); err != nil {
+			return err
+		}
+		if err := s.orgs.RequireOwnerIn(ctx, tx, held); err != nil {
+			return err
+		}
+		return unscoped.OrganizationOAuthCode.Create().
+			SetCodeHash(credentials.HashSecret(code)).
+			SetClientID(client.ID).
+			SetOrganizationID(d.OrganizationID).
+			SetUserID(u.ID).
+			SetRedirectURI(d.RedirectURI).
+			SetCodeChallenge(d.CodeChallenge).
+			SetExpiresAt(s.now().Add(codeTTL)).
+			Exec(ctx)
+	})
+	if err != nil {
+		return "", err
+	}
+	return s.RedirectWith(d.RedirectURI, url.Values{"code": {code}}, d.State)
+}
+
+// requireSession locks the row of the User u for share and refuses a session that has ended since
+// u was loaded (ErrSessionEnded) and a proof of identity that no longer holds against the row
+// (users.RequireStillProven). A first proof of the address (ADR 0170) either commits first, and no
+// code is stored, or waits and then deletes it.
+func requireSession(ctx context.Context, unscoped *ent.Unscoped, u *ent.User) error {
+	held, err := unscoped.User.Query().Where(user.ID(u.ID)).ForShare().Only(ctx)
+	if err != nil {
+		return db.NotFoundAs(err, ErrSessionEnded)
+	}
+	if !sessions.Current(held, u.SessionEpoch) {
+		return ErrSessionEnded
+	}
+	return users.RequireStillProven(held, u)
+}
+
 // storeCode runs write, the insert of a code approved by the User u, in one transaction with the
 // check of who approved it. It reads the User's row and then the Membership, both locked for share,
 // and refuses a session that has ended since u was loaded (ErrSessionEnded), a proof of identity that
@@ -274,14 +368,7 @@ func (s *Module) storeCode(ctx context.Context, admitted admission.Admitted, u *
 		if err != nil {
 			return err
 		}
-		held, err := unscoped.User.Query().Where(user.ID(u.ID)).ForShare().Only(ctx)
-		if err != nil {
-			return db.NotFoundAs(err, ErrSessionEnded)
-		}
-		if !sessions.Current(held, u.SessionEpoch) {
-			return ErrSessionEnded
-		}
-		if err := users.RequireStillProven(held, u); err != nil {
+		if err := requireSession(ctx, unscoped, u); err != nil {
 			return err
 		}
 		member, err := ts.Membership().Query().
@@ -508,12 +595,8 @@ func (s *Module) ClaimCodeIn(ctx context.Context, unscoped *ent.Unscoped, c Code
 		return nil, db.NotFoundAs(err, errUnknownCode)
 	}
 
-	switch {
-	case grant.Edges.Client.ClientID != c.ClientID, grant.RedirectURI != c.RedirectURI:
-		return nil, InvalidGrant("client or redirect_uri does not match the authorization request")
-	case !ValidPKCE(c.Verifier),
-		subtle.ConstantTimeCompare([]byte(oauth2.S256ChallengeFromVerifier(c.Verifier)), []byte(grant.CodeChallenge)) != 1:
-		return nil, InvalidGrant("code_verifier does not match")
+	if err := checkClaim(c, grant.Edges.Client, grant.RedirectURI, grant.CodeChallenge); err != nil {
+		return nil, err
 	}
 
 	// Single use: only the request that flips used_at wins.
@@ -531,6 +614,80 @@ func (s *Module) ClaimCodeIn(ctx context.Context, unscoped *ent.Unscoped, c Code
 		return nil, err
 	}
 	return grant, nil
+}
+
+// checkClaim holds a token request to what the code was approved for: its client, redirect URI and
+// PKCE challenge.
+func checkClaim(c CodeClaim, client *ent.OAuthClient, redirectURI, challenge string) error {
+	switch {
+	case client.ClientID != c.ClientID, redirectURI != c.RedirectURI:
+		return InvalidGrant("client or redirect_uri does not match the authorization request")
+	case !ValidPKCE(c.Verifier),
+		subtle.ConstantTimeCompare([]byte(oauth2.S256ChallengeFromVerifier(c.Verifier)), []byte(challenge)) != 1:
+		return InvalidGrant("code_verifier does not match")
+	}
+	return nil
+}
+
+// OrganizationCode is the Organization's authorization code whose secret code is, with its client,
+// claimed or not; ent's not-found error for a code that is no Organization's.
+func (s *Module) OrganizationCode(ctx context.Context, unscoped *ent.Unscoped, code string) (*ent.OrganizationOAuthCode, error) {
+	return unscoped.OrganizationOAuthCode.Query().
+		Where(organizationoauthcode.CodeHash(credentials.HashSecret(code))).
+		WithClient().
+		Only(ctx)
+}
+
+// ClaimOrganizationCodeIn is ClaimCodeIn for grant, the Organization's code OrganizationCode read
+// on the same transaction.
+func (s *Module) ClaimOrganizationCodeIn(ctx context.Context, unscoped *ent.Unscoped, grant *ent.OrganizationOAuthCode, c CodeClaim) error {
+	now := s.now()
+	if err := checkClaim(c, grant.Edges.Client, grant.RedirectURI, grant.CodeChallenge); err != nil {
+		return err
+	}
+	err := lifecycle.Latch(ctx, func(ctx context.Context) (bool, error) {
+		claimed, err := unscoped.OrganizationOAuthCode.Update().
+			Where(organizationoauthcode.ID(grant.ID), organizationoauthcode.UsedAtIsNil(), organizationoauthcode.ExpiresAtGT(now)).
+			SetUsedAt(now).
+			Save(ctx)
+		return claimed > 0, err
+	})
+	if errors.Is(err, lifecycle.ErrInvalidTransition) {
+		return errUnknownCode
+	}
+	return err
+}
+
+// UnknownCode refuses a token request whose code names no grant.
+func UnknownCode() error { return errUnknownCode }
+
+// OrganizationCodes selects authorization codes of Organizations: those of the Organization
+// OrganizationID, those the User UserID approved, or with both the User's for that Organization.
+type OrganizationCodes struct {
+	OrganizationID int64
+	UserID         int64
+}
+
+// EndOrganizationCodesIn deletes, on tx, the codes of which, so none of them is exchanged any more.
+// An exchange that has claimed one is waited for, so whoever ends the connections next finds the one
+// it issued.
+func (s *Module) EndOrganizationCodesIn(ctx context.Context, tx events.InTx, which OrganizationCodes) error {
+	unscoped, err := s.bus.UnscopedIn(tx)
+	if err != nil {
+		return err
+	}
+	var where []predicate.OrganizationOAuthCode
+	if which.OrganizationID != 0 {
+		where = append(where, organizationoauthcode.OrganizationID(which.OrganizationID))
+	}
+	if which.UserID != 0 {
+		where = append(where, organizationoauthcode.UserID(which.UserID))
+	}
+	if len(where) == 0 {
+		return errors.New("oauthclients: no codes are selected")
+	}
+	_, err = unscoped.OrganizationOAuthCode.Delete().Where(where...).Exec(ctx)
+	return err
 }
 
 // EndCodesOfUser deletes the authorization codes the User approved in the Workspace s, so none of them

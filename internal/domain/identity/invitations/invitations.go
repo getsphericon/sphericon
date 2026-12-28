@@ -262,7 +262,8 @@ func (m *Module) authorStands(ctx context.Context, u *ent.Unscoped, inv *ent.Inv
 			Where(
 				organizationtoken.ID(lo.FromPtr(inv.OrganizationTokenID)),
 				organizationtoken.RevokedAtIsNil(),
-				organizationtoken.Or(organizationtoken.ExpiresAtIsNil(), organizationtoken.ExpiresAtGTE(m.now())),
+				// An agent connection lives past the expiry of its access token.
+				organizationtoken.Or(organizationtoken.OauthClientIDNotNil(), organizationtoken.ExpiresAtIsNil(), organizationtoken.ExpiresAtGTE(m.now())),
 			).
 			Exist(ctx)
 	}

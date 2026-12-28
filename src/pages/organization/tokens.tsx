@@ -40,6 +40,7 @@ import { Route as organizationRoute } from '../../routes/organizations/$organiza
 import { Route as listRoute } from '../../routes/organizations/$organizationId/tokens.tsx'
 import { Route as newRoute } from '../../routes/organizations/$organizationId/tokens/new.tsx'
 import { browserTimeZone, nextDay, startOfDay } from '../../utils/datetime.ts'
+import { AgentConnections } from './AgentConnections.tsx'
 
 function TokensTable({ organizationId }: { organizationId: string }) {
   const { t } = useTranslation()
@@ -164,6 +165,7 @@ export function OrganizationTokensPage() {
       >
         <TokensTable organizationId={organizationId} />
       </QueryBoundary>
+      <AgentConnections organizationId={organizationId} />
       <Outlet />
     </Stack>
   )

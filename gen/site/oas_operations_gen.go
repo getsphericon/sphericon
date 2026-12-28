@@ -232,6 +232,8 @@ const (
 	SiteOptionalConsentsAcceptOperation                           OperationName = "SiteOptionalConsentsAccept"
 	SiteOptionalConsentsListOperation                             OperationName = "SiteOptionalConsentsList"
 	SiteOptionalConsentsWithdrawOperation                         OperationName = "SiteOptionalConsentsWithdraw"
+	SiteOrganizationAgentConnectionsListOperation                 OperationName = "SiteOrganizationAgentConnectionsList"
+	SiteOrganizationAgentConnectionsRevokeOperation               OperationName = "SiteOrganizationAgentConnectionsRevoke"
 	SiteOrganizationBillingMembersCreateOperation                 OperationName = "SiteOrganizationBillingMembersCreate"
 	SiteOrganizationBillingMembersDeleteOperation                 OperationName = "SiteOrganizationBillingMembersDelete"
 	SiteOrganizationInvitationsCreateOperation                    OperationName = "SiteOrganizationInvitationsCreate"

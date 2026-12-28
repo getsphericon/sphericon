@@ -20,6 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/app"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/identity/oauthclients"
+	"github.com/getsphericon/sphericon/internal/domain/identity/organizationtokens"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -128,7 +129,8 @@ func TestStorageFailureIsAServerError(t *testing.T) {
 	closed := testhelper.ClosedClient(t)
 	clients := oauthclients.New(oauthclients.Deps{Client: closed, Fetcher: oauthclients.NewFetcher(), Issuer: "https://app.test", Now: time.Now})
 	bus := events.New(closed, time.Now, app.EventRegistry())
-	oauth.New(apitokens.New(testhelper.ClosedUnscoped(t), clients, nil, nil, bus, time.Now), clients, "https://app.test", "https://app.test").Mount(mux)
+	organizationConnections := organizationtokens.New(testhelper.ClosedUnscoped(t), bus, nil, clients, time.Now, organizationtokens.Modules{})
+	oauth.New(apitokens.New(testhelper.ClosedUnscoped(t), clients, nil, nil, bus, time.Now), organizationConnections, clients, "https://app.test", "https://app.test").Mount(mux)
 	do := func(req *http.Request) *httptest.ResponseRecorder {
 		rec := httptest.NewRecorder()
 		mux.ServeHTTP(rec, req)

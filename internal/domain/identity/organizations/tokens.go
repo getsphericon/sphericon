@@ -5,6 +5,7 @@ package organizations
 
 import (
 	"context"
+	"errors"
 
 	"entgo.io/ent/dialect/sql"
 
@@ -71,6 +72,10 @@ func (m *Module) CreateWorkspaceByToken(ctx context.Context, c Caller, in TokenW
 		if err != nil {
 			return err
 		}
+		// The credential still lasts, and an agent connection's User is still an Owner.
+		if err := m.RequireOwnerIn(ctx, tx, c); err != nil {
+			return err
+		}
 		created, err = m.CreateWorkspaceIn(ctx, tx, CreateWorkspaceInput{
 			Creator: owner, Name: in.Name, OrganizationID: &c.OrganizationID, By: &c.Actor,
 		})
@@ -89,6 +94,35 @@ func (m *Module) CreateWorkspaceByToken(ctx context.Context, c Caller, in TokenW
 		return in.Also(ctx, s)
 	})
 	return created, err
+}
+
+// errPreviewed rolls back the creation PreviewWorkspaceByToken ran.
+var errPreviewed = errors.New("organizations: previewed")
+
+// PreviewWorkspaceByToken is who would own the Workspace CreateWorkspaceByToken would create now,
+// under the same refusals: it runs the creation and rolls it back. in.Also is not called.
+func (m *Module) PreviewWorkspaceByToken(ctx context.Context, c Caller, in TokenWorkspaceInput) (*ent.User, error) {
+	var owner *ent.User
+	err := m.bus.WithinTx(ctx, func(tx *ent.Client) error {
+		var err error
+		owner, err = m.ownerForIn(ctx, tx, c.OrganizationID, in)
+		if err != nil {
+			return err
+		}
+		if err := m.RequireOwnerIn(ctx, tx, c); err != nil {
+			return err
+		}
+		if _, err := m.CreateWorkspaceIn(ctx, tx, CreateWorkspaceInput{
+			Creator: owner, Name: in.Name, OrganizationID: &c.OrganizationID, By: &c.Actor,
+		}); err != nil {
+			return err
+		}
+		return errPreviewed
+	})
+	if !errors.Is(err, errPreviewed) {
+		return nil, err
+	}
+	return owner, nil
 }
 
 // ownerForIn is the Organization Owner who is to own the Workspace in describes. The rows of the

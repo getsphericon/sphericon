@@ -236,25 +236,30 @@ func (m *Module) RequireOwnerIn(ctx context.Context, tx events.InTx, c Caller) e
 	if err != nil {
 		return err
 	}
-	if c.TokenID != 0 {
-		_, err = u.OrganizationToken.Query().
+	// The role before the credential, the order in which the loss of the role takes them
+	// (endOwnerIn), so that the two do not deadlock over an agent connection. A token acts on its
+	// own, with no User and no role to hold.
+	if c.TokenID == 0 || c.UserID != 0 {
+		_, err = u.OrganizationRole.Query().
 			Where(
-				organizationtoken.ID(c.TokenID),
-				organizationtoken.OrganizationID(c.OrganizationID),
-				organizationtoken.RevokedAtIsNil(),
+				entorganizationrole.OrganizationID(c.OrganizationID),
+				entorganizationrole.UserID(c.UserID),
+				entorganizationrole.RoleEQ(orgrole.Owner),
 			).
 			ForShare().
 			Only(ctx)
-		// A token acts on its own, with no User.
-		if err != nil || c.UserID == 0 {
+		if err != nil {
 			return db.NotFoundAs(err, ErrOwnerRequired)
 		}
 	}
-	_, err = u.OrganizationRole.Query().
+	if c.TokenID == 0 {
+		return nil
+	}
+	_, err = u.OrganizationToken.Query().
 		Where(
-			entorganizationrole.OrganizationID(c.OrganizationID),
-			entorganizationrole.UserID(c.UserID),
-			entorganizationrole.RoleEQ(orgrole.Owner),
+			organizationtoken.ID(c.TokenID),
+			organizationtoken.OrganizationID(c.OrganizationID),
+			organizationtoken.RevokedAtIsNil(),
 		).
 		ForShare().
 		Only(ctx)

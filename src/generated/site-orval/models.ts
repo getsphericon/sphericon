@@ -18250,6 +18250,8 @@ export interface SiteOAuthAuthorizationRequest {
   setupScopes: SetupScope[];
   /** The Permission a User must hold in the chosen Workspace to grant a requested scope, keyed by the scope; a scope absent here is any member's to grant (ADR 0061). The consent screen offers only what the User may grant, and the server refuses the rest. */
   requiredPermissions: SiteOAuthAuthorizationRequestRequiredPermissions;
+  /** The scopes of a connection to an Organization, which a consent that names one grants whole, whatever the client asked for (ADR 0412) */
+  organizationScopes: OrganizationTokenScope[];
 }
 
 /**
@@ -18264,8 +18266,10 @@ export interface SiteOAuthConsentInput {
   codeChallenge: string;
   /** Space-delimited scopes from the authorization request */
   scope?: string;
-  /** Id of the Workspace the Agent connection will belong to (the signed-in User must be a member) */
-  workspaceId: EntityId;
+  /** Id of the Workspace the Agent connection will belong to (the signed-in User must be a member). A consent names it or `organizationId`, not both */
+  workspaceId?: EntityId;
+  /** Id of the Organization the agent connection will belong to, in place of a Workspace: the signed-in User must be an Organization Owner of it. The connection manages its Workspaces and people and reads none of their data; the send, setup and Persistent approval choices mean nothing for it (ADR 0412) */
+  organizationId?: EntityId;
   /** Opt in to the requested send-class scopes (default: not granted) */
   allowSend?: boolean;
   /** Give the Agent connection a Persistent approval (default: not given): a message to one address goes without asking a person each time (ADR 0365). Counts only with `allowSend` */
@@ -18294,8 +18298,10 @@ export interface SiteOAuthDenialInput {
   redirectUri: string;
   /** Opaque client state, echoed back unchanged */
   state?: string;
-  /** Id of the Workspace the request was made for (the signed-in User must be a member) */
-  workspaceId: EntityId;
+  /** Id of the Workspace the request was made for (the signed-in User must be a member). A denial names it or `organizationId` */
+  workspaceId?: EntityId;
+  /** Id of the Organization the request was made for (the signed-in User must be an Organization Owner of it) */
+  organizationId?: EntityId;
 }
 
 /**
@@ -18737,6 +18743,26 @@ export interface SiteOrderFeedRuleInput {
   system: string;
   store: string;
   feed: OrderFeed;
+}
+
+/**
+ * An agent connected to the Organization by an Organization Owner's consent (ADR 0412). It does
+ * what an Organization token does, asks a person before every change, and ends with that person's
+ * Organization Owner role
+ */
+export interface SiteOrganizationAgentConnectionResource {
+  /** The connection id */
+  id: EntityId;
+  /** The application's name, as it registered itself (untrusted: show as text) */
+  name: string;
+  /** The User who connected it */
+  userId: EntityId;
+  /** That User's display name */
+  userName: string;
+  /** That User's email */
+  userEmail: EmailAddress;
+  /** When the User consented to the application */
+  createdAt: Timestamp;
 }
 
 /**

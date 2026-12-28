@@ -240,6 +240,8 @@ var operationRolesAPIKeyAuth = map[string][]string{
 	SiteOptionalConsentsAcceptOperation:                      []string{},
 	SiteOptionalConsentsListOperation:                        []string{},
 	SiteOptionalConsentsWithdrawOperation:                    []string{},
+	SiteOrganizationAgentConnectionsListOperation:            []string{},
+	SiteOrganizationAgentConnectionsRevokeOperation:          []string{},
 	SiteOrganizationBillingMembersCreateOperation:            []string{},
 	SiteOrganizationBillingMembersDeleteOperation:            []string{},
 	SiteOrganizationInvitationsCreateOperation:               []string{},

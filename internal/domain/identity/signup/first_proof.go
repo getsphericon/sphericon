@@ -7,6 +7,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
+	"github.com/getsphericon/sphericon/internal/domain/identity/organizationtokens"
 	"github.com/getsphericon/sphericon/internal/domain/identity/secondfactors"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -20,11 +21,13 @@ type FirstProof struct {
 	memberships *memberships.Module
 	tokens      *apitokens.Module
 	factors     *secondfactors.Module
+	// organizations holds the agent connections to Organizations (ADR 0412).
+	organizations *organizationtokens.Module
 }
 
 // NewFirstProof builds the first-proof steps of provider sign-in and password recovery.
-func NewFirstProof(bus *events.Bus, accounts *users.Module, members *memberships.Module, tokens *apitokens.Module, factors *secondfactors.Module) *FirstProof {
-	return &FirstProof{bus: bus, users: accounts, memberships: members, tokens: tokens, factors: factors}
+func NewFirstProof(bus *events.Bus, accounts *users.Module, members *memberships.Module, tokens *apitokens.Module, factors *secondfactors.Module, organizations *organizationtokens.Module) *FirstProof {
+	return &FirstProof{bus: bus, users: accounts, memberships: members, tokens: tokens, factors: factors, organizations: organizations}
 }
 
 // linkToHolder links the provider's identity to the Verified User holderID who holds its email
@@ -66,6 +69,9 @@ func (m *FirstProof) afterProofIn(ctx context.Context, tx *ent.Client, u *ent.Us
 			return nil, err
 		}
 	}
+	if err := m.organizations.RevokeOfUserIn(ctx, tx, organizationtokens.OfUser{User: u}); err != nil {
+		return nil, err
+	}
 	return m.factors.ClearFactorAndPasskeysIn(ctx, tx, u.ID)
 }
 
@@ -86,6 +92,13 @@ func (m *FirstProof) dropAddedSinceIn(ctx context.Context, tx *ent.Client, userI
 		if err := m.tokens.RevokeOfUserSince(ctx, tx.Scoped(ms.WorkspaceID), userID, since); err != nil {
 			return err
 		}
+	}
+	owner, err := tx.User.Get(ctx, userID)
+	if err != nil {
+		return err
+	}
+	if err := m.organizations.RevokeOfUserIn(ctx, tx, organizationtokens.OfUser{User: owner, Since: &since}); err != nil {
+		return err
 	}
 	return m.factors.ClearAddedSinceIn(ctx, tx, userID, since)
 }

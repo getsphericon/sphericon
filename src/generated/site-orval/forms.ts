@@ -11104,7 +11104,8 @@ export const SiteOAuthAuthorizationRequest = zod.object({
   "scopes": zod.array(GrantableScope).describe('Scopes the client asked for that sphericon will grant by default'),
   "sendScopes": zod.array(SendScope).describe('Requested send-class scopes: granted only when the user opts in explicitly'),
   "setupScopes": zod.array(SetupScope).describe('Requested setup scopes (Sending domains, Integrations): granted only when the user opts in explicitly, apart from the send class'),
-  "requiredPermissions": zod.record(zod.string(), Permission).describe('The Permission a User must hold in the chosen Workspace to grant a requested scope, keyed by the scope; a scope absent here is any member\'s to grant (ADR 0061). The consent screen offers only what the User may grant, and the server refuses the rest.')
+  "requiredPermissions": zod.record(zod.string(), Permission).describe('The Permission a User must hold in the chosen Workspace to grant a requested scope, keyed by the scope; a scope absent here is any member\'s to grant (ADR 0061). The consent screen offers only what the User may grant, and the server refuses the rest.'),
+  "organizationScopes": zod.array(OrganizationTokenScope).describe('The scopes of a connection to an Organization, which a consent that names one grants whole, whatever the client asked for (ADR 0412)')
 }).describe('What an MCP client (dynamically registered) is asking permission for, as\nvalidated by the authorization server. Rendered on the consent screen.');
 
 export type SiteOAuthAuthorizationRequest = zod.input<typeof SiteOAuthAuthorizationRequest>;
@@ -11116,7 +11117,8 @@ export const SiteOAuthConsentInput = zod.object({
   "state": zod.string().exactOptional().describe('Opaque client state, echoed back unchanged'),
   "codeChallenge": zod.string().describe('PKCE S256 challenge from the authorization request'),
   "scope": zod.string().exactOptional().describe('Space-delimited scopes from the authorization request'),
-  "workspaceId": EntityId.describe('Id of the Workspace the Agent connection will belong to (the signed-in User must be a member)'),
+  "workspaceId": EntityId.exactOptional().describe('Id of the Workspace the Agent connection will belong to (the signed-in User must be a member). A consent names it or `organizationId`, not both'),
+  "organizationId": EntityId.exactOptional().describe('Id of the Organization the agent connection will belong to, in place of a Workspace: the signed-in User must be an Organization Owner of it. The connection manages its Workspaces and people and reads none of their data; the send, setup and Persistent approval choices mean nothing for it (ADR 0412)'),
   "allowSend": zod.boolean().exactOptional().describe('Opt in to the requested send-class scopes (default: not granted)'),
   "allowPersistentApproval": zod.boolean().exactOptional().describe('Give the Agent connection a Persistent approval (default: not given): a message to one address goes without asking a person each time (ADR 0365). Counts only with `allowSend`'),
   "allowSetup": zod.boolean().exactOptional().describe('Opt in to the requested setup scopes (default: not granted); independent of `allowSend`'),
@@ -11137,7 +11139,8 @@ export const SiteOAuthDenialInput = zod.object({
   "clientId": zod.string(),
   "redirectUri": zod.string(),
   "state": zod.string().exactOptional().describe('Opaque client state, echoed back unchanged'),
-  "workspaceId": EntityId.describe('Id of the Workspace the request was made for (the signed-in User must be a member)')
+  "workspaceId": EntityId.exactOptional().describe('Id of the Workspace the request was made for (the signed-in User must be a member). A denial names it or `organizationId`'),
+  "organizationId": EntityId.exactOptional().describe('Id of the Organization the request was made for (the signed-in User must be an Organization Owner of it)')
 }).describe('The user\'s denial of an authorization request');
 
 export type SiteOAuthDenialInput = zod.input<typeof SiteOAuthDenialInput>;
@@ -11451,6 +11454,18 @@ export const SiteOrderFeedRuleInput = zod.object({
 
 export type SiteOrderFeedRuleInput = zod.input<typeof SiteOrderFeedRuleInput>;
 export type SiteOrderFeedRuleInputOutput = zod.output<typeof SiteOrderFeedRuleInput>;
+
+export const SiteOrganizationAgentConnectionResource = zod.object({
+  "id": EntityId.describe('The connection id'),
+  "name": zod.string().describe('The application\'s name, as it registered itself (untrusted: show as text)'),
+  "userId": EntityId.describe('The User who connected it'),
+  "userName": zod.string().describe('That User\'s display name'),
+  "userEmail": EmailAddress.describe('That User\'s email'),
+  "createdAt": Timestamp.describe('When the User consented to the application')
+}).describe('An agent connected to the Organization by an Organization Owner\'s consent (ADR 0412). It does\nwhat an Organization token does, asks a person before every change, and ends with that person\'s\nOrganization Owner role');
+
+export type SiteOrganizationAgentConnectionResource = zod.input<typeof SiteOrganizationAgentConnectionResource>;
+export type SiteOrganizationAgentConnectionResourceOutput = zod.output<typeof SiteOrganizationAgentConnectionResource>;
 
 export const SiteOrganizationPersonPlace = zod.object({
   "id": EntityId.describe('The Workspace id'),
@@ -15031,6 +15046,29 @@ export const SiteOrganizationsCreateAccountLinkTokenParams = zod.object({
 })
 
 export const SiteOrganizationsCreateAccountLinkTokenResponse = SiteAccountLinkResource
+
+
+/**
+ * List the agents connected to the Organization, the oldest first
+ */
+export const SiteOrganizationAgentConnectionsListParams = zod.object({
+  "organizationId": EntityId
+})
+
+export const SiteOrganizationAgentConnectionsListResponseItem = SiteOrganizationAgentConnectionResource
+export const SiteOrganizationAgentConnectionsListResponse = zod.array(SiteOrganizationAgentConnectionsListResponseItem)
+
+
+/**
+ * Disconnect an agent, whoever connected it. The Invitations it sent stop working. Recorded in
+ * the Organization audit log.
+ */
+export const SiteOrganizationAgentConnectionsRevokeParams = zod.object({
+  "organizationId": EntityId,
+  "agentConnectionId": EntityId
+})
+
+export const SiteOrganizationAgentConnectionsRevokeResponse = zod.void()
 
 
 /**

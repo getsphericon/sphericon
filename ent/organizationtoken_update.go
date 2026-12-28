@@ -40,6 +40,20 @@ func (_u *OrganizationTokenUpdate) SetUpdatedAt(v time.Time) *OrganizationTokenU
 	return _u
 }
 
+// SetSecretHash sets the "secret_hash" field.
+func (_u *OrganizationTokenUpdate) SetSecretHash(v string) *OrganizationTokenUpdate {
+	_u.mutation.SetSecretHash(v)
+	return _u
+}
+
+// SetNillableSecretHash sets the "secret_hash" field if the given value is not nil.
+func (_u *OrganizationTokenUpdate) SetNillableSecretHash(v *string) *OrganizationTokenUpdate {
+	if v != nil {
+		_u.SetSecretHash(*v)
+	}
+	return _u
+}
+
 // SetScopes sets the "scopes" field.
 func (_u *OrganizationTokenUpdate) SetScopes(v []string) *OrganizationTokenUpdate {
 	_u.mutation.SetScopes(v)
@@ -294,6 +308,11 @@ func (_u *OrganizationTokenUpdate) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *OrganizationTokenUpdate) check() error {
+	if v, ok := _u.mutation.SecretHash(); ok {
+		if err := organizationtoken.SecretHashValidator(v); err != nil {
+			return &ValidationError{Name: "secret_hash", err: fmt.Errorf(`ent: validator failed for field "OrganizationToken.secret_hash": %w`, err)}
+		}
+	}
 	if _u.mutation.OrganizationCleared() && len(_u.mutation.OrganizationIDs()) > 0 {
 		return errors.New(`ent: clearing a required unique edge "OrganizationToken.organization"`)
 	}
@@ -320,6 +339,9 @@ func (_u *OrganizationTokenUpdate) sqlSave(ctx context.Context) (_node int, err 
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(organizationtoken.FieldUpdatedAt, field.TypeTime, value)
+	}
+	if value, ok := _u.mutation.SecretHash(); ok {
+		_spec.SetField(organizationtoken.FieldSecretHash, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.Scopes(); ok {
 		_spec.SetField(organizationtoken.FieldScopes, field.TypeJSON, value)
@@ -536,6 +558,20 @@ type OrganizationTokenUpdateOne struct {
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *OrganizationTokenUpdateOne) SetUpdatedAt(v time.Time) *OrganizationTokenUpdateOne {
 	_u.mutation.SetUpdatedAt(v)
+	return _u
+}
+
+// SetSecretHash sets the "secret_hash" field.
+func (_u *OrganizationTokenUpdateOne) SetSecretHash(v string) *OrganizationTokenUpdateOne {
+	_u.mutation.SetSecretHash(v)
+	return _u
+}
+
+// SetNillableSecretHash sets the "secret_hash" field if the given value is not nil.
+func (_u *OrganizationTokenUpdateOne) SetNillableSecretHash(v *string) *OrganizationTokenUpdateOne {
+	if v != nil {
+		_u.SetSecretHash(*v)
+	}
 	return _u
 }
 
@@ -806,6 +842,11 @@ func (_u *OrganizationTokenUpdateOne) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *OrganizationTokenUpdateOne) check() error {
+	if v, ok := _u.mutation.SecretHash(); ok {
+		if err := organizationtoken.SecretHashValidator(v); err != nil {
+			return &ValidationError{Name: "secret_hash", err: fmt.Errorf(`ent: validator failed for field "OrganizationToken.secret_hash": %w`, err)}
+		}
+	}
 	if _u.mutation.OrganizationCleared() && len(_u.mutation.OrganizationIDs()) > 0 {
 		return errors.New(`ent: clearing a required unique edge "OrganizationToken.organization"`)
 	}
@@ -849,6 +890,9 @@ func (_u *OrganizationTokenUpdateOne) sqlSave(ctx context.Context) (_node *Organ
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(organizationtoken.FieldUpdatedAt, field.TypeTime, value)
+	}
+	if value, ok := _u.mutation.SecretHash(); ok {
+		_spec.SetField(organizationtoken.FieldSecretHash, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.Scopes(); ok {
 		_spec.SetField(organizationtoken.FieldScopes, field.TypeJSON, value)

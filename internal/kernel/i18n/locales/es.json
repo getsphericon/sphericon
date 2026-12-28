@@ -27,6 +27,7 @@
   "email.personal_token_created.intro": "El token personal «{{.Name}}» se creó en el espacio de trabajo {{.Workspace}} el {{.At}}.",
   "email.agent_connection_created.subject": "Se conectó un agente a tu cuenta de Sphericon",
   "email.agent_connection_created.intro": "El agente «{{.Name}}» se conectó al espacio de trabajo {{.Workspace}} el {{.At}}.",
+  "email.organization_agent_connection_created.intro": "El agente «{{.Name}}» se conectó a la organización {{.Organization}} el {{.At}}.",
   "email.credential_created.revoke": "Puedes revocarlo aquí:",
   "email.credential_created.not_me": "Si no lo hiciste tú, alguien tiene acceso a tu cuenta. Revócalo, restablece tu contraseña y contacta con el administrador de tu instancia de Sphericon.",
   "email.second_factor_reset.subject": "Se restableció la autenticación en dos pasos de tu cuenta de Sphericon",

@@ -21,8 +21,9 @@ func created(action string, u *ent.User, token *ent.APIToken) *identityevents.Cr
 // RevokeAllOfUser ends every Personal token and Agent connection of the User u, in every Workspace,
 // and the authorization codes that would still become one, in one transaction (ADR 0382). It is the
 // User's own act, so each revocation is recorded as theirs, as a single one is, and it takes no
-// proof of identity: it only takes access away.
-func (m *Module) RevokeAllOfUser(ctx context.Context, u *ent.User) error {
+// proof of identity: it only takes access away. also run in the same transaction: what else of the
+// User's ends with them, which this module does not hold.
+func (m *Module) RevokeAllOfUser(ctx context.Context, u *ent.User, also ...func(tx *ent.Client) error) error {
 	actor := events.SessionActor(u.ID, u.Name)
 	return m.bus.WithinTx(ctx, func(tx *ent.Client) error {
 		unscoped, err := m.bus.UnscopedIn(tx)
@@ -39,6 +40,11 @@ func (m *Module) RevokeAllOfUser(ctx context.Context, u *ent.User) error {
 				return err
 			}
 			if err := m.RevokeOfUser(ctx, s, u.ID); err != nil {
+				return err
+			}
+		}
+		for _, end := range also {
+			if err := end(tx); err != nil {
 				return err
 			}
 		}

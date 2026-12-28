@@ -16,6 +16,7 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
+	"github.com/getsphericon/sphericon/internal/domain/identity/organizationtokens"
 )
 
 const (
@@ -29,6 +30,36 @@ type parameter struct {
 	name     string // as the request carries it: the header's own name (`If-Match`)
 	argument string // as the tool takes it: a header's name in camelCase (`ifMatch`)
 	in       string // an openapi3.ParameterIn…: path, query or header
+}
+
+// organizationParameter is the path parameter of an operation of an Organization that names it. A
+// tool takes no such argument: the credential names its Organization.
+const organizationParameter = "organizationId"
+
+// withholding is an argument an operation's tool does not take, with the refusal of a call that
+// gives it and the description the tool has without it.
+type withholding struct{ argument, refusal, description string }
+
+// withholdings are by the contract's operationId. An agent never receives a credential (ADR 0016).
+var withholdings = map[string]withholding{
+	"OrganizationWorkspaces_create": {
+		argument: "apiToken",
+		refusal: "refused: an agent never receives a credential, so this tool makes no API token. " +
+			"A person makes one in the new workspace's settings.",
+		description: "Create a Workspace in the Organization, by the rules of the console. It needs an Owner, who is " +
+			"an Organization Owner",
+	},
+}
+
+// withheldIn is the refusal of a call that gives an argument the tool does not take; "" for none.
+func (op *operation) withheldIn(args map[string]any) string {
+	for argument, refusal := range op.withheld {
+		if args[argument] != nil {
+			return refusal
+		}
+		delete(args, argument)
+	}
+	return ""
 }
 
 const (
@@ -53,6 +84,12 @@ type operation struct {
 	// scopes and permissions are the access the contract declares for the operation (ADR 0061).
 	scopes      []apitokens.Scope
 	permissions []memberships.Permission
+	// organization marks an operation of an Organization (ADR 0412), which takes an Organization's
+	// credential with organizationScopes and no Workspace's.
+	organization       bool
+	organizationScopes []organizationtokens.Scope
+	// withheld is what the tool does not take of what the operation does: the argument, and why.
+	withheld map[string]string
 	// largeArguments is the input schema of the arguments the list only outlines (deferLarge); nil when
 	// the list gives every argument's.
 	largeArguments json.RawMessage
@@ -95,11 +132,6 @@ func project(spec []byte) ([]*operation, error) {
 			lower := strings.ToLower(method)
 			ext, _ := raw.Extensions["x-mcp"].(map[string]any)
 			if hidden, _ := ext["hidden"].(bool); hidden {
-				continue
-			}
-			// An operation of an Organization takes an Organization token, which /mcp refuses: it is
-			// no tool (ADR 0412).
-			if _, ofOrganization := raw.Extensions["x-required-organization-scopes"]; ofOrganization {
 				continue
 			}
 			name, _ := ext["name"].(string)
@@ -182,8 +214,16 @@ func buildOperation(name, method, path string, raw *openapi3.Operation, schemas 
 		scopes:      declared[apitokens.Scope](raw, "x-required-scopes"),
 		permissions: declared[memberships.Permission](raw, "x-required-permissions"),
 	}
+	_, op.organization = raw.Extensions["x-required-organization-scopes"]
+	op.organizationScopes = declared[organizationtokens.Scope](raw, "x-required-organization-scopes")
 	args := &arguments{props: map[string]any{}}
-	if err := addParameters(op, args, raw.Parameters); err != nil {
+	parameters := raw.Parameters
+	if op.organization {
+		parameters = slices.DeleteFunc(slices.Clone(parameters), func(p *openapi3.ParameterRef) bool {
+			return p.Value != nil && p.Value.Name == organizationParameter
+		})
+	}
+	if err := addParameters(op, args, parameters); err != nil {
 		return nil, err
 	}
 	if raw.RequestBody != nil {
@@ -199,6 +239,17 @@ func buildOperation(name, method, path string, raw *openapi3.Operation, schemas 
 		op.effect = effectRead
 	}
 	op.approval = approvalOf(raw.OperationID, op.effect)
+	// Every change of an Organization asks a person, each in its own words (ADR 0412).
+	if op.organization && op.effect != effectRead && op.approval == nil {
+		return nil, errors.New("an operation that changes an Organization has no approval rule")
+	}
+	description := cmp.Or(raw.Description, raw.Summary)
+	if held, ok := withholdings[raw.OperationID]; ok {
+		delete(args.props, held.argument)
+		delete(op.bodyFields, held.argument)
+		op.withheld = map[string]string{held.argument: held.refusal}
+		description = held.description
+	}
 	annotations, err := annotationsFor(op.effect, method)
 	if err != nil {
 		return nil, err
@@ -214,7 +265,7 @@ func buildOperation(name, method, path string, raw *openapi3.Operation, schemas 
 	op.tool = &mcp.Tool{
 		Name:        name,
 		Title:       raw.Summary,
-		Description: cmp.Or(raw.Description, raw.Summary),
+		Description: description,
 		InputSchema: input,
 		Annotations: annotations,
 	}

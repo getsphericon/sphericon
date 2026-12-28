@@ -44,6 +44,8 @@ var (
 // loses it, the oldest first, and those of them whose only Owner they are, where whoever acts
 // becomes an Owner in their place.
 type Everywhere struct {
+	// Person is who is deactivated.
+	Person         *ent.User
 	Loses          []*ent.Workspace
 	BecomesOwnerOf []*ent.Workspace
 	// EndsBillingRole is whether the person is a Billing member, which ends too.
@@ -70,7 +72,7 @@ func (u *UseCase) PreviewEverywhere(ctx context.Context, c organizations.Caller,
 		if err := requireOwnershipTaker(ctx, c, places); err != nil {
 			return err
 		}
-		out.EndsBillingRole = p.billingMember
+		out.Person, out.EndsBillingRole = target, p.billingMember
 		for _, place := range places.active {
 			ws, err := place.scope.Workspace(ctx)
 			if err != nil {

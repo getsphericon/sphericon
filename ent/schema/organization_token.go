@@ -39,10 +39,10 @@ func (OrganizationToken) Fields() []ent.Field {
 			NotEmpty().
 			Unique().
 			Immutable(),
+		// A refresh rotates the secret of an agent connection; an Organization token keeps its own.
 		field.String("secret_hash").
 			NotEmpty().
-			Sensitive().
-			Immutable(),
+			Sensitive(),
 		field.JSON("scopes", []string{}).
 			Default([]string{}),
 		// The version of the external API the credential pins (ADR 0222), as an API token's.

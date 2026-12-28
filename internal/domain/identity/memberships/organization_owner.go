@@ -144,18 +144,17 @@ func requireOrganizationOwnerIn(ctx context.Context, ts *ent.Scoped, by Organiza
 		return err
 	}
 	of := ws.QueryOrganization().Where(organization.ID(by.OrganizationID))
-	if by.TokenID != 0 {
-		_, err = of.Clone().QueryTokens().
-			Where(organizationtoken.ID(by.TokenID), organizationtoken.RevokedAtIsNil()).
+	// The role before the credential, the order in which the loss of the role takes them, so that
+	// the two do not deadlock over an agent connection. A token acts on its own, with no User.
+	if by.TokenID == 0 || by.UserID != 0 {
+		_, err = of.Clone().QueryRoles().
+			Where(entorganizationrole.UserID(by.UserID), entorganizationrole.RoleEQ(orgrole.Owner)).
 			ForShare().
 			Only(ctx)
-		if err == nil && by.UserID == 0 {
-			return nil
-		}
 	}
-	if err == nil {
-		_, err = of.QueryRoles().
-			Where(entorganizationrole.UserID(by.UserID), entorganizationrole.RoleEQ(orgrole.Owner)).
+	if err == nil && by.TokenID != 0 {
+		_, err = of.QueryTokens().
+			Where(organizationtoken.ID(by.TokenID), organizationtoken.RevokedAtIsNil()).
 			ForShare().
 			Only(ctx)
 	}

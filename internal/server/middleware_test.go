@@ -260,7 +260,7 @@ func TestAnAppURLThatIsNoOriginFailsTheServer(t *testing.T) {
 		apicollect.NewHandlers(nil, nil, nil, nil, nil, 0), server.Surfaces{
 			Links: http.NotFoundHandler(), Hooks: http.NotFoundHandler(), Sources: http.NotFoundHandler(), Media: http.NotFoundHandler(),
 			External: &server.ExternalAPI{Handler: http.NotFoundHandler()}, MCP: http.NotFoundHandler(),
-		}, oauth.New(nil, nil, cfg.AppURL, ""))
+		}, oauth.New(nil, nil, nil, cfg.AppURL, ""))
 	require.NoError(t, err)
 
 	_, err = server.New(cfg, nil, routes, nil, ratelimit.New(config.RateLimits{}))
