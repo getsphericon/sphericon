@@ -1,6 +1,6 @@
 ---
 status: accepted
-build: none
+build: done
 ---
 
 # A person approves what an agent sends, each time or, for one address, in advance
