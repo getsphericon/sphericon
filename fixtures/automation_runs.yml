@@ -3154,6 +3154,18 @@
   began_at: '{{daysAgo 1}}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
+- id: 913548
+  automation_id: 915022
+  version_id: 915022
+  contact_id: 928200
+  ordinal: 1
+  workspace_id: 928200
+  progress_state: active
+  current_step_id: 'b0ed90ca-8dac-5515-9c75-c0e8ccae5fe2'
+  event_action: jb_wait_goal_click
+  began_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
 - id: 913523
   automation_id: 915013
   version_id: 915013

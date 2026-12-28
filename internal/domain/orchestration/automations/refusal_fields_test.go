@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
@@ -199,6 +200,7 @@ func TestAnEventRefusalNamesTheFieldItIsAbout(t *testing.T) {
 		"an exit that is blank after a repeat": {automations.CreateInput{Trigger: automations.EventTrigger{Matcher: paid}, ExitEvents: []eventmatcher.Matcher{paid, paid, {Action: " "}}}, "exitEvents[2].selection.action"},
 		"an exit filter of a tag":              {automations.CreateInput{Trigger: automations.EventTrigger{Matcher: paid}, ExitEvents: []eventmatcher.Matcher{{Action: systemevent.ContactTagged, Filter: unknownTag}}}, "exitEvents[0].filter"},
 		"an awaited event an exit ends on":     {automations.CreateInput{Trigger: automations.EventTrigger{Matcher: paid}, ExitEvents: []eventmatcher.Matcher{{Action: "refunded"}}, Steps: new(automationstep.Root(awaiting(paid, eventmatcher.Matcher{Action: "refunded"})))}, "steps.steps[0].awaits.matchers[1].selection.action"},
+		"an awaited click the goal ends on":    {automations.CreateInput{Trigger: automations.EventTrigger{Matcher: paid}, GoalEvent: &eventmatcher.Matcher{Action: systemevent.MessageClicked}, Steps: new(automationstep.Root(emailStep(emailID), waitingFor(emailID, conditiontree.MessageClicked)))}, "steps.steps[1].awaits.engagement"},
 		"a goal that is infrastructure":        {automations.CreateInput{Trigger: automations.EventTrigger{Matcher: paid}, GoalEvent: &eventmatcher.Matcher{Action: systemevent.EmailDelayed}}, "goalEvent.selection.action"},
 		"a goal filter of a tag":               {automations.CreateInput{Trigger: automations.EventTrigger{Matcher: paid}, GoalEvent: &eventmatcher.Matcher{Action: systemevent.ContactTagged, Filter: unknownTag}}, "goalEvent.filter"},
 		"a cooldown out of its bounds":         {automations.CreateInput{Trigger: automations.EventTrigger{Matcher: paid}, Entry: automations.Entry{Policy: "again", CooldownHours: new(0)}}, "trigger.cooldownHours"},
@@ -226,6 +228,28 @@ func TestWaitForEventCanAwaitAnOptOutFromAnUnrelatedSource(t *testing.T) {
 		Steps:      new(automationstep.Root(awaiting(eventmatcher.Matcher{Action: systemevent.EmailUnsubscribed}))),
 	})
 	require.NoError(t, err)
+}
+
+// An exit on the clicks of another Channel, or on one link, leaves a click on the email to await.
+func TestWaitForEventCanAwaitAClickTheExitsCanMiss(t *testing.T) {
+	env := testhelper.Setup(t)
+	m := testhelper.Module[*automations.Module](env)
+	for name, exit := range map[string]eventmatcher.Matcher{
+		"clicks of another Channel": {Action: systemevent.MessageClicked, Channels: []channels.Channel{channels.SMS}},
+		"clicks on one link":        {Action: systemevent.MessageClicked, Filter: propertyEq(t, "url", "https://example.com/pricing")},
+	} {
+		t.Run(name, func(t *testing.T) {
+			// test writes: the definition under test pairs the exit with a wait for a click on the email.
+			_, err := m.Create(t.Context(), env.DB.Scoped(fixtures.AcmeID), automations.CreateInput{
+				Name:       "Wait for a click",
+				Trigger:    automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: "paid"}},
+				ExitEvents: []eventmatcher.Matcher{exit},
+				Steps:      new(automationstep.Root(emailStep(emailID), waitingFor(emailID, conditiontree.MessageClicked))),
+			})
+
+			require.NoError(t, err)
+		})
+	}
 }
 
 // awaiting is a Wait for event of the matchers.

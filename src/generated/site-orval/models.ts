@@ -3429,7 +3429,9 @@ export const AwaitedMessageKind = {
  * (ADR 0120), when the send Step was skipped and when the Enrollment never passed it, and at the
  * timeout, instead of `timedOut`, when its tracking was withdrawn during the wait. The Step must be a
  * send Step that can come before the Wait for event: an email Step for `opened`, any send Step for
- * `clicked`. A Step it names cannot be removed.
+ * `clicked`. A Step it names cannot be removed. An exit or the goal of the version that matches the
+ * open, or the click, on the Step's Channel with no filter refuses the save, naming the Step: it would
+ * end the enrollment, never take `arrived`.
  */
 export interface AwaitedMessage {
   kind: AwaitedMessageKind;
@@ -4839,7 +4841,9 @@ export const AwaitedMessageInputKind = {
  * (ADR 0120), when the send Step was skipped and when the Enrollment never passed it, and at the
  * timeout, instead of `timedOut`, when its tracking was withdrawn during the wait. The Step must be a
  * send Step that can come before the Wait for event: an email Step for `opened`, any send Step for
- * `clicked`. A Step it names cannot be removed.
+ * `clicked`. A Step it names cannot be removed. An exit or the goal of the version that matches the
+ * open, or the click, on the Step's Channel with no filter refuses the save, naming the Step: it would
+ * end the enrollment, never take `arrived`.
  */
 export interface AwaitedMessageInput {
   kind: AwaitedMessageInputKind;

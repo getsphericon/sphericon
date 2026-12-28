@@ -1037,6 +1037,12 @@ const (
 	AutomationJbWaitClickName = "Jb wait click"
 	// AutomationJbWaitClickVersionID is from fixtures/automation_versions.
 	AutomationJbWaitClickVersionID = 915014
+	// AutomationJbWaitGoalClickID is from fixtures/automations.
+	AutomationJbWaitGoalClickID = 915022
+	// AutomationJbWaitGoalClickName is from fixtures/automations.
+	AutomationJbWaitGoalClickName = "Jb wait goal click"
+	// AutomationJbWaitGoalClickVersionID is from fixtures/automation_versions.
+	AutomationJbWaitGoalClickVersionID = 915022
 	// AutomationJbWaitOpenID is from fixtures/automations.
 	AutomationJbWaitOpenID = 915012
 	// AutomationJbWaitOpenName is from fixtures/automations.

@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
+	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
 // The ids a Wait for event of these tests is written with: the Step, its paths, a Step of its
@@ -216,13 +217,13 @@ func openWait(unknown string) string {
 }
 
 // saveOpenWait creates an Automation whose root path sends the welcome email, then waits for its
-// open as the Wait for event written as doc.
-func saveOpenWait(t *testing.T, c *externalapi.Client, doc string) (*externalapi.AutomationResource, error) {
+// open as the Wait for event written as doc, ended by the exits given.
+func saveOpenWait(t *testing.T, c *externalapi.Client, doc string, exits ...externalapi.AutomationExitMatcherInput) (*externalapi.AutomationResource, error) {
 	t.Helper()
 	welcome := externalapi.EmailStepInput{ID: externalapi.NewOptStepID(externalapi.StepID(welcomeID)), Subject: "Welcome", Doc: testhelper.ExternalBlocks(t, testhelper.ParagraphBlocks("Hi"))}
-	// test writes: saving the wait on an open through /api is the operation under test: both callers assert the unknown path the save keeps or the refusal at publish
+	// test writes: saving the wait on an open through /api is the operation under test: every caller asserts what the save keeps, or its refusal or Publish's
 	return testhelper.ResponseOf(c.AutomationsCreate(t.Context(), &externalapi.CreateAutomationInput{
-		Name: "Waits for an open", Trigger: testhelper.ExternalTrigger("signup"),
+		Name: "Waits for an open", Trigger: testhelper.ExternalTrigger("signup"), ExitEvents: exits,
 		Steps: externalapi.NewOptAutomationPathInput(testhelper.ExternalPath(welcome, testhelper.ExternalWaitForEvent(t, doc))),
 	}, externalapi.AutomationsCreateParams{}))
 }
@@ -244,6 +245,20 @@ func TestExternalAutomationKeepsAWaitForAnOpenWithItsUnknownPath(t *testing.T) {
 	require.Equal(t, []externalapi.AutomationStepSumType{externalapi.EmailStepAutomationStepSum, externalapi.WaitForEventStepAutomationStepSum}, types)
 	waitForEvent := testhelper.JSONOf(t, &steps[1].OneOf.WaitForEventStep)
 	assert.JSONEq(t, written, waitForEvent)
+}
+
+// A Wait for event on an open is refused as one on an Event is when an exit matches every open with no
+// filter: the exit would end the Enrollment first. An exit on clicks leaves the open to await.
+func TestExternalAutomationRefusesAWaitForAnOpenAnUnfilteredExitEndsOn(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, stepAuthorScopes...)
+
+	_, everyOpen := saveOpenWait(t, c, openWait(""), testhelper.ExternalExitMatcher(systemevent.EmailOpened))
+	_, everyClick := saveOpenWait(t, c, openWait(""), testhelper.ExternalExitMatcher(systemevent.MessageClicked))
+
+	detail := refusedNaming(t, everyOpen, waitForEventID, "wait_for_event")
+	assert.Contains(t, detail, systemevent.EmailOpened)
+	assert.NoError(t, everyClick)
 }
 
 // Publish refuses a Wait for event on an open without its unknown path (400), naming it; the draft

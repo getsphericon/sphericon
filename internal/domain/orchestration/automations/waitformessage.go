@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/stateless/arrival"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
@@ -66,7 +67,8 @@ func runHeard(ctx context.Context, s *ent.Scoped, runID int64, a automationstep.
 	if err != nil {
 		return arrival.Heard{}, fmt.Errorf("lock the message the wait for event awaits: %w", err)
 	}
-	return heardOf(ctx, s, run, a)
+	h, _, err := heardOf(ctx, s, run, a)
+	return h, err
 }
 
 // awaitedBy binds the message the Wait for event st awaits to read, the fact arrival.Facts takes: a
@@ -80,59 +82,67 @@ func awaitedBy(st *automationstep.Step, read func(automationstep.AwaitedMessage)
 // heardOf reads the message the send Step a names sent to the Enrollment run. It is engaged when
 // the open or click is stamped on it or recorded as an Event of a person: the stamp is written by a
 // job of its own that may not have run yet, so the recorded Event is read too, and a machine's open
-// or click, or loaded history, never counts (ADR 0053).
-func heardOf(ctx context.Context, s *ent.Scoped, run *ent.AutomationRun, a automationstep.AwaitedMessage) (arrival.Heard, error) {
+// or click, or loaded history, never counts (ADR 0053). The first such Event comes with it, nil for
+// none.
+func heardOf(ctx context.Context, s *ent.Scoped, run *ent.AutomationRun, a automationstep.AwaitedMessage) (arrival.Heard, *ent.Event, error) {
 	msg, err := s.OutboundMessage().Query().
 		Where(outboundmessage.AutomationRunID(run.ID), outboundmessage.AutomationStepID(a.Step)).
 		First(ctx)
 	if ent.IsNotFound(err) {
-		return arrival.Heard{}, nil
+		return arrival.Heard{}, nil, nil
 	}
 	if err != nil {
-		return arrival.Heard{}, fmt.Errorf("read the message the wait for event awaits: %w", err)
+		return arrival.Heard{}, nil, fmt.Errorf("read the message the wait for event awaits: %w", err)
 	}
 	h := arrival.Heard{Tracked: sentMessageOf(msg).Tracked}
 	if !h.Tracked {
-		return h, nil // an untracked message's opens and clicks are not to be known
+		return h, nil, nil // an untracked message's opens and clicks are not to be known
 	}
-	h.Engaged, err = s.Event().Query().
-		Where(
-			event.ContactID(run.ContactID),
-			event.ActionIn(engagementActions(a.Engagement, msg.Channel)...),
-			events.NamesMessageIn([]int64{msg.ID}),
-			startingOccurrence(),
-		).
-		Exist(ctx)
+	engaged, err := firstSatisfying(ctx, s, []predicate.Event{
+		event.ContactID(run.ContactID),
+		event.ActionIn(engagementActions(a.Engagement, msg.Channel)...),
+		events.NamesMessageIn([]int64{msg.ID}),
+		startingOccurrence(),
+	})
 	if err != nil {
-		return arrival.Heard{}, fmt.Errorf("read the engagement the wait for event awaits: %w", err)
+		return arrival.Heard{}, nil, fmt.Errorf("read the engagement the wait for event awaits: %w", err)
 	}
-	return h, nil
+	h.Engaged = engaged != nil
+	return h, engaged, nil
 }
 
 // awaitMessage runs the job of a Wait for event on an open or a click. Queued at once with the path
 // the move that reached it decided, it takes that path, whatever happened since. Queued for the
 // deadline its Step record keeps, it takes the path deadlinePath decides by the message as it is
-// then; run early (a restart), it queues itself again for the deadline. The move is the
+// then; run early (a restart), it queues itself again for the deadline. An open or click that the
+// goal or an exit matches ends the Enrollment instead (endOnArrival, ADR 0133). The move is the
 // compare-and-set on the cursor, so a wake that committed first leaves this job nothing to move.
 func (m *StepExecution) awaitMessage(ctx context.Context, s *ent.Scoped, run *ent.AutomationRun, at place, w automationstep.WaitForEvent, a automationstep.AwaitedMessage) error {
 	rec, err := openRecord(ctx, s, run.ID, at.step)
 	if err != nil || rec == nil {
 		return err
 	}
-	if rec.DecidedPathID != nil {
-		return m.advance(ctx, s, run.ID, at, stepMove{path: &pathTaken{id: *rec.DecidedPathID}})
-	}
-	if rec.DueAt == nil {
+	decided := rec.DecidedPathID
+	if decided == nil && rec.DueAt == nil {
 		return fmt.Errorf("wait for event step %s of run %d has neither a decided path nor a deadline", at.step, run.ID)
 	}
-	if rec.DueAt.After(m.now()) {
+	if decided == nil && rec.DueAt.After(m.now()) {
 		return m.requeue(ctx, s, run.ID, at.step, *rec.DueAt)
 	}
-	h, err := heardOf(ctx, s, run, a)
+	h, engaged, err := heardOf(ctx, s, run, a)
 	if err != nil {
 		return err
 	}
-	return m.advance(ctx, s, run.ID, at, stepMove{path: &pathTaken{id: arrival.DeadlinePath(w, h)}})
+	if engaged != nil {
+		ended, err := m.endOnArrival(ctx, s, run, engaged)
+		if err != nil || ended {
+			return err
+		}
+	}
+	if decided == nil {
+		decided = new(arrival.DeadlinePath(w, h))
+	}
+	return m.advance(ctx, s, run.ID, at, stepMove{path: &pathTaken{id: *decided}})
 }
 
 // wakeOnMessage moves down `arrived` the Enrollment standing on a Wait for event that waits for the
