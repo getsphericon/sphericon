@@ -3401,7 +3401,7 @@ export default interface Resources {
       "tokens": {
         "add": "New token",
         "createError": "The token could not be created",
-        "description": "A token of the organization lists, creates and renames its workspaces through the API. It reads no workspace's data.",
+        "description": "A token of the organization manages its workspaces and people through the API. It reads no workspace's data.",
         "empty": "No tokens yet",
         "expiresOn": "Expires on",
         "expiresOnDescription": "The last day the token works. Leave empty for a token that does not expire.",
@@ -3409,7 +3409,7 @@ export default interface Resources {
         "loadError": "The tokens could not be loaded",
         "neverUsed": "Never",
         "organizationId": "Organization ID",
-        "revokeConfirmDescription": "Scripts that use the token stop working at once.",
+        "revokeConfirmDescription": "Scripts that use the token stop working at once, and invitations it sent that are not yet accepted end.",
         "revokeConfirmTitle": "Revoke token",
         "revokeError": "The token could not be revoked",
         "secretNotice": "Copy the token now. It is not shown again.",
