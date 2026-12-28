@@ -97,13 +97,24 @@ type RecordQuotaInput struct {
 func (m *Module) RecordQuota(ctx context.Context, s *ent.Scoped, id int64, in RecordQuotaInput) error {
 	return m.Within(ctx, s, func(ts *ent.Scoped) error {
 		return m.changeStanding(ctx, ts, id, func(*ent.ConnectionProviderState) (bool, error) {
-			row, err := ts.Connection().QueryWithDiscarded().Where(entconnection.ID(id)).Only(ctx)
-			if err != nil || row.AuthorizationEncrypted != in.Authorization {
+			stands, err := authorizationStands(ctx, ts, id, in.Authorization)
+			if err != nil || !stands {
 				return false, err
 			}
 			return true, writeQuota(ctx, ts, id, in)
 		})
 	})
+}
+
+// authorizationStands reports whether the Connection id still has the sealed authorization a read of
+// its account began with. The state is locked (changeStanding), so a save of new credentials is
+// either seen or waits.
+func authorizationStands(ctx context.Context, s *ent.Scoped, id int64, authorization string) (bool, error) {
+	row, err := s.Connection().QueryWithDiscarded().Where(entconnection.ID(id)).Only(ctx)
+	if err != nil {
+		return false, err
+	}
+	return row.AuthorizationEncrypted == authorization, nil
 }
 
 func writeQuota(ctx context.Context, s *ent.Scoped, id int64, in RecordQuotaInput) error {
@@ -127,19 +138,35 @@ func writeQuota(ctx context.Context, s *ent.Scoped, id int64, in RecordQuotaInpu
 	return wroteState(upd.Save(ctx))
 }
 
+// QuotaFailureInput is a read of a Connection's quota that failed: the moment it was read (At) and
+// the Connection's sealed authorization as it was before the read began (Authorization).
+type QuotaFailureInput struct {
+	At            time.Time
+	Authorization string
+}
+
 // RecordQuotaUnavailable stores that the read for the Connection id failed: the moment it was
 // read, and the moment it first failed, which a second failure keeps. The last known quota and
-// standing stay, so a blip neither lifts a ceiling nor a stop. started is true when this failure
-// is the first since the last success.
-func (m *Module) RecordQuotaUnavailable(ctx context.Context, s *ent.Scoped, id int64, at time.Time) (bool, error) {
-	if err := wroteState(stateOf(s, id).SetProviderQuotaCheckedAt(at).Save(ctx)); err != nil {
-		return false, err
-	}
-	n, err := stateOf(s, id).
-		Where(connectionproviderstate.ProviderQuotaFailedAtIsNil()).
-		SetProviderQuotaFailedAt(at).
-		Save(ctx)
-	return n > 0, err
+// standing stay, so a blip neither lifts a ceiling nor a stop. A failure that lands after a save of
+// new credentials is dropped, as an answer is (RecordQuota). It reports whether this failure is the
+// first since the last success.
+func (m *Module) RecordQuotaUnavailable(ctx context.Context, s *ent.Scoped, id int64, in QuotaFailureInput) (bool, error) {
+	started := false
+	err := m.Within(ctx, s, func(ts *ent.Scoped) error {
+		return m.changeStanding(ctx, ts, id, func(before *ent.ConnectionProviderState) (bool, error) {
+			stands, err := authorizationStands(ctx, ts, id, in.Authorization)
+			if err != nil || !stands {
+				return false, err
+			}
+			started = before.ProviderQuotaFailedAt == nil
+			upd := stateOf(ts, id).SetProviderQuotaCheckedAt(in.At)
+			if started {
+				upd.SetProviderQuotaFailedAt(in.At)
+			}
+			return true, wroteState(upd.Save(ctx))
+		})
+	})
+	return started, err
 }
 
 // SetReportedRate stores the send rate the Connection's Provider reports for its accounts, as the

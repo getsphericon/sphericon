@@ -184,7 +184,7 @@ func (m *Module) recordSender(ctx context.Context, s *ent.Scoped, row *ent.Integ
 func (m *Module) recordAccountLimit(ctx context.Context, s *ent.Scoped, began *ent.Connection, answered bool) error {
 	id := began.ID
 	if !answered {
-		_, err := m.connections.RecordQuotaUnavailable(ctx, s, id, m.now())
+		_, err := m.connections.RecordQuotaUnavailable(ctx, s, id, connections.QuotaFailureInput{At: m.now(), Authorization: began.AuthorizationEncrypted})
 		return err
 	}
 	states, err := s.IntegrationProviderState().Query().
