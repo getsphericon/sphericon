@@ -65,8 +65,9 @@ type Message struct {
 	Action              string
 	Properties, Traits  map[string]any
 	OccurredAt          time.Time
-	// Reason is why an ignored or refused message is, in the adapter's English, which the sender is
-	// answered with; Why says the same for Live events, in the app's words where it has them.
+	// Reason is why a refused message is, in the adapter's English, which the sender is answered
+	// with. Why says why a message is refused or ignored for Live events, in the app's words where
+	// it has them.
 	Reason string
 	Why    i18n.Text
 }

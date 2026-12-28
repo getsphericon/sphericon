@@ -66,7 +66,6 @@ func toMessage(item *v1.EventSourceResult) (Message, error) {
 			return message, errNormalization
 		}
 		message.Kind = Ignore
-		message.Reason = operation.Ignore.GetReason()
 		message.Why = ignoreWords(operation.Ignore)
 	case *v1.EventSourceResult_Refusal:
 		if operation == nil || operation.Refusal == nil {

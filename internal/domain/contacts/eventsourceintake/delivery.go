@@ -88,7 +88,7 @@ func (u *Messages) receiveItem(ctx context.Context, s *ent.Scoped, in Input, att
 			settled.Reason = shown
 		}
 		// The refusal answers the sender with the adapter's reason; Live events keep the app's words.
-		if decodeErr == nil && in.Message.Kind == Refusal {
+		if in.Message.Kind == Refusal {
 			settled.Reason = validation.Message(eventintake.Reject(in.Message.Why))
 		}
 	case result.Outcome == Ignored:

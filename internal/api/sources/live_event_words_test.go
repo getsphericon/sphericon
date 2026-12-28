@@ -14,6 +14,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/trackingattempt"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -39,11 +40,11 @@ func TestMoreResultsThanTheLimitReadInTheInstancesLanguageInLiveEvents(t *testin
 	assert.Contains(t, reasons, "пакет превышает лимит сообщений: 100")
 }
 
-// liveReasons is the reason of each Segment attempt Live events keep.
+// liveReasons is the reason of each Segment attempt Live events keep, in the order they were stored.
 func liveReasons(t *testing.T, env *testhelper.TestEnv) []string {
 	t.Helper()
 	return env.Unscoped.TrackingAttempt.Query().Where(trackingattempt.Source("segment")).
-		Select(trackingattempt.FieldReason).StringsX(t.Context())
+		Order(ent.Asc(trackingattempt.FieldID)).Select(trackingattempt.FieldReason).StringsX(t.Context())
 }
 
 // A batch over the limit is refused by the Segment adapter itself, which answers the sender in
@@ -98,22 +99,28 @@ func TestTheSenderOfARefusedMessageIsAnsweredInTheAdaptersEnglish(t *testing.T) 
 }
 
 // A message with an unreadable timestamp and no messageId is told of for the timestamp, which is
-// what the adapter's code names.
+// what the adapter's code names, whether it is the whole body or one message of a batch.
 func TestAMessageWithAnUnreadableTimestampAndNoMessageIDNamesTheTimestamp(t *testing.T) {
-	const body = `{"type":"track","userId":"user-1","event":"Seen","timestamp":"yesterday"}`
-	cases := map[string]struct{ path, reason string }{
-		"live":            {segmentPath, "поле timestamp: время не в формате RFC 3339"},
-		"a test delivery": {segmentPath + "/test", "поле timestamp: время не в формате RFC 3339"},
+	const message = `{"type":"track","userId":"user-1","event":"Seen","timestamp":"yesterday"}`
+	const refusedForTime = "the event was refused: timestamp is not an RFC 3339 time"
+	cases := map[string]struct{ path, body, reason, answered string }{
+		"live": {segmentPath, message, "поле timestamp: время не в формате RFC 3339", refusedForTime},
+		"live, in a batch": {segmentPath, `{"batch":[` + message + `]}`,
+			"событие отклонено: поле timestamp: время не в формате RFC 3339", refusedForTime},
+		"a test delivery": {segmentPath + "/test", message, "поле timestamp: время не в формате RFC 3339",
+			"the event was refused: No sample messages could be parsed"},
 	}
 	for name, c := range cases {
 		t.Run(name, func(t *testing.T) {
 			env := setup(t, testhelper.WithLocale(t, "ru"))
 
-			rec := deliver(t, env, delivery{path: c.path, key: segmentKey, body: body})
+			rec := deliver(t, env, delivery{path: c.path, key: segmentKey, body: c.body})
 
 			require.Equal(t, http.StatusBadRequest, rec.Code, rec.Body.String())
+			problem := problemOf(t, rec)
+			assert.Equal(t, c.answered, problem)
 			reasons := liveReasons(t, env)
-			assert.Contains(t, reasons, c.reason)
+			assert.Equal(t, []string{c.reason}, reasons)
 		})
 	}
 }
@@ -157,7 +164,7 @@ func TestEveryCodeOfTheContractReadsInEachLanguage(t *testing.T) {
 			es: "el cuerpo de la solicitud es un JSON válido, pero la fuente no admite su estructura"},
 		{code: v1.EventSourceRefusalCode_EVENT_SOURCE_REFUSAL_CODE_INVALID_BATCH,
 			en: "a batch must be a nonempty array of messages", ru: "пакет должен быть непустым массивом сообщений",
-			es: "un lote necesita una lista de mensajes que no esté vacía"},
+			es: "un lote debe consistir en una lista no vacía de mensajes"},
 		{code: v1.EventSourceRefusalCode_EVENT_SOURCE_REFUSAL_CODE_BATCH_TOO_LARGE, limit: 7,
 			en: "batch exceeds the limit of 7 messages", ru: "пакет превышает лимит сообщений: 7",
 			es: "el lote supera el límite de 7 mensajes"},
@@ -178,7 +185,7 @@ func TestEveryCodeOfTheContractReadsInEachLanguage(t *testing.T) {
 			es: "el mensaje no identifica a nadie: necesita un ID de usuario o un ID anónimo"},
 		{code: v1.EventSourceRefusalCode_EVENT_SOURCE_REFUSAL_CODE_INVALID_TIME, field: "sentAt",
 			en: "sentAt is not an RFC 3339 time", ru: "поле sentAt: время не в формате RFC 3339",
-			es: "el campo sentAt no es una hora en formato RFC 3339"},
+			es: "el campo sentAt no es una fecha y hora en formato RFC 3339"},
 		{code: v1.EventSourceRefusalCode_EVENT_SOURCE_REFUSAL_CODE_INVALID_FIELD, field: "{{.Limit}}",
 			en: "the field {{.Limit}} has the wrong type", ru: "у поля {{.Limit}} неверный тип",
 			es: "el campo {{.Limit}} tiene un tipo incorrecto"},
@@ -231,7 +238,7 @@ func TestEveryCodeOfTheContractReadsInEachLanguage(t *testing.T) {
 
 			require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
 			reasons := liveReasons(t, env)
-			assert.Subset(t, reasons, words)
+			assert.Equal(t, words, reasons)
 		})
 	}
 }
@@ -265,13 +272,19 @@ func TestARefusalTheAppCannotWordShowsTheAdaptersReason(t *testing.T) {
 // A body that is no JSON, and a message that names no messageId, are refused by the adapter in
 // English and said in Live events in the Instance's language (ADR 0381).
 func TestAnAdaptersRefusalReadsInTheInstancesLanguage(t *testing.T) {
-	cases := map[string]struct{ path, body, reason string }{
-		"not JSON":           {segmentPath, `{"type":`, "тело запроса не является корректным JSON"},
-		"not JSON, a sample": {segmentPath + "/test", `{"type":`, "тело запроса не является корректным JSON"},
-		"no messageId": {segmentPath, `{"type":"track","userId":"u-1","event":"Seen"}`,
-			"событие отклонено: нужен messageId: передайте постоянный ID и повторяйте его при повторных отправках"},
-		"no messageId, a sample": {segmentPath + "/test", `{"type":"track","userId":"u-1","event":"Seen"}`,
-			"нужен messageId: передайте постоянный ID и повторяйте его при повторных отправках"},
+	const (
+		notJSON   = "тело запроса не является корректным JSON"
+		noID      = `{"type":"track","userId":"u-1","event":"Seen"}`
+		noSamples = "the event was refused: No sample messages could be parsed"
+	)
+	cases := map[string]struct{ path, body, reason, answered string }{
+		"not JSON":           {segmentPath, `{"type":`, notJSON, "the event was refused: the body is not valid JSON"},
+		"not JSON, a sample": {segmentPath + "/test", `{"type":`, notJSON, noSamples},
+		"no messageId": {segmentPath, noID,
+			"событие отклонено: нужен messageId: передайте постоянный ID и повторяйте его при повторных отправках",
+			"the event was refused: messageId is required: supply a stable ID and reuse it on retries"},
+		"no messageId, a sample": {segmentPath + "/test", noID,
+			"нужен messageId: передайте постоянный ID и повторяйте его при повторных отправках", noSamples},
 	}
 	for name, c := range cases {
 		t.Run(name, func(t *testing.T) {
@@ -279,10 +292,10 @@ func TestAnAdaptersRefusalReadsInTheInstancesLanguage(t *testing.T) {
 
 			rec := deliver(t, env, delivery{path: c.path, key: segmentKey, body: c.body})
 
-			answered := rec.Body.String()
-			assert.NotContains(t, answered, "не удалось", "the API answers in English")
-			reasons := env.Unscoped.TrackingAttempt.Query().Where(trackingattempt.Source("segment")).Select(trackingattempt.FieldReason).StringsX(t.Context())
-			assert.Contains(t, reasons, c.reason)
+			problem := problemOf(t, rec)
+			assert.Equal(t, c.answered, problem, "the API answers in English")
+			reasons := liveReasons(t, env)
+			assert.Equal(t, []string{c.reason}, reasons)
 		})
 	}
 }
