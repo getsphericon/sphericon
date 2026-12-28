@@ -436,9 +436,9 @@
   "errors.notify_not_a_member": "membership {{.ID}} is not a member of this workspace",
   "errors.notify_text_unparsable": "the text does not parse: {{.Reason}}",
   "errors.notify_no_system_sender": "this instance has no outbound mail, so a notify cannot be published",
-  "errors.rule_sender_unknown": "the Workspace has no such Broadcast or Automation",
-  "errors.segment_sender_unknown": "the Workspace has no such Broadcast or Automation",
-  "errors.automation_sender_unknown": "the Workspace has no such Broadcast or Automation",
+  "errors.rule_reference_unknown": "the Workspace has no such Broadcast, Automation or On-site form",
+  "errors.segment_reference_unknown": "the Workspace has no such Broadcast, Automation or On-site form",
+  "errors.automation_reference_unknown": "the Workspace has no such Broadcast, Automation or On-site form",
   "errors.rule_call_unreadable": "the stored call cannot be opened",
   "errors.rule_no_runner": "no runner for this action type",
   "errors.event_action_required": "an event needs an action",
@@ -806,9 +806,7 @@
   "reasons.action": "action {{.Number}}: {{.Why}}",
   "reasons.path": "path {{.Number}}: {{.Why}}",
   "reasons.awaited_event": "an awaited event: {{.Why}}",
-  "reasons.awaited_event_filter": "an awaited event filter: {{.Why}}",
   "reasons.condition": "the condition: {{.Why}}",
-  "reasons.filter": "the filter: {{.Why}}",
   "reasons.version_max_steps": {
     "one": "a version has at most {{.Count}} step over all its paths",
     "other": "a version has at most {{.Count}} steps over all its paths"
@@ -865,10 +863,6 @@
     "one": "a filter has at most {{.Count}} group or test, this one has {{.Got}}",
     "other": "a filter has at most {{.Count}} groups and tests, this one has {{.Got}}"
   },
-  "reasons.filter_max": {
-    "one": "a filter has at most {{.Count}} group or test",
-    "other": "a filter has at most {{.Count}} groups and tests"
-  },
   "reasons.condition_too_big": {
     "one": "a Condition has at most {{.Count}} group or test, this one has {{.Got}}",
     "other": "a Condition has at most {{.Count}} groups and tests, this one has {{.Got}}"
@@ -899,15 +893,10 @@
   "reasons.rule_date_target": "automation \"{{.Name}}\" starts on a date, and a rule cannot enroll into it",
   "reasons.rule_enroll_itself": "an automation cannot enroll into itself",
   "reasons.sends_from": "{{.Integration}} sends from {{.Address}}",
-  "reasons.filter_names_tag": "the filter names the Tag \"{{.Name}}\", which the Workspace does not have",
-  "reasons.filter_names_custom_field": "the filter names the Custom field \"{{.Name}}\", which the Workspace does not have",
-  "reasons.filter_names_form": "the filter names the On-site form \"{{.Name}}\", which the Workspace does not have",
   "reasons.form_id": "formId must be the id of an On-site form in this Workspace",
-  "reasons.no_tag": "the Workspace does not have the Tag \"{{.Name}}\"",
-  "reasons.no_rule_custom_field": "the Workspace does not have the Custom field \"{{.Name}}\"",
-  "reasons.no_form": "the Workspace does not have the On-site form \"{{.Name}}\"",
-  "reasons.no_sender_broadcast": "{{.At}}the Workspace has no broadcast {{.ID}}",
-  "reasons.no_sender_automation": "{{.At}}the Workspace has no automation {{.ID}}",
+  "reasons.no_form": "the Workspace has no On-site form {{.ID}}",
+  "reasons.no_broadcast": "the Workspace has no broadcast {{.ID}}",
+  "reasons.no_automation": "the Workspace has no automation {{.ID}}",
   "reasons.rule_needs_action": "a rule needs at least one action to be published",
   "reasons.max_actions": {
     "one": "a Rule runs at most {{.Count}} Action, this one has {{.Got}}",
@@ -982,10 +971,6 @@
   "reasons.http_header_needs_value": "{{.What}} header \"{{.Name}}\" needs a value",
   "reasons.http_secret_again": "{{.What}} needs its signing secret again: the URL has another scheme, host or port",
   "reasons.http_secret_format": "{{.What}} secret must be a non-empty base64 key, optionally prefixed whsec_",
-  "reasons.branch_condition_too_big": {
-    "one": "a condition has at most {{.Count}} group or test, this one has {{.Got}}",
-    "other": "a condition has at most {{.Count}} groups and tests, this one has {{.Got}}"
-  },
   "lint.invalid_content": "the message cannot be rendered",
   "lint.missing_alt": "this image has no alt attribute",
   "lint.low_contrast": "the text and its background are below the WCAG AA contrast ratio",
@@ -1019,9 +1004,9 @@
   "conditions.field_takes_no_test_operator": "custom field \"{{.Name}}\" of type {{.Type}} takes no {{.Test}} test \"{{.Operator}}\"",
   "conditions.property_key_required": "property key is required",
   "conditions.sent_by_no_id": "sent-by id \"{{.ID}}\" is no id",
-  "conditions.not_sent_by_broadcast": "{{.At}}{{.Action}} is no message's Event, so no broadcast sent it",
-  "conditions.not_sent_by_automation": "{{.At}}{{.Action}} is no message's Event, so no automation sent it",
-  "conditions.no_line_key": "{{.At}}\"{{.Name}}\" is no key of a line",
+  "conditions.not_sent_by_broadcast": "{{.Action}} is no message's Event, so no broadcast sent it",
+  "conditions.not_sent_by_automation": "{{.Action}} is no message's Event, so no automation sent it",
+  "conditions.no_line_key": "\"{{.Name}}\" is no key of a line",
   "conditions.property_unavailable": "property \"{{.Name}}\" is unavailable on the selected Channels",
   "conditions.property_wrong_test": "property \"{{.Name}}\" does not accept this test",
   "conditions.tag_name_required": "tag name is required",
@@ -1114,7 +1099,7 @@
   "errors.result_name_taken": "a result named \"{{.Name}}\" already exists",
   "errors.result_list_full": "the list holds {{.Max}} results at most; remove one first",
   "errors.result_matcher_invalid": "invalid result event",
-  "errors.result_sender_unknown": "the Workspace has no such Broadcast or Automation",
+  "errors.result_reference_unknown": "the Workspace has no such Broadcast, Automation or On-site form",
   "errors.result_order_changed": "the list of results changed since it was read",
   "errors.permission.results_manage": "your role in this workspace does not allow changing the results list"
 }

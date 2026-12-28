@@ -13,8 +13,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/kernel/i18n"
-	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
@@ -74,9 +72,10 @@ func operatorHolds(t *testing.T, test leaf, cases map[string]filterCase) {
 func TestContactFieldNewValueFilterRejectsListsAndComparesBooleans(t *testing.T) {
 	list := filterOf(prop("newValue", leaf{"kind": "list", "filter": groupOf(conditiontree.And, false)}))
 	_, err := condition.CompileSelectedEventFilter(systemevent.ContactFieldChanged, nil, list)
-	var refusal *validation.FieldsError
+	var refusal *condition.Refusal
 	require.ErrorAs(t, err, &refusal)
-	assert.Contains(t, refusal.Summary.In(i18n.English), "does not accept this test")
+	assert.Equal(t, "entries[0].test", refusal.At())
+	require.ErrorContains(t, refusal, "does not accept this test")
 
 	env := testhelper.Setup(t)
 	f := filterOf(prop("newValue", leaf{"kind": "boolean", "operator": "isFalse"}))

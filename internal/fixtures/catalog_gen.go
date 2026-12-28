@@ -13589,6 +13589,10 @@ const (
 	OnsiteFormGlobexID = 985002
 	// OnsiteFormGlobexName is from fixtures/onsite_forms.
 	OnsiteFormGlobexName = "Globex newsletter"
+	// OnsiteFormInRazedAllID is from fixtures/onsite_forms.
+	OnsiteFormInRazedAllID = 985000
+	// OnsiteFormInRazedAllName is from fixtures/onsite_forms.
+	OnsiteFormInRazedAllName = "Newsletter signup"
 	// OnsiteFormSqConfirmerAnonymousID is from fixtures/onsite_forms.
 	OnsiteFormSqConfirmerAnonymousID = 974034
 	// OnsiteFormSqConfirmerAnonymousName is from fixtures/onsite_forms.

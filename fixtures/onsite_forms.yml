@@ -1,5 +1,5 @@
 # InRazedAll: an archived form for the Workspace Erasure test.
-- id: 985000
+- id: 985000 # fixture: OnsiteFormInRazedAll
   name: Newsletter signup
   format: popup
   revision: 2

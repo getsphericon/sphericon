@@ -44,16 +44,16 @@ var (
 	// ErrRevisionChanged: the update was made on a revision the Segment has moved past (ADR 0119):
 	// someone wrote it since the client read it. Nothing is written.
 	ErrRevisionChanged = validation.Conflict("segments: segment changed since it was read", i18n.ErrorsSegmentRevisionChanged).Coded(validation.CodeRevisionChanged)
-	// ErrUnknownSender: an event test's filter names a Broadcast or an Automation the Workspace does
-	// not have (ADR 0153), an unknown reference. The message names the test's path and the id.
-	ErrUnknownSender = validation.InvalidReference("segments: unknown sender", i18n.ErrorsSegmentSenderUnknown)
+	// ErrUnknownReference: an event test's filter names a Broadcast, an Automation or an On-site form
+	// the Workspace does not have (ADR 0153). It is reported at the test that names it.
+	ErrUnknownReference = validation.InvalidReference("segments: unknown reference", i18n.ErrorsSegmentReferenceUnknown).Coded(validation.CodeInvalidReference)
 )
 
-// RefuseUnknownSender is the refusal of a Condition whose event test's filter names the sender n,
-// which the Workspace does not have: the segment saving use case asks messagesenders, a module
-// above this one, and refuses in this module's words.
-func RefuseUnknownSender(n condition.NamedSender) error {
-	return ErrUnknownSender.With(n.Missing())
+// Refuse is the refusal r of a Segment's Condition in this module's words, reported at the test it is
+// about: the use cases that save and preview a Segment check it with conditioncheck, a module above
+// this one.
+func Refuse(r *condition.Refusal) error {
+	return r.In(condition.Words{Invalid: ErrInvalidCondition, UnknownReference: ErrUnknownReference}, fieldname.Condition)
 }
 
 // Module is the one place a Segment is validated, previewed, counted and archived (ADR 0016). Its
@@ -96,21 +96,24 @@ type UpdateInput struct {
 }
 
 // Validate checks a condition against the Contact attributes and the Workspace's Custom
-// field catalogue. A condition with no tests is valid. This is the single rule set behind
-// a save (segmentsunchecked), Preview and Count.
+// field catalogue, and against the bound on its size. A condition with no tests is valid. A save
+// (segmentsunchecked) runs it under the Workspace's lock.
 func (s *Module) Validate(ctx context.Context, ws *ent.Scoped, cond conditiontree.Segment) error {
-	_, err := s.conditions.Compile(ctx, ws, cond)
-	return refused(err)
+	r, err := s.conditions.CheckSegment(ctx, ws, cond)
+	if err != nil {
+		return err
+	}
+	if r != nil {
+		return Refuse(r)
+	}
+	return nil
 }
 
 // refused is ErrInvalidCondition for a Condition that does not compile (condition.ErrInvalid), with
 // its refusal; a failure to read stays what it is.
 func refused(err error) error {
-	if fields, ok := errors.AsType[*validation.FieldsError](err); ok {
-		return fields.Under(fieldname.Condition)
-	}
-	if errors.Is(err, condition.ErrInvalid) {
-		return ErrInvalidCondition.With(validation.TextOf(err))
+	if r, ok := errors.AsType[*condition.Refusal](err); ok {
+		return Refuse(r)
 	}
 	return err
 }

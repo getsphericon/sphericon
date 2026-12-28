@@ -19,6 +19,10 @@ build: [1549, 1551, 1552, 1616]
 > a Condition's `event` leaf takes the same filter, whose Tag, Custom field or Score is Definition
 > use as a matcher's is; a Broadcast or Automation it names is not, since neither is ever removed.
 
+> **Amended:** a filter may name an archived On-site form (the `formId` of `onsite_form.submitted`), as it
+> may an archived Broadcast or Automation (ADR 0153): the form keeps its row and its submissions. Only a
+> form the Workspace does not have is refused, in a matcher and in a Condition's `event` leaf alike.
+
 An Automation version names Events by action alone: its Trigger, its exit events and its goal event.
 Three decisions since have run into it. A goal of "the Contact got the Tag `qualified`" matches every
 `contact.tagged`, so one Automation cannot signal another precisely (ADR 0125). An Automation for one
@@ -46,7 +50,7 @@ conditions on a Contact out of the Automation: entering only when a Condition ho
 - **The Trigger may share an action with an exit or goal event too**, since an Enrollment keeps the id of the Event that began it and that Event never ends it. A Trigger on `contact.tagged` where `tag` is `trial` and a goal on `contact.tagged` where `tag` is `qualified` is the case this decision is for; a goal on the Trigger's own matcher means "did it again".
 - **A filter that names a definition is Definition use**: the `tag` of `contact.tagged` and
   `contact.untagged`, the field of `contact.field_changed`, the `score` of `contact.score_reached`.
-  The property is `tag`, `key` and `score` respectively. Such a Tag, Custom field or Score cannot be removed while a kept Automation's live version or draft names it. A save that names one not in the catalogue is refused, and the editor offers them from it rather than as free text; a Tag is never renamed, so the name stays its own.
+  The property is `tag`, `key` and `score` respectively. Such a Tag, Custom field or Score cannot be removed while a kept Automation's live version or draft names it. A save that names one not in the catalogue is refused at the test that names it, and the editor offers them from it rather than as free text; a Tag is never renamed, so the name stays its own.
 - **What this replaces and keeps.** ADR 0129's Rule that enrolls on one Score is no longer needed:
   the Trigger filters. ADR 0125's rejection of a record-Event Step stands: a Tag with a filtered goal
   is the precise signal between Automations. A Wait for event keeps its full Condition (ADR 0124): it decides the path of a running Enrollment, where the Contact's data matters. Its refusal to await an exit or goal Event now applies when the awaited action is one an exit or goal matches with no filter; with filters it is allowed, and an Event that matches both ends the Enrollment, as an exit or goal Event does wherever the Enrollment stands. Exit on a reply stays an option of the version (ADR 0131): no filter can name the Enrollment that sent the email.

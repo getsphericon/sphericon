@@ -31,9 +31,9 @@ import (
 	"github.com/getsphericon/sphericon/ent/ruleversiontrigger"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/tags"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/topics"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations/enrollmenttarget"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/conditioncheck"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/messagesenders"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/notifies"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/reactions"
@@ -64,9 +64,6 @@ import (
 const (
 	// MaxActions is how many Actions one Rule may run.
 	MaxActions = 20
-	// MaxConditionNodes is how many nodes (groups and leaves, nested ones included) a Condition
-	// may have.
-	MaxConditionNodes = 50
 )
 
 // MaxHTTPActionsPerRule keeps one Rule from queueing an unbounded number of outbound calls.
@@ -96,10 +93,13 @@ var (
 	// ErrRevisionChanged is an edit, Publish or Revert made on a revision the Rule has moved past
 	// (ADR 0119): someone changed it since the editor read it. Nothing is written.
 	ErrRevisionChanged = validation.Conflict("rules: rule changed since it was read", i18n.ErrorsRuleRevisionChanged).Coded(validation.CodeRevisionChanged)
-	// ErrUnknownSender: an event filter of a Rule names a Broadcast or an Automation the Workspace
-	// does not have (ADR 0153), an unknown reference. The message names the test's path and the id.
-	ErrUnknownSender = validation.InvalidReference("rules: unknown sender", i18n.ErrorsRuleSenderUnknown)
+	// ErrUnknownReference: an event filter of a Rule names a Broadcast, an Automation or an On-site form
+	// the Workspace does not have (ADR 0153). It is reported at the test that names it.
+	ErrUnknownReference = validation.InvalidReference("rules: unknown reference", i18n.ErrorsRuleReferenceUnknown).Coded(validation.CodeInvalidReference)
 )
+
+// words refuse a Rule's Condition and its Trigger events' filters.
+var words = condition.Words{Invalid: ErrInvalid, UnknownReference: ErrUnknownReference}
 
 // EnrollInput is an Enroll Action of a Firing: the Automation it names, the Firing's Contact, the
 // Firing and the source id of the Event the Rule fired on.
@@ -154,11 +154,12 @@ type Module struct {
 	// conditions compiles a Rule's Condition.
 	conditions *condition.Module
 	// tags changes a Contact's Tags for a tag Action.
-	tags         *contacts.Module
-	tagCatalogue *tags.Module
+	tags *contacts.Module
 	// topics is the owner of the Topics a Record opt-out names as its Sending source.
 	topics *topics.Module
-	// senders answers for the Broadcasts and Automations an event test's filter names.
+	// checks checks the Condition and the Trigger events' filters of a save.
+	checks *conditioncheck.Module
+	// senders answers for the Automations the Actions name.
 	senders *messagesenders.Module
 	// hosts confirms the hosts a Publish approves, and marks those of a review new (ADR 0132).
 	hosts *knownhosts.Module
@@ -176,7 +177,8 @@ type Module struct {
 // 0132); now is the
 // Instance clock; notify is the Notify module a notify Action is checked and run by.
 func New(cipher *secrets.Cipher, bus *events.Bus, people *contacts.Module, hosts *knownhosts.Module, notify *notifies.Module, now func() time.Time) *Module {
-	m := &Module{cipher: cipher, bus: bus, tags: people, tagCatalogue: tags.New(), now: now, conditions: condition.New(now), senders: messagesenders.New(), topics: topics.New(now),
+	conditions := condition.New(now)
+	m := &Module{cipher: cipher, bus: bus, tags: people, now: now, conditions: conditions, checks: conditioncheck.New(conditions), senders: messagesenders.New(), topics: topics.New(now),
 		hosts: hosts, notify: notify}
 	m.life = versioneddefinition.New(bus, versioned{m: m}, approvalOf(m), versioneddefinition.Errors{
 		NotFound:         ErrNotFound,
@@ -463,28 +465,15 @@ func (m *Module) Firings(ctx context.Context, s *ent.Scoped, p pagination.Params
 // byAction orders a version's Trigger events so a read is stable.
 func byAction(q *ent.RuleVersionTriggerQuery) { q.Order(ent.Asc(ruleversiontrigger.FieldID)) }
 
-// validateCondition checks a Rule's Condition as a Segment's is checked: it parses, every leaf
-// names a Contact attribute, a Tag, an Event action or a custom field the Workspace has, and every
-// Broadcast or Automation an event test's filter names is the Workspace's (messagesenders). A
-// Rule's Condition may also test the triggering Event's properties, any key.
+// validateCondition checks a Rule's Condition (conditioncheck.Module.Rule), refusing it at the test
+// that is wrong. A Rule's Condition may also test the triggering Event's properties, any key.
 func (m *Module) validateCondition(ctx context.Context, s *ent.Scoped, cond conditiontree.Rule) error {
-	size := cond.Size()
-	if size > MaxConditionNodes {
-		return ErrInvalid.With(i18n.Msg(i18n.ReasonsConditionTooBig, map[string]any{i18n.ArgCount: MaxConditionNodes, "Got": size}))
-	}
-	_, err := m.conditions.RulePredicate(ctx, s, cond, nil)
-	if errors.Is(err, condition.ErrInvalid) {
-		return ErrInvalid.With(validation.TextOf(err))
-	}
+	refused, err := m.checks.Rule(ctx, s, cond)
 	if err != nil {
 		return err
 	}
-	unknown, err := m.senders.Unknown(ctx, s, condition.NamedSenders(cond.Group))
-	if err != nil {
-		return err
-	}
-	if unknown != nil {
-		return ErrUnknownSender.With(unknown.Missing())
+	if refused != nil {
+		return refused.In(words, fieldname.Condition)
 	}
 	return nil
 }

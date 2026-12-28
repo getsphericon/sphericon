@@ -1,6 +1,7 @@
 package rules_test
 
 import (
+	"encoding/json"
 	"testing"
 	"time"
 
@@ -11,7 +12,10 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
+	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
 // storedOrder records an order of the status for Bea and is the Event her Rules are handed.
@@ -61,4 +65,23 @@ func TestEvaluateRunsTheSameQueriesForOneTriggerFilterAndSeveral(t *testing.T) {
 	assert.Empty(t, firedShared)
 	assert.Positive(t, oneQueries)
 	assert.Equal(t, oneQueries, severalQueries)
+}
+
+// A Trigger event's filter that names an On-site form the Workspace does not have is an unknown
+// reference, reported at the test that names it.
+func TestARuleRefusesATriggerFilterAtTheTestThatNamesAnUnknownForm(t *testing.T) {
+	env := testhelper.Setup(t)
+	triggers := testhelper.RuleMatchers(systemevent.OnsiteFormSubmitted)
+	triggers[0].Filter = &conditiontree.EventFilter{Group: conditiontree.Group{Kind: conditiontree.KindGroup, Combinator: conditiontree.And, Entries: []json.RawMessage{
+		json.RawMessage(`{"kind":"property","key":"formId","test":{"kind":"text","operator":"eq","value":"999999"}}`),
+	}}}
+
+	// test writes: the refused Create is the operation under test
+	_, err := testhelper.Module[*rules.Module](env).Create(t.Context(), env.DB.Scoped(fixtures.AcmeID), rules.CreateInput{Name: "form", TriggerEvents: triggers})
+
+	require.ErrorIs(t, err, rules.ErrUnknownReference)
+	var form *validation.FieldsError
+	require.ErrorAs(t, err, &form)
+	assert.Equal(t, map[string][]string{"triggerEvents[0].filter.entries[0]": {"the Workspace has no On-site form 999999"}}, form.Messages())
+	assert.Equal(t, validation.CodeInvalidReference, form.Fields[0].Code)
 }

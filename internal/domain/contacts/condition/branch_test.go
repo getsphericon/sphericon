@@ -61,9 +61,10 @@ func TestATestThatReadsNoValueIsFalseInABranch(t *testing.T) {
 func TestABranchsConditionNamesOnlyTheWorkspacesCustomFields(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	err := condition.New(time.Now).CheckBranch(t.Context(), env.DB.Scoped(fixtures.AcmeID), branchOf(customField("no_such_field", presence("set"))))
+	refused, err := condition.New(time.Now).CheckBranch(t.Context(), env.DB.Scoped(fixtures.AcmeID), branchOf(customField("no_such_field", presence("set"))))
 
-	require.ErrorContains(t, err, `unknown custom field "no_such_field"`)
+	require.NoError(t, err)
+	require.ErrorContains(t, refused, `unknown custom field "no_such_field"`)
 }
 
 func TestABranchRefusesAListTestOfAnHTTPResponse(t *testing.T) {
@@ -73,9 +74,10 @@ func TestABranchRefusesAListTestOfAnHTTPResponse(t *testing.T) {
 		"key": "products", "test": map[string]any{"kind": "list", "filter": opsGroup(prop("sku", text("eq", "Y")))},
 	})
 
-	err := condition.New(time.Now).CheckBranch(t.Context(), env.DB.Scoped(fixtures.AcmeID), cond)
+	refused, err := condition.New(time.Now).CheckBranch(t.Context(), env.DB.Scoped(fixtures.AcmeID), cond)
 
-	require.ErrorContains(t, err, `entry 0: unknown test kind "list"`)
+	require.NoError(t, err)
+	require.ErrorContains(t, refused, `entry 0: unknown test kind "list"`)
 }
 
 // clickedIn is an event test of the clicks of a link holding /pricing in the Broadcast id: its

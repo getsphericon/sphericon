@@ -19,23 +19,6 @@ import (
 // event arrived on (ADR 0136). The Branch reads all of them for
 // its Contact in one statement, so every path is judged on one consistent read of the Contact.
 
-// CheckBranch checks a Branch path's Condition as a Rule's is checked: it reads as the place's
-// tree, and every leaf names a Contact attribute, a Tag, an Event action or a Custom field of the
-// Workspace of s, by a test its type takes. A property test may name any key.
-func (m *Module) CheckBranch(ctx context.Context, s *ent.Scoped, g conditiontree.Branch) error {
-	return m.check(ctx, s, g.Group, branchPlace)
-}
-
-// check checks the Condition g of an Automation's Step, of the place at: it decodes and compiles.
-func (m *Module) check(ctx context.Context, s *ent.Scoped, g conditiontree.Group, at place) error {
-	tree, err := decode(g, at)
-	if err != nil {
-		return invalid(err)
-	}
-	_, err = (&compiler{s: s, now: m.now(), trigger: json.RawMessage(`{}`)}).group(ctx, tree)
-	return invalid(err)
-}
-
 // OutcomesInput is what Outcomes reads: the Contact, the Conditions in order, the properties of
 // the Event the Enrollment began with (nil for none), which each test of the triggering Event
 // reads, the properties of the Events its Wait for event Steps arrived on by each Step's name,

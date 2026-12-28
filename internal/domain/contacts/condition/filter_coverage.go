@@ -66,6 +66,7 @@ func truthOfFilterNode(node filterNode, required []string) conditiontree.Truth {
 		case numberTest:
 			return conditiontree.TruthFalse
 		}
+	case sentByLeaf:
 	}
 	return conditiontree.TruthUnknown
 }

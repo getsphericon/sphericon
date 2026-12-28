@@ -958,7 +958,7 @@ var contactsPackage = do.Package(
 		return segments.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*condition.Module](i), do.MustInvoke[Clock](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*workspaceresults.Module, error) {
-		return workspaceresults.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*contacts.Module](i),
+		return workspaceresults.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*condition.Module](i),
 			do.MustInvoke[*orders.Module](i), do.MustInvoke[*orders.Revenues](i), do.MustInvoke[Clock](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*topics.Module, error) {
@@ -1564,7 +1564,7 @@ var usecasePackage = do.Package(
 		return templateediting.New(do.MustInvoke[*emailtemplates.Module](i), templateuse.New()), nil
 	}),
 	do.Lazy(func(i do.Injector) (*segmentpreview.UseCase, error) {
-		return segmentpreview.New(do.MustInvoke[*segments.Module](i)), nil
+		return segmentpreview.New(do.MustInvoke[*segments.Module](i), do.MustInvoke[*condition.Module](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*adaudiences.Module, error) {
 		return adaudiences.New(adaudiences.Deps{
@@ -1577,7 +1577,7 @@ var usecasePackage = do.Package(
 		return segmentuses.New(do.MustInvoke[*segments.Module](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*segmentsaving.UseCase, error) {
-		return segmentsaving.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*segments.Module](i)), nil
+		return segmentsaving.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*segments.Module](i), do.MustInvoke[*condition.Module](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*eventsourceintake.Messages, error) {
 		return eventsourceintake.NewMessages(do.MustInvoke[*events.Bus](i), do.MustInvoke[*contacts.Module](i), do.MustInvoke[*eventrecording.Module](i), do.MustInvoke[*visitors.Module](i), do.MustInvoke[*eventsources.Module](i)), nil

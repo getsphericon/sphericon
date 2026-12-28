@@ -184,11 +184,11 @@ event consumers' filters read it (`rules.Fires` adds the Rules' own limits), `ve
 lifecycle every Versioned definition shares, which approves each Publish through the Known hosts
 of sending (ADR 0207), `liveuse`, the one shape of a
 refused removal (ADR 0049), a leaf below `broadcasts` and `automations`, which return it,
-`messagesenders`, which tells the Broadcasts and Automations an Event filter's sent-by test names
-(ADR 0153) from ids the Workspace lacks, a leaf `rules`, `automations` and the segment saving use
-case each build and ask before they refuse in their own words,
-`matchercheck`, the check of an Event matcher a person saves (ADR 0133), which `automations` and
-`workspaceresults` call, `workspaceresults`, the Workspace's Results list and the credits of its
+`messagesenders`, which reads the Automations a Rule's Actions name, a leaf `rules` builds,
+`conditioncheck`, the check of a Condition and of an Event matcher a person saves (ADR 0133, ADR
+0153): the condition module's own check, and then that the Broadcasts, Automations and On-site forms
+the tests name are the Workspace's; `rules`, `automations`, `workspaceresults` and the use cases that
+save and preview a Segment call it and answer the refusal in their own words, `workspaceresults`, the Workspace's Results list and the credits of its
 Results (ADR 0404), and
 `reachbackunchecked`, a refusal's reach-back (ADR 0120 and 0113: the unchecked operation that withdraws a Destination's tracking from its earlier messages across five owners, imported only by use cases, so it sits in `domain-orchestration-unchecked`), and
 `removalcheck`, the Removal check at the top of the context, which reads the Segments below it and

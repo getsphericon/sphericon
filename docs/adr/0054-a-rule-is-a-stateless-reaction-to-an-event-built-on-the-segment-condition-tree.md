@@ -7,6 +7,9 @@ status: accepted
 > **Amended by [[0301-the-contract-defines-each-system-event-and-where-it-can-be-used]]**
 > Rule triggers must be allowed for that use in the System event catalogue.
 
+> **Amended:** the bound on the size of a Condition is 100 groups and tests, twice what it was, and a
+> Segment's Condition, which had none, has it too.
+
 > **Amended by [[0277-an-opt-out-is-an-action-and-never-a-custom-field]]:** a Rule gains the Record opt-out Action.
 
 > **Amended by [[0215-facts-are-never-deleted-by-age]]:** Firings are never deleted by age; Erasure removes them with their Contact.
@@ -95,7 +98,10 @@ sequence stays an Automation. The Rule belongs to the core (AGPL), like Segment 
   its Contact on erasure (ADR 0021). A dry run on a stored Event shows what would fire and runs and
   writes nothing.
 - **Limits and access.** A cap on the Actions in one Rule (20, of which at most 5 call a URL) and on
-  the size of a Condition, none on the number of Rules. A Rule acts only on Events recorded at or
+  the size of a Condition (100 groups and tests, those of its filters included), none on the number of
+  Rules. The one bound holds wherever a Condition or an Event matcher's filter is saved: a Segment, a
+  Rule, a Branch, a Wait for event, a Trigger, an exit, a goal and a Result; a stored one is read
+  whatever its size. A Rule acts only on Events recorded at or
   after its activation, so activating one never reaches back into the log; a dry run ignores that
   and tries a draft. Rules are Audited (ADR 0022) and edited by the roles that edit an Automation.
   They are reachable on `/site` and the external API, and so on MCP (ADR 0016).

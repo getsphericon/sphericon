@@ -10,6 +10,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -73,7 +74,7 @@ func TestSiteRulesRefuseTooManyActionsAndAnOversizedCondition(t *testing.T) {
 	leaf := `{"kind":"tag","name":"vip","operator":"has"}`
 	var body strings.Builder
 	body.WriteString(`{"kind":"group","combinator":"and","entries":[`)
-	for i := 0; i <= rules.MaxConditionNodes; i++ {
+	for i := 0; i <= condition.MaxNodes; i++ {
 		body.WriteString(leaf + ",")
 	}
 	body.WriteString(leaf + `]}`)
@@ -83,4 +84,22 @@ func TestSiteRulesRefuseTooManyActionsAndAnOversizedCondition(t *testing.T) {
 	}, siteapi.SiteRulesCreateParams{WorkspaceID: ws})
 	refusedCondition := testhelper.SiteRefusal(t, bigCondition, http.StatusBadRequest)
 	assert.Contains(t, testhelper.SiteMessage(refusedCondition), "Condition")
+}
+
+// A Rule's Condition is refused at the test that is wrong, in words: an event test whose filter names a
+// Tag the Workspace does not have (ADR 0153).
+func TestSiteRuleRefusesAConditionAtTheTestThatNamesAnUnknownTag(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+
+	_, err := c.SiteRulesCreate(t.Context(), &siteapi.SiteCreateRuleInput{
+		Name: siteapi.NewOptName("tagged"), TriggerEvents: testhelper.RuleTriggerInputs[siteapi.RuleTriggerEventInput](t, "a"),
+		Condition: siteapi.NewOptRuleConditionInput(testhelper.ConditionInput[siteapi.RuleConditionInput](t, `{"kind":"group","combinator":"and","entries":[
+			{"kind":"event","selection":{"kind":"system","action":"contact.tagged","channels":[]},"operator":"atLeast","times":1,
+				"filter":{"kind":"group","combinator":"and","entries":[{"kind":"property","key":"tag","test":{"kind":"text","operator":"eq","value":"no-such-tag"}}]}}]}`)),
+	}, siteapi.SiteRulesCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
+
+	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	assert.Equal(t, `the filter names an unknown Tag "no-such-tag"`, map[string]string(refused.Fields)["condition.entries[0].filter.entries[0]"])
+	assert.Contains(t, testhelper.SiteMessage(refused), `entry 0: filter: entry 0: the filter names an unknown Tag "no-such-tag"`)
 }

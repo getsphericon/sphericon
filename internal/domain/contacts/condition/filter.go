@@ -21,7 +21,6 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/vocabulary/closedset"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
-	"github.com/getsphericon/sphericon/internal/vocabulary/fieldpath"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
@@ -41,7 +40,10 @@ type filterGroup struct {
 	entries    []filterNode
 }
 
-// filterNode is an entry of a filter's group: a nested group, a property test or a sent-by test.
+// filterNode is an entry of a filter's group: a nested group, a property test or a sent-by test. A
+// type switch that misses a kind fails gochecksumtype.
+//
+//sumtype:decl
 type filterNode interface{ isFilterNode() }
 
 // filterLeaf tests a property key, or the element itself when the key is omitted.
@@ -62,14 +64,14 @@ func (filterLeaf) isFilterNode()  {}
 func (sentByLeaf) isFilterNode()  {}
 
 // leaves yields every test of the group, at any depth and under a negation too, in the tree's order,
-// each with the path of its entry ("entry 0: entry 2: ") after prefix.
-func (g filterGroup) leaves(prefix i18n.Text) iter.Seq2[i18n.Text, filterNode] {
-	return func(yield func(i18n.Text, filterNode) bool) {
+// each with its position in the tree the group is at the position from of.
+func (g filterGroup) leaves(from position) iter.Seq2[position, filterNode] {
+	return func(yield func(position, filterNode) bool) {
 		for i, n := range g.entries {
-			at := i18n.Concat(prefix, i18n.Msg(i18n.ConditionsEntry, map[string]any{i18n.ArgNumber: i}), i18n.Raw(": "))
+			at := from.then(atEntry(i))
 			if sub, ok := n.(filterGroup); ok {
-				for path, l := range sub.leaves(at) {
-					if !yield(path, l) {
+				for below, l := range sub.leaves(at) {
+					if !yield(below, l) {
 						return
 					}
 				}
@@ -111,7 +113,7 @@ func decodeFilterOf(g conditiontree.Group, place filterPlace) (filterGroup, erro
 	for i, raw := range g.Entries {
 		n, err := decodeFilterEntry(raw, place)
 		if err != nil {
-			return filterGroup{}, &labeledError{label: i18n.Msg(i18n.ConditionsEntry, map[string]any{i18n.ArgNumber: i}), err: err}
+			return filterGroup{}, under(err, atEntry(i))
 		}
 		d.entries = append(d.entries, n)
 	}
@@ -199,13 +201,13 @@ func checkSenders(action string, g filterGroup) error {
 	if slices.Contains(systemevent.MessageActions, action) {
 		return nil
 	}
-	for at, n := range g.leaves(i18n.Raw("")) {
+	for at, n := range g.leaves(position{}) {
 		if l, ok := n.(sentByLeaf); ok {
 			id := i18n.ConditionsNotSentByBroadcast
 			if l.sender == conditiontree.SenderAutomation {
 				id = i18n.ConditionsNotSentByAutomation
 			}
-			return i18n.Error(id, map[string]any{"At": at, "Action": action})
+			return at.refuse(i18n.Msg(id, map[string]any{"Action": action}))
 		}
 	}
 	return nil
@@ -213,11 +215,11 @@ func checkSenders(action string, g filterGroup) error {
 
 // checkLineKeys refuses a test of a key a line never keeps: it would save and match no Order.
 func checkLineKeys(g filterGroup) error {
-	for at, n := range g.leaves(i18n.Raw("")) {
+	for at, n := range g.leaves(position{}) {
 		// decodeFilterOf admits no sent-by test in a line filter.
 		if l, ok := n.(filterLeaf); ok {
 			if _, known := closedset.Parse(l.key, conditiontree.LineKeys); !known {
-				return i18n.Error(i18n.ConditionsNoLineKey, map[string]any{"At": at, i18n.ArgName: l.key})
+				return at.refuse(i18n.Msg(i18n.ConditionsNoLineKey, map[string]any{i18n.ArgName: l.key}))
 			}
 		}
 	}
@@ -263,32 +265,27 @@ func CompileSelectedEventFilter(action string, selected []channels.Channel, f co
 	var check func(filterGroup) error
 	if capability, known := systemevent.ForAction(action); known {
 		check = func(g filterGroup) error {
-			return checkSystemFilter(g, capability, selected, "")
+			return checkSystemFilter(g, capability, selected)
 		}
 	}
 	return compileEventFilter(action, f, check)
 }
 
-func checkSystemFilter(g filterGroup, capability systemevent.Capability, selected []channels.Channel, path string) error {
-	for i, node := range g.entries {
-		at := path + fieldpath.Index(fieldname.Entries, i)
-		switch n := node.(type) {
-		case filterGroup:
-			if err := checkSystemFilter(n, capability, selected, at+"."); err != nil {
-				return err
-			}
-		case filterLeaf:
-			kind := capability.FilterKind(n.key, selected)
-			if kind == "" {
-				return eventFieldError(validation.Nested(at, fieldname.Key),
-					i18n.Msg(i18n.ConditionsPropertyUnavailable, map[string]any{i18n.ArgName: n.key}))
-			}
-			if !testFitsProperty(n.test, kind) {
-				return eventFieldError(validation.Nested(at, fieldname.Test),
-					i18n.Msg(i18n.ConditionsPropertyWrongTest, map[string]any{i18n.ArgName: n.key}))
-			}
-		case sentByLeaf:
-			// checkSenders validates this typed reference for the action.
+// checkSystemFilter refuses a test of a property the System action's Events on the selected Channels
+// do not carry, or one the property's type does not take.
+func checkSystemFilter(g filterGroup, capability systemevent.Capability, selected []channels.Channel) error {
+	for at, n := range g.leaves(position{}) {
+		// checkSenders reads a sent-by test, which names no property.
+		l, ok := n.(filterLeaf)
+		if !ok {
+			continue
+		}
+		kind := capability.FilterKind(l.key, selected)
+		if kind == "" {
+			return at.then(position{field: fieldname.Key}).refuse(i18n.Msg(i18n.ConditionsPropertyUnavailable, map[string]any{i18n.ArgName: l.key}))
+		}
+		if !testFitsProperty(l.test, kind) {
+			return at.then(position{field: fieldname.Test}).refuse(i18n.Msg(i18n.ConditionsPropertyWrongTest, map[string]any{i18n.ArgName: l.key}))
 		}
 	}
 	return nil
@@ -315,7 +312,7 @@ func testFitsProperty(test propertyTest, kind string) bool {
 func compileEventFilter(action string, f conditiontree.EventFilter, check func(filterGroup) error) (Path, error) {
 	tree, err := decodeFilter(f.Group)
 	if err != nil {
-		return Path{}, err
+		return Path{}, invalid(err)
 	}
 	if err := checkSenders(action, tree); err != nil {
 		return Path{}, err
@@ -324,6 +321,9 @@ func compileEventFilter(action string, f conditiontree.EventFilter, check func(f
 		if err := check(tree); err != nil {
 			return Path{}, err
 		}
+	}
+	if err := checkFormIDs(action, tree); err != nil {
+		return Path{}, err
 	}
 	return pathOf(tree)
 }
@@ -342,7 +342,7 @@ func pathOf(tree filterGroup) (Path, error) {
 func CompileLineFilter(f conditiontree.LineFilter) (Path, error) {
 	tree, err := decodeFilterOf(f.Group, lineFilter)
 	if err != nil {
-		return Path{}, err
+		return Path{}, invalid(err)
 	}
 	if err := checkLineKeys(tree); err != nil {
 		return Path{}, err
@@ -526,12 +526,19 @@ func (b *pathBuilder) path(expr string) (Path, error) {
 	return Path{Text: "strict $ ? (" + expr + ")", Vars: vars, contains: b.tests}, nil
 }
 
+// The properties of a System event that hold a definition's name, which a filter's eq and neq tests
+// name the definition by.
+const (
+	tagProperty         = "tag"
+	customFieldProperty = "customFieldKey"
+	formProperty        = "formId"
+)
+
 // Definitions is what an Event matcher's filter names in the Workspace's catalogue (ADR 0133): the
 // Tags and the Custom fields whose names its tests compare the Event's own property with.
 type Definitions struct {
 	Tags         []string
 	CustomFields []string
-	Forms        []string
 }
 
 // NamedDefinitions is what the filter of a matcher on action names (Definitions): the value of each
@@ -551,11 +558,9 @@ func definitionsOf(action string, tree filterGroup) Definitions {
 	var d Definitions
 	switch action {
 	case systemevent.ContactTagged, systemevent.ContactUntagged:
-		d.Tags = namesOf(tree, "tag")
+		d.Tags = namesOf(tree, tagProperty)
 	case systemevent.ContactFieldChanged:
-		d.CustomFields = namesOf(tree, "customFieldKey")
-	case systemevent.OnsiteFormSubmitted:
-		d.Forms = namesOf(tree, "formId")
+		d.CustomFields = namesOf(tree, customFieldProperty)
 	}
 	return d
 }
@@ -563,84 +568,7 @@ func definitionsOf(action string, tree filterGroup) Definitions {
 // namesOf is the values the filter's eq and neq tests of the property key compare it with, each
 // once, in the order they first appear.
 func namesOf(tree filterGroup, key string) []string {
-	var names []string
-	for _, n := range tree.leaves(i18n.Raw("")) {
-		l, ok := n.(filterLeaf)
-		if !ok || l.key != key {
-			continue
-		}
-		t, ok := l.test.(textTest)
-		if ok && (t.op == conditiontree.TextEq || t.op == conditiontree.TextNeq) && !slices.Contains(names, t.value) {
-			names = append(names, t.value)
-		}
-	}
-	return names
-}
-
-// NamedSender is a Broadcast or an Automation a sent-by test names (ADR 0153): which sender, its key
-// and the path of the test in its tree ("entry 0: filter: entry 1: "), which a refusal of an
-// unknown one quotes.
-type NamedSender struct {
-	Sender conditiontree.Sender
-	ID     int64
-	Path   i18n.Text
-}
-
-// Missing is the refusal's message of a filter naming n when the Workspace does not have it: the
-// path of the test and the id as the filter names it.
-func (n NamedSender) Missing() i18n.Text {
-	id := i18n.ReasonsNoSenderBroadcast
-	if n.Sender == conditiontree.SenderAutomation {
-		id = i18n.ReasonsNoSenderAutomation
-	}
-	return i18n.Msg(id, map[string]any{"At": n.Path, "ID": n.ID})
-}
-
-// NamedSenders is every Broadcast and Automation the sent-by tests of the Condition's event leaves
-// name, at any depth, in the order they appear. It reads the tree of every place. A Condition that does not decode names none: its save
-// is refused for that first.
-func NamedSenders(g conditiontree.Group) []NamedSender {
-	tree, err := decode(g, everyPlace)
-	if err != nil {
-		return nil
-	}
-	return namedSendersOf(tree, i18n.Raw(""))
-}
-
-// FilterSenders is every Broadcast and Automation the sent-by tests of an Event matcher's filter
-// name, as NamedSenders.
-func FilterSenders(f conditiontree.EventFilter) []NamedSender {
-	tree, err := decodeFilter(f.Group)
-	if err != nil {
-		return nil
-	}
-	return filterSendersOf(tree, i18n.Raw(""))
-}
-
-func namedSendersOf(g group, path i18n.Text) []NamedSender {
-	var named []NamedSender
-	for i, n := range g.entries {
-		at := i18n.Concat(path, i18n.Msg(i18n.ConditionsEntry, map[string]any{i18n.ArgNumber: i}), i18n.Raw(": "))
-		switch n := n.(type) {
-		case group:
-			named = append(named, namedSendersOf(n, at)...)
-		case eventCountLeaf:
-			if n.path != nil {
-				named = append(named, filterSendersOf(n.path.tree, i18n.Concat(at, i18n.Msg(i18n.ConditionsFilter, nil), i18n.Raw(": ")))...)
-			}
-		}
-	}
-	return named
-}
-
-func filterSendersOf(g filterGroup, path i18n.Text) []NamedSender {
-	var named []NamedSender
-	for at, n := range g.leaves(path) {
-		if l, ok := n.(sentByLeaf); ok {
-			named = append(named, NamedSender{Sender: l.sender, ID: l.id, Path: at})
-		}
-	}
-	return named
+	return lo.Uniq(lo.Map(testsNaming(tree, key), func(t namingTest, _ int) string { return t.name }))
 }
 
 // Holds is the selector predicate that the path holds on the JSON object in column of the table the

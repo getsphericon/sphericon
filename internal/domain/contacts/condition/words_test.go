@@ -8,7 +8,6 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
-	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
@@ -17,8 +16,8 @@ func TestARefusedConditionHasNoEnglishReasonInRussian(t *testing.T) {
 
 	_, err := condition.CompileSelectedEventFilter(systemevent.ContactFieldChanged, nil, filter)
 
-	var refusal *validation.FieldsError
+	var refusal *condition.Refusal
 	require.ErrorAs(t, err, &refusal)
-	assert.Contains(t, refusal.Reasons().In(i18n.Russian), "свойство «newValue» не поддерживает эту проверку")
-	assert.Contains(t, refusal.Reasons().In(i18n.English), `property "newValue" does not accept this test`)
+	assert.Contains(t, refusal.MessageIn(i18n.Russian), "свойство «newValue» не поддерживает эту проверку")
+	assert.Contains(t, refusal.MessageIn(i18n.English), `property "newValue" does not accept this test`)
 }

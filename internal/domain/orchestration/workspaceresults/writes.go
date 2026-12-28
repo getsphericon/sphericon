@@ -10,7 +10,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/resultcredit"
 	"github.com/getsphericon/sphericon/ent/resultrecount"
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/matchercheck"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/conditioncheck"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds/workspaceresultsbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
@@ -34,7 +34,7 @@ type UpdateInput struct {
 }
 
 // Create adds a Result after the others and starts crediting it over the past (recount.go). It refuses a blank or too long name, a name another Result
-// has (ErrNameTaken), a matcher that is no Result's (ErrInvalidMatcher, ErrUnknownSender) and one
+// has (ErrNameTaken), a matcher that is no Result's (ErrInvalidMatcher, ErrUnknownReference) and one
 // more Result than the list holds (ErrListFull).
 func (m *Module) Create(ctx context.Context, s *ent.Scoped, in CreateInput) (*ent.WorkspaceResult, error) {
 	name, err := validation.Name(in.Name)
@@ -101,7 +101,7 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 		if err != nil {
 			return err
 		}
-		set := changesMatcher && !matchercheck.Same(stored.Matcher, matcher)
+		set := changesMatcher && !conditioncheck.Same(stored.Matcher, matcher)
 		if set {
 			if err := m.checkNames(ctx, l.Scope(), matcher); err != nil {
 				return err

@@ -12,7 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/resultcredit"
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/matchercheck"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/conditioncheck"
 	"github.com/getsphericon/sphericon/internal/infra/aggregates"
 	"github.com/getsphericon/sphericon/internal/kernel/ratio"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
@@ -152,7 +152,7 @@ func (c AutomationCredits) WithMatcher(matcher eventmatcher.Matcher) *int64 {
 	if err != nil {
 		return nil
 	}
-	i := slices.IndexFunc(c.listed, func(r *ent.WorkspaceResult) bool { return matchercheck.Same(r.Matcher, stored) })
+	i := slices.IndexFunc(c.listed, func(r *ent.WorkspaceResult) bool { return conditioncheck.Same(r.Matcher, stored) })
 	if i < 0 {
 		return nil
 	}

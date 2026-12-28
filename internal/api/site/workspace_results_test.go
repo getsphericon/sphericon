@@ -185,12 +185,12 @@ func TestATagOrCustomFieldAResultNamesIsNotRemoved(t *testing.T) {
 	refusal = testhelper.SiteRefusal(t, err, http.StatusConflict)
 	assert.Contains(t, refusal.UsedBy, siteapi.SiteErrorUsedBy{Kind: siteapi.SiteErrorUsedByKindWorkspaceResult, ID: changedID, Name: "Plan"})
 
-	// A filter naming a Tag the Workspace lacks is refused at the filter.
+	// A filter naming a Tag the Workspace lacks is refused at the test that names it.
 	missing := resultSystem("Missing", siteapi.WorkspaceResultAction("contact.tagged"))
 	missing.Matcher.Filter = siteapi.NewOptEventFilterInput(propertyFilter(t, "tag", "no such tag"))
 	_, err = addResult(t, admin, fixtures.AcmeID, missing)
 	refusal = testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, refusal.Fields, "matcher.filter")
+	assert.Contains(t, refusal.Fields, "matcher.filter.entries[0]")
 }
 
 func TestTheGoalsOfKeptAutomationsAreSuggested(t *testing.T) {

@@ -1,6 +1,6 @@
 // Package workspaceresults is the Results list of a Workspace (ADR 0404): at most
 // workspaceresultsbounds.WorkspaceResultsMaxItems Results, each a name and an Event matcher, in the
-// order the Workspace sets. The matcher is checked as an Automation's goal is (matchercheck), for
+// order the Workspace sets. The matcher is checked as an Automation's goal is (conditioncheck), for
 // the use systemevent.UseResult. A Result is Definition use of each Tag and Custom field its matcher
 // names (workspaceresultsuse), so every write of the list takes the Workspace's lock (ADR 0099).
 // Every surface goes through this module, so each refuses the same.
@@ -19,9 +19,9 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automation"
 	"github.com/getsphericon/sphericon/ent/workspaceresult"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/matchercheck"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/conditioncheck"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/versioneddefinition"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/infra/db"
@@ -44,15 +44,18 @@ var (
 	// ErrListFull: the list holds as many Results as it may (Args "Max").
 	ErrListFull = validation.ConflictField(fieldname.Name, "workspaceresults: list is full", i18n.ErrorsResultListFull).Coded(validation.CodeInvalidState)
 	// ErrInvalidMatcher: the matcher's selection is no Result's, or its filter does not read or
-	// names a Tag, a Custom field or a form the Workspace lacks.
+	// names a Tag or a Custom field the Workspace lacks.
 	ErrInvalidMatcher = validation.Refuse("workspaceresults: invalid matcher", i18n.ErrorsResultMatcherInvalid)
-	// ErrUnknownSender: the matcher's filter names a Broadcast or an Automation the Workspace does
-	// not have (ADR 0153).
-	ErrUnknownSender = validation.InvalidReference("workspaceresults: unknown sender", i18n.ErrorsResultSenderUnknown)
+	// ErrUnknownReference: the matcher's filter names a Broadcast, an Automation or an On-site form the
+	// Workspace does not have (ADR 0153).
+	ErrUnknownReference = validation.InvalidReference("workspaceresults: unknown reference", i18n.ErrorsResultReferenceUnknown).Coded(validation.CodeInvalidReference)
 	// ErrOrderChanged: a new order that does not name every Result of the list once: the list
 	// changed since the caller read it.
 	ErrOrderChanged = validation.Conflict("workspaceresults: the list changed since it was read", i18n.ErrorsResultOrderChanged).Coded(validation.CodeRevisionChanged)
 )
+
+// words refuse a Result's matcher.
+var words = condition.Words{Invalid: ErrInvalidMatcher, UnknownReference: ErrUnknownReference}
 
 var constraints = db.Declare(
 	db.Refusal("workspace_results_workspace_id_name", ErrNameTaken),
@@ -64,19 +67,19 @@ var constraints = db.Declare(
 // scoped client (ADR 0017).
 type Module struct {
 	bus      *events.Bus
-	names    *matchercheck.Names
+	checks   *conditioncheck.Module
 	messages *outboundmessages.Messages
 	orders   *orders.Module
 	revenues *orders.Revenues
 	now      func() time.Time
 }
 
-// New builds the module over the Custom field catalogue of people and the Orders, whose Attribution
+// New builds the module over the condition module, which checks a Result's matcher, and the Orders, whose Attribution
 // window a Result's credit is looked for in, among the clicks of the Outbound messages.
 // revenues reads the Orders' periods of the Control group report, which this module adds its Results
 // to. now is the clock a withdrawal is recorded by.
-func New(bus *events.Bus, people *contacts.Module, o *orders.Module, revenues *orders.Revenues, now func() time.Time) *Module {
-	return &Module{bus: bus, names: matchercheck.NewNames(people), messages: outboundmessages.NewMessages(), orders: o, revenues: revenues, now: now}
+func New(bus *events.Bus, conditions *condition.Module, o *orders.Module, revenues *orders.Revenues, now func() time.Time) *Module {
+	return &Module{bus: bus, checks: conditioncheck.New(conditions), messages: outboundmessages.NewMessages(), orders: o, revenues: revenues, now: now}
 }
 
 // List returns the Workspace's Results in the list's order.
@@ -115,7 +118,7 @@ func (m *Module) Suggestions(ctx context.Context, s *ent.Scoped) ([]eventmatcher
 			if err != nil {
 				return nil, err
 			}
-			if !slices.ContainsFunc(seen, func(o eventmatcher.Matcher) bool { return matchercheck.Same(o, goal) }) {
+			if !slices.ContainsFunc(seen, func(o eventmatcher.Matcher) bool { return conditioncheck.Same(o, goal) }) {
 				seen, out = append(seen, goal), append(out, goal)
 			}
 		}
@@ -133,18 +136,20 @@ func ordered(q *ent.WorkspaceResultQuery) *ent.WorkspaceResultQuery {
 // Workspace.
 func checked(matcher eventmatcher.Matcher) (eventmatcher.Matcher, error) {
 	matcher = matcher.Normalized()
-	if err := matchercheck.Shape(matcher, systemevent.UseResult, fieldname.Matcher, ErrInvalidMatcher); err != nil {
-		return matcher, err
+	if refused := conditioncheck.Shape(matcher, systemevent.UseResult); refused != nil {
+		return matcher, refused.In(words, fieldname.Matcher)
 	}
 	return matcher.Frozen(), nil
 }
 
 // checkNames refuses a matcher whose filter names what the Workspace lacks.
 func (m *Module) checkNames(ctx context.Context, s *ent.Scoped, matcher eventmatcher.Matcher) error {
-	return m.names.Check(ctx, s, matcher, matchercheck.CheckInput{
-		UnknownSender: ErrUnknownSender,
-		Refusal: func(why i18n.Text) error {
-			return ErrInvalidMatcher.Reason(validation.Nested(fieldname.Matcher, fieldname.Filter), why, nil)
-		},
-	})
+	refused, err := m.checks.Matcher(ctx, s, matcher)
+	if err != nil {
+		return err
+	}
+	if refused != nil {
+		return refused.In(words, fieldname.Matcher)
+	}
+	return nil
 }

@@ -34,7 +34,7 @@ func decodeChannelState(e entry) (node, error) {
 		return nil, fmt.Errorf("a channel state is compared by one of %v, not %q", conditiontree.ChannelStateOperators, e.Operator)
 	}
 	if err := validation.MinItems(fieldname.States, len(e.States), conditionbounds.ChannelStatesMinItems); err != nil {
-		return nil, boundError{err}
+		return nil, err
 	}
 	states := make([]eligibility.State, 0, len(e.States))
 	for _, st := range e.States {

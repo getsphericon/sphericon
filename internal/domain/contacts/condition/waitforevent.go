@@ -15,13 +15,6 @@ import (
 // subject for the Event the Wait for event awaits, whose properties its matcher's filter tests. It
 // reads unknown as no match, as a Rule's does.
 
-// CheckWaitForEvent checks a Wait for event's Condition as a Branch path's is checked: it reads as
-// the place's tree, and every leaf names a Contact attribute, a Tag, an Event action or a Custom
-// field of the Workspace of s, by a test its type takes. A property test may name any key.
-func (m *Module) CheckWaitForEvent(ctx context.Context, s *ent.Scoped, g conditiontree.WaitForEvent) error {
-	return m.check(ctx, s, g.Group, waitPlace)
-}
-
 // WaitForEventInput is what Holds reads: the Contact, the Wait for event's Condition, the
 // properties of the Event the Enrollment began with (nil for none), which its tests of the
 // triggering Event read, and the properties of the Events the Enrollment's earlier Wait for event
