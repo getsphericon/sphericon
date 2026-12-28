@@ -368,12 +368,12 @@ func (m *StepExecution) endOnArrival(ctx context.Context, s *ent.Scoped, run *en
 	if err != nil || !ends {
 		return false, err
 	}
-	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, pub events.Publisher) error {
+	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
 		_, locked, err := m.lockContact(ctx, ts, run.ContactID)
 		if err != nil || !locked {
 			return err
 		}
-		return (runTransition{runID: run.ID, trigger: t}).move(ctx, ts, pub, arrival.OccurredAt, eventEndingDetails(t, arrival.Action))
+		return (runTransition{runID: run.ID, trigger: t}).move(ctx, ts, m.bus, arrival.OccurredAt, eventEndingDetails(t, arrival.Action))
 	})
 	if errors.Is(err, lifecycle.ErrInvalidTransition) {
 		return true, nil

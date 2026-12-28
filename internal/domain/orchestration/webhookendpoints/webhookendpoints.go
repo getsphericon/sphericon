@@ -263,11 +263,11 @@ func (m *Module) TestSend(ctx context.Context, s *ent.Scoped, id int64, in TestS
 	if err != nil && res.Kind == "" {
 		return TestResult{}, err
 	}
-	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, pub events.Publisher) error {
+	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
 		if err := m.saveAttempt(ctx, ts, saved{endpoint: id, deliveryID: deliveryID, eventType: eventType, origin: webhookattemptorigin.Test, result: res}); err != nil {
 			return err
 		}
-		return m.recordTest(ctx, ts, pub, e, eventType, res)
+		return m.recordTest(ctx, ts, e, eventType, res)
 	})
 	return res, err
 }
@@ -309,7 +309,7 @@ func (m *Module) send(ctx context.Context, e *ent.WebhookEndpoint, secret, previ
 	return TestResult{}, err
 }
 
-func (m *Module) recordTest(ctx context.Context, s *ent.Scoped, pub events.Publisher, e Endpoint, eventType string, res TestResult) error {
+func (m *Module) recordTest(ctx context.Context, s *ent.Scoped, e Endpoint, eventType string, res TestResult) error {
 	if k := s.Actor().Kind; k == "" || k == events.ActorIngest {
 		return nil
 	}
@@ -320,7 +320,7 @@ func (m *Module) recordTest(ctx context.Context, s *ent.Scoped, pub events.Publi
 	if res.Kind != "" {
 		diff["kind"] = string(res.Kind)
 	}
-	return events.RecordAudit(ctx, pub, &events.AuditEntry{
+	return m.bus.RecordAuditIn(ctx, s, &events.AuditEntry{
 		WorkspaceID: s.WorkspaceID(),
 		Actor:       s.Actor(),
 		Action:      events.ActionWebhookEndpointTest,

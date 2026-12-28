@@ -131,7 +131,7 @@ func (m *Module) recordDelivery(ctx context.Context, s *ent.Scoped, e *ent.Webho
 			outcome.Trigger = RateLimit
 		}
 	}
-	record := func(ts *ent.Scoped, pub events.Publisher, locked bool) error {
+	record := func(ts *ent.Scoped, locked bool) error {
 		before, err := withHealth(ctx, ts, e.ID)
 		if ent.IsNotFound(err) {
 			return nil
@@ -152,26 +152,26 @@ func (m *Module) recordDelivery(ctx context.Context, s *ent.Scoped, e *ent.Webho
 		if stale {
 			return nil
 		}
-		machine := HealthMachine(before, change, m.deliveryWrites(ts, pub, before, change))
+		machine := HealthMachine(before, change, m.deliveryWrites(ts, before, change))
 		return machine.FireCtx(ctx, change.Trigger)
 	}
 	s = events.Unaudited(s)
 	return retryHealth(ctx, func() error {
-		err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, pub events.Publisher) error {
-			return record(ts, pub, false)
+		err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+			return record(ts, false)
 		})
 		if !errors.Is(err, errDisableNeedsLock) {
 			return err
 		}
-		return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, pub events.Publisher) error {
-			return record(l.Scope(), pub, true)
+		return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
+			return record(l.Scope(), true)
 		})
 	})
 }
 
 // deliveryWrites are the health writes of a delivery outcome, joining RecordDelivery's transaction:
 // each is the conditional write of the run, held only while the endpoint is as the delivery read it.
-func (m *Module) deliveryWrites(ts *ent.Scoped, pub events.Publisher, before *ent.WebhookEndpoint, change HealthChange) HealthWrites {
+func (m *Module) deliveryWrites(ts *ent.Scoped, before *ent.WebhookEndpoint, change HealthChange) HealthWrites {
 	run := func() *ent.WebhookEndpointHealthScopedUpdate {
 		return ts.WebhookEndpointHealth().Update().Where(deliveredRunOf(before)...)
 	}
@@ -218,7 +218,7 @@ func (m *Module) deliveryWrites(ts *ent.Scoped, pub events.Publisher, before *en
 			if err != nil {
 				return false, err
 			}
-			err = pub.Publish(ctx, &orchestrationevents.WebhookEndpointDisabled{
+			err = m.bus.PublishIn(ctx, ts, &orchestrationevents.WebhookEndpointDisabled{
 				WorkspaceID: before.WorkspaceID, EndpointID: before.ID,
 				Origin: originOf(before.URL), Reason: publishedReasons[change.Reason],
 				Failures: DisableFailures, Window: DisableWindow,

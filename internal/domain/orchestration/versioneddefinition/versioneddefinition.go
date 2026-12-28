@@ -451,8 +451,8 @@ func (l *Lifecycle[O, V, E, B]) Deactivate(ctx context.Context, s *ent.Scoped, i
 }
 
 // Then is what a move of a kind whose work in flight ends with it does in the transaction of the
-// move, after it, with the scope and the publisher bound to that transaction (DeactivateThen).
-type Then func(ctx context.Context, ts *ent.Scoped, pub events.Publisher) error
+// move, after it, with the scope bound to that transaction (DeactivateThen).
+type Then func(ctx context.Context, ts *ent.Scoped) error
 
 // DeactivateThen is Deactivate for a kind whose work in flight does not finish (the Automation,
 // ADR 0212): then runs in the transaction of the move, after it. The move takes the object's row
@@ -533,7 +533,7 @@ func (l *Lifecycle[O, V, E, B]) step(ctx context.Context, s *ent.Scoped, id int6
 // stepThen is step followed by then, in the same transaction, when it is not nil; a step with a then
 // locks the object's row first (DeactivateThen).
 func (l *Lifecycle[O, V, E, B]) stepThen(ctx context.Context, s *ent.Scoped, id int64, event Trigger, then Then) error {
-	return l.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, pub events.Publisher) error {
+	return l.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
 		store := l.def.Store(ts)
 		if then != nil {
 			// then works on rows that hang on the object's state: lock it before reading the state it
@@ -549,7 +549,7 @@ func (l *Lifecycle[O, V, E, B]) stepThen(ctx context.Context, s *ent.Scoped, id 
 		if err := l.move(ctx, store, st, Change{Trigger: event}, "", nil); err != nil || then == nil {
 			return err
 		}
-		return then(ctx, ts, pub)
+		return then(ctx, ts)
 	})
 }
 

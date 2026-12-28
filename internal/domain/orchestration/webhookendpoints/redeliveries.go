@@ -63,8 +63,8 @@ func (m *Module) RequestRedelivery(ctx context.Context, s *ent.Scoped, id int64,
 	if _, err := m.keptDelivery(ctx, s, id, deliveryID); err != nil {
 		return db.NotFoundAs(err, ErrDeliveryNotFound)
 	}
-	return m.bus.WithinScopedEnqueueTx(ctx, s, func(_ *ent.Scoped, _ events.Publisher, q events.Enqueuer) error {
-		return q.Enqueue(ctx, RedeliverArgs{WorkspaceID: s.WorkspaceID(), EndpointID: id, DeliveryID: deliveryID}, nil)
+	return m.bus.WithinScopedEnqueueTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher, _ events.Enqueuer) error {
+		return m.bus.EnqueueIn(ctx, ts, RedeliverArgs{WorkspaceID: s.WorkspaceID(), EndpointID: id, DeliveryID: deliveryID}, nil)
 	})
 }
 

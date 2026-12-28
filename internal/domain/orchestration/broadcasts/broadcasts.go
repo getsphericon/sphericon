@@ -551,7 +551,7 @@ type sendClaim struct {
 // the removal, and the one that waits reads what the other committed.
 func (c sendClaim) commit(ctx context.Context, s *ent.Scoped, at *time.Time, check func(context.Context, *ent.Scoped, *ent.Broadcast) error) (*ent.Broadcast, error) {
 	var claimed *ent.Broadcast
-	err := c.module.bus.WithinWorkspaceLockEnqueueTx(ctx, s, func(wl *ent.WorkspaceLocked, _ events.Publisher, q events.Enqueuer) error {
+	err := c.module.bus.WithinWorkspaceLockEnqueueTx(ctx, s, func(wl *ent.WorkspaceLocked, _ events.Publisher, _ events.Enqueuer) error {
 		if err := c.arm(ctx, wl); err != nil {
 			return err
 		}
@@ -579,7 +579,7 @@ func (c sendClaim) commit(ctx context.Context, s *ent.Scoped, at *time.Time, che
 		if at != nil {
 			opts = &river.InsertOpts{ScheduledAt: *at}
 		}
-		if err := q.Enqueue(ctx, SendArgs{WorkspaceID: ts.WorkspaceID(), BroadcastID: c.id, ScheduledAt: at}, opts); err != nil {
+		if err := c.module.bus.EnqueueIn(ctx, wl, SendArgs{WorkspaceID: ts.WorkspaceID(), BroadcastID: c.id, ScheduledAt: at}, opts); err != nil {
 			return err
 		}
 		return c.module.out.RecordMarketingArmedIn(ctx, wl, claimed.Channel)

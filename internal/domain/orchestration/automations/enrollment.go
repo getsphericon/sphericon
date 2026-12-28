@@ -158,7 +158,7 @@ func enrollmentTargetSkip(a *ent.Automation) automationstep.SkipReason {
 // The Rule job reads the Automation before it enrolls, so a Deactivate or an Archive may have
 // landed since: under the lock it enrolls nobody and returns ErrInactive unless the Automation is
 // still kept and active (ADR 0099). A newly published date Trigger refuses the Firing too (ADR 0126).
-func (m *StepExecution) enrollOnRule(ctx context.Context, s *ent.Scoped, pub events.Publisher, in EnrollOnRuleInput, now time.Time) (entered, error) {
+func (m *StepExecution) enrollOnRule(ctx context.Context, s *ent.Scoped, in EnrollOnRuleInput, now time.Time) (entered, error) {
 	automationID, contactID := in.AutomationID, in.ContactID
 	fired, err := storedEvent(ctx, s, in.SourceID)
 	if err != nil {
@@ -169,7 +169,7 @@ func (m *StepExecution) enrollOnRule(ctx context.Context, s *ent.Scoped, pub eve
 		o.Action, o.Properties, o.OccurredAt = fired.Action, events.BoundedProperties(fired.Properties), fired.OccurredAt
 		o.BegunOnSourceID = in.SourceID
 	}
-	return (entryAttempt{steps: m, automationID: automationID, contactID: contactID}).enroll(ctx, s, pub, o, func(a *ent.Automation, _ *ent.Contact, _ *origin) (bool, error) {
+	return (entryAttempt{steps: m, automationID: automationID, contactID: contactID}).enroll(ctx, s, o, func(a *ent.Automation, _ *ent.Contact, _ *origin) (bool, error) {
 		reason := enrollmentTargetSkip(a)
 		if reason == automationstep.SkipDateTrigger {
 			return false, ErrDateTriggerEnrolledInto
@@ -188,8 +188,8 @@ func (m *StepExecution) enrollOnRule(ctx context.Context, s *ent.Scoped, pub eve
 // the Automation is still kept, active and its live version's Trigger matches the Event, its
 // action and its filter (matchesEvent): a filter miss is the first entry check, no entry and no
 // skipped entry (ADR 0133).
-func (m *StepExecution) enrollOnTrigger(ctx context.Context, s *ent.Scoped, pub events.Publisher, automationID, contactID int64, o origin) (entered, error) {
-	return (entryAttempt{steps: m, automationID: automationID, contactID: contactID}).enroll(ctx, s, pub, o, func(a *ent.Automation, _ *ent.Contact, _ *origin) (bool, error) {
+func (m *StepExecution) enrollOnTrigger(ctx context.Context, s *ent.Scoped, automationID, contactID int64, o origin) (entered, error) {
+	return (entryAttempt{steps: m, automationID: automationID, contactID: contactID}).enroll(ctx, s, o, func(a *ent.Automation, _ *ent.Contact, _ *origin) (bool, error) {
 		live := a.LiveVersion()
 		if !active(a) || live == nil || live.TriggerAction != o.Action {
 			return false, nil
@@ -243,7 +243,7 @@ type entryAttempt struct {
 // nothing is made, when the entry is refused or its Event or Firing made an Enrollment already (an
 // entry handled again). The Contact's lock is held to the end of the transaction s is
 // bound to.
-func (entry entryAttempt) enroll(ctx context.Context, s *ent.Scoped, pub events.Publisher, o origin, admits func(*ent.Automation, *ent.Contact, *origin) (bool, error)) (entered, error) {
+func (entry entryAttempt) enroll(ctx context.Context, s *ent.Scoped, o origin, admits func(*ent.Automation, *ent.Contact, *origin) (bool, error)) (entered, error) {
 	m, automationID, contactID := entry.steps, entry.automationID, entry.contactID
 	held, locked, err := m.lockContact(ctx, s, contactID)
 	if err != nil {
@@ -311,21 +311,21 @@ func (entry entryAttempt) enroll(ctx context.Context, s *ent.Scoped, pub events.
 	runID := begun.ID
 	// The Enrollment begins (automation.enrolled) and, made already ended, ends in the same
 	// transaction: the Contact entered and left.
-	if err := publishEnrollment(ctx, s, pub, systemevent.AutomationEnrolled, begun); err != nil {
+	if err := publishEnrollment(ctx, s, m.bus, systemevent.AutomationEnrolled, begun); err != nil {
 		return entered{}, err
 	}
 	if endedBy != nil {
 		if endedBy.SendLocked {
 			ctx = events.SendLocked(ctx)
 		}
-		if err := (runTransition{runID: runID, trigger: ending}).move(ctx, s, pub, endedBy.OccurredAt, eventEndingDetails(ending, endedBy.Action)); err != nil {
+		if err := (runTransition{runID: runID, trigger: ending}).move(ctx, s, m.bus, endedBy.OccurredAt, eventEndingDetails(ending, endedBy.Action)); err != nil {
 			return entered{}, err
 		}
 		return entered{runID: runID}, nil
 	}
 	if !stepping {
 		// A version of no Steps has nothing to run: the Enrollment completes as it begins.
-		if err := completeRun(ctx, s, pub, runID, automationstep.ID{}, now); err != nil {
+		if err := completeRun(ctx, s, m.bus, runID, automationstep.ID{}, now); err != nil {
 			return entered{}, err
 		}
 		return entered{runID: runID}, nil
@@ -339,12 +339,13 @@ func (entry entryAttempt) enroll(ctx context.Context, s *ent.Scoped, pub events.
 // enrollmentEvents shares the Contact lock and the Firing source lookup between queued
 // evaluations and mandatory enrollment reactions in the publishing transaction.
 type enrollmentEvents struct {
+	bus     *events.Bus
 	locks   *contactlock.Module
 	firings *rules.Firings
 }
 
-func newEnrollmentEvents() enrollmentEvents {
-	return enrollmentEvents{locks: contactlock.New(), firings: rules.NewFirings()}
+func newEnrollmentEvents(bus *events.Bus) enrollmentEvents {
+	return enrollmentEvents{bus: bus, locks: contactlock.New(), firings: rules.NewFirings()}
 }
 
 // lockContact locks the Contact's row to the end of the transaction s is bound to (contactlock):
@@ -567,20 +568,20 @@ func (m *Module) exitRun(ctx context.Context, s *ent.Scoped, runID int64, reason
 // ScopedEmailExitSubscriber applies configured scoped exits in the transaction that records the
 // opt-out, so a queued Step cannot run after the opt-out commits and before the exit is evaluated.
 // The consumer still handles other endings, waits and Triggers.
-func ScopedEmailExitSubscriber() events.Subscriber {
-	react := newEnrollmentEvents()
+func ScopedEmailExitSubscriber(bus *events.Bus) events.Subscriber {
+	react := newEnrollmentEvents(bus)
 	return events.Subscriber{
 		Wants: func(env events.Envelope, ev events.DomainEvent) bool {
 			e, ok := ev.(*contactevents.EmailUnsubscribed)
 			return ok && e.ContactID != 0 && !events.IsHistory(env)
 		},
-		Handle: func(ctx context.Context, s *ent.Scoped, pub events.Publisher, env events.Envelope, ev events.DomainEvent) error {
+		Handle: func(ctx context.Context, s *ent.Scoped, _ events.Publisher, env events.Envelope, ev events.DomainEvent) error {
 			e, _ := ev.(*contactevents.EmailUnsubscribed) // Wants established the type.
 			if env.SendLocked {
 				ctx = events.SendLocked(ctx)
 			}
 			in := Event{Action: systemevent.EmailUnsubscribed, SourceID: env.SourceID(), OccurredAt: env.OccurredAt}
-			return react.endOnEvent(ctx, s, pub, e.ContactID, in, true)
+			return react.endOnEvent(ctx, s, e.ContactID, in, true)
 		},
 	}
 }
@@ -600,7 +601,7 @@ func ScopedEmailExitSubscriber() events.Subscriber {
 // the Contact first, as making an Enrollment does, so s is bound to a transaction: an Enrollment
 // being made meanwhile is either committed before the active ones are read, or made after this
 // transaction and finds the Event among the stored ones.
-func (m enrollmentEvents) endOnEvent(ctx context.Context, s *ent.Scoped, pub events.Publisher, contactID int64, ev Event, scopedOnly bool) error {
+func (m enrollmentEvents) endOnEvent(ctx context.Context, s *ent.Scoped, contactID int64, ev Event, scopedOnly bool) error {
 	_, locked, err := m.lockContact(ctx, s, contactID)
 	if err != nil || !locked {
 		return err // a Contact erased since has no Enrollment left to end
@@ -631,7 +632,7 @@ func (m enrollmentEvents) endOnEvent(ctx context.Context, s *ent.Scoped, pub eve
 			continue
 		}
 		// It ends when the Event that ends it occurred, on the clock its beginning was read on.
-		err = (runTransition{runID: run.ID, trigger: t}).move(ctx, s, pub, ev.OccurredAt, eventEndingDetails(t, ev.Action))
+		err = (runTransition{runID: run.ID, trigger: t}).move(ctx, s, m.bus, ev.OccurredAt, eventEndingDetails(t, ev.Action))
 		if errors.Is(err, lifecycle.ErrInvalidTransition) {
 			continue // another writer moved it out of active first
 		}

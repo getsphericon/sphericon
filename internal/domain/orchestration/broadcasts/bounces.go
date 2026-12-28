@@ -92,7 +92,7 @@ func (m *Module) Continue(ctx context.Context, s *ent.Scoped, id, revision int64
 	if err != nil {
 		return nil, err
 	}
-	err = m.bus.WithinScopedEnqueueTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher, q events.Enqueuer) error {
+	err = m.bus.WithinScopedEnqueueTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher, _ events.Enqueuer) error {
 		b, err := ts.Broadcast().Query().Where(broadcast.ID(id)).
 			Select(broadcast.FieldID, broadcast.FieldHoldReason).Only(ctx)
 		if err != nil {
@@ -120,7 +120,7 @@ func (m *Module) Continue(ctx context.Context, s *ent.Scoped, id, revision int64
 		if err != nil {
 			return err
 		}
-		return q.Enqueue(ctx, SendArgs{WorkspaceID: ts.WorkspaceID(), BroadcastID: id, Resume: true}, nil)
+		return m.bus.EnqueueIn(ctx, ts, SendArgs{WorkspaceID: ts.WorkspaceID(), BroadcastID: id, Resume: true}, nil)
 	})
 	if err != nil {
 		return nil, err

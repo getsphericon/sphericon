@@ -84,7 +84,7 @@ func Counting(r *ent.WorkspaceResult) *float32 {
 
 // startRecount writes the run of the Result over the past, with the Attribution window of this
 // moment, and queues its job.
-func (m *Module) startRecount(ctx context.Context, l *ent.WorkspaceLocked, q events.Enqueuer, resultID int64) error {
+func (m *Module) startRecount(ctx context.Context, l *ent.WorkspaceLocked, resultID int64) error {
 	w, err := l.Scope().Workspace(ctx)
 	if err != nil {
 		return fmt.Errorf("read the Workspace: %w", err)
@@ -93,7 +93,7 @@ func (m *Module) startRecount(ctx context.Context, l *ent.WorkspaceLocked, q eve
 	if err != nil {
 		return err
 	}
-	return q.Enqueue(ctx, RecountArgs{WorkspaceID: l.Scope().WorkspaceID(), RecountID: run.ID}, nil)
+	return m.bus.EnqueueIn(ctx, l, RecountArgs{WorkspaceID: l.Scope().WorkspaceID(), RecountID: run.ID}, nil)
 }
 
 // Unfinished is the job of every run of every Workspace that has not ended, for the sweep to queue
