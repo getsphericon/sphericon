@@ -44,6 +44,8 @@ func (Organization) Edges() []ent.Edge {
 			Annotations(entsql.OnDelete(entsql.Cascade)),
 		edge.To("audit_entries", OrganizationAuditEntry.Type).
 			Annotations(entsql.OnDelete(entsql.Restrict)),
+		edge.To("oauth_codes", OrganizationOAuthCode.Type).
+			Annotations(entsql.OnDelete(entsql.Cascade)),
 		edge.To("tokens", OrganizationToken.Type).
 			Annotations(entsql.OnDelete(entsql.Cascade)),
 		edge.To("invitations", Invitation.Type).

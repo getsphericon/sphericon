@@ -110,6 +110,8 @@ func (User) Edges() []ent.Edge {
 		edge.To("organization_roles", OrganizationRole.Type).
 			Annotations(entsql.OnDelete(entsql.Cascade)),
 		// An Organization token outlives the User who made it (ADR 0412).
+		edge.To("organization_oauth_codes", OrganizationOAuthCode.Type).
+			Annotations(entsql.OnDelete(entsql.Cascade)),
 		edge.To("organization_tokens", OrganizationToken.Type).
 			Annotations(entsql.OnDelete(entsql.SetNull)),
 		edge.To("memberships", Membership.Type),

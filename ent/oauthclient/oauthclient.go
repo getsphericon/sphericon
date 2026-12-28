@@ -30,6 +30,10 @@ const (
 	EdgeCodes = "codes"
 	// EdgeAgentConnections holds the string denoting the agent_connections edge name in mutations.
 	EdgeAgentConnections = "agent_connections"
+	// EdgeOrganizationCodes holds the string denoting the organization_codes edge name in mutations.
+	EdgeOrganizationCodes = "organization_codes"
+	// EdgeOrganizationConnections holds the string denoting the organization_connections edge name in mutations.
+	EdgeOrganizationConnections = "organization_connections"
 	// Table holds the table name of the oauthclient in the database.
 	Table = "oauth_clients"
 	// CodesTable is the table that holds the codes relation/edge.
@@ -46,6 +50,20 @@ const (
 	AgentConnectionsInverseTable = "api_tokens"
 	// AgentConnectionsColumn is the table column denoting the agent_connections relation/edge.
 	AgentConnectionsColumn = "oauth_client_id"
+	// OrganizationCodesTable is the table that holds the organization_codes relation/edge.
+	OrganizationCodesTable = "organization_oauth_codes"
+	// OrganizationCodesInverseTable is the table name for the OrganizationOAuthCode entity.
+	// It exists in this package in order to avoid circular dependency with the "organizationoauthcode" package.
+	OrganizationCodesInverseTable = "organization_oauth_codes"
+	// OrganizationCodesColumn is the table column denoting the organization_codes relation/edge.
+	OrganizationCodesColumn = "client_id"
+	// OrganizationConnectionsTable is the table that holds the organization_connections relation/edge.
+	OrganizationConnectionsTable = "organization_tokens"
+	// OrganizationConnectionsInverseTable is the table name for the OrganizationToken entity.
+	// It exists in this package in order to avoid circular dependency with the "organizationtoken" package.
+	OrganizationConnectionsInverseTable = "organization_tokens"
+	// OrganizationConnectionsColumn is the table column denoting the organization_connections relation/edge.
+	OrganizationConnectionsColumn = "oauth_client_id"
 )
 
 // Columns holds all SQL columns for oauthclient fields.
@@ -142,6 +160,34 @@ func ByAgentConnections(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption 
 		sqlgraph.OrderByNeighborTerms(s, newAgentConnectionsStep(), append([]sql.OrderTerm{term}, terms...)...)
 	}
 }
+
+// ByOrganizationCodesCount orders the results by organization_codes count.
+func ByOrganizationCodesCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newOrganizationCodesStep(), opts...)
+	}
+}
+
+// ByOrganizationCodes orders the results by organization_codes terms.
+func ByOrganizationCodes(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newOrganizationCodesStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
+// ByOrganizationConnectionsCount orders the results by organization_connections count.
+func ByOrganizationConnectionsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newOrganizationConnectionsStep(), opts...)
+	}
+}
+
+// ByOrganizationConnections orders the results by organization_connections terms.
+func ByOrganizationConnections(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newOrganizationConnectionsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
 func newCodesStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -156,16 +202,38 @@ func newAgentConnectionsStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2M, false, AgentConnectionsTable, AgentConnectionsColumn),
 	)
 }
+func newOrganizationCodesStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(OrganizationCodesInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, OrganizationCodesTable, OrganizationCodesColumn),
+	)
+}
+func newOrganizationConnectionsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(OrganizationConnectionsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, OrganizationConnectionsTable, OrganizationConnectionsColumn),
+	)
+}
 
 // ReadsOf_<function> names the entities the edge helper reads besides its source.
 // Has on a source-owned foreign key checks its nullability in the source table alone.
 const (
-	ReadsOf_HasCodes                = "OAuthCode"
-	ReadsOf_HasCodesWith            = "OAuthCode"
-	ReadsOf_ByCodesCount            = "OAuthCode"
-	ReadsOf_ByCodes                 = "OAuthCode"
-	ReadsOf_HasAgentConnections     = "APIToken"
-	ReadsOf_HasAgentConnectionsWith = "APIToken"
-	ReadsOf_ByAgentConnectionsCount = "APIToken"
-	ReadsOf_ByAgentConnections      = "APIToken"
+	ReadsOf_HasCodes                       = "OAuthCode"
+	ReadsOf_HasCodesWith                   = "OAuthCode"
+	ReadsOf_ByCodesCount                   = "OAuthCode"
+	ReadsOf_ByCodes                        = "OAuthCode"
+	ReadsOf_HasAgentConnections            = "APIToken"
+	ReadsOf_HasAgentConnectionsWith        = "APIToken"
+	ReadsOf_ByAgentConnectionsCount        = "APIToken"
+	ReadsOf_ByAgentConnections             = "APIToken"
+	ReadsOf_HasOrganizationCodes           = "OrganizationOAuthCode"
+	ReadsOf_HasOrganizationCodesWith       = "OrganizationOAuthCode"
+	ReadsOf_ByOrganizationCodesCount       = "OrganizationOAuthCode"
+	ReadsOf_ByOrganizationCodes            = "OrganizationOAuthCode"
+	ReadsOf_HasOrganizationConnections     = "OrganizationToken"
+	ReadsOf_HasOrganizationConnectionsWith = "OrganizationToken"
+	ReadsOf_ByOrganizationConnectionsCount = "OrganizationToken"
+	ReadsOf_ByOrganizationConnections      = "OrganizationToken"
 )

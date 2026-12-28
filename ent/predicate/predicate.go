@@ -288,6 +288,12 @@ type OrganizationHold func(*sql.Selector)
 // OrganizationIdempotencyKey is the predicate function for organizationidempotencykey builders.
 type OrganizationIdempotencyKey func(*sql.Selector)
 
+// OrganizationOAuthCode is the predicate function for organizationoauthcode builders.
+type OrganizationOAuthCode func(*sql.Selector)
+
+// OrganizationOAuthRefreshToken is the predicate function for organizationoauthrefreshtoken builders.
+type OrganizationOAuthRefreshToken func(*sql.Selector)
+
 // OrganizationRole is the predicate function for entorganizationrole builders.
 type OrganizationRole func(*sql.Selector)
 

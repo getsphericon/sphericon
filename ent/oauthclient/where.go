@@ -386,6 +386,52 @@ func HasAgentConnectionsWith(preds ...predicate.APIToken) predicate.OAuthClient 
 	})
 }
 
+// HasOrganizationCodes applies the HasEdge predicate on the "organization_codes" edge.
+func HasOrganizationCodes() predicate.OAuthClient {
+	return predicate.OAuthClient(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, OrganizationCodesTable, OrganizationCodesColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasOrganizationCodesWith applies the HasEdge predicate on the "organization_codes" edge with a given conditions (other predicates).
+func HasOrganizationCodesWith(preds ...predicate.OrganizationOAuthCode) predicate.OAuthClient {
+	return predicate.OAuthClient(func(s *sql.Selector) {
+		step := newOrganizationCodesStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasOrganizationConnections applies the HasEdge predicate on the "organization_connections" edge.
+func HasOrganizationConnections() predicate.OAuthClient {
+	return predicate.OAuthClient(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, OrganizationConnectionsTable, OrganizationConnectionsColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasOrganizationConnectionsWith applies the HasEdge predicate on the "organization_connections" edge with a given conditions (other predicates).
+func HasOrganizationConnectionsWith(preds ...predicate.OrganizationToken) predicate.OAuthClient {
+	return predicate.OAuthClient(func(s *sql.Selector) {
+		step := newOrganizationConnectionsStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
 // And groups predicates with the AND operator between them.
 func And(predicates ...predicate.OAuthClient) predicate.OAuthClient {
 	return predicate.OAuthClient(sql.AndPredicates(predicates...))

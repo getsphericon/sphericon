@@ -879,6 +879,29 @@ func HasOrganizationRolesWith(preds ...predicate.OrganizationRole) predicate.Use
 	})
 }
 
+// HasOrganizationOauthCodes applies the HasEdge predicate on the "organization_oauth_codes" edge.
+func HasOrganizationOauthCodes() predicate.User {
+	return predicate.User(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, OrganizationOauthCodesTable, OrganizationOauthCodesColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasOrganizationOauthCodesWith applies the HasEdge predicate on the "organization_oauth_codes" edge with a given conditions (other predicates).
+func HasOrganizationOauthCodesWith(preds ...predicate.OrganizationOAuthCode) predicate.User {
+	return predicate.User(func(s *sql.Selector) {
+		step := newOrganizationOauthCodesStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
 // HasOrganizationTokens applies the HasEdge predicate on the "organization_tokens" edge.
 func HasOrganizationTokens() predicate.User {
 	return predicate.User(func(s *sql.Selector) {

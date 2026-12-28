@@ -14,23 +14,29 @@ import (
 
 // Mutation represents an operation that mutates the OAuthClient nodes in the graph.
 type Mutation struct {
-	op                       ent.Op
-	typ                      string
-	created_at               *time.Time
-	updated_at               *time.Time
-	client_id                *string
-	name                     *string
-	redirect_uris            *[]string
-	appendredirect_uris      []string
-	metadata_expires_at      *time.Time
-	clearedFields            map[string]struct{}
-	codes                    map[int64]struct{}
-	removedcodes             map[int64]struct{}
-	clearedcodes             bool
-	agent_connections        map[int64]struct{}
-	removedagent_connections map[int64]struct{}
-	clearedagent_connections bool
-	predicates               []predicate.OAuthClient
+	op                              ent.Op
+	typ                             string
+	created_at                      *time.Time
+	updated_at                      *time.Time
+	client_id                       *string
+	name                            *string
+	redirect_uris                   *[]string
+	appendredirect_uris             []string
+	metadata_expires_at             *time.Time
+	clearedFields                   map[string]struct{}
+	codes                           map[int64]struct{}
+	removedcodes                    map[int64]struct{}
+	clearedcodes                    bool
+	agent_connections               map[int64]struct{}
+	removedagent_connections        map[int64]struct{}
+	clearedagent_connections        bool
+	organization_codes              map[int64]struct{}
+	removedorganization_codes       map[int64]struct{}
+	clearedorganization_codes       bool
+	organization_connections        map[int64]struct{}
+	removedorganization_connections map[int64]struct{}
+	clearedorganization_connections bool
+	predicates                      []predicate.OAuthClient
 }
 
 // NewMutation creates a new Mutation for the OAuthClient entity.
@@ -297,6 +303,114 @@ func (m *Mutation) ResetAgentConnections() {
 	m.removedagent_connections = nil
 }
 
+// AddOrganizationCodeIDs adds the "organization_codes" edge to the OrganizationOAuthCode entity by ids.
+func (m *Mutation) AddOrganizationCodeIDs(ids ...int64) {
+	if m.organization_codes == nil {
+		m.organization_codes = make(map[int64]struct{})
+	}
+	for i := range ids {
+		m.organization_codes[ids[i]] = struct{}{}
+	}
+}
+
+// ClearOrganizationCodes clears the "organization_codes" edge to the OrganizationOAuthCode entity.
+func (m *Mutation) ClearOrganizationCodes() {
+	m.clearedorganization_codes = true
+}
+
+// OrganizationCodesCleared reports if the "organization_codes" edge to the OrganizationOAuthCode entity was cleared.
+func (m *Mutation) OrganizationCodesCleared() bool {
+	return m.clearedorganization_codes
+}
+
+// RemoveOrganizationCodeIDs removes the "organization_codes" edge to the OrganizationOAuthCode entity by IDs.
+func (m *Mutation) RemoveOrganizationCodeIDs(ids ...int64) {
+	if m.removedorganization_codes == nil {
+		m.removedorganization_codes = make(map[int64]struct{})
+	}
+	for i := range ids {
+		delete(m.organization_codes, ids[i])
+		m.removedorganization_codes[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedOrganizationCodes returns the removed IDs of the "organization_codes" edge to the OrganizationOAuthCode entity.
+func (m *Mutation) RemovedOrganizationCodesIDs() (ids []int64) {
+	for id := range m.removedorganization_codes {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// OrganizationCodesIDs returns the "organization_codes" edge IDs in the mutation.
+func (m *Mutation) OrganizationCodesIDs() (ids []int64) {
+	for id := range m.organization_codes {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetOrganizationCodes resets all changes to the "organization_codes" edge.
+func (m *Mutation) ResetOrganizationCodes() {
+	m.organization_codes = nil
+	m.clearedorganization_codes = false
+	m.removedorganization_codes = nil
+}
+
+// AddOrganizationConnectionIDs adds the "organization_connections" edge to the OrganizationToken entity by ids.
+func (m *Mutation) AddOrganizationConnectionIDs(ids ...int64) {
+	if m.organization_connections == nil {
+		m.organization_connections = make(map[int64]struct{})
+	}
+	for i := range ids {
+		m.organization_connections[ids[i]] = struct{}{}
+	}
+}
+
+// ClearOrganizationConnections clears the "organization_connections" edge to the OrganizationToken entity.
+func (m *Mutation) ClearOrganizationConnections() {
+	m.clearedorganization_connections = true
+}
+
+// OrganizationConnectionsCleared reports if the "organization_connections" edge to the OrganizationToken entity was cleared.
+func (m *Mutation) OrganizationConnectionsCleared() bool {
+	return m.clearedorganization_connections
+}
+
+// RemoveOrganizationConnectionIDs removes the "organization_connections" edge to the OrganizationToken entity by IDs.
+func (m *Mutation) RemoveOrganizationConnectionIDs(ids ...int64) {
+	if m.removedorganization_connections == nil {
+		m.removedorganization_connections = make(map[int64]struct{})
+	}
+	for i := range ids {
+		delete(m.organization_connections, ids[i])
+		m.removedorganization_connections[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedOrganizationConnections returns the removed IDs of the "organization_connections" edge to the OrganizationToken entity.
+func (m *Mutation) RemovedOrganizationConnectionsIDs() (ids []int64) {
+	for id := range m.removedorganization_connections {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// OrganizationConnectionsIDs returns the "organization_connections" edge IDs in the mutation.
+func (m *Mutation) OrganizationConnectionsIDs() (ids []int64) {
+	for id := range m.organization_connections {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetOrganizationConnections resets all changes to the "organization_connections" edge.
+func (m *Mutation) ResetOrganizationConnections() {
+	m.organization_connections = nil
+	m.clearedorganization_connections = false
+	m.removedorganization_connections = nil
+}
+
 // Where appends a list predicates to the Mutation builder.
 func (m *Mutation) Where(ps ...predicate.OAuthClient) {
 	m.predicates = append(m.predicates, ps...)
@@ -510,12 +624,18 @@ func (m *Mutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *Mutation) AddedEdges() []string {
-	edges := make([]string, 0, 2)
+	edges := make([]string, 0, 4)
 	if m.codes != nil {
 		edges = append(edges, EdgeCodes)
 	}
 	if m.agent_connections != nil {
 		edges = append(edges, EdgeAgentConnections)
+	}
+	if m.organization_codes != nil {
+		edges = append(edges, EdgeOrganizationCodes)
+	}
+	if m.organization_connections != nil {
+		edges = append(edges, EdgeOrganizationConnections)
 	}
 	return edges
 }
@@ -536,18 +656,36 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case EdgeOrganizationCodes:
+		ids := make([]ent.Value, 0, len(m.organization_codes))
+		for id := range m.organization_codes {
+			ids = append(ids, id)
+		}
+		return ids
+	case EdgeOrganizationConnections:
+		ids := make([]ent.Value, 0, len(m.organization_connections))
+		for id := range m.organization_connections {
+			ids = append(ids, id)
+		}
+		return ids
 	}
 	return nil
 }
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *Mutation) RemovedEdges() []string {
-	edges := make([]string, 0, 2)
+	edges := make([]string, 0, 4)
 	if m.removedcodes != nil {
 		edges = append(edges, EdgeCodes)
 	}
 	if m.removedagent_connections != nil {
 		edges = append(edges, EdgeAgentConnections)
+	}
+	if m.removedorganization_codes != nil {
+		edges = append(edges, EdgeOrganizationCodes)
+	}
+	if m.removedorganization_connections != nil {
+		edges = append(edges, EdgeOrganizationConnections)
 	}
 	return edges
 }
@@ -568,18 +706,36 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case EdgeOrganizationCodes:
+		ids := make([]ent.Value, 0, len(m.removedorganization_codes))
+		for id := range m.removedorganization_codes {
+			ids = append(ids, id)
+		}
+		return ids
+	case EdgeOrganizationConnections:
+		ids := make([]ent.Value, 0, len(m.removedorganization_connections))
+		for id := range m.removedorganization_connections {
+			ids = append(ids, id)
+		}
+		return ids
 	}
 	return nil
 }
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *Mutation) ClearedEdges() []string {
-	edges := make([]string, 0, 2)
+	edges := make([]string, 0, 4)
 	if m.clearedcodes {
 		edges = append(edges, EdgeCodes)
 	}
 	if m.clearedagent_connections {
 		edges = append(edges, EdgeAgentConnections)
+	}
+	if m.clearedorganization_codes {
+		edges = append(edges, EdgeOrganizationCodes)
+	}
+	if m.clearedorganization_connections {
+		edges = append(edges, EdgeOrganizationConnections)
 	}
 	return edges
 }
@@ -592,6 +748,10 @@ func (m *Mutation) EdgeCleared(name string) bool {
 		return m.clearedcodes
 	case EdgeAgentConnections:
 		return m.clearedagent_connections
+	case EdgeOrganizationCodes:
+		return m.clearedorganization_codes
+	case EdgeOrganizationConnections:
+		return m.clearedorganization_connections
 	}
 	return false
 }
@@ -613,6 +773,12 @@ func (m *Mutation) ResetEdge(name string) error {
 		return nil
 	case EdgeAgentConnections:
 		m.ResetAgentConnections()
+		return nil
+	case EdgeOrganizationCodes:
+		m.ResetOrganizationCodes()
+		return nil
+	case EdgeOrganizationConnections:
+		m.ResetOrganizationConnections()
 		return nil
 	}
 	return fmt.Errorf("unknown OAuthClient edge %s", name)

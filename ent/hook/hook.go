@@ -1137,6 +1137,30 @@ func (f OrganizationIdempotencyKeyFunc) Mutate(ctx context.Context, m ent.Mutati
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.OrganizationIdempotencyKeyMutation", m)
 }
 
+// The OrganizationOAuthCodeFunc type is an adapter to allow the use of ordinary
+// function as OrganizationOAuthCode mutator.
+type OrganizationOAuthCodeFunc func(context.Context, *ent.OrganizationOAuthCodeMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f OrganizationOAuthCodeFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.OrganizationOAuthCodeMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.OrganizationOAuthCodeMutation", m)
+}
+
+// The OrganizationOAuthRefreshTokenFunc type is an adapter to allow the use of ordinary
+// function as OrganizationOAuthRefreshToken mutator.
+type OrganizationOAuthRefreshTokenFunc func(context.Context, *ent.OrganizationOAuthRefreshTokenMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f OrganizationOAuthRefreshTokenFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.OrganizationOAuthRefreshTokenMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.OrganizationOAuthRefreshTokenMutation", m)
+}
+
 // The OrganizationRoleFunc type is an adapter to allow the use of ordinary
 // function as OrganizationRole mutator.
 type OrganizationRoleFunc func(context.Context, *ent.OrganizationRoleMutation) (ent.Value, error)

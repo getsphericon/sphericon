@@ -112,6 +112,11 @@ func CreatedByID(v int64) predicate.OrganizationToken {
 	return predicate.OrganizationToken(sql.FieldEQ(FieldCreatedByID, v))
 }
 
+// OauthClientID applies equality check predicate on the "oauth_client_id" field. It's identical to OauthClientIDEQ.
+func OauthClientID(v int64) predicate.OrganizationToken {
+	return predicate.OrganizationToken(sql.FieldEQ(FieldOauthClientID, v))
+}
+
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.
 func CreatedAtEQ(v time.Time) predicate.OrganizationToken {
 	return predicate.OrganizationToken(sql.FieldEQ(FieldCreatedAt, v))
@@ -671,6 +676,36 @@ func CreatedByIDNotNil() predicate.OrganizationToken {
 	return predicate.OrganizationToken(sql.FieldNotNull(FieldCreatedByID))
 }
 
+// OauthClientIDEQ applies the EQ predicate on the "oauth_client_id" field.
+func OauthClientIDEQ(v int64) predicate.OrganizationToken {
+	return predicate.OrganizationToken(sql.FieldEQ(FieldOauthClientID, v))
+}
+
+// OauthClientIDNEQ applies the NEQ predicate on the "oauth_client_id" field.
+func OauthClientIDNEQ(v int64) predicate.OrganizationToken {
+	return predicate.OrganizationToken(sql.FieldNEQ(FieldOauthClientID, v))
+}
+
+// OauthClientIDIn applies the In predicate on the "oauth_client_id" field.
+func OauthClientIDIn(vs ...int64) predicate.OrganizationToken {
+	return predicate.OrganizationToken(sql.FieldIn(FieldOauthClientID, vs...))
+}
+
+// OauthClientIDNotIn applies the NotIn predicate on the "oauth_client_id" field.
+func OauthClientIDNotIn(vs ...int64) predicate.OrganizationToken {
+	return predicate.OrganizationToken(sql.FieldNotIn(FieldOauthClientID, vs...))
+}
+
+// OauthClientIDIsNil applies the IsNil predicate on the "oauth_client_id" field.
+func OauthClientIDIsNil() predicate.OrganizationToken {
+	return predicate.OrganizationToken(sql.FieldIsNull(FieldOauthClientID))
+}
+
+// OauthClientIDNotNil applies the NotNil predicate on the "oauth_client_id" field.
+func OauthClientIDNotNil() predicate.OrganizationToken {
+	return predicate.OrganizationToken(sql.FieldNotNull(FieldOauthClientID))
+}
+
 // HasOrganization applies the HasEdge predicate on the "organization" edge.
 func HasOrganization() predicate.OrganizationToken {
 	return predicate.OrganizationToken(func(s *sql.Selector) {
@@ -709,6 +744,52 @@ func HasCreatedBy() predicate.OrganizationToken {
 func HasCreatedByWith(preds ...predicate.User) predicate.OrganizationToken {
 	return predicate.OrganizationToken(func(s *sql.Selector) {
 		step := newCreatedByStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasOauthClient applies the HasEdge predicate on the "oauth_client" edge.
+func HasOauthClient() predicate.OrganizationToken {
+	return predicate.OrganizationToken(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, OauthClientTable, OauthClientColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasOauthClientWith applies the HasEdge predicate on the "oauth_client" edge with a given conditions (other predicates).
+func HasOauthClientWith(preds ...predicate.OAuthClient) predicate.OrganizationToken {
+	return predicate.OrganizationToken(func(s *sql.Selector) {
+		step := newOauthClientStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasRefreshTokens applies the HasEdge predicate on the "refresh_tokens" edge.
+func HasRefreshTokens() predicate.OrganizationToken {
+	return predicate.OrganizationToken(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, RefreshTokensTable, RefreshTokensColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasRefreshTokensWith applies the HasEdge predicate on the "refresh_tokens" edge with a given conditions (other predicates).
+func HasRefreshTokensWith(preds ...predicate.OrganizationOAuthRefreshToken) predicate.OrganizationToken {
+	return predicate.OrganizationToken(func(s *sql.Selector) {
+		step := newRefreshTokensStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)

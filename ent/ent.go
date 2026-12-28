@@ -106,6 +106,8 @@ import (
 	"github.com/getsphericon/sphericon/ent/organizationdeletionblock"
 	"github.com/getsphericon/sphericon/ent/organizationhold"
 	"github.com/getsphericon/sphericon/ent/organizationidempotencykey"
+	"github.com/getsphericon/sphericon/ent/organizationoauthcode"
+	"github.com/getsphericon/sphericon/ent/organizationoauthrefreshtoken"
 
 	entorganizationrole "github.com/getsphericon/sphericon/ent/organizationrole"
 	"github.com/getsphericon/sphericon/ent/organizationtoken"
@@ -320,6 +322,8 @@ func checkColumn(t, c string) error {
 			organizationdeletionblock.Table:     organizationdeletionblock.ValidColumn,
 			organizationhold.Table:              organizationhold.ValidColumn,
 			organizationidempotencykey.Table:    organizationidempotencykey.ValidColumn,
+			organizationoauthcode.Table:         organizationoauthcode.ValidColumn,
+			organizationoauthrefreshtoken.Table: organizationoauthrefreshtoken.ValidColumn,
 			entorganizationrole.Table:           entorganizationrole.ValidColumn,
 			organizationtoken.Table:             organizationtoken.ValidColumn,
 			outboundmessage.Table:               outboundmessage.ValidColumn,

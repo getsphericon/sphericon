@@ -42,6 +42,8 @@ const (
 	FieldPendingJoinLinkID = "pending_join_link_id"
 	// EdgeOrganizationRoles holds the string denoting the organization_roles edge name in mutations.
 	EdgeOrganizationRoles = "organization_roles"
+	// EdgeOrganizationOauthCodes holds the string denoting the organization_oauth_codes edge name in mutations.
+	EdgeOrganizationOauthCodes = "organization_oauth_codes"
 	// EdgeOrganizationTokens holds the string denoting the organization_tokens edge name in mutations.
 	EdgeOrganizationTokens = "organization_tokens"
 	// EdgeMemberships holds the string denoting the memberships edge name in mutations.
@@ -75,6 +77,13 @@ const (
 	OrganizationRolesInverseTable = "organization_roles"
 	// OrganizationRolesColumn is the table column denoting the organization_roles relation/edge.
 	OrganizationRolesColumn = "user_id"
+	// OrganizationOauthCodesTable is the table that holds the organization_oauth_codes relation/edge.
+	OrganizationOauthCodesTable = "organization_oauth_codes"
+	// OrganizationOauthCodesInverseTable is the table name for the OrganizationOAuthCode entity.
+	// It exists in this package in order to avoid circular dependency with the "organizationoauthcode" package.
+	OrganizationOauthCodesInverseTable = "organization_oauth_codes"
+	// OrganizationOauthCodesColumn is the table column denoting the organization_oauth_codes relation/edge.
+	OrganizationOauthCodesColumn = "user_id"
 	// OrganizationTokensTable is the table that holds the organization_tokens relation/edge.
 	OrganizationTokensTable = "organization_tokens"
 	// OrganizationTokensInverseTable is the table name for the OrganizationToken entity.
@@ -297,6 +306,20 @@ func ByOrganizationRoles(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption
 	}
 }
 
+// ByOrganizationOauthCodesCount orders the results by organization_oauth_codes count.
+func ByOrganizationOauthCodesCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newOrganizationOauthCodesStep(), opts...)
+	}
+}
+
+// ByOrganizationOauthCodes orders the results by organization_oauth_codes terms.
+func ByOrganizationOauthCodes(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newOrganizationOauthCodesStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
 // ByOrganizationTokensCount orders the results by organization_tokens count.
 func ByOrganizationTokensCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -457,6 +480,13 @@ func newOrganizationRolesStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2M, false, OrganizationRolesTable, OrganizationRolesColumn),
 	)
 }
+func newOrganizationOauthCodesStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(OrganizationOauthCodesInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, OrganizationOauthCodesTable, OrganizationOauthCodesColumn),
+	)
+}
 func newOrganizationTokensStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -545,54 +575,58 @@ func newConsentRecordsStep() *sqlgraph.Step {
 // ReadsOf_<function> names the entities the edge helper reads besides its source.
 // Has on a source-owned foreign key checks its nullability in the source table alone.
 const (
-	ReadsOf_HasOrganizationRoles         = "OrganizationRole"
-	ReadsOf_HasOrganizationRolesWith     = "OrganizationRole"
-	ReadsOf_ByOrganizationRolesCount     = "OrganizationRole"
-	ReadsOf_ByOrganizationRoles          = "OrganizationRole"
-	ReadsOf_HasOrganizationTokens        = "OrganizationToken"
-	ReadsOf_HasOrganizationTokensWith    = "OrganizationToken"
-	ReadsOf_ByOrganizationTokensCount    = "OrganizationToken"
-	ReadsOf_ByOrganizationTokens         = "OrganizationToken"
-	ReadsOf_HasMemberships               = "Membership"
-	ReadsOf_HasMembershipsWith           = "Membership"
-	ReadsOf_ByMembershipsCount           = "Membership"
-	ReadsOf_ByMemberships                = "Membership"
-	ReadsOf_HasInternalContacts          = "Contact"
-	ReadsOf_HasInternalContactsWith      = "Contact"
-	ReadsOf_ByInternalContactsCount      = "Contact"
-	ReadsOf_ByInternalContacts           = "Contact"
-	ReadsOf_HasSentInvitations           = "Invitation"
-	ReadsOf_HasSentInvitationsWith       = "Invitation"
-	ReadsOf_BySentInvitationsCount       = "Invitation"
-	ReadsOf_BySentInvitations            = "Invitation"
-	ReadsOf_HasCreatedJoinLinks          = "JoinLink"
-	ReadsOf_HasCreatedJoinLinksWith      = "JoinLink"
-	ReadsOf_ByCreatedJoinLinksCount      = "JoinLink"
-	ReadsOf_ByCreatedJoinLinks           = "JoinLink"
-	ReadsOf_HasSecondFactor              = "SecondFactor"
-	ReadsOf_HasSecondFactorWith          = "SecondFactor"
-	ReadsOf_BySecondFactorField          = "SecondFactor"
-	ReadsOf_HasEmailChangeRecoveries     = "EmailChangeRecovery"
-	ReadsOf_HasEmailChangeRecoveriesWith = "EmailChangeRecovery"
-	ReadsOf_ByEmailChangeRecoveriesCount = "EmailChangeRecovery"
-	ReadsOf_ByEmailChangeRecoveries      = "EmailChangeRecovery"
-	ReadsOf_HasRecoveryCodes             = "RecoveryCode"
-	ReadsOf_HasRecoveryCodesWith         = "RecoveryCode"
-	ReadsOf_ByRecoveryCodesCount         = "RecoveryCode"
-	ReadsOf_ByRecoveryCodes              = "RecoveryCode"
-	ReadsOf_HasPasskeys                  = "Passkey"
-	ReadsOf_HasPasskeysWith              = "Passkey"
-	ReadsOf_ByPasskeysCount              = "Passkey"
-	ReadsOf_ByPasskeys                   = "Passkey"
-	ReadsOf_HasIdentities                = "UserIdentity"
-	ReadsOf_HasIdentitiesWith            = "UserIdentity"
-	ReadsOf_ByIdentitiesCount            = "UserIdentity"
-	ReadsOf_ByIdentities                 = "UserIdentity"
-	ReadsOf_HasSignupSurveyResponse      = "SignupSurveyResponse"
-	ReadsOf_HasSignupSurveyResponseWith  = "SignupSurveyResponse"
-	ReadsOf_BySignupSurveyResponseField  = "SignupSurveyResponse"
-	ReadsOf_HasConsentRecords            = "ConsentRecord"
-	ReadsOf_HasConsentRecordsWith        = "ConsentRecord"
-	ReadsOf_ByConsentRecordsCount        = "ConsentRecord"
-	ReadsOf_ByConsentRecords             = "ConsentRecord"
+	ReadsOf_HasOrganizationRoles          = "OrganizationRole"
+	ReadsOf_HasOrganizationRolesWith      = "OrganizationRole"
+	ReadsOf_ByOrganizationRolesCount      = "OrganizationRole"
+	ReadsOf_ByOrganizationRoles           = "OrganizationRole"
+	ReadsOf_HasOrganizationOauthCodes     = "OrganizationOAuthCode"
+	ReadsOf_HasOrganizationOauthCodesWith = "OrganizationOAuthCode"
+	ReadsOf_ByOrganizationOauthCodesCount = "OrganizationOAuthCode"
+	ReadsOf_ByOrganizationOauthCodes      = "OrganizationOAuthCode"
+	ReadsOf_HasOrganizationTokens         = "OrganizationToken"
+	ReadsOf_HasOrganizationTokensWith     = "OrganizationToken"
+	ReadsOf_ByOrganizationTokensCount     = "OrganizationToken"
+	ReadsOf_ByOrganizationTokens          = "OrganizationToken"
+	ReadsOf_HasMemberships                = "Membership"
+	ReadsOf_HasMembershipsWith            = "Membership"
+	ReadsOf_ByMembershipsCount            = "Membership"
+	ReadsOf_ByMemberships                 = "Membership"
+	ReadsOf_HasInternalContacts           = "Contact"
+	ReadsOf_HasInternalContactsWith       = "Contact"
+	ReadsOf_ByInternalContactsCount       = "Contact"
+	ReadsOf_ByInternalContacts            = "Contact"
+	ReadsOf_HasSentInvitations            = "Invitation"
+	ReadsOf_HasSentInvitationsWith        = "Invitation"
+	ReadsOf_BySentInvitationsCount        = "Invitation"
+	ReadsOf_BySentInvitations             = "Invitation"
+	ReadsOf_HasCreatedJoinLinks           = "JoinLink"
+	ReadsOf_HasCreatedJoinLinksWith       = "JoinLink"
+	ReadsOf_ByCreatedJoinLinksCount       = "JoinLink"
+	ReadsOf_ByCreatedJoinLinks            = "JoinLink"
+	ReadsOf_HasSecondFactor               = "SecondFactor"
+	ReadsOf_HasSecondFactorWith           = "SecondFactor"
+	ReadsOf_BySecondFactorField           = "SecondFactor"
+	ReadsOf_HasEmailChangeRecoveries      = "EmailChangeRecovery"
+	ReadsOf_HasEmailChangeRecoveriesWith  = "EmailChangeRecovery"
+	ReadsOf_ByEmailChangeRecoveriesCount  = "EmailChangeRecovery"
+	ReadsOf_ByEmailChangeRecoveries       = "EmailChangeRecovery"
+	ReadsOf_HasRecoveryCodes              = "RecoveryCode"
+	ReadsOf_HasRecoveryCodesWith          = "RecoveryCode"
+	ReadsOf_ByRecoveryCodesCount          = "RecoveryCode"
+	ReadsOf_ByRecoveryCodes               = "RecoveryCode"
+	ReadsOf_HasPasskeys                   = "Passkey"
+	ReadsOf_HasPasskeysWith               = "Passkey"
+	ReadsOf_ByPasskeysCount               = "Passkey"
+	ReadsOf_ByPasskeys                    = "Passkey"
+	ReadsOf_HasIdentities                 = "UserIdentity"
+	ReadsOf_HasIdentitiesWith             = "UserIdentity"
+	ReadsOf_ByIdentitiesCount             = "UserIdentity"
+	ReadsOf_ByIdentities                  = "UserIdentity"
+	ReadsOf_HasSignupSurveyResponse       = "SignupSurveyResponse"
+	ReadsOf_HasSignupSurveyResponseWith   = "SignupSurveyResponse"
+	ReadsOf_BySignupSurveyResponseField   = "SignupSurveyResponse"
+	ReadsOf_HasConsentRecords             = "ConsentRecord"
+	ReadsOf_HasConsentRecordsWith         = "ConsentRecord"
+	ReadsOf_ByConsentRecordsCount         = "ConsentRecord"
+	ReadsOf_ByConsentRecords              = "ConsentRecord"
 )

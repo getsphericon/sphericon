@@ -204,6 +204,10 @@ type Unscoped struct {
 	OrganizationHold *OrganizationHoldClient
 	// OrganizationIdempotencyKey is the client for interacting with the OrganizationIdempotencyKey builders.
 	OrganizationIdempotencyKey *OrganizationIdempotencyKeyClient
+	// OrganizationOAuthCode is the client for interacting with the OrganizationOAuthCode builders.
+	OrganizationOAuthCode *OrganizationOAuthCodeClient
+	// OrganizationOAuthRefreshToken is the client for interacting with the OrganizationOAuthRefreshToken builders.
+	OrganizationOAuthRefreshToken *OrganizationOAuthRefreshTokenClient
 	// OrganizationRole is the client for interacting with the OrganizationRole builders.
 	OrganizationRole *OrganizationRoleClient
 	// OrganizationToken is the client for interacting with the OrganizationToken builders.
@@ -423,6 +427,8 @@ func NewUnscoped(c *Client) *Unscoped {
 		OrganizationDeletionBlock:     c.OrganizationDeletionBlock,
 		OrganizationHold:              c.OrganizationHold,
 		OrganizationIdempotencyKey:    c.OrganizationIdempotencyKey,
+		OrganizationOAuthCode:         c.OrganizationOAuthCode,
+		OrganizationOAuthRefreshToken: c.OrganizationOAuthRefreshToken,
 		OrganizationRole:              c.OrganizationRole,
 		OrganizationToken:             c.OrganizationToken,
 		OutboundMessage:               c.OutboundMessage,
