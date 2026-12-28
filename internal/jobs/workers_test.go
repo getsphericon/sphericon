@@ -15,6 +15,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/domain/identity/noticedelivery"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
 
 	"github.com/riverqueue/river"
@@ -37,7 +38,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/kernel/cleanup"
@@ -106,7 +106,7 @@ func riverEnvOf(t *testing.T, env *testhelper.TestEnv) *riverEnv {
 	cipher := env.Cipher
 	fs := newMailbox()
 	client, err := jobs.NewClient(riverdatabasesql.New(pool), jobs.Deps{
-		Ent: env.DB, Bus: env.Bus, SystemSender: env.SystemMail,
+		Ent: env.DB, Bus: env.Bus, Notices: testhelper.Module[*noticedelivery.Module](env),
 		Clock: time.Now, Workspaces: testhelper.Module[*workspaces.Module](env),
 		Retention: jobs.Retention{UnverifiedUsers: cfg.UnverifiedUserRetention},
 	})
@@ -224,32 +224,6 @@ func (e *riverEnv) queuedEndpoints(t *testing.T) []int64 {
 		require.NoError(t, json.Unmarshal(j.EncodedArgs, &args))
 		return args.EndpointID
 	})
-}
-
-// A Notice is sent through the System sender as it was queued.
-func TestSendNoticeWorker(t *testing.T) {
-	env := testhelper.Setup(t)
-	require.NoError(t, jobs.NewSendNoticeWorker(env.SystemMail, time.Now).Work(t.Context(),
-		job(jobs.SendNoticeArgs{EventID: "01NOTICE", To: "w@example.com", Subject: "Welcome", Text: "Hello Wendy"})))
-	msgs := env.SystemMail.Messages()
-	recipients := testhelper.MailRecipients(msgs)
-	require.Equal(t, []string{"w@example.com"}, recipients)
-	assert.True(t, msgs[0].Unsigned)
-	assert.Equal(t, "w@example.com", msgs[0].To)
-	assert.Equal(t, "Hello Wendy", msgs[0].Text)
-
-	err := jobs.NewSendNoticeWorker(nil, time.Now).Work(t.Context(), job(jobs.SendNoticeArgs{To: "w@example.com"}))
-	require.ErrorContains(t, err, "no system email sender configured", "no system sender configured")
-}
-
-func TestNoticeWithAnUnconfirmedSendIsCancelled(t *testing.T) {
-	env := testhelper.Setup(t)
-	env.SystemMail.SetErr(messaging.ErrAmbiguous)
-	worker := jobs.NewSendNoticeWorker(env.SystemMail, time.Now)
-
-	err := worker.Work(t.Context(), job(jobs.SendNoticeArgs{EventID: "01NOTICE", To: "w@example.com", Subject: "Welcome", Text: "Hello Wendy"}))
-
-	require.ErrorAs(t, err, new(*rivertype.JobCancelError))
 }
 
 // webhookReceiver is an httptest server the Instance allowlist permits: the real hardened

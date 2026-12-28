@@ -695,7 +695,6 @@ func Setup(t *testing.T, opts ...Option) *TestEnv {
 		do.OverrideValue(injector, app.SystemSender{EmailSender: systemSender})
 	}
 	st.wireProviderCatalog(t, injector, &cfg, fakeSES, fakeSMS, certs)
-	systemSender = do.MustInvoke[app.SystemSender](injector).EmailSender
 	st.provideDNS(injector)
 	do.OverrideValue[privaterelayranges.Source](injector, relay)
 	do.Override(injector, fixtureStorage)
@@ -742,8 +741,8 @@ func Setup(t *testing.T, opts ...Option) *TestEnv {
 		unscoped := do.MustInvoke[*ent.Unscoped](injector)
 		cfg := workerConfig(injector)
 		p := performers{}
-		add(tb, p, txDB, cfg, jobs.NewSendNoticeWorker(systemSender, do.MustInvoke[app.Clock](injector)))
-		add(tb, p, txDB, cfg, jobs.NewSendNotifyNoticeWorker(unscoped, systemSender))
+		add(tb, p, txDB, cfg, jobs.NewSendNoticeWorker(do.MustInvoke[*noticedelivery.Module](injector)))
+		add(tb, p, txDB, cfg, jobs.NewSendNotifyNoticeWorker(do.MustInvoke[*noticedelivery.Module](injector)))
 		add(tb, p, txDB, cfg, jobs.NewDeliverStaffInvitationWorker(do.MustInvoke[*staffmembers.Module](injector)))
 		addScheduled(tb, p, txDB, client, injector)
 		// The consumers of the domain events (ADR 0101).
@@ -762,7 +761,7 @@ func Setup(t *testing.T, opts ...Option) *TestEnv {
 		add(tb, p, txDB, cfg, jobs.NewTrackingWithdrawalWorker(client, do.MustInvoke[*trackingwithdrawal.UseCase](injector)))
 		add(tb, p, txDB, cfg, jobs.NewWithdrawUngrantedWorker(client, do.MustInvoke[*trackingwithdrawal.UseCase](injector)))
 		add(tb, p, txDB, cfg, jobs.NewInstanceActivityEventWorker(do.MustInvoke[*instanceactivity.UseCase](injector)))
-		add(tb, p, txDB, cfg, jobs.NewNoticeEventWorker(unscoped, do.MustInvoke[*noticedelivery.Module](injector), systemSender, do.MustInvoke[*events.Registry](injector)))
+		add(tb, p, txDB, cfg, jobs.NewNoticeEventWorker(do.MustInvoke[*noticedelivery.Module](injector), do.MustInvoke[*events.Registry](injector)))
 		add[recordedArgs](tb, p, txDB, cfg, recordedWorker{})
 		addWebhookWorkers(tb, p, txDB, cfg, injector)
 		add(tb, p, txDB, cfg, jobs.NewEvaluateTriggerWorker(do.MustInvoke[*ent.Unscoped](injector), do.MustInvoke[*automations.StepExecution](injector)))

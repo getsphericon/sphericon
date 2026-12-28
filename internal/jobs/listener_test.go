@@ -10,6 +10,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/internal/app/entclient"
+	"github.com/getsphericon/sphericon/internal/domain/identity/noticedelivery"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	appdb "github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -36,7 +37,7 @@ func TestAListeningClientWorksAJobInsertedElsewhereAtOnce(t *testing.T) {
 	mail := &testhelper.CapturingSender{}
 	client, err := jobs.NewClient(riverdatabasesql.NewWithPgxListener(pool, listener), jobs.Deps{
 		Ent: entClient, Bus: bus,
-		SystemSender: mail, Clock: time.Now,
+		Notices: noticedelivery.New(noticedelivery.Deps{Sender: mail, Now: time.Now}), Clock: time.Now,
 		Workspaces: workspaces.New(entClient, bus, time.Now),
 	})
 	require.NoError(t, err)

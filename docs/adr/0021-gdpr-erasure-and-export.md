@@ -141,7 +141,8 @@ from acting on the erased person is the job itself:
 
 - A worker that sends about a Contact, or queues a send about one, loads the Contact first and ends
   when it is gone: an Automation step or trigger, a Rule evaluation, the webhook consumer of an event
-  that names the Contact, the consumer that queues Notify Notices and the Notice send itself.
+  that names the Contact, and Notice delivery both when it issues a Notify's Notice and when it
+  sends one.
 - A Broadcast recipient whose Contact is gone is closed unsent by its send job, so the Broadcast
   still settles.
 - A message an earlier attempt left pending for a retry is failed by that retry, since no other job

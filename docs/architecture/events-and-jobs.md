@@ -19,7 +19,10 @@ the Notices an event calls for, who is told and what, read when the event is han
 then; what happened in another context is worded from the facts its event carries, as they were
 when it happened (a disabled Webhook endpoint's run of failures), and the Notices' consumer
 (`internal/jobs/notices.go`) queues one send job per Notice, unique on the event and the address,
-which the System sender delivers. Do not mail a person anywhere else: publish the event and add its
+which calls Notice delivery to send it through the System sender: it judges a failed send, alerts
+the operator and answers a `jobrun.Outcome` the worker only maps. Notice delivery also holds that
+nothing about an erased Contact is sent (ADR 0021): it asks the Contacts, through an interface the
+wiring fills, when it issues a Notice about one and again before it sends it. Do not mail a person anywhere else: publish the event and add its
 Notice to Notice delivery.
 
 ## Transactional reactions

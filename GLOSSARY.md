@@ -991,9 +991,10 @@ Contacts, which goes through Outbound send.
 _Avoid_: Notification, platform mail, system email
 
 **Notice delivery**:
-Deciding, for a domain event, the Notices it calls for: who is told and what, read when the event is
+Sending the Notices a domain event calls for, and deciding which they are: who is told and what, read when the event is
 handled, with a link minted then. A Notice of a change undone since (a suspension lifted, a
-requirement switched off) is not sent. Each Notice is sent and retried on its own.
+requirement switched off) is not sent. Each Notice is sent and retried on its own, and none about
+an erased Contact is sent.
 
 **Outbound message**:
 The durable record of one Outbound send — which surface and which of its records it belongs to,

@@ -55,7 +55,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/logging"
-	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/jobextension"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
@@ -105,9 +104,6 @@ type Deps struct {
 	PreferenceRequests   *preferencerequests.Module
 	// Images deletes the stored files of the Images a Workspace's erase removed.
 	Images *images.Module
-	// SystemSender is the platform's own sender, which delivers the Notices (nil on an Instance
-	// with no outbound mail).
-	SystemSender messaging.EmailSender
 	// Notices issues the Notices of the domain events (ADR 0105).
 	Notices *noticedelivery.Module
 	Staff   *staffmembers.Module
@@ -202,7 +198,7 @@ type Deps struct {
 // connection that tells the client of a new job, a cancellation or a paused queue at once, and
 // built with riverdatabasesql.New (tests on one transaction) the client only polls.
 func NewClient(driver *riverdatabasesql.Driver, deps Deps, ext ...jobextension.Extension) (*Client, error) {
-	entClient, systemSender := deps.Ent, deps.SystemSender
+	entClient := deps.Ent
 	unscoped := deps.Unscoped
 	now := deps.Clock
 	if now == nil {
@@ -227,9 +223,9 @@ func NewClient(driver *riverdatabasesql.Driver, deps Deps, ext ...jobextension.E
 	river.AddWorker(workers, NewRunHTTPStepWorker(unscoped, deps.HTTPStepExecution, rand.Float64))
 	river.AddWorker(workers, NewDeliverWebhookWorker(unscoped, deps.Endpoints, rand.Float64))
 	river.AddWorker(workers, NewRedeliverWebhookWorker(unscoped, deps.Endpoints))
-	river.AddWorker(workers, NewNoticeEventWorker(unscoped, deps.Notices, systemSender, deps.Bus.Registry()))
-	river.AddWorker(workers, NewSendNoticeWorker(systemSender, now))
-	river.AddWorker(workers, NewSendNotifyNoticeWorker(unscoped, systemSender))
+	river.AddWorker(workers, NewNoticeEventWorker(deps.Notices, deps.Bus.Registry()))
+	river.AddWorker(workers, NewSendNoticeWorker(deps.Notices))
+	river.AddWorker(workers, NewSendNotifyNoticeWorker(deps.Notices))
 	river.AddWorker(workers, NewDeliverStaffInvitationWorker(deps.Staff))
 	river.AddWorker(workers, NewVerifySendingDomainWorker(unscoped, deps.SendingDomains))
 	river.AddWorker(workers, NewReadSendingDomainEnvelopeWorker(unscoped, deps.SendingDomains))

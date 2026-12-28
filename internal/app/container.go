@@ -567,7 +567,6 @@ var infraPackage = do.Package(
 			ConfirmationRequests:  do.MustInvoke[*confirmationrequests.Module](i),
 			PreferenceRequests:    do.MustInvoke[*preferencerequests.Module](i),
 			Images:                do.MustInvoke[*images.Module](i),
-			SystemSender:          do.MustInvoke[SystemSender](i).EmailSender,
 			Notices:               do.MustInvoke[*noticedelivery.Module](i),
 			Staff:                 do.MustInvoke[*staffmembers.Module](i),
 			Callbacks:             do.MustInvoke[*callbackinterpretation.Module](i),
@@ -800,14 +799,15 @@ var identityPackage = do.Package(
 			do.MustInvoke[*joinlinks.Module](i), do.MustInvoke[*signupitems.Module](i)), nil
 	}),
 	// Notice delivery (ADR 0105, a domain module of identity): what sphericon tells a User, a Member
-	// or a Workspace's Owners on its own behalf when a domain event calls for it, sent through the
-	// System sender by the Notices' event consumer.
+	// or a Workspace's Owners on its own behalf when a domain event calls for it, and its send through
+	// the System sender. It lies below the Contacts, which answer whether one it names is still there.
 	do.Lazy(func(i do.Injector) (*noticedelivery.AccountNotices, error) {
 		return noticedelivery.NewAccountNotices(do.MustInvoke[*ent.Client](i), do.MustInvoke[*users.Links](i), do.MustInvoke[*signinprovider.Providers](i), do.MustInvoke[*config.Config](i).AppURL), nil
 	}),
 	do.Lazy(func(i do.Injector) (*noticedelivery.Module, error) {
 		cfg := do.MustInvoke[*config.Config](i)
 		return noticedelivery.New(noticedelivery.Deps{
+			Sender: do.MustInvoke[SystemSender](i).EmailSender, Contacts: noticeContacts{do.MustInvoke[*contacts.Module](i)}, Now: do.MustInvoke[Clock](i),
 			Client: do.MustInvoke[*ent.Client](i), Accounts: do.MustInvoke[*noticedelivery.AccountNotices](i),
 			Factors: do.MustInvoke[*secondfactors.Module](i), Tokens: do.MustInvoke[*apitokens.Module](i),
 			Workspaces: do.MustInvoke[*workspaces.Module](i), Owners: do.MustInvoke[*memberships.Module](i),
