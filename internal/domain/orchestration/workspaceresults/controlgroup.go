@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
+	"github.com/getsphericon/sphericon/internal/infra/aggregates"
 )
 
 // The Results of the Control group's report (ADR 0404). The Orders' periods are the Orders
@@ -40,17 +41,17 @@ func (m *Module) ControlGroupReport(ctx context.Context, s *ent.Scoped) ([]Contr
 	if err != nil {
 		return nil, err
 	}
-	listed, err := m.List(ctx, s)
+	listed, err := m.Events(ctx, s)
 	if err != nil {
 		return nil, err
 	}
 	out := make([]ControlGroupPeriod, 0, len(periods))
-	for _, p := range periods {
-		results, err := controlGroupResults(ctx, s, p, listed)
+	for i := range periods {
+		results, err := controlGroupResults(ctx, s, periods[i], listed)
 		if err != nil {
 			return nil, err
 		}
-		out = append(out, ControlGroupPeriod{ControlGroupPeriod: p, Results: results})
+		out = append(out, ControlGroupPeriod{ControlGroupPeriod: periods[i], Results: results})
 	}
 	return out, nil
 }
@@ -59,17 +60,13 @@ func (m *Module) ControlGroupReport(ctx context.Context, s *ent.Scoped) ([]Contr
 // counts once, with at least one Event of the Result from the period's start to its end by the
 // Event's own time, on the side the period draws it, as long as the period counts it: created before
 // its end.
-func controlGroupResults(ctx context.Context, s *ent.Scoped, p orders.ControlGroupPeriod, listed []*ent.WorkspaceResult) ([]ControlGroupResult, error) {
+func controlGroupResults(ctx context.Context, s *ent.Scoped, p orders.ControlGroupPeriod, listed []ResultEvents) ([]ControlGroupResult, error) {
 	if len(listed) == 0 {
 		return []ControlGroupResult{}, nil
 	}
 	matches := make([]predicate.Event, len(listed))
 	for i, r := range listed {
-		match, err := occurrenceOf(s.WorkspaceID(), r)
-		if err != nil {
-			return nil, err
-		}
-		matches[i] = match
+		matches[i] = r.Events
 	}
 	during := []predicate.Event{event.ContactIDNotNil(), event.OccurredAtGTE(p.StartedAt), event.Or(matches...)}
 	if p.EndedAt != nil {
@@ -77,7 +74,8 @@ func controlGroupResults(ctx context.Context, s *ent.Scoped, p orders.ControlGro
 	}
 	// One statement counts every Result of the period: a statement per Result takes seconds over
 	// millions of Events. A row is one Contact with an Event of at least one Result; bit i of its
-	// Results says it has one of listed[i].
+	// Results says it has one of listed[i] (the list holds few enough for a bigint,
+	// workspaceresultsbounds.WorkspaceResultsMaxItems).
 	var contacts []struct {
 		Control bool  `sql:"control"`
 		Results int64 `sql:"results"`
@@ -86,7 +84,7 @@ func controlGroupResults(ctx context.Context, s *ent.Scoped, p orders.ControlGro
 		contactID := sel.C(event.FieldContactID)
 		sel.Select().
 			AppendSelectExprAs(eligibility.Drawn(p.Salt, p.Share, contactID), "control").
-			AppendSelectExprAs(resultBits(sel, matches), "results").
+			AppendSelectExprAs(aggregates.MatchingBits(sel, matches), "results").
 			GroupBy(contactID)
 	}).Scan(ctx, &contacts)
 	if err != nil {
@@ -103,36 +101,11 @@ func controlGroupResults(ctx context.Context, s *ent.Scoped, p orders.ControlGro
 	out := make([]ControlGroupResult, len(listed))
 	for i, r := range listed {
 		out[i] = ControlGroupResult{
-			ResultID: r.ID, Name: r.Name,
+			ResultID: r.ResultID, Name: r.Name,
 			ContactShare: orders.Compare(share(with[true][i], p.ControlGroupContacts), share(with[false][i], p.RestContacts)),
 		}
 	}
 	return out, nil
-}
-
-// resultBits is the bits of a group of rows of sel: bit i is set when a row of the group matches
-// matches[i]. The list holds few enough Results for a bigint
-// (workspaceresultsbounds.WorkspaceResultsMaxItems).
-func resultBits(sel *sql.Selector, matches []predicate.Event) sql.Querier {
-	// Each predicate writes its condition onto a copy of sel with no WHERE of its own, so its columns
-	// name sel's table (aggregates.CountMatching).
-	conditions := make([]*sql.Predicate, len(matches))
-	for i, match := range matches {
-		probe := sel.Clone().SetP(nil)
-		match(probe)
-		conditions[i] = probe.P()
-	}
-	// raw sql: ent has no bit_or and no CASE; each condition is ent's own predicate.
-	return sql.ExprFunc(func(b *sql.Builder) {
-		b.WriteString("bit_or(")
-		for i, condition := range conditions {
-			if i > 0 {
-				b.WriteString(" | ")
-			}
-			b.WriteString("CASE WHEN ").Join(condition).WriteString(" THEN ").Arg(int64(1) << i).WriteString("::bigint ELSE 0 END")
-		}
-		b.WriteString(")")
-	})
 }
 
 // share is the Sample of a side of n Contacts, with of them holding a value of 1 and the others 0.

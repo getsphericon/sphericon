@@ -5893,11 +5893,11 @@ func (c *ConverterImpl) PasskeysToResources(source []*ent.Passkey) []site.SitePa
 func (c *ConverterImpl) PathComparisonToResource(source automations.PathComparison) site.PathComparison {
 	var siteapiPathComparison site.PathComparison
 	siteapiPathComparison.Figure = c.ComparedFigureToResource(source.Figure)
-	siteapiPathComparison.Control = c.automationsComparedPathToSiteapiComparedPath(source.Control)
-	siteapiPathComparison.Path = c.automationsComparedPathToSiteapiComparedPath(source.Path)
-	siteapiPathComparison.Difference = source.Difference
-	siteapiPathComparison.Lower = site.NewOptFloat64FromPtr(source.Lower)
-	siteapiPathComparison.Upper = site.NewOptFloat64FromPtr(source.Upper)
+	siteapiPathComparison.Control = c.automationsComparedPathToSiteapiComparedPath(source.ResultComparison.Control)
+	siteapiPathComparison.Path = c.automationsComparedPathToSiteapiComparedPath(source.ResultComparison.Path)
+	siteapiPathComparison.Difference = source.ResultComparison.Difference
+	siteapiPathComparison.Lower = site.NewOptFloat64FromPtr(source.ResultComparison.Lower)
+	siteapiPathComparison.Upper = site.NewOptFloat64FromPtr(source.ResultComparison.Upper)
 	siteapiPathComparison.Status = c.ComparisonStatusToResource(source.Status)
 	siteapiPathComparison.Direction = optComparisonDirection(c, source.Direction)
 	return siteapiPathComparison

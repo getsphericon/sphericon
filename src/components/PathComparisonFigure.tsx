@@ -84,7 +84,7 @@ export function ResultComparisonFigure({ comparison }: { comparison: WorkspaceRe
         difference={difference}
         lower={lower}
         upper={upper}
-        tick="var(--mantine-color-gray-6)"
+        tickColor="var(--mantine-color-gray-6)"
         label={
           lower === undefined || upper === undefined
             ? t(($) => $.automations.comparison.noInterval)
@@ -122,13 +122,13 @@ function IntervalBar({
   lower,
   upper,
   label,
-  tick = 'var(--mantine-color-blue-6)',
+  tickColor = 'var(--mantine-color-blue-6)',
 }: {
   difference: number
   lower: number | undefined
   upper: number | undefined
   label: string
-  tick?: string
+  tickColor?: string
 }) {
   const reach = Math.max(Math.abs(difference), Math.abs(lower ?? 0), Math.abs(upper ?? 0)) * 1.1
   const at = (value: number) =>
@@ -158,7 +158,7 @@ function IntervalBar({
         x2={at(difference)}
         y1={1}
         y2={BAR_HEIGHT - 1}
-        stroke={tick}
+        stroke={tickColor}
         strokeWidth={3}
       />
     </svg>

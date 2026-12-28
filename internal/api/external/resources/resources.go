@@ -1047,9 +1047,10 @@ type Converter interface {
 	AutomationVersionStepFiguresToResource(source automations.VersionStepFigures) externalapi.AutomationVersionStepFigures
 	// A comparison's interval bounds are absent while they are infinite (the domain holds nil), and
 	// its direction while it is not significant.
-	// goverter:map Lower Lower | github.com/getsphericon/sphericon/gen/external:NewOptFloat64FromPtr
-	// goverter:map Upper Upper | github.com/getsphericon/sphericon/gen/external:NewOptFloat64FromPtr
+	// goverter:map ResultComparison.Lower Lower | github.com/getsphericon/sphericon/gen/external:NewOptFloat64FromPtr
+	// goverter:map ResultComparison.Upper Upper | github.com/getsphericon/sphericon/gen/external:NewOptFloat64FromPtr
 	// goverter:map Direction Direction | optComparisonDirection
+	// goverter:autoMap ResultComparison
 	PathComparisonToResource(source automations.PathComparison) externalapi.PathComparison
 	// A Result's comparison has no status (ADR 0404); its bounds are absent as a PathComparison's are.
 	// goverter:map Lower Lower | github.com/getsphericon/sphericon/gen/external:NewOptFloat64FromPtr

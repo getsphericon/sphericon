@@ -3876,11 +3876,11 @@ func (c *ConverterImpl) OwnershipRecordToResource(source trackingdomains.Ownersh
 func (c *ConverterImpl) PathComparisonToResource(source automations.PathComparison) external.PathComparison {
 	var externalapiPathComparison external.PathComparison
 	externalapiPathComparison.Figure = c.ComparedFigureToResource(source.Figure)
-	externalapiPathComparison.Control = c.automationsComparedPathToExternalapiComparedPath(source.Control)
-	externalapiPathComparison.Path = c.automationsComparedPathToExternalapiComparedPath(source.Path)
-	externalapiPathComparison.Difference = source.Difference
-	externalapiPathComparison.Lower = external.NewOptFloat64FromPtr(source.Lower)
-	externalapiPathComparison.Upper = external.NewOptFloat64FromPtr(source.Upper)
+	externalapiPathComparison.Control = c.automationsComparedPathToExternalapiComparedPath(source.ResultComparison.Control)
+	externalapiPathComparison.Path = c.automationsComparedPathToExternalapiComparedPath(source.ResultComparison.Path)
+	externalapiPathComparison.Difference = source.ResultComparison.Difference
+	externalapiPathComparison.Lower = external.NewOptFloat64FromPtr(source.ResultComparison.Lower)
+	externalapiPathComparison.Upper = external.NewOptFloat64FromPtr(source.ResultComparison.Upper)
 	externalapiPathComparison.Status = c.ComparisonStatusToResource(source.Status)
 	externalapiPathComparison.Direction = optComparisonDirection(c, source.Direction)
 	return externalapiPathComparison

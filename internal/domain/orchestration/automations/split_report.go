@@ -82,8 +82,10 @@ type SplitResultPath struct {
 	Conversions int
 }
 
-// ResultComparison is one path of a Split against the control on one Result: a PathComparison with
-// no status and no direction. Lower and Upper are nil as a PathComparison's are.
+// ResultComparison is one path of a Split against the control: the two sides, their difference and
+// its interval, with no status and no direction, which is all a Result's comparison gives. Lower and
+// Upper are nil while the interval has no width to give (the statistics are then infinite, which no
+// JSON holds).
 type ResultComparison struct {
 	Control      ComparedPath
 	Path         ComparedPath
@@ -110,16 +112,12 @@ type ComparedPath struct {
 	Value            float64
 }
 
-// PathComparison is one path of a Split against the control on one figure. Lower and Upper are nil
-// while the interval has no width to give (the statistics are then infinite, which no JSON holds).
+// PathComparison is one path of a Split against the control on one figure, with the verdict.
 type PathComparison struct {
-	Figure       Figure
-	Control      ComparedPath
-	Path         ComparedPath
-	Difference   float64
-	Lower, Upper *float64
-	Status       statistics.Status
-	Direction    statistics.Direction
+	Figure Figure
+	ResultComparison
+	Status    statistics.Status
+	Direction statistics.Direction
 }
 
 // splitMinimum is what each side of a comparison needs before it is judged (ADR 0192).
@@ -266,11 +264,7 @@ func resultOfSplit(ctx context.Context, s *ent.Scoped, v *ent.AutomationVersion,
 // comparePaths is the path pathID against the control on one figure, from the arms of the two.
 func comparePaths(figure Figure, controlID, pathID automationstep.ID, c, v statistics.Arm, opts statistics.Options) PathComparison {
 	got, verdict := compareArms(controlID, pathID, c, v, opts)
-	return PathComparison{
-		Figure: figure, Control: got.Control, Path: got.Path,
-		Difference: got.Difference, Lower: got.Lower, Upper: got.Upper,
-		Status: verdict.Status, Direction: verdict.Direction,
-	}
+	return PathComparison{Figure: figure, ResultComparison: got, Status: verdict.Status, Direction: verdict.Direction}
 }
 
 // compareArms is the two paths, their difference and its interval, and beside them what the test
@@ -332,17 +326,17 @@ func pathCounts(ctx context.Context, s *ent.Scoped, v *ent.AutomationVersion, st
 // Split to the end of the window after it.
 func eventsAfter(record *sql.Selector, run *sql.SelectTable, c *conversion) *sql.Selector {
 	table := sql.Table(event.Table).As("converting")
-	goals := sql.Dialect(record.Dialect()).Select(table.C(event.FieldID)).From(table)
+	converting := sql.Dialect(record.Dialect()).Select(table.C(event.FieldID)).From(table)
 	for _, p := range []predicate.Event{c.events, events.Live()} {
-		p(goals)
+		p(converting)
 	}
-	return goals.Where(sql.And(
-		sql.ColumnsEQ(goals.C(event.FieldWorkspaceID), record.C(automationsteprecord.FieldWorkspaceID)),
-		sql.ColumnsEQ(goals.C(event.FieldContactID), run.C(automationrun.FieldContactID)),
-		sql.ColumnsGTE(goals.C(event.FieldOccurredAt), record.C(automationsteprecord.FieldLeftAt)),
+	return converting.Where(sql.And(
+		sql.ColumnsEQ(converting.C(event.FieldWorkspaceID), record.C(automationsteprecord.FieldWorkspaceID)),
+		sql.ColumnsEQ(converting.C(event.FieldContactID), run.C(automationrun.FieldContactID)),
+		sql.ColumnsGTE(converting.C(event.FieldOccurredAt), record.C(automationsteprecord.FieldLeftAt)),
 		// raw sql: ent has no interval arithmetic; the end of the window after the record left the Split.
 		sql.P(func(b *sql.Builder) {
-			b.WriteString(goals.C(event.FieldOccurredAt) + " <= " + record.C(automationsteprecord.FieldLeftAt) + " + make_interval(hours => ")
+			b.WriteString(converting.C(event.FieldOccurredAt) + " <= " + record.C(automationsteprecord.FieldLeftAt) + " + make_interval(hours => ")
 			b.Arg(int(c.window.Hours()))
 			b.WriteString(")")
 		}),
