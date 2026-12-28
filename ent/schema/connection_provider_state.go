@@ -78,6 +78,45 @@ func (ConnectionProviderState) Fields() []ent.Field {
 			Annotations(Machine()).
 			Optional().
 			Nillable(),
+		// The silence of the provider towards the account (ADR 0327): none, running, reported and told,
+		// each a moment below. A send that meets a pause of the account's calls starts it; an answer to
+		// a send, a lapse once nothing waits for it, and a save of new credentials end it.
+		//
+		// Since when the provider has been silent: the first pause of its calls that a send met, moved
+		// on by the time the executor could not be reached. Nil is no silence.
+		field.Time("silence_started_at").
+			Annotations(Machine()).
+			Optional().
+			Nillable(),
+		// When a send last heard of the silence: with silence_started_at, how long the provider was
+		// heard to be silent.
+		field.Time("silence_heard_at").
+			Annotations(Attribute(reasonLatest)).
+			Optional().
+			Nillable(),
+		// Until when a send put off for the silence waits: whether anything waits for the account.
+		field.Time("silence_waiting_until").
+			Annotations(Attribute(reasonLatest)).
+			Optional().
+			Nillable(),
+		// When the silence had lasted an hour with something waiting: its Notice was published, and
+		// Needs attention shows it while it runs.
+		field.Time("silence_reported_at").
+			Annotations(Machine()).
+			Optional().
+			Nillable(),
+		// When the Notice of the silence was queued to the Owners, so that its end is told to those
+		// who were told of it, and only to them.
+		field.Time("silence_told_at").
+			Annotations(Machine()).
+			Optional().
+			Nillable(),
+		// When the Notice of a stop of the whole Connection was queued to the Owners, so that its end
+		// is told to those who were told of it, and only to them. Cleared as its end is published.
+		field.Time("stop_told_at").
+			Annotations(Machine()).
+			Optional().
+			Nillable(),
 		// How the account's own callback address is set up at the Provider (ADR 0309), where the
 		// Provider sends some callbacks of its senders only there. Nil is a Provider with no such
 		// address, or one not asked yet.
@@ -114,5 +153,7 @@ func (ConnectionProviderState) Indexes() []ent.Index {
 	return []ent.Index{
 		// Serves both foreign keys: the Workspace's and the Connection's composite one.
 		index.Fields("workspace_id", "connection_id"),
+		// The minute's look for the silences to tell of or to drop reads the few silent accounts.
+		index.Fields("silence_started_at").Annotations(entsql.IndexWhere("silence_started_at IS NOT NULL")),
 	}
 }

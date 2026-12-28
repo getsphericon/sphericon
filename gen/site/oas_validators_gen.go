@@ -418,6 +418,8 @@ func (s AttentionKind) Validate() error {
 		return nil
 	case "connectionProviderSandbox":
 		return nil
+	case "connectionProviderSilent":
+		return nil
 	case "enrollmentsFailed":
 		return nil
 	case "broadcastFailed":

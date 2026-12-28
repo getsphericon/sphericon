@@ -542,6 +542,8 @@ func (c *ConverterImpl) AttentionKindToResource(source needsattentionreport.Kind
 		externalapiAttentionKind = external.AttentionKindConnectionProviderRefused
 	case needsattentionreport.KindConnectionProviderSandbox:
 		externalapiAttentionKind = external.AttentionKindConnectionProviderSandbox
+	case needsattentionreport.KindConnectionProviderSilent:
+		externalapiAttentionKind = external.AttentionKindConnectionProviderSilent
 	case needsattentionreport.KindConnectionProviderStopped:
 		externalapiAttentionKind = external.AttentionKindConnectionProviderStopped
 	case needsattentionreport.KindConnectionSettingsUnusable:

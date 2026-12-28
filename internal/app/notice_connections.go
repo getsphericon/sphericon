@@ -15,10 +15,14 @@ type noticeConnections struct {
 	notices *integrations.ConnectionNotices
 }
 
-func (c noticeConnections) Read(ctx context.Context, s *ent.Scoped, ev events.DomainEvent) (*noticedelivery.ConnectionNow, error) {
-	now, err := c.notices.Read(ctx, s, ev)
+func (c noticeConnections) Tell(ctx context.Context, s *ent.Scoped, ev events.DomainEvent) (*noticedelivery.ConnectionNow, error) {
+	now, err := c.notices.Tell(ctx, s, ev)
 	if err != nil || now == nil {
 		return nil, err
 	}
-	return &noticedelivery.ConnectionNow{SendsNothing: now.SendsNothing, Page: now.Page}, nil
+	return &noticedelivery.ConnectionNow{SendsNothing: now.SendsNothing, Held: now.Held, Page: now.Page}, nil
+}
+
+func (c noticeConnections) Told(ctx context.Context, s *ent.Scoped, ev events.DomainEvent) (bool, error) {
+	return c.notices.Told(ctx, s, ev)
 }

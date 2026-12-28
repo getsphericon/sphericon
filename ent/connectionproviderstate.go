@@ -42,6 +42,18 @@ type ConnectionProviderState struct {
 	SettingsFault *providers.SettingsFault `json:"settings_fault,omitempty"`
 	// SettingsStoppedAt holds the value of the "settings_stopped_at" field.
 	SettingsStoppedAt *time.Time `json:"settings_stopped_at,omitempty"`
+	// SilenceStartedAt holds the value of the "silence_started_at" field.
+	SilenceStartedAt *time.Time `json:"silence_started_at,omitempty"`
+	// SilenceHeardAt holds the value of the "silence_heard_at" field.
+	SilenceHeardAt *time.Time `json:"silence_heard_at,omitempty"`
+	// SilenceWaitingUntil holds the value of the "silence_waiting_until" field.
+	SilenceWaitingUntil *time.Time `json:"silence_waiting_until,omitempty"`
+	// SilenceReportedAt holds the value of the "silence_reported_at" field.
+	SilenceReportedAt *time.Time `json:"silence_reported_at,omitempty"`
+	// SilenceToldAt holds the value of the "silence_told_at" field.
+	SilenceToldAt *time.Time `json:"silence_told_at,omitempty"`
+	// StopToldAt holds the value of the "stop_told_at" field.
+	StopToldAt *time.Time `json:"stop_told_at,omitempty"`
 	// AccountCallback holds the value of the "account_callback" field.
 	AccountCallback *providers.AccountCallback `json:"account_callback,omitempty"`
 	// ProviderQuotaCheckedAt holds the value of the "provider_quota_checked_at" field.
@@ -98,7 +110,7 @@ func (*ConnectionProviderState) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullInt64)
 		case connectionproviderstate.FieldProviderEnforcement, connectionproviderstate.FieldSettingsFault, connectionproviderstate.FieldAccountCallback:
 			values[i] = new(sql.NullString)
-		case connectionproviderstate.FieldCreatedAt, connectionproviderstate.FieldUpdatedAt, connectionproviderstate.FieldProviderRefusedAt, connectionproviderstate.FieldSettingsStoppedAt, connectionproviderstate.FieldProviderQuotaCheckedAt, connectionproviderstate.FieldProviderQuotaFailedAt:
+		case connectionproviderstate.FieldCreatedAt, connectionproviderstate.FieldUpdatedAt, connectionproviderstate.FieldProviderRefusedAt, connectionproviderstate.FieldSettingsStoppedAt, connectionproviderstate.FieldSilenceStartedAt, connectionproviderstate.FieldSilenceHeardAt, connectionproviderstate.FieldSilenceWaitingUntil, connectionproviderstate.FieldSilenceReportedAt, connectionproviderstate.FieldSilenceToldAt, connectionproviderstate.FieldStopToldAt, connectionproviderstate.FieldProviderQuotaCheckedAt, connectionproviderstate.FieldProviderQuotaFailedAt:
 			values[i] = new(sql.NullTime)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -192,6 +204,48 @@ func (_m *ConnectionProviderState) assignValues(columns []string, values []any) 
 			} else if value.Valid {
 				_m.SettingsStoppedAt = new(time.Time)
 				*_m.SettingsStoppedAt = value.Time
+			}
+		case connectionproviderstate.FieldSilenceStartedAt:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field silence_started_at", values[i])
+			} else if value.Valid {
+				_m.SilenceStartedAt = new(time.Time)
+				*_m.SilenceStartedAt = value.Time
+			}
+		case connectionproviderstate.FieldSilenceHeardAt:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field silence_heard_at", values[i])
+			} else if value.Valid {
+				_m.SilenceHeardAt = new(time.Time)
+				*_m.SilenceHeardAt = value.Time
+			}
+		case connectionproviderstate.FieldSilenceWaitingUntil:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field silence_waiting_until", values[i])
+			} else if value.Valid {
+				_m.SilenceWaitingUntil = new(time.Time)
+				*_m.SilenceWaitingUntil = value.Time
+			}
+		case connectionproviderstate.FieldSilenceReportedAt:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field silence_reported_at", values[i])
+			} else if value.Valid {
+				_m.SilenceReportedAt = new(time.Time)
+				*_m.SilenceReportedAt = value.Time
+			}
+		case connectionproviderstate.FieldSilenceToldAt:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field silence_told_at", values[i])
+			} else if value.Valid {
+				_m.SilenceToldAt = new(time.Time)
+				*_m.SilenceToldAt = value.Time
+			}
+		case connectionproviderstate.FieldStopToldAt:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field stop_told_at", values[i])
+			} else if value.Valid {
+				_m.StopToldAt = new(time.Time)
+				*_m.StopToldAt = value.Time
 			}
 		case connectionproviderstate.FieldAccountCallback:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -302,6 +356,36 @@ func (_m *ConnectionProviderState) String() string {
 	builder.WriteString(", ")
 	if v := _m.SettingsStoppedAt; v != nil {
 		builder.WriteString("settings_stopped_at=")
+		builder.WriteString(v.Format(time.ANSIC))
+	}
+	builder.WriteString(", ")
+	if v := _m.SilenceStartedAt; v != nil {
+		builder.WriteString("silence_started_at=")
+		builder.WriteString(v.Format(time.ANSIC))
+	}
+	builder.WriteString(", ")
+	if v := _m.SilenceHeardAt; v != nil {
+		builder.WriteString("silence_heard_at=")
+		builder.WriteString(v.Format(time.ANSIC))
+	}
+	builder.WriteString(", ")
+	if v := _m.SilenceWaitingUntil; v != nil {
+		builder.WriteString("silence_waiting_until=")
+		builder.WriteString(v.Format(time.ANSIC))
+	}
+	builder.WriteString(", ")
+	if v := _m.SilenceReportedAt; v != nil {
+		builder.WriteString("silence_reported_at=")
+		builder.WriteString(v.Format(time.ANSIC))
+	}
+	builder.WriteString(", ")
+	if v := _m.SilenceToldAt; v != nil {
+		builder.WriteString("silence_told_at=")
+		builder.WriteString(v.Format(time.ANSIC))
+	}
+	builder.WriteString(", ")
+	if v := _m.StopToldAt; v != nil {
+		builder.WriteString("stop_told_at=")
 		builder.WriteString(v.Format(time.ANSIC))
 	}
 	builder.WriteString(", ")

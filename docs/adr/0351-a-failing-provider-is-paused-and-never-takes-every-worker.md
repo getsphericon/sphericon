@@ -35,7 +35,9 @@ of a remote executor however many copies run.
   to slow down. It lasts what is left of the pause, whatever the backlog, since the pause ends for every send at
   once, and gives back the slot the send took
   ([[0409-the-connections-bucket-alone-sets-the-pace-of-a-send]]). A pause that lasts is told to the Owners
-  ([[0327-a-connection-owns-its-accounts-standing-and-its-provider-limit]]).
+  ([[0327-a-connection-owns-its-accounts-standing-and-its-provider-limit]]). A pause says whether the
+  provider was silent or the executor could not be reached: both open the breaker, and only the first is
+  told.
 - **An Unconfirmed send is still never repeated**, by the breaker or by the transport (ADR 0245).
 - **A send no copy of a remote executor took waits.** A call of which gRPC wrote no header to any
   connection reached no server, so its send is held back like one the router did not hand over. Once a

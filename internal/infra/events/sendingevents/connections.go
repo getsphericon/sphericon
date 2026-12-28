@@ -18,6 +18,12 @@ const (
 	NameConnectionProbationStarted = "connection.probation_started"
 	// NameConnectionSendingResumed: the last reason that held a Connection ended without its Owners.
 	NameConnectionSendingResumed = "connection.sending_resumed"
+	// NameConnectionProviderSilent: the provider has not answered a Connection's account for an hour
+	// while something waits for it.
+	NameConnectionProviderSilent = "connection.provider_silent"
+	// NameConnectionProviderAnswered: the provider answered again, after its Owners were told that it
+	// did not.
+	NameConnectionProviderAnswered = "connection.provider_answered"
 )
 
 // Connection names the Connection a change is of, as it was when it changed.
@@ -66,3 +72,23 @@ type ConnectionSendingResumed struct {
 
 func (*ConnectionSendingResumed) EventName() string { return NameConnectionSendingResumed }
 func (*ConnectionSendingResumed) EventVersion() int { return 1 }
+
+// ConnectionProviderSilent is the provider not answering the Connection's account since Since, for
+// an hour, while something waits for it.
+type ConnectionProviderSilent struct {
+	Connection
+
+	Since time.Time `json:"since"`
+}
+
+func (*ConnectionProviderSilent) EventName() string { return NameConnectionProviderSilent }
+func (*ConnectionProviderSilent) EventVersion() int { return 1 }
+
+// ConnectionProviderAnswered is the provider answering again the account its Owners were told it
+// did not.
+type ConnectionProviderAnswered struct {
+	Connection
+}
+
+func (*ConnectionProviderAnswered) EventName() string { return NameConnectionProviderAnswered }
+func (*ConnectionProviderAnswered) EventVersion() int { return 1 }

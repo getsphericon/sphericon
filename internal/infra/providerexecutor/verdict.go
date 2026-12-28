@@ -75,3 +75,16 @@ func replied(response any, err error) verdict {
 	}
 	return answered
 }
+
+// unreachedExecutor tells a failure of the way to an executor from one of the service: the call
+// never left, the connection to the executor was lost, or the executor says it is unavailable. A
+// call that ran out of time after it left stays the service's: a service that hangs ends so.
+func unreachedExecutor(response any, err error, sent *handover) bool {
+	if err != nil {
+		return sent.neverSent() || status.Code(err) == codes.Unavailable
+	}
+	reply, ok := response.(interface {
+		GetDiagnostic() integrationv1.Diagnostic
+	})
+	return ok && reply.GetDiagnostic() == integrationv1.Diagnostic_DIAGNOSTIC_EXECUTOR_UNAVAILABLE
+}

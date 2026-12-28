@@ -38,6 +38,18 @@ const (
 	FieldSettingsFault = "settings_fault"
 	// FieldSettingsStoppedAt holds the string denoting the settings_stopped_at field in the database.
 	FieldSettingsStoppedAt = "settings_stopped_at"
+	// FieldSilenceStartedAt holds the string denoting the silence_started_at field in the database.
+	FieldSilenceStartedAt = "silence_started_at"
+	// FieldSilenceHeardAt holds the string denoting the silence_heard_at field in the database.
+	FieldSilenceHeardAt = "silence_heard_at"
+	// FieldSilenceWaitingUntil holds the string denoting the silence_waiting_until field in the database.
+	FieldSilenceWaitingUntil = "silence_waiting_until"
+	// FieldSilenceReportedAt holds the string denoting the silence_reported_at field in the database.
+	FieldSilenceReportedAt = "silence_reported_at"
+	// FieldSilenceToldAt holds the string denoting the silence_told_at field in the database.
+	FieldSilenceToldAt = "silence_told_at"
+	// FieldStopToldAt holds the string denoting the stop_told_at field in the database.
+	FieldStopToldAt = "stop_told_at"
 	// FieldAccountCallback holds the string denoting the account_callback field in the database.
 	FieldAccountCallback = "account_callback"
 	// FieldProviderQuotaCheckedAt holds the string denoting the provider_quota_checked_at field in the database.
@@ -80,6 +92,12 @@ var Columns = []string{
 	FieldProviderRefusedAt,
 	FieldSettingsFault,
 	FieldSettingsStoppedAt,
+	FieldSilenceStartedAt,
+	FieldSilenceHeardAt,
+	FieldSilenceWaitingUntil,
+	FieldSilenceReportedAt,
+	FieldSilenceToldAt,
+	FieldStopToldAt,
 	FieldAccountCallback,
 	FieldProviderQuotaCheckedAt,
 	FieldProviderQuotaFailedAt,
@@ -195,6 +213,36 @@ func BySettingsFault(opts ...sql.OrderTermOption) OrderOption {
 // BySettingsStoppedAt orders the results by the settings_stopped_at field.
 func BySettingsStoppedAt(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldSettingsStoppedAt, opts...).ToFunc()
+}
+
+// BySilenceStartedAt orders the results by the silence_started_at field.
+func BySilenceStartedAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldSilenceStartedAt, opts...).ToFunc()
+}
+
+// BySilenceHeardAt orders the results by the silence_heard_at field.
+func BySilenceHeardAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldSilenceHeardAt, opts...).ToFunc()
+}
+
+// BySilenceWaitingUntil orders the results by the silence_waiting_until field.
+func BySilenceWaitingUntil(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldSilenceWaitingUntil, opts...).ToFunc()
+}
+
+// BySilenceReportedAt orders the results by the silence_reported_at field.
+func BySilenceReportedAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldSilenceReportedAt, opts...).ToFunc()
+}
+
+// BySilenceToldAt orders the results by the silence_told_at field.
+func BySilenceToldAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldSilenceToldAt, opts...).ToFunc()
+}
+
+// ByStopToldAt orders the results by the stop_told_at field.
+func ByStopToldAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldStopToldAt, opts...).ToFunc()
 }
 
 // ByAccountCallback orders the results by the account_callback field.

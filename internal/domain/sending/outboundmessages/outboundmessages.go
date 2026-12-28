@@ -60,6 +60,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/sending/frequencycap"
 	"github.com/getsphericon/sphericon/internal/domain/sending/holds"
+	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingwindow"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/sendpolicy"
@@ -67,6 +68,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/templateuse"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
+	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 	"github.com/getsphericon/sphericon/internal/infra/ratelimit"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/kernel/messagefailure"
@@ -702,10 +704,28 @@ func (call *send) sendClaimed(ctx context.Context, s *ent.Scoped, c claimed) (Re
 		spent.call = []providerlimit.Spent{handed.spent}
 	}
 	call.spendCopies(ctx, s, rendered, handed.route, msg.ID, &spent)
-	d := call.deliver(ctx, s, c, rendered, handed.route, &spent)
+	listened, heard := providerexecutor.Listen(ctx)
+	d := call.deliver(listened, s, c, rendered, handed.route, &spent)
 	res, err := call.settle(ctx, s, msg, rendered, d)
+	call.hear(ctx, s, handed.route, heard, d)
 	call.m.giveBack(ctx, s, msg.ID, &spent)
 	return res, err
+}
+
+// hear keeps what the calls of the send heard of the account of route (ADR 0327), after what the
+// provider refused is stored: a refusal is recorded only if nothing wrote the account's state since
+// the send read it. A send that is put off for a provider that does not answer waits for the account.
+// A failure is logged and changes nothing: the next send hears it again.
+func (call *send) hear(ctx context.Context, s *ent.Scoped, route Route, heard *providerexecutor.Heard, d delivery) {
+	ctx, cancel := outliving(ctx)
+	defer cancel()
+	var waitingUntil time.Time
+	if d.stopped != nil && d.stopped.Outcome == Deferral && d.stopped.Cause == deferralcause.NotAnswering {
+		waitingUntil = call.m.now().Add(d.stopped.Wait)
+	}
+	if err := call.m.standing.Heard(ctx, s, integrations.HeardInput{Integration: route.Integration, Heard: heard, WaitingUntil: waitingUntil}); err != nil {
+		slog.WarnContext(ctx, "outbound: what the provider said of the account was not stored", "error", err)
+	}
 }
 
 // unrendered settles the claim msg whose render failed with err.

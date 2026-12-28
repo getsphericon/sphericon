@@ -448,6 +448,14 @@
         "title_many": "{{count, number}} de conexiones están en el entorno de pruebas de su proveedor",
         "title_other": "{{count, number}} conexiones están en el entorno de pruebas de su proveedor"
       },
+      "connectionProviderSilent": {
+        "detail_one": "Lo que espera por esta conexión saldrá solo cuando el proveedor responda.",
+        "detail_many": "Lo que espera por estas conexiones saldrá solo cuando sus proveedores respondan.",
+        "detail_other": "Lo que espera por estas conexiones saldrá solo cuando sus proveedores respondan.",
+        "title_one": "{{name}}: el proveedor no responde",
+        "title_many": "{{count, number}} de conexiones: los proveedores no responden",
+        "title_other": "{{count, number}} conexiones: los proveedores no responden"
+      },
       "connectionProviderStopped": {
         "detail_one": "No se envía nada a través de sus integraciones hasta que el proveedor restablezca la cuenta. Resuélvelo con el proveedor.",
         "detail_many": "No se envía nada a través de sus integraciones hasta que los proveedores restablezcan las cuentas. Resuélvelo con cada proveedor.",

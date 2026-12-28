@@ -180,10 +180,21 @@ func (m *Module) SetReportedRate(ctx context.Context, s *ent.Scoped, id int64, p
 // transaction s of a save of new credentials, which may name another account (ADR 0327): the quota
 // it reported, its enforcement and sandbox, when they were read and when a read failed, and its
 // refusal of the old credentials. The Integrations through it are tried at the next send, and the
-// read the save schedules says what the new account allows. The write moves the state's updated_at
+// read the save schedules says what the new account allows. What was told of the old account, a
+// silence or a stop, is forgotten with it: its Owner knows. The write moves the state's updated_at
 // even where nothing was set, so a late refusal of the credentials it replaced misses
 // (RecordRefused).
 func (m *Module) RenewCredentials(ctx context.Context, s *ent.Scoped, id int64) error {
+	before, err := lockState(ctx, s, id)
+	if err != nil {
+		return err
+	}
+	if err := endSilence(ctx, s, before); err != nil {
+		return err
+	}
+	if err := endStopTold(ctx, s, before); err != nil {
+		return err
+	}
 	if err := wroteState(stateOf(s, id).
 		ClearProviderMaxPerSecond().ClearProviderMaxPerDay().ClearProviderEnforcement().SetProviderSandbox(false).
 		ClearProviderQuotaCheckedAt().ClearProviderQuotaFailedAt().

@@ -7230,6 +7230,8 @@ func (s *AttentionKind) Decode(d *jx.Decoder) error {
 		*s = AttentionKindConnectionProviderProbation
 	case AttentionKindConnectionProviderSandbox:
 		*s = AttentionKindConnectionProviderSandbox
+	case AttentionKindConnectionProviderSilent:
+		*s = AttentionKindConnectionProviderSilent
 	case AttentionKindEnrollmentsFailed:
 		*s = AttentionKindEnrollmentsFailed
 	case AttentionKindBroadcastFailed:

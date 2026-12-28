@@ -734,6 +734,8 @@ func (c *ConverterImpl) AttentionKindToResource(source needsattentionreport.Kind
 		siteapiAttentionKind = site.AttentionKindConnectionProviderRefused
 	case needsattentionreport.KindConnectionProviderSandbox:
 		siteapiAttentionKind = site.AttentionKindConnectionProviderSandbox
+	case needsattentionreport.KindConnectionProviderSilent:
+		siteapiAttentionKind = site.AttentionKindConnectionProviderSilent
 	case needsattentionreport.KindConnectionProviderStopped:
 		siteapiAttentionKind = site.AttentionKindConnectionProviderStopped
 	case needsattentionreport.KindConnectionSettingsUnusable:

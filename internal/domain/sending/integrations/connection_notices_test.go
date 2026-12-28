@@ -180,8 +180,7 @@ func TestAPausedConnectionIsNotToldOf(t *testing.T) {
 	assert.Empty(t, env.SystemMail.Messages())
 }
 
-// A Connection with no enabled Integration is told of only for unusable settings (ADR 0349), and of
-// their end not at all, as nothing is sent through it.
+// A Connection with no enabled Integration is told of only for unusable settings (ADR 0349).
 func TestAConnectionWithNoEnabledIntegrationIsToldOfUnusableSettingsOnly(t *testing.T) {
 	env := testhelper.Setup(t)
 	s := env.DB.Scoped(fixtures.AcmeID)
@@ -376,6 +375,7 @@ func TestTwoReasonsEndingAtOncePublishTheResumption(t *testing.T) {
 	id := acmeSes(t, s)
 	reads(t, env, s, id, shutdown)
 	judged(t, env, s, id, unreadable)
+	require.NotEmpty(t, env.SystemMail.Messages(), "the Owners are told of the stops, so their end is published")
 	ctx := context.WithoutCancel(t.Context())
 	module := testhelper.Module[*connections.Module](env)
 

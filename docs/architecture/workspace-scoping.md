@@ -256,6 +256,8 @@ senders, one Connection at a time within its Workspace's scope, over the rows
 `connections.Module.ReconciliationsDue` the streams whose reconciliation is due, which their sweeps
 queue a job for, as `connections.Module.TopicSubscriptionsDue` lists the topic subscriptions due to be
 applied again, and `adaudiences.Module.Due` the Ad audiences with a call to their Ad platform due.
+`connections.Module.SilencesToSettle` lists the silences of providers that are due to be told or have
+lapsed, which their sweep queues a job for (ADR 0327).
 `broadcasts.Delivery.TopUp` lists the sending Broadcasts of every Workspace and scopes
 over each to queue its Recipients' jobs (ADR 0398). `workspaceresults.Module.Unfinished` lists the runs
 over the past of every Workspace that have not ended, for the sweep that queues them again (ADR 0404). A job of a

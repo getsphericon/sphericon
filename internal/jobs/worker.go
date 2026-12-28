@@ -219,7 +219,7 @@ func Registrations(deps Deps, more ...jobextension.Registration) []jobextension.
 		jobextension.OfWorkspace(NewRunHTTPStepWorker(unscoped, deps.HTTPStepExecution, rand.Float64)),
 		jobextension.OfWorkspace(NewDeliverWebhookWorker(unscoped, deps.Endpoints, rand.Float64)),
 		jobextension.OfWorkspace(NewRedeliverWebhookWorker(unscoped, deps.Endpoints)),
-		jobextension.OfWorkspace(NewNoticeEventWorker(deps.Notices, deps.Bus.Registry())),
+		jobextension.OfWorkspace(NewNoticeEventWorker(deps.Notices, deps.Bus)),
 		jobextension.OfInstance(NewSendNoticeWorker(deps.Notices)),
 		jobextension.OfWorkspace(NewSendNotifyNoticeWorker(deps.Notices)),
 		jobextension.OfInstance(NewDeliverStaffInvitationWorker(deps.Staff)),
@@ -234,6 +234,7 @@ func Registrations(deps Deps, more ...jobextension.Registration) []jobextension.
 		jobextension.OfWorkspace(NewVerifyTrackingDomainWorker(unscoped, deps.TrackingDomains)),
 		// An Integration's send quota, refreshed on its save by the API handlers (ADR 0023).
 		jobextension.OfWorkspace(NewRefreshConnectionQuotaWorker(unscoped, deps.EmailProvider)),
+		jobextension.OfWorkspace(NewSettleSilenceWorker(unscoped, deps.Connections)),
 		jobextension.OfWorkspace(NewReleaseWebhookWorker(unscoped, deps.Integrations)),
 		jobextension.OfWorkspace(NewReleaseAccountCallbackWorker(unscoped, deps.Integrations)),
 		jobextension.OfWorkspace(NewDecideOccurrencesWorker(unscoped, stepper)),
@@ -444,6 +445,8 @@ func corePeriodic(deps Deps) []jobextension.Registration {
 		// Refresh provider quotas hourly (ADR 0023). A restart must neither contact
 		// providers nor postpone the next refresh by another hour.
 		jobextension.Scheduled(cronUTC("0 * * * *"), NewPeriodicWorker[RefreshSendQuotasArgs](deps)),
+		// Tell the Owners of an account its provider has not answered for an hour (ADR 0327).
+		jobextension.Scheduled(jobextension.Every(time.Minute), NewPeriodicWorker[SweepSilentAccountsArgs](deps)),
 		// Drop failed-attempt rows past their window (ADR 0025).
 		jobextension.Scheduled(jobextension.Every(time.Hour), NewPeriodicWorker[PurgeAuthAttemptsArgs](deps)),
 		// Remind Users a day before their Two-factor grace ends (ADR 0020).

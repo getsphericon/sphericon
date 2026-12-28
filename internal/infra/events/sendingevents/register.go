@@ -22,6 +22,9 @@ func Register(r *events.Registry) {
 	r.Register(NameConnectionProbationStarted, func() events.DomainEvent { return &ConnectionProbationStarted{} })
 	r.Register(NameConnectionSendingResumed, func() events.DomainEvent { return &ConnectionSendingResumed{} })
 
+	r.Register(NameConnectionProviderSilent, func() events.DomainEvent { return &ConnectionProviderSilent{} })
+	r.Register(NameConnectionProviderAnswered, func() events.DomainEvent { return &ConnectionProviderAnswered{} })
+
 	r.Register(NameTelegramResumeObserved, func() events.DomainEvent { return &TelegramResumeObserved{} })
 	r.Register(NameTelegramStopObserved, func() events.DomainEvent { return &TelegramStopObserved{} })
 	r.Register(NameSmsStopObserved, func() events.DomainEvent { return &SmsStopObserved{} })

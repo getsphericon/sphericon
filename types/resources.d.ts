@@ -420,6 +420,10 @@ export default interface Resources {
           "detail": "Its integrations send only to addresses verified with the provider. Request production access from the provider to send to your contacts." | "Their integrations send only to addresses verified with the provider. Request production access from the provider to send to your contacts.",
           "title": "{{name}} is in its provider's sandbox" | "{{count, number}} connections are in their provider's sandbox"
         },
+        "connectionProviderSilent": {
+          "detail": "What waits for this connection goes out by itself once the provider answers." | "What waits for these connections goes out by itself once their providers answer.",
+          "title": "{{name}}: the provider does not answer" | "{{count, number}} connections: the providers do not answer"
+        },
         "connectionProviderStopped": {
           "detail": "Nothing sends through its integrations until the provider reinstates the account. Resolve it with the provider." | "Nothing sends through their integrations until the providers reinstate the accounts. Resolve it with each provider.",
           "title": "Your provider has stopped the account of {{name}}" | "Your providers have stopped the accounts of {{count, number}} connections"

@@ -273,6 +273,11 @@ export const KINDS = {
     action: 'connection',
     say: byObjects('connectionProviderSandbox'),
   },
+  connectionProviderSilent: {
+    grouped: true,
+    action: 'connection',
+    say: byObjects('connectionProviderSilent'),
+  },
   integrationNoInboundAdapter: {
     grouped: true,
     action: 'inbound',

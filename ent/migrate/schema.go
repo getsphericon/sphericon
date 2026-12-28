@@ -1639,6 +1639,12 @@ var (
 		{Name: "provider_refused_at", Type: field.TypeTime, Nullable: true},
 		{Name: "settings_fault", Type: field.TypeEnum, Nullable: true, Enums: []string{"unreadable", "unsupportedVersion", "invalid"}},
 		{Name: "settings_stopped_at", Type: field.TypeTime, Nullable: true},
+		{Name: "silence_started_at", Type: field.TypeTime, Nullable: true},
+		{Name: "silence_heard_at", Type: field.TypeTime, Nullable: true},
+		{Name: "silence_waiting_until", Type: field.TypeTime, Nullable: true},
+		{Name: "silence_reported_at", Type: field.TypeTime, Nullable: true},
+		{Name: "silence_told_at", Type: field.TypeTime, Nullable: true},
+		{Name: "stop_told_at", Type: field.TypeTime, Nullable: true},
 		{Name: "account_callback", Type: field.TypeEnum, Nullable: true, Enums: []string{"registered", "manual"}},
 		{Name: "provider_quota_checked_at", Type: field.TypeTime, Nullable: true},
 		{Name: "provider_quota_failed_at", Type: field.TypeTime, Nullable: true},
@@ -1653,13 +1659,13 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "connection_provider_state_connections_provider_state",
-				Columns:    []*schema.Column{ConnectionProviderStateColumns[13]},
+				Columns:    []*schema.Column{ConnectionProviderStateColumns[19]},
 				RefColumns: []*schema.Column{ConnectionsColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
 			{
 				Symbol:     "connection_provider_state_workspaces_connection_provider_states",
-				Columns:    []*schema.Column{ConnectionProviderStateColumns[14]},
+				Columns:    []*schema.Column{ConnectionProviderStateColumns[20]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -1668,7 +1674,15 @@ var (
 			{
 				Name:    "connectionproviderstate_workspace_id_connection_id",
 				Unique:  false,
-				Columns: []*schema.Column{ConnectionProviderStateColumns[14], ConnectionProviderStateColumns[13]},
+				Columns: []*schema.Column{ConnectionProviderStateColumns[20], ConnectionProviderStateColumns[19]},
+			},
+			{
+				Name:    "connectionproviderstate_silence_started_at",
+				Unique:  false,
+				Columns: []*schema.Column{ConnectionProviderStateColumns[10]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "silence_started_at IS NOT NULL",
+				},
 			},
 		},
 	}

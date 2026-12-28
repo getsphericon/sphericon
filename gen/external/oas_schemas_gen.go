@@ -3689,6 +3689,7 @@ const (
 	AttentionKindScheduledBroadcastOverProviderLimit AttentionKind = "scheduledBroadcastOverProviderLimit"
 	AttentionKindConnectionProviderProbation         AttentionKind = "connectionProviderProbation"
 	AttentionKindConnectionProviderSandbox           AttentionKind = "connectionProviderSandbox"
+	AttentionKindConnectionProviderSilent            AttentionKind = "connectionProviderSilent"
 	AttentionKindEnrollmentsFailed                   AttentionKind = "enrollmentsFailed"
 	AttentionKindBroadcastFailed                     AttentionKind = "broadcastFailed"
 	AttentionKindWebhookDisabled                     AttentionKind = "webhookDisabled"
@@ -3724,6 +3725,7 @@ func (AttentionKind) AllValues() []AttentionKind {
 		AttentionKindScheduledBroadcastOverProviderLimit,
 		AttentionKindConnectionProviderProbation,
 		AttentionKindConnectionProviderSandbox,
+		AttentionKindConnectionProviderSilent,
 		AttentionKindEnrollmentsFailed,
 		AttentionKindBroadcastFailed,
 		AttentionKindWebhookDisabled,
@@ -3776,6 +3778,8 @@ func (s AttentionKind) MarshalText() ([]byte, error) {
 	case AttentionKindConnectionProviderProbation:
 		return []byte(s), nil
 	case AttentionKindConnectionProviderSandbox:
+		return []byte(s), nil
+	case AttentionKindConnectionProviderSilent:
 		return []byte(s), nil
 	case AttentionKindEnrollmentsFailed:
 		return []byte(s), nil
@@ -3861,6 +3865,9 @@ func (s *AttentionKind) UnmarshalText(data []byte) error {
 		return nil
 	case AttentionKindConnectionProviderSandbox:
 		*s = AttentionKindConnectionProviderSandbox
+		return nil
+	case AttentionKindConnectionProviderSilent:
+		*s = AttentionKindConnectionProviderSilent
 		return nil
 	case AttentionKindEnrollmentsFailed:
 		*s = AttentionKindEnrollmentsFailed

@@ -28909,6 +28909,7 @@
           "scheduledBroadcastOverProviderLimit",
           "connectionProviderProbation",
           "connectionProviderSandbox",
+          "connectionProviderSilent",
           "enrollmentsFailed",
           "broadcastFailed",
           "webhookDisabled",

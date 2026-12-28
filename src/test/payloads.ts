@@ -859,6 +859,7 @@ const ATTENTION_SUBJECT_TYPE = {
   scheduledBroadcastOverProviderLimit: 'broadcast',
   connectionProviderProbation: 'connection',
   connectionProviderSandbox: 'connection',
+  connectionProviderSilent: 'connection',
   integrationNoInboundAdapter: 'integration',
   integrationSilentIngestHook: 'integration',
   integrationNumberlessMessages: 'integration',

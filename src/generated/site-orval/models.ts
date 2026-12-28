@@ -284,6 +284,7 @@ export const AttentionKind = {
   scheduledBroadcastOverProviderLimit: 'scheduledBroadcastOverProviderLimit',
   connectionProviderProbation: 'connectionProviderProbation',
   connectionProviderSandbox: 'connectionProviderSandbox',
+  connectionProviderSilent: 'connectionProviderSilent',
   enrollmentsFailed: 'enrollmentsFailed',
   broadcastFailed: 'broadcastFailed',
   webhookDisabled: 'webhookDisabled',
