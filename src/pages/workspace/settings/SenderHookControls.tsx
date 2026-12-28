@@ -91,8 +91,10 @@ export function SenderHookControls({
         >
           {t(($) => $.settings.integrations.hook.check)}
         </Button>
-        {/* The account's own address is repaired by the same action, whatever holds the sender's. */}
+        {/* The same action records an address found set on a sender stored as manual, and repairs the
+            account's own address, whatever holds the sender's. */}
         {(ownership === 'free' ||
+          (ownership === 'owned' && sender.config.callbackSetup === 'manual') ||
           (ownership !== undefined && sender.config.accountCallback?.setup === 'manual')) &&
           sender.enabled && (
             <Button

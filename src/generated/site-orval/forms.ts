@@ -3762,7 +3762,7 @@ export const BusinessEventDelivery = zod.object({
 export type BusinessEventDelivery = zod.input<typeof BusinessEventDelivery>;
 export type BusinessEventDeliveryOutput = zod.output<typeof BusinessEventDelivery>;
 
-export const CallbackSetup = zod.enum(['registered', 'manual', 'none']).describe('How an SMS sender\'s callbacks reach the Integration\'s hook (ADR 0308).');
+export const CallbackSetup = zod.enum(['registered', 'manual', 'none']).describe('How the callbacks of an SMS or a WhatsApp sender reach the Integration\'s hook (ADR 0308).');
 
 export type CallbackSetup = zod.input<typeof CallbackSetup>;
 export type CallbackSetupOutput = zod.output<typeof CallbackSetup>;

@@ -6,12 +6,13 @@ import (
 	"log/slog"
 
 	"entgo.io/ent/dialect/sql"
-	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
+	"github.com/getsphericon/sphericon/internal/domain/sending/providerhook"
+	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/hookownership"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
@@ -64,16 +65,23 @@ func (m *Module) setAccountCallback(ctx context.Context, s *ent.Scoped, connecti
 	}
 	// The adapter reads before it writes: another system's address stays, and ours is written again
 	// only when it would not deliver what is needed. The verify token is the account's.
-	state := m.registerAddress(ctx, &v1.ConfigureHookRequest{
-		ProviderId: string(account.Provider), SettingsVersion: account.Version, Credentials: account.SendCredentials(),
-		Capability: providercatalog.ContractSenderCapability(channels.WhatsApp),
-		Action:     v1.HookAction_HOOK_ACTION_REGISTER, Url: address,
-	})
 	setup := providers.AccountCallbackManual
-	if state == messaging.CallbacksRegistered {
+	holds, err := m.hooks.Set(ctx, accountHook(account, address))
+	if err != nil {
+		slog.WarnContext(ctx, "the Provider did not set the account's callback address", "connection_id", connectionID, "err", err)
+	}
+	if holds == hookownership.HookOwned {
 		setup = providers.AccountCallbackRegistered
 	}
 	return m.connections.RecordAccountCallback(ctx, s, connectionID, setup)
+}
+
+// accountHook is the address of the whole account at url: a hook with no sender's values.
+func accountHook(account connections.SMSAccount, url string) providerhook.Hook {
+	return providerhook.Hook{
+		Provider: account.Provider, Version: account.Version, Credentials: account.SendCredentials(),
+		Capability: providercatalog.ContractSenderCapability(channels.WhatsApp), URL: url,
+	}
 }
 
 // AccountCallback is the Callback setup of the account's own address a sender's Provider also posts
@@ -173,22 +181,13 @@ func (m *Module) ReleaseAccountCallback(ctx context.Context, u *ent.Unscoped, ar
 			return nil
 		}
 	}
-	ctx, cancel := context.WithTimeout(ctx, callbackTimeout)
-	defer cancel()
-	reply, err := m.hooks.ConfigureHook(ctx, &v1.ConfigureHookRequest{
-		ProviderId: string(account.Provider), SettingsVersion: account.Version, Credentials: account.SendCredentials(),
-		Capability: providercatalog.ContractSenderCapability(channels.WhatsApp),
-		Action:     v1.HookAction_HOOK_ACTION_RELEASE, Url: args.URL,
-	})
-	if err != nil || reply == nil || providerexecutor.Busy(reply.GetIssue()) {
-		err = providerexecutor.Throttle(reply.GetIssue(), err)
-		if _, held := providerexecutor.Postponed(err); held {
-			// The release was not tried: the job that asked for it waits and tries then.
-			return err
-		}
+	_, err = m.hooks.Release(ctx, accountHook(account, args.URL))
+	if _, held := providerexecutor.Postponed(err); held {
+		// The release was not tried: the job that asked for it waits and tries then.
+		return err
 	}
-	if err != nil || reply.GetIssue().GetKind() != v1.IssueKind_ISSUE_KIND_UNSPECIFIED {
-		slog.WarnContext(ctx, "release the account's callback address failed", "provider", account.Provider, "issue", reply.GetIssue(), "err", err)
+	if err != nil {
+		slog.WarnContext(ctx, "release the account's callback address failed", "provider", account.Provider, "err", err)
 	}
 	return nil
 }

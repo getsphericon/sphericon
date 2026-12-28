@@ -468,12 +468,8 @@ var (
 	ErrorsIntegrationNumberClaimed                        = ID{key: "errors.integration_number_claimed"}
 	ErrorsIntegrationProviderUnsupported                  = ID{key: "errors.integration_provider_unsupported"}
 	ErrorsIntegrationRevisionChanged                      = ID{key: "errors.integration_revision_changed"}
-	ErrorsIntegrationSmsCredentialsRefused                = ID{key: "errors.integration_sms_credentials_refused"}
-	ErrorsIntegrationSmsError                             = ID{key: "errors.integration_sms_error"}
-	ErrorsIntegrationSmsErrorCode                         = ID{key: "errors.integration_sms_error_code"}
 	ErrorsIntegrationSmsFrom                              = ID{key: "errors.integration_sms_from"}
 	ErrorsIntegrationSmsSenderNotFound                    = ID{key: "errors.integration_sms_sender_not_found"}
-	ErrorsIntegrationSmsUnreachable                       = ID{key: "errors.integration_sms_unreachable"}
 	ErrorsInvalidCredentials                              = ID{key: "errors.invalid_credentials"}
 	ErrorsInvitationLimit                                 = ID{key: "errors.invitation_limit"}
 	ErrorsInvitationLinkNotFound                          = ID{key: "errors.invitation_link_not_found"}

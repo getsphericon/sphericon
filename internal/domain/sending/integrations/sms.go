@@ -91,10 +91,11 @@ func (m *Module) prepareSMSSender(ctx context.Context, s *ent.Scoped, id int64, 
 	stored.Claimed = true
 	var hook *hookRegistration
 	if account.Setup.HookSetup {
-		if stored.CallbackSetup, err = m.configureSMSCallback(ctx, account, stored.Values, key, ""); err != nil {
-			return nil, nil, smsCallbackRefusal(err, account, stored.Values)
+		at := m.hookOf(account, channels.SMS, stored.Values, key)
+		if stored.CallbackSetup, err = m.setSMSCallbacks(ctx, account, at); err != nil {
+			return nil, nil, err
 		}
-		hook = m.smsRegistration(account, stored, key, "")
+		hook = &hookRegistration{hook: at, connectionID: account.ID, number: stored.Address}
 	} else {
 		stored.CallbackSetup = messaging.CallbacksManual
 	}

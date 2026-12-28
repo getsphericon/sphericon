@@ -29,6 +29,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/inbound"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
+	"github.com/getsphericon/sphericon/internal/domain/sending/providerhook"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
@@ -105,7 +106,7 @@ type Module struct {
 	cipher          *secrets.Cipher
 	providerCatalog *providercatalog.Module
 	connections     *connections.Module
-	hooks           providerexec.HookConfigurer
+	hooks           *providerhook.Client
 	ingestURL       origin.Origin
 	now             func() time.Time
 }
@@ -120,7 +121,7 @@ type Config struct {
 
 // New builds Integration management. The clock counts a Key rotation's overlap.
 func New(bus *events.Bus, cipher *secrets.Cipher, accounts *connections.Module, catalog *providercatalog.Module, now func() time.Time, cfg Config) *Module {
-	return &Module{bus: bus, cipher: cipher, connections: accounts, providerCatalog: catalog, hooks: cfg.Hooks, ingestURL: cfg.IngestURL, now: now}
+	return &Module{bus: bus, cipher: cipher, connections: accounts, providerCatalog: catalog, hooks: providerhook.New(cfg.Hooks), ingestURL: cfg.IngestURL, now: now}
 }
 
 // SealedConfig is the sealed settings of the Integration id as they stand now, a deleted one's
