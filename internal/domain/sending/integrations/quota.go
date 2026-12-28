@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/connectionproviderstate"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
@@ -41,6 +42,14 @@ const quotaTimeout = 15 * time.Second
 // do.
 func (m *EmailProvider) RefreshQuota(ctx context.Context, s *ent.Scoped, id int64) error {
 	senders, err := s.Integration().Query().Where(integration.ConnectionID(id)).Order(ent.Asc(integration.FieldID)).All(ctx)
+	if err != nil {
+		return err
+	}
+	if len(senders) == 0 {
+		return nil
+	}
+	// Read before the credentials are, so that an answer about replaced ones is dropped.
+	began, err := s.ConnectionProviderState().Query().Where(connectionproviderstate.ConnectionID(id)).Only(ctx)
 	if err != nil {
 		return err
 	}
@@ -87,6 +96,7 @@ func (m *EmailProvider) RefreshQuota(ctx context.Context, s *ent.Scoped, id int6
 	return m.connections.RecordQuota(ctx, s, id, connections.RecordQuotaInput{
 		Quota: quota,
 		At:    now,
+		Began: began,
 	})
 }
 

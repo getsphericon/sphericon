@@ -3,8 +3,10 @@ package integrations_test
 import (
 	"context"
 	"errors"
+	"strings"
 	"testing"
 
+	"github.com/getsphericon/integrations/integrationstest"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -35,8 +37,9 @@ func acmeSes(t *testing.T, s *ent.Scoped) int64 {
 // reads stores what the provider of the Connection id said of the account.
 func reads(t *testing.T, env *testhelper.TestEnv, s *ent.Scoped, id int64, quota messaging.Quota) {
 	t.Helper()
+	began := stateOfAccount(t, s, id)
 	// test writes: the reading is the operation under test: every caller asserts what it tells
-	err := testhelper.Module[*connections.Module](env).RecordQuota(t.Context(), s, id, connections.RecordQuotaInput{Quota: quota, At: env.FixturesNow()})
+	err := testhelper.Module[*connections.Module](env).RecordQuota(t.Context(), s, id, connections.RecordQuotaInput{Quota: quota, At: env.FixturesNow(), Began: began})
 	require.NoError(t, err)
 }
 
@@ -148,8 +151,8 @@ func TestARefusalOfOneIntegrationNamesIt(t *testing.T) {
 	msgs := env.SystemMail.Messages()
 	require.Equal(t, []string{fixtures.OwnerJohnEmail}, testhelper.MailRecipients(msgs))
 	name := reload(t, s, fixtures.IntegrationAcmeDefaultID).Name
-	assert.Equal(t, "Action required: "+name+" stopped sending in Acme", msgs[0].Subject)
-	assert.Contains(t, msgs[0].Text, "refused the integration "+name+" alone")
+	assert.Equal(t, "Action required: the integration "+name+" stopped sending in Acme", msgs[0].Subject)
+	assert.Contains(t, msgs[0].Text, "refused the integration "+name+" of the connection")
 }
 
 func TestEveryOwnerIsTold(t *testing.T) {
@@ -210,7 +213,7 @@ func TestProbationIsToldOnceAndTheSandboxNot(t *testing.T) {
 	msgs := env.SystemMail.Messages()
 	require.Equal(t, []string{fixtures.OwnerJohnEmail}, testhelper.MailRecipients(msgs))
 	assert.Contains(t, msgs[0].Subject, "under review")
-	assert.Contains(t, msgs[0].Text, "Mail still goes out")
+	assert.Contains(t, msgs[0].Text, "Messages still go out")
 }
 
 func TestAStopTheProviderLiftsIsTold(t *testing.T) {
@@ -229,8 +232,8 @@ func TestAStopTheProviderLiftsIsTold(t *testing.T) {
 		"Action required: " + name + " stopped sending in Acme",
 		name + " is sending again in Acme",
 	}, subjects(msgs))
-	assert.Contains(t, msgs[1].Text, "What was on hold goes out now")
-	assert.Contains(t, msgs[1].Text, "still has the account under review")
+	assert.Contains(t, msgs[1].Text, "What was on hold for the connection goes out now")
+	assert.Contains(t, msgs[1].Text, "has the account under review")
 }
 
 // A Connection that sent again and stops again is told of again.
@@ -347,11 +350,12 @@ func TestTwoReadingsAtOncePublishTheStopOnce(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.Committed())
 	s := env.DB.Scoped(fixtures.AcmeID)
 	id := acmeSes(t, s)
+	began := stateOfAccount(t, s, id)
 	reading := func(name string) testhelper.Writer {
 		return testhelper.Writer{Name: name, Run: func() error {
 			// test writes: two readings at once are the operation under test
 			return testhelper.Module[*connections.Module](env).RecordQuota(context.WithoutCancel(t.Context()), s, id,
-				connections.RecordQuotaInput{Quota: shutdown, At: env.FixturesNow()})
+				connections.RecordQuotaInput{Quota: shutdown, At: env.FixturesNow(), Began: began})
 		}}
 	}
 
@@ -375,10 +379,11 @@ func TestTwoReasonsEndingAtOncePublishTheResumption(t *testing.T) {
 	ctx := context.WithoutCancel(t.Context())
 	module := testhelper.Module[*connections.Module](env)
 
+	began := stateOfAccount(t, s, id)
 	errs := env.QueueBehind(t, holdState(t, env, id),
 		testhelper.Writer{Name: "reading", Run: func() error {
 			// test writes: two ends at once are the operation under test
-			return module.RecordQuota(ctx, s, id, connections.RecordQuotaInput{Quota: healthy, At: env.FixturesNow()})
+			return module.RecordQuota(ctx, s, id, connections.RecordQuotaInput{Quota: healthy, At: env.FixturesNow(), Began: began})
 		}},
 		testhelper.Writer{Name: "judgment", Run: func() error {
 			return env.Bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
@@ -394,6 +399,13 @@ func TestTwoReasonsEndingAtOncePublishTheResumption(t *testing.T) {
 	assert.Equal(t, []int64{id}, published)
 }
 
+func stateOfAccount(t *testing.T, s *ent.Scoped, id int64) *ent.ConnectionProviderState {
+	t.Helper()
+	state, err := s.ConnectionProviderState().Query().Where(connectionproviderstate.ConnectionID(id)).Only(t.Context())
+	require.NoError(t, err)
+	return state
+}
+
 // holdState holds the provider state of the Connection id in a transaction until release.
 func holdState(t *testing.T, env *testhelper.TestEnv, id int64) (release func()) {
 	t.Helper()
@@ -402,4 +414,139 @@ func holdState(t *testing.T, env *testhelper.TestEnv, id int64) (release func())
 	_, err = testhelper.UnscopedOf(tx.Client()).ConnectionProviderState.Query().Where(connectionproviderstate.ConnectionID(id)).ForUpdate().Only(t.Context())
 	require.NoError(t, err)
 	return func() { require.NoError(t, tx.Rollback()) }
+}
+
+// The Notice leads where the console's Needs attention does: an account that sends nothing is looked
+// after among the Data sources or the Ad platforms.
+func TestTheLinkOfADataSourceIsToItsPageAmongTheDataSources(t *testing.T) {
+	env := testhelper.Setup(t)
+	s := env.DB.Scoped(fixtures.AcmeID)
+
+	judged(t, env, s, fixtures.ConnectionAcmeShopifyID, unreadable)
+
+	msgs := env.SystemMail.Messages()
+	require.Equal(t, []string{fixtures.OwnerJohnEmail}, testhelper.MailRecipients(msgs))
+	assert.Contains(t, msgs[0].Text, env.AppURL+"/workspaces/1/settings/data-sources/platforms/shopify?connectionId=985002\n")
+}
+
+func TestTheLinkOfAnAdPlatformIsToItsPageAmongTheAdPlatforms(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.WithEmbeddedProvider((&integrationstest.AdPlatform{}).Provider()))
+	s := env.DB.Scoped(fixtures.DoomedID)
+
+	judged(t, env, s, fixtures.ConnectionDoomedAdsID, unreadable)
+
+	msgs := env.SystemMail.Messages()
+	to := testhelper.MailRecipients(msgs)
+	require.ElementsMatch(t, []string{fixtures.DoomedOwnerEmail, fixtures.DoomedCoOwnerEmail}, to)
+	assert.Contains(t, msgs[0].Text, env.AppURL+"/workspaces/902100/settings/ad-platforms/4062001\n")
+}
+
+func TestAConnectionThatSendsNothingIsNotSaidToHaveStoppedSending(t *testing.T) {
+	env := testhelper.Setup(t)
+	s := env.DB.Scoped(fixtures.AcmeID)
+
+	judged(t, env, s, fixtures.ConnectionAcmeShopifyID, unreadable)
+
+	msgs := env.SystemMail.Messages()
+	require.Equal(t, []string{"Action required: Acme Shopify store needs attention in Acme"}, subjects(msgs))
+	assert.NotContains(t, msgs[0].Text, "Sending")
+	assert.NotContains(t, msgs[0].Text, "on hold")
+}
+
+func TestARefusalOfOneIntegrationIsWordedOfTheIntegration(t *testing.T) {
+	env := testhelper.Setup(t)
+	s := env.DB.Scoped(fixtures.AcmeID)
+	name := reload(t, s, fixtures.IntegrationAcmeDefaultID).Name
+
+	senderRefused(t, env, s, fixtures.IntegrationAcmeDefaultID)
+
+	msgs := env.SystemMail.Messages()
+	require.Equal(t, []string{"Action required: the integration " + name + " stopped sending in Acme"}, subjects(msgs))
+	assert.True(t, strings.HasPrefix(msgs[0].Text, "The provider refused the integration "+name+" of the connection "))
+	assert.NotContains(t, msgs[0].Text, "not affected")
+	assert.NotContains(t, msgs[0].Text, "ail ")
+}
+
+// A Workspace cannot save the credentials of a Managed Connection the operator keeps to themselves.
+func TestAManagedConnectionsOwnersAreSentToTheOperator(t *testing.T) {
+	env := testhelper.Setup(t)
+	s := env.DB.Scoped(fixtures.GlobexID)
+
+	judged(t, env, s, fixtures.ConnectionGlobexVonageID, unreadable)
+
+	msgs := env.SystemMail.Messages()
+	require.Equal(t, []string{fixtures.OwnerJaneEmail}, testhelper.MailRecipients(msgs))
+	assert.Contains(t, msgs[0].Text, "operator-managed: ask your instance operator")
+	assert.NotContains(t, msgs[0].Text, "Enter the authorization again")
+}
+
+// An answer about the account the credentials before named says nothing of the new ones.
+func TestAnAnswerReadBeforeNewCredentialsIsDropped(t *testing.T) {
+	env := testhelper.Setup(t)
+	s := env.DB.Scoped(fixtures.AcmeID)
+	id := acmeSes(t, s)
+	env.SES.SetQuota(shutdown)
+	env.SES.OnAccountCheck(func() { newCredentials(t, env, s, id) })
+
+	refreshQuota(t, testhelper.Module[*integrations.EmailProvider](env), s, fixtures.IntegrationAcmeSesLiveID)
+
+	assert.Empty(t, env.SystemMail.Messages())
+}
+
+// A Notice handled late tells of its own stop only, not of the one that took its place.
+func TestAStopDelayedPastAnotherRefusalIsSentOnce(t *testing.T) {
+	env := testhelper.Setup(t)
+	s := env.DB.Scoped(fixtures.AcmeID)
+	id := accountOf(t, s, fixtures.IntegrationAcmeDefaultID)
+
+	refused(t, env, s, fixtures.IntegrationAcmeDefaultID)
+	newCredentials(t, env, s, id)
+	refused(t, env, s, fixtures.IntegrationAcmeDefaultID)
+
+	to := testhelper.MailRecipients(env.SystemMail.Messages())
+	assert.Equal(t, []string{fixtures.OwnerJohnEmail}, to)
+}
+
+// The resumption is true of settings read again on an account the provider only reviews, and of a
+// Connection one of whose Integrations is still refused.
+func TestTheResumptionPromisesNoMoreThanIsTrue(t *testing.T) {
+	env := testhelper.Setup(t)
+	s := env.DB.Scoped(fixtures.AcmeID)
+	id := acmeSes(t, s)
+	reads(t, env, s, id, probation)
+	judged(t, env, s, id, unreadable)
+	senderRefused(t, env, s, fixtures.IntegrationAcmeSesLiveID)
+	env.SystemMail.Messages()
+
+	judged(t, env, s, id, usable)
+
+	msgs := env.SystemMail.Messages()
+	resumed := msgs[len(msgs)-1]
+	assert.Contains(t, resumed.Text, "An integration the provider refused on its own stays on hold")
+	assert.Contains(t, resumed.Text, "the provider may stop the account.")
+}
+
+func TestADeletedConnectionIsNotToldOf(t *testing.T) {
+	env := testhelper.Setup(t)
+	s := env.DB.Scoped(fixtures.AcmeID)
+	id := int64(fixtures.ConnectionAcmeDeletedID)
+
+	reads(t, env, s, id, shutdown)
+	judged(t, env, s, id, unreadable)
+
+	assert.Empty(t, env.SystemMail.Messages())
+}
+
+func TestAFailedReadDuringAStopNeitherEndsNorRepeatsIt(t *testing.T) {
+	env := testhelper.Setup(t)
+	s := env.DB.Scoped(fixtures.AcmeID)
+	env.SES.SetQuota(shutdown)
+	module := testhelper.Module[*integrations.EmailProvider](env)
+	refreshQuota(t, module, s, fixtures.IntegrationAcmeSesLiveID)
+	told := subjects(env.SystemMail.Messages())
+	env.SES.SetQuotaErr(errors.New("AccessDenied: ses:GetSendQuota"))
+
+	refreshQuota(t, module, s, fixtures.IntegrationAcmeSesLiveID)
+
+	assert.Equal(t, told, subjects(env.SystemMail.Messages()))
 }

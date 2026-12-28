@@ -1263,7 +1263,7 @@ var sendingPackage = do.Package(
 		return integrations.NewStanding(do.MustInvoke[*connections.Module](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[Clock](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*integrations.ConnectionNotices, error) {
-		return integrations.NewConnectionNotices(do.MustInvoke[*connections.Module](i), do.MustInvoke[*integrations.Attention](i)), nil
+		return integrations.NewConnectionNotices(do.MustInvoke[*connections.Module](i), do.MustInvoke[*integrations.Attention](i), do.MustInvoke[*providercatalog.Module](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*sendingdomains.RecheckSchedule, error) {
 		return sendingdomains.NewRecheckSchedule(do.MustInvoke[*ent.Unscoped](i)), nil

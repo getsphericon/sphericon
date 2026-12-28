@@ -1,6 +1,8 @@
 package sendingevents
 
 import (
+	"time"
+
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
@@ -24,6 +26,9 @@ type Connection struct {
 	ConnectionID   int64        `json:"connectionId"`
 	ConnectionName string       `json:"connectionName"`
 	ProviderID     providers.ID `json:"providerId"`
+	// AuthorizationLocked says the Workspace cannot save credentials of this Managed Connection: its
+	// operator does.
+	AuthorizationLocked bool `json:"authorizationLocked,omitempty"`
 }
 
 func (c *Connection) Workspace() int64 { return c.WorkspaceID }
@@ -36,6 +41,8 @@ type ConnectionSendingStopped struct {
 	Reason          holdreason.Reason `json:"reason"`
 	IntegrationID   int64             `json:"integrationId,omitempty"`
 	IntegrationName string            `json:"integrationName,omitempty"`
+	// Since is when this stop began, zero for a stop that is not dated (the Provider's own).
+	Since time.Time `json:"since,omitzero"`
 }
 
 func (*ConnectionSendingStopped) EventName() string { return NameConnectionSendingStopped }

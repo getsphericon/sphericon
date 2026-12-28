@@ -77,18 +77,27 @@ func (m *Module) SenderCallbacksAccount(ctx context.Context, s *ent.Scoped, id i
 	return m.Authorize(ctx, s, id)
 }
 
-// RecordQuotaInput is what the provider reported for a Connection (Quota) and the moment it was read (At).
+// RecordQuotaInput is what the provider reported for a Connection (Quota), the moment it was read
+// (At) and the Connection's provider state as it was when the read began (Began).
 type RecordQuotaInput struct {
 	Quota messaging.Quota
 	At    time.Time
+	Began *ent.ConnectionProviderState
 }
 
 // RecordQuota stores the quota and standing the provider reported for the Connection id, with the
 // moment it was read, and ends a recorded failure. A change of the account's enforcement is
-// published (announce).
+// published (announce). An answer that lands after any other write of the state since its read
+// began, a save of new credentials among them (RenewCredentials), may be of another account and is
+// dropped: the next read says what stands.
 func (m *Module) RecordQuota(ctx context.Context, s *ent.Scoped, id int64, in RecordQuotaInput) error {
 	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
-		return m.changeStanding(ctx, ts, id, func() error { return writeQuota(ctx, ts, id, in) })
+		return m.changeStanding(ctx, ts, id, func(before *ent.ConnectionProviderState) (bool, error) {
+			if !before.UpdatedAt.Equal(in.Began.UpdatedAt) {
+				return false, nil
+			}
+			return true, writeQuota(ctx, ts, id, in)
+		})
 	})
 }
 
@@ -188,7 +197,13 @@ func wroteState(n int, err error) error {
 // is published (announce).
 func (m *Module) RecordRefused(ctx context.Context, s *ent.Scoped, read *ent.ConnectionProviderState, at time.Time) error {
 	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
-		return m.changeStanding(ctx, ts, read.ConnectionID, func() error { return writeRefusal(ctx, ts, read, at) })
+		return m.changeStanding(ctx, ts, read.ConnectionID, func(before *ent.ConnectionProviderState) (bool, error) {
+			// Every send in flight is refused alike: the ones after the first write and read nothing.
+			if before.ProviderRefusedAt != nil {
+				return false, nil
+			}
+			return true, writeRefusal(ctx, ts, read, at)
+		})
 	})
 }
 

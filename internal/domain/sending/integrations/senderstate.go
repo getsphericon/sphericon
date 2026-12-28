@@ -108,7 +108,7 @@ func (m *Module) ReadSenders(ctx context.Context, s *ent.Scoped, id int64) ([]co
 			return nil, err
 		}
 	}
-	return checks, m.recordAccountLimit(ctx, s, id, answered && !accountRefused)
+	return checks, m.recordAccountLimit(ctx, s, state, answered && !accountRefused)
 }
 
 // checkOf is the check of the sender row as it was read.
@@ -176,7 +176,8 @@ func (m *Module) recordSender(ctx context.Context, s *ent.Scoped, row *ent.Integ
 
 // recordAccountLimit stores on the Connection id the lowest daily limit its senders were read with
 // (ADR 0403), or, when the Provider did not answer for the account, that the read failed.
-func (m *Module) recordAccountLimit(ctx context.Context, s *ent.Scoped, id int64, answered bool) error {
+func (m *Module) recordAccountLimit(ctx context.Context, s *ent.Scoped, began *ent.ConnectionProviderState, answered bool) error {
+	id := began.ConnectionID
 	if !answered {
 		_, err := m.connections.RecordQuotaUnavailable(ctx, s, id, m.now())
 		return err
@@ -194,7 +195,7 @@ func (m *Module) recordAccountLimit(ctx context.Context, s *ent.Scoped, id int64
 			quota.PerDay = state.ProviderMaxPerDay
 		}
 	}
-	return m.connections.RecordQuota(ctx, s, id, connections.RecordQuotaInput{Quota: quota, At: m.now()})
+	return m.connections.RecordQuota(ctx, s, id, connections.RecordQuotaInput{Quota: quota, At: m.now(), Began: began})
 }
 
 // saveSender ends what was said of a sender that was just saved (ADR 0403): its refusal, and, when
@@ -232,12 +233,12 @@ func recordSenderRefused(ctx context.Context, stop sendersStop, s *ent.Scoped, s
 		}
 		return stop.accounts.AnnounceStop(ctx, ts, connections.Stop{
 			ConnectionID: *sent.ConnectionID, Reason: holdreason.ProviderRefused,
-			IntegrationID: sent.ID, IntegrationName: sent.Name,
+			IntegrationID: sent.ID, IntegrationName: sent.Name, Since: at,
 		})
 	})
 }
 
-// sendersStop is what publishes the stop of one sender: the module that words its Connection's
+// sendersStop is what publishes the stop of one sender: the module that publishes its Connection's
 // stops, and the bus of the transaction.
 type sendersStop struct {
 	accounts *connections.Module

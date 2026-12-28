@@ -2,7 +2,7 @@ package connections
 
 import (
 	"context"
-	"slices"
+	"time"
 
 	"go.opentelemetry.io/otel"
 	"go.opentelemetry.io/otel/attribute"
@@ -12,6 +12,7 @@ import (
 	entconnection "github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/connectionproviderstate"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
+	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/standingchange"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
@@ -25,6 +26,8 @@ type Stop struct {
 	Reason          holdreason.Reason
 	IntegrationID   int64
 	IntegrationName string
+	// Since is when the stop began, zero for one that is not dated.
+	Since time.Time
 }
 
 // AnnounceStop publishes stop in the bus transaction s that stores it, and counts it once that
@@ -36,7 +39,7 @@ func (m *Module) AnnounceStop(ctx context.Context, s *ent.Scoped, stop Stop) err
 	}
 	err = m.bus.PublishIn(ctx, s, &sendingevents.ConnectionSendingStopped{
 		Connection: connection, Reason: stop.Reason,
-		IntegrationID: stop.IntegrationID, IntegrationName: stop.IntegrationName,
+		IntegrationID: stop.IntegrationID, IntegrationName: stop.IntegrationName, Since: stop.Since,
 	})
 	if err != nil {
 		return err
@@ -46,14 +49,16 @@ func (m *Module) AnnounceStop(ctx context.Context, s *ent.Scoped, stop Stop) err
 }
 
 // changeStanding runs write, a write of the provider state of the Connection id, in the bus
-// transaction s, and publishes what it changed of the Connection's sending. The state is locked first, so of two
-// writers that find the same change, one sees it.
-func (m *Module) changeStanding(ctx context.Context, s *ent.Scoped, id int64, write func() error) error {
+// transaction s, and publishes what it changed of the Connection's sending. The state is locked
+// first and handed to write, so of two writers that find the same change, one sees it; a write that
+// reports it wrote nothing changed nothing.
+func (m *Module) changeStanding(ctx context.Context, s *ent.Scoped, id int64, write func(before *ent.ConnectionProviderState) (bool, error)) error {
 	before, err := s.ConnectionProviderState().Query().Where(connectionproviderstate.ConnectionID(id)).ForUpdate().Only(ctx)
 	if err != nil {
 		return err
 	}
-	if err := write(); err != nil {
+	wrote, err := write(before)
+	if err != nil || !wrote {
 		return err
 	}
 	after, err := readState(ctx, s, id)
@@ -63,35 +68,31 @@ func (m *Module) changeStanding(ctx context.Context, s *ent.Scoped, id int64, wr
 	return m.announce(ctx, s, id, providerlimit.StandingOfState(before), providerlimit.StandingOfState(after))
 }
 
-// announce publishes the change of a Connection's sending from before to after: a stop for each
-// reason added, the resumption once none is left, and the start of a probation of an account that
-// sends. A save of new credentials is not announced: its Owner knows (ADR 0327).
+// announce publishes the change of a Connection's sending from before to after
+// (standingchange.Between). A save of new credentials is not announced: its Owner knows (ADR 0327).
 func (m *Module) announce(ctx context.Context, s *ent.Scoped, id int64, before, after providerlimit.Standing) error {
-	held, holds := before.Holds(), after.Holds()
-	for _, reason := range holds {
-		if slices.Contains(held, reason) {
-			continue
-		}
-		if err := m.AnnounceStop(ctx, s, Stop{ConnectionID: id, Reason: reason}); err != nil {
+	change := standingchange.Between(changeableOf(before), changeableOf(after))
+	for _, reason := range change.Stopped {
+		if err := m.AnnounceStop(ctx, s, Stop{ConnectionID: id, Reason: reason, Since: after.Since(reason)}); err != nil {
 			return err
 		}
 	}
-	if len(holds) > 0 {
-		return nil
-	}
-	resumed := len(held) > 0
-	probation := after.Enforcement == providers.EnforcementProbation
-	if !resumed && (!probation || before.Enforcement == providers.EnforcementProbation) {
+	if !change.Resumed && !change.ProbationStarted {
 		return nil
 	}
 	connection, err := changed(ctx, s, id)
 	if err != nil {
 		return err
 	}
-	if resumed {
+	if change.Resumed {
+		probation := after.Enforcement == providers.EnforcementProbation
 		return m.bus.PublishIn(ctx, s, &sendingevents.ConnectionSendingResumed{Connection: connection, Probation: probation})
 	}
 	return m.bus.PublishIn(ctx, s, &sendingevents.ConnectionProbationStarted{Connection: connection})
+}
+
+func changeableOf(s providerlimit.Standing) standingchange.Standing {
+	return standingchange.Standing{Holds: s.Holds(), Probation: s.Enforcement == providers.EnforcementProbation}
 }
 
 // changed names the Connection id in the event of its change.
@@ -103,6 +104,7 @@ func changed(ctx context.Context, s *ent.Scoped, id int64) (sendingevents.Connec
 	}
 	return sendingevents.Connection{
 		WorkspaceID: row.WorkspaceID, ConnectionID: row.ID, ConnectionName: row.Name, ProviderID: row.ProviderID,
+		AuthorizationLocked: !row.CanChangeAuthorization,
 	}, nil
 }
 

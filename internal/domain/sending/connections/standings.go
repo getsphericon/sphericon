@@ -23,6 +23,11 @@ func (m *Module) StandingsOf(ctx context.Context, s *ent.Scoped, id int64) ([]*e
 	return standings(s).Where(entconnection.ID(id)).All(ctx)
 }
 
+// SendsThrough reports whether an enabled Integration sends through the Connection id.
+func (m *Module) SendsThrough(ctx context.Context, s *ent.Scoped, id int64) (bool, error) {
+	return s.Integration().Query().Where(integration.ConnectionID(id), integration.Enabled(true)).Exist(ctx)
+}
+
 // standings is the query of Standings: the one rule of which Connections Needs attention shows.
 func standings(s *ent.Scoped) *ent.ConnectionQuery {
 	return s.Connection().Query().

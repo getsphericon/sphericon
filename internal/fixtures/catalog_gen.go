@@ -5239,6 +5239,10 @@ const (
 	ConnectionDaycapSharedID = 977001
 	// ConnectionDaycapSharedName is from fixtures/connections.
 	ConnectionDaycapSharedName = "Daycap shared"
+	// ConnectionDoomedAdsID is from fixtures/connections.
+	ConnectionDoomedAdsID = 4062001
+	// ConnectionDoomedAdsName is from fixtures/connections.
+	ConnectionDoomedAdsName = "Doomed ads"
 	// ConnectionDoomedPausedID is from fixtures/connections.
 	ConnectionDoomedPausedID = 4062000
 	// ConnectionDoomedPausedName is from fixtures/connections.

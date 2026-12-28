@@ -138,6 +138,17 @@ func standingOf(state *ent.ConnectionProviderState) Standing {
 	}
 }
 
+// Since is when reason began to hold, zero for one that is not dated.
+func (s Standing) Since(reason holdreason.Reason) time.Time {
+	if reason == holdreason.ProviderRefused {
+		return lo.FromPtr(s.RefusedAt)
+	}
+	if reason == holdreason.SettingsUnusable {
+		return lo.FromPtr(s.SettingsStoppedAt)
+	}
+	return time.Time{}
+}
+
 // Hold is the first of Holds, "" when the Connection holds nothing.
 func (s Standing) Hold() holdreason.Reason {
 	holds := s.Holds()

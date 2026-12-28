@@ -110,9 +110,19 @@ type Contacts interface {
 	Exists(ctx context.Context, s *ent.Scoped, id int64) (bool, error)
 }
 
-// Connections says whether what an event says of a Connection's sending still holds.
+// Connections reads a Connection when the Notice of a change of its sending is issued.
 type Connections interface {
-	Stands(ctx context.Context, s *ent.Scoped, ev events.DomainEvent) (bool, error)
+	// Read answers nil when what ev says no longer holds, or is of what Needs attention does not
+	// show: the change is not told.
+	Read(ctx context.Context, s *ent.Scoped, ev events.DomainEvent) (*ConnectionNow, error)
+}
+
+// ConnectionNow is what a Notice says of a Connection that its event does not carry.
+type ConnectionNow struct {
+	// SendsNothing says no enabled Integration sends through the Connection.
+	SendsNothing bool
+	// Page is the console page the Connection is looked after on.
+	Page applink.Link
 }
 
 // Module issues the Notices of the domain events and sends them.
@@ -186,7 +196,8 @@ type issuer func(ctx context.Context, u *Module) ([]Notice, error)
 
 // issuerOf is the one place that says which events call for Notices and how each is issued: nil
 // for an event that calls for none. It reads the event alone; the issuer it returns does the reads.
-// A new Notice is added here, and both CallsForNotices and Issue follow.
+// A new Notice is added here (the sending context's in sendingIssuerOf), and both CallsForNotices
+// and Issue follow.
 func issuerOf(ev events.DomainEvent) issuer {
 	switch e := ev.(type) {
 	case *identityevents.LinkRequested:
@@ -228,13 +239,34 @@ func issuerOf(ev events.DomainEvent) issuer {
 			return u.toOwners(ctx, e.WorkspaceID, i18n.EmailJoinDomainUnverifiedSubject, i18n.EmailJoinDomainUnverifiedBody,
 				map[string]any{"Domain": e.Domain, "Record": e.Record})
 		}
+	case *orchestrationevents.WebhookEndpointDisabled:
+		return func(ctx context.Context, u *Module) ([]Notice, error) { return u.webhookDisabled(ctx, e) }
+	case *orchestrationevents.NotifyQueued:
+		return func(ctx context.Context, u *Module) ([]Notice, error) { return u.notify(ctx, e) }
+	case *events.AuditEntry:
+		// Only a join is told of; every other Audit entry calls for no Notice.
+		if _, ok := joinWays[e.Action]; !ok {
+			return nil
+		}
+		return func(ctx context.Context, u *Module) ([]Notice, error) { return u.memberJoined(ctx, e) }
+	}
+	return sendingIssuerOf(ev)
+}
+
+// sendingIssuerOf is issuerOf for the events of the sending context.
+func sendingIssuerOf(ev events.DomainEvent) issuer {
+	switch e := ev.(type) {
 	case *sendingevents.SendingDomainVerificationLost:
 		return func(ctx context.Context, u *Module) ([]Notice, error) {
 			return u.toOwners(ctx, e.WorkspaceID, i18n.EmailSendingDomainUnverifiedSubject, i18n.EmailSendingDomainUnverifiedBody,
 				map[string]any{"Domain": e.Domain, "Record": e.Record})
 		}
-	case *sendingevents.ConnectionSendingStopped, *sendingevents.ConnectionProbationStarted, *sendingevents.ConnectionSendingResumed:
-		return func(ctx context.Context, u *Module) ([]Notice, error) { return u.connectionChanged(ctx, ev) }
+	case *sendingevents.ConnectionSendingStopped:
+		return func(ctx context.Context, u *Module) ([]Notice, error) { return u.connectionStopped(ctx, e) }
+	case *sendingevents.ConnectionProbationStarted:
+		return func(ctx context.Context, u *Module) ([]Notice, error) { return u.connectionOnProbation(ctx, e) }
+	case *sendingevents.ConnectionSendingResumed:
+		return func(ctx context.Context, u *Module) ([]Notice, error) { return u.connectionResumed(ctx, e) }
 	case *sendingevents.TrackingDomainChanged:
 		// Only a current host that fell back is told of; any other move of a Tracking host is not.
 		if !e.Regressed {
@@ -254,16 +286,6 @@ func issuerOf(ev events.DomainEvent) issuer {
 			return u.toOwners(ctx, e.WorkspaceID, i18n.EmailTrackingDomainRetiredGoneSubject, i18n.EmailTrackingDomainRetiredGoneBody,
 				map[string]any{"Host": e.Host, "Target": u.cfg.TrackingTarget})
 		}
-	case *orchestrationevents.WebhookEndpointDisabled:
-		return func(ctx context.Context, u *Module) ([]Notice, error) { return u.webhookDisabled(ctx, e) }
-	case *orchestrationevents.NotifyQueued:
-		return func(ctx context.Context, u *Module) ([]Notice, error) { return u.notify(ctx, e) }
-	case *events.AuditEntry:
-		// Only a join is told of; every other Audit entry calls for no Notice.
-		if _, ok := joinWays[e.Action]; !ok {
-			return nil
-		}
-		return func(ctx context.Context, u *Module) ([]Notice, error) { return u.memberJoined(ctx, e) }
 	}
 	return nil
 }
