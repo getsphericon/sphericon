@@ -42,7 +42,7 @@ var (
 	branchPlace  = place{kinds: conditiontree.BranchKinds, sources: conditiontree.BranchSources}
 	waitPlace    = place{kinds: conditiontree.WaitForEventKinds, sources: conditiontree.WaitForEventSources}
 	// everyPlace admits the leaves of every place: the readers of what a stored Condition names
-	// (decodeSkipping, NamedSenders) read a tree whatever place holds it.
+	// (decodeSkipping, References) read a tree whatever place holds it.
 	everyPlace = place{
 		kinds:   lo.Union(conditiontree.SegmentKinds, conditiontree.RuleKinds, conditiontree.BranchKinds, conditiontree.WaitForEventKinds),
 		sources: lo.Union(conditiontree.RuleSources, conditiontree.BranchSources, conditiontree.WaitForEventSources),
@@ -58,7 +58,10 @@ type group struct {
 }
 
 // node is an entry of a group: a nested group or one of the leaves below. Each compiles itself to a
-// Contact predicate with what the compiler of the call holds.
+// Contact predicate with what the compiler of the call holds. A type switch that misses a kind of
+// leaf fails gochecksumtype.
+//
+//sumtype:decl
 type node interface {
 	compile(ctx context.Context, c *compiler) (predicate.Contact, error)
 }
@@ -193,7 +196,7 @@ func decode(g conditiontree.Group, p place) (group, error) {
 	for i, raw := range g.Entries {
 		n, err := decodeEntry(raw, p, func(sub conditiontree.Group) (node, error) { return decode(sub, p) })
 		if err != nil {
-			return group{}, under(err, fieldpath.Index(fieldname.Entries, i), i18n.Msg(i18n.ConditionsEntry, map[string]any{i18n.ArgNumber: i}))
+			return group{}, under(err, atEntry(i))
 		}
 		d.entries = append(d.entries, n)
 	}
@@ -501,7 +504,7 @@ func decodeTest(raw json.RawMessage, kinds []conditiontree.TestKind) (test, erro
 		}
 		group, err := decodeFilterOf(*t.Filter, elementFilter)
 		if err != nil {
-			return nil, under(err, fieldname.Filter, i18n.Msg(i18n.ConditionsFilter, nil))
+			return nil, under(err, inList)
 		}
 		return listTest{filter: group}, nil
 	case conditiontree.TestText:
@@ -567,42 +570,13 @@ func decodeTest(raw json.RawMessage, kinds []conditiontree.TestKind) (test, erro
 			return nil, i18n.Error(i18n.ConditionsDaysRequired, nil)
 		}
 		if err := validation.Min(fieldname.Days, *t.Days, conditionbounds.WithinDaysMin); err != nil {
-			return nil, boundError{err}
+			return nil, err
 		}
 		return withinLastTest{days: *t.Days}, nil
 	case conditiontree.TestPresence:
 		return presenceOf(t.Operator)
 	}
 	return nil, fmt.Errorf("unknown test kind %q", t.Kind)
-}
-
-// under is err as the refusal of what field holds: a refusal of fields is nested under field, and the
-// text of any other is prefixed with label.
-func under(err error, field string, label i18n.Text) error {
-	if fields, ok := errors.AsType[*validation.FieldsError](err); ok {
-		return fields.Under(field)
-	}
-	return &labeledError{label: label, err: err}
-}
-
-// labeledError is an error prefixed with the place it is about, which its words keep in the reader's
-// language.
-type labeledError struct {
-	label i18n.Text
-	err   error
-}
-
-func (e *labeledError) Error() string                    { return e.label.In(i18n.English) + ": " + e.err.Error() }
-func (e *labeledError) Unwrap() error                    { return e.err }
-func (e *labeledError) MessageIn(l i18n.Language) string { return e.Parts().In(l) }
-func (e *labeledError) Parts() i18n.Text {
-	return i18n.Concat(e.label, i18n.Raw(": "), validation.TextOf(e.err))
-}
-
-func eventFieldError(path string, message i18n.Text) *validation.FieldsError {
-	refusal := &validation.FieldsError{Summary: message}
-	refusal.Add(path, i18n.ID{}, message)
-	return refusal
 }
 
 type eventCountSelection struct {
@@ -645,7 +619,7 @@ func (s eventCountSelection) validate() error {
 // decodeEvent reads an `event` leaf: a count of the Contact's Events of one action.
 func decodeEvent(l entry) (node, error) {
 	if err := l.Selection.validate(); err != nil {
-		return nil, eventFieldError(fieldname.Selection, validation.TextOf(err))
+		return nil, position{field: fieldname.Selection}.refuse(validation.TextOf(err))
 	}
 	action := strings.TrimSpace(l.Selection.Action)
 	count, err := eventCountOf(l.Operator)
@@ -657,7 +631,7 @@ func decodeEvent(l entry) (node, error) {
 	}
 	times := *l.Times
 	if err := validation.Min(fieldname.Times, times, conditionbounds.EventTimesMin); err != nil {
-		return nil, boundError{err}
+		return nil, err
 	}
 	if times < count.least {
 		return nil, i18n.Error(i18n.ConditionsTimesLeast, map[string]any{"Operator": l.Operator, "Least": count.least, "Times": times})
@@ -669,7 +643,7 @@ func decodeEvent(l entry) (node, error) {
 	if l.Filter != nil {
 		path, err := CompileSelectedEventFilter(action, l.Selection.Channels, *l.Filter)
 		if err != nil {
-			return nil, under(err, fieldname.Filter, i18n.Msg(i18n.ConditionsFilter, nil))
+			return nil, under(err, inFilter)
 		}
 		leaf.filter, leaf.path = l.Filter, &path
 	}

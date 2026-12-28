@@ -12,7 +12,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
@@ -174,7 +174,7 @@ func TestSiteTriggerRefusesNestedAndOversizedListFiltersWithoutReplacingTheSaved
 	entry := `{"kind":"property","test":{"kind":"presence","operator":"set"}}`
 	oversized := `{"kind":"group","combinator":"and","entries":[
 		{"kind":"property","key":"products","test":{"kind":"list","filter":{"kind":"group","combinator":"and","entries":[` +
-		strings.Repeat(entry+",", rules.MaxConditionNodes-1) + entry + `]}}}
+		strings.Repeat(entry+",", condition.MaxNodes-1) + entry + `]}}}
 	]}`
 	replacement.Trigger = siteapi.NewOptAutomationTriggerInput(testhelper.SiteTrigger("order.completed",
 		testhelper.ConditionInput[siteapi.EventFilterInput](t, oversized)))

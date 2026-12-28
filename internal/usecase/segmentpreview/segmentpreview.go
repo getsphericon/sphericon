@@ -7,8 +7,9 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/messagesenders"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/conditioncheck"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
@@ -28,15 +29,25 @@ type Input struct {
 // UseCase previews the match and audience of an unsaved Condition in a Workspace.
 type UseCase struct {
 	segments *segments.Module
+	checks   *conditioncheck.Module
 }
 
-// New builds the Segment preview over the module that counts the matching Contacts.
-func New(segs *segments.Module) *UseCase { return &UseCase{segments: segs} }
+// New builds the Segment preview over the module that counts the matching Contacts and the condition
+// module, which checks the Condition.
+func New(segs *segments.Module, conditions *condition.Module) *UseCase {
+	return &UseCase{segments: segs, checks: conditioncheck.New(conditions)}
+}
 
 // Run counts the Contacts that match the Condition and, for a Broadcast, the eligible recipients.
 func (u *UseCase) Run(ctx context.Context, s *ent.Scoped, in Input) (segments.Counts, error) {
-	if err := messagesenders.New().RequireInSegment(ctx, s, in.Condition, segments.RefuseUnknownSender); err != nil {
-		return segments.Counts{}, err
+	if in.Condition != nil {
+		refused, err := u.checks.Segment(ctx, s, *in.Condition)
+		if err != nil {
+			return segments.Counts{}, err
+		}
+		if refused != nil {
+			return segments.Counts{}, segments.Refuse(refused)
+		}
 	}
 	match := segments.PreviewInput{Condition: in.Condition, Channel: in.Channel, TopicID: lo.FromPtr(in.TopicID), Sample: in.Sample}
 	if in.Channel != nil {

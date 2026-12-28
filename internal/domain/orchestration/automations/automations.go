@@ -30,9 +30,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/topics"
 	"github.com/getsphericon/sphericon/internal/domain/content/brandkits"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations/enrollmenttarget"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/conditioncheck"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/liveuse"
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/matchercheck"
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/messagesenders"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/notifies"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/stateless/stepcheck"
@@ -99,9 +98,9 @@ var (
 	// ErrRevisionChanged is an edit, Publish or Revert made on a revision the Automation has moved past
 	// (ADR 0119): someone changed it since the editor read it. Nothing is written.
 	ErrRevisionChanged = validation.Conflict("automations: automation changed since it was read", i18n.ErrorsAutomationRevisionChanged).Coded(validation.CodeRevisionChanged)
-	// ErrUnknownSender: an event filter of an Automation names a Broadcast or an Automation the Workspace
-	// does not have (ADR 0153), an unknown reference. The message names the test's path and the id.
-	ErrUnknownSender = validation.InvalidReference("automations: unknown sender", i18n.ErrorsAutomationSenderUnknown)
+	// ErrUnknownReference: an event filter of an Automation names a Broadcast, an Automation or an On-site
+	// form the Workspace does not have (ADR 0153). It is reported at the test that names it.
+	ErrUnknownReference = validation.InvalidReference("automations: unknown reference", i18n.ErrorsAutomationReferenceUnknown).Coded(validation.CodeInvalidReference)
 
 	// ErrNoVersion: the Automation has no live version: it was never published, so nobody can
 	// be enrolled in it.
@@ -141,16 +140,35 @@ func refuse(st *automationstep.Step, why i18n.Text) error { return refuseAt(st, 
 // field (`seconds`, `paths[1].weight`) below the Step's location in the request, where a client
 // shows it under the field's input.
 func refuseAt(st *automationstep.Step, at string, why i18n.Text) error {
-	return &stepRefusalError{step: st.ID, detail: i18n.Msg(i18n.ReasonsStep, map[string]any{i18n.ArgStep: st.ID, "Kind": st.Kind(), i18n.ArgWhy: why}), why: why, at: at}
+	return &stepRefusalError{step: st.ID, base: ErrInvalidStep, detail: namingStep(st, why), why: why, at: at}
 }
 
-// stepRefusalError is ErrInvalidStep of one Step, which its detail names by its id and kind, reported
+// namingStep is why after the Step's id and kind.
+func namingStep(st *automationstep.Step, why i18n.Text) i18n.Text {
+	return i18n.Msg(i18n.ReasonsStep, map[string]any{i18n.ArgStep: st.ID, "Kind": st.Kind(), i18n.ArgWhy: why})
+}
+
+// refuseCondition refuses the Step for r, what is wrong with the Condition or the Event matcher its
+// field at holds, reported at the test that is wrong. place names that part in words ("path 1: "),
+// for where no field shows it.
+func refuseCondition(st *automationstep.Step, at string, place i18n.Text, r *condition.RefusalError) error {
+	words := condition.Words{Invalid: ErrInvalidStep, UnknownReference: ErrUnknownReference}
+	if r.At() != "" {
+		at = validation.Nested(at, r.At())
+	}
+	return &stepRefusalError{step: st.ID, base: words.Of(r), detail: namingStep(st, i18n.Concat(place, r.Detail())), why: r.Why, at: at}
+}
+
+// stepRefusalError is ErrInvalidStep of one Step (ErrUnknownReference for a test that names what the
+// Workspace does not have, refuseCondition), which its detail names by its id and kind, reported
 // against the request field at the Step's location once the save placed it ("" before). A bound of
 // the contract a part of the Step breaks is the kernel's refusal instead (bound, refuseStep), in its
 // one form, reported against the part's field within the Step's (boundAt).
 type stepRefusalError struct {
 	step  automationstep.ID
 	field string
+	// base is the refusal it is, unless bound or content is set.
+	base *validation.RefusalError
 	// at is the field of the Step the refusal is about, "" for the Step as a whole.
 	at     string
 	detail i18n.Text
@@ -167,7 +185,7 @@ type stepRefusalError struct {
 // Error names the Step by its id and kind wherever the refusal is placed, for the logs.
 func (e *stepRefusalError) Error() string {
 	if e.content == nil && e.bound == nil {
-		return ErrInvalidStep.With(e.detail).Error()
+		return e.base.With(e.detail).Error()
 	}
 	return e.refusal().Error()
 }
@@ -190,13 +208,13 @@ func (e *stepRefusalError) refusal() error {
 	case e.bound != nil:
 		return e.bound.On(validation.Nested(e.field, e.boundAt))
 	case e.field == "":
-		return ErrInvalidStep.With(e.detail)
+		return e.base.With(e.detail)
 	}
 	field := e.field
 	if e.at != "" {
 		field = validation.Nested(field, e.at)
 	}
-	return ErrInvalidStep.Reason(field, e.why, validation.TextOf(ErrInvalidStep.With(e.detail)))
+	return e.base.Reason(field, e.why, validation.TextOf(e.base.With(e.detail)))
 }
 
 // contentRefusal is the refusal of the step's content, each field at its path within the Step's
@@ -443,13 +461,13 @@ type DefinitionChecks struct {
 	notify     *notifies.Module
 	tags       *tags.Module
 	conditions *condition.Module
-	senders    *messagesenders.Module
-	names      *matchercheck.Names
+	// saved checks the Conditions and the Event matchers of a save.
+	saved *conditioncheck.Module
 }
 
 func NewDefinitionChecks(enrollers *rules.Module, people *contacts.Module, notify *notifies.Module, conditions *condition.Module) *DefinitionChecks {
 	return &DefinitionChecks{rules: enrollers, people: people, notify: notify, tags: tags.New(),
-		conditions: conditions, senders: messagesenders.New(), names: matchercheck.NewNames(people)}
+		conditions: conditions, saved: conditioncheck.New(conditions)}
 }
 
 // dateFieldProblem says why the Workspace's catalogue cannot hold the date d names: a Custom
@@ -538,11 +556,9 @@ func (m *Module) build(ctx context.Context, s *ent.Scoped, steps, stored automat
 	})
 }
 
-// checkBranches checks the Condition of each path of each Branch of the tree as a Rule's is
-// checked (condition.Module.CheckBranch), bounded as a Rule's: it reads as a Branch path's tree,
-// and names only the Custom fields the Workspace holds, by tests their types take. A refusal names
-// the Branch and the path. A Condition whose event test's filter names a Broadcast or an Automation
-// the Workspace does not have (messagesenders) is ErrUnknownSender (ADR 0153).
+// checkBranches checks the Condition of each path of each Branch of the tree
+// (conditioncheck.Module.Branch). A refusal names the Branch and the path, and is reported at the test
+// that is wrong.
 func (m *DefinitionChecks) checkBranches(ctx context.Context, s *ent.Scoped, steps automationstep.Path) error {
 	for _, st := range automationstep.All(steps) {
 		b, ok := st.Payload.(automationstep.Branch)
@@ -550,53 +566,31 @@ func (m *DefinitionChecks) checkBranches(ctx context.Context, s *ent.Scoped, ste
 			continue
 		}
 		for i, p := range b.Paths {
-			at := i18n.Msg(i18n.ReasonsPath, map[string]any{i18n.ArgNumber: i + 1, i18n.ArgWhy: i18n.Raw("")})
-			check := func(ctx context.Context, s *ent.Scoped) error { return m.conditions.CheckBranch(ctx, s, p.Condition) }
-			refusal := func(why i18n.Text) error { return refuseAt(st, stepcheck.PathField(i, fieldname.Condition), why) }
-			c := conditionCheck{step: st, group: p.Condition.Group, check: check, refusal: refusal, at: at, sizeAt: at}
-			if err := c.validate(ctx, s, m.senders); err != nil {
+			refused, err := m.saved.Branch(ctx, s, p.Condition)
+			if err != nil {
 				return err
+			}
+			if refused != nil {
+				at := i18n.Msg(i18n.ReasonsPath, map[string]any{i18n.ArgNumber: i + 1, i18n.ArgWhy: i18n.Raw("")})
+				return refuseCondition(st, stepcheck.PathField(i, fieldname.Condition), at, refused)
 			}
 		}
 	}
 	return nil
 }
 
-type conditionCheck struct {
-	step       *automationstep.Step
-	group      conditiontree.Group
-	check      func(context.Context, *ent.Scoped) error
-	refusal    func(why i18n.Text) error
-	sizeAt, at i18n.Text
-}
-
-// validate checks the Step's Condition with the condition module's check
-// of its place, bounded as a Rule's (rules.MaxConditionNodes). A refusal of its size starts with
-// sizeAt, any other with at, both worded by refusal; one of a Broadcast or Automation the Workspace
-// does not have (messagesenders) is ErrUnknownSender (ADR 0153).
-func (c conditionCheck) validate(ctx context.Context, s *ent.Scoped, senders *messagesenders.Module) error {
-	if size := c.group.Size(); size > rules.MaxConditionNodes {
-		return c.refusal(i18n.Concat(c.sizeAt, i18n.Msg(i18n.ReasonsBranchConditionTooBig, map[string]any{i18n.ArgCount: rules.MaxConditionNodes, "Got": size})))
-	}
-	err := c.check(ctx, s)
-	if errors.Is(err, condition.ErrInvalid) {
-		return c.refusal(i18n.Concat(c.at, validation.TextOf(err)))
-	}
-	if err != nil {
-		return err
-	}
-	unknown, err := senders.Unknown(ctx, s, condition.NamedSenders(c.group))
-	if err != nil {
-		return err
-	}
-	if unknown != nil {
-		return ErrUnknownSender.With(i18n.Msg(i18n.ReasonsStep, map[string]any{i18n.ArgStep: c.step.ID, "Kind": c.step.Kind(), i18n.ArgWhy: i18n.Concat(c.at, unknown.Missing())}))
+// checkShape refuses, as invalid says, the Event matcher the request field at holds (`trigger`,
+// `exitEvents[1]`, `goalEvent`) for what is wrong with it whatever the Workspace has
+// (conditioncheck.Shape).
+func checkShape(m eventmatcher.Matcher, use systemevent.Use, at string, invalid *validation.RefusalError) error {
+	if refused := conditioncheck.Shape(m, use); refused != nil {
+		return refused.In(condition.Words{Invalid: invalid, UnknownReference: ErrUnknownReference}, at)
 	}
 	return nil
 }
 
 func validateStartMatcher(m eventmatcher.Matcher) error {
-	return matchercheck.Shape(m, systemevent.UseStart, fieldname.Trigger, ErrInvalidTrigger)
+	return checkShape(m, systemevent.UseStart, fieldname.Trigger, ErrInvalidTrigger)
 }
 
 // validateEvents checks each Event matcher of the definition: its Trigger, its
@@ -615,20 +609,14 @@ func validateEvents(def definition) error {
 			return ErrInvalidExitEvent.Reason(validation.Nested(fieldpath.Index(fieldname.ExitEvents, i), fieldname.CoversAutomationEmail),
 				i18n.Msg(i18n.ReasonsOnlyUnsubscribedCovers, nil), nil)
 		}
-		if err := matchercheck.Shape(e, systemevent.UseExit, fieldpath.Index(fieldname.ExitEvents, i), ErrInvalidExitEvent); err != nil {
+		if err := checkShape(e, systemevent.UseExit, fieldpath.Index(fieldname.ExitEvents, i), ErrInvalidExitEvent); err != nil {
 			return err
 		}
 	}
 	if def.goal == nil {
 		return nil
 	}
-	return matchercheck.Shape(*def.goal, systemevent.UseGoal, fieldname.GoalEvent, ErrInvalidGoalEvent)
-}
-
-// refuseFilter is the refusal, worded by base, of the filter of the Event matcher at the request
-// field at (`trigger`, `exitEvents[1]`, `goalEvent`): what checkNamed words.
-func refuseFilter(base *validation.RefusalError, at string) func(why i18n.Text) error {
-	return func(why i18n.Text) error { return base.Reason(validation.Nested(at, fieldname.Filter), why, nil) }
+	return checkShape(*def.goal, systemevent.UseGoal, fieldname.GoalEvent, ErrInvalidGoalEvent)
 }
 
 // Trigger enrolls a Contact through an Event or a date occurrence.
@@ -670,7 +658,7 @@ func sameTrigger(a, b Trigger) bool {
 	switch a := a.(type) {
 	case EventTrigger:
 		b, ok := b.(EventTrigger)
-		return ok && matchercheck.Same(a.Matcher, b.Matcher)
+		return ok && conditioncheck.Same(a.Matcher, b.Matcher)
 	case DateTrigger:
 		b, ok := b.(DateTrigger)
 		return ok && a.Date == b.Date
@@ -723,7 +711,7 @@ func normalizeExits(exits []eventmatcher.Matcher) []eventmatcher.Matcher {
 	out := []eventmatcher.Matcher{}
 	for _, e := range exits {
 		e = e.Normalized()
-		if !slices.ContainsFunc(out, func(kept eventmatcher.Matcher) bool { return matchercheck.Same(kept, e) }) {
+		if !slices.ContainsFunc(out, func(kept eventmatcher.Matcher) bool { return conditioncheck.Same(kept, e) }) {
 			out = append(out, e)
 		}
 	}
@@ -1242,7 +1230,7 @@ func eventMatcherOf(v *ent.AutomationVersion) eventmatcher.Matcher {
 func (m *Module) checkTrigger(ctx context.Context, s *ent.Scoped, t Trigger) error {
 	switch t := t.(type) {
 	case EventTrigger:
-		return m.checks.checkNamed(ctx, s, t.Matcher, nil, refuseFilter(ErrInvalidTrigger, fieldname.Trigger))
+		return m.checks.checkNamed(ctx, s, t.Matcher, fieldname.Trigger, ErrInvalidTrigger)
 	case DateTrigger:
 		return m.checks.checkDate(ctx, s, t.Date)
 	}
@@ -1253,7 +1241,7 @@ func (m *Module) checkTrigger(ctx context.Context, s *ent.Scoped, t Trigger) err
 // its place in exits.
 func (m *DefinitionChecks) checkExits(ctx context.Context, s *ent.Scoped, exits []eventmatcher.Matcher) error {
 	for i, exit := range exits {
-		if err := m.checkNamed(ctx, s, exit, nil, refuseFilter(ErrInvalidExitEvent, fieldpath.Index(fieldname.ExitEvents, i))); err != nil {
+		if err := m.checkNamed(ctx, s, exit, fieldpath.Index(fieldname.ExitEvents, i), ErrInvalidExitEvent); err != nil {
 			return err
 		}
 	}
@@ -1265,7 +1253,7 @@ func (m *DefinitionChecks) checkGoal(ctx context.Context, s *ent.Scoped, goal *e
 	if goal == nil {
 		return nil
 	}
-	return m.checkNamed(ctx, s, *goal, nil, refuseFilter(ErrInvalidGoalEvent, fieldname.GoalEvent))
+	return m.checkNamed(ctx, s, *goal, fieldname.GoalEvent, ErrInvalidGoalEvent)
 }
 
 // ExitsOf is the version's exit events, the Event matchers that end an Enrollment on it early;
@@ -1289,8 +1277,8 @@ func (versioned) Equal(v *ent.AutomationVersion, def definition) bool {
 	held := definitionOf(v)
 	return sameTrigger(held.trigger, def.trigger) &&
 		held.entry.policy == def.entry.policy && held.entry.cooldown == def.entry.cooldown && optional.Equal(held.entry.key, def.entry.key) &&
-		slices.EqualFunc(held.exits, def.exits, matchercheck.Same) &&
-		optional.EqualFunc(held.goal, def.goal, matchercheck.Same) &&
+		slices.EqualFunc(held.exits, def.exits, conditioncheck.Same) &&
+		optional.EqualFunc(held.goal, def.goal, conditioncheck.Same) &&
 		jsonvalue.Same(held.steps, def.steps)
 }
 
@@ -1649,9 +1637,17 @@ func checkIntegration(ctx context.Context, s *ent.Scoped, id *int64) error {
 	return nil
 }
 
-// checkNamed is matchercheck.Names.Check in an Automation's words.
-func (m *DefinitionChecks) checkNamed(ctx context.Context, s *ent.Scoped, matcher eventmatcher.Matcher, at i18n.Text, refusal func(why i18n.Text) error) error {
-	return m.names.Check(ctx, s, matcher, matchercheck.CheckInput{UnknownSender: ErrUnknownSender, At: at, Refusal: refusal})
+// checkNamed refuses, as invalid says, the Event matcher the request field at holds when its filter
+// names what the Workspace lacks (conditioncheck.Module.Matcher).
+func (m *DefinitionChecks) checkNamed(ctx context.Context, s *ent.Scoped, matcher eventmatcher.Matcher, at string, invalid *validation.RefusalError) error {
+	refused, err := m.saved.Matcher(ctx, s, matcher)
+	if err != nil {
+		return err
+	}
+	if refused != nil {
+		return refused.In(condition.Words{Invalid: invalid, UnknownReference: ErrUnknownReference}, at)
+	}
+	return nil
 }
 
 // Archive puts an Automation aside (ADR 0100, internal/domain/orchestration/versioneddefinition): it leaves the lists

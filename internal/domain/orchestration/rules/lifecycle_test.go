@@ -15,6 +15,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/rule"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/notifies"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
@@ -239,7 +240,7 @@ func TestARuleRefusesAConditionLargerThanTheCap(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	m := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), testhelper.Module[*notifies.Module](env), time.Now)
-	big := conditionOf(rules.MaxConditionNodes)
+	big := conditionOf(condition.MaxNodes)
 
 	// test writes: the Create under test: it refuses a Condition larger than the cap
 	_, err := m.Create(ctx, acme(env), rules.CreateInput{Name: "big", TriggerEvents: testhelper.RuleMatchers("x"), Condition: new(testhelper.RuleCondition(t, big))})
@@ -249,7 +250,7 @@ func TestARuleRefusesAConditionLargerThanTheCap(t *testing.T) {
 	_, err = m.Update(ctx, acme(env), fixtures.RuleInactiveID, rules.UpdateInput{Revision: new(testhelper.RuleRevisionIn(ctx, t, acme(env), fixtures.RuleInactiveID)), Condition: new(testhelper.RuleCondition(t, big))})
 	require.ErrorIs(t, err, rules.ErrInvalid)
 
-	fits := conditionOf(rules.MaxConditionNodes - 1)
+	fits := conditionOf(condition.MaxNodes - 1)
 	// test writes: the Create under test: it accepts a Condition within the cap
 	_, err = m.Create(ctx, acme(env), rules.CreateInput{Name: "fits", TriggerEvents: testhelper.RuleMatchers("x"), Condition: new(testhelper.RuleCondition(t, fits))})
 	require.NoError(t, err)

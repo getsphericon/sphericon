@@ -18,8 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/matchercheck"
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/conditioncheck"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/stateless/stepcheck"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds/automationversionbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
@@ -68,23 +67,11 @@ func validateWaitForEvent(st *automationstep.Step, w automationstep.WaitForEvent
 		var seen []eventmatcher.Matcher
 		for i, matcher := range a.Matchers {
 			matcher = matcher.Normalized()
-			if wrong := matcher.Selection().Check(systemevent.UseWait); wrong != nil {
-				return refuseAt(st, matcherField(i, validation.Nested(fieldname.Selection, matchercheck.Field(wrong.Field))), i18n.Msg(i18n.ReasonsAwaitedEvent, map[string]any{i18n.ArgWhy: validation.SelectionReason(wrong)}))
+			if refused := conditioncheck.Shape(matcher, systemevent.UseWait); refused != nil {
+				return refuseCondition(st, matcherAt(i), awaitedEvent, refused)
 			}
-			if matcher.Filter != nil {
-				if size := matcher.Filter.Size(); size > rules.MaxConditionNodes {
-					return refuseAt(st, matcherField(i, fieldname.Filter), i18n.Msg(i18n.ReasonsFilterTooBig, map[string]any{i18n.ArgCount: rules.MaxConditionNodes, "Got": size}))
-				}
-				if _, err := matchercheck.Compile(matcher, *matcher.Filter); err != nil {
-					at := matcherField(i, fieldname.Filter)
-					if fields, ok := errors.AsType[*validation.FieldsError](err); ok {
-						return refuseContent(st, fields.Under(at))
-					}
-					return refuseAt(st, at, i18n.Msg(i18n.ReasonsAwaitedEventFilter, map[string]any{i18n.ArgWhy: validation.TextOf(err)}))
-				}
-			}
-			if slices.ContainsFunc(seen, func(o eventmatcher.Matcher) bool { return matchercheck.Same(o, matcher) }) {
-				return refuseAt(st, matcherField(i, validation.Nested(fieldname.Selection, fieldname.Action)), i18n.Msg(i18n.ReasonsAwaitedTwice, map[string]any{"Action": matcher.Action}))
+			if slices.ContainsFunc(seen, func(o eventmatcher.Matcher) bool { return conditioncheck.Same(o, matcher) }) {
+				return refuseAt(st, validation.Nested(matcherAt(i), validation.Nested(fieldname.Selection, fieldname.Action)), i18n.Msg(i18n.ReasonsAwaitedTwice, map[string]any{"Action": matcher.Action}))
 			}
 			seen = append(seen, matcher)
 		}
@@ -95,40 +82,41 @@ func validateWaitForEvent(st *automationstep.Step, w automationstep.WaitForEvent
 	return nil
 }
 
-// matcherField is the field of a Wait for event the key of its i-th matcher is,
-// `awaits.matchers[1].action`.
-func matcherField(i int, key string) string {
-	return validation.Nested(validation.Nested(fieldname.Awaits, fieldpath.Index(fieldname.Matchers, i)), key)
+// matcherAt is the field of a Wait for event its i-th matcher is, `awaits.matchers[1]`.
+func matcherAt(i int) string {
+	return validation.Nested(fieldname.Awaits, fieldpath.Index(fieldname.Matchers, i))
 }
 
-// checkWaits checks what each Wait for event of the tree awaits against the Workspace: a matcher's
-// filter names only the Tags, Custom fields, Broadcasts and Automations it has (checkNamed), and
-// its Condition is checked as a Branch path's is, bounded as a Rule's (condition.Module
-// .CheckWaitForEvent). A refusal names the matcher's filter or the Condition; one of a Broadcast or Automation the Workspace
-// does not have is ErrUnknownSender (ADR 0153).
+// awaitedEvent and awaitedCondition name in words the part of a Wait for event a refusal is about.
+var (
+	awaitedEvent     = i18n.Msg(i18n.ReasonsAwaitedEvent, map[string]any{i18n.ArgWhy: i18n.Raw("")})
+	awaitedCondition = i18n.Msg(i18n.ReasonsCondition, map[string]any{i18n.ArgWhy: i18n.Raw("")})
+)
+
+// checkWaits checks what each Wait for event of the tree awaits against the Workspace: what its
+// matchers' filters name (conditioncheck.Module.Matcher), and its Condition
+// (conditioncheck.Module.WaitForEvent). A refusal is reported at the test that is wrong.
 func (m *DefinitionChecks) checkWaits(ctx context.Context, s *ent.Scoped, steps automationstep.Path) error {
 	for st, w := range automationstep.WaitsForEvents(steps) {
 		for i, matcher := range w.Matchers() {
-			refusal := func(why i18n.Text) error {
-				return refuseAt(st, matcherField(i, fieldname.Filter), i18n.Msg(i18n.ReasonsAwaitedEvent, map[string]any{i18n.ArgWhy: why}))
-			}
-			at := i18n.Msg(i18n.ReasonsStep, map[string]any{i18n.ArgStep: st.ID, "Kind": st.Kind(), i18n.ArgWhy: i18n.Msg(i18n.ReasonsAwaitedEvent, map[string]any{i18n.ArgWhy: i18n.Raw("")})})
-			if err := m.checkNamed(ctx, s, matcher, at, refusal); err != nil {
+			refused, err := m.saved.Matcher(ctx, s, matcher)
+			if err != nil {
 				return err
+			}
+			if refused != nil {
+				return refuseCondition(st, matcherAt(i), awaitedEvent, refused)
 			}
 		}
 		cond := w.Condition()
 		if cond == nil {
 			continue
 		}
-		check := func(ctx context.Context, s *ent.Scoped) error { return m.conditions.CheckWaitForEvent(ctx, s, *cond) }
-		refusal := func(why i18n.Text) error {
-			return refuseAt(st, validation.Nested(fieldname.Awaits, fieldname.Condition), why)
-		}
-		at := i18n.Msg(i18n.ReasonsCondition, map[string]any{i18n.ArgWhy: i18n.Raw("")})
-		c := conditionCheck{step: st, group: cond.Group, check: check, refusal: refusal, at: at, sizeAt: i18n.Raw("")}
-		if err := c.validate(ctx, s, m.senders); err != nil {
+		refused, err := m.saved.WaitForEvent(ctx, s, *cond)
+		if err != nil {
 			return err
+		}
+		if refused != nil {
+			return refuseCondition(st, validation.Nested(fieldname.Awaits, fieldname.Condition), awaitedCondition, refused)
 		}
 	}
 	return nil
@@ -188,7 +176,7 @@ func checkAwaitedEndings(def definition) error {
 		}
 		for i, matcher := range w.Matchers() {
 			if ends(matcher.Action, matcher.SelectedChannels()) {
-				return refusal(matcherField(i, validation.Nested(fieldname.Selection, fieldname.Action)), matcher.Action)
+				return refusal(validation.Nested(matcherAt(i), validation.Nested(fieldname.Selection, fieldname.Action)), matcher.Action)
 			}
 		}
 		awaited, onMessage := w.Message()

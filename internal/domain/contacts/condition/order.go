@@ -88,7 +88,7 @@ func decodeOrder(l entry) (node, error) {
 			return nil, i18n.Error(i18n.ConditionsOrderTimesRequired, nil)
 		}
 		if err := validation.Min(fieldname.Times, *t.Times, conditionbounds.EventTimesMin); err != nil {
-			return nil, boundError{err}
+			return nil, err
 		}
 		if err := checkWindow(t.WithinDays); err != nil {
 			return nil, err
@@ -103,7 +103,7 @@ func decodeOrder(l entry) (node, error) {
 	case conditiontree.MeasureLast:
 		when, err := decodeTest(t.When, orderTestKinds)
 		if err != nil {
-			return nil, &labeledError{label: i18n.Msg(i18n.ConditionsOrderLast, nil), err: err}
+			return nil, under(err, inOrderLast)
 		}
 		line, err := decodeLine(t.Line)
 		if err != nil {
@@ -132,20 +132,20 @@ func decodeOrderRevenue(t storedOrder) (node, error) {
 		return nil, i18n.Error(i18n.ConditionsRevenueAmountRequired, nil)
 	}
 	if err := validation.Pattern(fieldname.Amount, *t.Amount, conditionbounds.RevenueAmountPattern); err != nil {
-		return nil, boundError{err}
+		return nil, err
 	}
 	if t.Currency == nil {
 		return nil, i18n.Error(i18n.ConditionsRevenueCurrencyRequired, nil)
 	}
 	if err := validation.Pattern(fieldname.Currency, *t.Currency, workspacebounds.CurrencyCodePattern); err != nil {
-		return nil, boundError{err}
+		return nil, err
 	}
 	if !money.Known(*t.Currency) {
-		return nil, boundError{errRevenueCurrency}
+		return nil, errRevenueCurrency
 	}
 	amount, err := money.Parse(json.Number(*t.Amount), *t.Currency)
 	if err != nil {
-		return nil, boundError{errRevenueAmount.With(i18n.TextOf(err))}
+		return nil, errRevenueAmount.With(i18n.TextOf(err))
 	}
 	if err := checkWindow(t.WithinDays); err != nil {
 		return nil, err
@@ -165,10 +165,7 @@ func checkWindow(withinDays *int) error {
 	if withinDays == nil {
 		return nil
 	}
-	if err := validation.Min(fieldname.WithinDays, *withinDays, conditionbounds.WithinDaysMin); err != nil {
-		return boundError{err}
-	}
-	return nil
+	return validation.Min(fieldname.WithinDays, *withinDays, conditionbounds.WithinDaysMin)
 }
 
 // decodeLine compiles an order test's line filter to its path, nil when it has none.
@@ -178,7 +175,7 @@ func decodeLine(f *conditiontree.LineFilter) (*Path, error) {
 	}
 	path, err := CompileLineFilter(*f)
 	if err != nil {
-		return nil, &labeledError{label: i18n.Msg(i18n.ConditionsLine, nil), err: err}
+		return nil, under(err, inLine)
 	}
 	return &path, nil
 }

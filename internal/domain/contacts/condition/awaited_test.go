@@ -97,9 +97,10 @@ func TestATestOfTheAwaitedEventNamesItsWaitForEvent(t *testing.T) {
 	env := testhelper.Setup(t)
 	nameless := leaf{"kind": "property", "of": leaf{"kind": "awaited"}, "key": "total", "test": number("gt", 100)}
 
-	err := condition.New(time.Now).CheckBranch(t.Context(), env.DB.Scoped(fixtures.AcmeID), branchOf(nameless))
+	refused, err := condition.New(time.Now).CheckBranch(t.Context(), env.DB.Scoped(fixtures.AcmeID), branchOf(nameless))
 
-	require.ErrorContains(t, err, "names no wait for event")
+	require.NoError(t, err)
+	require.ErrorContains(t, refused, "names no wait for event")
 }
 
 // The Wait for event Steps a Condition's tests of the awaited Event name are listed at any depth and

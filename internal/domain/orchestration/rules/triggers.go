@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"slices"
-	"strconv"
 	"strings"
 
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -15,7 +14,6 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/event"
-	"github.com/getsphericon/sphericon/ent/onsiteform"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/reactions"
@@ -100,8 +98,15 @@ func (m *Module) cleanTriggers(ctx context.Context, s *ent.Scoped, in []eventmat
 		if len(t.Channels) != len(slices.Compact(slices.Clone(t.Channels))) {
 			return nil, ErrInvalid.Reason(at+".selection.channels", i18n.Msg(i18n.ReasonsChannelOnce, nil), nil)
 		}
-		if err := m.checkTriggerFilter(ctx, s, t, at+".filter"); err != nil {
-			return nil, err
+		refused := condition.CheckFilter(t)
+		if refused == nil {
+			var err error
+			if refused, err = m.checks.Matcher(ctx, s, t); err != nil {
+				return nil, err
+			}
+		}
+		if refused != nil {
+			return nil, refused.In(words, at)
 		}
 		// The storage key and the API both identify one Trigger per action.
 		t.Kind = ""
@@ -117,62 +122,6 @@ func (m *Module) cleanTriggers(ctx context.Context, s *ent.Scoped, in []eventmat
 		return nil, err
 	}
 	return out, nil
-}
-
-func (m *Module) checkTriggerFilter(ctx context.Context, s *ent.Scoped, t eventmatcher.Matcher, at string) error {
-	if t.Filter == nil {
-		return nil
-	}
-	if t.Filter.Size() > MaxConditionNodes {
-		return ErrInvalid.Reason(at, i18n.Msg(i18n.ReasonsFilterMax, map[string]any{i18n.ArgCount: MaxConditionNodes}), nil)
-	}
-	_, err := condition.CompileSelectedEventFilter(t.Action, t.Channels, *t.Filter)
-	if fields, ok := errors.AsType[*validation.FieldsError](err); ok {
-		return errors.Join(fields.Under(at), ErrInvalid)
-	}
-	if err != nil {
-		return ErrInvalid.Reason(at, validation.TextOf(err), nil)
-	}
-	unknown, err := m.senders.Unknown(ctx, s, condition.FilterSenders(*t.Filter))
-	if err != nil {
-		return err
-	}
-	if unknown != nil {
-		return ErrInvalid.Reason(at, unknown.Missing(), nil)
-	}
-	named := condition.NamedDefinitions(t.Action, *t.Filter)
-	for _, tag := range named.Tags {
-		ok, err := m.tagCatalogue.Stored(ctx, s, tag)
-		if err != nil {
-			return err
-		}
-		if !ok {
-			return ErrInvalid.Reason(at, i18n.Msg(i18n.ReasonsNoTag, map[string]any{i18n.ArgName: tag}), nil)
-		}
-	}
-	for _, key := range named.CustomFields {
-		ok, err := m.tags.HasCustomField(ctx, s, key)
-		if err != nil {
-			return err
-		}
-		if !ok {
-			return ErrInvalid.Reason(at, i18n.Msg(i18n.ReasonsNoRuleCustomField, map[string]any{i18n.ArgName: key}), nil)
-		}
-	}
-	for _, form := range named.Forms {
-		id, err := strconv.ParseInt(form, 10, 64)
-		if err != nil || id <= 0 || strconv.FormatInt(id, 10) != form {
-			return ErrInvalid.Reason(at, i18n.Msg(i18n.ReasonsFormId, nil), nil)
-		}
-		ok, err := s.OnsiteForm().Query().Where(onsiteform.ID(id)).Exist(ctx)
-		if err != nil {
-			return err
-		}
-		if !ok {
-			return ErrInvalid.Reason(at, i18n.Msg(i18n.ReasonsNoForm, map[string]any{i18n.ArgName: form}), nil)
-		}
-	}
-	return nil
 }
 
 // Fires tells whether the published event p fires the Workspace's Rules: an Event orchestration

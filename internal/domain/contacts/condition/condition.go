@@ -51,15 +51,12 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/tags"
 	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
-	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/closedset"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/customfieldtype"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
-	"github.com/getsphericon/sphericon/internal/vocabulary/fieldpath"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 	"github.com/getsphericon/sphericon/internal/vocabulary/tagname"
 	"github.com/getsphericon/sphericon/internal/vocabulary/timezone"
@@ -124,14 +121,6 @@ func emailPart(test func(string, string) func(*sql.Selector)) func(string) predi
 		return predicate.Contact(test(contact.FieldEmail, term))
 	}
 }
-
-// boundError is a leaf's refusal of a bound of the contract (package bounds), whose text is the
-// refusal's message: a Segment or a Rule reports the compiler's text as the detail of its own
-// refusal, which a person reads.
-type boundError struct{ refusal error }
-
-func (e boundError) Error() string { return validation.MessageIn(i18n.English, e.refusal) }
-func (e boundError) Unwrap() error { return e.refusal }
 
 // Module compiles Conditions to Contact predicates. now is the Instance clock a relative date (in
 // the last N days) counts back from.
@@ -327,7 +316,7 @@ func (c *compiler) group(ctx context.Context, g group) (predicate.Contact, error
 	for i, n := range g.entries {
 		p, err := n.compile(ctx, c)
 		if err != nil {
-			return nil, under(err, fieldpath.Index(fieldname.Entries, i), i18n.Msg(i18n.ConditionsEntry, map[string]any{i18n.ArgNumber: i}))
+			return nil, under(err, atEntry(i))
 		}
 		preds = append(preds, p)
 	}
@@ -587,22 +576,9 @@ func atLeast(rows *sql.Selector, n int) *sql.Predicate {
 // of the count is not tracked now (ADR 0123): its Engagement tracking consent, else the
 // Workspace's default; a Contact with no Destination there keeps the count.
 func (l eventCountLeaf) compile(ctx context.Context, c *compiler) (predicate.Contact, error) {
-	named := filterNames(l)
-	for _, name := range named.Tags {
-		exists, err := c.storedTag(ctx, name)
-		if err != nil {
-			return nil, err
-		}
-		if !exists {
-			return nil, eventFieldError(fieldname.Filter, i18n.Msg(i18n.ConditionsUnknownTag, map[string]any{i18n.ArgName: name}))
-		}
-	}
-	for _, key := range named.CustomFields {
-		if _, err := c.customFieldType(ctx, key); err != nil {
-			if errors.Is(err, errStorage) {
-				return nil, err
-			}
-			return nil, eventFieldError(fieldname.Filter, validation.TextOf(err))
+	if l.path != nil {
+		if err := c.checkNames(ctx, l.action, l.path.tree); err != nil {
+			return nil, under(err, inFilter)
 		}
 	}
 	test := EventSetTest{
@@ -702,7 +678,7 @@ func eventPath(t EventSetTest) (*Path, error) {
 	}
 	path, err := CompileSelectedEventFilter(t.Action, t.Channels, *t.Filter)
 	if err != nil {
-		return nil, &labeledError{label: i18n.Msg(i18n.ConditionsFilter, nil), err: err}
+		return nil, under(err, inFilter)
 	}
 	return &path, nil
 }
@@ -930,32 +906,6 @@ func (c *compiler) customWindow(ctx context.Context, key string, t withinLastTes
 	})
 }
 
-// ErrInvalid marks a Condition that does not compile (one that does not decode, or names what the
-// Workspace has not, by a test its type does not take): its caller refuses it or fails what reads
-// it, and a retry changes nothing. Any other error of the module is a failure to read, which a retry
-// may fix. Its message is the refusal's, safe to show to the Condition's author.
-var ErrInvalid = errors.New("condition: invalid")
-
-// errStorage marks, inside the module, a failure to read what compiling needs, which invalid leaves
-// unmarked.
-var errStorage = errors.New("condition: storage")
-
-// invalid marks err with ErrInvalid, its message kept, unless it is a failure to read (errStorage).
-func invalid(err error) error {
-	if err == nil || errors.Is(err, errStorage) {
-		return err
-	}
-	return invalidError{err: err}
-}
-
-// invalidError is an error of a Condition that does not compile: it is ErrInvalid and reads as the
-// error it wraps.
-type invalidError struct{ err error }
-
-func (e invalidError) Error() string      { return e.err.Error() }
-func (e invalidError) Unwrap() error      { return e.err }
-func (invalidError) Is(target error) bool { return target == ErrInvalid }
-
 // customFieldType checks key against the Workspace's Custom field catalogue and returns its type.
 func (c *compiler) customFieldType(ctx context.Context, key string) (customfieldtype.Type, error) {
 	cat := c.catalog()
@@ -1135,6 +1085,7 @@ func (g group) canBeUnknown() bool {
 			}
 		case stepMessageLeaf:
 			return true
+		case group, attributeLeaf, birthdayLeaf, tagLeaf, customFieldLeaf, propertyLeaf, channelStateLeaf, engagementTrackingLeaf, orderCountLeaf, orderRevenueLeaf, orderLastLeaf:
 		}
 	}
 	return false

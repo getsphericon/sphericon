@@ -272,8 +272,8 @@ var (
 	ErrorsAutomationOfArchivedTopic                       = ID{key: "errors.automation_of_archived_topic"}
 	ErrorsAutomationPublicNameLive                        = ID{key: "errors.automation_public_name_live"}
 	ErrorsAutomationPublicNameRequired                    = ID{key: "errors.automation_public_name_required"}
+	ErrorsAutomationReferenceUnknown                      = ID{key: "errors.automation_reference_unknown"}
 	ErrorsAutomationRevisionChanged                       = ID{key: "errors.automation_revision_changed"}
-	ErrorsAutomationSenderUnknown                         = ID{key: "errors.automation_sender_unknown"}
 	ErrorsAutomationStepInvalid                           = ID{key: "errors.automation_step_invalid"}
 	ErrorsAutomationTopicArchived                         = ID{key: "errors.automation_topic_archived"}
 	ErrorsAutomationTopicFixed                            = ID{key: "errors.automation_topic_fixed"}
@@ -684,8 +684,8 @@ var (
 	ErrorsResultNameTaken                                 = ID{key: "errors.result_name_taken"}
 	ErrorsResultNotFound                                  = ID{key: "errors.result_not_found"}
 	ErrorsResultOrderChanged                              = ID{key: "errors.result_order_changed"}
+	ErrorsResultReferenceUnknown                          = ID{key: "errors.result_reference_unknown"}
 	ErrorsResultRevisionChanged                           = ID{key: "errors.result_revision_changed"}
-	ErrorsResultSenderUnknown                             = ID{key: "errors.result_sender_unknown"}
 	ErrorsRuleActionAutomationRequired                    = ID{key: "errors.rule_action_automation_required"}
 	ErrorsRuleActionTagRequired                           = ID{key: "errors.rule_action_tag_required"}
 	ErrorsRuleCallUnreadable                              = ID{key: "errors.rule_call_unreadable"}
@@ -694,8 +694,8 @@ var (
 	ErrorsRuleNotFound                                    = ID{key: "errors.rule_not_found"}
 	ErrorsRuleNothingToPublish                            = ID{key: "errors.rule_nothing_to_publish"}
 	ErrorsRuleNothingToRevert                             = ID{key: "errors.rule_nothing_to_revert"}
+	ErrorsRuleReferenceUnknown                            = ID{key: "errors.rule_reference_unknown"}
 	ErrorsRuleRevisionChanged                             = ID{key: "errors.rule_revision_changed"}
-	ErrorsRuleSenderUnknown                               = ID{key: "errors.rule_sender_unknown"}
 	ErrorsSecondFactorAlreadyActive                       = ID{key: "errors.second_factor_already_active"}
 	ErrorsSecondFactorCodeInvalid                         = ID{key: "errors.second_factor_code_invalid"}
 	ErrorsSecondFactorEnrollmentChanged                   = ID{key: "errors.second_factor_enrollment_changed"}
@@ -711,8 +711,8 @@ var (
 	ErrorsSegmentErasureActive                            = ID{key: "errors.segment_erasure_active"}
 	ErrorsSegmentInvalid                                  = ID{key: "errors.segment_invalid"}
 	ErrorsSegmentNotFound                                 = ID{key: "errors.segment_not_found"}
+	ErrorsSegmentReferenceUnknown                         = ID{key: "errors.segment_reference_unknown"}
 	ErrorsSegmentRevisionChanged                          = ID{key: "errors.segment_revision_changed"}
-	ErrorsSegmentSenderUnknown                            = ID{key: "errors.segment_sender_unknown"}
 	ErrorsSegmentVersionNotFound                          = ID{key: "errors.segment_version_not_found"}
 	ErrorsSendCapsAbsent                                  = ID{key: "errors.send_caps_absent"}
 	ErrorsSendRouteHeld                                   = ID{key: "errors.send_route_held"}
@@ -933,7 +933,6 @@ var (
 	ReasonsAwaitedCopyMessageWait                         = ID{key: "reasons.awaited_copy_message_wait"}
 	ReasonsAwaitedCopyNoWait                              = ID{key: "reasons.awaited_copy_no_wait"}
 	ReasonsAwaitedEvent                                   = ID{key: "reasons.awaited_event"}
-	ReasonsAwaitedEventFilter                             = ID{key: "reasons.awaited_event_filter"}
 	ReasonsAwaitedTestMessageWait                         = ID{key: "reasons.awaited_test_message_wait"}
 	ReasonsAwaitedTestNoWait                              = ID{key: "reasons.awaited_test_no_wait"}
 	ReasonsAwaitedTwice                                   = ID{key: "reasons.awaited_twice"}
@@ -941,7 +940,6 @@ var (
 	ReasonsBeforeBranch                                   = ID{key: "reasons.before_branch"}
 	ReasonsBeforeIt                                       = ID{key: "reasons.before_it"}
 	ReasonsBirthdayOnlyYearly                             = ID{key: "reasons.birthday_only_yearly"}
-	ReasonsBranchConditionTooBig                          = ID{key: "reasons.branch_condition_too_big"}
 	ReasonsBranchNeedsUnknown                             = ID{key: "reasons.branch_needs_unknown"}
 	ReasonsBranchPathCount                                = ID{key: "reasons.branch_path_count"}
 	ReasonsBranchTakesNoUnknown                           = ID{key: "reasons.branch_takes_no_unknown"}
@@ -957,11 +955,6 @@ var (
 	ReasonsEnrollStepDateTarget                           = ID{key: "reasons.enroll_step_date_target"}
 	ReasonsEnrollStepNeedsAutomation                      = ID{key: "reasons.enroll_step_needs_automation"}
 	ReasonsEnrolledIntoBy                                 = ID{key: "reasons.enrolled_into_by"}
-	ReasonsFilter                                         = ID{key: "reasons.filter"}
-	ReasonsFilterMax                                      = ID{key: "reasons.filter_max"}
-	ReasonsFilterNamesCustomField                         = ID{key: "reasons.filter_names_custom_field"}
-	ReasonsFilterNamesForm                                = ID{key: "reasons.filter_names_form"}
-	ReasonsFilterNamesTag                                 = ID{key: "reasons.filter_names_tag"}
 	ReasonsFilterTooBig                                   = ID{key: "reasons.filter_too_big"}
 	ReasonsFormId                                         = ID{key: "reasons.form_id"}
 	ReasonsHoldContentRefused                             = ID{key: "reasons.hold_content_refused"}
@@ -1007,12 +1000,10 @@ var (
 	ReasonsMessageWaitNeedsUnknown                        = ID{key: "reasons.message_wait_needs_unknown"}
 	ReasonsNameTakenByStep                                = ID{key: "reasons.name_taken_by_step"}
 	ReasonsNameTakenInVersion                             = ID{key: "reasons.name_taken_in_version"}
+	ReasonsNoAutomation                                   = ID{key: "reasons.no_automation"}
+	ReasonsNoBroadcast                                    = ID{key: "reasons.no_broadcast"}
 	ReasonsNoCustomField                                  = ID{key: "reasons.no_custom_field"}
 	ReasonsNoForm                                         = ID{key: "reasons.no_form"}
-	ReasonsNoRuleCustomField                              = ID{key: "reasons.no_rule_custom_field"}
-	ReasonsNoSenderAutomation                             = ID{key: "reasons.no_sender_automation"}
-	ReasonsNoSenderBroadcast                              = ID{key: "reasons.no_sender_broadcast"}
-	ReasonsNoTag                                          = ID{key: "reasons.no_tag"}
 	ReasonsNotDateField                                   = ID{key: "reasons.not_date_field"}
 	ReasonsNotEntryPolicy                                 = ID{key: "reasons.not_entry_policy"}
 	ReasonsOnlyEmailOpened                                = ID{key: "reasons.only_email_opened"}

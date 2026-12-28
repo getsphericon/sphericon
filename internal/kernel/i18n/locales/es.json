@@ -436,9 +436,9 @@
   "errors.notify_not_a_member": "la membresía {{.ID}} no es un miembro de este espacio de trabajo",
   "errors.notify_text_unparsable": "no se puede interpretar el texto: {{.Reason}}",
   "errors.notify_no_system_sender": "esta instancia no tiene correo saliente, así que no se puede publicar un aviso a miembros",
-  "errors.rule_sender_unknown": "el espacio de trabajo no tiene esa campaña o automatización",
-  "errors.segment_sender_unknown": "el espacio de trabajo no tiene esa campaña o automatización",
-  "errors.automation_sender_unknown": "el espacio de trabajo no tiene esa campaña o automatización",
+  "errors.rule_reference_unknown": "el espacio de trabajo no tiene esa campaña, automatización o formulario del sitio",
+  "errors.segment_reference_unknown": "el espacio de trabajo no tiene esa campaña, automatización o formulario del sitio",
+  "errors.automation_reference_unknown": "el espacio de trabajo no tiene esa campaña, automatización o formulario del sitio",
   "errors.rule_call_unreadable": "no se puede abrir la llamada guardada",
   "errors.rule_no_runner": "nada ejecuta este tipo de acción",
   "errors.event_action_required": "un evento necesita una acción",
@@ -806,9 +806,7 @@
   "reasons.action": "acción {{.Number}}: {{.Why}}",
   "reasons.path": "ruta {{.Number}}: {{.Why}}",
   "reasons.awaited_event": "un evento esperado: {{.Why}}",
-  "reasons.awaited_event_filter": "el filtro de un evento esperado: {{.Why}}",
   "reasons.condition": "la condición: {{.Why}}",
-  "reasons.filter": "el filtro: {{.Why}}",
   "reasons.version_max_steps": {
     "one": "una versión tiene como máximo {{.Count}} paso entre todas sus rutas",
     "many": "una versión tiene como máximo {{.Count}} de pasos entre todas sus rutas",
@@ -870,11 +868,6 @@
     "many": "un filtro tiene como máximo {{.Count}} de grupos y comprobaciones, y este tiene {{.Got}}",
     "other": "un filtro tiene como máximo {{.Count}} grupos y comprobaciones, y este tiene {{.Got}}"
   },
-  "reasons.filter_max": {
-    "one": "un filtro tiene como máximo {{.Count}} grupo o comprobación",
-    "many": "un filtro tiene como máximo {{.Count}} de grupos y comprobaciones",
-    "other": "un filtro tiene como máximo {{.Count}} grupos y comprobaciones"
-  },
   "reasons.condition_too_big": {
     "one": "una condición tiene como máximo {{.Count}} grupo o comprobación, y esta tiene {{.Got}}",
     "many": "una condición tiene como máximo {{.Count}} de grupos y comprobaciones, y esta tiene {{.Got}}",
@@ -907,15 +900,10 @@
   "reasons.rule_date_target": "la automatización «{{.Name}}» empieza en una fecha, y una regla no puede inscribir en ella",
   "reasons.rule_enroll_itself": "una automatización no puede inscribir en sí misma",
   "reasons.sends_from": "{{.Integration}} envía desde {{.Address}}",
-  "reasons.filter_names_tag": "el filtro indica la etiqueta «{{.Name}}», que el espacio de trabajo no tiene",
-  "reasons.filter_names_custom_field": "el filtro indica el campo personalizado «{{.Name}}», que el espacio de trabajo no tiene",
-  "reasons.filter_names_form": "el filtro indica el formulario del sitio «{{.Name}}», que el espacio de trabajo no tiene",
   "reasons.form_id": "formId debe ser el id de un formulario del sitio de este espacio de trabajo",
-  "reasons.no_tag": "el espacio de trabajo no tiene la etiqueta «{{.Name}}»",
-  "reasons.no_rule_custom_field": "el espacio de trabajo no tiene el campo personalizado «{{.Name}}»",
-  "reasons.no_form": "el espacio de trabajo no tiene el formulario del sitio «{{.Name}}»",
-  "reasons.no_sender_broadcast": "{{.At}}el espacio de trabajo no tiene la campaña {{.ID}}",
-  "reasons.no_sender_automation": "{{.At}}el espacio de trabajo no tiene la automatización {{.ID}}",
+  "reasons.no_form": "el espacio de trabajo no tiene el formulario del sitio {{.ID}}",
+  "reasons.no_broadcast": "el espacio de trabajo no tiene la campaña {{.ID}}",
+  "reasons.no_automation": "el espacio de trabajo no tiene la automatización {{.ID}}",
   "reasons.rule_needs_action": "una regla necesita al menos una acción para publicarse",
   "reasons.max_actions": {
     "one": "una regla ejecuta como máximo {{.Count}} acción, y esta tiene {{.Got}}",
@@ -995,11 +983,6 @@
   "reasons.http_header_needs_value": "{{.What}} necesita un valor para la cabecera «{{.Name}}»",
   "reasons.http_secret_again": "{{.What}} necesita de nuevo su secreto de firma: la URL tiene otro esquema, host o puerto",
   "reasons.http_secret_format": "{{.What}} necesita como secreto una clave base64 no vacía, con el prefijo opcional whsec_",
-  "reasons.branch_condition_too_big": {
-    "one": "una condición tiene como máximo {{.Count}} grupo o comprobación, y esta tiene {{.Got}}",
-    "many": "una condición tiene como máximo {{.Count}} de grupos y comprobaciones, y esta tiene {{.Got}}",
-    "other": "una condición tiene como máximo {{.Count}} grupos y comprobaciones, y esta tiene {{.Got}}"
-  },
   "lint.invalid_content": "no se puede generar el mensaje",
   "lint.missing_alt": "esta imagen no tiene el atributo alt",
   "lint.low_contrast": "el texto y su fondo no alcanzan el contraste WCAG AA",
@@ -1033,9 +1016,9 @@
   "conditions.field_takes_no_test_operator": "el campo personalizado «{{.Name}}» de tipo {{.Type}} no admite la comprobación {{.Test}} «{{.Operator}}»",
   "conditions.property_key_required": "se requiere la clave de la propiedad",
   "conditions.sent_by_no_id": "«{{.ID}}» no es un identificador de remitente",
-  "conditions.not_sent_by_broadcast": "{{.At}}{{.Action}} no es un evento de un mensaje, así que ninguna campaña lo envió",
-  "conditions.not_sent_by_automation": "{{.At}}{{.Action}} no es un evento de un mensaje, así que ninguna automatización lo envió",
-  "conditions.no_line_key": "{{.At}}«{{.Name}}» no es una clave de una línea",
+  "conditions.not_sent_by_broadcast": "{{.Action}} no es un evento de un mensaje, así que ninguna campaña lo envió",
+  "conditions.not_sent_by_automation": "{{.Action}} no es un evento de un mensaje, así que ninguna automatización lo envió",
+  "conditions.no_line_key": "«{{.Name}}» no es una clave de una línea",
   "conditions.property_unavailable": "la propiedad «{{.Name}}» no está disponible en los canales elegidos",
   "conditions.property_wrong_test": "la propiedad «{{.Name}}» no admite esta comprobación",
   "conditions.tag_name_required": "se requiere el nombre de la etiqueta",
@@ -1128,7 +1111,7 @@
   "errors.result_name_taken": "ya existe un resultado llamado «{{.Name}}»",
   "errors.result_list_full": "la lista admite {{.Max}} resultados como máximo; elimine uno primero",
   "errors.result_matcher_invalid": "evento de resultado no válido",
-  "errors.result_sender_unknown": "el espacio de trabajo no tiene esa campaña ni automatización",
+  "errors.result_reference_unknown": "el espacio de trabajo no tiene esa campaña, automatización o formulario del sitio",
   "errors.result_order_changed": "la lista de resultados cambió desde que se leyó",
   "errors.permission.results_manage": "su rol en este espacio de trabajo no permite cambiar la lista de resultados"
 }
