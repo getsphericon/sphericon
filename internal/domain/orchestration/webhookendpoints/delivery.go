@@ -39,20 +39,20 @@ type DeliverInput struct {
 // (RecordDelivery, which may disable it and tell its owners) and decides what the job does next by
 // the Subscription policy. A disabled endpoint receives nothing. A receiver that never lets up
 // cancels the delivery; the last attempt's failure is left to end the job as exhausted.
-func (m *Module) Deliver(ctx context.Context, s *ent.Scoped, id int64, in DeliverInput) (jobrun.Outcome, error) {
+func (m *Module) Deliver(ctx context.Context, s *ent.Scoped, id int64, in DeliverInput) jobrun.Outcome {
 	sent, ok, err := m.sendKept(ctx, s, id, in.DeliveryID)
 	if err != nil || !ok {
-		return jobrun.Outcome{}, err
+		return jobrun.Outcome{Err: err}
 	}
 	if err := m.recordDelivery(ctx, s, sent.endpoint, sent.err, func(ts *ent.Scoped) error {
 		return m.saveAttempt(ctx, ts, saved{endpoint: id, deliveryID: sent.delivery.DeliveryID, eventType: sent.delivery.EventType, origin: webhookattemptorigin.Schedule, result: sent.result})
 	}); err != nil {
-		return jobrun.Outcome{}, err
+		return jobrun.Outcome{Err: err}
 	}
 	if sent.err == nil {
-		return jobrun.Outcome{}, nil
+		return jobrun.Outcome{}
 	}
-	return httpcall.Subscription.Decide(sent.err, in.Attempt, m.now()).JobOutcome(sent.err), nil
+	return httpcall.Subscription.Decide(sent.err, in.Attempt, m.now()).JobOutcome(sent.err)
 }
 
 // sentDelivery is a kept delivery after its send: the endpoint as loaded before it, the delivery,

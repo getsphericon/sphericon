@@ -25,6 +25,11 @@ nothing about an erased Contact is sent (ADR 0021): it asks the Contacts, throug
 wiring fills, when it issues a Notice about one and again before it sends it. Do not mail a person anywhere else: publish the event and add its
 Notice to Notice delivery.
 
+The webhooks consumer's job hands an event to the Webhook endpoints in the scope of the envelope's
+Workspace. They hold that nothing about an erased Contact leaves (ADR 0021): once an endpoint is
+found that receives the event, they read the Contact it names, and keep no delivery for one that is
+gone. A queued delivery answers a `jobrun.Outcome` the worker only maps.
+
 ## Transactional reactions
 
 **Transactional reactions (ADR 0114)**: a publish first consumes a stable external fact's

@@ -2029,7 +2029,7 @@ _Avoid_: Webhook (unqualified), callback
 
 **Webhook delivery**:
 One event sent to one **Webhook endpoint**, with the body it carries, whatever the number of tries. It is
-kept for a limited time, and goes with the Contact at an Erasure.
+kept for a limited time, and goes with the Contact at an Erasure. None is kept about an erased Contact.
 _Avoid_: Webhook message, notification
 
 **Webhook attempt**:

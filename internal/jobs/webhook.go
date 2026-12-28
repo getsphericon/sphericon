@@ -64,13 +64,9 @@ func (w *DeliverWebhookWorker) Work(ctx context.Context, job *river.Job[DeliverW
 	if err != nil || s == nil {
 		return err
 	}
-	x, err := w.mod.Deliver(ctx, s, job.Args.EndpointID, webhookendpoints.DeliverInput{
+	return riverResult(w.mod.Deliver(ctx, s, job.Args.EndpointID, webhookendpoints.DeliverInput{
 		DeliveryID: job.Args.DeliveryID, Attempt: attemptOf(job.JobRow),
-	})
-	if err != nil {
-		return err
-	}
-	return riverResult(x)
+	}))
 }
 
 // RedeliverWebhookWorker sends a kept Webhook delivery again (ADR 0345): one attempt, which its job

@@ -142,10 +142,8 @@ func (WebhookEventArgs) Kind() string { return "event_webhook" }
 // WebhookEventWorker serializes an event into its public webhook body (events.WebhookDeliveryOf)
 // and hands it to the dispatcher, which queues one delivery job per enabled endpoint whose filter
 // matches. It is a raw-client entry (ADR 0017): the envelope carries only a Workspace id, so the
-// scope handed to the dispatcher is built here. An event that names a Contact by id is delivered
-// only while the Contact exists: one erased since the event was published gets no delivery queued
-// (ADR 0021). An event that names only a Destination, and contact.erased, have no Contact to load
-// and are delivered as published.
+// scope handed to the dispatcher is built here. That nothing about an erased Contact leaves is the
+// Webhook endpoints' rule, held where a delivery is kept (webhookendpoints.Subscriptions.Keep).
 type WebhookEventWorker struct {
 	river.WorkerDefaults[WebhookEventArgs]
 
@@ -166,14 +164,7 @@ func (w *WebhookEventWorker) Work(ctx context.Context, job *river.Job[WebhookEve
 	if err != nil || !allowed {
 		return err
 	}
-	if d.ContactID == 0 {
-		return w.dispatcher.Dispatch(ctx, w.ent.Scoped(env.WorkspaceID), d)
-	}
-	s, err := contactScope(ctx, w.ent, d.ContactID, env.WorkspaceID)
-	if err != nil || s == nil {
-		return err // erased after the event was published: nothing about it leaves
-	}
-	return w.dispatcher.Dispatch(ctx, s, d)
+	return w.dispatcher.Dispatch(ctx, w.ent.Scoped(env.WorkspaceID), d)
 }
 
 // evaluateTrigger is the automations consumer's job: the evaluation of the Event against the
