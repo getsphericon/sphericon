@@ -89,9 +89,11 @@ func (m *Module) SettleSilence(ctx context.Context, s *ent.Scoped, id int64) err
 		if err != nil || !sends {
 			return err
 		}
-		err = silenceMachine(before, func(ctx context.Context, _, _ silenceState) (bool, error) {
-			n, err := stateOf(ts, id).Where(connectionproviderstate.SilenceReportedAtIsNil()).SetSilenceReportedAt(now).Save(ctx)
-			return n == 1, err
+		err = silenceMachine(before, lifecycle.Storage[silenceState]{
+			Write: func(ctx context.Context, _, _ silenceState) (bool, error) {
+				n, err := stateOf(ts, id).Where(connectionproviderstate.SilenceReportedAtIsNil()).SetSilenceReportedAt(now).Save(ctx)
+				return n == 1, err
+			},
 		}).FireCtx(ctx, triggerReport)
 		if err != nil {
 			return err
@@ -113,9 +115,11 @@ func (m *Module) MarkSilenceTold(ctx context.Context, s *ent.Scoped, id int64, s
 		before.SilenceStartedAt.Sub(since).Abs() >= time.Microsecond {
 		return false, err
 	}
-	err = silenceMachine(before, func(ctx context.Context, _, _ silenceState) (bool, error) {
-		n, err := stateOf(s, id).Where(connectionproviderstate.SilenceReportedAtNotNil()).SetSilenceToldAt(m.now()).Save(ctx)
-		return n == 1, err
+	err = silenceMachine(before, lifecycle.Storage[silenceState]{
+		Write: func(ctx context.Context, _, _ silenceState) (bool, error) {
+			n, err := stateOf(s, id).Where(connectionproviderstate.SilenceReportedAtNotNil()).SetSilenceToldAt(m.now()).Save(ctx)
+			return n == 1, err
+		},
 	}).FireCtx(ctx, triggerTell)
 	if errors.Is(err, lifecycle.ErrInvalidTransition) {
 		return false, nil
@@ -140,44 +144,49 @@ func (m *Module) lapse(ctx context.Context, s *ent.Scoped, id int64) error {
 
 // endSilence forgets the silence of before, the state as the transaction s locked it.
 func endSilence(ctx context.Context, s *ent.Scoped, before *ent.ConnectionProviderState) error {
-	return silenceMachine(before, func(ctx context.Context, _, _ silenceState) (bool, error) {
-		n, err := stateOf(s, before.ConnectionID).Where(connectionproviderstate.SilenceStartedAtNotNil()).
-			ClearSilenceStartedAt().ClearSilenceHeardAt().ClearSilenceWaitingUntil().ClearSilenceReportedAt().ClearSilenceToldAt().
-			Save(ctx)
-		return n == 1, err
+	return silenceMachine(before, lifecycle.Storage[silenceState]{
+		Write: func(ctx context.Context, _, _ silenceState) (bool, error) {
+			n, err := stateOf(s, before.ConnectionID).Where(connectionproviderstate.SilenceStartedAtNotNil()).
+				ClearSilenceStartedAt().ClearSilenceHeardAt().ClearSilenceWaitingUntil().ClearSilenceReportedAt().ClearSilenceToldAt().
+				Save(ctx)
+			return n == 1, err
+		},
 	}).FireCtx(ctx, triggerEnd)
 }
 
 // startSilence starts the silence of move, unless another replica has: then there is nothing to add.
 func startSilence(ctx context.Context, s *ent.Scoped, id int64, move silence.Move) error {
 	// Read as none: the write is the judge of that, being conditional.
-	err := silenceMachine(&ent.ConnectionProviderState{}, func(ctx context.Context, _, _ silenceState) (bool, error) {
-		update := stateOf(s, id).Where(connectionproviderstate.SilenceStartedAtIsNil()).
-			SetSilenceStartedAt(move.HeardAt).SetSilenceHeardAt(move.HeardAt)
-		if !move.WaitingUntil.IsZero() {
-			update.SetSilenceWaitingUntil(move.WaitingUntil)
-		}
-		n, err := update.Save(ctx)
-		return n == 1, err
+	err := silenceMachine(&ent.ConnectionProviderState{}, lifecycle.Storage[silenceState]{
+		Write: func(ctx context.Context, _, _ silenceState) (bool, error) {
+			update := stateOf(s, id).Where(connectionproviderstate.SilenceStartedAtIsNil()).
+				SetSilenceStartedAt(move.HeardAt).SetSilenceHeardAt(move.HeardAt)
+			if !move.WaitingUntil.IsZero() {
+				update.SetSilenceWaitingUntil(move.WaitingUntil)
+			}
+			n, err := update.Save(ctx)
+			return n == 1, err
+		},
 	}).FireCtx(ctx, triggerStart)
 	return lost(err)
 }
 
 // leaveOut moves the start of the silence of read on by the time the executor could not be reached,
-// unless it was heard of or reported since.
+// unless it was heard of or reported since, and stores what was heard either way.
 func leaveOut(ctx context.Context, s *ent.Scoped, read *ent.ConnectionProviderState, move silence.Move) error {
 	id := read.ConnectionID
-	m := silenceMachine(read, nil)
-	m.Configure(silenceRunning).InternalTransition(triggerLeaveOut, func(ctx context.Context, _ ...any) error {
-		_, err := stateOf(s, id).Where(
-			connectionproviderstate.SilenceHeardAt(*read.SilenceHeardAt), connectionproviderstate.SilenceReportedAtIsNil(),
-		).SetSilenceStartedAt(move.StartedAt).Save(ctx)
-		if err != nil {
-			return err
-		}
-		return writeHeard(ctx, s, id, move)
-	})
-	return lost(m.FireCtx(ctx, triggerLeaveOut))
+	err := silenceMachine(read, lifecycle.Storage[silenceState]{
+		Write: func(ctx context.Context, _, _ silenceState) (bool, error) {
+			n, err := stateOf(s, id).Where(
+				connectionproviderstate.SilenceHeardAt(*read.SilenceHeardAt), connectionproviderstate.SilenceReportedAtIsNil(),
+			).SetSilenceStartedAt(move.StartedAt).Save(ctx)
+			return n == 1, err
+		},
+	}).FireCtx(ctx, triggerLeaveOut)
+	if err := lost(err); err != nil {
+		return err
+	}
+	return writeHeard(ctx, s, id, move)
 }
 
 // writeHeard stores when the running silence was heard of and until when something waits for it.
@@ -248,8 +257,10 @@ const (
 	triggerEnd silenceTrigger = "end"
 )
 
-// silenceMachine is the table of the silence, standing in before and writing through write.
-func silenceMachine(before *ent.ConnectionProviderState, write lifecycle.Write[silenceState]) *stateless.StateMachine {
+// silenceMachine is the table of the silence, standing in before and writing through the Write of
+// storage. Time left out of a running silence moves its start and not its state: rewrite is that
+// move's write.
+func silenceMachine(before *ent.ConnectionProviderState, storage lifecycle.Storage[silenceState]) *stateless.StateMachine {
 	state := silenceNone
 	switch {
 	case before.SilenceToldAt != nil:
@@ -259,11 +270,12 @@ func silenceMachine(before *ent.ConnectionProviderState, write lifecycle.Write[s
 	case before.SilenceStartedAt != nil:
 		state = silenceRunning
 	}
-	m, _ := lifecycle.Loaded(state, write)
+	m, rewrite := lifecycle.Loaded(state, storage.Write)
 	m.Configure(silenceNone).
 		Permit(triggerStart, silenceRunning).
 		Ignore(triggerEnd)
 	m.Configure(silenceRunning).
+		InternalTransition(triggerLeaveOut, rewrite).
 		Permit(triggerReport, silenceReported).
 		Permit(triggerEnd, silenceNone)
 	m.Configure(silenceReported).

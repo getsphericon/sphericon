@@ -1,6 +1,7 @@
 package noticedelivery_test
 
 import (
+	"context"
 	"testing"
 	"time"
 
@@ -240,7 +241,11 @@ func TestATrackingHostThatDidNotFallBackTellsNobody(t *testing.T) {
 	}
 
 	calls := noticedelivery.CallsForNotices(progressed)
-	issued, err := testhelper.Module[*noticedelivery.Module](env).Issue(t.Context(), progressed)
+	var issued []noticedelivery.Notice
+	err := testhelper.Module[*noticedelivery.Module](env).Issue(t.Context(), progressed, func(_ context.Context, _ events.InTx, notices []noticedelivery.Notice) error {
+		issued = notices
+		return nil
+	})
 	publish(t, env, progressed)
 
 	assert.False(t, calls)

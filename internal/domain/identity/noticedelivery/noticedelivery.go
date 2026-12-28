@@ -7,7 +7,7 @@
 // a lost domain, a Connection that stopped sending, a disabled Webhook endpoint, …).
 //
 // The events are published by the modules that make the change, in its transaction, and know
-// nothing of who is told or how; Issue is called by the Notices' event consumer and answers, for
+// nothing of who is told or how; Issue is called by the Notices' event consumer and hands it, for
 // one event, the Notices it calls for, each addressed and worded: the recipients and whatever the
 // copy needs are read when the event is handled, and a link that signs in or proves something is
 // minted then, bound to the User as they are. The consumer queues one send job per recipient
@@ -78,7 +78,7 @@ type Notice struct {
 	Text         string
 	Verification bool
 	// ContactID is the Contact a Notify's Notice is about, 0 for any other Notice. The Contact's
-	// values are in its text, so Issue answers none about an erased Contact, and its send job names
+	// values are in its text, so Issue hands over none about an erased Contact, and its send job names
 	// the Contact, for Send to check again.
 	ContactID int64
 }
@@ -179,13 +179,30 @@ func New(deps Deps) *Module {
 	}
 }
 
-// Issue answers the Notices ev calls for (CallsForNotices), none when it calls for none: an event
+// Queue queues the send jobs of notices: in the transaction in, or on its own where in is nil.
+type Queue func(ctx context.Context, in events.InTx, notices []Notice) error
+
+// Issue hands the Notices ev calls for to queue. A change of a Connection is recorded as told in
+// the same transaction (Connections.Told), so that its end is told exactly when its Notices are
+// queued; one that no longer holds by then queues nothing. An event with no Notice to send never
+// reaches queue (noticesOf). An error leaves the event to be handled again.
+func (u *Module) Issue(ctx context.Context, ev events.DomainEvent, queue Queue) error {
+	notices, err := u.noticesOf(ctx, ev)
+	if err != nil || len(notices) == 0 {
+		return err
+	}
+	if err := u.queueTold(ctx, ev, notices, queue); err != nil {
+		return fmt.Errorf("queue the notices of %q: %w", ev.EventName(), err)
+	}
+	return nil
+}
+
+// noticesOf is the Notices ev calls for (CallsForNotices), none when it calls for none: an event
 // of no Notice, a request that is not delivered, a User gone since, a suspension lifted since, a
 // Contact erased since, or an Instance with no System sender, which sends no event's Notices. A
 // suspension's notice is recorded on the Workspace (workspaces.Module.MarkAbuseFreezeNotified) when
-// it is issued. An error leaves the event to be handled again: Issue reads and mints nothing it
-// cannot read and mint again.
-func (u *Module) Issue(ctx context.Context, ev events.DomainEvent) ([]Notice, error) {
+// it is issued. An event handled again has everything read and minted again.
+func (u *Module) noticesOf(ctx context.Context, ev events.DomainEvent) ([]Notice, error) {
 	issue := issuerOf(ev)
 	if issue == nil {
 		return nil, nil
@@ -197,27 +214,23 @@ func (u *Module) Issue(ctx context.Context, ev events.DomainEvent) ([]Notice, er
 	return issue(ctx, u)
 }
 
-// Queue queues the send jobs of Notices: in the transaction in, or on its own where in is nil.
-type Queue func(ctx context.Context, in events.InTx) error
-
-// QueueTold runs queue, which queues the Notices of ev. A change of a Connection is recorded as told
-// in the same transaction (Connections.Told), so that its end is told exactly when its Notices are
-// queued; one that no longer holds by then queues nothing.
-func (u *Module) QueueTold(ctx context.Context, ev events.DomainEvent, queue Queue) error {
+// queueTold runs queue for the notices of ev, in the transaction that records the change as told
+// where its end is told too.
+func (u *Module) queueTold(ctx context.Context, ev events.DomainEvent, notices []Notice, queue Queue) error {
 	workspaceID, told := toldOf(ev)
 	if !told {
-		return queue(ctx, nil)
+		return queue(ctx, nil, notices)
 	}
 	return u.bus.WithinScopedTx(ctx, u.client.Scoped(workspaceID), func(ts *ent.Scoped) error {
 		stands, err := u.connections.Told(ctx, ts, ev)
 		if err != nil || !stands {
 			return err
 		}
-		return queue(ctx, ts)
+		return queue(ctx, ts, notices)
 	})
 }
 
-// CallsForNotices reports whether ev calls for Notices, which Issue answers: an account's event, a
+// CallsForNotices reports whether ev calls for Notices, which Issue issues: an account's event, a
 // change of a Workspace its people are told of, and a Tracking host that fell back. It reads the
 // event alone, as the filter of the Notices' consumer must (ADR 0101).
 func CallsForNotices(ev events.DomainEvent) bool {

@@ -25,7 +25,7 @@ nothing about an erased Contact is sent (ADR 0021): it asks the Contacts, throug
 wiring fills, when it issues a Notice about one and again before it sends it. A change of a
 Connection's sending is told only while it stands: it asks sending, through such an interface too,
 when it issues the Notice, and sending records that the Owners were told in the transaction that queues
-the send jobs (`noticedelivery.Module.QueueTold`), so that the end of a stop or
+the send jobs (`noticedelivery.Module.Issue`), so that the end of a stop or
 of a silence is published only for one they were told of (ADR 0327). A provider's silence is the one
 change no write finds: a periodic job publishes it once it has lasted an hour. Do not mail a person anywhere else: publish the event and add its
 Notice to Notice delivery.

@@ -13,6 +13,7 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/domain/identity/noticedelivery"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/orchestrationevents"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/throttle"
@@ -200,12 +201,16 @@ func TestANoticeAboutAContactIsSentOnlyWhileTheContactIsThere(t *testing.T) {
 func TestNoNoticeIsIssuedAboutAContactThatIsGone(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	notices, err := testhelper.Module[*noticedelivery.Module](env).Issue(t.Context(), &orchestrationevents.NotifyQueued{
+	var issued []noticedelivery.Notice
+	err := testhelper.Module[*noticedelivery.Module](env).Issue(t.Context(), &orchestrationevents.NotifyQueued{
 		WorkspaceID: fixtures.InitechID, ContactID: 999999,
 		Source: orchestrationevents.NotifySourceRule, SourceName: "A Rule", ContactLabel: "A Contact",
 		MembershipIDs: []int64{fixtures.InitechOwnerMembershipID},
+	}, func(_ context.Context, _ events.InTx, notices []noticedelivery.Notice) error {
+		issued = notices
+		return nil
 	})
 
 	require.NoError(t, err)
-	assert.Empty(t, notices)
+	assert.Empty(t, issued)
 }
