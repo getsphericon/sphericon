@@ -41,7 +41,9 @@ type slotWaiting struct {
 func newSlotWaiting(t *testing.T, ch channels.Channel) *slotWaiting {
 	t.Helper()
 	w := &slotWaiting{}
-	w.env = testhelper.Setup(t, testhelper.Committed(), testhelper.WithSlotWait(func(ctx context.Context, _ time.Duration) error {
+	// The clock stands, so the slot does not come free by itself while a slow machine runs the first send.
+	clock := testhelper.NewClock(time.Now())
+	w.env = testhelper.Setup(t, testhelper.Committed(), testhelper.WithClock(clock.Now), testhelper.WithSlotWait(func(ctx context.Context, _ time.Duration) error {
 		return w.during(ctx)
 	}))
 	w.s = w.env.DB.Scoped(fixtures.AcmeID)
