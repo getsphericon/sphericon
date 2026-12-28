@@ -72,7 +72,7 @@ func operatorHolds(t *testing.T, test leaf, cases map[string]filterCase) {
 func TestContactFieldNewValueFilterRejectsListsAndComparesBooleans(t *testing.T) {
 	list := filterOf(prop("newValue", leaf{"kind": "list", "filter": groupOf(conditiontree.And, false)}))
 	_, err := condition.CompileSelectedEventFilter(systemevent.ContactFieldChanged, nil, list)
-	var refusal *condition.Refusal
+	var refusal *condition.RefusalError
 	require.ErrorAs(t, err, &refusal)
 	assert.Equal(t, "entries[0].test", refusal.At())
 	require.ErrorContains(t, refusal, "does not accept this test")

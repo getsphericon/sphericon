@@ -157,7 +157,7 @@ type Module struct {
 	tags *contacts.Module
 	// topics is the owner of the Topics a Record opt-out names as its Sending source.
 	topics *topics.Module
-	// checks checks the Condition and the Trigger events' filters of a save.
+	// checks reads the Condition and the Trigger events' filters of a save.
 	checks *conditioncheck.Module
 	// senders answers for the Automations the Actions name.
 	senders *messagesenders.Module

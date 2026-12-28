@@ -151,7 +151,7 @@ func namingStep(st *automationstep.Step, why i18n.Text) i18n.Text {
 // refuseCondition refuses the Step for r, what is wrong with the Condition or the Event matcher its
 // field at holds, reported at the test that is wrong. place names that part in words ("path 1: "),
 // for where no field shows it.
-func refuseCondition(st *automationstep.Step, at string, place i18n.Text, r *condition.Refusal) error {
+func refuseCondition(st *automationstep.Step, at string, place i18n.Text, r *condition.RefusalError) error {
 	words := condition.Words{Invalid: ErrInvalidStep, UnknownReference: ErrUnknownReference}
 	if r.At() != "" {
 		at = validation.Nested(at, r.At())

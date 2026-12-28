@@ -3,7 +3,7 @@
 // Automations and the On-site forms the tests name are the Workspace's, which the condition module,
 // a context below, cannot ask. Rules, Automations, the Results list (ADR 0404) and the use cases that
 // save and preview a Segment check through it, and each answers the refusal in its own words
-// (condition.Refusal.In).
+// (condition.RefusalError.In).
 //
 // An archived Broadcast, Automation or On-site form is the Workspace's: Archive keeps its row and the
 // Events that name it, so a filter naming it still matches them, and none is ever deleted by its
@@ -36,7 +36,7 @@ func Same(a, b eventmatcher.Matcher) bool {
 
 // Shape tells why a matcher is refused whatever the Workspace has, nil when it is not: its selection
 // is not legal for use, or its filter is too big or does not compile (condition.CheckFilter).
-func Shape(m eventmatcher.Matcher, use systemevent.Use) *condition.Refusal {
+func Shape(m eventmatcher.Matcher, use systemevent.Use) *condition.RefusalError {
 	if wrong := m.Selection().Check(use); wrong != nil {
 		return condition.RefuseField(validation.Nested(fieldname.Selection, selectionField(wrong.Field)), validation.SelectionReason(wrong))
 	}
@@ -64,7 +64,7 @@ type Module struct{ conditions *condition.Module }
 func New(conditions *condition.Module) *Module { return &Module{conditions: conditions} }
 
 // Segment checks a Segment's Condition.
-func (m *Module) Segment(ctx context.Context, s *ent.Scoped, g conditiontree.Segment) (*condition.Refusal, error) {
+func (m *Module) Segment(ctx context.Context, s *ent.Scoped, g conditiontree.Segment) (*condition.RefusalError, error) {
 	refused, err := m.conditions.CheckSegment(ctx, s, g)
 	if refused != nil || err != nil {
 		return refused, err
@@ -73,7 +73,7 @@ func (m *Module) Segment(ctx context.Context, s *ent.Scoped, g conditiontree.Seg
 }
 
 // Rule checks a Rule's Condition.
-func (m *Module) Rule(ctx context.Context, s *ent.Scoped, g conditiontree.Rule) (*condition.Refusal, error) {
+func (m *Module) Rule(ctx context.Context, s *ent.Scoped, g conditiontree.Rule) (*condition.RefusalError, error) {
 	refused, err := m.conditions.CheckRule(ctx, s, g)
 	if refused != nil || err != nil {
 		return refused, err
@@ -82,7 +82,7 @@ func (m *Module) Rule(ctx context.Context, s *ent.Scoped, g conditiontree.Rule) 
 }
 
 // Branch checks the Condition of a Branch's path.
-func (m *Module) Branch(ctx context.Context, s *ent.Scoped, g conditiontree.Branch) (*condition.Refusal, error) {
+func (m *Module) Branch(ctx context.Context, s *ent.Scoped, g conditiontree.Branch) (*condition.RefusalError, error) {
 	refused, err := m.conditions.CheckBranch(ctx, s, g)
 	if refused != nil || err != nil {
 		return refused, err
@@ -91,7 +91,7 @@ func (m *Module) Branch(ctx context.Context, s *ent.Scoped, g conditiontree.Bran
 }
 
 // WaitForEvent checks the Condition of a Wait for event.
-func (m *Module) WaitForEvent(ctx context.Context, s *ent.Scoped, g conditiontree.WaitForEvent) (*condition.Refusal, error) {
+func (m *Module) WaitForEvent(ctx context.Context, s *ent.Scoped, g conditiontree.WaitForEvent) (*condition.RefusalError, error) {
 	refused, err := m.conditions.CheckWaitForEvent(ctx, s, g)
 	if refused != nil || err != nil {
 		return refused, err
@@ -101,7 +101,7 @@ func (m *Module) WaitForEvent(ctx context.Context, s *ent.Scoped, g conditiontre
 
 // Matcher checks what the filter of an Event matcher names: its Tags and Custom fields
 // (condition.Module.CheckFilterNames) and its references. The matcher is one Shape passes.
-func (m *Module) Matcher(ctx context.Context, s *ent.Scoped, matcher eventmatcher.Matcher) (*condition.Refusal, error) {
+func (m *Module) Matcher(ctx context.Context, s *ent.Scoped, matcher eventmatcher.Matcher) (*condition.RefusalError, error) {
 	refused, err := m.conditions.CheckFilterNames(ctx, s, matcher)
 	if refused != nil || err != nil {
 		return refused, err
@@ -111,7 +111,7 @@ func (m *Module) Matcher(ctx context.Context, s *ent.Scoped, matcher eventmatche
 
 // unknown is the refusal of the first of refs the Workspace of s does not have, nil when it has them
 // all.
-func unknown(ctx context.Context, s *ent.Scoped, refs []condition.Reference) (*condition.Refusal, error) {
+func unknown(ctx context.Context, s *ent.Scoped, refs []condition.Reference) (*condition.RefusalError, error) {
 	asked := map[condition.ReferenceKind][]int64{}
 	for _, r := range refs {
 		asked[r.Kind] = append(asked[r.Kind], r.ID)

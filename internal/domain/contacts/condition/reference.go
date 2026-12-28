@@ -29,7 +29,7 @@ type Reference struct {
 }
 
 // Unknown is the refusal of the test that names r, which the Workspace does not have.
-func (r Reference) Unknown() *Refusal {
+func (r Reference) Unknown() *RefusalError {
 	refusal := r.at.refuse(i18n.Msg(r.unknownText(), map[string]any{"ID": r.ID}))
 	refusal.UnknownReference = true
 	return refusal

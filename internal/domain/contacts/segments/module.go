@@ -52,7 +52,7 @@ var (
 // Refuse is the refusal r of a Segment's Condition in this module's words, reported at the test it is
 // about: the use cases that save and preview a Segment check it with conditioncheck, a module above
 // this one.
-func Refuse(r *condition.Refusal) error {
+func Refuse(r *condition.RefusalError) error {
 	return r.In(condition.Words{Invalid: ErrInvalidCondition, UnknownReference: ErrUnknownReference}, fieldname.Condition)
 }
 
@@ -112,7 +112,7 @@ func (s *Module) Validate(ctx context.Context, ws *ent.Scoped, cond conditiontre
 // refused is ErrInvalidCondition for a Condition that does not compile (condition.ErrInvalid), with
 // its refusal; a failure to read stays what it is.
 func refused(err error) error {
-	if r, ok := errors.AsType[*condition.Refusal](err); ok {
+	if r, ok := errors.AsType[*condition.RefusalError](err); ok {
 		return Refuse(r)
 	}
 	return err

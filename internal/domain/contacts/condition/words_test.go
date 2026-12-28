@@ -16,7 +16,7 @@ func TestARefusedConditionHasNoEnglishReasonInRussian(t *testing.T) {
 
 	_, err := condition.CompileSelectedEventFilter(systemevent.ContactFieldChanged, nil, filter)
 
-	var refusal *condition.Refusal
+	var refusal *condition.RefusalError
 	require.ErrorAs(t, err, &refusal)
 	assert.Contains(t, refusal.MessageIn(i18n.Russian), "свойство «newValue» не поддерживает эту проверку")
 	assert.Contains(t, refusal.MessageIn(i18n.English), `property "newValue" does not accept this test`)

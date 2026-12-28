@@ -121,7 +121,7 @@ func TestCompilePointsToTheMissingEventAction(t *testing.T) {
 	env := testhelper.Setup(t)
 	for _, action := range []string{"", "  "} {
 		_, err := condition.New(time.Now).Compile(t.Context(), env.DB.Scoped(fixtures.AcmeID), segmentOf(eventLeaf(action, "atLeast", 1, 0)))
-		var refusal *condition.Refusal
+		var refusal *condition.RefusalError
 		require.ErrorAs(t, err, &refusal)
 		assert.Equal(t, "entries[0].selection", refusal.At())
 		require.ErrorContains(t, refusal, "event action is required")

@@ -3,6 +3,7 @@ package conditioncheck_test
 import (
 	"encoding/json"
 	"fmt"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -47,21 +48,21 @@ func counting(action, channels, test string) string {
 }
 
 // places are the checks of the Condition of every place, over one tree.
-func places(m *conditioncheck.Module) map[string]func(*testing.T, *ent.Scoped, conditiontree.Group) (*condition.Refusal, error) {
-	return map[string]func(*testing.T, *ent.Scoped, conditiontree.Group) (*condition.Refusal, error){
-		"a Segment": func(t *testing.T, s *ent.Scoped, g conditiontree.Group) (*condition.Refusal, error) {
+func places(m *conditioncheck.Module) map[string]func(*testing.T, *ent.Scoped, conditiontree.Group) (*condition.RefusalError, error) {
+	return map[string]func(*testing.T, *ent.Scoped, conditiontree.Group) (*condition.RefusalError, error){
+		"a Segment": func(t *testing.T, s *ent.Scoped, g conditiontree.Group) (*condition.RefusalError, error) {
 			t.Helper()
 			return m.Segment(t.Context(), s, conditiontree.Segment{Group: g})
 		},
-		"a Rule": func(t *testing.T, s *ent.Scoped, g conditiontree.Group) (*condition.Refusal, error) {
+		"a Rule": func(t *testing.T, s *ent.Scoped, g conditiontree.Group) (*condition.RefusalError, error) {
 			t.Helper()
 			return m.Rule(t.Context(), s, conditiontree.Rule{Group: g})
 		},
-		"a Branch path": func(t *testing.T, s *ent.Scoped, g conditiontree.Group) (*condition.Refusal, error) {
+		"a Branch path": func(t *testing.T, s *ent.Scoped, g conditiontree.Group) (*condition.RefusalError, error) {
 			t.Helper()
 			return m.Branch(t.Context(), s, conditiontree.Branch{Group: g})
 		},
-		"a Wait for event": func(t *testing.T, s *ent.Scoped, g conditiontree.Group) (*condition.Refusal, error) {
+		"a Wait for event": func(t *testing.T, s *ent.Scoped, g conditiontree.Group) (*condition.RefusalError, error) {
 			t.Helper()
 			return m.WaitForEvent(t.Context(), s, conditiontree.WaitForEvent{Group: g})
 		},
@@ -84,7 +85,7 @@ func TestAConditionIsRefusedAtTheTestThatNamesWhatTheWorkspaceLacks(t *testing.T
 			"an Automation":   {counting(systemevent.MessageClicked, `["email"]`, sentBy("automation", 999999)), "the Workspace has no automation 999999", true},
 			"an On-site form": {counting(systemevent.OnsiteFormSubmitted, `[]`, propertyIs("formId", "999999")), "the Workspace has no On-site form 999999", true},
 			"a form of no id": {counting(systemevent.OnsiteFormSubmitted, `[]`, propertyIs("formId", "newsletter")), "formId must be the id of an On-site form in this Workspace", false},
-			"another's form":  {counting(systemevent.OnsiteFormSubmitted, `[]`, propertyIs("formId", fmt.Sprint(fixtures.OnsiteFormGlobexID))), fmt.Sprintf("the Workspace has no On-site form %d", fixtures.OnsiteFormGlobexID), true},
+			"another's form":  {counting(systemevent.OnsiteFormSubmitted, `[]`, propertyIs("formId", strconv.Itoa(fixtures.OnsiteFormGlobexID))), fmt.Sprintf("the Workspace has no On-site form %d", fixtures.OnsiteFormGlobexID), true},
 		} {
 			t.Run(place+" names "+name, func(t *testing.T) {
 				refused, err := check(t, acme, group(t, vipTag, c.leaf))
@@ -105,7 +106,7 @@ func TestAnArchivedFormIsTheWorkspaces(t *testing.T) {
 	env := testhelper.Setup(t)
 	s := env.DB.Scoped(fixtures.InRazedAllID)
 	m := conditioncheck.New(testhelper.Module[*condition.Module](env))
-	named := propertyIs("formId", fmt.Sprint(fixtures.OnsiteFormInRazedAllID))
+	named := propertyIs("formId", strconv.Itoa(fixtures.OnsiteFormInRazedAllID))
 
 	inCondition, conditionErr := m.Rule(t.Context(), s, conditiontree.Rule{Group: group(t, counting(systemevent.OnsiteFormSubmitted, `[]`, named))})
 	inMatcher, matcherErr := m.Matcher(t.Context(), s, eventmatcher.Matcher{Action: systemevent.OnsiteFormSubmitted, Filter: &conditiontree.EventFilter{Group: group(t, named)}})

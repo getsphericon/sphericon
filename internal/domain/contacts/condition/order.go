@@ -165,10 +165,7 @@ func checkWindow(withinDays *int) error {
 	if withinDays == nil {
 		return nil
 	}
-	if err := validation.Min(fieldname.WithinDays, *withinDays, conditionbounds.WithinDaysMin); err != nil {
-		return err
-	}
-	return nil
+	return validation.Min(fieldname.WithinDays, *withinDays, conditionbounds.WithinDaysMin)
 }
 
 // decodeLine compiles an order test's line filter to its path, nil when it has none.

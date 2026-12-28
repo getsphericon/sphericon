@@ -12,17 +12,17 @@ import (
 
 // ErrInvalid marks a Condition that does not compile (one that does not decode, or names what the
 // Workspace has not, by a test its type does not take): its caller refuses it or fails what reads
-// it, and a retry changes nothing. Such an error is a *Refusal. Any other error of the module is a
+// it, and a retry changes nothing. Such an error is a *RefusalError. Any other error of the module is a
 // failure to read, which a retry may fix.
 var ErrInvalid = errors.New("condition: invalid")
 
 // errStorage marks, inside the module, a failure to read what compiling needs, which is no refusal.
 var errStorage = errors.New("condition: storage")
 
-// Refusal is why a Condition or an Event matcher's filter is refused: what is wrong with it and the
+// RefusalError is why a Condition or an Event matcher's filter is refused: what is wrong with it and the
 // test it is wrong in. The module that holds the Condition answers it in its own words (In, ADR
 // 0107). It is ErrInvalid, and its message is safe to show to the Condition's author.
-type Refusal struct {
+type RefusalError struct {
 	// Why is the reason alone, which a client shows beside the test.
 	Why i18n.Text
 	// UnknownReference says that the test names a Broadcast, an Automation or an On-site form the
@@ -61,11 +61,11 @@ func (p position) then(below position) position {
 }
 
 // refuse is the refusal of the test at p.
-func (p position) refuse(why i18n.Text) *Refusal { return &Refusal{Why: why, at: p} }
+func (p position) refuse(why i18n.Text) *RefusalError { return &RefusalError{Why: why, at: p} }
 
 // RefuseField is the refusal of the request field at (`selection.action`) of a matcher, for a rule of
 // the matcher that is not its filter's.
-func RefuseField(at string, why i18n.Text) *Refusal { return position{field: at}.refuse(why) }
+func RefuseField(at string, why i18n.Text) *RefusalError { return position{field: at}.refuse(why) }
 
 // joined is the path of the field below at, either of them "" for the whole.
 func joined(at, below string) string {
@@ -84,18 +84,18 @@ func under(err error, at position) error {
 	return refusalOf(err).under(at)
 }
 
-func (r *Refusal) under(at position) *Refusal {
+func (r *RefusalError) under(at position) *RefusalError {
 	placed := *r
 	placed.at = at.then(r.at)
 	return &placed
 }
 
 // refusalOf is err, which is no failure to read, as a refusal.
-func refusalOf(err error) *Refusal {
-	if refused, ok := errors.AsType[*Refusal](err); ok {
+func refusalOf(err error) *RefusalError {
+	if refused, ok := errors.AsType[*RefusalError](err); ok {
 		return refused
 	}
-	return &Refusal{Why: validation.TextOf(err), cause: err}
+	return &RefusalError{Why: validation.TextOf(err), cause: err}
 }
 
 // invalid is err as a refusal, unless it is a failure to read (errStorage).
@@ -107,7 +107,7 @@ func invalid(err error) error {
 }
 
 // refused tells the refusal in err, nil for none, from a failure to read.
-func refused(err error) (*Refusal, error) {
+func refused(err error) (*RefusalError, error) {
 	if err == nil || errors.Is(err, errStorage) {
 		return nil, err
 	}
@@ -116,36 +116,36 @@ func refused(err error) (*Refusal, error) {
 
 // At is the path of the refused test's request field below the Condition or the matcher
 // (`entries[0].filter.entries[1]`), "" for the whole of it.
-func (r *Refusal) At() string { return r.at.field }
+func (r *RefusalError) At() string { return r.at.field }
 
 // Detail is the reason after the place of the test in words ("entry 0: filter: entry 1: …"), for
 // where no field shows it.
-func (r *Refusal) Detail() i18n.Text {
+func (r *RefusalError) Detail() i18n.Text {
 	return i18n.Joined(": ", append(slices.Clone(r.at.words), r.Why)...)
 }
 
-func (r *Refusal) Error() string                    { return r.Detail().In(i18n.English) }
-func (r *Refusal) MessageIn(l i18n.Language) string { return r.Detail().In(l) }
+func (r *RefusalError) Error() string                    { return r.Detail().In(i18n.English) }
+func (r *RefusalError) MessageIn(l i18n.Language) string { return r.Detail().In(l) }
 
 // Parts is the refusal's message as the text it is made of (i18n.Composite).
-func (r *Refusal) Parts() i18n.Text { return r.Detail() }
+func (r *RefusalError) Parts() i18n.Text { return r.Detail() }
 
 // Is reports that every refusal is ErrInvalid.
-func (r *Refusal) Is(target error) bool { return target == ErrInvalid }
+func (r *RefusalError) Is(target error) bool { return target == ErrInvalid }
 
 // Unwrap is the error the refusal words, nil for one the module made itself.
-func (r *Refusal) Unwrap() error { return r.cause }
+func (r *RefusalError) Unwrap() error { return r.cause }
 
 // Words are the refusals of the module that holds a Condition or an Event matcher.
 type Words struct {
 	Invalid *validation.RefusalError
 	// UnknownReference refuses a test that names what the Workspace does not have
-	// (Refusal.UnknownReference).
+	// (RefusalError.UnknownReference).
 	UnknownReference *validation.RefusalError
 }
 
 // Of is the one of w that answers r.
-func (w Words) Of(r *Refusal) *validation.RefusalError {
+func (w Words) Of(r *RefusalError) *validation.RefusalError {
 	if r.UnknownReference {
 		return w.UnknownReference
 	}
@@ -154,7 +154,7 @@ func (w Words) Of(r *Refusal) *validation.RefusalError {
 
 // In is r in the words w, reported at the test it is about below the request field at, which holds
 // the Condition or the matcher.
-func (r *Refusal) In(w Words, at string) error {
+func (r *RefusalError) In(w Words, at string) error {
 	base := w.Of(r)
 	return base.Reason(joined(at, r.At()), r.Why, validation.TextOf(base.With(r.Detail())))
 }

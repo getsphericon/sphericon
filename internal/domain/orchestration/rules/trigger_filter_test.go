@@ -72,9 +72,9 @@ func TestEvaluateRunsTheSameQueriesForOneTriggerFilterAndSeveral(t *testing.T) {
 func TestARuleRefusesATriggerFilterAtTheTestThatNamesAnUnknownForm(t *testing.T) {
 	env := testhelper.Setup(t)
 	triggers := testhelper.RuleMatchers(systemevent.OnsiteFormSubmitted)
-	triggers[0].Filter = &conditiontree.EventFilter{Group: conditiontree.Group{Kind: conditiontree.KindGroup, Combinator: conditiontree.And, Entries: []json.RawMessage{
+	triggers[0].Filter = &conditiontree.EventFilter{Kind: conditiontree.KindGroup, Combinator: conditiontree.And, Entries: []json.RawMessage{
 		json.RawMessage(`{"kind":"property","key":"formId","test":{"kind":"text","operator":"eq","value":"999999"}}`),
-	}}}
+	}}
 
 	// test writes: the refused Create is the operation under test
 	_, err := testhelper.Module[*rules.Module](env).Create(t.Context(), env.DB.Scoped(fixtures.AcmeID), rules.CreateInput{Name: "form", TriggerEvents: triggers})
