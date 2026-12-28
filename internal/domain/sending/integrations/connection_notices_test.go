@@ -496,6 +496,34 @@ func TestAnAnswerReadBeforeNewCredentialsIsDropped(t *testing.T) {
 	before := stateOfAccount(t, s, id)
 	require.Nil(t, before.ProviderQuotaCheckedAt, "no quota is stored yet")
 	env.SES.SetQuota(shutdown)
+	replaceCredentialsDuringTheRead(t, env, s, id)
+
+	refreshQuota(t, testhelper.Module[*integrations.EmailProvider](env), s, fixtures.IntegrationAcmeSesLiveID)
+
+	assert.Empty(t, env.SystemMail.Messages())
+	after := stateOfAccount(t, s, id)
+	assert.Nil(t, after.ProviderEnforcement)
+}
+
+// The credentials before failed to read the quota, which says nothing of the new ones.
+func TestAFailedReadBeforeNewCredentialsIsDropped(t *testing.T) {
+	env := testhelper.Setup(t)
+	s := env.DB.Scoped(fixtures.AcmeID)
+	id := acmeSes(t, s)
+	env.SES.SetQuotaErr(errors.New("AccessDenied: ses:GetSendQuota"))
+	replaceCredentialsDuringTheRead(t, env, s, id)
+
+	refreshQuota(t, testhelper.Module[*integrations.EmailProvider](env), s, fixtures.IntegrationAcmeSesLiveID)
+
+	after := stateOfAccount(t, s, id)
+	assert.Nil(t, after.ProviderQuotaFailedAt)
+	assert.Nil(t, after.ProviderQuotaCheckedAt)
+}
+
+// replaceCredentialsDuringTheRead saves new credentials of the Connection id while the next read of
+// its account waits for its answer.
+func replaceCredentialsDuringTheRead(t *testing.T, env *testhelper.TestEnv, s *ent.Scoped, id int64) {
+	t.Helper()
 	env.SES.OnAccountCheck(func() {
 		env.SES.OnAccountCheck(nil) // The save checks the account itself.
 		conn, err := s.Connection().Get(t.Context(), id)
@@ -505,12 +533,6 @@ func TestAnAnswerReadBeforeNewCredentialsIsDropped(t *testing.T) {
 			connections.UpdateInput{Name: conn.Name, Authorization: map[string]string{"secretAccessKey": "replaced"}})
 		require.NoError(t, err)
 	})
-
-	refreshQuota(t, testhelper.Module[*integrations.EmailProvider](env), s, fixtures.IntegrationAcmeSesLiveID)
-
-	assert.Empty(t, env.SystemMail.Messages())
-	after := stateOfAccount(t, s, id)
-	assert.Nil(t, after.ProviderEnforcement)
 }
 
 // Other writes of the Connection's state land beside a read, such as the setup of the account's

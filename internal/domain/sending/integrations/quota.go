@@ -79,7 +79,7 @@ func (m *EmailProvider) RefreshQuota(ctx context.Context, s *ent.Scoped, id int6
 		return lookupErr
 	}
 	if lookupErr != nil {
-		started, err := m.connections.RecordQuotaUnavailable(ctx, s, id, now)
+		started, err := m.connections.RecordQuotaUnavailable(ctx, s, id, connections.QuotaFailureInput{At: now, Authorization: began.AuthorizationEncrypted})
 		if err != nil {
 			return err
 		}
