@@ -27,6 +27,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
 	"github.com/getsphericon/sphericon/internal/vocabulary/fieldpath"
 	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
@@ -166,27 +167,55 @@ func checkStepNamesHeld(ctx context.Context, s *ent.Scoped, automationID int64, 
 	return nil
 }
 
-// checkAwaitedEndings refuses, naming its matcher, a Wait for event that awaits an action an exit or
-// the goal of the definition matches with no filter (ADR 0124 as amended by ADR 0133): every such
-// Event ends the Enrollment first, so `arrived` could never be taken. One with a filter is allowed,
-// since an Event it does not match still arrives. A scoped opt-out exit can also miss an Event.
+// checkAwaitedEndings refuses, naming its matcher, or its engagement when it awaits an open or a
+// click, a Wait for event that awaits an action an exit or the goal of the definition matches with no
+// filter (ADR 0124 as amended by ADR 0133): every such Event ends the Enrollment first, so `arrived`
+// could never be taken. One with a filter is allowed, since an Event it does not match still arrives.
+// A scoped opt-out exit can also miss an Event.
 func checkAwaitedEndings(def definition) error {
 	ending := slices.Clone(def.exits)
 	if def.goal != nil {
 		ending = append(ending, *def.goal)
 	}
+	ends := func(action string, on []channels.Channel) bool {
+		return slices.ContainsFunc(ending, func(m eventmatcher.Matcher) bool {
+			return m.Action == action && m.Filter == nil && !m.CoversAutomationEmail && lo.Every(m.SelectedChannels(), on)
+		})
+	}
 	for st, w := range automationstep.WaitsForEvents(def.steps) {
+		refusal := func(field, action string) error {
+			return refuseAt(st, field, i18n.Msg(i18n.ReasonsAwaitsEndedAction, map[string]any{"Action": action}))
+		}
 		for i, matcher := range w.Matchers() {
-			covered := slices.ContainsFunc(ending, func(m eventmatcher.Matcher) bool {
-				return m.Action == matcher.Action && m.Filter == nil && !m.CoversAutomationEmail &&
-					lo.Every(m.SelectedChannels(), matcher.SelectedChannels())
-			})
-			if covered {
-				return refuseAt(st, matcherField(i, validation.Nested(fieldname.Selection, fieldname.Action)), i18n.Msg(i18n.ReasonsAwaitsEndedAction, map[string]any{"Action": matcher.Action}))
+			if ends(matcher.Action, matcher.SelectedChannels()) {
+				return refusal(matcherField(i, validation.Nested(fieldname.Selection, fieldname.Action)), matcher.Action)
+			}
+		}
+		awaited, onMessage := w.Message()
+		if !onMessage {
+			continue
+		}
+		channel, sends := sendChannel(def.steps, awaited.Step)
+		if !sends {
+			continue // stepcheck.Messages refuses it
+		}
+		for _, action := range engagementActions(awaited.Engagement, channel) {
+			if ends(action, []channels.Channel{channel}) {
+				return refusal(validation.Nested(fieldname.Awaits, fieldname.Engagement), action)
 			}
 		}
 	}
 	return nil
+}
+
+// sendChannel is the Channel the send Step of the id in the tree sends on; false for a Step that is
+// not there or sends nothing.
+func sendChannel(steps automationstep.Path, id automationstep.ID) (channels.Channel, bool) {
+	st, ok := automationstep.NewIndex(steps).Step(id)
+	if !ok {
+		return "", false
+	}
+	return st.Kind().Channel()
 }
 
 // anyMatcher is the predicate that a stored Event matches one of the matchers (condition.EventMatching): its
@@ -349,10 +378,11 @@ func (m *StepExecution) timeout(ctx context.Context, s *ent.Scoped, run *ent.Aut
 	return m.advance(ctx, s, run.ID, at, stepMove{path: &taken})
 }
 
-// endOnArrival applies the same goal and exit priority as OnEvent when the timeout
-// beats the Event consumer. The window already checked the origin, time and key.
+// endOnArrival applies the same goal and exit priority as OnEvent when the wait's own job beats the
+// Event consumer: at the deadline of a wait on an Event, and whenever the job of one on an open or a
+// click runs. What selected the arrival already checked its origin and time.
 func (m *StepExecution) endOnArrival(ctx context.Context, s *ent.Scoped, run *ent.AutomationRun, arrival *ent.Event) (bool, error) {
-	v, err := s.AutomationVersion().Query().Where(automationversion.ID(run.VersionID)).Select(automationversion.FieldGoal, automationversion.FieldExits).Only(ctx)
+	v, err := s.AutomationVersion().Query().Where(automationversion.ID(run.VersionID)).Select(automationversion.FieldGoal, automationversion.FieldExits, automationversion.FieldEnrollmentKey).Only(ctx)
 	if err != nil {
 		return false, err
 	}
@@ -363,7 +393,11 @@ func (m *StepExecution) endOnArrival(ctx context.Context, s *ent.Scoped, run *en
 			return false, err
 		}
 	}
-	t, ends, err := (endingMatch{version: v, automation: owner, action: arrival.Action, row: event.ID(arrival.ID)}).endingOf(ctx, s, false)
+	row := event.ID(arrival.ID)
+	if v.EnrollmentKey != nil && run.KeyValue != nil {
+		row = event.And(row, ofKey(*v.EnrollmentKey, *run.KeyValue))
+	}
+	t, ends, err := (endingMatch{version: v, automation: owner, action: arrival.Action, row: row}).endingOf(ctx, s, false)
 	if err != nil || !ends {
 		return false, err
 	}

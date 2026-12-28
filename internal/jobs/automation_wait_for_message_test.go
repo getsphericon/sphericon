@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
+	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
 )
 
 // messageTimeout is how long the Wait for event of these tests waits for an open or a click.
@@ -191,6 +192,61 @@ func TestAnEngagementDuringTheWaitTakesArrivedWhenRecorded(t *testing.T) {
 			assert.Equal(t, w.wait.step.ID, waiting, "it waited until the engagement")
 			took := w.took(t)
 			assert.Equal(t, w.wait.arrived, took)
+		})
+	}
+}
+
+// goalOnTheAwaitedClick is Alice enrolled in an Automation that sends the welcome email, tags her,
+// then waits for a click on the email, whose goal is that click: her email is sent, which leaves her
+// on the tag, the Step before the wait.
+func goalOnTheAwaitedClick(t *testing.T) waitingOnMessage {
+	t.Helper()
+	env := testhelper.Setup(t)
+	auto := int64(fixtures.AutomationJbWaitGoalClickID)
+	def := definitionOf(t, env, auto)
+	email, wait := def.Steps[0], messageWaitOf(t, def.Steps[2])
+	runID := standingOn(t, env, auto, fixtures.ContactJcTrackAliceID)
+	clock := testhelper.NewClock(time.Now())
+	stepper := stepperAt(env, newMod(env, resolvingTo(acceptingSender())), clock.Now)
+	ran := env.RunNextStep(t, stepper)
+	require.True(t, ran, "the email Step ran")
+	return waitingOnMessage{env: env, clock: clock, stepper: stepper, email: email, wait: wait, runID: runID}
+}
+
+// A click that is both the goal and what the wait awaits ends the Enrollment, whichever job handles
+// it first (ADR 0124, ADR 0133): the wait's own job, here run before the Event's trigger job, leaves
+// the Enrollment at its goal too, never on `arrived`.
+func TestAGoalOnTheAwaitedClickEndsTheEnrollment(t *testing.T) {
+	for name, run := range map[string]func(t *testing.T, w waitingOnMessage){
+		"clicked before the wait": func(t *testing.T, w waitingOnMessage) {
+			t.Helper()
+			clickLink(t, w.env, w.messageID(t))
+			w.runWait(t) // the tag, whose move reaches the wait and decides its path
+			w.runWait(t)
+		},
+		"clicked during the wait, handled at the deadline": func(t *testing.T, w waitingOnMessage) {
+			t.Helper()
+			w.runWait(t) // the tag, whose move reaches the wait
+			clickLink(t, w.env, w.messageID(t))
+			w.atDeadline()
+			w.runWait(t)
+		},
+		"clicked during the wait, handled by the trigger job": func(t *testing.T, w waitingOnMessage) {
+			t.Helper()
+			w.runWait(t) // the tag, whose move reaches the wait
+			clickLink(t, w.env, w.messageID(t))
+			w.env.PerformEnqueuedJobs(t, jobs.EvaluateTriggerArgs{})
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			w := goalOnTheAwaitedClick(t)
+
+			run(t, w)
+
+			ended := w.env.Unscoped.AutomationRun.GetX(t.Context(), w.runID)
+			took := w.took(t)
+			assert.Equal(t, runstate.ProgressStateGoalReached, ended.ProgressState)
+			assert.Empty(t, took, "the wait took no path")
 		})
 	}
 }

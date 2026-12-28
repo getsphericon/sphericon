@@ -2091,6 +2091,17 @@
   workspace_id: 928020
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
+# A welcome email, a Tag step, then a Wait for the click on its message, in an Automation whose goal is that click.
+# Started by jb_wait_goal_click, which no test publishes; read by TestAGoalOnTheAwaitedClickEndsTheEnrollment
+# (internal/jobs).
+- id: 915022 # fixture: AutomationJbWaitGoalClick
+  revision: 1
+  name: Jb wait goal click
+  public_name: Messages about your account
+  activity_state: active
+  workspace_id: 928200
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
 # A Branch of one path on an open, with an unknown path. Started by jb_massive_branch_one_path, which no test
 # publishes; read by TestAnUnknownConditionTakesTheUnknownPathBeforeALaterTrueOne ("one path") (internal/jobs).
 - id: 915029 # fixture: AutomationJbMassiveBranchOnePath
