@@ -45,10 +45,10 @@ func callShop(t *testing.T, env *testhelper.TestEnv, runID int64, body string) {
 	t.Helper()
 	stepper := automations.NewHTTPStepExecution(automations.NewStepExecution(env.Bus, nil, nil, noFence, time.Now), env.Cipher, answering(body))
 	// test writes: ExecuteHTTP is the operation under test: it keeps the shop's answer for the Steps after it
-	_, err := stepper.ExecuteHTTP(t.Context(), env.DB.Scoped(fixtures.AcmeID), automations.ExecuteHTTPInput{
+	outcome := stepper.ExecuteHTTP(t.Context(), env.DB.Scoped(fixtures.AcmeID), automations.ExecuteHTTPInput{
 		RunID: runID, StepID: env.CurrentStepID(t, runID), Attempt: jobrun.Attempt{Number: 1, Limit: 3, CreatedAt: time.Now()},
 	})
-	require.NoError(t, err)
+	require.NoError(t, outcome.Err)
 	env.PerformEnqueuedJobs(t, automations.RunStepArgs{})
 }
 

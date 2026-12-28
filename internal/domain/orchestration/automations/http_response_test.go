@@ -64,10 +64,10 @@ func (f respondedFlow) answer(t *testing.T, runID int64, status int, body string
 	// test writes: the hook's answer is the operation under test of every caller: the step keeps or drops it, and the caller asserts what keeping it (or the body it could not keep) does
 	stepper := httpExecution(f.env, f.env.Cipher, f.clock.Now, httpResponse{status: status, body: body})
 	// test writes: ExecuteHTTP is the operation under test: every caller asserts what the step keeps of the hook's answer
-	_, err := stepper.ExecuteHTTP(t.Context(), f.env.DB.Scoped(fixtures.OrScenariosID), automations.ExecuteHTTPInput{
+	outcome := stepper.ExecuteHTTP(t.Context(), f.env.DB.Scoped(fixtures.OrScenariosID), automations.ExecuteHTTPInput{
 		RunID: runID, StepID: f.env.CurrentStepID(t, runID), Attempt: jobrun.Attempt{Number: 1, Limit: 3, CreatedAt: f.clock.Now()},
 	})
-	require.NoError(t, err)
+	require.NoError(t, outcome.Err)
 }
 
 // run drives the queued Steps on the env's clock until none is left, unfenced: the env's one

@@ -32,9 +32,5 @@ func (w *RunHTTPStepWorker) Work(ctx context.Context, job *river.Job[automations
 	if err != nil || s == nil {
 		return err
 	}
-	decision, err := w.step.ExecuteHTTP(ctx, s, automations.ExecuteHTTPInput{RunID: job.Args.RunID, StepID: job.Args.StepID, Attempt: attemptOf(job.JobRow)})
-	if err != nil {
-		return err
-	}
-	return riverResult(decision)
+	return riverResult(w.step.ExecuteHTTP(ctx, s, automations.ExecuteHTTPInput{RunID: job.Args.RunID, StepID: job.Args.StepID, Attempt: attemptOf(job.JobRow)}))
 }

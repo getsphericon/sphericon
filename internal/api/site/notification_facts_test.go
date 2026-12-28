@@ -8,6 +8,7 @@ import (
 	"net/http/httptest"
 	"strconv"
 	"testing"
+	"time"
 
 	providerexec "github.com/getsphericon/integrations"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
@@ -16,6 +17,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"google.golang.org/protobuf/proto"
+	"google.golang.org/protobuf/types/known/durationpb"
 	"google.golang.org/protobuf/types/known/timestamppb"
 
 	"github.com/getsphericon/sphericon/ent"
@@ -23,11 +25,15 @@ import (
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/event"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/domain/sending/businesseventintake"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/deliveryperson"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 	"github.com/getsphericon/sphericon/internal/jobs"
+	"github.com/getsphericon/sphericon/internal/kernel/jobrun"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/businesseventprocessing"
 )
 
 const (
@@ -315,6 +321,29 @@ func TestAnErasureEndsAResolvedReferenceWhoseOperationsNameThePersonByNoAddress(
 	}}, ended.Operations)
 	row := e.row(t)
 	assert.Empty(t, row.NormalizedDelivery)
+}
+
+// A read the service holds back puts the delivery off, on the last attempt too, and says why (ADR 0351).
+func TestAHeldReadOfAReferenceWaitsAndKeepsItsCause(t *testing.T) {
+	desk := newRecordingDesk()
+	desk.answer = func(reply *v1.ResolveNotificationResponse) {
+		reply.Result = nil
+		reply.Issue = &v1.Issue{Kind: v1.IssueKind_ISSUE_KIND_THROTTLED, RetryAfter: durationpb.New(time.Hour)}
+	}
+	env := testhelper.Setup(t, testhelper.WithEmbeddedProvider(desk.Provider()))
+	e := connectDesk(t, env)
+	delivered := e.deliver(t, "escalation-1", escalatedPerson)
+	require.Equal(t, http.StatusNoContent, delivered)
+	intake := testhelper.Module[*businesseventintake.Module](env)
+
+	// test writes: the processing is the operation under test.
+	outcome := intake.ProcessEvent(t.Context(), events.Ingest(env.DB.Scoped(fixtures.AcmeID)), e.row(t).ID, jobrun.Attempt{Number: 5, Limit: 5})
+
+	assert.Equal(t, time.Hour, outcome.Wait)
+	throttled := &providerexecutor.ThrottledError{}
+	require.ErrorAs(t, outcome.Err, &throttled)
+	kept := e.row(t)
+	assert.Equal(t, businesseventprocessing.Pending, kept.ProcessingState)
 }
 
 // Facts over the contract's limit refuse the callback whole, as any unreadable one.

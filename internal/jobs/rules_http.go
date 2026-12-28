@@ -33,9 +33,5 @@ func (w *RunRuleHTTPWorker) Work(ctx context.Context, job *river.Job[rules.HTTPA
 	if err != nil || s == nil {
 		return err
 	}
-	decision, err := w.mod.ExecuteHTTP(ctx, s, rules.ExecuteHTTPInput{FiringID: job.Args.FiringID, Index: job.Args.Index, Attempt: attemptOf(job.JobRow)})
-	if err != nil {
-		return err
-	}
-	return riverResult(decision)
+	return riverResult(w.mod.ExecuteHTTP(ctx, s, rules.ExecuteHTTPInput{FiringID: job.Args.FiringID, Index: job.Args.Index, Attempt: attemptOf(job.JobRow)}))
 }

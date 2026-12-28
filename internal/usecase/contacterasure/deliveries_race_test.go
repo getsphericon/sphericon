@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
+	"github.com/getsphericon/sphericon/internal/kernel/jobrun"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 	"github.com/getsphericon/sphericon/internal/vocabulary/businesseventprocessing"
@@ -42,7 +43,7 @@ func eraseWhileRecording(t *testing.T, env *testhelper.TestEnv, deliveryID int64
 	done := make(chan error, 1)
 	go func() {
 		// test writes: the recording the Erasure meets is half of the race under test.
-		done <- intake.ProcessEvent(t.Context(), scope, deliveryID, false)
+		done <- intake.ProcessEvent(t.Context(), scope, deliveryID, jobrun.Attempt{Number: 1, Limit: 5}).Err
 	}()
 	testhelper.Receive(t, recording, "the operation is recorded and not committed")
 	errs := env.QueueBehind(t, unblock, testhelper.Writer{Name: "erasure", Run: func() error {

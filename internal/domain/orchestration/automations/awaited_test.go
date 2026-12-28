@@ -181,11 +181,11 @@ func TestAnHTTPStepAfterTheWaitSendsTheAwaitedEvent(t *testing.T) {
 			var body string
 			stepper := httpExecution(f.env, f.env.Cipher, f.clock.Now, capturedCall{body: &body})
 
-			_, err := stepper.ExecuteHTTP(t.Context(), f.env.DB.Scoped(fixtures.OrScenariosID), automations.ExecuteHTTPInput{
+			outcome := stepper.ExecuteHTTP(t.Context(), f.env.DB.Scoped(fixtures.OrScenariosID), automations.ExecuteHTTPInput{
 				RunID: runID, StepID: f.env.CurrentStepID(t, runID), Attempt: jobrun.Attempt{Number: 1, Limit: 3, CreatedAt: f.clock.Now()},
 			})
 
-			require.NoError(t, err)
+			require.NoError(t, outcome.Err)
 			assert.JSONEq(t, c.sends, body)
 		})
 	}
@@ -240,10 +240,10 @@ func (f awaitedFlow) callHook(t *testing.T, runID int64, status int) {
 	t.Helper()
 	stepper := httpExecution(f.env, f.env.Cipher, f.clock.Now, httpResponse{status: status})
 	// test writes: ExecuteHTTP is the operation under test: every caller asserts the awaited answer the step keeps or retries on
-	_, err := stepper.ExecuteHTTP(t.Context(), f.env.DB.Scoped(fixtures.OrScenariosID), automations.ExecuteHTTPInput{
+	outcome := stepper.ExecuteHTTP(t.Context(), f.env.DB.Scoped(fixtures.OrScenariosID), automations.ExecuteHTTPInput{
 		RunID: runID, StepID: f.env.CurrentStepID(t, runID), Attempt: jobrun.Attempt{Number: 1, Limit: 3, CreatedAt: f.clock.Now()},
 	})
-	require.NoError(t, err)
+	require.NoError(t, outcome.Err)
 }
 
 // The copy is kept while the Enrollment runs and cleared in the move that ends it, whatever its

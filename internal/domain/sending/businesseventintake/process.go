@@ -5,7 +5,6 @@ import (
 	"errors"
 	"time"
 
-	"github.com/riverqueue/river"
 	"google.golang.org/protobuf/proto"
 
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
@@ -17,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
+	"github.com/getsphericon/sphericon/internal/kernel/jobrun"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/businesseventprocessing"
 	"github.com/getsphericon/sphericon/internal/vocabulary/orderorigin"
@@ -25,8 +25,9 @@ import (
 var errDeliveryPending = errors.New("delivery processing could not finish")
 
 // ProcessEvent commits each operation and its progress together. After a temporary failure
-// the next worker resumes the incomplete suffix, including any accepted Identify context.
-func (m *Module) ProcessEvent(ctx context.Context, s *ent.Scoped, eventID int64, exhausted bool) error {
+// the next run resumes the incomplete suffix, including any accepted Identify context. A held
+// or busy source waits, and a failure of the last attempt marks the delivery failed.
+func (m *Module) ProcessEvent(ctx context.Context, s *ent.Scoped, eventID int64, attempt jobrun.Attempt) jobrun.Outcome {
 	for {
 		more, position, err := m.processOperation(ctx, s, eventID)
 		if errors.Is(err, errUnresolvedNotification) {
@@ -35,23 +36,23 @@ func (m *Module) ProcessEvent(ctx context.Context, s *ent.Scoped, eventID int64,
 		}
 		if wait, held := providerexecutor.Postponed(err); held {
 			// The account was not read for now: no attempt is spent, and none is the last (ADR 0351).
-			return river.JobSnooze(wait)
+			return jobrun.Outcome{Err: err, Wait: wait}
 		}
 		if err != nil {
-			if exhausted {
+			if attempt.Last() {
 				recovery, cancel := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Second)
 				markErr := m.deliveries.MarkFailed(recovery, s, eventID, position)
 				cancel()
 				if markErr != nil {
 					// Keep the job until it can record an outcome the Member can recover.
-					return river.JobSnooze(time.Minute)
+					return jobrun.Outcome{Err: errors.Join(err, markErr), Wait: time.Minute}
 				}
 			}
-			// River retains worker errors. Only the stable message belongs in that history.
-			return errDeliveryPending
+			// The job runner retains a failed attempt's error. Only the stable message belongs in that history.
+			return jobrun.Outcome{Err: errDeliveryPending}
 		}
 		if !more {
-			return nil
+			return jobrun.Outcome{}
 		}
 	}
 }

@@ -25,5 +25,5 @@ func NewProcessBusinessEventDeliveryWorker(client *ent.Unscoped, intake *busines
 }
 
 func (w *ProcessBusinessEventDeliveryWorker) Work(ctx context.Context, job *river.Job[ProcessBusinessEventDeliveryArgs]) error {
-	return w.intake.ProcessEvent(ctx, events.Ingest(w.ent.Scoped(job.Args.WorkspaceID)), job.Args.EventID, job.Attempt >= job.MaxAttempts)
+	return riverResult(w.intake.ProcessEvent(ctx, events.Ingest(w.ent.Scoped(job.Args.WorkspaceID)), job.Args.EventID, attemptOf(job.JobRow)))
 }
