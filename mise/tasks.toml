@@ -166,7 +166,12 @@ run = "go run ./cmd/sphericon genkey"
 # --- worktrees ----------------------------------------------------------------------
 
 ["land"]
-description = "Open the pull request for the work of this worktree: rebase onto origin/main, check the title and the body (check:pr-title, check:pr-body), push the branch, gh pr create. It runs no check of the code: CI does, and check:diff runs the change's checks locally. `mise run land -- --door <one-way|two-way> --blast <word> [--ai <none|helped|wrote>] [--title <t>] [<issue>...]`; a branch with a clean tree"
+# Open the pull request for the work of this worktree: rebase onto origin/main, check the title and
+# the body (check:pr-title, check:pr-body), push the branch, gh pr create. It runs no check of the
+# code: CI does, and check:diff runs the change's checks locally. `mise run land -- --door
+# <one-way|two-way> --blast <word> [--ai <none|helped|wrote>] [--title <t>] [<issue>...]`; a branch
+# with a clean tree
+description = "Open or update the pull request of this worktree: `mise run land -- --door <one-way|two-way> --blast <word> [--ai <none|helped|wrote>] [--title <t>] [<issue>...]`"
 # The flags are parsed and checked here; the script reads them from the usage_* variables.
 usage = '''
 flag "--door <door>" required=#true help="the template's Merge Danger door" {
@@ -182,7 +187,12 @@ arg "[issue]" var=#true help="the issues the work closes"
 run = "node mise/scripts/land.ts"
 
 ["pr:wait"]
-description = "Wait for a pull request's CI (this branch's by default), every check main's ruleset requires included, and print only the red checks (all of them once nothing is pending; --fail-fast stops at the first) with the failing tests of their failed jobs, those jobs' log tails and whether they are red on main too. Retries gh on connection errors and 5xx. Exits 1 on a red check: run it in the background and wait for it to exit"
+# Wait for a pull request's CI (this branch's by default), every check main's ruleset requires
+# included, and print only the red checks (all of them once nothing is pending; --fail-fast stops at
+# the first) with the failing tests of their failed jobs, those jobs' log tails and whether they are
+# red on main too. Retries gh on connection errors and 5xx. Exits 1 on a red check: run it in the
+# background and wait for it to exit
+description = "Wait for a pull request's CI (this branch's by default) and print only the red checks with their failures; exits 1 on red; --fail-fast"
 usage = '''
 flag "--fail-fast" help="report at the first red check instead of waiting for the pending ones"
 arg "[pr]" help="the pull request number (the current branch's by default)"
@@ -190,7 +200,11 @@ arg "[pr]" help="the pull request number (the current branch's by default)"
 run = "node mise/scripts/pr-wait.ts"
 
 ["pr:merge"]
-description = "Wait for a pull request's CI as pr:wait does and squash it once green, rebasing it first when it is behind main, red or green, then remove its worktree (worktrees:rm); --now merges it without CI and prints the merge commit for ci:wait. Exits 1 on a red check: run it in the background and wait for it to exit"
+# Wait for a pull request's CI as pr:wait does and squash it once green, rebasing it first when it
+# is behind main, red or green, then remove its worktree (worktrees:rm); --now merges it without CI
+# and prints the merge commit for ci:wait. Exits 1 on a red check: run it in the background and wait
+# for it to exit
+description = "Wait for a pull request's CI, squash it once green and remove its worktree; --now merges without CI; exits 1 on red"
 usage = '''
 flag "--now" help="the merge the user decided without CI: rebase when behind, squash with --admin (retried while GitHub computes mergeability) and print the merge commit for ci:wait"
 flag "--fail-fast" help="report at the first red check instead of waiting for the pending ones"
@@ -199,7 +213,11 @@ arg "[pr]" help="the pull request number (the current branch's by default)"
 run = "node mise/scripts/pr-wait.ts merge"
 
 ["ci:wait"]
-description = "Wait for the push CI on main for a commit: the first push run whose head is that commit or a descendant (a run cancelled as superseded counts as covered by the next run that holds the commit). Exits 0 on green and 1 on red, with the failed logs. Run it in the background after a direct push or a merge without CI"
+# Wait for the push CI on main for a commit: the first push run whose head is that commit or a
+# descendant (a run cancelled as superseded counts as covered by the next run that holds the
+# commit). Exits 0 on green and 1 on red, with the failed logs. Run it in the background after a
+# direct push or a merge without CI
+description = "Wait for the push CI on main that covers a commit: `mise run ci:wait -- <sha>`; exits 1 on red, with the failed logs"
 usage = '''
 arg "<sha>" help="the commit pushed to main"
 '''
@@ -430,7 +448,11 @@ arg "<shards>" help="how many shards"
 run = 'heavy -- node mise/scripts/go-test-shard.ts "$usage_shard" "$usage_shards"'
 
 ["test:mutation"]
-description = "Mutation testing (gremlins) of the code changed against origin/main in the packages whose logic decides what is sent and in the stateless packages; pass other package directories after `--`. A mutant that lives is a change the tests do not notice: CI runs it on a pull request that touches those packages. --mutant runs one mutant by its id, with no gate: exit 0 only when a test kills it"
+# Mutation testing (gremlins) of the code changed against origin/main in the packages whose logic
+# decides what is sent and in the stateless packages; pass other package directories after `--`. A
+# mutant that lives is a change the tests do not notice: CI runs it on a pull request that touches
+# those packages. --mutant runs one mutant by its id, with no gate: exit 0 only when a test kills it
+description = "Mutation testing (gremlins) of the changed code; other package directories after `--`; --mutant <id> runs one mutant"
 extends = "test-db"
 # rapid saves the counterexample of a failed property under testdata/rapid, where it is committed as a
 # regression; here the failure is a mutant's.
@@ -479,7 +501,11 @@ heavy -- gremlins unleash --schemata --diff origin/main --threshold-efficacy 75 
 '''
 
 ["test:fuzz"]
-description = "Go native fuzzing of the parsers that take outside input: every Fuzz target of cmd/, tools/, internal/ and libs/ (test:fuzz:targets), or the ones passed after `--` as <dir>:<Fuzz func> (SPHERICON_FUZZTIME per target, default 30s); a crash lands in the package's testdata/fuzz as a regression"
+# Go native fuzzing of the parsers that take outside input: every Fuzz target of cmd/, tools/,
+# internal/ and libs/ (test:fuzz:targets), or the ones passed after `--` as <dir>:<Fuzz func>
+# (SPHERICON_FUZZTIME per target, default 30s); a crash lands in the package's testdata/fuzz as a
+# regression
+description = "Go native fuzzing of every Fuzz target, or of those after `--` as <dir>:<Fuzz func>; SPHERICON_FUZZTIME per target (default 30s)"
 # A target may build the test Instance (internal/api/hooks), so it runs on the test database.
 extends = "test-db"
 # Go fuzzes one target per run, so each target is run on its own. SPHERICON_FUZZTIME is read from the
@@ -502,7 +528,10 @@ description = "Every Fuzz target of cmd/, tools/, internal/ and libs/ as <dir>:<
 run = '''grep -rEo --include='*_test.go' '^func Fuzz[A-Za-z0-9_]+' cmd tools internal libs | sed -E 's|/[^/]+_test\.go:func |:|' | sort -u'''
 
 ["test:race:shard"]
-description = "One shard of the Go tests under the race detector, shuffled and with coverage over cmd/, tools/, internal/ and libs/ (the nightly): the split of test:shard, two packages at a time, the profiles in cover-<shard>-*.out for test:cover:total"
+# One shard of the Go tests under the race detector, shuffled and with coverage over cmd/, tools/,
+# internal/ and libs/ (the nightly): the split of test:shard, two packages at a time, the profiles
+# in cover-<shard>-*.out for test:cover:total
+description = "One shard of the Go tests under the race detector, shuffled and with coverage (nightly)"
 extends = "test-db"
 usage = '''
 arg "<shard>" help="which shard, from 1"
@@ -516,7 +545,10 @@ description = "Fail when the Go coverage of the profiles of test:race:shard (cov
 run = 'go tool go-test-coverage --config=.testcoverage.yml --profile="$(printf "%s," cover-*.out | sed "s/,$//")"'
 
 ["test:race:cover"]
-description = "Go tests once under the race detector and with coverage, failing under the total in .testcoverage.yml: test:race:shard with one shard, then test:cover:total (over an hour; the nightly runs it in shards)"
+# Go tests once under the race detector and with coverage, failing under the total in
+# .testcoverage.yml: test:race:shard with one shard, then test:cover:total (over an hour; the
+# nightly runs it in shards)
+description = "The whole Go suite under the race detector and with coverage, against .testcoverage.yml (over an hour; nightly in shards)"
 run = [
   "rm -f cover-*.out",
   { task = "test:race:shard", args = ["1", "1"] },
@@ -524,7 +556,13 @@ run = [
 ]
 
 ["record:telegram"]
-description = "Record the Telegram provider's tests against the real Bot API (internal/infra/messaging/telegramtest/testdata/recorded) with the recording bot of SPHERICON_TELEGRAM_RECORD_ENV (default ~/.config/sphericon/telegram-record.env, written by dev/telegram-record-bot.sh); the bot's and the person's identifiers are replaced before a file is written. The blocked-bot test needs the person to have blocked the bot and the rest need them not to, so each group is recorded on its own: the default records every test but that one"
+# Record the Telegram provider's tests against the real Bot API
+# (internal/infra/messaging/telegramtest/testdata/recorded) with the recording bot of
+# SPHERICON_TELEGRAM_RECORD_ENV (default ~/.config/sphericon/telegram-record.env, written by
+# dev/telegram-record-bot.sh); the bot's and the person's identifiers are replaced before a file is
+# written. The blocked-bot test needs the person to have blocked the bot and the rest need them not
+# to, so each group is recorded on its own: the default records every test but that one
+description = "Record the Telegram provider's tests against the real Bot API, with the bot of dev/telegram-record-bot.sh"
 usage = 'arg "[tests]" default="^TestRecorded[^B]" help="the go test -run pattern of the tests to record; ^TestRecordedBlocked with the bot blocked"'
 run = '''
 env_file="${SPHERICON_TELEGRAM_RECORD_ENV:-$HOME/.config/sphericon/telegram-record.env}"
@@ -534,7 +572,10 @@ SPHERICON_TELEGRAM_RECORD=1 mise run test -- ./internal/infra/messaging/telegram
 '''
 
 ["test:e2e"]
-description = "End-to-end suite (ADR 0024): rebuilds the dedicated e2e DB, starts its own Mailpit, boots the app in-process; pass `go test` flags after `--`; SPHERICON_E2E_HOLD=true keeps the stack up after the run for inspection"
+# End-to-end suite (ADR 0024): rebuilds the dedicated e2e DB, starts its own Mailpit, boots the app
+# in-process; pass `go test` flags after `--`; SPHERICON_E2E_HOLD=true keeps the stack up after the
+# run for inspection
+description = "End-to-end suite (ADR 0024); `go test` flags after `--`; SPHERICON_E2E_HOLD=true keeps the stack up afterwards"
 extends = "e2e-db"
 env = { SPHERICON_ENV = "test" }
 usage = 'arg "[go_test_args]" var=#true help="packages and flags for go test (./e2e/... is added when none is named)"'
@@ -554,7 +595,10 @@ description = "The contract decorators (typespec/lib) against their fixtures: no
 run = "node --test typespec/lib/*.test.ts"
 
 ["test:frontend"]
-description = "One-shot frontend run, logic and UI tests, with v8 coverage and thresholds (Vitest Browser Mode, headless Chromium); html report in coverage/. The nightly workflow runs it; a pull request runs the suite without coverage as test:frontend:shard"
+# One-shot frontend run, logic and UI tests, with v8 coverage and thresholds (Vitest Browser Mode,
+# headless Chromium); html report in coverage/. The nightly workflow runs it; a pull request runs
+# the suite without coverage as test:frontend:shard
+description = "The whole frontend suite once, with coverage and its thresholds; html report in coverage/ (nightly)"
 run = "heavy -- pnpm exec vitest run --coverage"
 
 ["test:frontend:logic"]
@@ -575,12 +619,14 @@ description = "Update npm and Go dependencies"
 depends = ["update:npm", "update:go"]
 
 ["update:npm"]
+description = "Update the npm dependencies, but those pinned on purpose"
 # BlockNote upgrades separately (ADR 0218). The editor and the Go renderer share its document format.
 # Upgrade Playwright together with both pinned CI images (check:playwright-image).
 # --workspaces --root takes the packages/* and demo/* manifests along with the root one.
 run = "pnpm exec ncu -u --workspaces --root --reject '@blocknote/*,playwright' && pnpm update -r"
 
 ["update:go"]
+description = "Update the Go dependencies of every module"
 # Every module: the root, and tools/analyzers and libs/whatsapp, which have a go.mod of their own. Only the modules go.mod
 # requires directly (@upgrade) and the `tool` directives' modules (`go get tool`; go.mod marks those
 # indirect) move to their latest release; @upgrade keeps one a dependency already needs past it, such as a pseudo-version of
@@ -654,6 +700,7 @@ description = "Share SPA page links with Go and server page links with the SPA"
 run = "go run ./tools/pagegen"
 
 ["generate:i18n-types"]
+description = "i18n keys -> TypeScript types of the console's texts"
 run = "pnpm run i18n:types"
 
 ["generate:backend"]
@@ -737,11 +784,18 @@ description = "config (the env tags and doc comments of each Environment, throug
 run = "go generate ./config"
 
 ["generate:scopes"]
-description = "Core vocabulary and openapi/{external,site,staff} (x-required-scopes, x-required-permissions, x-grant-permissions, the Permission, ApiTokenScope, user scope, SystemEventAction and ProblemCode enums, x-rate-limit; the request field names of every document) -> Go (scopegen.Tables, scopegen.FieldNames)"
+# Core vocabulary and openapi/{external,site,staff} (x-required-scopes, x-required-permissions,
+# x-grant-permissions, the Permission, ApiTokenScope, user scope, SystemEventAction and ProblemCode
+# enums, x-rate-limit; the request field names of every document) -> Go (scopegen.Tables,
+# scopegen.FieldNames)
+description = "openapi/{external,site,staff} and the core vocabulary -> Go (scopegen.Tables, scopegen.FieldNames)"
 run = [{ task = "generate:typespec:project typespec/core" }, "go run ./tools/scopegen"]
 
 ["generate:bounds"]
-description = "openapi/*.openapi.json (the value bounds boundgen.Bounds lists; fails on a bound of a client's input that neither Bounds nor TransportOnly accounts for) -> Go (a package <owner>bounds per owner under internal/kernel/bounds or libs, ADR 0264) and the tracker's bounds.gen.ts"
+# openapi/*.openapi.json (the value bounds boundgen.Bounds lists; fails on a bound of a client's
+# input that neither Bounds nor TransportOnly accounts for) -> Go (a package <owner>bounds per owner
+# under internal/kernel/bounds or libs, ADR 0264) and the tracker's bounds.gen.ts
+description = "openapi/*.openapi.json -> Go and the tracker: the value bounds boundgen.Bounds lists (ADR 0264)"
 run = "go run ./tools/boundgen"
 
 ["check:sdks"]
@@ -766,11 +820,18 @@ description = "packages/analytics/src/index.ts (its doc comments) -> packages/an
 run = "cd packages/analytics && pnpm exec typedoc"
 
 ["generate:addresslists"]
-description = "github.com/AfterShip/email-verifier at the version go.mod pins (its disposable domains and role accounts) -> Go (internal/kernel/addresscheck/lists_gen.go, so the binary does not link the library's init)"
+# github.com/AfterShip/email-verifier at the version go.mod pins (its disposable domains and role
+# accounts) -> Go (internal/kernel/addresscheck/lists_gen.go, so the binary does not link the
+# library's init)
+description = "The disposable domains and role accounts of AfterShip/email-verifier, at go.mod's version -> Go"
 run = "go run ./tools/addresslistgen"
 
 [generate]
-description = "Full cycle: backend i18n ids -> typespec -> openapi -> route tree -> page links -> scope tables and bounds, then two branches side by side: backend -> test mocks -> fixture catalog -> address lists -> configuration reference -> go fmt, and browser SDK reference -> server SDKs -> i18n keys -> frontend lint and format"
+# Full cycle: backend i18n ids -> typespec -> openapi -> route tree -> page links -> scope tables
+# and bounds, then two branches side by side: backend -> test mocks -> fixture catalog -> address
+# lists -> configuration reference -> go fmt, and browser SDK reference -> server SDKs -> i18n keys
+# -> frontend lint and format
+description = "Regenerate everything: TypeSpec, OpenAPI, Go, the TS clients, mocks, fixtures, references, i18n, then format"
 run = [
   # First: it reads only en.json, and every later step that loads Go packages (goverter, moq) needs
   # the message ids (`i18n.Errors…`) the code already names.
@@ -844,7 +905,10 @@ description = "Every linter, type-check and security check"
 depends = ["check:lint", "check:be", "check:arch"]
 
 ["check:lint"]
-description = "Every check but golangci-lint (check:be) and the package boundaries (check:arch): CI runs each of those as a job of its own, check:be only for a change to the Go side, and check:arch as its indexers would share the runner's cores with golangci-lint and tsc"
+# Every check but golangci-lint (check:be) and the package boundaries (check:arch): CI runs each of
+# those as a job of its own, check:be only for a change to the Go side, and check:arch as its
+# indexers would share the runner's cores with golangci-lint and tsc
+description = "Every check but golangci-lint (check:be) and the package boundaries (check:arch), which CI runs as jobs of their own"
 depends = [
   "check:fe",
   "check:i18n",
@@ -897,19 +961,36 @@ fi
 '''
 
 ["tickets:check"]
-description = "Each named issue, or every open ready-for-agent issue, is ready for an agent: an ADR it names (by number, or by a term of an ADR no ticket builds, its `terms:`) whose `build:` says it is not built is waited for (a native edge to a ticket that builds it, or to a slice of one) or waived (`Without ADR <NNNN>: <why>`), each open issue its `Blocked by` line names has a native edge, and a spec has slices. Reads the tracker with gh and changes nothing in it"
+# Each named issue, or every open ready-for-agent issue, is ready for an agent: an ADR it names (by
+# number, or by a term of an ADR no ticket builds, its `terms:`) whose `build:` says it is not built
+# is waited for (a native edge to a ticket that builds it, or to a slice of one) or waived (`Without
+# ADR <NNNN>: <why>`), each open issue its `Blocked by` line names has a native edge, and a spec has
+# slices. Reads the tracker with gh and changes nothing in it
+description = "The named issues, or every open ready-for-agent one, are ready for an agent: unbuilt ADRs, native edges, slices. Changes nothing"
 run = "go run ./tools/ticketcheck issues"
 
 ["tickets:draft"]
-description = "The same check as tickets:check over Markdown drafts on disk, before they are published (a first `# ` line is the title): an unbuilt ADR a draft names is waited for (a `Blocked by` line) or waived (`Without ADR <NNNN>: <why>`), and a hand-off names the implementing sub-issue; `--parent <spec>` checks slices as that spec's sub-issues. The native edges and a spec's slices wait for tickets:check once published. Reads the tracker with gh"
+# The same check as tickets:check over Markdown drafts on disk, before they are published (a first
+# `# ` line is the title): an unbuilt ADR a draft names is waited for (a `Blocked by` line) or
+# waived (`Without ADR <NNNN>: <why>`), and a hand-off names the implementing sub-issue; `--parent
+# <spec>` checks slices as that spec's sub-issues. The native edges and a spec's slices wait for
+# tickets:check once published. Reads the tracker with gh
+description = "tickets:check over Markdown drafts on disk, before they are published; `--parent <spec>` checks slices of that spec"
 run = "go run ./tools/ticketcheck draft"
 
 ["tickets:frontier"]
-description = "What can be taken next: every spec (with its tickets startable now) and every standalone ready-for-agent ticket, those that wait for nothing outside them first, then by how many open tickets they unlock, and last those an open pull request already closes; one GraphQL query through gh"
+# What can be taken next: every spec (with its tickets startable now) and every standalone
+# ready-for-agent ticket, those that wait for nothing outside them first, then by how many open
+# tickets they unlock, and last those an open pull request already closes; one GraphQL query through
+# gh
+description = "What can be taken next: every spec with its startable tickets and every standalone ready-for-agent ticket, free work first"
 run = "go run ./tools/ticketcheck frontier"
 
 ["tickets:graph"]
-description = "Every open issue with its native blockers, how many tickets it waits for (blockers' blockers included), the edges to a whole spec rather than its slice and the edges another edge already implies, longest wait first; one GraphQL query through gh"
+# Every open issue with its native blockers, how many tickets it waits for (blockers' blockers
+# included), the edges to a whole spec rather than its slice and the edges another edge already
+# implies, longest wait first; one GraphQL query through gh
+description = "Every open issue with its native blockers and how many tickets it waits for, longest wait first"
 run = "go run ./tools/ticketcheck graph"
 
 ["check:surface-boundaries"]
@@ -917,12 +998,28 @@ description = "ADR 0331: reject new cross-surface contract and driver dependenci
 run = "node typespec/lib/check-surface-boundaries.ts"
 
 ["check:arch"]
-description = "Package boundaries in easement.yml, Go and frontend: a surface never imports another surface, core imports no surface, no domain module imports a use case and no use case another, only a use case imports an unchecked operation (the `<module>unchecked` subpackages), directly or through another that only a use case imports, only the packages of the raw-client list (docs/architecture/workspace-scoping.md) use *ent.Client, the bus imports no domain module, only the wiring imports samber/do, a route file never imports a page, shared UI never imports a page, the frontend never uses the global i18next instance nor dayjs outside src/utils/datetime.ts, every package a file imports is declared in its package.json, and no allowance goes unused (`--suggest`); its `examples` pin these boundaries for dependencies no code writes yet (easement; `easement propose <from> <to>` judges an import before it is written, `easement check --format json` for a machine-readable report)"
+# Package boundaries in easement.yml, Go and frontend: a surface never imports another surface, core
+# imports no surface, no domain module imports a use case and no use case another, only a use case
+# imports an unchecked operation (the `<module>unchecked` subpackages), directly or through another
+# that only a use case imports, only the packages of the raw-client list
+# (docs/architecture/workspace-scoping.md) use *ent.Client, the bus imports no domain module, only
+# the wiring imports samber/do, a route file never imports a page, shared UI never imports a page,
+# the frontend never uses the global i18next instance nor dayjs outside src/utils/datetime.ts, every
+# package a file imports is declared in its package.json, and no allowance goes unused
+# (`--suggest`); its `examples` pin these boundaries for dependencies no code writes yet (easement;
+# `easement propose <from> <to>` judges an import before it is written, `easement check --format
+# json` for a machine-readable report)
+description = "Package boundaries of easement.yml, Go and frontend; `easement propose <from> <to>` judges an import before it is written"
 depends = ["check:surface-boundaries"]
 run = "heavy -- easement check --suggest"
 
 ["check:upgrade"]
-description = "ADR 0033 in CI: a destructive migration needs a breaking PR title, a migration that locks a live table fails under any title, a breaking change needs an `Upgrade:` note in the `BREAKING CHANGE:` footer of a commit, on the line of its text (tools/upgradecheck runs Squawk over the added migrations; SPHERICON_PR_TITLE, SPHERICON_PR_BODY_FILE and SPHERICON_BASE come from the pull request, default to the last commit against origin/main)"
+# ADR 0033 in CI: a destructive migration needs a breaking PR title, a migration that locks a live
+# table fails under any title, a breaking change needs an `Upgrade:` note in the `BREAKING CHANGE:`
+# footer of a commit, on the line of its text (tools/upgradecheck runs Squawk over the added
+# migrations; SPHERICON_PR_TITLE, SPHERICON_PR_BODY_FILE and SPHERICON_BASE come from the pull
+# request, default to the last commit against origin/main)
+description = "ADR 0033 in CI: a destructive migration or a breaking change is announced, and no migration locks a live table"
 run = '''
 #!/usr/bin/env bash
 set -euo pipefail
@@ -963,15 +1060,28 @@ run = [
 ]
 
 ["check:diff"]
-description = "The checks that cover the change against origin/main, committed or not: check:adr, check:i18n, check:upgrade, then the ones whose inputs changed: check:deps, check:ast, check:providers, check:vet and check:be on the changed Go packages and their importers (the changed ones alone past 40; the whole module when .golangci.yml changed), check:copies, check:arch when an import or easement.yml changed; check:fe and the tests are left to CI. The local signal before land, when it is worth the machine's time"
+# The checks that cover the change against origin/main, committed or not: check:adr, check:i18n,
+# check:upgrade, then the ones whose inputs changed: check:deps, check:ast, check:providers,
+# check:vet and check:be on the changed Go packages and their importers (the changed ones alone past
+# 40; the whole module when .golangci.yml changed), check:copies, check:arch when an import or
+# easement.yml changed; check:fe and the tests are left to CI. The local signal before land, when it
+# is worth the machine's time
+description = "The checks that cover the change against origin/main, committed or not; check:fe and the tests are left to CI"
 run = "node mise/scripts/check-diff.ts"
 
 ["check:vet"]
-description = "go vet, the quick compile check, outside the heavy queue: of the packages and flags after `--`, or by default of the Go packages changed against origin/main (committed, staged, unstaged or untracked) and the packages that import them"
+# go vet, the quick compile check, outside the heavy queue: of the packages and flags after `--`, or
+# by default of the Go packages changed against origin/main (committed, staged, unstaged or
+# untracked) and the packages that import them
+description = "go vet, the quick compile check, outside the heavy queue: the packages after `--`, or the changed ones and their importers"
 run = "node mise/scripts/check-vet.ts"
 
 ["check:be"]
-description = "golangci-lint with our analyzers (incl. the gofmt formatter); over the whole module (its handwritten packages: not gen/, not ent/ but ent/schema), also the lint and tests of the other modules (tools/analyzers, libs/whatsapp) and every go.mod's tidiness; pass packages after `--` to lint only them"
+# golangci-lint with our analyzers (incl. the gofmt formatter); over the whole module (its
+# handwritten packages: not gen/, not ent/ but ent/schema), also the lint and tests of the other
+# modules (tools/analyzers, libs/whatsapp) and every go.mod's tidiness; pass packages after `--` to
+# lint only them
+description = "golangci-lint with our analyzers over every Go module, their go.mod's tidiness included; packages after `--` lint only them"
 depends = ["build:lint", "check:lint-pins"]
 usage = 'arg "[packages]" var=#true default="./..." help="packages to lint"'
 run = '''
@@ -1029,11 +1139,17 @@ description = "The analyzers' x/tools and plugin-register versions are the ones 
 run = "node mise/scripts/check-lint-pins.ts"
 
 ["ci:timing"]
-description = "Where CI's time goes: median and max of each CI job over its last successful pull request runs, and each job's longest steps, as Markdown (reads the Actions API with gh; the nightly workflow puts it in its summary); pass the number of runs after `--` (default 20)"
+# Where CI's time goes: median and max of each CI job over its last successful pull request runs,
+# and each job's longest steps, as Markdown (reads the Actions API with gh; the nightly workflow
+# puts it in its summary); pass the number of runs after `--` (default 20)
+description = "Where CI's time goes, as Markdown: each job's median, maximum and longest steps; number of runs after `--` (default 20)"
 run = "node mise/scripts/ci-timing.ts"
 
 ["ci:go-test-times"]
-description = "Refresh mise/ci-go-test-times.json, the package test times CI splits the Go suite by (mise/scripts/go-test-shard.ts), from the test jobs of the last successful CI runs (gh); pass the number of runs after `--` (default 10)"
+# Refresh mise/ci-go-test-times.json, the package test times CI splits the Go suite by
+# (mise/scripts/go-test-shard.ts), from the test jobs of the last successful CI runs (gh); pass the
+# number of runs after `--` (default 10)
+description = "Refresh the package test times CI splits the Go suite by; number of runs after `--` (default 10)"
 run = "node mise/scripts/ci-go-test-times.ts"
 
 ["check:playwright-image"]
@@ -1046,7 +1162,10 @@ depends = ["db:migrate"]
 run = "schemalens check --dsn \"$SPHERICON_DATABASE_URL\" --adapter ent"
 
 ["check:schema:last-release"]
-description = "ADR 0368: the last release still runs on the schema of this branch. schemalens compares the ent schema of that release's tag with the migrated database: a table or a column it uses is there, and no new NOT NULL column without a default is unknown to it"
+# ADR 0368: the last release still runs on the schema of this branch. schemalens compares the ent
+# schema of that release's tag with the migrated database: a table or a column it uses is there, and
+# no new NOT NULL column without a default is unknown to it
+description = "ADR 0368: the last release still runs on the schema of this branch (schemalens)"
 depends = ["db:migrate"]
 run = '''
 #!/usr/bin/env bash
@@ -1077,7 +1196,10 @@ schemalens check --dsn "$SPHERICON_DATABASE_URL" --adapter ent --format text \
 '''
 
 ["check:vulns"]
-description = "No known-vulnerable dependency or stdlib function linked into the sphericon binary (network: the vulnerability database). Not part of check: a new advisory fails it with no change on our side, so the nightly workflow runs it"
+# No known-vulnerable dependency or stdlib function linked into the sphericon binary (network: the
+# vulnerability database). Not part of check: a new advisory fails it with no change on our side, so
+# the nightly workflow runs it
+description = "govulncheck: no known-vulnerable dependency or stdlib function in the sphericon binary (network, nightly, not part of check)"
 # The binary is what ships, and its symbols are what the linker kept. A source scan of ./... builds
 # the call graph of the whole program: a live heap over 10 GB, which outgrew the 16 GB runner of the
 # nightly (killed by the OOM killer). The release build's tags only embed files.
@@ -1095,7 +1217,10 @@ run = [
 ]
 
 ["check:copies"]
-description = "Rule 6: no hand-written copy of a TypeSpec enum, limit, object shape or scope in Go, TypeScript or fixtures (tools/contractcopy reads the *.openapi.json of openapi; a Go bound is generated instead, tools/boundgen), and rule 20: the click-to-load rule names every untrusted image field"
+# Rule 6: no hand-written copy of a TypeSpec enum, limit, object shape or scope in Go, TypeScript or
+# fixtures (tools/contractcopy reads the *.openapi.json of openapi; a Go bound is generated instead,
+# tools/boundgen), and rule 20: the click-to-load rule names every untrusted image field
+description = "Review rules 6 and 20: no hand-written copy of a contract's enum, limit, shape or scope; untrusted image fields are named"
 run = ["go run ./tools/contractcopy", "node typespec/lib/check-enum-copies.ts"]
 
 ["check:generated"]
@@ -1175,7 +1300,19 @@ if [ -n "${usage_registry:-}" ]; then helm push "$pkg" "$usage_registry"; fi
 '''
 
 ["check:openapi"]
-description = """vacuum lints the generated OpenAPI documents with its recommended ruleset, the external one with the descriptions of its operations, parameters and tags as errors too (vacuum.external.yaml); a finding of severity error fails. The URL rules of ADR 0330 fail in every document (vacuum.urls.yaml): a path parameter named `id`, a query parameter named `email`, `address`, `phone` or `token`, an operation with more than one 2xx response. In the external document (`/api`) a `PUT` fails too, except the one form allowed: it sets a value that can be absent, a sub-resource whose last path segment is static (`.../order-subscription`, a Broadcast's `.../segment`) with `GET` and `DELETE` on the same path (vacuum-functions/putOnlySetsAbsentValue.js); a `PUT` on a resource addressed by its id fails. The task also refuses `@sharedRoute` under typespec/. The rules are proved against mise/testdata/url-rules.openapi.json (mise/scripts/check-openapi-urls.test.ts). The rules of our own contract are checked at tsp compile (typespec/lib)"""
+# vacuum lints the generated OpenAPI documents with its recommended ruleset, the external one with
+# the descriptions of its operations, parameters and tags as errors too (vacuum.external.yaml); a
+# finding of severity error fails. The URL rules of ADR 0330 fail in every document
+# (vacuum.urls.yaml): a path parameter named `id`, a query parameter named `email`, `address`,
+# `phone` or `token`, an operation with more than one 2xx response. In the external document
+# (`/api`) a `PUT` fails too, except the one form allowed: it sets a value that can be absent, a
+# sub-resource whose last path segment is static (`.../order-subscription`, a Broadcast's
+# `.../segment`) with `GET` and `DELETE` on the same path
+# (vacuum-functions/putOnlySetsAbsentValue.js); a `PUT` on a resource addressed by its id fails. The
+# task also refuses `@sharedRoute` under typespec/. The rules are proved against
+# mise/testdata/url-rules.openapi.json (mise/scripts/check-openapi-urls.test.ts). The rules of our
+# own contract are checked at tsp compile (typespec/lib)
+description = "vacuum lints the generated OpenAPI documents: its recommended rules and our URL rules (ADR 0330)"
 run = '''
 #!/usr/bin/env bash
 set -euo pipefail
@@ -1199,7 +1336,10 @@ vacuum lint --no-banner --silent --no-style --lookup-timeout 5000 --fail-severit
 # go.mod, a package-lock.json) is scanned without a change here. Back to `--recursive .` once
 # that issue is fixed.
 ["check:osv"]
-description = "osv-scanner over the lockfiles among the files git lists, today go.mod, tools/analyzers/go.mod, libs/whatsapp/go.mod and pnpm-lock.yaml (nightly, like govulncheck: its answer changes with the advisory database, not with the diff); the advisories that stand are in osv-scanner.toml"
+# osv-scanner over the lockfiles among the files git lists, today go.mod, tools/analyzers/go.mod,
+# libs/whatsapp/go.mod and pnpm-lock.yaml (nightly, like govulncheck: its answer changes with the
+# advisory database, not with the diff); the advisories that stand are in osv-scanner.toml
+description = "osv-scanner over the lockfiles git lists (network, nightly); the advisories that stand are in osv-scanner.toml"
 run = '''
 #!/usr/bin/env bash
 set -euo pipefail
@@ -1222,7 +1362,10 @@ osv-scanner scan source --no-ignore --no-call-analysis=go --config osv-scanner.t
 '''
 
 ["check:contract"]
-description = "Schemathesis fuzzes the external API against openapi/external.openapi.json: rebuilds the dedicated e2e DB (never the dev one: the fuzzer writes and deletes), seeds it, boots the server on it as the `contract` daemon (nightly: a minute or two)"
+# Schemathesis fuzzes the external API against openapi/external.openapi.json: rebuilds the dedicated
+# e2e DB (never the dev one: the fuzzer writes and deletes), seeds it, boots the server on it as the
+# `contract` daemon (nightly: a minute or two)
+description = "Schemathesis fuzzes the external API against its OpenAPI document, on the e2e database (nightly, a minute or two)"
 depends = ["check:contract:prepare"]
 depends_post = ["check:contract:stop"]
 # The daemon starts here, not through `daemons`: that starts it before `depends` has built the binary.
@@ -1259,7 +1402,10 @@ description = "Links between the Markdown files of the repository and their #fra
 run = "lychee --config lychee.toml --offline --no-progress '**/*.md'"
 
 ["check:docs-links"]
-description = "ADR 0259: every getsphericon.com address a release ships is a path of internal/kernel/docslinks/links.json, without a #fragment, and the console links no other site; --remote also asks the live site for every path (the release pull request's gate)"
+# ADR 0259: every getsphericon.com address a release ships is a path of
+# internal/kernel/docslinks/links.json, without a #fragment, and the console links no other site;
+# --remote also asks the live site for every path (the release pull request's gate)
+description = "ADR 0259: every getsphericon.com address a release ships is in docslinks/links.json; --remote also asks the live site"
 run = "node mise/scripts/check-docs-links.ts"
 
 ["check:links:remote"]
@@ -1291,10 +1437,14 @@ description = "oxlint --fix, tsp format, oxfmt"
 run = ["pnpm exec oxlint --fix", "pnpm exec tsp format typespec", "pnpm exec oxfmt"]
 
 ["fix:be"]
+description = "go fmt over the whole module"
 run = "go fmt ./..."
 
 ["fix:imports"]
-description = "golangci-lint fmt (gofmt and goimports, .golangci.yml) over the packages after `--`: fixes and regroups the imports of Go files, e.g. after moving a type between packages. A bare run covers the whole module and takes minutes"
+# golangci-lint fmt (gofmt and goimports, .golangci.yml) over the packages after `--`: fixes and
+# regroups the imports of Go files, e.g. after moving a type between packages. A bare run covers the
+# whole module and takes minutes
+description = "golangci-lint fmt over the packages after `--`: fixes and regroups imports; a bare run takes minutes"
 usage = 'arg "[packages]" var=#true default="./..." help="packages or files to format"'
 run = '''
 eval "set -- $usage_packages"
@@ -1343,5 +1493,9 @@ description = "Check handwritten sources for dependencies on concrete external P
 run = "heavy -- go run ./tools/providerguard"
 
 [coupling]
-description = "Report the coupling between domain modules that no import shows: the hidden cycles (a module reads the table of a module that imports it) and the modules that change in the same commits; pass `-context <context>` after `--` for one domain context, `-since <date>` for the history (default 3 months). A report to read the code by, never a check"
+# Report the coupling between domain modules that no import shows: the hidden cycles (a module reads
+# the table of a module that imports it) and the modules that change in the same commits; pass
+# `-context <context>` after `--` for one domain context, `-since <date>` for the history (default 3
+# months). A report to read the code by, never a check
+description = "Report the coupling between domain modules that no import shows; after `--`: `-context <context>`, `-since <date>` (default 3 months)"
 run = 'go run -C tools/analyzers ./cmd/coupling -root "$PWD"'

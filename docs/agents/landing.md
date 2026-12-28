@@ -50,11 +50,11 @@ release-please reads it.
 
 1. **The worktree is removed**, with its daemons, its databases and its local branch. `pr:merge` does it
    after the merge and says so; it keeps, and names, a worktree with uncommitted changes or with commits
-   the pull request does not hold. After a push straight to `main`, run `mise run worktrees:rm <path>`
-   right away, without asking. A prototype's worktree that you made for the change goes the same way,
+   the pull request does not hold. After a push straight to `main`, run `mise run worktrees:rm <path>`.
+   A prototype's worktree that you made for the change goes the same way,
    and its branch with `git branch -D`: it is never merged, so `worktrees:rm` keeps it.
 2. **Update the primary checkout**, which stays on a clean `main`: `git fetch origin && git rebase
-   origin/main` (never `git merge`), so the next worktree starts from the merged state.
+   origin/main`, so the next worktree starts from the merged state.
 3. **Close the ticket.** The issue the work was for goes into the pull request as `Closes #<n>` (one per
    ticket; `land` takes the numbers), and GitHub closes it on the merge. Confirm with
    `gh issue view <n> --json state` that it is closed. If it is not, run `gh issue close <n> --comment

@@ -212,5 +212,5 @@ Single-context: one `GLOSSARY.md` at the repo root plus `docs/adr/`. See `docs/a
 
 ### Worktrees
 
-Worktrees live in `.worktrees/<name>`. For a live preview, run `SPHERICON_DEV_PANES=0 mise run dev` in the worktree and give
-the user the URL of the changed screen on that worktree's origin. See `docs/agents/worktrees.md`.
+Worktrees live in `.worktrees/<name>`. For a live preview, run `SPHERICON_DEV_PANES=0 mise run dev` in the worktree.
+See `docs/agents/worktrees.md`.
