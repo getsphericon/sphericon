@@ -150,11 +150,13 @@ Contacts, above it, is one component (`domain-contacts`, the glob of
 `contactconsent` (a Contact's consent on every Channel, ADR 0141 and 0213, which has no table: the one read the Contact's page, the API and MCP answer), `engagementtracking` (the one place Engagement tracking consent is written, ADR 0120), `identitytokens` (the Workspace's Identity secret and the check of an Identity token, ADR 0171),
 `unsubscribes`, `channelstop`, `suppressions`, `eligibility`, `bindings`, `visitors`, `orders` (which owns the Order's credit: a Broadcast's and an Automation's ids are opaque keys of columns it stores, and whether a message is tracked, and which click was the Contact's last (`vocabulary/lastclick`), is `outboundmessages`', ADR 0194) and
 `eventsources` (a Workspace's Event sources and their Keys, ADR 0236; `Resolve` takes the raw client to name the Workspace of a presented Key), `eventsourceintake` (the intake of an Event source's request: its one operation `Receive` normalizes the body through the provider's adapter and applies the messages, so the driver `internal/api/sources` only reads and writes HTTP, ADR 0236), `eventrecording` (the Event recording, which has no table: the bus stores the Events), `contactsexport`
-(the CSV export of a Segment's Contacts, which has no table, ADR 0138) and `contactimports` (the CSV
-import of Contacts, its file and its report, ADR 0138), with the Contact
+(the CSV export of a Segment's Contacts, which has no table, ADR 0138), `contactimports` (the CSV
+import of Contacts, its file and its report, ADR 0138) and `bulkerasure` (the Bulk erasure, ADR 0283: the job
+that erases the Contacts of a Segment or of a selection; the use case `contacterasure`, above it, works its
+batches, each Contact by its own Erasure), with the Contact
 row lock (`contactlock`) and the order of Consent observations (`consentstamps`, ADR 0154), which
 `unsubscribes` and `confirmations` ask before they change a consent state; the Email case of every stored address is the kernel's
-(`internal/vocabulary/emailaddress`, `Address`), which each owner of an address holds. Its raw-client holders are `bindings` (the Instance-wide Start token prune), `contactimports` (the expiry), `eventsources`, `contacts` (`activity.go`) and `segments` (`erasure.go`, the recovery sweep). A contacts module imports no module of a
+(`internal/vocabulary/emailaddress`, `Address`), which each owner of an address holds. Its raw-client holders are `bindings` (the Instance-wide Start token prune), `contactimports` (the expiry), `eventsources`, `contacts` (`activity.go`) and `bulkerasure` (the recovery sweep). A contacts module imports no module of a
 context above: not `broadcasts`, `automations` or `rules`, not `integrations` or
 `emailtemplates`, and no use case.
 Content, above contacts, is one component too (`domain-content`, the glob of

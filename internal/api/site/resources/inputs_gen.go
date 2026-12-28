@@ -6,6 +6,7 @@ package resources
 import (
 	"fmt"
 	site "github.com/getsphericon/sphericon/gen/site"
+	bulkerasure "github.com/getsphericon/sphericon/internal/domain/contacts/bulkerasure"
 	confirmations "github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
 	contactimports "github.com/getsphericon/sphericon/internal/domain/contacts/contactimports"
 	contacts "github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
@@ -51,7 +52,6 @@ import (
 	pagination "github.com/getsphericon/sphericon/internal/kernel/pagination"
 	postaladdress "github.com/getsphericon/sphericon/internal/kernel/postaladdress"
 	tokenscope "github.com/getsphericon/sphericon/internal/kernel/tokenscope"
-	contacterasure "github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 	imageupload "github.com/getsphericon/sphericon/internal/usecase/imageupload"
 	segmentpreview "github.com/getsphericon/sphericon/internal/usecase/segmentpreview"
 	unsubscriberecording "github.com/getsphericon/sphericon/internal/usecase/unsubscriberecording"
@@ -643,20 +643,18 @@ func (c *InputsImpl) ContactDataExport(source site.SiteContactDataExportsCreateP
 	// dataexportOpenInput.Email: ignore
 	return dataexportOpenInput
 }
-func (c *InputsImpl) ContactErasure(source *site.SiteStartContactErasureInput) contacterasure.SelectionErasureConfirmation {
-	var contacterasureSelectionErasureConfirmation contacterasure.SelectionErasureConfirmation
+func (c *InputsImpl) ContactErasure(source *site.SiteStartContactErasureInput) bulkerasure.OfSelection {
+	var bulkerasureOfSelection bulkerasure.OfSelection
 	if source != nil {
 		if (*source).ContactIds != nil {
-			contacterasureSelectionErasureConfirmation.ContactIDs = make([]int64, len((*source).ContactIds))
+			bulkerasureOfSelection.ContactIDs = make([]int64, len((*source).ContactIds))
 			for i := 0; i < len((*source).ContactIds); i++ {
-				contacterasureSelectionErasureConfirmation.ContactIDs[i] = EntityKey((*source).ContactIds[i])
+				bulkerasureOfSelection.ContactIDs[i] = EntityKey((*source).ContactIds[i])
 			}
 		}
-		// contacterasureSelectionErasureConfirmation.Filter: ignore
-		contacterasureSelectionErasureConfirmation.Count = confirmedCountIn((*source).ConfirmedCount)
-		// contacterasureSelectionErasureConfirmation.Actor: ignore
+		// bulkerasureOfSelection.Filter: ignore
 	}
-	return contacterasureSelectionErasureConfirmation
+	return bulkerasureOfSelection
 }
 func (c *InputsImpl) ContactImportConsentChannelIn(source site.ContactImportConsentChannel) channels.Channel {
 	var channelsChannel channels.Channel

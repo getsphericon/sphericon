@@ -316,6 +316,8 @@ var (
 	ErrorsBroadcastTopicArchived                          = ID{key: "errors.broadcast_topic_archived"}
 	ErrorsBroadcastTopicNotFound                          = ID{key: "errors.broadcast_topic_not_found"}
 	ErrorsBroadcastVariantNotFound                        = ID{key: "errors.broadcast_variant_not_found"}
+	ErrorsBulkErasureActive                               = ID{key: "errors.bulk_erasure_active"}
+	ErrorsBulkErasureNotFound                             = ID{key: "errors.bulk_erasure_not_found"}
 	ErrorsBusinessEventDeliveryNotFailed                  = ID{key: "errors.business_event_delivery_not_failed"}
 	ErrorsBusinessEventDeliverySendLocked                 = ID{key: "errors.business_event_delivery_send_locked"}
 	ErrorsBusinessObjectRequired                          = ID{key: "errors.business_object_required"}
@@ -708,7 +710,6 @@ var (
 	ErrorsSecondFactorResetSelf                           = ID{key: "errors.second_factor_reset_self"}
 	ErrorsSegmentArchived                                 = ID{key: "errors.segment_archived"}
 	ErrorsSegmentConditionInvalid                         = ID{key: "errors.segment_condition_invalid"}
-	ErrorsSegmentErasureActive                            = ID{key: "errors.segment_erasure_active"}
 	ErrorsSegmentInvalid                                  = ID{key: "errors.segment_invalid"}
 	ErrorsSegmentNotFound                                 = ID{key: "errors.segment_not_found"}
 	ErrorsSegmentReferenceUnknown                         = ID{key: "errors.segment_reference_unknown"}

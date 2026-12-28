@@ -11,7 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/erasureprogress"
 )
 
-// SegmentErasure holds the confirmation and running totals of an erasure of many Contacts (ADR 0283):
+// SegmentErasure holds the confirmation and running totals of a Bulk erasure (ADR 0283):
 // a Segment's, or without a Segment the ones selected in the Contacts list.
 type SegmentErasure struct{ ent.Schema }
 

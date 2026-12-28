@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/api/site/resources"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/bulkerasure"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/suppressions"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -52,7 +53,7 @@ func TestSiteSegmentErasureRequiresPermissionAndChecksCount(t *testing.T) {
 	assert.Equal(t, siteapi.NewOptInt32(44), view.Count)
 	assert.False(t, view.Active)
 	assert.False(t, view.Job.IsSet())
-	queued := env.JobRowsOf(t, contacterasure.RunSegmentErasureArgs{}.Kind())
+	queued := env.JobRowsOf(t, bulkerasure.RunArgs{}.Kind())
 	assert.Empty(t, queued)
 }
 
@@ -67,7 +68,7 @@ func TestEmptySegmentConfirmationStartsNoJob(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.NewOptInt32(0), answer.Count)
 	assert.False(t, answer.Job.IsSet())
-	queued := env.JobRowsOf(t, contacterasure.RunSegmentErasureArgs{}.Kind())
+	queued := env.JobRowsOf(t, bulkerasure.RunArgs{}.Kind())
 	assert.Empty(t, queued)
 }
 
@@ -125,7 +126,7 @@ func TestSegmentErasureKeepsChangedAndLateContactsAndRecordsOneOutcome(t *testin
 	require.NoError(t, err)
 
 	allowPublication := blockPublications(env.Bus, events.NameAuditEntry, 1)
-	env.TryPerformEnqueuedJobs(t, contacterasure.RunSegmentErasureArgs{})
+	env.TryPerformEnqueuedJobs(t, bulkerasure.RunArgs{})
 	partial, err := owner.SiteSegmentErasurePreviewsGet(ctx, siteapi.SiteSegmentErasurePreviewsGetParams(erasureParams))
 	require.NoError(t, err)
 	inProgress, set := partial.Job.Get()
@@ -138,8 +139,8 @@ func TestSegmentErasureKeepsChangedAndLateContactsAndRecordsOneOutcome(t *testin
 	assert.Equal(t, []string{fmt.Sprintf("user %d", fixtures.InitechOwnerOlgaID)}, requesters)
 
 	allowPublication()
-	env.RetryJobs(t, contacterasure.RunSegmentErasureArgs{})
-	env.PerformEnqueuedJobs(t, contacterasure.RunSegmentErasureArgs{})
+	env.RetryJobs(t, bulkerasure.RunArgs{})
+	env.PerformEnqueuedJobs(t, bulkerasure.RunArgs{})
 
 	finished, err := owner.SiteSegmentErasurePreviewsGet(ctx, siteapi.SiteSegmentErasurePreviewsGetParams(erasureParams))
 	require.NoError(t, err)
@@ -204,7 +205,7 @@ func blockPublications(bus *events.Bus, name string, attempt int) (allow func())
 		Handle: func(context.Context, *ent.Scoped, events.Envelope, events.DomainEvent) error {
 			published++
 			if blocked && published >= attempt {
-				return errors.New("interrupted Segment Erasure publication")
+				return errors.New("interrupted Bulk erasure publication")
 			}
 			return nil
 		},
@@ -244,7 +245,7 @@ func TestSegmentErasureStoppedBeforeFirstBatchKeepsEveryCandidate(t *testing.T) 
 	assert.Equal(t, siteapi.SiteContactErasureStateStopped, stopped.ProgressState)
 	assert.Zero(t, stopped.Erased)
 	assert.EqualValues(t, 2, stopped.Kept)
-	env.PerformEnqueuedJobs(t, contacterasure.RunSegmentErasureArgs{})
+	env.PerformEnqueuedJobs(t, bulkerasure.RunArgs{})
 
 	repeated, err := admin.SiteContactErasuresStop(ctx, params)
 	require.NoError(t, err)
@@ -288,14 +289,14 @@ func TestSegmentErasureStopRecoversADiscardedBatch(t *testing.T) {
 	require.True(t, set)
 
 	allowPublication := blockPublications(env.Bus, systemevent.ContactErased, 2)
-	env.TryPerformEnqueuedJobs(t, contacterasure.RunSegmentErasureArgs{})
-	attempts := env.JobRowsOf(t, contacterasure.RunSegmentErasureArgs{}.Kind())
+	env.TryPerformEnqueuedJobs(t, bulkerasure.RunArgs{})
+	attempts := env.JobRowsOf(t, bulkerasure.RunArgs{}.Kind())
 	require.Equal(t, []rivertype.JobState{rivertype.JobStateRetryable}, lo.Map(attempts, func(attempt *rivertype.JobRow, _ int) rivertype.JobState {
 		return attempt.State
 	}))
 	_, err = testhelper.RiverClientOn(t, env.SQLDB).JobCancel(ctx, attempts[0].ID)
 	require.NoError(t, err)
-	env.EnqueueDiscardedJob(t, contacterasure.RunSegmentErasureArgs{WorkspaceID: fixtures.AcmeID, ErasureID: resources.EntityKey(job.ID)})
+	env.EnqueueDiscardedJob(t, bulkerasure.RunArgs{WorkspaceID: fixtures.AcmeID, ErasureID: resources.EntityKey(job.ID)})
 	stopParams := siteapi.SiteContactErasuresStopParams{
 		WorkspaceID: params.WorkspaceID, ErasureID: job.ID,
 	}
@@ -308,7 +309,7 @@ func TestSegmentErasureStopRecoversADiscardedBatch(t *testing.T) {
 	testhelper.SiteRefusal(t, err, http.StatusConflict)
 
 	allowPublication()
-	env.PerformEnqueuedJobs(t, contacterasure.RunSegmentErasureArgs{})
+	env.PerformEnqueuedJobs(t, bulkerasure.RunArgs{})
 	view, err := admin.SiteSegmentErasurePreviewsGet(ctx, params)
 	require.NoError(t, err)
 	stopped, set := view.Job.Get()
@@ -337,7 +338,7 @@ func TestSegmentErasureStopsOnceItsMemberIsDeactivated(t *testing.T) {
 	_, err = owner.SiteMembershipsDeactivate(ctx, deactivateParams(fixtures.InitechID, fixtures.InitechAdminMembershipID))
 	require.NoError(t, err)
 
-	env.PerformEnqueuedJobs(t, contacterasure.RunSegmentErasureArgs{})
+	env.PerformEnqueuedJobs(t, bulkerasure.RunArgs{})
 
 	view, err := owner.SiteSegmentErasurePreviewsGet(ctx, siteapi.SiteSegmentErasurePreviewsGetParams(erasureParams))
 	require.NoError(t, err)
@@ -362,7 +363,7 @@ func TestSegmentErasureStopsOnceItsMemberMayNoLongerErase(t *testing.T) {
 		})
 	require.NoError(t, err)
 
-	env.PerformEnqueuedJobs(t, contacterasure.RunSegmentErasureArgs{})
+	env.PerformEnqueuedJobs(t, bulkerasure.RunArgs{})
 
 	view, err := owner.SiteSegmentErasurePreviewsGet(ctx, siteapi.SiteSegmentErasurePreviewsGetParams(erasureParams))
 	require.NoError(t, err)
@@ -423,7 +424,7 @@ func TestSegmentErasureRechecksAfterAnAddressSuppressionCommits(t *testing.T) {
 		}},
 		testhelper.Writer{Name: "erase batch", Run: func() error {
 			// test writes: run the batch against the held address lock to order it behind Suppression.
-			return erasure.RunSegmentErasureBatch(ctx, scope, contacterasure.RunSegmentErasureArgs{
+			return erasure.RunBulkErasure(ctx, scope, bulkerasure.RunArgs{
 				WorkspaceID: fixtures.InitechID, ErasureID: resources.EntityKey(job.ID),
 			})
 		}},
@@ -473,7 +474,7 @@ func TestSegmentErasureKeepsItsPinnedVersionWhenTheSegmentIsEdited(t *testing.T)
 	refused := testhelper.SiteRefusal(t, err, http.StatusConflict)
 	assert.Equal(t, map[siteapi.SiteErrorUsedByKind][]string{siteapi.SiteErrorUsedByKindSegmentErasure: {fixtures.SegmentErasureInitechName}}, usedBy(refused))
 
-	env.PerformEnqueuedJobs(t, contacterasure.RunSegmentErasureArgs{})
+	env.PerformEnqueuedJobs(t, bulkerasure.RunArgs{})
 	finished, err := owner.SiteSegmentErasurePreviewsGet(ctx, siteapi.SiteSegmentErasurePreviewsGetParams(erasureParams))
 	require.NoError(t, err)
 	done, set := finished.Job.Get()

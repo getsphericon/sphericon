@@ -9,10 +9,10 @@ import (
 	"github.com/stretchr/testify/require"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/bulkerasure"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
-	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 )
 
 var (
@@ -34,7 +34,7 @@ func TestContactErasureErasesTheChosenContactsAlone(t *testing.T) {
 	require.True(t, set)
 	assert.Equal(t, siteapi.SiteContactErasureStateRunning, erasure.ProgressState)
 
-	env.PerformEnqueuedJobs(t, contacterasure.RunSegmentErasureArgs{})
+	env.PerformEnqueuedJobs(t, bulkerasure.RunArgs{})
 
 	listed, err := owner.SiteContactErasuresList(ctx, erasuresParams)
 	require.NoError(t, err)
@@ -86,7 +86,7 @@ func TestContactErasureOfTheFilterTakesTheContactsOfTheConfirmation(t *testing.T
 	}, siteapi.SiteContactsCreateParams{WorkspaceID: selectionParams.WorkspaceID})
 	require.NoError(t, err)
 
-	env.PerformEnqueuedJobs(t, contacterasure.RunSegmentErasureArgs{})
+	env.PerformEnqueuedJobs(t, bulkerasure.RunArgs{})
 
 	erased := lookup(t, owner, selectionParams.WorkspaceID, fixtures.ContactErasableEmail)
 	assert.False(t, erased.ContactHeld)
@@ -132,4 +132,19 @@ func TestContactErasureOfASelectionHoldsNoTag(t *testing.T) {
 
 	err = owner.SiteTagsDelete(ctx, siteapi.SiteTagsDeleteParams{WorkspaceID: idStr(fixtures.AcmeID), TagID: idStr(fixtures.TagUnusedID)})
 	require.NoError(t, err)
+}
+
+// An erasure the Workspace does not have is not found as an erasure: one of a selection has no Segment to
+// miss.
+func TestContactErasureTheWorkspaceLacksIsNotFound(t *testing.T) {
+	env := testhelper.Setup(t)
+	owner := env.SiteActor(t, fixtures.InitechOwnerOlgaEmail)
+
+	_, readErr := owner.SiteContactErasuresGet(t.Context(), siteapi.SiteContactErasuresGetParams{WorkspaceID: selectionParams.WorkspaceID, ErasureID: idStr(999999)})
+	_, stopErr := owner.SiteContactErasuresStop(t.Context(), siteapi.SiteContactErasuresStopParams{WorkspaceID: selectionParams.WorkspaceID, ErasureID: idStr(999999)})
+
+	read := testhelper.SiteRefusal(t, readErr, http.StatusNotFound)
+	stopped := testhelper.SiteRefusal(t, stopErr, http.StatusNotFound)
+	assert.Equal(t, "erasure of contacts not found", testhelper.SiteMessage(read))
+	assert.Equal(t, "erasure of contacts not found", testhelper.SiteMessage(stopped))
 }

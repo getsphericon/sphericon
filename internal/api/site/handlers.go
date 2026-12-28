@@ -20,6 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/api/site/resources"
 	"github.com/getsphericon/sphericon/internal/api/site/siteerror"
 	"github.com/getsphericon/sphericon/internal/api/surface"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/bulkerasure"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactimports"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactsexport"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventsources"
@@ -186,6 +187,8 @@ type Deps struct {
 	// Exports is the Data export of a Contact (ADR 0021), projected onto this surface's contract
 	// (resources.ExportMapper).
 	Exports *dataexport.Exporter
+	// BulkErasure erases the Contacts of a Segment or of a selection (ADR 0283), in the console only.
+	BulkErasure *bulkerasure.Module
 	// ContactImports is the CSV import of Contacts (ADR 0138).
 	ContactImports       *contactimports.Module
 	ContactImportReports *contactimports.Reports
