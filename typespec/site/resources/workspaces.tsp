@@ -32,6 +32,34 @@ model SiteWorkspaceHold {
   actionUrl: SiteHoldActionUrl | null;
 }
 
+/** A Staff hold on an Organization (ADR 0411): it holds the outbound sending of every Workspace of
+ * it, and stands apart from the Workspaces' own holds. */
+model SiteOrganizationHold {
+  /** Unique identifier among the Organizations' holds */
+  id: EntityId;
+
+  /** The setter's key, unique per Organization */
+  key: string;
+
+  /** Machine reason code the setter gave: lowercase letters, digits and underscores */
+  @minLength(1)
+  @maxLength(64)
+  @pattern("^[a-z0-9_]+$")
+  reasonCode: string;
+
+  /** The setter's message, to show as given */
+  @minLength(1)
+  @maxLength(1000)
+  message: string;
+
+  /** When the hold was set */
+  since: Timestamp;
+
+  /** Where the hold can be resolved, as the setter gave it; null when none was given, and to a
+   * person with no role in the Organization */
+  actionUrl: SiteHoldActionUrl | null;
+}
+
 // A bound of a value that may be null sits on a scalar of its own (ADR 0222).
 @maxLength(2048)
 @pattern("^https://")
@@ -55,6 +83,15 @@ model SiteConsentStatement {
   statedBy: EmailAddress | null;
 }
 
+/** The Organization a Workspace belongs to (ADR 0411) */
+model SiteWorkspaceOrganization {
+  /** The Organization id */
+  id: EntityId;
+
+  /** The Organization's name */
+  name: string;
+}
+
 /** Workspace the current user belongs to */
 @resource("workspaces")
 @segment("workspaces")
@@ -66,6 +103,10 @@ model SiteWorkspaceResource {
 
   /** Display name */
   name: string;
+
+  /** The Organization the Workspace belongs to (ADR 0411); null only for a Workspace made by the
+   * release before this one during an Upgrade, until it is placed in one. */
+  organization: SiteWorkspaceOrganization | null;
 
   /** Per-workspace collect write-key (x-collect-key) for the tracking snippet */
   collectKey: string;
@@ -169,6 +210,14 @@ model SiteWorkspaceResource {
    * listed. */
   holds: SiteWorkspaceHold[];
 
+  /** The Staff holds active now on the Workspace's Organization, oldest key first. Each holds the
+   * Workspace as its own `holds` do. */
+  organizationHolds: SiteOrganizationHold[];
+
+  /** The names of the Organization Owners to turn to while `organizationHolds` is not empty, given
+   * to a member whose Role holds `holds:resolve`; empty otherwise */
+  organizationHoldContacts: string[];
+
   /** When an Owner or Admin switched on the Two-factor requirement (ADR 0020);
    * null while every member may work without a Second factor. */
   secondFactorRequiredAt: Timestamp | null;
@@ -199,10 +248,6 @@ model SiteWorkspaceResource {
    * when no Send cap applies. Read-only: no operation lets the Workspace change it. */
   sendCap: SendCap | null;
 
-  /** Whether the authenticated User may open the Account link: true only for an
-   * Owner, and only on an installation configured for it. */
-  accountLinkAvailable: boolean;
-
   /** Whether a picture may be uploaded to the Workspace's image library: false when the instance
    * has no storage for uploads (SPHERICON_BLOB_URL unset), where an upload answers
    * image_storage_not_configured and a picture goes in by its URL only. */
@@ -213,21 +258,6 @@ model SiteWorkspaceResource {
 
   /** The revision of the Workspace this answer shows (ADR 0119): a change of its settings may carry it, and it is ignored (ADR 0205). What the service keeps about it for itself (the service feed's position, the abuse detector's notices, the Setup checklist's completion) lives beside it (ADR 0168) and does not move it */
   revision: Revision;
-}
-
-/** A short-lived signed token that proves who the Owner is to the external account
- * page, with the address of that page. */
-model SiteAccountLinkResource {
-  /** Address of the external account page */
-  url: string;
-
-  /** Signed token (a JWT, EdDSA) naming the user, the Workspace and the role; it
-   * expires within minutes. Verify it with the key set published at
-   * /.well-known/jwks.json. */
-  token: string;
-
-  /** When the token expires */
-  expiresAt: Timestamp;
 }
 
 /** The Workspace's postal address as the console edits it (ADR 0183, ADR 0206): every field of
@@ -462,6 +492,14 @@ model SiteUpdateConfirmationEmailInput {
 model SiteCreateWorkspaceInput {
   /** Display name: free text, not unique */
   name: Name;
+
+  /** The Organization it is made in (ADR 0411). On `saas`, one the caller is an Organization
+   * Owner of; needed only when they own several. A `selfhosted` Instance has one. */
+  organizationId?: EntityId;
+
+  /** The name of the caller's new Organization, on `saas` for a caller who owns none; ignored
+   * for one who owns one */
+  organizationName?: Name;
 }
 
 /** A Workspace in its deletion window, as an Owner of it sees it (ADR 0043): frozen and
@@ -710,7 +748,13 @@ namespace SiteWorkspaces {
 
   /** Create a Workspace; the authenticated User becomes its Owner. Names are free text
    * and need not be unique. An Unverified User is refused with 403 and code
-   * `email_verification_required`. The creation is recorded as an Audit entry. */
+   * `email_verification_required`. The creation is recorded as an Audit entry.
+   *
+   * On `saas` it goes to an Organization the caller is an Organization Owner of (400 naming
+   * `organizationId` when they own several and name none; 400 naming `organizationName` when they
+   * own none and give no name; 404 for one they have no role in, 403 for a Billing member), and is
+   * refused with 409 `workspace_suspended_in_organization` while a live Workspace of that
+   * Organization is suspended. */
   @post
   @createsResource(SiteWorkspaceResource)
   @autoRoute
@@ -909,16 +953,6 @@ namespace SiteWorkspaces {
   @requiresPermissions(#[Permission.secondFactorManage])
   op liftSecondFactorRequirement(...ResourceParameters<SiteWorkspaceResource>):
     | SiteSecondFactorRequirementResource
-    | SiteErrorResponse;
-
-  /** Mint an Account link token (Owner only): it is calculated and stored nowhere. Answers 404 when
-   * the installation has no Account link configured. */
-  @post
-  @action("account-link-tokens")
-  @autoRoute
-  @requiresPermissions(#[Permission.accountLinkOpen])
-  op createAccountLinkToken(...ResourceParameters<SiteWorkspaceResource>):
-    | SiteAccountLinkResource
     | SiteErrorResponse;
 
   /** Read the Workspace's revenue settings: the Reporting currency (null until set) and the

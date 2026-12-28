@@ -29,6 +29,7 @@ package noticedelivery
 import (
 	"cmp"
 	"context"
+	"errors"
 	"fmt"
 	"log/slog"
 	"net/url"
@@ -45,6 +46,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
+	"github.com/getsphericon/sphericon/internal/domain/identity/invitations"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships/access"
 	"github.com/getsphericon/sphericon/internal/domain/identity/secondfactors"
@@ -142,6 +144,8 @@ type Module struct {
 	tokens      *apitokens.Module
 	workspaces  *workspaces.Module
 	owners      *memberships.Module
+	// invitations names what an Invitation admits to.
+	invitations *invitations.Module
 	cfg         Config
 	bus         *events.Bus
 }
@@ -160,6 +164,7 @@ type Deps struct {
 	Tokens      *apitokens.Module
 	Workspaces  *workspaces.Module
 	Owners      *memberships.Module
+	Invitations *invitations.Module
 	Config      Config
 	// Bus opens the transaction that queues the Notices of a change and records it as told.
 	Bus *events.Bus
@@ -170,7 +175,7 @@ func New(deps Deps) *Module {
 	return &Module{
 		sender: deps.Sender, contacts: deps.Contacts, connections: deps.Connections, now: deps.Now,
 		client: deps.Client, accounts: deps.Accounts, factors: deps.Factors, tokens: deps.Tokens,
-		workspaces: deps.Workspaces, owners: deps.Owners, cfg: deps.Config, bus: deps.Bus,
+		workspaces: deps.Workspaces, owners: deps.Owners, invitations: deps.Invitations, cfg: deps.Config, bus: deps.Bus,
 	}
 }
 
@@ -250,6 +255,10 @@ func issuerOf(ev events.DomainEvent) issuer {
 		return func(context.Context, *Module) ([]Notice, error) { return passkeyChanged(e) }
 	case *identityevents.SecondFactorReset:
 		return func(context.Context, *Module) ([]Notice, error) { return []Notice{secondFactorReset(e)}, nil }
+	case *identityevents.BillingInvitationCreated:
+		return func(ctx context.Context, u *Module) ([]Notice, error) { return u.billingInvitation(ctx, e) }
+	case *identityevents.OrganizationHandedOver:
+		return func(ctx context.Context, u *Module) ([]Notice, error) { return u.handedOver(ctx, e) }
 	case *identityevents.InvitationCreated:
 		return func(ctx context.Context, u *Module) ([]Notice, error) { return u.invitation(ctx, e) }
 	case *identityevents.SecondFactorRequired:
@@ -411,7 +420,7 @@ func (u *Module) memberJoined(ctx context.Context, e *events.AuditEntry) ([]Noti
 		workspaceKey: ws.Name,
 		"Name":       name,
 		"Way":        wording,
-		"Link":       pagelinks.WorkspacesWorkspaceIdSettingsTeam(strconv.FormatInt(ws.ID, 10)).On(u.cfg.AppURL),
+		linkKey:      pagelinks.WorkspacesWorkspaceIdSettingsTeam(strconv.FormatInt(ws.ID, 10)).On(u.cfg.AppURL),
 	}
 	return []Notice{{
 		To:      opener.Edges.User.Email.String(),
@@ -482,11 +491,38 @@ func (u *Module) credentialCreated(ctx context.Context, e *identityevents.Creden
 		"Name":       strings.Join(strings.Fields(e.Name), " "),
 		workspaceKey: ws.Name,
 		"At":         mailTime(e.CreatedAt, usr.Timezone),
-		"Link":       c.page(strconv.FormatInt(ws.ID, 10)).On(u.cfg.AppURL),
+		linkKey:      c.page(strconv.FormatInt(ws.ID, 10)).On(u.cfg.AppURL),
 	}
 	body := fmt.Sprintf("%s\n\n%s\n%s\n\n%s\n", i18n.T(c.intro, data), i18n.T(i18n.EmailCredentialCreatedRevoke, data),
-		data["Link"], i18n.T(i18n.EmailCredentialCreatedNotMe, data))
+		data[linkKey], i18n.T(i18n.EmailCredentialCreatedNotMe, data))
 	return []Notice{{To: e.Email, Subject: i18n.T(c.subject, data), Text: body}}, nil
+}
+
+// handedOver tells the person an Organization was handed over to (ADR 0411), with the page of the
+// Organization; nobody when they or it are gone since.
+func (u *Module) handedOver(ctx context.Context, e *identityevents.OrganizationHandedOver) ([]Notice, error) {
+	usr, found, err := noticeUser(ctx, u.client, e.UserID)
+	if err != nil || !found {
+		return nil, err
+	}
+	org, err := u.client.Organization.Get(ctx, e.OrganizationID)
+	if ent.IsNotFound(err) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, fmt.Errorf("notice: load organization %d: %w", e.OrganizationID, err)
+	}
+	data := map[string]any{
+		// Both names are a person's own words: kept to one line, so they write none of the mail.
+		"Organization": strings.Join(strings.Fields(org.Name), " "),
+		"From":         strings.Join(strings.Fields(e.From), " "),
+		linkKey:        pagelinks.OrganizationsOrganizationIdGeneral(strconv.FormatInt(org.ID, 10)).On(u.cfg.AppURL),
+	}
+	return []Notice{{
+		To:      usr.Email.String(),
+		Subject: i18n.T(i18n.EmailOrganizationHandedOverSubject, data),
+		Text:    i18n.T(i18n.EmailOrganizationHandedOverBody, data),
+	}}, nil
 }
 
 // accountFooter ends every account mail with a link.
@@ -688,32 +724,76 @@ func secondFactorReset(e *identityevents.SecondFactorReset) Notice {
 	return Notice{To: e.Email, Subject: i18n.T(i18n.EmailSecondFactorResetSubject, nil), Text: body}
 }
 
-// invitation is the mail of an Invitation, with its one-time link. The Workspace and the inviter
-// are named as they are now; an inviter gone since is "Someone". A Workspace that admits nobody by
-// now (suspended, or in its deletion window) mails no one: the link would be refused.
+// invitation is the mail of an Invitation, with its one-time link. The Workspaces, the Roles and the
+// inviter are named as they are now; an inviter gone since is "Someone". An Invitation revoked or
+// accepted by now, or none of whose Workspaces takes a member (suspended, or in its deletion
+// window), mails no one: the link would be refused.
 func (u *Module) invitation(ctx context.Context, e *identityevents.InvitationCreated) ([]Notice, error) {
-	ws, err := u.workspace(ctx, e.WorkspaceID)
+	inv, err := u.invitations.Admitting(ctx, e.InvitationID)
+	if errors.Is(err, invitations.ErrInvitationLinkNotFound) {
+		return nil, nil
+	}
 	if err != nil {
 		return nil, err
 	}
-	if suspension.AdmitsNobody(ws) {
+	who, err := u.inviterName(ctx, e.InvitedBy)
+	if err != nil {
+		return nil, err
+	}
+	places := inv.Edges.Places
+	subject := fmt.Sprintf("You're invited to %s on sphericon", places[0].Edges.Workspace.Name)
+	into := fmt.Sprintf("the \"%s\" workspace on sphericon as %s", places[0].Edges.Workspace.Name, places[0].Role)
+	if len(places) > 1 {
+		subject = fmt.Sprintf("You're invited to %d workspaces on sphericon", len(places))
+		into = "these workspaces on sphericon:\n" + strings.Join(lo.Map(places, func(p *ent.InvitationWorkspace, _ int) string {
+			return fmt.Sprintf("\n- %s, as %s", p.Edges.Workspace.Name, p.Role)
+		}), "")
+	}
+	return []Notice{u.invitationNotice(e.Email, subject, who+" invited you to join "+into, e.Token)}, nil
+}
+
+// billingInvitation is the mail of an Invitation to be a Billing member, none once it has ended.
+func (u *Module) billingInvitation(ctx context.Context, e *identityevents.BillingInvitationCreated) ([]Notice, error) {
+	inv, err := u.invitations.Admitting(ctx, e.InvitationID)
+	if errors.Is(err, invitations.ErrInvitationLinkNotFound) {
 		return nil, nil
 	}
-	who := "Someone"
-	if e.InvitedBy != 0 {
-		inviter, found, err := noticeUser(ctx, u.client, e.InvitedBy)
-		if err != nil {
-			return nil, err
-		}
-		if found && inviter.Name != "" {
-			who = inviter.Name
-		}
+	if err != nil {
+		return nil, err
 	}
-	body := fmt.Sprintf(
-		"%s invited you to join the \"%s\" workspace on sphericon.\n\nFollow this link to accept:\n\n%s\n\nIf you weren't expecting this, you can ignore this email.\n",
-		who, ws.Name, pagelinks.InvitationsToken(e.Token).On(u.cfg.AppURL),
-	)
-	return []Notice{{To: e.Email, Subject: fmt.Sprintf("You're invited to %s on sphericon", ws.Name), Text: body}}, nil
+	who, err := u.inviterName(ctx, e.InvitedBy)
+	if err != nil {
+		return nil, err
+	}
+	name := inv.Edges.Organization.Name
+	return []Notice{u.invitationNotice(e.Email,
+		fmt.Sprintf("You're invited to Billing of %s on sphericon", name),
+		fmt.Sprintf("%s invited you to be a Billing member of the \"%s\" organization on sphericon", who, name),
+		e.Token,
+	)}, nil
+}
+
+// inviterName is the name of the User who sent an Invitation, as its mail says it.
+func (u *Module) inviterName(ctx context.Context, userID int64) (string, error) {
+	if userID == 0 {
+		return "Someone", nil
+	}
+	inviter, found, err := noticeUser(ctx, u.client, userID)
+	if err != nil {
+		return "", err
+	}
+	if found && inviter.Name != "" {
+		return inviter.Name, nil
+	}
+	return "Someone", nil
+}
+
+// invitationNotice is the mail of an Invitation: what it invites to, and its link.
+func (u *Module) invitationNotice(to, subject, invited, token string) Notice {
+	return Notice{To: to, Subject: subject, Text: fmt.Sprintf(
+		"%s\n\nFollow this link to accept:\n\n%s\n\nIf you weren't expecting this, you can ignore this email.\n",
+		invited, pagelinks.InvitationsToken(token).On(u.cfg.AppURL),
+	)}
 }
 
 // secondFactorRequired mails every Member of the Workspace who has no Second factor their deadline.
@@ -780,6 +860,9 @@ func (u *Module) secondFactorReminder(ctx context.Context, e *identityevents.Sec
 	return []Notice{u.secondFactorMail(i18n.EmailSecondFactorReminderSubject, i18n.EmailSecondFactorReminderBody, m, e.Deadline)}, nil
 }
 
+// linkKey is the data key a Notice template reads the address of the page under.
+const linkKey = "Link"
+
 // workspaceKey is the data key every Notice template reads the Workspace's name under.
 const workspaceKey = "Workspace"
 
@@ -789,7 +872,7 @@ func (u *Module) secondFactorMail(subject, body i18n.ID, m *ent.Membership, dead
 	usr := m.Edges.User
 	data := map[string]any{
 		workspaceKey: m.Edges.Workspace.Name,
-		"Link":       pagelinks.AccountSecurity().On(u.cfg.AppURL),
+		linkKey:      pagelinks.AccountSecurity().On(u.cfg.AppURL),
 	}
 	if !deadline.IsZero() {
 		data["Deadline"] = mailTime(deadline, usr.Timezone)
@@ -957,7 +1040,7 @@ func (u *Module) notify(ctx context.Context, e *orchestrationevents.NotifyQueued
 		workspaceKey: ws.Name,
 		"Source":     e.SourceName,
 		"Contact":    e.ContactLabel,
-		"Link": pagelinks.WorkspacesWorkspaceIdContactsContactId(strconv.FormatInt(e.WorkspaceID, 10), strconv.FormatInt(e.ContactID, 10)).
+		linkKey: pagelinks.WorkspacesWorkspaceIdContactsContactId(strconv.FormatInt(e.WorkspaceID, 10), strconv.FormatInt(e.ContactID, 10)).
 			On(u.cfg.AppURL),
 	}
 	text := i18n.T(body, data)

@@ -8,7 +8,9 @@ import (
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
+	"github.com/getsphericon/sphericon/internal/vocabulary/invitationsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
+	"github.com/getsphericon/sphericon/internal/vocabulary/organizationrole"
 )
 
 const (
@@ -20,12 +22,18 @@ const (
 	FieldCreatedAt = "created_at"
 	// FieldUpdatedAt holds the string denoting the updated_at field in the database.
 	FieldUpdatedAt = "updated_at"
+	// FieldOrganizationID holds the string denoting the organization_id field in the database.
+	FieldOrganizationID = "organization_id"
+	// FieldSource holds the string denoting the source field in the database.
+	FieldSource = "source"
+	// FieldOrganizationRole holds the string denoting the organization_role field in the database.
+	FieldOrganizationRole = "organization_role"
 	// FieldWorkspaceID holds the string denoting the workspace_id field in the database.
 	FieldWorkspaceID = "workspace_id"
-	// FieldEmail holds the string denoting the email field in the database.
-	FieldEmail = "email"
 	// FieldRole holds the string denoting the role field in the database.
 	FieldRole = "role"
+	// FieldEmail holds the string denoting the email field in the database.
+	FieldEmail = "email"
 	// FieldTokenHash holds the string denoting the token_hash field in the database.
 	FieldTokenHash = "token_hash"
 	// FieldInvitedBy holds the string denoting the invited_by field in the database.
@@ -34,21 +42,23 @@ const (
 	FieldExpiresAt = "expires_at"
 	// FieldAcceptedAt holds the string denoting the accepted_at field in the database.
 	FieldAcceptedAt = "accepted_at"
-	// EdgeWorkspace holds the string denoting the workspace edge name in mutations.
-	EdgeWorkspace = "workspace"
+	// EdgeOrganization holds the string denoting the organization edge name in mutations.
+	EdgeOrganization = "organization"
 	// EdgeInviter holds the string denoting the inviter edge name in mutations.
 	EdgeInviter = "inviter"
+	// EdgePlaces holds the string denoting the places edge name in mutations.
+	EdgePlaces = "places"
 	// EdgePendingSignups holds the string denoting the pending_signups edge name in mutations.
 	EdgePendingSignups = "pending_signups"
 	// Table holds the table name of the invitation in the database.
 	Table = "invitations"
-	// WorkspaceTable is the table that holds the workspace relation/edge.
-	WorkspaceTable = "invitations"
-	// WorkspaceInverseTable is the table name for the Workspace entity.
-	// It exists in this package in order to avoid circular dependency with the "workspace" package.
-	WorkspaceInverseTable = "workspaces"
-	// WorkspaceColumn is the table column denoting the workspace relation/edge.
-	WorkspaceColumn = "workspace_id"
+	// OrganizationTable is the table that holds the organization relation/edge.
+	OrganizationTable = "invitations"
+	// OrganizationInverseTable is the table name for the Organization entity.
+	// It exists in this package in order to avoid circular dependency with the "organization" package.
+	OrganizationInverseTable = "organizations"
+	// OrganizationColumn is the table column denoting the organization relation/edge.
+	OrganizationColumn = "organization_id"
 	// InviterTable is the table that holds the inviter relation/edge.
 	InviterTable = "invitations"
 	// InviterInverseTable is the table name for the User entity.
@@ -56,6 +66,13 @@ const (
 	InviterInverseTable = "users"
 	// InviterColumn is the table column denoting the inviter relation/edge.
 	InviterColumn = "invited_by"
+	// PlacesTable is the table that holds the places relation/edge.
+	PlacesTable = "invitation_workspaces"
+	// PlacesInverseTable is the table name for the InvitationWorkspace entity.
+	// It exists in this package in order to avoid circular dependency with the "invitationworkspace" package.
+	PlacesInverseTable = "invitation_workspaces"
+	// PlacesColumn is the table column denoting the places relation/edge.
+	PlacesColumn = "invitation_id"
 	// PendingSignupsTable is the table that holds the pending_signups relation/edge.
 	PendingSignupsTable = "pending_signups"
 	// PendingSignupsInverseTable is the table name for the PendingSignup entity.
@@ -70,9 +87,12 @@ var Columns = []string{
 	FieldID,
 	FieldCreatedAt,
 	FieldUpdatedAt,
+	FieldOrganizationID,
+	FieldSource,
+	FieldOrganizationRole,
 	FieldWorkspaceID,
-	FieldEmail,
 	FieldRole,
+	FieldEmail,
 	FieldTokenHash,
 	FieldInvitedBy,
 	FieldExpiresAt,
@@ -102,6 +122,26 @@ var (
 	TokenHashValidator func(string) error
 )
 
+// SourceValidator is a validator for the "source" field enum values. It is called by the builders before save.
+func SourceValidator(s invitationsource.Source) error {
+	switch s {
+	case "workspace", "organization":
+		return nil
+	default:
+		return fmt.Errorf("invitation: invalid enum value for source field: %q", s)
+	}
+}
+
+// OrganizationRoleValidator is a validator for the "organization_role" field enum values. It is called by the builders before save.
+func OrganizationRoleValidator(or organizationrole.Role) error {
+	switch or {
+	case "owner", "billing_member":
+		return nil
+	default:
+		return fmt.Errorf("invitation: invalid enum value for organization_role field: %q", or)
+	}
+}
+
 // RoleValidator is a validator for the "role" field enum values. It is called by the builders before save.
 func RoleValidator(r memberrole.Invited) error {
 	switch r {
@@ -130,19 +170,34 @@ func ByUpdatedAt(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldUpdatedAt, opts...).ToFunc()
 }
 
+// ByOrganizationID orders the results by the organization_id field.
+func ByOrganizationID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldOrganizationID, opts...).ToFunc()
+}
+
+// BySource orders the results by the source field.
+func BySource(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldSource, opts...).ToFunc()
+}
+
+// ByOrganizationRole orders the results by the organization_role field.
+func ByOrganizationRole(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldOrganizationRole, opts...).ToFunc()
+}
+
 // ByWorkspaceID orders the results by the workspace_id field.
 func ByWorkspaceID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldWorkspaceID, opts...).ToFunc()
 }
 
-// ByEmail orders the results by the email field.
-func ByEmail(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldEmail, opts...).ToFunc()
-}
-
 // ByRole orders the results by the role field.
 func ByRole(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldRole, opts...).ToFunc()
+}
+
+// ByEmail orders the results by the email field.
+func ByEmail(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldEmail, opts...).ToFunc()
 }
 
 // ByTokenHash orders the results by the token_hash field.
@@ -165,10 +220,10 @@ func ByAcceptedAt(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldAcceptedAt, opts...).ToFunc()
 }
 
-// ByWorkspaceField orders the results by workspace field.
-func ByWorkspaceField(field string, opts ...sql.OrderTermOption) OrderOption {
+// ByOrganizationField orders the results by organization field.
+func ByOrganizationField(field string, opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborTerms(s, newWorkspaceStep(), sql.OrderByField(field, opts...))
+		sqlgraph.OrderByNeighborTerms(s, newOrganizationStep(), sql.OrderByField(field, opts...))
 	}
 }
 
@@ -176,6 +231,20 @@ func ByWorkspaceField(field string, opts ...sql.OrderTermOption) OrderOption {
 func ByInviterField(field string, opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
 		sqlgraph.OrderByNeighborTerms(s, newInviterStep(), sql.OrderByField(field, opts...))
+	}
+}
+
+// ByPlacesCount orders the results by places count.
+func ByPlacesCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newPlacesStep(), opts...)
+	}
+}
+
+// ByPlaces orders the results by places terms.
+func ByPlaces(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newPlacesStep(), append([]sql.OrderTerm{term}, terms...)...)
 	}
 }
 
@@ -192,11 +261,11 @@ func ByPendingSignups(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 		sqlgraph.OrderByNeighborTerms(s, newPendingSignupsStep(), append([]sql.OrderTerm{term}, terms...)...)
 	}
 }
-func newWorkspaceStep() *sqlgraph.Step {
+func newOrganizationStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
-		sqlgraph.To(WorkspaceInverseTable, FieldID),
-		sqlgraph.Edge(sqlgraph.M2O, true, WorkspaceTable, WorkspaceColumn),
+		sqlgraph.To(OrganizationInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.M2O, true, OrganizationTable, OrganizationColumn),
 	)
 }
 func newInviterStep() *sqlgraph.Step {
@@ -204,6 +273,13 @@ func newInviterStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(InviterInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.M2O, true, InviterTable, InviterColumn),
+	)
+}
+func newPlacesStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(PlacesInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, PlacesTable, PlacesColumn),
 	)
 }
 func newPendingSignupsStep() *sqlgraph.Step {
@@ -217,12 +293,16 @@ func newPendingSignupsStep() *sqlgraph.Step {
 // ReadsOf_<function> names the entities the edge helper reads besides its source.
 // Has on a source-owned foreign key checks its nullability in the source table alone.
 const (
-	ReadsOf_HasWorkspace          = ""
-	ReadsOf_HasWorkspaceWith      = "Workspace"
-	ReadsOf_ByWorkspaceField      = "Workspace"
+	ReadsOf_HasOrganization       = ""
+	ReadsOf_HasOrganizationWith   = "Organization"
+	ReadsOf_ByOrganizationField   = "Organization"
 	ReadsOf_HasInviter            = ""
 	ReadsOf_HasInviterWith        = "User"
 	ReadsOf_ByInviterField        = "User"
+	ReadsOf_HasPlaces             = "InvitationWorkspace"
+	ReadsOf_HasPlacesWith         = "InvitationWorkspace"
+	ReadsOf_ByPlacesCount         = "InvitationWorkspace"
+	ReadsOf_ByPlaces              = "InvitationWorkspace"
 	ReadsOf_HasPendingSignups     = "PendingSignup"
 	ReadsOf_HasPendingSignupsWith = "PendingSignup"
 	ReadsOf_ByPendingSignupsCount = "PendingSignup"

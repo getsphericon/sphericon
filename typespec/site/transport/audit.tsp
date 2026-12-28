@@ -11,6 +11,7 @@ namespace Sphericon;
 enum AuditActorKind {
   user,
   api_token,
+  organization_token,
   staff,
   system,
 }
@@ -68,6 +69,9 @@ enum AuditAction {
 
   /** Reactivated a member */
   membershipReactivate: "membership.reactivate",
+
+  /** An Organization Owner made themself an Owner of the Workspace (ADR 0411) */
+  membershipTakeOwnership: "membership.take_ownership",
 
   /** Deleted a member for good, or a member left */
   membershipDelete: "membership.delete",
@@ -475,6 +479,9 @@ enum AuditCredentialKind {
 
   /** The Workspace's API token */
   api_token,
+
+  /** An Organization token (ADR 0412) */
+  organization_token,
 }
 
 /** The credential an audited change was made with, which tells an agent from a person */

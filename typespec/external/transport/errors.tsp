@@ -42,6 +42,16 @@ enum ProblemCode {
   @generic
   forbidden: "forbidden",
 
+  /** The operation is an Organization's and takes an Organization token (ADR 0412), not an API token
+   * or a personal token of a Workspace */
+  @status(403)
+  organizationTokenRequired: "organization_token_required",
+
+  /** The operation is a Workspace's and takes its API token or a personal token, not an
+   * Organization token (ADR 0412) */
+  @status(403)
+  apiTokenRequired: "api_token_required",
+
   /** The resource does not exist in the caller's Workspace; a resource of another Workspace reads
    * the same */
   @status(404)
@@ -208,6 +218,8 @@ enum ProblemCode {
    * person verifies the domain in Domains. The detail names the Integration and its From. A step
    * through a Test inbox is never refused */
   unverifiedFrom: "unverified_from",
+
+  workspaceSuspendedInOrganization: "workspace_suspended_in_organization",
 
   /** The bootstrap token has already minted its API token: it works once, and further tokens are
    * created in the console by an Owner or Admin (ADR 0373) */

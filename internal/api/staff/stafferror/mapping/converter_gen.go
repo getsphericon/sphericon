@@ -17,6 +17,8 @@ type ConverterImpl struct{}
 func (c *ConverterImpl) Code(source validation.Code) staff.ProblemCode {
 	var staffapiProblemCode staff.ProblemCode
 	switch source {
+	case validation.CodeAPITokenRequired:
+		staffapiProblemCode = staff.ProblemCodeAPITokenRequired
 	case validation.CodeAlreadyExists:
 		staffapiProblemCode = staff.ProblemCodeAlreadyExists
 	case validation.CodeArchived:
@@ -69,6 +71,8 @@ func (c *ConverterImpl) Code(source validation.Code) staff.ProblemCode {
 		staffapiProblemCode = staff.ProblemCodeNotFound
 	case validation.CodeNotProcessed:
 		staffapiProblemCode = staff.ProblemCodeNotProcessed
+	case validation.CodeOrganizationTokenRequired:
+		staffapiProblemCode = staff.ProblemCodeOrganizationTokenRequired
 	case validation.CodePayloadTooLarge:
 		staffapiProblemCode = staff.ProblemCodePayloadTooLarge
 	case validation.CodePermissionRequired:
@@ -107,6 +111,8 @@ func (c *ConverterImpl) Code(source validation.Code) staff.ProblemCode {
 		staffapiProblemCode = staff.ProblemCodeUnverifiedFrom
 	case validation.CodeWebhookEndpointDisabled:
 		staffapiProblemCode = staff.ProblemCodeWebhookEndpointDisabled
+	case validation.CodeWorkspaceSuspendedInOrganization:
+		staffapiProblemCode = staff.ProblemCodeWorkspaceSuspendedInOrganization
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}

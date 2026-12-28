@@ -21,6 +21,12 @@ enum ProblemCode {
   @generic
   forbidden: "forbidden",
 
+  @status(403)
+  organizationTokenRequired: "organization_token_required",
+
+  @status(403)
+  apiTokenRequired: "api_token_required",
+
   @status(404)
   @generic
   notFound: "not_found",
@@ -85,6 +91,7 @@ enum ProblemCode {
   consentStatementRequired: "consent_statement_required",
   localTimePassed: "local_time_passed",
   unverifiedFrom: "unverified_from",
+  workspaceSuspendedInOrganization: "workspace_suspended_in_organization",
   bootstrapTokenSpent: "bootstrap_token_spent",
   confirmationEmailRequired: "confirmation_email_required",
   unsubscribeNotLiftable: "unsubscribe_not_liftable",

@@ -12,6 +12,8 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/domain/identity/organizationtokens"
+
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/go-faster/jx"
 	"github.com/samber/lo"
@@ -38,8 +40,11 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/joindomains"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/domain/identity/oauthclients"
+	"github.com/getsphericon/sphericon/internal/domain/identity/organizationpeople"
+	"github.com/getsphericon/sphericon/internal/domain/identity/organizations"
 	"github.com/getsphericon/sphericon/internal/domain/identity/secondfactors"
 	"github.com/getsphericon/sphericon/internal/domain/identity/signinprovider"
+	"github.com/getsphericon/sphericon/internal/domain/identity/signup"
 	"github.com/getsphericon/sphericon/internal/domain/identity/stateless/consentanswers"
 	"github.com/getsphericon/sphericon/internal/domain/identity/stateless/optionalconsents"
 	"github.com/getsphericon/sphericon/internal/domain/identity/suspension"
@@ -130,11 +135,13 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/httpspec"
 	"github.com/getsphericon/sphericon/internal/vocabulary/imagetype"
 	"github.com/getsphericon/sphericon/internal/vocabulary/importstream"
+	"github.com/getsphericon/sphericon/internal/vocabulary/invitationsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
 	"github.com/getsphericon/sphericon/internal/vocabulary/membershipsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/messagekind"
 	"github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
 	"github.com/getsphericon/sphericon/internal/vocabulary/orderorigin"
+	"github.com/getsphericon/sphericon/internal/vocabulary/organizationrole"
 	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
@@ -461,8 +468,27 @@ type Converter interface {
 	// turned off or a lapsed license stops asking at once, for a User marked earlier too).
 	// goverter:map EmailVerifiedAt EmailVerified | timeSet
 	// goverter:map SignupSurveyDueAt SignupSurveyDue | signupSurveyDue
+	// goverter:map . Organizations | userOrganizations
 	// goverter:context surveyAsked
-	UserToResource(source *ent.User, surveyAsked bool) *siteapi.SiteUserResource
+	// goverter:context roles
+	// goverter:context billing
+	UserToResource(source *ent.User, surveyAsked bool, roles []*ent.OrganizationRole, billing Billing) *siteapi.SiteUserResource
+	// An Organization as its Organization Owners see it (ADR 0411).
+	OrganizationToResource(source *ent.Organization) *siteapi.SiteOrganizationResource
+	// One person of an Organization, with each Workspace they are in or invited to.
+	// goverter:map OrganizationRole OrganizationRole | nilOrganizationRole
+	// goverter:map BillingInvitationID BillingInvitationID | nilEntityID
+	OrganizationPersonToResource(source organizationpeople.Person) siteapi.SiteOrganizationPerson
+	// goverter:map Edges.Workspace Workspace
+	// goverter:map DeactivatedAt DeactivatedAt | nilTimestamp
+	OrganizationPersonMembershipToResource(source *ent.Membership) siteapi.SiteOrganizationPersonMembership
+	// goverter:map InvitationID ID | EntityID
+	// goverter:map Edges.Workspace Workspace
+	OrganizationPersonInvitationToResource(source *ent.InvitationWorkspace) siteapi.SiteOrganizationPersonInvitation
+	// goverter:map DiscardedAt DeletedAt | nilTimestamp
+	OrganizationPersonPlaceToResource(source *ent.Workspace) siteapi.SiteOrganizationPersonPlace
+	// What a Deactivation everywhere would do.
+	DeactivationPreviewToResource(source teammembers.Everywhere) siteapi.SiteOrganizationDeactivationPreview
 	// The provider is shown by its display name, which the Instance's registry holds.
 	// goverter:map Provider | registeredProviderName
 	// goverter:context registry
@@ -476,7 +502,6 @@ type Converter interface {
 	// goverter:map Summary.Holds Holds
 	// goverter:map Membership Role | membershipRole
 	// goverter:map Membership Permissions | membershipPermissions
-	// goverter:map Membership AccountLinkAvailable | accountLinkAvailable
 	// goverter:map Summary.Workspace SupportEmail | supportEmail
 	// goverter:map APIURL | apiURL
 	// goverter:map McpURL | mcpURL
@@ -487,6 +512,7 @@ type Converter interface {
 	// goverter:map Summary.ShortLinkLength ShortLinkLength | github.com/getsphericon/sphericon/internal/kernel/narrow:Int32
 	// goverter:map Summary.Workspace PostalAddress | workspaceAddress
 	// goverter:map Summary ConsentStatement | consentStatement
+	// goverter:map Summary Organization | workspaceOrganization
 	// goverter:context instance
 	WorkspaceToResource(source workspaceview.View, instance Instance) siteapi.SiteWorkspaceResource
 	// goverter:context instance
@@ -1379,15 +1405,36 @@ type Converter interface {
 	MemberToResource(source teammembers.Member) siteapi.SiteMembershipResource
 	MembersToResources(source []teammembers.Member) []siteapi.SiteMembershipResource
 
-	// goverter:map . InvitedByEmail | inviterEmail
+	// A pending Invitation as the Workspace whose team lists it sees it: the Role it gives there.
+	// goverter:useZeroValueOnPointerInconsistency
+	// goverter:autoMap Invitation
+	// goverter:map Invitation InvitedByEmail | inviterEmail
+	// goverter:map Invitation.Email Email | pendingEmail
+	// goverter:map Invitation ByOrganization | sentByOrganization
+	// goverter:map Role Role
+	InvitationToResource(source invitations.WorkspaceInvitation) siteapi.SiteInvitationResource
+	InvitationsToResources(source []invitations.WorkspaceInvitation) []siteapi.SiteInvitationResource
+	// What the public accept page shows of a pending invite: each Workspace it joins, with the Role
+	// there.
+	// goverter:map Edges.Places Workspaces
 	// goverter:map Email | pendingEmail
-	InvitationToResource(source *ent.Invitation) siteapi.SiteInvitationResource
-	InvitationsToResources(source []*ent.Invitation) []siteapi.SiteInvitationResource
-	// What the public accept page shows of a pending invite: the Workspace it joins is the
-	// loaded edge.
-	// goverter:map Edges.Workspace.Name WorkspaceName
-	// goverter:map Email | pendingEmail
+	// goverter:map Edges.Organization BillingOrganizationName | billingOrganizationName
 	InvitationToLookupResult(source *ent.Invitation) *siteapi.SiteInvitationLookupResult
+	// goverter:useZeroValueOnPointerInconsistency
+	// goverter:map Edges.Workspace.Name Name
+	InvitationLookupWorkspaceToResource(source *ent.InvitationWorkspace) siteapi.SiteInvitationLookupWorkspace
+	// An Invitation made from the Organization, with its one-time accept link.
+	// goverter:useZeroValueOnPointerInconsistency
+	// goverter:autoMap Invitation
+	// goverter:map Invitation.Email Email | pendingEmail
+	// goverter:map URL InviteURL
+	OrganizationInvitationIssuedToResource(source OrganizationInvitationIssued) siteapi.SiteIssuedOrganizationInvitation
+	// goverter:map Invitation Invitation | nilOrganizationInvitationIssued
+	OrganizationBillingMemberInvitedToResponse(source OrganizationBillingMemberInvited) siteapi.SiteCreateOrganizationBillingMemberResponse
+	// goverter:map Issued Invitations
+	OrganizationInvitationsIssuedToResponse(source OrganizationInvitationsIssued) siteapi.SiteCreateOrganizationInvitationsResponse
+	// goverter:map WorkspaceID WorkspaceID | EntityID
+	OrganizationInvitationSkippedToResource(source invitations.OrganizationSkipped) siteapi.SiteSkippedOrganizationInvitation
 
 	// The live version and the draft are the edges the rules module loads (ADR 0065). The Trigger
 	// events, Condition and Actions are the version an edit starts from: the draft, else the live
@@ -1505,10 +1552,29 @@ type Converter interface {
 	// goverter:map DomainJoinEnabled Enabled
 	// goverter:map DomainJoinNotify NotifyMe
 	DomainJoinToResource(source *ent.Workspace) *siteapi.SiteDomainJoinResource
-	// The Workspace a User who just proved the address lands in.
-	// goverter:map ID LandingWorkspaceID
-	VerifyEmailResultToResource(source *ent.Workspace) siteapi.SiteVerifyEmailResult
+	// Where a User who just proved the address lands, no Workspace included.
+	// goverter:map WorkspaceID LandingWorkspaceID | nilEntityID
+	VerifyEmailResultToResource(source VerifyEmailLanding) siteapi.SiteVerifyEmailResult
 
+	FirstOrganizationToResource(source signup.NamingOffer) siteapi.SiteFirstOrganizationResource
+	// goverter:map ID WorkspaceID
+	FirstWorkspaceToResource(source *ent.Workspace) siteapi.SiteFirstWorkspaceResult
+
+	// goverter:map NameRequired OrganizationNameRequired
+	// goverter:map Name OrganizationName
+	NewWorkspaceToResource(source organizations.CreationOffer) siteapi.SiteNewWorkspaceResource
+
+	// goverter:autoMap Workspace
+	// goverter:map Workspace.DiscardedAt EraseAt | nilEraseAt
+	OrganizationWorkspaceToResource(source organizations.Workspace) siteapi.SiteOrganizationWorkspaceResource
+	OrganizationWorkspacesToResources(source []organizations.Workspace) []siteapi.SiteOrganizationWorkspaceResource
+	// goverter:autoMap Edges.User
+	// goverter:map Edges.User.ID UserID
+	OrganizationWorkspaceOwnerToResource(source *ent.Membership) siteapi.SiteOrganizationWorkspaceOwner
+
+	// goverter:map CreatedAt Since
+	OrganizationHoldToResource(source *ent.OrganizationHold) siteapi.SiteOrganizationHold
+	OrganizationHoldsToResources(source []*ent.OrganizationHold) []siteapi.SiteOrganizationHold
 	// goverter:map CreatedAt Since
 	HoldToResource(source *ent.Hold) siteapi.SiteWorkspaceHold
 	HoldsToResources(source []*ent.Hold) []siteapi.SiteWorkspaceHold
@@ -1751,6 +1817,7 @@ type Converter interface {
 	RuleFiringsListPage(source pagination.Page[*ent.RuleFiring]) *siteapi.SiteRuleFiringsListOK
 	ImagesListPage(source pagination.Page[*ent.Image]) *siteapi.SiteImagesListOK
 	SuppressionsListPage(source pagination.Page[*ent.Suppression]) *siteapi.SiteSuppressionsListOK
+	OrganizationPeopleListPage(source pagination.Page[organizationpeople.Person]) *siteapi.SiteOrganizationPeopleListOK
 	AutomationsListPage(source pagination.Page[automations.Listed]) (*siteapi.SiteAutomationsListOK, error)
 	EnrollmentTargetsListPage(source pagination.Page[*ent.Automation]) *siteapi.SiteAutomationEnrollmentTargetsListOK
 	EnrollmentTarget(source *ent.Automation) siteapi.EnrollmentTarget
@@ -2022,6 +2089,11 @@ type Converter interface {
 	// goverter:map Value Token
 	// goverter:map Token Resource
 	PersonalTokenMintedToResource(source apitokens.Minted) siteapi.SiteCreatePersonalTokenResponse
+	OrganizationTokenToResource(source *ent.OrganizationToken) siteapi.SiteOrganizationTokenResource
+	OrganizationTokensToResources(source []*ent.OrganizationToken) []siteapi.SiteOrganizationTokenResource
+	// goverter:map Value Token
+	// goverter:map Token Resource
+	OrganizationTokenMintedToResource(source organizationtokens.Minted) siteapi.SiteCreateOrganizationTokenResponse
 	// An Event source with the key shown once.
 	// goverter:map Source Resource
 	EventSourceIssuedToResource(source eventsources.Issued) siteapi.SiteEventSourceKeyResponse
@@ -2412,6 +2484,14 @@ func emailBlocks(doc json.RawMessage) []siteapi.EmailBlock {
 // broadcastStyle is an email Broadcast's style, which every email Broadcast has.
 func broadcastStyle(c Converter, style *emailblocks.Style) siteapi.MessageStyle {
 	return c.MessageStyleToResource(lo.FromPtr(style))
+}
+
+// nilOrganizationRole is the role in the Organization of who has one.
+func nilOrganizationRole(r *organizationrole.Role) siteapi.NilOrganizationRole {
+	if r == nil {
+		return siteapi.NilOrganizationRole{Null: true}
+	}
+	return siteapi.NewNilOrganizationRole(siteapi.OrganizationRole(*r))
 }
 
 // timeSet derives a flag (verified, archived) from the nullable timestamp that records it.
@@ -2999,14 +3079,27 @@ func eraseAt(discardedAt *time.Time) siteapi.Timestamp {
 	return siteapi.Timestamp(workspaces.EraseDate(*discardedAt))
 }
 
+// nilEraseAt is eraseAt, null for a live Workspace.
+func nilEraseAt(discardedAt *time.Time) siteapi.NilTimestamp {
+	if discardedAt == nil {
+		return siteapi.NilTimestamp{Null: true}
+	}
+	return siteapi.NewNilTimestamp(eraseAt(discardedAt))
+}
+
 // pendingEmail is a pending Invitation's address; the API lists and looks up pending ones alone,
 // and only an accepted one has none.
 func pendingEmail(email *emailaddress.Address) siteapi.EmailAddress {
 	return siteapi.EmailAddress(lo.FromPtr(email))
 }
 
+// sentByOrganization says whether the Organization sent the Invitation (ADR 0411).
+func sentByOrganization(inv *ent.Invitation) bool {
+	return inv.Source == invitationsource.Organization
+}
+
 // inviterEmail is the inviting User's address when the inviter edge is loaded.
-func inviterEmail(inv ent.Invitation) siteapi.NilString {
+func inviterEmail(inv *ent.Invitation) siteapi.NilString {
 	if inv.Edges.Inviter == nil {
 		return siteapi.NilString{Null: true}
 	}
@@ -3510,6 +3603,18 @@ func workspaceAddress(c Converter, ws *ent.Workspace) siteapi.NilSitePostalAddre
 	return convert.NilVia[siteapi.NilSitePostalAddress](workspaces.PostalAddress(ws), c.AddressToResource)
 }
 
+// workspaceOrganization is the Organization the Workspace belongs to (ADR 0411), null while the
+// release before made it and it is not placed yet.
+func workspaceOrganization(_ Converter, sum workspaceview.Summary) siteapi.NilSiteWorkspaceOrganization {
+	if sum.Organization == nil {
+		return siteapi.NilSiteWorkspaceOrganization{Null: true}
+	}
+	return siteapi.NewNilSiteWorkspaceOrganization(siteapi.SiteWorkspaceOrganization{
+		ID:   convert.ID[siteapi.EntityID](sum.Organization.ID),
+		Name: sum.Organization.Name,
+	})
+}
+
 // consentStatement is the Workspace's Consent statement (ADR 0268), null until stated.
 func consentStatement(_ Converter, sum workspaceview.Summary) siteapi.NilSiteConsentStatement {
 	if sum.Workspace.ConsentStatedAt == nil {
@@ -3752,8 +3857,6 @@ type Instance struct {
 	MCPURL       string
 	TrackerURL   string
 	FormURL      string
-	// AccountLink is whether the installation is configured for the Account link.
-	AccountLink bool
 	// ImageUpload is whether the installation has storage for uploads.
 	ImageUpload bool
 }
@@ -3763,6 +3866,27 @@ type Instance struct {
 //
 // goverter:context surveyAsked
 func signupSurveyDue(dueAt *time.Time, surveyAsked bool) bool { return dueAt != nil && surveyAsked }
+
+// Billing is whether the installation is configured for the Account link, so an Organization has a
+// Billing page.
+type Billing bool
+
+// userOrganizations are the Organizations of the User's roles (each with its Organization loaded),
+// empty for most.
+//
+// goverter:context roles
+// goverter:context billing
+func userOrganizations(_ *ent.User, roles []*ent.OrganizationRole, billing Billing) []siteapi.SiteUserOrganization {
+	return lo.Map(roles, func(r *ent.OrganizationRole, _ int) siteapi.SiteUserOrganization {
+		return siteapi.SiteUserOrganization{
+			ID:   convert.ID[siteapi.EntityID](r.OrganizationID),
+			Name: r.Edges.Organization.Name,
+			Role: siteapi.OrganizationRole(r.Role),
+
+			AccountLinkAvailable: bool(billing),
+		}
+	})
+}
 
 // registeredProviderName is the provider as the registry names it for the screen.
 //
@@ -3779,14 +3903,6 @@ func membershipRole(c Converter, m *ent.Membership) siteapi.SiteMembershipRole {
 // membershipPermissions are the Permissions its Role holds.
 func membershipPermissions(c Converter, m *ent.Membership) []siteapi.Permission {
 	return c.PermissionsToResources(memberships.Permissions(m.Role))
-}
-
-// accountLinkAvailable is whether the Membership's Role may open the Account link on an
-// installation configured for it.
-//
-// goverter:context instance
-func accountLinkAvailable(m *ent.Membership, instance Instance) bool {
-	return instance.AccountLink && memberships.Allows(m.Role, memberships.PermAccountLinkOpen)
 }
 
 // supportEmail is the address a suspended Workspace's owner appeals to, null while it can send or
@@ -3875,8 +3991,45 @@ type SigninProviders struct {
 
 // InvitationIssued is an Invitation and the one-time link that accepts it.
 type InvitationIssued struct {
+	Invitation invitations.WorkspaceInvitation
+	URL        string
+}
+
+// OrganizationInvitationIssued is an Invitation made from the Organization and the one-time link that
+// accepts it.
+type OrganizationInvitationIssued struct {
 	Invitation *ent.Invitation
 	URL        string
+}
+
+// OrganizationBillingMemberInvited is what inviting a Billing member came to: the Invitation mailed,
+// nil for a person who got the role at once.
+type OrganizationBillingMemberInvited struct {
+	Invitation *siteapi.SiteIssuedOrganizationInvitation
+}
+
+// billingOrganizationName is the Organization an Invitation makes a Billing member of: it is loaded
+// for no other Invitation (invitations.Module.PendingInvitation).
+func billingOrganizationName(o *ent.Organization) siteapi.NilString {
+	if o == nil {
+		return siteapi.NilString{Null: true}
+	}
+	return siteapi.NewNilString(o.Name)
+}
+
+// nilOrganizationInvitationIssued is the Invitation mailed, null when there is none.
+func nilOrganizationInvitationIssued(source *siteapi.SiteIssuedOrganizationInvitation) siteapi.NilSiteIssuedOrganizationInvitation {
+	if source == nil {
+		return siteapi.NilSiteIssuedOrganizationInvitation{Null: true}
+	}
+	return siteapi.NewNilSiteIssuedOrganizationInvitation(*source)
+}
+
+// OrganizationInvitationsIssued is what an invite from the Organization came to: the Invitations,
+// each with its link, and the Workspaces an address was skipped for.
+type OrganizationInvitationsIssued struct {
+	Issued  []OrganizationInvitationIssued
+	Skipped []invitations.OrganizationSkipped
 }
 
 // InvitationsIssued is the Invitations an invite created or renewed, each with the one-time link
@@ -3898,7 +4051,7 @@ func postalCodeWarnings(warn bool) siteapi.SiteWorkspaceUpdateResultWarnings {
 	return warnings
 }
 
-// AccountLink is the Owner's Account link token with where it opens and when it expires.
+// AccountLink is an Account link token with where it opens and when it expires.
 type AccountLink struct {
 	URL       string
 	Token     string
@@ -4206,4 +4359,9 @@ func optAccountCallback(c Converter, v *integrations.AccountCallback) siteapi.Op
 // resultCounting is how far a Result is counted over the past, null once it is whole.
 func resultCounting(r *ent.WorkspaceResult) siteapi.NilFloat32 {
 	return siteapi.NewNilFloat32FromPtr(workspaceresults.Counting(r))
+}
+
+// VerifyEmailLanding is the Workspace a User who proved their address lands in, nil for none.
+type VerifyEmailLanding struct {
+	WorkspaceID *int64
 }

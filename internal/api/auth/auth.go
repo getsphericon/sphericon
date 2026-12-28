@@ -14,14 +14,18 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
+	"github.com/getsphericon/sphericon/internal/domain/identity/organizations"
+	"github.com/getsphericon/sphericon/internal/domain/identity/organizationtokens"
 	"github.com/getsphericon/sphericon/internal/domain/identity/sessions"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/ratelimit"
+	"github.com/getsphericon/sphericon/internal/kernel/credentials"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/apiversion"
+	orgrole "github.com/getsphericon/sphericon/internal/vocabulary/organizationrole"
 )
 
 // ErrUnauthorized is returned by security handlers when a request is not authorized.
@@ -97,9 +101,10 @@ func TokenScoped(ctx context.Context) *ent.Scoped {
 
 // ExternalSecurityHandler authenticates raw Bearer tokens.
 type ExternalSecurityHandler struct {
-	ent    *ent.Unscoped
-	bus    *events.Bus
-	tokens *apitokens.Module
+	ent                *ent.Unscoped
+	bus                *events.Bus
+	tokens             *apitokens.Module
+	organizationTokens *organizationtokens.Module
 }
 
 // ExternalSecurityDeps is what the Bearer-token handler is built from.
@@ -110,11 +115,13 @@ type ExternalSecurityDeps struct {
 	Bus *events.Bus
 	// Tokens accepts the token and names who acts with it (apitokens.Module.Authenticate).
 	Tokens *apitokens.Module
+	// OrganizationTokens accepts an Organization token (ADR 0412).
+	OrganizationTokens *organizationtokens.Module
 }
 
 // NewExternalSecurityHandler builds the Bearer-token handler.
 func NewExternalSecurityHandler(d ExternalSecurityDeps) *ExternalSecurityHandler {
-	return &ExternalSecurityHandler{ent: d.Ent, bus: d.Bus, tokens: d.Tokens}
+	return &ExternalSecurityHandler{ent: d.Ent, bus: d.Bus, tokens: d.Tokens, organizationTokens: d.OrganizationTokens}
 }
 
 // Authenticate resolves the Bearer token to its TokenAuth whatever it is used for, and applies
@@ -126,10 +133,17 @@ func NewExternalSecurityHandler(d ExternalSecurityDeps) *ExternalSecurityHandler
 // once the Workspace's Two-factor requirement withholds its User (ADR 0020); the Workspace's API
 // token does not meet it. /mcp authenticates its requests with it; each tool call it dispatches to
 // /api carries that context, is neither authenticated nor charged again, and meets the
-// operation's scopes in the external driver.
+// operation's scopes in the external driver. An Organization token is no Workspace's: a valid one
+// is refused with ErrAPITokenRequired (ADR 0412).
 func (h *ExternalSecurityHandler) Authenticate(ctx context.Context, raw string) (context.Context, error) {
 	if GetTokenAuth(ctx) != nil {
 		return ctx, nil
+	}
+	if credentials.OrganizationToken.Parse(raw) != nil {
+		if _, err := h.organizationToken(ctx, raw); err != nil {
+			return ctx, err
+		}
+		return ctx, ErrAPITokenRequired
 	}
 	authed, err := guardedAuth(ctx,
 		func() (context.Context, error) { return h.authenticate(ctx, raw) },
@@ -140,6 +154,80 @@ func (h *ExternalSecurityHandler) Authenticate(ctx context.Context, raw string) 
 		return ctx, err
 	}
 	return authed, nil
+}
+
+// OrganizationTokenAuth is the authenticated Organization token of a request (ADR 0412). It is
+// no TokenAuth: it has no Workspace, so what reads a Workspace's token finds none.
+type OrganizationTokenAuth struct {
+	TokenID int64
+	// Caller is the token as who acts in its Organization: no User, the token the actor.
+	Caller organizations.Caller
+	Scopes []string
+	// MadeByID is the User who made the token, nil once they are deleted.
+	MadeByID   *int64
+	APIVersion apiversion.Version
+}
+
+var organizationTokenAuthKey = struct{ name string }{"organizationTokenAuth"}
+
+// GetOrganizationTokenAuth is the Organization token of the request, nil when it has none.
+func GetOrganizationTokenAuth(ctx context.Context) *OrganizationTokenAuth {
+	v, _ := ctx.Value(organizationTokenAuthKey).(*OrganizationTokenAuth)
+	return v
+}
+
+// AuthenticateOrganization resolves the Bearer token of an operation of an Organization to its
+// OrganizationTokenAuth, under the rate limits Authenticate applies, charged to the Organization.
+// A valid token of a Workspace is refused with ErrOrganizationTokenRequired (403).
+func (h *ExternalSecurityHandler) AuthenticateOrganization(ctx context.Context, raw string) (context.Context, error) {
+	if GetOrganizationTokenAuth(ctx) != nil {
+		return ctx, nil
+	}
+	if credentials.OrganizationToken.Parse(raw) == nil {
+		if _, err := h.Authenticate(ctx, raw); err != nil {
+			return ctx, err
+		}
+		return ctx, ErrOrganizationTokenRequired
+	}
+	return h.organizationToken(ctx, raw)
+}
+
+// organizationToken is AuthenticateOrganization for a value shaped like an Organization token.
+func (h *ExternalSecurityHandler) organizationToken(ctx context.Context, raw string) (context.Context, error) {
+	return guardedAuth(ctx,
+		func() (context.Context, error) {
+			got, err := h.organizationTokens.Authenticate(ctx, raw)
+			if errors.Is(err, organizationtokens.ErrInvalidToken) {
+				return ctx, errors.Join(err, ErrUnauthorized)
+			}
+			if err != nil {
+				return ctx, err
+			}
+			token := got.Token
+			return context.WithValue(ctx, organizationTokenAuthKey, &OrganizationTokenAuth{
+				TokenID: token.ID,
+				// What an operation of an Organization may do is the token's scopes' to say: its caller
+				// stands where an Organization Owner does.
+				Caller:     organizations.Caller{OrganizationID: token.OrganizationID, Role: orgrole.Owner, Actor: got.Actor},
+				Scopes:     token.Scopes,
+				MadeByID:   token.CreatedByID,
+				APIVersion: token.APIVersion,
+			}), nil
+		},
+		func(limits *ratelimit.Exchange, authed context.Context) error {
+			return limits.ChargeOrganization(GetOrganizationTokenAuth(authed).Caller.OrganizationID)
+		})
+}
+
+// RequireOrganizationScopes is nil when the Organization token of ctx carries each scope an
+// operation declares.
+func RequireOrganizationScopes(ctx context.Context, required []organizationtokens.Scope) error {
+	token := GetOrganizationTokenAuth(ctx)
+	missing := lo.Reject(required, func(s organizationtokens.Scope, _ int) bool { return lo.Contains(token.Scopes, string(s)) })
+	if len(missing) == 0 {
+		return nil
+	}
+	return ErrScopeRequired.With(i18n.Raw(strings.Join(lo.Map(missing, func(s organizationtokens.Scope, _ int) string { return string(s) }), ", ")))
 }
 
 // RequireTokenScopes checks the additional scopes a specific request body needs.
@@ -182,6 +270,16 @@ var ErrScopeRequired = validation.Denied("auth: the API token lacks a scope this
 // ErrIssuedForMCP refuses an Agent connection's token a request to /api from outside (403, not 401,
 // so its client does not refresh a token that is good): it was issued for the /mcp resource (ADR 0016).
 var ErrIssuedForMCP = validation.Denied("auth: the token was issued for /mcp", i18n.ErrorsTokenIssuedForMcp)
+
+// ErrOrganizationTokenRequired refuses a Workspace's token an operation of an Organization, and
+// ErrAPITokenRequired an Organization token anything else (403, ADR 0412): each names the
+// credential the operation takes.
+var (
+	ErrOrganizationTokenRequired = validation.Denied("auth: the operation takes an Organization token", i18n.ErrorsOrganizationTokenRequired).
+					Coded(validation.CodeOrganizationTokenRequired)
+	ErrAPITokenRequired = validation.Denied("auth: the operation takes a Workspace's token", i18n.ErrorsApiTokenRequired).
+				Coded(validation.CodeAPITokenRequired)
+)
 
 // AuthenticateAPI is Authenticate for /api: it refuses an Agent connection's token that a request
 // brings from outside (ErrIssuedForMCP). A call /mcp dispatches in the process comes authenticated,

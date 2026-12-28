@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next'
 import { DnsRecordFields } from '../../../components/DnsRecordFields.tsx'
 import { PageHeader } from '../../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
+import { Setting } from '../../../components/Setting.tsx'
 import { TableSkeleton } from '../../../components/Skeletons.tsx'
 import { StatusIndicator } from '../../../components/StatusIndicator.tsx'
 import type { StatusType } from '../../../components/StatusIndicator.tsx'
@@ -31,7 +32,6 @@ import {
 import { useConfirmation } from '../../../hooks/useConfirmation.tsx'
 import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
 import { can } from '../../../utils/permissions.ts'
-import { Setting } from './Setting.tsx'
 
 const STATE_TYPES: Record<TrackingDomainServingState, StatusType> = {
   pending: 'pending',

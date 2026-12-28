@@ -8,15 +8,17 @@ import (
 	"fmt"
 	"time"
 
-	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/invitation"
+	"github.com/getsphericon/sphericon/ent/invitationworkspace"
+	"github.com/getsphericon/sphericon/ent/organization"
 	"github.com/getsphericon/sphericon/ent/pendingsignup"
 	"github.com/getsphericon/sphericon/ent/user"
-	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/invitationsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
+	"github.com/getsphericon/sphericon/internal/vocabulary/organizationrole"
 )
 
 // InvitationCreate is the builder for creating a Invitation entity.
@@ -24,7 +26,6 @@ type InvitationCreate struct {
 	config
 	mutation *InvitationMutation
 	hooks    []Hook
-	conflict []sql.ConflictOption
 }
 
 // SetCreatedAt sets the "created_at" field.
@@ -55,9 +56,65 @@ func (_c *InvitationCreate) SetNillableUpdatedAt(v *time.Time) *InvitationCreate
 	return _c
 }
 
+// SetOrganizationID sets the "organization_id" field.
+func (_c *InvitationCreate) SetOrganizationID(v int64) *InvitationCreate {
+	_c.mutation.SetOrganizationID(v)
+	return _c
+}
+
+// SetNillableOrganizationID sets the "organization_id" field if the given value is not nil.
+func (_c *InvitationCreate) SetNillableOrganizationID(v *int64) *InvitationCreate {
+	if v != nil {
+		_c.SetOrganizationID(*v)
+	}
+	return _c
+}
+
+// SetSource sets the "source" field.
+func (_c *InvitationCreate) SetSource(v invitationsource.Source) *InvitationCreate {
+	_c.mutation.SetSource(v)
+	return _c
+}
+
+// SetOrganizationRole sets the "organization_role" field.
+func (_c *InvitationCreate) SetOrganizationRole(v organizationrole.Role) *InvitationCreate {
+	_c.mutation.SetOrganizationRole(v)
+	return _c
+}
+
+// SetNillableOrganizationRole sets the "organization_role" field if the given value is not nil.
+func (_c *InvitationCreate) SetNillableOrganizationRole(v *organizationrole.Role) *InvitationCreate {
+	if v != nil {
+		_c.SetOrganizationRole(*v)
+	}
+	return _c
+}
+
 // SetWorkspaceID sets the "workspace_id" field.
 func (_c *InvitationCreate) SetWorkspaceID(v int64) *InvitationCreate {
 	_c.mutation.SetWorkspaceID(v)
+	return _c
+}
+
+// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
+func (_c *InvitationCreate) SetNillableWorkspaceID(v *int64) *InvitationCreate {
+	if v != nil {
+		_c.SetWorkspaceID(*v)
+	}
+	return _c
+}
+
+// SetRole sets the "role" field.
+func (_c *InvitationCreate) SetRole(v memberrole.Invited) *InvitationCreate {
+	_c.mutation.SetRole(v)
+	return _c
+}
+
+// SetNillableRole sets the "role" field if the given value is not nil.
+func (_c *InvitationCreate) SetNillableRole(v *memberrole.Invited) *InvitationCreate {
+	if v != nil {
+		_c.SetRole(*v)
+	}
 	return _c
 }
 
@@ -72,12 +129,6 @@ func (_c *InvitationCreate) SetNillableEmail(v *emailaddress.Address) *Invitatio
 	if v != nil {
 		_c.SetEmail(*v)
 	}
-	return _c
-}
-
-// SetRole sets the "role" field.
-func (_c *InvitationCreate) SetRole(v memberrole.Invited) *InvitationCreate {
-	_c.mutation.SetRole(v)
 	return _c
 }
 
@@ -127,9 +178,9 @@ func (_c *InvitationCreate) SetID(v int64) *InvitationCreate {
 	return _c
 }
 
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_c *InvitationCreate) SetWorkspace(v *Workspace) *InvitationCreate {
-	return _c.SetWorkspaceID(v.ID)
+// SetOrganization sets the "organization" edge to the Organization entity.
+func (_c *InvitationCreate) SetOrganization(v *Organization) *InvitationCreate {
+	return _c.SetOrganizationID(v.ID)
 }
 
 // SetInviterID sets the "inviter" edge to the User entity by ID.
@@ -149,6 +200,21 @@ func (_c *InvitationCreate) SetNillableInviterID(id *int64) *InvitationCreate {
 // SetInviter sets the "inviter" edge to the User entity.
 func (_c *InvitationCreate) SetInviter(v *User) *InvitationCreate {
 	return _c.SetInviterID(v.ID)
+}
+
+// AddPlaceIDs adds the "places" edge to the InvitationWorkspace entity by IDs.
+func (_c *InvitationCreate) AddPlaceIDs(ids ...int64) *InvitationCreate {
+	_c.mutation.AddPlaceIDs(ids...)
+	return _c
+}
+
+// AddPlaces adds the "places" edges to the InvitationWorkspace entity.
+func (_c *InvitationCreate) AddPlaces(v ...*InvitationWorkspace) *InvitationCreate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddPlaceIDs(ids...)
 }
 
 // AddPendingSignupIDs adds the "pending_signups" edge to the PendingSignup entity by IDs.
@@ -219,20 +285,27 @@ func (_c *InvitationCreate) check() error {
 	if _, ok := _c.mutation.UpdatedAt(); !ok {
 		return &ValidationError{Name: "updated_at", err: errors.New(`ent: missing required field "Invitation.updated_at"`)}
 	}
-	if _, ok := _c.mutation.WorkspaceID(); !ok {
-		return &ValidationError{Name: "workspace_id", err: errors.New(`ent: missing required field "Invitation.workspace_id"`)}
+	if _, ok := _c.mutation.Source(); !ok {
+		return &ValidationError{Name: "source", err: errors.New(`ent: missing required field "Invitation.source"`)}
 	}
-	if v, ok := _c.mutation.Email(); ok {
-		if err := invitation.EmailValidator(string(v)); err != nil {
-			return &ValidationError{Name: "email", err: fmt.Errorf(`ent: validator failed for field "Invitation.email": %w`, err)}
+	if v, ok := _c.mutation.Source(); ok {
+		if err := invitation.SourceValidator(v); err != nil {
+			return &ValidationError{Name: "source", err: fmt.Errorf(`ent: validator failed for field "Invitation.source": %w`, err)}
 		}
 	}
-	if _, ok := _c.mutation.Role(); !ok {
-		return &ValidationError{Name: "role", err: errors.New(`ent: missing required field "Invitation.role"`)}
+	if v, ok := _c.mutation.OrganizationRole(); ok {
+		if err := invitation.OrganizationRoleValidator(v); err != nil {
+			return &ValidationError{Name: "organization_role", err: fmt.Errorf(`ent: validator failed for field "Invitation.organization_role": %w`, err)}
+		}
 	}
 	if v, ok := _c.mutation.Role(); ok {
 		if err := invitation.RoleValidator(v); err != nil {
 			return &ValidationError{Name: "role", err: fmt.Errorf(`ent: validator failed for field "Invitation.role": %w`, err)}
+		}
+	}
+	if v, ok := _c.mutation.Email(); ok {
+		if err := invitation.EmailValidator(string(v)); err != nil {
+			return &ValidationError{Name: "email", err: fmt.Errorf(`ent: validator failed for field "Invitation.email": %w`, err)}
 		}
 	}
 	if _, ok := _c.mutation.TokenHash(); !ok {
@@ -245,9 +318,6 @@ func (_c *InvitationCreate) check() error {
 	}
 	if _, ok := _c.mutation.ExpiresAt(); !ok {
 		return &ValidationError{Name: "expires_at", err: errors.New(`ent: missing required field "Invitation.expires_at"`)}
-	}
-	if len(_c.mutation.WorkspaceIDs()) == 0 {
-		return &ValidationError{Name: "workspace", err: errors.New(`ent: missing required edge "Invitation.workspace"`)}
 	}
 	return nil
 }
@@ -277,7 +347,6 @@ func (_c *InvitationCreate) createSpec() (*Invitation, *sqlgraph.CreateSpec) {
 		_node = &Invitation{config: _c.config}
 		_spec = sqlgraph.NewCreateSpec(invitation.Table, sqlgraph.NewFieldSpec(invitation.FieldID, field.TypeInt64))
 	)
-	_spec.OnConflict = _c.conflict
 	if id, ok := _c.mutation.ID(); ok {
 		_node.ID = id
 		_spec.ID.Value = id
@@ -290,13 +359,25 @@ func (_c *InvitationCreate) createSpec() (*Invitation, *sqlgraph.CreateSpec) {
 		_spec.SetField(invitation.FieldUpdatedAt, field.TypeTime, value)
 		_node.UpdatedAt = value
 	}
-	if value, ok := _c.mutation.Email(); ok {
-		_spec.SetField(invitation.FieldEmail, field.TypeString, value)
-		_node.Email = &value
+	if value, ok := _c.mutation.Source(); ok {
+		_spec.SetField(invitation.FieldSource, field.TypeEnum, value)
+		_node.Source = value
+	}
+	if value, ok := _c.mutation.OrganizationRole(); ok {
+		_spec.SetField(invitation.FieldOrganizationRole, field.TypeEnum, value)
+		_node.OrganizationRole = &value
+	}
+	if value, ok := _c.mutation.WorkspaceID(); ok {
+		_spec.SetField(invitation.FieldWorkspaceID, field.TypeInt64, value)
+		_node.WorkspaceID = &value
 	}
 	if value, ok := _c.mutation.Role(); ok {
 		_spec.SetField(invitation.FieldRole, field.TypeEnum, value)
-		_node.Role = value
+		_node.Role = &value
+	}
+	if value, ok := _c.mutation.Email(); ok {
+		_spec.SetField(invitation.FieldEmail, field.TypeString, value)
+		_node.Email = &value
 	}
 	if value, ok := _c.mutation.TokenHash(); ok {
 		_spec.SetField(invitation.FieldTokenHash, field.TypeString, value)
@@ -310,21 +391,21 @@ func (_c *InvitationCreate) createSpec() (*Invitation, *sqlgraph.CreateSpec) {
 		_spec.SetField(invitation.FieldAcceptedAt, field.TypeTime, value)
 		_node.AcceptedAt = &value
 	}
-	if nodes := _c.mutation.WorkspaceIDs(); len(nodes) > 0 {
+	if nodes := _c.mutation.OrganizationIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: true,
-			Table:   invitation.WorkspaceTable,
-			Columns: []string{invitation.WorkspaceColumn},
+			Table:   invitation.OrganizationTable,
+			Columns: []string{invitation.OrganizationColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
+				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
-		_node.WorkspaceID = nodes[0]
+		_node.OrganizationID = &nodes[0]
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	if nodes := _c.mutation.InviterIDs(); len(nodes) > 0 {
@@ -342,6 +423,22 @@ func (_c *InvitationCreate) createSpec() (*Invitation, *sqlgraph.CreateSpec) {
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
 		_node.InvitedBy = &nodes[0]
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.PlacesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   invitation.PlacesTable,
+			Columns: []string{invitation.PlacesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(invitationworkspace.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	if nodes := _c.mutation.PendingSignupsIDs(); len(nodes) > 0 {
@@ -363,369 +460,11 @@ func (_c *InvitationCreate) createSpec() (*Invitation, *sqlgraph.CreateSpec) {
 	return _node, _spec
 }
 
-// OnConflict allows configuring the `ON CONFLICT` / `ON DUPLICATE KEY` clause
-// of the `INSERT` statement. For example:
-//
-//	client.Invitation.Create().
-//		SetCreatedAt(v).
-//		OnConflict(
-//			// Update the row with the new values
-//			// the was proposed for insertion.
-//			sql.ResolveWithNewValues(),
-//		).
-//		// Override some of the fields with custom
-//		// update values.
-//		Update(func(u *ent.InvitationUpsert) {
-//			SetCreatedAt(v+v).
-//		}).
-//		Exec(ctx)
-func (_c *InvitationCreate) OnConflict(opts ...sql.ConflictOption) *InvitationUpsertOne {
-	_c.conflict = opts
-	return &InvitationUpsertOne{
-		create: _c,
-	}
-}
-
-// OnConflictColumns calls `OnConflict` and configures the columns
-// as conflict target. Using this option is equivalent to using:
-//
-//	client.Invitation.Create().
-//		OnConflict(sql.ConflictColumns(columns...)).
-//		Exec(ctx)
-func (_c *InvitationCreate) OnConflictColumns(columns ...string) *InvitationUpsertOne {
-	_c.conflict = append(_c.conflict, sql.ConflictColumns(columns...))
-	return &InvitationUpsertOne{
-		create: _c,
-	}
-}
-
-type (
-	// InvitationUpsertOne is the builder for "upsert"-ing
-	//  one Invitation node.
-	InvitationUpsertOne struct {
-		create *InvitationCreate
-	}
-
-	// InvitationUpsert is the "OnConflict" setter.
-	InvitationUpsert struct {
-		*sql.UpdateSet
-	}
-)
-
-// SetUpdatedAt sets the "updated_at" field.
-func (u *InvitationUpsert) SetUpdatedAt(v time.Time) *InvitationUpsert {
-	u.Set(invitation.FieldUpdatedAt, v)
-	return u
-}
-
-// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
-func (u *InvitationUpsert) UpdateUpdatedAt() *InvitationUpsert {
-	u.SetExcluded(invitation.FieldUpdatedAt)
-	return u
-}
-
-// SetEmail sets the "email" field.
-func (u *InvitationUpsert) SetEmail(v emailaddress.Address) *InvitationUpsert {
-	u.Set(invitation.FieldEmail, v)
-	return u
-}
-
-// UpdateEmail sets the "email" field to the value that was provided on create.
-func (u *InvitationUpsert) UpdateEmail() *InvitationUpsert {
-	u.SetExcluded(invitation.FieldEmail)
-	return u
-}
-
-// ClearEmail clears the value of the "email" field.
-func (u *InvitationUpsert) ClearEmail() *InvitationUpsert {
-	u.SetNull(invitation.FieldEmail)
-	return u
-}
-
-// SetRole sets the "role" field.
-func (u *InvitationUpsert) SetRole(v memberrole.Invited) *InvitationUpsert {
-	u.Set(invitation.FieldRole, v)
-	return u
-}
-
-// UpdateRole sets the "role" field to the value that was provided on create.
-func (u *InvitationUpsert) UpdateRole() *InvitationUpsert {
-	u.SetExcluded(invitation.FieldRole)
-	return u
-}
-
-// SetTokenHash sets the "token_hash" field.
-func (u *InvitationUpsert) SetTokenHash(v string) *InvitationUpsert {
-	u.Set(invitation.FieldTokenHash, v)
-	return u
-}
-
-// UpdateTokenHash sets the "token_hash" field to the value that was provided on create.
-func (u *InvitationUpsert) UpdateTokenHash() *InvitationUpsert {
-	u.SetExcluded(invitation.FieldTokenHash)
-	return u
-}
-
-// SetInvitedBy sets the "invited_by" field.
-func (u *InvitationUpsert) SetInvitedBy(v int64) *InvitationUpsert {
-	u.Set(invitation.FieldInvitedBy, v)
-	return u
-}
-
-// UpdateInvitedBy sets the "invited_by" field to the value that was provided on create.
-func (u *InvitationUpsert) UpdateInvitedBy() *InvitationUpsert {
-	u.SetExcluded(invitation.FieldInvitedBy)
-	return u
-}
-
-// ClearInvitedBy clears the value of the "invited_by" field.
-func (u *InvitationUpsert) ClearInvitedBy() *InvitationUpsert {
-	u.SetNull(invitation.FieldInvitedBy)
-	return u
-}
-
-// SetExpiresAt sets the "expires_at" field.
-func (u *InvitationUpsert) SetExpiresAt(v time.Time) *InvitationUpsert {
-	u.Set(invitation.FieldExpiresAt, v)
-	return u
-}
-
-// UpdateExpiresAt sets the "expires_at" field to the value that was provided on create.
-func (u *InvitationUpsert) UpdateExpiresAt() *InvitationUpsert {
-	u.SetExcluded(invitation.FieldExpiresAt)
-	return u
-}
-
-// SetAcceptedAt sets the "accepted_at" field.
-func (u *InvitationUpsert) SetAcceptedAt(v time.Time) *InvitationUpsert {
-	u.Set(invitation.FieldAcceptedAt, v)
-	return u
-}
-
-// UpdateAcceptedAt sets the "accepted_at" field to the value that was provided on create.
-func (u *InvitationUpsert) UpdateAcceptedAt() *InvitationUpsert {
-	u.SetExcluded(invitation.FieldAcceptedAt)
-	return u
-}
-
-// ClearAcceptedAt clears the value of the "accepted_at" field.
-func (u *InvitationUpsert) ClearAcceptedAt() *InvitationUpsert {
-	u.SetNull(invitation.FieldAcceptedAt)
-	return u
-}
-
-// UpdateNewValues updates the mutable fields using the new values that were set on create except the ID field.
-// Using this option is equivalent to using:
-//
-//	client.Invitation.Create().
-//		OnConflict(
-//			sql.ResolveWithNewValues(),
-//			sql.ResolveWith(func(u *sql.UpdateSet) {
-//				u.SetIgnore(invitation.FieldID)
-//			}),
-//		).
-//		Exec(ctx)
-func (u *InvitationUpsertOne) UpdateNewValues() *InvitationUpsertOne {
-	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
-	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
-		if _, exists := u.create.mutation.ID(); exists {
-			s.SetIgnore(invitation.FieldID)
-		}
-		if _, exists := u.create.mutation.CreatedAt(); exists {
-			s.SetIgnore(invitation.FieldCreatedAt)
-		}
-		if _, exists := u.create.mutation.WorkspaceID(); exists {
-			s.SetIgnore(invitation.FieldWorkspaceID)
-		}
-	}))
-	return u
-}
-
-// Ignore sets each column to itself in case of conflict.
-// Using this option is equivalent to using:
-//
-//	client.Invitation.Create().
-//	    OnConflict(sql.ResolveWithIgnore()).
-//	    Exec(ctx)
-func (u *InvitationUpsertOne) Ignore() *InvitationUpsertOne {
-	u.create.conflict = append(u.create.conflict, sql.ResolveWithIgnore())
-	return u
-}
-
-// DoNothing configures the conflict_action to `DO NOTHING`.
-// Supported only by SQLite and PostgreSQL.
-func (u *InvitationUpsertOne) DoNothing() *InvitationUpsertOne {
-	u.create.conflict = append(u.create.conflict, sql.DoNothing())
-	return u
-}
-
-// Update allows overriding fields `UPDATE` values. See the InvitationCreate.OnConflict
-// documentation for more info.
-func (u *InvitationUpsertOne) Update(set func(*InvitationUpsert)) *InvitationUpsertOne {
-	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(update *sql.UpdateSet) {
-		set(&InvitationUpsert{UpdateSet: update})
-	}))
-	return u
-}
-
-// SetUpdatedAt sets the "updated_at" field.
-func (u *InvitationUpsertOne) SetUpdatedAt(v time.Time) *InvitationUpsertOne {
-	return u.Update(func(s *InvitationUpsert) {
-		s.SetUpdatedAt(v)
-	})
-}
-
-// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
-func (u *InvitationUpsertOne) UpdateUpdatedAt() *InvitationUpsertOne {
-	return u.Update(func(s *InvitationUpsert) {
-		s.UpdateUpdatedAt()
-	})
-}
-
-// SetEmail sets the "email" field.
-func (u *InvitationUpsertOne) SetEmail(v emailaddress.Address) *InvitationUpsertOne {
-	return u.Update(func(s *InvitationUpsert) {
-		s.SetEmail(v)
-	})
-}
-
-// UpdateEmail sets the "email" field to the value that was provided on create.
-func (u *InvitationUpsertOne) UpdateEmail() *InvitationUpsertOne {
-	return u.Update(func(s *InvitationUpsert) {
-		s.UpdateEmail()
-	})
-}
-
-// ClearEmail clears the value of the "email" field.
-func (u *InvitationUpsertOne) ClearEmail() *InvitationUpsertOne {
-	return u.Update(func(s *InvitationUpsert) {
-		s.ClearEmail()
-	})
-}
-
-// SetRole sets the "role" field.
-func (u *InvitationUpsertOne) SetRole(v memberrole.Invited) *InvitationUpsertOne {
-	return u.Update(func(s *InvitationUpsert) {
-		s.SetRole(v)
-	})
-}
-
-// UpdateRole sets the "role" field to the value that was provided on create.
-func (u *InvitationUpsertOne) UpdateRole() *InvitationUpsertOne {
-	return u.Update(func(s *InvitationUpsert) {
-		s.UpdateRole()
-	})
-}
-
-// SetTokenHash sets the "token_hash" field.
-func (u *InvitationUpsertOne) SetTokenHash(v string) *InvitationUpsertOne {
-	return u.Update(func(s *InvitationUpsert) {
-		s.SetTokenHash(v)
-	})
-}
-
-// UpdateTokenHash sets the "token_hash" field to the value that was provided on create.
-func (u *InvitationUpsertOne) UpdateTokenHash() *InvitationUpsertOne {
-	return u.Update(func(s *InvitationUpsert) {
-		s.UpdateTokenHash()
-	})
-}
-
-// SetInvitedBy sets the "invited_by" field.
-func (u *InvitationUpsertOne) SetInvitedBy(v int64) *InvitationUpsertOne {
-	return u.Update(func(s *InvitationUpsert) {
-		s.SetInvitedBy(v)
-	})
-}
-
-// UpdateInvitedBy sets the "invited_by" field to the value that was provided on create.
-func (u *InvitationUpsertOne) UpdateInvitedBy() *InvitationUpsertOne {
-	return u.Update(func(s *InvitationUpsert) {
-		s.UpdateInvitedBy()
-	})
-}
-
-// ClearInvitedBy clears the value of the "invited_by" field.
-func (u *InvitationUpsertOne) ClearInvitedBy() *InvitationUpsertOne {
-	return u.Update(func(s *InvitationUpsert) {
-		s.ClearInvitedBy()
-	})
-}
-
-// SetExpiresAt sets the "expires_at" field.
-func (u *InvitationUpsertOne) SetExpiresAt(v time.Time) *InvitationUpsertOne {
-	return u.Update(func(s *InvitationUpsert) {
-		s.SetExpiresAt(v)
-	})
-}
-
-// UpdateExpiresAt sets the "expires_at" field to the value that was provided on create.
-func (u *InvitationUpsertOne) UpdateExpiresAt() *InvitationUpsertOne {
-	return u.Update(func(s *InvitationUpsert) {
-		s.UpdateExpiresAt()
-	})
-}
-
-// SetAcceptedAt sets the "accepted_at" field.
-func (u *InvitationUpsertOne) SetAcceptedAt(v time.Time) *InvitationUpsertOne {
-	return u.Update(func(s *InvitationUpsert) {
-		s.SetAcceptedAt(v)
-	})
-}
-
-// UpdateAcceptedAt sets the "accepted_at" field to the value that was provided on create.
-func (u *InvitationUpsertOne) UpdateAcceptedAt() *InvitationUpsertOne {
-	return u.Update(func(s *InvitationUpsert) {
-		s.UpdateAcceptedAt()
-	})
-}
-
-// ClearAcceptedAt clears the value of the "accepted_at" field.
-func (u *InvitationUpsertOne) ClearAcceptedAt() *InvitationUpsertOne {
-	return u.Update(func(s *InvitationUpsert) {
-		s.ClearAcceptedAt()
-	})
-}
-
-// Exec executes the query.
-func (u *InvitationUpsertOne) Exec(ctx context.Context) error {
-	if len(u.create.conflict) == 0 {
-		return errors.New("ent: missing options for InvitationCreate.OnConflict")
-	}
-	return u.create.Exec(ctx)
-}
-
-// ExecX is like Exec, but panics if an error occurs.
-func (u *InvitationUpsertOne) ExecX(ctx context.Context) {
-	if err := u.create.Exec(ctx); err != nil {
-		panic(err)
-	}
-}
-
-// Exec executes the UPSERT query and returns the inserted/updated ID.
-func (u *InvitationUpsertOne) ID(ctx context.Context) (id int64, err error) {
-	node, err := u.create.Save(ctx)
-	if err != nil {
-		return id, err
-	}
-	return node.ID, nil
-}
-
-// IDX is like ID, but panics if an error occurs.
-func (u *InvitationUpsertOne) IDX(ctx context.Context) int64 {
-	id, err := u.ID(ctx)
-	if err != nil {
-		panic(err)
-	}
-	return id
-}
-
 // InvitationCreateBulk is the builder for creating many Invitation entities in bulk.
 type InvitationCreateBulk struct {
 	config
 	err      error
 	builders []*InvitationCreate
-	conflict []sql.ConflictOption
 }
 
 // Save creates the Invitation entities in the database.
@@ -755,7 +494,6 @@ func (_c *InvitationCreateBulk) Save(ctx context.Context) ([]*Invitation, error)
 					_, err = mutators[i+1].Mutate(root, _c.builders[i+1].mutation)
 				} else {
 					spec := &sqlgraph.BatchCreateSpec{Nodes: specs}
-					spec.OnConflict = _c.conflict
 					// Invoke the actual operation on the latest mutation in the chain.
 					if err = sqlgraph.BatchCreate(ctx, _c.driver, spec); err != nil {
 						if sqlgraph.IsConstraintError(err) {
@@ -806,245 +544,6 @@ func (_c *InvitationCreateBulk) Exec(ctx context.Context) error {
 // ExecX is like Exec, but panics if an error occurs.
 func (_c *InvitationCreateBulk) ExecX(ctx context.Context) {
 	if err := _c.Exec(ctx); err != nil {
-		panic(err)
-	}
-}
-
-// OnConflict allows configuring the `ON CONFLICT` / `ON DUPLICATE KEY` clause
-// of the `INSERT` statement. For example:
-//
-//	client.Invitation.CreateBulk(builders...).
-//		OnConflict(
-//			// Update the row with the new values
-//			// the was proposed for insertion.
-//			sql.ResolveWithNewValues(),
-//		).
-//		// Override some of the fields with custom
-//		// update values.
-//		Update(func(u *ent.InvitationUpsert) {
-//			SetCreatedAt(v+v).
-//		}).
-//		Exec(ctx)
-func (_c *InvitationCreateBulk) OnConflict(opts ...sql.ConflictOption) *InvitationUpsertBulk {
-	_c.conflict = opts
-	return &InvitationUpsertBulk{
-		create: _c,
-	}
-}
-
-// OnConflictColumns calls `OnConflict` and configures the columns
-// as conflict target. Using this option is equivalent to using:
-//
-//	client.Invitation.Create().
-//		OnConflict(sql.ConflictColumns(columns...)).
-//		Exec(ctx)
-func (_c *InvitationCreateBulk) OnConflictColumns(columns ...string) *InvitationUpsertBulk {
-	_c.conflict = append(_c.conflict, sql.ConflictColumns(columns...))
-	return &InvitationUpsertBulk{
-		create: _c,
-	}
-}
-
-// InvitationUpsertBulk is the builder for "upsert"-ing
-// a bulk of Invitation nodes.
-type InvitationUpsertBulk struct {
-	create *InvitationCreateBulk
-}
-
-// UpdateNewValues updates the mutable fields using the new values that
-// were set on create. Using this option is equivalent to using:
-//
-//	client.Invitation.Create().
-//		OnConflict(
-//			sql.ResolveWithNewValues(),
-//			sql.ResolveWith(func(u *sql.UpdateSet) {
-//				u.SetIgnore(invitation.FieldID)
-//			}),
-//		).
-//		Exec(ctx)
-func (u *InvitationUpsertBulk) UpdateNewValues() *InvitationUpsertBulk {
-	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
-	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
-		for _, b := range u.create.builders {
-			if _, exists := b.mutation.ID(); exists {
-				s.SetIgnore(invitation.FieldID)
-			}
-			if _, exists := b.mutation.CreatedAt(); exists {
-				s.SetIgnore(invitation.FieldCreatedAt)
-			}
-			if _, exists := b.mutation.WorkspaceID(); exists {
-				s.SetIgnore(invitation.FieldWorkspaceID)
-			}
-		}
-	}))
-	return u
-}
-
-// Ignore sets each column to itself in case of conflict.
-// Using this option is equivalent to using:
-//
-//	client.Invitation.Create().
-//		OnConflict(sql.ResolveWithIgnore()).
-//		Exec(ctx)
-func (u *InvitationUpsertBulk) Ignore() *InvitationUpsertBulk {
-	u.create.conflict = append(u.create.conflict, sql.ResolveWithIgnore())
-	return u
-}
-
-// DoNothing configures the conflict_action to `DO NOTHING`.
-// Supported only by SQLite and PostgreSQL.
-func (u *InvitationUpsertBulk) DoNothing() *InvitationUpsertBulk {
-	u.create.conflict = append(u.create.conflict, sql.DoNothing())
-	return u
-}
-
-// Update allows overriding fields `UPDATE` values. See the InvitationCreateBulk.OnConflict
-// documentation for more info.
-func (u *InvitationUpsertBulk) Update(set func(*InvitationUpsert)) *InvitationUpsertBulk {
-	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(update *sql.UpdateSet) {
-		set(&InvitationUpsert{UpdateSet: update})
-	}))
-	return u
-}
-
-// SetUpdatedAt sets the "updated_at" field.
-func (u *InvitationUpsertBulk) SetUpdatedAt(v time.Time) *InvitationUpsertBulk {
-	return u.Update(func(s *InvitationUpsert) {
-		s.SetUpdatedAt(v)
-	})
-}
-
-// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
-func (u *InvitationUpsertBulk) UpdateUpdatedAt() *InvitationUpsertBulk {
-	return u.Update(func(s *InvitationUpsert) {
-		s.UpdateUpdatedAt()
-	})
-}
-
-// SetEmail sets the "email" field.
-func (u *InvitationUpsertBulk) SetEmail(v emailaddress.Address) *InvitationUpsertBulk {
-	return u.Update(func(s *InvitationUpsert) {
-		s.SetEmail(v)
-	})
-}
-
-// UpdateEmail sets the "email" field to the value that was provided on create.
-func (u *InvitationUpsertBulk) UpdateEmail() *InvitationUpsertBulk {
-	return u.Update(func(s *InvitationUpsert) {
-		s.UpdateEmail()
-	})
-}
-
-// ClearEmail clears the value of the "email" field.
-func (u *InvitationUpsertBulk) ClearEmail() *InvitationUpsertBulk {
-	return u.Update(func(s *InvitationUpsert) {
-		s.ClearEmail()
-	})
-}
-
-// SetRole sets the "role" field.
-func (u *InvitationUpsertBulk) SetRole(v memberrole.Invited) *InvitationUpsertBulk {
-	return u.Update(func(s *InvitationUpsert) {
-		s.SetRole(v)
-	})
-}
-
-// UpdateRole sets the "role" field to the value that was provided on create.
-func (u *InvitationUpsertBulk) UpdateRole() *InvitationUpsertBulk {
-	return u.Update(func(s *InvitationUpsert) {
-		s.UpdateRole()
-	})
-}
-
-// SetTokenHash sets the "token_hash" field.
-func (u *InvitationUpsertBulk) SetTokenHash(v string) *InvitationUpsertBulk {
-	return u.Update(func(s *InvitationUpsert) {
-		s.SetTokenHash(v)
-	})
-}
-
-// UpdateTokenHash sets the "token_hash" field to the value that was provided on create.
-func (u *InvitationUpsertBulk) UpdateTokenHash() *InvitationUpsertBulk {
-	return u.Update(func(s *InvitationUpsert) {
-		s.UpdateTokenHash()
-	})
-}
-
-// SetInvitedBy sets the "invited_by" field.
-func (u *InvitationUpsertBulk) SetInvitedBy(v int64) *InvitationUpsertBulk {
-	return u.Update(func(s *InvitationUpsert) {
-		s.SetInvitedBy(v)
-	})
-}
-
-// UpdateInvitedBy sets the "invited_by" field to the value that was provided on create.
-func (u *InvitationUpsertBulk) UpdateInvitedBy() *InvitationUpsertBulk {
-	return u.Update(func(s *InvitationUpsert) {
-		s.UpdateInvitedBy()
-	})
-}
-
-// ClearInvitedBy clears the value of the "invited_by" field.
-func (u *InvitationUpsertBulk) ClearInvitedBy() *InvitationUpsertBulk {
-	return u.Update(func(s *InvitationUpsert) {
-		s.ClearInvitedBy()
-	})
-}
-
-// SetExpiresAt sets the "expires_at" field.
-func (u *InvitationUpsertBulk) SetExpiresAt(v time.Time) *InvitationUpsertBulk {
-	return u.Update(func(s *InvitationUpsert) {
-		s.SetExpiresAt(v)
-	})
-}
-
-// UpdateExpiresAt sets the "expires_at" field to the value that was provided on create.
-func (u *InvitationUpsertBulk) UpdateExpiresAt() *InvitationUpsertBulk {
-	return u.Update(func(s *InvitationUpsert) {
-		s.UpdateExpiresAt()
-	})
-}
-
-// SetAcceptedAt sets the "accepted_at" field.
-func (u *InvitationUpsertBulk) SetAcceptedAt(v time.Time) *InvitationUpsertBulk {
-	return u.Update(func(s *InvitationUpsert) {
-		s.SetAcceptedAt(v)
-	})
-}
-
-// UpdateAcceptedAt sets the "accepted_at" field to the value that was provided on create.
-func (u *InvitationUpsertBulk) UpdateAcceptedAt() *InvitationUpsertBulk {
-	return u.Update(func(s *InvitationUpsert) {
-		s.UpdateAcceptedAt()
-	})
-}
-
-// ClearAcceptedAt clears the value of the "accepted_at" field.
-func (u *InvitationUpsertBulk) ClearAcceptedAt() *InvitationUpsertBulk {
-	return u.Update(func(s *InvitationUpsert) {
-		s.ClearAcceptedAt()
-	})
-}
-
-// Exec executes the query.
-func (u *InvitationUpsertBulk) Exec(ctx context.Context) error {
-	if u.create.err != nil {
-		return u.create.err
-	}
-	for i, b := range u.create.builders {
-		if len(b.conflict) != 0 {
-			return fmt.Errorf("ent: OnConflict was set for builder %d. Set it on the InvitationCreateBulk instead", i)
-		}
-	}
-	if len(u.create.conflict) == 0 {
-		return errors.New("ent: missing options for InvitationCreateBulk.OnConflict")
-	}
-	return u.create.Exec(ctx)
-}
-
-// ExecX is like Exec, but panics if an error occurs.
-func (u *InvitationUpsertBulk) ExecX(ctx context.Context) {
-	if err := u.create.Exec(ctx); err != nil {
 		panic(err)
 	}
 }

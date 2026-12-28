@@ -362,6 +362,11 @@ func EventsPropertyKeys(workspaceId string) applink.Link {
 	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/events/property-keys").Link(workspaceId)
 }
 
+// FirstOrganizationGet is the link of GET /ui/me/first-organization (SiteFirstOrganization_get).
+func FirstOrganizationGet() applink.Link {
+	return applink.NewEndpoint(paths.Site + "/me/first-organization").Link()
+}
+
 // IdentitiesList is the link of GET /ui/me/identities (SiteIdentities_list).
 func IdentitiesList() applink.Link {
 	return applink.NewEndpoint(paths.Site + "/me/identities").Link()
@@ -432,6 +437,11 @@ func MessagesList(workspaceId string) applink.Link {
 	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/messages").Link(workspaceId)
 }
 
+// NewWorkspaceGet is the link of GET /ui/me/new-workspace (SiteNewWorkspace_get).
+func NewWorkspaceGet() applink.Link {
+	return applink.NewEndpoint(paths.Site + "/me/new-workspace").Link()
+}
+
 // OAuthDescribe is the link of GET /ui/oauth/authorization (SiteOAuth_describe).
 func OAuthDescribe() applink.Link {
 	return applink.NewEndpoint(paths.Site + "/oauth/authorization").Link()
@@ -460,6 +470,36 @@ func OnsiteFormsReview(workspaceId, onsiteFormId string) applink.Link {
 // OptionalConsentsList is the link of GET /ui/me/optional-consents (SiteOptionalConsents_list).
 func OptionalConsentsList() applink.Link {
 	return applink.NewEndpoint(paths.Site + "/me/optional-consents").Link()
+}
+
+// OrganizationPeopleList is the link of GET /ui/organizations/{organizationId}/people (SiteOrganizationPeople_list).
+func OrganizationPeopleList(organizationId string) applink.Link {
+	return applink.NewEndpoint(paths.Site + "/organizations/{organizationId}/people").Link(organizationId)
+}
+
+// OrganizationPeoplePreviewDeactivation is the link of GET /ui/organizations/{organizationId}/people/{userId}/deactivation (SiteOrganizationPeople_previewDeactivation).
+func OrganizationPeoplePreviewDeactivation(organizationId, userId string) applink.Link {
+	return applink.NewEndpoint(paths.Site+"/organizations/{organizationId}/people/{userId}/deactivation").Link(organizationId, userId)
+}
+
+// OrganizationTokensList is the link of GET /ui/organizations/{organizationId}/tokens (SiteOrganizationTokens_list).
+func OrganizationTokensList(organizationId string) applink.Link {
+	return applink.NewEndpoint(paths.Site + "/organizations/{organizationId}/tokens").Link(organizationId)
+}
+
+// OrganizationWorkspacesList is the link of GET /ui/organizations/{organizationId}/workspaces (SiteOrganizationWorkspaces_list).
+func OrganizationWorkspacesList(organizationId string) applink.Link {
+	return applink.NewEndpoint(paths.Site + "/organizations/{organizationId}/workspaces").Link(organizationId)
+}
+
+// OrganizationsGet is the link of GET /ui/organizations/{organizationId} (SiteOrganizations_get).
+func OrganizationsGet(organizationId string) applink.Link {
+	return applink.NewEndpoint(paths.Site + "/organizations/{organizationId}").Link(organizationId)
+}
+
+// OrganizationsListHolds is the link of GET /ui/organizations/{organizationId}/holds (SiteOrganizations_listHolds).
+func OrganizationsListHolds(organizationId string) applink.Link {
+	return applink.NewEndpoint(paths.Site + "/organizations/{organizationId}/holds").Link(organizationId)
 }
 
 // PasskeysList is the link of GET /ui/me/passkeys (SitePasskeys_list).

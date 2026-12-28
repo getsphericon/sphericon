@@ -250,7 +250,9 @@ func New(cfg *config.Config, schema PendingMigrations, routes *PublicRoutes, dom
 // auth: built from the external API's Deps, whose tokens module accepts a token, so both meet the
 // same Two-factor requirement and the same clock.
 func ExternalSecurity(unscoped *ent.Unscoped, deps apiexternal.Deps) *apiauth.ExternalSecurityHandler {
-	return apiauth.NewExternalSecurityHandler(apiauth.ExternalSecurityDeps{Ent: unscoped, Bus: deps.Bus, Tokens: deps.Tokens})
+	return apiauth.NewExternalSecurityHandler(apiauth.ExternalSecurityDeps{
+		Ent: unscoped, Bus: deps.Bus, Tokens: deps.Tokens, OrganizationTokens: deps.OfOrganization.Tokens,
+	})
 }
 
 // ExternalAPI is the external API's handler and the router of its operations.
@@ -270,7 +272,7 @@ func NewExternalAPI(deps apiexternal.Deps, tokens *apiauth.ExternalSecurityHandl
 		externalErrors{Handler: apiexternal.NewHandlers(deps), observer: observer},
 		security,
 		externalapi.WithPathPrefix(paths.API),
-		externalapi.WithMiddleware(observer.observeTracking),
+		externalapi.WithMiddleware(observer.observeTracking, apiexternal.OrganizationAccess),
 		externalapi.WithErrorHandler(externalproblem.ErrorHandler),
 	)
 	if err != nil {

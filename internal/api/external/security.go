@@ -3,8 +3,12 @@ package external
 import (
 	"context"
 
+	"github.com/ogen-go/ogen/middleware"
+
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/auth"
+	"github.com/getsphericon/sphericon/internal/api/external/resources"
+	"github.com/getsphericon/sphericon/internal/domain/identity/organizationtokens"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/apiversion"
@@ -29,6 +33,9 @@ var _ externalapi.SecurityHandler = Security{}
 // not come through /mcp with 403 (auth.ErrIssuedForMCP); none counts against the address's
 // failed-authentication budget.
 func (h Security) HandleBearerAuth(ctx context.Context, op externalapi.OperationName, t externalapi.BearerAuth) (context.Context, error) {
+	if scopes, ofOrganization := ExternalOrganizationScopes[op]; ofOrganization {
+		return h.organizationAuth(ctx, scopes, t.Token)
+	}
 	authed, err := h.Tokens.AuthenticateAPI(ctx, t.Token)
 	if err != nil {
 		return ctx, err
@@ -42,6 +49,35 @@ func (h Security) HandleBearerAuth(ctx context.Context, op externalapi.Operation
 		return ctx, err
 	}
 	return authed, nil
+}
+
+// organizationAuth is HandleBearerAuth of an operation of an Organization (ADR 0412), which takes
+// an Organization token carrying each of scopes.
+func (h Security) organizationAuth(ctx context.Context, scopes []organizationtokens.Scope, token string) (context.Context, error) {
+	authed, err := h.Tokens.AuthenticateOrganization(ctx, token)
+	if err != nil {
+		return ctx, err
+	}
+	if err := apiversion.Pin(authed, auth.GetOrganizationTokenAuth(authed).APIVersion); err != nil {
+		return ctx, validation.UnknownAPIVersion(err)
+	}
+	if err := auth.RequireOrganizationScopes(authed, scopes); err != nil {
+		return ctx, err
+	}
+	return authed, nil
+}
+
+// OrganizationAccess is the ogen middleware that keeps an Organization token to its Organization:
+// an operation that names another in its path finds no Organization.
+func OrganizationAccess(req middleware.Request, next middleware.Next) (middleware.Response, error) {
+	if token := auth.GetOrganizationTokenAuth(req.Context); token != nil {
+		id, _ := req.Params.Path("organizationId")
+		named, _ := id.(externalapi.EntityID)
+		if err := token.Caller.Reaches(resources.EntityKey(named)); err != nil {
+			return middleware.Response{}, err
+		}
+	}
+	return next(req)
 }
 
 // bootstrapTokenKey is where HandleBootstrapTokenAuth keeps the presented bootstrap token.

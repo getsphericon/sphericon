@@ -488,7 +488,7 @@ func lostRace(err error) bool {
 }
 
 // createFromProvider creates a Verified User for a trusted provider email, with the Linked
-// identity, its first Workspace and `user.email_verify`, in one transaction, as a
+// identity and `user.email_verify`, in one transaction, as a
 // Sign-up does when its link is followed (ADR 0030). The User has no password: the
 // provider proved the address, so no mail is sent. Its email is proven now. An Invitation the
 // sign-in began from is accepted in the same transaction, so one that ended since it was read
@@ -509,8 +509,7 @@ func (m *ProviderSignIn) createFromProvider(ctx context.Context, in users.Provid
 
 // takeOver is the provider's proof winning over a Sign-up nobody proved: the Unverified
 // User becomes Verified with the provider's name, its pending password is cleared, earlier
-// sessions end, and it gets the identity and its first Workspace, as a verify link would
-// give it. A pending Invitation to the address is not touched. users.ErrAlreadyVerified when the
+// sessions end, and it gets the identity, as after a verify link. A pending Invitation to the address is not touched. users.ErrAlreadyVerified when the
 // User is no longer Unverified.
 func (m *ProviderSignIn) takeOver(ctx context.Context, holderID int64, in users.ProviderLogin) (*ent.User, error) {
 	taken, _, err := m.enrollment.verified(ctx, func(tx *ent.Client) (*ent.User, *Joined, error) {

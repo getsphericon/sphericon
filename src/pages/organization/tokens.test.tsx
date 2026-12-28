@@ -1,0 +1,95 @@
+import { http, HttpResponse } from 'msw'
+import { beforeEach, expect, test } from 'vitest'
+
+import type {
+  SiteCreateOrganizationTokenInput,
+  SiteOrganizationTokenResource,
+} from '../../generated/site-orval/models.ts'
+import {
+  getSiteOrganizationTokensCreateUrl,
+  getSiteOrganizationTokensListUrl,
+  getSiteOrganizationTokensRevokeUrl,
+} from '../../generated/site-orval/site-organizations/site-organizations.ts'
+import { getSiteUserGetMeMockHandler } from '../../generated/site-orval/site-user/site-user.msw.ts'
+import { expectAccessible } from '../../test/expectAccessible.ts'
+import { siteUser } from '../../test/payloads.ts'
+import { appShell, renderApp } from '../../test/renderWithRouter.tsx'
+import { worker } from '../../test/worker.ts'
+
+const TOKENS = '/organizations/10/tokens'
+
+const provisioning: SiteOrganizationTokenResource = {
+  id: '7',
+  name: 'provisioning',
+  prefix: 'omot_abcdef',
+  scopes: ['workspaces:read'],
+  lastUsedAt: null,
+  expiresAt: null,
+  revokedAt: null,
+  createdAt: '2026-01-01T00:00:00Z',
+}
+
+let stored: SiteOrganizationTokenResource[]
+
+beforeEach(() => {
+  stored = [provisioning]
+  worker.use(
+    ...appShell(),
+    getSiteUserGetMeMockHandler(
+      siteUser({
+        organizations: [
+          { id: '10', name: 'Acme Group', role: 'owner', accountLinkAvailable: false },
+        ],
+      }),
+    ),
+    http.get(getSiteOrganizationTokensListUrl(':organizationId'), () => HttpResponse.json(stored)),
+  )
+})
+
+test('makes a token with its scopes and shows the secret once', async () => {
+  const sent: SiteCreateOrganizationTokenInput[] = []
+  worker.use(
+    http.post<never, SiteCreateOrganizationTokenInput>(
+      getSiteOrganizationTokensCreateUrl(':organizationId'),
+      async ({ request }) => {
+        sent.push(await request.json())
+        const made = { ...provisioning, id: '8', name: 'deploy' }
+        stored = [...stored, made]
+        return HttpResponse.json({ token: 'omot_secret', resource: made }, { status: 201 })
+      },
+    ),
+  )
+  const { screen } = await renderApp(TOKENS)
+  await expect.element(screen.getByRole('cell', { name: 'provisioning' })).toBeVisible()
+  await expect.element(screen.getByRole('textbox', { name: 'Organization ID' })).toHaveValue('10')
+  await expectAccessible()
+
+  await screen.getByRole('link', { name: 'New token' }).click()
+  const dialog = screen.getByRole('dialog')
+  await dialog.getByRole('textbox', { name: 'Token name' }).fill('deploy')
+  await dialog.getByRole('checkbox', { name: 'write' }).click()
+  await expectAccessible()
+  await dialog.getByRole('button', { name: 'Create token' }).click()
+
+  await expect.element(dialog.getByRole('textbox')).toHaveValue('omot_secret')
+  await expectAccessible()
+  expect(sent).toEqual([{ name: 'deploy', scopes: ['workspaces:write'], expiresAt: null }])
+})
+
+test('revokes a token once its name is typed', async () => {
+  worker.use(
+    http.delete(getSiteOrganizationTokensRevokeUrl(':organizationId', ':tokenId'), () => {
+      stored = [{ ...provisioning, revokedAt: '2026-02-01T00:00:00Z' }]
+      return new HttpResponse(null, { status: 204 })
+    }),
+  )
+  const { screen } = await renderApp(TOKENS)
+
+  await screen.getByRole('button', { name: 'More actions' }).click()
+  await screen.getByRole('menuitem', { name: 'Revoke' }).click()
+  const dialog = screen.getByRole('dialog')
+  await dialog.getByRole('textbox').fill('provisioning')
+  await dialog.getByRole('button', { name: 'Revoke' }).click()
+
+  await expect.element(screen.getByText('Revoked')).toBeVisible()
+})

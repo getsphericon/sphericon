@@ -193,8 +193,8 @@ func providerName(in ProviderLogin) string {
 
 // CreateProviderUserIn writes the Verified User of a trusted provider email and its Linked
 // identity in tx: the provider's name, or the address's local part when it gave none, and no
-// password. Its email is proven now, by the module's clock; the caller creates its first Workspace
-// and records `user.email_verify` on the same transaction (internal/domain/identity/signup). The
+// password. Its email is proven now, by the module's clock; the caller records
+// `user.email_verify` on the same transaction (internal/domain/identity/signup). The
 // switch and the Join domain are read again in tx, the transaction that creates the User, so a
 // sign-up closed since the decision is refused with a *SigninRefusedError of
 // signinreason.SignupClosed (ADR 0237), and a Join domain that started admitting the address
@@ -461,8 +461,7 @@ func dropIdentitiesIn(ctx context.Context, tx *ent.Client, userID int64) error {
 // winning over a Sign-up nobody proved: Verified with the provider's name, no password, earlier
 // sessions ended, the Join link the sign-in began from in place of the Sign-up's (MarkVerifiedIn),
 // and the Linked identity; a pending Invitation to the address is not touched.
-// The caller gives it its first Workspace on the same transaction, as a verify link would
-// (internal/domain/identity/signup). It is Verified and proven by the module's clock.
+// It is Verified and proven by the module's clock.
 // ErrAlreadyVerified when the User is no longer Unverified, ErrMailboxProofDue when a Join domain
 // admits the address and the person's mailbox is not proven.
 func (a *Module) TakeOverIn(ctx context.Context, tx *ent.Client, holderID int64, in ProviderLogin) (*ent.User, error) {

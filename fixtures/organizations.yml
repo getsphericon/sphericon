@@ -1,0 +1,696 @@
+# Every Workspace belongs to an Organization (ADR 0411): workspaces.yml names each one's. They are grouped
+# as the Workspaces of a saas Instance are, one per oldest Owner, under the id of its first Workspace and
+# its name. Acme's has the lowest id and the first User as its Owner, so it is the one a selfhosted
+# Instance's new Workspaces join. Bazaar Group holds several Workspaces; Mary is in two Organizations. The
+# Workspaces with no Owner share one that nobody owns. Dispatch's holds TrackConsentAutomation too, so
+# that a hold of an Organization is tried on a Broadcast in one Workspace and an Automation in another.
+- id: 1 # fixture: AcmeOrganization
+  revision: 1
+  name: 'Acme Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 2 # fixture: GlobexOrganization
+  revision: 1
+  name: 'Globex Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3
+  revision: 1
+  name: 'Initech Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4
+  revision: 1
+  name: 'Umbrella Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 5
+  revision: 1
+  name: 'Hooli Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 6 # fixture: OwnerlessOrganization
+  revision: 1
+  name: 'Ownerless Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 7
+  revision: 1
+  name: 'Vandelay Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 8
+  revision: 1
+  name: 'Kramerica Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 10
+  revision: 1
+  name: 'Pied Piper Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 12
+  revision: 1
+  name: 'Bluth Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 13
+  revision: 1
+  name: 'Cyberdyne Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 60
+  revision: 1
+  name: 'Dunder Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 61
+  revision: 1
+  name: 'Gotham Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 62
+  revision: 1
+  name: 'Wonka Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 63
+  revision: 1
+  name: 'Capton Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 71
+  revision: 1
+  name: 'Nakatomi Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 72
+  revision: 1
+  name: 'Sirius Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 73
+  revision: 1
+  name: 'Monarch Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 74
+  revision: 1
+  name: 'Virtucon Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 75 # fixture: BazaarOrganization
+  revision: 1
+  name: 'Bazaar Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 79
+  revision: 1
+  name: 'Sabre Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 83
+  revision: 1
+  name: 'Meridian Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 91
+  revision: 1
+  name: 'Vehement Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 94
+  revision: 1
+  name: 'Duff Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 95
+  revision: 1
+  name: 'Krusty Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 96
+  revision: 1
+  name: 'Lacuna Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 97
+  revision: 1
+  name: 'Ollivanders Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 99
+  revision: 1
+  name: 'Halcyon Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1555
+  revision: 1
+  name: 'Ledger Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 2232
+  revision: 1
+  name: 'Vantage Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 900000
+  revision: 1
+  name: 'Postal Gap Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 900100
+  revision: 1
+  name: 'Postless Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 900200
+  revision: 1
+  name: 'PostlessBare Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 900300
+  revision: 1
+  name: 'PostlessSms Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 900400
+  revision: 1
+  name: 'Lapsed Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 900500
+  revision: 1
+  name: 'Unstated Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 900600
+  revision: 1
+  name: 'UnstatedConfirming Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 900800
+  revision: 1
+  name: 'PriorArming Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 900810
+  revision: 1
+  name: 'DraftArming Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 900820
+  revision: 1
+  name: 'UnscheduledArming Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 900830
+  revision: 1
+  name: 'ArmedBearer Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 901000
+  revision: 1
+  name: 'Nobot Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 902000
+  revision: 1
+  name: 'Frozen Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 902100
+  revision: 1
+  name: 'Doomed Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 902200
+  revision: 1
+  name: 'Razed Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 902600
+  revision: 1
+  name: 'Fading Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 902700
+  revision: 1
+  name: 'Thawing Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 903100
+  revision: 1
+  name: 'Dispatch Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 903200
+  revision: 1
+  name: 'Muted Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 903300
+  revision: 1
+  name: 'Inflight Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 903400
+  revision: 1
+  name: 'Patient Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 904000
+  revision: 1
+  name: 'Reach Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 904100
+  revision: 1
+  name: 'Controlled Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 904700
+  revision: 1
+  name: 'Hushed Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 910100
+  revision: 1
+  name: 'Paced Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 910200
+  revision: 1
+  name: 'Capped Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 910300
+  revision: 1
+  name: 'Pacer Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 910400
+  revision: 1
+  name: 'Gone Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 910500
+  revision: 1
+  name: 'Berlin Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 910501
+  revision: 1
+  name: 'Keys Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 910600
+  revision: 1
+  name: 'Smuggler Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 919300
+  revision: 1
+  name: 'JtJoin Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 919400
+  revision: 1
+  name: 'JtTelegram Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920700
+  revision: 1
+  name: 'BcZoned Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 922101
+  revision: 1
+  name: 'Jl tg bob Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 922300
+  revision: 1
+  name: 'Activity destination Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 928000
+  revision: 1
+  name: 'Jc postless observed Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 928001
+  revision: 1
+  name: 'JcStatementObserved Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 928020
+  revision: 1
+  name: 'Jc sms Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 928030
+  revision: 1
+  name: 'Jc window Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 928040
+  revision: 1
+  name: 'Jc window auto Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 928200
+  revision: 1
+  name: 'Jc track Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 928220
+  revision: 1
+  name: 'Jc attention Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 928230
+  revision: 1
+  name: 'Jc cap Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 930200
+  revision: 1
+  name: 'Hooked Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 944200
+  revision: 1
+  name: 'SxTokens Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 946000
+  revision: 1
+  name: 'Unrouted Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 946100
+  revision: 1
+  name: 'Ceiling Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 946200
+  revision: 1
+  name: 'Throttled Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 946300
+  revision: 1
+  name: 'Overcap Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 946400
+  revision: 1
+  name: 'Allowance Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 946500
+  revision: 1
+  name: 'Metered Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 946700
+  revision: 1
+  name: 'Expiring Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 946800
+  revision: 1
+  name: 'Tokyo Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 946900
+  revision: 1
+  name: 'Oddregion Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 946960
+  revision: 1
+  name: 'Dualing Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 946990
+  revision: 1
+  name: 'Hollow Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 947000
+  revision: 1
+  name: 'Mailed Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 947100
+  revision: 1
+  name: 'Cracked Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 947200
+  revision: 1
+  name: 'Forking Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 947300
+  revision: 1
+  name: 'Confirming Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 947400
+  revision: 1
+  name: 'Enrolling Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 947500
+  revision: 1
+  name: 'Deferring Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 947600
+  revision: 1
+  name: 'Spent Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 947700
+  revision: 1
+  name: 'Unsubscribing Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 947800
+  revision: 1
+  name: 'Holding Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 947900
+  revision: 1
+  name: 'Historic Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 947950
+  revision: 1
+  name: 'Archiving Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950033
+  revision: 1
+  name: 'DomOwnedReeseElsewhere Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950062
+  revision: 1
+  name: 'DomCap1 Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 970000
+  revision: 1
+  name: 'Tally Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 970001
+  revision: 1
+  name: 'Mailroom Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 970002
+  revision: 1
+  name: 'Quiet Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 970003
+  revision: 1
+  name: 'Eventide Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 971000
+  revision: 1
+  name: 'BcTopic Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 974010
+  revision: 1
+  name: 'SqTwilio Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 975000
+  revision: 1
+  name: 'Quota Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 975010
+  revision: 1
+  name: 'Trail Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 975020
+  revision: 1
+  name: 'Filing Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 975040
+  revision: 1
+  name: 'Inboxes Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 975050
+  revision: 1
+  name: 'Optin Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 975060
+  revision: 1
+  name: 'Shopfront Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 977000
+  revision: 1
+  name: 'Daycap Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 980020
+  revision: 1
+  name: 'Postmaster Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 991000
+  revision: 1
+  name: 'Jc import ten Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 992000
+  revision: 1
+  name: 'Windowed Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 992010
+  revision: 1
+  name: 'TestSendFrozen Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 992020
+  revision: 1
+  name: 'AuditProbe Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 998050
+  revision: 1
+  name: 'HoldLinked Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1000010
+  revision: 1
+  name: 'ExportMember Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1000400
+  revision: 1
+  name: 'ReaderMail Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1000410
+  revision: 1
+  name: 'MailMix Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1000420
+  revision: 1
+  name: 'MailUntracked Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1000660
+  revision: 1
+  name: 'SegOrdersCurrencySwitch Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1010000
+  revision: 1
+  name: 'Reachback Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1060000
+  revision: 1
+  name: 'SqIdn Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1060030
+  revision: 1
+  name: 'SqConsentDenied Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1070010
+  revision: 1
+  name: 'Declared Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1080110
+  revision: 1
+  name: 'Enrolled Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1090000
+  revision: 1
+  name: 'SqWithdraw Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1110021
+  revision: 1
+  name: 'SegRevenue Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1110023
+  revision: 1
+  name: 'InboxFirst Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1130001
+  revision: 1
+  name: 'Import fields Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1150000
+  revision: 1
+  name: 'Kanto Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1310000
+  revision: 1
+  name: 'SMS content Hold Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3373000
+  revision: 1
+  name: 'Stranded Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1330000 # fixture: HarborOrganization
+  revision: 1
+  name: 'Harbor Agency'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1330010
+  revision: 1
+  name: 'Tess Studio Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

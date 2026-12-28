@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/customfield"
 	"github.com/getsphericon/sphericon/ent/emailtemplate"
 	"github.com/getsphericon/sphericon/ent/integration"
+	"github.com/getsphericon/sphericon/ent/organization"
 	"github.com/getsphericon/sphericon/ent/segment"
 	"github.com/getsphericon/sphericon/ent/topic"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
@@ -48,6 +49,8 @@ func IfChanged(m Mutation) (reread func(context.Context) (Value, error), ok bool
 	case *EmailTemplateMutation:
 		return m.ifChanged()
 	case *IntegrationMutation:
+		return m.ifChanged()
+	case *OrganizationMutation:
 		return m.ifChanged()
 	case *SegmentMutation:
 		return m.ifChanged()
@@ -355,6 +358,36 @@ func (m *IntegrationMutation) ifChanged() (func(context.Context) (Value, error),
 	}, true
 }
 
+// ifChanged conditions m on changing the Organization it updates, and returns the read of the row by its
+// id and m's predicates before the condition.
+func (m *OrganizationMutation) ifChanged() (func(context.Context) (Value, error), bool) {
+	id, ok := m.ID()
+	if !ok || !m.Op().Is(OpUpdateOne) {
+		return nil, false
+	}
+	// An edge that carries a column of the row is compared as that column.
+	for _, e := range slices.Concat(m.AddedEdges(), m.RemovedEdges(), m.ClearedEdges()) {
+		switch e {
+		default:
+			return nil, false
+		}
+	}
+	noise := []string{organization.FieldUpdatedAt, organization.FieldRevision}
+	differ, ok := differs(m, noise)
+	if !ok {
+		return nil, false
+	}
+	preds := slices.Clone(m.Predicates())
+	m.WhereP(differ)
+	return func(ctx context.Context) (Value, error) {
+		row, err := m.Client().Organization.Query().Where(organization.ID(id)).Where(preds...).Only(ctx)
+		if err != nil {
+			return nil, err
+		}
+		return row, nil
+	}, true
+}
+
 // ifChanged conditions m on changing the Segment it updates, and returns the read of the row by its
 // id and m's predicates before the condition.
 func (m *SegmentMutation) ifChanged() (func(context.Context) (Value, error), bool) {
@@ -467,6 +500,7 @@ func (m *WorkspaceMutation) ifChanged() (func(context.Context) (Value, error), b
 	// An edge that carries a column of the row is compared as that column.
 	for _, e := range slices.Concat(m.AddedEdges(), m.RemovedEdges(), m.ClearedEdges()) {
 		switch e {
+		case "organization":
 		case "domain_join_opener":
 		case "consent_stater":
 		default:

@@ -18,7 +18,7 @@ var ExternalDeprecations = Table{
 	Spec:    externalSpec,
 	Out:     "internal/server/external_deprecations_gen.go",
 	Package: "server",
-	Imports: []string{`externalapi "github.com/getsphericon/sphericon/gen/external"`},
+	Imports: []string{externalImport},
 	Doc: []string{
 		"externalDeprecations are the operations of the external API the contract marks deprecated,",
 		"with the day each was deprecated and the day it goes (`@sunset`, ADR 0222), which every",

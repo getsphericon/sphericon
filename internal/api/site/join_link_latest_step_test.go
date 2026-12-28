@@ -56,7 +56,7 @@ func TestARepeatedSignUpWithoutAJoinLinkReplacesTheLinkAnEarlierOneCameFrom(t *t
 	members := acmeMembersNamed(acmeMembers(t, ownerClient(t, env)), email)
 	assert.Empty(t, members)
 	names := joiner.workspaceNames(t)
-	assert.Equal(t, []string{"Personal"}, names)
+	assert.Empty(t, names)
 }
 
 func TestAPasswordResetThatCompletesASignUpJoinsByNoJoinLink(t *testing.T) {
@@ -71,7 +71,7 @@ func TestAPasswordResetThatCompletesASignUpJoinsByNoJoinLink(t *testing.T) {
 	members := acmeMembersNamed(acmeMembers(t, ownerClient(t, env)), email)
 	assert.Empty(t, members)
 	names := workspaceNamesOf(t, env, email)
-	assert.Equal(t, []string{"Personal"}, names)
+	assert.Empty(t, names)
 }
 
 func TestOnAClosedInstanceAPasswordResetDoesNotCompleteASignUpOnlyAJoinLinkLetIn(t *testing.T) {
@@ -98,5 +98,5 @@ func TestAProviderTakeOverWithoutAJoinLinkDropsTheOneTheSignUpCameFrom(t *testin
 	members := acmeMembersNamed(acmeMembers(t, ownerClient(t, env)), newcomer.Email)
 	assert.Empty(t, members)
 	names := workspaceNamesOf(t, env, newcomer.Email)
-	assert.Equal(t, []string{"Personal"}, names)
+	assert.Empty(t, names)
 }

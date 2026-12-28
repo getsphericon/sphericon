@@ -33,8 +33,9 @@ System events; Notice delivery (`internal/domain/identity/noticedelivery`, which
 client, since an account's event belongs to no Workspace) answers the Notices a domain event calls
 for through identity's modules alone, wording what happened in another context from the facts its
 event carries; the Sign-up (`internal/domain/identity/signup`, which holds the raw client, since
-neither the User nor its first Workspace exists when a step starts) creates the User's first
-Workspace through `memberships.Module.CreateWorkspaceIn` in every step that makes a User Verified, each on its own transaction: the verification and reset
+neither the User nor its first Workspace belongs to a Workspace when a step starts) creates the User's first
+Workspace through `memberships.Module.CreateWorkspaceIn` when they name their Organization and when an Owner is made
+from a shell, and makes a User Verified on its own transaction: the verification and reset
 links, a Sign-up and an Owner made where verification is off, the provider sign-in and the
 completion of a pending sign-up, calling the `users` functions for the User's part
 (`MarkVerifiedIn`, `CreateVerifiedIn`, `CreateProviderUserIn`, `TakeOverIn`,
@@ -85,8 +86,10 @@ the edit takes away an address that marketing email still to send needs (ADR 015
 or the Login throttle and the deletion link, then the Second factor code through
 `secondfactors.Module.DeletionCode` in its transaction, a wrong one counted on the Login throttle),
 opens the deletion on the locked User row (`usersunchecked.Module.DeletionIn`, which refuses a proof made
-before a password was set or removed), locks the Owner rows of its Workspaces
-(`memberships.Module.SoleOwnershipIn`), refuses the only Owner of a live Workspace, leaves each Workspace
+before a password was set or removed), takes the Organization Owners' lock of each Organization the User
+owns (`organizations.Module.SoleOwnedIn`), locks the Owner rows of its Workspaces
+(`memberships.Module.SoleOwnershipIn`), refuses the only Owner of a live Workspace and the last Organization
+Owner of an Organization, ends the User's Organization Owner roles (`LeaveIn`), leaves each Workspace
 (`memberships.Module.LeaveIn`, or `membershipsunchecked.Module.LeaveDoomedWorkspaceIn` for one in its deletion
 window) and applies the deletion last (`ApplyDeletion`), which deletes the row and publishes `UserDeleted`.
 What stays unchecked lives in `<module>unchecked` (ADR 0110). A write is left unchecked only

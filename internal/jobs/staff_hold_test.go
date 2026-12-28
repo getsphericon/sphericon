@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/internal/domain/identity/organizations"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
@@ -34,7 +35,7 @@ func heldMod(env *testhelper.TestEnv, clock *testhelper.Clock, resolver outbound
 		outboundmessages.NewClaims(env.Bus, testhelper.Module[*frequencycap.Module](env), testhelper.Module[*providerlimit.Module](env), outboundmessages.Config{}, time.Now),
 		testhelper.Module[*outboundmessages.Recipients](env),
 		outboundmessages.NewTestDelivery(nil, nil, testhelper.Module[*users.Module](env), time.Now),
-		outboundmessages.NewWorkspacePolicy(holds.New(env.Unscoped, func() bool { return true }, clock.Now), testhelper.Module[*workspaces.Module](env), false, false),
+		outboundmessages.NewWorkspacePolicy(holds.New(env.Unscoped, env.Bus, testhelper.Module[*organizations.Module](env), func() bool { return true }, clock.Now), testhelper.Module[*workspaces.Module](env), false, false),
 	)
 }
 

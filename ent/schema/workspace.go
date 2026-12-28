@@ -227,11 +227,21 @@ func (Workspace) Fields() []ent.Field {
 		field.Bool("abuse_exempt").
 			Annotations(Attribute(reasonSetting)).
 			Default(false),
+		// The Organization the Workspace belongs to (ADR 0411). Nullable for one release (ADR 0368):
+		// the release before this one does not fill it. No Workspace is created without one here, and
+		// organizations.Module.PlaceWorkspaces gives one to those that have none.
+		field.Int64("organization_id").
+			Optional().
+			Nillable(),
 	}
 }
 
 func (Workspace) Edges() []ent.Edge {
 	return []ent.Edge{
+		edge.From("organization", Organization.Type).
+			Ref("workspaces").
+			Field("organization_id").
+			Unique(),
 		edge.To("contacts", Contact.Type),
 		edge.To("custom_fields", CustomField.Type),
 		edge.To("tags", Tag.Type),
@@ -310,7 +320,6 @@ func (Workspace) Edges() []ent.Edge {
 		edge.To("brand_kits", BrandKit.Type),
 		edge.To("identity_secrets", IdentitySecret.Type),
 		edge.To("join_links", JoinLink.Type),
-		edge.To("invitation_issues", InvitationIssue.Type),
 		edge.To("automations", Automation.Type),
 		edge.To("automation_versions", AutomationVersion.Type),
 		edge.To("automation_runs", AutomationRun.Type),
@@ -336,7 +345,7 @@ func (Workspace) Edges() []ent.Edge {
 		edge.To("tracked_links", TrackedLink.Type),
 		edge.To("captured_messages", CapturedMessage.Type),
 		edge.To("memberships", Membership.Type),
-		edge.To("invitations", Invitation.Type),
+		edge.To("invitation_workspaces", InvitationWorkspace.Type),
 		edge.To("audit_entries", AuditEntry.Type),
 		edge.To("usages", Usage.Type),
 		edge.To("integration_provider_states", IntegrationProviderState.Type),
@@ -365,5 +374,7 @@ func (Workspace) Indexes() []ent.Index {
 		index.Fields("consent_stated_by"),
 		// Backs the key to the Membership that turned Domain join on (ADR 0317).
 		index.Fields("domain_join_opener_id"),
+		// Lists the Workspaces of an Organization, and finds those that have none.
+		index.Fields("organization_id"),
 	}
 }

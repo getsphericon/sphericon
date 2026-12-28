@@ -58,7 +58,7 @@ func TestAnInvalidAddressInABatchIsRefusedOnItsIndex(t *testing.T) {
 }
 
 func TestABatchPastTheDailyLimitIsRefusedWholeAndSaysHowManyRemain(t *testing.T) {
-	limited := testhelper.Setup(t, testhelper.WithConfig(func(c *config.Config) { c.InvitationsPerWorkspacePerDay = 2 }))
+	limited := testhelper.Setup(t, testhelper.WithConfig(func(c *config.Config) { c.InvitationsPerOrganizationPerDay = 2 }))
 	owner := limited.SiteActor(t, fixtures.OwnerJohnEmail)
 	_, err := owner.SiteInvitationsCreate(t.Context(), &siteapi.SiteCreateInvitationInput{
 		Emails: []siteapi.SiteInvitationAddress{"a@acme.test", "b@acme.test", "c@acme.test"}, Role: siteapi.SiteInvitableRoleMember,
@@ -70,7 +70,7 @@ func TestABatchPastTheDailyLimitIsRefusedWholeAndSaysHowManyRemain(t *testing.T)
 }
 
 func TestEveryIssueCountsAgainstTheDailyLimitWhateverBecameOfTheInvitation(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.WithConfig(func(c *config.Config) { c.InvitationsPerWorkspacePerDay = 4 }))
+	env := testhelper.Setup(t, testhelper.WithConfig(func(c *config.Config) { c.InvitationsPerOrganizationPerDay = 4 }))
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	acme := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
 	invite := func(emails ...siteapi.SiteInvitationAddress) (*siteapi.SiteCreateInvitationsResponse, error) {

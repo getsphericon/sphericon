@@ -37,6 +37,10 @@ const (
 	AcmeMemberMembershipID = 3
 	// AcmeName is from fixtures/workspaces.
 	AcmeName = "Acme"
+	// AcmeOrganizationID is from fixtures/organizations.
+	AcmeOrganizationID = 1
+	// AcmeOrganizationName is from fixtures/organizations.
+	AcmeOrganizationName = "Acme Group"
 	// AcmeOwnerMembershipID is from fixtures/memberships.
 	AcmeOwnerMembershipID = 1
 	// AcmeUsageSnapshotID is from fixtures/usages.
@@ -2877,6 +2881,10 @@ const (
 	BazaarID = 75
 	// BazaarName is from fixtures/workspaces.
 	BazaarName = "Bazaar"
+	// BazaarOrganizationID is from fixtures/organizations.
+	BazaarOrganizationID = 75
+	// BazaarOrganizationName is from fixtures/organizations.
+	BazaarOrganizationName = "Bazaar Group"
 	// BcCap100CollectKey is from fixtures/workspaces.
 	BcCap100CollectKey = "omck_test_bccap100_collect_key"
 	// BcCap100ID is from fixtures/workspaces.
@@ -10039,6 +10047,10 @@ const (
 	GlobexMaryMembershipID = 4
 	// GlobexName is from fixtures/workspaces.
 	GlobexName = "Globex"
+	// GlobexOrganizationID is from fixtures/organizations.
+	GlobexOrganizationID = 2
+	// GlobexOrganizationName is from fixtures/organizations.
+	GlobexOrganizationName = "Globex Group"
 	// GlobexOwnerMembershipID is from fixtures/memberships.
 	GlobexOwnerMembershipID = 2
 	// GlobexPatMembershipID is from fixtures/memberships.
@@ -10135,6 +10147,90 @@ const (
 	HalcyonOwnerHalName = "Hal"
 	// HalcyonOwnerHalPassword is from fixtures/users.
 	HalcyonOwnerHalPassword = "password"
+	// HarborBakeryCollectKey is from fixtures/workspaces.
+	HarborBakeryCollectKey = "omck_test_harborbakery_collect_key"
+	// HarborBakeryID is from fixtures/workspaces.
+	HarborBakeryID = 1330000
+	// HarborBakeryName is from fixtures/workspaces.
+	HarborBakeryName = "Harbor Bakery"
+	// HarborBillingBoEmail is from fixtures/users.
+	HarborBillingBoEmail = "bo@ledger.test"
+	// HarborBillingBoID is from fixtures/users.
+	HarborBillingBoID = 1330004
+	// HarborBillingBoName is from fixtures/users.
+	HarborBillingBoName = "Bo Ledger"
+	// HarborBillingBoPassword is from fixtures/users.
+	HarborBillingBoPassword = "password"
+	// HarborCyclesCollectKey is from fixtures/workspaces.
+	HarborCyclesCollectKey = "omck_test_harborcycles_collect_key"
+	// HarborCyclesID is from fixtures/workspaces.
+	HarborCyclesID = 1330001
+	// HarborCyclesName is from fixtures/workspaces.
+	HarborCyclesName = "Harbor Cycles"
+	// HarborDentalCollectKey is from fixtures/workspaces.
+	HarborDentalCollectKey = "omck_test_harbordental_collect_key"
+	// HarborDentalID is from fixtures/workspaces.
+	HarborDentalID = 1330002
+	// HarborDentalName is from fixtures/workspaces.
+	HarborDentalName = "Harbor Dental"
+	// HarborDevonBakeryMembershipID is from fixtures/memberships.
+	HarborDevonBakeryMembershipID = 1330020
+	// HarborDevonCyclesMembershipID is from fixtures/memberships.
+	HarborDevonCyclesMembershipID = 1330021
+	// HarborDevonDentalMembershipID is from fixtures/memberships.
+	HarborDevonDentalMembershipID = 1330022
+	// HarborDevonEmail is from fixtures/users.
+	HarborDevonEmail = "devon@harbor.test"
+	// HarborDevonFloristMembershipID is from fixtures/memberships.
+	HarborDevonFloristMembershipID = 1330023
+	// HarborDevonID is from fixtures/users.
+	HarborDevonID = 1330003
+	// HarborDevonName is from fixtures/users.
+	HarborDevonName = "Devon Park"
+	// HarborDevonPassword is from fixtures/users.
+	HarborDevonPassword = "password"
+	// HarborFloristCollectKey is from fixtures/workspaces.
+	HarborFloristCollectKey = "omck_test_harborflorist_collect_key"
+	// HarborFloristID is from fixtures/workspaces.
+	HarborFloristID = 1330003
+	// HarborFloristName is from fixtures/workspaces.
+	HarborFloristName = "Harbor Florist"
+	// HarborOrgOwnerNadiaEmail is from fixtures/users.
+	HarborOrgOwnerNadiaEmail = "nadia@harbor.test"
+	// HarborOrgOwnerNadiaID is from fixtures/users.
+	HarborOrgOwnerNadiaID = 1330000
+	// HarborOrgOwnerNadiaName is from fixtures/users.
+	HarborOrgOwnerNadiaName = "Nadia Okafor"
+	// HarborOrgOwnerNadiaPassword is from fixtures/users.
+	HarborOrgOwnerNadiaPassword = "password"
+	// HarborOrganizationID is from fixtures/organizations.
+	HarborOrganizationID = 1330000
+	// HarborOrganizationName is from fixtures/organizations.
+	HarborOrganizationName = "Harbor Agency"
+	// HarborTessBakeryMembershipID is from fixtures/memberships.
+	HarborTessBakeryMembershipID = 1330010
+	// HarborTessCyclesMembershipID is from fixtures/memberships.
+	HarborTessCyclesMembershipID = 1330011
+	// HarborTessDentalMembershipID is from fixtures/memberships.
+	HarborTessDentalMembershipID = 1330012
+	// HarborTessEmail is from fixtures/users.
+	HarborTessEmail = "tess@romero.test"
+	// HarborTessID is from fixtures/users.
+	HarborTessID = 1330002
+	// HarborTessName is from fixtures/users.
+	HarborTessName = "Tess Romero"
+	// HarborTessPassword is from fixtures/users.
+	HarborTessPassword = "password"
+	// HarborWesBakeryMembershipID is from fixtures/memberships.
+	HarborWesBakeryMembershipID = 1330000
+	// HarborWorkspaceOwnerWesEmail is from fixtures/users.
+	HarborWorkspaceOwnerWesEmail = "wes@harbor.test"
+	// HarborWorkspaceOwnerWesID is from fixtures/users.
+	HarborWorkspaceOwnerWesID = 1330001
+	// HarborWorkspaceOwnerWesName is from fixtures/users.
+	HarborWorkspaceOwnerWesName = "Wes Lindqvist"
+	// HarborWorkspaceOwnerWesPassword is from fixtures/users.
+	HarborWorkspaceOwnerWesPassword = "password"
 	// HashedConfirmedID is from fixtures/contacts.
 	HashedConfirmedID = 950022
 	// HashedConfirmedPhone is from fixtures/contacts.
@@ -12401,6 +12497,12 @@ const (
 	InvitationAcmePendingID = 1
 	// InvitationAcmePendingToken is from fixtures/invitations.
 	InvitationAcmePendingToken = "inv_fixture_token_acme"
+	// InvitationAcmePreviousReleaseEmail is from fixtures/invitations.
+	InvitationAcmePreviousReleaseEmail = "before-the-upgrade@example.com"
+	// InvitationAcmePreviousReleaseID is from fixtures/invitations.
+	InvitationAcmePreviousReleaseID = 1340000
+	// InvitationAcmePreviousReleaseToken is from fixtures/invitations.
+	InvitationAcmePreviousReleaseToken = "inv_fixture_token_acme_previous_release"
 	// InvitationAcmeSurveyEmail is from fixtures/invitations.
 	InvitationAcmeSurveyEmail = "newcomer@survey.example"
 	// InvitationAcmeSurveyID is from fixtures/invitations.
@@ -12431,6 +12533,24 @@ const (
 	InvitationGlobexSamAdminToken = "inv_fixture_token_globex_sam_admin"
 	// InvitationGlobexToken is from fixtures/invitations.
 	InvitationGlobexToken = "inv_fixture_token_globex"
+	// InvitationHarborBoEmail is from fixtures/invitations.
+	InvitationHarborBoEmail = "bo@ledger.test"
+	// InvitationHarborBoID is from fixtures/invitations.
+	InvitationHarborBoID = 1330001
+	// InvitationHarborBoToken is from fixtures/invitations.
+	InvitationHarborBoToken = "inv_fixture_token_harborbo"
+	// InvitationHarborLateEmail is from fixtures/invitations.
+	InvitationHarborLateEmail = "late@harbor.test"
+	// InvitationHarborLateID is from fixtures/invitations.
+	InvitationHarborLateID = 1330002
+	// InvitationHarborLateToken is from fixtures/invitations.
+	InvitationHarborLateToken = "inv_fixture_token_harborlate"
+	// InvitationHarborNewhireEmail is from fixtures/invitations.
+	InvitationHarborNewhireEmail = "newhire@harbor.test"
+	// InvitationHarborNewhireID is from fixtures/invitations.
+	InvitationHarborNewhireID = 1330000
+	// InvitationHarborNewhireToken is from fixtures/invitations.
+	InvitationHarborNewhireToken = "inv_fixture_token_harbornewhire"
 	// InvitationInitechSamAdminEmail is from fixtures/invitations.
 	InvitationInitechSamAdminEmail = "sam@globex.test"
 	// InvitationInitechSamAdminID is from fixtures/invitations.
@@ -12443,10 +12563,6 @@ const (
 	InvitationInvitedOscarMemberID = 995040
 	// InvitationInvitedOscarMemberToken is from fixtures/invitations.
 	InvitationInvitedOscarMemberToken = "inv_fixture_token_invited_oscar"
-	// InvitationIssueAcmeStaleID is from fixtures/invitation_issues.
-	InvitationIssueAcmeStaleID = 901
-	// InvitationIssueGlobexStaleID is from fixtures/invitation_issues.
-	InvitationIssueGlobexStaleID = 900
 	// InvitationSentByAliceEmail is from fixtures/invitations.
 	InvitationSentByAliceEmail = "invited-by-alice@acme.test"
 	// InvitationSentByAliceID is from fixtures/invitations.
@@ -12459,6 +12575,16 @@ const (
 	InvitationStaleUnverifiedID = 901
 	// InvitationStaleUnverifiedToken is from fixtures/invitations.
 	InvitationStaleUnverifiedToken = "inv_fixture_token_stale_unverified"
+	// InvitationTessStudioElsewhereEmail is from fixtures/invitations.
+	InvitationTessStudioElsewhereEmail = "elsewhere@romero.test"
+	// InvitationTessStudioElsewhereID is from fixtures/invitations.
+	InvitationTessStudioElsewhereID = 1330010
+	// InvitationTessStudioElsewhereToken is from fixtures/invitations.
+	InvitationTessStudioElsewhereToken = "inv_fixture_token_tessstudioelsewhere"
+	// InvitedAddressAcmeStaleID is from fixtures/invited_addresses.
+	InvitedAddressAcmeStaleID = 901
+	// InvitedAddressGlobexStaleID is from fixtures/invited_addresses.
+	InvitedAddressGlobexStaleID = 900
 	// InvitedOscarCollectKey is from fixtures/workspaces.
 	InvitedOscarCollectKey = "omck_test_invitedoscar_collect_key"
 	// InvitedOscarID is from fixtures/workspaces.
@@ -14403,6 +14529,10 @@ const (
 	OwnerSallyName = "Sally"
 	// OwnerSallyPassword is from fixtures/users.
 	OwnerSallyPassword = "password"
+	// OwnerlessOrganizationID is from fixtures/organizations.
+	OwnerlessOrganizationID = 6
+	// OwnerlessOrganizationName is from fixtures/organizations.
+	OwnerlessOrganizationName = "Ownerless Group"
 	// PacedCollectKey is from fixtures/workspaces.
 	PacedCollectKey = "omck_test_paced_collect_key"
 	// PacedID is from fixtures/workspaces.
@@ -18225,6 +18355,12 @@ const (
 	TemplateWithVariablesName = "Order receipt"
 	// TemplateWithVariablesSubject is from fixtures/email_templates.
 	TemplateWithVariablesSubject = "{{`Hello {{ name }}`}}"
+	// TessStudioCollectKey is from fixtures/workspaces.
+	TessStudioCollectKey = "omck_test_tessstudio_collect_key"
+	// TessStudioID is from fixtures/workspaces.
+	TessStudioID = 1330010
+	// TessStudioName is from fixtures/workspaces.
+	TessStudioName = "Tess Studio"
 	// TestInboxDraftCollectKey is from fixtures/workspaces.
 	TestInboxDraftCollectKey = "omck_test_testinboxdraft_collect_key"
 	// TestInboxDraftID is from fixtures/workspaces.

@@ -776,6 +776,20 @@ func encodeSiteEventSourcesUpdateRequest(
 	return nil
 }
 
+func encodeSiteFirstOrganizationCreateRequest(
+	req *SiteNameOrganizationInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
 func encodeSiteIdentitiesLinksCreateRequest(
 	req *SiteIdentityLinkInput,
 	r *http.Request,
@@ -1054,6 +1068,62 @@ func encodeSiteOptionalConsentsAcceptRequest(
 
 func encodeSiteOptionalConsentsWithdrawRequest(
 	req *SiteOptionalConsentWithdrawal,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeSiteOrganizationBillingMembersCreateRequest(
+	req *SiteCreateOrganizationBillingMemberInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeSiteOrganizationInvitationsCreateRequest(
+	req *SiteCreateOrganizationInvitationInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeSiteOrganizationTokensCreateRequest(
+	req *SiteCreateOrganizationTokenInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeSiteOrganizationsUpdateRequest(
+	req *SiteUpdateOrganizationInput,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"

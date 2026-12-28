@@ -21,6 +21,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/trackinghostchange"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/domain/content/images"
+	"github.com/getsphericon/sphericon/internal/domain/identity/invitations"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/insights/analyticsstore"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
@@ -48,7 +49,10 @@ func erasedAgo(t *testing.T, env *testhelper.TestEnv, ago time.Duration) time.Ti
 func runErase(t *testing.T, env *testhelper.TestEnv, at time.Time) {
 	t.Helper()
 	clock := func() time.Time { return at }
-	m := workspacedeletion.New(env.DB, env.Bus, workspaces.New(env.DB, env.Bus, clock), testhelper.Module[*images.Module](env), analyticsstore.New(env.Bus, clock), clock)
+	m := workspacedeletion.New(env.DB, env.Bus, workspacedeletion.Modules{
+		Workspaces: workspaces.New(env.DB, env.Bus, clock), Images: testhelper.Module[*images.Module](env),
+		Invitations: testhelper.Module[*invitations.Module](env), Analytics: analyticsstore.New(env.Bus, clock),
+	}, clock)
 	// test writes: EraseDue is the operation under test: every caller asserts what it erases and keeps
 	_, err := m.EraseDue(t.Context())
 	require.NoError(t, err)
@@ -180,7 +184,7 @@ func TestTheTombstoneClassifiesEveryColumn(t *testing.T) {
 		workspace.FieldID, workspace.FieldCreatedAt, workspace.FieldUpdatedAt, workspace.FieldDiscardedAt, workspace.FieldRevision,
 		workspace.FieldErasedAt, workspace.FieldConsentStatedAt, workspace.FieldMarketingEmailArmedAt, workspace.FieldSendCap,
 		workspace.FieldSuspendedAt, workspace.FieldSuspendedByKind, workspace.FieldSuspendedByID, workspace.FieldClearedAt,
-		workspace.FieldAbuseExempt,
+		workspace.FieldAbuseExempt, workspace.FieldOrganizationID,
 	}
 	cleared := []string{
 		workspace.FieldName, workspace.FieldCollectKey, workspace.FieldRequireConfirmedOptIn, workspace.FieldConsentStatedBy,
@@ -387,7 +391,10 @@ func eraseWith(t *testing.T, env *testhelper.TestEnv, imgs *images.Module, at ti
 	t.Helper()
 	clock := func() time.Time { return at }
 	// test writes: EraseDue is the operation under test: the caller asserts the refusal when storage is down
-	_, err := workspacedeletion.New(env.DB, env.Bus, workspaces.New(env.DB, env.Bus, clock), imgs, analyticsstore.New(env.Bus, clock), clock).EraseDue(t.Context())
+	_, err := workspacedeletion.New(env.DB, env.Bus, workspacedeletion.Modules{
+		Workspaces: workspaces.New(env.DB, env.Bus, clock), Images: imgs,
+		Invitations: testhelper.Module[*invitations.Module](env), Analytics: analyticsstore.New(env.Bus, clock),
+	}, clock).EraseDue(t.Context())
 	return err
 }
 

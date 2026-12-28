@@ -258,6 +258,9 @@ func TestExplicitAuditPathsAreAllListed(t *testing.T) {
 	require.NoError(t, err)
 	promoteMary(t, env)                              // membership.update
 	deactivateReactivateAndDeleteAcmeAdmin(t, owner) // membership.deactivate, membership.reactivate, membership.delete
+	pax := env.SiteActor(t, fixtures.ProviderOnlyPaxEmail)
+	took := takeOwnership(t, pax, fixtures.AcmeOrganizationID, fixtures.AcmeID) // membership.take_ownership
+	require.NoError(t, took)
 	created, err := owner.SiteInvitationsCreate(ctx, // invitation.create
 		&siteapi.SiteCreateInvitationInput{Emails: []siteapi.SiteInvitationAddress{"x@acme.test"}, Role: siteapi.SiteInvitableRoleMember},
 		siteapi.SiteInvitationsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})

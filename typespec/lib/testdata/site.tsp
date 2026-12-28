@@ -1,12 +1,13 @@
-// `@everyOperationDeclares("workspacePermissions")`, as /ui declares it.
+// `@everyOperationDeclares("workspacePermissions", "organizationRole")`, as /ui declares them.
 import "@typespec/http";
 import "../../site/transport/permissions.tsp";
+import "../../site/transport/organization-roles.tsp";
 
 using TypeSpec.Http;
 using Sphericon;
 
 @service(#{ title: "Fixture" })
-@everyOperationDeclares("workspacePermissions")
+@everyOperationDeclares("workspacePermissions", "organizationRole")
 namespace Fixture;
 
 @route("/workspaces/{workspaceId}/members")
@@ -71,3 +72,35 @@ op password(): void;
 @post
 @rateLimited("login")
 op login(): void;
+
+@route("/organizations/{organizationId}")
+@get
+@requiresOrganizationRole(OrganizationRole.billingMember)
+op organization(@path organizationId: int64): void;
+
+// An Organization's operation on one of its Workspaces declares the role, no Permissions.
+@route("/organizations/{organizationId}/workspaces/{workspaceId}")
+@put
+@requiresOrganizationRole(OrganizationRole.owner)
+op organizationWorkspace(
+  @path organizationId: int64,
+  @path workspaceId: int64,
+): void;
+
+// expect-next-line: sphericon/organization-role-missing
+@route("/organizations/{organizationId}/people")
+@get
+op people(@path organizationId: int64): void;
+
+// expect-next-line: sphericon/outside-organization
+@route("/profile")
+@get
+@requiresOrganizationRole(OrganizationRole.owner)
+op profile(): void;
+
+// expect-next-line: sphericon/outside-workspace
+@route("/organizations/{organizationId}/workspaces/{workspaceId}/name")
+@get
+@requiresOrganizationRole(OrganizationRole.owner)
+@requiresPermissions(#[])
+op both(@path organizationId: int64, @path workspaceId: int64): void;

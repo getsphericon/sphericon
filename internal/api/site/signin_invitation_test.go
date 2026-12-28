@@ -14,7 +14,6 @@ import (
 	entuser "github.com/getsphericon/sphericon/ent/user"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
-	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
@@ -85,7 +84,7 @@ func TestSigninAnInvitationIsAcceptedWithTheMatchingProviderEmailWithTheInvitedR
 	require.NoError(t, err)
 	joined, err := u.QueryMemberships().QueryWorkspace().Select(workspace.FieldName).Strings(t.Context())
 	require.NoError(t, err)
-	assert.ElementsMatch(t, []string{fixtures.AcmeName, users.FirstWorkspaceName}, joined, "the invited Workspace comes beside the first Workspace every new User gets")
+	assert.Equal(t, []string{fixtures.AcmeName}, joined, "the invited Workspace, and none of their own")
 }
 
 func TestSigninAnInvitationMatchesTheAddressWhateverItsCase(t *testing.T) {

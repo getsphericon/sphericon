@@ -31,6 +31,10 @@ model SiteInvitationResource {
   /** Email of the User who sent the invite, if still known */
   invitedByEmail: string | null;
 
+  /** Whether the Organization sent it, perhaps to other Workspaces too: it is not resent from here,
+   * and revoking it withdraws this Workspace alone */
+  byOrganization: boolean;
+
   /** Creation timestamp */
   createdAt: Timestamp;
 }
@@ -127,7 +131,8 @@ namespace SiteInvitations {
       }
     | SiteErrorResponse;
 
-  /** Revoke a pending invitation */
+  /** Revoke a pending invitation: it no longer admits to this Workspace, and ends when it admits
+   * to no other */
   @deletesResource(SiteInvitationResource)
   @delete
   @autoRoute
@@ -137,10 +142,24 @@ namespace SiteInvitations {
     | SiteErrorResponse;
 }
 
+/** A Workspace an Invitation admits to, as the accept page names it */
+model SiteInvitationLookupWorkspace {
+  /** The Workspace's name */
+  name: string;
+
+  /** The Role the Invitation gives there */
+  role: SiteInvitableRole;
+}
+
 /** What an invite link reveals before acceptance, for rendering the accept page */
 model SiteInvitationLookupResult {
-  /** The workspace the invitee is joining */
-  workspaceName: string;
+  /** The Workspaces the invitee is joining: those that take a member now; empty for an invitation
+   * to be a Billing member */
+  workspaces: SiteInvitationLookupWorkspace[];
+
+  /** The Organization the invitee becomes a Billing member of; null for an invitation to
+   * Workspaces */
+  billingOrganizationName: string | null;
 
   /** The address the invite was sent to */
   email: EmailAddress;
@@ -181,7 +200,7 @@ namespace SitePublicInvitations {
     | SiteErrorResponse;
 
   /** Accept an invite: create or complete the User, or attach the signed-in Verified
-   * User, and create the Membership. 401 without a session and 403 for another User's
+   * User, and create the Memberships. 401 without a session and 403 for another User's
    * session when the address has a Verified User. */
   @useAuth(ApiKeyAuth<ApiKeyLocation.cookie, "JWT"> | NoAuth)
   @post

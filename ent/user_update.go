@@ -17,6 +17,8 @@ import (
 	"github.com/getsphericon/sphericon/ent/invitation"
 	"github.com/getsphericon/sphericon/ent/joinlink"
 	"github.com/getsphericon/sphericon/ent/membership"
+	entorganizationrole "github.com/getsphericon/sphericon/ent/organizationrole"
+	"github.com/getsphericon/sphericon/ent/organizationtoken"
 	"github.com/getsphericon/sphericon/ent/passkey"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/recoverycode"
@@ -264,6 +266,36 @@ func (_u *UserUpdate) ClearPendingJoinLinkID() *UserUpdate {
 	return _u
 }
 
+// AddOrganizationRoleIDs adds the "organization_roles" edge to the OrganizationRole entity by IDs.
+func (_u *UserUpdate) AddOrganizationRoleIDs(ids ...int64) *UserUpdate {
+	_u.mutation.AddOrganizationRoleIDs(ids...)
+	return _u
+}
+
+// AddOrganizationRoles adds the "organization_roles" edges to the OrganizationRole entity.
+func (_u *UserUpdate) AddOrganizationRoles(v ...*OrganizationRole) *UserUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddOrganizationRoleIDs(ids...)
+}
+
+// AddOrganizationTokenIDs adds the "organization_tokens" edge to the OrganizationToken entity by IDs.
+func (_u *UserUpdate) AddOrganizationTokenIDs(ids ...int64) *UserUpdate {
+	_u.mutation.AddOrganizationTokenIDs(ids...)
+	return _u
+}
+
+// AddOrganizationTokens adds the "organization_tokens" edges to the OrganizationToken entity.
+func (_u *UserUpdate) AddOrganizationTokens(v ...*OrganizationToken) *UserUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddOrganizationTokenIDs(ids...)
+}
+
 // AddMembershipIDs adds the "memberships" edge to the Membership entity by IDs.
 func (_u *UserUpdate) AddMembershipIDs(ids ...int64) *UserUpdate {
 	_u.mutation.AddMembershipIDs(ids...)
@@ -440,6 +472,48 @@ func (_u *UserUpdate) AddConsentRecords(v ...*ConsentRecord) *UserUpdate {
 // Mutation returns the UserMutation object of the builder.
 func (_u *UserUpdate) Mutation() *UserMutation {
 	return _u.mutation
+}
+
+// ClearOrganizationRoles clears all "organization_roles" edges to the OrganizationRole entity.
+func (_u *UserUpdate) ClearOrganizationRoles() *UserUpdate {
+	_u.mutation.ClearOrganizationRoles()
+	return _u
+}
+
+// RemoveOrganizationRoleIDs removes the "organization_roles" edge to OrganizationRole entities by IDs.
+func (_u *UserUpdate) RemoveOrganizationRoleIDs(ids ...int64) *UserUpdate {
+	_u.mutation.RemoveOrganizationRoleIDs(ids...)
+	return _u
+}
+
+// RemoveOrganizationRoles removes "organization_roles" edges to OrganizationRole entities.
+func (_u *UserUpdate) RemoveOrganizationRoles(v ...*OrganizationRole) *UserUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveOrganizationRoleIDs(ids...)
+}
+
+// ClearOrganizationTokens clears all "organization_tokens" edges to the OrganizationToken entity.
+func (_u *UserUpdate) ClearOrganizationTokens() *UserUpdate {
+	_u.mutation.ClearOrganizationTokens()
+	return _u
+}
+
+// RemoveOrganizationTokenIDs removes the "organization_tokens" edge to OrganizationToken entities by IDs.
+func (_u *UserUpdate) RemoveOrganizationTokenIDs(ids ...int64) *UserUpdate {
+	_u.mutation.RemoveOrganizationTokenIDs(ids...)
+	return _u
+}
+
+// RemoveOrganizationTokens removes "organization_tokens" edges to OrganizationToken entities.
+func (_u *UserUpdate) RemoveOrganizationTokens(v ...*OrganizationToken) *UserUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveOrganizationTokenIDs(ids...)
 }
 
 // ClearMemberships clears all "memberships" edges to the Membership entity.
@@ -787,6 +861,96 @@ func (_u *UserUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if _u.mutation.PendingJoinLinkIDCleared() {
 		_spec.ClearField(user.FieldPendingJoinLinkID, field.TypeInt64)
+	}
+	if _u.mutation.OrganizationRolesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.OrganizationRolesTable,
+			Columns: []string{user.OrganizationRolesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(entorganizationrole.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedOrganizationRolesIDs(); len(nodes) > 0 && !_u.mutation.OrganizationRolesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.OrganizationRolesTable,
+			Columns: []string{user.OrganizationRolesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(entorganizationrole.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.OrganizationRolesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.OrganizationRolesTable,
+			Columns: []string{user.OrganizationRolesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(entorganizationrole.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.OrganizationTokensCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.OrganizationTokensTable,
+			Columns: []string{user.OrganizationTokensColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(organizationtoken.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedOrganizationTokensIDs(); len(nodes) > 0 && !_u.mutation.OrganizationTokensCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.OrganizationTokensTable,
+			Columns: []string{user.OrganizationTokensColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(organizationtoken.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.OrganizationTokensIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.OrganizationTokensTable,
+			Columns: []string{user.OrganizationTokensColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(organizationtoken.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	if _u.mutation.MembershipsCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -1496,6 +1660,36 @@ func (_u *UserUpdateOne) ClearPendingJoinLinkID() *UserUpdateOne {
 	return _u
 }
 
+// AddOrganizationRoleIDs adds the "organization_roles" edge to the OrganizationRole entity by IDs.
+func (_u *UserUpdateOne) AddOrganizationRoleIDs(ids ...int64) *UserUpdateOne {
+	_u.mutation.AddOrganizationRoleIDs(ids...)
+	return _u
+}
+
+// AddOrganizationRoles adds the "organization_roles" edges to the OrganizationRole entity.
+func (_u *UserUpdateOne) AddOrganizationRoles(v ...*OrganizationRole) *UserUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddOrganizationRoleIDs(ids...)
+}
+
+// AddOrganizationTokenIDs adds the "organization_tokens" edge to the OrganizationToken entity by IDs.
+func (_u *UserUpdateOne) AddOrganizationTokenIDs(ids ...int64) *UserUpdateOne {
+	_u.mutation.AddOrganizationTokenIDs(ids...)
+	return _u
+}
+
+// AddOrganizationTokens adds the "organization_tokens" edges to the OrganizationToken entity.
+func (_u *UserUpdateOne) AddOrganizationTokens(v ...*OrganizationToken) *UserUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddOrganizationTokenIDs(ids...)
+}
+
 // AddMembershipIDs adds the "memberships" edge to the Membership entity by IDs.
 func (_u *UserUpdateOne) AddMembershipIDs(ids ...int64) *UserUpdateOne {
 	_u.mutation.AddMembershipIDs(ids...)
@@ -1672,6 +1866,48 @@ func (_u *UserUpdateOne) AddConsentRecords(v ...*ConsentRecord) *UserUpdateOne {
 // Mutation returns the UserMutation object of the builder.
 func (_u *UserUpdateOne) Mutation() *UserMutation {
 	return _u.mutation
+}
+
+// ClearOrganizationRoles clears all "organization_roles" edges to the OrganizationRole entity.
+func (_u *UserUpdateOne) ClearOrganizationRoles() *UserUpdateOne {
+	_u.mutation.ClearOrganizationRoles()
+	return _u
+}
+
+// RemoveOrganizationRoleIDs removes the "organization_roles" edge to OrganizationRole entities by IDs.
+func (_u *UserUpdateOne) RemoveOrganizationRoleIDs(ids ...int64) *UserUpdateOne {
+	_u.mutation.RemoveOrganizationRoleIDs(ids...)
+	return _u
+}
+
+// RemoveOrganizationRoles removes "organization_roles" edges to OrganizationRole entities.
+func (_u *UserUpdateOne) RemoveOrganizationRoles(v ...*OrganizationRole) *UserUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveOrganizationRoleIDs(ids...)
+}
+
+// ClearOrganizationTokens clears all "organization_tokens" edges to the OrganizationToken entity.
+func (_u *UserUpdateOne) ClearOrganizationTokens() *UserUpdateOne {
+	_u.mutation.ClearOrganizationTokens()
+	return _u
+}
+
+// RemoveOrganizationTokenIDs removes the "organization_tokens" edge to OrganizationToken entities by IDs.
+func (_u *UserUpdateOne) RemoveOrganizationTokenIDs(ids ...int64) *UserUpdateOne {
+	_u.mutation.RemoveOrganizationTokenIDs(ids...)
+	return _u
+}
+
+// RemoveOrganizationTokens removes "organization_tokens" edges to OrganizationToken entities.
+func (_u *UserUpdateOne) RemoveOrganizationTokens(v ...*OrganizationToken) *UserUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveOrganizationTokenIDs(ids...)
 }
 
 // ClearMemberships clears all "memberships" edges to the Membership entity.
@@ -2049,6 +2285,96 @@ func (_u *UserUpdateOne) sqlSave(ctx context.Context) (_node *User, err error) {
 	}
 	if _u.mutation.PendingJoinLinkIDCleared() {
 		_spec.ClearField(user.FieldPendingJoinLinkID, field.TypeInt64)
+	}
+	if _u.mutation.OrganizationRolesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.OrganizationRolesTable,
+			Columns: []string{user.OrganizationRolesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(entorganizationrole.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedOrganizationRolesIDs(); len(nodes) > 0 && !_u.mutation.OrganizationRolesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.OrganizationRolesTable,
+			Columns: []string{user.OrganizationRolesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(entorganizationrole.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.OrganizationRolesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.OrganizationRolesTable,
+			Columns: []string{user.OrganizationRolesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(entorganizationrole.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.OrganizationTokensCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.OrganizationTokensTable,
+			Columns: []string{user.OrganizationTokensColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(organizationtoken.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedOrganizationTokensIDs(); len(nodes) > 0 && !_u.mutation.OrganizationTokensCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.OrganizationTokensTable,
+			Columns: []string{user.OrganizationTokensColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(organizationtoken.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.OrganizationTokensIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.OrganizationTokensTable,
+			Columns: []string{user.OrganizationTokensColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(organizationtoken.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	if _u.mutation.MembershipsCleared() {
 		edge := &sqlgraph.EdgeSpec{

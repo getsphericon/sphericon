@@ -52,7 +52,7 @@ func TestSiteAnAddressOnTheUnicodeFormOfAVerifiedJoinDomainJoinsTheWorkspace(t *
 
 	joiner := signUp(t, env, "newbie@"+idnDomain)
 
-	assert.Equal(t, acme, joiner.landing)
+	assert.Equal(t, siteapi.NewNilEntityID(acme), joiner.landing)
 	members := acmeMembers(t, owner)
 	assert.Equal(t, []memberFacts{domainJoiner("newbie@" + idnDomainASCII)}, membershipFacts(acmeMembersNamed(members, "newbie@"+idnDomainASCII)))
 }

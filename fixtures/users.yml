@@ -1743,3 +1743,39 @@
   updated_at: '2026-01-01 00:00:00'
   email_verified_at: '2026-01-01 00:00:00'
   email_proven_at: '2026-01-01 00:00:00'
+# Harbor's people (workspaces.yml).
+- id: 1330000 # fixture: HarborOrgOwnerNadia
+  name: Nadia Okafor
+  email: nadia@harbor.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+- id: 1330001 # fixture: HarborWorkspaceOwnerWes
+  name: Wes Lindqvist
+  email: wes@harbor.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+- id: 1330002 # fixture: HarborTess
+  name: Tess Romero
+  email: tess@romero.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+- id: 1330003 # fixture: HarborDevon
+  name: Devon Park
+  email: devon@harbor.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+- id: 1330004 # fixture: HarborBillingBo
+  name: Bo Ledger
+  email: bo@ledger.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'

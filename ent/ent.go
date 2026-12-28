@@ -81,7 +81,8 @@ import (
 	"github.com/getsphericon/sphericon/ent/integrationlimiter"
 	"github.com/getsphericon/sphericon/ent/integrationproviderstate"
 	"github.com/getsphericon/sphericon/ent/invitation"
-	"github.com/getsphericon/sphericon/ent/invitationissue"
+	"github.com/getsphericon/sphericon/ent/invitationworkspace"
+	"github.com/getsphericon/sphericon/ent/invitedaddress"
 	"github.com/getsphericon/sphericon/ent/joindomain"
 	"github.com/getsphericon/sphericon/ent/joinlink"
 	"github.com/getsphericon/sphericon/ent/knownhost"
@@ -100,6 +101,13 @@ import (
 	"github.com/getsphericon/sphericon/ent/orderfactidentity"
 	"github.com/getsphericon/sphericon/ent/ordermovement"
 	"github.com/getsphericon/sphericon/ent/orderreport"
+	"github.com/getsphericon/sphericon/ent/organization"
+	"github.com/getsphericon/sphericon/ent/organizationauditentry"
+	"github.com/getsphericon/sphericon/ent/organizationhold"
+	"github.com/getsphericon/sphericon/ent/organizationidempotencykey"
+
+	entorganizationrole "github.com/getsphericon/sphericon/ent/organizationrole"
+	"github.com/getsphericon/sphericon/ent/organizationtoken"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/passkey"
 	"github.com/getsphericon/sphericon/ent/passkeychallenge"
@@ -286,7 +294,8 @@ func checkColumn(t, c string) error {
 			integrationlimiter.Table:            integrationlimiter.ValidColumn,
 			integrationproviderstate.Table:      integrationproviderstate.ValidColumn,
 			invitation.Table:                    invitation.ValidColumn,
-			invitationissue.Table:               invitationissue.ValidColumn,
+			invitationworkspace.Table:           invitationworkspace.ValidColumn,
+			invitedaddress.Table:                invitedaddress.ValidColumn,
 			joindomain.Table:                    joindomain.ValidColumn,
 			joinlink.Table:                      joinlink.ValidColumn,
 			knownhost.Table:                     knownhost.ValidColumn,
@@ -305,6 +314,12 @@ func checkColumn(t, c string) error {
 			orderfactidentity.Table:             orderfactidentity.ValidColumn,
 			ordermovement.Table:                 ordermovement.ValidColumn,
 			orderreport.Table:                   orderreport.ValidColumn,
+			organization.Table:                  organization.ValidColumn,
+			organizationauditentry.Table:        organizationauditentry.ValidColumn,
+			organizationhold.Table:              organizationhold.ValidColumn,
+			organizationidempotencykey.Table:    organizationidempotencykey.ValidColumn,
+			entorganizationrole.Table:           entorganizationrole.ValidColumn,
+			organizationtoken.Table:             organizationtoken.ValidColumn,
 			outboundmessage.Table:               outboundmessage.ValidColumn,
 			passkey.Table:                       passkey.ValidColumn,
 			passkeychallenge.Table:              passkeychallenge.ValidColumn,

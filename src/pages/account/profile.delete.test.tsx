@@ -134,6 +134,30 @@ test('a refusal for a sole owned workspace names the workspaces and stays put', 
   expect(router.state.location.pathname).toBe('/workspaces/101')
 })
 
+test('a refusal for a sole owned organization names it beside the workspaces', async () => {
+  serve([])
+  worker.use(
+    http.delete(getSiteUserDeleteMeUrl(), () =>
+      siteRefusal(400, {
+        fields: {},
+        form: 'only owner',
+        organizations: [{ id: '7', name: 'Acme Group' }],
+        workspaces: [{ id: '10', name: 'Pied Piper' }],
+      }),
+    ),
+  )
+  const { screen } = await renderWithRouter(<ProfilePage />)
+
+  await screen.getByRole('button', { name: 'Delete my user' }).click()
+  await screen.getByLabelText(/^Type your email/).fill('info@getsphericon.com')
+  await screen.getByLabelText(/^Password to confirm/).fill('secret-pass')
+  await screen.getByRole('dialog').getByRole('button', { name: 'Delete my user' }).click()
+
+  await expect
+    .element(screen.getByText(/only Organization Owner of: Acme Group.*only owner of: Pied Piper/))
+    .toBeInTheDocument()
+})
+
 test('a user with no password asks for the mailed link once the typed email is theirs', async () => {
   const asked: string[] = []
   serve([], { passwordSet: false })

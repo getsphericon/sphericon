@@ -3,6 +3,7 @@ import { useIsMutating, useSuspenseQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { OneTimeSecret } from '../../../components/OneTimeSecret.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { RoutedDialog } from '../../../components/RoutedDialog.tsx'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
@@ -27,7 +28,6 @@ import { Route as newRoute } from '../../../routes/workspaces/$workspaceId/setti
 import { dataSourceEntry } from '../../../utils/catalogEntry.ts'
 import { can } from '../../../utils/permissions.ts'
 import { workspaceOptions } from '../../../utils/workspace.ts'
-import { OneTimeSecret } from '../OneTimeSecret.tsx'
 import { ProviderSetupNotice } from './ProviderSetupNotice.tsx'
 
 // The dialog of a new input over its platform's page, at an address of its own (ADR 0348). The new

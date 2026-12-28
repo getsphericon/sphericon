@@ -11,6 +11,7 @@ import { getSitePasskeysListMockHandler } from '../generated/site-orval/site-pas
 import { getSiteSignUpItemsListMockHandler } from '../generated/site-orval/site-sign-up-items/site-sign-up-items.msw.ts'
 import {
   getSiteOptionalConsentsListMockHandler,
+  getSiteFirstOrganizationGetMockHandler,
   getSiteUserGetMeMockHandler,
 } from '../generated/site-orval/site-user/site-user.msw.ts'
 import {
@@ -98,8 +99,11 @@ export const worker = setupWorker(
     timezone: null,
     regionalFormat: null,
     signupSurveyDue: false,
+    organizations: [],
     createdAt: TIMESTAMPS.createdAt,
   }),
+  // A User with no Workspace is asked what to name their Organization; by default nothing is due.
+  getSiteFirstOrganizationGetMockHandler({ due: false, name: '' }),
   // The login page starts a Passkey ceremony in the background when the browser can autofill
   // one; by default the Instance offers none, so that begin is refused and the page stays quiet.
   http.post(getSiteAuthSessionPasskeyChallengeCreateUrl(), () => siteRefusal(404)),

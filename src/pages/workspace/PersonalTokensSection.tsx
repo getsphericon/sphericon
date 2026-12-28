@@ -5,10 +5,12 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { DataTable } from '../../components/DataTable.tsx'
+import { OneTimeSecret } from '../../components/OneTimeSecret.tsx'
 import { AddButtonLink, EmptyAddLink, PageHeader } from '../../components/PageHeader.tsx'
 import { ProofGate, ProofPasswordField } from '../../components/ProofGate.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { RoutedDialog } from '../../components/RoutedDialog.tsx'
+import { ScopePickerField } from '../../components/ScopePicker.tsx'
 import { ScopesBadge } from '../../components/ScopesBadge.tsx'
 import { TableSkeleton } from '../../components/Skeletons.tsx'
 import { refusedBy } from '../../forms/refusals.ts'
@@ -33,9 +35,7 @@ import { useFormat } from '../../hooks/useFormat.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { Route as listRoute } from '../../routes/workspaces/$workspaceId/settings/api-keys.tsx'
 import { Route as newRoute } from '../../routes/workspaces/$workspaceId/settings/api-keys/personal-tokens/new.tsx'
-import { OneTimeSecret } from './OneTimeSecret.tsx'
 import { RevokeAllCredentials } from './RevokeAllCredentials.tsx'
-import { ScopePickerField } from './ScopePicker.tsx'
 
 // The lifetimes the mint form offers, in days; null mints a token that never expires.
 const LIFETIMES = [null, 30, 90, 365] as const

@@ -5,11 +5,11 @@ package fieldname
 // The json names of the contract's request fields: the properties of the request bodies and the
 // parameters of the operations, which a refusal is reported under.
 const (
+	APIToken                                      = "apiToken"
 	APIURL                                        = "apiUrl"
 	AccentColor                                   = "accentColor"
 	Accepted                                      = "accepted"
 	Account                                       = "account"
-	AccountLinkAvailable                          = "accountLinkAvailable"
 	Action                                        = "action"
 	Actions                                       = "actions"
 	ActivatedAt                                   = "activatedAt"
@@ -312,8 +312,15 @@ const (
 	OptOutSourceKind                              = "optOutSourceKind"
 	OptOutTopicID                                 = "optOutTopicId"
 	Order                                         = "order"
+	Organization                                  = "organization"
+	OrganizationHoldContacts                      = "organizationHoldContacts"
+	OrganizationHolds                             = "organizationHolds"
+	OrganizationID                                = "organizationId"
+	OrganizationName                              = "organizationName"
+	Organizations                                 = "organizations"
 	Otherwise                                     = "otherwise"
 	Outcome                                       = "outcome"
+	OwnerEmail                                    = "ownerEmail"
 	PASSKEY                                       = "PASSKEY"
 	Page                                          = "page"
 	PageSize                                      = "pageSize"
@@ -518,4 +525,5 @@ const (
 	Wording                                       = "wording"
 	WordingColumn                                 = "wordingColumn"
 	WorkspaceID                                   = "workspaceId"
+	Workspaces                                    = "workspaces"
 )

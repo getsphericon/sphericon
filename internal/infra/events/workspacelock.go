@@ -3,6 +3,7 @@ package events
 import (
 	"context"
 	"fmt"
+	"slices"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/infra/postgres"
@@ -26,6 +27,35 @@ func (b *Bus) WithinWorkspaceLockTx(ctx context.Context, s *ent.Scoped, fn func(
 			return err
 		}
 		return fn(l)
+	})
+}
+
+// WithinWorkspaceLocksTx is WithinTx holding the lock of each of the Workspaces (ADR 0099), for one
+// change that writes in several of them: an Invitation from the Organization (ADR 0411). The locks
+// are taken in ascending Workspace id order, the one order of whoever takes several, so two such
+// changes never wait for each other in a cycle.
+func (b *Bus) WithinWorkspaceLocksTx(ctx context.Context, scopes []*ent.Scoped, fn func(tx InTx) error) error {
+	ordered := slices.SortedFunc(slices.Values(scopes), func(x, y *ent.Scoped) int { return int(x.WorkspaceID() - y.WorkspaceID()) })
+	return b.within(ctx, func(tx *ent.Client, pub *txPublisher) error {
+		for _, s := range ordered {
+			if _, err := s.InTx(tx, pub).LockWorkspace(ctx, lockWorkspace); err != nil {
+				return err
+			}
+		}
+		return fn(tx)
+	})
+}
+
+// WithinWorkspaceLocksScopedTx is WithinWorkspaceLocksTx for a caller that holds no raw client, a
+// use case: fn gets the scopes bound to the transaction, in the order given, and the transaction
+// itself for the ...In functions of the modules it composes, one there with no scope too.
+func (b *Bus) WithinWorkspaceLocksScopedTx(ctx context.Context, scopes []*ent.Scoped, fn func(in InTx, locked []*ent.Scoped) error) error {
+	return b.WithinWorkspaceLocksTx(ctx, scopes, func(tx InTx) error {
+		locked, err := b.joinAllIn(tx, scopes)
+		if err != nil {
+			return err
+		}
+		return fn(tx, locked)
 	})
 }
 

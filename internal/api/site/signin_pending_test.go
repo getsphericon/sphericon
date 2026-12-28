@@ -15,7 +15,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/workspace"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/consentrecords"
-	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/consentdecision"
@@ -112,7 +111,7 @@ func TestSubmittingTheAnswersSignsThePersonInWithTheirUserIdentityAndWorkspace(t
 	assert.Equal(t, "Nina", nina.Name)
 	workspaces, err := nina.QueryMemberships().QueryWorkspace().Select(workspace.FieldName).Strings(t.Context())
 	require.NoError(t, err)
-	assert.Equal(t, []string{users.FirstWorkspaceName}, workspaces, "the usual first Workspace is there to start from")
+	assert.Empty(t, workspaces, "no Workspace before the Organization is named")
 	answers := providerScreenAnswers(t, env, newcomer.Email)
 	assert.Equal(t, []string{
 		fixtures.ServiceTermsKey + ": accepted (" + string(consentdecision.ProviderScreen) + ")",

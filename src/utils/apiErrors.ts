@@ -153,6 +153,17 @@ export function getSoleOwnedWorkspaces(error: unknown) {
   return problem.workspaces
 }
 
+// The Organizations a refused User deletion named (the `organizations` member of its 400, ADR
+// 0411): the ones the User is the last Organization Owner of. Undefined when the error is not such
+// a refusal.
+export function getSoleOwnedOrganizations(error: unknown) {
+  const problem = getSiteError(error)
+  if (problem?.status !== 400 || !problem.organizations?.length) {
+    return undefined
+  }
+  return problem.organizations
+}
+
 // Read the field messages as the Site sends them.
 export function getSiteFieldErrors(error: unknown) {
   const fields = getSiteError(error)?.fields

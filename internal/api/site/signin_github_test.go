@@ -11,7 +11,6 @@ import (
 	"github.com/getsphericon/sphericon/config"
 	entuser "github.com/getsphericon/sphericon/ent/user"
 	"github.com/getsphericon/sphericon/ent/useridentity"
-	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/signinreason"
@@ -161,7 +160,7 @@ func TestSigninGitHubANewPersonGetsAnAccountOnASelfHostedInstanceWhoseSignUpIsOp
 	spaces, err := env.SiteActor(t, octo.Email).SiteWorkspacesList(t.Context())
 	require.NoError(t, err)
 	names := workspaceNames(spaces)
-	assert.Equal(t, []string{users.FirstWorkspaceName}, names)
+	assert.Empty(t, names)
 }
 
 func TestSigninProvidersListsBothWhenBothAreConfigured(t *testing.T) {

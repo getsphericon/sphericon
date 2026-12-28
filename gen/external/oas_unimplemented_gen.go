@@ -1158,6 +1158,46 @@ func (UnimplementedHandler) MessagesListForContact(ctx context.Context, params M
 	return r, ht.ErrNotImplemented
 }
 
+// OrganizationWorkspacesCreate implements OrganizationWorkspaces_create operation.
+//
+// Create a Workspace in the Organization, by the rules of the console. It needs an Owner, who is an
+// Organization Owner. It may answer with one API token of the new Workspace. A token's secret is
+// answered once: when the answer of a request with an `Idempotency-Key` was lost on the server, a
+// repeat answers the Workspace that request made, with a null `apiToken`.
+//
+// POST /organizations/{organizationId}/workspaces
+func (UnimplementedHandler) OrganizationWorkspacesCreate(ctx context.Context, req *CreateOrganizationWorkspaceInput, params OrganizationWorkspacesCreateParams) (r *CreatedOrganizationWorkspaceHeaders, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// OrganizationWorkspacesGet implements OrganizationWorkspaces_get operation.
+//
+// Read a Workspace of the Organization. The answer's `ETag` is its Revision.
+//
+// GET /organizations/{organizationId}/workspaces/{workspaceId}
+func (UnimplementedHandler) OrganizationWorkspacesGet(ctx context.Context, params OrganizationWorkspacesGetParams) (r *OrganizationWorkspaceResourceHeaders, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// OrganizationWorkspacesList implements OrganizationWorkspaces_list operation.
+//
+// List the Organization's Workspaces that are not yet erased, ascending by id, a page at a time.
+//
+// GET /organizations/{organizationId}/workspaces
+func (UnimplementedHandler) OrganizationWorkspacesList(ctx context.Context, params OrganizationWorkspacesListParams) (r *OrganizationWorkspacePage, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// OrganizationWorkspacesUpdate implements OrganizationWorkspaces_update operation.
+//
+// Rename a live Workspace of the Organization. Requires `If-Match`. Recorded in the Workspace's Audit
+// log.
+//
+// PATCH /organizations/{organizationId}/workspaces/{workspaceId}
+func (UnimplementedHandler) OrganizationWorkspacesUpdate(ctx context.Context, req *UpdateOrganizationWorkspaceInput, params OrganizationWorkspacesUpdateParams) (r *OrganizationWorkspaceResourceHeaders, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // PreferenceLinksCreate implements PreferenceLinks_create operation.
 //
 // Make a link to the Preference page of an email address, for the "Email settings" button of your own

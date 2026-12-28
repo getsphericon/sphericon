@@ -264,6 +264,11 @@ func AbuseExempt(v bool) predicate.Workspace {
 	return predicate.Workspace(sql.FieldEQ(FieldAbuseExempt, v))
 }
 
+// OrganizationID applies equality check predicate on the "organization_id" field. It's identical to OrganizationIDEQ.
+func OrganizationID(v int64) predicate.Workspace {
+	return predicate.Workspace(sql.FieldEQ(FieldOrganizationID, v))
+}
+
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.
 func CreatedAtEQ(v time.Time) predicate.Workspace {
 	return predicate.Workspace(sql.FieldEQ(FieldCreatedAt, v))
@@ -2573,6 +2578,59 @@ func AbuseExemptNEQ(v bool) predicate.Workspace {
 	return predicate.Workspace(sql.FieldNEQ(FieldAbuseExempt, v))
 }
 
+// OrganizationIDEQ applies the EQ predicate on the "organization_id" field.
+func OrganizationIDEQ(v int64) predicate.Workspace {
+	return predicate.Workspace(sql.FieldEQ(FieldOrganizationID, v))
+}
+
+// OrganizationIDNEQ applies the NEQ predicate on the "organization_id" field.
+func OrganizationIDNEQ(v int64) predicate.Workspace {
+	return predicate.Workspace(sql.FieldNEQ(FieldOrganizationID, v))
+}
+
+// OrganizationIDIn applies the In predicate on the "organization_id" field.
+func OrganizationIDIn(vs ...int64) predicate.Workspace {
+	return predicate.Workspace(sql.FieldIn(FieldOrganizationID, vs...))
+}
+
+// OrganizationIDNotIn applies the NotIn predicate on the "organization_id" field.
+func OrganizationIDNotIn(vs ...int64) predicate.Workspace {
+	return predicate.Workspace(sql.FieldNotIn(FieldOrganizationID, vs...))
+}
+
+// OrganizationIDIsNil applies the IsNil predicate on the "organization_id" field.
+func OrganizationIDIsNil() predicate.Workspace {
+	return predicate.Workspace(sql.FieldIsNull(FieldOrganizationID))
+}
+
+// OrganizationIDNotNil applies the NotNil predicate on the "organization_id" field.
+func OrganizationIDNotNil() predicate.Workspace {
+	return predicate.Workspace(sql.FieldNotNull(FieldOrganizationID))
+}
+
+// HasOrganization applies the HasEdge predicate on the "organization" edge.
+func HasOrganization() predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, OrganizationTable, OrganizationColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasOrganizationWith applies the HasEdge predicate on the "organization" edge with a given conditions (other predicates).
+func HasOrganizationWith(preds ...predicate.Organization) predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := newOrganizationStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
 // HasContacts applies the HasEdge predicate on the "contacts" edge.
 func HasContacts() predicate.Workspace {
 	return predicate.Workspace(func(s *sql.Selector) {
@@ -4275,29 +4333,6 @@ func HasJoinLinksWith(preds ...predicate.JoinLink) predicate.Workspace {
 	})
 }
 
-// HasInvitationIssues applies the HasEdge predicate on the "invitation_issues" edge.
-func HasInvitationIssues() predicate.Workspace {
-	return predicate.Workspace(func(s *sql.Selector) {
-		step := sqlgraph.NewStep(
-			sqlgraph.From(Table, FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, InvitationIssuesTable, InvitationIssuesColumn),
-		)
-		sqlgraph.HasNeighbors(s, step)
-	})
-}
-
-// HasInvitationIssuesWith applies the HasEdge predicate on the "invitation_issues" edge with a given conditions (other predicates).
-func HasInvitationIssuesWith(preds ...predicate.InvitationIssue) predicate.Workspace {
-	return predicate.Workspace(func(s *sql.Selector) {
-		step := newInvitationIssuesStep()
-		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
-			for _, p := range preds {
-				p(s)
-			}
-		})
-	})
-}
-
 // HasAutomations applies the HasEdge predicate on the "automations" edge.
 func HasAutomations() predicate.Workspace {
 	return predicate.Workspace(func(s *sql.Selector) {
@@ -4873,21 +4908,21 @@ func HasMembershipsWith(preds ...predicate.Membership) predicate.Workspace {
 	})
 }
 
-// HasInvitations applies the HasEdge predicate on the "invitations" edge.
-func HasInvitations() predicate.Workspace {
+// HasInvitationWorkspaces applies the HasEdge predicate on the "invitation_workspaces" edge.
+func HasInvitationWorkspaces() predicate.Workspace {
 	return predicate.Workspace(func(s *sql.Selector) {
 		step := sqlgraph.NewStep(
 			sqlgraph.From(Table, FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, InvitationsTable, InvitationsColumn),
+			sqlgraph.Edge(sqlgraph.O2M, false, InvitationWorkspacesTable, InvitationWorkspacesColumn),
 		)
 		sqlgraph.HasNeighbors(s, step)
 	})
 }
 
-// HasInvitationsWith applies the HasEdge predicate on the "invitations" edge with a given conditions (other predicates).
-func HasInvitationsWith(preds ...predicate.Invitation) predicate.Workspace {
+// HasInvitationWorkspacesWith applies the HasEdge predicate on the "invitation_workspaces" edge with a given conditions (other predicates).
+func HasInvitationWorkspacesWith(preds ...predicate.InvitationWorkspace) predicate.Workspace {
 	return predicate.Workspace(func(s *sql.Selector) {
-		step := newInvitationsStep()
+		step := newInvitationWorkspacesStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)

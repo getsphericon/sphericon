@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
+	"github.com/getsphericon/sphericon/internal/vocabulary/membershipsource"
 )
 
 // The Owner invariant of a Role (GLOSSARY "Role"): a Workspace always keeps at least one owner,
@@ -97,12 +98,26 @@ func (ms *Module) DeactivateIn(ctx context.Context, ts *ent.Scoped, caller Calle
 	if err != nil {
 		return nil, err
 	}
+	by := deactivator{actor: caller.Actor, userID: caller.Membership.UserID, role: callerRole}
+	return ms.deactivateLocked(ctx, ts, by, target, owners)
+}
+
+// deactivator is who deactivates: their User, the actor the Audit entry names and the Role they act
+// with.
+type deactivator struct {
+	actor  events.Actor
+	userID int64
+	role   memberrole.Role
+}
+
+// deactivateLocked is the Deactivation of target, read under the locks of lockedTarget, by by.
+func (ms *Module) deactivateLocked(ctx context.Context, ts *ent.Scoped, by deactivator, target *ent.Membership, owners int) (*ent.Membership, error) {
 	// Deactivation takes access from the Owner the way a demotion to no Role would.
-	if err := checkOwnerChange(callerRole, target, owners, ""); err != nil {
+	if err := checkOwnerChange(by.role, target, owners, ""); err != nil {
 		return nil, err
 	}
 	// The table refuses a member already deactivated (ErrMemberDeactivated).
-	if err := moveAccess(ctx, ts, target, deactivation(ms.now(), caller.Membership.UserID)); err != nil {
+	if err := moveAccess(ctx, ts, target, deactivation(ms.now(), by.userID)); err != nil {
 		return nil, err
 	}
 	m, err := ts.Membership().Query().Where(membership.ID(target.ID)).Only(ctx)
@@ -110,7 +125,7 @@ func (ms *Module) DeactivateIn(ctx context.Context, ts *ent.Scoped, caller Calle
 		return nil, err
 	}
 	m.Edges.User = target.Edges.User
-	if err := ms.bus.RecordAuditIn(ctx, ts, membershipAudit(ts.WorkspaceID(), caller.Actor, events.ActionMembershipDeactivate, target, nil)); err != nil {
+	if err := ms.bus.RecordAuditIn(ctx, ts, membershipAudit(ts.WorkspaceID(), by.actor, events.ActionMembershipDeactivate, target, nil)); err != nil {
 		return nil, err
 	}
 	return m, nil
@@ -126,6 +141,12 @@ func (ms *Module) ReactivateIn(ctx context.Context, ts *ent.Scoped, caller Calle
 	if err != nil {
 		return nil, err
 	}
+	return ms.reactivateLocked(ctx, ts, caller.Actor, callerRole, target, owners)
+}
+
+// reactivateLocked is the Reactivation of target, read under the locks of lockedTarget, by actor who
+// acts with the Role callerRole.
+func (ms *Module) reactivateLocked(ctx context.Context, ts *ent.Scoped, actor events.Actor, callerRole memberrole.Role, target *ent.Membership, owners int) (*ent.Membership, error) {
 	if err := checkOwnerChange(callerRole, target, owners, target.Role); err != nil {
 		return nil, err
 	}
@@ -138,7 +159,7 @@ func (ms *Module) ReactivateIn(ctx context.Context, ts *ent.Scoped, caller Calle
 		return nil, err
 	}
 	m.Edges.User = target.Edges.User
-	if err := ms.bus.RecordAuditIn(ctx, ts, membershipAudit(ts.WorkspaceID(), caller.Actor, events.ActionMembershipReactivate, target, string(target.Role))); err != nil {
+	if err := ms.bus.RecordAuditIn(ctx, ts, membershipAudit(ts.WorkspaceID(), actor, events.ActionMembershipReactivate, target, string(target.Role))); err != nil {
 		return nil, err
 	}
 	return m, nil
@@ -237,6 +258,51 @@ func (ms *Module) removeLocked(ctx context.Context, ts *ent.Scoped, actor events
 // in its own transaction.
 func RemovalAudit(workspaceID int64, actor events.Actor, target *ent.Membership) *events.AuditEntry {
 	return membershipAudit(workspaceID, actor, events.ActionMembershipDelete, target, nil)
+}
+
+// TakeOwnershipIn makes the User userID an owner of the Workspace ts, inside the bus transaction
+// ts is bound to, for an Organization Owner of the Workspace's Organization (ADR 0411), whom the
+// caller has checked, and records `membership.take_ownership` by actor. Who has no Membership gets
+// one, source organization; a member or admin is raised; a Deactivated member gets their access
+// back. An owner with access is left as they are: nothing is written or recorded. It never lowers a
+// Role, so no Owner rule refuses it.
+func (ms *Module) TakeOwnershipIn(ctx context.Context, ts *ent.Scoped, userID int64, actor events.Actor) error {
+	if _, err := lockOwners(ctx, ts); err != nil {
+		return err
+	}
+	// ON CONFLICT: a join of the same person beside this one made the Membership, which is then
+	// raised as any other.
+	inserted, err := db.Inserted(ts.Membership().Create().
+		SetUserID(userID).
+		SetRole(memberrole.Owner).
+		SetSource(membershipsource.Organization).
+		OnConflictColumns(membership.FieldUserID, membership.FieldWorkspaceID).
+		DoNothing().
+		Exec(ctx))
+	if err != nil {
+		return err
+	}
+	target, err := ts.Membership().Query().Where(membership.UserID(userID)).WithUser().Only(ctx)
+	if err != nil {
+		return err
+	}
+	switch {
+	case inserted:
+		// The entry says what the Role was: there was none.
+		target.Role = ""
+	case countsAsOwner(target):
+		return nil
+	default:
+		if access.IsDeactivated(target) {
+			if err := moveAccess(ctx, ts, target, reactivation); err != nil {
+				return err
+			}
+		}
+		if err := ts.Membership().UpdateOneID(target.ID).SetRole(memberrole.Owner).Exec(ctx); err != nil {
+			return err
+		}
+	}
+	return ms.bus.RecordAuditIn(ctx, ts, membershipAudit(ts.WorkspaceID(), actor, events.ActionMembershipTakeOwnership, target, string(memberrole.Owner)))
 }
 
 // membershipAudit is the Audit entry of action by actor on target, a Membership loaded with its

@@ -208,6 +208,10 @@ enum ProblemCode {
    * through a Test inbox is never refused */
   unverifiedFrom: "unverified_from",
 
+  workspaceSuspendedInOrganization: "workspace_suspended_in_organization",
+  organizationTokenRequired: "organization_token_required",
+  apiTokenRequired: "api_token_required",
+
   /** The bootstrap token has already minted its API token: it works once, and further tokens are
    * created in the console by an Owner or Admin (ADR 0373) */
   bootstrapTokenSpent: "bootstrap_token_spent",

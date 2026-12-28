@@ -6,7 +6,6 @@ import (
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/api/auth"
 	"github.com/getsphericon/sphericon/internal/api/site/resources"
-	"github.com/getsphericon/sphericon/internal/domain/identity/accountlink"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/usecase/workspaceview"
@@ -36,7 +35,6 @@ func (h *Handlers) instanceValues() resources.Instance {
 		MCPURL:       h.Origins.MCP.String(),
 		TrackerURL:   h.Origins.Tracker.String(),
 		FormURL:      h.Origins.Form.String(),
-		AccountLink:  h.AccountLink != nil,
 		ImageUpload:  h.Images.Available(),
 	}
 }
@@ -52,18 +50,6 @@ func (h *Handlers) SiteWorkspacesCreate(ctx context.Context, req *siteapi.SiteCr
 		return nil, err
 	}
 	return new(h.workspaceResource(v)), nil
-}
-
-// SiteWorkspacesCreateAccountLinkToken mints the Owner's Account link token (Permission
-// account_link:open, which Access checks first). Without the installation's
-// configuration it answers 404.
-func (h *Handlers) SiteWorkspacesCreateAccountLinkToken(ctx context.Context, _ siteapi.SiteWorkspacesCreateAccountLinkTokenParams) (*siteapi.SiteAccountLinkResource, error) {
-	s, m := workspaceScope(ctx), callerMembership(ctx)
-	token, expires, err := h.AccountLink.Token(accountlink.Subject{UserID: m.UserID, WorkspaceID: s.WorkspaceID(), Role: m.Role}, h.Clock())
-	if err != nil {
-		return nil, err
-	}
-	return new(mapper.AccountLinkToResource(resources.AccountLink{URL: h.AccountLink.Address(), Token: token, ExpiresAt: expires})), nil
 }
 
 // SiteWorkspacesGetSecondFactorRequirement reads the Workspace's Two-factor requirement (every

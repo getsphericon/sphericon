@@ -136,3 +136,18 @@ enum ApiTokenScope {
   ...SetupScope,
   ...TokenOnlyScope,
 }
+
+/** The scopes of an Organization token (ADR 0412), a vocabulary of its own that overlaps no
+ * Workspace scope: an Organization token reads and writes no Workspace's data */
+enum OrganizationTokenScope {
+  workspacesRead: "workspaces:read",
+  workspacesWrite: "workspaces:write",
+}
+
+/** The Organization token scopes an /api operation of an Organization needs (ADR 0412), as
+ * `x-required-organization-scopes`: every operation with `organizationId` in its path declares
+ * them, and no other does */
+extern dec requiresOrganizationScopes(
+  target: Reflection.Operation,
+  scopes: valueof OrganizationTokenScope[]
+);

@@ -72,7 +72,8 @@ func (s *Scoped) Author() (Author, error) {
 
 // authorOf is the Author an actor gives (ADR 0132): a User in their session (or with no credential,
 // a job acting for them), a Personal token with its User, an Agent connection with its User and client,
-// the Workspace's API token; none for the system, Staff, a Service credential, ingest or a scope
+// the Workspace's API token; none for an Organization token, which writes no authored content, the
+// system, Staff, a Service credential, ingest or a scope
 // with no actor. Every kind of actor and of credential is named: one this does not know is an
 // error, never an Author it falls back to.
 func authorOf(a Actor) (Author, error) {
@@ -85,7 +86,7 @@ func authorOf(a Actor) (Author, error) {
 			return Author{}, fmt.Errorf("author: %w", err)
 		}
 		return Author{Kind: authorkind.APIToken, TokenID: &tokenID, TokenName: a.Name}, nil
-	case ActorStaff, ActorService, ActorSystem, ActorIngest, "":
+	case ActorOrganizationToken, ActorStaff, ActorService, ActorSystem, ActorIngest, "":
 		return Author{}, nil
 	default:
 		return Author{}, fmt.Errorf("author: unknown actor kind %q", a.Kind)

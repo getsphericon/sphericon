@@ -11,8 +11,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/stateless/consentanswers"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
 // openReference is the signed reference of the open fixture pending sign-up.
@@ -24,9 +22,8 @@ func (r rig) openReference(t *testing.T) string {
 }
 
 // ADR 0062: the answers complete the pending sign-up: they are checked as the provider screen's,
-// and the User they make is signed in, recorded as `user.login` by the provider in its first
-// Workspace, as at the end of a provider sign-in.
-func TestCompletingAPendingSignupChecksTheAnswersAndRecordsTheLogin(t *testing.T) {
+// and they make the User the Sign-up is signed in as.
+func TestCompletingAPendingSignupChecksTheAnswersAndMakesTheUser(t *testing.T) {
 	r := newRig(t, 5)
 
 	done, err := r.pending.CompletePendingSignup(t.Context(), r.openReference(t), []consentanswers.Answer{termsAccepted, newsUnticked})
@@ -40,8 +37,6 @@ func TestCompletingAPendingSignupChecksTheAnswersAndRecordsTheLogin(t *testing.T
 		fixtures.OperatorNewsKey + "@" + strconv.Itoa(fixtures.OperatorNewsCurrentNumber) + ": declined from provider_screen",
 		fixtures.DataNoticeKey + "@" + strconv.Itoa(fixtures.DataNoticeCurrentNumber) + ": shown from provider_screen",
 	}, decided)
-	login := r.env.QueuedOne(t, events.NameAuditEntry, map[string]any{"action": events.ActionUserLogin, "targetId": testhelper.ID(done.User.ID)})
-	assert.Equal(t, map[string]any{"method": fixtures.PendingSignupOpenProvider}, login.Data["diff"], "one login, in the User's first Workspace")
 }
 
 // A submit without the required acceptance is refused before anything is written: no User, no

@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { useChannelLabels } from '../../../components/sending-setup/useChannelLabels.ts'
+import { Setting } from '../../../components/Setting.tsx'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
 import { AddRowButton } from '../../../forms/AddRowButton.tsx'
 import { FormActions } from '../../../forms/FormActions.tsx'
@@ -45,7 +46,6 @@ import {
   WINDOW_CHANNELS,
 } from './sendingRules.ts'
 import type { SendingRulesValues } from './sendingRules.ts'
-import { Setting } from './Setting.tsx'
 
 // The bounds the contract declares, read off its generated schemas.
 const MAX_MESSAGES = boundsOf(zFrequencyCapMaxMessages)

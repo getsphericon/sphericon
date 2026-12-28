@@ -11,7 +11,9 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/invitationsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
+	"github.com/getsphericon/sphericon/internal/vocabulary/organizationrole"
 )
 
 // Mutation represents an operation that mutates the Invitation nodes in the graph.
@@ -20,16 +22,23 @@ type Mutation struct {
 	typ                    string
 	created_at             *time.Time
 	updated_at             *time.Time
-	email                  *emailaddress.Address
+	source                 *invitationsource.Source
+	organization_role      *organizationrole.Role
+	workspace_id           *int64
+	addworkspace_id        *int64
 	role                   *memberrole.Invited
+	email                  *emailaddress.Address
 	token_hash             *string
 	expires_at             *time.Time
 	accepted_at            *time.Time
 	clearedFields          map[string]struct{}
-	workspace              *int64
-	clearedworkspace       bool
+	organization           *int64
+	clearedorganization    bool
 	inviter                *int64
 	clearedinviter         bool
+	places                 map[int64]struct{}
+	removedplaces          map[int64]struct{}
+	clearedplaces          bool
 	pending_signups        map[int64]struct{}
 	removedpending_signups map[int64]struct{}
 	clearedpending_signups bool
@@ -88,23 +97,172 @@ func (m *Mutation) ResetUpdatedAt() {
 	m.updated_at = nil
 }
 
-// SetWorkspaceID sets the "workspace_id" field.
-func (m *Mutation) SetWorkspaceID(i int64) {
-	m.workspace = &i
+// SetOrganizationID sets the "organization_id" field.
+func (m *Mutation) SetOrganizationID(i int64) {
+	m.organization = &i
 }
 
-// WorkspaceID returns the value of the "workspace_id" field in the mutation.
-func (m *Mutation) WorkspaceID() (r int64, exists bool) {
-	v := m.workspace
+// OrganizationID returns the value of the "organization_id" field in the mutation.
+func (m *Mutation) OrganizationID() (r int64, exists bool) {
+	v := m.organization
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
+// ClearOrganizationID clears the value of the "organization_id" field.
+func (m *Mutation) ClearOrganizationID() {
+	m.organization = nil
+	m.clearedFields[FieldOrganizationID] = struct{}{}
+}
+
+// OrganizationIDCleared returns if the "organization_id" field was cleared in this mutation.
+func (m *Mutation) OrganizationIDCleared() bool {
+	_, ok := m.clearedFields[FieldOrganizationID]
+	return ok
+}
+
+// ResetOrganizationID resets all changes to the "organization_id" field.
+func (m *Mutation) ResetOrganizationID() {
+	m.organization = nil
+	delete(m.clearedFields, FieldOrganizationID)
+}
+
+// SetSource sets the "source" field.
+func (m *Mutation) SetSource(i invitationsource.Source) {
+	m.source = &i
+}
+
+// Source returns the value of the "source" field in the mutation.
+func (m *Mutation) Source() (r invitationsource.Source, exists bool) {
+	v := m.source
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetSource resets all changes to the "source" field.
+func (m *Mutation) ResetSource() {
+	m.source = nil
+}
+
+// SetOrganizationRole sets the "organization_role" field.
+func (m *Mutation) SetOrganizationRole(o organizationrole.Role) {
+	m.organization_role = &o
+}
+
+// OrganizationRole returns the value of the "organization_role" field in the mutation.
+func (m *Mutation) OrganizationRole() (r organizationrole.Role, exists bool) {
+	v := m.organization_role
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearOrganizationRole clears the value of the "organization_role" field.
+func (m *Mutation) ClearOrganizationRole() {
+	m.organization_role = nil
+	m.clearedFields[FieldOrganizationRole] = struct{}{}
+}
+
+// OrganizationRoleCleared returns if the "organization_role" field was cleared in this mutation.
+func (m *Mutation) OrganizationRoleCleared() bool {
+	_, ok := m.clearedFields[FieldOrganizationRole]
+	return ok
+}
+
+// ResetOrganizationRole resets all changes to the "organization_role" field.
+func (m *Mutation) ResetOrganizationRole() {
+	m.organization_role = nil
+	delete(m.clearedFields, FieldOrganizationRole)
+}
+
+// SetWorkspaceID sets the "workspace_id" field.
+func (m *Mutation) SetWorkspaceID(i int64) {
+	m.workspace_id = &i
+	m.addworkspace_id = nil
+}
+
+// WorkspaceID returns the value of the "workspace_id" field in the mutation.
+func (m *Mutation) WorkspaceID() (r int64, exists bool) {
+	v := m.workspace_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// AddWorkspaceID adds i to the "workspace_id" field.
+func (m *Mutation) AddWorkspaceID(i int64) {
+	if m.addworkspace_id != nil {
+		*m.addworkspace_id += i
+	} else {
+		m.addworkspace_id = &i
+	}
+}
+
+// AddedWorkspaceID returns the value that was added to the "workspace_id" field in this mutation.
+func (m *Mutation) AddedWorkspaceID() (r int64, exists bool) {
+	v := m.addworkspace_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearWorkspaceID clears the value of the "workspace_id" field.
+func (m *Mutation) ClearWorkspaceID() {
+	m.workspace_id = nil
+	m.addworkspace_id = nil
+	m.clearedFields[FieldWorkspaceID] = struct{}{}
+}
+
+// WorkspaceIDCleared returns if the "workspace_id" field was cleared in this mutation.
+func (m *Mutation) WorkspaceIDCleared() bool {
+	_, ok := m.clearedFields[FieldWorkspaceID]
+	return ok
+}
+
 // ResetWorkspaceID resets all changes to the "workspace_id" field.
 func (m *Mutation) ResetWorkspaceID() {
-	m.workspace = nil
+	m.workspace_id = nil
+	m.addworkspace_id = nil
+	delete(m.clearedFields, FieldWorkspaceID)
+}
+
+// SetRole sets the "role" field.
+func (m *Mutation) SetRole(value memberrole.Invited) {
+	m.role = &value
+}
+
+// Role returns the value of the "role" field in the mutation.
+func (m *Mutation) Role() (r memberrole.Invited, exists bool) {
+	v := m.role
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearRole clears the value of the "role" field.
+func (m *Mutation) ClearRole() {
+	m.role = nil
+	m.clearedFields[FieldRole] = struct{}{}
+}
+
+// RoleCleared returns if the "role" field was cleared in this mutation.
+func (m *Mutation) RoleCleared() bool {
+	_, ok := m.clearedFields[FieldRole]
+	return ok
+}
+
+// ResetRole resets all changes to the "role" field.
+func (m *Mutation) ResetRole() {
+	m.role = nil
+	delete(m.clearedFields, FieldRole)
 }
 
 // SetEmail sets the "email" field.
@@ -137,25 +295,6 @@ func (m *Mutation) EmailCleared() bool {
 func (m *Mutation) ResetEmail() {
 	m.email = nil
 	delete(m.clearedFields, FieldEmail)
-}
-
-// SetRole sets the "role" field.
-func (m *Mutation) SetRole(value memberrole.Invited) {
-	m.role = &value
-}
-
-// Role returns the value of the "role" field in the mutation.
-func (m *Mutation) Role() (r memberrole.Invited, exists bool) {
-	v := m.role
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetRole resets all changes to the "role" field.
-func (m *Mutation) ResetRole() {
-	m.role = nil
 }
 
 // SetTokenHash sets the "token_hash" field.
@@ -260,31 +399,31 @@ func (m *Mutation) ResetAcceptedAt() {
 	delete(m.clearedFields, FieldAcceptedAt)
 }
 
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (m *Mutation) ClearWorkspace() {
-	m.clearedworkspace = true
-	m.clearedFields[FieldWorkspaceID] = struct{}{}
+// ClearOrganization clears the "organization" edge to the Organization entity.
+func (m *Mutation) ClearOrganization() {
+	m.clearedorganization = true
+	m.clearedFields[FieldOrganizationID] = struct{}{}
 }
 
-// WorkspaceCleared reports if the "workspace" edge to the Workspace entity was cleared.
-func (m *Mutation) WorkspaceCleared() bool {
-	return m.clearedworkspace
+// OrganizationCleared reports if the "organization" edge to the Organization entity was cleared.
+func (m *Mutation) OrganizationCleared() bool {
+	return m.OrganizationIDCleared() || m.clearedorganization
 }
 
-// WorkspaceIDs returns the "workspace" edge IDs in the mutation.
+// OrganizationIDs returns the "organization" edge IDs in the mutation.
 // Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
-// WorkspaceID instead. It exists only for internal usage by the builders.
-func (m *Mutation) WorkspaceIDs() (ids []int64) {
-	if id := m.workspace; id != nil {
+// OrganizationID instead. It exists only for internal usage by the builders.
+func (m *Mutation) OrganizationIDs() (ids []int64) {
+	if id := m.organization; id != nil {
 		ids = append(ids, *id)
 	}
 	return
 }
 
-// ResetWorkspace resets all changes to the "workspace" edge.
-func (m *Mutation) ResetWorkspace() {
-	m.workspace = nil
-	m.clearedworkspace = false
+// ResetOrganization resets all changes to the "organization" edge.
+func (m *Mutation) ResetOrganization() {
+	m.organization = nil
+	m.clearedorganization = false
 }
 
 // SetInviterID sets the "inviter" edge to the User entity by id.
@@ -325,6 +464,60 @@ func (m *Mutation) InviterIDs() (ids []int64) {
 func (m *Mutation) ResetInviter() {
 	m.inviter = nil
 	m.clearedinviter = false
+}
+
+// AddPlaceIDs adds the "places" edge to the InvitationWorkspace entity by ids.
+func (m *Mutation) AddPlaceIDs(ids ...int64) {
+	if m.places == nil {
+		m.places = make(map[int64]struct{})
+	}
+	for i := range ids {
+		m.places[ids[i]] = struct{}{}
+	}
+}
+
+// ClearPlaces clears the "places" edge to the InvitationWorkspace entity.
+func (m *Mutation) ClearPlaces() {
+	m.clearedplaces = true
+}
+
+// PlacesCleared reports if the "places" edge to the InvitationWorkspace entity was cleared.
+func (m *Mutation) PlacesCleared() bool {
+	return m.clearedplaces
+}
+
+// RemovePlaceIDs removes the "places" edge to the InvitationWorkspace entity by IDs.
+func (m *Mutation) RemovePlaceIDs(ids ...int64) {
+	if m.removedplaces == nil {
+		m.removedplaces = make(map[int64]struct{})
+	}
+	for i := range ids {
+		delete(m.places, ids[i])
+		m.removedplaces[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedPlaces returns the removed IDs of the "places" edge to the InvitationWorkspace entity.
+func (m *Mutation) RemovedPlacesIDs() (ids []int64) {
+	for id := range m.removedplaces {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// PlacesIDs returns the "places" edge IDs in the mutation.
+func (m *Mutation) PlacesIDs() (ids []int64) {
+	for id := range m.places {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetPlaces resets all changes to the "places" edge.
+func (m *Mutation) ResetPlaces() {
+	m.places = nil
+	m.clearedplaces = false
+	m.removedplaces = nil
 }
 
 // AddPendingSignupIDs adds the "pending_signups" edge to the PendingSignup entity by ids.
@@ -415,21 +608,30 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 9)
+	fields := make([]string, 0, 12)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
 	if m.updated_at != nil {
 		fields = append(fields, FieldUpdatedAt)
 	}
-	if m.workspace != nil {
-		fields = append(fields, FieldWorkspaceID)
+	if m.organization != nil {
+		fields = append(fields, FieldOrganizationID)
 	}
-	if m.email != nil {
-		fields = append(fields, FieldEmail)
+	if m.source != nil {
+		fields = append(fields, FieldSource)
+	}
+	if m.organization_role != nil {
+		fields = append(fields, FieldOrganizationRole)
+	}
+	if m.workspace_id != nil {
+		fields = append(fields, FieldWorkspaceID)
 	}
 	if m.role != nil {
 		fields = append(fields, FieldRole)
+	}
+	if m.email != nil {
+		fields = append(fields, FieldEmail)
 	}
 	if m.token_hash != nil {
 		fields = append(fields, FieldTokenHash)
@@ -455,12 +657,18 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.CreatedAt()
 	case FieldUpdatedAt:
 		return m.UpdatedAt()
+	case FieldOrganizationID:
+		return m.OrganizationID()
+	case FieldSource:
+		return m.Source()
+	case FieldOrganizationRole:
+		return m.OrganizationRole()
 	case FieldWorkspaceID:
 		return m.WorkspaceID()
-	case FieldEmail:
-		return m.Email()
 	case FieldRole:
 		return m.Role()
+	case FieldEmail:
+		return m.Email()
 	case FieldTokenHash:
 		return m.TokenHash()
 	case FieldInvitedBy:
@@ -499,6 +707,27 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetUpdatedAt(v)
 		return nil
+	case FieldOrganizationID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetOrganizationID(v)
+		return nil
+	case FieldSource:
+		v, ok := value.(invitationsource.Source)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSource(v)
+		return nil
+	case FieldOrganizationRole:
+		v, ok := value.(organizationrole.Role)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetOrganizationRole(v)
+		return nil
 	case FieldWorkspaceID:
 		v, ok := value.(int64)
 		if !ok {
@@ -506,19 +735,19 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetWorkspaceID(v)
 		return nil
-	case FieldEmail:
-		v, ok := value.(emailaddress.Address)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetEmail(v)
-		return nil
 	case FieldRole:
 		v, ok := value.(memberrole.Invited)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetRole(v)
+		return nil
+	case FieldEmail:
+		v, ok := value.(emailaddress.Address)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEmail(v)
 		return nil
 	case FieldTokenHash:
 		v, ok := value.(string)
@@ -556,6 +785,9 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 // this mutation.
 func (m *Mutation) AddedFields() []string {
 	var fields []string
+	if m.addworkspace_id != nil {
+		fields = append(fields, FieldWorkspaceID)
+	}
 	return fields
 }
 
@@ -564,6 +796,8 @@ func (m *Mutation) AddedFields() []string {
 // was not set, or was not defined in the schema.
 func (m *Mutation) AddedField(name string) (ent.Value, bool) {
 	switch name {
+	case FieldWorkspaceID:
+		return m.AddedWorkspaceID()
 	}
 	return nil, false
 }
@@ -573,6 +807,13 @@ func (m *Mutation) AddedField(name string) (ent.Value, bool) {
 // type.
 func (m *Mutation) AddField(name string, value ent.Value) error {
 	switch name {
+	case FieldWorkspaceID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddWorkspaceID(v)
+		return nil
 	}
 	return fmt.Errorf("unknown Invitation numeric field %s", name)
 }
@@ -581,6 +822,18 @@ func (m *Mutation) AddField(name string, value ent.Value) error {
 // mutation.
 func (m *Mutation) ClearedFields() []string {
 	var fields []string
+	if m.FieldCleared(FieldOrganizationID) {
+		fields = append(fields, FieldOrganizationID)
+	}
+	if m.FieldCleared(FieldOrganizationRole) {
+		fields = append(fields, FieldOrganizationRole)
+	}
+	if m.FieldCleared(FieldWorkspaceID) {
+		fields = append(fields, FieldWorkspaceID)
+	}
+	if m.FieldCleared(FieldRole) {
+		fields = append(fields, FieldRole)
+	}
 	if m.FieldCleared(FieldEmail) {
 		fields = append(fields, FieldEmail)
 	}
@@ -604,6 +857,18 @@ func (m *Mutation) FieldCleared(name string) bool {
 // error if the field is not defined in the schema.
 func (m *Mutation) ClearField(name string) error {
 	switch name {
+	case FieldOrganizationID:
+		m.ClearOrganizationID()
+		return nil
+	case FieldOrganizationRole:
+		m.ClearOrganizationRole()
+		return nil
+	case FieldWorkspaceID:
+		m.ClearWorkspaceID()
+		return nil
+	case FieldRole:
+		m.ClearRole()
+		return nil
 	case FieldEmail:
 		m.ClearEmail()
 		return nil
@@ -627,14 +892,23 @@ func (m *Mutation) ResetField(name string) error {
 	case FieldUpdatedAt:
 		m.ResetUpdatedAt()
 		return nil
+	case FieldOrganizationID:
+		m.ResetOrganizationID()
+		return nil
+	case FieldSource:
+		m.ResetSource()
+		return nil
+	case FieldOrganizationRole:
+		m.ResetOrganizationRole()
+		return nil
 	case FieldWorkspaceID:
 		m.ResetWorkspaceID()
 		return nil
-	case FieldEmail:
-		m.ResetEmail()
-		return nil
 	case FieldRole:
 		m.ResetRole()
+		return nil
+	case FieldEmail:
+		m.ResetEmail()
 		return nil
 	case FieldTokenHash:
 		m.ResetTokenHash()
@@ -654,12 +928,15 @@ func (m *Mutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *Mutation) AddedEdges() []string {
-	edges := make([]string, 0, 3)
-	if m.workspace != nil {
-		edges = append(edges, EdgeWorkspace)
+	edges := make([]string, 0, 4)
+	if m.organization != nil {
+		edges = append(edges, EdgeOrganization)
 	}
 	if m.inviter != nil {
 		edges = append(edges, EdgeInviter)
+	}
+	if m.places != nil {
+		edges = append(edges, EdgePlaces)
 	}
 	if m.pending_signups != nil {
 		edges = append(edges, EdgePendingSignups)
@@ -671,14 +948,20 @@ func (m *Mutation) AddedEdges() []string {
 // name in this mutation.
 func (m *Mutation) AddedIDs(name string) []ent.Value {
 	switch name {
-	case EdgeWorkspace:
-		if id := m.workspace; id != nil {
+	case EdgeOrganization:
+		if id := m.organization; id != nil {
 			return []ent.Value{*id}
 		}
 	case EdgeInviter:
 		if id := m.inviter; id != nil {
 			return []ent.Value{*id}
 		}
+	case EdgePlaces:
+		ids := make([]ent.Value, 0, len(m.places))
+		for id := range m.places {
+			ids = append(ids, id)
+		}
+		return ids
 	case EdgePendingSignups:
 		ids := make([]ent.Value, 0, len(m.pending_signups))
 		for id := range m.pending_signups {
@@ -691,7 +974,10 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *Mutation) RemovedEdges() []string {
-	edges := make([]string, 0, 3)
+	edges := make([]string, 0, 4)
+	if m.removedplaces != nil {
+		edges = append(edges, EdgePlaces)
+	}
 	if m.removedpending_signups != nil {
 		edges = append(edges, EdgePendingSignups)
 	}
@@ -702,6 +988,12 @@ func (m *Mutation) RemovedEdges() []string {
 // the given name in this mutation.
 func (m *Mutation) RemovedIDs(name string) []ent.Value {
 	switch name {
+	case EdgePlaces:
+		ids := make([]ent.Value, 0, len(m.removedplaces))
+		for id := range m.removedplaces {
+			ids = append(ids, id)
+		}
+		return ids
 	case EdgePendingSignups:
 		ids := make([]ent.Value, 0, len(m.removedpending_signups))
 		for id := range m.removedpending_signups {
@@ -714,12 +1006,15 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *Mutation) ClearedEdges() []string {
-	edges := make([]string, 0, 3)
-	if m.clearedworkspace {
-		edges = append(edges, EdgeWorkspace)
+	edges := make([]string, 0, 4)
+	if m.clearedorganization {
+		edges = append(edges, EdgeOrganization)
 	}
 	if m.clearedinviter {
 		edges = append(edges, EdgeInviter)
+	}
+	if m.clearedplaces {
+		edges = append(edges, EdgePlaces)
 	}
 	if m.clearedpending_signups {
 		edges = append(edges, EdgePendingSignups)
@@ -731,10 +1026,12 @@ func (m *Mutation) ClearedEdges() []string {
 // was cleared in this mutation.
 func (m *Mutation) EdgeCleared(name string) bool {
 	switch name {
-	case EdgeWorkspace:
-		return m.clearedworkspace
+	case EdgeOrganization:
+		return m.clearedorganization
 	case EdgeInviter:
 		return m.clearedinviter
+	case EdgePlaces:
+		return m.clearedplaces
 	case EdgePendingSignups:
 		return m.clearedpending_signups
 	}
@@ -745,8 +1042,8 @@ func (m *Mutation) EdgeCleared(name string) bool {
 // if that edge is not defined in the schema.
 func (m *Mutation) ClearEdge(name string) error {
 	switch name {
-	case EdgeWorkspace:
-		m.ClearWorkspace()
+	case EdgeOrganization:
+		m.ClearOrganization()
 		return nil
 	case EdgeInviter:
 		m.ClearInviter()
@@ -759,11 +1056,14 @@ func (m *Mutation) ClearEdge(name string) error {
 // It returns an error if the edge is not defined in the schema.
 func (m *Mutation) ResetEdge(name string) error {
 	switch name {
-	case EdgeWorkspace:
-		m.ResetWorkspace()
+	case EdgeOrganization:
+		m.ResetOrganization()
 		return nil
 	case EdgeInviter:
 		m.ResetInviter()
+		return nil
+	case EdgePlaces:
+		m.ResetPlaces()
 		return nil
 	case EdgePendingSignups:
 		m.ResetPendingSignups()

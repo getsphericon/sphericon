@@ -19,7 +19,7 @@ var ExternalIdempotent = Table{
 	Spec:    externalSpec,
 	Out:     "internal/api/external/idempotent_gen.go",
 	Package: "external",
-	Imports: []string{`externalapi "github.com/getsphericon/sphericon/gen/external"`},
+	Imports: []string{externalImport},
 	Doc: []string{
 		"idempotent are the operations of the external API that take an Idempotency-Key (ADR 0222): every",
 		"POST that creates or acts, by its declared effect.",

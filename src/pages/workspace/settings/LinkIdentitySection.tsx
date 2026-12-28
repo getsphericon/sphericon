@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import type * as z from 'zod'
 
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
+import { Setting } from '../../../components/Setting.tsx'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
 import { FormActions } from '../../../forms/FormActions.tsx'
 import { refusedBy } from '../../../forms/refusals.ts'
@@ -19,7 +20,6 @@ import {
 import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
 import { maxItemsOf } from '../../../utils/bounds.ts'
 import { can } from '../../../utils/permissions.ts'
-import { Setting } from './Setting.tsx'
 
 const LINK_IDENTITY_HOSTS = maxItemsOf(zSiteSetLinkIdentityInput.shape.linkIdentityHosts)
 

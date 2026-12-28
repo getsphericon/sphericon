@@ -16,6 +16,32 @@ func (b *Bus) WithinScopedTx(ctx context.Context, s *ent.Scoped, fn func(ts *ent
 	return b.within(ctx, func(tx *ent.Client, pub *txPublisher) error { return fn(s.InTx(tx, pub)) })
 }
 
+// WithinScopesTx is one transaction over several Workspaces that takes none of their locks, for a
+// use case that only reads them together: fn gets the scopes bound to it, in the order given, and
+// the transaction itself for the ...In functions of the modules it composes. A change takes the
+// locks instead: WithinWorkspaceLocksScopedTx.
+func (b *Bus) WithinScopesTx(ctx context.Context, scopes []*ent.Scoped, fn func(in InTx, joined []*ent.Scoped) error) error {
+	return b.WithinTx(ctx, func(tx *ent.Client) error {
+		joined, err := b.joinAllIn(tx, scopes)
+		if err != nil {
+			return err
+		}
+		return fn(tx, joined)
+	})
+}
+
+func (b *Bus) joinAllIn(in InTx, scopes []*ent.Scoped) ([]*ent.Scoped, error) {
+	joined := make([]*ent.Scoped, len(scopes))
+	for i, s := range scopes {
+		ts, err := b.JoinIn(in, s)
+		if err != nil {
+			return nil, err
+		}
+		joined[i] = ts
+	}
+	return joined, nil
+}
+
 // WithinOneEntryTx is WithinScopedTx for one action on an audited row part of whose content lives in
 // rows that are not audited: the entries fn's writes through ts record are held until fn returns, and
 // the change fn returns of that content joins the diff of the entry of the same target, so the action

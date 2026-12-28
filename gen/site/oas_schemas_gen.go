@@ -1559,6 +1559,7 @@ const (
 	AuditActionMembershipUpdate                           AuditAction = "membership.update"
 	AuditActionMembershipDeactivate                       AuditAction = "membership.deactivate"
 	AuditActionMembershipReactivate                       AuditAction = "membership.reactivate"
+	AuditActionMembershipTakeOwnership                    AuditAction = "membership.take_ownership"
 	AuditActionMembershipDelete                           AuditAction = "membership.delete"
 	AuditActionMembershipDomainJoin                       AuditAction = "membership.domain_join"
 	AuditActionMembershipLinkJoin                         AuditAction = "membership.link_join"
@@ -1715,6 +1716,7 @@ func (AuditAction) AllValues() []AuditAction {
 		AuditActionMembershipUpdate,
 		AuditActionMembershipDeactivate,
 		AuditActionMembershipReactivate,
+		AuditActionMembershipTakeOwnership,
 		AuditActionMembershipDelete,
 		AuditActionMembershipDomainJoin,
 		AuditActionMembershipLinkJoin,
@@ -1888,6 +1890,8 @@ func (s AuditAction) MarshalText() ([]byte, error) {
 	case AuditActionMembershipDeactivate:
 		return []byte(s), nil
 	case AuditActionMembershipReactivate:
+		return []byte(s), nil
+	case AuditActionMembershipTakeOwnership:
 		return []byte(s), nil
 	case AuditActionMembershipDelete:
 		return []byte(s), nil
@@ -2215,6 +2219,9 @@ func (s *AuditAction) UnmarshalText(data []byte) error {
 		return nil
 	case AuditActionMembershipReactivate:
 		*s = AuditActionMembershipReactivate
+		return nil
+	case AuditActionMembershipTakeOwnership:
+		*s = AuditActionMembershipTakeOwnership
 		return nil
 	case AuditActionMembershipDelete:
 		*s = AuditActionMembershipDelete
@@ -2670,10 +2677,11 @@ func (s *AuditActor) SetName(val NilString) {
 type AuditActorKind string
 
 const (
-	AuditActorKindUser     AuditActorKind = "user"
-	AuditActorKindAPIToken AuditActorKind = "api_token"
-	AuditActorKindStaff    AuditActorKind = "staff"
-	AuditActorKindSystem   AuditActorKind = "system"
+	AuditActorKindUser              AuditActorKind = "user"
+	AuditActorKindAPIToken          AuditActorKind = "api_token"
+	AuditActorKindOrganizationToken AuditActorKind = "organization_token"
+	AuditActorKindStaff             AuditActorKind = "staff"
+	AuditActorKindSystem            AuditActorKind = "system"
 )
 
 // AllValues returns all AuditActorKind values.
@@ -2681,6 +2689,7 @@ func (AuditActorKind) AllValues() []AuditActorKind {
 	return []AuditActorKind{
 		AuditActorKindUser,
 		AuditActorKindAPIToken,
+		AuditActorKindOrganizationToken,
 		AuditActorKindStaff,
 		AuditActorKindSystem,
 	}
@@ -2692,6 +2701,8 @@ func (s AuditActorKind) MarshalText() ([]byte, error) {
 	case AuditActorKindUser:
 		return []byte(s), nil
 	case AuditActorKindAPIToken:
+		return []byte(s), nil
+	case AuditActorKindOrganizationToken:
 		return []byte(s), nil
 	case AuditActorKindStaff:
 		return []byte(s), nil
@@ -2710,6 +2721,9 @@ func (s *AuditActorKind) UnmarshalText(data []byte) error {
 		return nil
 	case AuditActorKindAPIToken:
 		*s = AuditActorKindAPIToken
+		return nil
+	case AuditActorKindOrganizationToken:
+		*s = AuditActorKindOrganizationToken
 		return nil
 	case AuditActorKindStaff:
 		*s = AuditActorKindStaff
@@ -2794,10 +2808,11 @@ func (s *AuditCredential) SetClientHost(val NilString) {
 type AuditCredentialKind string
 
 const (
-	AuditCredentialKindSession         AuditCredentialKind = "session"
-	AuditCredentialKindPersonalToken   AuditCredentialKind = "personal_token"
-	AuditCredentialKindAgentConnection AuditCredentialKind = "agent_connection"
-	AuditCredentialKindAPIToken        AuditCredentialKind = "api_token"
+	AuditCredentialKindSession           AuditCredentialKind = "session"
+	AuditCredentialKindPersonalToken     AuditCredentialKind = "personal_token"
+	AuditCredentialKindAgentConnection   AuditCredentialKind = "agent_connection"
+	AuditCredentialKindAPIToken          AuditCredentialKind = "api_token"
+	AuditCredentialKindOrganizationToken AuditCredentialKind = "organization_token"
 )
 
 // AllValues returns all AuditCredentialKind values.
@@ -2807,6 +2822,7 @@ func (AuditCredentialKind) AllValues() []AuditCredentialKind {
 		AuditCredentialKindPersonalToken,
 		AuditCredentialKindAgentConnection,
 		AuditCredentialKindAPIToken,
+		AuditCredentialKindOrganizationToken,
 	}
 }
 
@@ -2820,6 +2836,8 @@ func (s AuditCredentialKind) MarshalText() ([]byte, error) {
 	case AuditCredentialKindAgentConnection:
 		return []byte(s), nil
 	case AuditCredentialKindAPIToken:
+		return []byte(s), nil
+	case AuditCredentialKindOrganizationToken:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -2840,6 +2858,9 @@ func (s *AuditCredentialKind) UnmarshalText(data []byte) error {
 		return nil
 	case AuditCredentialKindAPIToken:
 		*s = AuditCredentialKindAPIToken
+		return nil
+	case AuditCredentialKindOrganizationToken:
+		*s = AuditCredentialKindOrganizationToken
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -43609,6 +43630,72 @@ func (o NilOptOutVia) Ptr() *OptOutVia {
 	return &v
 }
 
+// NewNilOrganizationRole returns new NilOrganizationRole with value set to v.
+func NewNilOrganizationRole(v OrganizationRole) NilOrganizationRole {
+	return NilOrganizationRole{
+		Value: v,
+	}
+}
+
+// NilOrganizationRole is nullable OrganizationRole.
+type NilOrganizationRole struct {
+	Value OrganizationRole
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilOrganizationRole) SetTo(v OrganizationRole) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilOrganizationRole) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilOrganizationRole) SetToNull() {
+	o.Null = true
+	var v OrganizationRole
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilOrganizationRole) Get() (v OrganizationRole, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilOrganizationRole) Or(d OrganizationRole) OrganizationRole {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilOrganizationRoleFromPtr returns new NilOrganizationRole with value set to *v.
+//
+// A nil v is null.
+func NewNilOrganizationRoleFromPtr(v *OrganizationRole) NilOrganizationRole {
+	if v == nil {
+		return NilOrganizationRole{
+			Null: true,
+		}
+	}
+	return NewNilOrganizationRole(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilOrganizationRole) Ptr() *OrganizationRole {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewNilProviderEnforcement returns new NilProviderEnforcement with value set to v.
 func NewNilProviderEnforcement(v ProviderEnforcement) NilProviderEnforcement {
 	return NilProviderEnforcement{
@@ -45061,6 +45148,72 @@ func (o NilSiteHoldActionURL) Ptr() *SiteHoldActionURL {
 	return &v
 }
 
+// NewNilSiteIssuedOrganizationInvitation returns new NilSiteIssuedOrganizationInvitation with value set to v.
+func NewNilSiteIssuedOrganizationInvitation(v SiteIssuedOrganizationInvitation) NilSiteIssuedOrganizationInvitation {
+	return NilSiteIssuedOrganizationInvitation{
+		Value: v,
+	}
+}
+
+// NilSiteIssuedOrganizationInvitation is nullable SiteIssuedOrganizationInvitation.
+type NilSiteIssuedOrganizationInvitation struct {
+	Value SiteIssuedOrganizationInvitation
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilSiteIssuedOrganizationInvitation) SetTo(v SiteIssuedOrganizationInvitation) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilSiteIssuedOrganizationInvitation) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilSiteIssuedOrganizationInvitation) SetToNull() {
+	o.Null = true
+	var v SiteIssuedOrganizationInvitation
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilSiteIssuedOrganizationInvitation) Get() (v SiteIssuedOrganizationInvitation, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilSiteIssuedOrganizationInvitation) Or(d SiteIssuedOrganizationInvitation) SiteIssuedOrganizationInvitation {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilSiteIssuedOrganizationInvitationFromPtr returns new NilSiteIssuedOrganizationInvitation with value set to *v.
+//
+// A nil v is null.
+func NewNilSiteIssuedOrganizationInvitationFromPtr(v *SiteIssuedOrganizationInvitation) NilSiteIssuedOrganizationInvitation {
+	if v == nil {
+		return NilSiteIssuedOrganizationInvitation{
+			Null: true,
+		}
+	}
+	return NewNilSiteIssuedOrganizationInvitation(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilSiteIssuedOrganizationInvitation) Ptr() *SiteIssuedOrganizationInvitation {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewNilSiteOnsiteFormLiveSegment returns new NilSiteOnsiteFormLiveSegment with value set to v.
 func NewNilSiteOnsiteFormLiveSegment(v SiteOnsiteFormLiveSegment) NilSiteOnsiteFormLiveSegment {
 	return NilSiteOnsiteFormLiveSegment{
@@ -45252,6 +45405,72 @@ func NewNilSiteRuleVersionFromPtr(v *SiteRuleVersion) NilSiteRuleVersion {
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is null.
 func (o NilSiteRuleVersion) Ptr() *SiteRuleVersion {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewNilSiteWorkspaceOrganization returns new NilSiteWorkspaceOrganization with value set to v.
+func NewNilSiteWorkspaceOrganization(v SiteWorkspaceOrganization) NilSiteWorkspaceOrganization {
+	return NilSiteWorkspaceOrganization{
+		Value: v,
+	}
+}
+
+// NilSiteWorkspaceOrganization is nullable SiteWorkspaceOrganization.
+type NilSiteWorkspaceOrganization struct {
+	Value SiteWorkspaceOrganization
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilSiteWorkspaceOrganization) SetTo(v SiteWorkspaceOrganization) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilSiteWorkspaceOrganization) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilSiteWorkspaceOrganization) SetToNull() {
+	o.Null = true
+	var v SiteWorkspaceOrganization
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilSiteWorkspaceOrganization) Get() (v SiteWorkspaceOrganization, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilSiteWorkspaceOrganization) Or(d SiteWorkspaceOrganization) SiteWorkspaceOrganization {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilSiteWorkspaceOrganizationFromPtr returns new NilSiteWorkspaceOrganization with value set to *v.
+//
+// A nil v is null.
+func NewNilSiteWorkspaceOrganizationFromPtr(v *SiteWorkspaceOrganization) NilSiteWorkspaceOrganization {
+	if v == nil {
+		return NilSiteWorkspaceOrganization{
+			Null: true,
+		}
+	}
+	return NewNilSiteWorkspaceOrganization(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilSiteWorkspaceOrganization) Ptr() *SiteWorkspaceOrganization {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -60866,6 +61085,94 @@ func NewOrderLastTestOrderTestSum(v OrderLastTest) OrderTestSum {
 	return s
 }
 
+// A role a User may have in an Organization (ADR 0411); most have neither. An Organization Owner may
+// do what a Billing member may.
+// Ref: #/components/schemas/OrganizationRole
+type OrganizationRole string
+
+const (
+	OrganizationRoleOwner         OrganizationRole = "owner"
+	OrganizationRoleBillingMember OrganizationRole = "billing_member"
+)
+
+// AllValues returns all OrganizationRole values.
+func (OrganizationRole) AllValues() []OrganizationRole {
+	return []OrganizationRole{
+		OrganizationRoleOwner,
+		OrganizationRoleBillingMember,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s OrganizationRole) MarshalText() ([]byte, error) {
+	switch s {
+	case OrganizationRoleOwner:
+		return []byte(s), nil
+	case OrganizationRoleBillingMember:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *OrganizationRole) UnmarshalText(data []byte) error {
+	switch OrganizationRole(data) {
+	case OrganizationRoleOwner:
+		*s = OrganizationRoleOwner
+		return nil
+	case OrganizationRoleBillingMember:
+		*s = OrganizationRoleBillingMember
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// The scopes of an Organization token (ADR 0412), a vocabulary of its own that overlaps no Workspace
+// scope: an Organization token reads and writes no Workspace's data.
+// Ref: #/components/schemas/OrganizationTokenScope
+type OrganizationTokenScope string
+
+const (
+	OrganizationTokenScopeWorkspacesRead  OrganizationTokenScope = "workspaces:read"
+	OrganizationTokenScopeWorkspacesWrite OrganizationTokenScope = "workspaces:write"
+)
+
+// AllValues returns all OrganizationTokenScope values.
+func (OrganizationTokenScope) AllValues() []OrganizationTokenScope {
+	return []OrganizationTokenScope{
+		OrganizationTokenScopeWorkspacesRead,
+		OrganizationTokenScopeWorkspacesWrite,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s OrganizationTokenScope) MarshalText() ([]byte, error) {
+	switch s {
+	case OrganizationTokenScopeWorkspacesRead:
+		return []byte(s), nil
+	case OrganizationTokenScopeWorkspacesWrite:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *OrganizationTokenScope) UnmarshalText(data []byte) error {
+	switch OrganizationTokenScope(data) {
+	case OrganizationTokenScopeWorkspacesRead:
+		*s = OrganizationTokenScopeWorkspacesRead
+		return nil
+	case OrganizationTokenScopeWorkspacesWrite:
+		*s = OrganizationTokenScopeWorkspacesWrite
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // A path of a Split against the first on one figure.
 // Ref: #/components/schemas/PathComparison
 type PathComparison struct {
@@ -62538,7 +62845,6 @@ const (
 	PermissionAdAudiencesManage     Permission = "ad_audiences:manage"
 	PermissionResultsManage         Permission = "results:manage"
 	PermissionHoldsResolve          Permission = "holds:resolve"
-	PermissionAccountLinkOpen       Permission = "account_link:open"
 	PermissionWorkspaceDelete       Permission = "workspace:delete"
 	PermissionOwnersManage          Permission = "owners:manage"
 	PermissionReleaseRead           Permission = "release:read"
@@ -62571,7 +62877,6 @@ func (Permission) AllValues() []Permission {
 		PermissionAdAudiencesManage,
 		PermissionResultsManage,
 		PermissionHoldsResolve,
-		PermissionAccountLinkOpen,
 		PermissionWorkspaceDelete,
 		PermissionOwnersManage,
 		PermissionReleaseRead,
@@ -62628,8 +62933,6 @@ func (s Permission) MarshalText() ([]byte, error) {
 	case PermissionResultsManage:
 		return []byte(s), nil
 	case PermissionHoldsResolve:
-		return []byte(s), nil
-	case PermissionAccountLinkOpen:
 		return []byte(s), nil
 	case PermissionWorkspaceDelete:
 		return []byte(s), nil
@@ -62716,9 +63019,6 @@ func (s *Permission) UnmarshalText(data []byte) error {
 		return nil
 	case PermissionHoldsResolve:
 		*s = PermissionHoldsResolve
-		return nil
-	case PermissionAccountLinkOpen:
-		*s = PermissionAccountLinkOpen
 		return nil
 	case PermissionWorkspaceDelete:
 		*s = PermissionWorkspaceDelete
@@ -72610,14 +72910,15 @@ func (s *SiteAccountCallback) SetVerifyToken(val OptString) {
 	s.VerifyToken = val
 }
 
-// A short-lived signed token that proves who the Owner is to the external account page, with the
-// address of that page.
+// A short-lived signed token that proves to the external account page who the person is in an
+// Organization, with the address of that page.
 // Ref: #/components/schemas/SiteAccountLinkResource
 type SiteAccountLinkResource struct {
 	// Address of the external account page.
 	URL string `json:"url"`
-	// Signed token (a JWT, EdDSA) naming the user, the Workspace and the role; it expires within minutes.
-	// Verify it with the key set published at /.well-known/jwks.json.
+	// Signed token (a JWT, EdDSA) naming the user (`sub`), the Organization (`organization_id`) and the
+	// role in it (`role`, `owner` or `billing_member`); it expires within minutes. Verify it with the key
+	// set published at /.well-known/jwks.json.
 	Token string `json:"token"`
 	// When the token expires.
 	ExpiresAt Timestamp `json:"expiresAt"`
@@ -82305,6 +82606,163 @@ func (s *SiteCreateJoinLinkInput) SetNotifyMe(val bool) {
 	s.NotifyMe = val
 }
 
+// An address to make a Billing member of the Organization.
+// Ref: #/components/schemas/SiteCreateOrganizationBillingMemberInput
+type SiteCreateOrganizationBillingMemberInput struct {
+	// The address, as typed, judged as an invite into a Workspace judges one.
+	Email SiteInvitationAddress `json:"email"`
+}
+
+// GetEmail returns the value of Email.
+func (s *SiteCreateOrganizationBillingMemberInput) GetEmail() SiteInvitationAddress {
+	return s.Email
+}
+
+// SetEmail sets the value of Email.
+func (s *SiteCreateOrganizationBillingMemberInput) SetEmail(val SiteInvitationAddress) {
+	s.Email = val
+}
+
+// What inviting a Billing member came to.
+// Ref: #/components/schemas/SiteCreateOrganizationBillingMemberResponse
+type SiteCreateOrganizationBillingMemberResponse struct {
+	// The Invitation that was mailed, with its link; null when the person was among the Organization's
+	// people already and has the role now.
+	Invitation NilSiteIssuedOrganizationInvitation `json:"invitation"`
+}
+
+// GetInvitation returns the value of Invitation.
+func (s *SiteCreateOrganizationBillingMemberResponse) GetInvitation() NilSiteIssuedOrganizationInvitation {
+	return s.Invitation
+}
+
+// SetInvitation sets the value of Invitation.
+func (s *SiteCreateOrganizationBillingMemberResponse) SetInvitation(val NilSiteIssuedOrganizationInvitation) {
+	s.Invitation = val
+}
+
+// Invite email addresses into several Workspaces of the Organization at once.
+// Ref: #/components/schemas/SiteCreateOrganizationInvitationInput
+type SiteCreateOrganizationInvitationInput struct {
+	// The addresses to invite, as typed, judged as an invite into one Workspace judges them.
+	Emails []SiteInvitationAddress `json:"emails"`
+	// The Workspaces, with a Role in each. A Workspace named twice counts once.
+	Workspaces []SiteOrganizationInvitationWorkspace `json:"workspaces"`
+}
+
+// GetEmails returns the value of Emails.
+func (s *SiteCreateOrganizationInvitationInput) GetEmails() []SiteInvitationAddress {
+	return s.Emails
+}
+
+// GetWorkspaces returns the value of Workspaces.
+func (s *SiteCreateOrganizationInvitationInput) GetWorkspaces() []SiteOrganizationInvitationWorkspace {
+	return s.Workspaces
+}
+
+// SetEmails sets the value of Emails.
+func (s *SiteCreateOrganizationInvitationInput) SetEmails(val []SiteInvitationAddress) {
+	s.Emails = val
+}
+
+// SetWorkspaces sets the value of Workspaces.
+func (s *SiteCreateOrganizationInvitationInput) SetWorkspaces(val []SiteOrganizationInvitationWorkspace) {
+	s.Workspaces = val
+}
+
+// What an invite from the Organization came to: one Invitation for each address invited somewhere, and
+// each Workspace an address was skipped for.
+// Ref: #/components/schemas/SiteCreateOrganizationInvitationsResponse
+type SiteCreateOrganizationInvitationsResponse struct {
+	Invitations []SiteIssuedOrganizationInvitation  `json:"invitations"`
+	Skipped     []SiteSkippedOrganizationInvitation `json:"skipped"`
+}
+
+// GetInvitations returns the value of Invitations.
+func (s *SiteCreateOrganizationInvitationsResponse) GetInvitations() []SiteIssuedOrganizationInvitation {
+	return s.Invitations
+}
+
+// GetSkipped returns the value of Skipped.
+func (s *SiteCreateOrganizationInvitationsResponse) GetSkipped() []SiteSkippedOrganizationInvitation {
+	return s.Skipped
+}
+
+// SetInvitations sets the value of Invitations.
+func (s *SiteCreateOrganizationInvitationsResponse) SetInvitations(val []SiteIssuedOrganizationInvitation) {
+	s.Invitations = val
+}
+
+// SetSkipped sets the value of Skipped.
+func (s *SiteCreateOrganizationInvitationsResponse) SetSkipped(val []SiteSkippedOrganizationInvitation) {
+	s.Skipped = val
+}
+
+// Make an Organization token.
+// Ref: #/components/schemas/SiteCreateOrganizationTokenInput
+type SiteCreateOrganizationTokenInput struct {
+	Name      Name                     `json:"name"`
+	Scopes    []OrganizationTokenScope `json:"scopes"`
+	ExpiresAt OptNilTimestamp          `json:"expiresAt"`
+}
+
+// GetName returns the value of Name.
+func (s *SiteCreateOrganizationTokenInput) GetName() Name {
+	return s.Name
+}
+
+// GetScopes returns the value of Scopes.
+func (s *SiteCreateOrganizationTokenInput) GetScopes() []OrganizationTokenScope {
+	return s.Scopes
+}
+
+// GetExpiresAt returns the value of ExpiresAt.
+func (s *SiteCreateOrganizationTokenInput) GetExpiresAt() OptNilTimestamp {
+	return s.ExpiresAt
+}
+
+// SetName sets the value of Name.
+func (s *SiteCreateOrganizationTokenInput) SetName(val Name) {
+	s.Name = val
+}
+
+// SetScopes sets the value of Scopes.
+func (s *SiteCreateOrganizationTokenInput) SetScopes(val []OrganizationTokenScope) {
+	s.Scopes = val
+}
+
+// SetExpiresAt sets the value of ExpiresAt.
+func (s *SiteCreateOrganizationTokenInput) SetExpiresAt(val OptNilTimestamp) {
+	s.ExpiresAt = val
+}
+
+// Creation result — `token` is the full secret, shown only once.
+// Ref: #/components/schemas/SiteCreateOrganizationTokenResponse
+type SiteCreateOrganizationTokenResponse struct {
+	Token    string                        `json:"token"`
+	Resource SiteOrganizationTokenResource `json:"resource"`
+}
+
+// GetToken returns the value of Token.
+func (s *SiteCreateOrganizationTokenResponse) GetToken() string {
+	return s.Token
+}
+
+// GetResource returns the value of Resource.
+func (s *SiteCreateOrganizationTokenResponse) GetResource() SiteOrganizationTokenResource {
+	return s.Resource
+}
+
+// SetToken sets the value of Token.
+func (s *SiteCreateOrganizationTokenResponse) SetToken(val string) {
+	s.Token = val
+}
+
+// SetResource sets the value of Resource.
+func (s *SiteCreateOrganizationTokenResponse) SetResource(val SiteOrganizationTokenResource) {
+	s.Resource = val
+}
+
 // Mint a Personal token of the caller's own.
 // Ref: #/components/schemas/SiteCreatePersonalTokenInput
 type SiteCreatePersonalTokenInput struct {
@@ -82853,6 +83311,12 @@ func (s *SiteCreateWhatsAppBroadcastInput) SetVariants(val []WhatsAppBroadcastVa
 type SiteCreateWorkspaceInput struct {
 	// Display name: free text, not unique.
 	Name Name `json:"name"`
+	// The Organization it is made in (ADR 0411). On `saas`, one the caller is an Organization Owner of;
+	// needed only when they own several. A `selfhosted` Instance has one.
+	OrganizationID OptEntityID `json:"organizationId"`
+	// The name of the caller's new Organization, on `saas` for a caller who owns none; ignored for one who
+	// owns one.
+	OrganizationName OptName `json:"organizationName"`
 }
 
 // GetName returns the value of Name.
@@ -82860,9 +83324,29 @@ func (s *SiteCreateWorkspaceInput) GetName() Name {
 	return s.Name
 }
 
+// GetOrganizationID returns the value of OrganizationID.
+func (s *SiteCreateWorkspaceInput) GetOrganizationID() OptEntityID {
+	return s.OrganizationID
+}
+
+// GetOrganizationName returns the value of OrganizationName.
+func (s *SiteCreateWorkspaceInput) GetOrganizationName() OptName {
+	return s.OrganizationName
+}
+
 // SetName sets the value of Name.
 func (s *SiteCreateWorkspaceInput) SetName(val Name) {
 	s.Name = val
+}
+
+// SetOrganizationID sets the value of OrganizationID.
+func (s *SiteCreateWorkspaceInput) SetOrganizationID(val OptEntityID) {
+	s.OrganizationID = val
+}
+
+// SetOrganizationName sets the value of OrganizationName.
+func (s *SiteCreateWorkspaceInput) SetOrganizationName(val OptName) {
+	s.OrganizationName = val
 }
 
 // A created contact, with what of its email address is worth a look.
@@ -84839,6 +85323,9 @@ type SiteError struct {
 	UsedBy []SiteErrorUsedBy `json:"usedBy"`
 	// Workspaces the user needs to hand over before deleting their account.
 	Workspaces []SiteErrorWorkspace `json:"workspaces"`
+	// Organizations the user is the only Organization Owner of, to hand over or delete before deleting
+	// their account.
+	Organizations []SiteErrorOrganization `json:"organizations"`
 }
 
 // GetFields returns the value of Fields.
@@ -84876,6 +85363,11 @@ func (s *SiteError) GetWorkspaces() []SiteErrorWorkspace {
 	return s.Workspaces
 }
 
+// GetOrganizations returns the value of Organizations.
+func (s *SiteError) GetOrganizations() []SiteErrorOrganization {
+	return s.Organizations
+}
+
 // SetFields sets the value of Fields.
 func (s *SiteError) SetFields(val SiteErrorFields) {
 	s.Fields = val
@@ -84911,19 +85403,27 @@ func (s *SiteError) SetWorkspaces(val []SiteErrorWorkspace) {
 	s.Workspaces = val
 }
 
+// SetOrganizations sets the value of Organizations.
+func (s *SiteError) SetOrganizations(val []SiteErrorOrganization) {
+	s.Organizations = val
+}
+
 // A distinction a console workflow needs in addition to the HTTP status and message.
 // Ref: #/components/schemas/SiteErrorCode
 type SiteErrorCode string
 
 const (
-	SiteErrorCodeInvalidReference          SiteErrorCode = "invalid_reference"
-	SiteErrorCodeSecondFactorRequired      SiteErrorCode = "second_factor_required"
-	SiteErrorCodeEmailVerificationRequired SiteErrorCode = "email_verification_required"
-	SiteErrorCodeMigrationsPending         SiteErrorCode = "migrations_pending"
-	SiteErrorCodePostalAddressRequired     SiteErrorCode = "postal_address_required"
-	SiteErrorCodeConsentStatementRequired  SiteErrorCode = "consent_statement_required"
-	SiteErrorCodeLocalTimePassed           SiteErrorCode = "local_time_passed"
-	SiteErrorCodeUnverifiedFrom            SiteErrorCode = "unverified_from"
+	SiteErrorCodeInvalidReference                 SiteErrorCode = "invalid_reference"
+	SiteErrorCodeSecondFactorRequired             SiteErrorCode = "second_factor_required"
+	SiteErrorCodeEmailVerificationRequired        SiteErrorCode = "email_verification_required"
+	SiteErrorCodeMigrationsPending                SiteErrorCode = "migrations_pending"
+	SiteErrorCodePostalAddressRequired            SiteErrorCode = "postal_address_required"
+	SiteErrorCodeConsentStatementRequired         SiteErrorCode = "consent_statement_required"
+	SiteErrorCodeLocalTimePassed                  SiteErrorCode = "local_time_passed"
+	SiteErrorCodeUnverifiedFrom                   SiteErrorCode = "unverified_from"
+	SiteErrorCodeWorkspaceSuspendedInOrganization SiteErrorCode = "workspace_suspended_in_organization"
+	SiteErrorCodeOrganizationTokenRequired        SiteErrorCode = "organization_token_required"
+	SiteErrorCodeAPITokenRequired                 SiteErrorCode = "api_token_required"
 )
 
 // AllValues returns all SiteErrorCode values.
@@ -84937,6 +85437,9 @@ func (SiteErrorCode) AllValues() []SiteErrorCode {
 		SiteErrorCodeConsentStatementRequired,
 		SiteErrorCodeLocalTimePassed,
 		SiteErrorCodeUnverifiedFrom,
+		SiteErrorCodeWorkspaceSuspendedInOrganization,
+		SiteErrorCodeOrganizationTokenRequired,
+		SiteErrorCodeAPITokenRequired,
 	}
 }
 
@@ -84958,6 +85461,12 @@ func (s SiteErrorCode) MarshalText() ([]byte, error) {
 	case SiteErrorCodeLocalTimePassed:
 		return []byte(s), nil
 	case SiteErrorCodeUnverifiedFrom:
+		return []byte(s), nil
+	case SiteErrorCodeWorkspaceSuspendedInOrganization:
+		return []byte(s), nil
+	case SiteErrorCodeOrganizationTokenRequired:
+		return []byte(s), nil
+	case SiteErrorCodeAPITokenRequired:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -84991,6 +85500,15 @@ func (s *SiteErrorCode) UnmarshalText(data []byte) error {
 	case SiteErrorCodeUnverifiedFrom:
 		*s = SiteErrorCodeUnverifiedFrom
 		return nil
+	case SiteErrorCodeWorkspaceSuspendedInOrganization:
+		*s = SiteErrorCodeWorkspaceSuspendedInOrganization
+		return nil
+	case SiteErrorCodeOrganizationTokenRequired:
+		*s = SiteErrorCodeOrganizationTokenRequired
+		return nil
+	case SiteErrorCodeAPITokenRequired:
+		*s = SiteErrorCodeAPITokenRequired
+		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
@@ -85006,6 +85524,32 @@ func (s *SiteErrorFields) init() SiteErrorFields {
 		*s = m
 	}
 	return m
+}
+
+// Ref: #/components/schemas/SiteErrorOrganization
+type SiteErrorOrganization struct {
+	ID   EntityID `json:"id"`
+	Name string   `json:"name"`
+}
+
+// GetID returns the value of ID.
+func (s *SiteErrorOrganization) GetID() EntityID {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *SiteErrorOrganization) GetName() string {
+	return s.Name
+}
+
+// SetID sets the value of ID.
+func (s *SiteErrorOrganization) SetID(val EntityID) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *SiteErrorOrganization) SetName(val string) {
+	s.Name = val
 }
 
 // SiteErrorStatusCodeWithHeaders wraps SiteError with status code and response headers.
@@ -86130,6 +86674,55 @@ func (s *SiteEventsListOK) SetTotalPages(val int32) {
 }
 
 type SiteExcludedTopicID string
+
+// What a signed-in User without an Organization is asked (ADR 0411).
+// Ref: #/components/schemas/SiteFirstOrganizationResource
+type SiteFirstOrganizationResource struct {
+	// Whether the User is to name an Organization now: they have no role in one and no Workspace, and on a
+	// selfhosted Instance there is no Organization yet. Computed on each read; nothing records that they
+	// were asked.
+	Due bool `json:"due"`
+	// The name the field is filled in with: the company of the User's address, empty for a free mailbox
+	// domain and when nothing is due.
+	Name string `json:"name"`
+}
+
+// GetDue returns the value of Due.
+func (s *SiteFirstOrganizationResource) GetDue() bool {
+	return s.Due
+}
+
+// GetName returns the value of Name.
+func (s *SiteFirstOrganizationResource) GetName() string {
+	return s.Name
+}
+
+// SetDue sets the value of Due.
+func (s *SiteFirstOrganizationResource) SetDue(val bool) {
+	s.Due = val
+}
+
+// SetName sets the value of Name.
+func (s *SiteFirstOrganizationResource) SetName(val string) {
+	s.Name = val
+}
+
+// Where a User who named their Organization goes next.
+// Ref: #/components/schemas/SiteFirstWorkspaceResult
+type SiteFirstWorkspaceResult struct {
+	// The first Workspace of the Organization.
+	WorkspaceID EntityID `json:"workspaceId"`
+}
+
+// GetWorkspaceID returns the value of WorkspaceID.
+func (s *SiteFirstWorkspaceResult) GetWorkspaceID() EntityID {
+	return s.WorkspaceID
+}
+
+// SetWorkspaceID sets the value of WorkspaceID.
+func (s *SiteFirstWorkspaceResult) SetWorkspaceID(val EntityID) {
+	s.WorkspaceID = val
+}
 
 // Request a password-reset link (every well-formed address is accepted; no account enumeration).
 // Ref: #/components/schemas/SiteForgotPasswordInput
@@ -87619,15 +88212,23 @@ type SiteInvitationAddress string
 // What an invite link reveals before acceptance, for rendering the accept page.
 // Ref: #/components/schemas/SiteInvitationLookupResult
 type SiteInvitationLookupResult struct {
-	// The workspace the invitee is joining.
-	WorkspaceName string `json:"workspaceName"`
+	// The Workspaces the invitee is joining: those that take a member now; empty for an invitation to be a
+	// Billing member.
+	Workspaces []SiteInvitationLookupWorkspace `json:"workspaces"`
+	// The Organization the invitee becomes a Billing member of; null for an invitation to Workspaces.
+	BillingOrganizationName NilString `json:"billingOrganizationName"`
 	// The address the invite was sent to.
 	Email EmailAddress `json:"email"`
 }
 
-// GetWorkspaceName returns the value of WorkspaceName.
-func (s *SiteInvitationLookupResult) GetWorkspaceName() string {
-	return s.WorkspaceName
+// GetWorkspaces returns the value of Workspaces.
+func (s *SiteInvitationLookupResult) GetWorkspaces() []SiteInvitationLookupWorkspace {
+	return s.Workspaces
+}
+
+// GetBillingOrganizationName returns the value of BillingOrganizationName.
+func (s *SiteInvitationLookupResult) GetBillingOrganizationName() NilString {
+	return s.BillingOrganizationName
 }
 
 // GetEmail returns the value of Email.
@@ -87635,14 +88236,48 @@ func (s *SiteInvitationLookupResult) GetEmail() EmailAddress {
 	return s.Email
 }
 
-// SetWorkspaceName sets the value of WorkspaceName.
-func (s *SiteInvitationLookupResult) SetWorkspaceName(val string) {
-	s.WorkspaceName = val
+// SetWorkspaces sets the value of Workspaces.
+func (s *SiteInvitationLookupResult) SetWorkspaces(val []SiteInvitationLookupWorkspace) {
+	s.Workspaces = val
+}
+
+// SetBillingOrganizationName sets the value of BillingOrganizationName.
+func (s *SiteInvitationLookupResult) SetBillingOrganizationName(val NilString) {
+	s.BillingOrganizationName = val
 }
 
 // SetEmail sets the value of Email.
 func (s *SiteInvitationLookupResult) SetEmail(val EmailAddress) {
 	s.Email = val
+}
+
+// A Workspace an Invitation admits to, as the accept page names it.
+// Ref: #/components/schemas/SiteInvitationLookupWorkspace
+type SiteInvitationLookupWorkspace struct {
+	// The Workspace's name.
+	Name string `json:"name"`
+	// The Role the Invitation gives there.
+	Role SiteInvitableRole `json:"role"`
+}
+
+// GetName returns the value of Name.
+func (s *SiteInvitationLookupWorkspace) GetName() string {
+	return s.Name
+}
+
+// GetRole returns the value of Role.
+func (s *SiteInvitationLookupWorkspace) GetRole() SiteInvitableRole {
+	return s.Role
+}
+
+// SetName sets the value of Name.
+func (s *SiteInvitationLookupWorkspace) SetName(val string) {
+	s.Name = val
+}
+
+// SetRole sets the value of Role.
+func (s *SiteInvitationLookupWorkspace) SetRole(val SiteInvitableRole) {
+	s.Role = val
 }
 
 // A pending invitation of an email address to join the workspace.
@@ -87658,6 +88293,9 @@ type SiteInvitationResource struct {
 	ExpiresAt Timestamp `json:"expiresAt"`
 	// Email of the User who sent the invite, if still known.
 	InvitedByEmail NilString `json:"invitedByEmail"`
+	// Whether the Organization sent it, perhaps to other Workspaces too: it is not resent from here, and
+	// revoking it withdraws this Workspace alone.
+	ByOrganization bool `json:"byOrganization"`
 	// Creation timestamp.
 	CreatedAt Timestamp `json:"createdAt"`
 }
@@ -87685,6 +88323,11 @@ func (s *SiteInvitationResource) GetExpiresAt() Timestamp {
 // GetInvitedByEmail returns the value of InvitedByEmail.
 func (s *SiteInvitationResource) GetInvitedByEmail() NilString {
 	return s.InvitedByEmail
+}
+
+// GetByOrganization returns the value of ByOrganization.
+func (s *SiteInvitationResource) GetByOrganization() bool {
+	return s.ByOrganization
 }
 
 // GetCreatedAt returns the value of CreatedAt.
@@ -87715,6 +88358,11 @@ func (s *SiteInvitationResource) SetExpiresAt(val Timestamp) {
 // SetInvitedByEmail sets the value of InvitedByEmail.
 func (s *SiteInvitationResource) SetInvitedByEmail(val NilString) {
 	s.InvitedByEmail = val
+}
+
+// SetByOrganization sets the value of ByOrganization.
+func (s *SiteInvitationResource) SetByOrganization(val bool) {
+	s.ByOrganization = val
 }
 
 // SetCreatedAt sets the value of CreatedAt.
@@ -87794,6 +88442,47 @@ func (s *SiteIssuedInvitation) SetInviteURL(val string) {
 // SetResource sets the value of Resource.
 func (s *SiteIssuedInvitation) SetResource(val SiteInvitationResource) {
 	s.Resource = val
+}
+
+// An Invitation created or renewed from the Organization, with its one-time accept link.
+// Ref: #/components/schemas/SiteIssuedOrganizationInvitation
+type SiteIssuedOrganizationInvitation struct {
+	// The Invitation id.
+	ID EntityID `json:"id"`
+	// The invited address.
+	Email EmailAddress `json:"email"`
+	// The one-time accept link, shown only now: an email is also sent best-effort.
+	InviteURL string `json:"inviteUrl"`
+}
+
+// GetID returns the value of ID.
+func (s *SiteIssuedOrganizationInvitation) GetID() EntityID {
+	return s.ID
+}
+
+// GetEmail returns the value of Email.
+func (s *SiteIssuedOrganizationInvitation) GetEmail() EmailAddress {
+	return s.Email
+}
+
+// GetInviteURL returns the value of InviteURL.
+func (s *SiteIssuedOrganizationInvitation) GetInviteURL() string {
+	return s.InviteURL
+}
+
+// SetID sets the value of ID.
+func (s *SiteIssuedOrganizationInvitation) SetID(val EntityID) {
+	s.ID = val
+}
+
+// SetEmail sets the value of Email.
+func (s *SiteIssuedOrganizationInvitation) SetEmail(val EmailAddress) {
+	s.Email = val
+}
+
+// SetInviteURL sets the value of InviteURL.
+func (s *SiteIssuedOrganizationInvitation) SetInviteURL(val string) {
+	s.InviteURL = val
 }
 
 // A Join domain: a domain whose Users may join the Workspace once domain join is on, proven by a TXT
@@ -88539,10 +89228,11 @@ func (s *SiteMembershipRole) UnmarshalText(data []byte) error {
 type SiteMembershipSource string
 
 const (
-	SiteMembershipSourceCreator    SiteMembershipSource = "creator"
-	SiteMembershipSourceInvitation SiteMembershipSource = "invitation"
-	SiteMembershipSourceDomain     SiteMembershipSource = "domain"
-	SiteMembershipSourceLink       SiteMembershipSource = "link"
+	SiteMembershipSourceCreator      SiteMembershipSource = "creator"
+	SiteMembershipSourceInvitation   SiteMembershipSource = "invitation"
+	SiteMembershipSourceDomain       SiteMembershipSource = "domain"
+	SiteMembershipSourceLink         SiteMembershipSource = "link"
+	SiteMembershipSourceOrganization SiteMembershipSource = "organization"
 )
 
 // AllValues returns all SiteMembershipSource values.
@@ -88552,6 +89242,7 @@ func (SiteMembershipSource) AllValues() []SiteMembershipSource {
 		SiteMembershipSourceInvitation,
 		SiteMembershipSourceDomain,
 		SiteMembershipSourceLink,
+		SiteMembershipSourceOrganization,
 	}
 }
 
@@ -88565,6 +89256,8 @@ func (s SiteMembershipSource) MarshalText() ([]byte, error) {
 	case SiteMembershipSourceDomain:
 		return []byte(s), nil
 	case SiteMembershipSourceLink:
+		return []byte(s), nil
+	case SiteMembershipSourceOrganization:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -88585,6 +89278,9 @@ func (s *SiteMembershipSource) UnmarshalText(data []byte) error {
 		return nil
 	case SiteMembershipSourceLink:
 		*s = SiteMembershipSourceLink
+		return nil
+	case SiteMembershipSourceOrganization:
+		*s = SiteMembershipSourceOrganization
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -88902,6 +89598,23 @@ func (s *SiteMomentScheduleInputKind) UnmarshalText(data []byte) error {
 	}
 }
 
+// The name of the User's Organization.
+// Ref: #/components/schemas/SiteNameOrganizationInput
+type SiteNameOrganizationInput struct {
+	// Display name: free text, not unique.
+	Name Name `json:"name"`
+}
+
+// GetName returns the value of Name.
+func (s *SiteNameOrganizationInput) GetName() Name {
+	return s.Name
+}
+
+// SetName sets the value of Name.
+func (s *SiteNameOrganizationInput) SetName(val Name) {
+	s.Name = val
+}
+
 // One step of the New people report: the Contacts created in it by the door they came through,
 // zero-filled across the range.
 // Ref: #/components/schemas/SiteNewPeoplePoint
@@ -89031,6 +89744,77 @@ func (s *SiteNewPeopleReport) SetTotal(val int32) {
 // SetTimeseries sets the value of Timeseries.
 func (s *SiteNewPeopleReport) SetTimeseries(val []SiteNewPeoplePoint) {
 	s.Timeseries = val
+}
+
+// An Organization a new Workspace may go to.
+// Ref: #/components/schemas/SiteNewWorkspaceOrganization
+type SiteNewWorkspaceOrganization struct {
+	// The Organization id.
+	ID EntityID `json:"id"`
+	// The Organization's name.
+	Name string `json:"name"`
+}
+
+// GetID returns the value of ID.
+func (s *SiteNewWorkspaceOrganization) GetID() EntityID {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *SiteNewWorkspaceOrganization) GetName() string {
+	return s.Name
+}
+
+// SetID sets the value of ID.
+func (s *SiteNewWorkspaceOrganization) SetID(val EntityID) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *SiteNewWorkspaceOrganization) SetName(val string) {
+	s.Name = val
+}
+
+// What the creation of a Workspace asks the signed-in User besides its name (ADR 0411). Nothing on a
+// `selfhosted` Instance, which has one Organization.
+// Ref: #/components/schemas/SiteNewWorkspaceResource
+type SiteNewWorkspaceResource struct {
+	// The Organizations the User is an Organization Owner of; the User chooses when there are several.
+	Organizations []SiteNewWorkspaceOrganization `json:"organizations"`
+	// Whether the User owns none, and so names an Organization of their own.
+	OrganizationNameRequired bool `json:"organizationNameRequired"`
+	// The name the field is filled in with: the company of the User's address, else empty.
+	OrganizationName string `json:"organizationName"`
+}
+
+// GetOrganizations returns the value of Organizations.
+func (s *SiteNewWorkspaceResource) GetOrganizations() []SiteNewWorkspaceOrganization {
+	return s.Organizations
+}
+
+// GetOrganizationNameRequired returns the value of OrganizationNameRequired.
+func (s *SiteNewWorkspaceResource) GetOrganizationNameRequired() bool {
+	return s.OrganizationNameRequired
+}
+
+// GetOrganizationName returns the value of OrganizationName.
+func (s *SiteNewWorkspaceResource) GetOrganizationName() string {
+	return s.OrganizationName
+}
+
+// SetOrganizations sets the value of Organizations.
+func (s *SiteNewWorkspaceResource) SetOrganizations(val []SiteNewWorkspaceOrganization) {
+	s.Organizations = val
+}
+
+// SetOrganizationNameRequired sets the value of OrganizationNameRequired.
+func (s *SiteNewWorkspaceResource) SetOrganizationNameRequired(val bool) {
+	s.OrganizationNameRequired = val
+}
+
+// SetOrganizationName sets the value of OrganizationName.
+func (s *SiteNewWorkspaceResource) SetOrganizationName(val string) {
+	s.OrganizationName = val
 }
 
 // What an MCP client (dynamically registered) is asking permission for, as validated by the
@@ -91243,6 +92027,729 @@ func (s *SiteOrdersInCurrency) SetCurrency(val CurrencyCode) {
 func (s *SiteOrdersInCurrency) SetOrders(val int32) {
 	s.Orders = val
 }
+
+// SiteOrganizationBillingMembersDeleteNoContent is response for SiteOrganizationBillingMembersDelete operation.
+type SiteOrganizationBillingMembersDeleteNoContent struct{}
+
+// What deactivating a person everywhere would do now, for its confirmation to name.
+// Ref: #/components/schemas/SiteOrganizationDeactivationPreview
+type SiteOrganizationDeactivationPreview struct {
+	// The Workspaces where the person has access and loses it.
+	Loses []SiteOrganizationPersonPlace `json:"loses"`
+	// Those of them whose only Owner the person is: the caller becomes an Owner there first.
+	BecomesOwnerOf []SiteOrganizationPersonPlace `json:"becomesOwnerOf"`
+	// Whether the person is a Billing member, which ends too.
+	EndsBillingRole bool `json:"endsBillingRole"`
+}
+
+// GetLoses returns the value of Loses.
+func (s *SiteOrganizationDeactivationPreview) GetLoses() []SiteOrganizationPersonPlace {
+	return s.Loses
+}
+
+// GetBecomesOwnerOf returns the value of BecomesOwnerOf.
+func (s *SiteOrganizationDeactivationPreview) GetBecomesOwnerOf() []SiteOrganizationPersonPlace {
+	return s.BecomesOwnerOf
+}
+
+// GetEndsBillingRole returns the value of EndsBillingRole.
+func (s *SiteOrganizationDeactivationPreview) GetEndsBillingRole() bool {
+	return s.EndsBillingRole
+}
+
+// SetLoses sets the value of Loses.
+func (s *SiteOrganizationDeactivationPreview) SetLoses(val []SiteOrganizationPersonPlace) {
+	s.Loses = val
+}
+
+// SetBecomesOwnerOf sets the value of BecomesOwnerOf.
+func (s *SiteOrganizationDeactivationPreview) SetBecomesOwnerOf(val []SiteOrganizationPersonPlace) {
+	s.BecomesOwnerOf = val
+}
+
+// SetEndsBillingRole sets the value of EndsBillingRole.
+func (s *SiteOrganizationDeactivationPreview) SetEndsBillingRole(val bool) {
+	s.EndsBillingRole = val
+}
+
+// A Staff hold on an Organization (ADR 0411): it holds the outbound sending of every Workspace of it,
+// and stands apart from the Workspaces' own holds.
+// Ref: #/components/schemas/SiteOrganizationHold
+type SiteOrganizationHold struct {
+	// Unique identifier among the Organizations' holds.
+	ID EntityID `json:"id"`
+	// The setter's key, unique per Organization.
+	Key string `json:"key"`
+	// Machine reason code the setter gave: lowercase letters, digits and underscores.
+	ReasonCode string `json:"reasonCode"`
+	// The setter's message, to show as given.
+	Message string `json:"message"`
+	// When the hold was set.
+	Since Timestamp `json:"since"`
+	// Where the hold can be resolved, as the setter gave it; null when none was given, and to a person
+	// with no role in the Organization.
+	ActionURL NilSiteHoldActionURL `json:"actionUrl"`
+}
+
+// GetID returns the value of ID.
+func (s *SiteOrganizationHold) GetID() EntityID {
+	return s.ID
+}
+
+// GetKey returns the value of Key.
+func (s *SiteOrganizationHold) GetKey() string {
+	return s.Key
+}
+
+// GetReasonCode returns the value of ReasonCode.
+func (s *SiteOrganizationHold) GetReasonCode() string {
+	return s.ReasonCode
+}
+
+// GetMessage returns the value of Message.
+func (s *SiteOrganizationHold) GetMessage() string {
+	return s.Message
+}
+
+// GetSince returns the value of Since.
+func (s *SiteOrganizationHold) GetSince() Timestamp {
+	return s.Since
+}
+
+// GetActionURL returns the value of ActionURL.
+func (s *SiteOrganizationHold) GetActionURL() NilSiteHoldActionURL {
+	return s.ActionURL
+}
+
+// SetID sets the value of ID.
+func (s *SiteOrganizationHold) SetID(val EntityID) {
+	s.ID = val
+}
+
+// SetKey sets the value of Key.
+func (s *SiteOrganizationHold) SetKey(val string) {
+	s.Key = val
+}
+
+// SetReasonCode sets the value of ReasonCode.
+func (s *SiteOrganizationHold) SetReasonCode(val string) {
+	s.ReasonCode = val
+}
+
+// SetMessage sets the value of Message.
+func (s *SiteOrganizationHold) SetMessage(val string) {
+	s.Message = val
+}
+
+// SetSince sets the value of Since.
+func (s *SiteOrganizationHold) SetSince(val Timestamp) {
+	s.Since = val
+}
+
+// SetActionURL sets the value of ActionURL.
+func (s *SiteOrganizationHold) SetActionURL(val NilSiteHoldActionURL) {
+	s.ActionURL = val
+}
+
+// A Workspace an Invitation from the Organization admits to.
+// Ref: #/components/schemas/SiteOrganizationInvitationWorkspace
+type SiteOrganizationInvitationWorkspace struct {
+	// The Workspace id.
+	WorkspaceID EntityID `json:"workspaceId"`
+	// The Role the Invitation gives there.
+	Role SiteInvitableRole `json:"role"`
+}
+
+// GetWorkspaceID returns the value of WorkspaceID.
+func (s *SiteOrganizationInvitationWorkspace) GetWorkspaceID() EntityID {
+	return s.WorkspaceID
+}
+
+// GetRole returns the value of Role.
+func (s *SiteOrganizationInvitationWorkspace) GetRole() SiteInvitableRole {
+	return s.Role
+}
+
+// SetWorkspaceID sets the value of WorkspaceID.
+func (s *SiteOrganizationInvitationWorkspace) SetWorkspaceID(val EntityID) {
+	s.WorkspaceID = val
+}
+
+// SetRole sets the value of Role.
+func (s *SiteOrganizationInvitationWorkspace) SetRole(val SiteInvitableRole) {
+	s.Role = val
+}
+
+// SiteOrganizationInvitationsDeleteNoContent is response for SiteOrganizationInvitationsDelete operation.
+type SiteOrganizationInvitationsDeleteNoContent struct{}
+
+// SiteOrganizationOwnersAppointNoContent is response for SiteOrganizationOwnersAppoint operation.
+type SiteOrganizationOwnersAppointNoContent struct{}
+
+// SiteOrganizationOwnersHandOverNoContent is response for SiteOrganizationOwnersHandOver operation.
+type SiteOrganizationOwnersHandOverNoContent struct{}
+
+// SiteOrganizationOwnersRemoveNoContent is response for SiteOrganizationOwnersRemove operation.
+type SiteOrganizationOwnersRemoveNoContent struct{}
+
+// SiteOrganizationPeopleDeactivateEverywhereNoContent is response for SiteOrganizationPeopleDeactivateEverywhere operation.
+type SiteOrganizationPeopleDeactivateEverywhereNoContent struct{}
+
+// Paginated response.
+type SiteOrganizationPeopleListOK struct {
+	// List of items.
+	Items []SiteOrganizationPerson `json:"items"`
+	// Page number (1-based).
+	Page int32 `json:"page"`
+	// Page size.
+	PageSize int32 `json:"pageSize"`
+	// Total number of elements.
+	TotalItems int32 `json:"totalItems"`
+	// Total number of pages.
+	TotalPages int32 `json:"totalPages"`
+}
+
+// GetItems returns the value of Items.
+func (s *SiteOrganizationPeopleListOK) GetItems() []SiteOrganizationPerson {
+	return s.Items
+}
+
+// GetPage returns the value of Page.
+func (s *SiteOrganizationPeopleListOK) GetPage() int32 {
+	return s.Page
+}
+
+// GetPageSize returns the value of PageSize.
+func (s *SiteOrganizationPeopleListOK) GetPageSize() int32 {
+	return s.PageSize
+}
+
+// GetTotalItems returns the value of TotalItems.
+func (s *SiteOrganizationPeopleListOK) GetTotalItems() int32 {
+	return s.TotalItems
+}
+
+// GetTotalPages returns the value of TotalPages.
+func (s *SiteOrganizationPeopleListOK) GetTotalPages() int32 {
+	return s.TotalPages
+}
+
+// SetItems sets the value of Items.
+func (s *SiteOrganizationPeopleListOK) SetItems(val []SiteOrganizationPerson) {
+	s.Items = val
+}
+
+// SetPage sets the value of Page.
+func (s *SiteOrganizationPeopleListOK) SetPage(val int32) {
+	s.Page = val
+}
+
+// SetPageSize sets the value of PageSize.
+func (s *SiteOrganizationPeopleListOK) SetPageSize(val int32) {
+	s.PageSize = val
+}
+
+// SetTotalItems sets the value of TotalItems.
+func (s *SiteOrganizationPeopleListOK) SetTotalItems(val int32) {
+	s.TotalItems = val
+}
+
+// SetTotalPages sets the value of TotalPages.
+func (s *SiteOrganizationPeopleListOK) SetTotalPages(val int32) {
+	s.TotalPages = val
+}
+
+// SiteOrganizationPeopleReactivateNoContent is response for SiteOrganizationPeopleReactivate operation.
+type SiteOrganizationPeopleReactivateNoContent struct{}
+
+// One person of an Organization: everything they have in it, and nothing of another.
+// Ref: #/components/schemas/SiteOrganizationPerson
+type SiteOrganizationPerson struct {
+	// The person's address, which tells the rows apart.
+	Email EmailAddress `json:"email"`
+	// The person's name; null for an address that is only invited.
+	Name NilString `json:"name"`
+	// The person's User id; null for an address that is only invited.
+	UserID NilEntityID `json:"userId"`
+	// The person's role in the Organization; null for most people.
+	OrganizationRole NilOrganizationRole `json:"organizationRole"`
+	// The Workspaces the person is in, the Deactivated Memberships among them.
+	Memberships []SiteOrganizationPersonMembership `json:"memberships"`
+	// The Workspaces the person is invited to and has not joined.
+	Invitations []SiteOrganizationPersonInvitation `json:"invitations"`
+	// The pending Invitation to be a Billing member, which names no Workspace; null without one.
+	BillingInvitationID NilEntityID `json:"billingInvitationId"`
+}
+
+// GetEmail returns the value of Email.
+func (s *SiteOrganizationPerson) GetEmail() EmailAddress {
+	return s.Email
+}
+
+// GetName returns the value of Name.
+func (s *SiteOrganizationPerson) GetName() NilString {
+	return s.Name
+}
+
+// GetUserID returns the value of UserID.
+func (s *SiteOrganizationPerson) GetUserID() NilEntityID {
+	return s.UserID
+}
+
+// GetOrganizationRole returns the value of OrganizationRole.
+func (s *SiteOrganizationPerson) GetOrganizationRole() NilOrganizationRole {
+	return s.OrganizationRole
+}
+
+// GetMemberships returns the value of Memberships.
+func (s *SiteOrganizationPerson) GetMemberships() []SiteOrganizationPersonMembership {
+	return s.Memberships
+}
+
+// GetInvitations returns the value of Invitations.
+func (s *SiteOrganizationPerson) GetInvitations() []SiteOrganizationPersonInvitation {
+	return s.Invitations
+}
+
+// GetBillingInvitationID returns the value of BillingInvitationID.
+func (s *SiteOrganizationPerson) GetBillingInvitationID() NilEntityID {
+	return s.BillingInvitationID
+}
+
+// SetEmail sets the value of Email.
+func (s *SiteOrganizationPerson) SetEmail(val EmailAddress) {
+	s.Email = val
+}
+
+// SetName sets the value of Name.
+func (s *SiteOrganizationPerson) SetName(val NilString) {
+	s.Name = val
+}
+
+// SetUserID sets the value of UserID.
+func (s *SiteOrganizationPerson) SetUserID(val NilEntityID) {
+	s.UserID = val
+}
+
+// SetOrganizationRole sets the value of OrganizationRole.
+func (s *SiteOrganizationPerson) SetOrganizationRole(val NilOrganizationRole) {
+	s.OrganizationRole = val
+}
+
+// SetMemberships sets the value of Memberships.
+func (s *SiteOrganizationPerson) SetMemberships(val []SiteOrganizationPersonMembership) {
+	s.Memberships = val
+}
+
+// SetInvitations sets the value of Invitations.
+func (s *SiteOrganizationPerson) SetInvitations(val []SiteOrganizationPersonInvitation) {
+	s.Invitations = val
+}
+
+// SetBillingInvitationID sets the value of BillingInvitationID.
+func (s *SiteOrganizationPerson) SetBillingInvitationID(val NilEntityID) {
+	s.BillingInvitationID = val
+}
+
+// A pending Invitation of a person to one Workspace of the Organization.
+// Ref: #/components/schemas/SiteOrganizationPersonInvitation
+type SiteOrganizationPersonInvitation struct {
+	// The Invitation id.
+	ID        EntityID                    `json:"id"`
+	Workspace SiteOrganizationPersonPlace `json:"workspace"`
+	// The Role the Invitation gives.
+	Role SiteInvitableRole `json:"role"`
+}
+
+// GetID returns the value of ID.
+func (s *SiteOrganizationPersonInvitation) GetID() EntityID {
+	return s.ID
+}
+
+// GetWorkspace returns the value of Workspace.
+func (s *SiteOrganizationPersonInvitation) GetWorkspace() SiteOrganizationPersonPlace {
+	return s.Workspace
+}
+
+// GetRole returns the value of Role.
+func (s *SiteOrganizationPersonInvitation) GetRole() SiteInvitableRole {
+	return s.Role
+}
+
+// SetID sets the value of ID.
+func (s *SiteOrganizationPersonInvitation) SetID(val EntityID) {
+	s.ID = val
+}
+
+// SetWorkspace sets the value of Workspace.
+func (s *SiteOrganizationPersonInvitation) SetWorkspace(val SiteOrganizationPersonPlace) {
+	s.Workspace = val
+}
+
+// SetRole sets the value of Role.
+func (s *SiteOrganizationPersonInvitation) SetRole(val SiteInvitableRole) {
+	s.Role = val
+}
+
+// A person's Membership in one Workspace of the Organization.
+// Ref: #/components/schemas/SiteOrganizationPersonMembership
+type SiteOrganizationPersonMembership struct {
+	// The Membership id, which a Reactivation names.
+	ID        EntityID                    `json:"id"`
+	Workspace SiteOrganizationPersonPlace `json:"workspace"`
+	// The person's Role there.
+	Role SiteMembershipRole `json:"role"`
+	// When the person was deactivated there; null while they have access.
+	DeactivatedAt NilTimestamp `json:"deactivatedAt"`
+}
+
+// GetID returns the value of ID.
+func (s *SiteOrganizationPersonMembership) GetID() EntityID {
+	return s.ID
+}
+
+// GetWorkspace returns the value of Workspace.
+func (s *SiteOrganizationPersonMembership) GetWorkspace() SiteOrganizationPersonPlace {
+	return s.Workspace
+}
+
+// GetRole returns the value of Role.
+func (s *SiteOrganizationPersonMembership) GetRole() SiteMembershipRole {
+	return s.Role
+}
+
+// GetDeactivatedAt returns the value of DeactivatedAt.
+func (s *SiteOrganizationPersonMembership) GetDeactivatedAt() NilTimestamp {
+	return s.DeactivatedAt
+}
+
+// SetID sets the value of ID.
+func (s *SiteOrganizationPersonMembership) SetID(val EntityID) {
+	s.ID = val
+}
+
+// SetWorkspace sets the value of Workspace.
+func (s *SiteOrganizationPersonMembership) SetWorkspace(val SiteOrganizationPersonPlace) {
+	s.Workspace = val
+}
+
+// SetRole sets the value of Role.
+func (s *SiteOrganizationPersonMembership) SetRole(val SiteMembershipRole) {
+	s.Role = val
+}
+
+// SetDeactivatedAt sets the value of DeactivatedAt.
+func (s *SiteOrganizationPersonMembership) SetDeactivatedAt(val NilTimestamp) {
+	s.DeactivatedAt = val
+}
+
+// A Workspace of the Organization, as the people list names it.
+// Ref: #/components/schemas/SiteOrganizationPersonPlace
+type SiteOrganizationPersonPlace struct {
+	// The Workspace id.
+	ID EntityID `json:"id"`
+	// The Workspace's name.
+	Name string `json:"name"`
+	// When the Workspace was deleted: it stays listed until it is erased; null for a live one.
+	DeletedAt NilTimestamp `json:"deletedAt"`
+}
+
+// GetID returns the value of ID.
+func (s *SiteOrganizationPersonPlace) GetID() EntityID {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *SiteOrganizationPersonPlace) GetName() string {
+	return s.Name
+}
+
+// GetDeletedAt returns the value of DeletedAt.
+func (s *SiteOrganizationPersonPlace) GetDeletedAt() NilTimestamp {
+	return s.DeletedAt
+}
+
+// SetID sets the value of ID.
+func (s *SiteOrganizationPersonPlace) SetID(val EntityID) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *SiteOrganizationPersonPlace) SetName(val string) {
+	s.Name = val
+}
+
+// SetDeletedAt sets the value of DeletedAt.
+func (s *SiteOrganizationPersonPlace) SetDeletedAt(val NilTimestamp) {
+	s.DeletedAt = val
+}
+
+// An Organization, what every Workspace belongs to (ADR 0411), as its Organization Owners see it.
+// Ref: #/components/schemas/SiteOrganizationResource
+type SiteOrganizationResource struct {
+	// The Organization id.
+	ID EntityID `json:"id"`
+	// The Organization's name.
+	Name string `json:"name"`
+	// The revision of the Organization this answer shows (ADR 0119): a change names it.
+	Revision Revision `json:"revision"`
+}
+
+// GetID returns the value of ID.
+func (s *SiteOrganizationResource) GetID() EntityID {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *SiteOrganizationResource) GetName() string {
+	return s.Name
+}
+
+// GetRevision returns the value of Revision.
+func (s *SiteOrganizationResource) GetRevision() Revision {
+	return s.Revision
+}
+
+// SetID sets the value of ID.
+func (s *SiteOrganizationResource) SetID(val EntityID) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *SiteOrganizationResource) SetName(val string) {
+	s.Name = val
+}
+
+// SetRevision sets the value of Revision.
+func (s *SiteOrganizationResource) SetRevision(val Revision) {
+	s.Revision = val
+}
+
+// An Organization token (ADR 0412): an Organization's credential for `/api`, never its secret.
+// Ref: #/components/schemas/SiteOrganizationTokenResource
+type SiteOrganizationTokenResource struct {
+	// The token id.
+	ID EntityID `json:"id"`
+	// Human-readable label.
+	Name string `json:"name"`
+	// Public prefix (the secret is never returned after creation).
+	Prefix string `json:"prefix"`
+	// Granted scopes.
+	Scopes []OrganizationTokenScope `json:"scopes"`
+	// Last time the token authenticated, to the minute; null if never.
+	LastUsedAt NilTimestamp `json:"lastUsedAt"`
+	// Expiry; null for none.
+	ExpiresAt NilTimestamp `json:"expiresAt"`
+	// When the token was revoked; null while it is not (revoked tokens stay listed).
+	RevokedAt NilTimestamp `json:"revokedAt"`
+	// Creation timestamp.
+	CreatedAt Timestamp `json:"createdAt"`
+}
+
+// GetID returns the value of ID.
+func (s *SiteOrganizationTokenResource) GetID() EntityID {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *SiteOrganizationTokenResource) GetName() string {
+	return s.Name
+}
+
+// GetPrefix returns the value of Prefix.
+func (s *SiteOrganizationTokenResource) GetPrefix() string {
+	return s.Prefix
+}
+
+// GetScopes returns the value of Scopes.
+func (s *SiteOrganizationTokenResource) GetScopes() []OrganizationTokenScope {
+	return s.Scopes
+}
+
+// GetLastUsedAt returns the value of LastUsedAt.
+func (s *SiteOrganizationTokenResource) GetLastUsedAt() NilTimestamp {
+	return s.LastUsedAt
+}
+
+// GetExpiresAt returns the value of ExpiresAt.
+func (s *SiteOrganizationTokenResource) GetExpiresAt() NilTimestamp {
+	return s.ExpiresAt
+}
+
+// GetRevokedAt returns the value of RevokedAt.
+func (s *SiteOrganizationTokenResource) GetRevokedAt() NilTimestamp {
+	return s.RevokedAt
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *SiteOrganizationTokenResource) GetCreatedAt() Timestamp {
+	return s.CreatedAt
+}
+
+// SetID sets the value of ID.
+func (s *SiteOrganizationTokenResource) SetID(val EntityID) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *SiteOrganizationTokenResource) SetName(val string) {
+	s.Name = val
+}
+
+// SetPrefix sets the value of Prefix.
+func (s *SiteOrganizationTokenResource) SetPrefix(val string) {
+	s.Prefix = val
+}
+
+// SetScopes sets the value of Scopes.
+func (s *SiteOrganizationTokenResource) SetScopes(val []OrganizationTokenScope) {
+	s.Scopes = val
+}
+
+// SetLastUsedAt sets the value of LastUsedAt.
+func (s *SiteOrganizationTokenResource) SetLastUsedAt(val NilTimestamp) {
+	s.LastUsedAt = val
+}
+
+// SetExpiresAt sets the value of ExpiresAt.
+func (s *SiteOrganizationTokenResource) SetExpiresAt(val NilTimestamp) {
+	s.ExpiresAt = val
+}
+
+// SetRevokedAt sets the value of RevokedAt.
+func (s *SiteOrganizationTokenResource) SetRevokedAt(val NilTimestamp) {
+	s.RevokedAt = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *SiteOrganizationTokenResource) SetCreatedAt(val Timestamp) {
+	s.CreatedAt = val
+}
+
+// SiteOrganizationTokensRevokeNoContent is response for SiteOrganizationTokensRevoke operation.
+type SiteOrganizationTokensRevokeNoContent struct{}
+
+// An Owner of a Workspace of the Organization.
+// Ref: #/components/schemas/SiteOrganizationWorkspaceOwner
+type SiteOrganizationWorkspaceOwner struct {
+	// The Owner's User id.
+	UserID EntityID `json:"userId"`
+	// The Owner's display name.
+	Name string `json:"name"`
+	// The Owner's email.
+	Email EmailAddress `json:"email"`
+}
+
+// GetUserID returns the value of UserID.
+func (s *SiteOrganizationWorkspaceOwner) GetUserID() EntityID {
+	return s.UserID
+}
+
+// GetName returns the value of Name.
+func (s *SiteOrganizationWorkspaceOwner) GetName() string {
+	return s.Name
+}
+
+// GetEmail returns the value of Email.
+func (s *SiteOrganizationWorkspaceOwner) GetEmail() EmailAddress {
+	return s.Email
+}
+
+// SetUserID sets the value of UserID.
+func (s *SiteOrganizationWorkspaceOwner) SetUserID(val EntityID) {
+	s.UserID = val
+}
+
+// SetName sets the value of Name.
+func (s *SiteOrganizationWorkspaceOwner) SetName(val string) {
+	s.Name = val
+}
+
+// SetEmail sets the value of Email.
+func (s *SiteOrganizationWorkspaceOwner) SetEmail(val EmailAddress) {
+	s.Email = val
+}
+
+// A Workspace of the Organization, as its Organization Owners see it: who runs it and where it stands,
+// and none of its data.
+// Ref: #/components/schemas/SiteOrganizationWorkspaceResource
+type SiteOrganizationWorkspaceResource struct {
+	// The Workspace id.
+	ID EntityID `json:"id"`
+	// The Workspace's name.
+	Name string `json:"name"`
+	// Its Owners who have access, the longest-standing first.
+	Owners []SiteOrganizationWorkspaceOwner `json:"owners"`
+	// When it was suspended; null while it is not.
+	SuspendedAt NilTimestamp `json:"suspendedAt"`
+	// When it was deleted; null while it is live.
+	DiscardedAt NilTimestamp `json:"discardedAt"`
+	// When the data of a deleted Workspace will be erased; null while it is live.
+	EraseAt NilTimestamp `json:"eraseAt"`
+}
+
+// GetID returns the value of ID.
+func (s *SiteOrganizationWorkspaceResource) GetID() EntityID {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *SiteOrganizationWorkspaceResource) GetName() string {
+	return s.Name
+}
+
+// GetOwners returns the value of Owners.
+func (s *SiteOrganizationWorkspaceResource) GetOwners() []SiteOrganizationWorkspaceOwner {
+	return s.Owners
+}
+
+// GetSuspendedAt returns the value of SuspendedAt.
+func (s *SiteOrganizationWorkspaceResource) GetSuspendedAt() NilTimestamp {
+	return s.SuspendedAt
+}
+
+// GetDiscardedAt returns the value of DiscardedAt.
+func (s *SiteOrganizationWorkspaceResource) GetDiscardedAt() NilTimestamp {
+	return s.DiscardedAt
+}
+
+// GetEraseAt returns the value of EraseAt.
+func (s *SiteOrganizationWorkspaceResource) GetEraseAt() NilTimestamp {
+	return s.EraseAt
+}
+
+// SetID sets the value of ID.
+func (s *SiteOrganizationWorkspaceResource) SetID(val EntityID) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *SiteOrganizationWorkspaceResource) SetName(val string) {
+	s.Name = val
+}
+
+// SetOwners sets the value of Owners.
+func (s *SiteOrganizationWorkspaceResource) SetOwners(val []SiteOrganizationWorkspaceOwner) {
+	s.Owners = val
+}
+
+// SetSuspendedAt sets the value of SuspendedAt.
+func (s *SiteOrganizationWorkspaceResource) SetSuspendedAt(val NilTimestamp) {
+	s.SuspendedAt = val
+}
+
+// SetDiscardedAt sets the value of DiscardedAt.
+func (s *SiteOrganizationWorkspaceResource) SetDiscardedAt(val NilTimestamp) {
+	s.DiscardedAt = val
+}
+
+// SetEraseAt sets the value of EraseAt.
+func (s *SiteOrganizationWorkspaceResource) SetEraseAt(val NilTimestamp) {
+	s.EraseAt = val
+}
+
+// SiteOrganizationWorkspacesTakeOwnershipNoContent is response for SiteOrganizationWorkspacesTakeOwnership operation.
+type SiteOrganizationWorkspacesTakeOwnershipNoContent struct{}
 
 // One Passkey of the authenticated User (ADR 0051). Its public key and credential id are never
 // returned.
@@ -99806,6 +101313,58 @@ func (s *SiteSkippedInvitation) SetReason(val SiteInvitationSkipReason) {
 	s.Reason = val
 }
 
+// A Workspace an address was not invited to, and why.
+// Ref: #/components/schemas/SiteSkippedOrganizationInvitation
+type SiteSkippedOrganizationInvitation struct {
+	// The address, normalized.
+	Email EmailAddress `json:"email"`
+	// The Workspace id.
+	WorkspaceID EntityID `json:"workspaceId"`
+	// The Workspace's name.
+	WorkspaceName string                   `json:"workspaceName"`
+	Reason        SiteInvitationSkipReason `json:"reason"`
+}
+
+// GetEmail returns the value of Email.
+func (s *SiteSkippedOrganizationInvitation) GetEmail() EmailAddress {
+	return s.Email
+}
+
+// GetWorkspaceID returns the value of WorkspaceID.
+func (s *SiteSkippedOrganizationInvitation) GetWorkspaceID() EntityID {
+	return s.WorkspaceID
+}
+
+// GetWorkspaceName returns the value of WorkspaceName.
+func (s *SiteSkippedOrganizationInvitation) GetWorkspaceName() string {
+	return s.WorkspaceName
+}
+
+// GetReason returns the value of Reason.
+func (s *SiteSkippedOrganizationInvitation) GetReason() SiteInvitationSkipReason {
+	return s.Reason
+}
+
+// SetEmail sets the value of Email.
+func (s *SiteSkippedOrganizationInvitation) SetEmail(val EmailAddress) {
+	s.Email = val
+}
+
+// SetWorkspaceID sets the value of WorkspaceID.
+func (s *SiteSkippedOrganizationInvitation) SetWorkspaceID(val EntityID) {
+	s.WorkspaceID = val
+}
+
+// SetWorkspaceName sets the value of WorkspaceName.
+func (s *SiteSkippedOrganizationInvitation) SetWorkspaceName(val string) {
+	s.WorkspaceName = val
+}
+
+// SetReason sets the value of Reason.
+func (s *SiteSkippedOrganizationInvitation) SetReason(val SiteInvitationSkipReason) {
+	s.Reason = val
+}
+
 // Start a new Provider authorization or reauthorize a Connection.
 // Ref: #/components/schemas/SiteStartConnectionOAuthInput
 type SiteStartConnectionOAuthInput struct {
@@ -103730,6 +105289,8 @@ type SiteUpdateMeInput struct {
 	EmailVerified jx.Raw `json:"emailVerified"`
 	// The resource's `signupSurveyDue` as read: taken and ignored.
 	SignupSurveyDue jx.Raw `json:"signupSurveyDue"`
+	// The resource's `organizations` as read: taken and ignored.
+	Organizations jx.Raw `json:"organizations"`
 	// The resource's `createdAt` as read: taken and ignored.
 	CreatedAt jx.Raw `json:"createdAt"`
 }
@@ -103777,6 +105338,11 @@ func (s *SiteUpdateMeInput) GetEmailVerified() jx.Raw {
 // GetSignupSurveyDue returns the value of SignupSurveyDue.
 func (s *SiteUpdateMeInput) GetSignupSurveyDue() jx.Raw {
 	return s.SignupSurveyDue
+}
+
+// GetOrganizations returns the value of Organizations.
+func (s *SiteUpdateMeInput) GetOrganizations() jx.Raw {
+	return s.Organizations
 }
 
 // GetCreatedAt returns the value of CreatedAt.
@@ -103827,6 +105393,11 @@ func (s *SiteUpdateMeInput) SetEmailVerified(val jx.Raw) {
 // SetSignupSurveyDue sets the value of SignupSurveyDue.
 func (s *SiteUpdateMeInput) SetSignupSurveyDue(val jx.Raw) {
 	s.SignupSurveyDue = val
+}
+
+// SetOrganizations sets the value of Organizations.
+func (s *SiteUpdateMeInput) SetOrganizations(val jx.Raw) {
+	s.Organizations = val
 }
 
 // SetCreatedAt sets the value of CreatedAt.
@@ -103945,6 +105516,48 @@ func (s *SiteUpdateMembershipInput) SetDeactivatedAt(val jx.Raw) {
 // SetHasJoinLink sets the value of HasJoinLink.
 func (s *SiteUpdateMembershipInput) SetHasJoinLink(val jx.Raw) {
 	s.HasJoinLink = val
+}
+
+// Rename an Organization. No Workspace is renamed with it.
+// Ref: #/components/schemas/SiteUpdateOrganizationInput
+type SiteUpdateOrganizationInput struct {
+	// The new name.
+	Name Name `json:"name"`
+	// The revision the form read. Unlike a Workspace's settings (ADR 0205), it is compared: a rename on an
+	// older one is refused with 409 `revision_changed` (#4130).
+	Revision Revision `json:"revision"`
+	// The resource's `id` as read: taken and ignored.
+	ID jx.Raw `json:"id"`
+}
+
+// GetName returns the value of Name.
+func (s *SiteUpdateOrganizationInput) GetName() Name {
+	return s.Name
+}
+
+// GetRevision returns the value of Revision.
+func (s *SiteUpdateOrganizationInput) GetRevision() Revision {
+	return s.Revision
+}
+
+// GetID returns the value of ID.
+func (s *SiteUpdateOrganizationInput) GetID() jx.Raw {
+	return s.ID
+}
+
+// SetName sets the value of Name.
+func (s *SiteUpdateOrganizationInput) SetName(val Name) {
+	s.Name = val
+}
+
+// SetRevision sets the value of Revision.
+func (s *SiteUpdateOrganizationInput) SetRevision(val Revision) {
+	s.Revision = val
+}
+
+// SetID sets the value of ID.
+func (s *SiteUpdateOrganizationInput) SetID(val jx.Raw) {
+	s.ID = val
 }
 
 // Change the revenue settings; a field left out stays as it is.
@@ -105475,6 +107088,8 @@ type SiteUpdateWorkspaceInput struct {
 	Timezone OptTimeZoneName `json:"timezone"`
 	// The resource's `id` as read: taken and ignored.
 	ID jx.Raw `json:"id"`
+	// The resource's `organization` as read: taken and ignored.
+	Organization jx.Raw `json:"organization"`
 	// The resource's `collectKey` as read: taken and ignored.
 	CollectKey jx.Raw `json:"collectKey"`
 	// The resource's `consentStatement` as read: taken and ignored.
@@ -105519,6 +107134,10 @@ type SiteUpdateWorkspaceInput struct {
 	SMSMaxLength jx.Raw `json:"smsMaxLength"`
 	// The resource's `holds` as read: taken and ignored.
 	Holds jx.Raw `json:"holds"`
+	// The resource's `organizationHolds` as read: taken and ignored.
+	OrganizationHolds jx.Raw `json:"organizationHolds"`
+	// The resource's `organizationHoldContacts` as read: taken and ignored.
+	OrganizationHoldContacts jx.Raw `json:"organizationHoldContacts"`
 	// The resource's `secondFactorRequiredAt` as read: taken and ignored.
 	SecondFactorRequiredAt jx.Raw `json:"secondFactorRequiredAt"`
 	// The resource's `marketingEmailArmedAt` as read: taken and ignored.
@@ -105531,8 +107150,6 @@ type SiteUpdateWorkspaceInput struct {
 	SecondFactorRequirementGraceEndsAt jx.Raw `json:"secondFactorRequirementGraceEndsAt"`
 	// The resource's `sendCap` as read: taken and ignored.
 	SendCap jx.Raw `json:"sendCap"`
-	// The resource's `accountLinkAvailable` as read: taken and ignored.
-	AccountLinkAvailable jx.Raw `json:"accountLinkAvailable"`
 	// The resource's `imageUploadAvailable` as read: taken and ignored.
 	ImageUploadAvailable jx.Raw `json:"imageUploadAvailable"`
 	// The resource's `createdAt` as read: taken and ignored.
@@ -105559,6 +107176,11 @@ func (s *SiteUpdateWorkspaceInput) GetTimezone() OptTimeZoneName {
 // GetID returns the value of ID.
 func (s *SiteUpdateWorkspaceInput) GetID() jx.Raw {
 	return s.ID
+}
+
+// GetOrganization returns the value of Organization.
+func (s *SiteUpdateWorkspaceInput) GetOrganization() jx.Raw {
+	return s.Organization
 }
 
 // GetCollectKey returns the value of CollectKey.
@@ -105671,6 +107293,16 @@ func (s *SiteUpdateWorkspaceInput) GetHolds() jx.Raw {
 	return s.Holds
 }
 
+// GetOrganizationHolds returns the value of OrganizationHolds.
+func (s *SiteUpdateWorkspaceInput) GetOrganizationHolds() jx.Raw {
+	return s.OrganizationHolds
+}
+
+// GetOrganizationHoldContacts returns the value of OrganizationHoldContacts.
+func (s *SiteUpdateWorkspaceInput) GetOrganizationHoldContacts() jx.Raw {
+	return s.OrganizationHoldContacts
+}
+
 // GetSecondFactorRequiredAt returns the value of SecondFactorRequiredAt.
 func (s *SiteUpdateWorkspaceInput) GetSecondFactorRequiredAt() jx.Raw {
 	return s.SecondFactorRequiredAt
@@ -105699,11 +107331,6 @@ func (s *SiteUpdateWorkspaceInput) GetSecondFactorRequirementGraceEndsAt() jx.Ra
 // GetSendCap returns the value of SendCap.
 func (s *SiteUpdateWorkspaceInput) GetSendCap() jx.Raw {
 	return s.SendCap
-}
-
-// GetAccountLinkAvailable returns the value of AccountLinkAvailable.
-func (s *SiteUpdateWorkspaceInput) GetAccountLinkAvailable() jx.Raw {
-	return s.AccountLinkAvailable
 }
 
 // GetImageUploadAvailable returns the value of ImageUploadAvailable.
@@ -105739,6 +107366,11 @@ func (s *SiteUpdateWorkspaceInput) SetTimezone(val OptTimeZoneName) {
 // SetID sets the value of ID.
 func (s *SiteUpdateWorkspaceInput) SetID(val jx.Raw) {
 	s.ID = val
+}
+
+// SetOrganization sets the value of Organization.
+func (s *SiteUpdateWorkspaceInput) SetOrganization(val jx.Raw) {
+	s.Organization = val
 }
 
 // SetCollectKey sets the value of CollectKey.
@@ -105851,6 +107483,16 @@ func (s *SiteUpdateWorkspaceInput) SetHolds(val jx.Raw) {
 	s.Holds = val
 }
 
+// SetOrganizationHolds sets the value of OrganizationHolds.
+func (s *SiteUpdateWorkspaceInput) SetOrganizationHolds(val jx.Raw) {
+	s.OrganizationHolds = val
+}
+
+// SetOrganizationHoldContacts sets the value of OrganizationHoldContacts.
+func (s *SiteUpdateWorkspaceInput) SetOrganizationHoldContacts(val jx.Raw) {
+	s.OrganizationHoldContacts = val
+}
+
 // SetSecondFactorRequiredAt sets the value of SecondFactorRequiredAt.
 func (s *SiteUpdateWorkspaceInput) SetSecondFactorRequiredAt(val jx.Raw) {
 	s.SecondFactorRequiredAt = val
@@ -105879,11 +107521,6 @@ func (s *SiteUpdateWorkspaceInput) SetSecondFactorRequirementGraceEndsAt(val jx.
 // SetSendCap sets the value of SendCap.
 func (s *SiteUpdateWorkspaceInput) SetSendCap(val jx.Raw) {
 	s.SendCap = val
-}
-
-// SetAccountLinkAvailable sets the value of AccountLinkAvailable.
-func (s *SiteUpdateWorkspaceInput) SetAccountLinkAvailable(val jx.Raw) {
-	s.AccountLinkAvailable = val
 }
 
 // SetImageUploadAvailable sets the value of ImageUploadAvailable.
@@ -105940,6 +107577,60 @@ type SiteUserDeletionLinksCreateAccepted struct{}
 // SiteUserEmailChangesCreateAccepted is response for SiteUserEmailChangesCreate operation.
 type SiteUserEmailChangesCreateAccepted struct{}
 
+// An Organization the authenticated User has a role in.
+// Ref: #/components/schemas/SiteUserOrganization
+type SiteUserOrganization struct {
+	// The Organization id.
+	ID EntityID `json:"id"`
+	// The Organization's name.
+	Name string `json:"name"`
+	// The User's role in it.
+	Role OrganizationRole `json:"role"`
+	// Whether the Organization has a Billing page: true on an installation configured for the Account
+	// link, which either role opens.
+	AccountLinkAvailable bool `json:"accountLinkAvailable"`
+}
+
+// GetID returns the value of ID.
+func (s *SiteUserOrganization) GetID() EntityID {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *SiteUserOrganization) GetName() string {
+	return s.Name
+}
+
+// GetRole returns the value of Role.
+func (s *SiteUserOrganization) GetRole() OrganizationRole {
+	return s.Role
+}
+
+// GetAccountLinkAvailable returns the value of AccountLinkAvailable.
+func (s *SiteUserOrganization) GetAccountLinkAvailable() bool {
+	return s.AccountLinkAvailable
+}
+
+// SetID sets the value of ID.
+func (s *SiteUserOrganization) SetID(val EntityID) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *SiteUserOrganization) SetName(val string) {
+	s.Name = val
+}
+
+// SetRole sets the value of Role.
+func (s *SiteUserOrganization) SetRole(val OrganizationRole) {
+	s.Role = val
+}
+
+// SetAccountLinkAvailable sets the value of AccountLinkAvailable.
+func (s *SiteUserOrganization) SetAccountLinkAvailable(val bool) {
+	s.AccountLinkAvailable = val
+}
+
 // SiteUserPasswordProofsCreateNoContent is response for SiteUserPasswordProofsCreate operation.
 type SiteUserPasswordProofsCreateNoContent struct {
 	SetCookie string
@@ -105978,6 +107669,8 @@ type SiteUserResource struct {
 	// and never the Instance setting. True after a public sign-up on an Instance that asks, until the
 	// survey is answered.
 	SignupSurveyDue bool `json:"signupSurveyDue"`
+	// The Organizations the User has a role in (ADR 0411), oldest first; empty for most.
+	Organizations []SiteUserOrganization `json:"organizations"`
 	// Creation timestamp.
 	CreatedAt Timestamp `json:"createdAt"`
 }
@@ -106015,6 +107708,11 @@ func (s *SiteUserResource) GetRegionalFormat() NilRegionalFormat {
 // GetSignupSurveyDue returns the value of SignupSurveyDue.
 func (s *SiteUserResource) GetSignupSurveyDue() bool {
 	return s.SignupSurveyDue
+}
+
+// GetOrganizations returns the value of Organizations.
+func (s *SiteUserResource) GetOrganizations() []SiteUserOrganization {
+	return s.Organizations
 }
 
 // GetCreatedAt returns the value of CreatedAt.
@@ -106055,6 +107753,11 @@ func (s *SiteUserResource) SetRegionalFormat(val NilRegionalFormat) {
 // SetSignupSurveyDue sets the value of SignupSurveyDue.
 func (s *SiteUserResource) SetSignupSurveyDue(val bool) {
 	s.SignupSurveyDue = val
+}
+
+// SetOrganizations sets the value of Organizations.
+func (s *SiteUserResource) SetOrganizations(val []SiteUserOrganization) {
+	s.Organizations = val
 }
 
 // SetCreatedAt sets the value of CreatedAt.
@@ -106193,18 +107896,18 @@ func (s *SiteVerifyEmailInput) SetSignupItems(val []SiteSignupItemAnswer) {
 // Where a User who proved their address goes next.
 // Ref: #/components/schemas/SiteVerifyEmailResult
 type SiteVerifyEmailResult struct {
-	// The Workspace to open: the one the User joined by its Join domain (ADR 0051), else the first
-	// Workspace made for them.
-	LandingWorkspaceID EntityID `json:"landingWorkspaceId"`
+	// The Workspace to open: the one the User joined by its Join link or Join domain (ADR 0051), null when
+	// they joined none: the app then decides where they go, as at any sign-in (ADR 0411).
+	LandingWorkspaceID NilEntityID `json:"landingWorkspaceId"`
 }
 
 // GetLandingWorkspaceID returns the value of LandingWorkspaceID.
-func (s *SiteVerifyEmailResult) GetLandingWorkspaceID() EntityID {
+func (s *SiteVerifyEmailResult) GetLandingWorkspaceID() NilEntityID {
 	return s.LandingWorkspaceID
 }
 
 // SetLandingWorkspaceID sets the value of LandingWorkspaceID.
-func (s *SiteVerifyEmailResult) SetLandingWorkspaceID(val EntityID) {
+func (s *SiteVerifyEmailResult) SetLandingWorkspaceID(val NilEntityID) {
 	s.LandingWorkspaceID = val
 }
 
@@ -107461,6 +109164,35 @@ func (s *SiteWorkspaceHold) SetActionURL(val NilSiteHoldActionURL) {
 	s.ActionURL = val
 }
 
+// The Organization a Workspace belongs to (ADR 0411).
+// Ref: #/components/schemas/SiteWorkspaceOrganization
+type SiteWorkspaceOrganization struct {
+	// The Organization id.
+	ID EntityID `json:"id"`
+	// The Organization's name.
+	Name string `json:"name"`
+}
+
+// GetID returns the value of ID.
+func (s *SiteWorkspaceOrganization) GetID() EntityID {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *SiteWorkspaceOrganization) GetName() string {
+	return s.Name
+}
+
+// SetID sets the value of ID.
+func (s *SiteWorkspaceOrganization) SetID(val EntityID) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *SiteWorkspaceOrganization) SetName(val string) {
+	s.Name = val
+}
+
 // Workspace the current user belongs to.
 // Ref: #/components/schemas/SiteWorkspaceResource
 type SiteWorkspaceResource struct {
@@ -107469,6 +109201,9 @@ type SiteWorkspaceResource struct {
 	ID EntityID `json:"id"`
 	// Display name.
 	Name string `json:"name"`
+	// The Organization the Workspace belongs to (ADR 0411); null only for a Workspace made by the release
+	// before this one during an Upgrade, until it is placed in one.
+	Organization NilSiteWorkspaceOrganization `json:"organization"`
 	// Per-workspace collect write-key (x-collect-key) for the tracking snippet.
 	CollectKey string `json:"collectKey"`
 	// Physical postal address printed in the marketing email footer (CAN-SPAM 15 U.S.C. §7704(a)(5)).
@@ -107545,6 +109280,12 @@ type SiteWorkspaceResource struct {
 	// The Staff holds active now, oldest key first; empty while nothing holds sending. Any one freezes
 	// every send surface, like a suspension, but a lapsed hold is never listed.
 	Holds []SiteWorkspaceHold `json:"holds"`
+	// The Staff holds active now on the Workspace's Organization, oldest key first. Each holds the
+	// Workspace as its own `holds` do.
+	OrganizationHolds []SiteOrganizationHold `json:"organizationHolds"`
+	// The names of the Organization Owners to turn to while `organizationHolds` is not empty, given to a
+	// member whose Role holds `holds:resolve`; empty otherwise.
+	OrganizationHoldContacts []string `json:"organizationHoldContacts"`
 	// When an Owner or Admin switched on the Two-factor requirement (ADR 0020); null while every member
 	// may work without a Second factor.
 	SecondFactorRequiredAt NilTimestamp `json:"secondFactorRequiredAt"`
@@ -107567,9 +109308,6 @@ type SiteWorkspaceResource struct {
 	// The Send cap the platform set on the Workspace, with its sends over the last 24 hours; null when no
 	// Send cap applies. Read-only: no operation lets the Workspace change it.
 	SendCap NilSendCap `json:"sendCap"`
-	// Whether the authenticated User may open the Account link: true only for an Owner, and only on an
-	// installation configured for it.
-	AccountLinkAvailable bool `json:"accountLinkAvailable"`
 	// Whether a picture may be uploaded to the Workspace's image library: false when the instance has no
 	// storage for uploads (SPHERICON_BLOB_URL unset), where an upload answers image_storage_not_configured
 	// and a picture goes in by its URL only.
@@ -107591,6 +109329,11 @@ func (s *SiteWorkspaceResource) GetID() EntityID {
 // GetName returns the value of Name.
 func (s *SiteWorkspaceResource) GetName() string {
 	return s.Name
+}
+
+// GetOrganization returns the value of Organization.
+func (s *SiteWorkspaceResource) GetOrganization() NilSiteWorkspaceOrganization {
+	return s.Organization
 }
 
 // GetCollectKey returns the value of CollectKey.
@@ -107713,6 +109456,16 @@ func (s *SiteWorkspaceResource) GetHolds() []SiteWorkspaceHold {
 	return s.Holds
 }
 
+// GetOrganizationHolds returns the value of OrganizationHolds.
+func (s *SiteWorkspaceResource) GetOrganizationHolds() []SiteOrganizationHold {
+	return s.OrganizationHolds
+}
+
+// GetOrganizationHoldContacts returns the value of OrganizationHoldContacts.
+func (s *SiteWorkspaceResource) GetOrganizationHoldContacts() []string {
+	return s.OrganizationHoldContacts
+}
+
 // GetSecondFactorRequiredAt returns the value of SecondFactorRequiredAt.
 func (s *SiteWorkspaceResource) GetSecondFactorRequiredAt() NilTimestamp {
 	return s.SecondFactorRequiredAt
@@ -107743,11 +109496,6 @@ func (s *SiteWorkspaceResource) GetSendCap() NilSendCap {
 	return s.SendCap
 }
 
-// GetAccountLinkAvailable returns the value of AccountLinkAvailable.
-func (s *SiteWorkspaceResource) GetAccountLinkAvailable() bool {
-	return s.AccountLinkAvailable
-}
-
 // GetImageUploadAvailable returns the value of ImageUploadAvailable.
 func (s *SiteWorkspaceResource) GetImageUploadAvailable() bool {
 	return s.ImageUploadAvailable
@@ -107771,6 +109519,11 @@ func (s *SiteWorkspaceResource) SetID(val EntityID) {
 // SetName sets the value of Name.
 func (s *SiteWorkspaceResource) SetName(val string) {
 	s.Name = val
+}
+
+// SetOrganization sets the value of Organization.
+func (s *SiteWorkspaceResource) SetOrganization(val NilSiteWorkspaceOrganization) {
+	s.Organization = val
 }
 
 // SetCollectKey sets the value of CollectKey.
@@ -107893,6 +109646,16 @@ func (s *SiteWorkspaceResource) SetHolds(val []SiteWorkspaceHold) {
 	s.Holds = val
 }
 
+// SetOrganizationHolds sets the value of OrganizationHolds.
+func (s *SiteWorkspaceResource) SetOrganizationHolds(val []SiteOrganizationHold) {
+	s.OrganizationHolds = val
+}
+
+// SetOrganizationHoldContacts sets the value of OrganizationHoldContacts.
+func (s *SiteWorkspaceResource) SetOrganizationHoldContacts(val []string) {
+	s.OrganizationHoldContacts = val
+}
+
 // SetSecondFactorRequiredAt sets the value of SecondFactorRequiredAt.
 func (s *SiteWorkspaceResource) SetSecondFactorRequiredAt(val NilTimestamp) {
 	s.SecondFactorRequiredAt = val
@@ -107921,11 +109684,6 @@ func (s *SiteWorkspaceResource) SetSecondFactorRequirementGraceEndsAt(val NilTim
 // SetSendCap sets the value of SendCap.
 func (s *SiteWorkspaceResource) SetSendCap(val NilSendCap) {
 	s.SendCap = val
-}
-
-// SetAccountLinkAvailable sets the value of AccountLinkAvailable.
-func (s *SiteWorkspaceResource) SetAccountLinkAvailable(val bool) {
-	s.AccountLinkAvailable = val
 }
 
 // SetImageUploadAvailable sets the value of ImageUploadAvailable.

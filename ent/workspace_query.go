@@ -72,8 +72,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/integrationkeyrotation"
 	"github.com/getsphericon/sphericon/ent/integrationlimiter"
 	"github.com/getsphericon/sphericon/ent/integrationproviderstate"
-	"github.com/getsphericon/sphericon/ent/invitation"
-	"github.com/getsphericon/sphericon/ent/invitationissue"
+	"github.com/getsphericon/sphericon/ent/invitationworkspace"
 	"github.com/getsphericon/sphericon/ent/joindomain"
 	"github.com/getsphericon/sphericon/ent/joinlink"
 	"github.com/getsphericon/sphericon/ent/knownhost"
@@ -90,6 +89,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/orderfactidentity"
 	"github.com/getsphericon/sphericon/ent/ordermovement"
 	"github.com/getsphericon/sphericon/ent/orderreport"
+	"github.com/getsphericon/sphericon/ent/organization"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/provideroauthattempt"
@@ -139,6 +139,7 @@ type WorkspaceQuery struct {
 	order                              []workspace.OrderOption
 	inters                             []Interceptor
 	predicates                         []predicate.Workspace
+	withOrganization                   *OrganizationQuery
 	withContacts                       *ContactQuery
 	withCustomFields                   *CustomFieldQuery
 	withTags                           *TagQuery
@@ -213,7 +214,6 @@ type WorkspaceQuery struct {
 	withBrandKits                      *BrandKitQuery
 	withIdentitySecrets                *IdentitySecretQuery
 	withJoinLinks                      *JoinLinkQuery
-	withInvitationIssues               *InvitationIssueQuery
 	withAutomations                    *AutomationQuery
 	withAutomationVersions             *AutomationVersionQuery
 	withAutomationRuns                 *AutomationRunQuery
@@ -239,7 +239,7 @@ type WorkspaceQuery struct {
 	withTrackedLinks                   *TrackedLinkQuery
 	withCapturedMessages               *CapturedMessageQuery
 	withMemberships                    *MembershipQuery
-	withInvitations                    *InvitationQuery
+	withInvitationWorkspaces           *InvitationWorkspaceQuery
 	withAuditEntries                   *AuditEntryQuery
 	withUsages                         *UsageQuery
 	withIntegrationProviderStates      *IntegrationProviderStateQuery
@@ -290,6 +290,28 @@ func (_q *WorkspaceQuery) Unique(unique bool) *WorkspaceQuery {
 func (_q *WorkspaceQuery) Order(o ...workspace.OrderOption) *WorkspaceQuery {
 	_q.order = append(_q.order, o...)
 	return _q
+}
+
+// QueryOrganization chains the current query on the "organization" edge.
+func (_q *WorkspaceQuery) QueryOrganization() *OrganizationQuery {
+	query := (&OrganizationClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, selector),
+			sqlgraph.To(organization.Table, organization.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, workspace.OrganizationTable, workspace.OrganizationColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
 }
 
 // QueryContacts chains the current query on the "contacts" edge.
@@ -1920,28 +1942,6 @@ func (_q *WorkspaceQuery) QueryJoinLinks() *JoinLinkQuery {
 	return query
 }
 
-// QueryInvitationIssues chains the current query on the "invitation_issues" edge.
-func (_q *WorkspaceQuery) QueryInvitationIssues() *InvitationIssueQuery {
-	query := (&InvitationIssueClient{config: _q.config}).Query()
-	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
-		if err := _q.prepareQuery(ctx); err != nil {
-			return nil, err
-		}
-		selector := _q.sqlQuery(ctx)
-		if err := selector.Err(); err != nil {
-			return nil, err
-		}
-		step := sqlgraph.NewStep(
-			sqlgraph.From(workspace.Table, workspace.FieldID, selector),
-			sqlgraph.To(invitationissue.Table, invitationissue.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, workspace.InvitationIssuesTable, workspace.InvitationIssuesColumn),
-		)
-		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
-		return fromU, nil
-	}
-	return query
-}
-
 // QueryAutomations chains the current query on the "automations" edge.
 func (_q *WorkspaceQuery) QueryAutomations() *AutomationQuery {
 	query := (&AutomationClient{config: _q.config}).Query()
@@ -2492,9 +2492,9 @@ func (_q *WorkspaceQuery) QueryMemberships() *MembershipQuery {
 	return query
 }
 
-// QueryInvitations chains the current query on the "invitations" edge.
-func (_q *WorkspaceQuery) QueryInvitations() *InvitationQuery {
-	query := (&InvitationClient{config: _q.config}).Query()
+// QueryInvitationWorkspaces chains the current query on the "invitation_workspaces" edge.
+func (_q *WorkspaceQuery) QueryInvitationWorkspaces() *InvitationWorkspaceQuery {
+	query := (&InvitationWorkspaceClient{config: _q.config}).Query()
 	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
 		if err := _q.prepareQuery(ctx); err != nil {
 			return nil, err
@@ -2505,8 +2505,8 @@ func (_q *WorkspaceQuery) QueryInvitations() *InvitationQuery {
 		}
 		step := sqlgraph.NewStep(
 			sqlgraph.From(workspace.Table, workspace.FieldID, selector),
-			sqlgraph.To(invitation.Table, invitation.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, workspace.InvitationsTable, workspace.InvitationsColumn),
+			sqlgraph.To(invitationworkspace.Table, invitationworkspace.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.InvitationWorkspacesTable, workspace.InvitationWorkspacesColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -3036,6 +3036,7 @@ func (_q *WorkspaceQuery) Clone() *WorkspaceQuery {
 		order:                              append([]workspace.OrderOption{}, _q.order...),
 		inters:                             append([]Interceptor{}, _q.inters...),
 		predicates:                         append([]predicate.Workspace{}, _q.predicates...),
+		withOrganization:                   _q.withOrganization.Clone(),
 		withContacts:                       _q.withContacts.Clone(),
 		withCustomFields:                   _q.withCustomFields.Clone(),
 		withTags:                           _q.withTags.Clone(),
@@ -3110,7 +3111,6 @@ func (_q *WorkspaceQuery) Clone() *WorkspaceQuery {
 		withBrandKits:                      _q.withBrandKits.Clone(),
 		withIdentitySecrets:                _q.withIdentitySecrets.Clone(),
 		withJoinLinks:                      _q.withJoinLinks.Clone(),
-		withInvitationIssues:               _q.withInvitationIssues.Clone(),
 		withAutomations:                    _q.withAutomations.Clone(),
 		withAutomationVersions:             _q.withAutomationVersions.Clone(),
 		withAutomationRuns:                 _q.withAutomationRuns.Clone(),
@@ -3136,7 +3136,7 @@ func (_q *WorkspaceQuery) Clone() *WorkspaceQuery {
 		withTrackedLinks:                   _q.withTrackedLinks.Clone(),
 		withCapturedMessages:               _q.withCapturedMessages.Clone(),
 		withMemberships:                    _q.withMemberships.Clone(),
-		withInvitations:                    _q.withInvitations.Clone(),
+		withInvitationWorkspaces:           _q.withInvitationWorkspaces.Clone(),
 		withAuditEntries:                   _q.withAuditEntries.Clone(),
 		withUsages:                         _q.withUsages.Clone(),
 		withIntegrationProviderStates:      _q.withIntegrationProviderStates.Clone(),
@@ -3157,6 +3157,17 @@ func (_q *WorkspaceQuery) Clone() *WorkspaceQuery {
 		path:      _q.path,
 		modifiers: append([]func(*sql.Selector){}, _q.modifiers...),
 	}
+}
+
+// WithOrganization tells the query-builder to eager-load the nodes that are connected to
+// the "organization" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *WorkspaceQuery) WithOrganization(opts ...func(*OrganizationQuery)) *WorkspaceQuery {
+	query := (&OrganizationClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withOrganization = query
+	return _q
 }
 
 // WithContacts tells the query-builder to eager-load the nodes that are connected to
@@ -3973,17 +3984,6 @@ func (_q *WorkspaceQuery) WithJoinLinks(opts ...func(*JoinLinkQuery)) *Workspace
 	return _q
 }
 
-// WithInvitationIssues tells the query-builder to eager-load the nodes that are connected to
-// the "invitation_issues" edge. The optional arguments are used to configure the query builder of the edge.
-func (_q *WorkspaceQuery) WithInvitationIssues(opts ...func(*InvitationIssueQuery)) *WorkspaceQuery {
-	query := (&InvitationIssueClient{config: _q.config}).Query()
-	for _, opt := range opts {
-		opt(query)
-	}
-	_q.withInvitationIssues = query
-	return _q
-}
-
 // WithAutomations tells the query-builder to eager-load the nodes that are connected to
 // the "automations" edge. The optional arguments are used to configure the query builder of the edge.
 func (_q *WorkspaceQuery) WithAutomations(opts ...func(*AutomationQuery)) *WorkspaceQuery {
@@ -4259,14 +4259,14 @@ func (_q *WorkspaceQuery) WithMemberships(opts ...func(*MembershipQuery)) *Works
 	return _q
 }
 
-// WithInvitations tells the query-builder to eager-load the nodes that are connected to
-// the "invitations" edge. The optional arguments are used to configure the query builder of the edge.
-func (_q *WorkspaceQuery) WithInvitations(opts ...func(*InvitationQuery)) *WorkspaceQuery {
-	query := (&InvitationClient{config: _q.config}).Query()
+// WithInvitationWorkspaces tells the query-builder to eager-load the nodes that are connected to
+// the "invitation_workspaces" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *WorkspaceQuery) WithInvitationWorkspaces(opts ...func(*InvitationWorkspaceQuery)) *WorkspaceQuery {
+	query := (&InvitationWorkspaceClient{config: _q.config}).Query()
 	for _, opt := range opts {
 		opt(query)
 	}
-	_q.withInvitations = query
+	_q.withInvitationWorkspaces = query
 	return _q
 }
 
@@ -4514,6 +4514,7 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 		nodes       = []*Workspace{}
 		_spec       = _q.querySpec()
 		loadedTypes = [116]bool{
+			_q.withOrganization != nil,
 			_q.withContacts != nil,
 			_q.withCustomFields != nil,
 			_q.withTags != nil,
@@ -4588,7 +4589,6 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 			_q.withBrandKits != nil,
 			_q.withIdentitySecrets != nil,
 			_q.withJoinLinks != nil,
-			_q.withInvitationIssues != nil,
 			_q.withAutomations != nil,
 			_q.withAutomationVersions != nil,
 			_q.withAutomationRuns != nil,
@@ -4614,7 +4614,7 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 			_q.withTrackedLinks != nil,
 			_q.withCapturedMessages != nil,
 			_q.withMemberships != nil,
-			_q.withInvitations != nil,
+			_q.withInvitationWorkspaces != nil,
 			_q.withAuditEntries != nil,
 			_q.withUsages != nil,
 			_q.withIntegrationProviderStates != nil,
@@ -4652,6 +4652,12 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 	}
 	if len(nodes) == 0 {
 		return nodes, nil
+	}
+	if query := _q.withOrganization; query != nil {
+		if err := _q.loadOrganization(ctx, query, nodes, nil,
+			func(n *Workspace, e *Organization) { n.Edges.Organization = e }); err != nil {
+			return nil, err
+		}
 	}
 	if query := _q.withContacts; query != nil {
 		if err := _q.loadContacts(ctx, query, nodes,
@@ -5212,13 +5218,6 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 			return nil, err
 		}
 	}
-	if query := _q.withInvitationIssues; query != nil {
-		if err := _q.loadInvitationIssues(ctx, query, nodes,
-			func(n *Workspace) { n.Edges.InvitationIssues = []*InvitationIssue{} },
-			func(n *Workspace, e *InvitationIssue) { n.Edges.InvitationIssues = append(n.Edges.InvitationIssues, e) }); err != nil {
-			return nil, err
-		}
-	}
 	if query := _q.withAutomations; query != nil {
 		if err := _q.loadAutomations(ctx, query, nodes,
 			func(n *Workspace) { n.Edges.Automations = []*Automation{} },
@@ -5410,10 +5409,12 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 			return nil, err
 		}
 	}
-	if query := _q.withInvitations; query != nil {
-		if err := _q.loadInvitations(ctx, query, nodes,
-			func(n *Workspace) { n.Edges.Invitations = []*Invitation{} },
-			func(n *Workspace, e *Invitation) { n.Edges.Invitations = append(n.Edges.Invitations, e) }); err != nil {
+	if query := _q.withInvitationWorkspaces; query != nil {
+		if err := _q.loadInvitationWorkspaces(ctx, query, nodes,
+			func(n *Workspace) { n.Edges.InvitationWorkspaces = []*InvitationWorkspace{} },
+			func(n *Workspace, e *InvitationWorkspace) {
+				n.Edges.InvitationWorkspaces = append(n.Edges.InvitationWorkspaces, e)
+			}); err != nil {
 			return nil, err
 		}
 	}
@@ -5541,6 +5542,38 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 	return nodes, nil
 }
 
+func (_q *WorkspaceQuery) loadOrganization(ctx context.Context, query *OrganizationQuery, nodes []*Workspace, init func(*Workspace), assign func(*Workspace, *Organization)) error {
+	ids := make([]int64, 0, len(nodes))
+	nodeids := make(map[int64][]*Workspace)
+	for i := range nodes {
+		if nodes[i].OrganizationID == nil {
+			continue
+		}
+		fk := *nodes[i].OrganizationID
+		if _, ok := nodeids[fk]; !ok {
+			ids = append(ids, fk)
+		}
+		nodeids[fk] = append(nodeids[fk], nodes[i])
+	}
+	if len(ids) == 0 {
+		return nil
+	}
+	query.Where(organization.IDIn(ids...))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		nodes, ok := nodeids[n.ID]
+		if !ok {
+			return fmt.Errorf(`unexpected foreign-key "organization_id" returned %v`, n.ID)
+		}
+		for i := range nodes {
+			assign(nodes[i], n)
+		}
+	}
+	return nil
+}
 func (_q *WorkspaceQuery) loadContacts(ctx context.Context, query *ContactQuery, nodes []*Workspace, init func(*Workspace), assign func(*Workspace, *Contact)) error {
 	fks := make([]driver.Value, 0, len(nodes))
 	nodeids := make(map[int64]*Workspace)
@@ -7766,36 +7799,6 @@ func (_q *WorkspaceQuery) loadJoinLinks(ctx context.Context, query *JoinLinkQuer
 	}
 	return nil
 }
-func (_q *WorkspaceQuery) loadInvitationIssues(ctx context.Context, query *InvitationIssueQuery, nodes []*Workspace, init func(*Workspace), assign func(*Workspace, *InvitationIssue)) error {
-	fks := make([]driver.Value, 0, len(nodes))
-	nodeids := make(map[int64]*Workspace)
-	for i := range nodes {
-		fks = append(fks, nodes[i].ID)
-		nodeids[nodes[i].ID] = nodes[i]
-		if init != nil {
-			init(nodes[i])
-		}
-	}
-	if len(query.ctx.Fields) > 0 {
-		query.ctx.AppendFieldOnce(invitationissue.FieldWorkspaceID)
-	}
-	query.Where(predicate.InvitationIssue(func(s *sql.Selector) {
-		s.Where(sql.InValues(s.C(workspace.InvitationIssuesColumn), fks...))
-	}))
-	neighbors, err := query.All(ctx)
-	if err != nil {
-		return err
-	}
-	for _, n := range neighbors {
-		fk := n.WorkspaceID
-		node, ok := nodeids[fk]
-		if !ok {
-			return fmt.Errorf(`unexpected referenced foreign-key "workspace_id" returned %v for node %v`, fk, n.ID)
-		}
-		assign(node, n)
-	}
-	return nil
-}
 func (_q *WorkspaceQuery) loadAutomations(ctx context.Context, query *AutomationQuery, nodes []*Workspace, init func(*Workspace), assign func(*Workspace, *Automation)) error {
 	fks := make([]driver.Value, 0, len(nodes))
 	nodeids := make(map[int64]*Workspace)
@@ -8546,7 +8549,7 @@ func (_q *WorkspaceQuery) loadMemberships(ctx context.Context, query *Membership
 	}
 	return nil
 }
-func (_q *WorkspaceQuery) loadInvitations(ctx context.Context, query *InvitationQuery, nodes []*Workspace, init func(*Workspace), assign func(*Workspace, *Invitation)) error {
+func (_q *WorkspaceQuery) loadInvitationWorkspaces(ctx context.Context, query *InvitationWorkspaceQuery, nodes []*Workspace, init func(*Workspace), assign func(*Workspace, *InvitationWorkspace)) error {
 	fks := make([]driver.Value, 0, len(nodes))
 	nodeids := make(map[int64]*Workspace)
 	for i := range nodes {
@@ -8557,10 +8560,10 @@ func (_q *WorkspaceQuery) loadInvitations(ctx context.Context, query *Invitation
 		}
 	}
 	if len(query.ctx.Fields) > 0 {
-		query.ctx.AppendFieldOnce(invitation.FieldWorkspaceID)
+		query.ctx.AppendFieldOnce(invitationworkspace.FieldWorkspaceID)
 	}
-	query.Where(predicate.Invitation(func(s *sql.Selector) {
-		s.Where(sql.InValues(s.C(workspace.InvitationsColumn), fks...))
+	query.Where(predicate.InvitationWorkspace(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(workspace.InvitationWorkspacesColumn), fks...))
 	}))
 	neighbors, err := query.All(ctx)
 	if err != nil {
@@ -9053,6 +9056,9 @@ func (_q *WorkspaceQuery) querySpec() *sqlgraph.QuerySpec {
 			if fields[i] != workspace.FieldID {
 				_spec.Node.Columns = append(_spec.Node.Columns, fields[i])
 			}
+		}
+		if _q.withOrganization != nil {
+			_spec.Node.AddColumnOnce(workspace.FieldOrganizationID)
 		}
 		if _q.withDomainJoinOpener != nil {
 			_spec.Node.AddColumnOnce(workspace.FieldDomainJoinOpenerID)

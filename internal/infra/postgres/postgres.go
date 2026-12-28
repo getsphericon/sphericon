@@ -115,6 +115,26 @@ func WorkspaceKey(kind string, workspaceID int64) int64 {
 	return int64(h.Sum32())
 }
 
+// OrganizationHomeKey is the advisory lock key under which the Organization a Workspace goes to is
+// chosen (ADR 0411): of the Organizations of the User ownerID, or with 0 of the whole Instance,
+// which on selfhosted has one.
+func OrganizationHomeKey(ownerID int64) int64 { return WorkspaceKey("organization-home", ownerID) }
+
+// OrganizationInvitationsKey is the advisory lock key under which the addresses an Organization has
+// invited today are counted and added to (ADR 0411). It is taken after the locks of the Workspaces
+// invited into.
+func OrganizationInvitationsKey(organizationID int64) int64 {
+	return WorkspaceKey("organization-invitations", organizationID)
+}
+
+// OrganizationOwnersKey is the advisory lock key under which the Organization Owners of an
+// Organization are changed, and everything that depends on who they are is decided, so that it is
+// never left with none (ADR 0411). It is taken after the locks of Workspaces and before the rows of
+// Memberships; the row of the User who is to get the role is locked before it.
+func OrganizationOwnersKey(organizationID int64) int64 {
+	return WorkspaceKey("organization-owners", organizationID)
+}
+
 // DestinationKey is the advisory lock key of one kind of lock of one Destination of a Workspace on a
 // Channel: "frequency-cap" for the count of its Frequency cap and the claims it is written with (ADR
 // 0178). It is a 64-bit hash, apart from WorkspaceKey's, since a Workspace has many Destinations: two

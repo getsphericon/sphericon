@@ -847,6 +847,34 @@ type Handler interface {
 	//
 	// GET /contacts/{contactId}/messages
 	MessagesListForContact(ctx context.Context, params MessagesListForContactParams) (*MessagePage, error)
+	// OrganizationWorkspacesCreate implements OrganizationWorkspaces_create operation.
+	//
+	// Create a Workspace in the Organization, by the rules of the console. It needs an Owner, who is an
+	// Organization Owner. It may answer with one API token of the new Workspace. A token's secret is
+	// answered once: when the answer of a request with an `Idempotency-Key` was lost on the server, a
+	// repeat answers the Workspace that request made, with a null `apiToken`.
+	//
+	// POST /organizations/{organizationId}/workspaces
+	OrganizationWorkspacesCreate(ctx context.Context, req *CreateOrganizationWorkspaceInput, params OrganizationWorkspacesCreateParams) (*CreatedOrganizationWorkspaceHeaders, error)
+	// OrganizationWorkspacesGet implements OrganizationWorkspaces_get operation.
+	//
+	// Read a Workspace of the Organization. The answer's `ETag` is its Revision.
+	//
+	// GET /organizations/{organizationId}/workspaces/{workspaceId}
+	OrganizationWorkspacesGet(ctx context.Context, params OrganizationWorkspacesGetParams) (*OrganizationWorkspaceResourceHeaders, error)
+	// OrganizationWorkspacesList implements OrganizationWorkspaces_list operation.
+	//
+	// List the Organization's Workspaces that are not yet erased, ascending by id, a page at a time.
+	//
+	// GET /organizations/{organizationId}/workspaces
+	OrganizationWorkspacesList(ctx context.Context, params OrganizationWorkspacesListParams) (*OrganizationWorkspacePage, error)
+	// OrganizationWorkspacesUpdate implements OrganizationWorkspaces_update operation.
+	//
+	// Rename a live Workspace of the Organization. Requires `If-Match`. Recorded in the Workspace's Audit
+	// log.
+	//
+	// PATCH /organizations/{organizationId}/workspaces/{workspaceId}
+	OrganizationWorkspacesUpdate(ctx context.Context, req *UpdateOrganizationWorkspaceInput, params OrganizationWorkspacesUpdateParams) (*OrganizationWorkspaceResourceHeaders, error)
 	// PreferenceLinksCreate implements PreferenceLinks_create operation.
 	//
 	// Make a link to the Preference page of an email address, for the "Email settings" button of your own

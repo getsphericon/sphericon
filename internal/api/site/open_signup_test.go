@@ -14,7 +14,6 @@ import (
 	entuser "github.com/getsphericon/sphericon/ent/user"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/signup"
-	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/domain/instance/instancestates"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -77,7 +76,7 @@ func TestAStaffMemberOpensSignUpOnASelfHostedInstance(t *testing.T) {
 	spaces, err := env.SiteWithToken(t, sessionCookie(rec.Result()).Value).SiteWorkspacesList(t.Context())
 	require.NoError(t, err)
 	names := lo.Map(spaces, func(w siteapi.SiteWorkspaceResource, _ int) string { return w.Name })
-	assert.Equal(t, []string{users.FirstWorkspaceName}, names)
+	assert.Empty(t, names, "no Workspace before the Organization is named")
 }
 
 func TestAStaffMemberClosesSignUpOnASaasInstance(t *testing.T) {
@@ -139,10 +138,10 @@ func TestAnOwnerMadeByCreateOwnerSignsInOnAClosedInstance(t *testing.T) {
 	env := selfHosted(t)
 
 	// test writes: CreateOwner is the operation under test: the Owner it makes signs in on a closed Instance
-	password, err := testhelper.Module[*signup.OwnerCreation](env).CreateOwner(t.Context(), "ada@example.com", "Ada Lovelace")
+	owner, err := testhelper.Module[*signup.OwnerCreation](env).CreateOwner(t.Context(), signup.CreateOwnerInput{Email: "ada@example.com", Name: "Ada Lovelace"})
 	require.NoError(t, err)
 
-	rec := postLogin(t, env, "ada@example.com", password)
+	rec := postLogin(t, env, "ada@example.com", owner.Password)
 	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
 	assert.NotNil(t, sessionCookie(rec.Result()))
 	var body siteapi.SiteLoginResult

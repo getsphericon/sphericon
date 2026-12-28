@@ -23,6 +23,7 @@ import {
 import { getSiteSignUpItemsListSuspenseQueryOptions } from '../../generated/site-orval/site-sign-up-items/site-sign-up-items.ts'
 import { useNotify } from '../../hooks/useNotify.ts'
 import { useSignUpNotice } from '../../hooks/useSignUpNotice.ts'
+import { Route as indexRoute } from '../../routes/index.tsx'
 import { Route as loginRoute } from '../../routes/sign-in.tsx'
 import { Route as verifyEmailRoute } from '../../routes/verify-email.tsx'
 import { Route as overviewRoute } from '../../routes/workspaces/$workspaceId/index.tsx'
@@ -95,14 +96,18 @@ function PasswordForm({ token }: { token: string }) {
 
   const mutation = useSiteAuthEmailVerificationsCreate({
     mutation: {
-      // The session cookie is set by the answer, which also names the Workspace to open.
-      onSuccess: async (result) => {
+      // The session cookie is set by the answer, which also names the Workspace to open, if any.
+      onSuccess: async ({ landingWorkspaceId }) => {
         removeNotice()
-        await navigate({
-          to: overviewRoute.to,
-          params: { workspaceId: result.landingWorkspaceId },
-          replace: true,
-        })
+        await navigate(
+          landingWorkspaceId === null
+            ? { to: indexRoute.to, replace: true }
+            : {
+                to: overviewRoute.to,
+                params: { workspaceId: landingWorkspaceId },
+                replace: true,
+              },
+        )
       },
       onError: (error) => {
         const refusal = placeRefusals(form, error)
@@ -213,7 +218,10 @@ function Verification({ token }: { token: string }) {
   if (data.kind === 'spent') {
     return <DeadLink />
   }
-  return (
+  // Joined nowhere: the root's guard says where they go.
+  return data.landingWorkspaceId === null ? (
+    <Navigate to={indexRoute.to} replace />
+  ) : (
     <Navigate to={overviewRoute.to} params={{ workspaceId: data.landingWorkspaceId }} replace />
   )
 }

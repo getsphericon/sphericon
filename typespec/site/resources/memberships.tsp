@@ -17,6 +17,9 @@ enum SiteMembershipSource {
   invitation,
   domain,
   link,
+
+  /** An Organization Owner who made themself an Owner (ADR 0411) */
+  organization,
 }
 
 /** A Membership — the join granting a User access to the workspace with a Role */

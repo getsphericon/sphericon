@@ -37,6 +37,9 @@ model SiteUserResource {
    * asks, until the survey is answered. */
   signupSurveyDue: boolean;
 
+  /** The Organizations the User has a role in (ADR 0411), oldest first; empty for most */
+  organizations: SiteUserOrganization[];
+
   /** Creation timestamp */
   createdAt: Timestamp;
 }

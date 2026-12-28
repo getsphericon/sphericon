@@ -1,6 +1,7 @@
-// Package teammembers is the use case of the Team page's members (GLOSSARY, ADRs 0318, 0325 and
-// 0354): the list of a Workspace's members and the changes of a Membership, each answered with whether
-// the member made the Workspace's standing Join link. It composes the memberships module, which decides
+// Package teammembers is the use case of a Workspace's members (GLOSSARY, ADRs 0318, 0325, 0354 and
+// 0411): the list of them and the changes of a Membership, each answered with whether
+// the member made the Workspace's standing Join link, and the Deactivation of a person in every
+// Workspace of an Organization at once. It composes the memberships module, which decides
 // the Owner rules and marks the Membership, with the apitokens module, which ends the Personal tokens
 // and Agent connections the Membership held, and with the invitations and joinlinks modules, which end
 // what a member who may no longer invite had handed out; these modules sit above memberships, so none
@@ -15,6 +16,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/invitations"
 	"github.com/getsphericon/sphericon/internal/domain/identity/joinlinks"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
+	"github.com/getsphericon/sphericon/internal/domain/identity/organizations"
+	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 )
 
@@ -25,20 +28,34 @@ type Member struct {
 	HasJoinLink bool
 }
 
-// UseCase lists and changes members. Every call receives the Workspace-scoped client built by the
-// entry point; a write opens the transaction the modules it calls join.
+// UseCase lists and changes members. A call about one Workspace receives the Workspace-scoped client
+// built by the entry point; a write opens the transaction the modules it calls join.
 type UseCase struct {
 	bus         *events.Bus
 	memberships *memberships.Module
 	tokens      *apitokens.Module
 	invitations *invitations.Module
 	joinLinks   *joinlinks.Module
+	orgs        *organizations.Module
+	users       *users.Module
 }
 
-// New builds the use case over the bus whose transaction it opens, the memberships it reads and
-// marks, the tokens it revokes, the Invitations it ends and the Join links it reads and ends.
-func New(bus *events.Bus, members *memberships.Module, tokens *apitokens.Module, invites *invitations.Module, links *joinlinks.Module) *UseCase {
-	return &UseCase{bus: bus, memberships: members, tokens: tokens, invitations: invites, joinLinks: links}
+// Modules are what the use case composes: the memberships it reads and marks, the tokens it revokes,
+// the Invitations it ends, the Join links it reads and ends, the Organizations whose Owners act
+// across Workspaces and the Users they act on.
+type Modules struct {
+	Memberships   *memberships.Module
+	Tokens        *apitokens.Module
+	Invitations   *invitations.Module
+	JoinLinks     *joinlinks.Module
+	Organizations *organizations.Module
+	Users         *users.Module
+}
+
+// New builds the use case over the bus whose transaction it opens and the modules it composes.
+func New(bus *events.Bus, mods Modules) *UseCase {
+	return &UseCase{bus: bus, memberships: mods.Memberships, tokens: mods.Tokens, invitations: mods.Invitations,
+		joinLinks: mods.JoinLinks, orgs: mods.Organizations, users: mods.Users}
 }
 
 // List is the Workspace's members, each with whether they made the standing Join link.
@@ -95,6 +112,25 @@ func (u *UseCase) Reactivate(ctx context.Context, s *ent.Scoped, caller membersh
 	return u.member(ctx, s, m)
 }
 
+// ReactivateInOrganizationInput names the Membership of a Workspace of an Organization.
+type ReactivateInOrganizationInput struct {
+	WorkspaceID  int64
+	MembershipID int64
+}
+
+// ReactivateInOrganization is Reactivate by an Organization Owner from their Organization's people
+// (ADR 0411). See memberships.Module.ReactivateForOrganizationIn for the rules and the refusals.
+func (u *UseCase) ReactivateInOrganization(ctx context.Context, by memberships.OrganizationOwner, in ReactivateInOrganizationInput) error {
+	s, err := u.memberships.OrganizationScope(ctx, by, in.WorkspaceID)
+	if err != nil {
+		return err
+	}
+	return u.locked(ctx, s, func(ts *ent.Scoped) error {
+		_, err := u.memberships.ReactivateForOrganizationIn(ctx, ts, by, in.MembershipID)
+		return err
+	})
+}
+
 // Deactivate deactivates the Membership targetID of the Workspace s on behalf of caller, and in the
 // same transaction revokes the Personal tokens and Agent connections its User holds in the
 // Workspace and ends the Invitations and the Join link they made (ADR 0354), so a refused Deactivation (the only Owner,
@@ -108,10 +144,7 @@ func (u *UseCase) Deactivate(ctx context.Context, s *ent.Scoped, caller membersh
 			return err
 		}
 		deactivated = m
-		if err := u.tokens.RevokeOfUser(ctx, ts, m.UserID); err != nil {
-			return err
-		}
-		return u.endAdmissionsIn(ctx, ts, m)
+		return u.endAccessIn(ctx, ts, m)
 	})
 	if err != nil {
 		return Member{}, err
@@ -150,6 +183,15 @@ func (u *UseCase) locked(ctx context.Context, s *ent.Scoped, write func(ts *ent.
 	return u.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked) error {
 		return write(l.Scope())
 	})
+}
+
+// endAccessIn ends what a Deactivation of m, loaded with its User, ends beside the Membership: their
+// Personal tokens and Agent connections in the Workspace, and what they had handed out.
+func (u *UseCase) endAccessIn(ctx context.Context, ts *ent.Scoped, m *ent.Membership) error {
+	if err := u.tokens.RevokeOfUser(ctx, ts, m.UserID); err != nil {
+		return err
+	}
+	return u.endAdmissionsIn(ctx, ts, m)
 }
 
 // endAdmissionsIn ends what the member of m, loaded with its User, who may no longer invite, had

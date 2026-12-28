@@ -6,10 +6,12 @@ import { useTranslation } from 'react-i18next'
 
 import { DataTable } from '../../components/DataTable.tsx'
 import { Icon } from '../../components/Icon.tsx'
+import { OneTimeSecret } from '../../components/OneTimeSecret.tsx'
 import { AddButtonLink, EmptyAddLink, PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { RoutedDialog } from '../../components/RoutedDialog.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
+import { ScopePickerField } from '../../components/ScopePicker.tsx'
 import { ScopesBadge } from '../../components/ScopesBadge.tsx'
 import { TableSkeleton } from '../../components/Skeletons.tsx'
 import { StatusIndicator } from '../../components/StatusIndicator.tsx'
@@ -40,8 +42,6 @@ import { Route as listRoute } from '../../routes/workspaces/$workspaceId/setting
 import { Route as newRoute } from '../../routes/workspaces/$workspaceId/settings/api-keys/api-tokens/new.tsx'
 import { can } from '../../utils/permissions.ts'
 import { workspaceOptions } from '../../utils/workspace.ts'
-import { OneTimeSecret } from './OneTimeSecret.tsx'
-import { ScopePickerField } from './ScopePicker.tsx'
 
 // Scopes offered in the UI: the contract's ApiTokenScope vocabulary.
 const SCOPE_OPTIONS = zApiTokenScope.options

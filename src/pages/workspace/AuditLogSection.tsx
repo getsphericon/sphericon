@@ -97,6 +97,9 @@ function useActorLabel() {
     if (kind === 'api_token') {
       return name ?? t(($) => $.settings.auditLog.actorToken, { id: id ?? '' })
     }
+    if (kind === 'organization_token') {
+      return name ?? t(($) => $.settings.auditLog.actorOrganizationToken, { id: id ?? '' })
+    }
     return name ?? id ?? ''
   }
 }
@@ -545,6 +548,7 @@ function FilterBar({ facets, filter, onFilterChange }: FilterProps & { facets: S
   const kindLabels: Record<AuditActorKind, string> = {
     user: t(($) => $.settings.auditLog.kindUser),
     api_token: t(($) => $.settings.auditLog.kindApiToken),
+    organization_token: t(($) => $.settings.auditLog.kindOrganizationToken),
     staff: t(($) => $.settings.auditLog.kindStaff),
     system: t(($) => $.settings.auditLog.kindSystem),
   }

@@ -1,0 +1,32 @@
+package site
+
+import (
+	"context"
+
+	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/api/site/resources"
+)
+
+// SiteOrganizationTokensList returns the Organization's tokens (ADR 0412); a revoked one stays
+// listed, marked by its revoked_at.
+func (h *Handlers) SiteOrganizationTokensList(ctx context.Context, _ siteapi.SiteOrganizationTokensListParams) ([]siteapi.SiteOrganizationTokenResource, error) {
+	tokens, err := h.OrganizationTokens.List(ctx, organizationCaller(ctx))
+	if err != nil {
+		return nil, err
+	}
+	return mapper.OrganizationTokensToResources(tokens), nil
+}
+
+// SiteOrganizationTokensCreate mints an Organization token. The secret is returned once.
+func (h *Handlers) SiteOrganizationTokensCreate(ctx context.Context, req *siteapi.SiteCreateOrganizationTokenInput, _ siteapi.SiteOrganizationTokensCreateParams) (*siteapi.SiteCreateOrganizationTokenResponse, error) {
+	minted, err := h.OrganizationTokens.Mint(ctx, organizationCaller(ctx), inputs.OrganizationTokenCreate(req))
+	if err != nil {
+		return nil, err
+	}
+	return new(mapper.OrganizationTokenMintedToResource(minted)), nil
+}
+
+// SiteOrganizationTokensRevoke revokes a token of the Organization.
+func (h *Handlers) SiteOrganizationTokensRevoke(ctx context.Context, params siteapi.SiteOrganizationTokensRevokeParams) error {
+	return h.OrganizationTokens.Revoke(ctx, organizationCaller(ctx), resources.EntityKey(params.TokenID))
+}

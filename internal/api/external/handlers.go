@@ -5,6 +5,8 @@ package external
 import (
 	"context"
 
+	"github.com/getsphericon/sphericon/internal/usecase/organizationprovisioning"
+
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/usecase/templateediting"
@@ -19,6 +21,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/content/brandkits"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/identity/idempotencykeys"
+	"github.com/getsphericon/sphericon/internal/domain/identity/organizations"
+	"github.com/getsphericon/sphericon/internal/domain/identity/organizationtokens"
 	"github.com/getsphericon/sphericon/internal/domain/insights/dataexport"
 	"github.com/getsphericon/sphericon/internal/domain/sending/reputation"
 )
@@ -37,6 +41,14 @@ type Handlers struct {
 	brandKit *brandkits.Module
 }
 
+// OrganizationModules are what the operations of an Organization are served by.
+type OrganizationModules struct {
+	Organizations *organizations.Module
+	Provisioning  *organizationprovisioning.UseCase
+	// Tokens authenticates the Organization tokens.
+	Tokens *organizationtokens.Module
+}
+
 // Deps is everything the /api handlers are built from: the modules /ui is built from too
 // (surface.Shared), which the composition root provides once so the surfaces cannot diverge on how a
 // module is constructed, and the ones only /api calls.
@@ -49,6 +61,8 @@ type Deps struct {
 	// ADR 0222).
 	Idempotency *idempotencykeys.Module
 	Reputation  *reputation.Module
+	// OfOrganization serves the operations of an Organization token (ADR 0412).
+	OfOrganization *OrganizationModules
 	// Tokens mints, lists and revokes the Workspace's tokens.
 	Tokens *apitokens.Module
 	// Bootstrap mints the Instance's first token by its bootstrap token.

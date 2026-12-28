@@ -17,9 +17,11 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
-// The unique constraint of the Holds (ADR 0106): no client can break it.
+// The unique constraints of the Holds and the Organizations' holds (ADR 0106): no client can break
+// them.
 var _ = db.Declare(
 	db.Fault("holds_workspace_key_setter", "a hold is written with ON CONFLICT DO NOTHING, and a first set that finds one renews it"),
+	db.Fault("organization_holds_key_setter", "a hold is written with ON CONFLICT DO NOTHING, and a first set that finds one renews it"),
 )
 
 // Input is what a setter states about a hold.
@@ -132,7 +134,7 @@ func (h *Holds) Set(ctx context.Context, s *ent.Scoped, in SetInput) (Change, er
 		case err != nil:
 			return Change{}, err
 		}
-		if same(existing, hold) {
+		if same(termsOf(existing), hold) {
 			return Change{Hold: existing}, nil
 		}
 		// Recheck the expiry in the update: a concurrent setter may already have reactivated it.
@@ -188,7 +190,12 @@ func ownedBy(staffMemberID *int64) predicate.Hold {
 
 // same reports whether the stored hold already says what in says. Timestamps are compared at
 // the database's microsecond precision.
-func same(h *ent.Hold, in Input) bool {
-	return h.ReasonCode == in.ReasonCode && h.Message == in.Message && optional.Equal(h.ActionURL, in.ActionURL) &&
-		h.ExpiresAt.Truncate(time.Microsecond).Equal(in.ExpiresAt.Truncate(time.Microsecond))
+func same(stored, in Input) bool {
+	return stored.ReasonCode == in.ReasonCode && stored.Message == in.Message && optional.Equal(stored.ActionURL, in.ActionURL) &&
+		stored.ExpiresAt.Truncate(time.Microsecond).Equal(in.ExpiresAt.Truncate(time.Microsecond))
+}
+
+// termsOf is what the stored hold of a Workspace states.
+func termsOf(h *ent.Hold) Input {
+	return Input{ReasonCode: h.ReasonCode, Message: h.Message, ActionURL: h.ActionURL, ExpiresAt: h.ExpiresAt}
 }

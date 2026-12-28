@@ -10,6 +10,7 @@ import type { AnyRoute, RouterHistory } from '@tanstack/react-router'
 import type { ReactElement } from 'react'
 
 import { getSiteInstanceGetReleaseMockHandler } from '../generated/site-orval/site-instance/site-instance.msw.ts'
+import { getSiteOrganizationsListHoldsMockHandler } from '../generated/site-orval/site-organizations/site-organizations.msw.ts'
 import { getSiteWorkspacesListMockHandler } from '../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { createAppRouter } from '../router.ts'
 import { workspace } from './payloads.ts'
@@ -144,5 +145,9 @@ export async function renderApp(entry: string | RouterHistory) {
 // What the app around a workspace page reads under renderApp: the Workspaces the guard checks (the
 // default one, 101) and the release the shell shows.
 export function appShell() {
-  return [getSiteWorkspacesListMockHandler([workspace()]), getSiteInstanceGetReleaseMockHandler({})]
+  return [
+    getSiteWorkspacesListMockHandler([workspace()]),
+    getSiteInstanceGetReleaseMockHandler({}),
+    getSiteOrganizationsListHoldsMockHandler([]),
+  ]
 }

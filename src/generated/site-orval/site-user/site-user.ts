@@ -33,6 +33,10 @@ import type {
   SiteDeletionLinkProofInput,
   SiteEmailChangeInput,
   SiteError,
+  SiteFirstOrganizationResource,
+  SiteFirstWorkspaceResult,
+  SiteNameOrganizationInput,
+  SiteNewWorkspaceResource,
   SiteOptionalConsent,
   SiteOptionalConsentAcceptance,
   SiteOptionalConsentList,
@@ -743,7 +747,453 @@ export const useSiteUserEmailChangesCreate = <TError = globalThis.Error & { info
       > => {
       return useMutation(getSiteUserEmailChangesCreateMutationOptions(options), queryClient);
     }
-    export const getSiteOptionalConsentsListUrl = () => {
+    export const getSiteFirstOrganizationGetUrl = () => {
+
+
+
+
+  return `/ui/me/first-organization`
+}
+
+/**
+ * Read whether the User is to name an Organization, and the suggested name.
+ */
+export const siteFirstOrganizationGet = async ( options?: RequestInit): Promise<SiteFirstOrganizationResource> => {
+
+  const res = await fetch(getSiteFirstOrganizationGetUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+  if (!res.ok) {
+
+    const err: globalThis.Error & {info?: SiteFirstOrganizationResource, status?: number} = new globalThis.Error();
+    err.status = res.status;
+    try {
+      err.info = body ? JSON.parse(body) : {};
+    } catch (cause) {
+      Object.defineProperty(err, 'cause', { value: cause, configurable: true, writable: true });
+    }
+    throw err;
+  }
+  const data: SiteFirstOrganizationResource = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+
+
+export const getSiteFirstOrganizationGetQueryKey = () => {
+    const queryKey = [
+    `/ui/me/first-organization`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteFirstOrganizationGet>>, globalThis.Error & { info?: SiteError; status?: number }>;
+    }
+
+
+export const getSiteFirstOrganizationGetQueryOptions = <TData = Awaited<ReturnType<typeof siteFirstOrganizationGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteFirstOrganizationGet>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteFirstOrganizationGetQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteFirstOrganizationGet>>> = ({ signal }) => siteFirstOrganizationGet({ ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof siteFirstOrganizationGet>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteFirstOrganizationGet>>, TError> }
+}
+
+export type SiteFirstOrganizationGetQueryResult = NonNullable<Awaited<ReturnType<typeof siteFirstOrganizationGet>>>
+export type SiteFirstOrganizationGetQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/** Read whether the User is to name an Organization, and the suggested name. */
+export function useSiteFirstOrganizationGet<TData = Awaited<ReturnType<typeof siteFirstOrganizationGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteFirstOrganizationGet>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof siteFirstOrganizationGet>>,
+          TError,
+          Awaited<ReturnType<typeof siteFirstOrganizationGet>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteFirstOrganizationGet>>, TError> }
+/** Read whether the User is to name an Organization, and the suggested name. */
+export function useSiteFirstOrganizationGet<TData = Awaited<ReturnType<typeof siteFirstOrganizationGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteFirstOrganizationGet>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof siteFirstOrganizationGet>>,
+          TError,
+          Awaited<ReturnType<typeof siteFirstOrganizationGet>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteFirstOrganizationGet>>, TError> }
+/** Read whether the User is to name an Organization, and the suggested name. */
+export function useSiteFirstOrganizationGet<TData = Awaited<ReturnType<typeof siteFirstOrganizationGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteFirstOrganizationGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteFirstOrganizationGet>>, TError> }
+/** Read whether the User is to name an Organization, and the suggested name. */
+export function useSiteFirstOrganizationGet<TData = Awaited<ReturnType<typeof siteFirstOrganizationGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteFirstOrganizationGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteFirstOrganizationGet>>, TError> } {
+
+  const queryOptions = getSiteFirstOrganizationGetQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteFirstOrganizationGet>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteFirstOrganizationGetSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteFirstOrganizationGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>( options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteFirstOrganizationGet>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteFirstOrganizationGetQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteFirstOrganizationGet>>> = ({ signal }) => siteFirstOrganizationGet({ ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteFirstOrganizationGet>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteFirstOrganizationGet>>, TError> } & { queryFn: typeof queryFn; throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteFirstOrganizationGetSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteFirstOrganizationGet>>>
+export type SiteFirstOrganizationGetSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/** Read whether the User is to name an Organization, and the suggested name. */
+export function useSiteFirstOrganizationGetSuspense<TData = Awaited<ReturnType<typeof siteFirstOrganizationGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+  options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteFirstOrganizationGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteFirstOrganizationGet>>, TError> }
+/** Read whether the User is to name an Organization, and the suggested name. */
+export function useSiteFirstOrganizationGetSuspense<TData = Awaited<ReturnType<typeof siteFirstOrganizationGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+  options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteFirstOrganizationGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteFirstOrganizationGet>>, TError> }
+/** Read whether the User is to name an Organization, and the suggested name. */
+export function useSiteFirstOrganizationGetSuspense<TData = Awaited<ReturnType<typeof siteFirstOrganizationGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+  options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteFirstOrganizationGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteFirstOrganizationGet>>, TError> }
+/** Read whether the User is to name an Organization, and the suggested name. */
+export function useSiteFirstOrganizationGetSuspense<TData = Awaited<ReturnType<typeof siteFirstOrganizationGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+  options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteFirstOrganizationGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteFirstOrganizationGet>>, TError> } {
+
+  const queryOptions = getSiteFirstOrganizationGetSuspenseQueryOptions(options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteFirstOrganizationGet>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteFirstOrganizationCreateUrl = () => {
+
+
+
+
+  return `/ui/me/first-organization`
+}
+
+/**
+ * Name the Organization and make its first Workspace, in one transaction; the User is the
+ * Owner of both. The Workspace is named by the server: by the company domain of the User's
+ * address, else "<Organization> workspace". Sent again, it makes nothing and answers the
+ * Workspace the User made. 409 when the User has no Organization to name, 403 with code
+ * `email_verification_required` for an Unverified User, 400 for a blank name or one over the
+ * limit.
+ */
+export const siteFirstOrganizationCreate = async (siteNameOrganizationInput: SiteNameOrganizationInput, options?: RequestInit): Promise<SiteFirstWorkspaceResult> => {
+
+  const res = await fetch(getSiteFirstOrganizationCreateUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(siteNameOrganizationInput)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+  if (!res.ok) {
+
+    const err: globalThis.Error & {info?: SiteFirstWorkspaceResult, status?: number} = new globalThis.Error();
+    err.status = res.status;
+    try {
+      err.info = body ? JSON.parse(body) : {};
+    } catch (cause) {
+      Object.defineProperty(err, 'cause', { value: cause, configurable: true, writable: true });
+    }
+    throw err;
+  }
+  const data: SiteFirstWorkspaceResult = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+
+
+export const getSiteFirstOrganizationCreateMutationKey = () => ['siteFirstOrganizationCreate'] as const;
+
+export const getSiteFirstOrganizationCreateMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteFirstOrganizationCreate>>, TError,SiteFirstOrganizationCreateMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof siteFirstOrganizationCreate>>, TError,SiteFirstOrganizationCreateMutationVariables, TContext> => {
+
+const mutationKey = getSiteFirstOrganizationCreateMutationKey();
+const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, fetch: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof siteFirstOrganizationCreate>>, SiteFirstOrganizationCreateMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  siteFirstOrganizationCreate(data,fetchOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SiteFirstOrganizationCreateMutationResult = NonNullable<Awaited<ReturnType<typeof siteFirstOrganizationCreate>>>
+    export type SiteFirstOrganizationCreateMutationBody = SiteNameOrganizationInput
+    export type SiteFirstOrganizationCreateMutationError = globalThis.Error & { info?: SiteError; status?: number }
+    export type SiteFirstOrganizationCreateMutationVariables = {data: SiteNameOrganizationInput}
+
+    /**
+ * Name the Organization and make its first Workspace, in one transaction; the User is the
+ * Owner of both. The Workspace is named by the server: by the company domain of the User's
+ * address, else "<Organization> workspace". Sent again, it makes nothing and answers the
+ * Workspace the User made. 409 when the User has no Organization to name, 403 with code
+ * `email_verification_required` for an Unverified User, 400 for a blank name or one over the
+ * limit.
+ */
+export const useSiteFirstOrganizationCreate = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteFirstOrganizationCreate>>, TError,SiteFirstOrganizationCreateMutationVariables, TContext>, fetch?: RequestInit}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof siteFirstOrganizationCreate>>,
+        TError,
+        SiteFirstOrganizationCreateMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSiteFirstOrganizationCreateMutationOptions(options), queryClient);
+    }
+    export const getSiteNewWorkspaceGetUrl = () => {
+
+
+
+
+  return `/ui/me/new-workspace`
+}
+
+/**
+ * Read what the creation of a Workspace asks the User.
+ */
+export const siteNewWorkspaceGet = async ( options?: RequestInit): Promise<SiteNewWorkspaceResource> => {
+
+  const res = await fetch(getSiteNewWorkspaceGetUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+  if (!res.ok) {
+
+    const err: globalThis.Error & {info?: SiteNewWorkspaceResource, status?: number} = new globalThis.Error();
+    err.status = res.status;
+    try {
+      err.info = body ? JSON.parse(body) : {};
+    } catch (cause) {
+      Object.defineProperty(err, 'cause', { value: cause, configurable: true, writable: true });
+    }
+    throw err;
+  }
+  const data: SiteNewWorkspaceResource = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+
+
+export const getSiteNewWorkspaceGetQueryKey = () => {
+    const queryKey = [
+    `/ui/me/new-workspace`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteNewWorkspaceGet>>, globalThis.Error & { info?: SiteError; status?: number }>;
+    }
+
+
+export const getSiteNewWorkspaceGetQueryOptions = <TData = Awaited<ReturnType<typeof siteNewWorkspaceGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteNewWorkspaceGet>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteNewWorkspaceGetQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteNewWorkspaceGet>>> = ({ signal }) => siteNewWorkspaceGet({ ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof siteNewWorkspaceGet>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteNewWorkspaceGet>>, TError> }
+}
+
+export type SiteNewWorkspaceGetQueryResult = NonNullable<Awaited<ReturnType<typeof siteNewWorkspaceGet>>>
+export type SiteNewWorkspaceGetQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/** Read what the creation of a Workspace asks the User. */
+export function useSiteNewWorkspaceGet<TData = Awaited<ReturnType<typeof siteNewWorkspaceGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteNewWorkspaceGet>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof siteNewWorkspaceGet>>,
+          TError,
+          Awaited<ReturnType<typeof siteNewWorkspaceGet>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteNewWorkspaceGet>>, TError> }
+/** Read what the creation of a Workspace asks the User. */
+export function useSiteNewWorkspaceGet<TData = Awaited<ReturnType<typeof siteNewWorkspaceGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteNewWorkspaceGet>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof siteNewWorkspaceGet>>,
+          TError,
+          Awaited<ReturnType<typeof siteNewWorkspaceGet>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteNewWorkspaceGet>>, TError> }
+/** Read what the creation of a Workspace asks the User. */
+export function useSiteNewWorkspaceGet<TData = Awaited<ReturnType<typeof siteNewWorkspaceGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteNewWorkspaceGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteNewWorkspaceGet>>, TError> }
+/** Read what the creation of a Workspace asks the User. */
+export function useSiteNewWorkspaceGet<TData = Awaited<ReturnType<typeof siteNewWorkspaceGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteNewWorkspaceGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteNewWorkspaceGet>>, TError> } {
+
+  const queryOptions = getSiteNewWorkspaceGetQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteNewWorkspaceGet>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteNewWorkspaceGetSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteNewWorkspaceGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>( options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteNewWorkspaceGet>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteNewWorkspaceGetQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteNewWorkspaceGet>>> = ({ signal }) => siteNewWorkspaceGet({ ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteNewWorkspaceGet>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteNewWorkspaceGet>>, TError> } & { queryFn: typeof queryFn; throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteNewWorkspaceGetSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteNewWorkspaceGet>>>
+export type SiteNewWorkspaceGetSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/** Read what the creation of a Workspace asks the User. */
+export function useSiteNewWorkspaceGetSuspense<TData = Awaited<ReturnType<typeof siteNewWorkspaceGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+  options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteNewWorkspaceGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteNewWorkspaceGet>>, TError> }
+/** Read what the creation of a Workspace asks the User. */
+export function useSiteNewWorkspaceGetSuspense<TData = Awaited<ReturnType<typeof siteNewWorkspaceGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+  options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteNewWorkspaceGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteNewWorkspaceGet>>, TError> }
+/** Read what the creation of a Workspace asks the User. */
+export function useSiteNewWorkspaceGetSuspense<TData = Awaited<ReturnType<typeof siteNewWorkspaceGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+  options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteNewWorkspaceGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteNewWorkspaceGet>>, TError> }
+/** Read what the creation of a Workspace asks the User. */
+export function useSiteNewWorkspaceGetSuspense<TData = Awaited<ReturnType<typeof siteNewWorkspaceGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+  options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteNewWorkspaceGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteNewWorkspaceGet>>, TError> } {
+
+  const queryOptions = getSiteNewWorkspaceGetSuspenseQueryOptions(options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteNewWorkspaceGet>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteOptionalConsentsListUrl = () => {
 
 
 

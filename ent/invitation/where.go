@@ -9,7 +9,9 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/invitationsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
+	"github.com/getsphericon/sphericon/internal/vocabulary/organizationrole"
 )
 
 // ID filters vertices based on their ID field.
@@ -65,6 +67,11 @@ func CreatedAt(v time.Time) predicate.Invitation {
 // UpdatedAt applies equality check predicate on the "updated_at" field. It's identical to UpdatedAtEQ.
 func UpdatedAt(v time.Time) predicate.Invitation {
 	return predicate.Invitation(sql.FieldEQ(FieldUpdatedAt, v))
+}
+
+// OrganizationID applies equality check predicate on the "organization_id" field. It's identical to OrganizationIDEQ.
+func OrganizationID(v int64) predicate.Invitation {
+	return predicate.Invitation(sql.FieldEQ(FieldOrganizationID, v))
 }
 
 // WorkspaceID applies equality check predicate on the "workspace_id" field. It's identical to WorkspaceIDEQ.
@@ -178,6 +185,106 @@ func UpdatedAtLTE(v time.Time) predicate.Invitation {
 	return predicate.Invitation(sql.FieldLTE(FieldUpdatedAt, v))
 }
 
+// OrganizationIDEQ applies the EQ predicate on the "organization_id" field.
+func OrganizationIDEQ(v int64) predicate.Invitation {
+	return predicate.Invitation(sql.FieldEQ(FieldOrganizationID, v))
+}
+
+// OrganizationIDNEQ applies the NEQ predicate on the "organization_id" field.
+func OrganizationIDNEQ(v int64) predicate.Invitation {
+	return predicate.Invitation(sql.FieldNEQ(FieldOrganizationID, v))
+}
+
+// OrganizationIDIn applies the In predicate on the "organization_id" field.
+func OrganizationIDIn(vs ...int64) predicate.Invitation {
+	return predicate.Invitation(sql.FieldIn(FieldOrganizationID, vs...))
+}
+
+// OrganizationIDNotIn applies the NotIn predicate on the "organization_id" field.
+func OrganizationIDNotIn(vs ...int64) predicate.Invitation {
+	return predicate.Invitation(sql.FieldNotIn(FieldOrganizationID, vs...))
+}
+
+// OrganizationIDIsNil applies the IsNil predicate on the "organization_id" field.
+func OrganizationIDIsNil() predicate.Invitation {
+	return predicate.Invitation(sql.FieldIsNull(FieldOrganizationID))
+}
+
+// OrganizationIDNotNil applies the NotNil predicate on the "organization_id" field.
+func OrganizationIDNotNil() predicate.Invitation {
+	return predicate.Invitation(sql.FieldNotNull(FieldOrganizationID))
+}
+
+// SourceEQ applies the EQ predicate on the "source" field.
+func SourceEQ(v invitationsource.Source) predicate.Invitation {
+	vc := v
+	return predicate.Invitation(sql.FieldEQ(FieldSource, vc))
+}
+
+// SourceNEQ applies the NEQ predicate on the "source" field.
+func SourceNEQ(v invitationsource.Source) predicate.Invitation {
+	vc := v
+	return predicate.Invitation(sql.FieldNEQ(FieldSource, vc))
+}
+
+// SourceIn applies the In predicate on the "source" field.
+func SourceIn(vs ...invitationsource.Source) predicate.Invitation {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.Invitation(sql.FieldIn(FieldSource, v...))
+}
+
+// SourceNotIn applies the NotIn predicate on the "source" field.
+func SourceNotIn(vs ...invitationsource.Source) predicate.Invitation {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.Invitation(sql.FieldNotIn(FieldSource, v...))
+}
+
+// OrganizationRoleEQ applies the EQ predicate on the "organization_role" field.
+func OrganizationRoleEQ(v organizationrole.Role) predicate.Invitation {
+	vc := v
+	return predicate.Invitation(sql.FieldEQ(FieldOrganizationRole, vc))
+}
+
+// OrganizationRoleNEQ applies the NEQ predicate on the "organization_role" field.
+func OrganizationRoleNEQ(v organizationrole.Role) predicate.Invitation {
+	vc := v
+	return predicate.Invitation(sql.FieldNEQ(FieldOrganizationRole, vc))
+}
+
+// OrganizationRoleIn applies the In predicate on the "organization_role" field.
+func OrganizationRoleIn(vs ...organizationrole.Role) predicate.Invitation {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.Invitation(sql.FieldIn(FieldOrganizationRole, v...))
+}
+
+// OrganizationRoleNotIn applies the NotIn predicate on the "organization_role" field.
+func OrganizationRoleNotIn(vs ...organizationrole.Role) predicate.Invitation {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.Invitation(sql.FieldNotIn(FieldOrganizationRole, v...))
+}
+
+// OrganizationRoleIsNil applies the IsNil predicate on the "organization_role" field.
+func OrganizationRoleIsNil() predicate.Invitation {
+	return predicate.Invitation(sql.FieldIsNull(FieldOrganizationRole))
+}
+
+// OrganizationRoleNotNil applies the NotNil predicate on the "organization_role" field.
+func OrganizationRoleNotNil() predicate.Invitation {
+	return predicate.Invitation(sql.FieldNotNull(FieldOrganizationRole))
+}
+
 // WorkspaceIDEQ applies the EQ predicate on the "workspace_id" field.
 func WorkspaceIDEQ(v int64) predicate.Invitation {
 	return predicate.Invitation(sql.FieldEQ(FieldWorkspaceID, v))
@@ -196,6 +303,76 @@ func WorkspaceIDIn(vs ...int64) predicate.Invitation {
 // WorkspaceIDNotIn applies the NotIn predicate on the "workspace_id" field.
 func WorkspaceIDNotIn(vs ...int64) predicate.Invitation {
 	return predicate.Invitation(sql.FieldNotIn(FieldWorkspaceID, vs...))
+}
+
+// WorkspaceIDGT applies the GT predicate on the "workspace_id" field.
+func WorkspaceIDGT(v int64) predicate.Invitation {
+	return predicate.Invitation(sql.FieldGT(FieldWorkspaceID, v))
+}
+
+// WorkspaceIDGTE applies the GTE predicate on the "workspace_id" field.
+func WorkspaceIDGTE(v int64) predicate.Invitation {
+	return predicate.Invitation(sql.FieldGTE(FieldWorkspaceID, v))
+}
+
+// WorkspaceIDLT applies the LT predicate on the "workspace_id" field.
+func WorkspaceIDLT(v int64) predicate.Invitation {
+	return predicate.Invitation(sql.FieldLT(FieldWorkspaceID, v))
+}
+
+// WorkspaceIDLTE applies the LTE predicate on the "workspace_id" field.
+func WorkspaceIDLTE(v int64) predicate.Invitation {
+	return predicate.Invitation(sql.FieldLTE(FieldWorkspaceID, v))
+}
+
+// WorkspaceIDIsNil applies the IsNil predicate on the "workspace_id" field.
+func WorkspaceIDIsNil() predicate.Invitation {
+	return predicate.Invitation(sql.FieldIsNull(FieldWorkspaceID))
+}
+
+// WorkspaceIDNotNil applies the NotNil predicate on the "workspace_id" field.
+func WorkspaceIDNotNil() predicate.Invitation {
+	return predicate.Invitation(sql.FieldNotNull(FieldWorkspaceID))
+}
+
+// RoleEQ applies the EQ predicate on the "role" field.
+func RoleEQ(v memberrole.Invited) predicate.Invitation {
+	vc := v
+	return predicate.Invitation(sql.FieldEQ(FieldRole, vc))
+}
+
+// RoleNEQ applies the NEQ predicate on the "role" field.
+func RoleNEQ(v memberrole.Invited) predicate.Invitation {
+	vc := v
+	return predicate.Invitation(sql.FieldNEQ(FieldRole, vc))
+}
+
+// RoleIn applies the In predicate on the "role" field.
+func RoleIn(vs ...memberrole.Invited) predicate.Invitation {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.Invitation(sql.FieldIn(FieldRole, v...))
+}
+
+// RoleNotIn applies the NotIn predicate on the "role" field.
+func RoleNotIn(vs ...memberrole.Invited) predicate.Invitation {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.Invitation(sql.FieldNotIn(FieldRole, v...))
+}
+
+// RoleIsNil applies the IsNil predicate on the "role" field.
+func RoleIsNil() predicate.Invitation {
+	return predicate.Invitation(sql.FieldIsNull(FieldRole))
+}
+
+// RoleNotNil applies the NotNil predicate on the "role" field.
+func RoleNotNil() predicate.Invitation {
+	return predicate.Invitation(sql.FieldNotNull(FieldRole))
 }
 
 // EmailEQ applies the EQ predicate on the "email" field.
@@ -290,36 +467,6 @@ func EmailEqualFold(v emailaddress.Address) predicate.Invitation {
 func EmailContainsFold(v emailaddress.Address) predicate.Invitation {
 	vc := string(v)
 	return predicate.Invitation(sql.FieldContainsFold(FieldEmail, vc))
-}
-
-// RoleEQ applies the EQ predicate on the "role" field.
-func RoleEQ(v memberrole.Invited) predicate.Invitation {
-	vc := v
-	return predicate.Invitation(sql.FieldEQ(FieldRole, vc))
-}
-
-// RoleNEQ applies the NEQ predicate on the "role" field.
-func RoleNEQ(v memberrole.Invited) predicate.Invitation {
-	vc := v
-	return predicate.Invitation(sql.FieldNEQ(FieldRole, vc))
-}
-
-// RoleIn applies the In predicate on the "role" field.
-func RoleIn(vs ...memberrole.Invited) predicate.Invitation {
-	v := make([]any, len(vs))
-	for i := range v {
-		v[i] = vs[i]
-	}
-	return predicate.Invitation(sql.FieldIn(FieldRole, v...))
-}
-
-// RoleNotIn applies the NotIn predicate on the "role" field.
-func RoleNotIn(vs ...memberrole.Invited) predicate.Invitation {
-	v := make([]any, len(vs))
-	for i := range v {
-		v[i] = vs[i]
-	}
-	return predicate.Invitation(sql.FieldNotIn(FieldRole, v...))
 }
 
 // TokenHashEQ applies the EQ predicate on the "token_hash" field.
@@ -507,21 +654,21 @@ func AcceptedAtNotNil() predicate.Invitation {
 	return predicate.Invitation(sql.FieldNotNull(FieldAcceptedAt))
 }
 
-// HasWorkspace applies the HasEdge predicate on the "workspace" edge.
-func HasWorkspace() predicate.Invitation {
+// HasOrganization applies the HasEdge predicate on the "organization" edge.
+func HasOrganization() predicate.Invitation {
 	return predicate.Invitation(func(s *sql.Selector) {
 		step := sqlgraph.NewStep(
 			sqlgraph.From(Table, FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, WorkspaceTable, WorkspaceColumn),
+			sqlgraph.Edge(sqlgraph.M2O, true, OrganizationTable, OrganizationColumn),
 		)
 		sqlgraph.HasNeighbors(s, step)
 	})
 }
 
-// HasWorkspaceWith applies the HasEdge predicate on the "workspace" edge with a given conditions (other predicates).
-func HasWorkspaceWith(preds ...predicate.Workspace) predicate.Invitation {
+// HasOrganizationWith applies the HasEdge predicate on the "organization" edge with a given conditions (other predicates).
+func HasOrganizationWith(preds ...predicate.Organization) predicate.Invitation {
 	return predicate.Invitation(func(s *sql.Selector) {
-		step := newWorkspaceStep()
+		step := newOrganizationStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)
@@ -545,6 +692,29 @@ func HasInviter() predicate.Invitation {
 func HasInviterWith(preds ...predicate.User) predicate.Invitation {
 	return predicate.Invitation(func(s *sql.Selector) {
 		step := newInviterStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasPlaces applies the HasEdge predicate on the "places" edge.
+func HasPlaces() predicate.Invitation {
+	return predicate.Invitation(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, PlacesTable, PlacesColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasPlacesWith applies the HasEdge predicate on the "places" edge with a given conditions (other predicates).
+func HasPlacesWith(preds ...predicate.InvitationWorkspace) predicate.Invitation {
+	return predicate.Invitation(func(s *sql.Selector) {
+		step := newPlacesStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)

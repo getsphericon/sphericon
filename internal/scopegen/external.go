@@ -13,7 +13,7 @@ var ExternalScopes = Table{
 	Out:     "internal/api/external/external_scopes_gen.go",
 	Package: "external",
 	Imports: []string{
-		`externalapi "github.com/getsphericon/sphericon/gen/external"`,
+		externalImport,
 		`"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"`,
 	},
 	Doc: []string{
@@ -26,24 +26,83 @@ var ExternalScopes = Table{
 	Rows: externalRows,
 }
 
-// externalRows checks every scope an operation declares against the ApiTokenScope enum.
+// organizationScopesExtension is where an operation of an Organization declares the scopes an
+// Organization token needs (ADR 0412), in place of scopesExtension.
+const organizationScopesExtension = "x-required-organization-scopes"
+
+// ExternalOrganizationScopes is the map of the external API's operations of an Organization to the
+// Organization token scopes each needs. It is how the security handler tells which credential an
+// operation takes.
+var ExternalOrganizationScopes = Table{
+	Spec:    externalSpec,
+	Out:     "internal/api/external/organization_scopes_gen.go",
+	Package: "external",
+	Imports: []string{
+		externalImport,
+		`"github.com/getsphericon/sphericon/internal/domain/identity/organizationtokens"`,
+	},
+	Doc: []string{
+		"ExternalOrganizationScopes names the scopes each operation of an Organization needs, as the",
+		"contract declares them (ADR 0412). Such an operation takes an Organization token and refuses",
+		"every other credential; every other operation refuses an Organization token.",
+	},
+	Var:  "ExternalOrganizationScopes",
+	Type: "map[externalapi.OperationName][]organizationtokens.Scope",
+	Rows: externalOrganizationRows,
+}
+
+// externalOrganizationRows checks every scope an operation of an Organization declares against the
+// OrganizationTokenScope enum.
+func externalOrganizationRows(doc Document) ([]string, error) {
+	known, err := enumValues(doc, "OrganizationTokenScope")
+	if err != nil {
+		return nil, err
+	}
+	var rows []string
+	for _, op := range doc.Operations {
+		scopes, declared, err := op.Strings(organizationScopesExtension)
+		if err != nil {
+			return nil, err
+		}
+		if !declared {
+			continue
+		}
+		for _, s := range scopes {
+			if !slices.Contains(known, s) {
+				return nil, fmt.Errorf("%s requires %q, which is no OrganizationTokenScope", op, s)
+			}
+		}
+		rows = append(rows, fmt.Sprintf("externalapi.%sOperation: %s", op.Name(), Names("organizationtokens.Scope", scopes)))
+	}
+	return rows, nil
+}
+
+// externalRows checks every scope an operation declares against the ApiTokenScope enum. An
+// operation of an Organization is no API token's and has no row.
 func externalRows(doc Document) ([]string, error) {
 	known, err := enumValues(doc, "ApiTokenScope")
 	if err != nil {
 		return nil, err
 	}
-	return PerOperation(func(op Operation) (string, error) {
+	var rows []string
+	for _, op := range doc.Operations {
+		if _, ofOrganization, err := op.Strings(organizationScopesExtension); err != nil {
+			return nil, err
+		} else if ofOrganization {
+			continue
+		}
 		scopes, err := RequiredScopes(op)
 		if err != nil {
-			return "", err
+			return nil, err
 		}
 		for _, s := range scopes {
 			if !slices.Contains(known, s) {
-				return "", fmt.Errorf("%s requires %q, which is no ApiTokenScope", op, s)
+				return nil, fmt.Errorf("%s requires %q, which is no ApiTokenScope", op, s)
 			}
 		}
-		return fmt.Sprintf("externalapi.%sOperation: %s", op.Name(), Names("apitokens.Scope", scopes)), nil
-	})(doc)
+		rows = append(rows, fmt.Sprintf("externalapi.%sOperation: %s", op.Name(), Names("apitokens.Scope", scopes)))
+	}
+	return rows, nil
 }
 
 // ExternalPermissions is the map from an external operation to the Permissions an Agent connection's User
@@ -56,7 +115,7 @@ var ExternalPermissions = Table{
 	Out:     "internal/api/external/external_permissions_gen.go",
 	Package: "external",
 	Imports: []string{
-		`externalapi "github.com/getsphericon/sphericon/gen/external"`,
+		externalImport,
 		`"github.com/getsphericon/sphericon/internal/domain/identity/memberships"`,
 	},
 	Doc: []string{

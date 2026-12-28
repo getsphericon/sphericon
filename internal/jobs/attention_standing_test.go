@@ -139,6 +139,28 @@ func TestOverlappingStaffHoldsDeliverOneEpisodeWhileSuspended(t *testing.T) {
 	require.NotNil(t, resolved.Data.ResolvedAt)
 }
 
+// A hold on the Organization is listed in each Workspace of it as the Workspace's own is.
+func TestAnOrganizationHoldOpensTheStaffHoldNotificationOfAWorkspace(t *testing.T) {
+	clock := testhelper.NewClock(time.Now())
+	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
+	tick := attentionObserver(t, env, fixtures.WebhookRenewalID)
+	require.Empty(t, tick())
+	h := testhelper.Module[*holds.Holds](env)
+	// test writes: an Edition sets and clears the hold, and the notifications of the change are under test
+	_, err := h.SetOnOrganization(t.Context(), holds.SetOnOrganizationInput{
+		OrganizationID: fixtures.OwnerlessOrganizationID,
+		Hold:           holds.SetInput{Key: "review", SetBy: "service-a", Hold: holds.Input{ReasonCode: "review", Message: "Review pending", ExpiresAt: clock.Now().Add(time.Hour)}},
+	})
+	require.NoError(t, err)
+
+	deliveryFor(t, tick(), orchestrationevents.NameAttentionOpened, "staffHold", testhelper.ID(fixtures.RenewalID))
+
+	// test writes: clearing the Organization's hold ends the episode, which is asserted
+	_, err = h.ClearOnOrganization(t.Context(), holds.ClearOnOrganizationInput{OrganizationID: fixtures.OwnerlessOrganizationID, Hold: holds.ClearInput{Key: "review"}})
+	require.NoError(t, err)
+	deliveryFor(t, tick(), orchestrationevents.NameAttentionResolved, "staffHold", testhelper.ID(fixtures.RenewalID))
+}
+
 func TestRenewingAnExpiredStaffHoldDeliversANewOpening(t *testing.T) {
 	clock := testhelper.NewClock(time.Now())
 	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))

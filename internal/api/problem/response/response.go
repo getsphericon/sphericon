@@ -92,12 +92,14 @@ func Request(ctx context.Context) *http.Request {
 
 // Failure holds the result of classifying a refusal, before a surface writes its own contract.
 type Failure struct {
-	Status        int
-	Code          validation.Code
-	Detail        *string
-	Fields        []FieldFailure
-	UsedBy        []liveuse.User
-	Workspaces    []*ent.Workspace
+	Status     int
+	Code       validation.Code
+	Detail     *string
+	Fields     []FieldFailure
+	UsedBy     []liveuse.User
+	Workspaces []*ent.Workspace
+	// Organizations is what the console's refused User deletion lists beside them (ADR 0411).
+	Organizations []*ent.Organization
 	RetryAfter    *int32
 	NextRequestAt *time.Time
 	Via           string

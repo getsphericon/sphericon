@@ -20,8 +20,8 @@ const colleaguePassword = "colleague-password-1"
 type Colleague struct {
 	// Email is the address they signed up with.
 	Email string
-	// Landing is the Workspace the verify link opened.
-	Landing siteapi.EntityID
+	// Landing is the Workspace the verify link opened, null for none.
+	Landing siteapi.NilEntityID
 	// site is the SPA's API under the session the verify link started.
 	site *siteapi.Client
 }
@@ -97,12 +97,12 @@ func (w *Workspace) verifySignUp(anonymous *siteapi.Client, email string) *Colle
 func (w *Workspace) RequireJoinedByDomain(c *Colleague) {
 	w.t.Helper()
 	ctx := w.t.Context()
-	require.Equal(w.t, w.workspaceID, c.Landing, "the verify link opens the joined Workspace")
+	require.Equal(w.t, siteapi.NewNilEntityID(w.workspaceID), c.Landing, "the verify link opens the joined Workspace")
 
 	listed, err := c.site.SiteWorkspacesList(ctx)
 	require.NoError(w.t, err)
 	roles := lo.Map(listed, func(ws siteapi.SiteWorkspaceResource, _ int) siteapi.SiteMembershipRole { return ws.Role })
-	require.ElementsMatch(w.t, []siteapi.SiteMembershipRole{siteapi.SiteMembershipRoleOwner, siteapi.SiteMembershipRoleMember}, roles)
+	require.Equal(w.t, []siteapi.SiteMembershipRole{siteapi.SiteMembershipRoleMember}, roles, "no Workspace of their own beside the joined one")
 	joinedWorkspace, found := lo.Find(listed, func(ws siteapi.SiteWorkspaceResource) bool { return ws.ID == w.workspaceID })
 	require.True(w.t, found)
 	require.Equal(w.t, siteapi.SiteMembershipRoleMember, joinedWorkspace.Role)

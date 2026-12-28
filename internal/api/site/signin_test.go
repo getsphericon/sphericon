@@ -18,7 +18,6 @@ import (
 	entuser "github.com/getsphericon/sphericon/ent/user"
 	"github.com/getsphericon/sphericon/ent/useridentity"
 	"github.com/getsphericon/sphericon/ent/workspace"
-	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
@@ -110,7 +109,7 @@ func TestSigninANewPersonIsSignedUpVerifiedWithNoMail(t *testing.T) {
 	assert.Equal(t, "Nina", u.Name)
 	workspaces, err := u.QueryMemberships().QueryWorkspace().Select(workspace.FieldName).Strings(t.Context())
 	require.NoError(t, err)
-	assert.Equal(t, []string{users.FirstWorkspaceName}, workspaces, "the usual first Workspace is there to start from")
+	assert.Empty(t, workspaces, "no Workspace before the Organization is named")
 	after := env.SystemMail.Messages()
 	assert.Equal(t, before, after, "no mail is sent")
 }
@@ -338,7 +337,7 @@ func TestSigninANewPersonGetsAnAccountOnASelfHostedInstanceWhoseSignUpIsOpen(t *
 	spaces, err := env.SiteActor(t, newcomer.Email).SiteWorkspacesList(t.Context())
 	require.NoError(t, err)
 	names := workspaceNames(spaces)
-	assert.Equal(t, []string{users.FirstWorkspaceName}, names)
+	assert.Empty(t, names)
 }
 
 // samIdentity is Sam, whose account has a Linked identity and an enrolled Second factor.

@@ -29,6 +29,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/idempotencykeys"
 	"github.com/getsphericon/sphericon/internal/domain/identity/joindomains"
 	"github.com/getsphericon/sphericon/internal/domain/identity/noticedelivery"
+	"github.com/getsphericon/sphericon/internal/domain/identity/organizations"
 	"github.com/getsphericon/sphericon/internal/domain/identity/passkeys"
 	"github.com/getsphericon/sphericon/internal/domain/identity/secondfactors"
 	"github.com/getsphericon/sphericon/internal/domain/identity/staffmembers"
@@ -186,6 +187,8 @@ type Deps struct {
 	Machine         *privaterelayranges.Detector
 	// MailboxProviders keeps the recipient domains' Mailbox providers (ADR 0185).
 	MailboxProviders *mailboxproviders.Module
+	// Organizations places the Workspaces that have no Organization (ADR 0411).
+	Organizations *organizations.Module
 	// Clock is the Instance's clock (app.Clock), which every worker reads; NewClient refuses none.
 	Clock     func() time.Time
 	Retention Retention
@@ -424,6 +427,7 @@ func corePeriodic(deps Deps) []jobextension.Registration {
 		jobextension.Scheduled[SweepConnectionSettingsArgs](jobextension.Every(time.Hour), NewSweepConnectionSettingsWorker(unscoped, deps.Integrations)),
 		jobextension.Scheduled[SweepStreamReconciliationsArgs](jobextension.Every(reconciliationSweep), NewSweepStreamReconciliationsWorker(unscoped, deps.Connections, deps.Clock)),
 		jobextension.Scheduled(jobextension.Every(time.Minute), NewPeriodicWorker[SweepStreamImportsArgs](deps)),
+		jobextension.Scheduled(jobextension.Every(placingInterval), NewPeriodicWorker[PlaceWorkspacesArgs](deps)),
 		// Fill the places of the sending Broadcasts that no ending job filled (ADR 0398).
 		jobextension.Scheduled(jobextension.Every(broadcasts.TopUpInterval), NewPeriodicWorker[TopUpBroadcastsArgs](deps)),
 		// Queue the call due for each Ad audience: a new list, a reading of its state or its deletion (ADR 0402).

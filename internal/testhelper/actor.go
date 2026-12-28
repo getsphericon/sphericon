@@ -178,6 +178,13 @@ func (env *TestEnv) PersonalBearer(t *testing.T, email string, scopes ...apitoke
 	return env.fixtureBearer(t, tokenSpec{workspaceID: fixtures.AcmeID, email: email, scopes: scopes})
 }
 
+// PersonalBearerIn is PersonalBearer for the Membership of the User with email in another fixture
+// Workspace.
+func (env *TestEnv) PersonalBearerIn(t *testing.T, workspaceID int64, email string, scopes ...apitokens.Scope) string {
+	t.Helper()
+	return env.fixtureBearer(t, tokenSpec{workspaceID: workspaceID, email: email, scopes: scopes})
+}
+
 // The fixture tokens these helpers hand out have ids in this range, the secret of one is
 // scopedTokenSecret(id) and its prefix is stored on the row.
 const (

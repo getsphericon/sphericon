@@ -47,6 +47,12 @@ forbid_symbol:
       - internal/domain/identity/consentrecords/*.go
       # Users and the Workspace row, read by the id an event names
       - internal/domain/identity/noticedelivery/*.go
+      # the Organizations and their roles, which belong to no Workspace
+      - internal/domain/identity/organizations/*.go
+      # the Organization audit log, written on the transaction of the change
+      - internal/domain/identity/organizationaudit/*.go
+      # the Organization tokens, which belong to no Workspace
+      - internal/domain/identity/organizationtokens/*.go
       # OAuth clients, which belong to no Workspace
       - internal/domain/identity/oauthclients/*.go
       # a User's Passkeys and their challenges
@@ -112,7 +118,7 @@ forbid_symbol:
       - internal/domain/contacts/bindings/*.go
       - internal/domain/contacts/contacts/activity.go
       - internal/domain/contacts/contactimports/*.go
-      - internal/domain/contacts/segments/erasure.go # list active jobs for the recovery sweep
+      - internal/domain/contacts/bulkerasure/rows.go # list active jobs for the recovery sweep
       - internal/domain/contacts/eventsources/*.go
       - internal/domain/identity/apitokens/*.go
       - internal/domain/identity/idempotencykeys/*.go
@@ -120,6 +126,10 @@ forbid_symbol:
       - internal/domain/identity/joindomains/*.go
       - internal/domain/identity/joinlinks/*.go
       - internal/domain/identity/oauthclients/*.go
+      - internal/domain/identity/organizationaudit/*.go
+      - internal/domain/identity/organizationpeople/*.go
+      - internal/domain/identity/organizations/*.go
+      - internal/domain/identity/organizationtokens/*.go
       - internal/domain/identity/secondfactors/*.go
       - internal/domain/identity/signup/*.go
       - internal/domain/identity/users/*.go

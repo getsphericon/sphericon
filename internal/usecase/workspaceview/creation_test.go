@@ -21,12 +21,12 @@ func TestCreateAnswersTheWorkspaceItsOwnerReads(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	// test writes: the Workspace creation is the operation under test
-	v, err := testhelper.Module[*workspaceview.UseCase](env).Create(t.Context(), workspaceview.CreateInput{UserID: fixtures.MemberMaryID, Name: " Fresh "})
+	v, err := testhelper.Module[*workspaceview.UseCase](env).Create(t.Context(), workspaceview.CreateInput{UserID: fixtures.OwnerJohnID, Name: " Fresh "})
 	require.NoError(t, err)
 
 	assert.Equal(t, "Fresh", v.Summary.Workspace.Name, "the name is trimmed")
 	assert.Equal(t, memberrole.Owner, v.Membership.Role)
-	assert.Equal(t, int64(fixtures.MemberMaryID), v.Membership.UserID)
+	assert.Equal(t, int64(fixtures.OwnerJohnID), v.Membership.UserID)
 	assert.Nil(t, v.SecondFactorGraceEndsAt, "a new Workspace has no Two-factor requirement")
 }
 
@@ -34,7 +34,7 @@ func TestCreateRefusesAnEmptyName(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	// test writes: the Workspace creation is the operation under test
-	_, err := testhelper.Module[*workspaceview.UseCase](env).Create(t.Context(), workspaceview.CreateInput{UserID: fixtures.MemberMaryID, Name: "  "})
+	_, err := testhelper.Module[*workspaceview.UseCase](env).Create(t.Context(), workspaceview.CreateInput{UserID: fixtures.OwnerJohnID, Name: "  "})
 
 	require.ErrorIs(t, err, validation.ErrNameBlank)
 }
@@ -54,7 +54,7 @@ func TestCreateStartsTheWorkspaceWithTheDefaultSendCap(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithDefaultSendCap(500))
 
 	// test writes: the Workspace creation is the operation under test
-	v, err := testhelper.Module[*workspaceview.UseCase](env).Create(t.Context(), workspaceview.CreateInput{UserID: fixtures.MemberMaryID, Name: "Capped"})
+	v, err := testhelper.Module[*workspaceview.UseCase](env).Create(t.Context(), workspaceview.CreateInput{UserID: fixtures.OwnerJohnID, Name: "Capped"})
 	require.NoError(t, err)
 
 	assert.Equal(t, 500, lo.FromPtr(v.Summary.Workspace.SendCap))
@@ -66,7 +66,7 @@ func TestCreateOnAnInstanceWithoutSendCapsStartsTheWorkspaceWithNone(t *testing.
 	env := testhelper.Setup(t, testhelper.WithMode(config.ModeSelfHosted), testhelper.WithDefaultSendCap(500))
 
 	// test writes: the Workspace creation is the operation under test
-	v, err := testhelper.Module[*workspaceview.UseCase](env).Create(t.Context(), workspaceview.CreateInput{UserID: fixtures.MemberMaryID, Name: "Uncapped"})
+	v, err := testhelper.Module[*workspaceview.UseCase](env).Create(t.Context(), workspaceview.CreateInput{UserID: fixtures.OwnerJohnID, Name: "Uncapped"})
 	require.NoError(t, err)
 
 	assert.Nil(t, v.Summary.Workspace.SendCap)

@@ -124,6 +124,51 @@ func OauthProvider() applink.Link {
 	return applink.NewEndpoint("/oauth/provider").Link()
 }
 
+// OrganizationsOrganizationId is the link of the app's page /organizations/$organizationId.
+func OrganizationsOrganizationId(organizationId string) applink.Link {
+	return applink.NewEndpoint("/organizations/{organizationId}").Link(organizationId)
+}
+
+// OrganizationsOrganizationIdBilling is the link of the app's page /organizations/$organizationId/billing.
+func OrganizationsOrganizationIdBilling(organizationId string) applink.Link {
+	return applink.NewEndpoint("/organizations/{organizationId}/billing").Link(organizationId)
+}
+
+// OrganizationsOrganizationIdGeneral is the link of the app's page /organizations/$organizationId/general.
+func OrganizationsOrganizationIdGeneral(organizationId string) applink.Link {
+	return applink.NewEndpoint("/organizations/{organizationId}/general").Link(organizationId)
+}
+
+// OrganizationsOrganizationIdPeople is the link of the app's page /organizations/$organizationId/people.
+func OrganizationsOrganizationIdPeople(organizationId string) applink.Link {
+	return applink.NewEndpoint("/organizations/{organizationId}/people").Link(organizationId)
+}
+
+// OrganizationsOrganizationIdPeopleBillingMember is the link of the app's page /organizations/$organizationId/people/billing-member.
+func OrganizationsOrganizationIdPeopleBillingMember(organizationId string) applink.Link {
+	return applink.NewEndpoint("/organizations/{organizationId}/people/billing-member").Link(organizationId)
+}
+
+// OrganizationsOrganizationIdPeopleNew is the link of the app's page /organizations/$organizationId/people/new.
+func OrganizationsOrganizationIdPeopleNew(organizationId string) applink.Link {
+	return applink.NewEndpoint("/organizations/{organizationId}/people/new").Link(organizationId)
+}
+
+// OrganizationsOrganizationIdTokens is the link of the app's page /organizations/$organizationId/tokens.
+func OrganizationsOrganizationIdTokens(organizationId string) applink.Link {
+	return applink.NewEndpoint("/organizations/{organizationId}/tokens").Link(organizationId)
+}
+
+// OrganizationsOrganizationIdTokensNew is the link of the app's page /organizations/$organizationId/tokens/new.
+func OrganizationsOrganizationIdTokensNew(organizationId string) applink.Link {
+	return applink.NewEndpoint("/organizations/{organizationId}/tokens/new").Link(organizationId)
+}
+
+// OrganizationsOrganizationIdWorkspaces is the link of the app's page /organizations/$organizationId/workspaces.
+func OrganizationsOrganizationIdWorkspaces(organizationId string) applink.Link {
+	return applink.NewEndpoint("/organizations/{organizationId}/workspaces").Link(organizationId)
+}
+
 // Preferences is the link of the app's page /preferences.
 func Preferences() applink.Link {
 	return applink.NewEndpoint("/preferences").Link()
@@ -162,6 +207,11 @@ func SignUp() applink.Link {
 // SignUpCheckEmail is the link of the app's page /sign-up/check-email.
 func SignUpCheckEmail() applink.Link {
 	return applink.NewEndpoint("/sign-up/check-email").Link()
+}
+
+// SignUpOrganization is the link of the app's page /sign-up/organization.
+func SignUpOrganization() applink.Link {
+	return applink.NewEndpoint("/sign-up/organization").Link()
 }
 
 // SignUpPending is the link of the app's page /sign-up/pending.

@@ -260,7 +260,7 @@ export const getSitePublicInvitationsAcceptUrl = (token: string,) => {
 
 /**
  * Accept an invite: create or complete the User, or attach the signed-in Verified
- * User, and create the Membership. 401 without a session and 403 for another User's
+ * User, and create the Memberships. 401 without a session and 403 for another User's
  * session when the address has a Verified User.
  */
 export const sitePublicInvitationsAccept = async (token: string,
@@ -332,7 +332,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
     /**
  * Accept an invite: create or complete the User, or attach the signed-in Verified
- * User, and create the Membership. 401 without a session and 403 for another User's
+ * User, and create the Memberships. 401 without a session and 403 for another User's
  * session when the address has a Verified User.
  */
 export const useSitePublicInvitationsAccept = <TError = globalThis.Error & { info?: SiteError; status?: number },
@@ -664,7 +664,8 @@ export const useSiteInvitationsCreate = <TError = globalThis.Error & { info?: Si
 }
 
 /**
- * Revoke a pending invitation
+ * Revoke a pending invitation: it no longer admits to this Workspace, and ends when it admits
+ * to no other
  * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  * @param invitationId Unique identifier
@@ -743,7 +744,10 @@ workspaceId: string;
 /** Unique identifier */
 invitationId: string}
 
-    /** Revoke a pending invitation */
+    /**
+ * Revoke a pending invitation: it no longer admits to this Workspace, and ends when it admits
+ * to no other
+ */
 export const useSiteInvitationsDelete = <TError = globalThis.Error & { info?: SiteError; status?: number },
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteInvitationsDelete>>, TError,SiteInvitationsDeleteMutationVariables, TContext>, fetch?: RequestInit}
  , queryClient?: QueryClient): UseMutationResult<

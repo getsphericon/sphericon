@@ -213,8 +213,11 @@ type IntegrationProviderState func(*sql.Selector)
 // Invitation is the predicate function for invitation builders.
 type Invitation func(*sql.Selector)
 
-// InvitationIssue is the predicate function for invitationissue builders.
-type InvitationIssue func(*sql.Selector)
+// InvitationWorkspace is the predicate function for invitationworkspace builders.
+type InvitationWorkspace func(*sql.Selector)
+
+// InvitedAddress is the predicate function for invitedaddress builders.
+type InvitedAddress func(*sql.Selector)
 
 // JoinDomain is the predicate function for joindomain builders.
 type JoinDomain func(*sql.Selector)
@@ -269,6 +272,24 @@ type OrderMovement func(*sql.Selector)
 
 // OrderReport is the predicate function for orderreport builders.
 type OrderReport func(*sql.Selector)
+
+// Organization is the predicate function for organization builders.
+type Organization func(*sql.Selector)
+
+// OrganizationAuditEntry is the predicate function for organizationauditentry builders.
+type OrganizationAuditEntry func(*sql.Selector)
+
+// OrganizationHold is the predicate function for organizationhold builders.
+type OrganizationHold func(*sql.Selector)
+
+// OrganizationIdempotencyKey is the predicate function for organizationidempotencykey builders.
+type OrganizationIdempotencyKey func(*sql.Selector)
+
+// OrganizationRole is the predicate function for entorganizationrole builders.
+type OrganizationRole func(*sql.Selector)
+
+// OrganizationToken is the predicate function for organizationtoken builders.
+type OrganizationToken func(*sql.Selector)
 
 // OutboundMessage is the predicate function for outboundmessage builders.
 type OutboundMessage func(*sql.Selector)

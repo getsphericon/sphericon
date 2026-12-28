@@ -3,9 +3,8 @@
 #
 # id 1: valid pending invite. raw token = "inv_fixture_token_acme"
 - id: 1 # fixture: InvitationAcmePending
-  workspace_id: 1
+  organization_id: 1
   email: invited@acme.test
-  role: member
   token_hash: '{{ secretHash "inv_fixture_token_acme" }}'
   invited_by: 1
   expires_at: '{{daysAhead 7}}'
@@ -14,9 +13,8 @@
 
 # id 2: expired invite (used to assert lookup/accept reject). raw token = "inv_fixture_token_expired"
 - id: 2
-  workspace_id: 1
+  organization_id: 1
   email: expired@acme.test
-  role: member
   token_hash: '{{ secretHash "inv_fixture_token_expired" }}'
   invited_by: 1
   expires_at: '{{daysAgo 1}}'
@@ -25,9 +23,8 @@
 
 # Globex (workspace 2). raw token = "inv_fixture_token_globex"
 - id: 900 # fixture: InvitationGlobex
-  workspace_id: 2
+  organization_id: 2
   email: invited@globex.test
-  role: member
   token_hash: '{{ secretHash "inv_fixture_token_globex" }}'
   invited_by: 2
   expires_at: '{{daysAhead 7}}'
@@ -36,9 +33,8 @@
 
 # Pending invitation to the stale Unverified User's address: pruning that User leaves it.
 - id: 901 # fixture: InvitationStaleUnverified
-  workspace_id: 2
+  organization_id: 2
   email: stale@unverified.test
-  role: member
   token_hash: '{{ secretHash "inv_fixture_token_stale_unverified" }}'
   invited_by: 2
   expires_at: '{{daysAhead 7}}'
@@ -47,9 +43,8 @@
 
 # Pending invitation sent by Alice (an admin of Acme): it ends when she may no longer invite (ADR 0354).
 - id: 902 # fixture: InvitationSentByAlice
-  workspace_id: 1
+  organization_id: 1
   email: invited-by-alice@acme.test
-  role: member
   token_hash: '{{ secretHash "inv_fixture_token_sent_by_alice" }}'
   invited_by: 19
   expires_at: '{{daysAhead 7}}'
@@ -61,27 +56,24 @@
 # invited as admin), "inv_fixture_token_acme_alice_member" (Alice, an admin, invited as
 # member) and "inv_fixture_token_acme_john_admin" (John, the owner, invited as admin).
 - id: 903 # fixture: InvitationAcmeMaryAdmin
-  workspace_id: 1
+  organization_id: 1
   email: mary@acme.test
-  role: admin
   token_hash: '{{ secretHash "inv_fixture_token_acme_mary_admin" }}'
   invited_by: 1
   expires_at: '{{daysAhead 7}}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
 - id: 904 # fixture: InvitationAcmeAliceMember
-  workspace_id: 1
+  organization_id: 1
   email: alice@acme.test
-  role: member
   token_hash: '{{ secretHash "inv_fixture_token_acme_alice_member" }}'
   invited_by: 1
   expires_at: '{{daysAhead 7}}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
 - id: 905 # fixture: InvitationAcmeJohnAdmin
-  workspace_id: 1
+  organization_id: 1
   email: info@getsphericon.com
-  role: admin
   token_hash: '{{ secretHash "inv_fixture_token_acme_john_admin" }}'
   invited_by: 1
   expires_at: '{{daysAhead 7}}'
@@ -93,63 +85,56 @@
 # addresses as member, and Nina's Google address as admin; the addresses of Unverified Users
 # (FreshUnverifiedUser, VictimGmailSquatter) and the survey address, which a test first signs up.
 - id: 7310 # fixture: InvitationAcmeOscar
-  workspace_id: 1
+  organization_id: 1
   email: oscar@nowhere.test
-  role: admin
   token_hash: '{{ secretHash "inv_fixture_token_acme_oscar" }}'
   invited_by: 1
   expires_at: '{{daysAhead 7}}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
 - id: 7311 # fixture: InvitationAcmeNewcomer
-  workspace_id: 1
+  organization_id: 1
   email: newcomer@example.com
-  role: member
   token_hash: '{{ secretHash "inv_fixture_token_acme_newcomer" }}'
   invited_by: 1
   expires_at: '{{daysAhead 7}}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
 - id: 7313 # fixture: InvitationAcmeVictimGmail
-  workspace_id: 1
+  organization_id: 1
   email: victim@gmail.com
-  role: member
   token_hash: '{{ secretHash "inv_fixture_token_acme_victim_gmail" }}'
   invited_by: 1
   expires_at: '{{daysAhead 7}}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
 - id: 7805 # fixture: InvitationAcmeFreshUnverified
-  workspace_id: 1
+  organization_id: 1
   email: fresh@unverified.test
-  role: member
   token_hash: '{{ secretHash "inv_fixture_token_acme_fresh_unverified" }}'
   invited_by: 1
   expires_at: '{{daysAhead 7}}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
 - id: 7314 # fixture: InvitationAcmeNina
-  workspace_id: 1
+  organization_id: 1
   email: nina@gmail.com
-  role: admin
   token_hash: '{{ secretHash "inv_fixture_token_acme_nina" }}'
   invited_by: 1
   expires_at: '{{daysAhead 7}}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
 - id: 7315 # fixture: InvitationAcmeElsewhere
-  workspace_id: 1
+  organization_id: 1
   email: invited@example.com
-  role: admin
   token_hash: '{{ secretHash "inv_fixture_token_acme_elsewhere" }}'
   invited_by: 1
   expires_at: '{{daysAhead 7}}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
 - id: 7316 # fixture: InvitationAcmeSurvey
-  workspace_id: 1
+  organization_id: 1
   email: newcomer@survey.example
-  role: member
   token_hash: '{{ secretHash "inv_fixture_token_acme_survey" }}'
   invited_by: 1
   expires_at: '{{daysAhead 7}}'
@@ -157,18 +142,16 @@
   updated_at: '{{daysAgo 1}}'
 # The colleague on Acme's join domain acme.com, invited to Acme as admin and to Globex as member.
 - id: 7317 # fixture: InvitationAcmeColleague
-  workspace_id: 1
+  organization_id: 1
   email: colleague@acme.com
-  role: admin
   token_hash: '{{ secretHash "inv_fixture_token_acme_colleague" }}'
   invited_by: 1
   expires_at: '{{daysAhead 7}}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
 - id: 7318 # fixture: InvitationGlobexColleague
-  workspace_id: 2
+  organization_id: 2
   email: colleague@acme.com
-  role: member
   token_hash: '{{ secretHash "inv_fixture_token_globex_colleague" }}'
   invited_by: 2
   expires_at: '{{daysAhead 7}}'
@@ -177,18 +160,16 @@
 # Sam, who has a Second factor, invited as admin to Globex, where Sam is a member, and to
 # Initech, where Sam is not: a provider sign-in accepts neither before the second step.
 - id: 7319 # fixture: InvitationGlobexSamAdmin
-  workspace_id: 2
+  organization_id: 2
   email: sam@globex.test
-  role: admin
   token_hash: '{{ secretHash "inv_fixture_token_globex_sam_admin" }}'
   invited_by: 2
   expires_at: '{{daysAhead 7}}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
 - id: 7320 # fixture: InvitationInitechSamAdmin
-  workspace_id: 3
+  organization_id: 3
   email: sam@globex.test
-  role: admin
   token_hash: '{{ secretHash "inv_fixture_token_initech_sam_admin" }}'
   invited_by: 5
   expires_at: '{{daysAhead 7}}'
@@ -197,18 +178,16 @@
 
 # --- Brightpath (workspace 20): the demo's states beyond the first pass (ids 21001+) ---
 - id: 21001
-  workspace_id: 20
+  organization_id: 6
   email: new.mentor@brightpath.example
-  role: admin
   token_hash: '{{ secretHash "inv_fixture_token_brightpath_mentor" }}'
   invited_by: 20000
   expires_at: '{{daysAhead 5}}'
   created_at: '{{daysAgo 2}}'
   updated_at: '{{daysAgo 2}}'
 - id: 21002
-  workspace_id: 20
+  organization_id: 6
   email: lapsed.guest@brightpath.example
-  role: member
   token_hash: '{{ secretHash "inv_fixture_token_brightpath_guest" }}'
   invited_by: 20001
   expires_at: '{{daysAgo 3}}'
@@ -219,17 +198,60 @@
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
   email: 'invited+inrazedall@acme.test'
-  role: 'member'
   token_hash: '55303ef897b66ae618bfc3ea0fd63ae9566f03329dee9cce562307dadbc62458'
   expires_at: '{{daysAhead 7}}'
   invited_by: 1
-  workspace_id: 985000
+  organization_id: 6
 # InvitedOscar: the member Invitation of Vera (InvitedVera in users.yml), a Verified User with no membership.
 - id: 995040 # fixture: InvitationInvitedOscarMember
-  workspace_id: 995040
+  organization_id: 6
   email: vera@invited.test
-  role: member
   token_hash: '{{ secretHash "inv_fixture_token_invited_oscar" }}'
+  invited_by: 1
+  expires_at: '{{daysAhead 7}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+# Harbor's Invitations: one to a new address, one to a person already listed and one expired; and one of
+# Tess Studio's.
+- id: 1330000 # fixture: InvitationHarborNewhire
+  organization_id: 1330000
+  email: newhire@harbor.test
+  token_hash: '{{ secretHash "inv_fixture_token_harbornewhire" }}'
+  invited_by: 1330001
+  expires_at: '{{daysAhead 7}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 1330001 # fixture: InvitationHarborBo
+  organization_id: 1330000
+  email: bo@ledger.test
+  token_hash: '{{ secretHash "inv_fixture_token_harborbo" }}'
+  invited_by: 1330001
+  expires_at: '{{daysAhead 7}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 1330002 # fixture: InvitationHarborLate
+  organization_id: 1330000
+  email: late@harbor.test
+  token_hash: '{{ secretHash "inv_fixture_token_harborlate" }}'
+  invited_by: 1330001
+  expires_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 1330010 # fixture: InvitationTessStudioElsewhere
+  organization_id: 1330010
+  email: elsewhere@romero.test
+  token_hash: '{{ secretHash "inv_fixture_token_tessstudioelsewhere" }}'
+  invited_by: 1330002
+  expires_at: '{{daysAhead 7}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+# What the release before this one wrote (ADR 0368): one Workspace and Role in columns of its own, no
+# Organization and no InvitationWorkspace. The raw token is the catalog's.
+- id: 1340000 # fixture: InvitationAcmePreviousRelease
+  workspace_id: 1
+  email: before-the-upgrade@example.com
+  role: admin
+  token_hash: '{{ secretHash "inv_fixture_token_acme_previous_release" }}'
   invited_by: 1
   expires_at: '{{daysAhead 7}}'
   created_at: '{{daysAgo 1}}'

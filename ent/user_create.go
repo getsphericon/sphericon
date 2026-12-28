@@ -16,6 +16,8 @@ import (
 	"github.com/getsphericon/sphericon/ent/invitation"
 	"github.com/getsphericon/sphericon/ent/joinlink"
 	"github.com/getsphericon/sphericon/ent/membership"
+	entorganizationrole "github.com/getsphericon/sphericon/ent/organizationrole"
+	"github.com/getsphericon/sphericon/ent/organizationtoken"
 	"github.com/getsphericon/sphericon/ent/passkey"
 	"github.com/getsphericon/sphericon/ent/recoverycode"
 	"github.com/getsphericon/sphericon/ent/secondfactor"
@@ -202,6 +204,36 @@ func (_c *UserCreate) SetNillablePendingJoinLinkID(v *int64) *UserCreate {
 func (_c *UserCreate) SetID(v int64) *UserCreate {
 	_c.mutation.SetID(v)
 	return _c
+}
+
+// AddOrganizationRoleIDs adds the "organization_roles" edge to the OrganizationRole entity by IDs.
+func (_c *UserCreate) AddOrganizationRoleIDs(ids ...int64) *UserCreate {
+	_c.mutation.AddOrganizationRoleIDs(ids...)
+	return _c
+}
+
+// AddOrganizationRoles adds the "organization_roles" edges to the OrganizationRole entity.
+func (_c *UserCreate) AddOrganizationRoles(v ...*OrganizationRole) *UserCreate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddOrganizationRoleIDs(ids...)
+}
+
+// AddOrganizationTokenIDs adds the "organization_tokens" edge to the OrganizationToken entity by IDs.
+func (_c *UserCreate) AddOrganizationTokenIDs(ids ...int64) *UserCreate {
+	_c.mutation.AddOrganizationTokenIDs(ids...)
+	return _c
+}
+
+// AddOrganizationTokens adds the "organization_tokens" edges to the OrganizationToken entity.
+func (_c *UserCreate) AddOrganizationTokens(v ...*OrganizationToken) *UserCreate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddOrganizationTokenIDs(ids...)
 }
 
 // AddMembershipIDs adds the "memberships" edge to the Membership entity by IDs.
@@ -553,6 +585,38 @@ func (_c *UserCreate) createSpec() (*User, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.PendingJoinLinkID(); ok {
 		_spec.SetField(user.FieldPendingJoinLinkID, field.TypeInt64, value)
 		_node.PendingJoinLinkID = &value
+	}
+	if nodes := _c.mutation.OrganizationRolesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.OrganizationRolesTable,
+			Columns: []string{user.OrganizationRolesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(entorganizationrole.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.OrganizationTokensIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.OrganizationTokensTable,
+			Columns: []string{user.OrganizationTokensColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(organizationtoken.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
 	}
 	if nodes := _c.mutation.MembershipsIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{

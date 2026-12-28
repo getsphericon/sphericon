@@ -17,6 +17,8 @@ type ConverterImpl struct{}
 func (c *ConverterImpl) Code(source validation.Code) forms.ProblemCode {
 	var formsapiProblemCode forms.ProblemCode
 	switch source {
+	case validation.CodeAPITokenRequired:
+		formsapiProblemCode = forms.ProblemCodeAPITokenRequired
 	case validation.CodeAlreadyExists:
 		formsapiProblemCode = forms.ProblemCodeAlreadyExists
 	case validation.CodeArchived:
@@ -69,6 +71,8 @@ func (c *ConverterImpl) Code(source validation.Code) forms.ProblemCode {
 		formsapiProblemCode = forms.ProblemCodeNotFound
 	case validation.CodeNotProcessed:
 		formsapiProblemCode = forms.ProblemCodeNotProcessed
+	case validation.CodeOrganizationTokenRequired:
+		formsapiProblemCode = forms.ProblemCodeOrganizationTokenRequired
 	case validation.CodePayloadTooLarge:
 		formsapiProblemCode = forms.ProblemCodePayloadTooLarge
 	case validation.CodePermissionRequired:
@@ -107,6 +111,8 @@ func (c *ConverterImpl) Code(source validation.Code) forms.ProblemCode {
 		formsapiProblemCode = forms.ProblemCodeUnverifiedFrom
 	case validation.CodeWebhookEndpointDisabled:
 		formsapiProblemCode = forms.ProblemCodeWebhookEndpointDisabled
+	case validation.CodeWorkspaceSuspendedInOrganization:
+		formsapiProblemCode = forms.ProblemCodeWorkspaceSuspendedInOrganization
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}

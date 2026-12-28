@@ -136,3 +136,10 @@ enum ApiTokenScope {
   ...SetupScope,
   ...TokenOnlyScope,
 }
+
+/** The scopes of an Organization token (ADR 0412), a vocabulary of its own that overlaps no
+ * Workspace scope: an Organization token reads and writes no Workspace's data */
+enum OrganizationTokenScope {
+  workspacesRead: "workspaces:read",
+  workspacesWrite: "workspaces:write",
+}

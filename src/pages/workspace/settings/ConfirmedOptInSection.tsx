@@ -6,6 +6,7 @@ import type * as z from 'zod'
 
 import { InlineHint } from '../../../components/InlineHint.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
+import { Setting } from '../../../components/Setting.tsx'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
 import { FormActions } from '../../../forms/FormActions.tsx'
 import { refusedBy } from '../../../forms/refusals.ts'
@@ -25,7 +26,6 @@ import {
 import { useConfirmation } from '../../../hooks/useConfirmation.tsx'
 import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
 import { can } from '../../../utils/permissions.ts'
-import { Setting } from './Setting.tsx'
 
 // The confirmation email as the form holds it: its update's input, which the read is (ADR 0206).
 // A blank name, subject or other text shows, and goes out as, its default.

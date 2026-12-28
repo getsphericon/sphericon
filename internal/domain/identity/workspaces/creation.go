@@ -4,6 +4,7 @@ import (
 	"context"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/ent/workspacestanding"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds/workspacebounds"
@@ -22,18 +23,26 @@ var _ = db.Declare(
 // tombstone of an erased Workspace goes back to.
 const NewAttributionWindowDays = workspacebounds.NewAttributionWindowDaysDefault
 
-// CreateIn writes a new Workspace named name in tx, with a fresh collect key and the Send cap it
+// NewWorkspace is a Workspace to write: its name, the Send cap it starts with, nil for none, and the
+// Organization it belongs to (ADR 0411).
+type NewWorkspace struct {
+	Name           string
+	SendCap        *int
+	OrganizationID int64
+}
+
+// CreateIn writes the Workspace as in describes it in tx, with a fresh collect key and the Send cap it
 // starts with (ADR 0067; nil for none), and its standing beside it (ADR 0168). It writes no sending rule:
 // the Frequency caps and Sending windows of a Workspace with no row are the defaults of their owners
 // (ADR 0134, ADR 0137: frequencycap.Default, sendingwindow.Default). Only the creation of a
 // Workspace with its Owner calls it (memberships.CreateWorkspaceIn): a Workspace is reached through
 // its Memberships, so one without its Owner is unreachable.
-func (m *Module) CreateIn(ctx context.Context, tx *ent.Client, name string, sendCap *int) (*ent.Workspace, error) {
-	name, err := validation.Name(name)
+func (m *Module) CreateIn(ctx context.Context, tx *ent.Client, in NewWorkspace) (*ent.Workspace, error) {
+	name, err := validation.Name(in.Name)
 	if err != nil {
 		return nil, err
 	}
-	if err := CheckSendCap(sendCap); err != nil {
+	if err := CheckSendCap(in.SendCap); err != nil {
 		return nil, err
 	}
 	ws, err := tx.Workspace.Create().
@@ -41,7 +50,8 @@ func (m *Module) CreateIn(ctx context.Context, tx *ent.Client, name string, send
 		SetCollectKey(credentials.GenerateCollectKey()).
 		SetEngagementTrackingDefault(trackingdecision.Track).
 		SetAttributionWindowDays(NewAttributionWindowDays).
-		SetNillableSendCap(sendCap).
+		SetNillableSendCap(in.SendCap).
+		SetOrganizationID(in.OrganizationID).
 		Save(ctx)
 	if err != nil {
 		return nil, err
@@ -55,4 +65,14 @@ func (m *Module) CreateIn(ctx context.Context, tx *ent.Client, name string, send
 		return nil, err
 	}
 	return tx.Workspace.Get(ctx, id)
+}
+
+// PlaceIn gives the Workspace id the Organization organizationID in tx, when it has none: only the
+// step that places such Workspaces does (organizations.Module.PlaceWorkspaces), since the
+// Organization of a Workspace never changes.
+func (m *Module) PlaceIn(ctx context.Context, tx *ent.Client, id, organizationID int64) error {
+	return tx.Workspace.Update().
+		Where(workspace.ID(id), workspace.OrganizationIDIsNil()).
+		SetOrganizationID(organizationID).
+		Exec(ctx)
 }

@@ -33,7 +33,7 @@ func revokeAsTheUserIsCreated(id int64) ent.Hook {
 func TestSigninAnInvitationRevokedBeforeTheUserIsWrittenCreatesNobodyOnAClosedInstance(t *testing.T) {
 	// No Sign-up items, so the callback creates the User itself.
 	env, fake := signinEnv(t, testhelper.WithMode(config.ModeSelfHosted),
-		testhelper.WithFirstRunKeeping("users.yml", "workspaces.yml", "memberships.yml", "invitations.yml"))
+		testhelper.WithFirstRunKeeping("users.yml", "workspaces.yml", "memberships.yml", "invitations.yml", "invitation_workspaces.yml"))
 	env.DB.User.Use(revokeAsTheUserIsCreated(fixtures.InvitationAcmeNinaID))
 
 	resp := signInToAcceptHolding(t, fake, env.NewRedirectBrowser(t), newcomer, fixtures.InvitationAcmeNinaToken)

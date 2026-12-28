@@ -856,6 +856,52 @@ func PendingJoinLinkIDNotNil() predicate.User {
 	return predicate.User(sql.FieldNotNull(FieldPendingJoinLinkID))
 }
 
+// HasOrganizationRoles applies the HasEdge predicate on the "organization_roles" edge.
+func HasOrganizationRoles() predicate.User {
+	return predicate.User(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, OrganizationRolesTable, OrganizationRolesColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasOrganizationRolesWith applies the HasEdge predicate on the "organization_roles" edge with a given conditions (other predicates).
+func HasOrganizationRolesWith(preds ...predicate.OrganizationRole) predicate.User {
+	return predicate.User(func(s *sql.Selector) {
+		step := newOrganizationRolesStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasOrganizationTokens applies the HasEdge predicate on the "organization_tokens" edge.
+func HasOrganizationTokens() predicate.User {
+	return predicate.User(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, OrganizationTokensTable, OrganizationTokensColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasOrganizationTokensWith applies the HasEdge predicate on the "organization_tokens" edge with a given conditions (other predicates).
+func HasOrganizationTokensWith(preds ...predicate.OrganizationToken) predicate.User {
+	return predicate.User(func(s *sql.Selector) {
+		step := newOrganizationTokensStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
 // HasMemberships applies the HasEdge predicate on the "memberships" edge.
 func HasMemberships() predicate.User {
 	return predicate.User(func(s *sql.Selector) {

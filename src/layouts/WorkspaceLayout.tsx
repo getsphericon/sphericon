@@ -1,10 +1,11 @@
-import { Alert, Button, Stack, Text } from '@mantine/core'
+import { Alert, Stack, Text } from '@mantine/core'
 import { IconPlayerPause } from '@tabler/icons-react'
 import { useQuery } from '@tanstack/react-query'
 import { useMatch, useMatches } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
 import { RunningVersion } from '../components/HelpMenu.tsx'
+import { HoldActionLink } from '../components/HoldActionLink.tsx'
 import { Icon } from '../components/Icon.tsx'
 import { AnchorLink } from '../components/RouterLink.tsx'
 import { UpdateBanner } from '../components/UpdateBanner.tsx'
@@ -58,9 +59,7 @@ function HoldAction({
     return null
   }
   return canResolve ? (
-    <Button component="a" href={actionUrl} variant="default">
-      {t(($) => $.workspaceHold.actionLink)}
-    </Button>
+    <HoldActionLink actionUrl={actionUrl} />
   ) : (
     <Text size="sm">{t(($) => $.workspaceHold.actionContact)}</Text>
   )
@@ -68,11 +67,14 @@ function HoldAction({
 
 // HoldBanner tells every member that outbound sending is held (ADR 0009): each setter's message as
 // given, which says why and what happens next (ADR 0275), with the button to resolve it when the
-// setter gave an address. It is deliberately not the suspension banner: another color and icon,
-// another title.
+// setter gave an address. A hold of the Organization (ADR 0411) stands beside the Workspace's own:
+// its address comes only to a person with a role in the Organization, and Owners and Admins are
+// told which Organization Owners to turn to. The banner is deliberately not the suspension one:
+// another color and icon, another title.
 function HoldBanner({ workspace }: { workspace: SiteWorkspaceResource }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const canResolve = can(workspace, 'holds:resolve')
+  const contacts = workspace.organizationHoldContacts
   return (
     <Alert
       color="yellow"
@@ -87,6 +89,22 @@ function HoldBanner({ workspace }: { workspace: SiteWorkspaceResource }) {
             <HoldAction canResolve={canResolve} actionUrl={hold.actionUrl} />
           </Stack>
         ))}
+        {workspace.organizationHolds.map((hold) => (
+          <Stack key={`organization-${hold.id}`} gap="xs" align="flex-start">
+            <Text size="sm">{hold.message}</Text>
+            {hold.actionUrl ? <HoldActionLink actionUrl={hold.actionUrl} /> : null}
+          </Stack>
+        ))}
+        {contacts.length > 0 ? (
+          <Text size="sm">
+            {t(($) => $.workspaceHold.organizationContacts, {
+              names: new Intl.ListFormat(i18n.language).format(contacts),
+            })}
+          </Text>
+        ) : null}
+        {workspace.organizationHolds.length > 0 && !canResolve ? (
+          <Text size="sm">{t(($) => $.workspaceHold.actionContact)}</Text>
+        ) : null}
       </Stack>
     </Alert>
   )
@@ -143,7 +161,9 @@ export function WorkspaceLayout() {
               supportEmail={current.supportEmail}
             />
           ) : null}
-          {current && current.holds.length > 0 ? <HoldBanner workspace={current} /> : null}
+          {current && (current.holds.length > 0 || current.organizationHolds.length > 0) ? (
+            <HoldBanner workspace={current} />
+          ) : null}
           {standing.kind === 'grace' ? <SecondFactorGraceBanner endsAt={standing.endsAt} /> : null}
         </>
       }

@@ -70,6 +70,8 @@ type Mutation struct {
 	cleared_at                               *time.Time
 	abuse_exempt                             *bool
 	clearedFields                            map[string]struct{}
+	organization                             *int64
+	clearedorganization                      bool
 	contacts                                 map[int64]struct{}
 	removedcontacts                          map[int64]struct{}
 	clearedcontacts                          bool
@@ -288,9 +290,6 @@ type Mutation struct {
 	join_links                               map[int64]struct{}
 	removedjoin_links                        map[int64]struct{}
 	clearedjoin_links                        bool
-	invitation_issues                        map[int64]struct{}
-	removedinvitation_issues                 map[int64]struct{}
-	clearedinvitation_issues                 bool
 	automations                              map[int64]struct{}
 	removedautomations                       map[int64]struct{}
 	clearedautomations                       bool
@@ -366,9 +365,9 @@ type Mutation struct {
 	memberships                              map[int64]struct{}
 	removedmemberships                       map[int64]struct{}
 	clearedmemberships                       bool
-	invitations                              map[int64]struct{}
-	removedinvitations                       map[int64]struct{}
-	clearedinvitations                       bool
+	invitation_workspaces                    map[int64]struct{}
+	removedinvitation_workspaces             map[int64]struct{}
+	clearedinvitation_workspaces             bool
 	audit_entries                            map[int64]struct{}
 	removedaudit_entries                     map[int64]struct{}
 	clearedaudit_entries                     bool
@@ -1798,6 +1797,65 @@ func (m *Mutation) AbuseExempt() (r bool, exists bool) {
 // ResetAbuseExempt resets all changes to the "abuse_exempt" field.
 func (m *Mutation) ResetAbuseExempt() {
 	m.abuse_exempt = nil
+}
+
+// SetOrganizationID sets the "organization_id" field.
+func (m *Mutation) SetOrganizationID(i int64) {
+	m.organization = &i
+}
+
+// OrganizationID returns the value of the "organization_id" field in the mutation.
+func (m *Mutation) OrganizationID() (r int64, exists bool) {
+	v := m.organization
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearOrganizationID clears the value of the "organization_id" field.
+func (m *Mutation) ClearOrganizationID() {
+	m.organization = nil
+	m.clearedFields[FieldOrganizationID] = struct{}{}
+}
+
+// OrganizationIDCleared returns if the "organization_id" field was cleared in this mutation.
+func (m *Mutation) OrganizationIDCleared() bool {
+	_, ok := m.clearedFields[FieldOrganizationID]
+	return ok
+}
+
+// ResetOrganizationID resets all changes to the "organization_id" field.
+func (m *Mutation) ResetOrganizationID() {
+	m.organization = nil
+	delete(m.clearedFields, FieldOrganizationID)
+}
+
+// ClearOrganization clears the "organization" edge to the Organization entity.
+func (m *Mutation) ClearOrganization() {
+	m.clearedorganization = true
+	m.clearedFields[FieldOrganizationID] = struct{}{}
+}
+
+// OrganizationCleared reports if the "organization" edge to the Organization entity was cleared.
+func (m *Mutation) OrganizationCleared() bool {
+	return m.OrganizationIDCleared() || m.clearedorganization
+}
+
+// OrganizationIDs returns the "organization" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// OrganizationID instead. It exists only for internal usage by the builders.
+func (m *Mutation) OrganizationIDs() (ids []int64) {
+	if id := m.organization; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetOrganization resets all changes to the "organization" edge.
+func (m *Mutation) ResetOrganization() {
+	m.organization = nil
+	m.clearedorganization = false
 }
 
 // AddContactIDs adds the "contacts" edge to the Contact entity by ids.
@@ -5715,60 +5773,6 @@ func (m *Mutation) ResetJoinLinks() {
 	m.removedjoin_links = nil
 }
 
-// AddInvitationIssueIDs adds the "invitation_issues" edge to the InvitationIssue entity by ids.
-func (m *Mutation) AddInvitationIssueIDs(ids ...int64) {
-	if m.invitation_issues == nil {
-		m.invitation_issues = make(map[int64]struct{})
-	}
-	for i := range ids {
-		m.invitation_issues[ids[i]] = struct{}{}
-	}
-}
-
-// ClearInvitationIssues clears the "invitation_issues" edge to the InvitationIssue entity.
-func (m *Mutation) ClearInvitationIssues() {
-	m.clearedinvitation_issues = true
-}
-
-// InvitationIssuesCleared reports if the "invitation_issues" edge to the InvitationIssue entity was cleared.
-func (m *Mutation) InvitationIssuesCleared() bool {
-	return m.clearedinvitation_issues
-}
-
-// RemoveInvitationIssueIDs removes the "invitation_issues" edge to the InvitationIssue entity by IDs.
-func (m *Mutation) RemoveInvitationIssueIDs(ids ...int64) {
-	if m.removedinvitation_issues == nil {
-		m.removedinvitation_issues = make(map[int64]struct{})
-	}
-	for i := range ids {
-		delete(m.invitation_issues, ids[i])
-		m.removedinvitation_issues[ids[i]] = struct{}{}
-	}
-}
-
-// RemovedInvitationIssues returns the removed IDs of the "invitation_issues" edge to the InvitationIssue entity.
-func (m *Mutation) RemovedInvitationIssuesIDs() (ids []int64) {
-	for id := range m.removedinvitation_issues {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// InvitationIssuesIDs returns the "invitation_issues" edge IDs in the mutation.
-func (m *Mutation) InvitationIssuesIDs() (ids []int64) {
-	for id := range m.invitation_issues {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// ResetInvitationIssues resets all changes to the "invitation_issues" edge.
-func (m *Mutation) ResetInvitationIssues() {
-	m.invitation_issues = nil
-	m.clearedinvitation_issues = false
-	m.removedinvitation_issues = nil
-}
-
 // AddAutomationIDs adds the "automations" edge to the Automation entity by ids.
 func (m *Mutation) AddAutomationIDs(ids ...int64) {
 	if m.automations == nil {
@@ -7119,58 +7123,58 @@ func (m *Mutation) ResetMemberships() {
 	m.removedmemberships = nil
 }
 
-// AddInvitationIDs adds the "invitations" edge to the Invitation entity by ids.
-func (m *Mutation) AddInvitationIDs(ids ...int64) {
-	if m.invitations == nil {
-		m.invitations = make(map[int64]struct{})
+// AddInvitationWorkspaceIDs adds the "invitation_workspaces" edge to the InvitationWorkspace entity by ids.
+func (m *Mutation) AddInvitationWorkspaceIDs(ids ...int64) {
+	if m.invitation_workspaces == nil {
+		m.invitation_workspaces = make(map[int64]struct{})
 	}
 	for i := range ids {
-		m.invitations[ids[i]] = struct{}{}
+		m.invitation_workspaces[ids[i]] = struct{}{}
 	}
 }
 
-// ClearInvitations clears the "invitations" edge to the Invitation entity.
-func (m *Mutation) ClearInvitations() {
-	m.clearedinvitations = true
+// ClearInvitationWorkspaces clears the "invitation_workspaces" edge to the InvitationWorkspace entity.
+func (m *Mutation) ClearInvitationWorkspaces() {
+	m.clearedinvitation_workspaces = true
 }
 
-// InvitationsCleared reports if the "invitations" edge to the Invitation entity was cleared.
-func (m *Mutation) InvitationsCleared() bool {
-	return m.clearedinvitations
+// InvitationWorkspacesCleared reports if the "invitation_workspaces" edge to the InvitationWorkspace entity was cleared.
+func (m *Mutation) InvitationWorkspacesCleared() bool {
+	return m.clearedinvitation_workspaces
 }
 
-// RemoveInvitationIDs removes the "invitations" edge to the Invitation entity by IDs.
-func (m *Mutation) RemoveInvitationIDs(ids ...int64) {
-	if m.removedinvitations == nil {
-		m.removedinvitations = make(map[int64]struct{})
+// RemoveInvitationWorkspaceIDs removes the "invitation_workspaces" edge to the InvitationWorkspace entity by IDs.
+func (m *Mutation) RemoveInvitationWorkspaceIDs(ids ...int64) {
+	if m.removedinvitation_workspaces == nil {
+		m.removedinvitation_workspaces = make(map[int64]struct{})
 	}
 	for i := range ids {
-		delete(m.invitations, ids[i])
-		m.removedinvitations[ids[i]] = struct{}{}
+		delete(m.invitation_workspaces, ids[i])
+		m.removedinvitation_workspaces[ids[i]] = struct{}{}
 	}
 }
 
-// RemovedInvitations returns the removed IDs of the "invitations" edge to the Invitation entity.
-func (m *Mutation) RemovedInvitationsIDs() (ids []int64) {
-	for id := range m.removedinvitations {
+// RemovedInvitationWorkspaces returns the removed IDs of the "invitation_workspaces" edge to the InvitationWorkspace entity.
+func (m *Mutation) RemovedInvitationWorkspacesIDs() (ids []int64) {
+	for id := range m.removedinvitation_workspaces {
 		ids = append(ids, id)
 	}
 	return
 }
 
-// InvitationsIDs returns the "invitations" edge IDs in the mutation.
-func (m *Mutation) InvitationsIDs() (ids []int64) {
-	for id := range m.invitations {
+// InvitationWorkspacesIDs returns the "invitation_workspaces" edge IDs in the mutation.
+func (m *Mutation) InvitationWorkspacesIDs() (ids []int64) {
+	for id := range m.invitation_workspaces {
 		ids = append(ids, id)
 	}
 	return
 }
 
-// ResetInvitations resets all changes to the "invitations" edge.
-func (m *Mutation) ResetInvitations() {
-	m.invitations = nil
-	m.clearedinvitations = false
-	m.removedinvitations = nil
+// ResetInvitationWorkspaces resets all changes to the "invitation_workspaces" edge.
+func (m *Mutation) ResetInvitationWorkspaces() {
+	m.invitation_workspaces = nil
+	m.clearedinvitation_workspaces = false
+	m.removedinvitation_workspaces = nil
 }
 
 // AddAuditEntryIDs adds the "audit_entries" edge to the AuditEntry entity by ids.
@@ -7988,7 +7992,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 45)
+	fields := make([]string, 0, 46)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -8124,6 +8128,9 @@ func (m *Mutation) Fields() []string {
 	if m.abuse_exempt != nil {
 		fields = append(fields, FieldAbuseExempt)
 	}
+	if m.organization != nil {
+		fields = append(fields, FieldOrganizationID)
+	}
 	return fields
 }
 
@@ -8222,6 +8229,8 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.ClearedAt()
 	case FieldAbuseExempt:
 		return m.AbuseExempt()
+	case FieldOrganizationID:
+		return m.OrganizationID()
 	}
 	return nil, false
 }
@@ -8553,6 +8562,13 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetAbuseExempt(v)
 		return nil
+	case FieldOrganizationID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetOrganizationID(v)
+		return nil
 	}
 	return fmt.Errorf("unknown Workspace field %s", name)
 }
@@ -8727,6 +8743,9 @@ func (m *Mutation) ClearedFields() []string {
 	if m.FieldCleared(FieldClearedAt) {
 		fields = append(fields, FieldClearedAt)
 	}
+	if m.FieldCleared(FieldOrganizationID) {
+		fields = append(fields, FieldOrganizationID)
+	}
 	return fields
 }
 
@@ -8833,6 +8852,9 @@ func (m *Mutation) ClearField(name string) error {
 		return nil
 	case FieldClearedAt:
 		m.ClearClearedAt()
+		return nil
+	case FieldOrganizationID:
+		m.ClearOrganizationID()
 		return nil
 	}
 	return fmt.Errorf("unknown Workspace nullable field %s", name)
@@ -8977,6 +8999,9 @@ func (m *Mutation) ResetField(name string) error {
 	case FieldAbuseExempt:
 		m.ResetAbuseExempt()
 		return nil
+	case FieldOrganizationID:
+		m.ResetOrganizationID()
+		return nil
 	}
 	return fmt.Errorf("unknown Workspace field %s", name)
 }
@@ -8984,6 +9009,9 @@ func (m *Mutation) ResetField(name string) error {
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *Mutation) AddedEdges() []string {
 	edges := make([]string, 0, 115)
+	if m.organization != nil {
+		edges = append(edges, EdgeOrganization)
+	}
 	if m.contacts != nil {
 		edges = append(edges, EdgeContacts)
 	}
@@ -9203,9 +9231,6 @@ func (m *Mutation) AddedEdges() []string {
 	if m.join_links != nil {
 		edges = append(edges, EdgeJoinLinks)
 	}
-	if m.invitation_issues != nil {
-		edges = append(edges, EdgeInvitationIssues)
-	}
 	if m.automations != nil {
 		edges = append(edges, EdgeAutomations)
 	}
@@ -9281,8 +9306,8 @@ func (m *Mutation) AddedEdges() []string {
 	if m.memberships != nil {
 		edges = append(edges, EdgeMemberships)
 	}
-	if m.invitations != nil {
-		edges = append(edges, EdgeInvitations)
+	if m.invitation_workspaces != nil {
+		edges = append(edges, EdgeInvitationWorkspaces)
 	}
 	if m.audit_entries != nil {
 		edges = append(edges, EdgeAuditEntries)
@@ -9336,6 +9361,10 @@ func (m *Mutation) AddedEdges() []string {
 // name in this mutation.
 func (m *Mutation) AddedIDs(name string) []ent.Value {
 	switch name {
+	case EdgeOrganization:
+		if id := m.organization; id != nil {
+			return []ent.Value{*id}
+		}
 	case EdgeContacts:
 		ids := make([]ent.Value, 0, len(m.contacts))
 		for id := range m.contacts {
@@ -9772,12 +9801,6 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
-	case EdgeInvitationIssues:
-		ids := make([]ent.Value, 0, len(m.invitation_issues))
-		for id := range m.invitation_issues {
-			ids = append(ids, id)
-		}
-		return ids
 	case EdgeAutomations:
 		ids := make([]ent.Value, 0, len(m.automations))
 		for id := range m.automations {
@@ -9928,9 +9951,9 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
-	case EdgeInvitations:
-		ids := make([]ent.Value, 0, len(m.invitations))
-		for id := range m.invitations {
+	case EdgeInvitationWorkspaces:
+		ids := make([]ent.Value, 0, len(m.invitation_workspaces))
+		for id := range m.invitation_workspaces {
 			ids = append(ids, id)
 		}
 		return ids
@@ -10243,9 +10266,6 @@ func (m *Mutation) RemovedEdges() []string {
 	if m.removedjoin_links != nil {
 		edges = append(edges, EdgeJoinLinks)
 	}
-	if m.removedinvitation_issues != nil {
-		edges = append(edges, EdgeInvitationIssues)
-	}
 	if m.removedautomations != nil {
 		edges = append(edges, EdgeAutomations)
 	}
@@ -10321,8 +10341,8 @@ func (m *Mutation) RemovedEdges() []string {
 	if m.removedmemberships != nil {
 		edges = append(edges, EdgeMemberships)
 	}
-	if m.removedinvitations != nil {
-		edges = append(edges, EdgeInvitations)
+	if m.removedinvitation_workspaces != nil {
+		edges = append(edges, EdgeInvitationWorkspaces)
 	}
 	if m.removedaudit_entries != nil {
 		edges = append(edges, EdgeAuditEntries)
@@ -10802,12 +10822,6 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
-	case EdgeInvitationIssues:
-		ids := make([]ent.Value, 0, len(m.removedinvitation_issues))
-		for id := range m.removedinvitation_issues {
-			ids = append(ids, id)
-		}
-		return ids
 	case EdgeAutomations:
 		ids := make([]ent.Value, 0, len(m.removedautomations))
 		for id := range m.removedautomations {
@@ -10958,9 +10972,9 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
-	case EdgeInvitations:
-		ids := make([]ent.Value, 0, len(m.removedinvitations))
-		for id := range m.removedinvitations {
+	case EdgeInvitationWorkspaces:
+		ids := make([]ent.Value, 0, len(m.removedinvitation_workspaces))
+		for id := range m.removedinvitation_workspaces {
 			ids = append(ids, id)
 		}
 		return ids
@@ -11049,6 +11063,9 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *Mutation) ClearedEdges() []string {
 	edges := make([]string, 0, 115)
+	if m.clearedorganization {
+		edges = append(edges, EdgeOrganization)
+	}
 	if m.clearedcontacts {
 		edges = append(edges, EdgeContacts)
 	}
@@ -11268,9 +11285,6 @@ func (m *Mutation) ClearedEdges() []string {
 	if m.clearedjoin_links {
 		edges = append(edges, EdgeJoinLinks)
 	}
-	if m.clearedinvitation_issues {
-		edges = append(edges, EdgeInvitationIssues)
-	}
 	if m.clearedautomations {
 		edges = append(edges, EdgeAutomations)
 	}
@@ -11346,8 +11360,8 @@ func (m *Mutation) ClearedEdges() []string {
 	if m.clearedmemberships {
 		edges = append(edges, EdgeMemberships)
 	}
-	if m.clearedinvitations {
-		edges = append(edges, EdgeInvitations)
+	if m.clearedinvitation_workspaces {
+		edges = append(edges, EdgeInvitationWorkspaces)
 	}
 	if m.clearedaudit_entries {
 		edges = append(edges, EdgeAuditEntries)
@@ -11401,6 +11415,8 @@ func (m *Mutation) ClearedEdges() []string {
 // was cleared in this mutation.
 func (m *Mutation) EdgeCleared(name string) bool {
 	switch name {
+	case EdgeOrganization:
+		return m.clearedorganization
 	case EdgeContacts:
 		return m.clearedcontacts
 	case EdgeCustomFields:
@@ -11547,8 +11563,6 @@ func (m *Mutation) EdgeCleared(name string) bool {
 		return m.clearedidentity_secrets
 	case EdgeJoinLinks:
 		return m.clearedjoin_links
-	case EdgeInvitationIssues:
-		return m.clearedinvitation_issues
 	case EdgeAutomations:
 		return m.clearedautomations
 	case EdgeAutomationVersions:
@@ -11599,8 +11613,8 @@ func (m *Mutation) EdgeCleared(name string) bool {
 		return m.clearedcaptured_messages
 	case EdgeMemberships:
 		return m.clearedmemberships
-	case EdgeInvitations:
-		return m.clearedinvitations
+	case EdgeInvitationWorkspaces:
+		return m.clearedinvitation_workspaces
 	case EdgeAuditEntries:
 		return m.clearedaudit_entries
 	case EdgeUsages:
@@ -11639,6 +11653,9 @@ func (m *Mutation) EdgeCleared(name string) bool {
 // if that edge is not defined in the schema.
 func (m *Mutation) ClearEdge(name string) error {
 	switch name {
+	case EdgeOrganization:
+		m.ClearOrganization()
+		return nil
 	case EdgeDomainJoinOpener:
 		m.ClearDomainJoinOpener()
 		return nil
@@ -11656,6 +11673,9 @@ func (m *Mutation) ClearEdge(name string) error {
 // It returns an error if the edge is not defined in the schema.
 func (m *Mutation) ResetEdge(name string) error {
 	switch name {
+	case EdgeOrganization:
+		m.ResetOrganization()
+		return nil
 	case EdgeContacts:
 		m.ResetContacts()
 		return nil
@@ -11875,9 +11895,6 @@ func (m *Mutation) ResetEdge(name string) error {
 	case EdgeJoinLinks:
 		m.ResetJoinLinks()
 		return nil
-	case EdgeInvitationIssues:
-		m.ResetInvitationIssues()
-		return nil
 	case EdgeAutomations:
 		m.ResetAutomations()
 		return nil
@@ -11953,8 +11970,8 @@ func (m *Mutation) ResetEdge(name string) error {
 	case EdgeMemberships:
 		m.ResetMemberships()
 		return nil
-	case EdgeInvitations:
-		m.ResetInvitations()
+	case EdgeInvitationWorkspaces:
+		m.ResetInvitationWorkspaces()
 		return nil
 	case EdgeAuditEntries:
 		m.ResetAuditEntries()

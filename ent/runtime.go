@@ -73,7 +73,8 @@ import (
 	"github.com/getsphericon/sphericon/ent/integrationlimiter"
 	"github.com/getsphericon/sphericon/ent/integrationproviderstate"
 	"github.com/getsphericon/sphericon/ent/invitation"
-	"github.com/getsphericon/sphericon/ent/invitationissue"
+	"github.com/getsphericon/sphericon/ent/invitationworkspace"
+	"github.com/getsphericon/sphericon/ent/invitedaddress"
 	"github.com/getsphericon/sphericon/ent/joindomain"
 	"github.com/getsphericon/sphericon/ent/joinlink"
 	"github.com/getsphericon/sphericon/ent/knownhost"
@@ -92,6 +93,12 @@ import (
 	"github.com/getsphericon/sphericon/ent/orderfactidentity"
 	"github.com/getsphericon/sphericon/ent/ordermovement"
 	"github.com/getsphericon/sphericon/ent/orderreport"
+	"github.com/getsphericon/sphericon/ent/organization"
+	"github.com/getsphericon/sphericon/ent/organizationauditentry"
+	"github.com/getsphericon/sphericon/ent/organizationhold"
+	"github.com/getsphericon/sphericon/ent/organizationidempotencykey"
+	entorganizationrole "github.com/getsphericon/sphericon/ent/organizationrole"
+	"github.com/getsphericon/sphericon/ent/organizationtoken"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/passkey"
 	"github.com/getsphericon/sphericon/ent/passkeychallenge"
@@ -1483,6 +1490,8 @@ func init() {
 	holdMixin := schema.Hold{}.Mixin()
 	holdMixinFields0 := holdMixin[0].Fields()
 	_ = holdMixinFields0
+	holdMixinFields2 := holdMixin[2].Fields()
+	_ = holdMixinFields2
 	holdFields := schema.Hold{}.Fields()
 	_ = holdFields
 	// holdDescCreatedAt is the schema descriptor for created_at field.
@@ -1496,19 +1505,19 @@ func init() {
 	// hold.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	hold.UpdateDefaultUpdatedAt = holdDescUpdatedAt.UpdateDefault.(func() time.Time)
 	// holdDescKey is the schema descriptor for key field.
-	holdDescKey := holdFields[0].Descriptor()
+	holdDescKey := holdMixinFields2[0].Descriptor()
 	// hold.KeyValidator is a validator for the "key" field. It is called by the builders before save.
 	hold.KeyValidator = holdDescKey.Validators[0].(func(string) error)
 	// holdDescReasonCode is the schema descriptor for reason_code field.
-	holdDescReasonCode := holdFields[1].Descriptor()
+	holdDescReasonCode := holdMixinFields2[1].Descriptor()
 	// hold.ReasonCodeValidator is a validator for the "reason_code" field. It is called by the builders before save.
 	hold.ReasonCodeValidator = holdDescReasonCode.Validators[0].(func(string) error)
 	// holdDescMessage is the schema descriptor for message field.
-	holdDescMessage := holdFields[2].Descriptor()
+	holdDescMessage := holdMixinFields2[2].Descriptor()
 	// hold.MessageValidator is a validator for the "message" field. It is called by the builders before save.
 	hold.MessageValidator = holdDescMessage.Validators[0].(func(string) error)
 	// holdDescSetBy is the schema descriptor for set_by field.
-	holdDescSetBy := holdFields[7].Descriptor()
+	holdDescSetBy := holdMixinFields2[7].Descriptor()
 	// hold.SetByValidator is a validator for the "set_by" field. It is called by the builders before save.
 	hold.SetByValidator = holdDescSetBy.Validators[0].(func(string) error)
 	idempotencykeyMixin := schema.IdempotencyKey{}.Mixin()
@@ -1712,28 +1721,43 @@ func init() {
 	// invitation.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	invitation.UpdateDefaultUpdatedAt = invitationDescUpdatedAt.UpdateDefault.(func() time.Time)
 	// invitationDescEmail is the schema descriptor for email field.
-	invitationDescEmail := invitationFields[0].Descriptor()
+	invitationDescEmail := invitationFields[5].Descriptor()
 	// invitation.EmailValidator is a validator for the "email" field. It is called by the builders before save.
 	invitation.EmailValidator = invitationDescEmail.Validators[0].(func(string) error)
 	// invitationDescTokenHash is the schema descriptor for token_hash field.
-	invitationDescTokenHash := invitationFields[2].Descriptor()
+	invitationDescTokenHash := invitationFields[6].Descriptor()
 	// invitation.TokenHashValidator is a validator for the "token_hash" field. It is called by the builders before save.
 	invitation.TokenHashValidator = invitationDescTokenHash.Validators[0].(func(string) error)
-	invitationissueMixin := schema.InvitationIssue{}.Mixin()
-	invitationissueMixinFields0 := invitationissueMixin[0].Fields()
-	_ = invitationissueMixinFields0
-	invitationissueFields := schema.InvitationIssue{}.Fields()
-	_ = invitationissueFields
-	// invitationissueDescCreatedAt is the schema descriptor for created_at field.
-	invitationissueDescCreatedAt := invitationissueMixinFields0[0].Descriptor()
-	// invitationissue.DefaultCreatedAt holds the default value on creation for the created_at field.
-	invitationissue.DefaultCreatedAt = invitationissueDescCreatedAt.Default.(func() time.Time)
-	// invitationissueDescUpdatedAt is the schema descriptor for updated_at field.
-	invitationissueDescUpdatedAt := invitationissueMixinFields0[1].Descriptor()
-	// invitationissue.DefaultUpdatedAt holds the default value on creation for the updated_at field.
-	invitationissue.DefaultUpdatedAt = invitationissueDescUpdatedAt.Default.(func() time.Time)
-	// invitationissue.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
-	invitationissue.UpdateDefaultUpdatedAt = invitationissueDescUpdatedAt.UpdateDefault.(func() time.Time)
+	invitationworkspaceMixin := schema.InvitationWorkspace{}.Mixin()
+	invitationworkspaceMixinFields0 := invitationworkspaceMixin[0].Fields()
+	_ = invitationworkspaceMixinFields0
+	invitationworkspaceFields := schema.InvitationWorkspace{}.Fields()
+	_ = invitationworkspaceFields
+	// invitationworkspaceDescCreatedAt is the schema descriptor for created_at field.
+	invitationworkspaceDescCreatedAt := invitationworkspaceMixinFields0[0].Descriptor()
+	// invitationworkspace.DefaultCreatedAt holds the default value on creation for the created_at field.
+	invitationworkspace.DefaultCreatedAt = invitationworkspaceDescCreatedAt.Default.(func() time.Time)
+	// invitationworkspaceDescUpdatedAt is the schema descriptor for updated_at field.
+	invitationworkspaceDescUpdatedAt := invitationworkspaceMixinFields0[1].Descriptor()
+	// invitationworkspace.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	invitationworkspace.DefaultUpdatedAt = invitationworkspaceDescUpdatedAt.Default.(func() time.Time)
+	// invitationworkspace.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	invitationworkspace.UpdateDefaultUpdatedAt = invitationworkspaceDescUpdatedAt.UpdateDefault.(func() time.Time)
+	invitedaddressMixin := schema.InvitedAddress{}.Mixin()
+	invitedaddressMixinFields0 := invitedaddressMixin[0].Fields()
+	_ = invitedaddressMixinFields0
+	invitedaddressFields := schema.InvitedAddress{}.Fields()
+	_ = invitedaddressFields
+	// invitedaddressDescCreatedAt is the schema descriptor for created_at field.
+	invitedaddressDescCreatedAt := invitedaddressMixinFields0[0].Descriptor()
+	// invitedaddress.DefaultCreatedAt holds the default value on creation for the created_at field.
+	invitedaddress.DefaultCreatedAt = invitedaddressDescCreatedAt.Default.(func() time.Time)
+	// invitedaddressDescUpdatedAt is the schema descriptor for updated_at field.
+	invitedaddressDescUpdatedAt := invitedaddressMixinFields0[1].Descriptor()
+	// invitedaddress.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	invitedaddress.DefaultUpdatedAt = invitedaddressDescUpdatedAt.Default.(func() time.Time)
+	// invitedaddress.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	invitedaddress.UpdateDefaultUpdatedAt = invitedaddressDescUpdatedAt.UpdateDefault.(func() time.Time)
 	joindomainMixin := schema.JoinDomain{}.Mixin()
 	joindomainMixinFields0 := joindomainMixin[0].Fields()
 	_ = joindomainMixinFields0
@@ -2184,6 +2208,164 @@ func init() {
 	orderreportDescCurrency := orderreportFields[1].Descriptor()
 	// orderreport.CurrencyValidator is a validator for the "currency" field. It is called by the builders before save.
 	orderreport.CurrencyValidator = orderreportDescCurrency.Validators[0].(func(string) error)
+	organizationMixin := schema.Organization{}.Mixin()
+	organizationMixinFields0 := organizationMixin[0].Fields()
+	_ = organizationMixinFields0
+	organizationMixinFields1 := organizationMixin[1].Fields()
+	_ = organizationMixinFields1
+	organizationFields := schema.Organization{}.Fields()
+	_ = organizationFields
+	// organizationDescCreatedAt is the schema descriptor for created_at field.
+	organizationDescCreatedAt := organizationMixinFields0[0].Descriptor()
+	// organization.DefaultCreatedAt holds the default value on creation for the created_at field.
+	organization.DefaultCreatedAt = organizationDescCreatedAt.Default.(func() time.Time)
+	// organizationDescUpdatedAt is the schema descriptor for updated_at field.
+	organizationDescUpdatedAt := organizationMixinFields0[1].Descriptor()
+	// organization.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	organization.DefaultUpdatedAt = organizationDescUpdatedAt.Default.(func() time.Time)
+	// organization.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	organization.UpdateDefaultUpdatedAt = organizationDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// organizationDescRevision is the schema descriptor for revision field.
+	organizationDescRevision := organizationMixinFields1[0].Descriptor()
+	// organization.DefaultRevision holds the default value on creation for the revision field.
+	organization.DefaultRevision = organizationDescRevision.Default.(func() int64)
+	// organization.RevisionValidator is a validator for the "revision" field. It is called by the builders before save.
+	organization.RevisionValidator = organizationDescRevision.Validators[0].(func(int64) error)
+	organizationauditentryMixin := schema.OrganizationAuditEntry{}.Mixin()
+	organizationauditentryMixinFields0 := organizationauditentryMixin[0].Fields()
+	_ = organizationauditentryMixinFields0
+	organizationauditentryFields := schema.OrganizationAuditEntry{}.Fields()
+	_ = organizationauditentryFields
+	// organizationauditentryDescCreatedAt is the schema descriptor for created_at field.
+	organizationauditentryDescCreatedAt := organizationauditentryMixinFields0[0].Descriptor()
+	// organizationauditentry.DefaultCreatedAt holds the default value on creation for the created_at field.
+	organizationauditentry.DefaultCreatedAt = organizationauditentryDescCreatedAt.Default.(func() time.Time)
+	// organizationauditentryDescUpdatedAt is the schema descriptor for updated_at field.
+	organizationauditentryDescUpdatedAt := organizationauditentryMixinFields0[1].Descriptor()
+	// organizationauditentry.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	organizationauditentry.DefaultUpdatedAt = organizationauditentryDescUpdatedAt.Default.(func() time.Time)
+	// organizationauditentry.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	organizationauditentry.UpdateDefaultUpdatedAt = organizationauditentryDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// organizationauditentryDescAction is the schema descriptor for action field.
+	organizationauditentryDescAction := organizationauditentryFields[4].Descriptor()
+	// organizationauditentry.ActionValidator is a validator for the "action" field. It is called by the builders before save.
+	organizationauditentry.ActionValidator = organizationauditentryDescAction.Validators[0].(func(string) error)
+	organizationholdMixin := schema.OrganizationHold{}.Mixin()
+	organizationholdMixinFields0 := organizationholdMixin[0].Fields()
+	_ = organizationholdMixinFields0
+	organizationholdMixinFields1 := organizationholdMixin[1].Fields()
+	_ = organizationholdMixinFields1
+	organizationholdFields := schema.OrganizationHold{}.Fields()
+	_ = organizationholdFields
+	// organizationholdDescCreatedAt is the schema descriptor for created_at field.
+	organizationholdDescCreatedAt := organizationholdMixinFields0[0].Descriptor()
+	// organizationhold.DefaultCreatedAt holds the default value on creation for the created_at field.
+	organizationhold.DefaultCreatedAt = organizationholdDescCreatedAt.Default.(func() time.Time)
+	// organizationholdDescUpdatedAt is the schema descriptor for updated_at field.
+	organizationholdDescUpdatedAt := organizationholdMixinFields0[1].Descriptor()
+	// organizationhold.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	organizationhold.DefaultUpdatedAt = organizationholdDescUpdatedAt.Default.(func() time.Time)
+	// organizationhold.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	organizationhold.UpdateDefaultUpdatedAt = organizationholdDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// organizationholdDescKey is the schema descriptor for key field.
+	organizationholdDescKey := organizationholdMixinFields1[0].Descriptor()
+	// organizationhold.KeyValidator is a validator for the "key" field. It is called by the builders before save.
+	organizationhold.KeyValidator = organizationholdDescKey.Validators[0].(func(string) error)
+	// organizationholdDescReasonCode is the schema descriptor for reason_code field.
+	organizationholdDescReasonCode := organizationholdMixinFields1[1].Descriptor()
+	// organizationhold.ReasonCodeValidator is a validator for the "reason_code" field. It is called by the builders before save.
+	organizationhold.ReasonCodeValidator = organizationholdDescReasonCode.Validators[0].(func(string) error)
+	// organizationholdDescMessage is the schema descriptor for message field.
+	organizationholdDescMessage := organizationholdMixinFields1[2].Descriptor()
+	// organizationhold.MessageValidator is a validator for the "message" field. It is called by the builders before save.
+	organizationhold.MessageValidator = organizationholdDescMessage.Validators[0].(func(string) error)
+	// organizationholdDescSetBy is the schema descriptor for set_by field.
+	organizationholdDescSetBy := organizationholdMixinFields1[7].Descriptor()
+	// organizationhold.SetByValidator is a validator for the "set_by" field. It is called by the builders before save.
+	organizationhold.SetByValidator = organizationholdDescSetBy.Validators[0].(func(string) error)
+	organizationidempotencykeyMixin := schema.OrganizationIdempotencyKey{}.Mixin()
+	organizationidempotencykeyMixinFields0 := organizationidempotencykeyMixin[0].Fields()
+	_ = organizationidempotencykeyMixinFields0
+	organizationidempotencykeyFields := schema.OrganizationIdempotencyKey{}.Fields()
+	_ = organizationidempotencykeyFields
+	// organizationidempotencykeyDescCreatedAt is the schema descriptor for created_at field.
+	organizationidempotencykeyDescCreatedAt := organizationidempotencykeyMixinFields0[0].Descriptor()
+	// organizationidempotencykey.DefaultCreatedAt holds the default value on creation for the created_at field.
+	organizationidempotencykey.DefaultCreatedAt = organizationidempotencykeyDescCreatedAt.Default.(func() time.Time)
+	// organizationidempotencykeyDescUpdatedAt is the schema descriptor for updated_at field.
+	organizationidempotencykeyDescUpdatedAt := organizationidempotencykeyMixinFields0[1].Descriptor()
+	// organizationidempotencykey.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	organizationidempotencykey.DefaultUpdatedAt = organizationidempotencykeyDescUpdatedAt.Default.(func() time.Time)
+	// organizationidempotencykey.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	organizationidempotencykey.UpdateDefaultUpdatedAt = organizationidempotencykeyDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// organizationidempotencykeyDescKey is the schema descriptor for key field.
+	organizationidempotencykeyDescKey := organizationidempotencykeyFields[1].Descriptor()
+	// organizationidempotencykey.KeyValidator is a validator for the "key" field. It is called by the builders before save.
+	organizationidempotencykey.KeyValidator = organizationidempotencykeyDescKey.Validators[0].(func(string) error)
+	// organizationidempotencykeyDescRequestHash is the schema descriptor for request_hash field.
+	organizationidempotencykeyDescRequestHash := organizationidempotencykeyFields[2].Descriptor()
+	// organizationidempotencykey.RequestHashValidator is a validator for the "request_hash" field. It is called by the builders before save.
+	organizationidempotencykey.RequestHashValidator = organizationidempotencykeyDescRequestHash.Validators[0].(func(string) error)
+	// organizationidempotencykeyDescGeneration is the schema descriptor for generation field.
+	organizationidempotencykeyDescGeneration := organizationidempotencykeyFields[4].Descriptor()
+	// organizationidempotencykey.DefaultGeneration holds the default value on creation for the generation field.
+	organizationidempotencykey.DefaultGeneration = organizationidempotencykeyDescGeneration.Default.(int)
+	// organizationidempotencykey.GenerationValidator is a validator for the "generation" field. It is called by the builders before save.
+	organizationidempotencykey.GenerationValidator = organizationidempotencykeyDescGeneration.Validators[0].(func(int) error)
+	// organizationidempotencykeyDescLeasedAt is the schema descriptor for leased_at field.
+	organizationidempotencykeyDescLeasedAt := organizationidempotencykeyFields[5].Descriptor()
+	// organizationidempotencykey.DefaultLeasedAt holds the default value on creation for the leased_at field.
+	organizationidempotencykey.DefaultLeasedAt = organizationidempotencykeyDescLeasedAt.Default.(func() time.Time)
+	entorganizationroleMixin := schema.OrganizationRole{}.Mixin()
+	entorganizationroleMixinFields0 := entorganizationroleMixin[0].Fields()
+	_ = entorganizationroleMixinFields0
+	entorganizationroleFields := schema.OrganizationRole{}.Fields()
+	_ = entorganizationroleFields
+	// entorganizationroleDescCreatedAt is the schema descriptor for created_at field.
+	entorganizationroleDescCreatedAt := entorganizationroleMixinFields0[0].Descriptor()
+	// entorganizationrole.DefaultCreatedAt holds the default value on creation for the created_at field.
+	entorganizationrole.DefaultCreatedAt = entorganizationroleDescCreatedAt.Default.(func() time.Time)
+	// entorganizationroleDescUpdatedAt is the schema descriptor for updated_at field.
+	entorganizationroleDescUpdatedAt := entorganizationroleMixinFields0[1].Descriptor()
+	// entorganizationrole.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	entorganizationrole.DefaultUpdatedAt = entorganizationroleDescUpdatedAt.Default.(func() time.Time)
+	// entorganizationrole.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	entorganizationrole.UpdateDefaultUpdatedAt = entorganizationroleDescUpdatedAt.UpdateDefault.(func() time.Time)
+	organizationtokenMixin := schema.OrganizationToken{}.Mixin()
+	organizationtokenMixinFields0 := organizationtokenMixin[0].Fields()
+	_ = organizationtokenMixinFields0
+	organizationtokenFields := schema.OrganizationToken{}.Fields()
+	_ = organizationtokenFields
+	// organizationtokenDescCreatedAt is the schema descriptor for created_at field.
+	organizationtokenDescCreatedAt := organizationtokenMixinFields0[0].Descriptor()
+	// organizationtoken.DefaultCreatedAt holds the default value on creation for the created_at field.
+	organizationtoken.DefaultCreatedAt = organizationtokenDescCreatedAt.Default.(func() time.Time)
+	// organizationtokenDescUpdatedAt is the schema descriptor for updated_at field.
+	organizationtokenDescUpdatedAt := organizationtokenMixinFields0[1].Descriptor()
+	// organizationtoken.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	organizationtoken.DefaultUpdatedAt = organizationtokenDescUpdatedAt.Default.(func() time.Time)
+	// organizationtoken.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	organizationtoken.UpdateDefaultUpdatedAt = organizationtokenDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// organizationtokenDescName is the schema descriptor for name field.
+	organizationtokenDescName := organizationtokenFields[1].Descriptor()
+	// organizationtoken.NameValidator is a validator for the "name" field. It is called by the builders before save.
+	organizationtoken.NameValidator = organizationtokenDescName.Validators[0].(func(string) error)
+	// organizationtokenDescPrefix is the schema descriptor for prefix field.
+	organizationtokenDescPrefix := organizationtokenFields[2].Descriptor()
+	// organizationtoken.PrefixValidator is a validator for the "prefix" field. It is called by the builders before save.
+	organizationtoken.PrefixValidator = organizationtokenDescPrefix.Validators[0].(func(string) error)
+	// organizationtokenDescSecretHash is the schema descriptor for secret_hash field.
+	organizationtokenDescSecretHash := organizationtokenFields[3].Descriptor()
+	// organizationtoken.SecretHashValidator is a validator for the "secret_hash" field. It is called by the builders before save.
+	organizationtoken.SecretHashValidator = organizationtokenDescSecretHash.Validators[0].(func(string) error)
+	// organizationtokenDescScopes is the schema descriptor for scopes field.
+	organizationtokenDescScopes := organizationtokenFields[4].Descriptor()
+	// organizationtoken.DefaultScopes holds the default value on creation for the scopes field.
+	organizationtoken.DefaultScopes = organizationtokenDescScopes.Default.([]string)
+	// organizationtokenDescAPIVersion is the schema descriptor for api_version field.
+	organizationtokenDescAPIVersion := organizationtokenFields[5].Descriptor()
+	// organizationtoken.APIVersionValidator is a validator for the "api_version" field. It is called by the builders before save.
+	organizationtoken.APIVersionValidator = organizationtokenDescAPIVersion.Validators[0].(func(string) error)
 	outboundmessageMixin := schema.OutboundMessage{}.Mixin()
 	outboundmessageMixinFields0 := outboundmessageMixin[0].Fields()
 	_ = outboundmessageMixinFields0

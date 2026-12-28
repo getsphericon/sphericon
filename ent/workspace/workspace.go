@@ -107,6 +107,10 @@ const (
 	FieldClearedAt = "cleared_at"
 	// FieldAbuseExempt holds the string denoting the abuse_exempt field in the database.
 	FieldAbuseExempt = "abuse_exempt"
+	// FieldOrganizationID holds the string denoting the organization_id field in the database.
+	FieldOrganizationID = "organization_id"
+	// EdgeOrganization holds the string denoting the organization edge name in mutations.
+	EdgeOrganization = "organization"
 	// EdgeContacts holds the string denoting the contacts edge name in mutations.
 	EdgeContacts = "contacts"
 	// EdgeCustomFields holds the string denoting the custom_fields edge name in mutations.
@@ -255,8 +259,6 @@ const (
 	EdgeIdentitySecrets = "identity_secrets"
 	// EdgeJoinLinks holds the string denoting the join_links edge name in mutations.
 	EdgeJoinLinks = "join_links"
-	// EdgeInvitationIssues holds the string denoting the invitation_issues edge name in mutations.
-	EdgeInvitationIssues = "invitation_issues"
 	// EdgeAutomations holds the string denoting the automations edge name in mutations.
 	EdgeAutomations = "automations"
 	// EdgeAutomationVersions holds the string denoting the automation_versions edge name in mutations.
@@ -307,8 +309,8 @@ const (
 	EdgeCapturedMessages = "captured_messages"
 	// EdgeMemberships holds the string denoting the memberships edge name in mutations.
 	EdgeMemberships = "memberships"
-	// EdgeInvitations holds the string denoting the invitations edge name in mutations.
-	EdgeInvitations = "invitations"
+	// EdgeInvitationWorkspaces holds the string denoting the invitation_workspaces edge name in mutations.
+	EdgeInvitationWorkspaces = "invitation_workspaces"
 	// EdgeAuditEntries holds the string denoting the audit_entries edge name in mutations.
 	EdgeAuditEntries = "audit_entries"
 	// EdgeUsages holds the string denoting the usages edge name in mutations.
@@ -341,6 +343,13 @@ const (
 	EdgeConsentStater = "consent_stater"
 	// Table holds the table name of the workspace in the database.
 	Table = "workspaces"
+	// OrganizationTable is the table that holds the organization relation/edge.
+	OrganizationTable = "workspaces"
+	// OrganizationInverseTable is the table name for the Organization entity.
+	// It exists in this package in order to avoid circular dependency with the "organization" package.
+	OrganizationInverseTable = "organizations"
+	// OrganizationColumn is the table column denoting the organization relation/edge.
+	OrganizationColumn = "organization_id"
 	// ContactsTable is the table that holds the contacts relation/edge.
 	ContactsTable = "contacts"
 	// ContactsInverseTable is the table name for the Contact entity.
@@ -859,13 +868,6 @@ const (
 	JoinLinksInverseTable = "join_links"
 	// JoinLinksColumn is the table column denoting the join_links relation/edge.
 	JoinLinksColumn = "workspace_id"
-	// InvitationIssuesTable is the table that holds the invitation_issues relation/edge.
-	InvitationIssuesTable = "invitation_issues"
-	// InvitationIssuesInverseTable is the table name for the InvitationIssue entity.
-	// It exists in this package in order to avoid circular dependency with the "invitationissue" package.
-	InvitationIssuesInverseTable = "invitation_issues"
-	// InvitationIssuesColumn is the table column denoting the invitation_issues relation/edge.
-	InvitationIssuesColumn = "workspace_id"
 	// AutomationsTable is the table that holds the automations relation/edge.
 	AutomationsTable = "automations"
 	// AutomationsInverseTable is the table name for the Automation entity.
@@ -1041,13 +1043,13 @@ const (
 	MembershipsInverseTable = "memberships"
 	// MembershipsColumn is the table column denoting the memberships relation/edge.
 	MembershipsColumn = "workspace_id"
-	// InvitationsTable is the table that holds the invitations relation/edge.
-	InvitationsTable = "invitations"
-	// InvitationsInverseTable is the table name for the Invitation entity.
-	// It exists in this package in order to avoid circular dependency with the "invitation" package.
-	InvitationsInverseTable = "invitations"
-	// InvitationsColumn is the table column denoting the invitations relation/edge.
-	InvitationsColumn = "workspace_id"
+	// InvitationWorkspacesTable is the table that holds the invitation_workspaces relation/edge.
+	InvitationWorkspacesTable = "invitation_workspaces"
+	// InvitationWorkspacesInverseTable is the table name for the InvitationWorkspace entity.
+	// It exists in this package in order to avoid circular dependency with the "invitationworkspace" package.
+	InvitationWorkspacesInverseTable = "invitation_workspaces"
+	// InvitationWorkspacesColumn is the table column denoting the invitation_workspaces relation/edge.
+	InvitationWorkspacesColumn = "workspace_id"
 	// AuditEntriesTable is the table that holds the audit_entries relation/edge.
 	AuditEntriesTable = "audit_entries"
 	// AuditEntriesInverseTable is the table name for the AuditEntry entity.
@@ -1203,6 +1205,7 @@ var Columns = []string{
 	FieldSuspensionReason,
 	FieldClearedAt,
 	FieldAbuseExempt,
+	FieldOrganizationID,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -1523,6 +1526,18 @@ func ByClearedAt(opts ...sql.OrderTermOption) OrderOption {
 // ByAbuseExempt orders the results by the abuse_exempt field.
 func ByAbuseExempt(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldAbuseExempt, opts...).ToFunc()
+}
+
+// ByOrganizationID orders the results by the organization_id field.
+func ByOrganizationID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldOrganizationID, opts...).ToFunc()
+}
+
+// ByOrganizationField orders the results by organization field.
+func ByOrganizationField(field string, opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newOrganizationStep(), sql.OrderByField(field, opts...))
+	}
 }
 
 // ByContactsCount orders the results by contacts count.
@@ -2554,20 +2569,6 @@ func ByJoinLinks(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	}
 }
 
-// ByInvitationIssuesCount orders the results by invitation_issues count.
-func ByInvitationIssuesCount(opts ...sql.OrderTermOption) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborsCount(s, newInvitationIssuesStep(), opts...)
-	}
-}
-
-// ByInvitationIssues orders the results by invitation_issues terms.
-func ByInvitationIssues(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborTerms(s, newInvitationIssuesStep(), append([]sql.OrderTerm{term}, terms...)...)
-	}
-}
-
 // ByAutomationsCount orders the results by automations count.
 func ByAutomationsCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -2918,17 +2919,17 @@ func ByMemberships(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	}
 }
 
-// ByInvitationsCount orders the results by invitations count.
-func ByInvitationsCount(opts ...sql.OrderTermOption) OrderOption {
+// ByInvitationWorkspacesCount orders the results by invitation_workspaces count.
+func ByInvitationWorkspacesCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborsCount(s, newInvitationsStep(), opts...)
+		sqlgraph.OrderByNeighborsCount(s, newInvitationWorkspacesStep(), opts...)
 	}
 }
 
-// ByInvitations orders the results by invitations terms.
-func ByInvitations(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+// ByInvitationWorkspaces orders the results by invitation_workspaces terms.
+func ByInvitationWorkspaces(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborTerms(s, newInvitationsStep(), append([]sql.OrderTerm{term}, terms...)...)
+		sqlgraph.OrderByNeighborTerms(s, newInvitationWorkspacesStep(), append([]sql.OrderTerm{term}, terms...)...)
 	}
 }
 
@@ -3126,6 +3127,13 @@ func ByConsentStaterField(field string, opts ...sql.OrderTermOption) OrderOption
 	return func(s *sql.Selector) {
 		sqlgraph.OrderByNeighborTerms(s, newConsentStaterStep(), sql.OrderByField(field, opts...))
 	}
+}
+func newOrganizationStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(OrganizationInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.M2O, true, OrganizationTable, OrganizationColumn),
+	)
 }
 func newContactsStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
@@ -3645,13 +3653,6 @@ func newJoinLinksStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2M, false, JoinLinksTable, JoinLinksColumn),
 	)
 }
-func newInvitationIssuesStep() *sqlgraph.Step {
-	return sqlgraph.NewStep(
-		sqlgraph.From(Table, FieldID),
-		sqlgraph.To(InvitationIssuesInverseTable, FieldID),
-		sqlgraph.Edge(sqlgraph.O2M, false, InvitationIssuesTable, InvitationIssuesColumn),
-	)
-}
 func newAutomationsStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -3827,11 +3828,11 @@ func newMembershipsStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2M, false, MembershipsTable, MembershipsColumn),
 	)
 }
-func newInvitationsStep() *sqlgraph.Step {
+func newInvitationWorkspacesStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
-		sqlgraph.To(InvitationsInverseTable, FieldID),
-		sqlgraph.Edge(sqlgraph.O2M, false, InvitationsTable, InvitationsColumn),
+		sqlgraph.To(InvitationWorkspacesInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, InvitationWorkspacesTable, InvitationWorkspacesColumn),
 	)
 }
 func newAuditEntriesStep() *sqlgraph.Step {
@@ -3943,6 +3944,9 @@ func newConsentStaterStep() *sqlgraph.Step {
 // ReadsOf_<function> names the entities the edge helper reads besides its source.
 // Has on a source-owned foreign key checks its nullability in the source table alone.
 const (
+	ReadsOf_HasOrganization                       = ""
+	ReadsOf_HasOrganizationWith                   = "Organization"
+	ReadsOf_ByOrganizationField                   = "Organization"
 	ReadsOf_HasContacts                           = "Contact"
 	ReadsOf_HasContactsWith                       = "Contact"
 	ReadsOf_ByContactsCount                       = "Contact"
@@ -4238,10 +4242,6 @@ const (
 	ReadsOf_HasJoinLinksWith                      = "JoinLink"
 	ReadsOf_ByJoinLinksCount                      = "JoinLink"
 	ReadsOf_ByJoinLinks                           = "JoinLink"
-	ReadsOf_HasInvitationIssues                   = "InvitationIssue"
-	ReadsOf_HasInvitationIssuesWith               = "InvitationIssue"
-	ReadsOf_ByInvitationIssuesCount               = "InvitationIssue"
-	ReadsOf_ByInvitationIssues                    = "InvitationIssue"
 	ReadsOf_HasAutomations                        = "Automation"
 	ReadsOf_HasAutomationsWith                    = "Automation"
 	ReadsOf_ByAutomationsCount                    = "Automation"
@@ -4342,10 +4342,10 @@ const (
 	ReadsOf_HasMembershipsWith                    = "Membership"
 	ReadsOf_ByMembershipsCount                    = "Membership"
 	ReadsOf_ByMemberships                         = "Membership"
-	ReadsOf_HasInvitations                        = "Invitation"
-	ReadsOf_HasInvitationsWith                    = "Invitation"
-	ReadsOf_ByInvitationsCount                    = "Invitation"
-	ReadsOf_ByInvitations                         = "Invitation"
+	ReadsOf_HasInvitationWorkspaces               = "InvitationWorkspace"
+	ReadsOf_HasInvitationWorkspacesWith           = "InvitationWorkspace"
+	ReadsOf_ByInvitationWorkspacesCount           = "InvitationWorkspace"
+	ReadsOf_ByInvitationWorkspaces                = "InvitationWorkspace"
 	ReadsOf_HasAuditEntries                       = "AuditEntry"
 	ReadsOf_HasAuditEntriesWith                   = "AuditEntry"
 	ReadsOf_ByAuditEntriesCount                   = "AuditEntry"

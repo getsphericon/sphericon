@@ -1,16 +1,15 @@
-import { Menu, ScrollArea, Text } from '@mantine/core'
-import { IconCheck, IconExternalLink, IconPlus, IconUsers } from '@tabler/icons-react'
+import { Fieldset, Menu, ScrollArea, Text } from '@mantine/core'
+import { IconCheck, IconPlus, IconUsers } from '@tabler/icons-react'
 import { useNavigate } from '@tanstack/react-router'
-import { capitalize } from 'es-toolkit'
+import { capitalize, groupBy } from 'es-toolkit'
 import { useTranslation } from 'react-i18next'
 
 import { DeletedWorkspacesMenuSection } from '../components/DeletedWorkspacesMenuSection.tsx'
 import { Icon } from '../components/Icon.tsx'
 import { IdentityButton } from '../components/IdentityButton.tsx'
+import { OrganizationMenuItems } from '../components/OrganizationMenuItems.tsx'
 import { MenuItemLink } from '../components/RouterLink.tsx'
 import type { SiteWorkspaceResource } from '../generated/site-orval/models.ts'
-import { useSiteWorkspacesCreateAccountLinkToken } from '../generated/site-orval/site-workspaces/site-workspaces.ts'
-import { useMutationFeedback } from '../hooks/useMutationFeedback.ts'
 import { useRoleLabels } from '../hooks/useRoleLabels.ts'
 import { Route as overviewRoute } from '../routes/workspaces/$workspaceId/index.tsx'
 import { Route as teamRoute } from '../routes/workspaces/$workspaceId/settings/team.tsx'
@@ -20,41 +19,20 @@ const MENU_WIDTH = 280
 // About seven Workspaces: a longer list scrolls, and what follows it stays in sight.
 const LIST_HEIGHT = 250
 
-// The Account link of a Workspace that offers one (`accountLinkAvailable`): the server mints a
-// short-lived token and names the page; the app only opens it.
-function AccountLinkItem({ workspaceId }: { workspaceId: string }) {
-  const actionFeedback = useMutationFeedback()
-
-  const { t } = useTranslation()
-  const accountLink = useSiteWorkspacesCreateAccountLinkToken({
-    mutation: {
-      meta: { invalidates: false },
-      onSuccess: ({ url, token }) => {
-        const target = new URL(url)
-        target.searchParams.set('token', token)
-        window.open(target.toString(), '_blank', 'noopener')
-      },
-      onError: (error) =>
-        actionFeedback.error(
-          error,
-          t(($) => $.workspaceMenu.accountErrorTitle),
-        ),
-    },
-  })
-
-  return (
-    <Menu.Item
-      leftSection={<Icon icon={IconExternalLink} />}
-      onClick={() => accountLink.mutate({ workspaceId })}
-    >
-      {t(($) => $.workspaceMenu.account)}
-    </Menu.Item>
-  )
+// The Workspaces under their Organizations (ADR 0411), both in the order of the list, which is the
+// oldest Workspace first. One not yet placed in an Organization is listed on its own. The prefix of
+// the key keeps the groups in that order: an object lists keys that read as numbers by their value.
+function byOrganization(workspaces: SiteWorkspaceResource[]) {
+  return Object.values(
+    groupBy(workspaces, (workspace) => `_${workspace.organization?.id ?? ''}`),
+  ).map((members) => ({ organization: members[0]?.organization ?? null, members }))
 }
 
 // WorkspaceMenu says at the top of the sidebar which Workspace its pages are of, and holds what is
-// about Workspaces (ADR 0352): switching to another one, whose overview opens, creating one,
-// restoring a deleted one, and the current one's team and Account link. Each option shows the
+// about Workspaces (ADR 0352): switching to another one, under the name of its
+// Organization, whose overview opens, creating one,
+// restoring a deleted one, the current one's team, and the pages of the
+// Organizations the User has a role in. Each option shows the
 // Workspace's id beside its name, to tell same-named ones apart and to match the id in the URL.
 export function WorkspaceMenu({
   workspaceId,
@@ -79,27 +57,35 @@ export function WorkspaceMenu({
         />
       </Menu.Target>
       <Menu.Dropdown>
-        <Menu.Label>{t(($) => $.workspaceMenu.workspaces)}</Menu.Label>
         <ScrollArea.Autosize mah={LIST_HEIGHT}>
           <Menu.RadioGroup
             value={workspaceId}
             onChange={(id) => void navigate({ to: overviewRoute.to, params: { workspaceId: id } })}
           >
-            {workspaces.map((workspace) => (
-              <Menu.RadioItem
-                key={workspace.id}
-                value={workspace.id}
-                closeMenuOnClick
-                checkIcon={<Icon icon={IconCheck} />}
-                rightSection={
-                  <Text size="xs" c="dimmed">
-                    {t(($) => $.workspaceMenu.id, { id: workspace.id })}
-                  </Text>
-                }
-              >
-                {workspace.name}
-              </Menu.RadioItem>
-            ))}
+            {byOrganization(workspaces).map(({ organization, members }) => {
+              const name = organization?.name ?? t(($) => $.workspaceMenu.workspaces)
+              return (
+                // Mantine's RadioGroup renders no element, so this is what names the group.
+                <Fieldset key={organization?.id ?? ''} variant="unstyled" aria-label={name}>
+                  <Menu.Label>{name}</Menu.Label>
+                  {members.map((workspace) => (
+                    <Menu.RadioItem
+                      key={workspace.id}
+                      value={workspace.id}
+                      closeMenuOnClick
+                      checkIcon={<Icon icon={IconCheck} />}
+                      rightSection={
+                        <Text size="xs" c="dimmed">
+                          {t(($) => $.workspaceMenu.id, { id: workspace.id })}
+                        </Text>
+                      }
+                    >
+                      {workspace.name}
+                    </Menu.RadioItem>
+                  ))}
+                </Fieldset>
+              )
+            })}
           </Menu.RadioGroup>
         </ScrollArea.Autosize>
         <MenuItemLink to={newWorkspaceRoute.to} leftSection={<Icon icon={IconPlus} />}>
@@ -114,7 +100,7 @@ export function WorkspaceMenu({
         >
           {t(($) => $.settings.nav.team)}
         </MenuItemLink>
-        {current?.accountLinkAvailable ? <AccountLinkItem workspaceId={workspaceId} /> : null}
+        <OrganizationMenuItems />
       </Menu.Dropdown>
     </Menu>
   )

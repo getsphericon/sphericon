@@ -28,9 +28,11 @@ const (
 	ActorUser     = ent.ActorUser
 	ActorAPIToken = ent.ActorAPIToken
 	ActorStaff    = ent.ActorStaff
-	ActorService  = ent.ActorService
-	ActorSystem   = ent.ActorSystem
-	ActorIngest   = ent.ActorIngest
+	// ActorOrganizationToken is an Organization token (ADR 0412).
+	ActorOrganizationToken = ent.ActorOrganizationToken
+	ActorService           = ent.ActorService
+	ActorSystem            = ent.ActorSystem
+	ActorIngest            = ent.ActorIngest
 )
 
 // StaffKinds are the actor kinds of the platform's own staff identity, a human Staff member or a
@@ -57,10 +59,11 @@ func CLIStaff() Actor { return Actor{Kind: ActorStaff, ID: "cli"} }
 // Credential kinds: what an actor acted with (ADR 0132). The kinds and the Credential type live in
 // the generated scoped client (package ent), beside the Actor that carries them.
 const (
-	CredentialSession         = ent.CredentialSession
-	CredentialPersonalToken   = ent.CredentialPersonalToken
-	CredentialAgentConnection = ent.CredentialAgentConnection
-	CredentialAPIToken        = ent.CredentialAPIToken
+	CredentialSession           = ent.CredentialSession
+	CredentialPersonalToken     = ent.CredentialPersonalToken
+	CredentialAgentConnection   = ent.CredentialAgentConnection
+	CredentialAPIToken          = ent.CredentialAPIToken
+	CredentialOrganizationToken = ent.CredentialOrganizationToken
 )
 
 // Credential is what an actor acted with; its zero value is none.
@@ -111,6 +114,15 @@ func APITokenActor(token ActorToken) Actor {
 	}}
 }
 
+// OrganizationTokenActor is the actor of what an Organization token does (ADR 0412): the token
+// itself, which is also its credential.
+func OrganizationTokenActor(token ActorToken) Actor {
+	id := strconv.FormatInt(token.ID, 10)
+	return Actor{Kind: ActorOrganizationToken, ID: id, Name: token.Name, Credential: Credential{
+		Kind: CredentialOrganizationToken, TokenID: id, TokenName: token.Name,
+	}}
+}
+
 // Actions recorded through the explicit seam (ADR 0022): raw-client packages and
 // actions that are not a row write. A test drives every one of them and compares with
 // ExplicitAuditActions, so adding an explicit path means listing it here.
@@ -135,6 +147,9 @@ const (
 	ActionMembershipDeactivate = "membership.deactivate"
 	// ActionMembershipReactivate: an Owner or Admin gave a Deactivated member their access back (ADR 0318).
 	ActionMembershipReactivate = "membership.reactivate"
+	// ActionMembershipTakeOwnership: an Organization Owner made themself an Owner of the Workspace
+	// (ADR 0411), whatever their Membership there was before.
+	ActionMembershipTakeOwnership = "membership.take_ownership"
 	// ActionMembershipDelete: a Membership was deleted: for good by an Owner or Admin, or by the User leaving (ADR 0050, ADR 0318).
 	ActionMembershipDelete = "membership.delete"
 	// ActionMembershipDomainJoin: a User became a member because they proved an address on a Join domain (ADR 0051); the
@@ -214,6 +229,7 @@ var ExplicitAuditActions = []string{
 	ActionMembershipUpdate,
 	ActionMembershipDeactivate,
 	ActionMembershipReactivate,
+	ActionMembershipTakeOwnership,
 	ActionMembershipDelete,
 	ActionMembershipDomainJoin,
 	ActionMembershipLinkJoin,

@@ -365,6 +365,7 @@ export function workspace(extra: Partial<SiteWorkspaceResource> = {}): SiteWorks
   return {
     id: '101',
     name: 'Acme',
+    organization: { id: '1', name: 'Acme Group' },
     collectKey: 'omck_test_key',
     revision: 1,
     consentStatement: null,
@@ -386,7 +387,6 @@ export function workspace(extra: Partial<SiteWorkspaceResource> = {}): SiteWorks
     linkIdentityEnabled: false,
     linkIdentityHosts: [],
     timezone: 'UTC',
-    accountLinkAvailable: false,
     imageUploadAvailable: true,
     permissions: [],
     apiUrl: 'https://crm.example.com/api',
@@ -396,6 +396,8 @@ export function workspace(extra: Partial<SiteWorkspaceResource> = {}): SiteWorks
     shortLinkLength: 35,
     smsMaxLength: { gsm7: 1600, ucs2: 700 },
     holds: [],
+    organizationHolds: [],
+    organizationHoldContacts: [],
     role: 'owner',
     createdAt: TIMESTAMPS.createdAt,
     suspendedAt: null,
@@ -1106,6 +1108,7 @@ export function siteUser(over: Partial<SiteUserResource> = {}): SiteUserResource
     timezone: null,
     regionalFormat: null,
     signupSurveyDue: false,
+    organizations: [],
     createdAt: '2026-01-01T00:00:00Z',
     ...over,
   }

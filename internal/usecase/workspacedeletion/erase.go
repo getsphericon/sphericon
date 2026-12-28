@@ -56,8 +56,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/image"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/integrationlimiter"
-	"github.com/getsphericon/sphericon/ent/invitation"
-	"github.com/getsphericon/sphericon/ent/invitationissue"
 	"github.com/getsphericon/sphericon/ent/joindomain"
 	"github.com/getsphericon/sphericon/ent/joinlink"
 	"github.com/getsphericon/sphericon/ent/knownhost"
@@ -317,6 +315,17 @@ func contactStep() eraseStep {
 	return step
 }
 
+// invitationStep is the erase step of the Invitations, which the invitations module takes the
+// Workspace out of: one that admits to another Workspace stays.
+func (m *UseCase) invitationStep() eraseStep {
+	return eraseStep{
+		ids: m.invitations.ToEraseIn,
+		remove: func(ctx context.Context, s *ent.Scoped, ids []int64) error {
+			return m.invitations.EraseIn(ctx, s, ids)
+		},
+	}
+}
+
 // eraseSteps is every Workspace-owned entity in dependency order (children before the
 // rows they reference): the foreign keys are not cascading. A test checks it covers every
 // entity of ent.ScopedEntities. The erase removes the rows itself, whichever module owns the
@@ -396,8 +405,8 @@ func (m *UseCase) eraseSteps() []eraseStep {
 		stepOf((*ent.Scoped).AttentionBaseline, attentionbaseline.IDIn),
 		stepOf((*ent.Scoped).WebhookEndpoint, webhookendpoint.IDIn),
 		stepOf((*ent.Scoped).IdentitySecret, identitysecret.IDIn),
-		stepOf((*ent.Scoped).Invitation, invitation.IDIn),
-		stepOf((*ent.Scoped).InvitationIssue, invitationissue.IDIn),
+		// Its part of each Invitation, which may admit to other Workspaces (ADR 0411).
+		m.invitationStep(),
 		stepOf((*ent.Scoped).JoinLink, joinlink.IDIn),
 		stepOf((*ent.Scoped).OAuthCode, oauthcode.IDIn),
 		stepOf((*ent.Scoped).APIToken, apitoken.IDIn),

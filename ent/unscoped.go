@@ -154,8 +154,10 @@ type Unscoped struct {
 	IntegrationProviderState *IntegrationProviderStateClient
 	// Invitation is the client for interacting with the Invitation builders.
 	Invitation *InvitationClient
-	// InvitationIssue is the client for interacting with the InvitationIssue builders.
-	InvitationIssue *InvitationIssueClient
+	// InvitationWorkspace is the client for interacting with the InvitationWorkspace builders.
+	InvitationWorkspace *InvitationWorkspaceClient
+	// InvitedAddress is the client for interacting with the InvitedAddress builders.
+	InvitedAddress *InvitedAddressClient
 	// JoinDomain is the client for interacting with the JoinDomain builders.
 	JoinDomain *JoinDomainClient
 	// JoinLink is the client for interacting with the JoinLink builders.
@@ -192,6 +194,18 @@ type Unscoped struct {
 	OrderMovement *OrderMovementClient
 	// OrderReport is the client for interacting with the OrderReport builders.
 	OrderReport *OrderReportClient
+	// Organization is the client for interacting with the Organization builders.
+	Organization *OrganizationClient
+	// OrganizationAuditEntry is the client for interacting with the OrganizationAuditEntry builders.
+	OrganizationAuditEntry *OrganizationAuditEntryClient
+	// OrganizationHold is the client for interacting with the OrganizationHold builders.
+	OrganizationHold *OrganizationHoldClient
+	// OrganizationIdempotencyKey is the client for interacting with the OrganizationIdempotencyKey builders.
+	OrganizationIdempotencyKey *OrganizationIdempotencyKeyClient
+	// OrganizationRole is the client for interacting with the OrganizationRole builders.
+	OrganizationRole *OrganizationRoleClient
+	// OrganizationToken is the client for interacting with the OrganizationToken builders.
+	OrganizationToken *OrganizationTokenClient
 	// OutboundMessage is the client for interacting with the OutboundMessage builders.
 	OutboundMessage *OutboundMessageClient
 	// Passkey is the client for interacting with the Passkey builders.
@@ -382,7 +396,8 @@ func NewUnscoped(c *Client) *Unscoped {
 		IntegrationLimiter:            c.IntegrationLimiter,
 		IntegrationProviderState:      c.IntegrationProviderState,
 		Invitation:                    c.Invitation,
-		InvitationIssue:               c.InvitationIssue,
+		InvitationWorkspace:           c.InvitationWorkspace,
+		InvitedAddress:                c.InvitedAddress,
 		JoinDomain:                    c.JoinDomain,
 		JoinLink:                      c.JoinLink,
 		KnownHost:                     c.KnownHost,
@@ -401,6 +416,12 @@ func NewUnscoped(c *Client) *Unscoped {
 		OrderFactIdentity:             c.OrderFactIdentity,
 		OrderMovement:                 c.OrderMovement,
 		OrderReport:                   c.OrderReport,
+		Organization:                  c.Organization,
+		OrganizationAuditEntry:        c.OrganizationAuditEntry,
+		OrganizationHold:              c.OrganizationHold,
+		OrganizationIdempotencyKey:    c.OrganizationIdempotencyKey,
+		OrganizationRole:              c.OrganizationRole,
+		OrganizationToken:             c.OrganizationToken,
 		OutboundMessage:               c.OutboundMessage,
 		Passkey:                       c.Passkey,
 		PasskeyChallenge:              c.PasskeyChallenge,

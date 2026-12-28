@@ -76,6 +76,15 @@ func set(list string) map[string]struct{} {
 	return out
 }
 
+var freeMailboxes = sync.OnceValue(func() map[string]struct{} { return set(freeDomains) })
+
+// FreeDomain reports whether domain is one of the free mailbox domains, where anyone takes an
+// address: it names no company.
+func FreeDomain(domain string) bool {
+	_, ok := freeMailboxes()[strings.ToLower(domain)]
+	return ok
+}
+
 // Domain is the domain of an email address, typed in any form, in the form DNS reads it
 // (lower-case punycode), or "" when the string is no address or its domain is no registrable
 // domain.

@@ -17,3 +17,18 @@ func FromContext(ctx context.Context) int64 {
 	id, _ := ctx.Value(contextKey{}).(int64)
 	return id
 }
+
+type organizationContextKey struct{}
+
+// WithOrganization is With for a request of an Organization token (ADR 0412), whose key rows are a
+// table of their own, with ids of their own.
+func WithOrganization(ctx context.Context, id int64) context.Context {
+	return context.WithValue(ctx, organizationContextKey{}, id)
+}
+
+// OrganizationFromContext returns the id of the Organization token's key row the request runs under,
+// or zero outside one.
+func OrganizationFromContext(ctx context.Context) int64 {
+	id, _ := ctx.Value(organizationContextKey{}).(int64)
+	return id
+}

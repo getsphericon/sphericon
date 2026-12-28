@@ -4267,9 +4267,6 @@ const (
 	TypeOf_InvitationUpdateOne    = TypeUpdate
 	TypeOf_InvitationDelete       = TypeDelete
 	TypeOf_InvitationDeleteOne    = TypeDelete
-	TypeOf_InvitationUpsert       = TypeUpsert
-	TypeOf_InvitationUpsertOne    = TypeUpsert
-	TypeOf_InvitationUpsertBulk   = TypeUpsert
 	EntityOf_Invitations          = "Invitation"
 	EntityOf_Invitation           = "Invitation"
 	EntityOf_InvitationMutation   = "Invitation"
@@ -4283,91 +4280,142 @@ const (
 	EntityOf_InvitationUpdateOne  = "Invitation"
 	EntityOf_InvitationDelete     = "Invitation"
 	EntityOf_InvitationDeleteOne  = "Invitation"
-	EntityOf_InvitationUpsert     = "Invitation"
-	EntityOf_InvitationUpsertOne  = "Invitation"
-	EntityOf_InvitationUpsertBulk = "Invitation"
 )
 
 // The reads and the writes ent's methods for Invitation start.
 const (
-	RoleOf_InvitationClient_Create                = RoleStart
-	RoleOf_InvitationClient_CreateBulk            = RoleStart
-	RoleOf_InvitationClient_MapCreateBulk         = RoleStart
-	RoleOf_InvitationClient_Update                = RoleStart
-	RoleOf_InvitationClient_UpdateOne             = RoleStart
-	RoleOf_InvitationClient_Delete                = RoleStart
-	RoleOf_InvitationClient_Query                 = RoleRead
-	RoleOf_InvitationClient_UpdateOneID           = RoleStart
-	RoleOf_InvitationClient_DeleteOne             = RoleStart
-	RoleOf_InvitationClient_DeleteOneID           = RoleStart
-	RoleOf_InvitationClient_Get                   = RoleRead
-	RoleOf_InvitationClient_GetX                  = RoleRead
-	RoleOf_InvitationClient_QueryWorkspace        = RoleRead
-	RoleOf_Invitation_QueryWorkspace              = RoleRead
-	RoleOf_InvitationQuery_QueryWorkspace         = RoleRead
-	RoleOf_InvitationClient_QueryInviter          = RoleRead
-	RoleOf_Invitation_QueryInviter                = RoleRead
-	RoleOf_InvitationQuery_QueryInviter           = RoleRead
-	RoleOf_InvitationClient_QueryPendingSignups   = RoleRead
-	RoleOf_Invitation_QueryPendingSignups         = RoleRead
-	RoleOf_InvitationQuery_QueryPendingSignups    = RoleRead
-	RoleOf_Invitation_Update                      = RoleStart
-	RoleOf_InvitationCreate_OnConflict            = RoleStart
-	RoleOf_InvitationCreate_OnConflictColumns     = RoleStart
-	RoleOf_InvitationCreateBulk_OnConflict        = RoleStart
-	RoleOf_InvitationCreateBulk_OnConflictColumns = RoleStart
+	RoleOf_InvitationClient_Create              = RoleStart
+	RoleOf_InvitationClient_CreateBulk          = RoleStart
+	RoleOf_InvitationClient_MapCreateBulk       = RoleStart
+	RoleOf_InvitationClient_Update              = RoleStart
+	RoleOf_InvitationClient_UpdateOne           = RoleStart
+	RoleOf_InvitationClient_Delete              = RoleStart
+	RoleOf_InvitationClient_Query               = RoleRead
+	RoleOf_InvitationClient_UpdateOneID         = RoleStart
+	RoleOf_InvitationClient_DeleteOne           = RoleStart
+	RoleOf_InvitationClient_DeleteOneID         = RoleStart
+	RoleOf_InvitationClient_Get                 = RoleRead
+	RoleOf_InvitationClient_GetX                = RoleRead
+	RoleOf_InvitationClient_QueryOrganization   = RoleRead
+	RoleOf_Invitation_QueryOrganization         = RoleRead
+	RoleOf_InvitationQuery_QueryOrganization    = RoleRead
+	RoleOf_InvitationClient_QueryInviter        = RoleRead
+	RoleOf_Invitation_QueryInviter              = RoleRead
+	RoleOf_InvitationQuery_QueryInviter         = RoleRead
+	RoleOf_InvitationClient_QueryPlaces         = RoleRead
+	RoleOf_Invitation_QueryPlaces               = RoleRead
+	RoleOf_InvitationQuery_QueryPlaces          = RoleRead
+	RoleOf_InvitationClient_QueryPendingSignups = RoleRead
+	RoleOf_Invitation_QueryPendingSignups       = RoleRead
+	RoleOf_InvitationQuery_QueryPendingSignups  = RoleRead
+	RoleOf_Invitation_Update                    = RoleStart
 )
 
-// The types ent generates for InvitationIssue.
+// The types ent generates for InvitationWorkspace.
 const (
-	TypeOf_InvitationIssue             = TypeEntity
-	TypeOf_InvitationIssues            = TypeOther
-	TypeOf_InvitationIssueEdges        = TypeOther
-	EntityOf_InvitationIssueEdges      = "InvitationIssue"
-	TypeOf_InvitationIssueMutation     = TypeOther
-	TypeOf_InvitationIssueClient       = TypeClient
-	TypeOf_InvitationIssueQuery        = TypeQuery
-	TypeOf_InvitationIssueSelect       = TypeQuery
-	TypeOf_InvitationIssueGroupBy      = TypeQuery
-	TypeOf_InvitationIssueCreate       = TypeCreate
-	TypeOf_InvitationIssueCreateBulk   = TypeCreate
-	TypeOf_InvitationIssueUpdate       = TypeUpdate
-	TypeOf_InvitationIssueUpdateOne    = TypeUpdate
-	TypeOf_InvitationIssueDelete       = TypeDelete
-	TypeOf_InvitationIssueDeleteOne    = TypeDelete
-	EntityOf_InvitationIssues          = "InvitationIssue"
-	EntityOf_InvitationIssue           = "InvitationIssue"
-	EntityOf_InvitationIssueMutation   = "InvitationIssue"
-	EntityOf_InvitationIssueClient     = "InvitationIssue"
-	EntityOf_InvitationIssueQuery      = "InvitationIssue"
-	EntityOf_InvitationIssueSelect     = "InvitationIssue"
-	EntityOf_InvitationIssueGroupBy    = "InvitationIssue"
-	EntityOf_InvitationIssueCreate     = "InvitationIssue"
-	EntityOf_InvitationIssueCreateBulk = "InvitationIssue"
-	EntityOf_InvitationIssueUpdate     = "InvitationIssue"
-	EntityOf_InvitationIssueUpdateOne  = "InvitationIssue"
-	EntityOf_InvitationIssueDelete     = "InvitationIssue"
-	EntityOf_InvitationIssueDeleteOne  = "InvitationIssue"
+	TypeOf_InvitationWorkspace             = TypeEntity
+	TypeOf_InvitationWorkspaces            = TypeOther
+	TypeOf_InvitationWorkspaceEdges        = TypeOther
+	EntityOf_InvitationWorkspaceEdges      = "InvitationWorkspace"
+	TypeOf_InvitationWorkspaceMutation     = TypeOther
+	TypeOf_InvitationWorkspaceClient       = TypeClient
+	TypeOf_InvitationWorkspaceQuery        = TypeQuery
+	TypeOf_InvitationWorkspaceSelect       = TypeQuery
+	TypeOf_InvitationWorkspaceGroupBy      = TypeQuery
+	TypeOf_InvitationWorkspaceCreate       = TypeCreate
+	TypeOf_InvitationWorkspaceCreateBulk   = TypeCreate
+	TypeOf_InvitationWorkspaceUpdate       = TypeUpdate
+	TypeOf_InvitationWorkspaceUpdateOne    = TypeUpdate
+	TypeOf_InvitationWorkspaceDelete       = TypeDelete
+	TypeOf_InvitationWorkspaceDeleteOne    = TypeDelete
+	EntityOf_InvitationWorkspaces          = "InvitationWorkspace"
+	EntityOf_InvitationWorkspace           = "InvitationWorkspace"
+	EntityOf_InvitationWorkspaceMutation   = "InvitationWorkspace"
+	EntityOf_InvitationWorkspaceClient     = "InvitationWorkspace"
+	EntityOf_InvitationWorkspaceQuery      = "InvitationWorkspace"
+	EntityOf_InvitationWorkspaceSelect     = "InvitationWorkspace"
+	EntityOf_InvitationWorkspaceGroupBy    = "InvitationWorkspace"
+	EntityOf_InvitationWorkspaceCreate     = "InvitationWorkspace"
+	EntityOf_InvitationWorkspaceCreateBulk = "InvitationWorkspace"
+	EntityOf_InvitationWorkspaceUpdate     = "InvitationWorkspace"
+	EntityOf_InvitationWorkspaceUpdateOne  = "InvitationWorkspace"
+	EntityOf_InvitationWorkspaceDelete     = "InvitationWorkspace"
+	EntityOf_InvitationWorkspaceDeleteOne  = "InvitationWorkspace"
 )
 
-// The reads and the writes ent's methods for InvitationIssue start.
+// The reads and the writes ent's methods for InvitationWorkspace start.
 const (
-	RoleOf_InvitationIssueClient_Create         = RoleStart
-	RoleOf_InvitationIssueClient_CreateBulk     = RoleStart
-	RoleOf_InvitationIssueClient_MapCreateBulk  = RoleStart
-	RoleOf_InvitationIssueClient_Update         = RoleStart
-	RoleOf_InvitationIssueClient_UpdateOne      = RoleStart
-	RoleOf_InvitationIssueClient_Delete         = RoleStart
-	RoleOf_InvitationIssueClient_Query          = RoleRead
-	RoleOf_InvitationIssueClient_UpdateOneID    = RoleStart
-	RoleOf_InvitationIssueClient_DeleteOne      = RoleStart
-	RoleOf_InvitationIssueClient_DeleteOneID    = RoleStart
-	RoleOf_InvitationIssueClient_Get            = RoleRead
-	RoleOf_InvitationIssueClient_GetX           = RoleRead
-	RoleOf_InvitationIssueClient_QueryWorkspace = RoleRead
-	RoleOf_InvitationIssue_QueryWorkspace       = RoleRead
-	RoleOf_InvitationIssueQuery_QueryWorkspace  = RoleRead
-	RoleOf_InvitationIssue_Update               = RoleStart
+	RoleOf_InvitationWorkspaceClient_Create          = RoleStart
+	RoleOf_InvitationWorkspaceClient_CreateBulk      = RoleStart
+	RoleOf_InvitationWorkspaceClient_MapCreateBulk   = RoleStart
+	RoleOf_InvitationWorkspaceClient_Update          = RoleStart
+	RoleOf_InvitationWorkspaceClient_UpdateOne       = RoleStart
+	RoleOf_InvitationWorkspaceClient_Delete          = RoleStart
+	RoleOf_InvitationWorkspaceClient_Query           = RoleRead
+	RoleOf_InvitationWorkspaceClient_UpdateOneID     = RoleStart
+	RoleOf_InvitationWorkspaceClient_DeleteOne       = RoleStart
+	RoleOf_InvitationWorkspaceClient_DeleteOneID     = RoleStart
+	RoleOf_InvitationWorkspaceClient_Get             = RoleRead
+	RoleOf_InvitationWorkspaceClient_GetX            = RoleRead
+	RoleOf_InvitationWorkspaceClient_QueryWorkspace  = RoleRead
+	RoleOf_InvitationWorkspace_QueryWorkspace        = RoleRead
+	RoleOf_InvitationWorkspaceQuery_QueryWorkspace   = RoleRead
+	RoleOf_InvitationWorkspaceClient_QueryInvitation = RoleRead
+	RoleOf_InvitationWorkspace_QueryInvitation       = RoleRead
+	RoleOf_InvitationWorkspaceQuery_QueryInvitation  = RoleRead
+	RoleOf_InvitationWorkspace_Update                = RoleStart
+)
+
+// The types ent generates for InvitedAddress.
+const (
+	TypeOf_InvitedAddress             = TypeEntity
+	TypeOf_InvitedAddresses           = TypeOther
+	TypeOf_InvitedAddressEdges        = TypeOther
+	EntityOf_InvitedAddressEdges      = "InvitedAddress"
+	TypeOf_InvitedAddressMutation     = TypeOther
+	TypeOf_InvitedAddressClient       = TypeClient
+	TypeOf_InvitedAddressQuery        = TypeQuery
+	TypeOf_InvitedAddressSelect       = TypeQuery
+	TypeOf_InvitedAddressGroupBy      = TypeQuery
+	TypeOf_InvitedAddressCreate       = TypeCreate
+	TypeOf_InvitedAddressCreateBulk   = TypeCreate
+	TypeOf_InvitedAddressUpdate       = TypeUpdate
+	TypeOf_InvitedAddressUpdateOne    = TypeUpdate
+	TypeOf_InvitedAddressDelete       = TypeDelete
+	TypeOf_InvitedAddressDeleteOne    = TypeDelete
+	EntityOf_InvitedAddresses         = "InvitedAddress"
+	EntityOf_InvitedAddress           = "InvitedAddress"
+	EntityOf_InvitedAddressMutation   = "InvitedAddress"
+	EntityOf_InvitedAddressClient     = "InvitedAddress"
+	EntityOf_InvitedAddressQuery      = "InvitedAddress"
+	EntityOf_InvitedAddressSelect     = "InvitedAddress"
+	EntityOf_InvitedAddressGroupBy    = "InvitedAddress"
+	EntityOf_InvitedAddressCreate     = "InvitedAddress"
+	EntityOf_InvitedAddressCreateBulk = "InvitedAddress"
+	EntityOf_InvitedAddressUpdate     = "InvitedAddress"
+	EntityOf_InvitedAddressUpdateOne  = "InvitedAddress"
+	EntityOf_InvitedAddressDelete     = "InvitedAddress"
+	EntityOf_InvitedAddressDeleteOne  = "InvitedAddress"
+)
+
+// The reads and the writes ent's methods for InvitedAddress start.
+const (
+	RoleOf_InvitedAddressClient_Create            = RoleStart
+	RoleOf_InvitedAddressClient_CreateBulk        = RoleStart
+	RoleOf_InvitedAddressClient_MapCreateBulk     = RoleStart
+	RoleOf_InvitedAddressClient_Update            = RoleStart
+	RoleOf_InvitedAddressClient_UpdateOne         = RoleStart
+	RoleOf_InvitedAddressClient_Delete            = RoleStart
+	RoleOf_InvitedAddressClient_Query             = RoleRead
+	RoleOf_InvitedAddressClient_UpdateOneID       = RoleStart
+	RoleOf_InvitedAddressClient_DeleteOne         = RoleStart
+	RoleOf_InvitedAddressClient_DeleteOneID       = RoleStart
+	RoleOf_InvitedAddressClient_Get               = RoleRead
+	RoleOf_InvitedAddressClient_GetX              = RoleRead
+	RoleOf_InvitedAddressClient_QueryOrganization = RoleRead
+	RoleOf_InvitedAddress_QueryOrganization       = RoleRead
+	RoleOf_InvitedAddressQuery_QueryOrganization  = RoleRead
+	RoleOf_InvitedAddress_Update                  = RoleStart
 )
 
 // The types ent generates for JoinDomain.
@@ -5484,6 +5532,375 @@ const (
 	RoleOf_OrderReport_QueryWorkspace       = RoleRead
 	RoleOf_OrderReportQuery_QueryWorkspace  = RoleRead
 	RoleOf_OrderReport_Update               = RoleStart
+)
+
+// The types ent generates for Organization.
+const (
+	TypeOf_Organization             = TypeEntity
+	TypeOf_Organizations            = TypeOther
+	TypeOf_OrganizationEdges        = TypeOther
+	EntityOf_OrganizationEdges      = "Organization"
+	TypeOf_OrganizationMutation     = TypeOther
+	TypeOf_OrganizationClient       = TypeClient
+	TypeOf_OrganizationQuery        = TypeQuery
+	TypeOf_OrganizationSelect       = TypeQuery
+	TypeOf_OrganizationGroupBy      = TypeQuery
+	TypeOf_OrganizationCreate       = TypeCreate
+	TypeOf_OrganizationCreateBulk   = TypeCreate
+	TypeOf_OrganizationUpdate       = TypeUpdate
+	TypeOf_OrganizationUpdateOne    = TypeUpdate
+	TypeOf_OrganizationDelete       = TypeDelete
+	TypeOf_OrganizationDeleteOne    = TypeDelete
+	EntityOf_Organizations          = "Organization"
+	EntityOf_Organization           = "Organization"
+	EntityOf_OrganizationMutation   = "Organization"
+	EntityOf_OrganizationClient     = "Organization"
+	EntityOf_OrganizationQuery      = "Organization"
+	EntityOf_OrganizationSelect     = "Organization"
+	EntityOf_OrganizationGroupBy    = "Organization"
+	EntityOf_OrganizationCreate     = "Organization"
+	EntityOf_OrganizationCreateBulk = "Organization"
+	EntityOf_OrganizationUpdate     = "Organization"
+	EntityOf_OrganizationUpdateOne  = "Organization"
+	EntityOf_OrganizationDelete     = "Organization"
+	EntityOf_OrganizationDeleteOne  = "Organization"
+)
+
+// The reads and the writes ent's methods for Organization start.
+const (
+	RoleOf_OrganizationClient_Create                = RoleStart
+	RoleOf_OrganizationClient_CreateBulk            = RoleStart
+	RoleOf_OrganizationClient_MapCreateBulk         = RoleStart
+	RoleOf_OrganizationClient_Update                = RoleStart
+	RoleOf_OrganizationClient_UpdateOne             = RoleStart
+	RoleOf_OrganizationClient_Delete                = RoleStart
+	RoleOf_OrganizationClient_Query                 = RoleRead
+	RoleOf_OrganizationClient_UpdateOneID           = RoleStart
+	RoleOf_OrganizationClient_DeleteOne             = RoleStart
+	RoleOf_OrganizationClient_DeleteOneID           = RoleStart
+	RoleOf_OrganizationClient_Get                   = RoleRead
+	RoleOf_OrganizationClient_GetX                  = RoleRead
+	RoleOf_OrganizationClient_QueryWorkspaces       = RoleRead
+	RoleOf_Organization_QueryWorkspaces             = RoleRead
+	RoleOf_OrganizationQuery_QueryWorkspaces        = RoleRead
+	RoleOf_OrganizationClient_QueryRoles            = RoleRead
+	RoleOf_Organization_QueryRoles                  = RoleRead
+	RoleOf_OrganizationQuery_QueryRoles             = RoleRead
+	RoleOf_OrganizationClient_QueryAuditEntries     = RoleRead
+	RoleOf_Organization_QueryAuditEntries           = RoleRead
+	RoleOf_OrganizationQuery_QueryAuditEntries      = RoleRead
+	RoleOf_OrganizationClient_QueryTokens           = RoleRead
+	RoleOf_Organization_QueryTokens                 = RoleRead
+	RoleOf_OrganizationQuery_QueryTokens            = RoleRead
+	RoleOf_OrganizationClient_QueryInvitations      = RoleRead
+	RoleOf_Organization_QueryInvitations            = RoleRead
+	RoleOf_OrganizationQuery_QueryInvitations       = RoleRead
+	RoleOf_OrganizationClient_QueryHolds            = RoleRead
+	RoleOf_Organization_QueryHolds                  = RoleRead
+	RoleOf_OrganizationQuery_QueryHolds             = RoleRead
+	RoleOf_OrganizationClient_QueryInvitedAddresses = RoleRead
+	RoleOf_Organization_QueryInvitedAddresses       = RoleRead
+	RoleOf_OrganizationQuery_QueryInvitedAddresses  = RoleRead
+	RoleOf_Organization_Update                      = RoleStart
+)
+
+// The types ent generates for OrganizationAuditEntry.
+const (
+	TypeOf_OrganizationAuditEntry             = TypeEntity
+	TypeOf_OrganizationAuditEntries           = TypeOther
+	TypeOf_OrganizationAuditEntryEdges        = TypeOther
+	EntityOf_OrganizationAuditEntryEdges      = "OrganizationAuditEntry"
+	TypeOf_OrganizationAuditEntryMutation     = TypeOther
+	TypeOf_OrganizationAuditEntryClient       = TypeClient
+	TypeOf_OrganizationAuditEntryQuery        = TypeQuery
+	TypeOf_OrganizationAuditEntrySelect       = TypeQuery
+	TypeOf_OrganizationAuditEntryGroupBy      = TypeQuery
+	TypeOf_OrganizationAuditEntryCreate       = TypeCreate
+	TypeOf_OrganizationAuditEntryCreateBulk   = TypeCreate
+	TypeOf_OrganizationAuditEntryUpdate       = TypeUpdate
+	TypeOf_OrganizationAuditEntryUpdateOne    = TypeUpdate
+	TypeOf_OrganizationAuditEntryDelete       = TypeDelete
+	TypeOf_OrganizationAuditEntryDeleteOne    = TypeDelete
+	EntityOf_OrganizationAuditEntries         = "OrganizationAuditEntry"
+	EntityOf_OrganizationAuditEntry           = "OrganizationAuditEntry"
+	EntityOf_OrganizationAuditEntryMutation   = "OrganizationAuditEntry"
+	EntityOf_OrganizationAuditEntryClient     = "OrganizationAuditEntry"
+	EntityOf_OrganizationAuditEntryQuery      = "OrganizationAuditEntry"
+	EntityOf_OrganizationAuditEntrySelect     = "OrganizationAuditEntry"
+	EntityOf_OrganizationAuditEntryGroupBy    = "OrganizationAuditEntry"
+	EntityOf_OrganizationAuditEntryCreate     = "OrganizationAuditEntry"
+	EntityOf_OrganizationAuditEntryCreateBulk = "OrganizationAuditEntry"
+	EntityOf_OrganizationAuditEntryUpdate     = "OrganizationAuditEntry"
+	EntityOf_OrganizationAuditEntryUpdateOne  = "OrganizationAuditEntry"
+	EntityOf_OrganizationAuditEntryDelete     = "OrganizationAuditEntry"
+	EntityOf_OrganizationAuditEntryDeleteOne  = "OrganizationAuditEntry"
+)
+
+// The reads and the writes ent's methods for OrganizationAuditEntry start.
+const (
+	RoleOf_OrganizationAuditEntryClient_Create            = RoleStart
+	RoleOf_OrganizationAuditEntryClient_CreateBulk        = RoleStart
+	RoleOf_OrganizationAuditEntryClient_MapCreateBulk     = RoleStart
+	RoleOf_OrganizationAuditEntryClient_Update            = RoleStart
+	RoleOf_OrganizationAuditEntryClient_UpdateOne         = RoleStart
+	RoleOf_OrganizationAuditEntryClient_Delete            = RoleStart
+	RoleOf_OrganizationAuditEntryClient_Query             = RoleRead
+	RoleOf_OrganizationAuditEntryClient_UpdateOneID       = RoleStart
+	RoleOf_OrganizationAuditEntryClient_DeleteOne         = RoleStart
+	RoleOf_OrganizationAuditEntryClient_DeleteOneID       = RoleStart
+	RoleOf_OrganizationAuditEntryClient_Get               = RoleRead
+	RoleOf_OrganizationAuditEntryClient_GetX              = RoleRead
+	RoleOf_OrganizationAuditEntryClient_QueryOrganization = RoleRead
+	RoleOf_OrganizationAuditEntry_QueryOrganization       = RoleRead
+	RoleOf_OrganizationAuditEntryQuery_QueryOrganization  = RoleRead
+	RoleOf_OrganizationAuditEntry_Update                  = RoleStart
+)
+
+// The types ent generates for OrganizationHold.
+const (
+	TypeOf_OrganizationHold             = TypeEntity
+	TypeOf_OrganizationHolds            = TypeOther
+	TypeOf_OrganizationHoldEdges        = TypeOther
+	EntityOf_OrganizationHoldEdges      = "OrganizationHold"
+	TypeOf_OrganizationHoldMutation     = TypeOther
+	TypeOf_OrganizationHoldClient       = TypeClient
+	TypeOf_OrganizationHoldQuery        = TypeQuery
+	TypeOf_OrganizationHoldSelect       = TypeQuery
+	TypeOf_OrganizationHoldGroupBy      = TypeQuery
+	TypeOf_OrganizationHoldCreate       = TypeCreate
+	TypeOf_OrganizationHoldCreateBulk   = TypeCreate
+	TypeOf_OrganizationHoldUpdate       = TypeUpdate
+	TypeOf_OrganizationHoldUpdateOne    = TypeUpdate
+	TypeOf_OrganizationHoldDelete       = TypeDelete
+	TypeOf_OrganizationHoldDeleteOne    = TypeDelete
+	TypeOf_OrganizationHoldUpsert       = TypeUpsert
+	TypeOf_OrganizationHoldUpsertOne    = TypeUpsert
+	TypeOf_OrganizationHoldUpsertBulk   = TypeUpsert
+	EntityOf_OrganizationHolds          = "OrganizationHold"
+	EntityOf_OrganizationHold           = "OrganizationHold"
+	EntityOf_OrganizationHoldMutation   = "OrganizationHold"
+	EntityOf_OrganizationHoldClient     = "OrganizationHold"
+	EntityOf_OrganizationHoldQuery      = "OrganizationHold"
+	EntityOf_OrganizationHoldSelect     = "OrganizationHold"
+	EntityOf_OrganizationHoldGroupBy    = "OrganizationHold"
+	EntityOf_OrganizationHoldCreate     = "OrganizationHold"
+	EntityOf_OrganizationHoldCreateBulk = "OrganizationHold"
+	EntityOf_OrganizationHoldUpdate     = "OrganizationHold"
+	EntityOf_OrganizationHoldUpdateOne  = "OrganizationHold"
+	EntityOf_OrganizationHoldDelete     = "OrganizationHold"
+	EntityOf_OrganizationHoldDeleteOne  = "OrganizationHold"
+	EntityOf_OrganizationHoldUpsert     = "OrganizationHold"
+	EntityOf_OrganizationHoldUpsertOne  = "OrganizationHold"
+	EntityOf_OrganizationHoldUpsertBulk = "OrganizationHold"
+)
+
+// The reads and the writes ent's methods for OrganizationHold start.
+const (
+	RoleOf_OrganizationHoldClient_Create                = RoleStart
+	RoleOf_OrganizationHoldClient_CreateBulk            = RoleStart
+	RoleOf_OrganizationHoldClient_MapCreateBulk         = RoleStart
+	RoleOf_OrganizationHoldClient_Update                = RoleStart
+	RoleOf_OrganizationHoldClient_UpdateOne             = RoleStart
+	RoleOf_OrganizationHoldClient_Delete                = RoleStart
+	RoleOf_OrganizationHoldClient_Query                 = RoleRead
+	RoleOf_OrganizationHoldClient_UpdateOneID           = RoleStart
+	RoleOf_OrganizationHoldClient_DeleteOne             = RoleStart
+	RoleOf_OrganizationHoldClient_DeleteOneID           = RoleStart
+	RoleOf_OrganizationHoldClient_Get                   = RoleRead
+	RoleOf_OrganizationHoldClient_GetX                  = RoleRead
+	RoleOf_OrganizationHoldClient_QueryOrganization     = RoleRead
+	RoleOf_OrganizationHold_QueryOrganization           = RoleRead
+	RoleOf_OrganizationHoldQuery_QueryOrganization      = RoleRead
+	RoleOf_OrganizationHold_Update                      = RoleStart
+	RoleOf_OrganizationHoldCreate_OnConflict            = RoleStart
+	RoleOf_OrganizationHoldCreate_OnConflictColumns     = RoleStart
+	RoleOf_OrganizationHoldCreateBulk_OnConflict        = RoleStart
+	RoleOf_OrganizationHoldCreateBulk_OnConflictColumns = RoleStart
+)
+
+// The types ent generates for OrganizationIdempotencyKey.
+const (
+	TypeOf_OrganizationIdempotencyKey             = TypeEntity
+	TypeOf_OrganizationIdempotencyKeys            = TypeOther
+	TypeOf_OrganizationIdempotencyKeyEdges        = TypeOther
+	EntityOf_OrganizationIdempotencyKeyEdges      = "OrganizationIdempotencyKey"
+	TypeOf_OrganizationIdempotencyKeyMutation     = TypeOther
+	TypeOf_OrganizationIdempotencyKeyClient       = TypeClient
+	TypeOf_OrganizationIdempotencyKeyQuery        = TypeQuery
+	TypeOf_OrganizationIdempotencyKeySelect       = TypeQuery
+	TypeOf_OrganizationIdempotencyKeyGroupBy      = TypeQuery
+	TypeOf_OrganizationIdempotencyKeyCreate       = TypeCreate
+	TypeOf_OrganizationIdempotencyKeyCreateBulk   = TypeCreate
+	TypeOf_OrganizationIdempotencyKeyUpdate       = TypeUpdate
+	TypeOf_OrganizationIdempotencyKeyUpdateOne    = TypeUpdate
+	TypeOf_OrganizationIdempotencyKeyDelete       = TypeDelete
+	TypeOf_OrganizationIdempotencyKeyDeleteOne    = TypeDelete
+	TypeOf_OrganizationIdempotencyKeyUpsert       = TypeUpsert
+	TypeOf_OrganizationIdempotencyKeyUpsertOne    = TypeUpsert
+	TypeOf_OrganizationIdempotencyKeyUpsertBulk   = TypeUpsert
+	EntityOf_OrganizationIdempotencyKeys          = "OrganizationIdempotencyKey"
+	EntityOf_OrganizationIdempotencyKey           = "OrganizationIdempotencyKey"
+	EntityOf_OrganizationIdempotencyKeyMutation   = "OrganizationIdempotencyKey"
+	EntityOf_OrganizationIdempotencyKeyClient     = "OrganizationIdempotencyKey"
+	EntityOf_OrganizationIdempotencyKeyQuery      = "OrganizationIdempotencyKey"
+	EntityOf_OrganizationIdempotencyKeySelect     = "OrganizationIdempotencyKey"
+	EntityOf_OrganizationIdempotencyKeyGroupBy    = "OrganizationIdempotencyKey"
+	EntityOf_OrganizationIdempotencyKeyCreate     = "OrganizationIdempotencyKey"
+	EntityOf_OrganizationIdempotencyKeyCreateBulk = "OrganizationIdempotencyKey"
+	EntityOf_OrganizationIdempotencyKeyUpdate     = "OrganizationIdempotencyKey"
+	EntityOf_OrganizationIdempotencyKeyUpdateOne  = "OrganizationIdempotencyKey"
+	EntityOf_OrganizationIdempotencyKeyDelete     = "OrganizationIdempotencyKey"
+	EntityOf_OrganizationIdempotencyKeyDeleteOne  = "OrganizationIdempotencyKey"
+	EntityOf_OrganizationIdempotencyKeyUpsert     = "OrganizationIdempotencyKey"
+	EntityOf_OrganizationIdempotencyKeyUpsertOne  = "OrganizationIdempotencyKey"
+	EntityOf_OrganizationIdempotencyKeyUpsertBulk = "OrganizationIdempotencyKey"
+)
+
+// The reads and the writes ent's methods for OrganizationIdempotencyKey start.
+const (
+	RoleOf_OrganizationIdempotencyKeyClient_Create                 = RoleStart
+	RoleOf_OrganizationIdempotencyKeyClient_CreateBulk             = RoleStart
+	RoleOf_OrganizationIdempotencyKeyClient_MapCreateBulk          = RoleStart
+	RoleOf_OrganizationIdempotencyKeyClient_Update                 = RoleStart
+	RoleOf_OrganizationIdempotencyKeyClient_UpdateOne              = RoleStart
+	RoleOf_OrganizationIdempotencyKeyClient_Delete                 = RoleStart
+	RoleOf_OrganizationIdempotencyKeyClient_Query                  = RoleRead
+	RoleOf_OrganizationIdempotencyKeyClient_UpdateOneID            = RoleStart
+	RoleOf_OrganizationIdempotencyKeyClient_DeleteOne              = RoleStart
+	RoleOf_OrganizationIdempotencyKeyClient_DeleteOneID            = RoleStart
+	RoleOf_OrganizationIdempotencyKeyClient_Get                    = RoleRead
+	RoleOf_OrganizationIdempotencyKeyClient_GetX                   = RoleRead
+	RoleOf_OrganizationIdempotencyKeyClient_QueryOrganizationToken = RoleRead
+	RoleOf_OrganizationIdempotencyKey_QueryOrganizationToken       = RoleRead
+	RoleOf_OrganizationIdempotencyKeyQuery_QueryOrganizationToken  = RoleRead
+	RoleOf_OrganizationIdempotencyKey_Update                       = RoleStart
+	RoleOf_OrganizationIdempotencyKeyCreate_OnConflict             = RoleStart
+	RoleOf_OrganizationIdempotencyKeyCreate_OnConflictColumns      = RoleStart
+	RoleOf_OrganizationIdempotencyKeyCreateBulk_OnConflict         = RoleStart
+	RoleOf_OrganizationIdempotencyKeyCreateBulk_OnConflictColumns  = RoleStart
+)
+
+// The types ent generates for OrganizationRole.
+const (
+	TypeOf_OrganizationRole             = TypeEntity
+	TypeOf_OrganizationRoles            = TypeOther
+	TypeOf_OrganizationRoleEdges        = TypeOther
+	EntityOf_OrganizationRoleEdges      = "OrganizationRole"
+	TypeOf_OrganizationRoleMutation     = TypeOther
+	TypeOf_OrganizationRoleClient       = TypeClient
+	TypeOf_OrganizationRoleQuery        = TypeQuery
+	TypeOf_OrganizationRoleSelect       = TypeQuery
+	TypeOf_OrganizationRoleGroupBy      = TypeQuery
+	TypeOf_OrganizationRoleCreate       = TypeCreate
+	TypeOf_OrganizationRoleCreateBulk   = TypeCreate
+	TypeOf_OrganizationRoleUpdate       = TypeUpdate
+	TypeOf_OrganizationRoleUpdateOne    = TypeUpdate
+	TypeOf_OrganizationRoleDelete       = TypeDelete
+	TypeOf_OrganizationRoleDeleteOne    = TypeDelete
+	TypeOf_OrganizationRoleUpsert       = TypeUpsert
+	TypeOf_OrganizationRoleUpsertOne    = TypeUpsert
+	TypeOf_OrganizationRoleUpsertBulk   = TypeUpsert
+	EntityOf_OrganizationRoles          = "OrganizationRole"
+	EntityOf_OrganizationRole           = "OrganizationRole"
+	EntityOf_OrganizationRoleMutation   = "OrganizationRole"
+	EntityOf_OrganizationRoleClient     = "OrganizationRole"
+	EntityOf_OrganizationRoleQuery      = "OrganizationRole"
+	EntityOf_OrganizationRoleSelect     = "OrganizationRole"
+	EntityOf_OrganizationRoleGroupBy    = "OrganizationRole"
+	EntityOf_OrganizationRoleCreate     = "OrganizationRole"
+	EntityOf_OrganizationRoleCreateBulk = "OrganizationRole"
+	EntityOf_OrganizationRoleUpdate     = "OrganizationRole"
+	EntityOf_OrganizationRoleUpdateOne  = "OrganizationRole"
+	EntityOf_OrganizationRoleDelete     = "OrganizationRole"
+	EntityOf_OrganizationRoleDeleteOne  = "OrganizationRole"
+	EntityOf_OrganizationRoleUpsert     = "OrganizationRole"
+	EntityOf_OrganizationRoleUpsertOne  = "OrganizationRole"
+	EntityOf_OrganizationRoleUpsertBulk = "OrganizationRole"
+)
+
+// The reads and the writes ent's methods for OrganizationRole start.
+const (
+	RoleOf_OrganizationRoleClient_Create                = RoleStart
+	RoleOf_OrganizationRoleClient_CreateBulk            = RoleStart
+	RoleOf_OrganizationRoleClient_MapCreateBulk         = RoleStart
+	RoleOf_OrganizationRoleClient_Update                = RoleStart
+	RoleOf_OrganizationRoleClient_UpdateOne             = RoleStart
+	RoleOf_OrganizationRoleClient_Delete                = RoleStart
+	RoleOf_OrganizationRoleClient_Query                 = RoleRead
+	RoleOf_OrganizationRoleClient_UpdateOneID           = RoleStart
+	RoleOf_OrganizationRoleClient_DeleteOne             = RoleStart
+	RoleOf_OrganizationRoleClient_DeleteOneID           = RoleStart
+	RoleOf_OrganizationRoleClient_Get                   = RoleRead
+	RoleOf_OrganizationRoleClient_GetX                  = RoleRead
+	RoleOf_OrganizationRoleClient_QueryOrganization     = RoleRead
+	RoleOf_OrganizationRole_QueryOrganization           = RoleRead
+	RoleOf_OrganizationRoleQuery_QueryOrganization      = RoleRead
+	RoleOf_OrganizationRoleClient_QueryUser             = RoleRead
+	RoleOf_OrganizationRole_QueryUser                   = RoleRead
+	RoleOf_OrganizationRoleQuery_QueryUser              = RoleRead
+	RoleOf_OrganizationRole_Update                      = RoleStart
+	RoleOf_OrganizationRoleCreate_OnConflict            = RoleStart
+	RoleOf_OrganizationRoleCreate_OnConflictColumns     = RoleStart
+	RoleOf_OrganizationRoleCreateBulk_OnConflict        = RoleStart
+	RoleOf_OrganizationRoleCreateBulk_OnConflictColumns = RoleStart
+)
+
+// The types ent generates for OrganizationToken.
+const (
+	TypeOf_OrganizationToken             = TypeEntity
+	TypeOf_OrganizationTokens            = TypeOther
+	TypeOf_OrganizationTokenEdges        = TypeOther
+	EntityOf_OrganizationTokenEdges      = "OrganizationToken"
+	TypeOf_OrganizationTokenMutation     = TypeOther
+	TypeOf_OrganizationTokenClient       = TypeClient
+	TypeOf_OrganizationTokenQuery        = TypeQuery
+	TypeOf_OrganizationTokenSelect       = TypeQuery
+	TypeOf_OrganizationTokenGroupBy      = TypeQuery
+	TypeOf_OrganizationTokenCreate       = TypeCreate
+	TypeOf_OrganizationTokenCreateBulk   = TypeCreate
+	TypeOf_OrganizationTokenUpdate       = TypeUpdate
+	TypeOf_OrganizationTokenUpdateOne    = TypeUpdate
+	TypeOf_OrganizationTokenDelete       = TypeDelete
+	TypeOf_OrganizationTokenDeleteOne    = TypeDelete
+	EntityOf_OrganizationTokens          = "OrganizationToken"
+	EntityOf_OrganizationToken           = "OrganizationToken"
+	EntityOf_OrganizationTokenMutation   = "OrganizationToken"
+	EntityOf_OrganizationTokenClient     = "OrganizationToken"
+	EntityOf_OrganizationTokenQuery      = "OrganizationToken"
+	EntityOf_OrganizationTokenSelect     = "OrganizationToken"
+	EntityOf_OrganizationTokenGroupBy    = "OrganizationToken"
+	EntityOf_OrganizationTokenCreate     = "OrganizationToken"
+	EntityOf_OrganizationTokenCreateBulk = "OrganizationToken"
+	EntityOf_OrganizationTokenUpdate     = "OrganizationToken"
+	EntityOf_OrganizationTokenUpdateOne  = "OrganizationToken"
+	EntityOf_OrganizationTokenDelete     = "OrganizationToken"
+	EntityOf_OrganizationTokenDeleteOne  = "OrganizationToken"
+)
+
+// The reads and the writes ent's methods for OrganizationToken start.
+const (
+	RoleOf_OrganizationTokenClient_Create               = RoleStart
+	RoleOf_OrganizationTokenClient_CreateBulk           = RoleStart
+	RoleOf_OrganizationTokenClient_MapCreateBulk        = RoleStart
+	RoleOf_OrganizationTokenClient_Update               = RoleStart
+	RoleOf_OrganizationTokenClient_UpdateOne            = RoleStart
+	RoleOf_OrganizationTokenClient_Delete               = RoleStart
+	RoleOf_OrganizationTokenClient_Query                = RoleRead
+	RoleOf_OrganizationTokenClient_UpdateOneID          = RoleStart
+	RoleOf_OrganizationTokenClient_DeleteOne            = RoleStart
+	RoleOf_OrganizationTokenClient_DeleteOneID          = RoleStart
+	RoleOf_OrganizationTokenClient_Get                  = RoleRead
+	RoleOf_OrganizationTokenClient_GetX                 = RoleRead
+	RoleOf_OrganizationTokenClient_QueryOrganization    = RoleRead
+	RoleOf_OrganizationToken_QueryOrganization          = RoleRead
+	RoleOf_OrganizationTokenQuery_QueryOrganization     = RoleRead
+	RoleOf_OrganizationTokenClient_QueryCreatedBy       = RoleRead
+	RoleOf_OrganizationToken_QueryCreatedBy             = RoleRead
+	RoleOf_OrganizationTokenQuery_QueryCreatedBy        = RoleRead
+	RoleOf_OrganizationTokenClient_QueryIdempotencyKeys = RoleRead
+	RoleOf_OrganizationToken_QueryIdempotencyKeys       = RoleRead
+	RoleOf_OrganizationTokenQuery_QueryIdempotencyKeys  = RoleRead
+	RoleOf_OrganizationToken_Update                     = RoleStart
 )
 
 // The types ent generates for OutboundMessage.
@@ -8196,6 +8613,12 @@ const (
 	RoleOf_UserClient_DeleteOneID                = RoleStart
 	RoleOf_UserClient_Get                        = RoleRead
 	RoleOf_UserClient_GetX                       = RoleRead
+	RoleOf_UserClient_QueryOrganizationRoles     = RoleRead
+	RoleOf_User_QueryOrganizationRoles           = RoleRead
+	RoleOf_UserQuery_QueryOrganizationRoles      = RoleRead
+	RoleOf_UserClient_QueryOrganizationTokens    = RoleRead
+	RoleOf_User_QueryOrganizationTokens          = RoleRead
+	RoleOf_UserQuery_QueryOrganizationTokens     = RoleRead
 	RoleOf_UserClient_QueryMemberships           = RoleRead
 	RoleOf_User_QueryMemberships                 = RoleRead
 	RoleOf_UserQuery_QueryMemberships            = RoleRead
@@ -8765,6 +9188,9 @@ const (
 	RoleOf_WorkspaceClient_DeleteOneID                         = RoleStart
 	RoleOf_WorkspaceClient_Get                                 = RoleRead
 	RoleOf_WorkspaceClient_GetX                                = RoleRead
+	RoleOf_WorkspaceClient_QueryOrganization                   = RoleRead
+	RoleOf_Workspace_QueryOrganization                         = RoleRead
+	RoleOf_WorkspaceQuery_QueryOrganization                    = RoleRead
 	RoleOf_WorkspaceClient_QueryContacts                       = RoleRead
 	RoleOf_Workspace_QueryContacts                             = RoleRead
 	RoleOf_WorkspaceQuery_QueryContacts                        = RoleRead
@@ -8987,9 +9413,6 @@ const (
 	RoleOf_WorkspaceClient_QueryJoinLinks                      = RoleRead
 	RoleOf_Workspace_QueryJoinLinks                            = RoleRead
 	RoleOf_WorkspaceQuery_QueryJoinLinks                       = RoleRead
-	RoleOf_WorkspaceClient_QueryInvitationIssues               = RoleRead
-	RoleOf_Workspace_QueryInvitationIssues                     = RoleRead
-	RoleOf_WorkspaceQuery_QueryInvitationIssues                = RoleRead
 	RoleOf_WorkspaceClient_QueryAutomations                    = RoleRead
 	RoleOf_Workspace_QueryAutomations                          = RoleRead
 	RoleOf_WorkspaceQuery_QueryAutomations                     = RoleRead
@@ -9065,9 +9488,9 @@ const (
 	RoleOf_WorkspaceClient_QueryMemberships                    = RoleRead
 	RoleOf_Workspace_QueryMemberships                          = RoleRead
 	RoleOf_WorkspaceQuery_QueryMemberships                     = RoleRead
-	RoleOf_WorkspaceClient_QueryInvitations                    = RoleRead
-	RoleOf_Workspace_QueryInvitations                          = RoleRead
-	RoleOf_WorkspaceQuery_QueryInvitations                     = RoleRead
+	RoleOf_WorkspaceClient_QueryInvitationWorkspaces           = RoleRead
+	RoleOf_Workspace_QueryInvitationWorkspaces                 = RoleRead
+	RoleOf_WorkspaceQuery_QueryInvitationWorkspaces            = RoleRead
 	RoleOf_WorkspaceClient_QueryAuditEntries                   = RoleRead
 	RoleOf_Workspace_QueryAuditEntries                         = RoleRead
 	RoleOf_WorkspaceQuery_QueryAuditEntries                    = RoleRead

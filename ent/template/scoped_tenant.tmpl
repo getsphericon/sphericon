@@ -20,6 +20,12 @@ import (
 	"{{ $.Config.Package }}/workspacestanding"
 )
 
+// QueryWorkspace queries the scope's {{ $N }} row, for a read that asks about the row and what it
+// refers to in one statement, on the client of the scope.
+func (s *Scoped) QueryWorkspace() *{{ $N }}Query {
+	return s.c.{{ $N }}.Query().Where({{ $P }}.ID(s.ws))
+}
+
 // UpdateWorkspaceStanding confines a standing update to the scope's Workspace and runs
 // it through the same client, including when the scope is bound to a transaction.
 func (s *Scoped) UpdateWorkspaceStanding() *WorkspaceStandingUpdate {
@@ -53,6 +59,7 @@ const (
 	RoleOf_Scoped_Edit{{ $N }}At        = RoleStart
 	RoleOf_Scoped_Update{{ $N }}        = RoleStart
 	RoleOf_Scoped_UpdateWorkspaceStanding = RoleStart
+	RoleOf_Scoped_QueryWorkspace          = RoleRead
 )
 
 // Edit{{ $N }}At is the edit of the scope's {{ $N }} made on revision (ADR 0119): it writes only

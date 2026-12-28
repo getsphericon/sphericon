@@ -254,10 +254,10 @@ var (
 		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "entry_key", Type: field.TypeString},
 		{Name: "occurred_at", Type: field.TypeTime},
-		{Name: "actor_kind", Type: field.TypeEnum, Enums: []string{"user", "api_token", "staff", "service", "system"}},
+		{Name: "actor_kind", Type: field.TypeEnum, Enums: []string{"user", "api_token", "organization_token", "staff", "service", "system"}},
 		{Name: "actor_id", Type: field.TypeString, Nullable: true},
 		{Name: "actor_name", Type: field.TypeString, Nullable: true},
-		{Name: "credential_kind", Type: field.TypeEnum, Nullable: true, Enums: []string{"session", "personal_token", "agent_connection", "api_token"}},
+		{Name: "credential_kind", Type: field.TypeEnum, Nullable: true, Enums: []string{"session", "personal_token", "agent_connection", "api_token", "organization_token"}},
 		{Name: "credential_token_id", Type: field.TypeString, Nullable: true},
 		{Name: "credential_token_name", Type: field.TypeString, Nullable: true},
 		{Name: "credential_client_name", Type: field.TypeString, Nullable: true},
@@ -3463,13 +3463,16 @@ var (
 		{Name: "id", Type: field.TypeInt64, Increment: true},
 		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "source", Type: field.TypeEnum, Enums: []string{"workspace", "organization"}, Default: "workspace"},
+		{Name: "organization_role", Type: field.TypeEnum, Nullable: true, Enums: []string{"owner", "billing_member"}},
+		{Name: "workspace_id", Type: field.TypeInt64, Nullable: true},
+		{Name: "role", Type: field.TypeEnum, Nullable: true, Enums: []string{"admin", "member"}},
 		{Name: "email", Type: field.TypeString, Nullable: true},
-		{Name: "role", Type: field.TypeEnum, Enums: []string{"admin", "member"}},
 		{Name: "token_hash", Type: field.TypeString},
 		{Name: "expires_at", Type: field.TypeTime},
 		{Name: "accepted_at", Type: field.TypeTime, Nullable: true},
+		{Name: "organization_id", Type: field.TypeInt64, Nullable: true},
 		{Name: "invited_by", Type: field.TypeInt64, Nullable: true},
-		{Name: "workspace_id", Type: field.TypeInt64},
 	}
 	// InvitationsTable holds the schema information for the "invitations" table.
 	InvitationsTable = &schema.Table{
@@ -3478,23 +3481,23 @@ var (
 		PrimaryKey: []*schema.Column{InvitationsColumns[0]},
 		ForeignKeys: []*schema.ForeignKey{
 			{
-				Symbol:     "invitations_users_sent_invitations",
-				Columns:    []*schema.Column{InvitationsColumns[8]},
-				RefColumns: []*schema.Column{UsersColumns[0]},
-				OnDelete:   schema.SetNull,
+				Symbol:     "invitations_organizations_invitations",
+				Columns:    []*schema.Column{InvitationsColumns[11]},
+				RefColumns: []*schema.Column{OrganizationsColumns[0]},
+				OnDelete:   schema.Cascade,
 			},
 			{
-				Symbol:     "invitations_workspaces_invitations",
-				Columns:    []*schema.Column{InvitationsColumns[9]},
-				RefColumns: []*schema.Column{WorkspacesColumns[0]},
-				OnDelete:   schema.NoAction,
+				Symbol:     "invitations_users_sent_invitations",
+				Columns:    []*schema.Column{InvitationsColumns[12]},
+				RefColumns: []*schema.Column{UsersColumns[0]},
+				OnDelete:   schema.SetNull,
 			},
 		},
 		Indexes: []*schema.Index{
 			{
 				Name:    "invitations_pending_workspace_email",
 				Unique:  true,
-				Columns: []*schema.Column{InvitationsColumns[9], InvitationsColumns[3]},
+				Columns: []*schema.Column{InvitationsColumns[5], InvitationsColumns[7]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "accepted_at IS NULL",
 				},
@@ -3502,45 +3505,96 @@ var (
 			{
 				Name:    "invitation_workspace_id",
 				Unique:  false,
-				Columns: []*schema.Column{InvitationsColumns[9]},
+				Columns: []*schema.Column{InvitationsColumns[5]},
+			},
+			{
+				Name:    "invitation_email",
+				Unique:  false,
+				Columns: []*schema.Column{InvitationsColumns[7]},
+			},
+			{
+				Name:    "invitation_organization_id",
+				Unique:  false,
+				Columns: []*schema.Column{InvitationsColumns[11]},
 			},
 			{
 				Name:    "invitation_invited_by",
 				Unique:  false,
-				Columns: []*schema.Column{InvitationsColumns[8]},
+				Columns: []*schema.Column{InvitationsColumns[12]},
 			},
 			{
 				Name:    "invitation_token_hash",
 				Unique:  true,
-				Columns: []*schema.Column{InvitationsColumns[5]},
+				Columns: []*schema.Column{InvitationsColumns[8]},
 			},
 		},
 	}
-	// InvitationIssuesColumns holds the columns for the "invitation_issues" table.
-	InvitationIssuesColumns = []*schema.Column{
+	// InvitationWorkspacesColumns holds the columns for the "invitation_workspaces" table.
+	InvitationWorkspacesColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt64, Increment: true},
 		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "role", Type: field.TypeEnum, Enums: []string{"admin", "member"}},
+		{Name: "invitation_id", Type: field.TypeInt64},
 		{Name: "workspace_id", Type: field.TypeInt64},
 	}
-	// InvitationIssuesTable holds the schema information for the "invitation_issues" table.
-	InvitationIssuesTable = &schema.Table{
-		Name:       "invitation_issues",
-		Columns:    InvitationIssuesColumns,
-		PrimaryKey: []*schema.Column{InvitationIssuesColumns[0]},
+	// InvitationWorkspacesTable holds the schema information for the "invitation_workspaces" table.
+	InvitationWorkspacesTable = &schema.Table{
+		Name:       "invitation_workspaces",
+		Columns:    InvitationWorkspacesColumns,
+		PrimaryKey: []*schema.Column{InvitationWorkspacesColumns[0]},
 		ForeignKeys: []*schema.ForeignKey{
 			{
-				Symbol:     "invitation_issues_workspaces_invitation_issues",
-				Columns:    []*schema.Column{InvitationIssuesColumns[3]},
+				Symbol:     "invitation_workspaces_invitations_places",
+				Columns:    []*schema.Column{InvitationWorkspacesColumns[4]},
+				RefColumns: []*schema.Column{InvitationsColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+			{
+				Symbol:     "invitation_workspaces_workspaces_invitation_workspaces",
+				Columns:    []*schema.Column{InvitationWorkspacesColumns[5]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
 		},
 		Indexes: []*schema.Index{
 			{
-				Name:    "invitationissue_workspace_id_created_at",
+				Name:    "invitationworkspace_workspace_id_invitation_id",
+				Unique:  true,
+				Columns: []*schema.Column{InvitationWorkspacesColumns[5], InvitationWorkspacesColumns[4]},
+			},
+			{
+				Name:    "invitationworkspace_invitation_id",
 				Unique:  false,
-				Columns: []*schema.Column{InvitationIssuesColumns[3], InvitationIssuesColumns[1]},
+				Columns: []*schema.Column{InvitationWorkspacesColumns[4]},
+			},
+		},
+	}
+	// InvitedAddressesColumns holds the columns for the "invited_addresses" table.
+	InvitedAddressesColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "organization_id", Type: field.TypeInt64},
+	}
+	// InvitedAddressesTable holds the schema information for the "invited_addresses" table.
+	InvitedAddressesTable = &schema.Table{
+		Name:       "invited_addresses",
+		Columns:    InvitedAddressesColumns,
+		PrimaryKey: []*schema.Column{InvitedAddressesColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "invited_addresses_organizations_invited_addresses",
+				Columns:    []*schema.Column{InvitedAddressesColumns[3]},
+				RefColumns: []*schema.Column{OrganizationsColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "invitedaddress_organization_id_created_at",
+				Unique:  false,
+				Columns: []*schema.Column{InvitedAddressesColumns[3], InvitedAddressesColumns[1]},
 			},
 		},
 	}
@@ -3686,7 +3740,7 @@ var (
 		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "setup_dismissed_at", Type: field.TypeTime, Nullable: true},
 		{Name: "role", Type: field.TypeEnum, Enums: []string{"owner", "admin", "member"}},
-		{Name: "source", Type: field.TypeEnum, Enums: []string{"creator", "invitation", "domain", "link"}},
+		{Name: "source", Type: field.TypeEnum, Enums: []string{"creator", "invitation", "domain", "link", "organization"}},
 		{Name: "deactivated_at", Type: field.TypeTime, Nullable: true},
 		{Name: "second_factor_reminded_at", Type: field.TypeTime, Nullable: true},
 		{Name: "deactivated_by", Type: field.TypeInt64, Nullable: true},
@@ -4442,6 +4496,223 @@ var (
 				Name:    "orderreport_workspace_id_order_key",
 				Unique:  true,
 				Columns: []*schema.Column{OrderReportsColumns[10], OrderReportsColumns[3]},
+			},
+		},
+	}
+	// OrganizationsColumns holds the columns for the "organizations" table.
+	OrganizationsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "revision", Type: field.TypeInt64},
+		{Name: "name", Type: field.TypeString},
+	}
+	// OrganizationsTable holds the schema information for the "organizations" table.
+	OrganizationsTable = &schema.Table{
+		Name:       "organizations",
+		Columns:    OrganizationsColumns,
+		PrimaryKey: []*schema.Column{OrganizationsColumns[0]},
+	}
+	// OrganizationAuditEntriesColumns holds the columns for the "organization_audit_entries" table.
+	OrganizationAuditEntriesColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "actor_kind", Type: field.TypeEnum, Enums: []string{"user", "api_token", "organization_token", "staff", "service", "system"}},
+		{Name: "actor_id", Type: field.TypeString, Nullable: true},
+		{Name: "actor_name", Type: field.TypeString, Nullable: true},
+		{Name: "action", Type: field.TypeString},
+		{Name: "diff", Type: field.TypeJSON},
+		{Name: "organization_id", Type: field.TypeInt64},
+	}
+	// OrganizationAuditEntriesTable holds the schema information for the "organization_audit_entries" table.
+	OrganizationAuditEntriesTable = &schema.Table{
+		Name:       "organization_audit_entries",
+		Columns:    OrganizationAuditEntriesColumns,
+		PrimaryKey: []*schema.Column{OrganizationAuditEntriesColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "organization_audit_entries_organizations_audit_entries",
+				Columns:    []*schema.Column{OrganizationAuditEntriesColumns[8]},
+				RefColumns: []*schema.Column{OrganizationsColumns[0]},
+				OnDelete:   schema.Restrict,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "organizationauditentry_organization_id",
+				Unique:  false,
+				Columns: []*schema.Column{OrganizationAuditEntriesColumns[8]},
+			},
+		},
+	}
+	// OrganizationHoldsColumns holds the columns for the "organization_holds" table.
+	OrganizationHoldsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "key", Type: field.TypeString},
+		{Name: "reason_code", Type: field.TypeString},
+		{Name: "message", Type: field.TypeString},
+		{Name: "action_url", Type: field.TypeString, Nullable: true},
+		{Name: "reactivated_at", Type: field.TypeTime, Nullable: true},
+		{Name: "expires_at", Type: field.TypeTime},
+		{Name: "staff_member_id", Type: field.TypeInt64, Nullable: true},
+		{Name: "set_by", Type: field.TypeString},
+		{Name: "organization_id", Type: field.TypeInt64},
+	}
+	// OrganizationHoldsTable holds the schema information for the "organization_holds" table.
+	OrganizationHoldsTable = &schema.Table{
+		Name:       "organization_holds",
+		Columns:    OrganizationHoldsColumns,
+		PrimaryKey: []*schema.Column{OrganizationHoldsColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "organization_holds_organizations_holds",
+				Columns:    []*schema.Column{OrganizationHoldsColumns[11]},
+				RefColumns: []*schema.Column{OrganizationsColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "organization_holds_key_setter",
+				Unique:  true,
+				Columns: []*schema.Column{OrganizationHoldsColumns[11], OrganizationHoldsColumns[3], OrganizationHoldsColumns[9]},
+				Annotation: &entsql.IndexAnnotation{
+					NullsNotDistinct: true,
+				},
+			},
+		},
+	}
+	// OrganizationIdempotencyKeysColumns holds the columns for the "organization_idempotency_keys" table.
+	OrganizationIdempotencyKeysColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "key", Type: field.TypeString},
+		{Name: "request_hash", Type: field.TypeString},
+		{Name: "made_workspace_id", Type: field.TypeInt64, Nullable: true},
+		{Name: "generation", Type: field.TypeInt, Default: 1},
+		{Name: "leased_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "completed_at", Type: field.TypeTime, Nullable: true},
+		{Name: "response_status", Type: field.TypeInt, Nullable: true},
+		{Name: "response_headers", Type: field.TypeJSON, Nullable: true},
+		{Name: "response_body", Type: field.TypeBytes, Nullable: true},
+		{Name: "organization_token_id", Type: field.TypeInt64},
+	}
+	// OrganizationIdempotencyKeysTable holds the schema information for the "organization_idempotency_keys" table.
+	OrganizationIdempotencyKeysTable = &schema.Table{
+		Name:       "organization_idempotency_keys",
+		Columns:    OrganizationIdempotencyKeysColumns,
+		PrimaryKey: []*schema.Column{OrganizationIdempotencyKeysColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "organization_idempotency_keys_organization_tokens_idempotency_keys",
+				Columns:    []*schema.Column{OrganizationIdempotencyKeysColumns[12]},
+				RefColumns: []*schema.Column{OrganizationTokensColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "organizationidempotencykey_organization_token_id_key",
+				Unique:  true,
+				Columns: []*schema.Column{OrganizationIdempotencyKeysColumns[12], OrganizationIdempotencyKeysColumns[3]},
+			},
+			{
+				Name:    "organizationidempotencykey_created_at",
+				Unique:  false,
+				Columns: []*schema.Column{OrganizationIdempotencyKeysColumns[1]},
+			},
+		},
+	}
+	// OrganizationRolesColumns holds the columns for the "organization_roles" table.
+	OrganizationRolesColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "role", Type: field.TypeEnum, Enums: []string{"owner", "billing_member"}},
+		{Name: "organization_id", Type: field.TypeInt64},
+		{Name: "user_id", Type: field.TypeInt64},
+	}
+	// OrganizationRolesTable holds the schema information for the "organization_roles" table.
+	OrganizationRolesTable = &schema.Table{
+		Name:       "organization_roles",
+		Columns:    OrganizationRolesColumns,
+		PrimaryKey: []*schema.Column{OrganizationRolesColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "organization_roles_organizations_roles",
+				Columns:    []*schema.Column{OrganizationRolesColumns[4]},
+				RefColumns: []*schema.Column{OrganizationsColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+			{
+				Symbol:     "organization_roles_users_organization_roles",
+				Columns:    []*schema.Column{OrganizationRolesColumns[5]},
+				RefColumns: []*schema.Column{UsersColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "organizationrole_user_id_organization_id",
+				Unique:  true,
+				Columns: []*schema.Column{OrganizationRolesColumns[5], OrganizationRolesColumns[4]},
+			},
+			{
+				Name:    "organizationrole_organization_id",
+				Unique:  false,
+				Columns: []*schema.Column{OrganizationRolesColumns[4]},
+			},
+		},
+	}
+	// OrganizationTokensColumns holds the columns for the "organization_tokens" table.
+	OrganizationTokensColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "name", Type: field.TypeString},
+		{Name: "prefix", Type: field.TypeString, Unique: true},
+		{Name: "secret_hash", Type: field.TypeString},
+		{Name: "scopes", Type: field.TypeJSON},
+		{Name: "api_version", Type: field.TypeString},
+		{Name: "expires_at", Type: field.TypeTime, Nullable: true},
+		{Name: "revoked_at", Type: field.TypeTime, Nullable: true},
+		{Name: "last_used_at", Type: field.TypeTime, Nullable: true},
+		{Name: "organization_id", Type: field.TypeInt64},
+		{Name: "created_by_id", Type: field.TypeInt64, Nullable: true},
+	}
+	// OrganizationTokensTable holds the schema information for the "organization_tokens" table.
+	OrganizationTokensTable = &schema.Table{
+		Name:       "organization_tokens",
+		Columns:    OrganizationTokensColumns,
+		PrimaryKey: []*schema.Column{OrganizationTokensColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "organization_tokens_organizations_tokens",
+				Columns:    []*schema.Column{OrganizationTokensColumns[11]},
+				RefColumns: []*schema.Column{OrganizationsColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+			{
+				Symbol:     "organization_tokens_users_organization_tokens",
+				Columns:    []*schema.Column{OrganizationTokensColumns[12]},
+				RefColumns: []*schema.Column{UsersColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "organizationtoken_organization_id",
+				Unique:  false,
+				Columns: []*schema.Column{OrganizationTokensColumns[11]},
+			},
+			{
+				Name:    "organizationtoken_created_by_id",
+				Unique:  false,
+				Columns: []*schema.Column{OrganizationTokensColumns[12]},
 			},
 		},
 	}
@@ -6931,6 +7202,7 @@ var (
 		{Name: "suspension_reason", Type: field.TypeString, Nullable: true},
 		{Name: "cleared_at", Type: field.TypeTime, Nullable: true},
 		{Name: "abuse_exempt", Type: field.TypeBool, Default: false},
+		{Name: "organization_id", Type: field.TypeInt64, Nullable: true},
 		{Name: "domain_join_opener_id", Type: field.TypeInt64, Nullable: true},
 		{Name: "consent_stated_by", Type: field.TypeInt64, Nullable: true},
 	}
@@ -6941,14 +7213,20 @@ var (
 		PrimaryKey: []*schema.Column{WorkspacesColumns[0]},
 		ForeignKeys: []*schema.ForeignKey{
 			{
-				Symbol:     "workspaces_memberships_domain_join_opener",
+				Symbol:     "workspaces_organizations_workspaces",
 				Columns:    []*schema.Column{WorkspacesColumns[44]},
+				RefColumns: []*schema.Column{OrganizationsColumns[0]},
+				OnDelete:   schema.Restrict,
+			},
+			{
+				Symbol:     "workspaces_memberships_domain_join_opener",
+				Columns:    []*schema.Column{WorkspacesColumns[45]},
 				RefColumns: []*schema.Column{MembershipsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "workspaces_users_consent_stater",
-				Columns:    []*schema.Column{WorkspacesColumns[45]},
+				Columns:    []*schema.Column{WorkspacesColumns[46]},
 				RefColumns: []*schema.Column{UsersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
@@ -6957,10 +7235,15 @@ var (
 			{
 				Name:    "workspace_consent_stated_by",
 				Unique:  false,
-				Columns: []*schema.Column{WorkspacesColumns[45]},
+				Columns: []*schema.Column{WorkspacesColumns[46]},
 			},
 			{
 				Name:    "workspace_domain_join_opener_id",
+				Unique:  false,
+				Columns: []*schema.Column{WorkspacesColumns[45]},
+			},
+			{
+				Name:    "workspace_organization_id",
 				Unique:  false,
 				Columns: []*schema.Column{WorkspacesColumns[44]},
 			},
@@ -7101,7 +7384,8 @@ var (
 		IntegrationLimitersTable,
 		IntegrationProviderStateTable,
 		InvitationsTable,
-		InvitationIssuesTable,
+		InvitationWorkspacesTable,
+		InvitedAddressesTable,
 		JoinDomainsTable,
 		JoinLinksTable,
 		KnownHostsTable,
@@ -7120,6 +7404,12 @@ var (
 		OrderFactIdentitiesTable,
 		OrderMovementsTable,
 		OrderReportsTable,
+		OrganizationsTable,
+		OrganizationAuditEntriesTable,
+		OrganizationHoldsTable,
+		OrganizationIdempotencyKeysTable,
+		OrganizationRolesTable,
+		OrganizationTokensTable,
 		OutboundMessagesTable,
 		PasskeysTable,
 		PasskeyChallengesTable,
@@ -7511,14 +7801,19 @@ func init() {
 	IntegrationProviderStateTable.Annotation = &entsql.Annotation{
 		Table: "integration_provider_state",
 	}
-	InvitationsTable.ForeignKeys[0].RefTable = UsersTable
-	InvitationsTable.ForeignKeys[1].RefTable = WorkspacesTable
+	InvitationsTable.ForeignKeys[0].RefTable = OrganizationsTable
+	InvitationsTable.ForeignKeys[1].RefTable = UsersTable
 	InvitationsTable.Annotation = &entsql.Annotation{
 		Table: "invitations",
 	}
-	InvitationIssuesTable.ForeignKeys[0].RefTable = WorkspacesTable
-	InvitationIssuesTable.Annotation = &entsql.Annotation{
-		Table: "invitation_issues",
+	InvitationWorkspacesTable.ForeignKeys[0].RefTable = InvitationsTable
+	InvitationWorkspacesTable.ForeignKeys[1].RefTable = WorkspacesTable
+	InvitationWorkspacesTable.Annotation = &entsql.Annotation{
+		Table: "invitation_workspaces",
+	}
+	InvitedAddressesTable.ForeignKeys[0].RefTable = OrganizationsTable
+	InvitedAddressesTable.Annotation = &entsql.Annotation{
+		Table: "invited_addresses",
 	}
 	JoinDomainsTable.ForeignKeys[0].RefTable = WorkspacesTable
 	JoinDomainsTable.Annotation = &entsql.Annotation{
@@ -7612,6 +7907,31 @@ func init() {
 	OrderReportsTable.ForeignKeys[0].RefTable = WorkspacesTable
 	OrderReportsTable.Annotation = &entsql.Annotation{
 		Table: "order_reports",
+	}
+	OrganizationsTable.Annotation = &entsql.Annotation{
+		Table: "organizations",
+	}
+	OrganizationAuditEntriesTable.ForeignKeys[0].RefTable = OrganizationsTable
+	OrganizationAuditEntriesTable.Annotation = &entsql.Annotation{
+		Table: "organization_audit_entries",
+	}
+	OrganizationHoldsTable.ForeignKeys[0].RefTable = OrganizationsTable
+	OrganizationHoldsTable.Annotation = &entsql.Annotation{
+		Table: "organization_holds",
+	}
+	OrganizationIdempotencyKeysTable.ForeignKeys[0].RefTable = OrganizationTokensTable
+	OrganizationIdempotencyKeysTable.Annotation = &entsql.Annotation{
+		Table: "organization_idempotency_keys",
+	}
+	OrganizationRolesTable.ForeignKeys[0].RefTable = OrganizationsTable
+	OrganizationRolesTable.ForeignKeys[1].RefTable = UsersTable
+	OrganizationRolesTable.Annotation = &entsql.Annotation{
+		Table: "organization_roles",
+	}
+	OrganizationTokensTable.ForeignKeys[0].RefTable = OrganizationsTable
+	OrganizationTokensTable.ForeignKeys[1].RefTable = UsersTable
+	OrganizationTokensTable.Annotation = &entsql.Annotation{
+		Table: "organization_tokens",
 	}
 	OutboundMessagesTable.ForeignKeys[0].RefTable = BroadcastsTable
 	OutboundMessagesTable.ForeignKeys[1].RefTable = AutomationsTable
@@ -7869,8 +8189,9 @@ func init() {
 	WhatsappUserKeysTable.Annotation = &entsql.Annotation{
 		Table: "whatsapp_user_keys",
 	}
-	WorkspacesTable.ForeignKeys[0].RefTable = MembershipsTable
-	WorkspacesTable.ForeignKeys[1].RefTable = UsersTable
+	WorkspacesTable.ForeignKeys[0].RefTable = OrganizationsTable
+	WorkspacesTable.ForeignKeys[1].RefTable = MembershipsTable
+	WorkspacesTable.ForeignKeys[2].RefTable = UsersTable
 	WorkspacesTable.Annotation = &entsql.Annotation{
 		Table: "workspaces",
 	}

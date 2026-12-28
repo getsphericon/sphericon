@@ -129,7 +129,14 @@ packages, and `check:arch` fails its import of `context`, the generated `ent`, `
 `gen` or river. A new rule package put in that directory is fenced with no change to `easement.yml`;
 the clock is the `time.Now` rule of `.golangci.yml`. Every module of the core is in its context. Identity, the bottom context: the Workspaces and the
 Memberships (`workspaces` and `memberships`, `domain-identity-base`, which imports no other domain module: every module may read a
-Workspace, ask a Permission or tell the Owners something). `workspaces` owns the Workspace's own columns
+Workspace, ask a Permission or tell the Owners something). Above them `organizations` owns the Organizations and their
+roles (ADR 0411): the creation of a Workspace in one (`CreateWorkspaceIn`, where every surface's rules of creating
+live: which Organization, and on `saas` none beside a suspended Workspace), an Organization Owner taking ownership of
+one, and the step that places the Workspaces with none, run before the server serves and by a periodic job. The Organization of a Workspace is written only through `workspaces`, and an Organization is not
+Workspace-owned. An operation of an Organization has `organizationId` in its path and declares the role it needs
+(`@requiresOrganizationRole`); `Access` admits it by `organizations.Admit`, and the handler hands the `Caller` on. A
+change of the Organization is recorded with `organizationaudit.Record` on its own transaction, by a typed `Entry` that
+package constructs (ADR 0411). `workspaces` owns the Workspace's own columns
 and its creation defaults: the revenue settings, the engagement tracking default, the consent statement, the
 confirmed opt-in and arming settings. It owns no rule of another context: the Frequency caps are
 `frequencycap`'s and the Sending windows `sendingwindow`'s (their rows, checks and defaults, `Default`: a new Workspace
@@ -140,7 +147,7 @@ The other raw-client holders of identity are `apitokens`, `consentrecords`,
 `idempotencykeys` (the external API's Idempotency-Keys, ADR 0222),
 `invitations`, `joindomains`, `noticedelivery` (Notice delivery, which has no table: the Notices
 a domain event calls for, worded from what the event carries), `oauthclients`, `passkeys`, `secondfactors`, `botcheck` (the bot check of the requests anyone can trigger, ADR 0237, which has no table: the Guard asks a Verifier, one Turnstile adapter), `sessions` (the console session's policy: how a session began, which are strong, how one falls back when a proof is gone, the epoch a token must carry; the site driver only signs it into the cookie), `signup` (the Sign-up,
-which has no table: every step that makes a User Verified with its first Workspace), `signupitems`,
+which has no table: every step that makes a User Verified, and the naming of a first Organization with its first Workspace), `signupitems`,
 `signupsurveyresponses`, `signupswitch` (the sign-up switch, ADR 0237, which `instancestates` changes and audits and the Sign-up and `users` read in the transaction that creates a User), `staffmembers`, `suspension`, `users`, `usertombstones` and `workspacefeed`,
 and `login`, `userlogin`, `admission`, `signinprovider`, `accountlink` and `downloadlinks` (the one-time
 link to a file the app writes as it is read, ADR 0138) (all `domain-identity`).

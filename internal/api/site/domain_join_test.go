@@ -43,7 +43,7 @@ func enableAcmeJoin(t *testing.T, env *testhelper.TestEnv) {
 // session, landing is the Workspace the link answered with.
 type signedUp struct {
 	client  *siteapi.Client
-	landing siteapi.EntityID
+	landing siteapi.NilEntityID
 }
 
 // signUp takes a new person through Sign-up and the verify link.
@@ -107,20 +107,21 @@ func TestTheVerifyLinkJoinsTheWorkspaceOfTheAddressDomainAndLandsThere(t *testin
 
 	joiner := signUp(t, env, "newbie@acme.com")
 
-	assert.Equal(t, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), joiner.landing)
+	assert.Equal(t, siteapi.NewNilEntityID(testhelper.EID[siteapi.EntityID](fixtures.AcmeID)), joiner.landing)
 	members := acmeMembers(t, env.SiteActor(t, fixtures.OwnerJohnEmail))
 	joined := membershipFacts(acmeMembersNamed(members, "newbie@acme.com"))
 	assert.Equal(t, []memberFacts{domainJoiner("newbie@acme.com")}, joined)
 }
 
-func TestAJoinerStillGetsAPersonalWorkspaceOfTheirOwn(t *testing.T) {
+func TestAJoinerByDomainGetsNoWorkspaceOfTheirOwnAndIsAskedNothing(t *testing.T) {
 	env := testhelper.Setup(t)
 	enableAcmeJoin(t, env)
 
 	joiner := signUp(t, env, "newbie@acme.com")
 
 	names := joiner.workspaceNames(t)
-	assert.ElementsMatch(t, []string{fixtures.AcmeName, "Personal"}, names)
+	assert.Equal(t, []string{fixtures.AcmeName}, names)
+	askedNothing(t, joiner.client)
 }
 
 func TestTheAddressDomainIsMatchedInAnyCase(t *testing.T) {
@@ -129,17 +130,17 @@ func TestTheAddressDomainIsMatchedInAnyCase(t *testing.T) {
 
 	joiner := signUp(t, env, "Newbie@ACME.com")
 
-	assert.Equal(t, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), joiner.landing)
+	assert.Equal(t, siteapi.NewNilEntityID(testhelper.EID[siteapi.EntityID](fixtures.AcmeID)), joiner.landing)
 }
 
-func TestWithoutAJoinAThePersonalWorkspaceIsTheLanding(t *testing.T) {
+func TestWithoutAJoinThereIsNoWorkspaceToLandIn(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	outsider := signUp(t, env, "someone@elsewhere.example")
 
+	assert.True(t, outsider.landing.Null)
 	spaces := outsider.workspaces(t)
-	ids := lo.Map(spaces, func(w siteapi.SiteWorkspaceResource, _ int) siteapi.EntityID { return w.ID })
-	assert.Equal(t, []siteapi.EntityID{outsider.landing}, ids)
+	assert.Empty(t, spaces)
 }
 
 func TestDomainJoinIsOffByDefaultSoAVerifiedDomainAdmitsNobody(t *testing.T) {
@@ -148,7 +149,7 @@ func TestDomainJoinIsOffByDefaultSoAVerifiedDomainAdmitsNobody(t *testing.T) {
 	joiner := signUp(t, env, "newbie@acme.com")
 
 	names := joiner.workspaceNames(t)
-	assert.Equal(t, []string{"Personal"}, names)
+	assert.Empty(t, names)
 	members := acmeMembers(t, env.SiteActor(t, fixtures.OwnerJohnEmail))
 	assert.Empty(t, acmeMembersNamed(members, "newbie@acme.com"))
 }
@@ -163,9 +164,9 @@ func TestSwitchingJoinOffStopsNewJoinsAndRemovesNobody(t *testing.T) {
 	require.NoError(t, err)
 	late := signUp(t, env, "late@acme.com")
 
-	assert.Equal(t, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), early.landing)
+	assert.Equal(t, siteapi.NewNilEntityID(testhelper.EID[siteapi.EntityID](fixtures.AcmeID)), early.landing)
 	lateNames := late.workspaceNames(t)
-	assert.Equal(t, []string{"Personal"}, lateNames)
+	assert.Empty(t, lateNames)
 	members := acmeMembers(t, owner)
 	assert.Equal(t, []memberFacts{domainJoiner("early@acme.com")}, membershipFacts(acmeMembersNamed(members, "early@acme.com")))
 	assert.Empty(t, acmeMembersNamed(members, "late@acme.com"))
@@ -180,7 +181,7 @@ func TestAnAddressProvenBeforeTheSwitchWasTurnedOnIsNotAdded(t *testing.T) {
 	enableAcmeJoin(t, env)
 
 	names := earlier.workspaceNames(t)
-	assert.Equal(t, []string{"Personal"}, names)
+	assert.Empty(t, names)
 	members := acmeMembers(t, env.SiteActor(t, fixtures.OwnerJohnEmail))
 	assert.Empty(t, acmeMembersNamed(members, "earlier@acme.com"))
 }
@@ -192,7 +193,7 @@ func TestAPendingJoinDomainAdmitsNobody(t *testing.T) {
 	joiner := signUp(t, env, "newbie@"+fixtures.JoinDomainPendingDomain)
 
 	names := joiner.workspaceNames(t)
-	assert.Equal(t, []string{"Personal"}, names)
+	assert.Empty(t, names)
 }
 
 // A verified domain does not cover its subdomains, nor does a verified subdomain cover its parent.
@@ -203,7 +204,7 @@ func TestASubdomainOfAVerifiedJoinDomainDoesNotJoin(t *testing.T) {
 	joiner := signUp(t, env, "newbie@mail.acme.com")
 
 	names := joiner.workspaceNames(t)
-	assert.Equal(t, []string{"Personal"}, names)
+	assert.Empty(t, names)
 }
 
 func TestARemovedJoinDomainAdmitsNobodyAndKeepsItsMembers(t *testing.T) {
@@ -220,7 +221,7 @@ func TestARemovedJoinDomainAdmitsNobodyAndKeepsItsMembers(t *testing.T) {
 	earlyNames := early.workspaceNames(t)
 	assert.Contains(t, earlyNames, fixtures.AcmeName)
 	lateNames := late.workspaceNames(t)
-	assert.Equal(t, []string{"Personal"}, lateNames)
+	assert.Empty(t, lateNames)
 }
 
 // A domain that moved to another Workspace is no longer the old one's: its record was gone,
@@ -233,7 +234,7 @@ func TestADomainHandedOverJoinsItsNewHolderOnly(t *testing.T) {
 
 	joiner := signUp(t, env, address)
 
-	assert.Equal(t, testhelper.EID[siteapi.EntityID](fixtures.GlobexID), joiner.landing)
+	assert.Equal(t, siteapi.NewNilEntityID(testhelper.EID[siteapi.EntityID](fixtures.GlobexID)), joiner.landing)
 	members := acmeMembers(t, env.SiteActor(t, fixtures.OwnerJohnEmail))
 	assert.Empty(t, acmeMembersNamed(members, address))
 }
@@ -244,7 +245,7 @@ func TestASuspendedWorkspaceAdmitsNobodyEvenWithTheSwitchOnAndTheDomainVerified(
 	joiner := signUp(t, env, "newbie@"+fixtures.JoinDomainHooliDomain)
 
 	names := joiner.workspaceNames(t)
-	assert.Equal(t, []string{"Personal"}, names)
+	assert.Empty(t, names)
 }
 
 func TestAWorkspaceInItsDeletionWindowAdmitsNobody(t *testing.T) {
@@ -253,7 +254,7 @@ func TestAWorkspaceInItsDeletionWindowAdmitsNobody(t *testing.T) {
 	joiner := signUp(t, env, "newbie@"+fixtures.JoinDomainDoomedDomain)
 
 	names := joiner.workspaceNames(t)
-	assert.Equal(t, []string{"Personal"}, names)
+	assert.Empty(t, names)
 }
 
 func TestTheWorkspacesTwoFactorRequirementAppliesToAJoinerWithTheUsualGrace(t *testing.T) {

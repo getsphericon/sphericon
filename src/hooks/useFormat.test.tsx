@@ -30,6 +30,7 @@ const me: SiteUserResource = {
   timezone: 'Asia/Tokyo',
   regionalFormat: null,
   signupSurveyDue: false,
+  organizations: [],
   createdAt: '2026-01-01T00:00:00Z',
 }
 

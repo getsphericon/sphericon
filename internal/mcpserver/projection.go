@@ -97,6 +97,11 @@ func project(spec []byte) ([]*operation, error) {
 			if hidden, _ := ext["hidden"].(bool); hidden {
 				continue
 			}
+			// An operation of an Organization takes an Organization token, which /mcp refuses: it is
+			// no tool (ADR 0412).
+			if _, ofOrganization := raw.Extensions["x-required-organization-scopes"]; ofOrganization {
+				continue
+			}
 			name, _ := ext["name"].(string)
 			if name == "" {
 				name = defaultToolName(raw.OperationID)

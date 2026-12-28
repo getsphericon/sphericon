@@ -21,7 +21,9 @@ cap's count of the last 24 hours (ADR 0067). It is scoped, erased with its Works
 like any other; the generation reads it from its unique index (`ent.Kinds`, `Singleton`), and the
 isolation test clears the Workspace's own row before it plants a copy. `Scoped.Workspace(ctx)` loads the
 tenant row itself (the Workspace is the tenant root, so it has no wrapper), and the scope edits that
-row as its own (`ent/template/scoped_tenant.tmpl`): `Scoped.EditWorkspaceAt(revision)` is the edit of a
+row as its own (`ent/template/scoped_tenant.tmpl`), and `Scoped.QueryWorkspace()` asks about the row
+and what it refers to in one statement: the send path's one question of a Workspace's holds and its
+Organization's (`organization_holds` belongs to no Workspace, ADR 0411). There too `Scoped.EditWorkspaceAt(revision)` is the edit of a
 setting made on a revision (ADR 0119), `Scoped.UpdateWorkspace()` one that names none (lifting the
 Two-factor requirement). Both write through the Workspace's one write, which records a change of its
 audited fields as a `workspace.update` Audit entry of the scope's actor, as every audited entity's
@@ -90,7 +92,10 @@ They take a `*ent.Scoped` (modules: an explicit `s *ent.Scoped` parameter) and n
    Workspace elsewhere: `SiteOAuthDecide` (in its body: `oauthclients.Module.Decide` admits the User
    to it through `admission.Module.Admit` as the middleware does) and `SiteWorkspacesCreate` /
    `SiteWorkspaceDeletionsRestore` (a Workspace that was not live before: marked `@ofDeletedWorkspace`, it has
-   `workspaceId` in its path and no Membership for Access to load, ADR 0330);
+   `workspaceId` in its path and no Membership for Access to load, ADR 0330). An operation of an
+   Organization that names one of its Workspaces (ADR 0411) builds it in
+   `memberships.Module.OrganizationScope`, which checks that the Workspace is that Organization's and
+   live; what writes through it checks the Organization role again in its own transaction;
 2. external (and MCP, which rides the same token auth): `ExternalSecurityHandler.HandleBearerAuth`
    in `internal/api/auth/auth.go`, read with `auth.TokenScoped(ctx)`. A User's own token (an API
    token with a `membership_id`, ADR 0061: an Agent connection, which names its `oauth_client_id`, or a
@@ -264,6 +269,20 @@ over the past of every Workspace that have not ended, for the sweep that queues 
 Workspace takes one to build the scope of the Workspace its args name (`internal/jobs`). A
 function that knows its Workspace takes the `*ent.Scoped`.
 
+The people of an Organization are the one read of Memberships over several Workspaces for a person
+(ADR 0411): `organizationpeople`, confined to the Workspaces of the Organization the caller owns.
+`organizations` asks only whether one person is a member of one of them, to appoint them an
+Organization Owner.
+
+**The Organization Owners' lock** (`organizations.Module.LockOwnersIn`, `postgres.OrganizationOwnersKey`)
+is taken by every change of who they are and by whatever is decided on who they are, so that an
+Organization is never left without one. The order is: the row of the User who is to get or lose the
+role, then Workspace locks in ascending id, then this lock in ascending Organization id, then the rows of
+Memberships.
+
+An Invitation is of an Organization and admits to several of its Workspaces: `invitations` reads it
+whole and writes each Workspace's `InvitationWorkspace` row through that Workspace's scope.
+
 **`*ent.Client` and `*ent.Tx`** stay for the entities of no Workspace, and for opening a
 transaction: easement's `ent.Client` item lists each holder, and what a package is there for is
 written next to it. The components that hold it whole are the composition roots, the security
@@ -273,7 +292,11 @@ the unchecked operations of identity that join their use case's raw transaction 
 ent and test support. The packages that use an entity of no Workspace:
 
 - identity: `consentrecords`,
-  `noticedelivery` (Users and Workspace rows by the id an event names), `oauthclients`, `passkeys`,
+  `invitations` (the Invitations, each of which admits to one or more Workspaces of an Organization,
+  and the addresses each Organization has invited, which its daily limit counts),
+  `noticedelivery` (Users and Workspace rows by the id an event names), `oauthclients`,
+  `organizationaudit` (the Organization audit log), `organizations` (the Organizations and their roles),
+  `organizationtokens` (the Organization tokens, ADR 0412), `passkeys`,
   `secondfactors` (a User's TOTP Second factor with its Recovery codes), `signupitems`,
   `signupsurveyresponses`, `signupswitch`, `staffmembers`, `suspension` (the default Send cap, ADR
   0146), `users` and `usertombstones`;

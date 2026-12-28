@@ -20,7 +20,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/domain/identity/signup"
 	"github.com/getsphericon/sphericon/internal/domain/identity/signupswitch"
-	"github.com/getsphericon/sphericon/internal/domain/identity/suspension"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -123,12 +122,6 @@ func signUpClosed(env *testhelper.TestEnv) option {
 	return func(cfg *registrationConfig) { cfg.signUpSwitch = signupswitch.New(env.DB, false) }
 }
 
-// signUpOpen runs the rig on an Instance whose sign-up is open: a Mode that opens it by default, which
-// no Staff member has changed, so the test reads an open switch and writes none.
-func signUpOpen(env *testhelper.TestEnv) option {
-	return func(cfg *registrationConfig) { cfg.signUpSwitch = signupswitch.New(env.DB, true) }
-}
-
 // build is the Sign-up over env, with a mail budget of budget per address.
 func build(t *testing.T, env *testhelper.TestEnv, budget int, opts ...option) rig {
 	t.Helper()
@@ -147,7 +140,9 @@ func build(t *testing.T, env *testhelper.TestEnv, budget int, opts ...option) ri
 		o(&cfg)
 	}
 	members := memberships.New(testhelper.UnscopedOf(client), bus, workspaces.New(client, bus, time.Now), time.Now)
-	enrollment := signup.NewEnrollment(bus, acc, members, suspension.NewDefaultSendCap(client, false), cfg.signUpSwitch, nil)
+	enrollment := signup.NewEnrollment(bus, signup.EnrollmentModules{
+		Users: acc, SignUpSwitch: cfg.signUpSwitch,
+	}, nil)
 	module := signup.NewRegistration(bus, acc, consents, testhelper.Passwords(), enrollment, cfg.signUp)
 	pending := signup.NewPendingSignup(acc, users.NewInvitedAccounts(acc, testhelper.Module[*invitations.Module](env), members), links, consents, enrollment)
 	return rig{clock: clock, env: env, db: client, queue: q, module: module, pending: pending, users: acc, consents: consents, links: links}

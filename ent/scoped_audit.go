@@ -21,6 +21,9 @@ const (
 	ActorUser     = string(auditactor.User)
 	ActorAPIToken = string(auditactor.APIToken)
 	ActorStaff    = string(auditactor.Staff)
+	// ActorOrganizationToken is an Organization token acting in a Workspace of its Organization
+	// (ADR 0412).
+	ActorOrganizationToken = string(auditactor.OrganizationToken)
 	// ActorService is a Service credential (ADR 0026): a machine identity of the platform,
 	// named in the log, which every customer-facing read shows as ActorStaff.
 	ActorService = string(auditactor.Service)
@@ -30,12 +33,13 @@ const (
 
 // Credential kinds of an Audit entry: the values of its credential_kind enum, what the actor acted
 // with (ADR 0132). A User acts in their own session, or through a Personal token or an Agent connection of
-// theirs; the Workspace's API token acts as itself.
+// theirs; the Workspace's API token and an Organization token act as themselves.
 const (
-	CredentialSession         = auditcredential.Session
-	CredentialPersonalToken   = auditcredential.PersonalToken
-	CredentialAgentConnection = auditcredential.AgentConnection
-	CredentialAPIToken        = auditcredential.APIToken
+	CredentialSession           = auditcredential.Session
+	CredentialPersonalToken     = auditcredential.PersonalToken
+	CredentialAgentConnection   = auditcredential.AgentConnection
+	CredentialAPIToken          = auditcredential.APIToken
+	CredentialOrganizationToken = auditcredential.OrganizationToken
 )
 
 // Actor is who performs the writes of a scope. Name is a display snapshot (a User's
@@ -1303,6 +1307,7 @@ func (e *Workspace) auditFields() map[string]any {
 		"suspension_reason":           derefAudit(e.SuspensionReason),
 		"cleared_at":                  derefAudit(e.ClearedAt),
 		"abuse_exempt":                e.AbuseExempt,
+		"organization_id":             derefAudit(e.OrganizationID),
 	}
 }
 

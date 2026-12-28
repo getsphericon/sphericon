@@ -7,6 +7,10 @@ import (
 	"io"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/usecase/workspaceview"
+
+	"github.com/getsphericon/sphericon/internal/usecase/organizationprovisioning"
+
 	"github.com/go-faster/jx"
 	"github.com/samber/lo"
 
@@ -482,6 +486,16 @@ type Inputs interface {
 	RuleUpdate(source *externalapi.UpdateRuleInput, ifMatch string) (rules.UpdateInput, error)
 
 	ApiTokenCreate(source *externalapi.CreateAPITokenInput) apitokens.Input
+	// A Workspace an Organization token creates (ADR 0412); who made the token is its credential's.
+	// goverter:ignore MadeByID
+	// goverter:map OwnerEmail | optEmailPtrIn
+	// goverter:map APIToken | optAPITokenIn
+	OrganizationWorkspaceCreate(source *externalapi.CreateOrganizationWorkspaceInput) organizationprovisioning.Input
+	// Its rename, on the Revision of the request's If-Match; the path names the Workspace.
+	// goverter:ignore WorkspaceID
+	// goverter:map Revision | ifMatchRevisionPtr
+	// goverter:context ifMatch
+	OrganizationWorkspaceRename(source *externalapi.UpdateOrganizationWorkspaceInput, ifMatch string) (workspaceview.RenameOfOrganizationInput, error)
 
 	// Backfill is the batch's flag, not an Event's: it is passed along and holds for each Event.
 	// goverter:context backfill
@@ -630,6 +644,15 @@ func ifMatchRevisionPtr(ifMatch string) (*int64, error) {
 //
 // goverter:context ifMatch
 func ifMatchRevision(ifMatch string) (int64, error) { return response.RevisionOf(ifMatch) }
+
+// optAPITokenIn is the API token a new Workspace is asked for, nil for none.
+func optAPITokenIn(c Inputs, o externalapi.OptCreateAPITokenInput) *apitokens.Input {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return new(c.ApiTokenCreate(&v))
+}
 
 func nilNamePatch(o externalapi.OptNilName) patch.Field[string] { return convert.StringPatch(o) }
 func stringPatch(o externalapi.OptString) patch.Field[string]   { return convert.Patch(o) }

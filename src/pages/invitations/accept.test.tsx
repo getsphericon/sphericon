@@ -28,7 +28,11 @@ import { AcceptInvitationPage } from './accept.tsx'
 
 const MOUNT = routeMount(acceptInvitationRoute, { token: 'inv-1' })
 
-const invite: SiteInvitationLookupResult = { workspaceName: 'Acme', email: 'ada@example.com' }
+const invite: SiteInvitationLookupResult = {
+  workspaces: [{ name: 'Acme', role: 'member' }],
+  email: 'ada@example.com',
+  billingOrganizationName: null,
+}
 
 // The name goes as typed, and the server trims it (ADR 0206).
 test('a signed-out invitee supplies a name and password to accept', async () => {
@@ -289,4 +293,43 @@ test('a provider sign-in refused for the invited address says so on the invitati
   await expect
     .element(screen.getByText(/This invitation is for a different email address/))
     .toBeInTheDocument()
+})
+
+test('an invitation into several workspaces names each with its role', async () => {
+  worker.use(
+    http.get(getSiteWorkspacesListUrl(), () => siteRefusal(401)),
+    getSitePublicInvitationsLookupMockHandler({
+      email: 'ada@example.com',
+      workspaces: [
+        { name: 'Acme', role: 'admin' },
+        { name: 'Bakery', role: 'member' },
+      ],
+      billingOrganizationName: null,
+    }),
+  )
+  const { screen } = await renderWithRouter(<AcceptInvitationPage />, MOUNT)
+
+  await expect
+    .element(screen.getByText("You've been invited to join these Workspaces on Sphericon"))
+    .toBeInTheDocument()
+  await expect.element(screen.getByText('Acme: admin')).toBeVisible()
+  await expect.element(screen.getByText('Bakery: member')).toBeVisible()
+  await expectAccessible()
+})
+
+test('an invitation to be a Billing member names the Organization and no Workspace', async () => {
+  worker.use(
+    http.get(getSiteWorkspacesListUrl(), () => siteRefusal(401)),
+    getSitePublicInvitationsLookupMockHandler({
+      ...invite,
+      workspaces: [],
+      billingOrganizationName: 'Harbor',
+    }),
+  )
+  const { screen } = await renderWithRouter(<AcceptInvitationPage />, MOUNT)
+
+  await expect
+    .element(screen.getByText("You've been invited to be a Billing member of Harbor on Sphericon"))
+    .toBeVisible()
+  await expectAccessible()
 })

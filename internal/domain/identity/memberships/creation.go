@@ -5,6 +5,8 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/membership"
+	"github.com/getsphericon/sphericon/ent/workspace"
+	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/identityevents"
@@ -16,7 +18,7 @@ import (
 
 // The unique constraints of the tables this package writes (ADR 0106).
 var _ = db.Declare(
-	db.Fault("membership_user_id_workspace_id", "AddInvitedIn and AddByLinkIn write with ON CONFLICT DO NOTHING, CreateWorkspaceIn's Workspace is new, and AddByDomainIn runs only for a User the Join decision found without a Membership"),
+	db.Fault("membership_user_id_workspace_id", "AddInvitedIn and AddByLinkIn write with ON CONFLICT DO NOTHING, CreateWorkspaceIn's Workspace is new, TakeOwnershipIn writes with ON CONFLICT DO NOTHING, and AddByDomainIn runs only for a User the Join decision found without a Membership"),
 )
 
 // ErrCreatorUnverified refuses a Workspace whose creator's email is not proven yet (ADR 0030), so
@@ -24,18 +26,24 @@ var _ = db.Declare(
 var ErrCreatorUnverified = validation.Denied("memberships: the creator's email is not verified", i18n.ErrorsEmailVerificationRequired).Coded(validation.CodeEmailVerificationRequired)
 
 // CreateWorkspaceInput is a Workspace to create with its Owner: its creator, its name and the Send
-// cap it starts with, nil for none. The caller reads SendCap in the creating transaction from the
+// cap it starts with, nil for none, and the Organization it goes to. The caller reads OrganizationID
+// from the Organization it chooses (organizations.Module.CreateWorkspaceIn, ADR 0411) and SendCap in the creating transaction from the
 // default Send cap (suspension.DefaultSendCap.StartingIn, ADR 0067, ADR 0146), which sits above
 // this module in identity.
 type CreateWorkspaceInput struct {
-	Creator *ent.User
-	Name    string
-	SendCap *int
+	Creator        *ent.User
+	Name           string
+	SendCap        *int
+	OrganizationID int64
+	// By is who creates it for the Creator, an Organization token (ADR 0412), which the Audit log
+	// names instead: the Creator's Membership is then the Organization's gift. Nil when the Creator
+	// creates it themself.
+	By *events.Actor
 }
 
 // CreateWorkspaceIn creates a Workspace named in.Name in tx, the transaction of the bus it is bound
 // to, with a fresh Workspace id and the Send cap in.SendCap, its creator as its Owner (source
-// creator, ADR 0043), and records `workspace.create` in its Audit log, the creator its actor: a
+// creator, ADR 0043), and records `workspace.create` in its Audit log, the creator (or in.By) its actor: a
 // Workspace is reached through its Memberships, so it is never created without its Owner. The name
 // and the Send cap are held to the Workspace's rules (workspaces.Module.CreateIn). An Unverified
 // creator is ErrCreatorUnverified (ADR 0030) and nothing is written.
@@ -44,19 +52,22 @@ func (ms *Module) CreateWorkspaceIn(ctx context.Context, tx *ent.Client, in Crea
 	if creator.EmailVerifiedAt == nil {
 		return nil, ErrCreatorUnverified
 	}
-	ws, err := ms.workspaces.CreateIn(ctx, tx, in.Name, in.SendCap)
+	ws, err := ms.workspaces.CreateIn(ctx, tx, workspaces.NewWorkspace{Name: in.Name, SendCap: in.SendCap, OrganizationID: in.OrganizationID})
 	if err != nil {
 		return nil, err
+	}
+	actor, source := events.SessionActor(creator.ID, creator.Name), membershipsource.Creator
+	if in.By != nil {
+		actor, source = *in.By, membershipsource.Organization
 	}
 	err = tx.Scoped(ws.ID).Membership().Create().
 		SetUserID(creator.ID).
 		SetRole(memberrole.Owner).
-		SetSource(membershipsource.Creator).
+		SetSource(source).
 		Exec(ctx)
 	if err != nil {
 		return nil, err
 	}
-	actor := events.SessionActor(creator.ID, creator.Name)
 	if err := ms.bus.RecordAuditIn(ctx, tx, events.WorkspaceAudit(ws, actor, events.ActionWorkspaceCreate, nil)); err != nil {
 		return nil, err
 	}
@@ -109,4 +120,23 @@ func (ms *Module) AddByLinkIn(ctx context.Context, ts *ent.Scoped, userID int64)
 		DoNothing().
 		Exec(ctx)
 	return db.Inserted(err)
+}
+
+// CreatedByIn is the oldest live Workspace the User userID made and is still an active member of,
+// nil for none, read on tx.
+func (ms *Module) CreatedByIn(ctx context.Context, tx *ent.Client, userID int64) (*ent.Workspace, error) {
+	u, err := ms.bus.UnscopedIn(tx)
+	if err != nil {
+		return nil, err
+	}
+	made, err := u.Membership.Query().
+		Where(membership.UserID(userID), membership.SourceEQ(membershipsource.Creator), membership.DeactivatedAtIsNil()).
+		QueryWorkspace().
+		Where(workspace.DiscardedAtIsNil()).
+		Order(ent.Asc(workspace.FieldCreatedAt, workspace.FieldID)).
+		First(ctx)
+	if ent.IsNotFound(err) {
+		return nil, nil
+	}
+	return made, err
 }

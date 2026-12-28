@@ -6,6 +6,7 @@ import { expect, test } from 'vitest'
 import type { SiteVerifyEmailInput } from '../../generated/site-orval/models.ts'
 import { getSiteAuthEmailVerificationsCreateUrl } from '../../generated/site-orval/site-auth/site-auth.ts'
 import { getSiteSignUpItemsListMockHandler } from '../../generated/site-orval/site-sign-up-items/site-sign-up-items.msw.ts'
+import { Route as indexRoute } from '../../routes/index.tsx'
 import { Route as loginRoute } from '../../routes/sign-in.tsx'
 import { Route as verifyEmailRoute } from '../../routes/verify-email.tsx'
 import { Route as overviewRoute } from '../../routes/workspaces/$workspaceId/index.tsx'
@@ -51,6 +52,17 @@ test('sends the token alone, once under StrictMode too, and opens the workspace 
   expect(canReturnToPreviousPage).toBe(false)
   expect(bodies).toEqual([{ token: 'tok-v' }])
   await expect.element(screen.getByRole('button', { name: 'Set password' })).not.toBeInTheDocument()
+})
+
+test('a verified person who joined no Workspace goes to the app, which says where', async () => {
+  worker.use(
+    http.post<PathParams, SiteVerifyEmailInput>(getSiteAuthEmailVerificationsCreateUrl(), () =>
+      HttpResponse.json({ landingWorkspaceId: null }),
+    ),
+  )
+  const { router } = await renderWithRouter(<VerifyEmailPage />, MOUNT)
+
+  await expect.poll(() => router.state.location.pathname).toBe(indexRoute.to)
 })
 
 test('asks for a password when the link is not in the Sign-up browser and resends with it', async () => {

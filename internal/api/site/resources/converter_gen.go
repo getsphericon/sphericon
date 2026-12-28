@@ -26,8 +26,12 @@ import (
 	invitations "github.com/getsphericon/sphericon/internal/domain/identity/invitations"
 	memberships "github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	oauthclients "github.com/getsphericon/sphericon/internal/domain/identity/oauthclients"
+	organizationpeople "github.com/getsphericon/sphericon/internal/domain/identity/organizationpeople"
+	organizations "github.com/getsphericon/sphericon/internal/domain/identity/organizations"
+	organizationtokens "github.com/getsphericon/sphericon/internal/domain/identity/organizationtokens"
 	secondfactors "github.com/getsphericon/sphericon/internal/domain/identity/secondfactors"
 	signinprovider "github.com/getsphericon/sphericon/internal/domain/identity/signinprovider"
+	signup "github.com/getsphericon/sphericon/internal/domain/identity/signup"
 	consentanswers "github.com/getsphericon/sphericon/internal/domain/identity/stateless/consentanswers"
 	optionalconsents "github.com/getsphericon/sphericon/internal/domain/identity/stateless/optionalconsents"
 	workspaces "github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
@@ -3642,6 +3646,19 @@ func (c *ConverterImpl) DateTriggerToResource(source datetrigger.Date) site.Date
 	siteapiDateTrigger.LocalTime = site.LocalTime(source.LocalTime)
 	return siteapiDateTrigger
 }
+func (c *ConverterImpl) DeactivationPreviewToResource(source teammembers.Everywhere) site.SiteOrganizationDeactivationPreview {
+	var siteapiSiteOrganizationDeactivationPreview site.SiteOrganizationDeactivationPreview
+	siteapiSiteOrganizationDeactivationPreview.Loses = make([]site.SiteOrganizationPersonPlace, len(source.Loses))
+	for i := 0; i < len(source.Loses); i++ {
+		siteapiSiteOrganizationDeactivationPreview.Loses[i] = c.OrganizationPersonPlaceToResource(source.Loses[i])
+	}
+	siteapiSiteOrganizationDeactivationPreview.BecomesOwnerOf = make([]site.SiteOrganizationPersonPlace, len(source.BecomesOwnerOf))
+	for j := 0; j < len(source.BecomesOwnerOf); j++ {
+		siteapiSiteOrganizationDeactivationPreview.BecomesOwnerOf[j] = c.OrganizationPersonPlaceToResource(source.BecomesOwnerOf[j])
+	}
+	siteapiSiteOrganizationDeactivationPreview.EndsBillingRole = source.EndsBillingRole
+	return siteapiSiteOrganizationDeactivationPreview
+}
 func (c *ConverterImpl) DeferralCauseCountToResource(source closedset.Count[deferralcause.Cause]) site.DeferralCauseCount {
 	var siteapiDeferralCauseCount site.DeferralCauseCount
 	siteapiDeferralCauseCount.Cause = c.DeferralCauseToResource(source.Member)
@@ -4560,6 +4577,19 @@ func (c *ConverterImpl) EventsListPage(source pagination.Page[eventlog.Entry]) *
 	siteapiSiteEventsListOK.TotalPages = count(source.TotalPages)
 	return &siteapiSiteEventsListOK
 }
+func (c *ConverterImpl) FirstOrganizationToResource(source signup.NamingOffer) site.SiteFirstOrganizationResource {
+	var siteapiSiteFirstOrganizationResource site.SiteFirstOrganizationResource
+	siteapiSiteFirstOrganizationResource.Due = source.Due
+	siteapiSiteFirstOrganizationResource.Name = source.Name
+	return siteapiSiteFirstOrganizationResource
+}
+func (c *ConverterImpl) FirstWorkspaceToResource(source *ent.Workspace) site.SiteFirstWorkspaceResult {
+	var siteapiSiteFirstWorkspaceResult site.SiteFirstWorkspaceResult
+	if source != nil {
+		siteapiSiteFirstWorkspaceResult.WorkspaceID = EntityID((*source).ID)
+	}
+	return siteapiSiteFirstWorkspaceResult
+}
 func (c *ConverterImpl) FrequencyCapChannelToResource(source channels.Channel) site.FrequencyCapChannel {
 	var siteapiFrequencyCapChannel site.FrequencyCapChannel
 	switch source {
@@ -4979,6 +5009,20 @@ func (c *ConverterImpl) InvitationIssuedToResource(source InvitationIssued) site
 	siteapiSiteIssuedInvitation.Resource = c.InvitationToResource(source.Invitation)
 	return siteapiSiteIssuedInvitation
 }
+func (c *ConverterImpl) InvitationLookupWorkspaceToResource(source *ent.InvitationWorkspace) site.SiteInvitationLookupWorkspace {
+	var siteapiSiteInvitationLookupWorkspace site.SiteInvitationLookupWorkspace
+	if source != nil {
+		var pString *string
+		if (*source).Edges.Workspace != nil {
+			pString = &(*source).Edges.Workspace.Name
+		}
+		if pString != nil {
+			siteapiSiteInvitationLookupWorkspace.Name = *pString
+		}
+		siteapiSiteInvitationLookupWorkspace.Role = c.InvitableRoleToResource((*source).Role)
+	}
+	return siteapiSiteInvitationLookupWorkspace
+}
 func (c *ConverterImpl) InvitationSkipReasonToResource(source invitations.SkipReason) site.SiteInvitationSkipReason {
 	var siteapiSiteInvitationSkipReason site.SiteInvitationSkipReason
 	switch source {
@@ -5001,28 +5045,43 @@ func (c *ConverterImpl) InvitationToLookupResult(source *ent.Invitation) *site.S
 	var pSiteapiSiteInvitationLookupResult *site.SiteInvitationLookupResult
 	if source != nil {
 		var siteapiSiteInvitationLookupResult site.SiteInvitationLookupResult
-		var pString *string
-		if (*source).Edges.Workspace != nil {
-			pString = &(*source).Edges.Workspace.Name
+		siteapiSiteInvitationLookupResult.Workspaces = make([]site.SiteInvitationLookupWorkspace, len((*source).Edges.Places))
+		for i := 0; i < len((*source).Edges.Places); i++ {
+			siteapiSiteInvitationLookupResult.Workspaces[i] = c.InvitationLookupWorkspaceToResource((*source).Edges.Places[i])
 		}
-		if pString != nil {
-			siteapiSiteInvitationLookupResult.WorkspaceName = *pString
-		}
+		siteapiSiteInvitationLookupResult.BillingOrganizationName = billingOrganizationName((*source).Edges.Organization)
 		siteapiSiteInvitationLookupResult.Email = pendingEmail((*source).Email)
 		pSiteapiSiteInvitationLookupResult = &siteapiSiteInvitationLookupResult
 	}
 	return pSiteapiSiteInvitationLookupResult
 }
-func (c *ConverterImpl) InvitationToResource(source *ent.Invitation) site.SiteInvitationResource {
+func (c *ConverterImpl) InvitationToResource(source invitations.WorkspaceInvitation) site.SiteInvitationResource {
 	var siteapiSiteInvitationResource site.SiteInvitationResource
-	if source != nil {
-		siteapiSiteInvitationResource.ID = EntityID((*source).ID)
-		siteapiSiteInvitationResource.Email = pendingEmail((*source).Email)
-		siteapiSiteInvitationResource.Role = c.InvitableRoleToResource((*source).Role)
-		siteapiSiteInvitationResource.ExpiresAt = timestamp((*source).ExpiresAt)
-		siteapiSiteInvitationResource.InvitedByEmail = inviterEmail((*source))
-		siteapiSiteInvitationResource.CreatedAt = timestamp((*source).CreatedAt)
+	var pInt64 *int64
+	if source.Invitation != nil {
+		pInt64 = &source.Invitation.ID
 	}
+	if pInt64 != nil {
+		siteapiSiteInvitationResource.ID = EntityID(*pInt64)
+	}
+	var pEmailaddressAddress *emailaddress.Address
+	if source.Invitation != nil {
+		pEmailaddressAddress = source.Invitation.Email
+	}
+	siteapiSiteInvitationResource.Email = pendingEmail(pEmailaddressAddress)
+	siteapiSiteInvitationResource.Role = c.InvitableRoleToResource(source.Role)
+	var pTimeTime *time.Time
+	if source.Invitation != nil {
+		pTimeTime = &source.Invitation.ExpiresAt
+	}
+	siteapiSiteInvitationResource.ExpiresAt = timestampOf(pTimeTime)
+	siteapiSiteInvitationResource.InvitedByEmail = inviterEmail(source.Invitation)
+	siteapiSiteInvitationResource.ByOrganization = sentByOrganization(source.Invitation)
+	var pTimeTime2 *time.Time
+	if source.Invitation != nil {
+		pTimeTime2 = &source.Invitation.CreatedAt
+	}
+	siteapiSiteInvitationResource.CreatedAt = timestampOf(pTimeTime2)
 	return siteapiSiteInvitationResource
 }
 func (c *ConverterImpl) InvitationsIssuedToResponse(source InvitationsIssued) site.SiteCreateInvitationsResponse {
@@ -5037,7 +5096,7 @@ func (c *ConverterImpl) InvitationsIssuedToResponse(source InvitationsIssued) si
 	}
 	return siteapiSiteCreateInvitationsResponse
 }
-func (c *ConverterImpl) InvitationsToResources(source []*ent.Invitation) []site.SiteInvitationResource {
+func (c *ConverterImpl) InvitationsToResources(source []invitations.WorkspaceInvitation) []site.SiteInvitationResource {
 	var siteapiSiteInvitationResourceList []site.SiteInvitationResource
 	siteapiSiteInvitationResourceList = make([]site.SiteInvitationResource, len(source))
 	for i := 0; i < len(source); i++ {
@@ -5365,6 +5424,8 @@ func (c *ConverterImpl) MembershipSourceToResource(source membershipsource.Sourc
 		siteapiSiteMembershipSource = site.SiteMembershipSourceInvitation
 	case membershipsource.Link:
 		siteapiSiteMembershipSource = site.SiteMembershipSourceLink
+	case membershipsource.Organization:
+		siteapiSiteMembershipSource = site.SiteMembershipSourceOrganization
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -5473,6 +5534,16 @@ func (c *ConverterImpl) MxFailureBehaviorToResource(source providers.MXFailureBe
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return siteapiMxFailureBehavior
+}
+func (c *ConverterImpl) NewWorkspaceToResource(source organizations.CreationOffer) site.SiteNewWorkspaceResource {
+	var siteapiSiteNewWorkspaceResource site.SiteNewWorkspaceResource
+	siteapiSiteNewWorkspaceResource.Organizations = make([]site.SiteNewWorkspaceOrganization, len(source.Organizations))
+	for i := 0; i < len(source.Organizations); i++ {
+		siteapiSiteNewWorkspaceResource.Organizations[i] = c.pEntOrganizationToSiteapiSiteNewWorkspaceOrganization(source.Organizations[i])
+	}
+	siteapiSiteNewWorkspaceResource.OrganizationNameRequired = source.NameRequired
+	siteapiSiteNewWorkspaceResource.OrganizationName = source.Name
+	return siteapiSiteNewWorkspaceResource
 }
 func (c *ConverterImpl) NumberOperatorToResource(source conditiontree.NumberOperator) site.NumberOperator {
 	var siteapiNumberOperator site.NumberOperator
@@ -5815,6 +5886,239 @@ func (c *ConverterImpl) OrderFeedToResource(source orderorigin.Feed) site.OrderF
 	}
 	return siteapiOrderFeed
 }
+func (c *ConverterImpl) OrganizationBillingMemberInvitedToResponse(source OrganizationBillingMemberInvited) site.SiteCreateOrganizationBillingMemberResponse {
+	var siteapiSiteCreateOrganizationBillingMemberResponse site.SiteCreateOrganizationBillingMemberResponse
+	siteapiSiteCreateOrganizationBillingMemberResponse.Invitation = nilOrganizationInvitationIssued(source.Invitation)
+	return siteapiSiteCreateOrganizationBillingMemberResponse
+}
+func (c *ConverterImpl) OrganizationHoldToResource(source *ent.OrganizationHold) site.SiteOrganizationHold {
+	var siteapiSiteOrganizationHold site.SiteOrganizationHold
+	if source != nil {
+		siteapiSiteOrganizationHold.ID = EntityID((*source).ID)
+		siteapiSiteOrganizationHold.Key = (*source).Key
+		siteapiSiteOrganizationHold.ReasonCode = (*source).ReasonCode
+		siteapiSiteOrganizationHold.Message = (*source).Message
+		siteapiSiteOrganizationHold.Since = timestamp((*source).CreatedAt)
+		siteapiSiteOrganizationHold.ActionURL = nilHoldActionURL((*source).ActionURL)
+	}
+	return siteapiSiteOrganizationHold
+}
+func (c *ConverterImpl) OrganizationHoldsToResources(source []*ent.OrganizationHold) []site.SiteOrganizationHold {
+	var siteapiSiteOrganizationHoldList []site.SiteOrganizationHold
+	siteapiSiteOrganizationHoldList = make([]site.SiteOrganizationHold, len(source))
+	for i := 0; i < len(source); i++ {
+		siteapiSiteOrganizationHoldList[i] = c.OrganizationHoldToResource(source[i])
+	}
+	return siteapiSiteOrganizationHoldList
+}
+func (c *ConverterImpl) OrganizationInvitationIssuedToResource(source OrganizationInvitationIssued) site.SiteIssuedOrganizationInvitation {
+	var siteapiSiteIssuedOrganizationInvitation site.SiteIssuedOrganizationInvitation
+	var pInt64 *int64
+	if source.Invitation != nil {
+		pInt64 = &source.Invitation.ID
+	}
+	if pInt64 != nil {
+		siteapiSiteIssuedOrganizationInvitation.ID = EntityID(*pInt64)
+	}
+	var pEmailaddressAddress *emailaddress.Address
+	if source.Invitation != nil {
+		pEmailaddressAddress = source.Invitation.Email
+	}
+	siteapiSiteIssuedOrganizationInvitation.Email = pendingEmail(pEmailaddressAddress)
+	siteapiSiteIssuedOrganizationInvitation.InviteURL = source.URL
+	return siteapiSiteIssuedOrganizationInvitation
+}
+func (c *ConverterImpl) OrganizationInvitationSkippedToResource(source invitations.OrganizationSkipped) site.SiteSkippedOrganizationInvitation {
+	var siteapiSiteSkippedOrganizationInvitation site.SiteSkippedOrganizationInvitation
+	siteapiSiteSkippedOrganizationInvitation.Email = site.EmailAddress(source.Email)
+	siteapiSiteSkippedOrganizationInvitation.WorkspaceID = EntityID(source.WorkspaceID)
+	siteapiSiteSkippedOrganizationInvitation.WorkspaceName = source.WorkspaceName
+	siteapiSiteSkippedOrganizationInvitation.Reason = c.InvitationSkipReasonToResource(source.Reason)
+	return siteapiSiteSkippedOrganizationInvitation
+}
+func (c *ConverterImpl) OrganizationInvitationsIssuedToResponse(source OrganizationInvitationsIssued) site.SiteCreateOrganizationInvitationsResponse {
+	var siteapiSiteCreateOrganizationInvitationsResponse site.SiteCreateOrganizationInvitationsResponse
+	siteapiSiteCreateOrganizationInvitationsResponse.Invitations = make([]site.SiteIssuedOrganizationInvitation, len(source.Issued))
+	for i := 0; i < len(source.Issued); i++ {
+		siteapiSiteCreateOrganizationInvitationsResponse.Invitations[i] = c.OrganizationInvitationIssuedToResource(source.Issued[i])
+	}
+	siteapiSiteCreateOrganizationInvitationsResponse.Skipped = make([]site.SiteSkippedOrganizationInvitation, len(source.Skipped))
+	for j := 0; j < len(source.Skipped); j++ {
+		siteapiSiteCreateOrganizationInvitationsResponse.Skipped[j] = c.OrganizationInvitationSkippedToResource(source.Skipped[j])
+	}
+	return siteapiSiteCreateOrganizationInvitationsResponse
+}
+func (c *ConverterImpl) OrganizationPeopleListPage(source pagination.Page[organizationpeople.Person]) *site.SiteOrganizationPeopleListOK {
+	var siteapiSiteOrganizationPeopleListOK site.SiteOrganizationPeopleListOK
+	siteapiSiteOrganizationPeopleListOK.Items = make([]site.SiteOrganizationPerson, len(source.Items))
+	for i := 0; i < len(source.Items); i++ {
+		siteapiSiteOrganizationPeopleListOK.Items[i] = c.OrganizationPersonToResource(source.Items[i])
+	}
+	siteapiSiteOrganizationPeopleListOK.Page = count(source.Page)
+	siteapiSiteOrganizationPeopleListOK.PageSize = count(source.PageSize)
+	siteapiSiteOrganizationPeopleListOK.TotalItems = count(source.TotalItems)
+	siteapiSiteOrganizationPeopleListOK.TotalPages = count(source.TotalPages)
+	return &siteapiSiteOrganizationPeopleListOK
+}
+func (c *ConverterImpl) OrganizationPersonInvitationToResource(source *ent.InvitationWorkspace) site.SiteOrganizationPersonInvitation {
+	var siteapiSiteOrganizationPersonInvitation site.SiteOrganizationPersonInvitation
+	if source != nil {
+		siteapiSiteOrganizationPersonInvitation.ID = EntityID((*source).InvitationID)
+		siteapiSiteOrganizationPersonInvitation.Workspace = c.OrganizationPersonPlaceToResource((*source).Edges.Workspace)
+		siteapiSiteOrganizationPersonInvitation.Role = c.InvitableRoleToResource((*source).Role)
+	}
+	return siteapiSiteOrganizationPersonInvitation
+}
+func (c *ConverterImpl) OrganizationPersonMembershipToResource(source *ent.Membership) site.SiteOrganizationPersonMembership {
+	var siteapiSiteOrganizationPersonMembership site.SiteOrganizationPersonMembership
+	if source != nil {
+		siteapiSiteOrganizationPersonMembership.ID = EntityID((*source).ID)
+		siteapiSiteOrganizationPersonMembership.Workspace = c.OrganizationPersonPlaceToResource((*source).Edges.Workspace)
+		siteapiSiteOrganizationPersonMembership.Role = c.MembershipRoleToResource((*source).Role)
+		siteapiSiteOrganizationPersonMembership.DeactivatedAt = nilTimestamp((*source).DeactivatedAt)
+	}
+	return siteapiSiteOrganizationPersonMembership
+}
+func (c *ConverterImpl) OrganizationPersonPlaceToResource(source *ent.Workspace) site.SiteOrganizationPersonPlace {
+	var siteapiSiteOrganizationPersonPlace site.SiteOrganizationPersonPlace
+	if source != nil {
+		siteapiSiteOrganizationPersonPlace.ID = EntityID((*source).ID)
+		siteapiSiteOrganizationPersonPlace.Name = (*source).Name
+		siteapiSiteOrganizationPersonPlace.DeletedAt = nilTimestamp((*source).DiscardedAt)
+	}
+	return siteapiSiteOrganizationPersonPlace
+}
+func (c *ConverterImpl) OrganizationPersonToResource(source organizationpeople.Person) site.SiteOrganizationPerson {
+	var siteapiSiteOrganizationPerson site.SiteOrganizationPerson
+	siteapiSiteOrganizationPerson.Email = site.EmailAddress(source.Email)
+	siteapiSiteOrganizationPerson.Name = site.NewNilStringFromPtr(source.Name)
+	siteapiSiteOrganizationPerson.UserID = nilEntityID(source.UserID)
+	siteapiSiteOrganizationPerson.OrganizationRole = nilOrganizationRole(source.OrganizationRole)
+	siteapiSiteOrganizationPerson.Memberships = make([]site.SiteOrganizationPersonMembership, len(source.Memberships))
+	for i := 0; i < len(source.Memberships); i++ {
+		siteapiSiteOrganizationPerson.Memberships[i] = c.OrganizationPersonMembershipToResource(source.Memberships[i])
+	}
+	siteapiSiteOrganizationPerson.Invitations = make([]site.SiteOrganizationPersonInvitation, len(source.Invitations))
+	for j := 0; j < len(source.Invitations); j++ {
+		siteapiSiteOrganizationPerson.Invitations[j] = c.OrganizationPersonInvitationToResource(source.Invitations[j])
+	}
+	siteapiSiteOrganizationPerson.BillingInvitationID = nilEntityID(source.BillingInvitationID)
+	return siteapiSiteOrganizationPerson
+}
+func (c *ConverterImpl) OrganizationToResource(source *ent.Organization) *site.SiteOrganizationResource {
+	var pSiteapiSiteOrganizationResource *site.SiteOrganizationResource
+	if source != nil {
+		var siteapiSiteOrganizationResource site.SiteOrganizationResource
+		siteapiSiteOrganizationResource.ID = EntityID((*source).ID)
+		siteapiSiteOrganizationResource.Name = (*source).Name
+		siteapiSiteOrganizationResource.Revision = revision((*source).Revision)
+		pSiteapiSiteOrganizationResource = &siteapiSiteOrganizationResource
+	}
+	return pSiteapiSiteOrganizationResource
+}
+func (c *ConverterImpl) OrganizationTokenMintedToResource(source organizationtokens.Minted) site.SiteCreateOrganizationTokenResponse {
+	var siteapiSiteCreateOrganizationTokenResponse site.SiteCreateOrganizationTokenResponse
+	siteapiSiteCreateOrganizationTokenResponse.Token = source.Value
+	siteapiSiteCreateOrganizationTokenResponse.Resource = c.OrganizationTokenToResource(source.Token)
+	return siteapiSiteCreateOrganizationTokenResponse
+}
+func (c *ConverterImpl) OrganizationTokenToResource(source *ent.OrganizationToken) site.SiteOrganizationTokenResource {
+	var siteapiSiteOrganizationTokenResource site.SiteOrganizationTokenResource
+	if source != nil {
+		siteapiSiteOrganizationTokenResource.ID = EntityID((*source).ID)
+		siteapiSiteOrganizationTokenResource.Name = (*source).Name
+		siteapiSiteOrganizationTokenResource.Prefix = (*source).Prefix
+		siteapiSiteOrganizationTokenResource.Scopes = make([]site.OrganizationTokenScope, len((*source).Scopes))
+		for i := 0; i < len((*source).Scopes); i++ {
+			siteapiSiteOrganizationTokenResource.Scopes[i] = site.OrganizationTokenScope((*source).Scopes[i])
+		}
+		siteapiSiteOrganizationTokenResource.LastUsedAt = nilTimestamp((*source).LastUsedAt)
+		siteapiSiteOrganizationTokenResource.ExpiresAt = nilTimestamp((*source).ExpiresAt)
+		siteapiSiteOrganizationTokenResource.RevokedAt = nilTimestamp((*source).RevokedAt)
+		siteapiSiteOrganizationTokenResource.CreatedAt = timestamp((*source).CreatedAt)
+	}
+	return siteapiSiteOrganizationTokenResource
+}
+func (c *ConverterImpl) OrganizationTokensToResources(source []*ent.OrganizationToken) []site.SiteOrganizationTokenResource {
+	var siteapiSiteOrganizationTokenResourceList []site.SiteOrganizationTokenResource
+	siteapiSiteOrganizationTokenResourceList = make([]site.SiteOrganizationTokenResource, len(source))
+	for i := 0; i < len(source); i++ {
+		siteapiSiteOrganizationTokenResourceList[i] = c.OrganizationTokenToResource(source[i])
+	}
+	return siteapiSiteOrganizationTokenResourceList
+}
+func (c *ConverterImpl) OrganizationWorkspaceOwnerToResource(source *ent.Membership) site.SiteOrganizationWorkspaceOwner {
+	var siteapiSiteOrganizationWorkspaceOwner site.SiteOrganizationWorkspaceOwner
+	if source != nil {
+		var pInt64 *int64
+		if (*source).Edges.User != nil {
+			pInt64 = &(*source).Edges.User.ID
+		}
+		if pInt64 != nil {
+			siteapiSiteOrganizationWorkspaceOwner.UserID = EntityID(*pInt64)
+		}
+		var pString *string
+		if (*source).Edges.User != nil {
+			pString = &(*source).Edges.User.Name
+		}
+		if pString != nil {
+			siteapiSiteOrganizationWorkspaceOwner.Name = *pString
+		}
+		var pEmailaddressAddress *emailaddress.Address
+		if (*source).Edges.User != nil {
+			pEmailaddressAddress = &(*source).Edges.User.Email
+		}
+		if pEmailaddressAddress != nil {
+			siteapiSiteOrganizationWorkspaceOwner.Email = site.EmailAddress(*pEmailaddressAddress)
+		}
+	}
+	return siteapiSiteOrganizationWorkspaceOwner
+}
+func (c *ConverterImpl) OrganizationWorkspaceToResource(source organizations.Workspace) site.SiteOrganizationWorkspaceResource {
+	var siteapiSiteOrganizationWorkspaceResource site.SiteOrganizationWorkspaceResource
+	var pInt64 *int64
+	if source.Workspace != nil {
+		pInt64 = &source.Workspace.ID
+	}
+	if pInt64 != nil {
+		siteapiSiteOrganizationWorkspaceResource.ID = EntityID(*pInt64)
+	}
+	var pString *string
+	if source.Workspace != nil {
+		pString = &source.Workspace.Name
+	}
+	if pString != nil {
+		siteapiSiteOrganizationWorkspaceResource.Name = *pString
+	}
+	siteapiSiteOrganizationWorkspaceResource.Owners = make([]site.SiteOrganizationWorkspaceOwner, len(source.Owners))
+	for i := 0; i < len(source.Owners); i++ {
+		siteapiSiteOrganizationWorkspaceResource.Owners[i] = c.OrganizationWorkspaceOwnerToResource(source.Owners[i])
+	}
+	var pTimeTime *time.Time
+	if source.Workspace != nil {
+		pTimeTime = source.Workspace.SuspendedAt
+	}
+	siteapiSiteOrganizationWorkspaceResource.SuspendedAt = nilTimestamp(pTimeTime)
+	var pTimeTime2 *time.Time
+	if source.Workspace != nil {
+		pTimeTime2 = source.Workspace.DiscardedAt
+	}
+	siteapiSiteOrganizationWorkspaceResource.DiscardedAt = nilTimestamp(pTimeTime2)
+	var pTimeTime3 *time.Time
+	if source.Workspace != nil {
+		pTimeTime3 = source.Workspace.DiscardedAt
+	}
+	siteapiSiteOrganizationWorkspaceResource.EraseAt = nilEraseAt(pTimeTime3)
+	return siteapiSiteOrganizationWorkspaceResource
+}
+func (c *ConverterImpl) OrganizationWorkspacesToResources(source []organizations.Workspace) []site.SiteOrganizationWorkspaceResource {
+	var siteapiSiteOrganizationWorkspaceResourceList []site.SiteOrganizationWorkspaceResource
+	siteapiSiteOrganizationWorkspaceResourceList = make([]site.SiteOrganizationWorkspaceResource, len(source))
+	for i := 0; i < len(source); i++ {
+		siteapiSiteOrganizationWorkspaceResourceList[i] = c.OrganizationWorkspaceToResource(source[i])
+	}
+	return siteapiSiteOrganizationWorkspaceResourceList
+}
 func (c *ConverterImpl) OutboundMessageToExport(source *ent.OutboundMessage) site.ContactExportOutboundMessage {
 	var siteapiContactExportOutboundMessage site.ContactExportOutboundMessage
 	if source != nil {
@@ -5993,8 +6297,6 @@ func (c *ConverterImpl) PendingSignupToResource(source *ent.PendingSignup, conte
 func (c *ConverterImpl) PermissionToResource(source memberships.Permission) site.Permission {
 	var siteapiPermission site.Permission
 	switch source {
-	case memberships.PermAccountLinkOpen:
-		siteapiPermission = site.PermissionAccountLinkOpen
 	case memberships.PermAdAudiencesManage:
 		siteapiPermission = site.PermissionAdAudiencesManage
 	case memberships.PermAuditConfigure:
@@ -9301,7 +9603,7 @@ func (c *ConverterImpl) UsedByKindToResource(source liveuse.Kind) site.UsedByKin
 	}
 	return siteapiUsedByKind
 }
-func (c *ConverterImpl) UserToResource(source *ent.User, context bool) *site.SiteUserResource {
+func (c *ConverterImpl) UserToResource(source *ent.User, context bool, context2 []*ent.OrganizationRole, context3 Billing) *site.SiteUserResource {
 	var pSiteapiSiteUserResource *site.SiteUserResource
 	if source != nil {
 		var siteapiSiteUserResource site.SiteUserResource
@@ -9312,16 +9614,15 @@ func (c *ConverterImpl) UserToResource(source *ent.User, context bool) *site.Sit
 		siteapiSiteUserResource.Timezone = nilTimeZone((*source).Timezone)
 		siteapiSiteUserResource.RegionalFormat = nilRegionalFormat((*source).RegionalFormat)
 		siteapiSiteUserResource.SignupSurveyDue = signupSurveyDue((*source).SignupSurveyDueAt, context)
+		siteapiSiteUserResource.Organizations = userOrganizations(source, context2, context3)
 		siteapiSiteUserResource.CreatedAt = timestamp((*source).CreatedAt)
 		pSiteapiSiteUserResource = &siteapiSiteUserResource
 	}
 	return pSiteapiSiteUserResource
 }
-func (c *ConverterImpl) VerifyEmailResultToResource(source *ent.Workspace) site.SiteVerifyEmailResult {
+func (c *ConverterImpl) VerifyEmailResultToResource(source VerifyEmailLanding) site.SiteVerifyEmailResult {
 	var siteapiSiteVerifyEmailResult site.SiteVerifyEmailResult
-	if source != nil {
-		siteapiSiteVerifyEmailResult.LandingWorkspaceID = EntityID((*source).ID)
-	}
+	siteapiSiteVerifyEmailResult.LandingWorkspaceID = nilEntityID(source.WorkspaceID)
 	return siteapiSiteVerifyEmailResult
 }
 func (c *ConverterImpl) VisitorToExport(source *ent.Visitor) site.ContactExportVisitor {
@@ -9925,6 +10226,7 @@ func (c *ConverterImpl) WorkspaceToResource(source workspaceview.View, context I
 	if pString != nil {
 		siteapiSiteWorkspaceResource.Name = *pString
 	}
+	siteapiSiteWorkspaceResource.Organization = workspaceOrganization(c, source.Summary)
 	var pString2 *string
 	if source.Summary.Workspace != nil {
 		pString2 = &source.Summary.Workspace.CollectKey
@@ -10000,6 +10302,11 @@ func (c *ConverterImpl) WorkspaceToResource(source workspaceview.View, context I
 	siteapiSiteWorkspaceResource.ShortLinkLength = narrow.Int32(source.Summary.ShortLinkLength)
 	siteapiSiteWorkspaceResource.SMSMaxLength = c.SmsLengthLimitToResource(source.Summary.SMSMaxLength)
 	siteapiSiteWorkspaceResource.Holds = c.HoldsToResources(source.Summary.Holds)
+	siteapiSiteWorkspaceResource.OrganizationHolds = c.OrganizationHoldsToResources(source.Summary.OrganizationHolds)
+	siteapiSiteWorkspaceResource.OrganizationHoldContacts = make([]string, len(source.Summary.OrganizationHoldContacts))
+	for j := 0; j < len(source.Summary.OrganizationHoldContacts); j++ {
+		siteapiSiteWorkspaceResource.OrganizationHoldContacts[j] = source.Summary.OrganizationHoldContacts[j]
+	}
 	var pTimeTime2 *time.Time
 	if source.Summary.Workspace != nil {
 		pTimeTime2 = source.Summary.Workspace.SecondFactorRequiredAt
@@ -10014,7 +10321,6 @@ func (c *ConverterImpl) WorkspaceToResource(source workspaceview.View, context I
 	siteapiSiteWorkspaceResource.SecondFactorWithheld = source.SecondFactorWithheld
 	siteapiSiteWorkspaceResource.SecondFactorRequirementGraceEndsAt = nilTimestamp(source.Summary.SecondFactorRequirementGraceEndsAt)
 	siteapiSiteWorkspaceResource.SendCap = nilSendCap(c, source.Summary.SendCap)
-	siteapiSiteWorkspaceResource.AccountLinkAvailable = accountLinkAvailable(source.Membership, context)
 	siteapiSiteWorkspaceResource.ImageUploadAvailable = imageUploadAvailable(context)
 	var pTimeTime4 *time.Time
 	if source.Summary.Workspace != nil {
@@ -10579,6 +10885,14 @@ func (c *ConverterImpl) pEntBroadcastToSiteapiSiteTopicBroadcast(source *ent.Bro
 		siteapiSiteTopicBroadcast.SendState = c.BroadcastSendStateToResource((*source).SendState)
 	}
 	return siteapiSiteTopicBroadcast
+}
+func (c *ConverterImpl) pEntOrganizationToSiteapiSiteNewWorkspaceOrganization(source *ent.Organization) site.SiteNewWorkspaceOrganization {
+	var siteapiSiteNewWorkspaceOrganization site.SiteNewWorkspaceOrganization
+	if source != nil {
+		siteapiSiteNewWorkspaceOrganization.ID = EntityID((*source).ID)
+		siteapiSiteNewWorkspaceOrganization.Name = (*source).Name
+	}
+	return siteapiSiteNewWorkspaceOrganization
 }
 func (c *ConverterImpl) pFloat32ToSiteapiOpenRate(source *float32) site.OpenRate {
 	var siteapiOpenRate site.OpenRate

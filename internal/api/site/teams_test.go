@@ -55,7 +55,7 @@ func TestSiteInvitationAcceptNewUser(t *testing.T) {
 	// The fixture invite (raw token below) targets an email with no account yet.
 	found, err := c.SitePublicInvitationsLookup(ctx, siteapi.SitePublicInvitationsLookupParams{Token: "inv_fixture_token_acme"})
 	require.NoError(t, err)
-	assert.Equal(t, "Acme", found.WorkspaceName)
+	assert.Equal(t, []siteapi.SiteInvitationLookupWorkspace{{Name: "Acme", Role: siteapi.SiteInvitableRoleMember}}, found.Workspaces)
 
 	err = c.SitePublicInvitationsAccept(ctx,
 		&siteapi.SiteAcceptInvitationInput{Name: siteapi.NewOptUserName("New Bie"), Password: siteapi.NewOptString("s3cret-pass"), SignupItems: testhelper.RequiredSignupAnswers()},

@@ -301,6 +301,12 @@ func (e *Exchange) ChargeWorkspace(workspaceID int64) error {
 	return e.charge(workspaceID, func(l *Limiter) []*Policy { return []*Policy{l.apiBurst, l.api} })
 }
 
+// ChargeOrganization counts a request of an Organization token against the Organization's budget:
+// the limits of a Workspace's, counted apart from every Workspace's (ADR 0412).
+func (e *Exchange) ChargeOrganization(organizationID int64) error {
+	return e.chargeKey("organization:"+strconv.FormatInt(organizationID, 10), func(l *Limiter) []*Policy { return []*Policy{l.apiBurst, l.api} })
+}
+
 // ChargeCollect counts the request against the Workspace's /collect budget, a
 // budget of its own apart from /api and /mcp. Like ChargeWorkspace it charges at
 // most once per HTTP request.
@@ -325,10 +331,14 @@ func (e *Exchange) ChargeService(credentialID int64) error {
 // Only the request's first charge counts: an Exchange charges at most once per HTTP request,
 // and a nil one never.
 func (e *Exchange) charge(id int64, budgets func(*Limiter) []*Policy) error {
+	return e.chargeKey(strconv.FormatInt(id, 10), budgets)
+}
+
+// chargeKey is charge of the budgets counted under key.
+func (e *Exchange) chargeKey(key string, budgets func(*Limiter) []*Policy) error {
 	if e == nil || !e.charged.CompareAndSwap(false, true) {
 		return nil
 	}
-	key := strconv.FormatInt(id, 10)
 	for _, p := range budgets(e.limiter) {
 		if err := p.Reject(e.w, e.r, key); err != nil {
 			return err

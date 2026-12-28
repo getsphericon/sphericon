@@ -22,6 +22,9 @@ import (
 	"unicode"
 )
 
+// externalImport is how a table of the external API imports its generated package.
+const externalImport = `externalapi "github.com/getsphericon/sphericon/gen/external"`
+
 // Document is an OpenAPI document as the tables read it: its operations, sorted by id, and the
 // raw document for a table that reads more than the operations.
 type Document struct {
@@ -207,8 +210,8 @@ const (
 // Tables are the files `tools/scopegen` writes: the core's. An Edition writes those of its own
 // contracts with Write.
 var Tables = []Table{
-	ExternalScopes, ExternalPermissions, SitePermissions, GrantPermissions,
-	Permissions, StaffPermissions, TokenScopes, UserScopes, SystemEventActions, SystemEventCatalogue, ReservedActionPrefixes, InstanceActivityActions, WebhookOperationalActions, ProblemCodes, ProblemStatuses, CollectStatuses, APIVersions, ConditionCombinators, ConditionAttributes, ConditionLineKeys, ConditionOperators,
+	ExternalScopes, ExternalOrganizationScopes, ExternalPermissions, SitePermissions, GrantPermissions,
+	Permissions, StaffPermissions, TokenScopes, OrganizationTokenScopes, UserScopes, SystemEventActions, SystemEventCatalogue, ReservedActionPrefixes, InstanceActivityActions, WebhookOperationalActions, ProblemCodes, ProblemStatuses, CollectStatuses, APIVersions, ConditionCombinators, ConditionAttributes, ConditionLineKeys, ConditionOperators,
 	AutomationWarnings, FormObservations, OnsiteFormRules, TrackingOutcomes, AttentionReportKinds, AttentionWebhookKinds, ErasureKinds, OperationEffects, Weekdays, DateRecurrences, DateFieldKinds, WaitUntilForms, AwaitsKinds,
 	ConditionKinds, SiteRateLimits, ExternalDeprecations, ExternalIdempotent,
 	StaffRateLimits, StaffPermissionsMap, SiteLinks, APILinks,

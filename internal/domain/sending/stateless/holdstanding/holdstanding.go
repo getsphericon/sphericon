@@ -1,5 +1,5 @@
-// Package holdstanding decides a Workspace's freeze sources from facts of the Workspace and its
-// active Staff holds (ADR 0009, ADR 0312).
+// Package holdstanding decides a Workspace's freeze sources from facts of the Workspace and the
+// active Staff holds on it and on its Organization (ADR 0009, ADR 0312, ADR 0411).
 package holdstanding
 
 import "time"
@@ -21,23 +21,25 @@ type Deletion struct {
 	DiscardedAt, EraseAt time.Time
 }
 
-// Standing is a Workspace's independent freeze sources. Staff holds pass through as a
-// group, preserving each setter's row even when several setters use the same key.
-type Standing[H any] struct {
-	Deletion    *Deletion
-	SuspendedAt *time.Time
-	Staff       []H
+// Standing is a Workspace's independent freeze sources. Staff holds pass through as two groups,
+// the Workspace's and its Organization's, preserving each setter's row even when several setters,
+// or both groups, use the same key.
+type Standing[H, O any] struct {
+	Deletion     *Deletion
+	SuspendedAt  *time.Time
+	Staff        []H
+	Organization []O
 }
 
-// Of is the standing of ws and its active Staff holds, which are ignored when staffHonoured is false
+// Of is the standing of ws and the active Staff holds on it and on its Organization, which are ignored when staffHonoured is false
 // (the `staff` license): deletion and suspension still count.
-func Of[H any](ws Workspace, staff []H, staffHonoured bool) Standing[H] {
-	st := Standing[H]{SuspendedAt: ws.SuspendedAt}
+func Of[H, O any](ws Workspace, staff []H, organization []O, staffHonoured bool) Standing[H, O] {
+	st := Standing[H, O]{SuspendedAt: ws.SuspendedAt}
 	if ws.DiscardedAt != nil {
 		st.Deletion = &Deletion{DiscardedAt: *ws.DiscardedAt, EraseAt: ws.EraseAt}
 	}
 	if staffHonoured {
-		st.Staff = staff
+		st.Staff, st.Organization = staff, organization
 	}
 	return st
 }

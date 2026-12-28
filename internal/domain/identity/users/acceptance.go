@@ -10,6 +10,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/invitation"
+	"github.com/getsphericon/sphericon/ent/invitationworkspace"
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/user"
 	"github.com/getsphericon/sphericon/internal/domain/identity/consentrecords"
@@ -94,7 +95,9 @@ func (a *InvitedAccounts) AcceptInvitationLink(ctx context.Context, token string
 	return a.AcceptInvitation(ctx, inv, in)
 }
 
-// AcceptInvitation turns a pending Invitation into a Membership. A Verified User is
+// AcceptInvitation turns a pending Invitation into a Membership of each Workspace it admits to
+// (ADR 0411), leaving out one suspended or deleted since, or one to be a Billing member into that
+// role. A Verified User is
 // attached only with their own session (ErrSignInRequired without one, ErrWrongAccount
 // for another User's), decided on the row read inside the transaction, and is asked nothing
 // more: consent follows the User, not the Workspace (ADR 0062). For an address with no User
@@ -109,8 +112,8 @@ func (a *InvitedAccounts) AcceptInvitationLink(ctx context.Context, token string
 // the answers are recorded after them with the source Invitation, and the latest per item is
 // the current one. If the address was verified meanwhile that is ErrSignInRequired too
 // (wrapping ErrAlreadyVerified): the address now has a Verified User, who signs in to accept. The
-// Membership is created (a duplicate is not an error), the Invitation marked accepted and
-// the acceptance audited, all in one transaction. A password sent is checked against the password
+// Memberships are created (a duplicate is not an error), the Invitation marked accepted and
+// each Workspace's part of the acceptance audited, all in one transaction. A password sent is checked against the password
 // rule first, whether or not it is asked.
 func (a *InvitedAccounts) AcceptInvitation(ctx context.Context, inv *ent.Invitation, in InvitationAcceptance) error {
 	// A password that is sent must pass its rule, whether or not the transaction asks for one.
@@ -140,21 +143,70 @@ func (a *InvitedAccounts) AcceptInvitation(ctx context.Context, inv *ent.Invitat
 // sets up the account of an address no Verified User holds; a caller that accepts for a Verified
 // User by its proof of the address (sessionEmail) passes none. The Invitation is read again in tx
 // and locked: one revoked, expired or reissued since inv was read, which ends its link and may
-// change its Role, is invitations.ErrInvitationLinkNotFound.
+// change its Roles, is invitations.ErrInvitationLinkNotFound. So is one none of whose Workspaces
+// takes a member now.
 func (a *InvitedAccounts) acceptInvitationIn(ctx context.Context, tx *ent.Client, inv *ent.Invitation, account newAccount, sessionEmail emailaddress.Address) error {
 	at := a.users.now()
-	inv, err := a.invitations.LockPendingIn(ctx, tx.Scoped(inv.WorkspaceID), inv)
+	if inv.OrganizationRole != nil {
+		if err := a.invitations.LockBillingIn(ctx, tx, inv); err != nil {
+			return err
+		}
+	}
+	inv, err := a.invitations.LockPendingIn(ctx, tx, inv)
 	if err != nil {
 		return err
 	}
-	role := memberships.InvitedRole(inv.Role)
 	u, byInvitation, err := a.invitee(ctx, tx, inv, account, sessionEmail, at)
 	if err != nil {
 		return err
 	}
 
-	ts := tx.Scoped(inv.WorkspaceID)
 	actor := events.SessionActor(u.ID, u.Name)
+	var joined []int64
+	if inv.OrganizationRole != nil {
+		if err := a.invitations.AcceptBillingIn(ctx, tx, invitations.AcceptBillingInput{Invitation: inv, User: u}); err != nil {
+			return err
+		}
+	} else if joined, err = a.joinPlaces(ctx, tx, actor, u, inv); err != nil {
+		return err
+	}
+
+	if err := a.invitations.MarkAcceptedIn(ctx, tx, inv.ID); err != nil {
+		return err
+	}
+	if byInvitation {
+		return recordActionOnUserIn(ctx, a.users.bus, tx, ActionOnUser{Actor: actor, User: u, Action: events.ActionUserEmailVerify}, joined...)
+	}
+	return nil
+}
+
+// joinPlaces gives u the Role in each Workspace inv admits to, passing over one where they are
+// Deactivated, and answers those joined. With all of them passed over the acceptance fails with why.
+func (a *InvitedAccounts) joinPlaces(ctx context.Context, tx *ent.Client, actor events.Actor, u *ent.User, inv *ent.Invitation) ([]int64, error) {
+	var joined []int64
+	var passedOver error
+	for _, place := range inv.Edges.Places {
+		err := a.joinPlace(ctx, tx.Scoped(place.WorkspaceID), actor, u, inv.ID, place.Role)
+		if errors.Is(err, invitations.ErrDeactivatedMember) {
+			passedOver = err
+			continue
+		}
+		if err != nil {
+			return nil, err
+		}
+		joined = append(joined, place.WorkspaceID)
+	}
+	if len(joined) == 0 {
+		return nil, passedOver
+	}
+	return joined, nil
+}
+
+// joinPlace gives u the Role of the Invitation id in the Workspace of ts and records that
+// Workspace's part of the acceptance. invitations.ErrDeactivatedMember, with nothing written, for a
+// Deactivated member: the Invitation does not undo a Deactivation (ADR 0318).
+func (a *InvitedAccounts) joinPlace(ctx context.Context, ts *ent.Scoped, actor events.Actor, u *ent.User, id int64, invited memberrole.Invited) error {
+	role := memberships.InvitedRole(invited)
 	existing, err := a.ensureMembership(ctx, ts, u, role)
 	if err != nil {
 		return err
@@ -169,23 +221,14 @@ func (a *InvitedAccounts) acceptInvitationIn(ctx context.Context, tx *ent.Client
 			return err
 		}
 	}
-
-	if err := a.invitations.MarkAcceptedIn(ctx, ts, inv.ID); err != nil {
-		return err
-	}
-	if byInvitation {
-		if err := recordActionOnUserIn(ctx, a.users.bus, tx, ActionOnUser{Actor: actor, User: u, Action: events.ActionUserEmailVerify}, inv.WorkspaceID); err != nil {
-			return err
-		}
-	}
 	return a.users.bus.RecordAuditIn(ctx, ts, &events.AuditEntry{
-		WorkspaceID: inv.WorkspaceID,
+		WorkspaceID: ts.WorkspaceID(),
 		Actor:       actor,
 		Action:      events.ActionInvitationAccept,
 		TargetType:  invitation.Label,
-		TargetID:    strconv.FormatInt(inv.ID, 10),
+		TargetID:    strconv.FormatInt(id, 10),
 		TargetName:  u.Name,
-		Diff:        map[string]any{invitation.FieldRole: events.Became(string(inv.Role))},
+		Diff:        map[string]any{invitationworkspace.FieldRole: events.Became(string(invited))},
 	})
 }
 

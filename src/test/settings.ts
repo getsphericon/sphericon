@@ -5,7 +5,7 @@ import type { Screen } from './renderWithProviders.tsx'
 
 declare module 'vitest/browser' {
   interface LocatorSelectors {
-    // The value of a setting (src/pages/workspace/settings/Setting.tsx): the DataList definition
+    // The value of a setting (src/components/Setting.tsx): the DataList definition
     // after the term that is its label.
     getBySetting(label: string): Locator
   }
