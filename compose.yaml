@@ -7,8 +7,10 @@
 #   COMPOSE_PROFILES=https
 #
 # Every other setting goes to `.env` too, so this file stays as it was downloaded. Each release has
-# its own, with its version inside. Upgrade: replace this file by the new release's, `docker compose up -d`.
-# `migrate` runs on every `up` and exits 0; the app starts only after it succeeded (ADR 0033).
+# its own, with its version inside. Upgrade: replace this file by the new release's, then
+# `docker compose run --rm migrate && docker compose up -d`. The migration runs beside the running app,
+# and one that fails leaves it serving; `up` alone stops the app before `migrate` starts.
+# `migrate` runs again on every `up` and exits 0; the app starts only after it succeeded (ADR 0033).
 name: sphericon
 
 x-sphericon: &sphericon
