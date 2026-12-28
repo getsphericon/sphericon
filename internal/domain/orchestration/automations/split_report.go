@@ -115,8 +115,9 @@ type ComparedPath struct {
 
 // PathComparison is one path of a Split against the control on one figure, with the verdict.
 type PathComparison struct {
-	Figure Figure
 	ResultComparison
+
+	Figure    Figure
 	Status    statistics.Status
 	Direction statistics.Direction
 }
