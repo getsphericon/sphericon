@@ -37,9 +37,8 @@ component `mcp`, with the surfaces' rules), the job runner (`internal/jobs`, com
 commands in `internal/commandline/commands` and their driver package `internal/commandline`, which holds what they
 print, component `cli`, ADR 0111): each receives input, calls one operation of a domain module or
 a use case and returns or records the result (review rule 5, analyzer `driverops`), and no core
-tier imports one. A driver reads no table either: the one read it keeps is the scope lookup of a job, a
-row's Workspace id by its id (`Query().Where(<entity>.ID(...)).Select(<entity>.FieldWorkspaceID)`), and the
-module it then calls reads the row in that scope (`driverops` fails any other read). A domain module
+tier imports one. A driver reads no table either: a job scopes to the Workspace its args name, and the
+module it then calls reads the row in that scope (`driverops` fails any read). A domain module
 or a use case writes to no `io.Writer` (ADR 0104, ADR 0111, analyzer `nowriter`): it returns a value or an iterator
 (`iter.Seq2`), which a command prints and an HTTP handler streams (`internal/kernel/seqreader`
 turns the chunks of an export into the response's body). A domain operation is called the way a use
