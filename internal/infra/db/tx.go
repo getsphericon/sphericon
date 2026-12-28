@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"maps"
 	"strconv"
 	"sync"
 
@@ -16,8 +17,8 @@ import (
 
 // Driver is the application's ent driver: ent's driver over the pool, whose transactions are the
 // application's (Tx). It is the decoration of dialect.Driver that ent points to for what a
-// transaction carries beyond ent's own (ent/ent#3583); ent's Tx, its savepoints and its commit
-// hooks run on it unchanged.
+// transaction carries beyond ent's own (ent/ent#3583); ent's Tx and its commit hooks run on it
+// unchanged.
 type Driver struct {
 	*entsql.Driver
 }
@@ -300,6 +301,23 @@ func (t *Tx) AfterCommit(f func()) {
 	t.mu.Lock()
 	defer t.mu.Unlock()
 	t.after = append(t.after, f)
+}
+
+// Mark is what ent's Savepoint takes when a savepoint begins: restore puts back the work registered
+// (BeforeCommit, AfterCommit) and the values bound (Bind) as they are now, so that a savepoint rolled
+// back leaves nothing of what its writes registered. A value changed in place is not put back: one that
+// follows the writes is bound anew at each.
+func (t *Tx) Mark() (restore func()) {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	work, after := len(t.work), len(t.after)
+	byKey, bound := maps.Clone(t.byKey), maps.Clone(t.bound)
+	return func() {
+		t.mu.Lock()
+		defer t.mu.Unlock()
+		t.work, t.after = t.work[:work], t.after[:after]
+		t.byKey, t.bound = byKey, bound
+	}
 }
 
 // Commit runs the work registered before the commit, then commits, then runs what was registered

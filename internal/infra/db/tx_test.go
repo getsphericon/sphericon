@@ -173,6 +173,44 @@ func TestWorkAfterTheCommitDoesNotRunForARolledBackTransaction(t *testing.T) {
 	assert.False(t, ran)
 }
 
+// A savepoint that is rolled back takes with it what its writes registered on the transaction and the
+// values they bound; what came before it and after it stays.
+func TestASavepointRolledBackTakesBackWhatTheTransactionCarriedForIt(t *testing.T) {
+	ctx := t.Context()
+	client := appClient(t)
+	tx, err := client.Tx(ctx)
+	require.NoError(t, err)
+	carried := appTx(t, tx)
+	refused := errors.New("refused")
+	type key struct{}
+	var ran []string
+	register := func(name string) {
+		carried.Bind(key{}, name)
+		carried.BeforeCommit(name, func() db.PreCommit { return &work{tx: tx, subject: name + "@example.com"} })
+		db.AfterCommit(tx.Client(), func() { ran = append(ran, name) })
+	}
+	register("kept")
+
+	err = tx.Client().Savepoint(ctx, func() error {
+		register("undone")
+		return refused
+	})
+	bound, _ := carried.Bound(key{})
+	keptErr := tx.Client().Savepoint(ctx, func() error {
+		register("later")
+		return nil
+	})
+	commitErr := tx.Commit()
+
+	require.ErrorIs(t, err, refused)
+	assert.Equal(t, "kept", bound)
+	require.NoError(t, keptErr)
+	require.NoError(t, commitErr)
+	assert.Equal(t, []string{"kept", "later"}, ran)
+	got := written(t, client, "kept@example.com", "undone@example.com", "later@example.com")
+	assert.Equal(t, []string{"kept@example.com", "later@example.com"}, got)
+}
+
 // Outside a transaction a write is committed already, so the work runs at once.
 func TestWorkAfterTheCommitRunsAtOnceOutsideATransaction(t *testing.T) {
 	ran := false
