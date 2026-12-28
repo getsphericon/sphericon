@@ -11,15 +11,24 @@ import (
 
 // ExecutorSMSSender sends app-rendered SMS through the selected provider executor.
 type ExecutorSMSSender struct {
-	Settings          map[string]string
-	Authorization     AccountAuthorization
-	Executor          providerexec.Executor
-	NoDeliveryReports bool
+	Settings      map[string]string
+	Authorization AccountAuthorization
+	Executor      providerexec.SMSExecutor
+	// CallbackSetup says whether the app set the sender's callbacks at the Integration's hook,
+	// so a STOP reply is read.
+	CallbackSetup CallbackSetup
+}
+
+// RequiresUnsubscribeLink says whether a marketing message must carry an opt-out that works when the
+// recipient cannot reply: a sender whose callbacks the app did not register may have no working reply
+// webhook.
+func (s ExecutorSMSSender) RequiresUnsubscribeLink() bool {
+	return s.CallbackSetup != CallbacksRegistered
 }
 
 func (s ExecutorSMSSender) Send(ctx context.Context, msg SMSMessage) (SMSSent, error) {
 	callback := msg.StatusCallback
-	if s.NoDeliveryReports {
+	if !s.Authorization.DeliveryReports {
 		callback = ""
 	}
 	reply, err := s.Executor.SendSMS(ctx, &integrationv1.SendSMSRequest{

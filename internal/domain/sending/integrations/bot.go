@@ -9,8 +9,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 )
 
-// Bot is the bot a sender of the Telegram Channel is, built from the credentials of its account: what
-// the Ingest hook answers a button press through, and what a send goes through.
+// Bot is the bot the Ingest hook answers a button press through. A press is answered on a paused
+// account too, which a send does not go through (messaging.Resolver.TelegramBot).
 func (m *Ingest) Bot(ctx context.Context, s *ent.Scoped, row *ent.Integration) (messaging.TelegramBot, error) {
 	if row.ConnectionID == nil {
 		return nil, fmt.Errorf("%w: integration %d has no account", messaging.ErrUnusableConfig, row.ID)
@@ -19,7 +19,7 @@ func (m *Ingest) Bot(ctx context.Context, s *ent.Scoped, row *ent.Integration) (
 	if err != nil {
 		return nil, err
 	}
-	return m.catalog.BuildTelegram(messaging.Deps{AccountAuthorization: AuthorizationOf(account)})
+	return messaging.ExecutorTelegramBot{Authorization: AuthorizationOf(account), Executor: m.bots}, nil
 }
 
 // AuthorizationOf is what a sender is built with to send through an account of any Provider: its

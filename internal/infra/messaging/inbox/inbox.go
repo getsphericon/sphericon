@@ -1,6 +1,6 @@
 // Package inbox implements the Test inbox provider (ADR 0058): it delivers nothing outside
-// and keeps each message it is sent as a Captured message through the Capturer the catalog
-// hands its builder. It has no credentials, reports a ceiling of 200 messages per rolling 24
+// and keeps each message it is sent as a Captured message through the Capturer its sender
+// is built with. It has no credentials, reports a ceiling of 200 messages per rolling 24
 // hours (what it keeps) and confirms delivery when it accepts a message.
 package inbox
 
@@ -8,7 +8,6 @@ import (
 	"bufio"
 	"bytes"
 	"context"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"mime"
@@ -21,7 +20,6 @@ import (
 	"golang.org/x/net/html"
 
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
-	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
@@ -34,28 +32,17 @@ const PerDay = 200
 // everything else reads it as a Built-in provider (ADR 0319).
 const ID providers.ID = "inbox"
 
-// Descriptor registers the Test inbox's sender with the messaging catalog. A sender of it is a
-// generic sender with no Connection; its one setting is the optional From address.
-func Descriptor() messaging.ProviderDescriptor {
-	return messaging.ProviderDescriptor{
-		Provider: ID,
-		Channel:  channels.Email,
-		Build: func(config []byte, deps messaging.Deps) (any, error) {
-			s := &sender{capturer: deps.Capturer, from: defaultFrom}
-			var stored struct {
-				Values map[string]string `json:"values"`
-			}
-			if len(config) > 0 {
-				if err := json.Unmarshal(config, &stored); err != nil {
-					return nil, fmt.Errorf("inbox: invalid config: %w", err)
-				}
-			}
-			if from, err := emailaddress.Parse(stored.Values[fromProperty]); err == nil {
-				s.from = from
-			}
-			return s, nil
-		},
+// NewSender builds the Test inbox's sender: a sender with no Connection whose one setting is the
+// optional From address, and which keeps what it is sent through capturer.
+func NewSender(config messaging.GenericSenderConfig, capturer messaging.Capturer) (messaging.EmailSender, error) {
+	if config.ProviderID != ID {
+		return nil, fmt.Errorf("inbox: %q is not the Test inbox", config.ProviderID)
 	}
+	s := &sender{capturer: capturer, from: defaultFrom}
+	if from, err := emailaddress.Parse(config.Values[fromProperty]); err == nil {
+		s.from = from
+	}
+	return s, nil
 }
 
 const (
@@ -66,7 +53,7 @@ const (
 
 // Adapter is the Test inbox as an adapter of the Provider executor, registered like any other:
 // its manifest says it is a Built-in provider and what its sender takes. The messages it is sent
-// are kept in the app (Descriptor), not by the adapter.
+// are kept in the app (NewSender), not by the adapter.
 func Adapter() providerexec.Provider {
 	return providerexec.Provider{
 		Manifest: manifest(),

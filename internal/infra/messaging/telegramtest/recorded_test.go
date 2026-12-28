@@ -1,4 +1,4 @@
-package telegram_test
+package telegramtest_test
 
 import (
 	"encoding/json"

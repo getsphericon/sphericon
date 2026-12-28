@@ -136,7 +136,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/httptelemetry"
 	"github.com/getsphericon/sphericon/internal/infra/jobqueue"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
-	"github.com/getsphericon/sphericon/internal/infra/messaging/registry"
+	"github.com/getsphericon/sphericon/internal/infra/messaging/inbox"
 	"github.com/getsphericon/sphericon/internal/infra/ratelimit"
 	"github.com/getsphericon/sphericon/internal/infra/releasehost"
 	"github.com/getsphericon/sphericon/internal/infra/telemetry"
@@ -200,7 +200,7 @@ import (
 // do.OverrideValue before it invokes anything (an override does not reach a dependent that is
 // already built): Clock, buildinfo.Info, Database, SystemSender, SigninEndpoints, TurnstileVerifyURL,
 // OAuthFetcher, *JobsUI, and the plain types
-// *credentials.Hasher, *messaging.Catalog, outboundmessages.Senders, domainname.TXTLookup, privaterelayranges.Source,
+// *credentials.Hasher, outboundmessages.Senders, domainname.TXTLookup, privaterelayranges.Source,
 // integrations.Confirmer, *db.SchemaWatch and
 // apisite.Migrations. Every other
 // difference from production is configuration.
@@ -442,10 +442,6 @@ var infraPackage = do.Package(
 	do.Lazy(func(i do.Injector) (*db.SchemaWatch, error) {
 		return db.NewSchemaWatch(do.MustInvoke[Database](i).DB, do.MustInvoke[Clock](i)), nil
 	}),
-	// The catalog of sending providers.
-	do.Lazy(func(i do.Injector) (*messaging.Catalog, error) {
-		return registry.New(do.MustInvoke[providerexec.Executor](i)), nil
-	}),
 	// The Tink cipher (credential encryption); fails fast at boot on a bad key.
 	do.Lazy(func(i do.Injector) (*secrets.Cipher, error) {
 		return secrets.NewCipher(do.MustInvoke[*config.Config](i).EncryptionKey)
@@ -472,12 +468,11 @@ var infraPackage = do.Package(
 			}
 			return integrations.AuthorizationOf(auth), nil
 		}
-		executor := do.MustInvoke[providerexec.Executor](i)
-		return messaging.NewResolver(do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[*messaging.Catalog](i), executor, authorize,
-			messaging.WithCapturers(captured.Capturer), messaging.WithSealedConfig(func(ctx context.Context, s *ent.Scoped, id int64) (string, error) {
-				// Asked for when a send needs it: the module is built over this resolver.
-				return do.MustInvoke[*integrations.Module](i).SealedConfig(ctx, s, id)
-			})), nil
+		return messaging.NewResolver(do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[providerexec.Executor](i), authorize,
+			messaging.WithBuiltIn(func(s *ent.Scoped, id int64, config messaging.GenericSenderConfig) (messaging.EmailSender, error) {
+				return inbox.NewSender(config, captured.Capturer(s, id))
+			}),
+			messaging.WithSealedConfig(do.MustInvoke[*integrations.Module](i).SealedConfig)), nil
 	}),
 	do.Lazy(func(i do.Injector) (SystemSender, error) {
 		return newSystemSender(context.Background(), do.MustInvoke[*config.Config](i), do.MustInvoke[EmbeddedProviders](i), do.MustInvoke[Clock](i))
@@ -1246,11 +1241,11 @@ var sendingPackage = do.Package(
 	}),
 	do.Lazy(func(i do.Injector) (*integrations.Ingest, error) {
 		return integrations.NewIngest(do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[*inboundhandler.Handler](i),
-			do.MustInvoke[*connections.Module](i), do.MustInvoke[*messaging.Catalog](i), do.MustInvoke[Clock](i),
+			do.MustInvoke[*connections.Module](i), do.MustInvoke[providerexec.Executor](i), do.MustInvoke[Clock](i),
 			integrations.IngestConfig{Confirm: do.MustInvoke[integrations.Confirmer](i), IngestURL: do.MustInvoke[*config.Config](i).IngestOrigin()}), nil
 	}),
 	do.Lazy(func(i do.Injector) (*integrations.EmailProvider, error) {
-		return integrations.NewEmailProvider(do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[*messaging.Catalog](i),
+		return integrations.NewEmailProvider(do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[*messaging.Resolver](i),
 			do.MustInvoke[*connections.Module](i), do.MustInvoke[*providercatalog.Module](i),
 			do.MustInvoke[*integrations.Module](i), do.MustInvoke[Clock](i)), nil
 	}),

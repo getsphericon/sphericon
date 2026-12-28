@@ -11,7 +11,6 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/testhelper/metricstest"
-	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
@@ -26,34 +25,20 @@ func outcomeSender(err error) *DefaultFromSenderMock {
 	}
 }
 
-// Senders built through the catalog count accepted and error per provider, with
+// Email senders count accepted and error per provider, with
 // no other label.
-func TestCatalogSenderCountsSendOutcomes(t *testing.T) {
+func TestEmailSenderCountsSendOutcomes(t *testing.T) {
 	metricstest.StartMetrics(t)
 	failing := errors.New("provider down")
-	catalog := messaging.NewCatalog(
-		messaging.ProviderDescriptor{
-			Provider: providers.ID("smtp"),
-			Channel:  channels.Email,
-			Build:    func([]byte, messaging.Deps) (any, error) { return outcomeSender(nil), nil },
-		},
-		messaging.ProviderDescriptor{
-			Provider: providers.ID("ses"),
-			Channel:  channels.Email,
-			Build:    func([]byte, messaging.Deps) (any, error) { return outcomeSender(failing), nil },
-		},
-	)
 	ctx := t.Context()
 
-	smtp, err := catalog.BuildEmail(providers.ID("smtp"), nil, messaging.Deps{})
-	require.NoError(t, err)
-	_, err = smtp.Send(ctx, messaging.EmailMessage{})
+	smtp := resolved(t, providers.ID("smtp"), outcomeSender(nil))
+	_, err := smtp.Send(ctx, messaging.EmailMessage{})
 	require.NoError(t, err)
 	_, err = smtp.Send(ctx, messaging.EmailMessage{})
 	require.NoError(t, err)
 
-	ses, err := catalog.BuildEmail(providers.ID("ses"), nil, messaging.Deps{})
-	require.NoError(t, err)
+	ses := resolved(t, providers.ID("ses"), outcomeSender(failing))
 	_, err = ses.Send(ctx, messaging.EmailMessage{})
 	require.ErrorIs(t, err, failing)
 
@@ -70,29 +55,17 @@ func TestCatalogSenderCountsSendOutcomes(t *testing.T) {
 
 // A provider that says "slow down" or "daily quota spent" defers the message
 // (ADR 0023): it is not a failed send, so it must not feed the error ratio.
-func TestCatalogSenderCountsDeferralsApartFromErrors(t *testing.T) {
+func TestEmailSenderCountsDeferralsApartFromErrors(t *testing.T) {
 	metricstest.StartMetrics(t)
-	catalog := messaging.NewCatalog(messaging.ProviderDescriptor{
-		Provider: providers.ID("ses"),
-		Channel:  channels.Email,
-		Build: func(cfg []byte, _ messaging.Deps) (any, error) {
-			switch string(cfg) {
-			case "busy":
-				return outcomeSender(fmt.Errorf("throttled: %w", messaging.ErrBusy)), nil
-			case "quota":
-				return outcomeSender(fmt.Errorf("daily: %w", messaging.ErrQuotaExceeded)), nil
-			default:
-				return outcomeSender(errors.New("rejected")), nil
-			}
-		},
-	})
 	ctx := t.Context()
-	for _, cfg := range []string{"busy", "quota", "quota", "other"} {
-		s, err := catalog.BuildEmail(providers.ID("ses"), []byte(cfg), messaging.Deps{})
-		require.NoError(t, err)
-		_, err = s.Send(ctx, messaging.EmailMessage{})
-		// weak assert: each config fails in its own way, and the outcome counted for it below is the fact
-		require.Error(t, err)
+	for _, failure := range []error{
+		fmt.Errorf("throttled: %w", messaging.ErrBusy),
+		fmt.Errorf("daily: %w", messaging.ErrQuotaExceeded),
+		fmt.Errorf("daily: %w", messaging.ErrQuotaExceeded),
+		errors.New("rejected"),
+	} {
+		_, err := resolved(t, providers.ID("ses"), outcomeSender(failure)).Send(ctx, messaging.EmailMessage{})
+		require.ErrorIs(t, err, failure)
 	}
 
 	scrape := metricstest.ScrapeMetrics(t)

@@ -2,7 +2,6 @@ package messaging_test
 
 import (
 	"context"
-	"errors"
 	"testing"
 
 	providerexec "github.com/getsphericon/integrations"
@@ -15,49 +14,9 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
-	"github.com/getsphericon/sphericon/internal/infra/messaging/registry"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
-	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
-
-func TestCatalogBuildEmail(t *testing.T) {
-	boom := errors.New("build failed")
-	cat := messaging.NewCatalog(
-		messaging.ProviderDescriptor{
-			Provider: providers.ID("smtp"),
-			Channel:  channels.Email,
-			Build: func([]byte, messaging.Deps) (any, error) {
-				return &EmailSenderMock{SendFunc: func(context.Context, messaging.EmailMessage) (messaging.Receipt, error) {
-					return messaging.Receipt{MessageID: "stub"}, nil
-				}}, nil
-			},
-		},
-		messaging.ProviderDescriptor{
-			Provider: providers.ID("ses"),
-			Channel:  channels.Email,
-			Build:    func([]byte, messaging.Deps) (any, error) { return nil, boom },
-		},
-		messaging.ProviderDescriptor{
-			Provider: providers.ID("made-up"),
-			Channel:  channels.Email,
-			Build:    func([]byte, messaging.Deps) (any, error) { return "not a sender", nil },
-		},
-	)
-
-	sender, err := cat.BuildEmail(providers.ID("smtp"), nil, messaging.Deps{})
-	require.NoError(t, err)
-	assert.NotNil(t, sender, "built sender is wrapped by the outcome counter, so assert behaviour in metrics_test.go")
-
-	_, err = cat.BuildEmail(providers.ID("ses"), nil, messaging.Deps{})
-	require.ErrorIs(t, err, boom)
-
-	_, err = cat.BuildEmail(providers.ID("made-up"), nil, messaging.Deps{})
-	require.ErrorContains(t, err, "did not build an EmailSender")
-
-	_, err = cat.BuildEmail(providers.ID("missing"), nil, messaging.Deps{})
-	assert.ErrorContains(t, err, "unknown provider")
-}
 
 func TestBuildMIMEInvalidAddresses(t *testing.T) {
 	_, err := messaging.BuildMIME(messaging.EmailMessage{From: "not-an-address", FromName: "Acme", To: "a@b.com", Text: "x"})
@@ -75,7 +34,7 @@ func TestBuildSignedMessageRefusesInvalidFrom(t *testing.T) {
 func TestResolverErrors(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	resolver := messaging.NewResolver(env.Cipher, registry.New(providerexec.NewRegistry()), providerexec.NewRegistry(), func(context.Context, *ent.Scoped, int64) (messaging.AccountAuthorization, error) {
+	resolver := messaging.NewResolver(env.Cipher, providerexec.NewRegistry(), func(context.Context, *ent.Scoped, int64) (messaging.AccountAuthorization, error) {
 		return messaging.AccountAuthorization{}, nil
 	})
 

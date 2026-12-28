@@ -4,22 +4,18 @@ import (
 	"context"
 	"errors"
 	"testing"
-	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/integration"
-	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
-	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 	"github.com/getsphericon/sphericon/internal/testhelper"
-	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
@@ -325,15 +321,14 @@ func TestRefreshQuotaReturnsAWriteItCannotMake(t *testing.T) {
 func TestRefreshQuotaReturnsAConfigTheProviderCannotBuildFrom(t *testing.T) {
 	env := testhelper.Setup(t)
 	s := env.DB.Scoped(fixtures.AcmeID)
-	unbuildable := errors.New("unreadable config")
-	catalog := messaging.NewCatalog(messaging.ProviderDescriptor{
-		Channel: channels.Email,
-		Build:   func([]byte, messaging.Deps) (any, error) { return nil, unbuildable },
-	})
+	sealed, err := env.Cipher.Encrypt([]byte(`{"providerId":"ses","address":"not an address"}`))
+	require.NoError(t, err)
+	// test writes: a config no save leaves, which the read under test meets
+	env.Unscoped.Integration.UpdateOneID(fixtures.IntegrationAcmeSesID).SetConfigEncrypted(sealed).ExecX(t.Context())
 
-	err := integrations.NewEmailProvider(env.Cipher, catalog, testhelper.Module[*connections.Module](env), testhelper.Module[*providercatalog.Module](env), testhelper.Module[*integrations.Module](env), time.Now).RefreshQuota(t.Context(), s, accountOf(t, s, fixtures.IntegrationAcmeSesID))
+	err = testhelper.Module[*integrations.EmailProvider](env).RefreshQuota(t.Context(), s, accountOf(t, s, fixtures.IntegrationAcmeSesID))
 
-	require.ErrorIs(t, err, unbuildable)
+	require.ErrorIs(t, err, messaging.ErrUnusableConfig)
 	row := reload(t, s, fixtures.IntegrationAcmeSesID)
 	assert.Nil(t, row.Edges.Connection.Edges.ProviderState.ProviderQuotaCheckedAt)
 }

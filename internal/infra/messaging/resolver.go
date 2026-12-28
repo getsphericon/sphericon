@@ -1,7 +1,6 @@
 package messaging
 
 import (
-	"cmp"
 	"context"
 	"encoding/json"
 	"errors"
@@ -13,6 +12,8 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
@@ -23,8 +24,8 @@ import (
 var ErrNoProvider = errors.New("no default provider configured")
 
 // ErrUnusableConfig means an Integration whose stored row builds no sender: its configuration does
-// not decrypt under the Instance's key, or the catalog refuses to build it (Catalog.Build: the
-// provider cannot read it, or the provider is not in the catalog). The Integration sends nothing
+// not decrypt under the Instance's key, or does not hold what a sender of its Channel is built from.
+// The Integration sends nothing
 // until it is configured again: its Send route is held (holdreason.NoIntegration), and a caller that
 // only reads what it would send (the email lint's From) takes it for none.
 var ErrUnusableConfig = errors.New("integration configuration builds no sender")
@@ -40,25 +41,27 @@ var ErrNoConnection = fmt.Errorf("%w: its provider is not a Built-in provider an
 // too.
 var ErrSettingsUnusable = fmt.Errorf("%w: the settings of its account cannot be used", ErrUnusableConfig)
 
-// Resolver turns a workspace's stored integration into a live sender. It is the
-// only in-scope consumer of the catalog's Build path; the marketing send engine
-// that actually dispatches campaigns is a separate, future component.
+// Resolver builds the sender of an Integration, typed by its Channel: it opens the stored
+// configuration, authorizes the account and holds the two to one settings version.
 type Resolver struct {
-	cipher               *secrets.Cipher
-	catalog              *Catalog
-	capturers            func(s *ent.Scoped, integrationID int64) Capturer
-	providerExecutor     providerexec.Executor
-	accountAuthorization func(context.Context, *ent.Scoped, int64) (AccountAuthorization, error)
-	sealedConfig         SealedConfig
+	cipher       *secrets.Cipher
+	executor     providerexec.Executor
+	authorize    func(context.Context, *ent.Scoped, int64) (AccountAuthorization, error)
+	builtIn      BuiltIn
+	sealedConfig SealedConfig
 }
 
 // ResolverOption configures a Resolver.
 type ResolverOption func(*Resolver)
 
-// WithCapturers binds the Capturer a provider builder receives to the Workspace's scoped
-// handle and to the Integration the sender is built for.
-func WithCapturers(bind func(s *ent.Scoped, integrationID int64) Capturer) ResolverOption {
-	return func(r *Resolver) { r.capturers = bind }
+// BuiltIn builds the email sender of a Built-in provider, which has no account (ADR 0327), for the
+// Integration id of the Workspace of s.
+type BuiltIn func(s *ent.Scoped, id int64, config GenericSenderConfig) (EmailSender, error)
+
+// WithBuiltIn lets the Resolver build the senders of the Built-in provider. Without it they are
+// ErrUnusableConfig.
+func WithBuiltIn(build BuiltIn) ResolverOption {
+	return func(r *Resolver) { r.builtIn = build }
 }
 
 // SealedConfig reads the sealed config of an Integration as it stands now, for its owner.
@@ -72,59 +75,128 @@ func WithSealedConfig(read SealedConfig) ResolverOption {
 
 // NewResolver wires the resolver with the executor the Providers are reached through and the
 // authorization of a sender's account, which another module opens.
-func NewResolver(cipher *secrets.Cipher, catalog *Catalog, executor providerexec.Executor, authorize func(context.Context, *ent.Scoped, int64) (AccountAuthorization, error), opts ...ResolverOption) *Resolver {
-	r := &Resolver{cipher: cipher, catalog: catalog, providerExecutor: executor, accountAuthorization: authorize}
+func NewResolver(cipher *secrets.Cipher, executor providerexec.Executor, authorize func(context.Context, *ent.Scoped, int64) (AccountAuthorization, error), opts ...ResolverOption) *Resolver {
+	r := &Resolver{cipher: cipher, executor: executor, authorize: authorize}
 	for _, o := range opts {
 		o(r)
 	}
 	return r
 }
 
-// sender decrypts the config of row, the Integration supplied by the caller, and
-// builds a ready sender of row's Channel (Catalog.Build). Returns ErrNoProvider when row is nil,
-// and ErrUnusableConfig when its configuration does not decrypt or does not build.
-func (r *Resolver) sender(ctx context.Context, s *ent.Scoped, row *ent.Integration) (any, error) {
-	if row == nil {
-		return nil, ErrNoProvider
+// EmailSender is the sender of an email Integration, which counts its outcomes.
+func (r *Resolver) EmailSender(ctx context.Context, s *ent.Scoped, row *ent.Integration) (EmailSender, error) {
+	config, account, err := r.open(ctx, s, row, channels.Email)
+	if errors.Is(err, ErrNoConnection) {
+		return r.builtInSender(ctx, s, row.ID, config)
 	}
-
-	config, err := r.decrypt(row.ID, row.ConfigEncrypted)
 	if err != nil {
 		return nil, err
 	}
-	deps := Deps{ProviderExecutor: r.providerExecutor, Channel: row.Channel}
-	if row.ConnectionID != nil {
-		auth, err := r.accountAuthorization(ctx, s, *row.ConnectionID)
-		if err != nil {
-			return nil, err
-		}
-		deps.AccountAuthorization = auth
-		if config, err = r.inVersion(ctx, s, row.ID, config, auth.SettingsVersion); err != nil {
-			return nil, err
-		}
+	var address emailaddress.Address
+	if err := address.UnmarshalText([]byte(config.Address)); err != nil {
+		return nil, fmt.Errorf("%w: address of integration %d: %w", ErrUnusableConfig, row.ID, err)
 	}
-	if r.capturers != nil {
-		deps.Capturer = r.capturers(s, row.ID)
-	}
-	provider, err := r.catalogProvider(ctx, row, config)
+	echo, err := r.echoOf(ctx, row, account.Provider)
 	if err != nil {
 		return nil, err
 	}
-	if deps.Echo, err = r.echoOf(ctx, row, cmp.Or(deps.AccountAuthorization.Provider, provider)); err != nil {
-		return nil, err
-	}
-	built, err := r.catalog.Build(provider, config, deps)
-	if err != nil {
-		return nil, fmt.Errorf("%w: build integration %d sender: %w", ErrUnusableConfig, row.ID, err)
-	}
-	return built, nil
+	return instrumentedSender{provider: account.Provider, EmailSender: ExecutorEmailSender{
+		Address: address, Name: config.FromName, Settings: config.Values,
+		Authorization: account, Executor: r.executor, Echo: echo,
+	}}, nil
 }
 
-// decrypt is the config of the Integration id, ErrUnusableConfig when sealed does not decrypt.
-func (r *Resolver) decrypt(id int64, sealed string) ([]byte, error) {
-	config, err := r.cipher.Decrypt(sealed)
+// builtInSender is the sender of the Integration id, which has no Connection: ErrNoConnection unless
+// its Provider is a Built-in provider by its manifest (ADR 0319, ADR 0327).
+func (r *Resolver) builtInSender(ctx context.Context, s *ent.Scoped, id int64, config GenericSenderConfig) (EmailSender, error) {
+	manifest, _, err := providerexecutor.Manifest(ctx, r.executor, string(config.ProviderID))
 	if err != nil {
-		return nil, fmt.Errorf("%w: decrypt integration %d config: %w", ErrUnusableConfig, id, err)
+		return nil, fmt.Errorf("list the providers to know whether integration %d's is Built-in: %w", id, err)
+	}
+	if holdreason.HeldForNoConnection(false, manifest.GetBuiltIn()) {
+		return nil, fmt.Errorf("integration %d, provider %q: %w", id, config.ProviderID, ErrNoConnection)
+	}
+	if r.builtIn == nil {
+		return nil, fmt.Errorf("%w: no Built-in provider builds the sender of integration %d", ErrUnusableConfig, id)
+	}
+	sender, err := r.builtIn(s, id, config)
+	if err != nil {
+		return nil, fmt.Errorf("%w: build integration %d sender: %w", ErrUnusableConfig, id, err)
+	}
+	return instrumentedSender{provider: config.ProviderID, EmailSender: sender}, nil
+}
+
+// SMSSender is the sender of an SMS Integration.
+func (r *Resolver) SMSSender(ctx context.Context, s *ent.Scoped, row *ent.Integration) (SMSSender, error) {
+	config, account, err := r.openNumber(ctx, s, row, channels.SMS)
+	if err != nil {
+		return nil, err
+	}
+	return ExecutorSMSSender{Settings: config.Values, Authorization: account, Executor: r.executor, CallbackSetup: config.CallbackSetup}, nil
+}
+
+// WhatsAppSender is the sender of a WhatsApp Integration.
+func (r *Resolver) WhatsAppSender(ctx context.Context, s *ent.Scoped, row *ent.Integration) (WhatsAppSender, error) {
+	config, account, err := r.openNumber(ctx, s, row, channels.WhatsApp)
+	if err != nil {
+		return nil, err
+	}
+	return ExecutorWhatsAppSender{Settings: config.Values, Authorization: account, Executor: r.executor}, nil
+}
+
+// TelegramBot is the bot of a Telegram Integration.
+func (r *Resolver) TelegramBot(ctx context.Context, s *ent.Scoped, row *ent.Integration) (TelegramBot, error) {
+	_, account, err := r.open(ctx, s, row, channels.Telegram)
+	if err != nil {
+		return nil, err
+	}
+	return ExecutorTelegramBot{Authorization: account, Executor: r.executor}, nil
+}
+
+// openNumber is open for a Channel whose sender is a number or a name saved with it.
+func (r *Resolver) openNumber(ctx context.Context, s *ent.Scoped, row *ent.Integration, channel channels.Channel) (GenericSenderConfig, AccountAuthorization, error) {
+	config, account, err := r.open(ctx, s, row, channel)
+	if err == nil && config.Address == "" {
+		err = fmt.Errorf("%w: integration %d has no address", ErrUnusableConfig, row.ID)
+	}
+	return config, account, err
+}
+
+// open reads what the sender of row is built from: its config and the authorization of its account,
+// in one settings version. ErrNoProvider when row is nil, ErrNoConnection, with the config, when it
+// has no account, and an error when it is an Integration of another Channel.
+func (r *Resolver) open(ctx context.Context, s *ent.Scoped, row *ent.Integration, channel channels.Channel) (config GenericSenderConfig, account AccountAuthorization, err error) {
+	if row == nil {
+		return config, account, ErrNoProvider
+	}
+	if row.Channel != channel {
+		return config, account, fmt.Errorf("integration %d of channel %q does not send on %q", row.ID, row.Channel, channel)
+	}
+	if config, err = r.read(row.ID, row.ConfigEncrypted); err != nil {
+		return config, account, err
+	}
+	if row.ConnectionID == nil {
+		return config, account, fmt.Errorf("integration %d, provider %q: %w", row.ID, config.ProviderID, ErrNoConnection)
+	}
+	if account, err = r.authorize(ctx, s, *row.ConnectionID); err != nil {
+		return config, account, err
+	}
+	if account.Provider == "" {
+		return config, account, fmt.Errorf("%w: the account of integration %d names no provider", ErrUnusableConfig, row.ID)
+	}
+	config, err = r.inVersion(ctx, s, row.ID, config, account.SettingsVersion)
+	return config, account, err
+}
+
+// read is the config of the Integration id, ErrUnusableConfig when sealed does not open.
+func (r *Resolver) read(id int64, sealed string) (GenericSenderConfig, error) {
+	raw, err := r.cipher.Decrypt(sealed)
+	if err != nil {
+		return GenericSenderConfig{}, fmt.Errorf("%w: decrypt integration %d config: %w", ErrUnusableConfig, id, err)
+	}
+	var config GenericSenderConfig
+	if err := json.Unmarshal(raw, &config); err != nil {
+		return GenericSenderConfig{}, fmt.Errorf("%w: read integration %d config: %w", ErrUnusableConfig, id, err)
 	}
 	return config, nil
 }
@@ -133,24 +205,20 @@ func (r *Resolver) decrypt(id int64, sealed string) ([]byte, error) {
 // send carries with both (ADR 0349). The config and the account are read one after the other, so a
 // rewrite may commit between them: a config of another version is read once more, and one still
 // apart from its account is not sent through.
-func (r *Resolver) inVersion(ctx context.Context, s *ent.Scoped, id int64, config []byte, version uint32) ([]byte, error) {
+func (r *Resolver) inVersion(ctx context.Context, s *ent.Scoped, id int64, config GenericSenderConfig, version uint32) (GenericSenderConfig, error) {
 	for reread := false; ; reread = true {
-		var stored GenericSenderConfig
-		if err := json.Unmarshal(config, &stored); err != nil {
-			return nil, fmt.Errorf("%w: read integration %d config: %w", ErrUnusableConfig, id, err)
-		}
-		if stored.SettingsVersion == 0 || stored.SettingsVersion == version {
+		if config.SettingsVersion == 0 || config.SettingsVersion == version {
 			return config, nil
 		}
 		if reread || r.sealedConfig == nil {
-			return nil, fmt.Errorf("integration %d: %w: its values are of version %d and its account of %d", id, ErrSettingsUnusable, stored.SettingsVersion, version)
+			return GenericSenderConfig{}, fmt.Errorf("integration %d: %w: its values are of version %d and its account of %d", id, ErrSettingsUnusable, config.SettingsVersion, version)
 		}
 		sealed, err := r.sealedConfig(ctx, s, id)
 		if err != nil {
-			return nil, fmt.Errorf("read integration %d again: %w", id, err)
+			return GenericSenderConfig{}, fmt.Errorf("read integration %d again: %w", id, err)
 		}
-		if config, err = r.decrypt(id, sealed); err != nil {
-			return nil, err
+		if config, err = r.read(id, sealed); err != nil {
+			return GenericSenderConfig{}, err
 		}
 	}
 }
@@ -167,72 +235,10 @@ func (r *Resolver) echoOf(ctx context.Context, row *ent.Integration, provider pr
 	return echo, nil
 }
 
-// EmailSender is the sender of an email Integration, typed: the sender of an Integration of
-// another Channel sends no email and is an error.
-func (r *Resolver) EmailSender(ctx context.Context, s *ent.Scoped, row *ent.Integration) (EmailSender, error) {
-	built, err := r.sender(ctx, s, row)
-	if err != nil {
-		return nil, err
-	}
-	return as[EmailSender](built, "integration %d of channel %q sends no email", row.ID, row.Channel)
-}
-
-// TelegramBot is the sender of a Telegram Integration, typed: the sender of an Integration of
-// another Channel is no bot and is an error.
-func (r *Resolver) TelegramBot(ctx context.Context, s *ent.Scoped, row *ent.Integration) (TelegramBot, error) {
-	built, err := r.sender(ctx, s, row)
-	if err != nil {
-		return nil, err
-	}
-	return as[TelegramBot](built, "integration %d of channel %q is no Telegram bot", row.ID, row.Channel)
-}
-
-// SMSSender is the sender of an SMS Integration, typed: the sender of an Integration of another
-// Channel sends no text and is an error.
-func (r *Resolver) SMSSender(ctx context.Context, s *ent.Scoped, row *ent.Integration) (SMSSender, error) {
-	built, err := r.sender(ctx, s, row)
-	if err != nil {
-		return nil, err
-	}
-	return as[SMSSender](built, "integration %d of channel %q sends no SMS", row.ID, row.Channel)
-}
-
-// WhatsAppSender is the sender of a WhatsApp Integration, typed: the sender of an Integration of
-// another Channel sends no template and is an error.
-func (r *Resolver) WhatsAppSender(ctx context.Context, s *ent.Scoped, row *ent.Integration) (WhatsAppSender, error) {
-	built, err := r.sender(ctx, s, row)
-	if err != nil {
-		return nil, err
-	}
-	return as[WhatsAppSender](built, "integration %d of channel %q sends no WhatsApp message", row.ID, row.Channel)
-}
-
-// catalogProvider is the key the catalog builds the sender of row by: for a sender with a Connection
-// a generic sender, whose key is empty, and for one with none the Provider id its config carries,
-// which must be a Built-in provider by its manifest (ADR 0319, ADR 0327). A sender of any other
-// Provider with no Connection is ErrNoConnection.
-func (r *Resolver) catalogProvider(ctx context.Context, row *ent.Integration, config []byte) (providers.ID, error) {
-	if row.ConnectionID != nil {
-		return "", nil
-	}
-	var stored GenericSenderConfig
-	if err := json.Unmarshal(config, &stored); err != nil {
-		return "", fmt.Errorf("%w: read integration %d config: %w", ErrUnusableConfig, row.ID, err)
-	}
-	manifest, _, err := providerexecutor.Manifest(ctx, r.providerExecutor, string(stored.ProviderID))
-	if err != nil {
-		return "", fmt.Errorf("list the providers to know whether integration %d's is Built-in: %w", row.ID, err)
-	}
-	if holdreason.HeldForNoConnection(false, manifest.GetBuiltIn()) {
-		return "", fmt.Errorf("integration %d, provider %q: %w", row.ID, stored.ProviderID, ErrNoConnection)
-	}
-	return stored.ProviderID, nil
-}
-
 // echoHeaders are the headers the manifest of the Provider gives its Inbound adapter for a sender's
 // messages to carry; none when the Provider or the adapter is not listed.
 func (r *Resolver) echoHeaders(ctx context.Context, provider providers.ID, adapter inboundadapter.Adapter) (EchoHeaders, error) {
-	manifest, _, err := providerexecutor.Manifest(ctx, r.providerExecutor, string(provider))
+	manifest, _, err := providerexecutor.Manifest(ctx, r.executor, string(provider))
 	if err != nil {
 		return EchoHeaders{}, err
 	}

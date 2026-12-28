@@ -20,8 +20,6 @@ import (
 
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/internal/app"
-	"github.com/getsphericon/sphericon/internal/infra/messaging"
-	"github.com/getsphericon/sphericon/internal/infra/messaging/registry"
 	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 )
 
@@ -136,20 +134,23 @@ func (s *setup) wireProviderCatalog(t *testing.T, injector do.Injector, cfg *con
 			return offlineChecks{Registry: r, certs: certs, sms: fakeSMS, ses: fakeSES, holds: s.holds}
 		}))
 	}
-	do.Override(injector, fakeSES.providerCatalog)
-	do.MustInvoke[*messaging.Catalog](injector)
+	do.Provide(injector, discoverProviders)
+	do.MustInvoke[discovered](injector)
 }
 
-func (f *FakeSES) providerCatalog(i do.Injector) (*messaging.Catalog, error) {
-	executor := do.MustInvoke[providerexec.Executor](i)
-	// Match app startup. A lazy first discovery during bot registration would
-	// open compatibility transactions while the test database is already in use.
-	if router, ok := executor.(*providerexecutor.Router); ok {
+// discovered marks an Instance whose Providers were listed.
+type discovered struct{}
+
+// discoverProviders lists the Providers as app startup does. A lazy first discovery during bot
+// registration would open compatibility transactions while the test database is already in use.
+// Like fixtureStorage it takes no context (contextcheck).
+func discoverProviders(i do.Injector) (discovered, error) {
+	if router, ok := do.MustInvoke[providerexec.Executor](i).(*providerexecutor.Router); ok {
 		if _, err := router.ListProviders(context.Background()); err != nil {
-			return nil, err
+			return discovered{}, err
 		}
 	}
-	return registry.New(executor), nil
+	return discovered{}, nil
 }
 
 const fixtureService = "fixture"

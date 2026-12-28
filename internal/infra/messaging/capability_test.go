@@ -5,10 +5,8 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
-	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
-	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
@@ -30,25 +28,10 @@ func keepingSender() *OutsideDeliveringSenderMock {
 }
 
 // A sender says whether it delivers outside; one that says nothing does, and the answer
-// survives the metrics decorator the catalog wraps every sender in.
+// survives the metrics decorator every email sender is built in.
 func TestDeliversOutsideIsReadThroughTheMetricsDecorator(t *testing.T) {
-	catalog := messaging.NewCatalog(
-		messaging.ProviderDescriptor{
-			Provider: providers.ID("smtp"),
-			Channel:  channels.Email,
-			Build:    func([]byte, messaging.Deps) (any, error) { return silentSender(), nil },
-		},
-		messaging.ProviderDescriptor{
-			Provider: providers.ID("ses"),
-			Channel:  channels.Email,
-			Build:    func([]byte, messaging.Deps) (any, error) { return keepingSender(), nil },
-		},
-	)
-
-	silent, err := catalog.BuildEmail(providers.ID("smtp"), nil, messaging.Deps{})
-	require.NoError(t, err)
-	kept, err := catalog.BuildEmail(providers.ID("ses"), nil, messaging.Deps{})
-	require.NoError(t, err)
+	silent := resolved(t, providers.ID("smtp"), silentSender())
+	kept := resolved(t, providers.ID("ses"), keepingSender())
 
 	assert.True(t, messaging.DeliversOutside(silent), "a sender that says nothing delivers outside")
 	assert.False(t, messaging.DeliversOutside(kept))

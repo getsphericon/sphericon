@@ -108,8 +108,9 @@ func (m *EmailProvider) quotaReader(ctx context.Context, s *ent.Scoped, integ *e
 	if reports, err := reportsQuota(ctx, m.cipher, m.providerCatalog, integ); err != nil || !reports {
 		return nil, false, err
 	}
-	built, err := m.emailSender(ctx, s, integ)
-	if errors.Is(err, messaging.ErrNoProvider) {
+	built, err := m.resolver.EmailSender(ctx, s, integ)
+	// An account that is gone, paused or waits for new settings has no quota to read.
+	if errors.Is(err, messaging.ErrNoProvider) || errors.Is(err, messaging.ErrSettingsUnusable) {
 		return nil, false, nil
 	}
 	if err != nil {
