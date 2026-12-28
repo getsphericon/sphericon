@@ -324,7 +324,9 @@ and says why with `schema.NotWorkspaceOwned` (the generation refuses it otherwis
 journal's (a null Workspace is an Instance fact, ADR 0116) and the tracking host change log's (a
 tombstone that outlives the Workspace row). An authorization code (`OAuthCode`) is Workspace-owned: the consent creates it through the
 admitted Workspace's scope, and the code exchange reads it by its secret with an `*ent.Unscoped` and
-claims it through the scope of the Workspace it names (construction point 6).
+claims it through the scope of the Workspace it names (construction point 6). The code of a consent to
+an Organization (`OrganizationOAuthCode`) is of no Workspace, as is the agent connection it becomes
+(ADR 0412).
 
 ## Lint
 

@@ -1222,8 +1222,9 @@ live version active again. The only way the definition of a live one changes.
 _Avoid_: Activate, launch, go live, deploy
 
 **Approval**:
-A person's yes to one act that sends or changes what is sent: a Schedule, a Publish, a message to one
-address, or an edit of a Template that a Transactional send uses. A Member gives it by doing the act in
+A person's yes to one act that sends or changes what is sent, or that changes an **Organization**: a
+Schedule, a Publish, a message to one address, an edit of a Template that a Transactional send uses,
+or an agent's change of an Organization's Workspaces or people. A Member gives it by doing the act in
 the console, or by answering the question an agent's client shows them when the agent asks to do it. It
 holds for that act as it was shown, and for no later one.
 _Avoid_: Confirmation (a Contact's consent), consent (what a User gives an **Agent connection**), authorization
@@ -1937,6 +1938,9 @@ it is refused while the Workspace's Two-factor requirement withholds them. Conse
 of identity, the owner is mailed when it is issued, and, like a Personal token, it survives a password
 change, a reset and a sign-out. It is **issued** when the agent exchanges the code the consent
 gave it, and its secret rotates each time the agent refreshes it.
+An Organization Owner may connect an agent to their **Organization** instead. That connection does
+what an **Organization token** does, needs an **Approval** for every change, and ends with their
+Organization Owner role.
 _Avoid_: Connection (too general a word to reserve), OAuth grant, authorized application, API token (that is the Workspace's)
 
 **Key** (collect key / ingest key / Event source key):
