@@ -83,26 +83,30 @@ type FailedAttempt struct {
 	GiveUp func(context.Context) error
 }
 
-// AfterFailure is what a job does after the failed attempt f. An attempt whose ctx was cancelled was
-// interrupted, as a shutdown does, and is no failure: it yields, and the next run repeats it. An error
+// AfterFailure is what a job does after the failed attempt f. An interrupted attempt
+// (jobrun.Interrupted), one that a shutdown interrupts while it gives up too, is no failure: nothing
+// is given up, its error is the Outcome's, and the queue puts the job back. An error
 // that waits, or that another attempt follows, is its Outcome. After any other the work is given up.
 // A give-up's own error is read with f.Err: one that meets a live claim (ErrInProgress) waits out the
 // lease instead of ending the job, which would leave the message pending for good. One that failed
 // spends the attempt, after a refusal too: the refusal is hidden from the job runner, which would end
 // the job at once (ADR 0107) with nothing settled.
 func (*Module) AfterFailure(ctx context.Context, f FailedAttempt) jobrun.Outcome {
-	if f.Err != nil && errors.Is(ctx.Err(), context.Canceled) {
-		return jobrun.Outcome{Err: f.Err, Yield: true}
+	if cause, interrupted := jobrun.Interrupted(ctx, f.Err); interrupted {
+		return jobrun.Outcome{Err: cause}
 	}
 	out := f.OutcomeOf(f.Err)
 	if out.Err == nil || out.Wait > 0 || !f.Attempt.Final(f.Err) {
 		return out
 	}
-	ctx, cancel := outliving(ctx)
+	giveUpCtx, cancel := outliving(ctx)
 	defer cancel()
-	gerr := f.GiveUp(ctx)
+	gerr := f.GiveUp(giveUpCtx)
 	if gerr == nil {
 		return out
+	}
+	if cause, interrupted := jobrun.Interrupted(ctx, gerr); interrupted {
+		return jobrun.Outcome{Err: cause}
 	}
 	if waits := f.OutcomeOf(errors.Join(f.Err, gerr)); waits.Wait > 0 {
 		return waits

@@ -7,6 +7,7 @@ import (
 	"github.com/riverqueue/river"
 	"github.com/riverqueue/river/rivertype"
 
+	"github.com/getsphericon/sphericon/internal/kernel/jobrun"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
@@ -21,6 +22,9 @@ import (
 // goes on to river's retry and its ErrorHandler. river logs a cancel only at debug level, so the
 // middleware logs it as a warning: the module said why. A module whose job settles a record on its
 // last attempt settles it on a refusal too, which no later attempt follows.
+//
+// An interrupted job is not ended, whatever its error: it is left to river with the cancellation in
+// its error (jobrun.Interrupted), which puts it back with no attempt spent.
 type RefusalsEnd struct {
 	river.MiddlewareDefaults
 }
@@ -28,8 +32,8 @@ type RefusalsEnd struct {
 var _ rivertype.WorkerMiddleware = (*RefusalsEnd)(nil)
 
 func (*RefusalsEnd) Work(ctx context.Context, job *rivertype.JobRow, doInner func(context.Context) error) error {
-	err := doInner(ctx)
-	if !validation.IsRefusal(err) {
+	err, interrupted := jobrun.Interrupted(ctx, doInner(ctx))
+	if interrupted || !validation.IsRefusal(err) {
 		return err
 	}
 	slog.WarnContext(ctx, "river job refused, cancelled",

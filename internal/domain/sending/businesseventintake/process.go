@@ -39,6 +39,9 @@ func (m *Module) ProcessEvent(ctx context.Context, s *ent.Scoped, eventID int64,
 			return jobrun.Outcome{Err: err, Wait: wait}
 		}
 		if err != nil {
+			if cause, interrupted := jobrun.Interrupted(ctx, errDeliveryPending); interrupted {
+				return jobrun.Outcome{Err: cause}
+			}
 			if attempt.Last() {
 				recovery, cancel := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Second)
 				markErr := m.deliveries.MarkFailed(recovery, s, eventID, position)

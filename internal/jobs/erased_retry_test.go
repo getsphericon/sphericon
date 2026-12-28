@@ -178,22 +178,19 @@ func TestAConfirmationEmailAnErasureOvertakesSettlesTheMessage(t *testing.T) {
 	assertGivenUpErased(t, message, messagefailure.ContactErased)
 }
 
-// A shutdown that interrupts the settling is no failure, on the last attempt too: the next run repeats it.
-func TestAShutdownWhileSettlingAnErasedConfirmationEmailYields(t *testing.T) {
+// A shutdown that interrupts the settling is no failure, on the last attempt too: its error is the cancellation, also when
+// the transaction reports only that it is done.
+func TestAShutdownWhileSettlingAnErasedConfirmationEmailIsNoFailure(t *testing.T) {
 	env := testhelper.Setup(t)
 	requests := confirmationrequests.New(env.Bus, nil, newMod(env, resolvingTo(acceptingSender())), nil, nil, time.Now)
 	ctx, shutdown := context.WithCancel(t.Context())
-	env.Unscoped.OutboundMessage.Intercept(ent.InterceptFunc(func(ent.Querier) ent.Querier {
-		return ent.QuerierFunc(func(context.Context, ent.Query) (ent.Value, error) {
-			shutdown()
-			return nil, context.Canceled
-		})
-	}))
+	env.Unscoped.OutboundMessage.Intercept(testhelper.Interrupting(shutdown))
 
-	// test writes: the last attempt a shutdown interrupts is the operation under test: it must yield, not end the job
+	// test writes: the last attempt a shutdown interrupts is the operation under test: it must not end the job
 	out := requests.Deliver(ctx, env.DB.Scoped(fixtures.SqConfirmerID), confirmationrequests.SendArgs{
 		WorkspaceID: fixtures.SqConfirmerID, ContactID: missingContactID, AskedBy: outboundmessages.AskedByWorkspace, Request: "erased",
 	}, jobrun.Attempt{Number: confirmationrequests.Attempts, Limit: confirmationrequests.Attempts})
 
-	assert.True(t, out.Yield)
+	assert.ErrorIs(t, out.Err, context.Canceled)
+	assert.False(t, out.Yield, "the queue puts the job back itself")
 }

@@ -241,8 +241,9 @@ func TestALastAttemptOutOfTimeFailsTheEnrollment(t *testing.T) {
 	assert.Equal(t, runstate.ProgressStateFailed, env.Unscoped.AutomationRun.GetX(t.Context(), args.RunID).ProgressState)
 }
 
-// A shutdown cancels the attempt, which is no failure: the job runs again and nothing is given up.
-func TestALastAttemptAShutdownInterruptsYields(t *testing.T) {
+// A shutdown cancels the attempt, which is no failure: nothing is given up and the error is the
+// cancellation, which the queue puts the job back for.
+func TestALastAttemptAShutdownInterruptsGivesNothingUp(t *testing.T) {
 	env := testhelper.Setup(t)
 	args := aliceStep(t, env)
 	ctx, shutDown := context.WithCancel(t.Context())
@@ -251,6 +252,7 @@ func TestALastAttemptAShutdownInterruptsYields(t *testing.T) {
 	// test writes: the attempt is the operation under test: the Enrollment it leaves is asserted below
 	out := stepperWith(env, newMod(env, resolvingTo(acceptingSender()))).RunQueued(ctx, env.DB.Scoped(fixtures.AcmeID), args, jobrun.Attempt{Number: 1, Limit: 1})
 
-	assert.True(t, out.Yield)
+	require.ErrorIs(t, out.Err, context.Canceled)
+	assert.False(t, out.Yield, "the queue puts the job back itself")
 	assert.Equal(t, runstate.ProgressStateActive, env.Unscoped.AutomationRun.GetX(t.Context(), args.RunID).ProgressState)
 }

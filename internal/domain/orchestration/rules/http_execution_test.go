@@ -80,6 +80,23 @@ func TestHTTPExecutionRecordsAGivenUpCallAsFailed(t *testing.T) {
 	assert.NotNil(t, stored.CompletedAt)
 }
 
+// A call a shutdown interrupts, on the last attempt too, leaves its Action Pending: the queue puts the
+// job back.
+func TestHTTPExecutionGivesNothingUpOnAnInterruption(t *testing.T) {
+	env := testhelper.Setup(t)
+	f := env.Unscoped.RuleFiring.GetX(t.Context(), fixtures.RuleFiringHTTPPendingID)
+	ctx, shutDown := context.WithCancel(t.Context())
+	execution := rules.NewHTTPExecution(rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), testhelper.Module[*notifies.Module](env), executionNow), httpResponse{status: http.StatusNotFound, returned: shutDown})
+
+	// test writes: the interrupted call is the operation under test
+	decision := execution.ExecuteHTTP(ctx, env.DB.Scoped(fixtures.AcmeID), rules.ExecuteHTTPInput{FiringID: f.ID, Index: 0, Attempt: jobrun.Attempt{Number: 3, Limit: 3}})
+
+	require.ErrorIs(t, decision.Err, context.Canceled)
+	assert.NoError(t, decision.Cancel)
+	stored := env.Unscoped.RuleFiring.GetX(t.Context(), f.ID)
+	assert.Equal(t, []ruleaction.Result{{Type: ruleaction.HTTP, Status: ruleaction.Pending}}, stored.Results)
+}
+
 func TestHTTPExecutionRecordsAMissingContactAsFailed(t *testing.T) {
 	env := testhelper.Setup(t)
 	f := env.Unscoped.RuleFiring.GetX(t.Context(), fixtures.RuleFiringHTTPPendingID)

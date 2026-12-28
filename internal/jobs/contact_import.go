@@ -39,9 +39,9 @@ func (w *RunContactImportWorker) Timeout(*river.Job[contactimports.RunArgs]) tim
 
 // Work reads the import's Workspace by its id, before any scope exists, and runs a try of
 // it in that Workspace's scope (ADR 0017). An import that is gone (its Workspace erased) has
-// nothing to run. A try that yields, or that a shutdown interrupts, runs again at once rather than
-// being retried, so that it spends none of the job's attempts; the last attempt's failure fails the
-// import.
+// nothing to run. A try that yields runs again at once rather than being retried, and one that a
+// shutdown interrupts river puts back, so that neither spends any of the job's attempts; the last
+// attempt's failure fails the import.
 func (w *RunContactImportWorker) Work(ctx context.Context, job *river.Job[contactimports.RunArgs]) error {
 	imp, err := w.ent.ContactImport.Query().Where(contactimport.ID(job.Args.ImportID)).Select(contactimport.FieldWorkspaceID).Only(ctx)
 	if ent.IsNotFound(err) {

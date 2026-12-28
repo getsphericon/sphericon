@@ -322,8 +322,8 @@ func (m *Module) PauseStreamImport(ctx context.Context, s *ent.Scoped, command S
 func (m *Module) WorkStream(ctx context.Context, s *ent.Scoped, target ImportTarget, until time.Time) jobrun.Outcome {
 	for {
 		done, out := m.workStep(ctx, s, target)
-		if out.Err != nil && errors.Is(ctx.Err(), context.Canceled) {
-			return jobrun.Outcome{Err: out.Err, Yield: true}
+		if cause, interrupted := jobrun.Interrupted(ctx, out.Err); interrupted {
+			return jobrun.Outcome{Err: cause}
 		}
 		if done {
 			return out
@@ -406,7 +406,7 @@ func (m *Module) stopPage(ctx context.Context, s *ent.Scoped, target ImportTarge
 // A run written meanwhile is read anew. A read held back, by the Provider's breaker or for want of
 // room in its share of the workers, counts nothing (ADR 0351): the run waits.
 func (m *Module) failPage(ctx context.Context, s *ent.Scoped, target ImportTarget, revision int64, cause error) (bool, jobrun.Outcome) {
-	if errors.Is(ctx.Err(), context.Canceled) {
+	if cause, interrupted := jobrun.Interrupted(ctx, cause); interrupted {
 		return true, jobrun.Outcome{Err: cause}
 	}
 	if wait, held := providerexecutor.Postponed(cause); held {

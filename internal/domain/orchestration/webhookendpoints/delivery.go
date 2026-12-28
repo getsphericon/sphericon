@@ -44,6 +44,10 @@ func (m *Module) Deliver(ctx context.Context, s *ent.Scoped, id int64, in Delive
 	if err != nil || !ok {
 		return jobrun.Outcome{Err: err}
 	}
+	// An interrupted send says nothing of the endpoint.
+	if cause, interrupted := jobrun.Interrupted(ctx, sent.err); interrupted {
+		return jobrun.Outcome{Err: cause}
+	}
 	if err := m.recordDelivery(ctx, s, sent.endpoint, sent.err, func(ts *ent.Scoped) error {
 		return m.saveAttempt(ctx, ts, saved{endpoint: id, deliveryID: sent.delivery.DeliveryID, eventType: sent.delivery.EventType, origin: webhookattemptorigin.Schedule, result: sent.result})
 	}); err != nil {

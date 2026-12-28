@@ -5,6 +5,8 @@
 package jobrun
 
 import (
+	"context"
+	"errors"
 	"time"
 
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -41,7 +43,23 @@ type Outcome struct {
 	// Wait, when positive, runs the job again after it without spending an attempt: the source is
 	// held, a send limit is spent, another attempt holds a live claim or the receiver asked to wait.
 	Wait time.Duration
-	// Yield runs the job again at once without spending an attempt: the run stopped short of its
-	// work on purpose (its time was up, or a shutdown interrupted it), and the next run resumes.
+	// Yield runs the job again at once without spending an attempt: the run used up its time and
+	// goes on in the next one. An interruption is no yield (Interrupted).
 	Yield bool
+}
+
+// Interrupted tells an interruption from a failure: a run that ended with err after its ctx was
+// cancelled, as a stopping client cancels it. It returns err joined with that cancellation and true,
+// since an interrupted transaction may report only that it is done; the queue then puts the job back
+// with no attempt spent. A module counts no failure and gives nothing up on such a run. Any other
+// err, that of a run that ran out of time included, it returns as it is, with false.
+func Interrupted(ctx context.Context, err error) (error, bool) {
+	cause := ctx.Err()
+	if err == nil || !errors.Is(cause, context.Canceled) {
+		return err, false
+	}
+	if errors.Is(err, context.Canceled) {
+		return err, true
+	}
+	return errors.Join(err, cause), true
 }

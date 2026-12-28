@@ -32,7 +32,9 @@ We keep River's machinery and add no cursors or time budgets of our own.
   attempt; a timeout and a crash spend one, since a batch is meant to fit its timeout and a miss
   means a slow database or a bug. A worker returns a context error as it got it (wrapped with `%w`
   at most), never as a refusal, a `JobCancel` or an error of its own, or River reads the shutdown as
-  a failure.
+  a failure. An interrupted transaction may report only that it is done, so `jobrun.Interrupted` joins
+  the cancellation to such an error; a module gives nothing up on it, and yields only when its run has
+  used up its time.
 - **A hand-written claim that holds a row after its statement says what holds it.** A doc comment
   names the column that holds the row (a status, a lease with its fencing token, a latch) and how the
   claim of a holder that crashed ends. A lock inside a transaction holds nothing after the commit

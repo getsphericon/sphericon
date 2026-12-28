@@ -42,7 +42,8 @@ type Message struct {
 // and the Instance's operator must look into it, so it is logged as an error. So does a send that
 // may have gone out already. Any other failure is retried. A verification Notice also ends on a
 // recipient refused and on a failure of the sender's configuration, which alerts the operator, and
-// is not sent once the person may ask for another link (ADR 0229).
+// is not sent once the person may ask for another link (ADR 0229). An interrupted send
+// (jobrun.Interrupted) ends nothing, unless it may have gone out already.
 func (u *Module) Send(ctx context.Context, m Message, attempt jobrun.Attempt) jobrun.Outcome {
 	verification := !m.RetryUntil.IsZero()
 	// Whichever attempt finds it late.
@@ -61,12 +62,15 @@ func (u *Module) Send(ctx context.Context, m Message, attempt jobrun.Attempt) jo
 	if err == nil {
 		return jobrun.Outcome{}
 	}
+	ambiguous := errors.Is(err, messaging.ErrAmbiguous)
+	if cause, interrupted := jobrun.Interrupted(ctx, err); interrupted && !ambiguous {
+		return jobrun.Outcome{Err: cause}
+	}
 	configuration := messaging.AccountRefused(err)
 	if verification && configuration {
 		// The operator's alert: links requested after the sender is repaired go out.
 		messaging.RecordVerificationSenderConfigurationFailure(ctx)
 	}
-	ambiguous := errors.Is(err, messaging.ErrAmbiguous)
 	refused := errors.Is(err, messaging.ErrRefused) || errors.Is(err, messaging.ErrMessageRefused) ||
 		verification && (configuration || errors.Is(err, messaging.ErrRecipientRejected))
 	if !ambiguous && !refused {

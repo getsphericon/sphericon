@@ -2,7 +2,6 @@ package workspaceresults
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"time"
 
@@ -127,7 +126,8 @@ func (m *Module) Recount(ctx context.Context, s *ent.Scoped, in RecountInput) jo
 	for {
 		more, err := m.recountBatch(ctx, s, in)
 		if err != nil {
-			return jobrun.Outcome{Err: err, Yield: errors.Is(ctx.Err(), context.Canceled)}
+			err, _ = jobrun.Interrupted(ctx, err)
+			return jobrun.Outcome{Err: err}
 		}
 		if !more {
 			return jobrun.Outcome{}

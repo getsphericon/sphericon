@@ -209,13 +209,12 @@ type WorkInput struct {
 // contact.import Audit entry, in one transaction. An import not running (a job queued twice) is
 // left as it is. A row the intake refuses is reported; any other error of a row ends the try with
 // it, and on the last try, or at once for a refusal, which no try passes, the import ends `failed`
-// with what it wrote kept; a try interrupted (its
-// context cancelled, as a shutdown does) is no failure: the next resumes it. A try that paused, or
-// was interrupted, yields: its job runs again at once, spending no attempt.
+// with what it wrote kept; a try interrupted (jobrun.Interrupted) is no failure, and the next run
+// of its job resumes it. A try that paused yields: its job runs again at once, spending no attempt.
 func (m *Module) Work(ctx context.Context, s *ent.Scoped, in WorkInput) jobrun.Outcome {
 	paused, err := m.work(ctx, s, in)
-	if err != nil && errors.Is(ctx.Err(), context.Canceled) {
-		return jobrun.Outcome{Err: err, Yield: true}
+	if cause, interrupted := jobrun.Interrupted(ctx, err); interrupted {
+		return jobrun.Outcome{Err: cause}
 	}
 	if err == nil {
 		return jobrun.Outcome{Yield: paused}
@@ -226,9 +225,9 @@ func (m *Module) Work(ctx context.Context, s *ent.Scoped, in WorkInput) jobrun.O
 		return jobrun.Outcome{Err: err}
 	}
 	// A try that ran out of time fails the import as any other error does. A shutdown that lands
-	// while it fails still yields, so the next run finds the import ended.
-	err = errors.Join(err, m.fail(context.WithoutCancel(ctx), s, in.ImportID))
-	return jobrun.Outcome{Err: err, Yield: errors.Is(ctx.Err(), context.Canceled)}
+	// while it fails interrupts the job all the same, and the next run finds the import ended.
+	err, _ = jobrun.Interrupted(ctx, errors.Join(err, m.fail(context.WithoutCancel(ctx), s, in.ImportID)))
+	return jobrun.Outcome{Err: err}
 }
 
 // work is Work's try, without the failure of the last. paused: the try reached its Until with rows

@@ -2,6 +2,7 @@ package jobs_test
 
 import (
 	"context"
+	"database/sql"
 	"errors"
 	"fmt"
 	"testing"
@@ -36,5 +37,25 @@ func TestARefusalEndsTheJobAndAnyOtherErrorRetriesIt(t *testing.T) {
 	assert.Equal(t, broken, work(broken), "a fault is left to river's retry")
 	provider := fmt.Errorf("send: %w", messaging.ErrRefused)
 	assert.Equal(t, provider, work(provider), "a provider's refusal is its adapter's to sort")
+	assert.NoError(t, work(nil))
+}
+
+// A job the stopping client cancelled is left to river: its error is the cancellation, also when it
+// reports only that its transaction is done, and a refusal does not end it.
+func TestAnInterruptedJobIsNotEnded(t *testing.T) {
+	m := &jobs.RefusalsEnd{}
+	ctx, shutDown := context.WithCancel(t.Context())
+	shutDown()
+	work := func(err error) error {
+		return m.Work(ctx, &rivertype.JobRow{Kind: "interrupted"}, func(context.Context) error { return err })
+	}
+
+	done := work(sql.ErrTxDone)
+	refused := work(errRefused)
+
+	require.ErrorIs(t, done, context.Canceled)
+	require.ErrorIs(t, refused, context.Canceled)
+	var cancel *river.JobCancelError
+	assert.NotErrorAs(t, refused, &cancel)
 	assert.NoError(t, work(nil))
 }

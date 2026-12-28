@@ -1,6 +1,7 @@
 package noticedelivery_test
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"strings"
@@ -127,6 +128,21 @@ func TestAFailureOfAVerificationNotice(t *testing.T) {
 			assert.Equal(t, c.alerted, alerted)
 		})
 	}
+}
+
+// A send a shutdown interrupts is no failure, on the last attempt of a verification Notice too: the
+// Notice is not cancelled and its error is the cancellation.
+func TestAnInterruptedSendDoesNotEndTheNotice(t *testing.T) {
+	env := testhelper.Setup(t)
+	env.SystemMail.SetErr(messaging.ErrRecipientRejected)
+	ctx, shutDown := context.WithCancel(t.Context())
+	shutDown()
+
+	// test writes: the interrupted send is the operation under test
+	out := testhelper.Module[*noticedelivery.Module](env).Send(ctx, verificationMessage(), jobrun.Attempt{Number: 3, Limit: 3})
+
+	require.ErrorIs(t, out.Err, context.Canceled)
+	assert.NoError(t, out.Cancel)
 }
 
 // A verification Notice is not sent once the person may ask for another link (ADR 0229).

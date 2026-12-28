@@ -110,6 +110,9 @@ func (h *HTTPExecution) ExecuteHTTP(ctx context.Context, s *ent.Scoped, in Execu
 	if sendErr == nil {
 		return record(ruleaction.Result{Status: ruleaction.Succeeded})
 	}
+	if cause, interrupted := jobrun.Interrupted(ctx, sendErr); interrupted {
+		return jobrun.Outcome{Err: cause}
+	}
 	decision := httpcall.OneOff.Decide(sendErr, attempt, m.now())
 	if decision.Outcome != httpcall.GiveUp {
 		return decision.JobOutcome(sendErr)
