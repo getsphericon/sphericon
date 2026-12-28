@@ -2,6 +2,7 @@ package automations
 
 import (
 	"context"
+	"fmt"
 	"math"
 	"time"
 
@@ -17,7 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationsteprecord"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/predicate"
-	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/aggregates"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/statistics"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -168,19 +169,18 @@ func (m splitReport) splitsOf(ctx context.Context, s *ent.Scoped, a *ent.Automat
 
 func (m splitReport) splitFiguresOf(ctx context.Context, s *ent.Scoped, v *ent.AutomationVersion, stepID automationstep.ID, split automationstep.Split) (SplitFigures, error) {
 	window := time.Duration(split.ConversionWindowDays) * 24 * time.Hour
-	counted := m.reports.now().Add(-window)
-	past, err := pathCounts(ctx, s, v, stepID, counted, nil)
+	read := splitRead{stepID: stepID, countedBy: m.reports.now().Add(-window), window: window}
+	past, err := pathCounts(ctx, s, v, read)
 	if err != nil {
 		return SplitFigures{}, err
 	}
-	var converted map[automationstep.ID]int
+	var converted []map[automationstep.ID]int
 	if v.Goal != nil {
 		matched, err := condition.EventMatching(s.WorkspaceID(), *v.Goal)
 		if err != nil {
 			return SplitFigures{}, err
 		}
-		goal := event.And(matched, reactions.LiveOccurrence())
-		converted, err = pathCounts(ctx, s, v, stepID, counted, &conversion{events: goal, window: window})
+		converted, err = pathConversions(ctx, s, v, read, []predicate.Event{matched})
 		if err != nil {
 			return SplitFigures{}, err
 		}
@@ -189,7 +189,7 @@ func (m splitReport) splitFiguresOf(ctx context.Context, s *ent.Scoped, v *ent.A
 	for _, p := range split.Paths {
 		figures := SplitPathFigures{PathID: p.ID, Enrollments: m.taken[versionPath{versionID: v.ID, stepID: stepID, pathID: p.ID}].took, Counted: past[p.ID]}
 		if v.Goal != nil {
-			figures.Conversions = new(converted[p.ID])
+			figures.Conversions = new(converted[0][p.ID])
 		}
 		out.Paths = append(out.Paths, figures)
 	}
@@ -221,44 +221,38 @@ func (m splitReport) splitFiguresOf(ctx context.Context, s *ent.Scoped, v *ent.A
 			out.Comparisons = append(out.Comparisons, comparePaths(figure, out.Paths[0].PathID, p.PathID, arms[0], arms[i+1], opts))
 		}
 	}
-	for _, r := range m.results {
-		result, err := resultOfSplit(ctx, s, v, splitRead{stepID: stepID, paths: out.Paths, countedBy: counted, window: window, opts: opts}, r)
-		if err != nil {
-			return SplitFigures{}, err
-		}
-		out.WorkspaceResults = append(out.WorkspaceResults, result)
+	ofResults, err := pathConversions(ctx, s, v, read, lo.Map(m.results, func(r workspaceresults.ResultEvents, _ int) predicate.Event { return r.Events }))
+	if err != nil {
+		return SplitFigures{}, err
+	}
+	for i, r := range m.results {
+		out.WorkspaceResults = append(out.WorkspaceResults, resultOfSplit(r, out.Paths, ofResults[i], opts))
 	}
 	return out, nil
 }
 
-// splitRead is what a Result of a Split is counted over and compared at: what its other figures are.
+// splitRead is which Enrollments of a Split a count reads: those that left it by countedBy, each
+// with the Events of the window after it left.
 type splitRead struct {
 	stepID    automationstep.ID
-	paths     []SplitPathFigures
 	countedBy time.Time
 	window    time.Duration
-	opts      statistics.Options
 }
 
-// resultOfSplit is one Result over the paths of a Split: its Events counted as the goal's are, and
-// each path against the control. No Result gets a status.
-func resultOfSplit(ctx context.Context, s *ent.Scoped, v *ent.AutomationVersion, split splitRead, r workspaceresults.ResultEvents) (SplitResult, error) {
-	matched := event.And(r.Events, reactions.LiveOccurrence())
-	converted, err := pathCounts(ctx, s, v, split.stepID, split.countedBy, &conversion{events: matched, window: split.window})
-	if err != nil {
-		return SplitResult{}, err
-	}
+// resultOfSplit is one Result over the paths of a Split, converted its count of each path's
+// Enrollments, and each path against the control. No Result gets a status.
+func resultOfSplit(r workspaceresults.ResultEvents, paths []SplitPathFigures, converted map[automationstep.ID]int, opts statistics.Options) SplitResult {
 	out := SplitResult{ResultID: r.ResultID, Name: r.Name, Comparisons: []ResultComparison{}}
-	arms := make([]statistics.Arm, len(split.paths))
-	for i, p := range split.paths {
+	arms := make([]statistics.Arm, len(paths))
+	for i, p := range paths {
 		out.Paths = append(out.Paths, SplitResultPath{PathID: p.PathID, Conversions: converted[p.PathID]})
 		arms[i] = statistics.Proportion(p.Counted, converted[p.PathID])
 	}
-	for i, p := range split.paths[1:] {
-		comparison, _ := compareArms(split.paths[0].PathID, p.PathID, arms[0], arms[i+1], split.opts)
+	for i, p := range paths[1:] {
+		comparison, _ := compareArms(paths[0].PathID, p.PathID, arms[0], arms[i+1], opts)
 		out.Comparisons = append(out.Comparisons, comparison)
 	}
-	return out, nil
+	return out
 }
 
 // comparePaths is the path pathID against the control on one figure, from the arms of the two.
@@ -286,29 +280,24 @@ func finite(f float64) *float64 {
 	return &f
 }
 
-// conversion narrows a count of a Split's Enrollments to those whose Contact recorded one of the
-// events, the goal's or a Result's, within the window after leaving the Split.
-type conversion struct {
-	events predicate.Event
-	window time.Duration
+// leftSplit is the step records of the Enrollments that took a path of read's Split by
+// read.countedBy.
+func leftSplit(read splitRead) predicate.AutomationStepRecord {
+	return automationsteprecord.And(
+		automationsteprecord.LeftAtLTE(read.countedBy), automationsteprecord.StepID(read.stepID), automationsteprecord.OutcomeEQ(automationstep.OutcomePath),
+	)
 }
 
 // pathCounts counts the Enrollments of the version that took each path of the Split, by path id,
-// among those that left the Split by leftBy; with c, only those whose Contact converted too (live
-// Events only: loaded history converts nobody).
-func pathCounts(ctx context.Context, s *ent.Scoped, v *ent.AutomationVersion, stepID automationstep.ID, leftBy time.Time, c *conversion) (map[automationstep.ID]int, error) {
+// among those that left the Split by read.countedBy.
+func pathCounts(ctx context.Context, s *ent.Scoped, v *ent.AutomationVersion, read splitRead) (map[automationstep.ID]int, error) {
 	var rows []struct {
 		PathID automationstep.ID `sql:"path_id"`
 		N      int               `sql:"n"`
 	}
-	err := s.AutomationStepRecord().Query().Where(
-		automationsteprecord.LeftAtLTE(leftBy), automationsteprecord.StepID(stepID), automationsteprecord.OutcomeEQ(automationstep.OutcomePath),
-	).Modify(func(sel *sql.Selector) {
+	err := s.AutomationStepRecord().Query().Where(leftSplit(read)).Modify(func(sel *sql.Selector) {
 		run := joinRunsOf(sel, v.AutomationID)
 		sel.Where(sql.EQ(run.C(automationrun.FieldVersionID), v.ID))
-		if c != nil {
-			sel.Where(sql.Exists(eventsAfter(sel, run, c)))
-		}
 		sel.Select(sql.As(sel.C(automationsteprecord.FieldPathID), "path_id"), sql.As(sql.Count("*"), "n")).
 			GroupBy(sel.C(automationsteprecord.FieldPathID))
 	}).Scan(ctx, &rows)
@@ -322,23 +311,60 @@ func pathCounts(ctx context.Context, s *ent.Scoped, v *ent.AutomationVersion, st
 	return counts, nil
 }
 
-// eventsAfter is the live Events of c of the record's Contact, from the moment the record left the
-// Split to the end of the window after it.
-func eventsAfter(record *sql.Selector, run *sql.SelectTable, c *conversion) *sql.Selector {
-	table := sql.Table(event.Table).As("converting")
-	converting := sql.Dialect(record.Dialect()).Select(table.C(event.FieldID)).From(table)
-	for _, p := range []predicate.Event{c.events, events.Live()} {
-		p(converting)
+// pathConversions is pathCounts narrowed, once for each of matched (the goal's Events, or those of
+// each Result), to the Enrollments whose Contact recorded one of them within the window after
+// leaving the Split: live Events only (loaded history converts nobody), by a person, linked to the
+// Contact when recorded. The counts are in matched's order, and an empty matched reads nothing.
+// matched holds at most 63 predicates.
+//
+// One statement reads each Enrollment's Events once for all of them: a statement per Result takes
+// seconds over 100,000 Enrollments.
+func pathConversions(ctx context.Context, s *ent.Scoped, v *ent.AutomationVersion, read splitRead, matched []predicate.Event) ([]map[automationstep.ID]int, error) {
+	if len(matched) == 0 {
+		return nil, nil
 	}
-	return converting.Where(sql.And(
-		sql.ColumnsEQ(converting.C(event.FieldWorkspaceID), record.C(automationsteprecord.FieldWorkspaceID)),
-		sql.ColumnsEQ(converting.C(event.FieldContactID), run.C(automationrun.FieldContactID)),
-		sql.ColumnsGTE(converting.C(event.FieldOccurredAt), record.C(automationsteprecord.FieldLeftAt)),
-		// raw sql: ent has no interval arithmetic; the end of the window after the record left the Split.
-		sql.P(func(b *sql.Builder) {
-			b.WriteString(converting.C(event.FieldOccurredAt) + " <= " + record.C(automationsteprecord.FieldLeftAt) + " + make_interval(hours => ")
-			b.Arg(int(c.window.Hours()))
-			b.WriteString(")")
-		}),
-	))
+	// A row is one Enrollment with an Event of at least one of matched; bit i of Matched says it has
+	// one of matched[i].
+	var rows []struct {
+		PathID  automationstep.ID `sql:"path_id"`
+		Matched int64             `sql:"matched"`
+	}
+	err := s.AutomationStepRecord().Query().Where(leftSplit(read)).Modify(func(sel *sql.Selector) {
+		run := joinRunsOf(sel, v.AutomationID)
+		sel.Where(sql.EQ(run.C(automationrun.FieldVersionID), v.ID))
+		table := sql.Table(event.Table).As("converting")
+		// The predicates of Events write their conditions onto a selector of the Events' own, so
+		// their columns name the joined table and not the step records'.
+		converting := sql.Dialect(sel.Dialect()).Select().From(table)
+		reactions.LiveOccurrence()(converting)
+		event.Or(matched...)(converting)
+		sel.Join(table).OnP(sql.And(
+			sql.ColumnsEQ(converting.C(event.FieldWorkspaceID), sel.C(automationsteprecord.FieldWorkspaceID)),
+			sql.ColumnsEQ(converting.C(event.FieldContactID), run.C(automationrun.FieldContactID)),
+			sql.ColumnsGTE(converting.C(event.FieldOccurredAt), sel.C(automationsteprecord.FieldLeftAt)),
+			// raw sql: ent has no interval arithmetic; the end of the window after the record left the Split.
+			sql.P(func(b *sql.Builder) {
+				b.WriteString(converting.C(event.FieldOccurredAt) + " <= " + sel.C(automationsteprecord.FieldLeftAt) + " + make_interval(hours => ")
+				b.Arg(int(read.window.Hours()))
+				b.WriteString(")")
+			}),
+		))
+		sel.Where(converting.P())
+		sel.Select(sql.As(sel.C(automationsteprecord.FieldPathID), "path_id")).
+			AppendSelectExprAs(aggregates.MatchingBits(converting, matched), "matched").
+			GroupBy(sel.C(automationsteprecord.FieldID), sel.C(automationsteprecord.FieldPathID))
+	}).Scan(ctx, &rows)
+	if err != nil {
+		return nil, fmt.Errorf("enrollments of a Split with a conversion: %w", err)
+	}
+	counts := make([]map[automationstep.ID]int, len(matched))
+	for i := range counts {
+		counts[i] = map[automationstep.ID]int{}
+		for _, r := range rows {
+			if r.Matched&(1<<i) != 0 {
+				counts[i][r.PathID]++
+			}
+		}
+	}
+	return counts, nil
 }
