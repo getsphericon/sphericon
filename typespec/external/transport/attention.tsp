@@ -64,8 +64,9 @@ enum AttentionKind {
   connectionProviderSandbox,
 
   /** The provider has not answered the Connection's account for an hour or more while something
-   * waited for it: what waits goes out by itself once it answers. The item stays until then, is
-   * about the Connection, and `since` is when the silence began (ADR 0327). */
+   * waited for it: what waits goes out by itself once it answers. The item leaves when a send is
+   * answered, or once nothing has waited for a while. It is about the Connection, and `since` is
+   * when the silence began (ADR 0327). */
   connectionProviderSilent,
 
   /** Runs of an Automation failed in the last 7 days; `count` says how many */
