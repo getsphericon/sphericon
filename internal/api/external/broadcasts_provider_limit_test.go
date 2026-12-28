@@ -56,8 +56,8 @@ func TestExternalReviewTakesThePlannedStart(t *testing.T) {
 	warnedNow, warnedPlanned := lo.ContainsBy(now.Warnings, warned), lo.ContainsBy(planned.Warnings, warned)
 	assert.False(t, warnedNow)
 	assert.True(t, warnedPlanned)
-	for _, channel := range []string{"email", "sms", "whatsapp", "telegram"} {
-		req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/api/"+channel+"-broadcasts/"+string(params.BroadcastID)+"/review?at=tomorrow", nil)
+	for _, channel := range broadcastChannels() {
+		req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/api/"+string(channel)+"-broadcasts/"+string(params.BroadcastID)+"/review?at=tomorrow", nil)
 		req.Header.Set("Authorization", "Bearer "+bearer)
 
 		rec := env.Serve(req)
