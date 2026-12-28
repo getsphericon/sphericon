@@ -4241,6 +4241,15 @@ func (c *ConverterImpl) RemoveTagStepToResource(source automations.TagView) exte
 	externalapiRemoveTagStep.Tag = source.Tag
 	return externalapiRemoveTagStep
 }
+func (c *ConverterImpl) ResultComparisonToResource(source automations.ResultComparison) external.WorkspaceResultComparison {
+	var externalapiWorkspaceResultComparison external.WorkspaceResultComparison
+	externalapiWorkspaceResultComparison.Control = c.automationsComparedPathToExternalapiComparedPath(source.Control)
+	externalapiWorkspaceResultComparison.Path = c.automationsComparedPathToExternalapiComparedPath(source.Path)
+	externalapiWorkspaceResultComparison.Difference = source.Difference
+	externalapiWorkspaceResultComparison.Lower = external.NewOptFloat64FromPtr(source.Lower)
+	externalapiWorkspaceResultComparison.Upper = external.NewOptFloat64FromPtr(source.Upper)
+	return externalapiWorkspaceResultComparison
+}
 func (c *ConverterImpl) RevenuePerRecipientToResource(source orders.PerRecipient) external.RevenuePerRecipient {
 	var externalapiRevenuePerRecipient external.RevenuePerRecipient
 	externalapiRevenuePerRecipient.ReportingCurrency = nilCurrencyCode(source.Currency)
@@ -6640,6 +6649,10 @@ func (c *ConverterImpl) automationsSplitFiguresToExternalapiAutomationSplitFigur
 	for k := 0; k < len(source.Absent); k++ {
 		externalapiAutomationSplitFigures.Absent[k] = c.automationsAbsentFigureToExternalapiAbsentFigure(source.Absent[k])
 	}
+	externalapiAutomationSplitFigures.WorkspaceResults = make([]external.AutomationSplitWorkspaceResult, len(source.WorkspaceResults))
+	for l := 0; l < len(source.WorkspaceResults); l++ {
+		externalapiAutomationSplitFigures.WorkspaceResults[l] = c.automationsSplitResultToExternalapiAutomationSplitWorkspaceResult(source.WorkspaceResults[l])
+	}
 	return externalapiAutomationSplitFigures
 }
 func (c *ConverterImpl) automationsSplitPathFiguresToExternalapiAutomationSplitPathFigures(source automations.SplitPathFigures) external.AutomationSplitPathFigures {
@@ -6649,6 +6662,26 @@ func (c *ConverterImpl) automationsSplitPathFiguresToExternalapiAutomationSplitP
 	externalapiAutomationSplitPathFigures.Counted = count(source.Counted)
 	externalapiAutomationSplitPathFigures.Conversions = optInt32(source.Conversions)
 	return externalapiAutomationSplitPathFigures
+}
+func (c *ConverterImpl) automationsSplitResultPathToExternalapiAutomationSplitResultPath(source automations.SplitResultPath) external.AutomationSplitResultPath {
+	var externalapiAutomationSplitResultPath external.AutomationSplitResultPath
+	externalapiAutomationSplitResultPath.PathID = c.automationstepIDToExternalapiStepID(source.PathID)
+	externalapiAutomationSplitResultPath.Conversions = count(source.Conversions)
+	return externalapiAutomationSplitResultPath
+}
+func (c *ConverterImpl) automationsSplitResultToExternalapiAutomationSplitWorkspaceResult(source automations.SplitResult) external.AutomationSplitWorkspaceResult {
+	var externalapiAutomationSplitWorkspaceResult external.AutomationSplitWorkspaceResult
+	externalapiAutomationSplitWorkspaceResult.ResultID = EntityID(source.ResultID)
+	externalapiAutomationSplitWorkspaceResult.Name = external.Name(source.Name)
+	externalapiAutomationSplitWorkspaceResult.Paths = make([]external.AutomationSplitResultPath, len(source.Paths))
+	for i := 0; i < len(source.Paths); i++ {
+		externalapiAutomationSplitWorkspaceResult.Paths[i] = c.automationsSplitResultPathToExternalapiAutomationSplitResultPath(source.Paths[i])
+	}
+	externalapiAutomationSplitWorkspaceResult.Comparisons = make([]external.WorkspaceResultComparison, len(source.Comparisons))
+	for j := 0; j < len(source.Comparisons); j++ {
+		externalapiAutomationSplitWorkspaceResult.Comparisons[j] = c.ResultComparisonToResource(source.Comparisons[j])
+	}
+	return externalapiAutomationSplitWorkspaceResult
 }
 func (c *ConverterImpl) automationsStepFiguresToExternalapiAutomationStepFigures(source automations.StepFigures) external.AutomationStepFigures {
 	var externalapiAutomationStepFigures external.AutomationStepFigures

@@ -1855,7 +1855,8 @@ model AbsentFigure {
 }
 
 /** One side of a comparison: a path, its counted samples, how many of them succeeded and the
- * figure's value over them */
+ * figure's value over them. For a Result the samples are the counted enrollments and the successes
+ * those with the Result */
 model ComparedPath {
   /** The path's id, the same in every version that has it */
   pathId: StepId;
@@ -1863,7 +1864,8 @@ model ComparedPath {
   /** Counted samples: for the goal rate, the enrollments that left the Split at least the Conversion window ago */
   count: int32;
 
-  /** Samples that succeeded: conversions, clicked messages or credited orders */
+  /** Samples that succeeded: conversions, enrollments with the Result, clicked messages or credited
+   * orders */
   successes: int32;
 
   /** The figure's value over the samples: a rate in [0,1], or revenue per message in the main unit of the Reporting currency (dollars for USD) */
@@ -1910,6 +1912,54 @@ model AutomationSplitPathFigures {
   conversions?: int32;
 }
 
+/** The counted enrollments of one path of a Split whose contact had a Result */
+model AutomationSplitResultPath {
+  /** The path's id, the same in every version that has it */
+  pathId: StepId;
+
+  /** Enrollments among the path's counted ones whose contact had the Result within the Conversion
+   * window after leaving the Split, each once however many times it happened */
+  conversions: int32;
+}
+
+/** A path of a Split against the first on one Result. It has no status and no direction: no Result
+ * is called significant, since among many comparisons some differ by chance (ADR 0404) */
+model WorkspaceResultComparison {
+  /** The first path of the Split */
+  control: ComparedPath;
+
+  /** The path compared with it */
+  path: ComparedPath;
+
+  /** The path's share minus the control's */
+  difference: float64;
+
+  /** The lower bound of the true difference, at the level the Split's other figures share (a Result
+   * is not one of the comparisons that level is divided over; with no other figure it is divided
+   * over the paths compared with the first); absent while the interval has no width to give */
+  lower?: float64;
+
+  /** The upper bound of the true difference, absent as `lower` is */
+  upper?: float64;
+}
+
+/** One Result of the Workspace's list over the paths of a Split (ADR 0404). It counts Events, not
+ * credited clicks: the live Events the Result's matcher selects, by a person, that had their Contact
+ * when they were recorded, within the Conversion window after the enrollment left the Split,
+ * whatever the enrollment did afterwards. An Event loaded as history, one linked to its Contact
+ * later and an order Event of the tracker count for no path, so the figure may differ from the
+ * Summary's */
+model AutomationSplitWorkspaceResult {
+  resultId: EntityId;
+  name: Name;
+
+  /** The Split's paths in order, the control first */
+  paths: AutomationSplitResultPath[];
+
+  /** Each path other than the first against it */
+  comparisons: WorkspaceResultComparison[];
+}
+
 /** A Split of one version, its paths compared with the first (ADR 0192). The figures are those of
  * that version's enrollments alone */
 model AutomationSplitFigures {
@@ -1930,6 +1980,11 @@ model AutomationSplitFigures {
 
   /** The figures not given, each with its reason */
   absent: AbsentFigure[];
+
+  /** Every Result of the Workspace's list over the Split's paths, in the list's order; empty while
+   * the list is */
+  @maxItems(20)
+  workspaceResults: AutomationSplitWorkspaceResult[];
 }
 
 /** The enrollments that went on at once from one Wait until on a date instead of waiting, by why:

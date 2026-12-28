@@ -1,7 +1,7 @@
 import { Badge, Group, Stack, Text } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 
-import type { PathComparison } from '../generated/site-orval/models.ts'
+import type { PathComparison, WorkspaceResultComparison } from '../generated/site-orval/models.ts'
 import { useFormat } from '../hooks/useFormat.ts'
 import { comparisonView, directionColor, significantDirection } from './pathComparison.ts'
 
@@ -69,6 +69,35 @@ export function PathComparisonFigure({
   )
 }
 
+// A path of a Split against the first on a Result (ADR 0404): the difference of the two shares and
+// its interval, drawn as the others are but in grey, and never a status, so no badge.
+export function ResultComparisonFigure({ comparison }: { comparison: WorkspaceResultComparison }) {
+  const { t } = useTranslation()
+  const { formatPointChange } = useFormat()
+  const { difference, lower, upper } = comparison
+  return (
+    <Stack gap={4}>
+      <Text size="sm">
+        {t(($) => $.automations.comparison.points, { value: formatPointChange(difference, 0) })}
+      </Text>
+      <IntervalBar
+        difference={difference}
+        lower={lower}
+        upper={upper}
+        tick="var(--mantine-color-gray-6)"
+        label={
+          lower === undefined || upper === undefined
+            ? t(($) => $.automations.comparison.noInterval)
+            : t(($) => $.automations.comparison.interval, {
+                lower: formatPointChange(lower, 0),
+                upper: formatPointChange(upper, 0),
+              })
+        }
+      />
+    </Stack>
+  )
+}
+
 // The mark a path's node on the canvas carries once its difference is significant: better or
 // worse than the first path, nothing before.
 export function PathComparisonMark({ comparison }: { comparison: PathComparison }) {
@@ -93,11 +122,13 @@ function IntervalBar({
   lower,
   upper,
   label,
+  tick = 'var(--mantine-color-blue-6)',
 }: {
   difference: number
   lower: number | undefined
   upper: number | undefined
   label: string
+  tick?: string
 }) {
   const reach = Math.max(Math.abs(difference), Math.abs(lower ?? 0), Math.abs(upper ?? 0)) * 1.1
   const at = (value: number) =>
@@ -127,7 +158,7 @@ function IntervalBar({
         x2={at(difference)}
         y1={1}
         y2={BAR_HEIGHT - 1}
-        stroke="var(--mantine-color-blue-6)"
+        stroke={tick}
         strokeWidth={3}
       />
     </svg>

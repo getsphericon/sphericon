@@ -1017,6 +1017,7 @@ export default interface Resources {
           },
           "absentNoGoal": "{{figure}} is not given: the automation has no goal. Add a goal event to compare the paths.",
           "absentPathsUnlike": "{{figure}} is not given: the paths do not each send one message on one channel, so their messages are not comparable.",
+          "againstFirst": "Against the first path",
           "collectingNote": "A comparison is judged once each path has 100 counted samples and 10 successes: conversions, or for the message figures clicked emails and credited orders.",
           "control": "Control",
           "conversions": "Conversions",
@@ -1024,13 +1025,16 @@ export default interface Resources {
           "empty": "This version has no Split.",
           "enrollments": "Enrollments",
           "loadError": "The Split could not be loaded",
+          "noVerdict": "Results are shown without a verdict, since among many comparisons some differ by chance.",
           "path": "Path",
           "restart": "Publishing a new version starts the comparison again.",
+          "share": "Share of counted",
           "title": "Split {{number}}",
           "versionLabel": "Version",
           "versionLive": "Version {{number}} (live)",
           "versionOption": "Version {{number}}",
-          "window": "Conversion window: {{days}} days"
+          "window": "Conversion window: {{days}} days",
+          "withResult": "With the Result"
         },
         "tabs": {
           "engagement": "Engagement · all time",

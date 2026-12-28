@@ -1109,6 +1109,7 @@
         },
         "absentNoGoal": "{{figure}} no se muestra: la automatización no tiene objetivo. Añade un evento objetivo para comparar las rutas.",
         "absentPathsUnlike": "{{figure}} no se muestra: no todas las rutas envían un único mensaje por el mismo canal, así que sus mensajes no son comparables.",
+        "againstFirst": "Frente a la primera ruta",
         "collectingNote": "Una comparación se evalúa cuando cada ruta tiene 100 muestras contadas y 10 éxitos: conversiones o, en las cifras de mensajes, correos con clic y pedidos atribuidos.",
         "control": "Control",
         "conversions": "Conversiones",
@@ -1116,13 +1117,16 @@
         "empty": "Esta versión no tiene ninguna división.",
         "enrollments": "Inscripciones",
         "loadError": "No se pudo cargar la división",
+        "noVerdict": "Los resultados se muestran sin veredicto, porque entre muchas comparaciones algunas difieren por azar.",
         "path": "Ruta",
         "restart": "Publicar una versión nueva reinicia la comparación.",
+        "share": "Proporción de contabilizadas",
         "title": "División {{number}}",
         "versionLabel": "Versión",
         "versionLive": "Versión {{number}} (activa)",
         "versionOption": "Versión {{number}}",
-        "window": "Ventana de conversión: {{days}} días"
+        "window": "Ventana de conversión: {{days}} días",
+        "withResult": "Con el resultado"
       },
       "tabs": {
         "engagement": "Actividad · todo el tiempo",

@@ -314,7 +314,11 @@ func (m *Reports) reportOf(ctx context.Context, s *ent.Scoped, id int64, in Repo
 	report.GoalResultID = goalResult(a, credits)
 	byChannel := stepFiguresOf(versions, sent, stepSources{tracked: tracked, earned: earned, credits: credits}, &report)
 	report.WorkspaceResults = workspaceResultsOf(credits, tracked, byChannel, channelFigures)
-	if report.Splits, err = (splitReport{reports: m, steps: report.VersionSteps, taken: taken}).splitsOf(ctx, s, a, versions, in.Version); err != nil {
+	resultEvents, err := m.credits.Events(ctx, s)
+	if err != nil {
+		return Report{}, err
+	}
+	if report.Splits, err = (splitReport{reports: m, steps: report.VersionSteps, taken: taken, results: resultEvents}).splitsOf(ctx, s, a, versions, in.Version); err != nil {
 		return Report{}, err
 	}
 	if report.WaitUntilSteps, err = wentOnByStep(ctx, s, id, period); err != nil {

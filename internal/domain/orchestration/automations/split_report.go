@@ -7,6 +7,7 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/reactions"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/workspaceresults"
 
 	"entgo.io/ent/dialect/sql"
 	"github.com/samber/lo"
@@ -60,6 +61,34 @@ type SplitFigures struct {
 	Paths                []SplitPathFigures
 	Comparisons          []PathComparison
 	Absent               []AbsentFigure
+	// WorkspaceResults is each Result of the Workspace's list over the paths, in the list's order
+	// (ADR 0404).
+	WorkspaceResults []SplitResult
+}
+
+// SplitResult is one Result over the paths of a Split: how many of each path's counted Enrollments
+// had it within the Conversion window, and each path other than the first against the first. No
+// Result is called significant.
+type SplitResult struct {
+	ResultID    int64
+	Name        string
+	Paths       []SplitResultPath
+	Comparisons []ResultComparison
+}
+
+// SplitResultPath is the counted Enrollments of one path whose Contact had the Result.
+type SplitResultPath struct {
+	PathID      automationstep.ID
+	Conversions int
+}
+
+// ResultComparison is one path of a Split against the control on one Result: a PathComparison with
+// no status and no direction. Lower and Upper are nil as a PathComparison's are.
+type ResultComparison struct {
+	Control      ComparedPath
+	Path         ComparedPath
+	Difference   float64
+	Lower, Upper *float64
 }
 
 // SplitPathFigures is one path of a Split over the read version: the Enrollments that took it, the
@@ -103,6 +132,8 @@ type splitReport struct {
 	reports *Reports
 	steps   []VersionStepFigures
 	taken   map[versionPath]tookAndGoal
+	// results is each Result of the Workspace's list with its Events.
+	results []workspaceresults.ResultEvents
 }
 
 // splitsOf is the figures of each Split of the version number n of the Automation a, one of its
@@ -151,12 +182,12 @@ func (m splitReport) splitFiguresOf(ctx context.Context, s *ent.Scoped, v *ent.A
 			return SplitFigures{}, err
 		}
 		goal := event.And(matched, reactions.LiveOccurrence())
-		converted, err = pathCounts(ctx, s, v, stepID, counted, &conversion{goal: goal, window: window})
+		converted, err = pathCounts(ctx, s, v, stepID, counted, &conversion{events: goal, window: window})
 		if err != nil {
 			return SplitFigures{}, err
 		}
 	}
-	out := SplitFigures{StepID: stepID, Version: v.Version, ConversionWindowDays: split.ConversionWindowDays, Absent: []AbsentFigure{}, Comparisons: []PathComparison{}}
+	out := SplitFigures{StepID: stepID, Version: v.Version, ConversionWindowDays: split.ConversionWindowDays, Absent: []AbsentFigure{}, Comparisons: []PathComparison{}, WorkspaceResults: []SplitResult{}}
 	for _, p := range split.Paths {
 		figures := SplitPathFigures{PathID: p.ID, Enrollments: m.taken[versionPath{versionID: v.ID, stepID: stepID, pathID: p.ID}].took, Counted: past[p.ID]}
 		if v.Goal != nil {
@@ -180,7 +211,9 @@ func (m splitReport) splitFiguresOf(ctx context.Context, s *ent.Scoped, v *ent.A
 		out.Absent = append(out.Absent,
 			AbsentFigure{Figure: ClickRate, Reason: PathsUnlike}, AbsentFigure{Figure: RevenuePerRecipient, Reason: PathsUnlike})
 	}
-	opts := statistics.Options{Comparisons: (len(out.Paths) - 1) * len(figures), Minimum: splitMinimum}
+	// A Result is not one of the comparisons the level is divided over (ADR 0404). With no figure of
+	// the Split to share the level with, it is divided over the paths compared with the control.
+	opts := statistics.Options{Comparisons: (len(out.Paths) - 1) * max(len(figures), 1), Minimum: splitMinimum}
 	for _, figure := range []Figure{GoalRate, ClickRate, RevenuePerRecipient} {
 		arms, ok := figures[figure]
 		if !ok {
@@ -190,19 +223,65 @@ func (m splitReport) splitFiguresOf(ctx context.Context, s *ent.Scoped, v *ent.A
 			out.Comparisons = append(out.Comparisons, comparePaths(figure, out.Paths[0].PathID, p.PathID, arms[0], arms[i+1], opts))
 		}
 	}
+	for _, r := range m.results {
+		result, err := resultOfSplit(ctx, s, v, splitRead{stepID: stepID, paths: out.Paths, countedBy: counted, window: window, opts: opts}, r)
+		if err != nil {
+			return SplitFigures{}, err
+		}
+		out.WorkspaceResults = append(out.WorkspaceResults, result)
+	}
+	return out, nil
+}
+
+// splitRead is what a Result of a Split is counted over and compared at: what its other figures are.
+type splitRead struct {
+	stepID    automationstep.ID
+	paths     []SplitPathFigures
+	countedBy time.Time
+	window    time.Duration
+	opts      statistics.Options
+}
+
+// resultOfSplit is one Result over the paths of a Split: its Events counted as the goal's are, and
+// each path against the control. No Result gets a status.
+func resultOfSplit(ctx context.Context, s *ent.Scoped, v *ent.AutomationVersion, split splitRead, r workspaceresults.ResultEvents) (SplitResult, error) {
+	matched := event.And(r.Events, reactions.LiveOccurrence())
+	converted, err := pathCounts(ctx, s, v, split.stepID, split.countedBy, &conversion{events: matched, window: split.window})
+	if err != nil {
+		return SplitResult{}, err
+	}
+	out := SplitResult{ResultID: r.ResultID, Name: r.Name, Comparisons: []ResultComparison{}}
+	arms := make([]statistics.Arm, len(split.paths))
+	for i, p := range split.paths {
+		out.Paths = append(out.Paths, SplitResultPath{PathID: p.PathID, Conversions: converted[p.PathID]})
+		arms[i] = statistics.Proportion(p.Counted, converted[p.PathID])
+	}
+	for i, p := range split.paths[1:] {
+		comparison, _ := compareArms(split.paths[0].PathID, p.PathID, arms[0], arms[i+1], split.opts)
+		out.Comparisons = append(out.Comparisons, comparison)
+	}
 	return out, nil
 }
 
 // comparePaths is the path pathID against the control on one figure, from the arms of the two.
 func comparePaths(figure Figure, controlID, pathID automationstep.ID, c, v statistics.Arm, opts statistics.Options) PathComparison {
-	got := statistics.Compare(c, v, opts)
+	got, verdict := compareArms(controlID, pathID, c, v, opts)
 	return PathComparison{
-		Figure:     figure,
+		Figure: figure, Control: got.Control, Path: got.Path,
+		Difference: got.Difference, Lower: got.Lower, Upper: got.Upper,
+		Status: verdict.Status, Direction: verdict.Direction,
+	}
+}
+
+// compareArms is the two paths, their difference and its interval, and beside them what the test
+// makes of it, which a Result's comparison leaves out.
+func compareArms(controlID, pathID automationstep.ID, c, v statistics.Arm, opts statistics.Options) (ResultComparison, statistics.Comparison) {
+	got := statistics.Compare(c, v, opts)
+	return ResultComparison{
 		Control:    ComparedPath{PathID: controlID, Count: c.N, Successes: c.Successes, Value: c.Mean},
 		Path:       ComparedPath{PathID: pathID, Count: v.N, Successes: v.Successes, Value: v.Mean},
 		Difference: got.Difference, Lower: finite(got.Lower), Upper: finite(got.Upper),
-		Status: got.Status, Direction: got.Direction,
-	}
+	}, got
 }
 
 // finite is f, or nil for an infinite bound.
@@ -213,10 +292,10 @@ func finite(f float64) *float64 {
 	return &f
 }
 
-// conversion narrows a count of a Split's Enrollments to those whose Contact recorded the goal
-// Event within the window after leaving the Split.
+// conversion narrows a count of a Split's Enrollments to those whose Contact recorded one of the
+// events, the goal's or a Result's, within the window after leaving the Split.
 type conversion struct {
-	goal   predicate.Event
+	events predicate.Event
 	window time.Duration
 }
 
@@ -234,7 +313,7 @@ func pathCounts(ctx context.Context, s *ent.Scoped, v *ent.AutomationVersion, st
 		run := joinRunsOf(sel, v.AutomationID)
 		sel.Where(sql.EQ(run.C(automationrun.FieldVersionID), v.ID))
 		if c != nil {
-			sel.Where(sql.Exists(goalOf(sel, run, c)))
+			sel.Where(sql.Exists(eventsAfter(sel, run, c)))
 		}
 		sel.Select(sql.As(sel.C(automationsteprecord.FieldPathID), "path_id"), sql.As(sql.Count("*"), "n")).
 			GroupBy(sel.C(automationsteprecord.FieldPathID))
@@ -249,12 +328,12 @@ func pathCounts(ctx context.Context, s *ent.Scoped, v *ent.AutomationVersion, st
 	return counts, nil
 }
 
-// goalOf is the live goal Events of the record's Contact, from the moment the record left the Split
-// to the end of the window after it.
-func goalOf(record *sql.Selector, run *sql.SelectTable, c *conversion) *sql.Selector {
-	table := sql.Table(event.Table).As("goals")
+// eventsAfter is the live Events of c of the record's Contact, from the moment the record left the
+// Split to the end of the window after it.
+func eventsAfter(record *sql.Selector, run *sql.SelectTable, c *conversion) *sql.Selector {
+	table := sql.Table(event.Table).As("converting")
 	goals := sql.Dialect(record.Dialect()).Select(table.C(event.FieldID)).From(table)
-	for _, p := range []predicate.Event{c.goal, events.Live()} {
+	for _, p := range []predicate.Event{c.events, events.Live()} {
 		p(goals)
 	}
 	return goals.Where(sql.And(

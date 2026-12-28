@@ -6782,6 +6782,15 @@ func (c *ConverterImpl) RequiredPermissionsToResource(source map[string]membersh
 	}
 	return siteapiSiteOAuthAuthorizationRequestRequiredPermissions
 }
+func (c *ConverterImpl) ResultComparisonToResource(source automations.ResultComparison) site.WorkspaceResultComparison {
+	var siteapiWorkspaceResultComparison site.WorkspaceResultComparison
+	siteapiWorkspaceResultComparison.Control = c.automationsComparedPathToSiteapiComparedPath(source.Control)
+	siteapiWorkspaceResultComparison.Path = c.automationsComparedPathToSiteapiComparedPath(source.Path)
+	siteapiWorkspaceResultComparison.Difference = source.Difference
+	siteapiWorkspaceResultComparison.Lower = site.NewOptFloat64FromPtr(source.Lower)
+	siteapiWorkspaceResultComparison.Upper = site.NewOptFloat64FromPtr(source.Upper)
+	return siteapiWorkspaceResultComparison
+}
 func (c *ConverterImpl) RevenuePerRecipientToResource(source orders.PerRecipient) site.RevenuePerRecipient {
 	var siteapiRevenuePerRecipient site.RevenuePerRecipient
 	siteapiRevenuePerRecipient.ReportingCurrency = nilCurrencyCode(source.Currency)
@@ -10324,6 +10333,10 @@ func (c *ConverterImpl) automationsSplitFiguresToSiteapiAutomationSplitFigures(s
 	for k := 0; k < len(source.Absent); k++ {
 		siteapiAutomationSplitFigures.Absent[k] = c.automationsAbsentFigureToSiteapiAbsentFigure(source.Absent[k])
 	}
+	siteapiAutomationSplitFigures.WorkspaceResults = make([]site.AutomationSplitWorkspaceResult, len(source.WorkspaceResults))
+	for l := 0; l < len(source.WorkspaceResults); l++ {
+		siteapiAutomationSplitFigures.WorkspaceResults[l] = c.automationsSplitResultToSiteapiAutomationSplitWorkspaceResult(source.WorkspaceResults[l])
+	}
 	return siteapiAutomationSplitFigures
 }
 func (c *ConverterImpl) automationsSplitPathFiguresToSiteapiAutomationSplitPathFigures(source automations.SplitPathFigures) site.AutomationSplitPathFigures {
@@ -10333,6 +10346,26 @@ func (c *ConverterImpl) automationsSplitPathFiguresToSiteapiAutomationSplitPathF
 	siteapiAutomationSplitPathFigures.Counted = count(source.Counted)
 	siteapiAutomationSplitPathFigures.Conversions = optInt32(source.Conversions)
 	return siteapiAutomationSplitPathFigures
+}
+func (c *ConverterImpl) automationsSplitResultPathToSiteapiAutomationSplitResultPath(source automations.SplitResultPath) site.AutomationSplitResultPath {
+	var siteapiAutomationSplitResultPath site.AutomationSplitResultPath
+	siteapiAutomationSplitResultPath.PathID = c.automationstepIDToSiteapiStepID(source.PathID)
+	siteapiAutomationSplitResultPath.Conversions = count(source.Conversions)
+	return siteapiAutomationSplitResultPath
+}
+func (c *ConverterImpl) automationsSplitResultToSiteapiAutomationSplitWorkspaceResult(source automations.SplitResult) site.AutomationSplitWorkspaceResult {
+	var siteapiAutomationSplitWorkspaceResult site.AutomationSplitWorkspaceResult
+	siteapiAutomationSplitWorkspaceResult.ResultID = EntityID(source.ResultID)
+	siteapiAutomationSplitWorkspaceResult.Name = site.Name(source.Name)
+	siteapiAutomationSplitWorkspaceResult.Paths = make([]site.AutomationSplitResultPath, len(source.Paths))
+	for i := 0; i < len(source.Paths); i++ {
+		siteapiAutomationSplitWorkspaceResult.Paths[i] = c.automationsSplitResultPathToSiteapiAutomationSplitResultPath(source.Paths[i])
+	}
+	siteapiAutomationSplitWorkspaceResult.Comparisons = make([]site.WorkspaceResultComparison, len(source.Comparisons))
+	for j := 0; j < len(source.Comparisons); j++ {
+		siteapiAutomationSplitWorkspaceResult.Comparisons[j] = c.ResultComparisonToResource(source.Comparisons[j])
+	}
+	return siteapiAutomationSplitWorkspaceResult
 }
 func (c *ConverterImpl) automationsStepFiguresToSiteapiAutomationStepFigures(source automations.StepFigures) site.AutomationStepFigures {
 	var siteapiAutomationStepFigures site.AutomationStepFigures

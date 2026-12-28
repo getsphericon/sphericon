@@ -1051,6 +1051,10 @@ type Converter interface {
 	// goverter:map Upper Upper | github.com/getsphericon/sphericon/gen/external:NewOptFloat64FromPtr
 	// goverter:map Direction Direction | optComparisonDirection
 	PathComparisonToResource(source automations.PathComparison) externalapi.PathComparison
+	// A Result's comparison has no status (ADR 0404); its bounds are absent as a PathComparison's are.
+	// goverter:map Lower Lower | github.com/getsphericon/sphericon/gen/external:NewOptFloat64FromPtr
+	// goverter:map Upper Upper | github.com/getsphericon/sphericon/gen/external:NewOptFloat64FromPtr
+	ResultComparisonToResource(source automations.ResultComparison) externalapi.WorkspaceResultComparison
 	// goverter:enum:transform value
 	ComparedFigureToResource(source automations.Figure) externalapi.ComparedFigure
 	// goverter:enum:transform value
