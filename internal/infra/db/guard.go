@@ -143,7 +143,7 @@ func (g Guard) Check(ctx context.Context, sqlDB *sql.DB) error {
 				"Back it up and run on a new database (in development `mise run db:reset`).%s",
 			who, state.Major, first, tail)}
 	}
-	if semver.IsValid(g.Build.Version) && semver.IsValid(state.Floor) && semver.Compare(g.Build.Version, state.Floor) < 0 {
+	if v := buildinfo.Semver(g.Build.Version); semver.IsValid(v) && semver.IsValid(state.Floor) && semver.Compare(v, state.Floor) < 0 {
 		return &RefusalError{message: fmt.Sprintf(
 			"%s is older than the database allows: its schema is Major %d and needs %s or newer.%s",
 			who, state.Major, state.Floor, tail)}
