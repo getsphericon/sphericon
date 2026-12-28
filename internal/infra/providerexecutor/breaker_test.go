@@ -153,9 +153,14 @@ func breakerRouter(t *testing.T, mode string) paused {
 	return paused{Router: router, executor: executor, clock: clock}
 }
 
+func (p paused) sendSMS(t *testing.T, account string) (*integrationv1.SendSMSResponse, error) {
+	t.Helper()
+	return p.SendSMS(t.Context(), &integrationv1.SendSMSRequest{ProviderId: "vonage", SettingsVersion: 1, Credentials: map[string]string{"key": account}, To: "+15550100", Body: "hi"})
+}
+
 func (p paused) send(t *testing.T, account string) *integrationv1.SendSMSResponse {
 	t.Helper()
-	response, err := p.SendSMS(t.Context(), &integrationv1.SendSMSRequest{ProviderId: "vonage", SettingsVersion: 1, Credentials: map[string]string{"key": account}, To: "+15550100", Body: "hi"})
+	response, err := p.sendSMS(t, account)
 	if err != nil {
 		return &integrationv1.SendSMSResponse{Outcome: unconfirmed}
 	}
@@ -166,13 +171,13 @@ func (p paused) send(t *testing.T, account string) *integrationv1.SendSMSRespons
 func (p paused) deferred(t *testing.T, account string) bool {
 	t.Helper()
 	before := p.executor.reached(account)
-	response := p.send(t, account)
+	_, err := p.sendSMS(t, account)
 	if p.executor.reached(account) != before {
 		return false
 	}
-	assert.Equal(t, refusedSend, response.GetOutcome())
-	assert.Equal(t, integrationv1.Diagnostic_DIAGNOSTIC_EXECUTOR_UNAVAILABLE, response.GetDiagnostic())
-	assert.Equal(t, integrationv1.FailureKind_FAILURE_KIND_THROTTLED, response.GetFailureKind())
+	wait, held := providerexecutor.Postponed(err)
+	assert.True(t, held)
+	assert.Positive(t, wait, "a held send says how long the pause lasts")
 	return true
 }
 

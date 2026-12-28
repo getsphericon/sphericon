@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/dailylimit"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
+	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
@@ -194,6 +195,31 @@ func TestARefusedCallStaysSpentUnderTheRatePerSecond(t *testing.T) {
 
 	assert.Equal(t, outboundmessages.Sent, next.Outcome)
 	assert.Equal(t, []time.Duration{time.Second}, slots, "it waits for the token the refused call spent")
+}
+
+// A call that never left used no slot, so the next send does not wait for one.
+func TestACallThatNeverLeftGivesItsSlotBack(t *testing.T) {
+	for name, answer := range map[string]error{
+		"no free call":     messaging.ErrExecutorBusy,
+		"calls are paused": messaging.CallError(&providerexecutor.PausedError{Wait: time.Minute}),
+	} {
+		t.Run(name, func(t *testing.T) {
+			c := startClock()
+			env := testhelper.Setup(t, testhelper.WithClock(c.Now))
+			var slots []time.Duration
+			m := waits(env, &slots, nil)
+			send := sendVia(fixtures.IntegrationAcmeLimitS1ID)
+			env.CustomerMail.SetErr(answer)
+			held := send(t, m, env, "bc:1")
+			require.Equal(t, outboundmessages.Deferral, held.Outcome)
+			env.CustomerMail.SetErr(nil)
+
+			next := send(t, m, env, "bc:2")
+
+			assert.Equal(t, outboundmessages.Sent, next.Outcome)
+			assert.Empty(t, slots)
+		})
+	}
 }
 
 // isLimiter is the condition of a hook that touches only what the maximums per 24 hours count.

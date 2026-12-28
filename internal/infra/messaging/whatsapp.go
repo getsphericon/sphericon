@@ -72,7 +72,7 @@ type WhatsAppSent struct {
 type WhatsAppRefusal string
 
 // The refusals of a WhatsApp send. A rate signal and a failure of the executor are no refusal:
-// they are ErrBusy, ErrExecutorBusy, ErrQuotaExceeded or ErrNoProvider.
+// they are ErrBusy, ErrExecutorBusy, ErrNotAnswering, ErrQuotaExceeded or ErrNoProvider.
 const (
 	// WhatsAppRefusedAccount is the app's token or a permission of it: every number of the app.
 	WhatsAppRefusedAccount WhatsAppRefusal = "account"

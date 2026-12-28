@@ -44,6 +44,9 @@ enum DeferralCause {
   /** The provider itself asked to slow down */
   provider,
 
+  /** The provider does not answer: the send goes out by itself once it does */
+  provider_not_answering,
+
   /** The recipient's sending window is closed: the text waits until it opens */
   sending_window,
 

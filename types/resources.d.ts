@@ -3286,6 +3286,7 @@ export default interface Resources {
         "frequency_cap": "Frequency cap",
         "provider": "Provider asked to slow down",
         "provider_limit": "Provider limit",
+        "provider_not_answering": "Provider does not answer",
         "send_cap": "Send cap",
         "sending_window": "Sending window closed"
       },

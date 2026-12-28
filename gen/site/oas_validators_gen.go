@@ -13752,6 +13752,8 @@ func (s DeferralCause) Validate() error {
 		return nil
 	case "provider":
 		return nil
+	case "provider_not_answering":
+		return nil
 	case "sending_window":
 		return nil
 	case "frequency_cap":

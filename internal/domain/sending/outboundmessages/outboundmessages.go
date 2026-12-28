@@ -120,8 +120,8 @@ const (
 	QuotaBackoff    = time.Hour
 )
 
-// deferralBackoff is the wait a provider "too fast" or "quota exceeded" error asks
-// for, zero when err is neither.
+// deferralBackoff is the wait an error asks for that says the provider is too busy, its quota is spent
+// or it does not answer, zero when err says none of them.
 func deferralBackoff(err error) time.Duration {
 	if d, ok := errors.AsType[deferError](err); ok {
 		return d.wait
@@ -136,7 +136,7 @@ func deferralBackoff(err error) time.Duration {
 		return sendpolicy.DeferralFloor
 	case errors.Is(err, messaging.ErrQuotaExceeded):
 		return QuotaBackoff
-	case errors.Is(err, messaging.ErrBusy):
+	case errors.Is(err, messaging.ErrBusy), errors.Is(err, messaging.ErrNotAnswering):
 		return DeferralBackoff
 	default:
 		return 0
@@ -1027,12 +1027,16 @@ func (call *send) stopOf(ctx context.Context, s *ent.Scoped, route Route, err er
 	}
 	policy := call.req.policy()
 	if wait := deferralBackoff(err); wait > 0 && policy.Defers {
-		// The provider answered "too fast" or "quota exceeded": it refused the
-		// message, so nothing left. A Deferral, like our own spent limit: the claim
+		// The provider answered "too fast" or "quota exceeded", or does not answer: it did not
+		// take the message. A Deferral, like our own spent limit: the claim
 		// is dropped, no attempt is consumed and the same Request runs again later.
 		// A message that never defers (Transactional, ADR 0023) falls through to the
 		// retryable error, which releases the claim for the caller's retry.
-		return &Result{Outcome: Deferral, Cause: deferralcause.SlowDown, Wait: wait, NoPlace: errors.Is(err, messaging.ErrExecutorBusy)}, err
+		cause := deferralcause.SlowDown
+		if errors.Is(err, messaging.ErrNotAnswering) {
+			cause = deferralcause.NotAnswering
+		}
+		return &Result{Outcome: Deferral, Cause: cause, Wait: wait, NoPlace: errors.Is(err, messaging.ErrExecutorBusy)}, err
 	}
 	return nil, nil
 }

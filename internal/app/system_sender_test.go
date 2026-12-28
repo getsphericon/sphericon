@@ -79,7 +79,7 @@ func TestSystemSenderUsesOnlyItsExplicitRemoteExecutor(t *testing.T) {
 	// No copy of the executor took the message, so it waits and is not lost as an unconfirmed one.
 	require.EventuallyWithT(t, func(collect *assert.CollectT) {
 		_, err := sender.Send(t.Context(), msg)
-		assert.ErrorIs(collect, err, messaging.ErrBusy)
+		assert.ErrorIs(collect, err, messaging.ErrNotAnswering)
 	}, 5*time.Second, 10*time.Millisecond)
 	assert.Empty(t, embedded.Messages())
 
@@ -143,7 +143,7 @@ func TestSystemMailPausesWhileItsProviderHangs(t *testing.T) {
 		assert.ElementsMatch(t, people, asked)
 
 		_, err = sender.Send(t.Context(), notice("refused@example.test"))
-		require.ErrorIs(t, err, messaging.ErrBusy)
+		require.ErrorIs(t, err, messaging.ErrNotAnswering)
 		asked = fixture.addresses()
 		assert.ElementsMatch(t, people, asked, "a paused Provider is not asked")
 

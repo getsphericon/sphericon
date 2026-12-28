@@ -9,7 +9,6 @@ import (
 	"io"
 	"log/slog"
 	"maps"
-	"net/http"
 	"slices"
 	"strings"
 	"sync"
@@ -44,6 +43,10 @@ const (
 )
 
 var errUnavailable = errors.New("provider executor unavailable")
+
+// ErrNotOffered is a call to a Provider this Instance does not run, or not in this version: waiting
+// does not help.
+var ErrNotOffered = fmt.Errorf("%w: this Instance does not offer the provider", errUnavailable)
 
 // Policy selects the named executor for each Provider. Unlisted Providers run embedded.
 // A nil allowlist allows every Provider. An empty allowlist allows none.
@@ -421,65 +424,34 @@ func (r *Router) executor(ctx context.Context, providerID string) providerexec.E
 	return executor
 }
 
-// ask calls an operation of the executor selected for the Provider. Without one, nothing was asked.
+// ask calls an operation of the executor selected for the Provider. Without one, nothing was asked, and
+// a call that reached no executor is an error NotHandedOver tells apart, a send's too.
 func ask[Request, Response any](
 	ctx context.Context, r *Router, c call, operation func(providerexec.Executor, context.Context, *Request) (*Response, error), req *Request,
 ) (*Response, error) {
-	executor := r.executor(ctx, c.provider)
-	if executor == nil {
+	executor, status := r.resolve(ctx, c.provider)
+	switch {
+	case executor != nil:
+	case status == Unavailable:
 		return nil, errUnavailable
+	default:
+		return nil, ErrNotOffered
 	}
 	return execute(ctx, &r.guard, c, func(ctx context.Context, req *Request) (*Response, error) { return operation(executor, ctx, req) }, req)
 }
 
 func (r *Router) SendSMS(ctx context.Context, request *integrationv1.SendSMSRequest) (*integrationv1.SendSMSResponse, error) {
-	executor, status := r.resolve(ctx, request.GetProviderId())
-	if executor != nil {
-		out, err := execute(ctx, &r.guard, sending(request.GetProviderId(), request.GetCredentials()), executor.SendSMS, request)
-		if diagnostic, held := heldBack(err); held {
-			return &integrationv1.SendSMSResponse{
-				Outcome: integrationv1.SendOutcome_SEND_OUTCOME_REFUSED, Diagnostic: diagnostic,
-				FailureKind: integrationv1.FailureKind_FAILURE_KIND_THROTTLED,
-			}, nil
-		}
-		return out, err
-	}
-	diagnostic, kind := notHandedOver(status)
-	return &integrationv1.SendSMSResponse{Outcome: integrationv1.SendOutcome_SEND_OUTCOME_REFUSED, Diagnostic: diagnostic, FailureKind: kind}, nil
+	return ask(ctx, r, sending(request.GetProviderId(), request.GetCredentials()), providerexec.Executor.SendSMS, request)
 }
 
 // SendWhatsApp uses the configured provider executor without falling back during an outage.
 func (r *Router) SendWhatsApp(ctx context.Context, request *integrationv1.SendWhatsAppRequest) (*integrationv1.SendWhatsAppResponse, error) {
-	executor, status := r.resolve(ctx, request.GetProviderId())
-	if executor != nil {
-		out, err := execute(ctx, &r.guard, sending(request.GetProviderId(), request.GetCredentials()), executor.SendWhatsApp, request)
-		if diagnostic, held := heldBack(err); held {
-			return &integrationv1.SendWhatsAppResponse{
-				Outcome: integrationv1.SendOutcome_SEND_OUTCOME_REFUSED, Diagnostic: diagnostic,
-				FailureKind: integrationv1.FailureKind_FAILURE_KIND_THROTTLED,
-			}, nil
-		}
-		return out, err
-	}
-	diagnostic, kind := notHandedOver(status)
-	return &integrationv1.SendWhatsAppResponse{Outcome: integrationv1.SendOutcome_SEND_OUTCOME_REFUSED, Diagnostic: diagnostic, FailureKind: kind}, nil
+	return ask(ctx, r, sending(request.GetProviderId(), request.GetCredentials()), providerexec.Executor.SendWhatsApp, request)
 }
 
 // SendMobilePush uses the configured provider executor without falling back during an outage.
 func (r *Router) SendMobilePush(ctx context.Context, request *integrationv1.SendMobilePushRequest) (*integrationv1.SendMobilePushResponse, error) {
-	executor, status := r.resolve(ctx, request.GetProviderId())
-	if executor != nil {
-		out, err := execute(ctx, &r.guard, sending(request.GetProviderId(), request.GetCredentials()), executor.SendMobilePush, request)
-		if diagnostic, held := heldBack(err); held {
-			return &integrationv1.SendMobilePushResponse{
-				Outcome: integrationv1.SendOutcome_SEND_OUTCOME_REFUSED, Diagnostic: diagnostic,
-				FailureKind: integrationv1.FailureKind_FAILURE_KIND_THROTTLED,
-			}, nil
-		}
-		return out, err
-	}
-	diagnostic, kind := notHandedOver(status)
-	return &integrationv1.SendMobilePushResponse{Outcome: integrationv1.SendOutcome_SEND_OUTCOME_REFUSED, Diagnostic: diagnostic, FailureKind: kind}, nil
+	return ask(ctx, r, sending(request.GetProviderId(), request.GetCredentials()), providerexec.Executor.SendMobilePush, request)
 }
 
 // ListWhatsAppTemplates reads a Messaging account's templates through the selected executor.
@@ -489,72 +461,15 @@ func (r *Router) ListWhatsAppTemplates(ctx context.Context, req *integrationv1.L
 
 // SendEmail uses the configured provider executor without falling back during an outage.
 func (r *Router) SendEmail(ctx context.Context, request *integrationv1.SendEmailRequest) (*integrationv1.SendEmailResponse, error) {
-	executor, status := r.resolve(ctx, request.GetProviderId())
-	if executor != nil {
-		return sendEmail(ctx, &r.guard, executor, request)
-	}
-	diagnostic, kind := notHandedOver(status)
-	return &integrationv1.SendEmailResponse{Outcome: integrationv1.SendOutcome_SEND_OUTCOME_REFUSED, Diagnostic: diagnostic, FailureKind: kind}, nil
-}
-
-func sendEmail(ctx context.Context, g *guard, executor providerexec.EmailExecutor, request *integrationv1.SendEmailRequest) (*integrationv1.SendEmailResponse, error) {
-	out, err := execute(ctx, g, sending(request.GetProviderId(), request.GetCredentials()), executor.SendEmail, request)
-	if diagnostic, held := heldBack(err); held {
-		return &integrationv1.SendEmailResponse{
-			Outcome: integrationv1.SendOutcome_SEND_OUTCOME_REFUSED, Diagnostic: diagnostic,
-			FailureKind: integrationv1.FailureKind_FAILURE_KIND_THROTTLED,
-		}, nil
-	}
-	return out, err
+	return ask(ctx, r, sending(request.GetProviderId(), request.GetCredentials()), providerexec.Executor.SendEmail, request)
 }
 
 func (r *Router) SendTelegram(ctx context.Context, request *integrationv1.SendTelegramRequest) (*integrationv1.SendTelegramResponse, error) {
-	executor, status := r.resolve(ctx, request.GetProviderId())
-	if executor != nil {
-		out, err := execute(ctx, &r.guard, sending(request.GetProviderId(), request.GetCredentials()), executor.SendTelegram, request)
-		if diagnostic, held := heldBack(err); held {
-			return &integrationv1.SendTelegramResponse{
-				Outcome: integrationv1.SendOutcome_SEND_OUTCOME_REFUSED, ErrorCode: http.StatusTooManyRequests,
-				Diagnostic: diagnostic,
-			}, nil
-		}
-		return out, err
-	}
-	diagnostic, kind := notHandedOver(status)
-	return &integrationv1.SendTelegramResponse{Outcome: integrationv1.SendOutcome_SEND_OUTCOME_REFUSED, ErrorCode: telegramCode(kind), Diagnostic: diagnostic}, nil
+	return ask(ctx, r, sending(request.GetProviderId(), request.GetCredentials()), providerexec.Executor.SendTelegram, request)
 }
 
 func (r *Router) AcknowledgeTelegram(ctx context.Context, request *integrationv1.AcknowledgeTelegramRequest) (*integrationv1.AcknowledgeTelegramResponse, error) {
-	executor, status := r.resolve(ctx, request.GetProviderId())
-	if executor != nil {
-		out, err := execute(ctx, &r.guard, acknowledging(request.GetProviderId(), request.GetCredentials()), executor.AcknowledgeTelegram, request)
-		if diagnostic, held := heldBack(err); held {
-			return &integrationv1.AcknowledgeTelegramResponse{
-				Outcome: integrationv1.SendOutcome_SEND_OUTCOME_REFUSED, ErrorCode: http.StatusTooManyRequests,
-				Diagnostic: diagnostic,
-			}, nil
-		}
-		return out, err
-	}
-	diagnostic, kind := notHandedOver(status)
-	return &integrationv1.AcknowledgeTelegramResponse{Outcome: integrationv1.SendOutcome_SEND_OUTCOME_REFUSED, ErrorCode: telegramCode(kind), Diagnostic: diagnostic}, nil
-}
-
-// notHandedOver is the refusal of a send that no executor takes, not handed to the Provider: one to
-// try again while the executor is unavailable, else one this Instance does not support.
-func notHandedOver(status Status) (integrationv1.Diagnostic, integrationv1.FailureKind) {
-	if status == Unavailable {
-		return integrationv1.Diagnostic_DIAGNOSTIC_EXECUTOR_UNAVAILABLE, integrationv1.FailureKind_FAILURE_KIND_THROTTLED
-	}
-	return integrationv1.Diagnostic_DIAGNOSTIC_PROVIDER_UNAVAILABLE, integrationv1.FailureKind_FAILURE_KIND_UNSUPPORTED
-}
-
-// telegramCode is the error code of a Telegram refusal of that kind: 429 for a throttled one.
-func telegramCode(kind integrationv1.FailureKind) int32 {
-	if kind == integrationv1.FailureKind_FAILURE_KIND_THROTTLED {
-		return http.StatusTooManyRequests
-	}
-	return 0
+	return ask(ctx, r, acknowledging(request.GetProviderId(), request.GetCredentials()), providerexec.Executor.AcknowledgeTelegram, request)
 }
 
 func (r *Router) VerifyCallback(ctx context.Context, request *integrationv1.VerifyCallbackRequest) (*integrationv1.VerifyCallbackResponse, error) {
@@ -615,15 +530,6 @@ func credentialsUnlessOAuth[O interface {
 		return oauth.GetAccount()
 	}
 	return credentials
-}
-
-// heldBack is what a send the router did not hand over is refused with.
-func heldBack(err error) (integrationv1.Diagnostic, bool) {
-	if errors.Is(err, errSaturated) {
-		return integrationv1.Diagnostic_DIAGNOSTIC_EXECUTOR_SATURATED, true
-	}
-	_, paused := errors.AsType[*PausedError](err)
-	return integrationv1.Diagnostic_DIAGNOSTIC_EXECUTOR_UNAVAILABLE, paused || errors.Is(err, errNeverSent)
 }
 
 // ValidName checks an operator-assigned executor name.

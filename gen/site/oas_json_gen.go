@@ -45432,6 +45432,8 @@ func (s *DeferralCause) Decode(d *jx.Decoder) error {
 		*s = DeferralCauseSendCap
 	case DeferralCauseProvider:
 		*s = DeferralCauseProvider
+	case DeferralCauseProviderNotAnswering:
+		*s = DeferralCauseProviderNotAnswering
 	case DeferralCauseSendingWindow:
 		*s = DeferralCauseSendingWindow
 	case DeferralCauseFrequencyCap:

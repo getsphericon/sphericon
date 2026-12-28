@@ -3649,6 +3649,8 @@ func (c *ConverterImpl) DeferralCauseToResource(source deferralcause.Cause) site
 	switch source {
 	case deferralcause.FrequencyCap:
 		siteapiDeferralCause = site.DeferralCauseFrequencyCap
+	case deferralcause.NotAnswering:
+		siteapiDeferralCause = site.DeferralCauseProviderNotAnswering
 	case deferralcause.ProviderLimit:
 		siteapiDeferralCause = site.DeferralCauseProviderLimit
 	case deferralcause.SendCap:

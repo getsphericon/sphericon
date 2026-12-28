@@ -65,7 +65,7 @@ func (s ExecutorWhatsAppSender) Send(ctx context.Context, msg WhatsAppMessage) (
 		Template:        protoTemplate(msg),
 	})
 	if err != nil {
-		return WhatsAppSent{}, ErrAmbiguous
+		return WhatsAppSent{}, CallError(err)
 	}
 	switch reply.GetOutcome() {
 	case v1.SendOutcome_SEND_OUTCOME_ACCEPTED:
@@ -133,7 +133,7 @@ func (s ExecutorWhatsAppSender) Templates(ctx context.Context) ([]WhatsAppTempla
 		Settings:        s.Settings,
 	})
 	if err != nil {
-		return nil, diagnosticError(ErrBusy, v1.Diagnostic_DIAGNOSTIC_EXECUTOR_UNAVAILABLE)
+		return nil, diagnosticError(ErrNotAnswering, v1.Diagnostic_DIAGNOSTIC_EXECUTOR_UNAVAILABLE)
 	}
 	if err := templatesRefusal(reply.GetIssue()); err != nil {
 		return nil, err

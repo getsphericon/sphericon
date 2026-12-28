@@ -1,6 +1,6 @@
 // Package deferralcause names what a Deferral waits for (GLOSSARY: Deferral, ADR 0178): the one
 // closed list of causes, which the contracts' DeferralCause carries. It is a leaf, so an ent schema
-// can type a column with it. The first three are per source, the last two per recipient.
+// can type a column with it. The first four are per source, the last two per recipient.
 package deferralcause
 
 import "github.com/getsphericon/sphericon/internal/vocabulary/closedset"
@@ -21,6 +21,9 @@ const (
 	// SlowDown: the provider asked to slow down, answering "too fast" or "quota exceeded"; only a
 	// Deferral names it.
 	SlowDown Cause = "provider"
+	// NotAnswering: the provider does not answer, or its calls are paused because it did not (ADR
+	// 0351); only a Deferral names it.
+	NotAnswering Cause = "provider_not_answering"
 	// SendingWindow: a marketing SMS outside the recipient's Sending window (ADR 0134).
 	SendingWindow Cause = "sending_window"
 	// FrequencyCap: an Automation's send over its Destination's Frequency cap (ADR 0137, 0178).
@@ -28,7 +31,7 @@ const (
 )
 
 // order is every cause, the per-source ones first.
-var order = closedset.Order[Cause]{ProviderLimit: 0, SendCap: 1, SlowDown: 2, SendingWindow: 3, FrequencyCap: 4}
+var order = closedset.Order[Cause]{ProviderLimit: 0, SendCap: 1, SlowDown: 2, NotAnswering: 3, SendingWindow: 4, FrequencyCap: 5}
 
 // All is every cause, in the order of the closed list.
 func All() []Cause { return order.Members() }

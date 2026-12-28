@@ -70,7 +70,7 @@ func (s ExecutorEmailSender) Send(ctx context.Context, msg EmailMessage) (Receip
 		EnvelopeFrom: wire.Sender, EnvelopeTo: wire.Recipients, Mime: wire.Bytes,
 	})
 	if err != nil {
-		return Receipt{}, fmt.Errorf("email: acceptance is unknown: %w", ErrAmbiguous)
+		return Receipt{}, fmt.Errorf("email: %w", CallError(err))
 	}
 	switch out.GetOutcome() {
 	case integrationv1.SendOutcome_SEND_OUTCOME_ACCEPTED:

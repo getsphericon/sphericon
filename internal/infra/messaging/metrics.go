@@ -91,7 +91,7 @@ func sendStatusOf(err error) SendStatus {
 		return SendAccepted
 	case errors.Is(err, ErrQuotaExceeded):
 		return SendQuotaExceeded
-	case errors.Is(err, ErrBusy):
+	case errors.Is(err, ErrBusy), errors.Is(err, ErrNotAnswering):
 		return SendBusy
 	default:
 		return SendError

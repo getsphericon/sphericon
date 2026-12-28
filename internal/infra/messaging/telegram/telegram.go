@@ -61,10 +61,10 @@ func (b *bot) SendMessage(ctx context.Context, msg messaging.TelegramMessage) (m
 		request.Buttons = append(request.Buttons, &v1.TelegramButton{Label: button.Label, Url: button.URL})
 	}
 	out, err := b.executor.SendTelegram(ctx, request)
-	if err == nil {
-		err = telegramOutcome(out.GetOutcome(), out.GetDiagnostic(), out.GetErrorCode(), out.GetRetryAfter())
-	}
 	if err != nil {
+		return messaging.TelegramSent{}, messaging.CallError(err)
+	}
+	if err := telegramOutcome(out.GetOutcome(), out.GetDiagnostic(), out.GetErrorCode(), out.GetRetryAfter()); err != nil {
 		if refused, ok := errors.AsType[*messaging.TelegramError](err); ok {
 			if refused.Diagnostic == v1.Diagnostic_DIAGNOSTIC_NOT_CONNECTED {
 				return messaging.TelegramSent{}, errors.New("telegram: provider connection failed")

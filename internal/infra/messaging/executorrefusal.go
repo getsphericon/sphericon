@@ -24,9 +24,11 @@ func executorRefusal(diagnostic v1.Diagnostic, kind v1.FailureKind, asked *durat
 		cause = ErrExecutorBusy
 	case v1.Diagnostic_DIAGNOSTIC_QUOTA_EXCEEDED:
 		cause = ErrQuotaExceeded
-	case v1.Diagnostic_DIAGNOSTIC_EXECUTOR_UNAVAILABLE, v1.Diagnostic_DIAGNOSTIC_THROTTLED,
-		v1.Diagnostic_DIAGNOSTIC_TRANSPORT_FAILURE, v1.Diagnostic_DIAGNOSTIC_PROVIDER_TRANSPORT:
+	case v1.Diagnostic_DIAGNOSTIC_THROTTLED:
 		cause = ErrBusy
+	case v1.Diagnostic_DIAGNOSTIC_EXECUTOR_UNAVAILABLE, v1.Diagnostic_DIAGNOSTIC_TRANSPORT_FAILURE,
+		v1.Diagnostic_DIAGNOSTIC_PROVIDER_TRANSPORT:
+		cause = ErrNotAnswering
 	case v1.Diagnostic_DIAGNOSTIC_UNAUTHORIZED, v1.Diagnostic_DIAGNOSTIC_FORBIDDEN,
 		v1.Diagnostic_DIAGNOSTIC_SENDER_REFUSED:
 		cause = ErrRefused
@@ -45,7 +47,7 @@ func executorRefusal(diagnostic v1.Diagnostic, kind v1.FailureKind, asked *durat
 		}
 	}
 	refusal := diagnosticError(cause, diagnostic)
-	if asked != nil && (errors.Is(cause, ErrBusy) || errors.Is(cause, ErrQuotaExceeded)) {
+	if asked != nil && (errors.Is(cause, ErrBusy) || errors.Is(cause, ErrQuotaExceeded) || errors.Is(cause, ErrNotAnswering)) {
 		return &WaitError{Wait: providerexecutor.Wait(asked.AsDuration()), err: refusal}
 	}
 	return refusal

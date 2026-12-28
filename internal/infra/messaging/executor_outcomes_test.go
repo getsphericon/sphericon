@@ -19,6 +19,7 @@ import (
 	"google.golang.org/protobuf/types/known/durationpb"
 
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
+	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 )
 
 func TestExecutorSendsReportQuotaInBothModes(t *testing.T) {
@@ -63,11 +64,12 @@ type scriptedExecutor struct {
 	providerexec.Registry
 
 	sms       *integrationv1.SendSMSResponse
+	smsErr    error
 	templates *integrationv1.ListWhatsAppTemplatesResponse
 }
 
 func (e *scriptedExecutor) SendSMS(context.Context, *integrationv1.SendSMSRequest) (*integrationv1.SendSMSResponse, error) {
-	return e.sms, nil
+	return e.sms, e.smsErr
 }
 
 func (e *scriptedExecutor) ListWhatsAppTemplates(context.Context, *integrationv1.ListWhatsAppTemplatesRequest) (*integrationv1.ListWhatsAppTemplatesResponse, error) {
@@ -92,6 +94,7 @@ func TestARefusalForCapacityCarriesTheWaitTheProviderAskedFor(t *testing.T) {
 		"a throttle":            {integrationv1.Diagnostic_DIAGNOSTIC_THROTTLED, durationpb.New(5 * time.Minute), messaging.ErrBusy, 5 * time.Minute},
 		"a spent quota":         {integrationv1.Diagnostic_DIAGNOSTIC_QUOTA_EXCEEDED, durationpb.New(3 * time.Hour), messaging.ErrQuotaExceeded, 3 * time.Hour},
 		"a wait of a day":       {integrationv1.Diagnostic_DIAGNOSTIC_THROTTLED, durationpb.New(24 * time.Hour), messaging.ErrBusy, 6 * time.Hour},
+		"no way to the service": {integrationv1.Diagnostic_DIAGNOSTIC_PROVIDER_TRANSPORT, nil, messaging.ErrNotAnswering, 0},
 		"a throttle on its own": {integrationv1.Diagnostic_DIAGNOSTIC_THROTTLED, nil, messaging.ErrBusy, 0},
 	} {
 		t.Run(name, func(t *testing.T) {
@@ -100,6 +103,35 @@ func TestARefusalForCapacityCarriesTheWaitTheProviderAskedFor(t *testing.T) {
 			}}}
 			_, err := sender.Send(t.Context(), messaging.SMSMessage{To: "+15551234567", Body: "message"})
 			require.ErrorIs(t, err, c.cause)
+			wait := waitOf(err)
+			assert.Equal(t, c.want, wait)
+		})
+	}
+}
+
+// A call that ended with an error is told apart by whether anything left: only a send that may have
+// gone out is unknown.
+func TestAnErrorOfTheCallSaysWhetherTheSendLeft(t *testing.T) {
+	unreachable := errors.New("private executor address")
+	for name, c := range map[string]struct {
+		err        error
+		cause      error
+		handedOver bool
+		want       time.Duration
+	}{
+		"calls are paused":       {err: &providerexecutor.PausedError{Wait: 4 * time.Minute}, cause: messaging.ErrNotAnswering, want: 4 * time.Minute},
+		"no place":               {err: providerexecutor.ErrSaturated, cause: messaging.ErrExecutorBusy},
+		"provider not offered":   {err: providerexecutor.ErrNotOffered, cause: messaging.ErrNoProvider},
+		"the answer never comes": {err: unreachable, cause: messaging.ErrAmbiguous, handedOver: true},
+	} {
+		t.Run(name, func(t *testing.T) {
+			sender := messaging.ExecutorSMSSender{Executor: &scriptedExecutor{smsErr: c.err}}
+
+			_, err := sender.Send(t.Context(), messaging.SMSMessage{To: "+15551234567", Body: "message"})
+
+			require.ErrorIs(t, err, c.cause)
+			assert.Equal(t, c.handedOver, !errors.Is(err, messaging.ErrNotHandedOver))
+			assert.NotContains(t, err.Error(), "private")
 			wait := waitOf(err)
 			assert.Equal(t, c.want, wait)
 		})

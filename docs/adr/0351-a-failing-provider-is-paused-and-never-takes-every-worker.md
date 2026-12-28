@@ -32,7 +32,9 @@ of a remote executor however many copies run.
   recovery. A refusal of one message or a throttle does not count, and an answered check does not clear a series
   of failures of other calls. Work is deferred while it is open,
   never failed. The Deferral has a cause of its own, the provider does not answer: it is not a provider that asks
-  to slow down. A pause that lasts is told to the Owners
+  to slow down. It lasts what is left of the pause, whatever the backlog, since the pause ends for every send at
+  once, and gives back the slot the send took
+  ([[0409-the-connections-bucket-alone-sets-the-pace-of-a-send]]). A pause that lasts is told to the Owners
   ([[0327-a-connection-owns-its-accounts-standing-and-its-provider-limit]]).
 - **An Unconfirmed send is still never repeated**, by the breaker or by the transport (ADR 0245).
 - **A send no copy of a remote executor took waits.** A call of which gRPC wrote no header to any
