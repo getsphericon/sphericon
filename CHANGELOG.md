@@ -1,5 +1,33 @@
 # Changelog
 
+## [0.28.0](https://github.com/getsphericon/sphericon/compare/v0.27.0...v0.28.0) (2026-12-28)
+
+
+### ⚠ BREAKING CHANGES
+
+* **schema:** a release before v0.27.0 does not run on this database schema any more. Upgrade: from a release older than v0.27.0 install v0.27.0 first, which `sphericon upgrade` does by itself.
+
+### Features
+
+* **broadcasts:** judge the limits of a review at the planned start ([#4120](https://github.com/getsphericon/sphericon/issues/4120)) ([5385b02](https://github.com/getsphericon/sphericon/commit/5385b020317409713940a519ac1fb3c7a5d3b1bb))
+* **connections:** keep a webhook verified when the service's answer is lost ([#4090](https://github.com/getsphericon/sphericon/issues/4090)) ([e9cdea8](https://github.com/getsphericon/sphericon/commit/e9cdea80536cacdfb7a9f0a3861f164d2fdc940d))
+* **console:** put a help menu with the running version in the header ([#4121](https://github.com/getsphericon/sphericon/issues/4121)) ([10587c8](https://github.com/getsphericon/sphericon/commit/10587c807dea1429f3ba3e14cf54ceb997adcc59))
+* **results:** compare a Split's paths and the Control group on every Result ([#4122](https://github.com/getsphericon/sphericon/issues/4122)) ([a41d439](https://github.com/getsphericon/sphericon/commit/a41d4398e477be425295d319a756ed33a5df1982))
+
+
+### Bug Fixes
+
+* **db:** keep one report from taking every database connection ([#4091](https://github.com/getsphericon/sphericon/issues/4091)) ([013f5b0](https://github.com/getsphericon/sphericon/commit/013f5b07d93b519a5f675d7188bf9f0274e7922f))
+* **sending:** record the callback address the repair finds set at the Provider ([#4119](https://github.com/getsphericon/sphericon/issues/4119)) ([865c061](https://github.com/getsphericon/sphericon/commit/865c061b37bf1978b7a85a722c183941407b4704))
+* **sending:** stop a message whose person opts out while it waits for its slot ([#4098](https://github.com/getsphericon/sphericon/issues/4098)) ([ad777ee](https://github.com/getsphericon/sphericon/commit/ad777eeceab27da1a950f56c2ff17846e3a26b99))
+* **sending:** wait out the pause of a provider that does not answer ([#4145](https://github.com/getsphericon/sphericon/issues/4145)) ([9bbf318](https://github.com/getsphericon/sphericon/commit/9bbf3183ed7f77569b813ff085ec870bf5d2b60d))
+* **telemetry:** stop OpenTelemetry's own diagnostics from flooding the log ([#4099](https://github.com/getsphericon/sphericon/issues/4099)) ([1b1d292](https://github.com/getsphericon/sphericon/commit/1b1d2928a2a5f4b2d0288d87346dd87bd976f86b))
+
+
+### Code Refactoring
+
+* **schema:** drop what v0.27.0 stopped using ([#4118](https://github.com/getsphericon/sphericon/issues/4118)) ([fd977de](https://github.com/getsphericon/sphericon/commit/fd977de6319b902cb3d9f5a8cc905d15683cd654))
+
 ## [0.27.0](https://github.com/getsphericon/sphericon/compare/v0.26.0...v0.27.0) (2026-12-27)
 
 
