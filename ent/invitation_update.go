@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/invitation"
 	"github.com/getsphericon/sphericon/ent/invitationworkspace"
 	"github.com/getsphericon/sphericon/ent/organization"
+	"github.com/getsphericon/sphericon/ent/organizationtoken"
 	"github.com/getsphericon/sphericon/ent/pendingsignup"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/user"
@@ -177,6 +178,26 @@ func (_u *InvitationUpdate) ClearInvitedBy() *InvitationUpdate {
 	return _u
 }
 
+// SetOrganizationTokenID sets the "organization_token_id" field.
+func (_u *InvitationUpdate) SetOrganizationTokenID(v int64) *InvitationUpdate {
+	_u.mutation.SetOrganizationTokenID(v)
+	return _u
+}
+
+// SetNillableOrganizationTokenID sets the "organization_token_id" field if the given value is not nil.
+func (_u *InvitationUpdate) SetNillableOrganizationTokenID(v *int64) *InvitationUpdate {
+	if v != nil {
+		_u.SetOrganizationTokenID(*v)
+	}
+	return _u
+}
+
+// ClearOrganizationTokenID clears the value of the "organization_token_id" field.
+func (_u *InvitationUpdate) ClearOrganizationTokenID() *InvitationUpdate {
+	_u.mutation.ClearOrganizationTokenID()
+	return _u
+}
+
 // SetExpiresAt sets the "expires_at" field.
 func (_u *InvitationUpdate) SetExpiresAt(v time.Time) *InvitationUpdate {
 	_u.mutation.SetExpiresAt(v)
@@ -235,6 +256,11 @@ func (_u *InvitationUpdate) SetInviter(v *User) *InvitationUpdate {
 	return _u.SetInviterID(v.ID)
 }
 
+// SetOrganizationToken sets the "organization_token" edge to the OrganizationToken entity.
+func (_u *InvitationUpdate) SetOrganizationToken(v *OrganizationToken) *InvitationUpdate {
+	return _u.SetOrganizationTokenID(v.ID)
+}
+
 // AddPlaceIDs adds the "places" edge to the InvitationWorkspace entity by IDs.
 func (_u *InvitationUpdate) AddPlaceIDs(ids ...int64) *InvitationUpdate {
 	_u.mutation.AddPlaceIDs(ids...)
@@ -279,6 +305,12 @@ func (_u *InvitationUpdate) ClearOrganization() *InvitationUpdate {
 // ClearInviter clears the "inviter" edge to the User entity.
 func (_u *InvitationUpdate) ClearInviter() *InvitationUpdate {
 	_u.mutation.ClearInviter()
+	return _u
+}
+
+// ClearOrganizationToken clears the "organization_token" edge to the OrganizationToken entity.
+func (_u *InvitationUpdate) ClearOrganizationToken() *InvitationUpdate {
+	_u.mutation.ClearOrganizationToken()
 	return _u
 }
 
@@ -496,6 +528,35 @@ func (_u *InvitationUpdate) sqlSave(ctx context.Context) (_node int, err error) 
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.OrganizationTokenCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   invitation.OrganizationTokenTable,
+			Columns: []string{invitation.OrganizationTokenColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(organizationtoken.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.OrganizationTokenIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   invitation.OrganizationTokenTable,
+			Columns: []string{invitation.OrganizationTokenColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(organizationtoken.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
@@ -756,6 +817,26 @@ func (_u *InvitationUpdateOne) ClearInvitedBy() *InvitationUpdateOne {
 	return _u
 }
 
+// SetOrganizationTokenID sets the "organization_token_id" field.
+func (_u *InvitationUpdateOne) SetOrganizationTokenID(v int64) *InvitationUpdateOne {
+	_u.mutation.SetOrganizationTokenID(v)
+	return _u
+}
+
+// SetNillableOrganizationTokenID sets the "organization_token_id" field if the given value is not nil.
+func (_u *InvitationUpdateOne) SetNillableOrganizationTokenID(v *int64) *InvitationUpdateOne {
+	if v != nil {
+		_u.SetOrganizationTokenID(*v)
+	}
+	return _u
+}
+
+// ClearOrganizationTokenID clears the value of the "organization_token_id" field.
+func (_u *InvitationUpdateOne) ClearOrganizationTokenID() *InvitationUpdateOne {
+	_u.mutation.ClearOrganizationTokenID()
+	return _u
+}
+
 // SetExpiresAt sets the "expires_at" field.
 func (_u *InvitationUpdateOne) SetExpiresAt(v time.Time) *InvitationUpdateOne {
 	_u.mutation.SetExpiresAt(v)
@@ -814,6 +895,11 @@ func (_u *InvitationUpdateOne) SetInviter(v *User) *InvitationUpdateOne {
 	return _u.SetInviterID(v.ID)
 }
 
+// SetOrganizationToken sets the "organization_token" edge to the OrganizationToken entity.
+func (_u *InvitationUpdateOne) SetOrganizationToken(v *OrganizationToken) *InvitationUpdateOne {
+	return _u.SetOrganizationTokenID(v.ID)
+}
+
 // AddPlaceIDs adds the "places" edge to the InvitationWorkspace entity by IDs.
 func (_u *InvitationUpdateOne) AddPlaceIDs(ids ...int64) *InvitationUpdateOne {
 	_u.mutation.AddPlaceIDs(ids...)
@@ -858,6 +944,12 @@ func (_u *InvitationUpdateOne) ClearOrganization() *InvitationUpdateOne {
 // ClearInviter clears the "inviter" edge to the User entity.
 func (_u *InvitationUpdateOne) ClearInviter() *InvitationUpdateOne {
 	_u.mutation.ClearInviter()
+	return _u
+}
+
+// ClearOrganizationToken clears the "organization_token" edge to the OrganizationToken entity.
+func (_u *InvitationUpdateOne) ClearOrganizationToken() *InvitationUpdateOne {
+	_u.mutation.ClearOrganizationToken()
 	return _u
 }
 
@@ -1105,6 +1197,35 @@ func (_u *InvitationUpdateOne) sqlSave(ctx context.Context) (_node *Invitation, 
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.OrganizationTokenCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   invitation.OrganizationTokenTable,
+			Columns: []string{invitation.OrganizationTokenColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(organizationtoken.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.OrganizationTokenIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   invitation.OrganizationTokenTable,
+			Columns: []string{invitation.OrganizationTokenColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(organizationtoken.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

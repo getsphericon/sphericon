@@ -3463,7 +3463,7 @@ var (
 		{Name: "id", Type: field.TypeInt64, Increment: true},
 		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
-		{Name: "source", Type: field.TypeEnum, Enums: []string{"workspace", "organization"}, Default: "workspace"},
+		{Name: "source", Type: field.TypeEnum, Enums: []string{"workspace", "organization", "token"}, Default: "workspace"},
 		{Name: "organization_role", Type: field.TypeEnum, Nullable: true, Enums: []string{"owner", "billing_member"}},
 		{Name: "workspace_id", Type: field.TypeInt64, Nullable: true},
 		{Name: "role", Type: field.TypeEnum, Nullable: true, Enums: []string{"admin", "member"}},
@@ -3472,6 +3472,7 @@ var (
 		{Name: "expires_at", Type: field.TypeTime},
 		{Name: "accepted_at", Type: field.TypeTime, Nullable: true},
 		{Name: "organization_id", Type: field.TypeInt64, Nullable: true},
+		{Name: "organization_token_id", Type: field.TypeInt64, Nullable: true},
 		{Name: "invited_by", Type: field.TypeInt64, Nullable: true},
 	}
 	// InvitationsTable holds the schema information for the "invitations" table.
@@ -3487,8 +3488,14 @@ var (
 				OnDelete:   schema.Cascade,
 			},
 			{
-				Symbol:     "invitations_users_sent_invitations",
+				Symbol:     "invitations_organization_tokens_invitations",
 				Columns:    []*schema.Column{InvitationsColumns[12]},
+				RefColumns: []*schema.Column{OrganizationTokensColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "invitations_users_sent_invitations",
+				Columns:    []*schema.Column{InvitationsColumns[13]},
 				RefColumns: []*schema.Column{UsersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
@@ -3519,6 +3526,11 @@ var (
 			},
 			{
 				Name:    "invitation_invited_by",
+				Unique:  false,
+				Columns: []*schema.Column{InvitationsColumns[13]},
+			},
+			{
+				Name:    "invitation_organization_token_id",
 				Unique:  false,
 				Columns: []*schema.Column{InvitationsColumns[12]},
 			},
@@ -4625,6 +4637,7 @@ var (
 		{Name: "key", Type: field.TypeString},
 		{Name: "request_hash", Type: field.TypeString},
 		{Name: "made_workspace_id", Type: field.TypeInt64, Nullable: true},
+		{Name: "made_invitations", Type: field.TypeBytes, Nullable: true},
 		{Name: "generation", Type: field.TypeInt, Default: 1},
 		{Name: "leased_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "completed_at", Type: field.TypeTime, Nullable: true},
@@ -4641,7 +4654,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "organization_idempotency_keys_organization_tokens_idempotency_keys",
-				Columns:    []*schema.Column{OrganizationIdempotencyKeysColumns[12]},
+				Columns:    []*schema.Column{OrganizationIdempotencyKeysColumns[13]},
 				RefColumns: []*schema.Column{OrganizationTokensColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
@@ -4650,7 +4663,7 @@ var (
 			{
 				Name:    "organizationidempotencykey_organization_token_id_key",
 				Unique:  true,
-				Columns: []*schema.Column{OrganizationIdempotencyKeysColumns[12], OrganizationIdempotencyKeysColumns[3]},
+				Columns: []*schema.Column{OrganizationIdempotencyKeysColumns[13], OrganizationIdempotencyKeysColumns[3]},
 			},
 			{
 				Name:    "organizationidempotencykey_created_at",
@@ -7835,7 +7848,8 @@ func init() {
 		Table: "integration_provider_state",
 	}
 	InvitationsTable.ForeignKeys[0].RefTable = OrganizationsTable
-	InvitationsTable.ForeignKeys[1].RefTable = UsersTable
+	InvitationsTable.ForeignKeys[1].RefTable = OrganizationTokensTable
+	InvitationsTable.ForeignKeys[2].RefTable = UsersTable
 	InvitationsTable.Annotation = &entsql.Annotation{
 		Table: "invitations",
 	}

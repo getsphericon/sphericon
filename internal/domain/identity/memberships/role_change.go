@@ -62,12 +62,17 @@ func (ms *Module) ChangeRoleIn(ctx context.Context, ts *ent.Scoped, caller Calle
 	if err := checkOwnerChange(callerRole, target, owners, in.Role); err != nil {
 		return nil, err
 	}
-	m, err := ts.Membership().UpdateOneID(target.ID).SetRole(in.Role).Save(ctx)
+	return ms.changeRoleLocked(ctx, ts, caller.Actor, target, in.Role)
+}
+
+// changeRoleLocked is the Role change of target, read and judged under the locks of lockedTarget.
+func (ms *Module) changeRoleLocked(ctx context.Context, ts *ent.Scoped, actor events.Actor, target *ent.Membership, role memberrole.Role) (*ent.Membership, error) {
+	m, err := ts.Membership().UpdateOneID(target.ID).SetRole(role).Save(ctx)
 	if err != nil {
 		return nil, err
 	}
 	m.Edges.User = target.Edges.User
-	if err := ms.bus.RecordAuditIn(ctx, ts, membershipAudit(ts.WorkspaceID(), caller.Actor, events.ActionMembershipUpdate, target, string(in.Role))); err != nil {
+	if err := ms.bus.RecordAuditIn(ctx, ts, membershipAudit(ts.WorkspaceID(), actor, events.ActionMembershipUpdate, target, string(role))); err != nil {
 		return nil, err
 	}
 	return m, nil

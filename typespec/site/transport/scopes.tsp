@@ -142,4 +142,6 @@ enum ApiTokenScope {
 enum OrganizationTokenScope {
   workspacesRead: "workspaces:read",
   workspacesWrite: "workspaces:write",
+  peopleRead: "people:read",
+  peopleWrite: "people:write",
 }

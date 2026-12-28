@@ -1158,6 +1158,52 @@ func (UnimplementedHandler) MessagesListForContact(ctx context.Context, params M
 	return r, ht.ErrNotImplemented
 }
 
+// OrganizationPeopleChangeRole implements OrganizationPeople_changeRole operation.
+//
+// Change a person's Role in one Workspace between `member` and `admin`. An Owner's Role is not changed
+// here (409), nor a Deactivated member's. Recorded in the Workspace's Audit log.
+//
+// PATCH /organizations/{organizationId}/workspaces/{workspaceId}/memberships/{membershipId}
+func (UnimplementedHandler) OrganizationPeopleChangeRole(ctx context.Context, req *UpdateOrganizationMembershipInput, params OrganizationPeopleChangeRoleParams) (r *OrganizationMembershipResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// OrganizationPeopleDeactivate implements OrganizationPeople_deactivate operation.
+//
+// Deactivate the person everywhere (ADR 0411): in every Workspace of the Organization that is not
+// erased, all or nothing, and end their pending Invitations. 404 for a User who is not among the
+// Organization's people; 409 for an Organization Owner, for a Billing member, and for the only Owner
+// of a Workspace, with the Workspaces named.
+//
+// POST /organizations/{organizationId}/people/{userId}/deactivate
+func (UnimplementedHandler) OrganizationPeopleDeactivate(ctx context.Context, params OrganizationPeopleDeactivateParams) error {
+	return ht.ErrNotImplemented
+}
+
+// OrganizationPeopleInvite implements OrganizationPeople_invite operation.
+//
+// Invite addresses into several Workspaces: each gets one email and one link that admits to all of
+// them. A Workspace the address is already a member of is skipped and named. The Invitations work
+// while this token does. 404 for a Workspace that is not the Organization's; 409 for one that is
+// suspended or deleted, and past the daily limit of invited addresses, which counts an address once
+// however many Workspaces it names. When the answer of a request with an `Idempotency-Key` was lost on
+// the server, a repeat answers what that request invited and sends no email.
+//
+// POST /organizations/{organizationId}/invitations
+func (UnimplementedHandler) OrganizationPeopleInvite(ctx context.Context, req *CreateOrganizationInvitationsInput, params OrganizationPeopleInviteParams) (r *CreatedOrganizationInvitations, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// OrganizationPeopleList implements OrganizationPeople_list operation.
+//
+// List the people of the Organization: everyone with a Membership or a pending Invitation in one of
+// its Workspaces, or a role in it, by name, a page at a time.
+//
+// GET /organizations/{organizationId}/people
+func (UnimplementedHandler) OrganizationPeopleList(ctx context.Context, params OrganizationPeopleListParams) (r *OrganizationPersonPage, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // OrganizationWorkspacesCreate implements OrganizationWorkspaces_create operation.
 //
 // Create a Workspace in the Organization, by the rules of the console. It needs an Owner, who is an

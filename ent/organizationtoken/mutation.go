@@ -33,6 +33,9 @@ type Mutation struct {
 	clearedorganization     bool
 	created_by              *int64
 	clearedcreated_by       bool
+	invitations             map[int64]struct{}
+	removedinvitations      map[int64]struct{}
+	clearedinvitations      bool
 	idempotency_keys        map[int64]struct{}
 	removedidempotency_keys map[int64]struct{}
 	clearedidempotency_keys bool
@@ -400,6 +403,60 @@ func (m *Mutation) CreatedByIDs() (ids []int64) {
 func (m *Mutation) ResetCreatedBy() {
 	m.created_by = nil
 	m.clearedcreated_by = false
+}
+
+// AddInvitationIDs adds the "invitations" edge to the Invitation entity by ids.
+func (m *Mutation) AddInvitationIDs(ids ...int64) {
+	if m.invitations == nil {
+		m.invitations = make(map[int64]struct{})
+	}
+	for i := range ids {
+		m.invitations[ids[i]] = struct{}{}
+	}
+}
+
+// ClearInvitations clears the "invitations" edge to the Invitation entity.
+func (m *Mutation) ClearInvitations() {
+	m.clearedinvitations = true
+}
+
+// InvitationsCleared reports if the "invitations" edge to the Invitation entity was cleared.
+func (m *Mutation) InvitationsCleared() bool {
+	return m.clearedinvitations
+}
+
+// RemoveInvitationIDs removes the "invitations" edge to the Invitation entity by IDs.
+func (m *Mutation) RemoveInvitationIDs(ids ...int64) {
+	if m.removedinvitations == nil {
+		m.removedinvitations = make(map[int64]struct{})
+	}
+	for i := range ids {
+		delete(m.invitations, ids[i])
+		m.removedinvitations[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedInvitations returns the removed IDs of the "invitations" edge to the Invitation entity.
+func (m *Mutation) RemovedInvitationsIDs() (ids []int64) {
+	for id := range m.removedinvitations {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// InvitationsIDs returns the "invitations" edge IDs in the mutation.
+func (m *Mutation) InvitationsIDs() (ids []int64) {
+	for id := range m.invitations {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetInvitations resets all changes to the "invitations" edge.
+func (m *Mutation) ResetInvitations() {
+	m.invitations = nil
+	m.clearedinvitations = false
+	m.removedinvitations = nil
 }
 
 // AddIdempotencyKeyIDs adds the "idempotency_keys" edge to the OrganizationIdempotencyKey entity by ids.
@@ -780,12 +837,15 @@ func (m *Mutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *Mutation) AddedEdges() []string {
-	edges := make([]string, 0, 3)
+	edges := make([]string, 0, 4)
 	if m.organization != nil {
 		edges = append(edges, EdgeOrganization)
 	}
 	if m.created_by != nil {
 		edges = append(edges, EdgeCreatedBy)
+	}
+	if m.invitations != nil {
+		edges = append(edges, EdgeInvitations)
 	}
 	if m.idempotency_keys != nil {
 		edges = append(edges, EdgeIdempotencyKeys)
@@ -805,6 +865,12 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 		if id := m.created_by; id != nil {
 			return []ent.Value{*id}
 		}
+	case EdgeInvitations:
+		ids := make([]ent.Value, 0, len(m.invitations))
+		for id := range m.invitations {
+			ids = append(ids, id)
+		}
+		return ids
 	case EdgeIdempotencyKeys:
 		ids := make([]ent.Value, 0, len(m.idempotency_keys))
 		for id := range m.idempotency_keys {
@@ -817,7 +883,10 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *Mutation) RemovedEdges() []string {
-	edges := make([]string, 0, 3)
+	edges := make([]string, 0, 4)
+	if m.removedinvitations != nil {
+		edges = append(edges, EdgeInvitations)
+	}
 	if m.removedidempotency_keys != nil {
 		edges = append(edges, EdgeIdempotencyKeys)
 	}
@@ -828,6 +897,12 @@ func (m *Mutation) RemovedEdges() []string {
 // the given name in this mutation.
 func (m *Mutation) RemovedIDs(name string) []ent.Value {
 	switch name {
+	case EdgeInvitations:
+		ids := make([]ent.Value, 0, len(m.removedinvitations))
+		for id := range m.removedinvitations {
+			ids = append(ids, id)
+		}
+		return ids
 	case EdgeIdempotencyKeys:
 		ids := make([]ent.Value, 0, len(m.removedidempotency_keys))
 		for id := range m.removedidempotency_keys {
@@ -840,12 +915,15 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *Mutation) ClearedEdges() []string {
-	edges := make([]string, 0, 3)
+	edges := make([]string, 0, 4)
 	if m.clearedorganization {
 		edges = append(edges, EdgeOrganization)
 	}
 	if m.clearedcreated_by {
 		edges = append(edges, EdgeCreatedBy)
+	}
+	if m.clearedinvitations {
+		edges = append(edges, EdgeInvitations)
 	}
 	if m.clearedidempotency_keys {
 		edges = append(edges, EdgeIdempotencyKeys)
@@ -861,6 +939,8 @@ func (m *Mutation) EdgeCleared(name string) bool {
 		return m.clearedorganization
 	case EdgeCreatedBy:
 		return m.clearedcreated_by
+	case EdgeInvitations:
+		return m.clearedinvitations
 	case EdgeIdempotencyKeys:
 		return m.clearedidempotency_keys
 	}
@@ -890,6 +970,9 @@ func (m *Mutation) ResetEdge(name string) error {
 		return nil
 	case EdgeCreatedBy:
 		m.ResetCreatedBy()
+		return nil
+	case EdgeInvitations:
+		m.ResetInvitations()
 		return nil
 	case EdgeIdempotencyKeys:
 		m.ResetIdempotencyKeys()

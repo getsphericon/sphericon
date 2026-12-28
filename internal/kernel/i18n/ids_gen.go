@@ -415,6 +415,8 @@ var (
 	ErrorsCustomFieldTypeMismatch                         = ID{key: "errors.custom_field_type_mismatch"}
 	ErrorsCustomFieldWriteUnknown                         = ID{key: "errors.custom_field_write_unknown"}
 	ErrorsCustomerImportDisabled                          = ID{key: "errors.customer_import_disabled"}
+	ErrorsDeactivateBillingMember                         = ID{key: "errors.deactivate_billing_member"}
+	ErrorsDeactivateOnlyOwner                             = ID{key: "errors.deactivate_only_owner"}
 	ErrorsDeactivateOrganizationOwner                     = ID{key: "errors.deactivate_organization_owner"}
 	ErrorsDeactivateSelf                                  = ID{key: "errors.deactivate_self"}
 	ErrorsDeactivatedMember                               = ID{key: "errors.deactivated_member"}
@@ -642,6 +644,7 @@ var (
 	ErrorsOrganizationNotFound                            = ID{key: "errors.organization_not_found"}
 	ErrorsOrganizationOwnerHasBilling                     = ID{key: "errors.organization_owner_has_billing"}
 	ErrorsOrganizationOwnerRequired                       = ID{key: "errors.organization_owner_required"}
+	ErrorsOrganizationOwnerRoleUnchanged                  = ID{key: "errors.organization_owner_role_unchanged"}
 	ErrorsOrganizationPersonNotFound                      = ID{key: "errors.organization_person_not_found"}
 	ErrorsOrganizationRevisionChanged                     = ID{key: "errors.organization_revision_changed"}
 	ErrorsOrganizationTokenPersistentApproval             = ID{key: "errors.organization_token_persistent_approval"}

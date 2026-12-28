@@ -85,6 +85,11 @@ func MadeWorkspaceID(v int64) predicate.OrganizationIdempotencyKey {
 	return predicate.OrganizationIdempotencyKey(sql.FieldEQ(FieldMadeWorkspaceID, v))
 }
 
+// MadeInvitations applies equality check predicate on the "made_invitations" field. It's identical to MadeInvitationsEQ.
+func MadeInvitations(v []byte) predicate.OrganizationIdempotencyKey {
+	return predicate.OrganizationIdempotencyKey(sql.FieldEQ(FieldMadeInvitations, v))
+}
+
 // Generation applies equality check predicate on the "generation" field. It's identical to GenerationEQ.
 func Generation(v int) predicate.OrganizationIdempotencyKey {
 	return predicate.OrganizationIdempotencyKey(sql.FieldEQ(FieldGeneration, v))
@@ -388,6 +393,56 @@ func MadeWorkspaceIDIsNil() predicate.OrganizationIdempotencyKey {
 // MadeWorkspaceIDNotNil applies the NotNil predicate on the "made_workspace_id" field.
 func MadeWorkspaceIDNotNil() predicate.OrganizationIdempotencyKey {
 	return predicate.OrganizationIdempotencyKey(sql.FieldNotNull(FieldMadeWorkspaceID))
+}
+
+// MadeInvitationsEQ applies the EQ predicate on the "made_invitations" field.
+func MadeInvitationsEQ(v []byte) predicate.OrganizationIdempotencyKey {
+	return predicate.OrganizationIdempotencyKey(sql.FieldEQ(FieldMadeInvitations, v))
+}
+
+// MadeInvitationsNEQ applies the NEQ predicate on the "made_invitations" field.
+func MadeInvitationsNEQ(v []byte) predicate.OrganizationIdempotencyKey {
+	return predicate.OrganizationIdempotencyKey(sql.FieldNEQ(FieldMadeInvitations, v))
+}
+
+// MadeInvitationsIn applies the In predicate on the "made_invitations" field.
+func MadeInvitationsIn(vs ...[]byte) predicate.OrganizationIdempotencyKey {
+	return predicate.OrganizationIdempotencyKey(sql.FieldIn(FieldMadeInvitations, vs...))
+}
+
+// MadeInvitationsNotIn applies the NotIn predicate on the "made_invitations" field.
+func MadeInvitationsNotIn(vs ...[]byte) predicate.OrganizationIdempotencyKey {
+	return predicate.OrganizationIdempotencyKey(sql.FieldNotIn(FieldMadeInvitations, vs...))
+}
+
+// MadeInvitationsGT applies the GT predicate on the "made_invitations" field.
+func MadeInvitationsGT(v []byte) predicate.OrganizationIdempotencyKey {
+	return predicate.OrganizationIdempotencyKey(sql.FieldGT(FieldMadeInvitations, v))
+}
+
+// MadeInvitationsGTE applies the GTE predicate on the "made_invitations" field.
+func MadeInvitationsGTE(v []byte) predicate.OrganizationIdempotencyKey {
+	return predicate.OrganizationIdempotencyKey(sql.FieldGTE(FieldMadeInvitations, v))
+}
+
+// MadeInvitationsLT applies the LT predicate on the "made_invitations" field.
+func MadeInvitationsLT(v []byte) predicate.OrganizationIdempotencyKey {
+	return predicate.OrganizationIdempotencyKey(sql.FieldLT(FieldMadeInvitations, v))
+}
+
+// MadeInvitationsLTE applies the LTE predicate on the "made_invitations" field.
+func MadeInvitationsLTE(v []byte) predicate.OrganizationIdempotencyKey {
+	return predicate.OrganizationIdempotencyKey(sql.FieldLTE(FieldMadeInvitations, v))
+}
+
+// MadeInvitationsIsNil applies the IsNil predicate on the "made_invitations" field.
+func MadeInvitationsIsNil() predicate.OrganizationIdempotencyKey {
+	return predicate.OrganizationIdempotencyKey(sql.FieldIsNull(FieldMadeInvitations))
+}
+
+// MadeInvitationsNotNil applies the NotNil predicate on the "made_invitations" field.
+func MadeInvitationsNotNil() predicate.OrganizationIdempotencyKey {
+	return predicate.OrganizationIdempotencyKey(sql.FieldNotNull(FieldMadeInvitations))
 }
 
 // GenerationEQ applies the EQ predicate on the "generation" field.

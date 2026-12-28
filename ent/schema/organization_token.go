@@ -80,6 +80,9 @@ func (OrganizationToken) Edges() []ent.Edge {
 			Ref("organization_tokens").
 			Field("created_by_id").
 			Unique(),
+		// A token's row is revoked, not deleted; the Invitations made with a deleted one admit nobody.
+		edge.To("invitations", Invitation.Type).
+			Annotations(entsql.OnDelete(entsql.SetNull)),
 		// The Idempotency-Keys it sent end with it.
 		edge.To("idempotency_keys", OrganizationIdempotencyKey.Type).
 			Annotations(entsql.OnDelete(entsql.Cascade)),

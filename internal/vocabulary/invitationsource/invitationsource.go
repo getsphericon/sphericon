@@ -17,12 +17,15 @@ const (
 	// Organization is one made from the Organization: it works while its author is an Organization
 	// Owner.
 	Organization Source = "organization"
+	// Token is one made with an Organization token (ADR 0412): it works while the token does.
+	Token Source = "token"
 )
 
 // sourceOrder is every Source, in the order of the closed list.
 var sourceOrder = closedset.Order[Source]{
 	Workspace:    0,
 	Organization: 1,
+	Token:        2,
 }
 
 // Values is every Source as a string, for the ent enum columns typed with it.

@@ -746,10 +746,12 @@ var identityPackage = do.Package(
 			Keys:       do.MustInvoke[*idempotencykeys.Module](i),
 			Workspaces: do.MustInvoke[*workspaces.Module](i), Memberships: do.MustInvoke[*memberships.Module](i),
 			DefaultSendCap: do.MustInvoke[*suspension.DefaultSendCap](i),
-			// Resolved when it is called: invitations is built over organizations. The Invitations an
-			// Organization Owner sent from the Organization end with the role (ADR 0411).
+			// Resolved when it is called: invitations is built over organizations. From the root
+			// scope, for i keeps the chain this module was first built in, which may hold invitations,
+			// and would read the call as a cycle. The Invitations an Organization Owner sent from the
+			// Organization end with the role (ADR 0411).
 			OwnerLost: func(ctx context.Context, tx *ent.Client, lost organizations.Ownership) error {
-				return do.MustInvoke[*invitations.Module](i).EndOfOrganizationOwnerIn(ctx, tx, lost)
+				return do.MustInvoke[*invitations.Module](i.RootScope()).EndOfOrganizationOwnerIn(ctx, tx, lost)
 			},
 		}), nil
 	}),
@@ -759,7 +761,12 @@ var identityPackage = do.Package(
 	}),
 	// The Organization tokens (ADR 0412).
 	do.Lazy(func(i do.Injector) (*organizationtokens.Module, error) {
-		return organizationtokens.New(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[*organizations.Module](i), do.MustInvoke[Clock](i)), nil
+		return organizationtokens.New(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[*organizations.Module](i), do.MustInvoke[Clock](i), organizationtokens.Modules{
+			// The Invitations made with a token end with its revocation (ADR 0412).
+			Revoked: func(ctx context.Context, tx *ent.Client, tokenID int64) error {
+				return do.MustInvoke[*invitations.Module](i.RootScope()).EndOfTokenIn(ctx, tx, tokenID)
+			},
+		}), nil
 	}),
 	// The Users (ADR 0102), over the raw client. A step that asks for the current password proves it
 	// through the login module's prove path, over the Users' Login throttle (ADR 0025).
@@ -894,8 +901,11 @@ var identityPackage = do.Package(
 	}),
 	// The Invitations (ADR 0102): their lookup by token takes the Unscoped.
 	do.Lazy(func(i do.Injector) (*invitations.Module, error) {
-		return invitations.New(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[*memberships.Module](i),
-			do.MustInvoke[*organizations.Module](i), do.MustInvoke[Clock](i), do.MustInvoke[*config.Config](i).InvitationsPerOrganizationPerDay), nil
+		return invitations.New(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[*events.Bus](i), invitations.Modules{
+			Members:       do.MustInvoke[*memberships.Module](i),
+			Organizations: do.MustInvoke[*organizations.Module](i),
+			Keys:          do.MustInvoke[*idempotencykeys.Module](i),
+		}, do.MustInvoke[Clock](i), do.MustInvoke[*config.Config](i).InvitationsPerOrganizationPerDay), nil
 	}),
 	do.Lazy(func(i do.Injector) (*secondfactors.Module, error) {
 		return secondfactors.New(do.MustInvoke[*ent.Client](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[*users.Module](i),
@@ -1974,6 +1984,9 @@ func externalDeps(i do.Injector) (apiexternal.Deps, error) {
 	return apiexternal.Deps{
 		ContactIntake: do.MustInvoke[*contacts.Intake](i),
 		OfOrganization: &apiexternal.OrganizationModules{
+			People:        do.MustInvoke[*organizationpeople.Module](i),
+			Invitations:   do.MustInvoke[*invitations.Module](i),
+			TeamMembers:   do.MustInvoke[*teammembers.UseCase](i),
 			Organizations: do.MustInvoke[*organizations.Module](i),
 			Provisioning:  do.MustInvoke[*organizationprovisioning.UseCase](i),
 			Tokens:        do.MustInvoke[*organizationtokens.Module](i),

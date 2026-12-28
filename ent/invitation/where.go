@@ -95,6 +95,11 @@ func InvitedBy(v int64) predicate.Invitation {
 	return predicate.Invitation(sql.FieldEQ(FieldInvitedBy, v))
 }
 
+// OrganizationTokenID applies equality check predicate on the "organization_token_id" field. It's identical to OrganizationTokenIDEQ.
+func OrganizationTokenID(v int64) predicate.Invitation {
+	return predicate.Invitation(sql.FieldEQ(FieldOrganizationTokenID, v))
+}
+
 // ExpiresAt applies equality check predicate on the "expires_at" field. It's identical to ExpiresAtEQ.
 func ExpiresAt(v time.Time) predicate.Invitation {
 	return predicate.Invitation(sql.FieldEQ(FieldExpiresAt, v))
@@ -564,6 +569,36 @@ func InvitedByNotNil() predicate.Invitation {
 	return predicate.Invitation(sql.FieldNotNull(FieldInvitedBy))
 }
 
+// OrganizationTokenIDEQ applies the EQ predicate on the "organization_token_id" field.
+func OrganizationTokenIDEQ(v int64) predicate.Invitation {
+	return predicate.Invitation(sql.FieldEQ(FieldOrganizationTokenID, v))
+}
+
+// OrganizationTokenIDNEQ applies the NEQ predicate on the "organization_token_id" field.
+func OrganizationTokenIDNEQ(v int64) predicate.Invitation {
+	return predicate.Invitation(sql.FieldNEQ(FieldOrganizationTokenID, v))
+}
+
+// OrganizationTokenIDIn applies the In predicate on the "organization_token_id" field.
+func OrganizationTokenIDIn(vs ...int64) predicate.Invitation {
+	return predicate.Invitation(sql.FieldIn(FieldOrganizationTokenID, vs...))
+}
+
+// OrganizationTokenIDNotIn applies the NotIn predicate on the "organization_token_id" field.
+func OrganizationTokenIDNotIn(vs ...int64) predicate.Invitation {
+	return predicate.Invitation(sql.FieldNotIn(FieldOrganizationTokenID, vs...))
+}
+
+// OrganizationTokenIDIsNil applies the IsNil predicate on the "organization_token_id" field.
+func OrganizationTokenIDIsNil() predicate.Invitation {
+	return predicate.Invitation(sql.FieldIsNull(FieldOrganizationTokenID))
+}
+
+// OrganizationTokenIDNotNil applies the NotNil predicate on the "organization_token_id" field.
+func OrganizationTokenIDNotNil() predicate.Invitation {
+	return predicate.Invitation(sql.FieldNotNull(FieldOrganizationTokenID))
+}
+
 // ExpiresAtEQ applies the EQ predicate on the "expires_at" field.
 func ExpiresAtEQ(v time.Time) predicate.Invitation {
 	return predicate.Invitation(sql.FieldEQ(FieldExpiresAt, v))
@@ -692,6 +727,29 @@ func HasInviter() predicate.Invitation {
 func HasInviterWith(preds ...predicate.User) predicate.Invitation {
 	return predicate.Invitation(func(s *sql.Selector) {
 		step := newInviterStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasOrganizationToken applies the HasEdge predicate on the "organization_token" edge.
+func HasOrganizationToken() predicate.Invitation {
+	return predicate.Invitation(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, OrganizationTokenTable, OrganizationTokenColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasOrganizationTokenWith applies the HasEdge predicate on the "organization_token" edge with a given conditions (other predicates).
+func HasOrganizationTokenWith(preds ...predicate.OrganizationToken) predicate.Invitation {
+	return predicate.Invitation(func(s *sql.Selector) {
+		step := newOrganizationTokenStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)

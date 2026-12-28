@@ -44,6 +44,12 @@ var (
 	errUnknownScope = validation.RefuseField(fieldname.Scopes, "organizationtokens: unknown scope", i18n.ErrorsTokenScopeUnknown)
 )
 
+// Modules are what is built above this module: Revoked ends, in the transaction of the revocation,
+// what works only while the token does.
+type Modules struct {
+	Revoked func(ctx context.Context, tx *ent.Client, tokenID int64) error
+}
+
 // Module makes, lists, revokes and accepts Organization tokens.
 type Module struct {
 	ent           *ent.Unscoped
@@ -51,14 +57,15 @@ type Module struct {
 	organizations *organizations.Module
 	audit         *organizationaudit.Log
 	now           func() time.Time
+	ended         func(ctx context.Context, tx *ent.Client, tokenID int64) error
 }
 
 // New builds the module over the Instance clock.
-func New(unscoped *ent.Unscoped, bus *events.Bus, organizationModule *organizations.Module, now func() time.Time) *Module {
+func New(unscoped *ent.Unscoped, bus *events.Bus, organizationModule *organizations.Module, now func() time.Time, mods Modules) *Module {
 	if now == nil {
 		panic("organizationtokens: the Instance clock is required")
 	}
-	return &Module{ent: unscoped, bus: bus, organizations: organizationModule, audit: organizationaudit.New(), now: now}
+	return &Module{ent: unscoped, bus: bus, organizations: organizationModule, audit: organizationaudit.New(), now: now, ended: mods.Revoked}
 }
 
 // Input is what an Organization Owner chooses when making a token.
@@ -151,6 +158,9 @@ func (m *Module) Revoke(ctx context.Context, c organizations.Caller, id int64) e
 			return ErrNotFound
 		}
 		if err != nil {
+			return err
+		}
+		if err := m.ended(ctx, tx, id); err != nil {
 			return err
 		}
 		token, err := tx.OrganizationToken.Get(ctx, id)

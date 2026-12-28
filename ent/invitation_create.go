@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/invitation"
 	"github.com/getsphericon/sphericon/ent/invitationworkspace"
 	"github.com/getsphericon/sphericon/ent/organization"
+	"github.com/getsphericon/sphericon/ent/organizationtoken"
 	"github.com/getsphericon/sphericon/ent/pendingsignup"
 	"github.com/getsphericon/sphericon/ent/user"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
@@ -152,6 +153,20 @@ func (_c *InvitationCreate) SetNillableInvitedBy(v *int64) *InvitationCreate {
 	return _c
 }
 
+// SetOrganizationTokenID sets the "organization_token_id" field.
+func (_c *InvitationCreate) SetOrganizationTokenID(v int64) *InvitationCreate {
+	_c.mutation.SetOrganizationTokenID(v)
+	return _c
+}
+
+// SetNillableOrganizationTokenID sets the "organization_token_id" field if the given value is not nil.
+func (_c *InvitationCreate) SetNillableOrganizationTokenID(v *int64) *InvitationCreate {
+	if v != nil {
+		_c.SetOrganizationTokenID(*v)
+	}
+	return _c
+}
+
 // SetExpiresAt sets the "expires_at" field.
 func (_c *InvitationCreate) SetExpiresAt(v time.Time) *InvitationCreate {
 	_c.mutation.SetExpiresAt(v)
@@ -200,6 +215,11 @@ func (_c *InvitationCreate) SetNillableInviterID(id *int64) *InvitationCreate {
 // SetInviter sets the "inviter" edge to the User entity.
 func (_c *InvitationCreate) SetInviter(v *User) *InvitationCreate {
 	return _c.SetInviterID(v.ID)
+}
+
+// SetOrganizationToken sets the "organization_token" edge to the OrganizationToken entity.
+func (_c *InvitationCreate) SetOrganizationToken(v *OrganizationToken) *InvitationCreate {
+	return _c.SetOrganizationTokenID(v.ID)
 }
 
 // AddPlaceIDs adds the "places" edge to the InvitationWorkspace entity by IDs.
@@ -423,6 +443,23 @@ func (_c *InvitationCreate) createSpec() (*Invitation, *sqlgraph.CreateSpec) {
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
 		_node.InvitedBy = &nodes[0]
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.OrganizationTokenIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   invitation.OrganizationTokenTable,
+			Columns: []string{invitation.OrganizationTokenColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(organizationtoken.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_node.OrganizationTokenID = &nodes[0]
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	if nodes := _c.mutation.PlacesIDs(); len(nodes) > 0 {

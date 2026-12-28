@@ -306,6 +306,7 @@ func TestEveryOperationRefusesTheOtherKindOfCredential(t *testing.T) {
 	// What an Organization token reaches: no token of an existing Workspace, no deletion, no Billing.
 	assert.ElementsMatch(t, []string{
 		"OrganizationWorkspaces_list", "OrganizationWorkspaces_create", "OrganizationWorkspaces_get", "OrganizationWorkspaces_update",
+		"OrganizationPeople_list", "OrganizationPeople_invite", "OrganizationPeople_changeRole", "OrganizationPeople_deactivate",
 	}, lo.Keys(ofOrganization))
 }
 

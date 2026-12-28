@@ -4284,31 +4284,34 @@ const (
 
 // The reads and the writes ent's methods for Invitation start.
 const (
-	RoleOf_InvitationClient_Create              = RoleStart
-	RoleOf_InvitationClient_CreateBulk          = RoleStart
-	RoleOf_InvitationClient_MapCreateBulk       = RoleStart
-	RoleOf_InvitationClient_Update              = RoleStart
-	RoleOf_InvitationClient_UpdateOne           = RoleStart
-	RoleOf_InvitationClient_Delete              = RoleStart
-	RoleOf_InvitationClient_Query               = RoleRead
-	RoleOf_InvitationClient_UpdateOneID         = RoleStart
-	RoleOf_InvitationClient_DeleteOne           = RoleStart
-	RoleOf_InvitationClient_DeleteOneID         = RoleStart
-	RoleOf_InvitationClient_Get                 = RoleRead
-	RoleOf_InvitationClient_GetX                = RoleRead
-	RoleOf_InvitationClient_QueryOrganization   = RoleRead
-	RoleOf_Invitation_QueryOrganization         = RoleRead
-	RoleOf_InvitationQuery_QueryOrganization    = RoleRead
-	RoleOf_InvitationClient_QueryInviter        = RoleRead
-	RoleOf_Invitation_QueryInviter              = RoleRead
-	RoleOf_InvitationQuery_QueryInviter         = RoleRead
-	RoleOf_InvitationClient_QueryPlaces         = RoleRead
-	RoleOf_Invitation_QueryPlaces               = RoleRead
-	RoleOf_InvitationQuery_QueryPlaces          = RoleRead
-	RoleOf_InvitationClient_QueryPendingSignups = RoleRead
-	RoleOf_Invitation_QueryPendingSignups       = RoleRead
-	RoleOf_InvitationQuery_QueryPendingSignups  = RoleRead
-	RoleOf_Invitation_Update                    = RoleStart
+	RoleOf_InvitationClient_Create                 = RoleStart
+	RoleOf_InvitationClient_CreateBulk             = RoleStart
+	RoleOf_InvitationClient_MapCreateBulk          = RoleStart
+	RoleOf_InvitationClient_Update                 = RoleStart
+	RoleOf_InvitationClient_UpdateOne              = RoleStart
+	RoleOf_InvitationClient_Delete                 = RoleStart
+	RoleOf_InvitationClient_Query                  = RoleRead
+	RoleOf_InvitationClient_UpdateOneID            = RoleStart
+	RoleOf_InvitationClient_DeleteOne              = RoleStart
+	RoleOf_InvitationClient_DeleteOneID            = RoleStart
+	RoleOf_InvitationClient_Get                    = RoleRead
+	RoleOf_InvitationClient_GetX                   = RoleRead
+	RoleOf_InvitationClient_QueryOrganization      = RoleRead
+	RoleOf_Invitation_QueryOrganization            = RoleRead
+	RoleOf_InvitationQuery_QueryOrganization       = RoleRead
+	RoleOf_InvitationClient_QueryInviter           = RoleRead
+	RoleOf_Invitation_QueryInviter                 = RoleRead
+	RoleOf_InvitationQuery_QueryInviter            = RoleRead
+	RoleOf_InvitationClient_QueryOrganizationToken = RoleRead
+	RoleOf_Invitation_QueryOrganizationToken       = RoleRead
+	RoleOf_InvitationQuery_QueryOrganizationToken  = RoleRead
+	RoleOf_InvitationClient_QueryPlaces            = RoleRead
+	RoleOf_Invitation_QueryPlaces                  = RoleRead
+	RoleOf_InvitationQuery_QueryPlaces             = RoleRead
+	RoleOf_InvitationClient_QueryPendingSignups    = RoleRead
+	RoleOf_Invitation_QueryPendingSignups          = RoleRead
+	RoleOf_InvitationQuery_QueryPendingSignups     = RoleRead
+	RoleOf_Invitation_Update                       = RoleStart
 )
 
 // The types ent generates for InvitationWorkspace.
@@ -5952,6 +5955,9 @@ const (
 	RoleOf_OrganizationTokenClient_QueryCreatedBy       = RoleRead
 	RoleOf_OrganizationToken_QueryCreatedBy             = RoleRead
 	RoleOf_OrganizationTokenQuery_QueryCreatedBy        = RoleRead
+	RoleOf_OrganizationTokenClient_QueryInvitations     = RoleRead
+	RoleOf_OrganizationToken_QueryInvitations           = RoleRead
+	RoleOf_OrganizationTokenQuery_QueryInvitations      = RoleRead
 	RoleOf_OrganizationTokenClient_QueryIdempotencyKeys = RoleRead
 	RoleOf_OrganizationToken_QueryIdempotencyKeys       = RoleRead
 	RoleOf_OrganizationTokenQuery_QueryIdempotencyKeys  = RoleRead

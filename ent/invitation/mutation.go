@@ -18,31 +18,33 @@ import (
 
 // Mutation represents an operation that mutates the Invitation nodes in the graph.
 type Mutation struct {
-	op                     ent.Op
-	typ                    string
-	created_at             *time.Time
-	updated_at             *time.Time
-	source                 *invitationsource.Source
-	organization_role      *organizationrole.Role
-	workspace_id           *int64
-	addworkspace_id        *int64
-	role                   *memberrole.Invited
-	email                  *emailaddress.Address
-	token_hash             *string
-	expires_at             *time.Time
-	accepted_at            *time.Time
-	clearedFields          map[string]struct{}
-	organization           *int64
-	clearedorganization    bool
-	inviter                *int64
-	clearedinviter         bool
-	places                 map[int64]struct{}
-	removedplaces          map[int64]struct{}
-	clearedplaces          bool
-	pending_signups        map[int64]struct{}
-	removedpending_signups map[int64]struct{}
-	clearedpending_signups bool
-	predicates             []predicate.Invitation
+	op                        ent.Op
+	typ                       string
+	created_at                *time.Time
+	updated_at                *time.Time
+	source                    *invitationsource.Source
+	organization_role         *organizationrole.Role
+	workspace_id              *int64
+	addworkspace_id           *int64
+	role                      *memberrole.Invited
+	email                     *emailaddress.Address
+	token_hash                *string
+	expires_at                *time.Time
+	accepted_at               *time.Time
+	clearedFields             map[string]struct{}
+	organization              *int64
+	clearedorganization       bool
+	inviter                   *int64
+	clearedinviter            bool
+	organization_token        *int64
+	clearedorganization_token bool
+	places                    map[int64]struct{}
+	removedplaces             map[int64]struct{}
+	clearedplaces             bool
+	pending_signups           map[int64]struct{}
+	removedpending_signups    map[int64]struct{}
+	clearedpending_signups    bool
+	predicates                []predicate.Invitation
 }
 
 // NewMutation creates a new Mutation for the Invitation entity.
@@ -348,6 +350,38 @@ func (m *Mutation) ResetInvitedBy() {
 	delete(m.clearedFields, FieldInvitedBy)
 }
 
+// SetOrganizationTokenID sets the "organization_token_id" field.
+func (m *Mutation) SetOrganizationTokenID(i int64) {
+	m.organization_token = &i
+}
+
+// OrganizationTokenID returns the value of the "organization_token_id" field in the mutation.
+func (m *Mutation) OrganizationTokenID() (r int64, exists bool) {
+	v := m.organization_token
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearOrganizationTokenID clears the value of the "organization_token_id" field.
+func (m *Mutation) ClearOrganizationTokenID() {
+	m.organization_token = nil
+	m.clearedFields[FieldOrganizationTokenID] = struct{}{}
+}
+
+// OrganizationTokenIDCleared returns if the "organization_token_id" field was cleared in this mutation.
+func (m *Mutation) OrganizationTokenIDCleared() bool {
+	_, ok := m.clearedFields[FieldOrganizationTokenID]
+	return ok
+}
+
+// ResetOrganizationTokenID resets all changes to the "organization_token_id" field.
+func (m *Mutation) ResetOrganizationTokenID() {
+	m.organization_token = nil
+	delete(m.clearedFields, FieldOrganizationTokenID)
+}
+
 // SetExpiresAt sets the "expires_at" field.
 func (m *Mutation) SetExpiresAt(t time.Time) {
 	m.expires_at = &t
@@ -464,6 +498,33 @@ func (m *Mutation) InviterIDs() (ids []int64) {
 func (m *Mutation) ResetInviter() {
 	m.inviter = nil
 	m.clearedinviter = false
+}
+
+// ClearOrganizationToken clears the "organization_token" edge to the OrganizationToken entity.
+func (m *Mutation) ClearOrganizationToken() {
+	m.clearedorganization_token = true
+	m.clearedFields[FieldOrganizationTokenID] = struct{}{}
+}
+
+// OrganizationTokenCleared reports if the "organization_token" edge to the OrganizationToken entity was cleared.
+func (m *Mutation) OrganizationTokenCleared() bool {
+	return m.OrganizationTokenIDCleared() || m.clearedorganization_token
+}
+
+// OrganizationTokenIDs returns the "organization_token" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// OrganizationTokenID instead. It exists only for internal usage by the builders.
+func (m *Mutation) OrganizationTokenIDs() (ids []int64) {
+	if id := m.organization_token; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetOrganizationToken resets all changes to the "organization_token" edge.
+func (m *Mutation) ResetOrganizationToken() {
+	m.organization_token = nil
+	m.clearedorganization_token = false
 }
 
 // AddPlaceIDs adds the "places" edge to the InvitationWorkspace entity by ids.
@@ -608,7 +669,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 12)
+	fields := make([]string, 0, 13)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -638,6 +699,9 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.inviter != nil {
 		fields = append(fields, FieldInvitedBy)
+	}
+	if m.organization_token != nil {
+		fields = append(fields, FieldOrganizationTokenID)
 	}
 	if m.expires_at != nil {
 		fields = append(fields, FieldExpiresAt)
@@ -673,6 +737,8 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.TokenHash()
 	case FieldInvitedBy:
 		return m.InvitedBy()
+	case FieldOrganizationTokenID:
+		return m.OrganizationTokenID()
 	case FieldExpiresAt:
 		return m.ExpiresAt()
 	case FieldAcceptedAt:
@@ -763,6 +829,13 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetInvitedBy(v)
 		return nil
+	case FieldOrganizationTokenID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetOrganizationTokenID(v)
+		return nil
 	case FieldExpiresAt:
 		v, ok := value.(time.Time)
 		if !ok {
@@ -840,6 +913,9 @@ func (m *Mutation) ClearedFields() []string {
 	if m.FieldCleared(FieldInvitedBy) {
 		fields = append(fields, FieldInvitedBy)
 	}
+	if m.FieldCleared(FieldOrganizationTokenID) {
+		fields = append(fields, FieldOrganizationTokenID)
+	}
 	if m.FieldCleared(FieldAcceptedAt) {
 		fields = append(fields, FieldAcceptedAt)
 	}
@@ -874,6 +950,9 @@ func (m *Mutation) ClearField(name string) error {
 		return nil
 	case FieldInvitedBy:
 		m.ClearInvitedBy()
+		return nil
+	case FieldOrganizationTokenID:
+		m.ClearOrganizationTokenID()
 		return nil
 	case FieldAcceptedAt:
 		m.ClearAcceptedAt()
@@ -916,6 +995,9 @@ func (m *Mutation) ResetField(name string) error {
 	case FieldInvitedBy:
 		m.ResetInvitedBy()
 		return nil
+	case FieldOrganizationTokenID:
+		m.ResetOrganizationTokenID()
+		return nil
 	case FieldExpiresAt:
 		m.ResetExpiresAt()
 		return nil
@@ -928,12 +1010,15 @@ func (m *Mutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *Mutation) AddedEdges() []string {
-	edges := make([]string, 0, 4)
+	edges := make([]string, 0, 5)
 	if m.organization != nil {
 		edges = append(edges, EdgeOrganization)
 	}
 	if m.inviter != nil {
 		edges = append(edges, EdgeInviter)
+	}
+	if m.organization_token != nil {
+		edges = append(edges, EdgeOrganizationToken)
 	}
 	if m.places != nil {
 		edges = append(edges, EdgePlaces)
@@ -956,6 +1041,10 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 		if id := m.inviter; id != nil {
 			return []ent.Value{*id}
 		}
+	case EdgeOrganizationToken:
+		if id := m.organization_token; id != nil {
+			return []ent.Value{*id}
+		}
 	case EdgePlaces:
 		ids := make([]ent.Value, 0, len(m.places))
 		for id := range m.places {
@@ -974,7 +1063,7 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *Mutation) RemovedEdges() []string {
-	edges := make([]string, 0, 4)
+	edges := make([]string, 0, 5)
 	if m.removedplaces != nil {
 		edges = append(edges, EdgePlaces)
 	}
@@ -1006,12 +1095,15 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *Mutation) ClearedEdges() []string {
-	edges := make([]string, 0, 4)
+	edges := make([]string, 0, 5)
 	if m.clearedorganization {
 		edges = append(edges, EdgeOrganization)
 	}
 	if m.clearedinviter {
 		edges = append(edges, EdgeInviter)
+	}
+	if m.clearedorganization_token {
+		edges = append(edges, EdgeOrganizationToken)
 	}
 	if m.clearedplaces {
 		edges = append(edges, EdgePlaces)
@@ -1030,6 +1122,8 @@ func (m *Mutation) EdgeCleared(name string) bool {
 		return m.clearedorganization
 	case EdgeInviter:
 		return m.clearedinviter
+	case EdgeOrganizationToken:
+		return m.clearedorganization_token
 	case EdgePlaces:
 		return m.clearedplaces
 	case EdgePendingSignups:
@@ -1048,6 +1142,9 @@ func (m *Mutation) ClearEdge(name string) error {
 	case EdgeInviter:
 		m.ClearInviter()
 		return nil
+	case EdgeOrganizationToken:
+		m.ClearOrganizationToken()
+		return nil
 	}
 	return fmt.Errorf("unknown Invitation unique edge %s", name)
 }
@@ -1061,6 +1158,9 @@ func (m *Mutation) ResetEdge(name string) error {
 		return nil
 	case EdgeInviter:
 		m.ResetInviter()
+		return nil
+	case EdgeOrganizationToken:
+		m.ResetOrganizationToken()
 		return nil
 	case EdgePlaces:
 		m.ResetPlaces()

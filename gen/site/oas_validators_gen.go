@@ -22723,6 +22723,10 @@ func (s OrganizationTokenScope) Validate() error {
 		return nil
 	case "workspaces:write":
 		return nil
+	case "people:read":
+		return nil
+	case "people:write":
+		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
 	}

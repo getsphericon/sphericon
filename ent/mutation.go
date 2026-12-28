@@ -23369,6 +23369,23 @@ func (m *InvitationMutation) OldInvitedBy(ctx context.Context) (v *int64, err er
 	return oldValue.InvitedBy, nil
 }
 
+// OldOrganizationTokenID returns the old "organization_token_id" field's value of the Invitation entity.
+// If the Invitation object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InvitationMutation) OldOrganizationTokenID(ctx context.Context) (v *int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldOrganizationTokenID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldOrganizationTokenID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOrganizationTokenID: %w", err)
+	}
+	return oldValue.OrganizationTokenID, nil
+}
+
 // OldExpiresAt returns the old "expires_at" field's value of the Invitation entity.
 // If the Invitation object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -23428,6 +23445,8 @@ func (m *InvitationMutation) OldField(ctx context.Context, name string) (ent.Val
 		return m.OldTokenHash(ctx)
 	case invitation.FieldInvitedBy:
 		return m.OldInvitedBy(ctx)
+	case invitation.FieldOrganizationTokenID:
+		return m.OldOrganizationTokenID(ctx)
 	case invitation.FieldExpiresAt:
 		return m.OldExpiresAt(ctx)
 	case invitation.FieldAcceptedAt:
@@ -30614,6 +30633,23 @@ func (m *OrganizationIdempotencyKeyMutation) OldMadeWorkspaceID(ctx context.Cont
 	return oldValue.MadeWorkspaceID, nil
 }
 
+// OldMadeInvitations returns the old "made_invitations" field's value of the OrganizationIdempotencyKey entity.
+// If the OrganizationIdempotencyKey object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OrganizationIdempotencyKeyMutation) OldMadeInvitations(ctx context.Context) (v []byte, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldMadeInvitations is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldMadeInvitations requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldMadeInvitations: %w", err)
+	}
+	return oldValue.MadeInvitations, nil
+}
+
 // OldGeneration returns the old "generation" field's value of the OrganizationIdempotencyKey entity.
 // If the OrganizationIdempotencyKey object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -30733,6 +30769,8 @@ func (m *OrganizationIdempotencyKeyMutation) OldField(ctx context.Context, name 
 		return m.OldRequestHash(ctx)
 	case organizationidempotencykey.FieldMadeWorkspaceID:
 		return m.OldMadeWorkspaceID(ctx)
+	case organizationidempotencykey.FieldMadeInvitations:
+		return m.OldMadeInvitations(ctx)
 	case organizationidempotencykey.FieldGeneration:
 		return m.OldGeneration(ctx)
 	case organizationidempotencykey.FieldLeasedAt:

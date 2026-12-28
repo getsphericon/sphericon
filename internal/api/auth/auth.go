@@ -208,7 +208,7 @@ func (h *ExternalSecurityHandler) organizationToken(ctx context.Context, raw str
 				TokenID: token.ID,
 				// What an operation of an Organization may do is the token's scopes' to say: its caller
 				// stands where an Organization Owner does.
-				Caller:     organizations.Caller{OrganizationID: token.OrganizationID, Role: orgrole.Owner, Actor: got.Actor},
+				Caller:     organizations.Caller{OrganizationID: token.OrganizationID, TokenID: token.ID, Role: orgrole.Owner, Actor: got.Actor},
 				Scopes:     token.Scopes,
 				MadeByID:   token.CreatedByID,
 				APIVersion: token.APIVersion,

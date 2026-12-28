@@ -9,6 +9,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	entorganizationrole "github.com/getsphericon/sphericon/ent/organizationrole"
+	"github.com/getsphericon/sphericon/ent/organizationtoken"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/domain/identity/stateless/organizationname"
@@ -227,12 +228,27 @@ func (m *Module) TakeOwnership(ctx context.Context, c Caller, workspaceID int64)
 	})
 }
 
-// RequireOwnerIn refuses a caller who is no longer an Organization Owner (ErrOwnerRequired), on the
-// transaction tx, and holds their role against a removal until it ends.
+// RequireOwnerIn refuses a caller who may no longer act as an Organization Owner
+// (ErrOwnerRequired), on the transaction tx: their role, and the credential they act with, are held
+// against a removal and a revocation until it ends.
 func (m *Module) RequireOwnerIn(ctx context.Context, tx events.InTx, c Caller) error {
 	u, err := m.bus.UnscopedIn(tx)
 	if err != nil {
 		return err
+	}
+	if c.TokenID != 0 {
+		_, err = u.OrganizationToken.Query().
+			Where(
+				organizationtoken.ID(c.TokenID),
+				organizationtoken.OrganizationID(c.OrganizationID),
+				organizationtoken.RevokedAtIsNil(),
+			).
+			ForShare().
+			Only(ctx)
+		// A token acts on its own, with no User.
+		if err != nil || c.UserID == 0 {
+			return db.NotFoundAs(err, ErrOwnerRequired)
+		}
 	}
 	_, err = u.OrganizationRole.Query().
 		Where(

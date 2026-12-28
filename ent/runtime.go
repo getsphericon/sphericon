@@ -2327,13 +2327,13 @@ func init() {
 	// organizationidempotencykey.RequestHashValidator is a validator for the "request_hash" field. It is called by the builders before save.
 	organizationidempotencykey.RequestHashValidator = organizationidempotencykeyDescRequestHash.Validators[0].(func(string) error)
 	// organizationidempotencykeyDescGeneration is the schema descriptor for generation field.
-	organizationidempotencykeyDescGeneration := organizationidempotencykeyFields[4].Descriptor()
+	organizationidempotencykeyDescGeneration := organizationidempotencykeyFields[5].Descriptor()
 	// organizationidempotencykey.DefaultGeneration holds the default value on creation for the generation field.
 	organizationidempotencykey.DefaultGeneration = organizationidempotencykeyDescGeneration.Default.(int)
 	// organizationidempotencykey.GenerationValidator is a validator for the "generation" field. It is called by the builders before save.
 	organizationidempotencykey.GenerationValidator = organizationidempotencykeyDescGeneration.Validators[0].(func(int) error)
 	// organizationidempotencykeyDescLeasedAt is the schema descriptor for leased_at field.
-	organizationidempotencykeyDescLeasedAt := organizationidempotencykeyFields[5].Descriptor()
+	organizationidempotencykeyDescLeasedAt := organizationidempotencykeyFields[6].Descriptor()
 	// organizationidempotencykey.DefaultLeasedAt holds the default value on creation for the leased_at field.
 	organizationidempotencykey.DefaultLeasedAt = organizationidempotencykeyDescLeasedAt.Default.(func() time.Time)
 	entorganizationroleMixin := schema.OrganizationRole{}.Mixin()
