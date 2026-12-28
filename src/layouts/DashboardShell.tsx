@@ -16,8 +16,8 @@ import { useEffect, useState } from 'react'
 import type { ReactElement, ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { HelpMenu } from '../components/HelpMenu.tsx'
 import { PageTrailContext } from '../components/pageTrailContext.ts'
-import { ThemeToggle } from '../components/ThemeToggle.tsx'
 
 const HEADER_HEIGHT = 48
 const NAVBAR_WIDTH = 260
@@ -52,7 +52,7 @@ function SidebarToggle({
 // reads from the top: what its pages are of (`context`, the Workspace's menu; the app's name where
 // there is none), their navigation, which scrolls, and at the foot the person (`person`, their
 // menu). It is set apart by its surface, with no lines. The header, beside it, keeps the path from
-// `home` to the page (PageHeader's `trail`, ADR 0395) and the color scheme, both muted: they serve
+// `home` to the page (PageHeader's `trail`, ADR 0395) and the help menu, both muted: they serve
 // the page and never compete with it. On a narrow viewport the sidebar covers the page behind a burger in the
 // header, so it holds one of its own to close it (Mantine's alt layout); it also closes whenever the
 // route changes. On a wider one it is always shown, and its edge drags to another width (Mantine's
@@ -62,6 +62,7 @@ export function DashboardShell({
   home,
   sidebar,
   person,
+  version,
   banner,
   content,
   attentionCount = 0,
@@ -73,6 +74,9 @@ export function DashboardShell({
   sidebar: ReactNode
   /** The signed-in person's menu, at the foot of the sidebar. */
   person: ReactNode
+  /** The end of the help menu: the running version, where a User is signed in. A Staff member reads it
+   * on the Instance page. */
+  version?: ReactNode
   /** A notice shown above every routed page (e.g. a workspace suspension). */
   banner?: ReactNode
   /** Shown instead of the bare routed page (e.g. a Workspace withheld by its Two-factor requirement,
@@ -134,7 +138,7 @@ export function DashboardShell({
             <SidebarToggle opened={opened} onClick={toggle} attentionCount={attentionCount} />
           </Box>
           <Box ref={setTrailSlot} flex={1} miw={0} />
-          <ThemeToggle />
+          <HelpMenu>{version}</HelpMenu>
         </Group>
       </AppShell.Header>
 

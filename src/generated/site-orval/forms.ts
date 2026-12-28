@@ -10621,8 +10621,10 @@ export type SiteImage = zod.input<typeof SiteImage>;
 export type SiteImageOutput = zod.output<typeof SiteImage>;
 
 export const SiteInstanceRelease = zod.object({
-  "latestRelease": zod.string().exactOptional().describe('The newest stable release (a bare version such as `0.4.0`) when the Release check found\none newer than the running version; absent otherwise, and always absent for a build whose\nversion is not a release or in the saas Mode, which makes no Release check.')
-}).describe('What the Release check found (ADR 0032): the one part of the Instance\'s state a Workspace Owner\nsees. The Instance\'s settings are the Staff console\'s (ADR 0063).');
+  "latestRelease": zod.string().exactOptional().describe('The newest stable release (a bare version such as `0.4.0`) when the Release check found\none newer than the running version; absent otherwise, and always absent for a build whose\nversion is not a release or in the saas Mode, which makes no Release check.'),
+  "runningVersion": zod.string().exactOptional().describe('The version that runs: a bare version such as `0.4.0` for a release, whatever the build is\nnamed otherwise (`dev`). Absent in the saas Mode, where it is no business of the Workspaces.'),
+  "runningReleaseNotesUrl": zod.string().exactOptional().describe('The page with the notes of the release that runs; absent for a build that is not a release and\nin the saas Mode.')
+}).describe('The version the Instance runs and what the Release check found (ADR 0032): the one part of the\nInstance\'s state a Workspace Owner sees. The Instance\'s settings are the Staff console\'s\n(ADR 0063).');
 
 export type SiteInstanceRelease = zod.input<typeof SiteInstanceRelease>;
 export type SiteInstanceReleaseOutput = zod.output<typeof SiteInstanceRelease>;
@@ -14175,7 +14177,8 @@ export const SiteAuthEmailVerificationsCreateResponse = SiteVerifyEmailResult
 
 
 /**
- * The newer release the Release check found, for its banner. Refused (403) to a User who holds
+ * The version that runs and the newer release the Release check found, for the help menu and the
+ * release banner. Refused (403) to a User who holds
  * `release:read` in no live Workspace.
  */
 export const SiteInstanceGetReleaseResponse = SiteInstanceRelease

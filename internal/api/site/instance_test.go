@@ -7,13 +7,14 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/config"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
 // The Instance's settings are the Staff console's (ADR 0063); a Workspace Owner sees only the
-// banner of a newer release (ADR 0032).
+// version that runs and the banner of a newer release (ADR 0032).
 
 // latestRelease is the release banner as the caller reads it.
 func latestRelease(t *testing.T, c *siteapi.Client) siteapi.OptString {
@@ -45,4 +46,38 @@ func TestTheReleaseBannerReachesAnOwnerOfAnyWorkspaceAndNoOneElse(t *testing.T) 
 	requireReleaseRefused(t, env.SiteActor(t, fixtures.OutsiderOscarEmail))
 	_, err := env.SiteAnonymous(t).SiteInstanceGetRelease(t.Context())
 	require.ErrorContains(t, err, "code 401")
+}
+
+// An owner of a self-hosted Instance reads the version that runs, and the notes of a release.
+func TestAnOwnerOfASelfHostedInstanceReadsTheRunningVersion(t *testing.T) {
+	tests := []struct {
+		name    string
+		running string
+		version string
+		notes   siteapi.OptString
+	}{
+		{name: "a release", running: "0.1.0", version: "0.1.0", notes: siteapi.NewOptString("https://github.com/getsphericon/sphericon/releases/tag/v0.1.0")},
+		{name: "a development build", running: "dev", version: "dev"},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			env := testhelper.Setup(t, testhelper.WithMode(config.ModeSelfHosted), testhelper.WithRunningVersion(tc.running))
+
+			release, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteInstanceGetRelease(t.Context())
+
+			require.NoError(t, err)
+			assert.Equal(t, siteapi.NewOptString(tc.version), release.RunningVersion)
+			assert.Equal(t, tc.notes, release.RunningReleaseNotesURL)
+		})
+	}
+}
+
+// In the saas Mode the version is no business of the Workspaces: their owner reads none.
+func TestTheSaasModeTellsAnOwnerNoVersion(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.WithMode(config.ModeSaaS), testhelper.WithRunningVersion("0.1.0"), testhelper.WithStoredRelease("0.2.0"))
+
+	release, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteInstanceGetRelease(t.Context())
+
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.SiteInstanceRelease{}, *release)
 }

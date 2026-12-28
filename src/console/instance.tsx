@@ -17,6 +17,7 @@ import {
 } from '../generated/staff-orval/staffmember-instance/staffmember-instance.ts'
 import { useMutationFeedback } from '../hooks/useMutationFeedback.ts'
 import { ActivityDestinationCard } from './ActivityDestinationCard.tsx'
+import { BuildCard } from './BuildCard.tsx'
 import { DefaultSendCapCard, NoDefaultSendCapAlert } from './DefaultSendCapCard.tsx'
 import { EmailFiguresCard } from './EmailFiguresCard.tsx'
 import { formatLongDate } from './format.ts'
@@ -90,7 +91,9 @@ function InstanceAlerts({ state }: { state: StaffInstanceState }) {
           </Text>
         </Alert>
       ) : null}
-      {state.latestRelease ? <ReleaseAlert version={state.latestRelease} /> : null}
+      {state.latestRelease ? (
+        <ReleaseAlert version={state.latestRelease} running={state.build.version} />
+      ) : null}
       {state.defaultSendCap && (state.defaultSendCap.perDay ?? null) === null ? (
         <NoDefaultSendCapAlert />
       ) : null}
@@ -108,6 +111,7 @@ function InstanceState() {
   return (
     <>
       <InstanceAlerts state={state} />
+      <BuildCard build={state.build} />
       {state.defaultSendCap ? (
         <DefaultSendCapCard defaultSendCap={state.defaultSendCap} readOnly={!canWrite} />
       ) : null}

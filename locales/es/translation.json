@@ -1921,6 +1921,13 @@
         "time": "Hora",
         "title": "Registro de auditoría de la instancia"
       },
+      "build": {
+        "builtAt": "Compilada",
+        "commit": "Commit",
+        "copy": "Copiar los datos de la compilación",
+        "title": "Compilación",
+        "version": "Versión"
+      },
       "defaultSendCap": {
         "change": "Cambiar valor predeterminado",
         "description": "Cada espacio de trabajo que se cree a partir de ahora empieza con este tope de envío. Cambiarlo o quitarlo no afecta a los topes de los espacios de trabajo existentes.",
@@ -2902,6 +2909,12 @@
     "guide-tracking": "Guía de seguimiento",
     "guide-webhooks": "Guía de webhooks"
   },
+  "help": {
+    "community": "Comunidad",
+    "documentation": "Documentación",
+    "label": "Ayuda",
+    "version": "Versión {{version}}"
+  },
   "holdReasons": {
     "content_refused": "El proveedor rechazó suficientes SMS por su contenido como para pausar esta campaña. Revisa las cifras y después continúa o cancela la campaña.",
     "high_bounces": "Al menos 10 de sus mensajes tuvieron un rebote permanente y son al menos el 5 % de lo que ha enviado. Revisa la lista y después continúa la campaña o cancélala.",
@@ -2927,7 +2940,7 @@
   },
   "instance": {
     "update": {
-      "description": "Se ha publicado la versión {{version}} de Sphericon. Ejecuta `sphericon upgrade` para actualizar esta instancia o consulta la guía de actualización de tu despliegue.",
+      "description": "Se ha publicado la versión {{version}} de Sphericon y esta instancia usa la {{running}}. Ejecuta `sphericon upgrade` para actualizarla o consulta la guía de actualización de tu despliegue.",
       "title": "Hay una versión nueva disponible"
     }
   },
@@ -3135,7 +3148,6 @@
     "capturedMessages": "Mensajes capturados",
     "contacts": "Contactos",
     "customFields": "Campos personalizados",
-    "docs": "Documentación",
     "emails": "Correos",
     "messages": "Mensajes",
     "onsiteForms": "Formularios del sitio",

@@ -251,9 +251,9 @@ type setup struct {
 	editionWorkers func(do.Injector, Workers)
 	// editionOverride replaces services the Edition registered (WithEditionOverride).
 	editionOverride func(do.Injector)
-	// version is the running version the Instance module judges releases against; the
+	// build is the running build, whose version the Instance module judges releases against; the
 	// test build is "dev", which is no release.
-	version string
+	build buildinfo.Info
 	// certs is where the `ses` adapter gets its signing certificate; nil is the test certificate.
 	certs sharedses.Certificates
 	// oauthFetcher downloads OAuth Client ID Metadata Documents; nil is the production fetcher.
@@ -302,7 +302,7 @@ func WithTXTLookup(lookup domainname.TXTLookup) Option { return func(s *setup) {
 // provideDNS installs the test zone or a definite negative answer for each record type.
 func (s *setup) provideEnvironment(injector do.Injector) {
 	do.OverrideValue(injector, app.Clock(s.now))
-	do.OverrideValue(injector, app.Version(s.version))
+	do.OverrideValue(injector, s.build)
 	do.OverrideValue(injector, s.mailResolver())
 }
 
@@ -410,7 +410,10 @@ func WithSystemSenderWithoutFrom() Option { return func(s *setup) { s.noSystemFr
 
 // WithRunningVersion sets the version the Instance's Release check compares against, so a
 // test runs as a release build ("0.1.0") instead of the "dev" test build.
-func WithRunningVersion(v string) Option { return func(s *setup) { s.version = v } }
+func WithRunningVersion(v string) Option { return func(s *setup) { s.build.Version = v } }
+
+// WithRunningBuild sets the whole build the Instance runs: its version, commit and date.
+func WithRunningBuild(b buildinfo.Info) Option { return func(s *setup) { s.build = b } }
 
 // WithSNSCertificates replaces where the `ses` adapter gets its signing certificate (the
 // test certificate by default), so a test makes the fetch fail.
@@ -588,7 +591,7 @@ func WithClock(now func() time.Time) Option { return func(s *setup) { s.now = no
 
 // newSetup applies the options, then lets Earlier hold back whatever clock they left.
 func newSetup(cfg *config.Config, opts []Option) *setup {
-	st := &setup{cfg: cfg, edition: staffGrant, now: time.Now, version: buildinfo.Current().Version, holds: newProviderHolds(), clockHeldBack: new(atomic.Int64),
+	st := &setup{cfg: cfg, edition: staffGrant, now: time.Now, build: buildinfo.Current(), holds: newProviderHolds(), clockHeldBack: new(atomic.Int64),
 		// The test's clock stands, so a send goes on at once instead of waiting for its slot.
 		slotWait: func(context.Context, time.Duration) error { return nil }}
 	for _, opt := range opts {

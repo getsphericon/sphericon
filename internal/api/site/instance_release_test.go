@@ -49,6 +49,7 @@ func releaseEnvWith(t *testing.T, version, url string, opts []testhelper.Option,
 	t.Helper()
 	now := time.Date(2026, 6, 1, 8, 0, 0, 0, time.UTC)
 	env := testhelper.Setup(t, append([]testhelper.Option{
+		testhelper.WithMode(config.ModeSelfHosted),
 		testhelper.WithRunningVersion(version),
 		testhelper.WithClock(func() time.Time { return now }),
 		testhelper.WithConfig(func(c *config.Config) {

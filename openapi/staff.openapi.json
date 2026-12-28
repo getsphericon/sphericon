@@ -3877,6 +3877,29 @@
         },
         "description": "One entry of the Instance audit log (ADR 0070): a Staff member changed a setting of the\nInstance itself, or the Instance changed it"
       },
+      "StaffInstanceBuild": {
+        "type": "object",
+        "required": ["version", "line"],
+        "properties": {
+          "version": {
+            "type": "string",
+            "description": "A bare version such as `0.4.0` for a release, whatever the build is named otherwise (`dev`)"
+          },
+          "commit": {
+            "type": "string",
+            "description": "The commit it was built from; absent when the build does not know it"
+          },
+          "builtAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "When it was built; absent when the build does not know it"
+          },
+          "line": {
+            "type": "string",
+            "description": "The line `sphericon version` prints, to paste into a bug report"
+          }
+        },
+        "description": "The build the Instance runs, as `sphericon version` names it (ADR 0034)"
+      },
       "StaffInstanceEmailFigures": {
         "type": "object",
         "required": ["accepted", "unconfirmed"],
@@ -3927,8 +3950,12 @@
       },
       "StaffInstanceState": {
         "type": "object",
-        "required": ["telemetry", "noticeAcknowledged", "telemetrySchemaUrl", "signUp"],
+        "required": ["build", "telemetry", "noticeAcknowledged", "telemetrySchemaUrl", "signUp"],
         "properties": {
+          "build": {
+            "$ref": "#/components/schemas/StaffInstanceBuild",
+            "description": "The build that runs, in every Mode"
+          },
           "telemetry": {
             "$ref": "#/components/schemas/StaffInstanceTelemetry",
             "description": "The Telemetry report setting"

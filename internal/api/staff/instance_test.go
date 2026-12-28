@@ -13,6 +13,7 @@ import (
 	staffapi "github.com/getsphericon/sphericon/gen/staff"
 	"github.com/getsphericon/sphericon/internal/app"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/buildinfo"
 	"github.com/getsphericon/sphericon/internal/telemetryschema"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -210,6 +211,36 @@ func TestTheConsoleShowsANewerRelease(t *testing.T) {
 	state := instanceState(t, h.console(t))
 
 	assert.Equal(t, "0.2.0", state.LatestRelease.Value)
+}
+
+// The console names the build in every Mode, as `sphericon version` does (ADR 0034).
+func TestTheConsoleNamesTheRunningBuildInEveryMode(t *testing.T) {
+	builtAt := time.Date(2026, 10, 18, 10, 0, 0, 0, time.UTC)
+	for _, mode := range []config.Mode{config.ModeSelfHosted, config.ModeSaaS} {
+		t.Run(string(mode), func(t *testing.T) {
+			h := newLicensedHarness(t, testhelper.WithMode(mode),
+				testhelper.WithRunningBuild(buildinfo.Info{Version: "0.4.2", Commit: "abc1234", Date: "2026-10-18T10:00:00Z"}))
+
+			build := instanceState(t, h.console(t)).Build
+
+			assert.Equal(t, "0.4.2", build.Version)
+			assert.Equal(t, "abc1234", build.Commit.Value)
+			assert.True(t, builtAt.Equal(time.Time(build.BuiltAt.Value)))
+			assert.Equal(t, "sphericon 0.4.2 (commit abc1234, built 2026-10-18T10:00:00Z)", build.Line)
+		})
+	}
+}
+
+// A build that knows neither its commit nor its date (go run outside a checkout) says so by leaving
+// them out.
+func TestTheConsoleLeavesOutWhatTheBuildDoesNotKnow(t *testing.T) {
+	h := newHarness(t, testhelper.WithRunningBuild(buildinfo.Info{Version: "dev", Commit: "unknown", Date: "unknown"}))
+
+	build := instanceState(t, h.console(t)).Build
+
+	assert.Equal(t, "dev", build.Version)
+	assert.False(t, build.Commit.Set)
+	assert.False(t, build.BuiltAt.Set)
 }
 
 // licensed is a harness on a self-hosted Instance licensed for the Staff console.

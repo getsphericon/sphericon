@@ -19,7 +19,7 @@ of the header, which left its middle empty.
 ## Decision
 
 - **The header shows the path to the page**: links to the pages it is under, the list first
-  ("Automations / Welcome series" on its skipped entries), before the color scheme. It is Mantine's
+  ("Automations / Welcome series" on its skipped entries), before the help menu. It is Mantine's
   `Breadcrumbs`, whose own menu takes what does not fit.
 - **A line parts the header from the page**, Mantine's default, as the header now has content of its own.
   The sidebar still has none.

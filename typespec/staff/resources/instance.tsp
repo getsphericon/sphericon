@@ -52,9 +52,27 @@ model StaffInstanceTelemetry {
   lockedBy?: StaffInstanceTelemetryLock;
 }
 
+/** The build the Instance runs, as `sphericon version` names it (ADR 0034) */
+model StaffInstanceBuild {
+  /** A bare version such as `0.4.0` for a release, whatever the build is named otherwise (`dev`) */
+  version: string;
+
+  /** The commit it was built from; absent when the build does not know it */
+  commit?: string;
+
+  /** When it was built; absent when the build does not know it */
+  builtAt?: Timestamp;
+
+  /** The line `sphericon version` prints, to paste into a bug report */
+  line: string;
+}
+
 /** The Instance's own settings and state, which belong to no Workspace (ADR 0063): what a Staff
  * member sees and decides about the Instance itself. */
 model StaffInstanceState {
+  /** The build that runs, in every Mode */
+  build: StaffInstanceBuild;
+
   /** The Telemetry report setting */
   telemetry: StaffInstanceTelemetry;
 

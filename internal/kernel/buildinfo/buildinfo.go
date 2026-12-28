@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"runtime/debug"
 	"strings"
+	"time"
 
 	"golang.org/x/mod/semver"
 )
@@ -20,6 +21,12 @@ var (
 )
 
 const shortCommit = 12
+
+// releasesURL is where the project publishes its releases.
+const releasesURL = "https://github.com/getsphericon/sphericon/releases"
+
+// unknown stands for a commit or a date nothing told the build.
+const unknown = "unknown"
 
 // Info is one build.
 type Info struct {
@@ -37,6 +44,32 @@ func Current() Info {
 // Line is the one-line form `sphericon version` prints.
 func (i Info) Line() string {
 	return fmt.Sprintf("sphericon %s (commit %s, built %s)", i.Version, i.Commit, i.Date)
+}
+
+// KnownCommit is the commit the build came from, nil when the build does not know it.
+func (i Info) KnownCommit() *string {
+	if i.Commit == "" || i.Commit == unknown {
+		return nil
+	}
+	return &i.Commit
+}
+
+// BuiltAt is when the build was made, nil when the build does not know it.
+func (i Info) BuiltAt() *time.Time {
+	at, err := time.Parse(time.RFC3339, i.Date)
+	if err != nil {
+		return nil
+	}
+	return &at
+}
+
+// ReleaseNotesURL is the page of the release v with its notes, empty for a build that is not a
+// release (IsRelease): it has none.
+func ReleaseNotesURL(v string) string {
+	if !IsRelease(v) {
+		return ""
+	}
+	return releasesURL + "/tag/" + Semver(v)
 }
 
 // resolve fills what the linker flags left empty from the Go build info.
@@ -57,8 +90,8 @@ func resolve(set Info, bi *debug.BuildInfo) Info {
 	}
 	return Info{
 		Version: cmp.Or(set.Version, module, "dev"),
-		Commit:  cmp.Or(set.Commit, revision, "unknown"),
-		Date:    cmp.Or(set.Date, vcsTime, "unknown"),
+		Commit:  cmp.Or(set.Commit, revision, unknown),
+		Date:    cmp.Or(set.Date, vcsTime, unknown),
 	}
 }
 

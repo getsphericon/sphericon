@@ -356,6 +356,16 @@ export const StaffInstanceAuditEntryResource = zod.object({
 export type StaffInstanceAuditEntryResource = zod.input<typeof StaffInstanceAuditEntryResource>;
 export type StaffInstanceAuditEntryResourceOutput = zod.output<typeof StaffInstanceAuditEntryResource>;
 
+export const StaffInstanceBuild = zod.object({
+  "version": zod.string().describe('A bare version such as `0.4.0` for a release, whatever the build is named otherwise (`dev`)'),
+  "commit": zod.string().exactOptional().describe('The commit it was built from; absent when the build does not know it'),
+  "builtAt": Timestamp.exactOptional().describe('When it was built; absent when the build does not know it'),
+  "line": zod.string().describe('The line `sphericon version` prints, to paste into a bug report')
+}).describe('The build the Instance runs, as `sphericon version` names it (ADR 0034)');
+
+export type StaffInstanceBuild = zod.input<typeof StaffInstanceBuild>;
+export type StaffInstanceBuildOutput = zod.output<typeof StaffInstanceBuild>;
+
 export const StaffInstanceEmailFigures = zod.object({
   "accepted": zod.int().describe('Email messages a provider accepted (ADR 0248)'),
   "unconfirmed": zod.int().describe('Email messages that ended Unconfirmed (ADR 0245): handed to the provider with no answer\nwhether it took them. Never counted as accepted.')
@@ -395,6 +405,7 @@ export type StaffInstanceTelemetry = zod.input<typeof StaffInstanceTelemetry>;
 export type StaffInstanceTelemetryOutput = zod.output<typeof StaffInstanceTelemetry>;
 
 export const StaffInstanceState = zod.object({
+  "build": StaffInstanceBuild.describe('The build that runs, in every Mode'),
   "telemetry": StaffInstanceTelemetry.describe('The Telemetry report setting'),
   "noticeAcknowledged": zod.boolean().describe('Whether a Staff member acknowledged the one-time notice about the Telemetry report. No report\nis sent before.'),
   "latestRelease": zod.string().exactOptional().describe('The newest stable release (a bare version such as `0.4.0`) when the Release check found\none newer than the running version; absent otherwise, and always absent for a build whose\nversion is not a release or in the saas Mode, which makes no Release check.'),

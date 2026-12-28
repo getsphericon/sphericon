@@ -1797,6 +1797,13 @@ export default interface Resources {
           "time": "Time",
           "title": "Instance audit log"
         },
+        "build": {
+          "builtAt": "Built",
+          "commit": "Commit",
+          "copy": "Copy build details",
+          "title": "Build",
+          "version": "Version"
+        },
         "defaultSendCap": {
           "change": "Change default",
           "description": "Every workspace created from now on starts with this Send cap. Changing or removing it leaves the Send caps of existing workspaces as they are.",
@@ -2760,6 +2767,12 @@ export default interface Resources {
       "guide-tracking": "Tracking guide",
       "guide-webhooks": "Webhooks guide"
     },
+    "help": {
+      "community": "Community",
+      "documentation": "Documentation",
+      "label": "Help",
+      "version": "Version {{version}}"
+    },
     "holdReasons": {
       "content_refused": "The provider refused enough texts for their content to pause this broadcast. Review the figures, then continue or cancel the broadcast.",
       "high_bounces": "At least 10 of its messages bounced hard, and they are at least 5% of what it has sent. Check the list, then continue the broadcast or cancel it.",
@@ -2785,7 +2798,7 @@ export default interface Resources {
     },
     "instance": {
       "update": {
-        "description": "Version {{version}} of Sphericon has been released. Run `sphericon upgrade` to update this instance, or see the upgrade guide for your deployment.",
+        "description": "Version {{version}} of Sphericon has been released, and this instance runs {{running}}. Run `sphericon upgrade` to update it, or see the upgrade guide for your deployment.",
         "title": "A new version is available"
       }
     },
@@ -2991,7 +3004,6 @@ export default interface Resources {
       "capturedMessages": "Captured messages",
       "contacts": "Contacts",
       "customFields": "Custom fields",
-      "docs": "Docs",
       "emails": "Emails",
       "messages": "Messages",
       "onsiteForms": "On-site forms",

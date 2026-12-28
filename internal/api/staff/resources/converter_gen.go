@@ -122,6 +122,7 @@ func (c *ConverterImpl) InstanceSignUpToResource(source signupswitch.State) staf
 }
 func (c *ConverterImpl) InstanceStateToResource(source instancestates.State) staff.StaffInstanceState {
 	var staffapiStaffInstanceState staff.StaffInstanceState
+	staffapiStaffInstanceState.Build = c.instancestatesBuildToStaffapiStaffInstanceBuild(source.Build)
 	staffapiStaffInstanceState.Telemetry = c.instancestatesSettingToStaffapiStaffInstanceTelemetry(source.Telemetry)
 	staffapiStaffInstanceState.NoticeAcknowledged = source.NoticeAcknowledged
 	staffapiStaffInstanceState.LatestRelease = staff.NewOptStringFromPtr(source.LatestRelease)
@@ -485,6 +486,14 @@ func (c *ConverterImpl) VersionsToResources(source []signupitems.Version) []staf
 		staffapiStaffSignupItemVersionList[i] = c.VersionToResource(source[i])
 	}
 	return staffapiStaffSignupItemVersionList
+}
+func (c *ConverterImpl) instancestatesBuildToStaffapiStaffInstanceBuild(source instancestates.Build) staff.StaffInstanceBuild {
+	var staffapiStaffInstanceBuild staff.StaffInstanceBuild
+	staffapiStaffInstanceBuild.Version = source.Version
+	staffapiStaffInstanceBuild.Commit = staff.NewOptStringFromPtr(source.Commit)
+	staffapiStaffInstanceBuild.BuiltAt = optTimestamp(source.BuiltAt)
+	staffapiStaffInstanceBuild.Line = source.Line
+	return staffapiStaffInstanceBuild
 }
 func (c *ConverterImpl) instancestatesSettingToStaffapiStaffInstanceTelemetry(source instancestates.Setting) staff.StaffInstanceTelemetry {
 	var staffapiStaffInstanceTelemetry staff.StaffInstanceTelemetry

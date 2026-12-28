@@ -11,6 +11,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/internal/domain/instance/instancestates"
+	"github.com/getsphericon/sphericon/internal/kernel/buildinfo"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -24,7 +25,7 @@ func (s fixedSource) LatestRelease(context.Context) (string, error) { return s.v
 func releases(t *testing.T, running string, src instancestates.ReleaseSource) *instancestates.Releases {
 	t.Helper()
 	env := testhelper.Setup(t)
-	return instancestates.NewReleases(env.Unscoped, instancestates.Environment{ReleaseCheck: true, Version: running}, time.Now,
+	return instancestates.NewReleases(env.Unscoped, instancestates.Environment{ReleaseCheck: true, Build: buildinfo.Info{Version: running}}, time.Now,
 		src, slog.New(slog.DiscardHandler))
 }
 

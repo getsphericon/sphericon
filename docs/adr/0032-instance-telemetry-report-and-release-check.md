@@ -26,6 +26,9 @@
 >   only in the console: in `saas` the Instance holds a key too, and its expiry is no business of
 >   the Workspaces.
 
+> **Amended by #4097:** the same `/site` operation also returns the running version, in `selfhosted` only,
+> to the same User ([[0352-the-sidebar-reads-from-the-workspace-to-the-person]], "The help menu").
+
 A self-hosted Instance sends the project one **Telemetry report** a day, on by default, so the
 project can see which versions, deploy shapes and features are in use. The report is anonymous and
 exactly documented: its schema is a TypeSpec contract (`typespec/telemetry`, compiled to an OpenAPI

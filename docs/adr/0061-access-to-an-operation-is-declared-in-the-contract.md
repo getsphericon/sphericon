@@ -89,7 +89,7 @@ surface, and refused unless declared.
 | `account_link:open`      | the Account link, which proves who an Owner is        |   ✓   |       |        |
 | `workspace:delete`       | deleting and restoring the Workspace                  |   ✓   |       |        |
 | `owners:manage`          | granting the owner Role; changing, removing an owner  |   ✓   |       |        |
-| `release:read`           | the banner of a newer release, held in a live one     |   ✓   |       |        |
+| `release:read`           | the running version and a newer one, in a live one    |   ✓   |       |        |
 
 `holds:resolve`, `owners:manage` (resetting an owner's Second factor too) and `instance:manage`
 (now `release:read`) were added later, when every Role comparison that decided access became a Permission. No code

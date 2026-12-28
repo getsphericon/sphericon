@@ -1,6 +1,6 @@
 import { http, HttpResponse } from 'msw'
 import type { PathParams } from 'msw'
-import { beforeEach, expect, test } from 'vitest'
+import { beforeEach, expect, test, vi } from 'vitest'
 
 import {
   ProblemCode,
@@ -61,6 +61,7 @@ const PAGE = routeMount(consoleInstanceRoute)
 const SWITCH = 'Send the anonymous usage report'
 
 const state = (over: Partial<StaffInstanceState> = {}): StaffInstanceState => ({
+  build: { version: 'dev', line: 'sphericon dev (commit unknown, built unknown)' },
   telemetry: { enabled: true, locked: false },
   noticeAcknowledged: true,
   telemetrySchemaUrl: 'https://docs.example.test/telemetry-schema',
@@ -255,14 +256,38 @@ test('SPHERICON_DO_NOT_TRACK locks the setting off and says why', async () => {
     .toBeInTheDocument()
 })
 
+test('a Staff member copies the build of the instance for a bug report', async () => {
+  const line = 'sphericon 0.4.2 (commit abc1234, built 2026-10-18T10:00:00Z)'
+  const writeText = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue()
+  worker.use(
+    getStaffInstanceGetStateMockHandler(
+      state({
+        build: { version: '0.4.2', commit: 'abc1234', builtAt: '2026-10-18T10:00:00Z', line },
+      }),
+    ),
+  )
+  const { screen } = await renderWithRouter(<ConsoleInstancePage />, PAGE)
+
+  await expect.element(screen.getByText('abc1234', { exact: true })).toBeVisible()
+  await screen.getByRole('button', { name: 'Copy build details' }).click()
+
+  await expect.poll(() => writeText.mock.calls).toEqual([[line]])
+})
+
 test('the page tells of a newer release and of an expired license key', async () => {
   worker.use(
-    getStaffInstanceGetStateMockHandler(state({ latestRelease: '0.4.0' })),
+    getStaffInstanceGetStateMockHandler(
+      state({
+        latestRelease: '0.4.0',
+        build: { version: '0.3.1', line: 'sphericon 0.3.1 (commit unknown, built unknown)' },
+      }),
+    ),
     getStaffInstanceGetLicenseMockHandler(staffLicense({ expiredAt: '2026-06-01T00:00:00Z' })),
   )
   const { screen } = await renderWithRouter(<ConsoleInstancePage />, PAGE)
 
   await expect.element(screen.getByText(/Version 0\.4\.0 of Sphericon/)).toBeInTheDocument()
+  await expect.element(screen.getByText(/this instance runs 0\.3\.1/)).toBeInTheDocument()
   await expect.element(screen.getByText('The license key has expired')).toBeInTheDocument()
 })
 
