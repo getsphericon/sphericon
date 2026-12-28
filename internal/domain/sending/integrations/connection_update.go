@@ -21,7 +21,7 @@ func (m *Module) UpdateConnection(ctx context.Context, s *ent.Scoped, id int64, 
 	if err != nil {
 		return connections.Account{}, err
 	}
-	err = m.bus.WithinScopedEnqueueTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher, q events.Enqueuer) error {
+	err = m.bus.WithinScopedEnqueueTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher, _ events.Enqueuer) error {
 		row, err := m.connections.ApplyUpdate(ctx, ts, prepared)
 		if err != nil || !prepared.ReplacesAuthorization() {
 			return err
@@ -29,7 +29,7 @@ func (m *Module) UpdateConnection(ctx context.Context, s *ent.Scoped, id int64, 
 		if err := saveRewrites(ctx, ts, rewrites); err != nil {
 			return err
 		}
-		return m.discoverAccountQuota(ctx, q, row)
+		return m.discoverAccountQuota(ctx, ts, row)
 	})
 	if err != nil {
 		return connections.Account{}, err

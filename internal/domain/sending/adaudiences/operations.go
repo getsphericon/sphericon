@@ -42,7 +42,7 @@ func (m *Module) TurnOn(ctx context.Context, s *ent.Scoped, in TurnOnInput) (Aud
 		return Audience{}, err
 	}
 	var id int64
-	err = m.bus.WithinWorkspaceLockEnqueueTx(ctx, s, func(l *ent.WorkspaceLocked, pub events.Publisher, q events.Enqueuer) error {
+	err = m.bus.WithinWorkspaceLockEnqueueTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher, _ events.Enqueuer) error {
 		ts := l.Scope()
 		seg, version, err := m.statedVersion(ctx, ts, in.SegmentID, in.SegmentVersion)
 		if err != nil {
@@ -88,10 +88,10 @@ func (m *Module) TurnOn(ctx context.Context, s *ent.Scoped, in TurnOnInput) (Aud
 			return err
 		}
 		id = row.ID
-		if err := record(ctx, ts, pub, events.ActionAdAudienceEnable, row, in.SegmentVersion); err != nil {
+		if err := m.record(ctx, ts, events.ActionAdAudienceEnable, row, in.SegmentVersion); err != nil {
 			return err
 		}
-		return enqueue(ctx, q, ts, row.ID)
+		return m.enqueue(ctx, ts, row.ID)
 	})
 	if err != nil {
 		return Audience{}, err
@@ -172,7 +172,7 @@ func (m *Module) SyncNow(ctx context.Context, s *ent.Scoped, key Key) (Audience,
 // change applies one Member's change under the Workspace lock, records the action it names and
 // queues the call it asks for.
 func (m *Module) change(ctx context.Context, s *ent.Scoped, key Key, apply func(context.Context, *ent.Scoped, *ent.AdAudience) (string, error)) (Audience, error) {
-	err := m.bus.WithinWorkspaceLockEnqueueTx(ctx, s, func(l *ent.WorkspaceLocked, pub events.Publisher, q events.Enqueuer) error {
+	err := m.bus.WithinWorkspaceLockEnqueueTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher, _ events.Enqueuer) error {
 		ts := l.Scope()
 		row, err := readRow(ctx, ts, key)
 		if err != nil {
@@ -187,11 +187,11 @@ func (m *Module) change(ctx context.Context, s *ent.Scoped, key Key, apply func(
 			if err != nil {
 				return err
 			}
-			if err := record(ctx, ts, pub, action, changed, changed.Edges.SegmentVersion.Number); err != nil {
+			if err := m.record(ctx, ts, action, changed, changed.Edges.SegmentVersion.Number); err != nil {
 				return err
 			}
 		}
-		return enqueue(ctx, q, ts, row.ID)
+		return m.enqueue(ctx, ts, row.ID)
 	})
 	if err != nil {
 		return Audience{}, err
@@ -202,7 +202,7 @@ func (m *Module) change(ctx context.Context, s *ent.Scoped, key Key, apply func(
 // TurnOff has the list deleted at the platform and then the Ad audience. One that never handed a
 // list over is deleted at once: nothing stands at the platform.
 func (m *Module) TurnOff(ctx context.Context, s *ent.Scoped, key Key) error {
-	return m.bus.WithinWorkspaceLockEnqueueTx(ctx, s, func(l *ent.WorkspaceLocked, pub events.Publisher, q events.Enqueuer) error {
+	return m.bus.WithinWorkspaceLockEnqueueTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher, _ events.Enqueuer) error {
 		ts := l.Scope()
 		row, err := readRow(ctx, ts, key)
 		if err != nil {
@@ -211,7 +211,7 @@ func (m *Module) TurnOff(ctx context.Context, s *ent.Scoped, key Key) error {
 		if row.WantedState == adaudiencestate.WantedRemoved {
 			return nil
 		}
-		if err := record(ctx, ts, pub, events.ActionAdAudienceTurnOff, row, row.Edges.SegmentVersion.Number); err != nil {
+		if err := m.record(ctx, ts, events.ActionAdAudienceTurnOff, row, row.Edges.SegmentVersion.Number); err != nil {
 			return err
 		}
 		if row.ExternalID == "" && row.CallState == adaudiencestate.CallAnswered {
@@ -225,19 +225,19 @@ func (m *Module) TurnOff(ctx context.Context, s *ent.Scoped, key Key) error {
 		if err != nil {
 			return err
 		}
-		return enqueue(ctx, q, ts, row.ID)
+		return m.enqueue(ctx, ts, row.ID)
 	})
 }
 
 // Leave forgets the Ad audience and leaves its list at the platform.
 func (m *Module) Leave(ctx context.Context, s *ent.Scoped, key Key) error {
-	return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, pub events.Publisher) error {
+	return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
 		ts := l.Scope()
 		row, err := readRow(ctx, ts, key)
 		if err != nil {
 			return err
 		}
-		if err := record(ctx, ts, pub, events.ActionAdAudienceLeave, row, row.Edges.SegmentVersion.Number); err != nil {
+		if err := m.record(ctx, ts, events.ActionAdAudienceLeave, row, row.Edges.SegmentVersion.Number); err != nil {
 			return err
 		}
 		return ts.AdAudience().DeleteOneID(row.ID).Exec(ctx)
@@ -250,10 +250,10 @@ const (
 	diffSegmentVersion = "segment_version"
 )
 
-func record(ctx context.Context, s *ent.Scoped, pub events.Publisher, action string, row *ent.AdAudience, version int64) error {
+func (m *Module) record(ctx context.Context, s *ent.Scoped, action string, row *ent.AdAudience, version int64) error {
 	diff := lo.MapValues(map[string]int64{diffConnection: row.ConnectionID, diffSegment: row.SegmentID, diffSegmentVersion: version},
 		func(v int64, _ string) any { return events.Became(v) })
-	return events.RecordAudit(ctx, pub, &events.AuditEntry{
+	return m.bus.RecordAuditIn(ctx, s, &events.AuditEntry{
 		WorkspaceID: s.WorkspaceID(), Actor: s.Actor(), Action: action, TargetName: row.Name,
 		TargetType: adaudience.Label, TargetID: strconv.FormatInt(row.ID, 10), Diff: diff,
 	})

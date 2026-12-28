@@ -707,7 +707,7 @@ func (m *Module) releaseAfterProviderRefusal(ctx context.Context, s *ent.Scoped,
 		m.release(ctx, s, msg)
 		return nil
 	}
-	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, pub events.Publisher) error {
+	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
 		if _, err := req.BeforePendingOutcome(ctx, ts); err != nil {
 			return err
 		}
@@ -716,7 +716,7 @@ func (m *Module) releaseAfterProviderRefusal(ctx context.Context, s *ent.Scoped,
 		}); err != nil {
 			return err
 		}
-		return pub.Publish(ctx, &sendingevents.SmsBroadcastContentChanged{WorkspaceID: s.WorkspaceID(), BroadcastID: *msg.BroadcastID, ObservedAt: m.now()})
+		return m.bus.PublishIn(ctx, ts, &sendingevents.SmsBroadcastContentChanged{WorkspaceID: s.WorkspaceID(), BroadcastID: *msg.BroadcastID, ObservedAt: m.now()})
 	})
 }
 

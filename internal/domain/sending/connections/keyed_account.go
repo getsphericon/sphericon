@@ -13,7 +13,6 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
@@ -103,7 +102,7 @@ func (m *Module) authorizeKeyed(ctx context.Context, s *ent.Scoped, account SMSA
 	}
 	if needed {
 		ask := func(ctx context.Context) (*v1.OAuthResponse, error) { return m.askToken(ctx, account, token) }
-		_, err = m.changeGrantBy(ctx, s, row, ask, func(ctx context.Context, ts *ent.Scoped, _ events.Publisher, current *ent.Connection, response *v1.OAuthResponse) error {
+		_, err = m.changeGrantBy(ctx, s, row, ask, func(ctx context.Context, ts *ent.Scoped, current *ent.Connection, response *v1.OAuthResponse) error {
 			// The refresh token may be spent, so what it brought is kept for the same keys sealed anew. Other
 			// keys, which an edit saved meanwhile, have a token of their own.
 			saved, err := secrets.OpenJSON[map[string]string](m.cipher, current.AuthorizationEncrypted)

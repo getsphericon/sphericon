@@ -72,7 +72,7 @@ func (smsChannel) targets(_ context.Context, _ *ent.Scoped, _ Request, _ Route, 
 
 // unreachable suppresses a number the provider reports reaches no handset, like a hard bounce: no
 // send on the Channel goes to it again, and the message is Skipped as suppressed.
-func (c smsChannel) unreachable(ctx context.Context, s *ent.Scoped, pub events.Publisher, call *send, to target, messageID int64) (skipreason.Reason, error) {
+func (c smsChannel) unreachable(ctx context.Context, s *ent.Scoped, call *send, to target, messageID int64) (skipreason.Reason, error) {
 	// This transaction may write a destination-only Suppression if the Contact is already gone.
 	if err := c.m.bus.LockIn(ctx, s, suppressions.DestinationLockKey(s, channels.SMS, to.dest)); err != nil {
 		return "", err
@@ -81,13 +81,13 @@ func (c smsChannel) unreachable(ctx context.Context, s *ent.Scoped, pub events.P
 	if err != nil {
 		return "", err
 	}
-	err = pub.Publish(ctx, &sendingevents.SmsDestinationUnreachable{WorkspaceID: s.WorkspaceID(), Phone: to.dest, ContactID: contactID, DedupID: fmt.Sprintf("sms-send:%d/unreachable", messageID)})
+	err = c.m.bus.PublishIn(ctx, s, &sendingevents.SmsDestinationUnreachable{WorkspaceID: s.WorkspaceID(), Phone: to.dest, ContactID: contactID, DedupID: fmt.Sprintf("sms-send:%d/unreachable", messageID)})
 	return skipreason.Suppressed, err
 }
 
 // optedOut reports the provider's semantic verdict without attributing a prior stop to this send.
-func (smsChannel) optedOut(ctx context.Context, s *ent.Scoped, pub events.Publisher, _ int64, stop stopObservation) error {
-	return pub.Publish(ctx, &sendingevents.SmsStopObserved{WorkspaceID: s.WorkspaceID(), Phone: stop.to.dest, Via: events.UnsubscribedByRefusedSend, DedupID: fmt.Sprintf("sms-send:%d/opted-out", stop.msg.ID), ObservedAt: stop.at})
+func (c smsChannel) optedOut(ctx context.Context, s *ent.Scoped, _ int64, stop stopObservation) error {
+	return c.m.bus.PublishIn(ctx, s, &sendingevents.SmsStopObserved{WorkspaceID: s.WorkspaceID(), Phone: stop.to.dest, Via: events.UnsubscribedByRefusedSend, DedupID: fmt.Sprintf("sms-send:%d/opted-out", stop.msg.ID), ObservedAt: stop.at})
 }
 
 // smsMessage is a rendered text, as the provider takes it.
@@ -279,7 +279,7 @@ func (e smsContentRefusalError) Error() string {
 
 func (m *Module) recordContentRefusal(ctx context.Context, s *ent.Scoped, msg *ent.OutboundMessage, refusal smsContentRefusalError) (Result, error) {
 	failure := refusal.Error()
-	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, pub events.Publisher) error {
+	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
 		if err := moveOrStale(ctx, ts, msg, deliverystate.Failed, func(u *ent.OutboundMessageScopedUpdate) {
 			u.SetFailure(failure)
 		}); err != nil {
@@ -297,7 +297,7 @@ func (m *Module) recordContentRefusal(ctx context.Context, s *ent.Scoped, msg *e
 			return err
 		}
 		if msg.BroadcastID != nil {
-			return pub.Publish(ctx, &sendingevents.SmsBroadcastContentChanged{WorkspaceID: s.WorkspaceID(), BroadcastID: *msg.BroadcastID, ObservedAt: m.now()})
+			return m.bus.PublishIn(ctx, ts, &sendingevents.SmsBroadcastContentChanged{WorkspaceID: s.WorkspaceID(), BroadcastID: *msg.BroadcastID, ObservedAt: m.now()})
 		}
 		return nil
 	})

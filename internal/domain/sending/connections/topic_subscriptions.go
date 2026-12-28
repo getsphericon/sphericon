@@ -125,7 +125,7 @@ func droppedSubscriptionView(topic string, row *ent.ConnectionTopicSubscription,
 // is refused from now on, and the Member removes it at the service. Without this the row would block
 // deleting and disconnecting the Connection for good.
 func (m *Module) removeDroppedTopic(ctx context.Context, s *ent.Scoped, id int64, topic string) error {
-	return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, pub events.Publisher) error {
+	return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
 		ts := l.Scope()
 		row, err := topicRow(ctx, ts, id, topic)
 		if err != nil || row == nil {
@@ -141,7 +141,7 @@ func (m *Module) removeDroppedTopic(ctx context.Context, s *ent.Scoped, id int64
 		if err := ts.ConnectionTopicSubscription().DeleteOneID(row.ID).Exec(ctx); err != nil {
 			return err
 		}
-		return recordConnectionActivity(ctx, ts, pub, id, events.ActionConnectionConfigure, nil)
+		return m.recordConnectionActivity(ctx, ts, id, events.ActionConnectionConfigure, nil)
 	})
 }
 
@@ -368,13 +368,13 @@ func (m *Module) applyTopicSubscription(ctx context.Context, s *ent.Scoped, acco
 	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), answerRecordTimeout)
 	defer cancel()
 	var state *ent.ConnectionTopicSubscription
-	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, pub events.Publisher) error {
+	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
 		ts := l.Scope()
 		state, err = m.recordTopicAnswer(ctx, ts, sent, answer, providerfeatures.ReconciledStreams(account.definition))
 		if err != nil {
 			return err
 		}
-		return recordConnectionActivity(ctx, ts, pub, id, events.ActionConnectionConfigure, nil)
+		return m.recordConnectionActivity(ctx, ts, id, events.ActionConnectionConfigure, nil)
 	})
 	return state, err
 }

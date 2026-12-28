@@ -257,7 +257,7 @@ func (m *Module) run(ctx context.Context, s *ent.Scoped, command StreamImportCom
 	if _, err := importSettings(access, saved.Settings); err != nil {
 		return StreamImport{}, err
 	}
-	err = m.bus.WithinWorkspaceLockEnqueueTx(ctx, s, func(lock *ent.WorkspaceLocked, _ events.Publisher, q events.Enqueuer) error {
+	err = m.bus.WithinWorkspaceLockEnqueueTx(ctx, s, func(lock *ent.WorkspaceLocked, _ events.Publisher, _ events.Enqueuer) error {
 		ts := lock.Scope()
 		_, state, err := m.readImportStream(ctx, ts, id, streamID)
 		if err != nil {
@@ -281,7 +281,7 @@ func (m *Module) run(ctx context.Context, s *ent.Scoped, command StreamImportCom
 			return err
 		}
 		// A try of this stream may still wait out the retry of the run it replaces.
-		return q.EnqueueNow(ctx, StreamReadArgs{WorkspaceID: ts.WorkspaceID(), ConnectionID: id, StreamID: streamID}, nil)
+		return m.bus.EnqueueNowIn(ctx, lock, StreamReadArgs{WorkspaceID: ts.WorkspaceID(), ConnectionID: id, StreamID: streamID}, nil)
 	})
 	if err != nil {
 		return StreamImport{}, err

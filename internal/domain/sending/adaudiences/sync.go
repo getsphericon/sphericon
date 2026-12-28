@@ -42,8 +42,8 @@ func (SyncArgs) InsertOpts() river.InsertOpts {
 	return river.InsertOpts{UniqueOpts: jobkind.QueuedOnce(), Queue: jobkind.QueueAdAudiences}
 }
 
-func enqueue(ctx context.Context, q events.Enqueuer, s *ent.Scoped, id int64) error {
-	return q.EnqueueNow(ctx, SyncArgs{WorkspaceID: s.WorkspaceID(), AdAudienceID: id}, nil)
+func (m *Module) enqueue(ctx context.Context, s *ent.Scoped, id int64) error {
+	return m.bus.EnqueueNowIn(ctx, s, SyncArgs{WorkspaceID: s.WorkspaceID(), AdAudienceID: id}, nil)
 }
 
 const (

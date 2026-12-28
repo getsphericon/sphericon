@@ -275,7 +275,7 @@ func (telegramAdapter) classify(err error) error {
 
 // unreachable removes the Binding of a chat Telegram no longer reaches, and records telegram.unbound:
 // the chat is no Destination any more.
-func (c telegramChannel) unreachable(ctx context.Context, s *ent.Scoped, _ events.Publisher, call *send, to target, messageID int64) (skipreason.Reason, error) {
+func (c telegramChannel) unreachable(ctx context.Context, s *ent.Scoped, call *send, to target, messageID int64) (skipreason.Reason, error) {
 	gone := bindings.Removal{Destination: to.dest, DedupKey: fmt.Sprintf("%s:gone:%d:%s", systemevent.TelegramUnbound, messageID, to.dest)}
 	if err := c.m.chats.Remove(ctx, s, call.g.route.Integration.ID, gone); err != nil {
 		return "", err
@@ -286,13 +286,13 @@ func (c telegramChannel) unreachable(ctx context.Context, s *ent.Scoped, _ event
 // optedOut records that the user of the target blocked the bot: the same Channel-wide opt-out and
 // telegram.unsubscribed as the update Telegram sends for it (ADR 0077), attributed to the message
 // that found out.
-func (telegramChannel) optedOut(ctx context.Context, s *ent.Scoped, pub events.Publisher, integrationID int64, stop stopObservation) error {
+func (c telegramChannel) optedOut(ctx context.Context, s *ent.Scoped, integrationID int64, stop stopObservation) error {
 	msg, to := stop.msg, stop.to
 	contactID, err := contactlock.New().Referenced(ctx, s, lo.FromPtr(msg.ContactID))
 	if err != nil {
 		return err
 	}
-	return pub.Publish(ctx, &sendingevents.TelegramStopObserved{
+	return c.m.bus.PublishIn(ctx, s, &sendingevents.TelegramStopObserved{
 		WorkspaceID: s.WorkspaceID(),
 		Destination: to.dest, IntegrationID: integrationID, Via: events.UnsubscribedByBlock,
 		OutboundMessageID: msg.ID, ContactID: contactID, BroadcastID: lo.FromPtr(msg.BroadcastID), AutomationID: lo.FromPtr(msg.AutomationID),

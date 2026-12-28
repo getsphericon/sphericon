@@ -349,7 +349,7 @@ func (m *Module) set(ctx context.Context, s *ent.Scoped, raw string) (*ent.Track
 		return nil, ErrOwnHost
 	}
 	var row *ent.TrackingDomain
-	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(wl *ent.WorkspaceLocked, pub events.Publisher) error {
+	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(wl *ent.WorkspaceLocked, _ events.Publisher) error {
 		ts := wl.Scope()
 		rows, err := ts.TrackingDomain().Query().All(ctx)
 		if err != nil {
@@ -389,7 +389,7 @@ func (m *Module) set(ctx context.Context, s *ent.Scoped, raw string) (*ent.Track
 		}
 		if rotation == trackinghost.Replacement && row.ServingState == trackinghost.Serving {
 			// A retired host brought back that still serves takes over at once.
-			row, err = m.promote(ctx, ts, pub, row)
+			row, err = m.promote(ctx, ts, row)
 		}
 		return err
 	})
@@ -439,7 +439,7 @@ func (m *Module) stepDown(ctx context.Context, ts *ent.Scoped, row *ent.Tracking
 // promote makes a serving replacement the current host, stepping the current one down, and returns
 // the new current row. Replacing a current host publishes sendingevents.TrackingDomainReplaced on pub,
 // which tells the Owners.
-func (m *Module) promote(ctx context.Context, ts *ent.Scoped, pub events.Publisher, rep *ent.TrackingDomain) (*ent.TrackingDomain, error) {
+func (m *Module) promote(ctx context.Context, ts *ent.Scoped, rep *ent.TrackingDomain) (*ent.TrackingDomain, error) {
 	replaced, err := ts.TrackingDomain().Query().Where(trackingdomain.RotationStateEQ(trackinghost.Current)).Only(ctx)
 	if err != nil && !ent.IsNotFound(err) {
 		return nil, err
@@ -456,7 +456,7 @@ func (m *Module) promote(ctx context.Context, ts *ent.Scoped, pub events.Publish
 	if err != nil || replaced == nil {
 		return now, err
 	}
-	return now, pub.Publish(ctx, &sendingevents.TrackingDomainReplaced{
+	return now, m.bus.PublishIn(ctx, ts, &sendingevents.TrackingDomainReplaced{
 		WorkspaceID: now.WorkspaceID, TrackingDomainID: now.ID, Host: now.Host, Old: replaced.Host,
 	})
 }
@@ -525,7 +525,7 @@ func (m *Module) checkRow(ctx context.Context, s *ent.Scoped, row *ent.TrackingD
 		return err
 	}
 	now := m.now()
-	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(wl *ent.WorkspaceLocked, pub events.Publisher) error {
+	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(wl *ent.WorkspaceLocked, _ events.Publisher) error {
 		ts := wl.Scope()
 		if !moves {
 			return ts.TrackingDomain().UpdateOneID(row.ID).SetCheckedAt(now).ClearReason().Exec(ctx)
@@ -533,7 +533,7 @@ func (m *Module) checkRow(ctx context.Context, s *ent.Scoped, row *ent.TrackingD
 		if err := constraints.Write(ctx, ts, func() error { return servingMachine(ts, row, now).FireCtx(ctx, next) }); err != nil {
 			return err
 		}
-		if err := pub.Publish(ctx, &sendingevents.TrackingDomainChanged{
+		if err := m.bus.PublishIn(ctx, wl, &sendingevents.TrackingDomainChanged{
 			WorkspaceID: row.WorkspaceID, TrackingDomainID: row.ID, Host: row.Host,
 			From: string(row.ServingState), To: string(next),
 			Regressed: row.RotationState == trackinghost.Current && servingRank(next) < servingRank(row.ServingState),
@@ -543,7 +543,7 @@ func (m *Module) checkRow(ctx context.Context, s *ent.Scoped, row *ent.TrackingD
 		if row.RotationState != trackinghost.Replacement || next != trackinghost.Serving {
 			return nil
 		}
-		_, err := m.promote(ctx, ts, pub, row)
+		_, err := m.promote(ctx, ts, row)
 		return err
 	})
 	switch {
@@ -577,13 +577,13 @@ func (m *Module) checkRetired(ctx context.Context, s *ent.Scoped, row *ent.Track
 		return ent.MaskNotFound(s.TrackingDomain().UpdateOneID(row.ID).
 			Where(trackingdomain.RotationStateEQ(trackinghost.Retired)).SetCheckedAt(m.now()).Exec(ctx))
 	}
-	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, pub events.Publisher) error {
+	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
 		gone, err := ts.TrackingDomain().Delete().
 			Where(trackingdomain.ID(row.ID), trackingdomain.RotationStateEQ(trackinghost.Retired)).Exec(ctx)
 		if err != nil || gone == 0 {
 			return err
 		}
-		return pub.Publish(ctx, &sendingevents.TrackingDomainRemoved{WorkspaceID: row.WorkspaceID, TrackingDomainID: row.ID, Host: row.Host})
+		return m.bus.PublishIn(ctx, ts, &sendingevents.TrackingDomainRemoved{WorkspaceID: row.WorkspaceID, TrackingDomainID: row.ID, Host: row.Host})
 	})
 }
 

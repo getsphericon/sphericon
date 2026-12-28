@@ -108,7 +108,7 @@ func (t sms) deliveryNotice(ctx context.Context, tx Tx, n inboundfacts.DeliveryN
 			n.ObservedAt = observedAt
 			return tx.deferNotice(ctx, n)
 		}
-		return tx.Pub.Publish(ctx, ev)
+		return tx.publish(ctx, ev)
 	}
 	err = t.messages.StampFinal(ctx, tx.Scoped, msg.ID, outboundmessages.StampFinalInput{
 		Result: result, Code: code, At: observedAt, ContentRefused: refusal == smsrefusal.Content,
@@ -118,7 +118,7 @@ func (t sms) deliveryNotice(ctx context.Context, tx Tx, n inboundfacts.DeliveryN
 		return err
 	}
 	if won && refusal == smsrefusal.Content && msg.BroadcastID != nil {
-		if err := tx.Pub.Publish(ctx, &sendingevents.SmsBroadcastContentChanged{WorkspaceID: tx.Scoped.WorkspaceID(), BroadcastID: *msg.BroadcastID, ObservedAt: observedAt}); err != nil {
+		if err := tx.publish(ctx, &sendingevents.SmsBroadcastContentChanged{WorkspaceID: tx.Scoped.WorkspaceID(), BroadcastID: *msg.BroadcastID, ObservedAt: observedAt}); err != nil {
 			return err
 		}
 	}
@@ -130,10 +130,10 @@ func (t sms) deliveryNotice(ctx context.Context, tx Tx, n inboundfacts.DeliveryN
 	ev.BroadcastID, ev.AutomationID = lo.FromPtr(msg.BroadcastID), lo.FromPtr(msg.AutomationID)
 	ev.Surface, ev.SendingSource = outboundmessages.SurfaceOf(msg.Kind), lo.FromPtr(msg.SendingSource)
 	if msg.ContactID == nil {
-		return tx.Pub.Publish(ctx, ev)
+		return tx.publish(ctx, ev)
 	}
 	if won && refusal == smsrefusal.DeadNumber {
-		err := tx.Pub.Publish(ctx, &sendingevents.SmsDestinationUnreachable{
+		err := tx.publish(ctx, &sendingevents.SmsDestinationUnreachable{
 			WorkspaceID: tx.Scoped.WorkspaceID(), Phone: msg.Destination, ContactID: *msg.ContactID,
 			DedupID: tx.DedupKey(n.ID), ObservedAt: observedAt,
 		})
@@ -146,7 +146,7 @@ func (t sms) deliveryNotice(ctx context.Context, tx Tx, n inboundfacts.DeliveryN
 		return fmt.Errorf("ingest: the contact of sms message %d: %w", msg.ID, err)
 	}
 	ev.ContactID, ev.Email, ev.Destination = c.ID, lo.FromPtr(c.Email).String(), msg.Destination
-	return tx.Pub.Publish(ctx, ev)
+	return tx.publish(ctx, ev)
 }
 
 // InboundMessage reads a text for what it means: a stop, a start, or a reply.
@@ -157,12 +157,12 @@ func (sms) InboundMessage(ctx context.Context, tx Tx, m inboundfacts.InboundMess
 	}
 	switch {
 	case m.OptedOut || channelstop.IsStopKeyword(m.Text):
-		return tx.Pub.Publish(ctx, &sendingevents.SmsStopObserved{
+		return tx.publish(ctx, &sendingevents.SmsStopObserved{
 			WorkspaceID: tx.Scoped.WorkspaceID(), Phone: number, Via: events.UnsubscribedByKeyword,
 			DedupID: tx.DedupKey(m.ID), ObservedAt: occurred(tx, m.OccurredAt),
 		})
 	case channelstop.IsStartKeyword(m.Text):
-		return tx.Pub.Publish(ctx, &sendingevents.SmsStartObserved{
+		return tx.publish(ctx, &sendingevents.SmsStartObserved{
 			WorkspaceID: tx.Scoped.WorkspaceID(), Phone: number, DedupID: tx.DedupKey(m.ID), ObservedAt: occurred(tx, m.OccurredAt),
 		})
 	}
@@ -173,7 +173,7 @@ func (sms) InboundMessage(ctx context.Context, tx Tx, m inboundfacts.InboundMess
 	if err != nil {
 		return fmt.Errorf("lookup contact by phone: %w", err)
 	}
-	return tx.Pub.Publish(ctx, &sendingevents.SmsReceived{
+	return tx.publish(ctx, &sendingevents.SmsReceived{
 		WorkspaceID: tx.Scoped.WorkspaceID(), ContactID: c.ID, Email: lo.FromPtr(c.Email).String(), Phone: number,
 		IntegrationID: tx.Integration.ID, Text: events.ReceivedText(m.Text), DedupID: tx.DedupKey(m.ID),
 	})

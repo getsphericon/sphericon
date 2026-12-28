@@ -157,13 +157,13 @@ func destinationTarget(dest string) []target {
 }
 
 // unreachable: an email address is no Binding, and no email adapter reports one gone.
-func (emailChannel) unreachable(context.Context, *ent.Scoped, events.Publisher, *send, target, int64) (skipreason.Reason, error) {
+func (emailChannel) unreachable(context.Context, *ent.Scoped, *send, target, int64) (skipreason.Reason, error) {
 	return "", nil
 }
 
 // optedOut: no email adapter reports a person's stop at send time; a complaint or an unsubscribe
 // reaches the Workspace by its own path.
-func (emailChannel) optedOut(context.Context, *ent.Scoped, events.Publisher, int64, stopObservation) error {
+func (emailChannel) optedOut(context.Context, *ent.Scoped, int64, stopObservation) error {
 	return nil
 }
 
@@ -406,7 +406,7 @@ func (emailAdapter) classify(err error) error {
 }
 
 // publishConfirmedDelivery records the observation when the provider confirmed delivery on acceptance.
-func publishConfirmedDelivery(ctx context.Context, pub events.Publisher, f sentFact) error {
+func (m *Module) publishConfirmedDelivery(ctx context.Context, s *ent.Scoped, f sentFact) error {
 	switch f.req.Channel() {
 	case channels.SMS, channels.WhatsApp, channels.Telegram:
 		return nil
@@ -415,7 +415,7 @@ func publishConfirmedDelivery(ctx context.Context, pub events.Publisher, f sentF
 	if !f.receipt.DeliveryConfirmed {
 		return nil
 	}
-	return pub.Publish(ctx, &sendingevents.MessageDelivery{
+	return m.bus.PublishIn(ctx, s, &sendingevents.MessageDelivery{
 		ObservedAt:        f.observedAt,
 		Action:            systemevent.MessageDelivered,
 		WorkspaceID:       f.workspaceID,

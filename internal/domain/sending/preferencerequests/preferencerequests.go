@@ -76,12 +76,12 @@ func (m *Module) ask(ctx context.Context, s *ent.Scoped, in PageRequest, email t
 	if err != nil || refusal.Wait > 0 {
 		return err
 	}
-	return m.bus.WithinScopedEnqueueTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher, q events.Enqueuer) error {
+	return m.bus.WithinScopedEnqueueTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher, _ events.Enqueuer) error {
 		contactID, err := contactlock.New().Referenced(ctx, ts, recipient.contact.ID)
 		if err != nil || contactID == 0 {
 			return err
 		}
-		return q.Enqueue(ctx, SendArgs{
+		return m.bus.EnqueueIn(ctx, ts, SendArgs{
 			WorkspaceID: ts.WorkspaceID(), ContactID: contactID, Request: ulid.Make().String(),
 			Channel: target.Channel, Destination: target.Destination, IntegrationID: recipient.integrationID,
 			Language: in.Language,

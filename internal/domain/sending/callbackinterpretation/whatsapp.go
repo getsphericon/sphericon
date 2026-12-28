@@ -92,7 +92,7 @@ func (t whatsApp) deliveryNotice(ctx context.Context, tx Tx, n inboundfacts.Deli
 	// The number is the one Meta named or the message's, at the first reading: a deferred notice
 	// keeps none.
 	if messaging.WhatsAppRefusal(n.WhatsAppRefusal) == messaging.WhatsAppRefusedMarketingStopped && n.Destination != "" && tx.attempt == 0 {
-		err := tx.Pub.Publish(ctx, &sendingevents.WhatsAppStopObserved{
+		err := tx.publish(ctx, &sendingevents.WhatsAppStopObserved{
 			WorkspaceID: tx.Scoped.WorkspaceID(), Phone: n.Destination, Via: events.UnsubscribedByRefusedSend,
 			DedupID: tx.DedupKey(n.ID), ObservedAt: deliverynotice.StoppedAt(observedAt, handedOver(msg)),
 		})
@@ -143,7 +143,7 @@ func (t whatsApp) final(ctx context.Context, tx Tx, n inboundfacts.DeliveryNotic
 		IntegrationID: tx.Integration.ID, ErrorCode: code, DedupID: tx.DedupKey(n.ID), ObservedAt: observedAt,
 	}
 	if msg == nil {
-		return tx.Pub.Publish(ctx, ev)
+		return tx.publish(ctx, ev)
 	}
 	err := t.messages.StampFinal(ctx, tx.Scoped, msg.ID, outboundmessages.StampFinalInput{Result: result, Code: code, At: observedAt})
 	if err != nil && !errors.Is(err, lifecycle.ErrInvalidTransition) {
@@ -161,7 +161,7 @@ func (t whatsApp) final(ctx context.Context, tx Tx, n inboundfacts.DeliveryNotic
 		}
 		if refused, ok := outboundmessages.RefusedTemplate(msg, messaging.WhatsAppRefusal(n.WhatsAppRefusal)); ok {
 			refused.RefusedAt = tx.Now
-			if err := tx.Pub.Publish(ctx, refused); err != nil {
+			if err := tx.publish(ctx, refused); err != nil {
 				return err
 			}
 		}
@@ -172,14 +172,14 @@ func (t whatsApp) final(ctx context.Context, tx Tx, n inboundfacts.DeliveryNotic
 	ev.BroadcastID, ev.AutomationID = lo.FromPtr(msg.BroadcastID), lo.FromPtr(msg.AutomationID)
 	ev.Surface, ev.SendingSource = outboundmessages.SurfaceOf(msg.Kind), lo.FromPtr(msg.SendingSource)
 	if msg.ContactID == nil {
-		return tx.Pub.Publish(ctx, ev)
+		return tx.publish(ctx, ev)
 	}
 	c, err := tx.Scoped.Contact().Get(ctx, *msg.ContactID)
 	if err != nil {
 		return fmt.Errorf("ingest: the contact of whatsapp message %d: %w", msg.ID, err)
 	}
 	ev.ContactID, ev.Email, ev.Destination = c.ID, lo.FromPtr(c.Email).String(), msg.Destination
-	return tx.Pub.Publish(ctx, ev)
+	return tx.publish(ctx, ev)
 }
 
 // read stamps the message read and records whatsapp.read, once: a read of a message sphericon does
@@ -207,7 +207,7 @@ func (t whatsApp) read(ctx context.Context, tx Tx, n inboundfacts.DeliveryNotice
 		}
 		ev.ContactID, ev.Email, ev.Destination = c.ID, lo.FromPtr(c.Email).String(), msg.Destination
 	}
-	return tx.Pub.Publish(ctx, ev)
+	return tx.publish(ctx, ev)
 }
 
 // InboundMessage reads what a person sent to the number: a stop, a start, or a reply. A stop and a
@@ -264,7 +264,7 @@ func (t whatsApp) InboundMessage(ctx context.Context, tx Tx, m inboundfacts.Inbo
 	if err != nil {
 		return fmt.Errorf("lookup contact by phone: %w", err)
 	}
-	return tx.Pub.Publish(ctx, &sendingevents.WhatsAppReceived{
+	return tx.publish(ctx, &sendingevents.WhatsAppReceived{
 		WorkspaceID: tx.Scoped.WorkspaceID(), ContactID: c.ID, Email: lo.FromPtr(c.Email).String(), Phone: number,
 		IntegrationID: tx.Integration.ID, Text: events.ReceivedText(m.Text), DedupID: tx.DedupKey(m.ID),
 	})
@@ -323,15 +323,15 @@ func textsStartToken(text string) bool {
 func publishObservation(ctx context.Context, tx Tx, destination string, o whatsappobservation.Waiting) error {
 	switch o.Kind {
 	case whatsappobservation.Stop:
-		return tx.Pub.Publish(ctx, &sendingevents.WhatsAppStopObserved{
+		return tx.publish(ctx, &sendingevents.WhatsAppStopObserved{
 			WorkspaceID: tx.Scoped.WorkspaceID(), Phone: destination, Via: o.Via, DedupID: o.DedupID, ObservedAt: o.At,
 		})
 	case whatsappobservation.Start:
-		return tx.Pub.Publish(ctx, &sendingevents.WhatsAppStartObserved{
+		return tx.publish(ctx, &sendingevents.WhatsAppStartObserved{
 			WorkspaceID: tx.Scoped.WorkspaceID(), Phone: destination, DedupID: o.DedupID, ObservedAt: o.At,
 		})
 	case whatsappobservation.Resume:
-		return tx.Pub.Publish(ctx, &sendingevents.WhatsAppResumeObserved{
+		return tx.publish(ctx, &sendingevents.WhatsAppResumeObserved{
 			WorkspaceID: tx.Scoped.WorkspaceID(), Phone: destination, DedupID: o.DedupID, ObservedAt: o.At,
 		})
 	}
@@ -401,7 +401,7 @@ func (t whatsApp) identityChange(ctx context.Context, tx Tx, m inboundfacts.Inbo
 	if err != nil {
 		return fmt.Errorf("lookup contact by phone: %w", err)
 	}
-	return tx.Pub.Publish(ctx, &contactevents.WhatsAppNumberChanged{
+	return tx.publish(ctx, &contactevents.WhatsAppNumberChanged{
 		WorkspaceID: tx.Scoped.WorkspaceID(), ContactID: c.ID, Email: lo.FromPtr(c.Email).String(),
 		OldPhone: change.Previous, NewPhone: newNumber, ObservedAt: occurred(tx, m.OccurredAt), DedupID: tx.DedupKey(m.ID),
 	})

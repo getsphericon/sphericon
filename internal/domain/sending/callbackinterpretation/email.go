@@ -124,7 +124,7 @@ func (e email) deliveryNotice(ctx context.Context, tx Tx, found emailLookups, n 
 	}
 	if n.TestSend {
 		ev.Surface = messagesurface.Test
-		return tx.Pub.Publish(ctx, ev)
+		return tx.publish(ctx, ev)
 	}
 	ref := outboundmessages.EmailCallbackReference{IntegrationID: tx.Integration.ID, Address: parsed, MessageID: n.MessageID}
 	msg := found.messages[ref]
@@ -137,7 +137,7 @@ func (e email) deliveryNotice(ctx context.Context, tx Tx, found emailLookups, n 
 		runEligible = match == outboundmessages.NoTestSend
 		if match == outboundmessages.ConfirmedTestSend {
 			ev.Surface = messagesurface.Test
-			return tx.Pub.Publish(ctx, ev)
+			return tx.publish(ctx, ev)
 		}
 	}
 	if msg != nil {
@@ -168,5 +168,5 @@ func (e email) deliveryNotice(ctx context.Context, tx Tx, found emailLookups, n 
 			ev.EmailRunAt = *msg.SentAt
 		}
 	}
-	return tx.Pub.Publish(ctx, ev)
+	return tx.publish(ctx, ev)
 }

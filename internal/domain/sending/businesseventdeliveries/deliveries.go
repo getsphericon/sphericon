@@ -76,7 +76,7 @@ func (m *Module) RetryDelivery(ctx context.Context, s *ent.Scoped, deliveryID in
 		return nil, ErrSendLocked
 	}
 	var retried *ent.BusinessEventDelivery
-	err := m.bus.WithinWorkspaceLockEnqueueTx(ctx, s, func(l *ent.WorkspaceLocked, pub events.Publisher, q events.Enqueuer) error {
+	err := m.bus.WithinWorkspaceLockEnqueueTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher, _ events.Enqueuer) error {
 		ts := l.Scope()
 		account, delivery, err := m.settleable(ctx, ts, deliveryID)
 		if err != nil {
@@ -97,10 +97,10 @@ func (m *Module) RetryDelivery(ctx context.Context, s *ent.Scoped, deliveryID in
 		if err := m.move(ctx, ts, delivery, businesseventprocessing.Pending); err != nil {
 			return err
 		}
-		if err := q.Enqueue(ctx, ProcessBusinessEventDeliveryArgs{WorkspaceID: ts.WorkspaceID(), EventID: delivery.ID}, nil); err != nil {
+		if err := m.bus.EnqueueIn(ctx, l, ProcessBusinessEventDeliveryArgs{WorkspaceID: ts.WorkspaceID(), EventID: delivery.ID}, nil); err != nil {
 			return err
 		}
-		if err := m.auditSettled(ctx, pub, ts, account, deliveryID, events.ActionConnectionBusinessEventDeliveryRetry); err != nil {
+		if err := m.auditSettled(ctx, ts, account, deliveryID, events.ActionConnectionBusinessEventDeliveryRetry); err != nil {
 			return err
 		}
 		retried, err = m.ReadDelivery(ctx, ts, deliveryID)
@@ -112,7 +112,7 @@ func (m *Module) RetryDelivery(ctx context.Context, s *ent.Scoped, deliveryID in
 // DiscardEvent drops a failed delivery and its order data without applying it. A delivery that is not failed
 // is left as it is, so a repeated request changes nothing.
 func (m *Module) DiscardEvent(ctx context.Context, s *ent.Scoped, eventID int64) error {
-	return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, pub events.Publisher) error {
+	return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
 		ts := l.Scope()
 		account, event, err := m.settleable(ctx, ts, eventID)
 		if err != nil || event.ProcessingState != businesseventprocessing.Failed {
@@ -121,7 +121,7 @@ func (m *Module) DiscardEvent(ctx context.Context, s *ent.Scoped, eventID int64)
 		if err := m.discardIn(ctx, ts, event); err != nil {
 			return err
 		}
-		return m.auditSettled(ctx, pub, ts, account, eventID, events.ActionConnectionBusinessEventDeliveryDiscard)
+		return m.auditSettled(ctx, ts, account, eventID, events.ActionConnectionBusinessEventDeliveryDiscard)
 	})
 }
 
@@ -132,7 +132,7 @@ func (m *Module) AcknowledgeConflict(ctx context.Context, s *ent.Scoped, eventID
 	if err != nil {
 		return err
 	}
-	return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, pub events.Publisher) error {
+	return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
 		ts := l.Scope()
 		account, event, err := m.settleable(ctx, ts, eventID)
 		if err != nil || event.ProcessingState != businesseventprocessing.Conflict {
@@ -145,7 +145,7 @@ func (m *Module) AcknowledgeConflict(ctx context.Context, s *ent.Scoped, eventID
 		if err != nil {
 			return err
 		}
-		return m.auditSettled(ctx, pub, ts, account, eventID, events.ActionConnectionBusinessEventDeliveryAcknowledge)
+		return m.auditSettled(ctx, ts, account, eventID, events.ActionConnectionBusinessEventDeliveryAcknowledge)
 	})
 }
 
@@ -224,8 +224,8 @@ func (m *Module) settleable(ctx context.Context, ts *ent.Scoped, eventID int64) 
 	return account, event, err
 }
 
-func (m *Module) auditSettled(ctx context.Context, pub events.Publisher, ts *ent.Scoped, account *ent.Connection, eventID int64, action string) error {
-	return events.RecordAudit(ctx, pub, &events.AuditEntry{
+func (m *Module) auditSettled(ctx context.Context, ts *ent.Scoped, account *ent.Connection, eventID int64, action string) error {
+	return m.bus.RecordAuditIn(ctx, ts, &events.AuditEntry{
 		WorkspaceID: ts.WorkspaceID(), Actor: ts.Actor(), Action: action,
 		TargetType: connection.Label, TargetID: strconv.FormatInt(account.ID, 10), TargetName: account.Name,
 		Diff: map[string]any{"eventId": strconv.FormatInt(eventID, 10)},
