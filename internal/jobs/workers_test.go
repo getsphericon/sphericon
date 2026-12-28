@@ -16,6 +16,7 @@ import (
 	"time"
 
 	"github.com/getsphericon/sphericon/internal/domain/identity/noticedelivery"
+	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
 
 	"github.com/riverqueue/river"
@@ -171,7 +172,14 @@ func TestClientRunsAnEnqueuedWelcomeJob(t *testing.T) {
 	require.NoError(t, e.client.Start(ctx))
 	t.Cleanup(func() { cleanup.Report("stop the job client", e.client.Stop(context.WithoutCancel(t.Context()))) })
 
-	require.Eventually(t, func() bool { return len(e.SystemMail.To("runtime@example.com")) > 0 }, 10*time.Second, 50*time.Millisecond)
+	// The runtime's own word that it worked the job: a read of SystemMail works the waiting Notices
+	// itself, so reading it earlier would race the runtime for this one.
+	require.Eventually(t, func() bool {
+		res, err := e.queue.JobList(ctx, river.NewJobListParams().Kinds(jobs.SendNoticeArgs{}.Kind()).States(rivertype.JobStateCompleted))
+		return err == nil && len(res.Jobs) == 1
+	}, 10*time.Second, 50*time.Millisecond)
+	subjects := lo.Map(e.SystemMail.To("runtime@example.com"), func(m messaging.EmailMessage, _ int) string { return m.Subject })
+	assert.Equal(t, []string{"Welcome"}, subjects)
 }
 
 func TestDispatchFansOutToMatchingEnabledEndpoints(t *testing.T) {
