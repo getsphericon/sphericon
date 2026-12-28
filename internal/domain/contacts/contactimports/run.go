@@ -213,7 +213,7 @@ type WorkInput struct {
 // of its job resumes it. A try that paused yields: its job runs again at once, spending no attempt.
 func (m *Module) Work(ctx context.Context, s *ent.Scoped, in WorkInput) jobrun.Outcome {
 	paused, err := m.work(ctx, s, in)
-	if cause, interrupted := jobrun.Interrupted(ctx, err); interrupted {
+	if interrupted, cause := jobrun.Interrupted(ctx, err); interrupted {
 		return jobrun.Outcome{Err: cause}
 	}
 	if err == nil {
@@ -226,7 +226,7 @@ func (m *Module) Work(ctx context.Context, s *ent.Scoped, in WorkInput) jobrun.O
 	}
 	// A try that ran out of time fails the import as any other error does. A shutdown that lands
 	// while it fails interrupts the job all the same, and the next run finds the import ended.
-	err, _ = jobrun.Interrupted(ctx, errors.Join(err, m.fail(context.WithoutCancel(ctx), s, in.ImportID)))
+	_, err = jobrun.Interrupted(ctx, errors.Join(err, m.fail(context.WithoutCancel(ctx), s, in.ImportID)))
 	return jobrun.Outcome{Err: err}
 }
 

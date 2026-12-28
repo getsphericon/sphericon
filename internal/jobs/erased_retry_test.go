@@ -191,6 +191,6 @@ func TestAShutdownWhileSettlingAnErasedConfirmationEmailIsNoFailure(t *testing.T
 		WorkspaceID: fixtures.SqConfirmerID, ContactID: missingContactID, AskedBy: outboundmessages.AskedByWorkspace, Request: "erased",
 	}, jobrun.Attempt{Number: confirmationrequests.Attempts, Limit: confirmationrequests.Attempts})
 
-	assert.ErrorIs(t, out.Err, context.Canceled)
+	require.ErrorIs(t, out.Err, context.Canceled)
 	assert.False(t, out.Yield, "the queue puts the job back itself")
 }

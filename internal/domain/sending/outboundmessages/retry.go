@@ -92,7 +92,7 @@ type FailedAttempt struct {
 // spends the attempt, after a refusal too: the refusal is hidden from the job runner, which would end
 // the job at once (ADR 0107) with nothing settled.
 func (*Module) AfterFailure(ctx context.Context, f FailedAttempt) jobrun.Outcome {
-	if cause, interrupted := jobrun.Interrupted(ctx, f.Err); interrupted {
+	if interrupted, cause := jobrun.Interrupted(ctx, f.Err); interrupted {
 		return jobrun.Outcome{Err: cause}
 	}
 	out := f.OutcomeOf(f.Err)
@@ -105,7 +105,7 @@ func (*Module) AfterFailure(ctx context.Context, f FailedAttempt) jobrun.Outcome
 	if gerr == nil {
 		return out
 	}
-	if cause, interrupted := jobrun.Interrupted(ctx, gerr); interrupted {
+	if interrupted, cause := jobrun.Interrupted(ctx, gerr); interrupted {
 		return jobrun.Outcome{Err: cause}
 	}
 	if waits := f.OutcomeOf(errors.Join(f.Err, gerr)); waits.Wait > 0 {

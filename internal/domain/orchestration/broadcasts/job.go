@@ -34,7 +34,7 @@ func (d *Delivery) RunQueued(ctx context.Context, s *ent.Scoped, args SendArgs) 
 	if errors.Is(err, lifecycle.ErrInvalidTransition) {
 		return jobrun.Outcome{} // stale: unscheduled, sent or failed since the job was queued
 	}
-	err, _ = jobrun.Interrupted(ctx, err)
+	_, err = jobrun.Interrupted(ctx, err)
 	return outcomeOf(err)
 }
 
@@ -43,8 +43,8 @@ func (d *Delivery) RunQueued(ctx context.Context, s *ent.Scoped, args SendArgs) 
 // nothing of the attempt's outcome: the top-up fills the place.
 func (d *Delivery) DeliverRecipient(ctx context.Context, s *ent.Scoped, args SendRecipientArgs, attempt jobrun.Attempt) jobrun.Outcome {
 	out := d.attempt(ctx, s, args.RecipientID, attempt)
-	if _, interrupted := jobrun.Interrupted(ctx, out.Err); interrupted {
-		return out
+	if interrupted, cause := jobrun.Interrupted(ctx, out.Err); interrupted {
+		return jobrun.Outcome{Err: cause}
 	}
 	if err := d.Fill(ctx, s, args.BroadcastID); err != nil {
 		slog.WarnContext(ctx, "broadcast places not filled", "error", err, "broadcast_id", args.BroadcastID)

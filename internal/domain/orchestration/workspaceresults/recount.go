@@ -126,7 +126,7 @@ func (m *Module) Recount(ctx context.Context, s *ent.Scoped, in RecountInput) jo
 	for {
 		more, err := m.recountBatch(ctx, s, in)
 		if err != nil {
-			err, _ = jobrun.Interrupted(ctx, err)
+			_, err = jobrun.Interrupted(ctx, err)
 			return jobrun.Outcome{Err: err}
 		}
 		if !more {

@@ -49,17 +49,17 @@ type Outcome struct {
 }
 
 // Interrupted tells an interruption from a failure: a run that ended with err after its ctx was
-// cancelled, as a stopping client cancels it. It returns err joined with that cancellation and true,
+// cancelled, as a stopping client cancels it. It returns true and err joined with that cancellation,
 // since an interrupted transaction may report only that it is done; the queue then puts the job back
 // with no attempt spent. A module counts no failure and gives nothing up on such a run. Any other
-// err, that of a run that ran out of time included, it returns as it is, with false.
-func Interrupted(ctx context.Context, err error) (error, bool) {
+// err, that of a run that ran out of time included, it returns as it is, after false.
+func Interrupted(ctx context.Context, err error) (bool, error) {
 	cause := ctx.Err()
 	if err == nil || !errors.Is(cause, context.Canceled) {
-		return err, false
+		return false, err
 	}
 	if errors.Is(err, context.Canceled) {
-		return err, true
+		return true, err
 	}
-	return errors.Join(err, cause), true
+	return true, errors.Join(err, cause)
 }

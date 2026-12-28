@@ -45,7 +45,7 @@ func (m *Module) Deliver(ctx context.Context, s *ent.Scoped, id int64, in Delive
 		return jobrun.Outcome{Err: err}
 	}
 	// An interrupted send says nothing of the endpoint.
-	if cause, interrupted := jobrun.Interrupted(ctx, sent.err); interrupted {
+	if interrupted, cause := jobrun.Interrupted(ctx, sent.err); interrupted {
 		return jobrun.Outcome{Err: cause}
 	}
 	if err := m.recordDelivery(ctx, s, sent.endpoint, sent.err, func(ts *ent.Scoped) error {

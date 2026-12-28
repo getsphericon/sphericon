@@ -273,7 +273,7 @@ func streamSince(ctx context.Context, s *ent.Scoped, target ImportTarget, starte
 // A page held back, by the Provider's breaker or its share of the workers, leaves the window due,
 // for a later sweep (ADR 0351), and one the Provider throttled is due after the wait it asked for.
 func (m *Module) failReconciliation(ctx context.Context, s *ent.Scoped, read *reconciliationRead, cause error) (bool, jobrun.Outcome) {
-	if cause, interrupted := jobrun.Interrupted(ctx, cause); interrupted {
+	if interrupted, cause := jobrun.Interrupted(ctx, cause); interrupted {
 		return true, jobrun.Outcome{Err: cause}
 	}
 	throttled, asked := errors.AsType[*providerexecutor.ThrottledError](cause)

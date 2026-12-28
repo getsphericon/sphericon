@@ -63,7 +63,7 @@ func (u *Module) Send(ctx context.Context, m Message, attempt jobrun.Attempt) jo
 		return jobrun.Outcome{}
 	}
 	ambiguous := errors.Is(err, messaging.ErrAmbiguous)
-	if cause, interrupted := jobrun.Interrupted(ctx, err); interrupted && !ambiguous {
+	if interrupted, cause := jobrun.Interrupted(ctx, err); interrupted && !ambiguous {
 		return jobrun.Outcome{Err: cause}
 	}
 	configuration := messaging.AccountRefused(err)

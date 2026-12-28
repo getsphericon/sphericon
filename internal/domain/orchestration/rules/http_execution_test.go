@@ -92,7 +92,7 @@ func TestHTTPExecutionGivesNothingUpOnAnInterruption(t *testing.T) {
 	decision := execution.ExecuteHTTP(ctx, env.DB.Scoped(fixtures.AcmeID), rules.ExecuteHTTPInput{FiringID: f.ID, Index: 0, Attempt: jobrun.Attempt{Number: 3, Limit: 3}})
 
 	require.ErrorIs(t, decision.Err, context.Canceled)
-	assert.NoError(t, decision.Cancel)
+	require.NoError(t, decision.Cancel)
 	stored := env.Unscoped.RuleFiring.GetX(t.Context(), f.ID)
 	assert.Equal(t, []ruleaction.Result{{Type: ruleaction.HTTP, Status: ruleaction.Pending}}, stored.Results)
 }

@@ -32,7 +32,7 @@ type RefusalsEnd struct {
 var _ rivertype.WorkerMiddleware = (*RefusalsEnd)(nil)
 
 func (*RefusalsEnd) Work(ctx context.Context, job *rivertype.JobRow, doInner func(context.Context) error) error {
-	err, interrupted := jobrun.Interrupted(ctx, doInner(ctx))
+	interrupted, err := jobrun.Interrupted(ctx, doInner(ctx))
 	if interrupted || !validation.IsRefusal(err) {
 		return err
 	}

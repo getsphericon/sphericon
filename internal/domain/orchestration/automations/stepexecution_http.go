@@ -104,7 +104,7 @@ func (m *HTTPStepExecution) attempt(ctx context.Context, s *ent.Scoped, in Execu
 		// The response is kept on the Step's record for the Steps after it (ADR 0161).
 		return jobrun.Outcome{}, m.steps.advance(ctx, s, run.ID, place{index: version.index, step: step}, stepMove{response: keptAnswer(answer)})
 	}
-	if cause, interrupted := jobrun.Interrupted(ctx, sendErr); interrupted {
+	if interrupted, cause := jobrun.Interrupted(ctx, sendErr); interrupted {
 		return jobrun.Outcome{}, cause
 	}
 	decision := httpcall.OneOff.Decide(sendErr, attempt, m.steps.now())
