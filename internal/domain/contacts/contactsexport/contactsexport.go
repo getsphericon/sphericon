@@ -67,32 +67,27 @@ func New(bus *events.Bus, segs *segments.Module, elig *eligibility.Module, links
 }
 
 // LinkInput is an export to ask for: a Segment's Contacts (nil for all of them) narrowed to the
-// chosen ContactIDs (nil for no choice) and by the Contacts list's filter, the columns in the order
-// the file has them, and the session token of the request, which alone follows the link.
+// Selection, the columns in the order the file has them, and the session token of the request, which
+// alone follows the link.
 type LinkInput struct {
-	SegmentID  *int64
-	ContactIDs []int64
-	Filter     contacts.Filter
-	Columns    []Column
-	Session    string
+	SegmentID *int64
+	Selection contacts.Selection
+	Columns   []Column
+	Session   string
 }
 
 // payload is what a link of the export reads.
 type payload struct {
-	SegmentID  *int64          `json:"segmentId,omitempty"`
-	ContactIDs []int64         `json:"contactIds,omitempty"`
-	Filter     contacts.Filter `json:"filter,omitzero"`
-	Columns    []Column        `json:"columns"`
+	contacts.Selection
+
+	SegmentID *int64   `json:"segmentId,omitempty"`
+	Columns   []Column `json:"columns"`
 }
 
 // members are the Contacts of the export: the one read of them, which the Audit entry counts and the
 // file writes. A chosen Contact that has left the Workspace is in neither.
 func (p payload) members() segments.MembersInput {
-	where := p.Filter.Where()
-	if len(p.ContactIDs) > 0 {
-		where = append(where, contact.IDIn(p.ContactIDs...))
-	}
-	return segments.MembersInput{SegmentID: p.SegmentID, Where: where}
+	return segments.MembersInput{SegmentID: p.SegmentID, Where: p.Where()}
 }
 
 // Link is the one-time link of an export: its Workspace, the token it carries and when it lapses.
@@ -110,10 +105,8 @@ func (m *Module) Link(ctx context.Context, s *ent.Scoped, in LinkInput) (Link, e
 	if err != nil {
 		return Link{}, err
 	}
-	if in.ContactIDs != nil {
-		if err := validation.Items(fieldname.ContactIDs, len(in.ContactIDs), contactsexportbounds.ContactCsvExportContactsMinItems, contactsexportbounds.ContactCsvExportContactsMaxItems); err != nil {
-			return Link{}, err
-		}
+	if err := in.Selection.Check(); err != nil {
+		return Link{}, err
 	}
 	if in.SegmentID != nil {
 		if _, err := m.segments.Get(ctx, s, *in.SegmentID); err != nil {
@@ -123,7 +116,7 @@ func (m *Module) Link(ctx context.Context, s *ent.Scoped, in LinkInput) (Link, e
 	link, err := m.links.Issue(ctx, s, downloadlinks.IssueInput{
 		Purpose: downloadlinks.PurposeContactsExport,
 		Session: in.Session,
-		Payload: payload{SegmentID: in.SegmentID, ContactIDs: in.ContactIDs, Filter: in.Filter, Columns: cols},
+		Payload: payload{Selection: in.Selection, SegmentID: in.SegmentID, Columns: cols},
 	})
 	if err != nil {
 		return Link{}, err

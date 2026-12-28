@@ -54,8 +54,8 @@ const (
 	BatchMaxItems = 1000
 )
 
-// Selection are the Contacts selected in the list that one request gives a Tag or takes it off, a page at most.
-// From site SiteContactsTagInput.contactIds.
+// Selection are the Contacts selected in the list for an action on many, a page at most.
+// From site SiteContactsTagInput.contactIds, site SiteContactCsvExportInput.contactIds, site SiteStartContactErasureInput.contactIds.
 const (
 	SelectionMinItems = 1
 	SelectionMaxItems = 100
