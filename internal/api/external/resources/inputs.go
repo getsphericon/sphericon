@@ -1554,6 +1554,7 @@ func PreviewAutomation(c Inputs, req *externalapi.PathPreviewInput) automations.
 			return c.PreviewWaitOutcome(v)
 		}),
 		HTTPSamples:     lo.MapValues(req.HTTPSamples.Or(nil), func(v externalapi.JSONObject, _ string) map[string]any { return convert.NumberMap(v) }),
+		AwaitedSamples:  lo.MapValues(req.AwaitedSamples.Or(nil), func(v externalapi.JSONObject, _ string) map[string]any { return convert.NumberMap(v) }),
 		EventProperties: convert.NumberMap(req.EventProperties.Or(nil)),
 	}
 }

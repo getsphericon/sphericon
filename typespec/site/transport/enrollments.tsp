@@ -394,6 +394,9 @@ model PreviewWaitOutcomes is Record<PreviewWaitOutcome>;
 @openMap
 model PreviewHttpSamples is Record<JsonObject>;
 
+@openMap
+model PreviewAwaitedSamples is Record<JsonObject>;
+
 /** Choices for walking an Automation version for a Contact. */
 @example(#{
   contactId: "ct_01HZX8K2M4N6P8Q0R2S4T6V8W0",
@@ -409,6 +412,11 @@ model PathPreviewInput {
   /** Sample 2xx JSON bodies by HTTP Step name. */
   @untrusted
   httpSamples?: PreviewHttpSamples;
+
+  /** Sample properties of the awaited Event by Wait for event name, read by the Steps after a wait on
+   * an Event assumed `arrived`, as an Event of the first action it awaits. */
+  @untrusted
+  awaitedSamples?: PreviewAwaitedSamples;
 
   /** Sample Trigger Event properties, including the Enrollment key when configured. */
   @untrusted

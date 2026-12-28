@@ -940,6 +940,7 @@ export default interface Resources {
       "pathWeighted": "Path {{number}} · {{weight}}%",
       "pendingDetails": "It runs its last published version: the changes made since then are not published yet",
       "previewAssumptions": "Preview assumptions",
+      "previewAwaitedSample": "Sample event for {{name}}",
       "previewDraft": "Saved draft",
       "previewEventProperties": "Sample trigger event properties",
       "previewHttpSample": "Sample HTTP response for {{name}}",

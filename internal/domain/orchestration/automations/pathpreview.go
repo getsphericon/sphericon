@@ -36,10 +36,13 @@ const (
 
 // PathPreviewInput selects the version and supplies the assumptions only the author can make.
 type PathPreviewInput struct {
-	ContactID       int64
-	Draft           bool
-	WaitOutcomes    map[string]WaitOutcome
-	HTTPSamples     map[string]map[string]any
+	ContactID    int64
+	Draft        bool
+	WaitOutcomes map[string]WaitOutcome
+	HTTPSamples  map[string]map[string]any
+	// AwaitedSamples are the properties of the Event each Wait for event assumed to arrive keeps, by the
+	// Step's name.
+	AwaitedSamples  map[string]map[string]any
 	EventProperties map[string]any
 }
 
@@ -141,8 +144,8 @@ func (m *Module) PathPreview(ctx context.Context, s *ent.Scoped, automationID in
 	walk := previewWalk{
 		counts: outboundmessages.PreviewCounts{},
 		input:  in, automation: a, contact: c, calendar: calendar, run: &run, version: v.Version,
-		at: now, kept: outboundmessages.Kept{HTTP: map[string]outboundmessages.KeptResponse{}},
-		http: map[string]map[string]any{}, messages: map[automationstep.ID]condition.SentMessage{},
+		at: now, kept: outboundmessages.Kept{Awaited: map[string]outboundmessages.AwaitedEvent{}, HTTP: map[string]outboundmessages.KeptResponse{}},
+		awaited: map[string]map[string]any{}, http: map[string]map[string]any{}, messages: map[automationstep.ID]condition.SentMessage{},
 		projected: condition.ProjectedContact{Tags: map[string]bool{}},
 	}
 	index := automationstep.NewIndex(v.Steps)
@@ -174,6 +177,7 @@ type previewWalk struct {
 	version    int
 	at         time.Time
 	kept       outboundmessages.Kept
+	awaited    map[string]map[string]any
 	http       map[string]map[string]any
 	messages   map[automationstep.ID]condition.SentMessage
 	projected  condition.ProjectedContact
@@ -196,7 +200,7 @@ func (m *Module) previewStep(ctx context.Context, s *ent.Scoped, walk *previewWa
 	switch p := st.Payload.(type) {
 	case automationstep.Branch:
 		truths, err := m.conditions.Outcomes(ctx, s, condition.OutcomesInput{
-			ContactID: walk.contact.ID, Conditions: p.Conditions(), Properties: walk.run.EventProperties, HTTP: walk.http,
+			ContactID: walk.contact.ID, Conditions: p.Conditions(), Properties: walk.run.EventProperties, Awaited: walk.awaited, HTTP: walk.http,
 			Messages: walk.messages, Projected: &walk.projected,
 		})
 		if err != nil {
@@ -284,7 +288,8 @@ func (m *Module) previewStep(ctx context.Context, s *ent.Scoped, walk *previewWa
 }
 
 // assumeWait goes down the path the author assumed of a Wait for event, the timeout's when they assumed
-// nothing.
+// nothing. One on an Event assumed to arrive keeps the author's sample of it, an Event of the first
+// action it awaits, and nothing without a sample.
 func (walk *previewWalk) assumeWait(stepID automationstep.ID, wait automationstep.WaitForEvent, out *PathPreviewStep) {
 	switch walk.input.WaitOutcomes[stepID.String()] {
 	case WaitArrived:
@@ -298,6 +303,10 @@ func (walk *previewWalk) assumeWait(stepID automationstep.ID, wait automationste
 				message.Clicked = true
 			}
 			walk.messages[awaited.Step] = message
+		} else if props, ok := walk.input.AwaitedSamples[wait.Name]; ok {
+			props = events.BoundedProperties(props)
+			walk.awaited[wait.Name] = props
+			walk.kept.Awaited[wait.Name] = outboundmessages.AwaitedEvent{Action: wait.Actions()[0], Properties: props}
 		}
 		return
 	case WaitTimedOut:
@@ -315,7 +324,7 @@ func (m *DefinitionChecks) previewField(ctx context.Context, s *ent.Scoped, p au
 	case conditiontree.SourceHttp:
 		props = walk.http[p.Value.Name]
 	case conditiontree.SourceAwaited:
-		props = nil
+		props = walk.awaited[p.Value.Name]
 	case conditiontree.SourceTrigger, "":
 	}
 	write := contacts.FieldWrite{Set: ruleaction.SetFieldMember(p), Source: props}

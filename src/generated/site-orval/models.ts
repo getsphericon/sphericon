@@ -11509,6 +11509,8 @@ export interface PreviewWaitOutcomes {[key: string]: PreviewWaitOutcome}
 
 export interface PreviewHttpSamples {[key: string]: JsonObject}
 
+export interface PreviewAwaitedSamples {[key: string]: JsonObject}
+
 /**
  * Choices for walking an Automation version for a Contact.
  */
@@ -11519,6 +11521,11 @@ export interface PathPreviewInput {
   waitOutcomes?: PreviewWaitOutcomes;
   /** Sample 2xx JSON bodies by HTTP Step name. */
   httpSamples?: PreviewHttpSamples;
+  /**
+     * Sample properties of the awaited Event by Wait for event name, read by the Steps after a wait on
+     * an Event assumed `arrived`, as an Event of the first action it awaits.
+     */
+  awaitedSamples?: PreviewAwaitedSamples;
   /** Sample Trigger Event properties, including the Enrollment key when configured. */
   eventProperties?: JsonObject;
 }

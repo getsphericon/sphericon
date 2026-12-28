@@ -51464,6 +51464,71 @@ func (o OptPathPreviewWhatsApp) Ptr() *PathPreviewWhatsApp {
 	return &v
 }
 
+// NewOptPreviewAwaitedSamples returns new OptPreviewAwaitedSamples with value set to v.
+func NewOptPreviewAwaitedSamples(v PreviewAwaitedSamples) OptPreviewAwaitedSamples {
+	return OptPreviewAwaitedSamples{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptPreviewAwaitedSamples is optional PreviewAwaitedSamples.
+type OptPreviewAwaitedSamples struct {
+	Value PreviewAwaitedSamples
+	Set   bool
+}
+
+// IsSet returns true if OptPreviewAwaitedSamples was set.
+func (o OptPreviewAwaitedSamples) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptPreviewAwaitedSamples) Reset() {
+	var v PreviewAwaitedSamples
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptPreviewAwaitedSamples) SetTo(v PreviewAwaitedSamples) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptPreviewAwaitedSamples) Get() (v PreviewAwaitedSamples, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptPreviewAwaitedSamples) Or(d PreviewAwaitedSamples) PreviewAwaitedSamples {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptPreviewAwaitedSamplesFromPtr returns new OptPreviewAwaitedSamples with value set to *v.
+//
+// A nil v is not set.
+func NewOptPreviewAwaitedSamplesFromPtr(v *PreviewAwaitedSamples) OptPreviewAwaitedSamples {
+	if v == nil {
+		return OptPreviewAwaitedSamples{}
+	}
+	return NewOptPreviewAwaitedSamples(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptPreviewAwaitedSamples) Ptr() *PreviewAwaitedSamples {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptPreviewHTTPSamples returns new OptPreviewHTTPSamples with value set to v.
 func NewOptPreviewHTTPSamples(v PreviewHTTPSamples) OptPreviewHTTPSamples {
 	return OptPreviewHTTPSamples{
@@ -55020,6 +55085,9 @@ type PathPreviewInput struct {
 	WaitOutcomes OptPreviewWaitOutcomes `json:"waitOutcomes"`
 	// Sample 2xx JSON bodies by HTTP Step name.
 	HTTPSamples OptPreviewHTTPSamples `json:"httpSamples"`
+	// Sample properties of the awaited Event by Wait for event name, read by the Steps after a wait on an
+	// Event assumed `arrived`, as an Event of the first action it awaits.
+	AwaitedSamples OptPreviewAwaitedSamples `json:"awaitedSamples"`
 	// Sample Trigger Event properties, including the Enrollment key when configured.
 	EventProperties OptJSONObject `json:"eventProperties"`
 }
@@ -55042,6 +55110,11 @@ func (s *PathPreviewInput) GetWaitOutcomes() OptPreviewWaitOutcomes {
 // GetHTTPSamples returns the value of HTTPSamples.
 func (s *PathPreviewInput) GetHTTPSamples() OptPreviewHTTPSamples {
 	return s.HTTPSamples
+}
+
+// GetAwaitedSamples returns the value of AwaitedSamples.
+func (s *PathPreviewInput) GetAwaitedSamples() OptPreviewAwaitedSamples {
+	return s.AwaitedSamples
 }
 
 // GetEventProperties returns the value of EventProperties.
@@ -55067,6 +55140,11 @@ func (s *PathPreviewInput) SetWaitOutcomes(val OptPreviewWaitOutcomes) {
 // SetHTTPSamples sets the value of HTTPSamples.
 func (s *PathPreviewInput) SetHTTPSamples(val OptPreviewHTTPSamples) {
 	s.HTTPSamples = val
+}
+
+// SetAwaitedSamples sets the value of AwaitedSamples.
+func (s *PathPreviewInput) SetAwaitedSamples(val OptPreviewAwaitedSamples) {
+	s.AwaitedSamples = val
 }
 
 // SetEventProperties sets the value of EventProperties.
@@ -56836,6 +56914,18 @@ func (s *PresenceTestKind) UnmarshalText(data []byte) error {
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
+}
+
+// Ref: #/components/schemas/PreviewAwaitedSamples
+type PreviewAwaitedSamples map[string]JSONObject
+
+func (s *PreviewAwaitedSamples) init() PreviewAwaitedSamples {
+	m := *s
+	if m == nil {
+		m = map[string]JSONObject{}
+		*s = m
+	}
+	return m
 }
 
 // Ref: #/components/schemas/PreviewHttpSamples

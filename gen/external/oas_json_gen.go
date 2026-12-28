@@ -82067,6 +82067,47 @@ func (s *OptPathPreviewWhatsApp) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
+// Encode encodes PreviewAwaitedSamples as json.
+func (o OptPreviewAwaitedSamples) Encode(e *jx.Encoder) {
+	if !o.Set {
+		return
+	}
+	o.Value.Encode(e)
+}
+
+// Decode decodes PreviewAwaitedSamples from json.
+func (o *OptPreviewAwaitedSamples) Decode(d *jx.Decoder) error {
+	if o == nil {
+		return errors.New("invalid: unable to decode OptPreviewAwaitedSamples to nil")
+	}
+	o.Set = true
+	o.Value = make(PreviewAwaitedSamples)
+	if err := o.Value.Decode(d); err != nil {
+		return err
+	}
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s OptPreviewAwaitedSamples) MarshalJSON() ([]byte, error) {
+	if !s.Set {
+		return []byte("null"), nil
+	}
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *OptPreviewAwaitedSamples) UnmarshalJSON(data []byte) error {
+	if string(data) == "null" {
+		*s = OptPreviewAwaitedSamples{}
+		return nil
+	}
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
 // Encode encodes PreviewHTTPSamples as json.
 func (o OptPreviewHTTPSamples) Encode(e *jx.Encoder) {
 	if !o.Set {
@@ -85926,6 +85967,12 @@ func (s *PathPreviewInput) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
+		if s.AwaitedSamples.Set {
+			e.FieldStart("awaitedSamples")
+			s.AwaitedSamples.Encode(e)
+		}
+	}
+	{
 		if s.EventProperties.Set {
 			e.FieldStart("eventProperties")
 			s.EventProperties.Encode(e)
@@ -85933,12 +85980,13 @@ func (s *PathPreviewInput) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfPathPreviewInput = [5]string{
+var jsonFieldsNameOfPathPreviewInput = [6]string{
 	0: "contactId",
 	1: "version",
 	2: "waitOutcomes",
 	3: "httpSamples",
-	4: "eventProperties",
+	4: "awaitedSamples",
+	5: "eventProperties",
 }
 
 // Decode decodes PathPreviewInput from json.
@@ -85989,6 +86037,16 @@ func (s *PathPreviewInput) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"httpSamples\"")
+			}
+		case "awaitedSamples":
+			if err := func() error {
+				s.AwaitedSamples.Reset()
+				if err := s.AwaitedSamples.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"awaitedSamples\"")
 			}
 		case "eventProperties":
 			if err := func() error {
@@ -89154,6 +89212,60 @@ func (s PresenceTestKind) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *PresenceTestKind) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s PreviewAwaitedSamples) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields implements json.Marshaler.
+func (s PreviewAwaitedSamples) encodeFields(e *jx.Encoder) {
+	for k, elem := range s {
+		e.FieldStart(k)
+
+		elem.Encode(e)
+	}
+}
+
+// Decode decodes PreviewAwaitedSamples from json.
+func (s *PreviewAwaitedSamples) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode PreviewAwaitedSamples to nil")
+	}
+	m := s.init()
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		var elem JSONObject
+		if err := func() error {
+			if err := elem.Decode(d); err != nil {
+				return err
+			}
+			return nil
+		}(); err != nil {
+			return errors.Wrapf(err, "decode field %q", k)
+		}
+		m[string(k)] = elem
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode PreviewAwaitedSamples")
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s PreviewAwaitedSamples) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *PreviewAwaitedSamples) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }

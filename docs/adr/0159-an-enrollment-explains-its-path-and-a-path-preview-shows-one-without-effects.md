@@ -43,7 +43,8 @@ expected to show what a send will do before it asks a person to approve it.
   take; a wait shows its due moment counted from now.
 - **What cannot be known now is chosen by the author.** Each Wait for event is previewed as `arrived` or
   `timed_out`, as the author picks. An HTTP step is not called: the preview names its host, and
-  `http.<name>` is empty unless the author gives a sample response.
+  `http.<name>` is empty unless the author gives a sample response. In the same way `awaited.<name>` of a
+  Wait for event assumed `arrived` is empty unless the author gives sample properties of the Event.
 - **A send Step shows its message and its verdict**: the rendered content, and whether it would be sent
   or Skipped and why (Send-eligibility, the Frequency cap, the Sending window), without claiming any send.
 - **It is a read**: `automations:read` with `contacts:read` (the path tells what is known of the Contact), on `/api`, `/site` and MCP, so an agent can show it to a person

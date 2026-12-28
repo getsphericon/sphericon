@@ -36,3 +36,63 @@ func TestPathPreviewCountsEarlierSendsOnlyWithinTheWalk(t *testing.T) {
 		assert.Equal(t, &until, second.Send.DeferredUntil)
 	}
 }
+
+// previewedStep is the first Step of the kind on the previewed path.
+func previewedStep(preview automations.PathPreviewResult, kind automationstep.Kind) (automations.PathPreviewStep, bool) {
+	return lo.Find(preview.Steps, func(step automations.PathPreviewStep) bool { return step.Kind == kind })
+}
+
+// The Steps after a Wait for event assumed to arrive read the author's sample of the Event: a Branch
+// tests it. Without a sample, or with the wait assumed to time out, the Event is empty.
+func TestPathPreviewReadsTheSampleOfAnAwaitedEventInABranch(t *testing.T) {
+	env := testhelper.Setup(t)
+	s := env.DB.Scoped(fixtures.OrScenariosID)
+	m := testhelper.Module[*automations.Module](env)
+	steps := liveVersionOf(t, env, fixtures.AutomationAwaitedJudgedID).Steps.Steps
+	wait, branch := steps[0], steps[1].Payload.(automationstep.Branch)
+	over100, otherwise := branch.Paths[0].ID, branch.Otherwise.ID
+	for name, c := range map[string]struct {
+		outcome automations.WaitOutcome
+		samples map[string]map[string]any
+		want    automationstep.ID
+	}{
+		"a sample over 100":                 {automations.WaitArrived, map[string]map[string]any{"purchase": {"total": 150}}, over100},
+		"a sample under 100":                {automations.WaitArrived, map[string]map[string]any{"purchase": {"total": 50}}, otherwise},
+		"no sample":                         {automations.WaitArrived, nil, otherwise},
+		"a sample of a wait that times out": {automations.WaitTimedOut, map[string]map[string]any{"purchase": {"total": 150}}, otherwise},
+	} {
+		t.Run(name, func(t *testing.T) {
+			preview, err := m.PathPreview(t.Context(), s, fixtures.AutomationAwaitedJudgedID, automations.PathPreviewInput{
+				ContactID:      fixtures.ContactOrScenariosAdaID,
+				WaitOutcomes:   map[string]automations.WaitOutcome{wait.ID.String(): c.outcome},
+				AwaitedSamples: c.samples,
+			})
+
+			require.NoError(t, err)
+			judged, found := previewedStep(preview, automationstep.KindBranch)
+			require.True(t, found)
+			assert.Equal(t, &c.want, judged.PathID)
+		})
+	}
+}
+
+// A message after the wait prints the sample's properties.
+func TestPathPreviewPrintsTheSampleOfAnAwaitedEventInAMessage(t *testing.T) {
+	env := testhelper.Setup(t)
+	s := env.DB.Scoped(fixtures.OrScenariosID)
+	m := testhelper.Module[*automations.Module](env)
+	wait := liveVersionOf(t, env, fixtures.AutomationAwaitedTextID).Steps.Steps[0]
+
+	preview, err := m.PathPreview(t.Context(), s, fixtures.AutomationAwaitedTextID, automations.PathPreviewInput{
+		ContactID:      fixtures.ContactOrScenariosTessaID,
+		WaitOutcomes:   map[string]automations.WaitOutcome{wait.ID.String(): automations.WaitArrived},
+		AwaitedSamples: map[string]map[string]any{"purchase": {"product": "Lamp"}},
+	})
+
+	require.NoError(t, err)
+	sms, found := previewedStep(preview, automationstep.KindSMS)
+	require.True(t, found)
+	require.NotNil(t, sms.Send)
+	require.NotNil(t, sms.Send.Text)
+	assert.Contains(t, *sms.Send.Text, "Thanks for Lamp")
+}
