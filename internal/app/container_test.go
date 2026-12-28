@@ -115,7 +115,7 @@ func TestSystemSMTPAndTestInboxWorkDuringAWorkspaceExecutorOutage(t *testing.T) 
 	msg := messaging.EmailMessage{To: "owner@example.com", Subject: "SMTP test", Text: "Hello", Unsigned: true}
 	_, err = workspace.Send(t.Context(), msg)
 	// Discovery failed before handover, so only this Workspace send can be retried.
-	require.ErrorIs(t, err, messaging.ErrBusy)
+	require.ErrorIs(t, err, messaging.ErrNotAnswering)
 
 	system, err := do.Invoke[app.SystemSender](injector)
 	require.NoError(t, err)

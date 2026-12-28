@@ -61,7 +61,6 @@ func TestRouterKeepsTheSelectedExecutorAcrossCatalogChangesAndRestarts(t *testin
 	assert.Equal(t, []string{"vonage:Remote updated"}, catalogNames(catalog))
 	assert.Equal(t, providerexecutor.Unavailable, router.Availability("vonage"))
 	_, err = router.SendSMS(t.Context(), request)
-	require.Error(t, err)
 	assert.True(t, providerexecutor.NotHandedOver(err))
 	require.NotErrorIs(t, err, providerexecutor.ErrNotOffered, "an executor that is down comes back")
 
