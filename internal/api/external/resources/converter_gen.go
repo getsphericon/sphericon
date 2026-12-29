@@ -21,6 +21,7 @@ import (
 	invitations "github.com/getsphericon/sphericon/internal/domain/identity/invitations"
 	organizationpeople "github.com/getsphericon/sphericon/internal/domain/identity/organizationpeople"
 	auditlog "github.com/getsphericon/sphericon/internal/domain/insights/auditlog"
+	warehousefeeds "github.com/getsphericon/sphericon/internal/domain/insights/warehousefeeds"
 	automations "github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	broadcasts "github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	liveuse "github.com/getsphericon/sphericon/internal/domain/orchestration/liveuse"
@@ -107,6 +108,7 @@ import (
 	trackingdecision "github.com/getsphericon/sphericon/internal/vocabulary/trackingdecision"
 	trackinghost "github.com/getsphericon/sphericon/internal/vocabulary/trackinghost"
 	unsubscribevia "github.com/getsphericon/sphericon/internal/vocabulary/unsubscribevia"
+	warehousefeedstate "github.com/getsphericon/sphericon/internal/vocabulary/warehousefeedstate"
 	webhookattemptorigin "github.com/getsphericon/sphericon/internal/vocabulary/webhookattemptorigin"
 	webhookattemptoutcome "github.com/getsphericon/sphericon/internal/vocabulary/webhookattemptoutcome"
 	webhookdisabled "github.com/getsphericon/sphericon/internal/vocabulary/webhookdisabled"
@@ -919,6 +921,14 @@ func (c *ConverterImpl) AuditAction(source auditaction.Action) external.AuditAct
 		externalapiAuditAction = external.AuditActionUserSignOutEverywhere
 	case auditaction.WarehouseFeedEnable:
 		externalapiAuditAction = external.AuditActionWarehouseFeedEnable
+	case auditaction.WarehouseFeedPause:
+		externalapiAuditAction = external.AuditActionWarehouseFeedPause
+	case auditaction.WarehouseFeedResume:
+		externalapiAuditAction = external.AuditActionWarehouseFeedResume
+	case auditaction.WarehouseFeedTurnOff:
+		externalapiAuditAction = external.AuditActionWarehouseFeedTurnOff
+	case auditaction.WarehouseFeedUpdate:
+		externalapiAuditAction = external.AuditActionWarehouseFeedUpdate
 	case auditaction.WebhookEndpointCreate:
 		externalapiAuditAction = external.AuditActionWebhookEndpointCreate
 	case auditaction.WebhookEndpointDelete:
@@ -6738,6 +6748,70 @@ func (c *ConverterImpl) WaitUntilWentOnToResource(source automationstep.WentOn) 
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return externalapiWaitUntilWentOn
+}
+func (c *ConverterImpl) WarehouseFeedIntervalToResource(source warehousefeedstate.Interval) external.WarehouseFeedInterval {
+	var externalapiWarehouseFeedInterval external.WarehouseFeedInterval
+	switch source {
+	case warehousefeedstate.Every12Hours:
+		externalapiWarehouseFeedInterval = external.WarehouseFeedInterval12h
+	case warehousefeedstate.Every24Hours:
+		externalapiWarehouseFeedInterval = external.WarehouseFeedInterval24h
+	case warehousefeedstate.Every30Minutes:
+		externalapiWarehouseFeedInterval = external.WarehouseFeedInterval30m
+	case warehousefeedstate.Every3Hours:
+		externalapiWarehouseFeedInterval = external.WarehouseFeedInterval3h
+	case warehousefeedstate.Every6Hours:
+		externalapiWarehouseFeedInterval = external.WarehouseFeedInterval6h
+	case warehousefeedstate.EveryHour:
+		externalapiWarehouseFeedInterval = external.WarehouseFeedInterval1h
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return externalapiWarehouseFeedInterval
+}
+func (c *ConverterImpl) WarehouseFeedLoadStateToResource(source warehousefeedstate.LoadState) external.WarehouseFeedLoadState {
+	var externalapiWarehouseFeedLoadState external.WarehouseFeedLoadState
+	switch source {
+	case warehousefeedstate.LoadFirst:
+		externalapiWarehouseFeedLoadState = external.WarehouseFeedLoadStateFirst
+	case warehousefeedstate.LoadFollowing:
+		externalapiWarehouseFeedLoadState = external.WarehouseFeedLoadStateFollowing
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return externalapiWarehouseFeedLoadState
+}
+func (c *ConverterImpl) WarehouseFeedTableNameToResource(source warehousefeedstate.Table) external.WarehouseFeedTableName {
+	var externalapiWarehouseFeedTableName external.WarehouseFeedTableName
+	switch source {
+	case warehousefeedstate.Events:
+		externalapiWarehouseFeedTableName = external.WarehouseFeedTableNameEvents
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return externalapiWarehouseFeedTableName
+}
+func (c *ConverterImpl) WarehouseFeedTableToResource(source *ent.WarehouseFeedTable) external.WarehouseFeedTable {
+	var externalapiWarehouseFeedTable external.WarehouseFeedTable
+	if source != nil {
+		externalapiWarehouseFeedTable.Name = c.WarehouseFeedTableNameToResource((*source).TableName)
+		externalapiWarehouseFeedTable.State = c.WarehouseFeedLoadStateToResource((*source).LoadState)
+		externalapiWarehouseFeedTable.LastLoadedAt = nilTimestamp((*source).LastLoadedAt)
+		externalapiWarehouseFeedTable.NextLoadAt = timestamp((*source).NextLoadAt)
+		externalapiWarehouseFeedTable.Error = nilSyncRunErrorCode(c, (*source).ErrorCode)
+	}
+	return externalapiWarehouseFeedTable
+}
+func (c *ConverterImpl) WarehouseFeedToResource(source warehousefeeds.Feed) external.WarehouseFeedSettings {
+	var externalapiWarehouseFeedSettings external.WarehouseFeedSettings
+	externalapiWarehouseFeedSettings.State = warehouseFeedState(source.Paused)
+	externalapiWarehouseFeedSettings.Loading = source.Loading
+	externalapiWarehouseFeedSettings.Interval = c.WarehouseFeedIntervalToResource(source.Interval)
+	externalapiWarehouseFeedSettings.Tables = make([]external.WarehouseFeedTable, len(source.Tables))
+	for i := 0; i < len(source.Tables); i++ {
+		externalapiWarehouseFeedSettings.Tables[i] = c.WarehouseFeedTableToResource(source.Tables[i])
+	}
+	return externalapiWarehouseFeedSettings
 }
 func (c *ConverterImpl) WebhookAttemptOriginToResource(source webhookattemptorigin.Origin) external.WebhookAttemptOrigin {
 	var externalapiWebhookAttemptOrigin external.WebhookAttemptOrigin

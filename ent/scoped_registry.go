@@ -8500,6 +8500,7 @@ func ScopedEntities() []*ScopedEntity {
 				}
 				b := s.WarehouseFeed().Create()
 				b.SetConnectionID(remap("connection", "Connection", src.ConnectionID))
+				b.SetFeedState(src.FeedState)
 				b.SetLoadInterval(src.LoadInterval)
 				switch via {
 				case ReplantBulk:
@@ -8562,9 +8563,13 @@ func ScopedEntities() []*ScopedEntity {
 				b.SetLoadState(src.LoadState)
 				b.SetRemovedXid(src.RemovedXid)
 				b.SetRemovedLast(src.RemovedLast)
+				b.SetRemovalsReadAt(src.RemovalsReadAt)
 				b.SetLoadedXid(src.LoadedXid)
 				b.SetLoadedLast(src.LoadedLast)
 				b.SetNextLoadAt(src.NextLoadAt)
+				if src.LoadAskedAt != nil {
+					b.SetLoadAskedAt(*src.LoadAskedAt)
+				}
 				if src.LastLoadedAt != nil {
 					b.SetLastLoadedAt(*src.LastLoadedAt)
 				}

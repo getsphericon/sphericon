@@ -28,6 +28,8 @@ type WarehouseFeed struct {
 	WorkspaceID int64 `json:"workspace_id,omitempty"`
 	// ConnectionID holds the value of the "connection_id" field.
 	ConnectionID int64 `json:"connection_id,omitempty"`
+	// FeedState holds the value of the "feed_state" field.
+	FeedState warehousefeedstate.State `json:"feed_state,omitempty"`
 	// LoadInterval holds the value of the "load_interval" field.
 	LoadInterval warehousefeedstate.Interval `json:"load_interval,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
@@ -87,7 +89,7 @@ func (*WarehouseFeed) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case warehousefeed.FieldID, warehousefeed.FieldWorkspaceID, warehousefeed.FieldConnectionID:
 			values[i] = new(sql.NullInt64)
-		case warehousefeed.FieldLoadInterval:
+		case warehousefeed.FieldFeedState, warehousefeed.FieldLoadInterval:
 			values[i] = new(sql.NullString)
 		case warehousefeed.FieldCreatedAt, warehousefeed.FieldUpdatedAt:
 			values[i] = new(sql.NullTime)
@@ -135,6 +137,12 @@ func (_m *WarehouseFeed) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field connection_id", values[i])
 			} else if value.Valid {
 				_m.ConnectionID = value.Int64
+			}
+		case warehousefeed.FieldFeedState:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field feed_state", values[i])
+			} else if value.Valid {
+				_m.FeedState = warehousefeedstate.State(value.String)
 			}
 		case warehousefeed.FieldLoadInterval:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -204,6 +212,9 @@ func (_m *WarehouseFeed) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("connection_id=")
 	builder.WriteString(fmt.Sprintf("%v", _m.ConnectionID))
+	builder.WriteString(", ")
+	builder.WriteString("feed_state=")
+	builder.WriteString(fmt.Sprintf("%v", _m.FeedState))
 	builder.WriteString(", ")
 	builder.WriteString("load_interval=")
 	builder.WriteString(fmt.Sprintf("%v", _m.LoadInterval))

@@ -258,7 +258,7 @@ export const AttributionWindowDays = zod.int().min(AttributionWindowDaysMin).max
 export type AttributionWindowDays = zod.input<typeof AttributionWindowDays>;
 export type AttributionWindowDaysOutput = zod.output<typeof AttributionWindowDays>;
 
-export const AuditAction = zod.enum(['ad_audience.enable', 'ad_audience.take_version', 'ad_audience.turn_off', 'ad_audience.leave', 'warehouse_feed.enable', 'api_token.bootstrap', 'connection.configure', 'connection.setup_failed', 'connection.business_event_delivery_retry', 'connection.business_event_delivery_discard', 'connection.business_event_delivery_acknowledge', 'connection.create', 'connection.update', 'connection.delete', 'connection.discard', 'membership.update', 'membership.deactivate', 'membership.reactivate', 'membership.take_ownership', 'membership.delete', 'membership.domain_join', 'membership.link_join', 'join_link.create', 'join_link.revoke', 'invitation.create', 'invitation.accept', 'invitation.revoke', 'user.login', 'user.identity_link', 'user.identity_unlink', 'user.email_verify', 'user.password_change', 'user.sign_out_everywhere', 'user.second_factor_enroll', 'user.second_factor_disable', 'user.second_factor_reset', 'user.recovery_codes_regenerate', 'user.recovery_code_use', 'workspace.create', 'workspace.update', 'workspace.marketing_email_armed', 'workspace.delete', 'workspace.restore', 'workspace.suspend', 'workspace.unsuspend', 'workspace.abuse_exempt', 'workspace.abuse_unexempt', 'workspace.send_cap_change', 'workspace.sending_rules_change', 'workspace.control_group_change', 'contact.import', 'segment.erasure', 'contact.erasure', 'contact.export', 'unsubscribe.lift', 'audit_log.export', 'webhook_endpoint.test', 'api_token.create', 'api_token.update', 'api_token.delete', 'event_source.create', 'event_source.update', 'event_source.delete', 'event_source_input.create', 'event_source_input.update', 'event_source_input.archive', 'event_source_input.unarchive', 'event_source_input.delete', 'event_source_key.create', 'event_source_key.update', 'event_source_key.delete', 'integration_key_rotation.create', 'integration_key_rotation.update', 'integration_key_rotation.delete', 'automation.create', 'automation.update', 'automation.delete', 'automation.archive', 'automation.unarchive', 'automation.publish', 'automation.revert', 'automation.deactivate', 'brand_kit.create', 'brand_kit.update', 'brand_kit.delete', 'broadcast.create', 'broadcast.update', 'broadcast.delete', 'broadcast.archive', 'broadcast.unarchive', 'contact.create', 'contact.update', 'contact.delete', 'custom_field.create', 'custom_field.update', 'custom_field.delete', 'template.create', 'template.update', 'template.delete', 'hold.create', 'hold.update', 'hold.delete', 'identity_secret.create', 'identity_secret.update', 'identity_secret.delete', 'integration.create', 'integration.update', 'integration.delete', 'integration.discard', 'join_domain.create', 'join_domain.update', 'join_domain.delete', 'onsite_form.create', 'onsite_form.update', 'onsite_form.delete', 'onsite_form.archive', 'onsite_form.unarchive', 'onsite_form.publish', 'onsite_form.revert', 'onsite_form.deactivate', 'rule.create', 'rule.update', 'rule.delete', 'rule.discard', 'rule.publish', 'rule.revert', 'rule.deactivate', 'segment.create', 'segment.update', 'segment.delete', 'segment.archive', 'segment.unarchive', 'sending_domain.create', 'sending_domain.update', 'sending_domain.delete', 'sending_domain.discard', 'tag.create', 'tag.update', 'tag.delete', 'topic.create', 'topic.update', 'topic.delete', 'topic.archive', 'topic.unarchive', 'tracking_domain.create', 'tracking_domain.update', 'tracking_domain.delete', 'webhook_endpoint.create', 'webhook_endpoint.update', 'webhook_endpoint.delete', 'workspace_result.create', 'workspace_result.update', 'workspace_result.delete']).describe('What an Audit entry says was done, as `<entity>.<verb>`: an action the server records on its\nown, or the create, update or delete of an audited object');
+export const AuditAction = zod.enum(['ad_audience.enable', 'ad_audience.take_version', 'ad_audience.turn_off', 'ad_audience.leave', 'warehouse_feed.enable', 'warehouse_feed.pause', 'warehouse_feed.resume', 'warehouse_feed.update', 'warehouse_feed.turn_off', 'api_token.bootstrap', 'connection.configure', 'connection.setup_failed', 'connection.business_event_delivery_retry', 'connection.business_event_delivery_discard', 'connection.business_event_delivery_acknowledge', 'connection.create', 'connection.update', 'connection.delete', 'connection.discard', 'membership.update', 'membership.deactivate', 'membership.reactivate', 'membership.take_ownership', 'membership.delete', 'membership.domain_join', 'membership.link_join', 'join_link.create', 'join_link.revoke', 'invitation.create', 'invitation.accept', 'invitation.revoke', 'user.login', 'user.identity_link', 'user.identity_unlink', 'user.email_verify', 'user.password_change', 'user.sign_out_everywhere', 'user.second_factor_enroll', 'user.second_factor_disable', 'user.second_factor_reset', 'user.recovery_codes_regenerate', 'user.recovery_code_use', 'workspace.create', 'workspace.update', 'workspace.marketing_email_armed', 'workspace.delete', 'workspace.restore', 'workspace.suspend', 'workspace.unsuspend', 'workspace.abuse_exempt', 'workspace.abuse_unexempt', 'workspace.send_cap_change', 'workspace.sending_rules_change', 'workspace.control_group_change', 'contact.import', 'segment.erasure', 'contact.erasure', 'contact.export', 'unsubscribe.lift', 'audit_log.export', 'webhook_endpoint.test', 'api_token.create', 'api_token.update', 'api_token.delete', 'event_source.create', 'event_source.update', 'event_source.delete', 'event_source_input.create', 'event_source_input.update', 'event_source_input.archive', 'event_source_input.unarchive', 'event_source_input.delete', 'event_source_key.create', 'event_source_key.update', 'event_source_key.delete', 'integration_key_rotation.create', 'integration_key_rotation.update', 'integration_key_rotation.delete', 'automation.create', 'automation.update', 'automation.delete', 'automation.archive', 'automation.unarchive', 'automation.publish', 'automation.revert', 'automation.deactivate', 'brand_kit.create', 'brand_kit.update', 'brand_kit.delete', 'broadcast.create', 'broadcast.update', 'broadcast.delete', 'broadcast.archive', 'broadcast.unarchive', 'contact.create', 'contact.update', 'contact.delete', 'custom_field.create', 'custom_field.update', 'custom_field.delete', 'template.create', 'template.update', 'template.delete', 'hold.create', 'hold.update', 'hold.delete', 'identity_secret.create', 'identity_secret.update', 'identity_secret.delete', 'integration.create', 'integration.update', 'integration.delete', 'integration.discard', 'join_domain.create', 'join_domain.update', 'join_domain.delete', 'onsite_form.create', 'onsite_form.update', 'onsite_form.delete', 'onsite_form.archive', 'onsite_form.unarchive', 'onsite_form.publish', 'onsite_form.revert', 'onsite_form.deactivate', 'rule.create', 'rule.update', 'rule.delete', 'rule.discard', 'rule.publish', 'rule.revert', 'rule.deactivate', 'segment.create', 'segment.update', 'segment.delete', 'segment.archive', 'segment.unarchive', 'sending_domain.create', 'sending_domain.update', 'sending_domain.delete', 'sending_domain.discard', 'tag.create', 'tag.update', 'tag.delete', 'topic.create', 'topic.update', 'topic.delete', 'topic.archive', 'topic.unarchive', 'tracking_domain.create', 'tracking_domain.update', 'tracking_domain.delete', 'webhook_endpoint.create', 'webhook_endpoint.update', 'webhook_endpoint.delete', 'workspace_result.create', 'workspace_result.update', 'workspace_result.delete']).describe('What an Audit entry says was done, as `<entity>.<verb>`: an action the server records on its\nown, or the create, update or delete of an audited object');
 
 export type AuditAction = zod.input<typeof AuditAction>;
 export type AuditActionOutput = zod.output<typeof AuditAction>;
@@ -13688,6 +13688,13 @@ export const SiteUpdateTopicInput = zod.object({
 export type SiteUpdateTopicInput = zod.input<typeof SiteUpdateTopicInput>;
 export type SiteUpdateTopicInputOutput = zod.output<typeof SiteUpdateTopicInput>;
 
+export const SiteUpdateWarehouseFeedInput = zod.object({
+  "interval": SiteWarehouseFeedInterval
+});
+
+export type SiteUpdateWarehouseFeedInput = zod.input<typeof SiteUpdateWarehouseFeedInput>;
+export type SiteUpdateWarehouseFeedInputOutput = zod.output<typeof SiteUpdateWarehouseFeedInput>;
+
 export const SiteUpdateWebhookInput = zod.object({
   "url": zod.string().exactOptional().describe('Destination URL (absolute http or https)'),
   "eventTypes": zod.array(WebhookEventSelectionInput).exactOptional().describe('Event selections. An empty filter receives all ordinary live Workspace Events. Operational Events always require explicit selection.'),
@@ -13839,6 +13846,11 @@ export const SiteVerifyEmailResult = zod.object({
 export type SiteVerifyEmailResult = zod.input<typeof SiteVerifyEmailResult>;
 export type SiteVerifyEmailResultOutput = zod.output<typeof SiteVerifyEmailResult>;
 
+export const SiteWarehouseFeedState = zod.enum(['running', 'paused']).describe('Whether a Warehouse feed loads: `paused` when a Member paused it, and while its Connection is paused.');
+
+export type SiteWarehouseFeedState = zod.input<typeof SiteWarehouseFeedState>;
+export type SiteWarehouseFeedStateOutput = zod.output<typeof SiteWarehouseFeedState>;
+
 export const SiteWarehouseFeedTableName = zod.enum(['events']).describe('A table of a Warehouse feed, by the name it has in the customer\'s database.');
 
 export type SiteWarehouseFeedTableName = zod.input<typeof SiteWarehouseFeedTableName>;
@@ -13858,7 +13870,7 @@ export const SiteWarehouseFeedTable = zod.object({
   "name": SiteWarehouseFeedTableName,
   "state": SiteWarehouseFeedLoadState,
   "lastLoadedAt": zod.union([Timestamp,zod.null()]).describe('When the table last had everything there was; null until the first load ends.'),
-  "nextLoadAt": Timestamp.describe('When the load goes on or the next one starts.'),
+  "nextLoadAt": Timestamp.describe('When the load of the interval goes on or the next one starts. A load a Member asked for does not move it.'),
   "error": zod.union([SyncRunErrorCode,zod.null()]).describe('Why the last load failed; null once one succeeds. It is tried again at `nextLoadAt`.')
 }).describe('One table of a Warehouse feed. Each is loaded on its own, so one that fails does not stop the others.');
 
@@ -13866,6 +13878,8 @@ export type SiteWarehouseFeedTable = zod.input<typeof SiteWarehouseFeedTable>;
 export type SiteWarehouseFeedTableOutput = zod.output<typeof SiteWarehouseFeedTable>;
 
 export const SiteWarehouseFeedSettings = zod.object({
+  "state": SiteWarehouseFeedState,
+  "loading": zod.boolean().describe('Whether a load is under way or about to start.'),
   "interval": SiteWarehouseFeedInterval,
   "tables": zod.array(SiteWarehouseFeedTable)
 }).describe('A Warehouse feed that is turned on (ADR 0417).');
@@ -17366,8 +17380,82 @@ export const SiteConnectionsPutTopicSubscriptionResponse = SiteTopicSubscription
 
 
 /**
+ * The state of the Connection's Warehouse feed, for any Member
+ */
+export const SiteWarehouseFeedsGetParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
+  "connectionId": EntityId
+})
+
+export const SiteWarehouseFeedsGetResponse = SiteWarehouseFeed
+
+
+/**
+ * Change how often the tables are loaded.
+ */
+export const SiteWarehouseFeedsUpdateParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
+  "connectionId": EntityId
+})
+
+export const SiteWarehouseFeedsUpdateBody = SiteUpdateWarehouseFeedInput
+
+export const SiteWarehouseFeedsUpdateResponse = SiteWarehouseFeed
+
+
+/**
+ * Load what changed now, beside the interval, which stays as it is. While a load is under way it is
+ * the load asked for. Refused while the feed or its Connection is paused.
+ */
+export const SiteWarehouseFeedsLoadParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
+  "connectionId": EntityId
+})
+
+export const SiteWarehouseFeedsLoadResponse = SiteWarehouseFeed
+
+
+/**
+ * Load nothing until resumed. The call under way is carried out, and the position is kept. Pausing a
+ * paused feed changes nothing.
+ */
+export const SiteWarehouseFeedsPauseParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
+  "connectionId": EntityId
+})
+
+export const SiteWarehouseFeedsPauseResponse = SiteWarehouseFeed
+
+
+/**
+ * Go on from where the paused feed was, with nothing left out. Resuming one that runs changes nothing.
+ * Refused while its Connection is paused.
+ */
+export const SiteWarehouseFeedsResumeParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
+  "connectionId": EntityId
+})
+
+export const SiteWarehouseFeedsResumeResponse = SiteWarehouseFeed
+
+
+/**
+ * End the feed. Its tables stay in the customer's database as they are, and no Erasure reaches them
+ * any more.
+ */
+export const SiteWarehouseFeedsTurnOffParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
+  "connectionId": EntityId
+})
+
+export const SiteWarehouseFeedsTurnOffResponse = SiteWarehouseFeed
+
+
+/**
  * Turn the Warehouse feed on. The whole history goes first. The database is checked before: one that
- * holds a table of the same name the feed did not make is refused and left as it is.
+ * holds a table of the same name the feed did not make is refused and left as it is. A feed that was
+ * turned off starts over in its own tables, without what was deleted here meanwhile; one that was off
+ * for about a month is refused, since that is no longer known.
  */
 export const SiteWarehouseFeedsTurnOnParams = zod.object({
   "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
@@ -17377,17 +17465,6 @@ export const SiteWarehouseFeedsTurnOnParams = zod.object({
 export const SiteWarehouseFeedsTurnOnBody = SiteTurnOnWarehouseFeedInput
 
 export const SiteWarehouseFeedsTurnOnResponse = SiteWarehouseFeed
-
-
-/**
- * The state of the Connection's Warehouse feed, for any Member
- */
-export const SiteWarehouseFeedsGetParams = zod.object({
-  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
-  "connectionId": EntityId
-})
-
-export const SiteWarehouseFeedsGetResponse = SiteWarehouseFeed
 
 
 /**

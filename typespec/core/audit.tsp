@@ -21,6 +21,18 @@ enum AuditAction {
   /** A Warehouse feed was turned on in a Connection's database (ADR 0417). */
   warehouseFeedEnable: "warehouse_feed.enable",
 
+  /** A Warehouse feed was paused. */
+  warehouseFeedPause: "warehouse_feed.pause",
+
+  /** A paused Warehouse feed was resumed. */
+  warehouseFeedResume: "warehouse_feed.resume",
+
+  /** The interval of a Warehouse feed was changed. */
+  warehouseFeedUpdate: "warehouse_feed.update",
+
+  /** A Warehouse feed was turned off; its tables stay in the customer's database. */
+  warehouseFeedTurnOff: "warehouse_feed.turn_off",
+
   /** The Instance's bootstrap token minted its one API token (ADR 0373); the actor is the system and the diff names the scopes. */
   apiTokenBootstrap: "api_token.bootstrap",
 

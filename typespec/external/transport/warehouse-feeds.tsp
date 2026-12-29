@@ -1,0 +1,88 @@
+namespace Sphericon;
+
+/** How often a Warehouse feed loads its tables. */
+enum WarehouseFeedInterval {
+  every30Minutes: "30m",
+  every1Hour: "1h",
+  every3Hours: "3h",
+  every6Hours: "6h",
+  every12Hours: "12h",
+  every24Hours: "24h",
+}
+
+/** A table of a Warehouse feed, by the name it has in the customer's database. */
+enum WarehouseFeedTableName {
+  events,
+}
+
+/** How far a table has come: `first` until the whole history is in it, then `following`. */
+enum WarehouseFeedLoadState {
+  first,
+  following,
+}
+
+/** Whether a Warehouse feed loads: `paused` when a Member paused it, and while its Connection is paused. */
+enum WarehouseFeedState {
+  running,
+  paused,
+}
+
+/** One table of a Warehouse feed. Each is loaded on its own, so one that fails does not stop the others. */
+@example(exampleWarehouseFeedTable)
+model WarehouseFeedTable {
+  name: WarehouseFeedTableName;
+  state: WarehouseFeedLoadState;
+
+  /** When the table last had everything there was; null until the first load ends. */
+  lastLoadedAt: Timestamp | null;
+
+  /** When the load of the interval goes on or the next one starts. A load a Member asked for does not move it. */
+  nextLoadAt: Timestamp;
+
+  /** Why the last load failed; null once one succeeds. It is tried again at `nextLoadAt`. */
+  error: SyncRunErrorCode | null;
+}
+
+const exampleWarehouseFeedTable = #{
+  name: WarehouseFeedTableName.events,
+  state: WarehouseFeedLoadState.following,
+  lastLoadedAt: "2026-01-02T09:00:00Z",
+  nextLoadAt: "2026-01-02T12:00:00Z",
+  error: null,
+};
+
+const exampleWarehouseFeedSettings = #{
+  state: WarehouseFeedState.running,
+  loading: false,
+  interval: WarehouseFeedInterval.every3Hours,
+  tables: #[exampleWarehouseFeedTable],
+};
+
+/** A Warehouse feed that is turned on (ADR 0417). */
+@example(exampleWarehouseFeedSettings)
+model WarehouseFeedSettings {
+  state: WarehouseFeedState;
+
+  /** Whether a load is under way or about to start. */
+  loading: boolean;
+
+  interval: WarehouseFeedInterval;
+  tables: WarehouseFeedTable[];
+}
+
+/** The Warehouse feed of a Connection: the Workspace's data kept up to date in the customer's own database. */
+@example(#{ feed: exampleWarehouseFeedSettings })
+model WarehouseFeed {
+  /** Null while the feed is not turned on. */
+  feed: WarehouseFeedSettings | null;
+}
+
+@example(#{ interval: WarehouseFeedInterval.every3Hours })
+model TurnOnWarehouseFeedInput {
+  interval: WarehouseFeedInterval;
+}
+
+@example(#{ interval: WarehouseFeedInterval.every30Minutes })
+model UpdateWarehouseFeedInput {
+  interval: WarehouseFeedInterval;
+}

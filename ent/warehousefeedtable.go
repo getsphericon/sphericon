@@ -37,12 +37,16 @@ type WarehouseFeedTable struct {
 	RemovedXid uint64 `json:"removed_xid,omitempty"`
 	// RemovedLast holds the value of the "removed_last" field.
 	RemovedLast int64 `json:"removed_last,omitempty"`
+	// RemovalsReadAt holds the value of the "removals_read_at" field.
+	RemovalsReadAt time.Time `json:"removals_read_at,omitempty"`
 	// LoadedXid holds the value of the "loaded_xid" field.
 	LoadedXid uint64 `json:"loaded_xid,omitempty"`
 	// LoadedLast holds the value of the "loaded_last" field.
 	LoadedLast int64 `json:"loaded_last,omitempty"`
 	// NextLoadAt holds the value of the "next_load_at" field.
 	NextLoadAt time.Time `json:"next_load_at,omitempty"`
+	// LoadAskedAt holds the value of the "load_asked_at" field.
+	LoadAskedAt *time.Time `json:"load_asked_at,omitempty"`
 	// LastLoadedAt holds the value of the "last_loaded_at" field.
 	LastLoadedAt *time.Time `json:"last_loaded_at,omitempty"`
 	// ErrorCode holds the value of the "error_code" field.
@@ -99,7 +103,7 @@ func (*WarehouseFeedTable) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullInt64)
 		case warehousefeedtable.FieldTableName, warehousefeedtable.FieldLoadState, warehousefeedtable.FieldErrorCode, warehousefeedtable.FieldOperation:
 			values[i] = new(sql.NullString)
-		case warehousefeedtable.FieldCreatedAt, warehousefeedtable.FieldUpdatedAt, warehousefeedtable.FieldNextLoadAt, warehousefeedtable.FieldLastLoadedAt, warehousefeedtable.FieldLeaseEndsAt:
+		case warehousefeedtable.FieldCreatedAt, warehousefeedtable.FieldUpdatedAt, warehousefeedtable.FieldRemovalsReadAt, warehousefeedtable.FieldNextLoadAt, warehousefeedtable.FieldLoadAskedAt, warehousefeedtable.FieldLastLoadedAt, warehousefeedtable.FieldLeaseEndsAt:
 			values[i] = new(sql.NullTime)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -170,6 +174,12 @@ func (_m *WarehouseFeedTable) assignValues(columns []string, values []any) error
 			} else if value.Valid {
 				_m.RemovedLast = value.Int64
 			}
+		case warehousefeedtable.FieldRemovalsReadAt:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field removals_read_at", values[i])
+			} else if value.Valid {
+				_m.RemovalsReadAt = value.Time
+			}
 		case warehousefeedtable.FieldLoadedXid:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field loaded_xid", values[i])
@@ -187,6 +197,13 @@ func (_m *WarehouseFeedTable) assignValues(columns []string, values []any) error
 				return fmt.Errorf("unexpected type %T for field next_load_at", values[i])
 			} else if value.Valid {
 				_m.NextLoadAt = value.Time
+			}
+		case warehousefeedtable.FieldLoadAskedAt:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field load_asked_at", values[i])
+			} else if value.Valid {
+				_m.LoadAskedAt = new(time.Time)
+				*_m.LoadAskedAt = value.Time
 			}
 		case warehousefeedtable.FieldLastLoadedAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
@@ -285,6 +302,9 @@ func (_m *WarehouseFeedTable) String() string {
 	builder.WriteString("removed_last=")
 	builder.WriteString(fmt.Sprintf("%v", _m.RemovedLast))
 	builder.WriteString(", ")
+	builder.WriteString("removals_read_at=")
+	builder.WriteString(_m.RemovalsReadAt.Format(time.ANSIC))
+	builder.WriteString(", ")
 	builder.WriteString("loaded_xid=")
 	builder.WriteString(fmt.Sprintf("%v", _m.LoadedXid))
 	builder.WriteString(", ")
@@ -293,6 +313,11 @@ func (_m *WarehouseFeedTable) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("next_load_at=")
 	builder.WriteString(_m.NextLoadAt.Format(time.ANSIC))
+	builder.WriteString(", ")
+	if v := _m.LoadAskedAt; v != nil {
+		builder.WriteString("load_asked_at=")
+		builder.WriteString(v.Format(time.ANSIC))
+	}
 	builder.WriteString(", ")
 	if v := _m.LastLoadedAt; v != nil {
 		builder.WriteString("last_loaded_at=")

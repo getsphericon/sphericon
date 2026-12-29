@@ -37,6 +37,20 @@ func (_u *WarehouseFeedUpdate) SetUpdatedAt(v time.Time) *WarehouseFeedUpdate {
 	return _u
 }
 
+// SetFeedState sets the "feed_state" field.
+func (_u *WarehouseFeedUpdate) SetFeedState(v warehousefeedstate.State) *WarehouseFeedUpdate {
+	_u.mutation.SetFeedState(v)
+	return _u
+}
+
+// SetNillableFeedState sets the "feed_state" field if the given value is not nil.
+func (_u *WarehouseFeedUpdate) SetNillableFeedState(v *warehousefeedstate.State) *WarehouseFeedUpdate {
+	if v != nil {
+		_u.SetFeedState(*v)
+	}
+	return _u
+}
+
 // SetLoadInterval sets the "load_interval" field.
 func (_u *WarehouseFeedUpdate) SetLoadInterval(v warehousefeedstate.Interval) *WarehouseFeedUpdate {
 	_u.mutation.SetLoadInterval(v)
@@ -130,6 +144,11 @@ func (_u *WarehouseFeedUpdate) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *WarehouseFeedUpdate) check() error {
+	if v, ok := _u.mutation.FeedState(); ok {
+		if err := warehousefeed.FeedStateValidator(v); err != nil {
+			return &ValidationError{Name: "feed_state", err: fmt.Errorf(`ent: validator failed for field "WarehouseFeed.feed_state": %w`, err)}
+		}
+	}
 	if v, ok := _u.mutation.LoadInterval(); ok {
 		if err := warehousefeed.LoadIntervalValidator(v); err != nil {
 			return &ValidationError{Name: "load_interval", err: fmt.Errorf(`ent: validator failed for field "WarehouseFeed.load_interval": %w`, err)}
@@ -164,6 +183,9 @@ func (_u *WarehouseFeedUpdate) sqlSave(ctx context.Context) (_node int, err erro
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(warehousefeed.FieldUpdatedAt, field.TypeTime, value)
+	}
+	if value, ok := _u.mutation.FeedState(); ok {
+		_spec.SetField(warehousefeed.FieldFeedState, field.TypeEnum, value)
 	}
 	if value, ok := _u.mutation.LoadInterval(); ok {
 		_spec.SetField(warehousefeed.FieldLoadInterval, field.TypeEnum, value)
@@ -238,6 +260,20 @@ type WarehouseFeedUpdateOne struct {
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *WarehouseFeedUpdateOne) SetUpdatedAt(v time.Time) *WarehouseFeedUpdateOne {
 	_u.mutation.SetUpdatedAt(v)
+	return _u
+}
+
+// SetFeedState sets the "feed_state" field.
+func (_u *WarehouseFeedUpdateOne) SetFeedState(v warehousefeedstate.State) *WarehouseFeedUpdateOne {
+	_u.mutation.SetFeedState(v)
+	return _u
+}
+
+// SetNillableFeedState sets the "feed_state" field if the given value is not nil.
+func (_u *WarehouseFeedUpdateOne) SetNillableFeedState(v *warehousefeedstate.State) *WarehouseFeedUpdateOne {
+	if v != nil {
+		_u.SetFeedState(*v)
+	}
 	return _u
 }
 
@@ -347,6 +383,11 @@ func (_u *WarehouseFeedUpdateOne) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *WarehouseFeedUpdateOne) check() error {
+	if v, ok := _u.mutation.FeedState(); ok {
+		if err := warehousefeed.FeedStateValidator(v); err != nil {
+			return &ValidationError{Name: "feed_state", err: fmt.Errorf(`ent: validator failed for field "WarehouseFeed.feed_state": %w`, err)}
+		}
+	}
 	if v, ok := _u.mutation.LoadInterval(); ok {
 		if err := warehousefeed.LoadIntervalValidator(v); err != nil {
 			return &ValidationError{Name: "load_interval", err: fmt.Errorf(`ent: validator failed for field "WarehouseFeed.load_interval": %w`, err)}
@@ -398,6 +439,9 @@ func (_u *WarehouseFeedUpdateOne) sqlSave(ctx context.Context) (_node *Warehouse
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(warehousefeed.FieldUpdatedAt, field.TypeTime, value)
+	}
+	if value, ok := _u.mutation.FeedState(); ok {
+		_spec.SetField(warehousefeed.FieldFeedState, field.TypeEnum, value)
 	}
 	if value, ok := _u.mutation.LoadInterval(); ok {
 		_spec.SetField(warehousefeed.FieldLoadInterval, field.TypeEnum, value)

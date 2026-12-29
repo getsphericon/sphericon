@@ -20,6 +20,31 @@ func (h *Handlers) SiteWarehouseFeedsTurnOn(ctx context.Context, req *siteapi.Si
 	return warehouseFeedAnswer(h.WarehouseFeeds.TurnOn(ctx, workspaceScope(ctx), in))
 }
 
+// SiteWarehouseFeedsUpdate changes how often the feed is loaded.
+func (h *Handlers) SiteWarehouseFeedsUpdate(ctx context.Context, req *siteapi.SiteUpdateWarehouseFeedInput, params siteapi.SiteWarehouseFeedsUpdateParams) (*siteapi.SiteWarehouseFeed, error) {
+	return warehouseFeedAnswer(h.WarehouseFeeds.SetInterval(ctx, workspaceScope(ctx), resources.EntityKey(params.ConnectionID), inputs.WarehouseFeedInterval(req.Interval)))
+}
+
+// SiteWarehouseFeedsLoad loads what changed now, beside the interval.
+func (h *Handlers) SiteWarehouseFeedsLoad(ctx context.Context, params siteapi.SiteWarehouseFeedsLoadParams) (*siteapi.SiteWarehouseFeed, error) {
+	return warehouseFeedAnswer(h.WarehouseFeeds.LoadNow(ctx, workspaceScope(ctx), resources.EntityKey(params.ConnectionID)))
+}
+
+// SiteWarehouseFeedsPause holds the loads until the feed is resumed.
+func (h *Handlers) SiteWarehouseFeedsPause(ctx context.Context, params siteapi.SiteWarehouseFeedsPauseParams) (*siteapi.SiteWarehouseFeed, error) {
+	return warehouseFeedAnswer(h.WarehouseFeeds.Pause(ctx, workspaceScope(ctx), resources.EntityKey(params.ConnectionID)))
+}
+
+// SiteWarehouseFeedsResume goes on from where the feed was paused.
+func (h *Handlers) SiteWarehouseFeedsResume(ctx context.Context, params siteapi.SiteWarehouseFeedsResumeParams) (*siteapi.SiteWarehouseFeed, error) {
+	return warehouseFeedAnswer(h.WarehouseFeeds.Resume(ctx, workspaceScope(ctx), resources.EntityKey(params.ConnectionID)))
+}
+
+// SiteWarehouseFeedsTurnOff ends the feed and leaves the customer the tables.
+func (h *Handlers) SiteWarehouseFeedsTurnOff(ctx context.Context, params siteapi.SiteWarehouseFeedsTurnOffParams) (*siteapi.SiteWarehouseFeed, error) {
+	return warehouseFeedAnswer(h.WarehouseFeeds.TurnOff(ctx, workspaceScope(ctx), resources.EntityKey(params.ConnectionID)))
+}
+
 func warehouseFeedAnswer(feed warehousefeeds.Feed, err error) (*siteapi.SiteWarehouseFeed, error) {
 	if err != nil {
 		return nil, err

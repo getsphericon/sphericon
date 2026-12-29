@@ -2,6 +2,7 @@ package warehousefeeds
 
 import (
 	"context"
+	"time"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connection"
@@ -10,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/warehousefeed"
 	"github.com/getsphericon/sphericon/ent/warehousefeedtable"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
+	"github.com/getsphericon/sphericon/internal/vocabulary/warehousefeedstate"
 )
 
 // Due lists, across Workspaces, the jobs of the tables whose load is due and no job holds. A suspended
@@ -34,14 +36,19 @@ func (m *Module) Due(ctx context.Context, u *ent.Unscoped) ([]LoadArgs, error) {
 func (m *Module) due() predicate.WarehouseFeedTable {
 	now := m.now()
 	return warehousefeedtable.And(
-		warehousefeedtable.NextLoadAtLTE(now),
+		wanted(now),
 		warehousefeedtable.Or(warehousefeedtable.LeaseEndsAtIsNil(), warehousefeedtable.LeaseEndsAtLTE(now)),
 	)
 }
 
-// loadable is a table of a live Workspace whose Connection takes calls.
+// wanted is a table with a load to make or to end: that of the interval, or one a Member asked for.
+func wanted(now time.Time) predicate.WarehouseFeedTable {
+	return warehousefeedtable.Or(warehousefeedtable.NextLoadAtLTE(now), warehousefeedtable.LoadAskedAtNotNil())
+}
+
+// loadable is a table of a running feed, in a live Workspace, whose Connection takes calls.
 func loadable() predicate.WarehouseFeedTable {
-	return warehousefeedtable.HasFeedWith(warehousefeed.HasConnectionWith(
+	return warehousefeedtable.HasFeedWith(warehousefeed.FeedStateEQ(warehousefeedstate.FeedRunning), warehousefeed.HasConnectionWith(
 		connection.Paused(false), connection.DiscardedAtIsNil(), connection.HasWorkspaceWith(workspaces.Live()),
 		connection.HasProviderStateWith(connectionproviderstate.SettingsStoppedAtIsNil(), connectionproviderstate.ProviderRefusedAtIsNil()),
 	))

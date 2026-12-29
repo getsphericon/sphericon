@@ -47453,6 +47453,23 @@ func (m *WarehouseFeedMutation) OldConnectionID(ctx context.Context) (v int64, e
 	return oldValue.ConnectionID, nil
 }
 
+// OldFeedState returns the old "feed_state" field's value of the WarehouseFeed entity.
+// If the WarehouseFeed object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WarehouseFeedMutation) OldFeedState(ctx context.Context) (v warehousefeedstate.State, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldFeedState is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldFeedState requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldFeedState: %w", err)
+	}
+	return oldValue.FeedState, nil
+}
+
 // OldLoadInterval returns the old "load_interval" field's value of the WarehouseFeed entity.
 // If the WarehouseFeed object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -47483,6 +47500,8 @@ func (m *WarehouseFeedMutation) OldField(ctx context.Context, name string) (ent.
 		return m.OldWorkspaceID(ctx)
 	case warehousefeed.FieldConnectionID:
 		return m.OldConnectionID(ctx)
+	case warehousefeed.FieldFeedState:
+		return m.OldFeedState(ctx)
 	case warehousefeed.FieldLoadInterval:
 		return m.OldLoadInterval(ctx)
 	}
@@ -47736,6 +47755,23 @@ func (m *WarehouseFeedTableMutation) OldRemovedLast(ctx context.Context) (v int6
 	return oldValue.RemovedLast, nil
 }
 
+// OldRemovalsReadAt returns the old "removals_read_at" field's value of the WarehouseFeedTable entity.
+// If the WarehouseFeedTable object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WarehouseFeedTableMutation) OldRemovalsReadAt(ctx context.Context) (v time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldRemovalsReadAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldRemovalsReadAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRemovalsReadAt: %w", err)
+	}
+	return oldValue.RemovalsReadAt, nil
+}
+
 // OldLoadedXid returns the old "loaded_xid" field's value of the WarehouseFeedTable entity.
 // If the WarehouseFeedTable object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -47785,6 +47821,23 @@ func (m *WarehouseFeedTableMutation) OldNextLoadAt(ctx context.Context) (v time.
 		return v, fmt.Errorf("querying old value for OldNextLoadAt: %w", err)
 	}
 	return oldValue.NextLoadAt, nil
+}
+
+// OldLoadAskedAt returns the old "load_asked_at" field's value of the WarehouseFeedTable entity.
+// If the WarehouseFeedTable object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WarehouseFeedTableMutation) OldLoadAskedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldLoadAskedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldLoadAskedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLoadAskedAt: %w", err)
+	}
+	return oldValue.LoadAskedAt, nil
 }
 
 // OldLastLoadedAt returns the old "last_loaded_at" field's value of the WarehouseFeedTable entity.
@@ -47876,12 +47929,16 @@ func (m *WarehouseFeedTableMutation) OldField(ctx context.Context, name string) 
 		return m.OldRemovedXid(ctx)
 	case warehousefeedtable.FieldRemovedLast:
 		return m.OldRemovedLast(ctx)
+	case warehousefeedtable.FieldRemovalsReadAt:
+		return m.OldRemovalsReadAt(ctx)
 	case warehousefeedtable.FieldLoadedXid:
 		return m.OldLoadedXid(ctx)
 	case warehousefeedtable.FieldLoadedLast:
 		return m.OldLoadedLast(ctx)
 	case warehousefeedtable.FieldNextLoadAt:
 		return m.OldNextLoadAt(ctx)
+	case warehousefeedtable.FieldLoadAskedAt:
+		return m.OldLoadAskedAt(ctx)
 	case warehousefeedtable.FieldLastLoadedAt:
 		return m.OldLastLoadedAt(ctx)
 	case warehousefeedtable.FieldErrorCode:

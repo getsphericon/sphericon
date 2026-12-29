@@ -64,6 +64,12 @@ func (_c *WarehouseFeedCreate) SetConnectionID(v int64) *WarehouseFeedCreate {
 	return _c
 }
 
+// SetFeedState sets the "feed_state" field.
+func (_c *WarehouseFeedCreate) SetFeedState(v warehousefeedstate.State) *WarehouseFeedCreate {
+	_c.mutation.SetFeedState(v)
+	return _c
+}
+
 // SetLoadInterval sets the "load_interval" field.
 func (_c *WarehouseFeedCreate) SetLoadInterval(v warehousefeedstate.Interval) *WarehouseFeedCreate {
 	_c.mutation.SetLoadInterval(v)
@@ -160,6 +166,14 @@ func (_c *WarehouseFeedCreate) check() error {
 	if _, ok := _c.mutation.ConnectionID(); !ok {
 		return &ValidationError{Name: "connection_id", err: errors.New(`ent: missing required field "WarehouseFeed.connection_id"`)}
 	}
+	if _, ok := _c.mutation.FeedState(); !ok {
+		return &ValidationError{Name: "feed_state", err: errors.New(`ent: missing required field "WarehouseFeed.feed_state"`)}
+	}
+	if v, ok := _c.mutation.FeedState(); ok {
+		if err := warehousefeed.FeedStateValidator(v); err != nil {
+			return &ValidationError{Name: "feed_state", err: fmt.Errorf(`ent: validator failed for field "WarehouseFeed.feed_state": %w`, err)}
+		}
+	}
 	if _, ok := _c.mutation.LoadInterval(); !ok {
 		return &ValidationError{Name: "load_interval", err: errors.New(`ent: missing required field "WarehouseFeed.load_interval"`)}
 	}
@@ -213,6 +227,10 @@ func (_c *WarehouseFeedCreate) createSpec() (*WarehouseFeed, *sqlgraph.CreateSpe
 	if value, ok := _c.mutation.UpdatedAt(); ok {
 		_spec.SetField(warehousefeed.FieldUpdatedAt, field.TypeTime, value)
 		_node.UpdatedAt = value
+	}
+	if value, ok := _c.mutation.FeedState(); ok {
+		_spec.SetField(warehousefeed.FieldFeedState, field.TypeEnum, value)
+		_node.FeedState = value
 	}
 	if value, ok := _c.mutation.LoadInterval(); ok {
 		_spec.SetField(warehousefeed.FieldLoadInterval, field.TypeEnum, value)

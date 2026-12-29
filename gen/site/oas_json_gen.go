@@ -2298,6 +2298,14 @@ func (s *AuditAction) Decode(d *jx.Decoder) error {
 		*s = AuditActionAdAudienceLeave
 	case AuditActionWarehouseFeedEnable:
 		*s = AuditActionWarehouseFeedEnable
+	case AuditActionWarehouseFeedPause:
+		*s = AuditActionWarehouseFeedPause
+	case AuditActionWarehouseFeedResume:
+		*s = AuditActionWarehouseFeedResume
+	case AuditActionWarehouseFeedUpdate:
+		*s = AuditActionWarehouseFeedUpdate
+	case AuditActionWarehouseFeedTurnOff:
+		*s = AuditActionWarehouseFeedTurnOff
 	case AuditActionAPITokenBootstrap:
 		*s = AuditActionAPITokenBootstrap
 	case AuditActionConnectionConfigure:
@@ -186293,6 +186301,100 @@ func (s *SiteUpdateTopicInput) UnmarshalJSON(data []byte) error {
 }
 
 // Encode implements json.Marshaler.
+func (s *SiteUpdateWarehouseFeedInput) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *SiteUpdateWarehouseFeedInput) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("interval")
+		s.Interval.Encode(e)
+	}
+}
+
+var jsonFieldsNameOfSiteUpdateWarehouseFeedInput = [1]string{
+	0: "interval",
+}
+
+// Decode decodes SiteUpdateWarehouseFeedInput from json.
+func (s *SiteUpdateWarehouseFeedInput) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode SiteUpdateWarehouseFeedInput to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "interval":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.Interval.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"interval\"")
+			}
+		default:
+			return errors.Errorf("unexpected field %q", k)
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode SiteUpdateWarehouseFeedInput")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000001,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfSiteUpdateWarehouseFeedInput) {
+					name = jsonFieldsNameOfSiteUpdateWarehouseFeedInput[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *SiteUpdateWarehouseFeedInput) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *SiteUpdateWarehouseFeedInput) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
 func (s *SiteUpdateWebhookInput) Encode(e *jx.Encoder) {
 	e.ObjStart()
 	s.encodeFields(e)
@@ -188645,6 +188747,14 @@ func (s *SiteWarehouseFeedSettings) Encode(e *jx.Encoder) {
 // encodeFields encodes fields.
 func (s *SiteWarehouseFeedSettings) encodeFields(e *jx.Encoder) {
 	{
+		e.FieldStart("state")
+		s.State.Encode(e)
+	}
+	{
+		e.FieldStart("loading")
+		e.Bool(s.Loading)
+	}
+	{
 		e.FieldStart("interval")
 		s.Interval.Encode(e)
 	}
@@ -188658,9 +188768,11 @@ func (s *SiteWarehouseFeedSettings) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSiteWarehouseFeedSettings = [2]string{
-	0: "interval",
-	1: "tables",
+var jsonFieldsNameOfSiteWarehouseFeedSettings = [4]string{
+	0: "state",
+	1: "loading",
+	2: "interval",
+	3: "tables",
 }
 
 // Decode decodes SiteWarehouseFeedSettings from json.
@@ -188672,8 +188784,30 @@ func (s *SiteWarehouseFeedSettings) Decode(d *jx.Decoder) error {
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
-		case "interval":
+		case "state":
 			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.State.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"state\"")
+			}
+		case "loading":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				v, err := d.Bool()
+				s.Loading = bool(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"loading\"")
+			}
+		case "interval":
+			requiredBitSet[0] |= 1 << 2
 			if err := func() error {
 				if err := s.Interval.Decode(d); err != nil {
 					return err
@@ -188683,7 +188817,7 @@ func (s *SiteWarehouseFeedSettings) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"interval\"")
 			}
 		case "tables":
-			requiredBitSet[0] |= 1 << 1
+			requiredBitSet[0] |= 1 << 3
 			if err := func() error {
 				s.Tables = make([]SiteWarehouseFeedTable, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -188710,7 +188844,7 @@ func (s *SiteWarehouseFeedSettings) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00000011,
+		0b00001111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -188752,6 +188886,46 @@ func (s *SiteWarehouseFeedSettings) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *SiteWarehouseFeedSettings) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes SiteWarehouseFeedState as json.
+func (s SiteWarehouseFeedState) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes SiteWarehouseFeedState from json.
+func (s *SiteWarehouseFeedState) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode SiteWarehouseFeedState to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch SiteWarehouseFeedState(v) {
+	case SiteWarehouseFeedStateRunning:
+		*s = SiteWarehouseFeedStateRunning
+	case SiteWarehouseFeedStatePaused:
+		*s = SiteWarehouseFeedStatePaused
+	default:
+		*s = SiteWarehouseFeedState(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s SiteWarehouseFeedState) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *SiteWarehouseFeedState) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }

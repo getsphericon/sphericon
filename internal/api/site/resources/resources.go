@@ -51,6 +51,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/insights/auditlog"
 	"github.com/getsphericon/sphericon/internal/domain/insights/setupchecklist"
+	"github.com/getsphericon/sphericon/internal/domain/insights/warehousefeeds"
 	"github.com/getsphericon/sphericon/internal/domain/instance/instancestates"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations/enrollmenttarget"
@@ -1185,9 +1186,8 @@ type Converter interface {
 	// goverter:map LastLoadedAt | nilTimestamp
 	// goverter:map ErrorCode Error | nilSyncRunErrorCode
 	WarehouseFeedTableToResource(source *ent.WarehouseFeedTable) siteapi.SiteWarehouseFeedTable
-	// goverter:map LoadInterval Interval
-	// goverter:map Edges.Tables Tables
-	WarehouseFeedToResource(source *ent.WarehouseFeed) siteapi.SiteWarehouseFeedSettings
+	// goverter:map Paused State | warehouseFeedState
+	WarehouseFeedToResource(source warehousefeeds.Feed) siteapi.SiteWarehouseFeedSettings
 	// goverter:enum:transform value
 	ConnectionDeleteBlockerToResource(source connections.DeleteBlocker) siteapi.ConnectionDeleteBlocker
 	// goverter:map DeleteBlockedBy | connectionDeleteBlocker

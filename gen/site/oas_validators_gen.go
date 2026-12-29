@@ -707,6 +707,14 @@ func (s AuditAction) Validate() error {
 		return nil
 	case "warehouse_feed.enable":
 		return nil
+	case "warehouse_feed.pause":
+		return nil
+	case "warehouse_feed.resume":
+		return nil
+	case "warehouse_feed.update":
+		return nil
+	case "warehouse_feed.turn_off":
+		return nil
 	case "api_token.bootstrap":
 		return nil
 	case "connection.configure":
@@ -51036,6 +51044,29 @@ func (s *SiteUpdateTopicInput) Validate() error {
 	return nil
 }
 
+func (s *SiteUpdateWarehouseFeedInput) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Interval.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "interval",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
 func (s *SiteUpdateWebhookInput) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -51503,6 +51534,17 @@ func (s *SiteWarehouseFeedSettings) Validate() error {
 
 	var failures []validate.FieldError
 	if err := func() error {
+		if err := s.State.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "state",
+			Error: err,
+		})
+	}
+	if err := func() error {
 		if err := s.Interval.Validate(); err != nil {
 			return err
 		}
@@ -51545,6 +51587,17 @@ func (s *SiteWarehouseFeedSettings) Validate() error {
 		return &validate.Error{Fields: failures}
 	}
 	return nil
+}
+
+func (s SiteWarehouseFeedState) Validate() error {
+	switch s {
+	case "running":
+		return nil
+	case "paused":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
 }
 
 func (s *SiteWarehouseFeedTable) Validate() error {

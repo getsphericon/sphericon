@@ -25,6 +25,12 @@ enum SiteWarehouseFeedLoadState {
   following,
 }
 
+/** Whether a Warehouse feed loads: `paused` when a Member paused it, and while its Connection is paused. */
+enum SiteWarehouseFeedState {
+  running,
+  paused,
+}
+
 /** One table of a Warehouse feed. Each is loaded on its own, so one that fails does not stop the others. */
 model SiteWarehouseFeedTable {
   name: SiteWarehouseFeedTableName;
@@ -33,7 +39,7 @@ model SiteWarehouseFeedTable {
   /** When the table last had everything there was; null until the first load ends. */
   lastLoadedAt: Timestamp | null;
 
-  /** When the load goes on or the next one starts. */
+  /** When the load of the interval goes on or the next one starts. A load a Member asked for does not move it. */
   nextLoadAt: Timestamp;
 
   /** Why the last load failed; null once one succeeds. It is tried again at `nextLoadAt`. */
@@ -42,6 +48,11 @@ model SiteWarehouseFeedTable {
 
 /** A Warehouse feed that is turned on (ADR 0417). */
 model SiteWarehouseFeedSettings {
+  state: SiteWarehouseFeedState;
+
+  /** Whether a load is under way or about to start. */
+  loading: boolean;
+
   interval: SiteWarehouseFeedInterval;
   tables: SiteWarehouseFeedTable[];
 }
@@ -53,6 +64,10 @@ model SiteWarehouseFeed {
 }
 
 model SiteTurnOnWarehouseFeedInput {
+  interval: SiteWarehouseFeedInterval;
+}
+
+model SiteUpdateWarehouseFeedInput {
   interval: SiteWarehouseFeedInterval;
 }
 
@@ -69,9 +84,11 @@ namespace SiteWarehouseFeeds {
 
   /**
    * Turn the Warehouse feed on. The whole history goes first. The database is checked before: one that
-   * holds a table of the same name the feed did not make is refused and left as it is.
+   * holds a table of the same name the feed did not make is refused and left as it is. A feed that was
+   * turned off starts over in its own tables, without what was deleted here meanwhile; one that was off
+   * for about a month is refused, since that is no longer known.
    */
-  @action("turn-on-warehouse-feed")
+  @action("warehouse-feed/turn-on")
   @post
   @autoRoute
   @requiresPermissions(#[Permission.integrationsManage])
@@ -79,4 +96,64 @@ namespace SiteWarehouseFeeds {
     ...ResourceParameters<ConnectionResource>,
     @body body: SiteTurnOnWarehouseFeedInput,
   ): SiteWarehouseFeed | SiteErrorResponse;
+
+  /**
+   * Change how often the tables are loaded.
+   */
+  @segment("warehouse-feed")
+  @put
+  @autoRoute
+  @requiresPermissions(#[Permission.integrationsManage])
+  op update(
+    ...ResourceParameters<ConnectionResource>,
+    @body body: SiteUpdateWarehouseFeedInput,
+  ): SiteWarehouseFeed | SiteErrorResponse;
+
+  /**
+   * Load what changed now, beside the interval, which stays as it is. While a load is under way it is
+   * the load asked for. Refused while the feed or its Connection is paused.
+   */
+  @action("warehouse-feed/load")
+  @post
+  @autoRoute
+  @requiresPermissions(#[Permission.integrationsManage])
+  op load(...ResourceParameters<ConnectionResource>):
+    | SiteWarehouseFeed
+    | SiteErrorResponse;
+
+  /**
+   * Load nothing until resumed. The call under way is carried out, and the position is kept. Pausing a
+   * paused feed changes nothing.
+   */
+  @action("warehouse-feed/pause")
+  @post
+  @autoRoute
+  @requiresPermissions(#[Permission.integrationsManage])
+  op pause(...ResourceParameters<ConnectionResource>):
+    | SiteWarehouseFeed
+    | SiteErrorResponse;
+
+  /**
+   * Go on from where the paused feed was, with nothing left out. Resuming one that runs changes nothing.
+   * Refused while its Connection is paused.
+   */
+  @action("warehouse-feed/resume")
+  @post
+  @autoRoute
+  @requiresPermissions(#[Permission.integrationsManage])
+  op resume(...ResourceParameters<ConnectionResource>):
+    | SiteWarehouseFeed
+    | SiteErrorResponse;
+
+  /**
+   * End the feed. Its tables stay in the customer's database as they are, and no Erasure reaches them
+   * any more.
+   */
+  @action("warehouse-feed/turn-off")
+  @post
+  @autoRoute
+  @requiresPermissions(#[Permission.integrationsManage])
+  op turnOff(...ResourceParameters<ConnectionResource>):
+    | SiteWarehouseFeed
+    | SiteErrorResponse;
 }

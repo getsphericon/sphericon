@@ -13,13 +13,14 @@ import (
 	"github.com/riverqueue/river"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/connection"
+	"github.com/getsphericon/sphericon/ent/warehousefeed"
 	"github.com/getsphericon/sphericon/ent/warehousefeedtable"
 	"github.com/getsphericon/sphericon/internal/domain/insights/analyticsstore"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
 	"github.com/getsphericon/sphericon/internal/kernel/jobrun"
-	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/vocabulary/analyticsremovalkind"
 	"github.com/getsphericon/sphericon/internal/vocabulary/syncrun"
 	"github.com/getsphericon/sphericon/internal/vocabulary/warehousefeedstate"
@@ -68,6 +69,10 @@ func (m *Module) enqueue(ctx context.Context, s *ent.Scoped, tableID int64) erro
 	return m.bus.EnqueueNowIn(ctx, s, loadArgs(s.WorkspaceID(), tableID), nil)
 }
 
+// errHeld ends a load before its call: since the table was claimed its feed was paused or turned off, or its
+// Connection was paused or deleted.
+var errHeld = errors.New("warehousefeeds: the table is not loaded now")
+
 // claim is one job's hold on a table.
 type claim struct {
 	row       *ent.WarehouseFeedTable
@@ -104,6 +109,8 @@ func (m *Module) Load(ctx context.Context, s *ent.Scoped, tableID int64) jobrun.
 	case callErr == nil:
 		more, err := m.advance(ctx, s, c, result.load)
 		return jobrun.Outcome{Err: err, Yield: more && err == nil}
+	case errors.Is(callErr, errHeld):
+		return jobrun.Outcome{Err: m.release(ctx, s, c)}
 	case stopped != nil:
 		if !c.handed {
 			callErr = errors.Join(callErr, m.release(ctx, s, c))
@@ -152,6 +159,9 @@ func (m *Module) claim(ctx context.Context, s *ent.Scoped, tableID int64) (*clai
 func (m *Module) call(ctx context.Context, s *ent.Scoped, c *claim) (answer, error) {
 	connectionID := c.row.Edges.Feed.ConnectionID
 	binding, err := m.connections.GetAccountBinding(ctx, s, connectionID, true)
+	if errors.Is(err, connections.ErrNotFound) {
+		return answer{}, errHeld
+	}
 	if err != nil {
 		if _, held := providerexecutor.Postponed(err); held || ctx.Err() != nil {
 			return answer{}, err
@@ -200,6 +210,8 @@ func (m *Module) loadAs(ctx context.Context, s *ent.Scoped, c *claim, target *v1
 // load is what one call hands over, and how far it came.
 type load struct {
 	table definition
+	// removalsReadAt is when every removal up to removedTo was read.
+	removalsReadAt time.Time
 	// removed are the removals of this call, in the order they were written.
 	removed []*ent.AnalyticsRemoval
 	// before is the oldest transaction running when the call was prepared.
@@ -214,12 +226,13 @@ type load struct {
 // prepare reads the removals of the next call and where it stops. The horizon comes first: what is removed
 // after it is found by the call that follows, and so is a row this call read before it changed.
 func (m *Module) prepare(ctx context.Context, s *ent.Scoped, row *ent.WarehouseFeedTable) (*load, error) {
+	readAt := m.now()
 	before, err := m.removals.Horizon(ctx)
 	if err != nil {
 		return nil, err
 	}
 	l := &load{
-		table: definitionOf(row.TableName), before: before,
+		table: definitionOf(row.TableName), before: before, removalsReadAt: readAt,
 		loadedTo: analyticsstore.Mark{XID: row.LoadedXid, Last: row.LoadedLast},
 	}
 	l.removed, err = m.removals.List(ctx, s, analyticsstore.Span{
@@ -232,7 +245,7 @@ func (m *Module) prepare(ctx context.Context, s *ent.Scoped, row *ent.WarehouseF
 	l.removedTo = analyticsstore.Mark{XID: before}
 	if l.moreRemovals {
 		last := l.removed[len(l.removed)-1]
-		l.removedTo = analyticsstore.Mark{XID: last.WrittenXid, Last: last.ID}
+		l.removedTo, l.removalsReadAt = analyticsstore.Mark{XID: last.WrittenXid, Last: last.ID}, last.CreatedAt
 	}
 	return l, nil
 }
@@ -282,11 +295,12 @@ func (l *load) rows(ctx context.Context, s *ent.Scoped) providerexec.WarehouseRo
 	}
 }
 
-// hold keeps the table for as long as the call about to be made may write.
+// hold keeps the table for as long as the call about to be made may write, or answers errHeld: the table is
+// not to be loaded any more, or another job took it.
 func (m *Module) hold(ctx context.Context, s *ent.Scoped, c *claim) error {
-	n, err := claimed(s, c).SetLeaseEndsAt(m.now().Add(callLease)).Save(ctx)
+	n, err := claimed(s, c).Where(loadable()).SetLeaseEndsAt(m.now().Add(callLease)).Save(ctx)
 	if err == nil && n == 0 {
-		return errors.New("warehousefeeds: another job took the table")
+		return errHeld
 	}
 	return err
 }
@@ -299,63 +313,82 @@ func claimed(s *ent.Scoped, c *claim) *ent.WarehouseFeedTableScopedUpdate {
 // advance moves the table past what the database took, and says whether more is to be loaded now. What was
 // written during a first load follows it at once.
 func (m *Module) advance(ctx context.Context, s *ent.Scoped, c *claim, l *load) (more bool, err error) {
-	now := m.now()
-	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
-		first := c.row.LoadState == warehousefeedstate.LoadFirst
+	err = m.settle(ctx, s, c, func(ts *ent.Scoped, row *ent.WarehouseFeedTable) error {
+		first := row.LoadState == warehousefeedstate.LoadFirst
 		done := !l.moreRemovals && !l.more
 		more = !done || first
+		now := m.now()
 		update := claimed(ts, c).
-			SetRemovedXid(l.removedTo.XID).SetRemovedLast(l.removedTo.Last).
+			SetRemovedXid(l.removedTo.XID).SetRemovedLast(l.removedTo.Last).SetRemovalsReadAt(l.removalsReadAt).
 			SetLoadedXid(l.loadedTo.XID).SetLoadedLast(l.loadedTo.Last).
-			ClearErrorCode().ClearLeaseEndsAt().ClearOperation().SetNextLoadAt(now)
-		if !more {
-			update.SetNextLoadAt(now.Add(c.row.Edges.Feed.LoadInterval.Duration()))
+			ClearErrorCode().ClearLeaseEndsAt().ClearOperation()
+		switch {
+		case !more:
+			m.schedule(update, row)
+		case !row.NextLoadAt.After(now):
+			update.SetNextLoadAt(now)
 		}
 		if done {
 			update.SetLastLoadedAt(now)
 		}
-		n, err := update.Save(ctx)
-		if err != nil || n == 0 {
-			more = false
+		if err := update.Exec(ctx); err != nil {
 			return err
 		}
 		if done && first {
-			return moveLoad(ctx, ts, c.row, triggerComplete)
+			return moveLoad(ctx, ts, row, triggerComplete)
 		}
 		return nil
 	})
-	return more, err
+	return more && err == nil, err
 }
 
 // fail records why the load failed. It is tried again at the next interval, from where the last one that was
 // answered left off. A call nobody answered keeps its lease, which ends before that.
 func (m *Module) fail(ctx context.Context, s *ent.Scoped, c *claim, code syncrun.ErrorCode) error {
-	update := claimed(s, c).SetErrorCode(code).SetNextLoadAt(m.now().Add(c.row.Edges.Feed.LoadInterval.Duration()))
-	if !c.handed {
-		update.ClearLeaseEndsAt().ClearOperation()
+	return m.settle(ctx, s, c, func(ts *ent.Scoped, row *ent.WarehouseFeedTable) error {
+		update := claimed(ts, c).SetErrorCode(code)
+		m.schedule(update, row)
+		if !c.handed {
+			update.ClearLeaseEndsAt().ClearOperation()
+		}
+		return update.Exec(ctx)
+	})
+}
+
+// schedule ends the load of row. The next one is an interval away, unless a Member asked for this one: that
+// of the interval then stays when it was.
+func (m *Module) schedule(update *ent.WarehouseFeedTableScopedUpdate, row *ent.WarehouseFeedTable) {
+	update.ClearLoadAskedAt()
+	if now := m.now(); !row.NextLoadAt.After(now) {
+		update.SetNextLoadAt(now.Add(row.Edges.Feed.LoadInterval.Duration()))
 	}
-	return update.Exec(ctx)
+}
+
+// settle records what became of the call with the row as it is now, since a Member may have changed the feed
+// meanwhile. A feed turned off, or one whose Connection was deleted, has no position to move any more, and
+// one turned on again has another load: record is not called then, and the table is only given back.
+func (m *Module) settle(ctx context.Context, s *ent.Scoped, c *claim, record func(ts *ent.Scoped, row *ent.WarehouseFeedTable) error) error {
+	return m.bus.WithinWorkspaceLockTx(ctx, s, func(lock *ent.WorkspaceLocked) error {
+		ts := lock.Scope()
+		row, err := ts.WarehouseFeedTable().Query().Where(
+			warehousefeedtable.ID(c.row.ID), warehousefeedtable.Operation(c.operation),
+			warehousefeedtable.HasFeedWith(
+				warehousefeed.FeedStateNEQ(warehousefeedstate.FeedOff), warehousefeed.HasConnectionWith(connection.DiscardedAtIsNil()),
+			),
+		).WithFeed().Only(ctx)
+		switch {
+		case ent.IsNotFound(err) && c.handed:
+			return nil // The call may still write: its lease ends by itself.
+		case ent.IsNotFound(err):
+			return m.release(ctx, ts, c)
+		case err != nil:
+			return err
+		}
+		return record(ts, row)
+	})
 }
 
 // release gives the table back as it was, still due.
 func (m *Module) release(ctx context.Context, s *ent.Scoped, c *claim) error {
 	return claimed(s, c).ClearLeaseEndsAt().ClearOperation().Exec(ctx)
-}
-
-type trigger string
-
-// triggerComplete is the whole history having gone to the database.
-const triggerComplete trigger = "complete"
-
-func moveLoad(ctx context.Context, s *ent.Scoped, row *ent.WarehouseFeedTable, on trigger) error {
-	storage := lifecycle.Storage[warehousefeedstate.LoadState]{
-		Write: func(ctx context.Context, from, to warehousefeedstate.LoadState) (bool, error) {
-			n, err := s.WarehouseFeedTable().Update().Where(warehousefeedtable.ID(row.ID), warehousefeedtable.LoadStateEQ(from)).
-				SetLoadState(to).Save(ctx)
-			return n == 1, err
-		},
-	}
-	m, _ := lifecycle.Loaded(row.LoadState, storage.Write)
-	m.Configure(warehousefeedstate.LoadFirst).Permit(on, warehousefeedstate.LoadFollowing)
-	return m.FireCtx(ctx, on)
 }

@@ -4793,6 +4793,10 @@ const (
 	AuditActionAdAudienceTurnOff                          AuditAction = "ad_audience.turn_off"
 	AuditActionAdAudienceLeave                            AuditAction = "ad_audience.leave"
 	AuditActionWarehouseFeedEnable                        AuditAction = "warehouse_feed.enable"
+	AuditActionWarehouseFeedPause                         AuditAction = "warehouse_feed.pause"
+	AuditActionWarehouseFeedResume                        AuditAction = "warehouse_feed.resume"
+	AuditActionWarehouseFeedUpdate                        AuditAction = "warehouse_feed.update"
+	AuditActionWarehouseFeedTurnOff                       AuditAction = "warehouse_feed.turn_off"
 	AuditActionAPITokenBootstrap                          AuditAction = "api_token.bootstrap"
 	AuditActionConnectionConfigure                        AuditAction = "connection.configure"
 	AuditActionConnectionSetupFailed                      AuditAction = "connection.setup_failed"
@@ -4951,6 +4955,10 @@ func (AuditAction) AllValues() []AuditAction {
 		AuditActionAdAudienceTurnOff,
 		AuditActionAdAudienceLeave,
 		AuditActionWarehouseFeedEnable,
+		AuditActionWarehouseFeedPause,
+		AuditActionWarehouseFeedResume,
+		AuditActionWarehouseFeedUpdate,
+		AuditActionWarehouseFeedTurnOff,
 		AuditActionAPITokenBootstrap,
 		AuditActionConnectionConfigure,
 		AuditActionConnectionSetupFailed,
@@ -5114,6 +5122,14 @@ func (s AuditAction) MarshalText() ([]byte, error) {
 	case AuditActionAdAudienceLeave:
 		return []byte(s), nil
 	case AuditActionWarehouseFeedEnable:
+		return []byte(s), nil
+	case AuditActionWarehouseFeedPause:
+		return []byte(s), nil
+	case AuditActionWarehouseFeedResume:
+		return []byte(s), nil
+	case AuditActionWarehouseFeedUpdate:
+		return []byte(s), nil
+	case AuditActionWarehouseFeedTurnOff:
 		return []byte(s), nil
 	case AuditActionAPITokenBootstrap:
 		return []byte(s), nil
@@ -5433,6 +5449,18 @@ func (s *AuditAction) UnmarshalText(data []byte) error {
 		return nil
 	case AuditActionWarehouseFeedEnable:
 		*s = AuditActionWarehouseFeedEnable
+		return nil
+	case AuditActionWarehouseFeedPause:
+		*s = AuditActionWarehouseFeedPause
+		return nil
+	case AuditActionWarehouseFeedResume:
+		*s = AuditActionWarehouseFeedResume
+		return nil
+	case AuditActionWarehouseFeedUpdate:
+		*s = AuditActionWarehouseFeedUpdate
+		return nil
+	case AuditActionWarehouseFeedTurnOff:
+		*s = AuditActionWarehouseFeedTurnOff
 		return nil
 	case AuditActionAPITokenBootstrap:
 		*s = AuditActionAPITokenBootstrap
@@ -45104,6 +45132,72 @@ func (o NilSuppressionResource) Ptr() *SuppressionResource {
 	return &v
 }
 
+// NewNilSyncRunErrorCode returns new NilSyncRunErrorCode with value set to v.
+func NewNilSyncRunErrorCode(v SyncRunErrorCode) NilSyncRunErrorCode {
+	return NilSyncRunErrorCode{
+		Value: v,
+	}
+}
+
+// NilSyncRunErrorCode is nullable SyncRunErrorCode.
+type NilSyncRunErrorCode struct {
+	Value SyncRunErrorCode
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilSyncRunErrorCode) SetTo(v SyncRunErrorCode) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilSyncRunErrorCode) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilSyncRunErrorCode) SetToNull() {
+	o.Null = true
+	var v SyncRunErrorCode
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilSyncRunErrorCode) Get() (v SyncRunErrorCode, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilSyncRunErrorCode) Or(d SyncRunErrorCode) SyncRunErrorCode {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilSyncRunErrorCodeFromPtr returns new NilSyncRunErrorCode with value set to *v.
+//
+// A nil v is null.
+func NewNilSyncRunErrorCodeFromPtr(v *SyncRunErrorCode) NilSyncRunErrorCode {
+	if v == nil {
+		return NilSyncRunErrorCode{
+			Null: true,
+		}
+	}
+	return NewNilSyncRunErrorCode(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilSyncRunErrorCode) Ptr() *SyncRunErrorCode {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewNilTimeZoneName returns new NilTimeZoneName with value set to v.
 func NewNilTimeZoneName(v TimeZoneName) NilTimeZoneName {
 	return NilTimeZoneName{
@@ -45295,6 +45389,72 @@ func NewNilVersionNumberFromPtr(v *VersionNumber) NilVersionNumber {
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is null.
 func (o NilVersionNumber) Ptr() *VersionNumber {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewNilWarehouseFeedSettings returns new NilWarehouseFeedSettings with value set to v.
+func NewNilWarehouseFeedSettings(v WarehouseFeedSettings) NilWarehouseFeedSettings {
+	return NilWarehouseFeedSettings{
+		Value: v,
+	}
+}
+
+// NilWarehouseFeedSettings is nullable WarehouseFeedSettings.
+type NilWarehouseFeedSettings struct {
+	Value WarehouseFeedSettings
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilWarehouseFeedSettings) SetTo(v WarehouseFeedSettings) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilWarehouseFeedSettings) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilWarehouseFeedSettings) SetToNull() {
+	o.Null = true
+	var v WarehouseFeedSettings
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilWarehouseFeedSettings) Get() (v WarehouseFeedSettings, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilWarehouseFeedSettings) Or(d WarehouseFeedSettings) WarehouseFeedSettings {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilWarehouseFeedSettingsFromPtr returns new NilWarehouseFeedSettings with value set to *v.
+//
+// A nil v is null.
+func NewNilWarehouseFeedSettingsFromPtr(v *WarehouseFeedSettings) NilWarehouseFeedSettings {
+	if v == nil {
+		return NilWarehouseFeedSettings{
+			Null: true,
+		}
+	}
+	return NewNilWarehouseFeedSettings(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilWarehouseFeedSettings) Ptr() *WarehouseFeedSettings {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -76456,6 +76616,21 @@ func (s *TriggerSourceKind) UnmarshalText(data []byte) error {
 	}
 }
 
+// Ref: #/components/schemas/TurnOnWarehouseFeedInput
+type TurnOnWarehouseFeedInput struct {
+	Interval WarehouseFeedInterval `json:"interval"`
+}
+
+// GetInterval returns the value of Interval.
+func (s *TurnOnWarehouseFeedInput) GetInterval() WarehouseFeedInterval {
+	return s.Interval
+}
+
+// SetInterval sets the value of Interval.
+func (s *TurnOnWarehouseFeedInput) SetInterval(val WarehouseFeedInterval) {
+	s.Interval = val
+}
+
 // A page of Unsubscribes, newest first by id, with the exact totals of the list (ADR 0342).
 // Ref: #/components/schemas/UnsubscribePage
 type UnsubscribePage struct {
@@ -77816,6 +77991,21 @@ func (s *UpdateTopicInput) GetName() OptName {
 // SetName sets the value of Name.
 func (s *UpdateTopicInput) SetName(val OptName) {
 	s.Name = val
+}
+
+// Ref: #/components/schemas/UpdateWarehouseFeedInput
+type UpdateWarehouseFeedInput struct {
+	Interval WarehouseFeedInterval `json:"interval"`
+}
+
+// GetInterval returns the value of Interval.
+func (s *UpdateWarehouseFeedInput) GetInterval() WarehouseFeedInterval {
+	return s.Interval
+}
+
+// SetInterval sets the value of Interval.
+func (s *UpdateWarehouseFeedInput) SetInterval(val WarehouseFeedInterval) {
+	s.Interval = val
 }
 
 // Request body for updating a webhook endpoint.
@@ -80984,6 +81174,333 @@ func (s *WaitUntilWentOn) UnmarshalText(data []byte) error {
 		return nil
 	case WaitUntilWentOnBeyondBound:
 		*s = WaitUntilWentOnBeyondBound
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// The Warehouse feed of a Connection: the Workspace's data kept up to date in the customer's own
+// database.
+// Ref: #/components/schemas/WarehouseFeed
+type WarehouseFeed struct {
+	// Null while the feed is not turned on.
+	Feed NilWarehouseFeedSettings `json:"feed"`
+}
+
+// GetFeed returns the value of Feed.
+func (s *WarehouseFeed) GetFeed() NilWarehouseFeedSettings {
+	return s.Feed
+}
+
+// SetFeed sets the value of Feed.
+func (s *WarehouseFeed) SetFeed(val NilWarehouseFeedSettings) {
+	s.Feed = val
+}
+
+// How often a Warehouse feed loads its tables.
+// Ref: #/components/schemas/WarehouseFeedInterval
+type WarehouseFeedInterval string
+
+const (
+	WarehouseFeedInterval30m WarehouseFeedInterval = "30m"
+	WarehouseFeedInterval1h  WarehouseFeedInterval = "1h"
+	WarehouseFeedInterval3h  WarehouseFeedInterval = "3h"
+	WarehouseFeedInterval6h  WarehouseFeedInterval = "6h"
+	WarehouseFeedInterval12h WarehouseFeedInterval = "12h"
+	WarehouseFeedInterval24h WarehouseFeedInterval = "24h"
+)
+
+// AllValues returns all WarehouseFeedInterval values.
+func (WarehouseFeedInterval) AllValues() []WarehouseFeedInterval {
+	return []WarehouseFeedInterval{
+		WarehouseFeedInterval30m,
+		WarehouseFeedInterval1h,
+		WarehouseFeedInterval3h,
+		WarehouseFeedInterval6h,
+		WarehouseFeedInterval12h,
+		WarehouseFeedInterval24h,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s WarehouseFeedInterval) MarshalText() ([]byte, error) {
+	switch s {
+	case WarehouseFeedInterval30m:
+		return []byte(s), nil
+	case WarehouseFeedInterval1h:
+		return []byte(s), nil
+	case WarehouseFeedInterval3h:
+		return []byte(s), nil
+	case WarehouseFeedInterval6h:
+		return []byte(s), nil
+	case WarehouseFeedInterval12h:
+		return []byte(s), nil
+	case WarehouseFeedInterval24h:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *WarehouseFeedInterval) UnmarshalText(data []byte) error {
+	switch WarehouseFeedInterval(data) {
+	case WarehouseFeedInterval30m:
+		*s = WarehouseFeedInterval30m
+		return nil
+	case WarehouseFeedInterval1h:
+		*s = WarehouseFeedInterval1h
+		return nil
+	case WarehouseFeedInterval3h:
+		*s = WarehouseFeedInterval3h
+		return nil
+	case WarehouseFeedInterval6h:
+		*s = WarehouseFeedInterval6h
+		return nil
+	case WarehouseFeedInterval12h:
+		*s = WarehouseFeedInterval12h
+		return nil
+	case WarehouseFeedInterval24h:
+		*s = WarehouseFeedInterval24h
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// How far a table has come: `first` until the whole history is in it, then `following`.
+// Ref: #/components/schemas/WarehouseFeedLoadState
+type WarehouseFeedLoadState string
+
+const (
+	WarehouseFeedLoadStateFirst     WarehouseFeedLoadState = "first"
+	WarehouseFeedLoadStateFollowing WarehouseFeedLoadState = "following"
+)
+
+// AllValues returns all WarehouseFeedLoadState values.
+func (WarehouseFeedLoadState) AllValues() []WarehouseFeedLoadState {
+	return []WarehouseFeedLoadState{
+		WarehouseFeedLoadStateFirst,
+		WarehouseFeedLoadStateFollowing,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s WarehouseFeedLoadState) MarshalText() ([]byte, error) {
+	switch s {
+	case WarehouseFeedLoadStateFirst:
+		return []byte(s), nil
+	case WarehouseFeedLoadStateFollowing:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *WarehouseFeedLoadState) UnmarshalText(data []byte) error {
+	switch WarehouseFeedLoadState(data) {
+	case WarehouseFeedLoadStateFirst:
+		*s = WarehouseFeedLoadStateFirst
+		return nil
+	case WarehouseFeedLoadStateFollowing:
+		*s = WarehouseFeedLoadStateFollowing
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// A Warehouse feed that is turned on (ADR 0417).
+// Ref: #/components/schemas/WarehouseFeedSettings
+type WarehouseFeedSettings struct {
+	State WarehouseFeedState `json:"state"`
+	// Whether a load is under way or about to start.
+	Loading  bool                  `json:"loading"`
+	Interval WarehouseFeedInterval `json:"interval"`
+	Tables   []WarehouseFeedTable  `json:"tables"`
+}
+
+// GetState returns the value of State.
+func (s *WarehouseFeedSettings) GetState() WarehouseFeedState {
+	return s.State
+}
+
+// GetLoading returns the value of Loading.
+func (s *WarehouseFeedSettings) GetLoading() bool {
+	return s.Loading
+}
+
+// GetInterval returns the value of Interval.
+func (s *WarehouseFeedSettings) GetInterval() WarehouseFeedInterval {
+	return s.Interval
+}
+
+// GetTables returns the value of Tables.
+func (s *WarehouseFeedSettings) GetTables() []WarehouseFeedTable {
+	return s.Tables
+}
+
+// SetState sets the value of State.
+func (s *WarehouseFeedSettings) SetState(val WarehouseFeedState) {
+	s.State = val
+}
+
+// SetLoading sets the value of Loading.
+func (s *WarehouseFeedSettings) SetLoading(val bool) {
+	s.Loading = val
+}
+
+// SetInterval sets the value of Interval.
+func (s *WarehouseFeedSettings) SetInterval(val WarehouseFeedInterval) {
+	s.Interval = val
+}
+
+// SetTables sets the value of Tables.
+func (s *WarehouseFeedSettings) SetTables(val []WarehouseFeedTable) {
+	s.Tables = val
+}
+
+// Whether a Warehouse feed loads: `paused` when a Member paused it, and while its Connection is
+// paused.
+// Ref: #/components/schemas/WarehouseFeedState
+type WarehouseFeedState string
+
+const (
+	WarehouseFeedStateRunning WarehouseFeedState = "running"
+	WarehouseFeedStatePaused  WarehouseFeedState = "paused"
+)
+
+// AllValues returns all WarehouseFeedState values.
+func (WarehouseFeedState) AllValues() []WarehouseFeedState {
+	return []WarehouseFeedState{
+		WarehouseFeedStateRunning,
+		WarehouseFeedStatePaused,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s WarehouseFeedState) MarshalText() ([]byte, error) {
+	switch s {
+	case WarehouseFeedStateRunning:
+		return []byte(s), nil
+	case WarehouseFeedStatePaused:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *WarehouseFeedState) UnmarshalText(data []byte) error {
+	switch WarehouseFeedState(data) {
+	case WarehouseFeedStateRunning:
+		*s = WarehouseFeedStateRunning
+		return nil
+	case WarehouseFeedStatePaused:
+		*s = WarehouseFeedStatePaused
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// One table of a Warehouse feed. Each is loaded on its own, so one that fails does not stop the
+// others.
+// Ref: #/components/schemas/WarehouseFeedTable
+type WarehouseFeedTable struct {
+	Name  WarehouseFeedTableName `json:"name"`
+	State WarehouseFeedLoadState `json:"state"`
+	// When the table last had everything there was; null until the first load ends.
+	LastLoadedAt NilTimestamp `json:"lastLoadedAt"`
+	// When the load of the interval goes on or the next one starts. A load a Member asked for does not
+	// move it.
+	NextLoadAt Timestamp `json:"nextLoadAt"`
+	// Why the last load failed; null once one succeeds. It is tried again at `nextLoadAt`.
+	Error NilSyncRunErrorCode `json:"error"`
+}
+
+// GetName returns the value of Name.
+func (s *WarehouseFeedTable) GetName() WarehouseFeedTableName {
+	return s.Name
+}
+
+// GetState returns the value of State.
+func (s *WarehouseFeedTable) GetState() WarehouseFeedLoadState {
+	return s.State
+}
+
+// GetLastLoadedAt returns the value of LastLoadedAt.
+func (s *WarehouseFeedTable) GetLastLoadedAt() NilTimestamp {
+	return s.LastLoadedAt
+}
+
+// GetNextLoadAt returns the value of NextLoadAt.
+func (s *WarehouseFeedTable) GetNextLoadAt() Timestamp {
+	return s.NextLoadAt
+}
+
+// GetError returns the value of Error.
+func (s *WarehouseFeedTable) GetError() NilSyncRunErrorCode {
+	return s.Error
+}
+
+// SetName sets the value of Name.
+func (s *WarehouseFeedTable) SetName(val WarehouseFeedTableName) {
+	s.Name = val
+}
+
+// SetState sets the value of State.
+func (s *WarehouseFeedTable) SetState(val WarehouseFeedLoadState) {
+	s.State = val
+}
+
+// SetLastLoadedAt sets the value of LastLoadedAt.
+func (s *WarehouseFeedTable) SetLastLoadedAt(val NilTimestamp) {
+	s.LastLoadedAt = val
+}
+
+// SetNextLoadAt sets the value of NextLoadAt.
+func (s *WarehouseFeedTable) SetNextLoadAt(val Timestamp) {
+	s.NextLoadAt = val
+}
+
+// SetError sets the value of Error.
+func (s *WarehouseFeedTable) SetError(val NilSyncRunErrorCode) {
+	s.Error = val
+}
+
+// A table of a Warehouse feed, by the name it has in the customer's database.
+// Ref: #/components/schemas/WarehouseFeedTableName
+type WarehouseFeedTableName string
+
+const (
+	WarehouseFeedTableNameEvents WarehouseFeedTableName = "events"
+)
+
+// AllValues returns all WarehouseFeedTableName values.
+func (WarehouseFeedTableName) AllValues() []WarehouseFeedTableName {
+	return []WarehouseFeedTableName{
+		WarehouseFeedTableNameEvents,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s WarehouseFeedTableName) MarshalText() ([]byte, error) {
+	switch s {
+	case WarehouseFeedTableNameEvents:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *WarehouseFeedTableName) UnmarshalText(data []byte) error {
+	switch WarehouseFeedTableName(data) {
+	case WarehouseFeedTableNameEvents:
+		*s = WarehouseFeedTableNameEvents
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)

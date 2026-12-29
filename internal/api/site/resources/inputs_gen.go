@@ -399,6 +399,14 @@ func (c *InputsImpl) AuditActionIn(source site.AuditAction) auditaction.Action {
 		auditactionAction = auditaction.UserSignOutEverywhere
 	case site.AuditActionWarehouseFeedEnable:
 		auditactionAction = auditaction.WarehouseFeedEnable
+	case site.AuditActionWarehouseFeedPause:
+		auditactionAction = auditaction.WarehouseFeedPause
+	case site.AuditActionWarehouseFeedResume:
+		auditactionAction = auditaction.WarehouseFeedResume
+	case site.AuditActionWarehouseFeedTurnOff:
+		auditactionAction = auditaction.WarehouseFeedTurnOff
+	case site.AuditActionWarehouseFeedUpdate:
+		auditactionAction = auditaction.WarehouseFeedUpdate
 	case site.AuditActionWebhookEndpointCreate:
 		auditactionAction = auditaction.WebhookEndpointCreate
 	case site.AuditActionWebhookEndpointDelete:

@@ -229,7 +229,8 @@ The Analytics store (ADR 0347) is an Edition's: it fills the Condition compiler'
 keeps the log of removals it reads (`internal/domain/insights/analyticsstore`). A Warehouse feed (ADR 0417)
 reads the same log and the same write stamp (`ent/schema.WrittenXIDMixin`). It is `internal/domain/insights/warehousefeeds`:
 what a Member turned on, how far each table was loaded, and the job that makes one call at a time
-(`Module.Load`). A table of the feed is a constant of `warehousefeedstate.Table`, a method of the goverter
+(`Module.Load`). A Member's change (`operations.go`) and the recording of a call's answer both hold the Workspace
+lock, so an answer moves only the position of a feed that still runs or was paused meanwhile. A table of the feed is a constant of `warehousefeedstate.Table`, a method of the goverter
 converter `warehouserows` and a case of `definitionOf`; its columns are the contract's
 (`integrations.WarehouseTables`). It holds no raw client: `analyticsstore.Removals` reads the log, which belongs to no Workspace.
 Besides the tiers, `internal/` holds the drivers, the wiring (with `internal/healthcheck`, the

@@ -31,9 +31,12 @@ import (
 type warehouse struct {
 	*integrationstest.Warehouse
 
-	// stop, while set, is called once a load has written stopAfter rows, and ends it there.
-	stop      context.CancelFunc
+	// stop, while set, is called once a load has written stopAfter rows: what ends the load there, or
+	// whatever else happens while it runs.
+	stop      func()
 	stopAfter int
+	// loads counts the calls.
+	loads int
 }
 
 func (w *warehouse) Provider() integrations.Provider {
@@ -43,6 +46,7 @@ func (w *warehouse) Provider() integrations.Provider {
 }
 
 func (w *warehouse) LoadWarehouseTable(ctx context.Context, target *v1.WarehouseTableTarget, removals integrations.WarehouseRemovalList, rows integrations.WarehouseRowList) (*v1.LoadWarehouseTableResponse, error) {
+	w.loads++
 	return w.Warehouse.LoadWarehouseTable(ctx, target, removals, w.stopping(rows))
 }
 
@@ -115,8 +119,13 @@ func turnOnFeed(t *testing.T, client *siteapi.Client, workspace, connection site
 func walkWarehouseFeed(t *testing.T, owner *siteapi.Client) {
 	t.Helper()
 	workspace := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
-	_, err := turnOnFeed(t, owner, workspace, connectDatabase(t, owner, workspace, feedDatabase))
+	connection := connectDatabase(t, owner, workspace, feedDatabase)
+	_, err := turnOnFeed(t, owner, workspace, connection)
 	require.NoError(t, err)
+	for _, change := range feedChanges(owner, workspace, connection) {
+		_, err := change.make(t.Context())
+		require.NoError(t, err, change.name)
+	}
 }
 
 // started is the Connection of a feed whose first load is over.

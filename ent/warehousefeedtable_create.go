@@ -88,6 +88,12 @@ func (_c *WarehouseFeedTableCreate) SetRemovedLast(v int64) *WarehouseFeedTableC
 	return _c
 }
 
+// SetRemovalsReadAt sets the "removals_read_at" field.
+func (_c *WarehouseFeedTableCreate) SetRemovalsReadAt(v time.Time) *WarehouseFeedTableCreate {
+	_c.mutation.SetRemovalsReadAt(v)
+	return _c
+}
+
 // SetLoadedXid sets the "loaded_xid" field.
 func (_c *WarehouseFeedTableCreate) SetLoadedXid(v uint64) *WarehouseFeedTableCreate {
 	_c.mutation.SetLoadedXid(v)
@@ -103,6 +109,20 @@ func (_c *WarehouseFeedTableCreate) SetLoadedLast(v int64) *WarehouseFeedTableCr
 // SetNextLoadAt sets the "next_load_at" field.
 func (_c *WarehouseFeedTableCreate) SetNextLoadAt(v time.Time) *WarehouseFeedTableCreate {
 	_c.mutation.SetNextLoadAt(v)
+	return _c
+}
+
+// SetLoadAskedAt sets the "load_asked_at" field.
+func (_c *WarehouseFeedTableCreate) SetLoadAskedAt(v time.Time) *WarehouseFeedTableCreate {
+	_c.mutation.SetLoadAskedAt(v)
+	return _c
+}
+
+// SetNillableLoadAskedAt sets the "load_asked_at" field if the given value is not nil.
+func (_c *WarehouseFeedTableCreate) SetNillableLoadAskedAt(v *time.Time) *WarehouseFeedTableCreate {
+	if v != nil {
+		_c.SetLoadAskedAt(*v)
+	}
 	return _c
 }
 
@@ -264,6 +284,9 @@ func (_c *WarehouseFeedTableCreate) check() error {
 			return &ValidationError{Name: "removed_last", err: fmt.Errorf(`ent: validator failed for field "WarehouseFeedTable.removed_last": %w`, err)}
 		}
 	}
+	if _, ok := _c.mutation.RemovalsReadAt(); !ok {
+		return &ValidationError{Name: "removals_read_at", err: errors.New(`ent: missing required field "WarehouseFeedTable.removals_read_at"`)}
+	}
 	if _, ok := _c.mutation.LoadedXid(); !ok {
 		return &ValidationError{Name: "loaded_xid", err: errors.New(`ent: missing required field "WarehouseFeedTable.loaded_xid"`)}
 	}
@@ -345,6 +368,10 @@ func (_c *WarehouseFeedTableCreate) createSpec() (*WarehouseFeedTable, *sqlgraph
 		_spec.SetField(warehousefeedtable.FieldRemovedLast, field.TypeInt64, value)
 		_node.RemovedLast = value
 	}
+	if value, ok := _c.mutation.RemovalsReadAt(); ok {
+		_spec.SetField(warehousefeedtable.FieldRemovalsReadAt, field.TypeTime, value)
+		_node.RemovalsReadAt = value
+	}
 	if value, ok := _c.mutation.LoadedXid(); ok {
 		_spec.SetField(warehousefeedtable.FieldLoadedXid, field.TypeUint64, value)
 		_node.LoadedXid = value
@@ -356,6 +383,10 @@ func (_c *WarehouseFeedTableCreate) createSpec() (*WarehouseFeedTable, *sqlgraph
 	if value, ok := _c.mutation.NextLoadAt(); ok {
 		_spec.SetField(warehousefeedtable.FieldNextLoadAt, field.TypeTime, value)
 		_node.NextLoadAt = value
+	}
+	if value, ok := _c.mutation.LoadAskedAt(); ok {
+		_spec.SetField(warehousefeedtable.FieldLoadAskedAt, field.TypeTime, value)
+		_node.LoadAskedAt = &value
 	}
 	if value, ok := _c.mutation.LastLoadedAt(); ok {
 		_spec.SetField(warehousefeedtable.FieldLastLoadedAt, field.TypeTime, value)

@@ -1554,6 +1554,10 @@ const (
 	AuditActionAdAudienceTurnOff                          AuditAction = "ad_audience.turn_off"
 	AuditActionAdAudienceLeave                            AuditAction = "ad_audience.leave"
 	AuditActionWarehouseFeedEnable                        AuditAction = "warehouse_feed.enable"
+	AuditActionWarehouseFeedPause                         AuditAction = "warehouse_feed.pause"
+	AuditActionWarehouseFeedResume                        AuditAction = "warehouse_feed.resume"
+	AuditActionWarehouseFeedUpdate                        AuditAction = "warehouse_feed.update"
+	AuditActionWarehouseFeedTurnOff                       AuditAction = "warehouse_feed.turn_off"
 	AuditActionAPITokenBootstrap                          AuditAction = "api_token.bootstrap"
 	AuditActionConnectionConfigure                        AuditAction = "connection.configure"
 	AuditActionConnectionSetupFailed                      AuditAction = "connection.setup_failed"
@@ -1712,6 +1716,10 @@ func (AuditAction) AllValues() []AuditAction {
 		AuditActionAdAudienceTurnOff,
 		AuditActionAdAudienceLeave,
 		AuditActionWarehouseFeedEnable,
+		AuditActionWarehouseFeedPause,
+		AuditActionWarehouseFeedResume,
+		AuditActionWarehouseFeedUpdate,
+		AuditActionWarehouseFeedTurnOff,
 		AuditActionAPITokenBootstrap,
 		AuditActionConnectionConfigure,
 		AuditActionConnectionSetupFailed,
@@ -1875,6 +1883,14 @@ func (s AuditAction) MarshalText() ([]byte, error) {
 	case AuditActionAdAudienceLeave:
 		return []byte(s), nil
 	case AuditActionWarehouseFeedEnable:
+		return []byte(s), nil
+	case AuditActionWarehouseFeedPause:
+		return []byte(s), nil
+	case AuditActionWarehouseFeedResume:
+		return []byte(s), nil
+	case AuditActionWarehouseFeedUpdate:
+		return []byte(s), nil
+	case AuditActionWarehouseFeedTurnOff:
 		return []byte(s), nil
 	case AuditActionAPITokenBootstrap:
 		return []byte(s), nil
@@ -2194,6 +2210,18 @@ func (s *AuditAction) UnmarshalText(data []byte) error {
 		return nil
 	case AuditActionWarehouseFeedEnable:
 		*s = AuditActionWarehouseFeedEnable
+		return nil
+	case AuditActionWarehouseFeedPause:
+		*s = AuditActionWarehouseFeedPause
+		return nil
+	case AuditActionWarehouseFeedResume:
+		*s = AuditActionWarehouseFeedResume
+		return nil
+	case AuditActionWarehouseFeedUpdate:
+		*s = AuditActionWarehouseFeedUpdate
+		return nil
+	case AuditActionWarehouseFeedTurnOff:
+		*s = AuditActionWarehouseFeedTurnOff
 		return nil
 	case AuditActionAPITokenBootstrap:
 		*s = AuditActionAPITokenBootstrap
@@ -108419,6 +108447,21 @@ func (s *SiteUpdateTopicInput) SetName(val Name) {
 	s.Name = val
 }
 
+// Ref: #/components/schemas/SiteUpdateWarehouseFeedInput
+type SiteUpdateWarehouseFeedInput struct {
+	Interval SiteWarehouseFeedInterval `json:"interval"`
+}
+
+// GetInterval returns the value of Interval.
+func (s *SiteUpdateWarehouseFeedInput) GetInterval() SiteWarehouseFeedInterval {
+	return s.Interval
+}
+
+// SetInterval sets the value of Interval.
+func (s *SiteUpdateWarehouseFeedInput) SetInterval(val SiteWarehouseFeedInterval) {
+	s.Interval = val
+}
+
 // Request body for updating a webhook from the console: the /api body without its `revision`, which a
 // console write never names (ADR 0205).
 // Ref: #/components/schemas/SiteUpdateWebhookInput
@@ -109837,8 +109880,21 @@ func (s *SiteWarehouseFeedLoadState) UnmarshalText(data []byte) error {
 // A Warehouse feed that is turned on (ADR 0417).
 // Ref: #/components/schemas/SiteWarehouseFeedSettings
 type SiteWarehouseFeedSettings struct {
+	State SiteWarehouseFeedState `json:"state"`
+	// Whether a load is under way or about to start.
+	Loading  bool                      `json:"loading"`
 	Interval SiteWarehouseFeedInterval `json:"interval"`
 	Tables   []SiteWarehouseFeedTable  `json:"tables"`
+}
+
+// GetState returns the value of State.
+func (s *SiteWarehouseFeedSettings) GetState() SiteWarehouseFeedState {
+	return s.State
+}
+
+// GetLoading returns the value of Loading.
+func (s *SiteWarehouseFeedSettings) GetLoading() bool {
+	return s.Loading
 }
 
 // GetInterval returns the value of Interval.
@@ -109851,6 +109907,16 @@ func (s *SiteWarehouseFeedSettings) GetTables() []SiteWarehouseFeedTable {
 	return s.Tables
 }
 
+// SetState sets the value of State.
+func (s *SiteWarehouseFeedSettings) SetState(val SiteWarehouseFeedState) {
+	s.State = val
+}
+
+// SetLoading sets the value of Loading.
+func (s *SiteWarehouseFeedSettings) SetLoading(val bool) {
+	s.Loading = val
+}
+
 // SetInterval sets the value of Interval.
 func (s *SiteWarehouseFeedSettings) SetInterval(val SiteWarehouseFeedInterval) {
 	s.Interval = val
@@ -109861,6 +109927,50 @@ func (s *SiteWarehouseFeedSettings) SetTables(val []SiteWarehouseFeedTable) {
 	s.Tables = val
 }
 
+// Whether a Warehouse feed loads: `paused` when a Member paused it, and while its Connection is
+// paused.
+// Ref: #/components/schemas/SiteWarehouseFeedState
+type SiteWarehouseFeedState string
+
+const (
+	SiteWarehouseFeedStateRunning SiteWarehouseFeedState = "running"
+	SiteWarehouseFeedStatePaused  SiteWarehouseFeedState = "paused"
+)
+
+// AllValues returns all SiteWarehouseFeedState values.
+func (SiteWarehouseFeedState) AllValues() []SiteWarehouseFeedState {
+	return []SiteWarehouseFeedState{
+		SiteWarehouseFeedStateRunning,
+		SiteWarehouseFeedStatePaused,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SiteWarehouseFeedState) MarshalText() ([]byte, error) {
+	switch s {
+	case SiteWarehouseFeedStateRunning:
+		return []byte(s), nil
+	case SiteWarehouseFeedStatePaused:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SiteWarehouseFeedState) UnmarshalText(data []byte) error {
+	switch SiteWarehouseFeedState(data) {
+	case SiteWarehouseFeedStateRunning:
+		*s = SiteWarehouseFeedStateRunning
+		return nil
+	case SiteWarehouseFeedStatePaused:
+		*s = SiteWarehouseFeedStatePaused
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // One table of a Warehouse feed. Each is loaded on its own, so one that fails does not stop the
 // others.
 // Ref: #/components/schemas/SiteWarehouseFeedTable
@@ -109869,7 +109979,8 @@ type SiteWarehouseFeedTable struct {
 	State SiteWarehouseFeedLoadState `json:"state"`
 	// When the table last had everything there was; null until the first load ends.
 	LastLoadedAt NilTimestamp `json:"lastLoadedAt"`
-	// When the load goes on or the next one starts.
+	// When the load of the interval goes on or the next one starts. A load a Member asked for does not
+	// move it.
 	NextLoadAt Timestamp `json:"nextLoadAt"`
 	// Why the last load failed; null once one succeeds. It is tried again at `nextLoadAt`.
 	Error NilSyncRunErrorCode `json:"error"`

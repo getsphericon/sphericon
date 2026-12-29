@@ -2323,6 +2323,77 @@ func (UnimplementedHandler) VisitorsDelete(ctx context.Context, params VisitorsD
 	return ht.ErrNotImplemented
 }
 
+// WarehouseFeedsGet implements WarehouseFeeds_get operation.
+//
+// Read the state of the Connection's Warehouse feed.
+//
+// GET /connections/{connectionId}/warehouse-feed
+func (UnimplementedHandler) WarehouseFeedsGet(ctx context.Context, params WarehouseFeedsGetParams) (r *WarehouseFeed, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// WarehouseFeedsLoad implements WarehouseFeeds_load operation.
+//
+// Load what changed now, beside the interval, which stays as it is. While a load is under way it is
+// the load asked for. Refused with `409` while the feed or its Connection is paused.
+//
+// POST /connections/{connectionId}/warehouse-feed/load
+func (UnimplementedHandler) WarehouseFeedsLoad(ctx context.Context, params WarehouseFeedsLoadParams) (r *WarehouseFeed, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// WarehouseFeedsPause implements WarehouseFeeds_pause operation.
+//
+// Load nothing until resumed. The call under way is carried out, and the position is kept. Pausing a
+// paused feed changes nothing.
+//
+// POST /connections/{connectionId}/warehouse-feed/pause
+func (UnimplementedHandler) WarehouseFeedsPause(ctx context.Context, params WarehouseFeedsPauseParams) (r *WarehouseFeed, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// WarehouseFeedsResume implements WarehouseFeeds_resume operation.
+//
+// Go on from where the paused feed was, with nothing left out. Resuming one that runs changes nothing.
+// Refused with `409` while its Connection is paused.
+//
+// POST /connections/{connectionId}/warehouse-feed/resume
+func (UnimplementedHandler) WarehouseFeedsResume(ctx context.Context, params WarehouseFeedsResumeParams) (r *WarehouseFeed, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// WarehouseFeedsTurnOff implements WarehouseFeeds_turnOff operation.
+//
+// End the feed. Its tables stay in the customer's database as they are, and no Erasure reaches them
+// any more.
+//
+// POST /connections/{connectionId}/warehouse-feed/turn-off
+func (UnimplementedHandler) WarehouseFeedsTurnOff(ctx context.Context, params WarehouseFeedsTurnOffParams) (r *WarehouseFeed, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// WarehouseFeedsTurnOn implements WarehouseFeeds_turnOn operation.
+//
+// Turn the Warehouse feed on and answer at once; poll the feed for its progress. The whole history
+// goes first. The database is checked before: one that holds a table of the same name the feed did not
+// make is refused with `409` and left as it is. A feed that was turned off starts over in its own
+// tables, without what was deleted here meanwhile; one that was off for about a month is refused with
+// `409`, since that is no longer known.
+//
+// POST /connections/{connectionId}/warehouse-feed/turn-on
+func (UnimplementedHandler) WarehouseFeedsTurnOn(ctx context.Context, req *TurnOnWarehouseFeedInput, params WarehouseFeedsTurnOnParams) (r *WarehouseFeed, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// WarehouseFeedsUpdate implements WarehouseFeeds_update operation.
+//
+// Change how often the tables are loaded.
+//
+// PATCH /connections/{connectionId}/warehouse-feed
+func (UnimplementedHandler) WarehouseFeedsUpdate(ctx context.Context, req *UpdateWarehouseFeedInput, params WarehouseFeedsUpdateParams) (r *WarehouseFeed, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // WebhookAttemptsGet implements WebhookAttempts_get operation.
 //
 // Read one attempt.

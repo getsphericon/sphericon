@@ -3662,7 +3662,7 @@ func init() {
 	// warehousefeedtable.RemovedLastValidator is a validator for the "removed_last" field. It is called by the builders before save.
 	warehousefeedtable.RemovedLastValidator = warehousefeedtableDescRemovedLast.Validators[0].(func(int64) error)
 	// warehousefeedtableDescLoadedLast is the schema descriptor for loaded_last field.
-	warehousefeedtableDescLoadedLast := warehousefeedtableFields[6].Descriptor()
+	warehousefeedtableDescLoadedLast := warehousefeedtableFields[7].Descriptor()
 	// warehousefeedtable.LoadedLastValidator is a validator for the "loaded_last" field. It is called by the builders before save.
 	warehousefeedtable.LoadedLastValidator = warehousefeedtableDescLoadedLast.Validators[0].(func(int64) error)
 	webhookattemptMixin := schema.WebhookAttempt{}.Mixin()

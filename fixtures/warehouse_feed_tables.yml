@@ -6,6 +6,7 @@
   load_state: following
   removed_xid: '3'
   removed_last: 0
+  removals_read_at: '{{daysAgo 1}}'
   loaded_xid: '3'
   loaded_last: 0
   next_load_at: '2100-01-01 00:00:00'
@@ -20,6 +21,7 @@
   load_state: following
   removed_xid: '3'
   removed_last: 0
+  removals_read_at: '2026-01-01 00:00:00'
   loaded_xid: '3'
   loaded_last: 0
   next_load_at: '2100-01-01 00:00:00'
@@ -33,6 +35,7 @@
   load_state: following
   removed_xid: '3'
   removed_last: 0
+  removals_read_at: '{{daysAgo 12}}'
   loaded_xid: '3'
   loaded_last: 0
   next_load_at: '2100-01-01 00:00:00'
