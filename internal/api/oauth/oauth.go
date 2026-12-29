@@ -33,14 +33,14 @@ import (
 // The endpoints the Go binary serves, each registered and linked to from the one value. The
 // consent screen is the SPA's page pagelinks.OauthConsent.
 var (
-	resourceMetadataEndpoint = applink.NewEndpoint("/.well-known/oauth-protected-resource")
+	resourceMetadataEndpoint = applink.NewEndpoint(paths.WellKnown + "oauth-protected-resource")
 	// mcpResourceMetadataEndpoint is the protected resource metadata of /mcp: RFC 9728 inserts the
 	// resource's path after the well-known prefix.
-	mcpResourceMetadataEndpoint = applink.NewEndpoint("/.well-known/oauth-protected-resource" + paths.MCP)
-	authServerEndpoint          = applink.NewEndpoint("/.well-known/oauth-authorization-server")
-	registerEndpoint            = applink.NewEndpoint("/oauth/register")
-	authorizeEndpoint           = applink.NewEndpoint("/oauth/authorize")
-	tokenEndpoint               = applink.NewEndpoint("/oauth/token")
+	mcpResourceMetadataEndpoint = applink.NewEndpoint(paths.WellKnown + "oauth-protected-resource" + paths.MCP)
+	authServerEndpoint          = applink.NewEndpoint(paths.WellKnown + "oauth-authorization-server")
+	registerEndpoint            = applink.NewEndpoint(paths.OAuth + "register")
+	authorizeEndpoint           = applink.NewEndpoint(paths.OAuth + "authorize")
+	tokenEndpoint               = applink.NewEndpoint(paths.OAuth + "token")
 )
 
 // ResourceURL is the canonical URI of the protected MCP resource, served from

@@ -30,7 +30,7 @@ const maxClientRequestID = 128
 // (the open pixel, the tracker, collect). The probes are not logged at all.
 func accessLog(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path == paths.Healthz || r.URL.Path == paths.Readyz {
+		if SurfaceOf(r.URL.Path) == SurfaceProbe {
 			next.ServeHTTP(w, r)
 			return
 		}
@@ -58,12 +58,20 @@ func accessLog(next http.Handler) http.Handler {
 
 func accessLevel(ctx context.Context, path string, status int) slog.Level {
 	hungUp := errors.Is(ctx.Err(), context.Canceled)
-	switch {
-	case status >= http.StatusInternalServerError && !hungUp:
+	if status >= http.StatusInternalServerError && !hungUp {
 		return slog.LevelError
-	case isFormHostPath(path) || strings.HasPrefix(path, paths.LinkOpen) || isCollectPath(path):
-		return slog.LevelDebug
-	default:
-		return slog.LevelInfo
 	}
+	switch SurfaceOf(path) {
+	case SurfaceForms, SurfaceTracker, SurfaceCollect:
+		return slog.LevelDebug
+	case SurfaceLinks:
+		// Of the links, only the open pixel is called constantly.
+		if strings.HasPrefix(path, paths.LinkOpen) {
+			return slog.LevelDebug
+		}
+	case SurfaceSite, SurfaceStaff, SurfaceExternal, SurfaceService, SurfaceHooks, SurfaceSources, SurfaceMCP,
+		SurfaceOAuth, SurfaceMedia, SurfaceProbe, SurfaceTLSAsk, SurfaceApp:
+		// The level of a success, below; accessLog writes no line for a probe.
+	}
+	return slog.LevelInfo
 }

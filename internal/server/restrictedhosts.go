@@ -37,7 +37,7 @@ func restrictedHosts(cfg *config.Config) map[string]restrictedHost {
 		paths []string
 	}{
 		{cfg.TrackerURL.Host(), []string{paths.Collect + "/"}},
-		{cfg.MCPURL.Host(), []string{paths.MCP, "/.well-known/"}},
+		{cfg.MCPURL.Host(), []string{paths.MCP, paths.WellKnown}},
 	} {
 		if h, ok := hosts[more.host]; ok {
 			h.paths = append(h.paths, more.paths...)

@@ -33,6 +33,19 @@ public endpoints (the tracked links of `internal/api/tracking`, the Ingest hook 
 `fields` and an optional `form` message (ADR 0332). The external API and the independent
 Problem Details surfaces return RFC 9457 `application/problem+json`.
 
+## Surfaces of a request
+
+`internal/server/surface.go` names what a request is for, by its path, in one closed enum (`Surface`):
+a surface the server mounts, or `SurfaceApp`, anything else. A new surface is added there: a member
+and its path in `SurfaceOf`. The lint (`closedenum`, review rule 19) then names each policy that has
+to say what it does with it: CORS, the cross-origin guard, the rendering of a failure, the timeout's
+answer, the language (ADR 0381) and the access log's level.
+
+The Tracking host gate, the hosts of the Instance's own (`restrictedhosts.go`), the schema guard and
+the body caps are not switches over it, nor is the access log's leaving the probes out, and neither are the rate limiter (`internal/infra/ratelimit`)
+and the redaction of a logged path (`internal/infra/logging`): decide what each does with a new
+surface by hand.
+
 ## Intake record
 
 What is recorded of a call to `/collect` or `POST /events` is decided in `internal/api/intakerecord`

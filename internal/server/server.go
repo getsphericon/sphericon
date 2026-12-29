@@ -571,12 +571,6 @@ func requestID(next http.Handler) http.Handler {
 	})
 }
 
-// cookiePath reports whether a path is authenticated by a session cookie (the SPA
-// API and the Staff member API), the only surfaces exposed to CSRF.
-func cookiePath(path string) bool {
-	return strings.HasPrefix(path, paths.Site+"/") || strings.HasPrefix(path, paths.Staff+"/")
-}
-
 // corsMiddleware applies one of three CORS policies by path:
 //   - /collect/: echoes any origin without credentials (the collect key is
 //     public, cookies are first-party on the customer's own domain);
@@ -609,12 +603,13 @@ func corsMiddleware() func(http.Handler) http.Handler {
 		openH := open.Handler(next)
 		collectH := collect.Handler(next)
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			switch {
-			case isCollectPath(r.URL.Path):
+			switch SurfaceOf(r.URL.Path) {
+			case SurfaceCollect:
 				collectH.ServeHTTP(w, r)
-			case cookiePath(r.URL.Path):
+			case SurfaceSite, SurfaceStaff:
 				next.ServeHTTP(w, r)
-			default:
+			case SurfaceExternal, SurfaceService, SurfaceForms, SurfaceTracker, SurfaceLinks, SurfaceHooks,
+				SurfaceSources, SurfaceMCP, SurfaceOAuth, SurfaceMedia, SurfaceProbe, SurfaceTLSAsk, SurfaceApp:
 				openH.ServeHTTP(w, r)
 			}
 		})
@@ -642,19 +637,20 @@ func crossOriginGuard(appURL string) (func(http.Handler) http.Handler, error) {
 	return func(next http.Handler) http.Handler {
 		guarded := cop.Handler(next)
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			if siteRequest(r) {
+			switch SurfaceOf(r.URL.Path) {
+			case SurfaceSite:
 				if err := cop.Check(r); err != nil || crossSiteJoin(r) {
 					siteerror.Write(r.Context(), w, response.Body(http.StatusForbidden, i18n.TIn(i18n.Of(r.Context()), i18n.ProblemCrossOrigin, nil)))
 					return
 				}
 				next.ServeHTTP(w, r)
-				return
-			}
-			if cookiePath(r.URL.Path) {
+			case SurfaceStaff:
 				guarded.ServeHTTP(w, r)
-				return
+			case SurfaceExternal, SurfaceService, SurfaceCollect, SurfaceForms, SurfaceTracker, SurfaceLinks,
+				SurfaceHooks, SurfaceSources, SurfaceMCP, SurfaceOAuth, SurfaceMedia, SurfaceProbe, SurfaceTLSAsk,
+				SurfaceApp:
+				next.ServeHTTP(w, r)
 			}
-			next.ServeHTTP(w, r)
 		})
 	}, nil
 }
@@ -699,12 +695,16 @@ func Timeouts(files Uploads, now func() time.Time) func(http.Handler) http.Handl
 				timeout = upload.timeout
 				extendRead(w, r, now().Add(timeout))
 			}
-			switch {
-			case siteRequest(r):
+			switch SurfaceOf(r.URL.Path) {
+			case SurfaceSite:
 				serveSiteTimeout(w, r, next, timeout)
-			case isUpload:
-				middleware.Timeout(timeout)(next).ServeHTTP(w, r)
-			default:
+			case SurfaceStaff, SurfaceExternal, SurfaceService, SurfaceCollect, SurfaceForms, SurfaceTracker,
+				SurfaceLinks, SurfaceHooks, SurfaceSources, SurfaceMCP, SurfaceOAuth, SurfaceMedia, SurfaceProbe,
+				SurfaceTLSAsk, SurfaceApp:
+				if isUpload {
+					middleware.Timeout(timeout)(next).ServeHTTP(w, r)
+					return
+				}
 				standard.ServeHTTP(w, r)
 			}
 		})

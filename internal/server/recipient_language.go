@@ -10,13 +10,9 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/paths"
 )
 
-// recipientPaths are where a page or a form a recipient opens sends its requests: the Preference
-// page's and the confirmation page's operations, and the On-site forms.
-var recipientPaths = []string{paths.Site + "/preferences/", paths.Site + "/confirmations/", paths.Forms + "/"}
-
-// consolePaths are where the console and the Staff console send their requests, answered in the
-// Instance's language.
-var consolePaths = []string{paths.Site + "/", paths.Staff + "/"}
+// recipientSitePaths are the parts of the console's API that a page a recipient opens calls: the
+// Preference page's and the confirmation page's operations.
+var recipientSitePaths = []string{paths.Site + "/preferences/", paths.Site + "/confirmations/"}
 
 // requestLanguage answers a request in the language of its reader (ADR 0381), refusals of the
 // middleware and of the handlers alike: a recipient's page in the browser's, which it sends as
@@ -24,15 +20,27 @@ var consolePaths = []string{paths.Site + "/", paths.Staff + "/"}
 // and agents (the external API, MCP, the tracker, the hooks), in English.
 func requestLanguage(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		under := func(prefix string) bool { return strings.HasPrefix(r.URL.Path, prefix) }
-		switch {
-		case slices.ContainsFunc(recipientPaths, under):
-			r = r.WithContext(i18n.WithRequested(r.Context(), i18n.Preferred(r.Header.Get("Accept-Language"))))
-		case !slices.ContainsFunc(consolePaths, under):
+		switch SurfaceOf(r.URL.Path) {
+		case SurfaceForms:
+			r = inBrowserLanguage(r)
+		case SurfaceSite:
+			under := func(prefix string) bool { return strings.HasPrefix(r.URL.Path, prefix) }
+			if slices.ContainsFunc(recipientSitePaths, under) {
+				r = inBrowserLanguage(r)
+			}
+		case SurfaceStaff:
+			// The Instance's, as the request came.
+		case SurfaceExternal, SurfaceService, SurfaceCollect, SurfaceTracker, SurfaceLinks, SurfaceHooks,
+			SurfaceSources, SurfaceMCP, SurfaceOAuth, SurfaceMedia, SurfaceProbe, SurfaceTLSAsk, SurfaceApp:
 			r = r.WithContext(i18n.WithEnglish(r.Context()))
 		}
 		next.ServeHTTP(w, r)
 	})
+}
+
+// inBrowserLanguage is r in the language its Accept-Language prefers.
+func inBrowserLanguage(r *http.Request) *http.Request {
+	return r.WithContext(i18n.WithRequested(r.Context(), i18n.Preferred(r.Header.Get("Accept-Language"))))
 }
 
 // faultDetail is what a server fault or a timeout says: english, or the plain failure message for a
