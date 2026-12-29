@@ -35,7 +35,7 @@ import (
 func TestSiteCatalogOffersTheSameBundledProvidersInBothExecutionModes(t *testing.T) {
 	params := siteapi.SiteConnectionsCatalogParams{WorkspaceID: acme()}
 	embedded := testhelper.Setup(t, testhelper.WithConfig(func(cfg *config.Config) {
-		cfg.ProviderExecution = `{"allowed":["plivo","segment"]}`
+		cfg.ProviderExecution = config.ProviderExecution{Allowed: []string{"plivo", "segment"}}
 	}))
 
 	local, err := embedded.SiteActor(t, fixtures.OwnerJohnEmail).SiteConnectionsCatalog(t.Context(), params)

@@ -2,7 +2,6 @@ package site_test
 
 import (
 	"bytes"
-	"encoding/json"
 	"net/mail"
 	"path/filepath"
 	"testing"
@@ -81,11 +80,10 @@ func TestSystemSenderDeliversTestSendThroughCatalogProvider(t *testing.T) {
 		fixture := new(testhelper.SystemMailFixture)
 		embedded := new(testhelper.SystemMailFixture)
 		service, _ := testhelper.ProviderExecutorServer(t, fixture.Provider())
-		execution, err := json.Marshal(map[string]any{"services": map[string]config.RemoteExecutor{"notices": service}})
-		require.NoError(t, err)
+		execution := config.ProviderExecution{Services: map[string]config.RemoteExecutor{"notices": service}}
 		env := testhelper.Setup(t, testhelper.WithConfig(func(cfg *config.Config) {
 			testhelper.ConfigureSystemMailFixture(cfg)
-			cfg.ProviderExecution = string(execution)
+			cfg.ProviderExecution = execution
 			cfg.ProviderCatalogCache = filepath.Join(t.TempDir(), "providers.json")
 			cfg.SystemEmailExecutor = "notices"
 		}), testhelper.WithSystemMailProvider(embedded.Provider()))

@@ -411,18 +411,13 @@ func setupVonageBroadcast(t *testing.T, executor providerexec.Executor, remote, 
 		return testhelper.Setup(t, testhelper.WithProviderExecutor(executor))
 	}
 	remoteConfig := startVonageReplica(t, executor, dropResponse)
-	settings := struct {
-		Services map[string]config.RemoteExecutor `json:"services"`
-		Routes   map[string]string                `json:"routes"`
-	}{
+	execution := config.ProviderExecution{
 		Services: map[string]config.RemoteExecutor{"sms": remoteConfig},
 		Routes:   map[string]string{vonage.ID: "sms"},
 	}
-	encoded, err := json.Marshal(settings)
-	require.NoError(t, err)
 	cachePath := filepath.Join(t.TempDir(), "provider-catalog.json")
 	env := testhelper.Setup(t, testhelper.WithConfig(func(cfg *config.Config) {
-		cfg.ProviderExecution = string(encoded)
+		cfg.ProviderExecution = execution
 		cfg.ProviderCatalogCache = cachePath
 	}))
 	conn, ok := testhelper.Module[providerexecutor.Providers](env).(interface{ Shutdown() error })

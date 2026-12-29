@@ -2,7 +2,6 @@ package app_test
 
 import (
 	"context"
-	"encoding/json"
 	"slices"
 	"sync"
 	"testing"
@@ -58,9 +57,8 @@ func TestSystemSenderReportsProviderCredentialRefusal(t *testing.T) {
 func TestSystemSenderUsesOnlyItsExplicitRemoteExecutor(t *testing.T) {
 	remote := new(testhelper.SystemMailFixture)
 	service, stop := testhelper.ProviderExecutorServer(t, remote.Provider())
-	execution, err := json.Marshal(map[string]any{"services": map[string]config.RemoteExecutor{"notices": service}})
-	require.NoError(t, err)
-	cfg := &config.Config{SystemEmailExecutor: "notices", ProviderExecution: string(execution)}
+	execution := config.ProviderExecution{Services: map[string]config.RemoteExecutor{"notices": service}}
+	cfg := &config.Config{SystemEmailExecutor: "notices", ProviderExecution: execution}
 	testhelper.ConfigureSystemMailFixture(cfg)
 	embedded := new(testhelper.SystemMailFixture)
 	sender, err := do.Invoke[app.SystemSender](systemSenderContainer(t, cfg, embedded.Provider()))
@@ -161,17 +159,37 @@ func TestSystemSenderRejectsIncompatibleRemoteProtocol(t *testing.T) {
 		func(context.Context, any, *grpc.UnaryServerInfo, grpc.UnaryHandler) (any, error) {
 			return nil, status.Error(codes.Unimplemented, "previous executor protocol")
 		}))
-	execution, err := json.Marshal(map[string]any{"services": map[string]config.RemoteExecutor{"notices": service}})
-	require.NoError(t, err)
-	cfg := &config.Config{SystemEmailExecutor: "notices", ProviderExecution: string(execution)}
+	execution := config.ProviderExecution{Services: map[string]config.RemoteExecutor{"notices": service}}
+	cfg := &config.Config{SystemEmailExecutor: "notices", ProviderExecution: execution}
 	testhelper.ConfigureSystemMailFixture(cfg)
 
 	embedded := new(testhelper.SystemMailFixture)
-	_, err = do.Invoke[app.SystemSender](systemSenderContainer(t, cfg, embedded.Provider()))
+	_, err := do.Invoke[app.SystemSender](systemSenderContainer(t, cfg, embedded.Provider()))
 	require.ErrorIs(t, err, messaging.ErrSenderConfiguration)
 	assert.Contains(t, err.Error(), "incompatible executor RPC protocol")
 	assert.Empty(t, remote.Messages())
 	assert.Empty(t, embedded.Messages())
+}
+
+func TestSystemSenderSaysWhyItsProviderIsRefused(t *testing.T) {
+	experimental := new(testhelper.SystemMailFixture).Provider()
+	experimental.Manifest.Maturity = integrationv1.Maturity_MATURITY_EXPERIMENTAL
+	cases := map[string]struct {
+		execution config.ProviderExecution
+		reason    string
+	}{
+		"outside the catalog": {config.ProviderExecution{Allowed: []string{}}, "is outside the allowed catalog"},
+		"without the opt-in":  {config.ProviderExecution{}, "requires opt-in"},
+	}
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			cfg := &config.Config{ProviderExecution: tc.execution}
+			testhelper.ConfigureSystemMailFixture(cfg)
+			_, err := do.Invoke[app.SystemSender](systemSenderContainer(t, cfg, experimental))
+			require.ErrorIs(t, err, messaging.ErrSenderConfiguration)
+			assert.Contains(t, err.Error(), tc.reason)
+		})
+	}
 }
 
 func systemSenderContainer(t *testing.T, cfg *config.Config, fixture providerexec.Provider) *do.RootScope {

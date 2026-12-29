@@ -3,7 +3,6 @@ package site_test
 import (
 	"bytes"
 	"context"
-	"encoding/json"
 	"fmt"
 	"mime"
 	"mime/multipart"
@@ -191,17 +190,13 @@ func journeyExecution(t *testing.T, adapter *integrationstest.Email, mode string
 func configuredProviderExecution(t *testing.T, adapter providerexec.Provider, options ...grpc.ServerOption) testhelper.Option {
 	t.Helper()
 	service, _ := testhelper.ProviderExecutorServer(t, adapter, options...)
-	execution, err := json.Marshal(struct {
-		Services map[string]config.RemoteExecutor `json:"services"`
-		Routes   map[string]string                `json:"routes"`
-	}{
+	execution := config.ProviderExecution{
 		Services: map[string]config.RemoteExecutor{"fixture-service": service},
 		Routes:   map[string]string{adapter.Manifest.GetProviderId(): "fixture-service"},
-	})
-	require.NoError(t, err)
+	}
 	cache := filepath.Join(t.TempDir(), "providers.json")
 	return testhelper.WithConfig(func(cfg *config.Config) {
-		cfg.ProviderExecution = string(execution)
+		cfg.ProviderExecution = execution
 		cfg.ProviderCatalogCache = cache
 	})
 }

@@ -62,6 +62,23 @@ type Policy struct {
 	Now func() time.Time
 }
 
+// Allows reports whether the allowlist takes the Provider id.
+func (p Policy) Allows(id string) bool {
+	return p.Allowed == nil || slices.Contains(p.Allowed, id)
+}
+
+// OptedIn reports whether the Provider of the manifest needs no opt-in or has it: an experimental one
+// runs only when Experimental lists it.
+func (p Policy) OptedIn(manifest *integrationv1.ProviderManifest) bool {
+	return manifest.GetMaturity() != integrationv1.Maturity_MATURITY_EXPERIMENTAL ||
+		slices.Contains(p.Experimental, manifest.GetProviderId())
+}
+
+// permits is the whole rule of what an Instance runs.
+func (p Policy) permits(id string, manifest *integrationv1.ProviderManifest) bool {
+	return p.Allows(id) && p.OptedIn(manifest)
+}
+
 // CompatibilityCheck returns a catalog status when a selected candidate cannot be activated. It
 // judges the manifest itself: activating one reads and changes no stored settings (ADR 0349).
 type CompatibilityCheck func(candidate *integrationv1.ProviderManifest) Status
@@ -209,7 +226,7 @@ func (r *Router) Refresh(ctx context.Context) ([]*integrationv1.ProviderManifest
 			observed = previous
 			next[id] = observed
 		}
-		if !r.permitted(id, observed.manifest) {
+		if !r.policy.permits(id, observed.manifest) {
 			observed.status = Restricted
 			next[id] = observed
 		}
@@ -245,7 +262,7 @@ func runsNew(previous, next map[string]entry) bool {
 func (r *Router) activate(ctx context.Context, source string, manifest *integrationv1.ProviderManifest) entry {
 	id := manifest.GetProviderId()
 	candidate := entry{manifest: manifest, source: source}
-	if !r.permitted(id, manifest) {
+	if !r.policy.permits(id, manifest) {
 		candidate.status = Restricted
 		return candidate
 	}
@@ -295,7 +312,7 @@ func (r *Router) keepWorkingRoute(id string, candidate entry, discovered map[str
 	}
 	selected := r.policy.Routes[id]
 	old := r.history[id]
-	if selected == "" || selected == old.Source || old.Manifest == nil || !r.permitted(id, old.Manifest) {
+	if selected == "" || selected == old.Source || old.Manifest == nil || !r.policy.permits(id, old.Manifest) {
 		return entry{}, false
 	}
 	if !proto.Equal(discovered[old.Source].providers[id], old.Manifest) {
@@ -314,14 +331,6 @@ func (r *Router) selected(id string) string {
 		return ""
 	}
 	return Embedded
-}
-
-func (r *Router) permitted(id string, manifest *integrationv1.ProviderManifest) bool {
-	if r.policy.Allowed != nil && !slices.Contains(r.policy.Allowed, id) {
-		return false
-	}
-	return manifest.GetMaturity() != integrationv1.Maturity_MATURITY_EXPERIMENTAL ||
-		slices.Contains(r.policy.Experimental, id)
 }
 
 type discovery struct {

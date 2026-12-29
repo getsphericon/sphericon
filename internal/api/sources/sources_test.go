@@ -320,7 +320,7 @@ func TestAnEventSourceAuthenticatesBeforeResolvingAnUnavailableAdapter(t *testin
 	} {
 		t.Run(platform.name, func(t *testing.T) {
 			env := setup(t, testhelper.WithConfig(func(c *config.Config) {
-				c.ProviderExecution = `{"allowed":["vonage"]}`
+				c.ProviderExecution = config.ProviderExecution{Allowed: []string{"vonage"}}
 			}))
 			body := recorded(t, platform.name, "track_server")
 
