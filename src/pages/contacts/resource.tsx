@@ -28,7 +28,7 @@ import { Route as contactsRoute } from '../../routes/workspaces/$workspaceId/con
 import { Route as contactsEditRoute } from '../../routes/workspaces/$workspaceId/contacts_/$contactId/edit.tsx'
 import { Route as contactsDetailRoute } from '../../routes/workspaces/$workspaceId/contacts_/$contactId/index.tsx'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
-import { contactIdentifier, contactName } from '../../utils/contactName.ts'
+import { contactName } from '../../utils/contactName.ts'
 import { channelConsent } from './channelConsent.ts'
 import { ContactFields } from './ContactFields.tsx'
 import { blankContact } from './contactSchema.ts'
@@ -176,25 +176,21 @@ function ContactEdit() {
   const confirmed = (channelConsent(consent.data, 'sms')?.confirmation ?? null) !== null
   const phoneNote = contact.phone !== '' && phone !== '' && phone !== contact.phone && confirmed
 
-  const identifier = contactIdentifier(data)
+  const name = contactName(data)
 
   return (
     <Stack>
       {/* The header names the Contact, under the trail to its list (docs/standards/ui.md, "Page
           header"). */}
       <PageHeader
-        title={
-          identifier === undefined
-            ? t(($) => $.actions.edit)
-            : t(($) => $.actions.editNamed, { name: identifier })
-        }
+        title={name === '' ? t(($) => $.actions.edit) : t(($) => $.actions.editNamed, { name })}
         description="contacts"
         trail={
           <AnchorLink to={contactsRoute.to} params={{ workspaceId }}>
             {t(($) => $.nav.contacts)}
           </AnchorLink>
         }
-        leftSection={<RemoteAvatar size="md" name={contactName(data)} url={data.avatar} />}
+        leftSection={<RemoteAvatar size="md" name={name} url={data.avatar} />}
       >
         <ViewLink target={{ to: contactsDetailRoute.to, params: { workspaceId, contactId } }} />
       </PageHeader>

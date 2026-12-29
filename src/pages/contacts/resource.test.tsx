@@ -575,6 +575,11 @@ async function addTypoContact(update: HttpResponseResolver) {
   return rendered
 }
 
+// The address on the Contact's page: the first of its Details.
+function emailOf(screen: Awaited<ReturnType<typeof addTypoContact>>['screen']) {
+  return screen.getByRole('definition').first()
+}
+
 test('a new contact with a likely typo is asked about on its page, and one click changes the address', async () => {
   const bodies: unknown[] = []
   const server = contactServer(bodies, undefined, TYPO_CONTACT)
@@ -588,7 +593,7 @@ test('a new contact with a likely typo is asked about on its page, and one click
   await screen.getByRole('button', { name: 'Change email address' }).click()
 
   await expect.poll(() => bodies).toEqual([{ ...TYPO_CONTACT, email: 'ada@gmail.com' }])
-  await expect.element(screen.getByRole('heading', { name: 'ada@gmail.com' })).toBeVisible()
+  await expect.element(emailOf(screen)).toHaveTextContent('ada@gmail.com')
   await expect.element(screen.getByText('Did you mean ada@gmail.com?')).not.toBeInTheDocument()
 })
 
@@ -600,7 +605,7 @@ test('a dismissed typo warning keeps the address as typed', async () => {
   await screen.getByRole('button', { name: 'Keep the address' }).click()
 
   await expect.element(screen.getByText('Did you mean ada@gmail.com?')).not.toBeInTheDocument()
-  await expect.element(screen.getByRole('heading', { name: 'ada@gmial.com' })).toBeVisible()
+  await expect.element(emailOf(screen)).toHaveTextContent('ada@gmial.com')
   expect(bodies).toEqual([])
 })
 
@@ -613,6 +618,6 @@ test('a refused fix says why and leaves the contact as it was', async () => {
   await screen.getByRole('button', { name: 'Change email address' }).click()
 
   await expect.element(screen.getByText('A contact with this email already exists')).toBeVisible()
-  await expect.element(screen.getByRole('heading', { name: 'ada@gmial.com' })).toBeVisible()
+  await expect.element(emailOf(screen)).toHaveTextContent('ada@gmial.com')
   await expect.element(screen.getByText('Did you mean ada@gmail.com?')).toBeVisible()
 })
