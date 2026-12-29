@@ -84,6 +84,7 @@ func rowIDs(rows []map[string]any) []int64 {
 // shopFeed is the feed of Shopfront, whose figures are the Orders a test sends.
 type shopFeed struct {
 	*feedDriver
+
 	shop   shop
 	member *siteapi.Client
 }
