@@ -32,8 +32,8 @@ func (env *TestEnv) AddOrganizationOwner(t *testing.T, workspaceID, userID int64
 	t.Helper()
 	ws, err := env.DB.Workspace.Get(t.Context(), workspaceID)
 	require.NoError(t, err)
-	// test writes: the state under test, which the appointment makes only from a Workspace's members
 	env.Feed(t, func(tx *ent.Client) error {
+		// test writes: the state under test, which the appointment makes only from a Workspace's members
 		return tx.OrganizationRole.Create().
 			SetOrganizationID(*ws.OrganizationID).SetUserID(userID).SetRole(organizationrole.Owner).
 			Exec(t.Context())

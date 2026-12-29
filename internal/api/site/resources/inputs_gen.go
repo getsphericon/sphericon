@@ -34,6 +34,7 @@ import (
 	consentanswers "github.com/getsphericon/sphericon/internal/domain/identity/stateless/consentanswers"
 	users "github.com/getsphericon/sphericon/internal/domain/identity/users"
 	workspaces "github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
+	auditlog "github.com/getsphericon/sphericon/internal/domain/insights/auditlog"
 	dataexport "github.com/getsphericon/sphericon/internal/domain/insights/dataexport"
 	automations "github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	broadcasts "github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
@@ -1659,6 +1660,13 @@ func (c *InputsImpl) OrderFeedIn(source site.OrderFeed) orderorigin.Feed {
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return orderoriginFeed
+}
+func (c *InputsImpl) OrganizationAuditExport(source site.SiteOrganizationAuditExportParams) auditlog.OrganizationExportInput {
+	var auditlogOrganizationExportInput auditlog.OrganizationExportInput
+	// auditlogOrganizationExportInput.OrganizationID: ignore
+	// auditlogOrganizationExportInput.Actor: ignore
+	auditlogOrganizationExportInput.Filter = c.OrganizationAuditExportFilter(source)
+	return auditlogOrganizationExportInput
 }
 func (c *InputsImpl) OrganizationAuditExportFilter(source site.SiteOrganizationAuditExportParams) events.AuditFilter {
 	var eventsAuditFilter events.AuditFilter

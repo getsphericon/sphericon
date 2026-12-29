@@ -36,9 +36,9 @@ func (h *Handlers) SiteOrganizationAuditFacets(ctx context.Context, _ siteapi.Si
 // is recorded in the log before any row leaves.
 func (h *Handlers) SiteOrganizationAuditExport(ctx context.Context, params siteapi.SiteOrganizationAuditExportParams) (*siteapi.SiteOrganizationAuditExportOKHeaders, error) {
 	caller := organizationCaller(ctx)
-	rows, err := h.Audit.OrganizationExport(ctx, auditlog.OrganizationExportInput{
-		OrganizationID: caller.OrganizationID, Actor: caller.Actor, Filter: inputs.OrganizationAuditExportFilter(params),
-	})
+	in := inputs.OrganizationAuditExport(params)
+	in.OrganizationID, in.Actor = caller.OrganizationID, caller.Actor
+	rows, err := h.Audit.OrganizationExport(ctx, in)
 	if err != nil {
 		return nil, err
 	}

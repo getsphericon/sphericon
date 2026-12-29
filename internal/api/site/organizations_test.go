@@ -134,8 +134,8 @@ func inTx(t *testing.T, env *testhelper.TestEnv, write func(tx *ent.Client) erro
 // wrote them: with no Organization. An Organization none is left in goes too.
 func unplace(t *testing.T, env *testhelper.TestEnv, ids ...int64) {
 	t.Helper()
-	// test writes: the state the release before this one leaves has no operation that makes it
 	inTx(t, env, func(tx *ent.Client) error {
+		// test writes: the state the release before this one leaves has no operation that makes it
 		update := tx.Workspace.Update().ClearOrganizationID()
 		if len(ids) > 0 {
 			update.Where(workspace.IDIn(ids...))
