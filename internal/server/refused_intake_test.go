@@ -64,6 +64,25 @@ func TestCallsRefusedBeforeTheHandlerAreCountedAsInvalid(t *testing.T) {
 	}
 }
 
+// The Events of a call that carries an Idempotency-Key, whose layer copies the request and reads its
+// body before the server does, are counted too.
+func TestARefusedCallWithAnIdempotencyKeyCountsEveryEvent(t *testing.T) {
+	env := testhelper.Setup(t)
+	metricstest.StartMetrics(t)
+	event := `{"subjectId":"s-1","action":"Plan Viewed"}`
+	body := `{"events":[` + strings.TrimSuffix(strings.Repeat(event+",", eventrecordingbounds.EventBatchMaxItems+1), ",") + `]}`
+
+	rec := postJSON(t, env, "/api/events", body, map[string]string{
+		"Authorization":   "Bearer " + env.ScopedBearer(t, apitokens.ScopeEventsWrite),
+		"Idempotency-Key": "refused-batch",
+	})
+
+	require.Equal(t, http.StatusBadRequest, rec.Code, rec.Body.String())
+	received, invalid := refused(t, "api")
+	assert.InDelta(t, eventrecordingbounds.EventBatchMaxItems+1, received, 0, "received")
+	assert.InDelta(t, eventrecordingbounds.EventBatchMaxItems+1, invalid, 0, "refused as invalid")
+}
+
 // A call another door refuses as invalid is counted under its own channel only.
 func TestACallRefusedBeforeTheHandlerCountsUnderItsOwnChannelOnly(t *testing.T) {
 	env := testhelper.Setup(t)

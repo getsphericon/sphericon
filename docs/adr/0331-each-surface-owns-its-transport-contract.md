@@ -38,7 +38,12 @@ invariants and authorization remain server responsibilities.
 
 ## Consequences
 
-The architecture check rejects every dependency across these boundaries. Test each surface's wire contract
+One package is no surface's driver and reads more than one contract: the intake record
+(`internal/api/intakerecord`, [[0260-intake-is-counted-where-it-is-written-with-no-tenant-label]]),
+which decides what is recorded of a call that takes Events, for both surfaces that take them. It
+imports their generated packages and no driver, and only the wiring imports it.
+
+The architecture check rejects every other dependency across these boundaries. Test each surface's wire contract
 independently. A test can establish that two callers encounter the same business rule without
 requiring byte-for-byte equivalent answers. This trades some duplicate declarations for the
 ability to change one client without regenerating an unrelated contract.

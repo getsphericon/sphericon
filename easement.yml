@@ -211,6 +211,9 @@ forbid_symbol:
   - name: github.com/getsphericon/sphericon/internal/app/entclient.Core
     allow: *client-builders
     because: the clients without an Edition's hooks are for tests of the core and the wiring's read-only tools (the doctor); the application's clients come from its one entclient.Clients, which carries the Edition's hooks (ADR 0107)
+  - name: github.com/getsphericon/sphericon/internal/infra/eventintake.Unread
+    allow: [api-intakerecord, domain-contacts]
+    because: a call nothing read is counted by the intake record (internal/api/intakerecord), and a delivery to an Event source by the Contacts context's intake (ADR 0260); anything else counts its refusals through eventintake.Intake or RefuseEach
   - name: github.com/getsphericon/sphericon/internal/app.EditionService
     allow: [wiring]
     because: it reads any service of the container, so only an Edition's wiring calls it and hands a command the one module it needs (ADR 0393)
@@ -273,6 +276,12 @@ components:
   api-sources: { in: internal/api/sources }
   api-tlsask: { in: internal/api/tlsask }
   api-media: { in: internal/api/media }
+  # What is recorded of a call that takes Events or an Identify (ADR 0260), which the wiring attaches
+  # to the intake surfaces.
+  api-intakerecord:
+    in: internal/api/intakerecord
+    allow_importers: [wiring]
+    because: what is recorded of an intake call is the driver's own decision, which only the wiring attaches to the surfaces; no surface and no core package imports it
   # The security handlers every surface shares. `layers` puts them below every driver, so the ones
   # that take no request (the job runners, the command line) are closed out by name.
   api-auth:
@@ -290,6 +299,7 @@ components:
         api-sources,
         api-tlsask,
         api-media,
+        api-intakerecord,
         mcp,
         wiring,
       ]
@@ -306,6 +316,7 @@ components:
         api-staff,
         api-hooks,
         api-sources,
+        api-intakerecord,
         mcp,
         wiring,
       ]
@@ -733,6 +744,7 @@ layers:
       api-sources,
       api-tlsask,
       api-media,
+      api-intakerecord,
       mcp,
       runner,
       cli,
@@ -841,6 +853,8 @@ rules:
     because: the image route reads a picture by its key through the image library, with no session; the Workspace of a Tracking host, which the shared auth package keeps on the request, narrows it to that Workspace's pictures (ADR 0078, ADR 0111)
   mcp:
     because: MCP projects the external API's operations as tools over the shared auth handlers and the Problem mapping, never over another surface's handlers
+  api-intakerecord:
+    because: the intake record reads the call through the shared auth handlers and the Problem mapping and records it through the infrastructure, never through a surface's handlers
   api-auth:
     because: the security handlers sit below every surface
   api-problem:

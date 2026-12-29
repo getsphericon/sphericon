@@ -29,6 +29,10 @@ var sourceRoots = []string{
 	"internal/mcpserver",
 }
 
+// intakeRecord is no surface's driver: it records the calls of the surfaces that take Events, so it
+// reads the generated contract of each (ADR 0331). It still imports no surface's driver.
+const intakeRecord = "internal/api/intakerecord"
+
 func ownerOf(name string) string {
 	for prefix, owner := range driverOwners {
 		if name == prefix || strings.HasPrefix(name, prefix+"/") {
@@ -69,7 +73,8 @@ func dependencies(name string, source []byte) ([]string, error) {
 		}
 		imported, local := strings.CutPrefix(qualified, module)
 		target := importedOwner(imported)
-		if !local || target == "" || target == owner {
+		contractOfRecorded := path.Dir(name) == intakeRecord && strings.HasPrefix(imported, "gen/")
+		if !local || target == "" || target == owner || contractOfRecorded {
 			continue
 		}
 		alias := path.Base(imported)

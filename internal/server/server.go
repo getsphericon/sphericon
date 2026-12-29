@@ -35,6 +35,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/api/collect/collecterror"
 	apiexternal "github.com/getsphericon/sphericon/internal/api/external"
 	apiforms "github.com/getsphericon/sphericon/internal/api/forms"
+	"github.com/getsphericon/sphericon/internal/api/intakerecord"
 	"github.com/getsphericon/sphericon/internal/api/oauth"
 	externalproblem "github.com/getsphericon/sphericon/internal/api/problem/external"
 	"github.com/getsphericon/sphericon/internal/api/problem/response"
@@ -83,8 +84,10 @@ type Surfaces struct {
 type PublicRoutes struct {
 	mux   *http.ServeMux
 	files Uploads
-	now   func() time.Time
-	links http.Handler
+	// unrouted counts the intake calls refused before the router.
+	unrouted intakerecord.Unrouted
+	now      func() time.Time
+	links    http.Handler
 }
 
 // NewPublicRoutes mounts the public API surfaces, OAuth endpoints, probes and SPA.
@@ -155,13 +158,13 @@ func NewPublicRoutes(cfg *config.Config, db *sql.DB, site *apisite.Deps, collect
 	oauthServer.Mount(mux)
 
 	// Collect API — /collect (x-collect-key via generated SecurityHandler).
-	observer := intakeObserver{now: site.Clock}
+	record := intakerecord.New(site.Clock)
 	collectKeys := apiauth.NewCollectSecurityHandler(surfaces.Workspaces)
 	colSrv, err := collectapi.NewServer(
-		collectErrors{Handler: collect, observer: observer},
+		collectErrors{Handler: collect, record: record},
 		apicollect.Security{Keys: collectKeys},
 		collectapi.WithPathPrefix(paths.Collect),
-		collectapi.WithMiddleware(observer.observeTracking),
+		collectapi.WithMiddleware(record.Observe),
 		collectapi.WithErrorHandler(collecterror.ErrorHandler),
 	)
 	if err != nil {
@@ -203,7 +206,8 @@ func NewPublicRoutes(cfg *config.Config, db *sql.DB, site *apisite.Deps, collect
 	// specific pattern wins, so this never shadows the API prefixes above.
 	mux.Handle("/", spaHandler(surfaces.Frontend, spa.Settings{Locale: cfg.Locale, RequireEmailVerification: cfg.RequireEmailVerification, SentryDSN: cfg.SentryDSN}))
 
-	return &PublicRoutes{mux: mux, files: NewUploads(siteSrv, surfaces.External.routes, cfg.BodyLimits), now: site.Clock, links: surfaces.Links}, nil
+	return &PublicRoutes{mux: mux, files: NewUploads(siteSrv, surfaces.External.routes, cfg.BodyLimits),
+		unrouted: intakerecord.NewUnrouted(colSrv, surfaces.External.routes), now: site.Clock, links: surfaces.Links}, nil
 }
 
 // New wraps the public routes with the public listener's middleware. Schema answers the
@@ -240,7 +244,7 @@ func New(cfg *config.Config, schema PendingMigrations, routes *PublicRoutes, dom
 		failures.limitRequests(limiter),
 		Timeouts(routes.files, routes.now),
 		bodyLimit(cfg.BodyLimits, routes.files),
-		failures.noNUL(routes.files),
+		failures.noNUL(routes.files, routes.unrouted),
 		guard,
 	}
 	return chi.Chain(append(outer, inner...)...).Handler(trackingHostGate(cfg, domains, otelhttp.RouteMiddleware(routes.mux), otelhttp.RouteMiddleware(routes.links))), nil
@@ -267,12 +271,12 @@ type ExternalAPI struct {
 // Sunset headers of a deprecated operation, mounted under the /api prefix.
 func NewExternalAPI(deps apiexternal.Deps, tokens *apiauth.ExternalSecurityHandler) (*ExternalAPI, error) {
 	security := apiexternal.Security{Tokens: tokens}
-	observer := intakeObserver{now: deps.Clock}
+	record := intakerecord.New(deps.Clock)
 	srv, err := externalapi.NewServer(
-		externalErrors{Handler: apiexternal.NewHandlers(deps), observer: observer},
+		externalErrors{Handler: apiexternal.NewHandlers(deps), record: record},
 		security,
 		externalapi.WithPathPrefix(paths.API),
-		externalapi.WithMiddleware(apiexternal.BackfillPlace, observer.observeTracking, apiexternal.OrganizationAccess),
+		externalapi.WithMiddleware(apiexternal.BackfillPlace, record.Observe, apiexternal.OrganizationAccess),
 		externalapi.WithErrorHandler(externalproblem.ErrorHandler),
 	)
 	if err != nil {
@@ -362,7 +366,7 @@ func NewInternal(cfg *config.Config, tlsAsk http.Handler, limiter *ratelimit.Lim
 		mux.Handle(paths.Service+"/", h)
 	}
 	failures := requestFailures{service: surface}
-	return chi.Chain(instrument(cfg.AppURL, false), failures.recoverer, requestID, accessLog, clientip.New(cfg.TrustedProxyCIDRs).Middleware, failures.limitRequests(limiter), middleware.Timeout(requestTimeout), bodyLimit(cfg.BodyLimits, Uploads{}), failures.noNUL(Uploads{})).Handler(otelhttp.RouteMiddleware(mux)), nil
+	return chi.Chain(instrument(cfg.AppURL, false), failures.recoverer, requestID, accessLog, clientip.New(cfg.TrustedProxyCIDRs).Middleware, failures.limitRequests(limiter), middleware.Timeout(requestTimeout), bodyLimit(cfg.BodyLimits, Uploads{}), failures.noNUL(Uploads{}, intakerecord.Unrouted{})).Handler(otelhttp.RouteMiddleware(mux)), nil
 }
 
 // --- cross-cutting net/http middleware ---
