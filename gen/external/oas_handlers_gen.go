@@ -17775,9 +17775,9 @@ func (s *Server) handleEventsGetRequest(args [1]string, argsEscaped bool, w http
 
 // handleEventsListRequest handles Events_list operation.
 //
-// List the Workspace's Events, the last recorded first: a customer's own and the System events, such
-// as a message opened or a Contact created. A row says what happened, to which Contact and when; read
-// the Event for its properties.
+// List the Workspace's Events, the newest first by `occurredAt` (and by id among those of one moment):
+// a customer's own and the System events, such as a message opened or a Contact created. A row says
+// what happened, to which Contact and when; read the Event for its properties.
 //
 // GET /events
 func (s *Server) handleEventsListRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {

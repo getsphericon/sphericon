@@ -11,7 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
 
-// EventsList returns the Workspace's Events, most recent first.
+// EventsList returns the Workspace's Events, the latest to happen first.
 func (h *Handlers) EventsList(ctx context.Context, params externalapi.EventsListParams) (*externalapi.EventPage, error) {
 	page, err := eventlogpage.ListLog(ctx, auth.TokenScoped(ctx), inputs.EventsLogFilter(params), pagination.ParamsOf(params.Page, params.PageSize))
 	if err != nil {

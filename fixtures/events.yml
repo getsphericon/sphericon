@@ -679,19 +679,32 @@
   occurred_at: '2026-02-01 09:00:00'
   created_at: '2026-02-01 09:00:00'
 
-# --- The Event log lists by id (ADR 0342): the second has the higher id and the earlier created_at ---
-- id: 990 # fixture: EventLogSortFirst
-  email: sort@example.com
+# --- Events are listed by when they happened (ADR 0342), which is not the order of their ids: two of one
+# moment, one older and one newer than them. All are Carol's, who has no other Event. ---
+- id: 990 # fixture: EventOrderNoonFirst
+  contact_id: 3
   action: sort_probe
   workspace_id: 1
-  occurred_at: '2030-01-02 00:00:00'
-  created_at: '2030-01-02 00:00:00'
-- id: 991 # fixture: EventLogSortSecond
-  email: sort@example.com
+  occurred_at: '2026-01-02 12:00:00'
+  created_at: '2026-01-10 00:00:00'
+- id: 991 # fixture: EventOrderOldest
+  contact_id: 3
   action: sort_probe
   workspace_id: 1
-  occurred_at: '2030-01-01 00:00:00'
-  created_at: '2030-01-01 00:00:00'
+  occurred_at: '2026-01-01 12:00:00'
+  created_at: '2026-01-10 00:00:01'
+- id: 992 # fixture: EventOrderNewest
+  contact_id: 3
+  action: sort_probe
+  workspace_id: 1
+  occurred_at: '2026-01-03 12:00:00'
+  created_at: '2026-01-10 00:00:02'
+- id: 993 # fixture: EventOrderNoonSecond
+  contact_id: 3
+  action: sort_probe
+  workspace_id: 1
+  occurred_at: '2026-01-02 12:00:00'
+  created_at: '2026-01-10 00:00:03'
 
 # --- Soylent (workspace 6), Staff console rates (ADR 0026): on mail.soylent.test in the last
 # 24 hours 8 sent, 6 delivered, 1 hard bounce, 1 soft bounce and 1 complaint, so complaint rate 1/6

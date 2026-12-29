@@ -21,14 +21,14 @@ func logIDs(rows []*ent.Event) []int64 {
 	return lo.Map(rows, func(row *ent.Event, _ int) int64 { return row.ID })
 }
 
-func TestListLogFiltersByActionAndOrdersNewestFirstByID(t *testing.T) {
+func TestListLogFiltersByActionAndOrdersTheLatestToHappenFirst(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	p, err := eventlogpage.ListLog(t.Context(), env.DB.Scoped(fixtures.AcmeID), eventlogpage.LogFilter{Action: "purchase"}, firstPage)
 	require.NoError(t, err)
 	ids := logIDs(p.Items)
-	assert.Equal(t, []int64{fixtures.EventPurchaseMatthewID, fixtures.EventPurchaseSophiaID, fixtures.EventPurchaseLiamID, fixtures.EventPurchaseBobID}, ids,
-		"Acme's four purchases, the highest id first")
+	assert.Equal(t, []int64{fixtures.EventPurchaseLiamID, fixtures.EventPurchaseSophiaID, fixtures.EventPurchaseMatthewID, fixtures.EventPurchaseBobID}, ids,
+		"Acme's four purchases, the latest to happen first")
 	for _, e := range p.Items {
 		assert.Equal(t, "purchase", e.Action)
 	}

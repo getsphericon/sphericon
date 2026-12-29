@@ -73,8 +73,8 @@ function useFeedFilters() {
   return { action, filters }
 }
 
-// ActivityPage is a read-only feed of the workspace's tracking events, most
-// recent first. Live mode polls so newly tracked events surface without a
+// ActivityPage is a read-only feed of the workspace's tracking events, the latest
+// to happen first. Live mode polls so newly tracked events surface without a
 // manual reload — the primary way to verify that tracking works.
 export function ActivityPage() {
   const { t } = useTranslation()
@@ -137,9 +137,9 @@ export function ActivityPage() {
       }}
       columns={[
         {
-          accessorKey: 'createdAt',
+          accessorKey: 'occurredAt',
           header: t(($) => $.activity.time),
-          cell: ({ row: { original: record } }) => <RelativeTime value={record.createdAt} />,
+          cell: ({ row: { original: record } }) => <RelativeTime value={record.occurredAt} />,
         },
         {
           accessorKey: 'action',

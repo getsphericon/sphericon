@@ -102,7 +102,7 @@ export function RuleDryRun({
                 comboboxProps={{ withinPortal: false }}
                 data={(events.data?.items ?? []).map((event) => ({
                   value: event.id,
-                  label: `${labelOf(event.action)} · ${formatDateTime(event.createdAt)}`,
+                  label: `${labelOf(event.action)} · ${formatDateTime(event.occurredAt)}`,
                 }))}
               />
             )}

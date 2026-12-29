@@ -120,9 +120,9 @@ function ContactEvents({ workspaceId, contactId }: { workspaceId: string; contac
         rowClick={{ expand: { content: (record) => <EventRowDetails record={record} /> } }}
         columns={[
           {
-            accessorKey: 'createdAt',
+            accessorKey: 'occurredAt',
             header: t(($) => $.activity.time),
-            cell: ({ row: { original: record } }) => <RelativeTime value={record.createdAt} />,
+            cell: ({ row: { original: record } }) => <RelativeTime value={record.occurredAt} />,
           },
           {
             accessorKey: 'action',

@@ -43,3 +43,22 @@ func TestMCPWarnsOfABackfilledEventWithoutAContact(t *testing.T) {
 	result := item(t, decode(t, recorded.Text), "results", 0)
 	assert.Equal(t, []any{"contact_not_found"}, result["warnings"])
 }
+
+// An agent reads the Events in the order of the console, by when they happened (ADR 0342).
+func TestMCPListsEventsByWhenTheyHappened(t *testing.T) {
+	env := testhelper.Setup(t)
+	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeEventsRead))
+
+	listed := call(t, s, "events_list", map[string]any{"action": fixtures.EventOrderNewestAction})
+
+	require.False(t, listed.IsError, listed.Text)
+	page := decode(t, listed.Text)
+	ids := []any{
+		item(t, page, "items", 0)["id"], item(t, page, "items", 1)["id"],
+		item(t, page, "items", 2)["id"], item(t, page, "items", 3)["id"],
+	}
+	assert.Equal(t, []any{
+		testhelper.ID(fixtures.EventOrderNewestID), testhelper.ID(fixtures.EventOrderNoonSecondID),
+		testhelper.ID(fixtures.EventOrderNoonFirstID), testhelper.ID(fixtures.EventOrderOldestID),
+	}, ids)
+}

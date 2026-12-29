@@ -129,7 +129,7 @@ model SiteEventPropertyKeysResult {
 // Nested via @parentResource + @autoRoute.
 @tag("Site Events")
 namespace SiteEvents {
-  /** List events for the site UI, newest first by id (ADR 0342) */
+  /** List events for the site UI, the newest first by `occurredAt`, and by id among those of one moment (ADR 0342) */
   @listsResource(SiteEventResource)
   @get
   @autoRoute

@@ -1316,7 +1316,8 @@ type Invoker interface {
 	SiteEventsActions(ctx context.Context, params SiteEventsActionsParams, options ...RequestOption) (*SiteEventActionsResult, error)
 	// SiteEventsList invokes SiteEvents_list operation.
 	//
-	// List events for the site UI, newest first by id (ADR 0342).
+	// List events for the site UI, the newest first by `occurredAt`, and by id among those of one moment
+	// (ADR 0342).
 	//
 	// GET /workspaces/{workspaceId}/events
 	SiteEventsList(ctx context.Context, params SiteEventsListParams, options ...RequestOption) (*SiteEventsListOK, error)
@@ -34482,7 +34483,8 @@ func (c *Client) sendSiteEventsActions(ctx context.Context, params SiteEventsAct
 
 // SiteEventsList invokes SiteEvents_list operation.
 //
-// List events for the site UI, newest first by id (ADR 0342).
+// List events for the site UI, the newest first by `occurredAt`, and by id among those of one moment
+// (ADR 0342).
 //
 // GET /workspaces/{workspaceId}/events
 func (c *Client) SiteEventsList(ctx context.Context, params SiteEventsListParams, options ...RequestOption) (*SiteEventsListOK, error) {

@@ -1,8 +1,8 @@
 // Package pagination is the one page shape of every module List.
 //
 // Order rule: each module owns one order, used by every surface. History
-// (Broadcasts, Automations runs, events) lists newest first, by id descending;
-// catalogues (Templates, Segments, Tags, ...) list ascending by id.
+// (Broadcasts, Automations runs) lists newest first, by id descending; Events by when they
+// happened, then by id; catalogues (Templates, Segments, Tags, ...) list ascending by id.
 //
 // A list pages by number (ADR 0342): Page, List and Params. A cursor belongs to a feed (CursorPage,
 // Cursor) and to the /ui-staff job list, which wraps River's cursor (IDCursor); IDPage is the keyset

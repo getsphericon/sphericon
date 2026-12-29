@@ -9,6 +9,8 @@ build: [3503]
 > by cursor") and [[0022-audit-log-ee-captured-at-scoped-client]] (the Audit log's cursor
 > pagination).
 
+> **Amended by #4163:** Events are ordered by when they happened, the other histories by id.
+
 Lists had two ways to page. `/api` read every list by an opaque cursor, with no total. `/site` read
 most of its lists by page number, with an exact total, and a few by cursor. So the contract had
 two page models, the console had two tables (`PagedTable` and `CursorTable`), and one list could
@@ -25,9 +27,12 @@ along without trouble, and it shows the total to the person anyway.
 - **The total is exact**: a `COUNT` of the filtered query on every request, with no cap and no
   estimate. If a large list turns out slow, that is measured and fixed where it is slow, not
   avoided with a second response shape.
-- **A list has one order on every surface, set by its module**: history (Events, Audit entries,
-  Enrollments, store order events) newest first by id, catalogues (Templates, Segments, Tags…) by id
-  ascending. The rule "every list is newest first" of ADR 0222 goes.
+- **A list has one order on every surface, set by its module**: Events by when they happened
+  (`occurredAt`), the newest first, and by id among those of one moment; the other histories (Audit
+  entries, Enrollments, store order events) newest first by id; catalogues (Templates, Segments,
+  Tags…) by id ascending. The rule "every list is newest first" of ADR 0222 goes. An Event that
+  arrives late lands at its place in the list, and may move the rows after it by one. Live Events
+  stays in the order of receipt (ADR 0199): it is where what has just arrived is seen.
 - **A bounded set stays one response**, as ADR 0222 already allowed: all `items`, no page and no
   total. The distinct actions of the Event log join it: they are few, and paging them by number
   would need the `OFFSET` and `COUNT(DISTINCT …)` that the index scan behind them avoids.

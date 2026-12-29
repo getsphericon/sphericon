@@ -67,6 +67,7 @@ import { routeMount, withSearch } from '../../test/routeMount.ts'
 import { settingOf } from '../../test/settings.ts'
 import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
+import { formatDateTime } from '../../utils/datetime.ts'
 import { ContactDetailPage, ContactEventsPage, ContactChannelsPage } from './detail.tsx'
 
 const mount = routeMount(contactsDetailRoute, {
@@ -179,8 +180,8 @@ test('lists the contact events and filters them by contact id', async () => {
             id: 'e1',
             subjectId: 's1',
             action: 'page.viewed',
-            createdAt: NOW,
-            occurredAt: NOW,
+            createdAt: '2026-03-04T12:00:00Z',
+            occurredAt: '2026-01-02T12:00:00Z',
             properties: { path: '/pricing' },
           },
         ]),
@@ -193,8 +194,16 @@ test('lists the contact events and filters them by contact id', async () => {
   await screen.getByRole('tab', { name: 'Events' }).click()
   await expect.element(screen.getByText('page.viewed')).toBeInTheDocument()
   expect(requestedContactId).toBe(testId(9))
+  const time = screen.getByRole('row', { name: /page\.viewed/ }).getByRole('time')
+  await expect.element(time).toHaveAttribute('datetime', '2026-01-02T12:00:00Z')
   await screen.getByText('page.viewed').click()
   await expect.element(screen.getByText('"/pricing"', { exact: true })).toBeVisible()
+  await expect
+    .poll(() => screen.getByText('Occurred at').element().parentElement?.textContent)
+    .toContain(formatDateTime('2026-01-02T12:00:00Z', 'en'))
+  await expect
+    .poll(() => screen.getByText('Recorded at').element().parentElement?.textContent)
+    .toContain(formatDateTime('2026-03-04T12:00:00Z', 'en'))
 })
 
 const eventsBySwitch = (requested: (string | null)[]) =>

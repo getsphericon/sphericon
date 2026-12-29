@@ -2670,9 +2670,17 @@ var (
 		},
 		Indexes: []*schema.Index{
 			{
-				Name:    "event_workspace_id_id",
+				Name:    "event_workspace_id_occurred_at_id",
 				Unique:  false,
-				Columns: []*schema.Column{EventsColumns[30], EventsColumns[0]},
+				Columns: []*schema.Column{EventsColumns[30], EventsColumns[11], EventsColumns[0]},
+			},
+			{
+				Name:    "event_workspace_id_contact_id_occurred_at_id",
+				Unique:  false,
+				Columns: []*schema.Column{EventsColumns[30], EventsColumns[24], EventsColumns[11], EventsColumns[0]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "contact_id IS NOT NULL",
+				},
 			},
 			{
 				Name:    "event_written_xid_id",
