@@ -30,6 +30,11 @@ subscription (`httpcall.Subscription`): it retries any failure until its attempt
 caller keeps only its own side effects: the failure it records, and the snooze, cancellation or
 retry its job turns the decision into.
 
+A job makes such a call through `httpcall.Receivers.Call` (ADR 0416), the one gate of a replica. It holds
+back the calls to a receiver that answered 429, and those beyond half of the queue's workers, and returns
+an `httpcall.HeldError` for a call it did not make, which `Policy.Decide` turns into a wait. A caller
+records nothing for it, unless the call is given up at the retry horizon: then it records the refusal.
+
 ## Automation HTTP Steps
 
 **Automation HTTP Steps**: `automations.StepExecution.ExecuteHTTP` (`internal/domain/orchestration/automations`) selects the Enrollment's pinned Step,

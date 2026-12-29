@@ -20,6 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/workspaceresults"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/httpcall"
 	"github.com/getsphericon/sphericon/internal/kernel/jobrun"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -67,7 +68,7 @@ func TestAnInterruptedWebhookDeliveryRecordsNothing(t *testing.T) {
 	endpoints := webhookendpoints.New(env.Bus, env.Cipher, nil, doerFunc(func(*http.Request) (*http.Response, error) {
 		shutDown()
 		return nil, context.Canceled
-	}), time.Now)
+	}), httpcall.NewReceivers(time.Now), time.Now)
 	before := env.Unscoped.WebhookAttempt.Query().IDsX(t.Context())
 
 	// test writes: the interrupted attempt is the operation under test

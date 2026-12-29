@@ -17,6 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/httpcall"
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
 	"github.com/getsphericon/sphericon/internal/kernel/jobrun"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
@@ -45,7 +46,7 @@ func noFence(ctx context.Context, _ *ent.Scoped, _ int64, effect automations.Eff
 
 func httpExecution(env *testhelper.TestEnv, cipher *secrets.Cipher, now func() time.Time, client webhook.Doer) *automations.HTTPStepExecution {
 	steps := automations.NewStepExecution(env.Bus, nil, nil, noFence, now)
-	return automations.NewHTTPStepExecution(steps, cipher, client)
+	return automations.NewHTTPStepExecution(steps, cipher, client, httpcall.NewReceivers(now))
 }
 
 func executionNow() time.Time {
@@ -291,4 +292,24 @@ func TestHTTPCallIDNamesTheRunAndTheStepWhereverItStands(t *testing.T) {
 	require.NoError(t, decision.Err)
 
 	assert.Equal(t, []string{fmt.Sprintf("automation_%d_01900000-0000-0000-0000-000000000001", fixtures.AutomationRunHTTPBelowAWaitID)}, receiver.ids)
+}
+
+// The call of an HTTP step goes through the gate of its receiver: after a 429 the next one is not made
+// until the pause is over, and the Enrollment stays on its Step (ADR 0416).
+func TestHTTPExecutionHoldsACallBackWhileItsReceiverIsPaused(t *testing.T) {
+	env := testhelper.Setup(t)
+	s := env.DB.Scoped(fixtures.AcmeID)
+	calls := 0
+	exec := httpExecution(env, env.Cipher, executionNow, httpResponse{status: http.StatusTooManyRequests, retryAfter: "120", returned: func() { calls++ }})
+	in := automations.ExecuteHTTPInput{RunID: fixtures.AutomationRunHTTPPendingID, StepID: env.StepIDAt(t, fixtures.AutomationRunHTTPPendingID, 0), Attempt: executionAttempt()}
+	refused := exec.ExecuteHTTP(t.Context(), s, in)
+	require.Equal(t, 2*time.Minute, refused.Wait)
+
+	held := exec.ExecuteHTTP(t.Context(), s, in)
+
+	assert.Equal(t, 1, calls)
+	assert.Greater(t, held.Wait, 2*time.Minute)
+	run, err := s.AutomationRun().Get(t.Context(), fixtures.AutomationRunHTTPPendingID)
+	require.NoError(t, err)
+	assert.Equal(t, runstate.ProgressStateActive, run.ProgressState)
 }

@@ -13,6 +13,7 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/httpcall"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/jobrun"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -43,7 +44,7 @@ func shopStep() automationstep.Step {
 // runs the Steps that follow.
 func callShop(t *testing.T, env *testhelper.TestEnv, runID int64, body string) {
 	t.Helper()
-	stepper := automations.NewHTTPStepExecution(automations.NewStepExecution(env.Bus, nil, nil, noFence, time.Now), env.Cipher, answering(body))
+	stepper := automations.NewHTTPStepExecution(automations.NewStepExecution(env.Bus, nil, nil, noFence, time.Now), env.Cipher, answering(body), httpcall.NewReceivers(time.Now))
 	// test writes: ExecuteHTTP is the operation under test: it keeps the shop's answer for the Steps after it
 	outcome := stepper.ExecuteHTTP(t.Context(), env.DB.Scoped(fixtures.AcmeID), automations.ExecuteHTTPInput{
 		RunID: runID, StepID: env.CurrentStepID(t, runID), Attempt: jobrun.Attempt{Number: 1, Limit: 3, CreatedAt: time.Now()},

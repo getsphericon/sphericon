@@ -127,15 +127,18 @@ type Module struct {
 	cipher *secrets.Cipher
 	lic    Licensing
 	client webhook.Doer
+	// receivers holds a queued delivery back while its endpoint's receiver is paused (ADR 0416).
+	receivers *httpcall.Receivers
 	// now is the Instance clock a test event and a disabled endpoint are dated by.
 	now func() time.Time
 }
 
 // New builds the module. lic may be nil (unlicensed). client is the one hardened
 // outbound client, which a queued delivery (Deliver) and a test delivery (TestSend) both send
-// through. now is the Instance clock.
-func New(bus *events.Bus, cipher *secrets.Cipher, lic Licensing, client webhook.Doer, now func() time.Time) *Module {
-	return &Module{bus: bus, cipher: cipher, lic: lic, client: client, now: now}
+// through. receivers holds back only the queued ones: a person waits for a test or a Redelivery.
+// now is the Instance clock.
+func New(bus *events.Bus, cipher *secrets.Cipher, lic Licensing, client webhook.Doer, receivers *httpcall.Receivers, now func() time.Time) *Module {
+	return &Module{bus: bus, cipher: cipher, lic: lic, client: client, receivers: receivers, now: now}
 }
 
 // licensed reports whether the Enterprise license is active.

@@ -1,6 +1,7 @@
 package httpcall
 
 import (
+	"errors"
 	"time"
 
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
@@ -33,7 +34,8 @@ type Outcome string
 const (
 	// Retry makes another attempt on the call's ordinary schedule.
 	Retry Outcome = "retry"
-	// Wait asks again after Decision.Wait without spending an attempt: the receiver answered 429.
+	// Wait asks again after Decision.Wait without spending an attempt: the receiver answered 429, or
+	// the call was held back and not made (Receivers).
 	Wait Outcome = "wait"
 	// GiveUp ends the call as failed, for Decision.Reason.
 	GiveUp Outcome = "give_up"
@@ -65,13 +67,19 @@ type Decision struct {
 // webhook.Send, at now, read once the receiver has answered. A success is not its business: the
 // owner handles a nil sendErr before. A 429 is neither a success nor a failure: it waits as long
 // as the receiver asked (webhook.HookSnooze), spending no attempt, until HookRetryHorizon has
-// passed since the call was queued. Any other failure gives up when the policy does not retry it
-// or when it was the last attempt, and retries otherwise.
+// passed since the call was queued. A call held back while its receiver is paused waits as long as
+// the gate says, to the same horizon; one held for want of a worker was refused by nobody and has no
+// horizon. Any other failure gives up when the policy does not retry it or when it was the last
+// attempt, and retries otherwise.
 func (p Policy) Decide(sendErr error, attempt jobrun.Attempt, now time.Time) Decision {
-	if limited := webhook.RateLimited(sendErr); limited != nil {
-		if now.Sub(attempt.CreatedAt) >= webhook.HookRetryHorizon {
-			return Decision{Outcome: GiveUp, Reason: RateLimitedPastHorizon}
-		}
+	limited := webhook.RateLimited(sendErr)
+	if limited != nil && now.Sub(attempt.CreatedAt) >= webhook.HookRetryHorizon {
+		return Decision{Outcome: GiveUp, Reason: RateLimitedPastHorizon}
+	}
+	if held, ok := errors.AsType[*HeldError](sendErr); ok {
+		return Decision{Outcome: Wait, Wait: held.Wait}
+	}
+	if limited != nil {
 		return Decision{Outcome: Wait, Wait: webhook.HookSnooze(limited.RetryAfter, now)}
 	}
 	if !p.retriesAny && !webhook.Retryable(sendErr) {

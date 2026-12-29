@@ -55,10 +55,12 @@ type ExecuteHTTPInput struct {
 type HTTPExecution struct {
 	rules  *Module
 	client webhook.Doer
+	// receivers holds a call back while its receiver is paused (ADR 0416).
+	receivers *httpcall.Receivers
 }
 
-func NewHTTPExecution(rules *Module, client webhook.Doer) *HTTPExecution {
-	return &HTTPExecution{rules: rules, client: client}
+func NewHTTPExecution(rules *Module, client webhook.Doer, receivers *httpcall.Receivers) *HTTPExecution {
+	return &HTTPExecution{rules: rules, client: client, receivers: receivers}
 }
 
 // ExecuteHTTP selects and executes the pending HTTP Action of a Firing through the module's
@@ -103,9 +105,11 @@ func (h *HTTPExecution) ExecuteHTTP(ctx context.Context, s *ent.Scoped, in Execu
 	if err != nil {
 		return record(ruleaction.Result{Status: ruleaction.Failed, Detail: string(httpcall.KindInvalidBody) + ": " + httpcall.BodyDetail(err)})
 	}
-	sendErr := webhook.Post(ctx, h.client, webhook.Call{
-		URL: opened.URL, Secret: opened.Secret, Headers: opened.Headers, Body: []byte(body), At: m.now(),
-		ID: fmt.Sprintf("rule_%d_%s", f.ID, action.ID),
+	sendErr := h.receivers.Call(ctx, httpcall.Receiver{WorkspaceID: s.WorkspaceID(), URL: opened.URL}, func(ctx context.Context) error {
+		return webhook.Post(ctx, h.client, webhook.Call{
+			URL: opened.URL, Secret: opened.Secret, Headers: opened.Headers, Body: []byte(body), At: m.now(),
+			ID: fmt.Sprintf("rule_%d_%s", f.ID, action.ID),
+		})
 	})
 	if sendErr == nil {
 		return record(ruleaction.Result{Status: ruleaction.Succeeded})
