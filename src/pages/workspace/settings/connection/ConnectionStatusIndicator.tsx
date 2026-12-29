@@ -1,13 +1,13 @@
 import { useTranslation } from 'react-i18next'
 
-import { StatusIndicator } from '../../../components/StatusIndicator.tsx'
-import type { StatusType } from '../../../components/StatusIndicator.tsx'
+import { StatusIndicator } from '../../../../components/StatusIndicator.tsx'
+import type { StatusType } from '../../../../components/StatusIndicator.tsx'
 import type {
   ConnectionResource,
   ConnectionStandingWarning,
   ConnectionStatus,
   HoldReason,
-} from '../../../generated/site-orval/models.ts'
+} from '../../../../generated/site-orval/models.ts'
 
 // The one status of a Connection, as the server decides it (ADR 0327): the same words and looks
 // wherever it shows, with why in its details (docs/standards/ui.md, "Status and its details").

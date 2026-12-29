@@ -402,10 +402,12 @@ namespace SiteConnections {
 model SiteStartConnectionOAuthInput {
   providerId: string;
   name: string;
-  account: string;
 
-  /** Other settings declared by the Provider for its OAuth flow. */
-  settings?: ConnectionSettings;
+  /**
+   * The settings the Provider's OAuth flow starts from, under the names of its account schema, the one
+   * that identifies the account among them. A Connection authorized again keeps what is left out.
+   */
+  authorization?: ConnectionSettings;
 
   connectionId?: EntityId;
 }

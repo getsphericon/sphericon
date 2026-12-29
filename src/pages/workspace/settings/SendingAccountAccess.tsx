@@ -5,10 +5,10 @@ import { ConnectionForm } from '../../../components/sending-setup/ConnectionForm
 import { usesConnectionSettings } from '../../../components/sending-setup/providerSetup.ts'
 import { Setting, SettingItem } from '../../../components/Setting.tsx'
 import { StatusIndicator } from '../../../components/StatusIndicator.tsx'
-import { ConnectionCheckReport } from './ConnectionCheckReport.tsx'
+import { ConnectionCheckReport } from './connection/ConnectionCheckReport.tsx'
+import type { AccountAccess } from './connection/useAccountAccess.ts'
 import type { SendingAccountSectionProps } from './SendingAccountSection.tsx'
 import { SendingAccountSection } from './SendingAccountSection.tsx'
-import type { AccountAccess } from './useAccountAccess.ts'
 
 // The account's access: its name and credentials, each behind a pencil, then what the connection
 // check found as rows of the same list (docs/standards/ui.md, "Settings"). Check again is in the

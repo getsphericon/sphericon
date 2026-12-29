@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import type {
   ConnectionResource,
   SiteProviderCatalogEntry,
-} from '../../../generated/site-orval/models.ts'
+} from '../../../../generated/site-orval/models.ts'
 
 // What holds the account or warns of it: settings the app cannot use (ADR 0349) and what its provider
 // says (ADR 0327). A stopped account or refused credentials hold

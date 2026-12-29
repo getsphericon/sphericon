@@ -4240,6 +4240,7 @@ export const ConnectionDetails = zod.object({
   "canChangeAuthorization": zod.boolean().describe('Whether Workspace managers may replace its credentials.'),
   "canSetPause": zod.boolean().describe('Whether Workspace managers may pause or resume it.'),
   "canDelete": zod.boolean().describe('Whether Workspace managers may remove it when it has no uses.'),
+  "canCheck": zod.boolean().describe('Whether the console offers a check of its account: the Provider authorizes by OAuth, the account\nis authorized, or the Workspace may change its settings.'),
   "maxPerSecond": zod.union([zod.int(),zod.null()]).describe('Provider limit set on the Connection: most messages per second, shared by every Integration through it (ADR 0327); null means none set'),
   "maxPerDay": zod.union([zod.int(),zod.null()]).describe('Provider limit set on the Connection: most messages per rolling 24 hours, shared by every Integration through it; null means none set'),
   "providerLimit": ProviderLimitStatus.describe('The Provider limit as enforced: the lower of the one set and the quota the provider reports, the one set on a tie'),
@@ -4302,6 +4303,7 @@ export const ConnectionResource = zod.object({
   "canChangeAuthorization": zod.boolean().describe('Whether Workspace managers may replace its credentials.'),
   "canSetPause": zod.boolean().describe('Whether Workspace managers may pause or resume it.'),
   "canDelete": zod.boolean().describe('Whether Workspace managers may remove it when it has no uses.'),
+  "canCheck": zod.boolean().describe('Whether the console offers a check of its account: the Provider authorizes by OAuth, the account\nis authorized, or the Workspace may change its settings.'),
   "maxPerSecond": zod.union([zod.int(),zod.null()]).describe('Provider limit set on the Connection: most messages per second, shared by every Integration through it (ADR 0327); null means none set'),
   "maxPerDay": zod.union([zod.int(),zod.null()]).describe('Provider limit set on the Connection: most messages per rolling 24 hours, shared by every Integration through it; null means none set'),
   "providerLimit": ProviderLimitStatus.describe('The Provider limit as enforced: the lower of the one set and the quota the provider reports, the one set on a tie'),
@@ -12996,8 +12998,7 @@ export type SiteSmsLengthLimitOutput = zod.output<typeof SiteSmsLengthLimit>;
 export const SiteStartConnectionOAuthInput = zod.object({
   "providerId": zod.string(),
   "name": zod.string(),
-  "account": zod.string(),
-  "settings": ConnectionSettings.exactOptional().describe('Other settings declared by the Provider for its OAuth flow.'),
+  "authorization": ConnectionSettings.exactOptional().describe('The settings the Provider\'s OAuth flow starts from, under the names of its account schema, the one\nthat identifies the account among them. A Connection authorized again keeps what is left out.'),
   "connectionId": EntityId.exactOptional()
 }).describe('Start a new Provider authorization or reauthorize a Connection.');
 
@@ -13324,6 +13325,7 @@ export const SiteUpdateConnectionInput = zod.object({
   "canChangeAuthorization": zod.unknown().exactOptional().describe('The resource\'s `canChangeAuthorization` as read: taken and ignored'),
   "canSetPause": zod.unknown().exactOptional().describe('The resource\'s `canSetPause` as read: taken and ignored'),
   "canDelete": zod.unknown().exactOptional().describe('The resource\'s `canDelete` as read: taken and ignored'),
+  "canCheck": zod.unknown().exactOptional().describe('The resource\'s `canCheck` as read: taken and ignored'),
   "providerLimit": zod.unknown().exactOptional().describe('The resource\'s `providerLimit` as read: taken and ignored'),
   "standing": zod.unknown().exactOptional().describe('The resource\'s `standing` as read: taken and ignored'),
   "status": zod.unknown().exactOptional().describe('The resource\'s `status` as read: taken and ignored'),

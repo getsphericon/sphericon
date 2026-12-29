@@ -2802,6 +2802,7 @@ func (c *ConverterImpl) ConnectionDetailsToResource(source connections.Details) 
 	if pBool5 != nil {
 		siteapiConnectionDetails.CanDelete = *pBool5
 	}
+	siteapiConnectionDetails.CanCheck = source.Account.CanCheck
 	var pInt *int
 	if source.Account.Connection != nil {
 		pInt = source.Account.Connection.MaxPerSecond
@@ -3009,6 +3010,7 @@ func (c *ConverterImpl) ConnectionToResource(source connections.Account) site.Co
 	if pBool5 != nil {
 		siteapiConnectionResource.CanDelete = *pBool5
 	}
+	siteapiConnectionResource.CanCheck = source.CanCheck
 	var pInt *int
 	if source.Connection != nil {
 		pInt = source.Connection.MaxPerSecond

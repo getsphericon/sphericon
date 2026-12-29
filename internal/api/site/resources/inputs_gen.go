@@ -799,8 +799,7 @@ func (c *InputsImpl) ConnectionOAuth(source *site.SiteStartConnectionOAuthInput)
 	var connectionsOAuthStartInput connections.OAuthStartInput
 	if source != nil {
 		connectionsOAuthStartInput.ProviderID = providerIDIn((*source).ProviderID)
-		connectionsOAuthStartInput.Account = (*source).Account
-		connectionsOAuthStartInput.Settings = c.siteapiConnectionSettingsToMapStringString((*source).Settings.Value)
+		connectionsOAuthStartInput.Authorization = c.siteapiConnectionSettingsToMapStringString((*source).Authorization.Value)
 		connectionsOAuthStartInput.Name = (*source).Name
 		connectionsOAuthStartInput.ConnectionID = entityIDIn((*source).ConnectionID)
 	}

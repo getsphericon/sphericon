@@ -2,21 +2,21 @@ import { Stack } from '@mantine/core'
 import { useSelector } from '@tanstack/react-form'
 import { useTranslation } from 'react-i18next'
 
-import { FormActions } from '../../../forms/FormActions.tsx'
-import { refusedBy } from '../../../forms/refusals.ts'
-import type { Refused } from '../../../forms/refusals.ts'
-import { SaveForm } from '../../../forms/SaveForm.tsx'
+import { FormActions } from '../../../../forms/FormActions.tsx'
+import { refusedBy } from '../../../../forms/refusals.ts'
+import type { Refused } from '../../../../forms/refusals.ts'
+import { SaveForm } from '../../../../forms/SaveForm.tsx'
 import {
   optionsOf,
   parseSchema,
   schemaDefaults,
   useSchemaParts,
-} from '../../../forms/schemaForm.ts'
-import { useAppForm } from '../../../forms/useAppForm.ts'
-import { SiteCreateConnectionInput } from '../../../generated/site-orval/forms.ts'
-import type { SiteProviderCatalogEntry } from '../../../generated/site-orval/models.ts'
-import { useSiteConnectionsCreate } from '../../../generated/site-orval/site-connections/site-connections.ts'
-import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
+} from '../../../../forms/schemaForm.ts'
+import { useAppForm } from '../../../../forms/useAppForm.ts'
+import { SiteCreateConnectionInput } from '../../../../generated/site-orval/forms.ts'
+import type { SiteProviderCatalogEntry } from '../../../../generated/site-orval/models.ts'
+import { useSiteConnectionsCreate } from '../../../../generated/site-orval/site-connections/site-connections.ts'
+import { useMutationFeedback } from '../../../../hooks/useMutationFeedback.ts'
 
 export function DataSourceConnectionForm({
   workspaceId,

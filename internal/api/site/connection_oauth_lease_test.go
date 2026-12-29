@@ -98,7 +98,7 @@ func newGrantDesk(t *testing.T, reply func(*testing.T, *http.Request) (*http.Res
 // authorize goes through the authorization of the store as actor: of the account once there is one.
 func (d *grantDesk) authorize(ctx context.Context, actor *siteapi.Client, workspace, account siteapi.EntityID) (*siteapi.ConnectionResource, error) {
 	d.t.Helper()
-	input := &siteapi.SiteStartConnectionOAuthInput{ProviderID: "shopify", Name: "Store account", Account: shopifyFixtureShop}
+	input := &siteapi.SiteStartConnectionOAuthInput{ProviderID: "shopify", Name: "Store account", Authorization: siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{"shop": shopifyFixtureShop})}
 	if account != "" {
 		input = &siteapi.SiteStartConnectionOAuthInput{ProviderID: "shopify", ConnectionID: siteapi.NewOptEntityID(account)}
 	}

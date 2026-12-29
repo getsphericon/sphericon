@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 
-import type { ConnectionCheckIssue } from '../../../generated/site-orval/models.ts'
+import type { ConnectionCheckIssue } from '../../../../generated/site-orval/models.ts'
 
 export function useCheckIssueLabels(): Record<ConnectionCheckIssue, string> {
   const { t } = useTranslation()

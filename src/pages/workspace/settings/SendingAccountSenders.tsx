@@ -17,11 +17,11 @@ import { Route as senderRoute } from '../../../routes/workspaces/$workspaceId/se
 import { Route as newSenderRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/$accountId/senders/new.tsx'
 import { ProviderIssueStatus, ProviderIssuesModal } from '../ProviderIssues.tsx'
 import { offeredSenderChannels } from './accountSenders.ts'
+import { capabilityUnavailable } from './connection/useAccountAccess.ts'
+import type { AccountAccess } from './connection/useAccountAccess.ts'
 import { SenderRowActions } from './SenderRowActions.tsx'
 import { SendingAccountSection } from './SendingAccountSection.tsx'
 import type { SendingAccountSectionProps } from './SendingAccountSection.tsx'
-import { capabilityUnavailable } from './useAccountAccess.ts'
-import type { AccountAccess } from './useAccountAccess.ts'
 
 // The account's senders with their status, Channel and default. A row opens the sender's modal over
 // the account's page; Add sender, in the section's header, opens the one that adds.

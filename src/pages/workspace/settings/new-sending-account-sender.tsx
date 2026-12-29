@@ -25,8 +25,8 @@ import { catalogEntry } from '../../../utils/catalogEntry.ts'
 import { can } from '../../../utils/permissions.ts'
 import { workspaceOptions } from '../../../utils/workspace.ts'
 import { accountSenders, offeredSenderChannels } from './accountSenders.ts'
-import { ConnectionCheckReport } from './ConnectionCheckReport.tsx'
-import { useAccountAccess } from './useAccountAccess.ts'
+import { ConnectionCheckReport } from './connection/ConnectionCheckReport.tsx'
+import { useAccountAccess } from './connection/useAccountAccess.ts'
 
 // Add sender: a modal over the account's page, at an address of its own (ADR 0319). Saving or
 // closing goes back to the account.

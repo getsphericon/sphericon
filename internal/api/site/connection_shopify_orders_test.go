@@ -112,7 +112,7 @@ func authorizeOrderSubscription(t *testing.T, owner *siteapi.Client, workspace s
 	ctx := t.Context()
 	// test writes: establish the OAuth state for the store whose events this test subscribes to.
 	start, err := owner.SiteConnectionsCreateOAuthAttempt(ctx, &siteapi.SiteStartConnectionOAuthInput{
-		ProviderID: "shopify", Name: "Purchase source", Account: shopifyFixtureShop,
+		ProviderID: "shopify", Name: "Purchase source", Authorization: siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{"shop": shopifyFixtureShop}),
 	}, siteapi.SiteConnectionsCreateOAuthAttemptParams{WorkspaceID: workspace})
 	require.NoError(t, err)
 	startURL, err := url.Parse(start.AuthorizationURL)

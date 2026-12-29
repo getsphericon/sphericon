@@ -7,7 +7,6 @@ import (
 	"time"
 	"unicode"
 
-	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/vocabulary/closedset"
 )
 
@@ -58,15 +57,15 @@ type Operation struct {
 type LeftOut string
 
 const (
-	LeftOutPhone     LeftOut = fieldname.Phone
-	LeftOutAvatar    LeftOut = fieldname.Avatar
-	LeftOutBirthday  LeftOut = fieldname.Birthday
-	LeftOutCity      LeftOut = fieldname.City
-	LeftOutCountry   LeftOut = fieldname.Country
-	LeftOutFirstName LeftOut = fieldname.FirstName
-	LeftOutLastName  LeftOut = fieldname.LastName
-	LeftOutLocale    LeftOut = fieldname.Locale
-	LeftOutTimeZone  LeftOut = fieldname.TimeZone
+	LeftOutPhone     LeftOut = "phone"
+	LeftOutAvatar    LeftOut = "avatar"
+	LeftOutBirthday  LeftOut = "birthday"
+	LeftOutCity      LeftOut = "city"
+	LeftOutCountry   LeftOut = "country"
+	LeftOutFirstName LeftOut = "firstName"
+	LeftOutLastName  LeftOut = "lastName"
+	LeftOutLocale    LeftOut = "locale"
+	LeftOutTimeZone  LeftOut = "timeZone"
 )
 
 type OperationKind string

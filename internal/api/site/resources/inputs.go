@@ -274,7 +274,7 @@ type Inputs interface {
 	// goverter:map Dependencies.Value Dependencies
 	ConnectionOptions(input *siteapi.ConnectionOptionsInput) connections.SenderOptionsInput
 	// goverter:map ConnectionID ConnectionID | entityIDIn
-	// goverter:map Settings.Value Settings
+	// goverter:map Authorization.Value Authorization
 	ConnectionOAuth(input *siteapi.SiteStartConnectionOAuthInput) connections.OAuthStartInput
 
 	// goverter:map Authorization.Value Authorization

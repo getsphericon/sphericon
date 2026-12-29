@@ -417,6 +417,7 @@ test('shows operator management and only permits the controls granted to the wor
     canChangeAuthorization: false,
     canSetPause: false,
     canDelete: false,
+    canCheck: false,
     senderChannels: [],
     senderBlockedBy: null,
     revision: 1,

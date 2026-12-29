@@ -15672,6 +15672,9 @@ type ConnectionDetails struct {
 	CanSetPause bool `json:"canSetPause"`
 	// Whether Workspace managers may remove it when it has no uses.
 	CanDelete bool `json:"canDelete"`
+	// Whether the console offers a check of its account: the Provider authorizes by OAuth, the account is
+	// authorized, or the Workspace may change its settings.
+	CanCheck bool `json:"canCheck"`
 	// Provider limit set on the Connection: most messages per second, shared by every Integration through
 	// it (ADR 0327); null means none set.
 	MaxPerSecond NilInt32 `json:"maxPerSecond"`
@@ -15746,6 +15749,11 @@ func (s *ConnectionDetails) GetCanSetPause() bool {
 // GetCanDelete returns the value of CanDelete.
 func (s *ConnectionDetails) GetCanDelete() bool {
 	return s.CanDelete
+}
+
+// GetCanCheck returns the value of CanCheck.
+func (s *ConnectionDetails) GetCanCheck() bool {
+	return s.CanCheck
 }
 
 // GetMaxPerSecond returns the value of MaxPerSecond.
@@ -15841,6 +15849,11 @@ func (s *ConnectionDetails) SetCanSetPause(val bool) {
 // SetCanDelete sets the value of CanDelete.
 func (s *ConnectionDetails) SetCanDelete(val bool) {
 	s.CanDelete = val
+}
+
+// SetCanCheck sets the value of CanCheck.
+func (s *ConnectionDetails) SetCanCheck(val bool) {
+	s.CanCheck = val
 }
 
 // SetMaxPerSecond sets the value of MaxPerSecond.
@@ -16192,6 +16205,9 @@ type ConnectionResource struct {
 	CanSetPause bool `json:"canSetPause"`
 	// Whether Workspace managers may remove it when it has no uses.
 	CanDelete bool `json:"canDelete"`
+	// Whether the console offers a check of its account: the Provider authorizes by OAuth, the account is
+	// authorized, or the Workspace may change its settings.
+	CanCheck bool `json:"canCheck"`
 	// Provider limit set on the Connection: most messages per second, shared by every Integration through
 	// it (ADR 0327); null means none set.
 	MaxPerSecond NilInt32 `json:"maxPerSecond"`
@@ -16261,6 +16277,11 @@ func (s *ConnectionResource) GetCanSetPause() bool {
 // GetCanDelete returns the value of CanDelete.
 func (s *ConnectionResource) GetCanDelete() bool {
 	return s.CanDelete
+}
+
+// GetCanCheck returns the value of CanCheck.
+func (s *ConnectionResource) GetCanCheck() bool {
+	return s.CanCheck
 }
 
 // GetMaxPerSecond returns the value of MaxPerSecond.
@@ -16346,6 +16367,11 @@ func (s *ConnectionResource) SetCanSetPause(val bool) {
 // SetCanDelete sets the value of CanDelete.
 func (s *ConnectionResource) SetCanDelete(val bool) {
 	s.CanDelete = val
+}
+
+// SetCanCheck sets the value of CanCheck.
+func (s *ConnectionResource) SetCanCheck(val bool) {
+	s.CanCheck = val
 }
 
 // SetMaxPerSecond sets the value of MaxPerSecond.
@@ -102860,10 +102886,10 @@ func (s *SiteSkippedOrganizationInvitation) SetReason(val SiteInvitationSkipReas
 type SiteStartConnectionOAuthInput struct {
 	ProviderID string `json:"providerId"`
 	Name       string `json:"name"`
-	Account    string `json:"account"`
-	// Other settings declared by the Provider for its OAuth flow.
-	Settings     OptConnectionSettings `json:"settings"`
-	ConnectionID OptEntityID           `json:"connectionId"`
+	// The settings the Provider's OAuth flow starts from, under the names of its account schema, the one
+	// that identifies the account among them. A Connection authorized again keeps what is left out.
+	Authorization OptConnectionSettings `json:"authorization"`
+	ConnectionID  OptEntityID           `json:"connectionId"`
 }
 
 // GetProviderID returns the value of ProviderID.
@@ -102876,14 +102902,9 @@ func (s *SiteStartConnectionOAuthInput) GetName() string {
 	return s.Name
 }
 
-// GetAccount returns the value of Account.
-func (s *SiteStartConnectionOAuthInput) GetAccount() string {
-	return s.Account
-}
-
-// GetSettings returns the value of Settings.
-func (s *SiteStartConnectionOAuthInput) GetSettings() OptConnectionSettings {
-	return s.Settings
+// GetAuthorization returns the value of Authorization.
+func (s *SiteStartConnectionOAuthInput) GetAuthorization() OptConnectionSettings {
+	return s.Authorization
 }
 
 // GetConnectionID returns the value of ConnectionID.
@@ -102901,14 +102922,9 @@ func (s *SiteStartConnectionOAuthInput) SetName(val string) {
 	s.Name = val
 }
 
-// SetAccount sets the value of Account.
-func (s *SiteStartConnectionOAuthInput) SetAccount(val string) {
-	s.Account = val
-}
-
-// SetSettings sets the value of Settings.
-func (s *SiteStartConnectionOAuthInput) SetSettings(val OptConnectionSettings) {
-	s.Settings = val
+// SetAuthorization sets the value of Authorization.
+func (s *SiteStartConnectionOAuthInput) SetAuthorization(val OptConnectionSettings) {
+	s.Authorization = val
 }
 
 // SetConnectionID sets the value of ConnectionID.
@@ -105587,6 +105603,8 @@ type SiteUpdateConnectionInput struct {
 	CanSetPause jx.Raw `json:"canSetPause"`
 	// The resource's `canDelete` as read: taken and ignored.
 	CanDelete jx.Raw `json:"canDelete"`
+	// The resource's `canCheck` as read: taken and ignored.
+	CanCheck jx.Raw `json:"canCheck"`
 	// The resource's `providerLimit` as read: taken and ignored.
 	ProviderLimit jx.Raw `json:"providerLimit"`
 	// The resource's `standing` as read: taken and ignored.
@@ -105663,6 +105681,11 @@ func (s *SiteUpdateConnectionInput) GetCanSetPause() jx.Raw {
 // GetCanDelete returns the value of CanDelete.
 func (s *SiteUpdateConnectionInput) GetCanDelete() jx.Raw {
 	return s.CanDelete
+}
+
+// GetCanCheck returns the value of CanCheck.
+func (s *SiteUpdateConnectionInput) GetCanCheck() jx.Raw {
+	return s.CanCheck
 }
 
 // GetProviderLimit returns the value of ProviderLimit.
@@ -105763,6 +105786,11 @@ func (s *SiteUpdateConnectionInput) SetCanSetPause(val jx.Raw) {
 // SetCanDelete sets the value of CanDelete.
 func (s *SiteUpdateConnectionInput) SetCanDelete(val jx.Raw) {
 	s.CanDelete = val
+}
+
+// SetCanCheck sets the value of CanCheck.
+func (s *SiteUpdateConnectionInput) SetCanCheck(val jx.Raw) {
+	s.CanCheck = val
 }
 
 // SetProviderLimit sets the value of ProviderLimit.

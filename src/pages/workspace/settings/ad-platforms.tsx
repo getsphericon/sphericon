@@ -24,8 +24,8 @@ import { Route as connectionRoute } from '../../../routes/workspaces/$workspaceI
 import { catalogEntry } from '../../../utils/catalogEntry.ts'
 import { can } from '../../../utils/permissions.ts'
 import { workspaceOptions } from '../../../utils/workspace.ts'
-import { ConnectionStatusIndicator } from './ConnectionStatusIndicator.tsx'
-import { NewAccountConnection } from './NewAccountConnection.tsx'
+import { ConnectionStatusIndicator } from './connection/ConnectionStatusIndicator.tsx'
+import { NewAccountConnection } from './connection/NewAccountConnection.tsx'
 import { ProviderSetupNotice } from './ProviderSetupNotice.tsx'
 import { SettingsFrame } from './SettingsFrame.tsx'
 
@@ -228,7 +228,6 @@ function NewConnection({
   providerId: string
   onCancel: () => void
 }) {
-  const { t } = useTranslation()
   const navigate = newConnectionRoute.useNavigate()
   const { data: catalog } = useSuspenseQuery(
     getSiteConnectionsCatalogSuspenseQueryOptions(workspaceId),
@@ -237,11 +236,7 @@ function NewConnection({
   if (!entry?.canAuthorizeAccount && !entry?.canCreateConnection) {
     return (
       <Stack>
-        {entry ? (
-          <ProviderSetupNotice entry={entry} adPlatform />
-        ) : (
-          <Alert>{t(($) => $.settings.adPlatforms.setupUnavailable)}</Alert>
-        )}
+        <ProviderSetupNotice entry={entry} task="adPlatform" />
       </Stack>
     )
   }

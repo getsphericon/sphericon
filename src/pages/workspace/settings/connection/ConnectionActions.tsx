@@ -12,16 +12,16 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { Icon } from '../../../components/Icon.tsx'
-import { ResourceActionsMenu } from '../../../components/ResourceActionsMenu.tsx'
-import { RowActionsMenu } from '../../../components/RowActionsMenu.tsx'
-import { ProviderSetup } from '../../../generated/site-orval/models.ts'
+import { Icon } from '../../../../components/Icon.tsx'
+import { ResourceActionsMenu } from '../../../../components/ResourceActionsMenu.tsx'
+import { RowActionsMenu } from '../../../../components/RowActionsMenu.tsx'
+import { ProviderSetup } from '../../../../generated/site-orval/models.ts'
 import type {
   ConnectionResource,
   SiteIntegrationResource,
-} from '../../../generated/site-orval/models.ts'
-import { getSiteConnectionsCheckQueryKey } from '../../../generated/site-orval/site-connections/site-connections.ts'
-import { useProviderEntry } from '../../../hooks/useProviderEntry.ts'
+} from '../../../../generated/site-orval/models.ts'
+import { getSiteConnectionsCheckQueryKey } from '../../../../generated/site-orval/site-connections/site-connections.ts'
+import { useProviderEntry } from '../../../../hooks/useProviderEntry.ts'
 import { ConnectionCheckModal, EditConnectionForm } from './ConnectionForms.tsx'
 import { ConnectionUsesDialog } from './ConnectionUsesDialog.tsx'
 import type { ConnectionUseAction } from './ConnectionUsesDialog.tsx'

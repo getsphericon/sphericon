@@ -328,7 +328,7 @@ function DataSourceInstructions({
   if (forwarded) {
     return (
       <>
-        {!available && <ProviderSetupNotice entry={entry} eventSource />}
+        {!available && <ProviderSetupNotice entry={entry} task="eventSource" />}
         <PlatformSetup entry={entry} />
       </>
     )

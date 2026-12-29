@@ -1075,6 +1075,7 @@ type Converter interface {
 
 	// goverter:autoMap Account.Connection
 	// goverter:map Account.Status Status
+	// goverter:map Account.CanCheck CanCheck
 	// goverter:map Account.Connection.ProviderID ProviderID
 	// goverter:map OAuthMetadata OAuthMetadata | optConnectionOAuthMetadata
 	// goverter:map Account Standing | connectionStanding

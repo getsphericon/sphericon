@@ -7278,6 +7278,11 @@ export interface ConnectionDetails {
   canSetPause: boolean;
   /** Whether Workspace managers may remove it when it has no uses. */
   canDelete: boolean;
+  /**
+     * Whether the console offers a check of its account: the Provider authorizes by OAuth, the account
+     * is authorized, or the Workspace may change its settings.
+     */
+  canCheck: boolean;
   /** Provider limit set on the Connection: most messages per second, shared by every Integration through it (ADR 0327); null means none set */
   maxPerSecond: number | null;
   /** Provider limit set on the Connection: most messages per rolling 24 hours, shared by every Integration through it; null means none set */
@@ -7345,6 +7350,11 @@ export interface ConnectionResource {
   canSetPause: boolean;
   /** Whether Workspace managers may remove it when it has no uses. */
   canDelete: boolean;
+  /**
+     * Whether the console offers a check of its account: the Provider authorizes by OAuth, the account
+     * is authorized, or the Workspace may change its settings.
+     */
+  canCheck: boolean;
   /** Provider limit set on the Connection: most messages per second, shared by every Integration through it (ADR 0327); null means none set */
   maxPerSecond: number | null;
   /** Provider limit set on the Connection: most messages per rolling 24 hours, shared by every Integration through it; null means none set */
@@ -21159,9 +21169,11 @@ export interface SiteSmsLengthLimit {
 export interface SiteStartConnectionOAuthInput {
   providerId: string;
   name: string;
-  account: string;
-  /** Other settings declared by the Provider for its OAuth flow. */
-  settings?: ConnectionSettings;
+  /**
+     * The settings the Provider's OAuth flow starts from, under the names of its account schema, the one
+     * that identifies the account among them. A Connection authorized again keeps what is left out.
+     */
+  authorization?: ConnectionSettings;
   connectionId?: EntityId;
 }
 
@@ -21649,6 +21661,8 @@ export interface SiteUpdateConnectionInput {
   canSetPause?: unknown;
   /** The resource's `canDelete` as read: taken and ignored */
   canDelete?: unknown;
+  /** The resource's `canCheck` as read: taken and ignored */
+  canCheck?: unknown;
   /** The resource's `providerLimit` as read: taken and ignored */
   providerLimit?: unknown;
   /** The resource's `standing` as read: taken and ignored */

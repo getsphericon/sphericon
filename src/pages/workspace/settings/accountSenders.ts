@@ -4,7 +4,7 @@ import type {
   ConnectionResource,
   SiteIntegrationResource,
 } from '../../../generated/site-orval/models.ts'
-import { capabilityUnavailable } from './useAccountAccess.ts'
+import { capabilityUnavailable } from './connection/useAccountAccess.ts'
 
 // The senders that send through the account.
 export function accountSenders(senders: SiteIntegrationResource[], connectionId: string) {
