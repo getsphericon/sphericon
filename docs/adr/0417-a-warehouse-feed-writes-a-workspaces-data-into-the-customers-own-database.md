@@ -1,6 +1,6 @@
 ---
 status: accepted
-build: [4279, 4280, 4281, 4282, 4283, 4284, 4285]
+build: [4279, 4280, 4281, 4282, 4283, 4284, 4285, 4293, 4294]
 terms: [Warehouse feed]
 ---
 
@@ -115,8 +115,8 @@ The tables, their columns and their names are the same in every database.
   own, with TLS on. The check refuses a server older than the oldest version supported, which is no lower than 25.3,
   the first with a production-ready `JSON` type.
 - **Every table is a `ReplacingMergeTree` with the row's version, and none is partitioned**: a replaced row and its
-  successor must meet in a merge. The view of `contacts` reads with `FINAL` inside, so it returns one row for a
-  person.
+  successor must meet in a merge. Every table but `events` is read through a view of its plain name with `FINAL` inside,
+  so a person is one row, and a row sent again is not counted twice in a sum of the movements.
 - **`events` is sorted by `(action, toDate(occurred_at), occurred_at, id)`.** A bloom filter index on `contact_id`
   serves one person's history, since a Contact may be attached to an Event later and so cannot be in the key.
 
