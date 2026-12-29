@@ -15,17 +15,13 @@ import { AnchorLink } from '../../components/RouterLink.tsx'
 import { ActiveTableFilters } from '../../components/TableFilters.tsx'
 import { getSiteAutomationsGetQueryOptions } from '../../generated/site-orval/site-automations/site-automations.ts'
 import { getSiteBroadcastsGetQueryOptions } from '../../generated/site-orval/site-broadcasts/site-broadcasts.ts'
-import {
-  getSiteEventsActionsQueryOptions,
-  getSiteEventsListQueryOptions,
-} from '../../generated/site-orval/site-events/site-events.ts'
-import { useSortedEventActions } from '../../hooks/useEventActionLabel.ts'
+import { getSiteEventsListQueryOptions } from '../../generated/site-orval/site-events/site-events.ts'
+import { useHistoryActions } from '../../hooks/useHistoryActions.ts'
 import { Route as activityRoute } from '../../routes/workspaces/$workspaceId/activity.tsx'
 import { Route as contactRoute } from '../../routes/workspaces/$workspaceId/contacts_/$contactId/events.tsx'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { withPage } from '../../searchSchemas.ts'
 import { eventsListParams } from '../../utils/listParams.ts'
-import { isSystemEvent, systemEventsForUse } from '../../utils/systemEvents.ts'
 
 const LIVE_REFETCH_MS = 5000
 
@@ -80,17 +76,11 @@ export function ActivityPage() {
   const { t } = useTranslation()
   const { workspaceId } = workspaceRoute.useParams()
   const [live, setLive] = useState(true)
-  const sortedEvents = useSortedEventActions()
   // The page, the action and the send are the URL's; a changed filter starts on its first page.
   const search = activityRoute.useSearch()
   const { action, filters } = useFeedFilters()
   const navigate = activityRoute.useNavigate()
-  // System events are available in an empty Workspace. Recorded actions add customer and
-  // Instance activity suggestions. Keep a URL's selection visible while suggestions load.
-  const actionsQuery = useQuery(getSiteEventsActionsQueryOptions(workspaceId))
-  const suggestions = (actionsQuery.data?.actions ?? []).filter((name) => !isSystemEvent(name))
-  const actionNames = [...systemEventsForUse('history'), ...suggestions]
-  const actionOptions = sortedEvents(action ? [action, ...actionNames] : actionNames)
+  const actionOptions = useHistoryActions(workspaceId, action)
 
   return (
     <PagedTable

@@ -429,7 +429,9 @@ test('leaving with changes asks, and not once they are typed back', async () => 
   await screen.getByLabelText('First name').fill('Ada')
   await screen.getByRole('link', { name: 'Cancel' }).click()
 
-  await expect.poll(() => router.state.location.pathname).toBe('/workspaces/101/contacts')
+  await expect
+    .poll(() => router.state.location.pathname)
+    .toBe(`/workspaces/101/contacts/${testId(7)}`)
 })
 
 test('after a Save, leaving asks nothing', async () => {
@@ -451,7 +453,9 @@ test('after a Save, leaving asks nothing', async () => {
 
   await screen.getByRole('link', { name: 'Cancel' }).click()
 
-  await expect.poll(() => router.state.location.pathname).toBe('/workspaces/101/contacts')
+  await expect
+    .poll(() => router.state.location.pathname)
+    .toBe(`/workspaces/101/contacts/${testId(7)}`)
 })
 
 const TEXTER_PHONE = '+14155550810'
@@ -568,6 +572,7 @@ async function addTypoContact(update: HttpResponseResolver) {
       suggestedEmail: 'ada@gmail.com',
     }),
     http.put(getSiteContactsUpdateUrl(':workspaceId', ':contactId'), update),
+    getSiteContactConsentsGetMockHandler(contactConsent([])),
   )
   const rendered = await renderNewContact()
   await rendered.screen.getByLabelText('Email').fill('ada@gmial.com')

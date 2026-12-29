@@ -1,21 +1,10 @@
-import {
-  Alert,
-  Button,
-  Badge,
-  Divider,
-  Group,
-  Stack,
-  Switch,
-  Tabs,
-  Text,
-  Title,
-} from '@mantine/core'
+import { Alert, Button, Stack, Switch, Tabs, Text } from '@mantine/core'
+import { DataGrid, selectFilterFn } from '@mantine/data-grid'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { Link, useLocation, useNavigate } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { CountryFlag } from '../../components/CountryFlag.tsx'
 import { EventRowDetails } from '../../components/EventRowDetails.tsx'
 import { EventSummary } from '../../components/EventSummary.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
@@ -33,7 +22,7 @@ import {
   useSiteContactsUpdate,
 } from '../../generated/site-orval/site-contacts/site-contacts.ts'
 import { getSiteEventsListSuspenseQueryOptions } from '../../generated/site-orval/site-events/site-events.ts'
-import { useFormat } from '../../hooks/useFormat.ts'
+import { useHistoryActions } from '../../hooks/useHistoryActions.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { Route as contactsRoute } from '../../routes/workspaces/$workspaceId/contacts.tsx'
 import { Route as channelsRoute } from '../../routes/workspaces/$workspaceId/contacts_/$contactId/channels.tsx'
@@ -42,12 +31,11 @@ import { Route as eventsRoute } from '../../routes/workspaces/$workspaceId/conta
 import { Route as contactsDetailRoute } from '../../routes/workspaces/$workspaceId/contacts_/$contactId/index.tsx'
 import { withPage } from '../../searchSchemas.ts'
 import { contactFullName, contactIdentifier, contactName } from '../../utils/contactName.ts'
-import { countryName } from '../../utils/countries.ts'
-import { displayValue } from '../../utils/displayValue.ts'
 import { contactEventsListParams } from '../../utils/listParams.ts'
 import { formatPhone } from '../../utils/phone.ts'
 import { AttributeList } from './AttributeList.tsx'
 import { ContactActionItems } from './ContactActionItems.tsx'
+import { ContactDetails } from './ContactDetails.tsx'
 import { ContactTimeline } from './ContactTimeline.tsx'
 import { EmailSection } from './EmailSection.tsx'
 import { SmsSection } from './SmsSection.tsx'
@@ -86,6 +74,7 @@ function ContactEvents({ workspaceId, contactId }: { workspaceId: string; contac
   const { t } = useTranslation()
   const search = eventsRoute.useSearch()
   const navigate = eventsRoute.useNavigate()
+  const actions = useHistoryActions(workspaceId, search.action)
 
   return (
     <Stack gap="xl">
@@ -93,6 +82,7 @@ function ContactEvents({ workspaceId, contactId }: { workspaceId: string; contac
         workspaceId={workspaceId}
         contactId={contactId}
         includeMachine={search.machine}
+        action={search.action}
       />
       {/* Activity is keyed by the stable contact_id (ADR 0002): this also surfaces anonymous
           events stitched onto the contact at Identify, which an email filter would miss. A
@@ -105,14 +95,23 @@ function ContactEvents({ workspaceId, contactId }: { workspaceId: string; contac
         )}
         onPageChange={(next) => void navigate({ search: withPage(next) })}
         loadErrorTitle={t(($) => $.activity.loadErrorTitle)}
+        search={search}
         collection={t(($) => $.contacts.eventsTitle)}
+        // The tab names the list already.
+        showToolbarTitle={false}
+        searchField={
+          <DataGrid.SelectFilter column="action" multiple={false} searchable data={actions} />
+        }
         switches={
           <Switch
             label={t(($) => $.contacts.showMachineEvents)}
             checked={search.machine}
             onChange={(e) =>
               // Another set of events: back to its first page.
-              void navigate({ search: { machine: e.currentTarget.checked }, replace: true })
+              void navigate({
+                search: { action: search.action, machine: e.currentTarget.checked },
+                replace: true,
+              })
             }
           />
         }
@@ -127,6 +126,7 @@ function ContactEvents({ workspaceId, contactId }: { workspaceId: string; contac
           {
             accessorKey: 'action',
             header: t(($) => $.activity.action),
+            filterFn: selectFilterFn,
             cell: ({ row: { original: record } }) => (
               <EventSummary workspaceId={workspaceId} event={record} />
             ),
@@ -198,79 +198,15 @@ function EmailTypoAlert({
   )
 }
 
-// Everything known about the Contact: its core attributes with when it was created and last changed,
-// then, under a divider, its custom fields by key.
-function ContactDetails({ contact }: { contact: SiteContactResource }) {
-  const { formatDateTime, formatLongDate } = useFormat()
-  const { t } = useTranslation()
-  const customFields = Object.entries(contact.customFields ?? {})
-    .map(([key, value]) => ({
-      label: key,
-      // A custom field value is typed: a scalar shows as it is, anything richer as compact JSON.
-      value: displayValue(value) ?? '',
-    }))
-    .toSorted((a, b) => a.label.localeCompare(b.label))
-  return (
-    <>
-      <AttributeList
-        rows={[
-          { label: t(($) => $.table.email), value: contact.email },
-          { label: t(($) => $.table.subjectId), value: contact.subjectId ?? '' },
-          {
-            label: t(($) => $.table.phone),
-            value: contact.phone ? formatPhone(contact.phone) : '',
-          },
-          { label: t(($) => $.table.firstName), value: contact.firstName },
-          { label: t(($) => $.table.lastName), value: contact.lastName },
-          {
-            label: t(($) => $.table.birthday),
-            value: contact.birthday ? formatLongDate(contact.birthday) : '',
-          },
-          {
-            label: t(($) => $.table.country),
-            value: contact.country ? countryName(contact.country) : '',
-            icon: contact.country ? <CountryFlag code={contact.country} /> : null,
-          },
-          { label: t(($) => $.table.city), value: contact.city },
-          { label: t(($) => $.table.timeZone), value: contact.timeZone ?? '' },
-          { label: t(($) => $.table.locale), value: contact.locale },
-          { label: t(($) => $.activity.createdAt), value: formatDateTime(contact.createdAt) },
-          { label: t(($) => $.contacts.updatedAt), value: formatDateTime(contact.updatedAt) },
-        ]}
-      />
-      {customFields.length > 0 ? (
-        <>
-          <Divider label={t(($) => $.nav.customFields)} labelPosition="left" />
-          <AttributeList rows={customFields} />
-        </>
-      ) : null}
-    </>
-  )
-}
-
 export function ContactDetailPage() {
   const params = contactsDetailRoute.useParams()
-  const { t } = useTranslation()
   return (
     <ContactFrame {...params} activeTab={contactsDetailRoute.to}>
       {(contact) => (
         <Stack>
           <EmailTypoWarning {...params} contact={contact} />
 
-          <ContactDetails contact={contact} />
-
-          {contact.tags.length > 0 ? (
-            <>
-              <Title order={2}>{t(($) => $.contacts.tagsTitle)}</Title>
-              <Group gap="xs">
-                {contact.tags.map((tag) => (
-                  <Badge key={tag} variant="light">
-                    {tag}
-                  </Badge>
-                ))}
-              </Group>
-            </>
-          ) : null}
+          <ContactDetails workspaceId={params.workspaceId} contact={contact} />
         </Stack>
       )}
     </ContactFrame>

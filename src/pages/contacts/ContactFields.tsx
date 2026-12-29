@@ -1,4 +1,4 @@
-import { Stack } from '@mantine/core'
+import { SimpleGrid, Stack } from '@mantine/core'
 import { useSelector } from '@tanstack/react-form'
 import { useTranslation } from 'react-i18next'
 
@@ -19,7 +19,7 @@ import { TagSuggestions } from './TagSuggestions.tsx'
 // (ADR 0002). A text it has none of is '', an unchosen zone, country or birthday null (ADR 0203).
 // The subject id and the custom fields come from the tracker and the API, so they are not edited
 // here. The profile (zone, country, city, locale, birthday, photo) usually comes from the tracker
-// too: the create modal leaves it out (`profile={false}`), and the edit page shows it. The edit
+// too: the create modal leaves it out (`profile={false}`), and the edit page shows it, in two columns where there is room. The edit
 // page sets `phoneNote` when saving would replace a number that has a Confirmation (ADR 0274).
 export const ContactFields = withForm({
   defaultValues: blankContact,
@@ -36,70 +36,72 @@ export const ContactFields = withForm({
 
     return (
       <Stack>
-        <form.AppField name="email">
-          {(field) => <field.TextField label={t(($) => $.table.email)} />}
-        </form.AppField>
-        {/* Digits typed without a dial code are read in the Contact's country, as the server reads
+        <SimpleGrid cols={profile ? { base: 1, md: 2 } : 1}>
+          <form.AppField name="email">
+            {(field) => <field.TextField label={t(($) => $.table.email)} />}
+          </form.AppField>
+          {/* Digits typed without a dial code are read in the Contact's country, as the server reads
             a number without its code. PhoneInput takes the country once, when it mounts. */}
-        <form.AppField name="phone">
-          {(field) => (
-            <field.PhoneField
-              label={t(($) => $.table.phone)}
-              {...(phoneNote ? { description: t(($) => $.form.phoneConsentNotCarried) } : {})}
-              {...(country ? { defaultCountry: country.toLowerCase() } : {})}
-            />
+          <form.AppField name="phone">
+            {(field) => (
+              <field.PhoneField
+                label={t(($) => $.table.phone)}
+                {...(phoneNote ? { description: t(($) => $.form.phoneConsentNotCarried) } : {})}
+                {...(country ? { defaultCountry: country.toLowerCase() } : {})}
+              />
+            )}
+          </form.AppField>
+          <form.AppField name="firstName">
+            {(field) => <field.TextField label={t(($) => $.table.firstName)} />}
+          </form.AppField>
+          <form.AppField name="lastName">
+            {(field) => <field.TextField label={t(($) => $.table.lastName)} />}
+          </form.AppField>
+          {profile && (
+            <>
+              <form.AppField name="timeZone">
+                {(field) => (
+                  <field.SelectField
+                    label={t(($) => $.table.timeZone)}
+                    data={zones}
+                    searchable
+                    clearable
+                  />
+                )}
+              </form.AppField>
+              <form.AppField name="country">
+                {(field) => (
+                  <field.SelectField
+                    label={t(($) => $.table.country)}
+                    data={countryOptions}
+                    leftSection={country ? <CountryFlag code={country} /> : null}
+                    searchable
+                    clearable
+                  />
+                )}
+              </form.AppField>
+              <form.AppField name="city">
+                {(field) => <field.TextField label={t(($) => $.table.city)} />}
+              </form.AppField>
+              <form.AppField name="locale">
+                {(field) => (
+                  <field.TextField
+                    label={t(($) => $.table.locale)}
+                    description={t(($) => $.table.localeHint)}
+                  />
+                )}
+              </form.AppField>
+              <form.AppField name="birthday">
+                {(field) => (
+                  <field.DateField label={t(($) => $.table.birthday)} valueFormat="LL" clearable />
+                )}
+              </form.AppField>
+              <form.AppField name="avatar">
+                {(field) => <field.TextField label={t(($) => $.table.avatar)} />}
+              </form.AppField>
+            </>
           )}
-        </form.AppField>
-        <form.AppField name="firstName">
-          {(field) => <field.TextField label={t(($) => $.table.firstName)} />}
-        </form.AppField>
-        <form.AppField name="lastName">
-          {(field) => <field.TextField label={t(($) => $.table.lastName)} />}
-        </form.AppField>
-        {profile && (
-          <>
-            <form.AppField name="timeZone">
-              {(field) => (
-                <field.SelectField
-                  label={t(($) => $.table.timeZone)}
-                  data={zones}
-                  searchable
-                  clearable
-                />
-              )}
-            </form.AppField>
-            <form.AppField name="country">
-              {(field) => (
-                <field.SelectField
-                  label={t(($) => $.table.country)}
-                  data={countryOptions}
-                  leftSection={country ? <CountryFlag code={country} /> : null}
-                  searchable
-                  clearable
-                />
-              )}
-            </form.AppField>
-            <form.AppField name="city">
-              {(field) => <field.TextField label={t(($) => $.table.city)} />}
-            </form.AppField>
-            <form.AppField name="locale">
-              {(field) => (
-                <field.TextField
-                  label={t(($) => $.table.locale)}
-                  description={t(($) => $.table.localeHint)}
-                />
-              )}
-            </form.AppField>
-            <form.AppField name="birthday">
-              {(field) => (
-                <field.DateField label={t(($) => $.table.birthday)} valueFormat="LL" clearable />
-              )}
-            </form.AppField>
-            <form.AppField name="avatar">
-              {(field) => <field.TextField label={t(($) => $.table.avatar)} />}
-            </form.AppField>
-          </>
-        )}
+        </SimpleGrid>
         <QueryBoundary fallback={<BlockSkeleton />} errorTitle={t(($) => $.alerts.loadErrorTitle)}>
           <TagSuggestions workspaceId={workspaceId}>
             {(knownTags) => (
