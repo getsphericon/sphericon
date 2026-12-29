@@ -522,6 +522,29 @@ func HasInvitedAddressesWith(preds ...predicate.InvitedAddress) predicate.Organi
 	})
 }
 
+// HasStanding applies the HasEdge predicate on the "standing" edge.
+func HasStanding() predicate.Organization {
+	return predicate.Organization(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2O, false, StandingTable, StandingColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasStandingWith applies the HasEdge predicate on the "standing" edge with a given conditions (other predicates).
+func HasStandingWith(preds ...predicate.OrganizationStanding) predicate.Organization {
+	return predicate.Organization(func(s *sql.Selector) {
+		step := newStandingStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
 // And groups predicates with the AND operator between them.
 func And(predicates ...predicate.Organization) predicate.Organization {
 	return predicate.Organization(sql.AndPredicates(predicates...))

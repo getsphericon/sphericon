@@ -300,7 +300,8 @@ ent and test support. The packages that use an entity of no Workspace:
   `invitations` (the Invitations, each of which admits to one or more Workspaces of an Organization,
   and the addresses each Organization has invited, which its daily limit counts),
   `noticedelivery` (Users and Workspace rows by the id an event names), `oauthclients`,
-  `organizationaudit` (the Organization audit log), `organizations` (the Organizations and their roles),
+  `organizationaudit` (the Organization audit log), `organizationfeed` (the Organizations' places in their
+  Service feed), `organizations` (the Organizations and their roles),
   `organizationtokens` (the Organization tokens, ADR 0412), `passkeys`,
   `secondfactors` (a User's TOTP Second factor with its Recovery codes), `signupitems`,
   `signupsurveyresponses`, `signupswitch`, `staffmembers`, `suspension` (the default Send cap, ADR

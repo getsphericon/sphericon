@@ -56,5 +56,8 @@ func (Organization) Edges() []ent.Edge {
 			Annotations(entsql.OnDelete(entsql.Cascade)),
 		edge.To("invited_addresses", InvitedAddress.Type).
 			Annotations(entsql.OnDelete(entsql.Cascade)),
+		edge.To("standing", OrganizationStanding.Type).
+			Unique().
+			Annotations(entsql.OnDelete(entsql.Cascade)),
 	}
 }

@@ -108,6 +108,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/organizationoauthcode"
 	"github.com/getsphericon/sphericon/ent/organizationoauthrefreshtoken"
 	entorganizationrole "github.com/getsphericon/sphericon/ent/organizationrole"
+	"github.com/getsphericon/sphericon/ent/organizationstanding"
 	"github.com/getsphericon/sphericon/ent/organizationtoken"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/passkey"
@@ -349,6 +350,7 @@ const (
 	TypeOrganizationOAuthCode         = "OrganizationOAuthCode"
 	TypeOrganizationOAuthRefreshToken = "OrganizationOAuthRefreshToken"
 	TypeOrganizationRole              = "OrganizationRole"
+	TypeOrganizationStanding          = "OrganizationStanding"
 	TypeOrganizationToken             = "OrganizationToken"
 	TypeOutboundMessage               = "OutboundMessage"
 	TypePasskey                       = "Passkey"
@@ -31548,6 +31550,202 @@ func (m *OrganizationRoleMutation) OldField(ctx context.Context, name string) (e
 		return m.OldRole(ctx)
 	}
 	return nil, fmt.Errorf("unknown OrganizationRole field %s", name)
+}
+
+// OrganizationStandingMutation represents an operation that mutates the OrganizationStanding nodes in the graph.
+type OrganizationStandingMutation struct {
+	organizationstanding.Mutation
+	config
+	id       *int64
+	done     bool
+	oldValue func(context.Context) (*OrganizationStanding, error)
+}
+
+var _ ent.Mutation = (*OrganizationStandingMutation)(nil)
+
+// organizationstandingOption allows management of the mutation configuration using functional options.
+type organizationstandingOption func(*OrganizationStandingMutation)
+
+// newOrganizationStandingMutation creates new mutation for the OrganizationStanding entity.
+func newOrganizationStandingMutation(c config, op Op, opts ...organizationstandingOption) *OrganizationStandingMutation {
+	m := &OrganizationStandingMutation{
+		Mutation: *organizationstanding.NewMutation(op),
+		config:   c,
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of OrganizationStanding entities.
+func (m *OrganizationStandingMutation) SetID(id int64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *OrganizationStandingMutation) ID() (id int64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// withOrganizationStandingID sets the ID field of the mutation.
+func withOrganizationStandingID(id int64) organizationstandingOption {
+	return func(m *OrganizationStandingMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *OrganizationStanding
+		)
+		m.oldValue = func(ctx context.Context) (*OrganizationStanding, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().OrganizationStanding.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withOrganizationStanding sets the old OrganizationStanding of the mutation.
+func withOrganizationStanding(node *OrganizationStanding) organizationstandingOption {
+	return func(m *OrganizationStandingMutation) {
+		m.oldValue = func(context.Context) (*OrganizationStanding, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m OrganizationStandingMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m OrganizationStandingMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *OrganizationStandingMutation) IDs(ctx context.Context) ([]int64, error) {
+	switch {
+	case m.Op().Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int64{id}, nil
+		}
+		fallthrough
+	case m.Op().Is(OpUpdate | OpDelete):
+		return m.Client().OrganizationStanding.Query().Where(m.Predicates()...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.Op())
+	}
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the OrganizationStanding entity.
+// If the OrganizationStanding object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OrganizationStandingMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the OrganizationStanding entity.
+// If the OrganizationStanding object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OrganizationStandingMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// OldOrganizationID returns the old "organization_id" field's value of the OrganizationStanding entity.
+// If the OrganizationStanding object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OrganizationStandingMutation) OldOrganizationID(ctx context.Context) (v int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldOrganizationID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldOrganizationID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOrganizationID: %w", err)
+	}
+	return oldValue.OrganizationID, nil
+}
+
+// OldFeedPosition returns the old "feed_position" field's value of the OrganizationStanding entity.
+// If the OrganizationStanding object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OrganizationStandingMutation) OldFeedPosition(ctx context.Context) (v int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldFeedPosition is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldFeedPosition requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldFeedPosition: %w", err)
+	}
+	return oldValue.FeedPosition, nil
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *OrganizationStandingMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case organizationstanding.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case organizationstanding.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case organizationstanding.FieldOrganizationID:
+		return m.OldOrganizationID(ctx)
+	case organizationstanding.FieldFeedPosition:
+		return m.OldFeedPosition(ctx)
+	}
+	return nil, fmt.Errorf("unknown OrganizationStanding field %s", name)
 }
 
 // OrganizationTokenMutation represents an operation that mutates the OrganizationToken nodes in the graph.

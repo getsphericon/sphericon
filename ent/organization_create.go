@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/organizationhold"
 	"github.com/getsphericon/sphericon/ent/organizationoauthcode"
 	entorganizationrole "github.com/getsphericon/sphericon/ent/organizationrole"
+	"github.com/getsphericon/sphericon/ent/organizationstanding"
 	"github.com/getsphericon/sphericon/ent/organizationtoken"
 	"github.com/getsphericon/sphericon/ent/workspace"
 )
@@ -230,6 +231,25 @@ func (_c *OrganizationCreate) AddInvitedAddresses(v ...*InvitedAddress) *Organiz
 		ids[i] = v[i].ID
 	}
 	return _c.AddInvitedAddressIDs(ids...)
+}
+
+// SetStandingID sets the "standing" edge to the OrganizationStanding entity by ID.
+func (_c *OrganizationCreate) SetStandingID(id int64) *OrganizationCreate {
+	_c.mutation.SetStandingID(id)
+	return _c
+}
+
+// SetNillableStandingID sets the "standing" edge to the OrganizationStanding entity by ID if the given value is not nil.
+func (_c *OrganizationCreate) SetNillableStandingID(id *int64) *OrganizationCreate {
+	if id != nil {
+		_c = _c.SetStandingID(*id)
+	}
+	return _c
+}
+
+// SetStanding sets the "standing" edge to the OrganizationStanding entity.
+func (_c *OrganizationCreate) SetStanding(v *OrganizationStanding) *OrganizationCreate {
+	return _c.SetStandingID(v.ID)
 }
 
 // Mutation returns the OrganizationMutation object of the builder.
@@ -489,6 +509,22 @@ func (_c *OrganizationCreate) createSpec() (*Organization, *sqlgraph.CreateSpec)
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(invitedaddress.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.StandingIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   organization.StandingTable,
+			Columns: []string{organization.StandingColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(organizationstanding.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

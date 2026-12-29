@@ -110,6 +110,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/organizationoauthrefreshtoken"
 
 	entorganizationrole "github.com/getsphericon/sphericon/ent/organizationrole"
+	"github.com/getsphericon/sphericon/ent/organizationstanding"
 	"github.com/getsphericon/sphericon/ent/organizationtoken"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/passkey"
@@ -325,6 +326,7 @@ func checkColumn(t, c string) error {
 			organizationoauthcode.Table:         organizationoauthcode.ValidColumn,
 			organizationoauthrefreshtoken.Table: organizationoauthrefreshtoken.ValidColumn,
 			entorganizationrole.Table:           entorganizationrole.ValidColumn,
+			organizationstanding.Table:          organizationstanding.ValidColumn,
 			organizationtoken.Table:             organizationtoken.ValidColumn,
 			outboundmessage.Table:               outboundmessage.ValidColumn,
 			passkey.Table:                       passkey.ValidColumn,

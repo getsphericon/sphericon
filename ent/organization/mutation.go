@@ -50,6 +50,8 @@ type Mutation struct {
 	invited_addresses        map[int64]struct{}
 	removedinvited_addresses map[int64]struct{}
 	clearedinvited_addresses bool
+	standing                 *int64
+	clearedstanding          bool
 	predicates               []predicate.Organization
 }
 
@@ -681,6 +683,45 @@ func (m *Mutation) ResetInvitedAddresses() {
 	m.removedinvited_addresses = nil
 }
 
+// SetStandingID sets the "standing" edge to the OrganizationStanding entity by id.
+func (m *Mutation) SetStandingID(id int64) {
+	m.standing = &id
+}
+
+// ClearStanding clears the "standing" edge to the OrganizationStanding entity.
+func (m *Mutation) ClearStanding() {
+	m.clearedstanding = true
+}
+
+// StandingCleared reports if the "standing" edge to the OrganizationStanding entity was cleared.
+func (m *Mutation) StandingCleared() bool {
+	return m.clearedstanding
+}
+
+// StandingID returns the "standing" edge ID in the mutation.
+func (m *Mutation) StandingID() (id int64, exists bool) {
+	if m.standing != nil {
+		return *m.standing, true
+	}
+	return
+}
+
+// StandingIDs returns the "standing" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// StandingID instead. It exists only for internal usage by the builders.
+func (m *Mutation) StandingIDs() (ids []int64) {
+	if id := m.standing; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetStanding resets all changes to the "standing" edge.
+func (m *Mutation) ResetStanding() {
+	m.standing = nil
+	m.clearedstanding = false
+}
+
 // Where appends a list predicates to the Mutation builder.
 func (m *Mutation) Where(ps ...predicate.Organization) {
 	m.predicates = append(m.predicates, ps...)
@@ -894,7 +935,7 @@ func (m *Mutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *Mutation) AddedEdges() []string {
-	edges := make([]string, 0, 9)
+	edges := make([]string, 0, 10)
 	if m.workspaces != nil {
 		edges = append(edges, EdgeWorkspaces)
 	}
@@ -921,6 +962,9 @@ func (m *Mutation) AddedEdges() []string {
 	}
 	if m.invited_addresses != nil {
 		edges = append(edges, EdgeInvitedAddresses)
+	}
+	if m.standing != nil {
+		edges = append(edges, EdgeStanding)
 	}
 	return edges
 }
@@ -983,13 +1027,17 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case EdgeStanding:
+		if id := m.standing; id != nil {
+			return []ent.Value{*id}
+		}
 	}
 	return nil
 }
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *Mutation) RemovedEdges() []string {
-	edges := make([]string, 0, 9)
+	edges := make([]string, 0, 10)
 	if m.removedworkspaces != nil {
 		edges = append(edges, EdgeWorkspaces)
 	}
@@ -1084,7 +1132,7 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *Mutation) ClearedEdges() []string {
-	edges := make([]string, 0, 9)
+	edges := make([]string, 0, 10)
 	if m.clearedworkspaces {
 		edges = append(edges, EdgeWorkspaces)
 	}
@@ -1112,6 +1160,9 @@ func (m *Mutation) ClearedEdges() []string {
 	if m.clearedinvited_addresses {
 		edges = append(edges, EdgeInvitedAddresses)
 	}
+	if m.clearedstanding {
+		edges = append(edges, EdgeStanding)
+	}
 	return edges
 }
 
@@ -1137,6 +1188,8 @@ func (m *Mutation) EdgeCleared(name string) bool {
 		return m.cleareddeletion_blocks
 	case EdgeInvitedAddresses:
 		return m.clearedinvited_addresses
+	case EdgeStanding:
+		return m.clearedstanding
 	}
 	return false
 }
@@ -1145,6 +1198,9 @@ func (m *Mutation) EdgeCleared(name string) bool {
 // if that edge is not defined in the schema.
 func (m *Mutation) ClearEdge(name string) error {
 	switch name {
+	case EdgeStanding:
+		m.ClearStanding()
+		return nil
 	}
 	return fmt.Errorf("unknown Organization unique edge %s", name)
 }
@@ -1179,6 +1235,9 @@ func (m *Mutation) ResetEdge(name string) error {
 		return nil
 	case EdgeInvitedAddresses:
 		m.ResetInvitedAddresses()
+		return nil
+	case EdgeStanding:
+		m.ResetStanding()
 		return nil
 	}
 	return fmt.Errorf("unknown Organization edge %s", name)

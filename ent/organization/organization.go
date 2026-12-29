@@ -42,6 +42,8 @@ const (
 	EdgeDeletionBlocks = "deletion_blocks"
 	// EdgeInvitedAddresses holds the string denoting the invited_addresses edge name in mutations.
 	EdgeInvitedAddresses = "invited_addresses"
+	// EdgeStanding holds the string denoting the standing edge name in mutations.
+	EdgeStanding = "standing"
 	// Table holds the table name of the organization in the database.
 	Table = "organizations"
 	// WorkspacesTable is the table that holds the workspaces relation/edge.
@@ -107,6 +109,13 @@ const (
 	InvitedAddressesInverseTable = "invited_addresses"
 	// InvitedAddressesColumn is the table column denoting the invited_addresses relation/edge.
 	InvitedAddressesColumn = "organization_id"
+	// StandingTable is the table that holds the standing relation/edge.
+	StandingTable = "organization_standing"
+	// StandingInverseTable is the table name for the OrganizationStanding entity.
+	// It exists in this package in order to avoid circular dependency with the "organizationstanding" package.
+	StandingInverseTable = "organization_standing"
+	// StandingColumn is the table column denoting the standing relation/edge.
+	StandingColumn = "organization_id"
 )
 
 // Columns holds all SQL columns for organization fields.
@@ -300,6 +309,13 @@ func ByInvitedAddresses(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption 
 		sqlgraph.OrderByNeighborTerms(s, newInvitedAddressesStep(), append([]sql.OrderTerm{term}, terms...)...)
 	}
 }
+
+// ByStandingField orders the results by standing field.
+func ByStandingField(field string, opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newStandingStep(), sql.OrderByField(field, opts...))
+	}
+}
 func newWorkspacesStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -363,6 +379,13 @@ func newInvitedAddressesStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2M, false, InvitedAddressesTable, InvitedAddressesColumn),
 	)
 }
+func newStandingStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(StandingInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2O, false, StandingTable, StandingColumn),
+	)
+}
 
 // ReadsOf_<function> names the entities the edge helper reads besides its source.
 // Has on a source-owned foreign key checks its nullability in the source table alone.
@@ -403,4 +426,7 @@ const (
 	ReadsOf_HasInvitedAddressesWith = "InvitedAddress"
 	ReadsOf_ByInvitedAddressesCount = "InvitedAddress"
 	ReadsOf_ByInvitedAddresses      = "InvitedAddress"
+	ReadsOf_HasStanding             = "OrganizationStanding"
+	ReadsOf_HasStandingWith         = "OrganizationStanding"
+	ReadsOf_ByStandingField         = "OrganizationStanding"
 )

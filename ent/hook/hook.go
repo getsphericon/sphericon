@@ -1173,6 +1173,18 @@ func (f OrganizationRoleFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.V
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.OrganizationRoleMutation", m)
 }
 
+// The OrganizationStandingFunc type is an adapter to allow the use of ordinary
+// function as OrganizationStanding mutator.
+type OrganizationStandingFunc func(context.Context, *ent.OrganizationStandingMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f OrganizationStandingFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.OrganizationStandingMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.OrganizationStandingMutation", m)
+}
+
 // The OrganizationTokenFunc type is an adapter to allow the use of ordinary
 // function as OrganizationToken mutator.
 type OrganizationTokenFunc func(context.Context, *ent.OrganizationTokenMutation) (ent.Value, error)

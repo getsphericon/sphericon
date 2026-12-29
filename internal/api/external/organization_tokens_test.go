@@ -94,9 +94,11 @@ func ownersOfWorkspaceNamed(t *testing.T, env *testhelper.TestEnv, name string) 
 func stripOrganizationOwner(t *testing.T, env *testhelper.TestEnv, userID int64) {
 	t.Helper()
 	// test writes: the role as it stands after another Owner took it away
-	_, err := env.Unscoped.OrganizationRole.Delete().
-		Where(entorganizationrole.OrganizationID(fixtures.AcmeOrganizationID), entorganizationrole.UserID(userID)).Exec(t.Context())
-	require.NoError(t, err)
+	env.Feed(t, func(tx *ent.Client) error {
+		_, err := tx.OrganizationRole.Delete().
+			Where(entorganizationrole.OrganizationID(fixtures.AcmeOrganizationID), entorganizationrole.UserID(userID)).Exec(t.Context())
+		return err
+	})
 }
 
 func TestAnOrganizationTokenCreatesAWorkspaceWithAnAPITokenThatWorksThereAlone(t *testing.T) {

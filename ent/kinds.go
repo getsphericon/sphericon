@@ -120,6 +120,7 @@ var Kinds = map[string]Kind{
 	"OrganizationOAuthCode":         {Table: "organization_oauth_codes", Kind: schema.Kind{}},
 	"OrganizationOAuthRefreshToken": {Table: "organization_oauth_refresh_tokens", Kind: schema.Kind{}},
 	"OrganizationRole":              {Table: "organization_roles", Kind: schema.Kind{}},
+	"OrganizationStanding":          {Table: "organization_standing", Kind: schema.Kind{}},
 	"OrganizationToken":             {Table: "organization_tokens", Kind: schema.Kind{}},
 	"OutboundMessage":               {Table: "outbound_messages", Kind: schema.Kind{WorkspaceOwned: true}},
 	"Passkey":                       {Table: "passkeys", Kind: schema.Kind{}},

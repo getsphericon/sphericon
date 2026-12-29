@@ -218,7 +218,9 @@ func TestThePlacingStepPutsNoWorkspaceInADeletedOrganization(t *testing.T) {
 	done := deleteOrganization(t, jane, fixtures.GlobexOrganizationID)
 	require.NoError(t, done)
 	// test writes: a Workspace the release before this one makes has no Organization (ADR 0368)
-	require.NoError(t, env.DB.Workspace.UpdateOneID(fixtures.GlobexID).ClearOrganizationID().Exec(t.Context()))
+	inTx(t, env, func(tx *ent.Client) error {
+		return tx.Workspace.UpdateOneID(fixtures.GlobexID).ClearOrganizationID().Exec(t.Context())
+	})
 
 	placeWorkspaces(t, env)
 

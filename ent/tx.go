@@ -208,6 +208,8 @@ type Tx struct {
 	OrganizationOAuthRefreshToken *OrganizationOAuthRefreshTokenClient
 	// OrganizationRole is the client for interacting with the OrganizationRole builders.
 	OrganizationRole *OrganizationRoleClient
+	// OrganizationStanding is the client for interacting with the OrganizationStanding builders.
+	OrganizationStanding *OrganizationStandingClient
 	// OrganizationToken is the client for interacting with the OrganizationToken builders.
 	OrganizationToken *OrganizationTokenClient
 	// OutboundMessage is the client for interacting with the OutboundMessage builders.
@@ -564,6 +566,7 @@ func (tx *Tx) init() {
 	tx.OrganizationOAuthCode = NewOrganizationOAuthCodeClient(tx.config)
 	tx.OrganizationOAuthRefreshToken = NewOrganizationOAuthRefreshTokenClient(tx.config)
 	tx.OrganizationRole = NewOrganizationRoleClient(tx.config)
+	tx.OrganizationStanding = NewOrganizationStandingClient(tx.config)
 	tx.OrganizationToken = NewOrganizationTokenClient(tx.config)
 	tx.OutboundMessage = NewOutboundMessageClient(tx.config)
 	tx.Passkey = NewPasskeyClient(tx.config)

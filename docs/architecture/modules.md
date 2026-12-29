@@ -150,7 +150,7 @@ The other raw-client holders of identity are `apitokens`, `consentrecords`,
 a domain event calls for, worded from what the event carries), `oauthclients`, `passkeys`, `secondfactors`, `botcheck` (the bot check of the requests anyone can trigger, ADR 0237, which has no table: the Guard asks a Verifier, one Turnstile adapter), `organizationaudit` (the Organization audit log, ADR 0411), `organizationpeople` (the people of an Organization over all its
 Workspaces), `organizationtokens` (the Organization tokens, ADR 0412), `sessions` (the console session's policy: how a session began, which are strong, how one falls back when a proof is gone, the epoch a token must carry; the site driver only signs it into the cookie), `signup` (the Sign-up,
 which has no table: every step that makes a User Verified, and the naming of a first Organization with its first Workspace), `signupitems`,
-`signupsurveyresponses`, `signupswitch` (the sign-up switch, ADR 0237, which `instancestates` changes and audits and the Sign-up and `users` read in the transaction that creates a User), `staffmembers`, `suspension`, `users`, `usertombstones` and `workspacefeed`,
+`signupsurveyresponses`, `signupswitch` (the sign-up switch, ADR 0237, which `instancestates` changes and audits and the Sign-up and `users` read in the transaction that creates a User), `staffmembers`, `suspension`, `users`, `usertombstones`, `workspacefeed` and `organizationfeed` (the Organizations' Service feed),
 and `login`, `userlogin`, `admission`, `signinprovider`, `accountlink` and `downloadlinks` (the one-time
 link to a file the app writes as it is read, ADR 0138) (all `domain-identity`).
 An identity module imports no module of another context: not `providerlimit`, not `contacts`.
@@ -278,7 +278,8 @@ and its join rows with Tags, so a Contact's Tags are applied there, `contacts.Mo
 the Event log (`ListLog`, `DistinctActions`); `internal/infra/trackingattempts` the Tracking attempts,
 which it records with their credentials redacted, stitches, lists and prunes; the Login
 throttle its attempts; `internal/infra/db` the schema state the migrations keep); a hook package owns
-the log it keeps (`usertombstones` the User tombstones, `trackinghostchanges` the Tracking host changes); an
+the log it keeps (`usertombstones` the User tombstones, `organizationfeed` the Organizations' places in their
+Service feed, `trackinghostchanges` the Tracking host changes); an
 Edition owns the Audit entries, the Usage rows and the Service credentials. The one other writer of a
 Workspace-owned table is the Workspace erase (`internal/usecase/workspacedeletion`, ADR 0110): it
 deletes the rows of a Workspace past its deletion window itself, through the scoped client, since no

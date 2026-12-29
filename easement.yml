@@ -49,6 +49,8 @@ forbid_symbol:
       - internal/domain/identity/noticedelivery/*.go
       # the Organizations and their roles, which belong to no Workspace
       - internal/domain/identity/organizations/*.go
+      # the service feed of Organizations: its hook runs on the client of the mutation
+      - internal/domain/identity/organizationfeed/*.go
       # the Organization audit log, written on the transaction of the change
       - internal/domain/identity/organizationaudit/*.go
       # the Organization tokens, which belong to no Workspace
@@ -189,6 +191,9 @@ forbid_symbol:
   - name: github.com/getsphericon/sphericon/internal/domain/identity/workspacefeed.Hook
     allow: &client-builders [wiring]
     because: &ent-hooks-because the wiring builds every ent client with its hooks (internal/app/entclient, ADR 0102); no other package installs one
+  - name: github.com/getsphericon/sphericon/internal/domain/identity/organizationfeed.Hook
+    allow: *client-builders
+    because: *ent-hooks-because
   - name: github.com/getsphericon/sphericon/internal/domain/identity/usertombstones.Hook
     allow: *client-builders
     because: *ent-hooks-because

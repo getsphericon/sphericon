@@ -135,12 +135,13 @@ func inTx(t *testing.T, env *testhelper.TestEnv, write func(tx *ent.Client) erro
 func unplace(t *testing.T, env *testhelper.TestEnv, ids ...int64) {
 	t.Helper()
 	// test writes: the state the release before this one leaves has no operation that makes it
-	update := env.DB.Workspace.Update().ClearOrganizationID()
-	if len(ids) > 0 {
-		update.Where(workspace.IDIn(ids...))
-	}
-	// test writes: the state the release before this one leaves has no operation that makes it
-	require.NoError(t, update.Exec(t.Context()))
+	inTx(t, env, func(tx *ent.Client) error {
+		update := tx.Workspace.Update().ClearOrganizationID()
+		if len(ids) > 0 {
+			update.Where(workspace.IDIn(ids...))
+		}
+		return update.Exec(t.Context())
+	})
 	// test writes: as above, an Organization no Workspace is left in goes too
 	_, err := env.DB.Organization.Delete().Where(organization.Not(organization.HasWorkspaces())).Exec(t.Context())
 	require.NoError(t, err)
