@@ -21,6 +21,7 @@ type Mutation struct {
 	major         *int
 	addmajor      *int
 	floor         *string
+	migrated_by   *string
 	clearedFields map[string]struct{}
 	predicates    []predicate.SchemaState
 }
@@ -135,6 +136,38 @@ func (m *Mutation) ResetFloor() {
 	m.floor = nil
 }
 
+// SetMigratedBy sets the "migrated_by" field.
+func (m *Mutation) SetMigratedBy(s string) {
+	m.migrated_by = &s
+}
+
+// MigratedBy returns the value of the "migrated_by" field in the mutation.
+func (m *Mutation) MigratedBy() (r string, exists bool) {
+	v := m.migrated_by
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearMigratedBy clears the value of the "migrated_by" field.
+func (m *Mutation) ClearMigratedBy() {
+	m.migrated_by = nil
+	m.clearedFields[FieldMigratedBy] = struct{}{}
+}
+
+// MigratedByCleared returns if the "migrated_by" field was cleared in this mutation.
+func (m *Mutation) MigratedByCleared() bool {
+	_, ok := m.clearedFields[FieldMigratedBy]
+	return ok
+}
+
+// ResetMigratedBy resets all changes to the "migrated_by" field.
+func (m *Mutation) ResetMigratedBy() {
+	m.migrated_by = nil
+	delete(m.clearedFields, FieldMigratedBy)
+}
+
 // Where appends a list predicates to the Mutation builder.
 func (m *Mutation) Where(ps ...predicate.SchemaState) {
 	m.predicates = append(m.predicates, ps...)
@@ -169,7 +202,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 4)
+	fields := make([]string, 0, 5)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -181,6 +214,9 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.floor != nil {
 		fields = append(fields, FieldFloor)
+	}
+	if m.migrated_by != nil {
+		fields = append(fields, FieldMigratedBy)
 	}
 	return fields
 }
@@ -198,6 +234,8 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.Major()
 	case FieldFloor:
 		return m.Floor()
+	case FieldMigratedBy:
+		return m.MigratedBy()
 	}
 	return nil, false
 }
@@ -241,6 +279,13 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetFloor(v)
+		return nil
+	case FieldMigratedBy:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetMigratedBy(v)
 		return nil
 	}
 	return fmt.Errorf("unknown SchemaState field %s", name)
@@ -286,7 +331,11 @@ func (m *Mutation) AddField(name string, value ent.Value) error {
 // ClearedFields returns all nullable fields that were cleared during this
 // mutation.
 func (m *Mutation) ClearedFields() []string {
-	return nil
+	var fields []string
+	if m.FieldCleared(FieldMigratedBy) {
+		fields = append(fields, FieldMigratedBy)
+	}
+	return fields
 }
 
 // FieldCleared returns a boolean indicating if a field with the given name was
@@ -299,6 +348,11 @@ func (m *Mutation) FieldCleared(name string) bool {
 // ClearField clears the value of the field with the given name. It returns an
 // error if the field is not defined in the schema.
 func (m *Mutation) ClearField(name string) error {
+	switch name {
+	case FieldMigratedBy:
+		m.ClearMigratedBy()
+		return nil
+	}
 	return fmt.Errorf("unknown SchemaState nullable field %s", name)
 }
 
@@ -317,6 +371,9 @@ func (m *Mutation) ResetField(name string) error {
 		return nil
 	case FieldFloor:
 		m.ResetFloor()
+		return nil
+	case FieldMigratedBy:
+		m.ResetMigratedBy()
 		return nil
 	}
 	return fmt.Errorf("unknown SchemaState field %s", name)

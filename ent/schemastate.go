@@ -24,7 +24,9 @@ type SchemaState struct {
 	// Major holds the value of the "major" field.
 	Major int `json:"major,omitempty"`
 	// Floor holds the value of the "floor" field.
-	Floor        string `json:"floor,omitempty"`
+	Floor string `json:"floor,omitempty"`
+	// MigratedBy holds the value of the "migrated_by" field.
+	MigratedBy   *string `json:"migrated_by,omitempty"`
 	selectValues sql.SelectValues
 }
 
@@ -35,7 +37,7 @@ func (*SchemaState) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case schemastate.FieldID, schemastate.FieldMajor:
 			values[i] = new(sql.NullInt64)
-		case schemastate.FieldFloor:
+		case schemastate.FieldFloor, schemastate.FieldMigratedBy:
 			values[i] = new(sql.NullString)
 		case schemastate.FieldCreatedAt, schemastate.FieldUpdatedAt:
 			values[i] = new(sql.NullTime)
@@ -84,6 +86,13 @@ func (_m *SchemaState) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.Floor = value.String
 			}
+		case schemastate.FieldMigratedBy:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field migrated_by", values[i])
+			} else if value.Valid {
+				_m.MigratedBy = new(string)
+				*_m.MigratedBy = value.String
+			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
 		}
@@ -131,6 +140,11 @@ func (_m *SchemaState) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("floor=")
 	builder.WriteString(_m.Floor)
+	builder.WriteString(", ")
+	if v := _m.MigratedBy; v != nil {
+		builder.WriteString("migrated_by=")
+		builder.WriteString(*v)
+	}
 	builder.WriteByte(')')
 	return builder.String()
 }

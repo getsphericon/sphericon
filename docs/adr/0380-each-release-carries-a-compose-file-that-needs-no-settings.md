@@ -7,6 +7,9 @@ build: done
 
 Builds on [[0376-an-instance-can-make-its-own-keys]], [[0378-one-data-directory-and-a-database-start-an-instance]] and [[0033-upgrades-add-within-a-major-and-never-stop-a-running-instance]].
 
+> Amended by [[0413-compose-keeps-the-running-app-until-the-new-release-has-migrated]]: an Upgrade is
+> `docker compose run --rm migrate && docker compose up -d`.
+
 ## Context
 
 A first start with Docker Compose took two downloads and four values, three of them random strings the

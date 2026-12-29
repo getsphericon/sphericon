@@ -60,6 +60,20 @@ func (_c *SchemaStateCreate) SetFloor(v string) *SchemaStateCreate {
 	return _c
 }
 
+// SetMigratedBy sets the "migrated_by" field.
+func (_c *SchemaStateCreate) SetMigratedBy(v string) *SchemaStateCreate {
+	_c.mutation.SetMigratedBy(v)
+	return _c
+}
+
+// SetNillableMigratedBy sets the "migrated_by" field if the given value is not nil.
+func (_c *SchemaStateCreate) SetNillableMigratedBy(v *string) *SchemaStateCreate {
+	if v != nil {
+		_c.SetMigratedBy(*v)
+	}
+	return _c
+}
+
 // SetID sets the "id" field.
 func (_c *SchemaStateCreate) SetID(v int64) *SchemaStateCreate {
 	_c.mutation.SetID(v)
@@ -172,6 +186,10 @@ func (_c *SchemaStateCreate) createSpec() (*SchemaState, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.Floor(); ok {
 		_spec.SetField(schemastate.FieldFloor, field.TypeString, value)
 		_node.Floor = value
+	}
+	if value, ok := _c.mutation.MigratedBy(); ok {
+		_spec.SetField(schemastate.FieldMigratedBy, field.TypeString, value)
+		_node.MigratedBy = &value
 	}
 	return _node, _spec
 }

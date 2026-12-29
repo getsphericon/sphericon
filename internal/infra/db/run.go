@@ -20,13 +20,18 @@ const guardTimeout = 30 * time.Second
 // ApplyMigrations is `sphericon migrate`: on a short-lived connection to url (separate from the
 // app's pool) it runs the guard (a migration is allowed, so only a binary that cannot run on the
 // schema is refused) and applies the embedded migrations under the database lock, reporting how
-// many ran. ctx is the only time limit.
+// many ran, and records the release that did it (RequireRelease). ctx is the only time limit.
 func ApplyMigrations(ctx context.Context, url string) (int, error) {
 	return withDB(url, func(sqlDB *sql.DB) (int, error) {
-		if err := (Guard{Build: buildinfo.Current(), AutoMigrate: true}).Check(ctx, sqlDB); err != nil {
+		build := buildinfo.Current()
+		if err := (Guard{Build: build, AutoMigrate: true}).Check(ctx, sqlDB); err != nil {
 			return 0, err
 		}
-		return Migrate(ctx, sqlDB)
+		applied, err := Migrate(ctx, sqlDB)
+		if err != nil {
+			return applied, err
+		}
+		return applied, recordRelease(ctx, sqlDB, build.Version)
 	})
 }
 

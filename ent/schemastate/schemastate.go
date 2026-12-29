@@ -21,6 +21,8 @@ const (
 	FieldMajor = "major"
 	// FieldFloor holds the string denoting the floor field in the database.
 	FieldFloor = "floor"
+	// FieldMigratedBy holds the string denoting the migrated_by field in the database.
+	FieldMigratedBy = "migrated_by"
 	// Table holds the table name of the schemastate in the database.
 	Table = "schema_state"
 )
@@ -32,6 +34,7 @@ var Columns = []string{
 	FieldUpdatedAt,
 	FieldMajor,
 	FieldFloor,
+	FieldMigratedBy,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -79,4 +82,9 @@ func ByMajor(opts ...sql.OrderTermOption) OrderOption {
 // ByFloor orders the results by the floor field.
 func ByFloor(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldFloor, opts...).ToFunc()
+}
+
+// ByMigratedBy orders the results by the migrated_by field.
+func ByMigratedBy(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldMigratedBy, opts...).ToFunc()
 }

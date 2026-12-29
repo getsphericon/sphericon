@@ -5671,6 +5671,7 @@ var (
 		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "major", Type: field.TypeInt},
 		{Name: "floor", Type: field.TypeString},
+		{Name: "migrated_by", Type: field.TypeString, Nullable: true},
 	}
 	// SchemaStateTable holds the schema information for the "schema_state" table.
 	SchemaStateTable = &schema.Table{

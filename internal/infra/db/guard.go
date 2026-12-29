@@ -7,13 +7,11 @@ import (
 	"fmt"
 	"log/slog"
 
-	"entgo.io/ent/dialect"
-	entsql "entgo.io/ent/dialect/sql"
-
 	"github.com/jackc/pgerrcode"
 	"golang.org/x/mod/semver"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/schemastate"
 	"github.com/getsphericon/sphericon/internal/kernel/buildinfo"
 	"github.com/getsphericon/sphericon/internal/kernel/docslinks"
 )
@@ -52,6 +50,9 @@ type SchemaState struct {
 	Floor string
 }
 
+// stateRow is the id of the one row of the state table, which the first migration inserts.
+const stateRow = 1
+
 // initialState is what a database without the row holds, in effect: Major 1, any release.
 var initialState = SchemaState{Major: 1, Floor: "v0.0.0"}
 
@@ -69,11 +70,14 @@ func ReadState(ctx context.Context, sqlDB *sql.DB) (SchemaState, error) {
 // and river's migrations, which sort before the init that creates the table with the app's tables,
 // create none of them. The Workspace table, which every release's schema has, tells the two apart.
 func readState(ctx context.Context, sqlDB *sql.DB) (state SchemaState, empty bool, err error) {
-	client := ent.NewClient(ent.Driver(entsql.OpenDB(dialect.Postgres, sqlDB)))
-	row, err := client.SchemaState.Get(ctx, 1)
+	client := stateClient(sqlDB)
+	// Only the columns every release's table has: the guard reads the row before the migrations run.
+	row := client.SchemaState.Query().Where(schemastate.ID(stateRow))
+	row.Select(schemastate.FieldMajor, schemastate.FieldFloor)
+	held, err := row.Only(ctx)
 	switch {
 	case err == nil:
-		return SchemaState{Major: row.Major, Floor: row.Floor}, false, nil
+		return SchemaState{Major: held.Major, Floor: held.Floor}, false, nil
 	case IsUndefinedTable(err):
 		_, probe := client.Workspace.Query().Exist(ctx)
 		switch {

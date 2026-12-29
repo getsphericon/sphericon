@@ -27,6 +27,7 @@ const (
 	flagName         = "name"
 	flagOrganization = "organization"
 	flagReason       = "reason"
+	flagRequire      = "require"
 	flagRestart      = "restart"
 	flagService      = "service"
 	flagSince        = "since"

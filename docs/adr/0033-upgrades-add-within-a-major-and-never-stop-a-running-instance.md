@@ -10,6 +10,9 @@ status: accepted
 >
 > Amended by [[0368-a-removal-takes-two-releases]]: a column or a table is dropped by the release after the
 > one that stops using it, so that the last release of a Major does run on the next Major's schema.
+>
+> Amended by [[0413-compose-keeps-the-running-app-until-the-new-release-has-migrated]]: under Docker Compose the
+> migration is a command of its own, `up` refuses without it, and the state row also names the release that migrated.
 
 A self-hosted Instance is upgraded by whoever runs it, often several releases late, while customer
 sites keep sending events to it. So an Upgrade has to work from any release, and neither it nor a

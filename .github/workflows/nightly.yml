@@ -411,6 +411,13 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Setup mise
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+        with:
+          # The min_version of .mise.toml: within 24 h of a release the action would install an older mise.
+          min_version: 2026.12.19
+          install_args: docker-compose
+
       - name: Build image
         run: docker build --tag ghcr.io/getsphericon/sphericon:ci .
 
@@ -436,6 +443,20 @@ jobs:
           curl -fsS --cacert caddy.crt --retry 10 --retry-delay 1 --retry-all-errors https://localhost/healthz
           docker compose exec -T sphericon sphericon keys > keys.after
           cmp keys.before keys.after
+
+      # A release that has not migrated: `up` alone is refused by the app's pre_stop hook, and the same
+      # container serves on (ADR 0413). The Compose is the locked one of mise, not the runner's.
+      - name: Refuse a new release that has not migrated, and keep the app
+        run: |
+          docker tag ghcr.io/getsphericon/sphericon:ci ghcr.io/getsphericon/sphericon:999.0.0
+          before=$(docker compose ps -q sphericon)
+          if SPHERICON_VERSION=999.0.0 mise exec docker-compose -- docker-compose up -d 2> refused; then
+            echo "::error::up replaced an app whose database the new release has not migrated"; exit 1
+          fi
+          cat refused
+          grep -q 'docker compose run --rm migrate' refused
+          test "$(docker compose ps -q sphericon)" = "$before"
+          curl -fsS http://localhost:3000/healthz
 
       - name: Show logs on failure
         if: failure()

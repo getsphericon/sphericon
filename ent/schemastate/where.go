@@ -74,6 +74,11 @@ func Floor(v string) predicate.SchemaState {
 	return predicate.SchemaState(sql.FieldEQ(FieldFloor, v))
 }
 
+// MigratedBy applies equality check predicate on the "migrated_by" field. It's identical to MigratedByEQ.
+func MigratedBy(v string) predicate.SchemaState {
+	return predicate.SchemaState(sql.FieldEQ(FieldMigratedBy, v))
+}
+
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.
 func CreatedAtEQ(v time.Time) predicate.SchemaState {
 	return predicate.SchemaState(sql.FieldEQ(FieldCreatedAt, v))
@@ -257,6 +262,81 @@ func FloorEqualFold(v string) predicate.SchemaState {
 // FloorContainsFold applies the ContainsFold predicate on the "floor" field.
 func FloorContainsFold(v string) predicate.SchemaState {
 	return predicate.SchemaState(sql.FieldContainsFold(FieldFloor, v))
+}
+
+// MigratedByEQ applies the EQ predicate on the "migrated_by" field.
+func MigratedByEQ(v string) predicate.SchemaState {
+	return predicate.SchemaState(sql.FieldEQ(FieldMigratedBy, v))
+}
+
+// MigratedByNEQ applies the NEQ predicate on the "migrated_by" field.
+func MigratedByNEQ(v string) predicate.SchemaState {
+	return predicate.SchemaState(sql.FieldNEQ(FieldMigratedBy, v))
+}
+
+// MigratedByIn applies the In predicate on the "migrated_by" field.
+func MigratedByIn(vs ...string) predicate.SchemaState {
+	return predicate.SchemaState(sql.FieldIn(FieldMigratedBy, vs...))
+}
+
+// MigratedByNotIn applies the NotIn predicate on the "migrated_by" field.
+func MigratedByNotIn(vs ...string) predicate.SchemaState {
+	return predicate.SchemaState(sql.FieldNotIn(FieldMigratedBy, vs...))
+}
+
+// MigratedByGT applies the GT predicate on the "migrated_by" field.
+func MigratedByGT(v string) predicate.SchemaState {
+	return predicate.SchemaState(sql.FieldGT(FieldMigratedBy, v))
+}
+
+// MigratedByGTE applies the GTE predicate on the "migrated_by" field.
+func MigratedByGTE(v string) predicate.SchemaState {
+	return predicate.SchemaState(sql.FieldGTE(FieldMigratedBy, v))
+}
+
+// MigratedByLT applies the LT predicate on the "migrated_by" field.
+func MigratedByLT(v string) predicate.SchemaState {
+	return predicate.SchemaState(sql.FieldLT(FieldMigratedBy, v))
+}
+
+// MigratedByLTE applies the LTE predicate on the "migrated_by" field.
+func MigratedByLTE(v string) predicate.SchemaState {
+	return predicate.SchemaState(sql.FieldLTE(FieldMigratedBy, v))
+}
+
+// MigratedByContains applies the Contains predicate on the "migrated_by" field.
+func MigratedByContains(v string) predicate.SchemaState {
+	return predicate.SchemaState(sql.FieldContains(FieldMigratedBy, v))
+}
+
+// MigratedByHasPrefix applies the HasPrefix predicate on the "migrated_by" field.
+func MigratedByHasPrefix(v string) predicate.SchemaState {
+	return predicate.SchemaState(sql.FieldHasPrefix(FieldMigratedBy, v))
+}
+
+// MigratedByHasSuffix applies the HasSuffix predicate on the "migrated_by" field.
+func MigratedByHasSuffix(v string) predicate.SchemaState {
+	return predicate.SchemaState(sql.FieldHasSuffix(FieldMigratedBy, v))
+}
+
+// MigratedByIsNil applies the IsNil predicate on the "migrated_by" field.
+func MigratedByIsNil() predicate.SchemaState {
+	return predicate.SchemaState(sql.FieldIsNull(FieldMigratedBy))
+}
+
+// MigratedByNotNil applies the NotNil predicate on the "migrated_by" field.
+func MigratedByNotNil() predicate.SchemaState {
+	return predicate.SchemaState(sql.FieldNotNull(FieldMigratedBy))
+}
+
+// MigratedByEqualFold applies the EqualFold predicate on the "migrated_by" field.
+func MigratedByEqualFold(v string) predicate.SchemaState {
+	return predicate.SchemaState(sql.FieldEqualFold(FieldMigratedBy, v))
+}
+
+// MigratedByContainsFold applies the ContainsFold predicate on the "migrated_by" field.
+func MigratedByContainsFold(v string) predicate.SchemaState {
+	return predicate.SchemaState(sql.FieldContainsFold(FieldMigratedBy, v))
 }
 
 // And groups predicates with the AND operator between them.
