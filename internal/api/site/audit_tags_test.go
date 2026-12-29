@@ -10,6 +10,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 )
 
 // Applying a new Tag on /ui creates it, and the entry names the signed-in User.
@@ -23,7 +24,7 @@ func TestSiteTagCreateIsAuditedUnderTheUser(t *testing.T) {
 
 	got := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
 	gotActions := auditActions(got)
-	require.Equal(t, []string{"tag.create"}, gotActions)
+	require.Equal(t, []auditaction.Action{"tag.create"}, gotActions)
 	e := got[0]
 	assert.Equal(t, events.Actor{Kind: events.ActorUser, ID: testhelper.ID(fixtures.OwnerJohnID), Name: "John", Credential: events.Credential{Kind: events.CredentialSession}}, e.Actor)
 	assert.Equal(t, "audited-tag", e.TargetName)

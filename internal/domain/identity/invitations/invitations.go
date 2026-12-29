@@ -48,6 +48,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/fieldpath"
 	"github.com/getsphericon/sphericon/internal/vocabulary/invitationsource"
@@ -678,7 +679,7 @@ func (i issuance) issue(ctx context.Context, tx events.InTx, email emailaddress.
 		if err := i.module.bus.RecordAuditIn(ctx, tx, &events.AuditEntry{
 			WorkspaceID: p.WorkspaceID,
 			Actor:       i.actor,
-			Action:      events.ActionInvitationCreate,
+			Action:      auditaction.InvitationCreate,
 			TargetType:  invitation.Label,
 			TargetID:    strconv.FormatInt(inv.ID, 10),
 			Diff:        map[string]any{invitationworkspace.FieldRole: events.Became(string(p.Role))},
@@ -852,7 +853,7 @@ func (m *Module) withdrawIn(ctx context.Context, tx events.InTx, actor events.Ac
 		if err := m.bus.RecordAuditIn(ctx, tx, &events.AuditEntry{
 			WorkspaceID: p.WorkspaceID,
 			Actor:       actor,
-			Action:      events.ActionInvitationRevoke,
+			Action:      auditaction.InvitationRevoke,
 			TargetType:  invitation.Label,
 			TargetID:    strconv.FormatInt(inv.ID, 10),
 		}); err != nil {

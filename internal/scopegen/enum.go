@@ -177,6 +177,21 @@ var WebhookOperationalActions = Table{
 	}.Decls,
 }
 
+// AuditActions is the actions of a Workspace's Audit log in the vocabulary package auditaction, from
+// the contract's AuditAction enum (ADR 0331).
+var AuditActions = Table{
+	Spec:    coreSpec,
+	Out:     "internal/vocabulary/auditaction/actions_gen.go",
+	Package: "auditaction",
+	Decls: Enum{
+		Schema:  "AuditAction",
+		Doc:     []string{"Action is what an Audit entry says was done, as `<entity>.<verb>`."},
+		Type:    "Action",
+		List:    "Actions",
+		ListDoc: []string{"Actions is every Action, in the contract's order."},
+	}.Decls,
+}
+
 // ProblemCodes is the codes a refusal may carry in the kernel package validation, from the
 // contract's ProblemCode enum: a module marks a refusal with one (RefusalError.Coded) so the client
 // tells it from the other answers of its status, and the problem package copies it to the answer.

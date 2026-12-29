@@ -19,6 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 )
 
 // endsAtContact is a context that ends as the Contact with subjectID is being created: a request
@@ -79,7 +80,7 @@ func TestAContactsBatchThatRunsOutOfTimeNamesWhatToSendAgain(t *testing.T) {
 
 	entries := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
 	diffs := lo.FilterMap(entries, func(e *events.AuditEntry, _ int) (map[string]any, bool) {
-		return e.Diff, e.Action == events.ActionContactImport
+		return e.Diff, e.Action == auditaction.ContactImport
 	})
 	counts := lo.Map(diffs, func(d map[string]any, _ int) []any { return []any{d["created"], d["updated"], d["failed"]} })
 	assert.Equal(t, [][]any{{float64(2), float64(0), float64(2)}}, counts, "one entry, of the rows created, updated and failed")

@@ -13,9 +13,9 @@ import (
 	"github.com/getsphericon/sphericon/config"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 )
 
 var (
@@ -86,7 +86,7 @@ func issuedTo(res *siteapi.SiteCreateOrganizationInvitationsResponse) []string {
 }
 
 // auditedOn is the targets of the Workspace's Audit entries of action.
-func auditedOn(t *testing.T, env *testhelper.TestEnv, workspaceID int64, action string) []string {
+func auditedOn(t *testing.T, env *testhelper.TestEnv, workspaceID int64, action auditaction.Action) []string {
 	t.Helper()
 	entries := env.AuditEntries(t, workspaceID, action)
 	return auditTargetIDs(entries)
@@ -130,11 +130,11 @@ func TestOneInvitationAdmitsToThreeWorkspacesByOneEmail(t *testing.T) {
 	// They land in one of them and are asked for no Organization.
 	askedNothing(t, env.SiteActor(t, "ada@example.com"))
 	for _, ws := range []int64{fixtures.HarborBakeryID, fixtures.HarborCyclesID, fixtures.HarborDentalID} {
-		created := auditedOn(t, env, ws, events.ActionInvitationCreate)
+		created := auditedOn(t, env, ws, auditaction.InvitationCreate)
 		assert.Equal(t, []string{string(id)}, created)
-		accepted := auditedOn(t, env, ws, events.ActionInvitationAccept)
+		accepted := auditedOn(t, env, ws, auditaction.InvitationAccept)
 		assert.Equal(t, []string{string(id)}, accepted)
-		verified := env.AuditEntries(t, ws, events.ActionUserEmailVerify)
+		verified := env.AuditEntries(t, ws, auditaction.UserEmailVerify)
 		assert.NotEmpty(t, verified)
 	}
 }
@@ -173,7 +173,7 @@ func TestAWorkspaceSuspendedSinceIsLeftOutAndTheRestAreGiven(t *testing.T) {
 
 	roles := rolesOf(t, env, "ada@example.com")
 	assert.Equal(t, []string{"Harbor Bakery: member", "Harbor Dental: member"}, roles)
-	accepted := env.AuditEntries(t, fixtures.HarborCyclesID, events.ActionInvitationAccept)
+	accepted := env.AuditEntries(t, fixtures.HarborCyclesID, auditaction.InvitationAccept)
 	assert.Empty(t, accepted)
 }
 
@@ -193,9 +193,9 @@ func TestAWorkspacesOwnerSeesTheirOwnWorkspaceAloneAndWithdrawsIt(t *testing.T) 
 
 	require.NoError(t, tess.SiteInvitationsDelete(t.Context(), siteapi.SiteInvitationsDeleteParams{WorkspaceID: harborDental, InvitationID: id}))
 
-	withdrawn := auditedOn(t, env, fixtures.HarborDentalID, events.ActionInvitationRevoke)
+	withdrawn := auditedOn(t, env, fixtures.HarborDentalID, auditaction.InvitationRevoke)
 	assert.Equal(t, []string{string(id)}, withdrawn)
-	elsewhere := env.AuditEntries(t, fixtures.HarborBakeryID, events.ActionInvitationRevoke)
+	elsewhere := env.AuditEntries(t, fixtures.HarborBakeryID, auditaction.InvitationRevoke)
 	assert.Empty(t, elsewhere)
 	setUpFrom(t, env, token)
 	roles := rolesOf(t, env, "ada@example.com")
@@ -245,7 +245,7 @@ func TestTheInvitationEndsWhenItsAuthorStopsBeingAnOrganizationOwner(t *testing.
 			testhelper.SiteRefusal(t, lookupErr, http.StatusNotFound)
 			_, listed := invitationTo(t, env, harborBakery, "ada@example.com")
 			assert.False(t, listed)
-			revoked := auditedOn(t, env, fixtures.HarborCyclesID, events.ActionInvitationRevoke)
+			revoked := auditedOn(t, env, fixtures.HarborCyclesID, auditaction.InvitationRevoke)
 			assert.Equal(t, []string{string(id)}, revoked)
 		})
 	}
@@ -287,7 +287,7 @@ func TestAnOrganizationOwnerResendsAndRevokesAnInvitationAsAWhole(t *testing.T) 
 	_, err = env.SiteAnonymous(t).SitePublicInvitationsLookup(t.Context(), siteapi.SitePublicInvitationsLookupParams{Token: link})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 	for _, ws := range []int64{fixtures.HarborBakeryID, fixtures.HarborCyclesID, fixtures.HarborDentalID} {
-		revoked := auditedOn(t, env, ws, events.ActionInvitationRevoke)
+		revoked := auditedOn(t, env, ws, auditaction.InvitationRevoke)
 		assert.Equal(t, []string{string(id)}, revoked)
 	}
 }

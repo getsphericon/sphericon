@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 )
 
 // A batch upsert is an import: ONE contact.import entry (counts only), none per row.
@@ -29,10 +30,10 @@ func TestExternalBatchUpsertRecordsOneImportEntry(t *testing.T) {
 	require.NoError(t, err)
 
 	got := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
-	actions := lo.Map(got, func(e *events.AuditEntry, _ int) string { return e.Action })
-	require.Equal(t, []string{events.ActionContactImport}, actions)
+	actions := lo.Map(got, func(e *events.AuditEntry, _ int) auditaction.Action { return e.Action })
+	require.Equal(t, []auditaction.Action{auditaction.ContactImport}, actions)
 	e := got[0]
-	assert.Equal(t, events.ActionContactImport, e.Action)
+	assert.Equal(t, auditaction.ContactImport, e.Action)
 	assert.Equal(t, events.ActorAPIToken, e.Actor.Kind)
 	assert.Empty(t, e.TargetID)
 	raw, err := json.Marshal(e)
@@ -58,8 +59,8 @@ func TestExternalContactEditIsAuditedWithNamesOnly(t *testing.T) {
 	require.NoError(t, err)
 
 	got := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
-	actions := lo.Map(got, func(e *events.AuditEntry, _ int) string { return e.Action })
-	require.Equal(t, []string{"contact.update", "contact.delete"}, actions)
+	actions := lo.Map(got, func(e *events.AuditEntry, _ int) auditaction.Action { return e.Action })
+	require.Equal(t, []auditaction.Action{"contact.update", "contact.delete"}, actions)
 	for _, e := range got {
 		assert.Equal(t, events.ActorAPIToken, e.Actor.Kind)
 		assert.Equal(t, testhelper.ID(fixtures.ContactBobID), e.TargetID)

@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 )
 
 // Content and audience entities emit entries with a diff, a name snapshot and the User.
@@ -38,17 +39,17 @@ func TestSiteContentChangesAreAudited(t *testing.T) {
 		siteapi.SiteSegmentsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 	require.NoError(t, err)
 
-	byAction := map[string]*events.AuditEntry{}
+	byAction := map[auditaction.Action]*events.AuditEntry{}
 	for _, e := range testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry) {
 		byAction[e.Action] = e
 	}
-	require.Contains(t, byAction, "template.create")
+	require.Contains(t, byAction, auditaction.Action("template.create"))
 	assert.Equal(t, "Audited template", byAction["template.create"].TargetName)
 	assert.Equal(t, events.ActorUser, byAction["template.create"].Actor.Kind)
-	require.Contains(t, byAction, "template.update")
+	require.Contains(t, byAction, auditaction.Action("template.update"))
 	assert.Equal(t, map[string]any{"subject": map[string]any{"from": "Hi", "to": "Hello"}}, byAction["template.update"].Diff)
-	require.Contains(t, byAction, "template.delete")
-	require.Contains(t, byAction, "segment.create")
+	require.Contains(t, byAction, auditaction.Action("template.delete"))
+	require.Contains(t, byAction, auditaction.Action("segment.create"))
 	assert.Equal(t, "Audited segment", byAction["segment.create"].TargetName)
 }
 
@@ -82,7 +83,7 @@ func TestSiteContactChangesCarryNamesOnly(t *testing.T) {
 		return e.TargetType == "contact"
 	})
 	contactActions := auditActions(contactEntries)
-	require.Equal(t, []string{"contact.create", "contact.update", "contact.update", "contact.delete"}, contactActions)
+	require.Equal(t, []auditaction.Action{"contact.create", "contact.update", "contact.update", "contact.delete"}, contactActions)
 	assert.Equal(t, "changed", contactEntries[0].Diff["email"])
 	assert.Equal(t, "changed", contactEntries[0].Diff["first_name"])
 	assert.Equal(t, map[string]any{"last_name": "changed"}, contactEntries[1].Diff)

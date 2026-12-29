@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 )
 
@@ -169,8 +170,8 @@ func TestSettingAndClearingAnOrganizationsHoldIsRecordedInEveryLiveWorkspace(t *
 
 	for _, id := range workspaces {
 		entries := env.AuditEntries(t, id, "hold.create", "hold.delete")
-		actions := lo.Map(entries, func(e *events.AuditEntry, _ int) string { return e.Action })
-		assert.ElementsMatch(t, []string{"hold.create", "hold.delete"}, actions, "workspace %d", id)
+		actions := lo.Map(entries, func(e *events.AuditEntry, _ int) auditaction.Action { return e.Action })
+		assert.ElementsMatch(t, []auditaction.Action{"hold.create", "hold.delete"}, actions, "workspace %d", id)
 	}
 	untouched := env.AuditEntries(t, fixtures.AcmeID, "hold.create", "hold.delete")
 	assert.Empty(t, untouched)

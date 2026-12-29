@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 )
 
 func listAutomations(t *testing.T, c *siteapi.Client, archived bool) []int64 {
@@ -191,8 +192,8 @@ func TestSiteAutomationsArchiveIsAudited(t *testing.T) {
 	require.NoError(t, err)
 
 	entries := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
-	actions := lo.Map(entries, func(e *events.AuditEntry, _ int) string { return e.Action })
-	assert.Equal(t, []string{"automation.archive", "automation.unarchive"}, actions)
+	actions := lo.Map(entries, func(e *events.AuditEntry, _ int) auditaction.Action { return e.Action })
+	assert.Equal(t, []auditaction.Action{"automation.archive", "automation.unarchive"}, actions)
 	assert.Equal(t, events.ActorUser, entries[0].Actor.Kind)
 	assert.Equal(t, "Notify Slack on signup", entries[0].TargetName)
 }

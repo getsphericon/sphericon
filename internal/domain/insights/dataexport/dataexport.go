@@ -34,6 +34,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/destkey"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 )
@@ -87,7 +88,7 @@ func (e *Exporter) Open(ctx context.Context, s *ent.Scoped, in OpenInput) (Downl
 		return e.bus.RecordAuditIn(ctx, ts, &events.AuditEntry{
 			WorkspaceID: ts.WorkspaceID(),
 			Actor:       ts.Actor(),
-			Action:      events.ActionContactExport,
+			Action:      auditaction.ContactExport,
 			TargetType:  contact.Label,
 			TargetID:    strconv.FormatInt(c.ID, 10),
 		})

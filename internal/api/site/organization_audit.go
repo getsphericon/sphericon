@@ -15,7 +15,7 @@ import (
 // Owners only; an instance without an Enterprise license answers 402 (ADR 0411).
 func (h *Handlers) SiteOrganizationAuditList(ctx context.Context, params siteapi.SiteOrganizationAuditListParams) (*siteapi.SiteOrganizationAuditListOK, error) {
 	page, err := h.Audit.OrganizationPage(ctx, organizationCaller(ctx).OrganizationID,
-		auditlog.Query{Filter: inputs.OrganizationAuditFilter(params), Page: pagination.ParamsOf(params.Page, params.PageSize)})
+		auditlog.OrganizationQuery{Filter: inputs.OrganizationAuditFilter(params), Page: pagination.ParamsOf(params.Page, params.PageSize)})
 	if err != nil {
 		return nil, err
 	}

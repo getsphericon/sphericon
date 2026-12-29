@@ -22,6 +22,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/testhelper/metricstest"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
@@ -395,7 +396,7 @@ func TestRotatingASecretIsAuditedWithoutTheSecret(t *testing.T) {
 	entries := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
 	require.NotEmpty(t, entries)
 	for _, e := range entries {
-		assert.Equal(t, "integration.update", e.Action)
+		assert.Equal(t, auditaction.Action("integration.update"), e.Action)
 		assert.Equal(t, "changed", e.Diff["inbound_settings_encrypted"], "the entry says only that the settings changed")
 		raw, err := json.Marshal(e)
 		require.NoError(t, err)

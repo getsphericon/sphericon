@@ -62,6 +62,7 @@ import (
 	unsubscriberecording "github.com/getsphericon/sphericon/internal/usecase/unsubscriberecording"
 	userdeletion "github.com/getsphericon/sphericon/internal/usecase/userdeletion"
 	workspaceview "github.com/getsphericon/sphericon/internal/usecase/workspaceview"
+	auditaction "github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 	automationstep "github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	channels "github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	conditiontree "github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
@@ -125,13 +126,325 @@ func (c *InputsImpl) ApplyTagStepIn(source site.ApplyTagStepInput) automationste
 	automationstepApplyTag.Tag = source.Tag
 	return automationstepApplyTag
 }
+func (c *InputsImpl) AuditActionIn(source site.AuditAction) auditaction.Action {
+	var auditactionAction auditaction.Action
+	switch source {
+	case site.AuditActionAPITokenBootstrap:
+		auditactionAction = auditaction.APITokenBootstrap
+	case site.AuditActionAPITokenCreate:
+		auditactionAction = auditaction.APITokenCreate
+	case site.AuditActionAPITokenDelete:
+		auditactionAction = auditaction.APITokenDelete
+	case site.AuditActionAPITokenUpdate:
+		auditactionAction = auditaction.APITokenUpdate
+	case site.AuditActionAdAudienceEnable:
+		auditactionAction = auditaction.AdAudienceEnable
+	case site.AuditActionAdAudienceLeave:
+		auditactionAction = auditaction.AdAudienceLeave
+	case site.AuditActionAdAudienceTakeVersion:
+		auditactionAction = auditaction.AdAudienceTakeVersion
+	case site.AuditActionAdAudienceTurnOff:
+		auditactionAction = auditaction.AdAudienceTurnOff
+	case site.AuditActionAuditLogExport:
+		auditactionAction = auditaction.AuditLogExport
+	case site.AuditActionAutomationArchive:
+		auditactionAction = auditaction.AutomationArchive
+	case site.AuditActionAutomationCreate:
+		auditactionAction = auditaction.AutomationCreate
+	case site.AuditActionAutomationDeactivate:
+		auditactionAction = auditaction.AutomationDeactivate
+	case site.AuditActionAutomationDelete:
+		auditactionAction = auditaction.AutomationDelete
+	case site.AuditActionAutomationPublish:
+		auditactionAction = auditaction.AutomationPublish
+	case site.AuditActionAutomationRevert:
+		auditactionAction = auditaction.AutomationRevert
+	case site.AuditActionAutomationUnarchive:
+		auditactionAction = auditaction.AutomationUnarchive
+	case site.AuditActionAutomationUpdate:
+		auditactionAction = auditaction.AutomationUpdate
+	case site.AuditActionBrandKitCreate:
+		auditactionAction = auditaction.BrandKitCreate
+	case site.AuditActionBrandKitDelete:
+		auditactionAction = auditaction.BrandKitDelete
+	case site.AuditActionBrandKitUpdate:
+		auditactionAction = auditaction.BrandKitUpdate
+	case site.AuditActionBroadcastArchive:
+		auditactionAction = auditaction.BroadcastArchive
+	case site.AuditActionBroadcastCreate:
+		auditactionAction = auditaction.BroadcastCreate
+	case site.AuditActionBroadcastDelete:
+		auditactionAction = auditaction.BroadcastDelete
+	case site.AuditActionBroadcastUnarchive:
+		auditactionAction = auditaction.BroadcastUnarchive
+	case site.AuditActionBroadcastUpdate:
+		auditactionAction = auditaction.BroadcastUpdate
+	case site.AuditActionConnectionBusinessEventDeliveryAcknowledge:
+		auditactionAction = auditaction.ConnectionBusinessEventDeliveryAcknowledge
+	case site.AuditActionConnectionBusinessEventDeliveryDiscard:
+		auditactionAction = auditaction.ConnectionBusinessEventDeliveryDiscard
+	case site.AuditActionConnectionBusinessEventDeliveryRetry:
+		auditactionAction = auditaction.ConnectionBusinessEventDeliveryRetry
+	case site.AuditActionConnectionConfigure:
+		auditactionAction = auditaction.ConnectionConfigure
+	case site.AuditActionConnectionCreate:
+		auditactionAction = auditaction.ConnectionCreate
+	case site.AuditActionConnectionDelete:
+		auditactionAction = auditaction.ConnectionDelete
+	case site.AuditActionConnectionDiscard:
+		auditactionAction = auditaction.ConnectionDiscard
+	case site.AuditActionConnectionSetupFailed:
+		auditactionAction = auditaction.ConnectionSetupFailed
+	case site.AuditActionConnectionUpdate:
+		auditactionAction = auditaction.ConnectionUpdate
+	case site.AuditActionContactCreate:
+		auditactionAction = auditaction.ContactCreate
+	case site.AuditActionContactDelete:
+		auditactionAction = auditaction.ContactDelete
+	case site.AuditActionContactErasure:
+		auditactionAction = auditaction.ContactErasure
+	case site.AuditActionContactExport:
+		auditactionAction = auditaction.ContactExport
+	case site.AuditActionContactImport:
+		auditactionAction = auditaction.ContactImport
+	case site.AuditActionContactUpdate:
+		auditactionAction = auditaction.ContactUpdate
+	case site.AuditActionCustomFieldCreate:
+		auditactionAction = auditaction.CustomFieldCreate
+	case site.AuditActionCustomFieldDelete:
+		auditactionAction = auditaction.CustomFieldDelete
+	case site.AuditActionCustomFieldUpdate:
+		auditactionAction = auditaction.CustomFieldUpdate
+	case site.AuditActionEventSourceCreate:
+		auditactionAction = auditaction.EventSourceCreate
+	case site.AuditActionEventSourceDelete:
+		auditactionAction = auditaction.EventSourceDelete
+	case site.AuditActionEventSourceInputArchive:
+		auditactionAction = auditaction.EventSourceInputArchive
+	case site.AuditActionEventSourceInputCreate:
+		auditactionAction = auditaction.EventSourceInputCreate
+	case site.AuditActionEventSourceInputDelete:
+		auditactionAction = auditaction.EventSourceInputDelete
+	case site.AuditActionEventSourceInputUnarchive:
+		auditactionAction = auditaction.EventSourceInputUnarchive
+	case site.AuditActionEventSourceInputUpdate:
+		auditactionAction = auditaction.EventSourceInputUpdate
+	case site.AuditActionEventSourceKeyCreate:
+		auditactionAction = auditaction.EventSourceKeyCreate
+	case site.AuditActionEventSourceKeyDelete:
+		auditactionAction = auditaction.EventSourceKeyDelete
+	case site.AuditActionEventSourceKeyUpdate:
+		auditactionAction = auditaction.EventSourceKeyUpdate
+	case site.AuditActionEventSourceUpdate:
+		auditactionAction = auditaction.EventSourceUpdate
+	case site.AuditActionHoldCreate:
+		auditactionAction = auditaction.HoldCreate
+	case site.AuditActionHoldDelete:
+		auditactionAction = auditaction.HoldDelete
+	case site.AuditActionHoldUpdate:
+		auditactionAction = auditaction.HoldUpdate
+	case site.AuditActionIdentitySecretCreate:
+		auditactionAction = auditaction.IdentitySecretCreate
+	case site.AuditActionIdentitySecretDelete:
+		auditactionAction = auditaction.IdentitySecretDelete
+	case site.AuditActionIdentitySecretUpdate:
+		auditactionAction = auditaction.IdentitySecretUpdate
+	case site.AuditActionIntegrationCreate:
+		auditactionAction = auditaction.IntegrationCreate
+	case site.AuditActionIntegrationDelete:
+		auditactionAction = auditaction.IntegrationDelete
+	case site.AuditActionIntegrationDiscard:
+		auditactionAction = auditaction.IntegrationDiscard
+	case site.AuditActionIntegrationKeyRotationCreate:
+		auditactionAction = auditaction.IntegrationKeyRotationCreate
+	case site.AuditActionIntegrationKeyRotationDelete:
+		auditactionAction = auditaction.IntegrationKeyRotationDelete
+	case site.AuditActionIntegrationKeyRotationUpdate:
+		auditactionAction = auditaction.IntegrationKeyRotationUpdate
+	case site.AuditActionIntegrationUpdate:
+		auditactionAction = auditaction.IntegrationUpdate
+	case site.AuditActionInvitationAccept:
+		auditactionAction = auditaction.InvitationAccept
+	case site.AuditActionInvitationCreate:
+		auditactionAction = auditaction.InvitationCreate
+	case site.AuditActionInvitationRevoke:
+		auditactionAction = auditaction.InvitationRevoke
+	case site.AuditActionJoinDomainCreate:
+		auditactionAction = auditaction.JoinDomainCreate
+	case site.AuditActionJoinDomainDelete:
+		auditactionAction = auditaction.JoinDomainDelete
+	case site.AuditActionJoinDomainUpdate:
+		auditactionAction = auditaction.JoinDomainUpdate
+	case site.AuditActionJoinLinkCreate:
+		auditactionAction = auditaction.JoinLinkCreate
+	case site.AuditActionJoinLinkRevoke:
+		auditactionAction = auditaction.JoinLinkRevoke
+	case site.AuditActionMembershipDeactivate:
+		auditactionAction = auditaction.MembershipDeactivate
+	case site.AuditActionMembershipDelete:
+		auditactionAction = auditaction.MembershipDelete
+	case site.AuditActionMembershipDomainJoin:
+		auditactionAction = auditaction.MembershipDomainJoin
+	case site.AuditActionMembershipLinkJoin:
+		auditactionAction = auditaction.MembershipLinkJoin
+	case site.AuditActionMembershipReactivate:
+		auditactionAction = auditaction.MembershipReactivate
+	case site.AuditActionMembershipTakeOwnership:
+		auditactionAction = auditaction.MembershipTakeOwnership
+	case site.AuditActionMembershipUpdate:
+		auditactionAction = auditaction.MembershipUpdate
+	case site.AuditActionOnsiteFormArchive:
+		auditactionAction = auditaction.OnsiteFormArchive
+	case site.AuditActionOnsiteFormCreate:
+		auditactionAction = auditaction.OnsiteFormCreate
+	case site.AuditActionOnsiteFormDeactivate:
+		auditactionAction = auditaction.OnsiteFormDeactivate
+	case site.AuditActionOnsiteFormDelete:
+		auditactionAction = auditaction.OnsiteFormDelete
+	case site.AuditActionOnsiteFormPublish:
+		auditactionAction = auditaction.OnsiteFormPublish
+	case site.AuditActionOnsiteFormRevert:
+		auditactionAction = auditaction.OnsiteFormRevert
+	case site.AuditActionOnsiteFormUnarchive:
+		auditactionAction = auditaction.OnsiteFormUnarchive
+	case site.AuditActionOnsiteFormUpdate:
+		auditactionAction = auditaction.OnsiteFormUpdate
+	case site.AuditActionRuleCreate:
+		auditactionAction = auditaction.RuleCreate
+	case site.AuditActionRuleDeactivate:
+		auditactionAction = auditaction.RuleDeactivate
+	case site.AuditActionRuleDelete:
+		auditactionAction = auditaction.RuleDelete
+	case site.AuditActionRuleDiscard:
+		auditactionAction = auditaction.RuleDiscard
+	case site.AuditActionRulePublish:
+		auditactionAction = auditaction.RulePublish
+	case site.AuditActionRuleRevert:
+		auditactionAction = auditaction.RuleRevert
+	case site.AuditActionRuleUpdate:
+		auditactionAction = auditaction.RuleUpdate
+	case site.AuditActionSegmentArchive:
+		auditactionAction = auditaction.SegmentArchive
+	case site.AuditActionSegmentCreate:
+		auditactionAction = auditaction.SegmentCreate
+	case site.AuditActionSegmentDelete:
+		auditactionAction = auditaction.SegmentDelete
+	case site.AuditActionSegmentErasure:
+		auditactionAction = auditaction.SegmentErasure
+	case site.AuditActionSegmentUnarchive:
+		auditactionAction = auditaction.SegmentUnarchive
+	case site.AuditActionSegmentUpdate:
+		auditactionAction = auditaction.SegmentUpdate
+	case site.AuditActionSendingDomainCreate:
+		auditactionAction = auditaction.SendingDomainCreate
+	case site.AuditActionSendingDomainDelete:
+		auditactionAction = auditaction.SendingDomainDelete
+	case site.AuditActionSendingDomainDiscard:
+		auditactionAction = auditaction.SendingDomainDiscard
+	case site.AuditActionSendingDomainUpdate:
+		auditactionAction = auditaction.SendingDomainUpdate
+	case site.AuditActionTagCreate:
+		auditactionAction = auditaction.TagCreate
+	case site.AuditActionTagDelete:
+		auditactionAction = auditaction.TagDelete
+	case site.AuditActionTagUpdate:
+		auditactionAction = auditaction.TagUpdate
+	case site.AuditActionTemplateCreate:
+		auditactionAction = auditaction.TemplateCreate
+	case site.AuditActionTemplateDelete:
+		auditactionAction = auditaction.TemplateDelete
+	case site.AuditActionTemplateUpdate:
+		auditactionAction = auditaction.TemplateUpdate
+	case site.AuditActionTopicArchive:
+		auditactionAction = auditaction.TopicArchive
+	case site.AuditActionTopicCreate:
+		auditactionAction = auditaction.TopicCreate
+	case site.AuditActionTopicDelete:
+		auditactionAction = auditaction.TopicDelete
+	case site.AuditActionTopicUnarchive:
+		auditactionAction = auditaction.TopicUnarchive
+	case site.AuditActionTopicUpdate:
+		auditactionAction = auditaction.TopicUpdate
+	case site.AuditActionTrackingDomainCreate:
+		auditactionAction = auditaction.TrackingDomainCreate
+	case site.AuditActionTrackingDomainDelete:
+		auditactionAction = auditaction.TrackingDomainDelete
+	case site.AuditActionTrackingDomainUpdate:
+		auditactionAction = auditaction.TrackingDomainUpdate
+	case site.AuditActionUnsubscribeLift:
+		auditactionAction = auditaction.UnsubscribeLift
+	case site.AuditActionUserEmailVerify:
+		auditactionAction = auditaction.UserEmailVerify
+	case site.AuditActionUserIdentityLink:
+		auditactionAction = auditaction.UserIdentityLink
+	case site.AuditActionUserIdentityUnlink:
+		auditactionAction = auditaction.UserIdentityUnlink
+	case site.AuditActionUserLogin:
+		auditactionAction = auditaction.UserLogin
+	case site.AuditActionUserPasswordChange:
+		auditactionAction = auditaction.UserPasswordChange
+	case site.AuditActionUserRecoveryCodeUse:
+		auditactionAction = auditaction.UserRecoveryCodeUse
+	case site.AuditActionUserRecoveryCodesRegenerate:
+		auditactionAction = auditaction.UserRecoveryCodesRegenerate
+	case site.AuditActionUserSecondFactorDisable:
+		auditactionAction = auditaction.UserSecondFactorDisable
+	case site.AuditActionUserSecondFactorEnroll:
+		auditactionAction = auditaction.UserSecondFactorEnroll
+	case site.AuditActionUserSecondFactorReset:
+		auditactionAction = auditaction.UserSecondFactorReset
+	case site.AuditActionUserSignOutEverywhere:
+		auditactionAction = auditaction.UserSignOutEverywhere
+	case site.AuditActionWebhookEndpointCreate:
+		auditactionAction = auditaction.WebhookEndpointCreate
+	case site.AuditActionWebhookEndpointDelete:
+		auditactionAction = auditaction.WebhookEndpointDelete
+	case site.AuditActionWebhookEndpointTest:
+		auditactionAction = auditaction.WebhookEndpointTest
+	case site.AuditActionWebhookEndpointUpdate:
+		auditactionAction = auditaction.WebhookEndpointUpdate
+	case site.AuditActionWorkspaceAbuseExempt:
+		auditactionAction = auditaction.WorkspaceAbuseExempt
+	case site.AuditActionWorkspaceAbuseUnexempt:
+		auditactionAction = auditaction.WorkspaceAbuseUnexempt
+	case site.AuditActionWorkspaceControlGroupChange:
+		auditactionAction = auditaction.WorkspaceControlGroupChange
+	case site.AuditActionWorkspaceCreate:
+		auditactionAction = auditaction.WorkspaceCreate
+	case site.AuditActionWorkspaceDelete:
+		auditactionAction = auditaction.WorkspaceDelete
+	case site.AuditActionWorkspaceMarketingEmailArmed:
+		auditactionAction = auditaction.WorkspaceMarketingEmailArmed
+	case site.AuditActionWorkspaceRestore:
+		auditactionAction = auditaction.WorkspaceRestore
+	case site.AuditActionWorkspaceResultCreate:
+		auditactionAction = auditaction.WorkspaceResultCreate
+	case site.AuditActionWorkspaceResultDelete:
+		auditactionAction = auditaction.WorkspaceResultDelete
+	case site.AuditActionWorkspaceResultUpdate:
+		auditactionAction = auditaction.WorkspaceResultUpdate
+	case site.AuditActionWorkspaceSendCapChange:
+		auditactionAction = auditaction.WorkspaceSendCapChange
+	case site.AuditActionWorkspaceSendingRulesChange:
+		auditactionAction = auditaction.WorkspaceSendingRulesChange
+	case site.AuditActionWorkspaceSuspend:
+		auditactionAction = auditaction.WorkspaceSuspend
+	case site.AuditActionWorkspaceUnsuspend:
+		auditactionAction = auditaction.WorkspaceUnsuspend
+	case site.AuditActionWorkspaceUpdate:
+		auditactionAction = auditaction.WorkspaceUpdate
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return auditactionAction
+}
 func (c *InputsImpl) AuditExportFilter(source site.SiteAuditExportParams) events.AuditFilter {
 	var eventsAuditFilter events.AuditFilter
 	eventsAuditFilter.From = optTimestampIn(source.From)
 	eventsAuditFilter.To = optTimestampIn(source.To)
 	eventsAuditFilter.ActorKind = auditActorKindIn(source.ActorKind)
 	eventsAuditFilter.ActorID = stringIn(source.ActorID)
-	eventsAuditFilter.Action = auditActionIn(source.Action)
+	eventsAuditFilter.Action = auditActionIn(c, source.Action)
 	eventsAuditFilter.TargetType = stringIn(source.TargetType)
 	eventsAuditFilter.TargetID = stringIn(source.TargetID)
 	eventsAuditFilter.IP = stringIn(source.IP)
@@ -144,7 +457,7 @@ func (c *InputsImpl) AuditFilter(source site.SiteAuditListParams) events.AuditFi
 	eventsAuditFilter.To = optTimestampIn(source.To)
 	eventsAuditFilter.ActorKind = auditActorKindIn(source.ActorKind)
 	eventsAuditFilter.ActorID = stringIn(source.ActorID)
-	eventsAuditFilter.Action = auditActionIn(source.Action)
+	eventsAuditFilter.Action = auditActionIn(c, source.Action)
 	eventsAuditFilter.TargetType = stringIn(source.TargetType)
 	eventsAuditFilter.TargetID = stringIn(source.TargetID)
 	eventsAuditFilter.IP = stringIn(source.IP)
@@ -1670,31 +1983,23 @@ func (c *InputsImpl) OrganizationAuditExport(source site.SiteOrganizationAuditEx
 	auditlogOrganizationExportInput.Filter = c.OrganizationAuditExportFilter(source)
 	return auditlogOrganizationExportInput
 }
-func (c *InputsImpl) OrganizationAuditExportFilter(source site.SiteOrganizationAuditExportParams) events.AuditFilter {
-	var eventsAuditFilter events.AuditFilter
-	eventsAuditFilter.From = optTimestampIn(source.From)
-	eventsAuditFilter.To = optTimestampIn(source.To)
-	eventsAuditFilter.ActorKind = auditActorKindIn(source.ActorKind)
-	eventsAuditFilter.ActorID = stringIn(source.ActorID)
-	eventsAuditFilter.Action = organizationAuditActionIn(source.Action)
-	// eventsAuditFilter.TargetType: ignore
-	// eventsAuditFilter.TargetID: ignore
-	// eventsAuditFilter.IP: ignore
-	// eventsAuditFilter.RequestID: ignore
-	return eventsAuditFilter
+func (c *InputsImpl) OrganizationAuditExportFilter(source site.SiteOrganizationAuditExportParams) auditlog.OrganizationFilter {
+	var auditlogOrganizationFilter auditlog.OrganizationFilter
+	auditlogOrganizationFilter.From = optTimestampIn(source.From)
+	auditlogOrganizationFilter.To = optTimestampIn(source.To)
+	auditlogOrganizationFilter.ActorKind = auditActorKindIn(source.ActorKind)
+	auditlogOrganizationFilter.ActorID = stringIn(source.ActorID)
+	auditlogOrganizationFilter.Action = organizationAuditActionIn(source.Action)
+	return auditlogOrganizationFilter
 }
-func (c *InputsImpl) OrganizationAuditFilter(source site.SiteOrganizationAuditListParams) events.AuditFilter {
-	var eventsAuditFilter events.AuditFilter
-	eventsAuditFilter.From = optTimestampIn(source.From)
-	eventsAuditFilter.To = optTimestampIn(source.To)
-	eventsAuditFilter.ActorKind = auditActorKindIn(source.ActorKind)
-	eventsAuditFilter.ActorID = stringIn(source.ActorID)
-	eventsAuditFilter.Action = organizationAuditActionIn(source.Action)
-	// eventsAuditFilter.TargetType: ignore
-	// eventsAuditFilter.TargetID: ignore
-	// eventsAuditFilter.IP: ignore
-	// eventsAuditFilter.RequestID: ignore
-	return eventsAuditFilter
+func (c *InputsImpl) OrganizationAuditFilter(source site.SiteOrganizationAuditListParams) auditlog.OrganizationFilter {
+	var auditlogOrganizationFilter auditlog.OrganizationFilter
+	auditlogOrganizationFilter.From = optTimestampIn(source.From)
+	auditlogOrganizationFilter.To = optTimestampIn(source.To)
+	auditlogOrganizationFilter.ActorKind = auditActorKindIn(source.ActorKind)
+	auditlogOrganizationFilter.ActorID = stringIn(source.ActorID)
+	auditlogOrganizationFilter.Action = organizationAuditActionIn(source.Action)
+	return auditlogOrganizationFilter
 }
 func (c *InputsImpl) OrganizationInvitationCreate(source *site.SiteCreateOrganizationInvitationInput) invitations.OrganizationInviteInput {
 	var invitationsOrganizationInviteInput invitations.OrganizationInviteInput

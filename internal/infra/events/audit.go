@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/infra/logging"
 	"github.com/getsphericon/sphericon/internal/kernel/clientip"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/auditactor"
 )
 
@@ -123,151 +124,64 @@ func OrganizationTokenActor(token ActorToken) Actor {
 	}}
 }
 
-// Actions recorded through the explicit seam (ADR 0022): raw-client packages and
-// actions that are not a row write. A test drives every one of them and compares with
-// ExplicitAuditActions, so adding an explicit path means listing it here.
-const (
-	// ActionAPITokenBootstrap: the Instance's bootstrap token minted its one API token (ADR 0373); the
-	// actor is the system and the diff names the scopes.
-	ActionAPITokenBootstrap = "api_token.bootstrap"
-	// ActionBroadcastUpdate: an edit of only a draft's content, which lives in the unaudited rows of its Variants (ADR 0152).
-	ActionBroadcastUpdate       = "broadcast.update"
-	ActionConnectionConfigure   = "connection.configure"
-	ActionConnectionSetupFailed = "connection.setup_failed"
-	// ActionAdAudienceEnable and the three after it are a Member's operations on an Ad audience (ADR 0402).
-	ActionAdAudienceEnable                           = "ad_audience.enable"
-	ActionAdAudienceTakeVersion                      = "ad_audience.take_version"
-	ActionAdAudienceTurnOff                          = "ad_audience.turn_off"
-	ActionAdAudienceLeave                            = "ad_audience.leave"
-	ActionConnectionBusinessEventDeliveryRetry       = "connection.business_event_delivery_retry"
-	ActionConnectionBusinessEventDeliveryDiscard     = "connection.business_event_delivery_discard"
-	ActionConnectionBusinessEventDeliveryAcknowledge = "connection.business_event_delivery_acknowledge"
-	ActionMembershipUpdate                           = "membership.update"
-	// ActionMembershipDeactivate: an Owner or Admin deactivated a member, who lost access until a Reactivation (ADR 0318).
-	ActionMembershipDeactivate = "membership.deactivate"
-	// ActionMembershipReactivate: an Owner or Admin gave a Deactivated member their access back (ADR 0318).
-	ActionMembershipReactivate = "membership.reactivate"
-	// ActionMembershipTakeOwnership: an Organization Owner made themself an Owner of the Workspace
-	// (ADR 0411), whatever their Membership there was before.
-	ActionMembershipTakeOwnership = "membership.take_ownership"
-	// ActionMembershipDelete: a Membership was deleted: for good by an Owner or Admin, or by the User leaving (ADR 0050, ADR 0318).
-	ActionMembershipDelete = "membership.delete"
-	// ActionMembershipDomainJoin: a User became a member because they proved an address on a Join domain (ADR 0051); the
-	// actor is the system and the diff names the domain.
-	ActionMembershipDomainJoin = "membership.domain_join"
-	// ActionMembershipLinkJoin: a User became a member by following the Workspace's Join link (ADR 0317); the actor is
-	// the joiner and the diff names the link's creator.
-	ActionMembershipLinkJoin = "membership.link_join"
-	// ActionJoinLinkCreate: the Workspace's Join link was made, or replaced by a new one (ADR 0317).
-	ActionJoinLinkCreate = "join_link.create"
-	// ActionJoinLinkRevoke: the Workspace's Join link was revoked, so nobody joins by it any more (ADR 0317).
-	ActionJoinLinkRevoke   = "join_link.revoke"
-	ActionInvitationCreate = "invitation.create"
-	ActionInvitationAccept = "invitation.accept"
-	ActionInvitationRevoke = "invitation.revoke"
-	// ActionUserLogin: a successful sign-in; its diff names the method: "password" or a Sign-in provider (ADR 0048).
-	ActionUserLogin = "user.login"
-	// ActionUserIdentityLink: a Sign-in provider account was linked to, or unlinked from, the User (ADR 0048); the
-	// diff names the provider and never the subject.
-	ActionUserIdentityLink   = "user.identity_link"
-	ActionUserIdentityUnlink = "user.identity_unlink"
-	// ActionUserEmailVerify: the User proved its email by the emailed link and set its password (ADR 0030).
-	ActionUserEmailVerify    = "user.email_verify"
-	ActionUserPasswordChange = "user.password_change"
-	// ActionUserSignOutEverywhere: "Sign out everywhere", every session of the User ends (ADR 0020).
-	ActionUserSignOutEverywhere = "user.sign_out_everywhere"
-	// ActionUserSecondFactorEnroll starts the Second factor group (ADR 0020).
-	ActionUserSecondFactorEnroll       = "user.second_factor_enroll"
-	ActionUserSecondFactorDisable      = "user.second_factor_disable"
-	ActionUserSecondFactorReset        = "user.second_factor_reset"
-	ActionUserRecoveryCodesRegenerate  = "user.recovery_codes_regenerate"
-	ActionUserRecoveryCodeUse          = "user.recovery_code_use"
-	ActionWorkspaceCreate              = "workspace.create"
-	ActionWorkspaceUpdate              = "workspace.update"
-	ActionWorkspaceMarketingEmailArmed = "workspace.marketing_email_armed"
-	ActionWorkspaceDelete              = "workspace.delete"
-	ActionWorkspaceRestore             = "workspace.restore"
-	ActionWorkspaceSuspend             = "workspace.suspend"
-	ActionWorkspaceUnsuspend           = "workspace.unsuspend"
-	ActionWorkspaceAbuseExempt         = "workspace.abuse_exempt"
-	ActionWorkspaceAbuseUnexempt       = "workspace.abuse_unexempt"
-	// ActionWorkspaceSendCapChange: a Staff member set, changed or cleared the Send cap (ADR 0067).
-	ActionWorkspaceSendCapChange = "workspace.send_cap_change"
-	// ActionWorkspaceSendingRulesChange: an Owner or Admin replaced the Frequency caps and the
-	// Sending windows (ADR 0134, ADR 0137); the diff names each list that changed.
-	ActionWorkspaceSendingRulesChange = "workspace.sending_rules_change"
-	// ActionWorkspaceControlGroupChange: an Owner or Admin turned the Control group on or off,
-	// changed its share or reset it (ADR 0163); the diff names what changed.
-	ActionWorkspaceControlGroupChange = "workspace.control_group_change"
-	ActionContactImport               = "contact.import"
-	ActionSegmentErasure              = "segment.erasure"
-	// ActionContactErasure: an erasure of the Contacts selected in the Contacts list ended (ADR 0283).
-	ActionContactErasure = "contact.erasure"
-	// ActionContactExport: a Member took Contacts out: one Contact's Data export (ADR 0021), or a
-	// Segment's or every Contact as CSV (ADR 0138), recorded as the stream starts.
-	ActionContactExport = "contact.export"
-	// ActionUnsubscribeLift: the customer's server lifted an opt-out an API token had recorded (ADR 0270): the
-	// target is the opt-out lifted, and the diff names its Channel and Sending source, never its address.
-	ActionUnsubscribeLift = "unsubscribe.lift"
-	ActionAuditLogExport  = "audit_log.export"
-	// ActionWebhookEndpointTest: a sample event was sent to a Webhook endpoint (ADR 0039): no row changes.
-	ActionWebhookEndpointTest = "webhook_endpoint.test"
-)
-
-// ExplicitAuditActions lists every action emitted by an explicit RecordAuditIn call.
-var ExplicitAuditActions = []string{
-	ActionAdAudienceEnable,
-	ActionAdAudienceTakeVersion,
-	ActionAdAudienceTurnOff,
-	ActionAdAudienceLeave,
-	ActionAPITokenBootstrap,
-	ActionConnectionConfigure,
-	ActionConnectionSetupFailed,
-	ActionConnectionBusinessEventDeliveryRetry,
-	ActionConnectionBusinessEventDeliveryDiscard,
-	ActionConnectionBusinessEventDeliveryAcknowledge,
-	ActionMembershipUpdate,
-	ActionMembershipDeactivate,
-	ActionMembershipReactivate,
-	ActionMembershipTakeOwnership,
-	ActionMembershipDelete,
-	ActionMembershipDomainJoin,
-	ActionMembershipLinkJoin,
-	ActionJoinLinkCreate,
-	ActionJoinLinkRevoke,
-	ActionInvitationCreate,
-	ActionInvitationAccept,
-	ActionInvitationRevoke,
-	ActionUserLogin,
-	ActionUserIdentityLink,
-	ActionUserIdentityUnlink,
-	ActionUserEmailVerify,
-	ActionUserPasswordChange,
-	ActionUserSignOutEverywhere,
-	ActionUserSecondFactorEnroll,
-	ActionUserSecondFactorDisable,
-	ActionUserSecondFactorReset,
-	ActionUserRecoveryCodesRegenerate,
-	ActionUserRecoveryCodeUse,
-	ActionWorkspaceCreate,
-	ActionWorkspaceUpdate,
-	ActionWorkspaceMarketingEmailArmed,
-	ActionWorkspaceDelete,
-	ActionWorkspaceRestore,
-	ActionWorkspaceSuspend,
-	ActionWorkspaceUnsuspend,
-	ActionWorkspaceAbuseExempt,
-	ActionWorkspaceAbuseUnexempt,
-	ActionWorkspaceSendCapChange,
-	ActionWorkspaceSendingRulesChange,
-	ActionWorkspaceControlGroupChange,
-	ActionContactImport,
-	ActionSegmentErasure,
-	ActionContactErasure,
-	ActionContactExport,
-	ActionUnsubscribeLift,
-	ActionAuditLogExport,
-	ActionWebhookEndpointTest,
+// ExplicitAuditActions lists the actions emitted by an explicit RecordAuditIn call (ADR 0022)
+// beyond those of the audited entities (ent.ScopedEntity.AuditActions): raw-client packages and
+// actions that are not a row write. A test drives every one of them and compares with this list, so
+// adding an explicit path means listing it here, and TestAuditActionsAreWhatTheServerRecords holds
+// both lists to auditaction.Actions.
+var ExplicitAuditActions = []auditaction.Action{
+	auditaction.AdAudienceEnable,
+	auditaction.AdAudienceTakeVersion,
+	auditaction.AdAudienceTurnOff,
+	auditaction.AdAudienceLeave,
+	auditaction.APITokenBootstrap,
+	auditaction.ConnectionConfigure,
+	auditaction.ConnectionSetupFailed,
+	auditaction.ConnectionBusinessEventDeliveryRetry,
+	auditaction.ConnectionBusinessEventDeliveryDiscard,
+	auditaction.ConnectionBusinessEventDeliveryAcknowledge,
+	auditaction.MembershipUpdate,
+	auditaction.MembershipDeactivate,
+	auditaction.MembershipReactivate,
+	auditaction.MembershipTakeOwnership,
+	auditaction.MembershipDelete,
+	auditaction.MembershipDomainJoin,
+	auditaction.MembershipLinkJoin,
+	auditaction.JoinLinkCreate,
+	auditaction.JoinLinkRevoke,
+	auditaction.InvitationCreate,
+	auditaction.InvitationAccept,
+	auditaction.InvitationRevoke,
+	auditaction.UserLogin,
+	auditaction.UserIdentityLink,
+	auditaction.UserIdentityUnlink,
+	auditaction.UserEmailVerify,
+	auditaction.UserPasswordChange,
+	auditaction.UserSignOutEverywhere,
+	auditaction.UserSecondFactorEnroll,
+	auditaction.UserSecondFactorDisable,
+	auditaction.UserSecondFactorReset,
+	auditaction.UserRecoveryCodesRegenerate,
+	auditaction.UserRecoveryCodeUse,
+	auditaction.WorkspaceCreate,
+	auditaction.WorkspaceUpdate,
+	auditaction.WorkspaceMarketingEmailArmed,
+	auditaction.WorkspaceDelete,
+	auditaction.WorkspaceRestore,
+	auditaction.WorkspaceSuspend,
+	auditaction.WorkspaceUnsuspend,
+	auditaction.WorkspaceAbuseExempt,
+	auditaction.WorkspaceAbuseUnexempt,
+	auditaction.WorkspaceSendCapChange,
+	auditaction.WorkspaceSendingRulesChange,
+	auditaction.WorkspaceControlGroupChange,
+	auditaction.ContactImport,
+	auditaction.SegmentErasure,
+	auditaction.ContactErasure,
+	auditaction.ContactExport,
+	auditaction.UnsubscribeLift,
+	auditaction.AuditLogExport,
+	auditaction.WebhookEndpointTest,
 }
 
 // The keys of one field's entry in an AuditEntry's Diff, the shape the scoped client's own
@@ -338,11 +252,11 @@ func ChangeOf[T comparable](from, to *T) (entry map[string]any, changed bool) {
 // administrative change, not a data-plane fact, so it has no Event row, the automations skip it
 // and a Webhook endpoint receives it only when it names `audit.entry`.
 type AuditEntry struct {
-	WorkspaceID int64  `json:"workspaceId"`
-	Actor       Actor  `json:"actor"`
-	Action      string `json:"action"` // <entity>.<verb>
-	TargetType  string `json:"targetType"`
-	TargetID    string `json:"targetId,omitempty"`
+	WorkspaceID int64              `json:"workspaceId"`
+	Actor       Actor              `json:"actor"`
+	Action      auditaction.Action `json:"action"`
+	TargetType  string             `json:"targetType"`
+	TargetID    string             `json:"targetId,omitempty"`
 	// TargetName is the target's display name when the entry is written. A person is named by the
 	// name they gave, never by an address (ADR 0050): an Invitation, whose only name is its address,
 	// has none, and a User or Membership has the User's name.
@@ -355,7 +269,7 @@ type AuditEntry struct {
 
 // WorkspaceAudit is the Audit entry of an action on a Workspace itself: the Workspace is
 // its own target.
-func WorkspaceAudit(ws *ent.Workspace, actor Actor, action string, diff map[string]any) *AuditEntry {
+func WorkspaceAudit(ws *ent.Workspace, actor Actor, action auditaction.Action, diff map[string]any) *AuditEntry {
 	return &AuditEntry{
 		WorkspaceID: ws.ID,
 		Actor:       actor,
@@ -394,7 +308,7 @@ type AuditFilter struct {
 	From, To   time.Time
 	ActorKind  string
 	ActorID    string
-	Action     string
+	Action     auditaction.Action
 	TargetType string
 	TargetID   string
 	IP         string

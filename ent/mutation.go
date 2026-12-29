@@ -171,6 +171,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/analyticsremovalkind"
 	"github.com/getsphericon/sphericon/internal/vocabulary/apiversion"
 	"github.com/getsphericon/sphericon/internal/vocabulary/attemptkind"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/auditactor"
 	"github.com/getsphericon/sphericon/internal/vocabulary/auditcredential"
 	"github.com/getsphericon/sphericon/internal/vocabulary/authorkind"
@@ -2334,7 +2335,7 @@ func (m *AuditEntryMutation) OldCredentialClientHost(ctx context.Context) (v *st
 // OldAction returns the old "action" field's value of the AuditEntry entity.
 // If the AuditEntry object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AuditEntryMutation) OldAction(ctx context.Context) (v string, err error) {
+func (m *AuditEntryMutation) OldAction(ctx context.Context) (v auditaction.Action, err error) {
 	if !m.Op().Is(OpUpdateOne) {
 		return v, errors.New("OldAction is only allowed on UpdateOne operations")
 	}

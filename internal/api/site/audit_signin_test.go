@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 )
 
 // diffOf is the entry's diff as JSON text.
@@ -23,7 +24,7 @@ func diffOf(t *testing.T, e *events.AuditEntry) string {
 
 // entriesInMarysWorkspaces are the entries of one action published for Acme and Globex,
 // the two Workspaces Mary belongs to.
-func entriesInMarysWorkspaces(t *testing.T, env *testhelper.TestEnv, action string) (acme, globex []*events.AuditEntry) {
+func entriesInMarysWorkspaces(t *testing.T, env *testhelper.TestEnv, action auditaction.Action) (acme, globex []*events.AuditEntry) {
 	t.Helper()
 	return env.AuditEntries(t, fixtures.AcmeID, action),
 		env.AuditEntries(t, fixtures.GlobexID, action)
@@ -33,7 +34,7 @@ func TestAuditProviderLoginNamesTheProviderInEachOfTheUsersWorkspaces(t *testing
 	env, fake := signinEnv(t)
 	signedIn(t, env, fake, mary)
 
-	acme, globex := entriesInMarysWorkspaces(t, env, events.ActionUserLogin)
+	acme, globex := entriesInMarysWorkspaces(t, env, auditaction.UserLogin)
 
 	acmeTargets := auditTargetIDs(acme)
 	require.Equal(t, []string{testhelper.ID(fixtures.MemberMaryID)}, acmeTargets)
@@ -53,7 +54,7 @@ func TestAuditPasswordLoginNamesThePasswordAsTheMethod(t *testing.T) {
 	status := loginStatus(t, env, fixtures.MemberMaryEmail, fixtures.MemberMaryPassword)
 	require.Equal(t, http.StatusOK, status)
 
-	acme, _ := entriesInMarysWorkspaces(t, env, events.ActionUserLogin)
+	acme, _ := entriesInMarysWorkspaces(t, env, auditaction.UserLogin)
 
 	acmeTargets := auditTargetIDs(acme)
 	require.Equal(t, []string{testhelper.ID(fixtures.MemberMaryID)}, acmeTargets)
@@ -65,13 +66,13 @@ func TestAuditProviderLoginBehindASecondFactorIsRecordedWithTheProvider(t *testi
 	env, fake, clock := signinEnvOnClock(t)
 	resp := signInWith(t, fake, env.NewRedirectBrowser(t), samIdentity, "")
 	challenge := challengeOf(t, resp)
-	before := env.AuditEntries(t, fixtures.GlobexID, events.ActionUserLogin)
+	before := env.AuditEntries(t, fixtures.GlobexID, auditaction.UserLogin)
 	require.Empty(t, before, "the challenge alone is not a login")
 
 	response := secondStepStatus(t, env, challenge, samTOTP(t, clock))
 	require.Equal(t, http.StatusOK, response.Code)
 
-	got := env.AuditEntries(t, fixtures.GlobexID, events.ActionUserLogin)
+	got := env.AuditEntries(t, fixtures.GlobexID, auditaction.UserLogin)
 	gotTargets := auditTargetIDs(got)
 	require.Equal(t, []string{testhelper.ID(fixtures.SecondFactorSamID)}, gotTargets)
 	diff := diffOf(t, got[0])
@@ -84,7 +85,7 @@ func TestAuditLinkAndUnlinkNameTheProviderInEachOfTheUsersWorkspaces(t *testing.
 
 	link(t, fake, b, maryAtWork, fixtures.MemberMaryPassword)
 
-	acme, globex := entriesInMarysWorkspaces(t, env, events.ActionUserIdentityLink)
+	acme, globex := entriesInMarysWorkspaces(t, env, auditaction.UserIdentityLink)
 	acmeTargets := auditTargetIDs(acme)
 	require.Equal(t, []string{testhelper.ID(fixtures.MemberMaryID)}, acmeTargets)
 	globexTargets := auditTargetIDs(globex)
@@ -104,7 +105,7 @@ func TestAuditLinkAndUnlinkNameTheProviderInEachOfTheUsersWorkspaces(t *testing.
 	removed := unlink(t, b, linkedID, fixtures.MemberMaryPassword)
 	require.Equal(t, http.StatusNoContent, removed.StatusCode)
 
-	acme, globex = entriesInMarysWorkspaces(t, env, events.ActionUserIdentityUnlink)
+	acme, globex = entriesInMarysWorkspaces(t, env, auditaction.UserIdentityUnlink)
 	acmeTargets = auditTargetIDs(acme)
 	require.Equal(t, []string{testhelper.ID(fixtures.MemberMaryID)}, acmeTargets)
 	globexTargets = auditTargetIDs(globex)
@@ -124,7 +125,7 @@ func TestAuditARefusedLinkOrUnlinkRecordsNothing(t *testing.T) {
 	result := unlink(t, b, id, "")
 	require.Equal(t, http.StatusConflict, result.StatusCode, "the last way to sign in")
 
-	for _, action := range []string{events.ActionUserIdentityLink, events.ActionUserIdentityUnlink} {
+	for _, action := range []auditaction.Action{auditaction.UserIdentityLink, auditaction.UserIdentityUnlink} {
 		for _, ev := range testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry) {
 			assert.NotEqual(t, action, ev.Action)
 		}

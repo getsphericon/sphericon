@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 )
 
 func setRoleOf(t *testing.T, c *siteapi.Client, membership int64, role siteapi.SiteMembershipRole) {
@@ -76,10 +77,10 @@ func TestAMemberWhoMayNoLongerInviteEndsTheInvitationsAndTheJoinLinkTheyMade(t *
 			testhelper.SiteRefusal(t, err, http.StatusNotFound)
 			err = lookUpInvitation(t, env, fixtures.InvitationAcmeNewcomerToken)
 			require.NoError(t, err, "John's Invitation stays")
-			revoked := env.AuditEntries(t, testhelper.Key(acmeID), events.ActionInvitationRevoke)
+			revoked := env.AuditEntries(t, testhelper.Key(acmeID), auditaction.InvitationRevoke)
 			assert.Contains(t, auditTargetIDs(revoked), testhelper.ID(fixtures.InvitationSentByAliceID))
 			assert.Equal(t, []string{events.ActorSystem}, lo.Uniq(actorKindsOf(revoked)), "the system ends the Invitation")
-			unlinked := env.AuditEntries(t, testhelper.Key(acmeID), events.ActionJoinLinkRevoke)
+			unlinked := env.AuditEntries(t, testhelper.Key(acmeID), auditaction.JoinLinkRevoke)
 			assert.Equal(t, []string{events.ActorSystem}, actorKindsOf(unlinked), "the system ends the link")
 		})
 	}
@@ -116,7 +117,7 @@ func TestAnInvitationToAMemberEndsWithTheRoleOrTheMembership(t *testing.T) {
 			testhelper.SiteRefusal(t, err, http.StatusNotFound)
 			err = lookUpInvitation(t, env, fixtures.InvitationAcmeMaryAdminToken)
 			require.NoError(t, err, "the Invitation to another member stays")
-			revoked := env.AuditEntries(t, testhelper.Key(acmeID), events.ActionInvitationRevoke)
+			revoked := env.AuditEntries(t, testhelper.Key(acmeID), auditaction.InvitationRevoke)
 			assert.Contains(t, auditTargetIDs(revoked), testhelper.ID(fixtures.InvitationAcmeAliceMemberID))
 		})
 	}

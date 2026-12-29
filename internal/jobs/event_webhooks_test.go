@@ -26,6 +26,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
@@ -178,7 +179,7 @@ func TestAnAuditEntryReachesOnlyTheEndpointThatSelectsItWithTheStaffMasked(t *te
 	}))
 	publishEvent(t, env, &events.AuditEntry{
 		WorkspaceID: fixtures.InitechID, Actor: events.Actor{Kind: events.ActorStaff, ID: "op-42", Name: "Jane Staff"},
-		Action: events.ActionWorkspaceSuspend, TargetType: workspace.Label,
+		Action: auditaction.WorkspaceSuspend, TargetType: workspace.Label,
 		IP: "10.9.9.9", UserAgent: "staff-browser",
 	})
 

@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 )
 
 // resultEvent is a Result's write: the name and a matcher of the customer action.
@@ -83,10 +84,10 @@ func TestTheResultsListIsKeptInItsOrderAndAudited(t *testing.T) {
 	names3 := resultNames(t, admin, fixtures.InitechID)
 	assert.Equal(t, []string{"Demo"}, names3)
 
-	audited := lo.FilterMap(testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry), func(e *events.AuditEntry, _ int) (string, bool) {
+	audited := lo.FilterMap(testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry), func(e *events.AuditEntry, _ int) (auditaction.Action, bool) {
 		return e.Action, e.TargetType == "workspace_result"
 	})
-	assert.Subset(t, audited, []string{"workspace_result.create", "workspace_result.update", "workspace_result.delete"})
+	assert.Subset(t, audited, []auditaction.Action{"workspace_result.create", "workspace_result.update", "workspace_result.delete"})
 }
 
 func TestANewOrderNamesEveryResultOnce(t *testing.T) {

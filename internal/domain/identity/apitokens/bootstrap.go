@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 )
 
 // bootstrapSpendID is the id of the one row that says the bootstrap is spent.
@@ -66,7 +67,7 @@ func (b *Bootstrap) Mint(ctx context.Context, presented string, in Input) (Minte
 		return b.bus.RecordAuditIn(ctx, tx, &events.AuditEntry{
 			WorkspaceID: workspaceID,
 			Actor:       events.Actor{Kind: events.ActorSystem},
-			Action:      events.ActionAPITokenBootstrap,
+			Action:      auditaction.APITokenBootstrap,
 			TargetType:  apitoken.Label,
 			TargetID:    strconv.FormatInt(minted.Token.ID, 10),
 			TargetName:  minted.Token.Name,

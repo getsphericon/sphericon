@@ -19,6 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/customerimportmode"
 	"github.com/getsphericon/sphericon/internal/vocabulary/importstream"
 	"github.com/getsphericon/sphericon/internal/vocabulary/syncrun"
@@ -53,7 +54,7 @@ func (m *Module) saveImportSettings(ctx context.Context, s *ent.Scoped, id int64
 		if err := m.saveStreamIn(ctx, lock, id, binding, streamUpdate{id: streamID, state: saved}); err != nil {
 			return err
 		}
-		if err := m.recordConnectionActivity(ctx, lock.Scope(), id, events.ActionConnectionConfigure, map[string]any{
+		if err := m.recordConnectionActivity(ctx, lock.Scope(), id, auditaction.ConnectionConfigure, map[string]any{
 			diffImportStream:   events.Became(streamID),
 			diffImportSettings: events.Change(auditedSettings(before.Settings), auditedSettings(nextSettings)),
 		}); err != nil {

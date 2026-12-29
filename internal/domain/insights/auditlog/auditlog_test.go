@@ -38,7 +38,7 @@ func TestTheAuditLogOfAnInstanceWithoutItsLicenseIsRefused(t *testing.T) {
 	require.ErrorIs(t, err, auditlog.ErrRetentionUnlicensed)
 	_, err = log.SetRetention(t.Context(), s, new(int64(1)), new(30))
 	require.ErrorIs(t, err, auditlog.ErrRetentionUnlicensed)
-	_, err = log.OrganizationPage(t.Context(), fixtures.AcmeOrganizationID, auditlog.Query{Page: pagination.Params{Page: 1, PageSize: 10}})
+	_, err = log.OrganizationPage(t.Context(), fixtures.AcmeOrganizationID, auditlog.OrganizationQuery{Page: pagination.Params{Page: 1, PageSize: 10}})
 	require.ErrorIs(t, err, auditlog.ErrUnlicensed)
 	_, err = log.OrganizationFacets(t.Context(), fixtures.AcmeOrganizationID)
 	require.ErrorIs(t, err, auditlog.ErrUnlicensed)
@@ -131,8 +131,8 @@ func TestAnEntryOfTheOrganizationAuditLogIsShownWithPeopleByName(t *testing.T) {
 		},
 	})
 
-	assert.Equal(t, events.StaffLabel, *view.ActorName)
-	assert.Nil(t, view.ActorID)
+	assert.Equal(t, events.StaffLabel, *view.Actor.Name)
+	assert.Nil(t, view.Actor.ID)
 	assert.JSONEq(t, `{"from":"John","to":"Mary"}`, string(view.Diff["owner"]))
 	assert.JSONEq(t, `{"from":"deploy","to":"deploy"}`, string(view.Diff["name"]))
 }

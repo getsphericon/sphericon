@@ -22,6 +22,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
 	"github.com/getsphericon/sphericon/internal/vocabulary/membershipsource"
@@ -105,8 +106,8 @@ func TestAWorkspaceHasNoJoinLinkUntilAManagerMakesOneAndANewOneEndsTheOld(t *tes
 	require.NoError(t, err)
 	assert.Equal(t, fixtures.PiedPiperName, found.WorkspaceName)
 
-	creates := env.AuditEntries(t, testhelper.Key(piperID), events.ActionJoinLinkCreate)
-	assert.Equal(t, []string{events.ActionJoinLinkCreate, events.ActionJoinLinkCreate}, actionsOf(creates), "making and replacing the link are audited")
+	creates := env.AuditEntries(t, testhelper.Key(piperID), auditaction.JoinLinkCreate)
+	assert.Equal(t, []auditaction.Action{auditaction.JoinLinkCreate, auditaction.JoinLinkCreate}, actionsOf(creates), "making and replacing the link are audited")
 }
 
 func TestRevokingTheJoinLinkEndsItAndIsAudited(t *testing.T) {
@@ -120,8 +121,8 @@ func TestRevokingTheJoinLinkEndsItAndIsAudited(t *testing.T) {
 	_, err := env.SiteAnonymous(t).SitePublicJoinLinksLookup(t.Context(), siteapi.SitePublicJoinLinksLookupParams{Token: token})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 	testhelper.SiteRefusal(t, owner.SiteJoinLinkRevoke(t.Context(), siteapi.SiteJoinLinkRevokeParams{WorkspaceID: acmeID}), http.StatusNotFound)
-	revokes := env.AuditEntries(t, testhelper.Key(acmeID), events.ActionJoinLinkRevoke)
-	assert.Equal(t, []string{events.ActionJoinLinkRevoke}, actionsOf(revokes), "only the revoke that ended a link is audited")
+	revokes := env.AuditEntries(t, testhelper.Key(acmeID), auditaction.JoinLinkRevoke)
+	assert.Equal(t, []auditaction.Action{auditaction.JoinLinkRevoke}, actionsOf(revokes), "only the revoke that ended a link is audited")
 }
 
 func TestAMemberWithoutMembersManageCannotMakeReadOrRevokeTheJoinLink(t *testing.T) {
@@ -150,8 +151,8 @@ func TestASignedInVerifiedUserJoinsAtOnceAsAMemberAndAnExistingMemberJoinsNothin
 
 	members := membershipFacts(acmeMembersNamed(acmeMembers(t, ownerClient(t, env)), "newbie@example.com"))
 	assert.Equal(t, []memberFacts{linkJoiner("newbie@example.com")}, members)
-	got := env.AuditEntries(t, testhelper.Key(acmeID), events.ActionMembershipLinkJoin)
-	require.Equal(t, []string{events.ActionMembershipLinkJoin}, actionsOf(got), "the second follow joins nobody and records nothing")
+	got := env.AuditEntries(t, testhelper.Key(acmeID), auditaction.MembershipLinkJoin)
+	require.Equal(t, []auditaction.Action{auditaction.MembershipLinkJoin}, actionsOf(got), "the second follow joins nobody and records nothing")
 	assert.Equal(t, "New Colleague", got[0].Actor.Name, "the joiner is the actor")
 	assert.Equal(t, "user", got[0].Actor.Kind)
 	diff := jsonOf(t, got[0].Diff)
@@ -481,8 +482,8 @@ func TestAProviderSignInFromTheLinkOfADeactivatedMemberIsRefused(t *testing.T) {
 }
 
 // actionsOf is the actions of Audit entries, in order.
-func actionsOf(entries []*events.AuditEntry) []string {
-	return lo.Map(entries, func(e *events.AuditEntry, _ int) string { return e.Action })
+func actionsOf(entries []*events.AuditEntry) []auditaction.Action {
+	return lo.Map(entries, func(e *events.AuditEntry, _ int) auditaction.Action { return e.Action })
 }
 
 // jsonOf is the JSON of an Audit entry's diff.
@@ -537,7 +538,7 @@ func TestADeactivatedMemberDeletedForGoodRejoinsByAnotherLinkAndTheirOwnEnded(t 
 
 	_, err := lou.SitePublicJoinLinksAccept(t.Context(), siteapi.SitePublicJoinLinksAcceptParams{Token: fixtures.JoinLinkInitechToken})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-	revokes := env.AuditEntries(t, testhelper.Key(initech), events.ActionJoinLinkRevoke)
+	revokes := env.AuditEntries(t, testhelper.Key(initech), auditaction.JoinLinkRevoke)
 	assert.Equal(t, []string{events.ActorSystem}, actorKindsOf(revokes), "the system ends the link")
 
 	_, token := makeJoinLink(t, olga, initech, false)
@@ -579,7 +580,7 @@ func TestDeactivatingTheCreatorEndsTheirJoinLinkByTheSystemAndOnlyTheirs(t *test
 
 	_, err := env.SiteAnonymous(t).SitePublicJoinLinksLookup(t.Context(), siteapi.SitePublicJoinLinksLookupParams{Token: token})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-	revokes := env.AuditEntries(t, testhelper.Key(acmeID), events.ActionJoinLinkRevoke)
+	revokes := env.AuditEntries(t, testhelper.Key(acmeID), auditaction.JoinLinkRevoke)
 	assert.Equal(t, []string{events.ActorSystem}, actorKindsOf(revokes), "the system ends the link")
 	after := membershipOf(t, owner, fixtures.AdminAliceEmail)
 	assert.False(t, after.HasJoinLink)
@@ -594,7 +595,7 @@ func TestDeactivatingAMemberWhoDidNotMakeTheLinkLeavesIt(t *testing.T) {
 
 	_, err := env.SiteAnonymous(t).SitePublicJoinLinksLookup(t.Context(), siteapi.SitePublicJoinLinksLookupParams{Token: token})
 	require.NoError(t, err)
-	revokes := env.AuditEntries(t, testhelper.Key(acmeID), events.ActionJoinLinkRevoke)
+	revokes := env.AuditEntries(t, testhelper.Key(acmeID), auditaction.JoinLinkRevoke)
 	assert.Empty(t, revokes)
 	john := membershipOf(t, owner, fixtures.OwnerJohnEmail)
 	assert.True(t, john.HasJoinLink)

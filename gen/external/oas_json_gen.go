@@ -34223,11 +34223,16 @@ func (s *ConnectionDependencies) encodeFields(e *jx.Encoder) {
 		e.FieldStart("topicSubscriptions")
 		e.Bool(s.TopicSubscriptions)
 	}
+	{
+		e.FieldStart("adAudiences")
+		e.Bool(s.AdAudiences)
+	}
 }
 
-var jsonFieldsNameOfConnectionDependencies = [2]string{
+var jsonFieldsNameOfConnectionDependencies = [3]string{
 	0: "senders",
 	1: "topicSubscriptions",
+	2: "adAudiences",
 }
 
 // Decode decodes ConnectionDependencies from json.
@@ -34269,6 +34274,18 @@ func (s *ConnectionDependencies) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"topicSubscriptions\"")
 			}
+		case "adAudiences":
+			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				v, err := d.Bool()
+				s.AdAudiences = bool(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"adAudiences\"")
+			}
 		default:
 			return d.Skip()
 		}
@@ -34279,7 +34296,7 @@ func (s *ConnectionDependencies) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00000011,
+		0b00000111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.

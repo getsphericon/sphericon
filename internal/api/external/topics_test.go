@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 )
 
 func listedTopicNames(t *testing.T, c *externalapi.Client, archived bool) []string {
@@ -146,8 +147,8 @@ func TestExternalEachTopicWriteIsAuditedUnderTheToken(t *testing.T) {
 	require.NoError(t, err)
 
 	got := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
-	actions := lo.Map(got, func(e *events.AuditEntry, _ int) string { return e.Action })
-	assert.Equal(t, []string{"topic.create", "topic.update", "topic.archive", "topic.unarchive"}, actions)
+	actions := lo.Map(got, func(e *events.AuditEntry, _ int) auditaction.Action { return e.Action })
+	assert.Equal(t, []auditaction.Action{"topic.create", "topic.update", "topic.archive", "topic.unarchive"}, actions)
 	assert.Equal(t, events.ActorAPIToken, got[0].Actor.Kind)
 	assert.Equal(t, "Receipts", got[0].TargetName)
 }

@@ -3,6 +3,7 @@ package auditlog
 import (
 	"context"
 	"iter"
+	"time"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
@@ -41,21 +42,34 @@ type Reader interface {
 	Export(ctx context.Context, s *ent.Scoped, f events.AuditFilter) (iter.Seq2[[]byte, error], error)
 	// OrganizationList is List over an Organization audit log.
 	OrganizationList(ctx context.Context, in OrganizationListInput) (pagination.Page[*ent.OrganizationAuditEntry], error)
-	// OrganizationFacets returns the actors and actions that occur in that log, sorted, and no
-	// target type.
-	OrganizationFacets(ctx context.Context, organizationID int64) (Facets, error)
+	// OrganizationFacets returns the actors and actions that occur in that log, sorted.
+	OrganizationFacets(ctx context.Context, organizationID int64) (OrganizationFacets, error)
 	// OrganizationExport records the export in that log (organizationaudit.Export) as in.Actor,
 	// then returns the entries matching in.Filter, newest first, as CSV chunks the driver streams,
 	// each entry as OrganizationViewOf shows it.
 	OrganizationExport(ctx context.Context, in OrganizationExportInput) (iter.Seq2[[]byte, error], error)
 }
 
-// OrganizationListInput is which Organization audit log a page is of, narrowed how. That log holds
-// no target, client address or request id, so of the filter only the period, the actor and the
-// action are ever set.
+// OrganizationFilter narrows an Organization audit log, as events.AuditFilter narrows a Workspace's:
+// that log holds no target, client address or request id.
+type OrganizationFilter struct {
+	// From is inclusive and To exclusive; a zero time is unbounded.
+	From, To  time.Time
+	ActorKind string
+	ActorID   string
+	Action    string
+}
+
+// OrganizationQuery is what a page of an Organization audit log is asked with.
+type OrganizationQuery struct {
+	Filter OrganizationFilter
+	Page   pagination.Params
+}
+
+// OrganizationListInput is which Organization audit log a page is of, narrowed how.
 type OrganizationListInput struct {
 	OrganizationID int64
-	Filter         events.AuditFilter
+	Filter         OrganizationFilter
 	Page           pagination.Params
 }
 
@@ -63,7 +77,7 @@ type OrganizationListInput struct {
 type OrganizationExportInput struct {
 	OrganizationID int64
 	Actor          events.Actor
-	Filter         events.AuditFilter
+	Filter         OrganizationFilter
 }
 
 // EntriesInput is what a Reader's page of entries is asked with: the filter, the id of the entry
@@ -126,21 +140,21 @@ func (l *Log) Export(ctx context.Context, s *ent.Scoped, f events.AuditFilter) (
 
 // OrganizationPage is Page over the Organization audit log of organizationID. The caller's role in
 // the Organization is checked by the surface's access before.
-func (l *Log) OrganizationPage(ctx context.Context, organizationID int64, q Query) (pagination.Page[View], error) {
+func (l *Log) OrganizationPage(ctx context.Context, organizationID int64, q OrganizationQuery) (pagination.Page[OrganizationView], error) {
 	if !l.Licensed() {
-		return pagination.Page[View]{}, ErrUnlicensed
+		return pagination.Page[OrganizationView]{}, ErrUnlicensed
 	}
 	page, err := l.reader.OrganizationList(ctx, OrganizationListInput{OrganizationID: organizationID, Filter: q.Filter, Page: q.Page})
 	if err != nil {
-		return pagination.Page[View]{}, err
+		return pagination.Page[OrganizationView]{}, err
 	}
 	return page.Map(OrganizationViewOf), nil
 }
 
 // OrganizationFacets are the choices of the filter of that log.
-func (l *Log) OrganizationFacets(ctx context.Context, organizationID int64) (Facets, error) {
+func (l *Log) OrganizationFacets(ctx context.Context, organizationID int64) (OrganizationFacets, error) {
 	if !l.Licensed() {
-		return Facets{}, ErrUnlicensed
+		return OrganizationFacets{}, ErrUnlicensed
 	}
 	return l.reader.OrganizationFacets(ctx, organizationID)
 }

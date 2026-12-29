@@ -11,6 +11,8 @@ import (
 	"errors"
 	"reflect"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
+
 	{{- range $n := scopedNodes }}
 	"{{ $.Config.Package }}/{{ $n.Package }}"
 	{{- end }}
@@ -36,7 +38,7 @@ type ScopedEntity struct {
 	// AuditActions are the actions its Audit entries record (`<entity>.<verb>`, the entity being
 	// schema.Audited.Action and the verbs internal/entgen's Verbs gives its kind). None when the
 	// entity is not audited.
-	AuditActions []string
+	AuditActions []auditaction.Action
 	// IDs lists the ids of the Workspace's rows, read through the raw client.
 	IDs func(ctx context.Context, c *Client, ws int64) ([]int64, error)
 	// Get reads the row through the scoped client.
@@ -108,7 +110,7 @@ func ScopedEntities() []*ScopedEntity {
 			Wrapper: reflect.TypeFor[*{{ $N }}Scoped](),
 			Upsert: {{ $n.UpsertEnabled }},
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*{{ $N }}Update](), reflect.TypeFor[*{{ $N }}UpdateOne](), reflect.TypeFor[*{{ $N }}ScopedUpdateOne]()},
-			AuditActions: []string{ {{- range $v := auditVerbs $n }}"{{ (auditOf $n).Action }}.{{ $v }}", {{ end -}} },
+			AuditActions: []auditaction.Action{ {{- range $v := auditVerbs $n }}"{{ (auditOf $n).Action }}.{{ $v }}", {{ end -}} },
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.{{ $N }}.Query().Where({{ $P }}.WorkspaceID(ws)).Order(Asc({{ $P }}.FieldID)).IDs(ctx)
 			},

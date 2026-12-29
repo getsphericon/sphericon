@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 )
 
 // ErrAccessRemoved is a Join link followed by a Deactivated member of its Workspace: only a
@@ -98,7 +99,7 @@ func (a *Joining) JoinByLinkIn(ctx context.Context, tx *ent.Client, u *ent.User,
 		joinlink.FieldNotifyCreator: events.Became(link.NotifyCreator),
 	}
 	actor := events.SessionActor(u.ID, u.Name)
-	if err := recordActionOnUserIn(ctx, a.bus, tx, ActionOnUser{Actor: actor, User: u, Action: events.ActionMembershipLinkJoin, Diff: diff}, ws.ID); err != nil {
+	if err := recordActionOnUserIn(ctx, a.bus, tx, ActionOnUser{Actor: actor, User: u, Action: auditaction.MembershipLinkJoin, Diff: diff}, ws.ID); err != nil {
 		return nil, err
 	}
 	return ws, nil

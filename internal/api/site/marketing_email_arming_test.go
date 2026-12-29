@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 )
 
 func TestSchedulingMarketingEmailLocksTheTwoFactorRequirement(t *testing.T) {
@@ -102,7 +103,7 @@ func assertMarketingArmingNoticeAndAudit(t *testing.T, env *testhelper.TestEnv, 
 
 	var targets []string
 	for _, entry := range testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry) {
-		if entry.WorkspaceID == fixtures.UnstatedConfirmingID && entry.Action == events.ActionWorkspaceMarketingEmailArmed {
+		if entry.WorkspaceID == fixtures.UnstatedConfirmingID && entry.Action == auditaction.WorkspaceMarketingEmailArmed {
 			targets = append(targets, entry.TargetID)
 		}
 	}

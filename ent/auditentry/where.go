@@ -8,6 +8,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/auditactor"
 	"github.com/getsphericon/sphericon/internal/vocabulary/auditcredential"
 )
@@ -113,8 +114,9 @@ func CredentialClientHost(v string) predicate.AuditEntry {
 }
 
 // Action applies equality check predicate on the "action" field. It's identical to ActionEQ.
-func Action(v string) predicate.AuditEntry {
-	return predicate.AuditEntry(sql.FieldEQ(FieldAction, v))
+func Action(v auditaction.Action) predicate.AuditEntry {
+	vc := string(v)
+	return predicate.AuditEntry(sql.FieldEQ(FieldAction, vc))
 }
 
 // TargetType applies equality check predicate on the "target_type" field. It's identical to TargetTypeEQ.
@@ -873,68 +875,87 @@ func CredentialClientHostContainsFold(v string) predicate.AuditEntry {
 }
 
 // ActionEQ applies the EQ predicate on the "action" field.
-func ActionEQ(v string) predicate.AuditEntry {
-	return predicate.AuditEntry(sql.FieldEQ(FieldAction, v))
+func ActionEQ(v auditaction.Action) predicate.AuditEntry {
+	vc := string(v)
+	return predicate.AuditEntry(sql.FieldEQ(FieldAction, vc))
 }
 
 // ActionNEQ applies the NEQ predicate on the "action" field.
-func ActionNEQ(v string) predicate.AuditEntry {
-	return predicate.AuditEntry(sql.FieldNEQ(FieldAction, v))
+func ActionNEQ(v auditaction.Action) predicate.AuditEntry {
+	vc := string(v)
+	return predicate.AuditEntry(sql.FieldNEQ(FieldAction, vc))
 }
 
 // ActionIn applies the In predicate on the "action" field.
-func ActionIn(vs ...string) predicate.AuditEntry {
-	return predicate.AuditEntry(sql.FieldIn(FieldAction, vs...))
+func ActionIn(vs ...auditaction.Action) predicate.AuditEntry {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = string(vs[i])
+	}
+	return predicate.AuditEntry(sql.FieldIn(FieldAction, v...))
 }
 
 // ActionNotIn applies the NotIn predicate on the "action" field.
-func ActionNotIn(vs ...string) predicate.AuditEntry {
-	return predicate.AuditEntry(sql.FieldNotIn(FieldAction, vs...))
+func ActionNotIn(vs ...auditaction.Action) predicate.AuditEntry {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = string(vs[i])
+	}
+	return predicate.AuditEntry(sql.FieldNotIn(FieldAction, v...))
 }
 
 // ActionGT applies the GT predicate on the "action" field.
-func ActionGT(v string) predicate.AuditEntry {
-	return predicate.AuditEntry(sql.FieldGT(FieldAction, v))
+func ActionGT(v auditaction.Action) predicate.AuditEntry {
+	vc := string(v)
+	return predicate.AuditEntry(sql.FieldGT(FieldAction, vc))
 }
 
 // ActionGTE applies the GTE predicate on the "action" field.
-func ActionGTE(v string) predicate.AuditEntry {
-	return predicate.AuditEntry(sql.FieldGTE(FieldAction, v))
+func ActionGTE(v auditaction.Action) predicate.AuditEntry {
+	vc := string(v)
+	return predicate.AuditEntry(sql.FieldGTE(FieldAction, vc))
 }
 
 // ActionLT applies the LT predicate on the "action" field.
-func ActionLT(v string) predicate.AuditEntry {
-	return predicate.AuditEntry(sql.FieldLT(FieldAction, v))
+func ActionLT(v auditaction.Action) predicate.AuditEntry {
+	vc := string(v)
+	return predicate.AuditEntry(sql.FieldLT(FieldAction, vc))
 }
 
 // ActionLTE applies the LTE predicate on the "action" field.
-func ActionLTE(v string) predicate.AuditEntry {
-	return predicate.AuditEntry(sql.FieldLTE(FieldAction, v))
+func ActionLTE(v auditaction.Action) predicate.AuditEntry {
+	vc := string(v)
+	return predicate.AuditEntry(sql.FieldLTE(FieldAction, vc))
 }
 
 // ActionContains applies the Contains predicate on the "action" field.
-func ActionContains(v string) predicate.AuditEntry {
-	return predicate.AuditEntry(sql.FieldContains(FieldAction, v))
+func ActionContains(v auditaction.Action) predicate.AuditEntry {
+	vc := string(v)
+	return predicate.AuditEntry(sql.FieldContains(FieldAction, vc))
 }
 
 // ActionHasPrefix applies the HasPrefix predicate on the "action" field.
-func ActionHasPrefix(v string) predicate.AuditEntry {
-	return predicate.AuditEntry(sql.FieldHasPrefix(FieldAction, v))
+func ActionHasPrefix(v auditaction.Action) predicate.AuditEntry {
+	vc := string(v)
+	return predicate.AuditEntry(sql.FieldHasPrefix(FieldAction, vc))
 }
 
 // ActionHasSuffix applies the HasSuffix predicate on the "action" field.
-func ActionHasSuffix(v string) predicate.AuditEntry {
-	return predicate.AuditEntry(sql.FieldHasSuffix(FieldAction, v))
+func ActionHasSuffix(v auditaction.Action) predicate.AuditEntry {
+	vc := string(v)
+	return predicate.AuditEntry(sql.FieldHasSuffix(FieldAction, vc))
 }
 
 // ActionEqualFold applies the EqualFold predicate on the "action" field.
-func ActionEqualFold(v string) predicate.AuditEntry {
-	return predicate.AuditEntry(sql.FieldEqualFold(FieldAction, v))
+func ActionEqualFold(v auditaction.Action) predicate.AuditEntry {
+	vc := string(v)
+	return predicate.AuditEntry(sql.FieldEqualFold(FieldAction, vc))
 }
 
 // ActionContainsFold applies the ContainsFold predicate on the "action" field.
-func ActionContainsFold(v string) predicate.AuditEntry {
-	return predicate.AuditEntry(sql.FieldContainsFold(FieldAction, v))
+func ActionContainsFold(v auditaction.Action) predicate.AuditEntry {
+	vc := string(v)
+	return predicate.AuditEntry(sql.FieldContainsFold(FieldAction, vc))
 }
 
 // TargetTypeEQ applies the EQ predicate on the "target_type" field.

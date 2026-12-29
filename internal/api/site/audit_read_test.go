@@ -19,6 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 )
 
 // storedAudit is the Audit log of an Edition whose License has it: it holds one entry and answers what
@@ -37,7 +38,7 @@ func (a storedAudit) List(_ context.Context, _ *ent.Scoped, _ events.AuditFilter
 }
 
 func (a storedAudit) Facets(context.Context, *ent.Scoped) (auditlog.Facets, error) {
-	return auditlog.Facets{Actors: []auditlog.Actor{auditlog.StaffActor()}, Actions: []string{a.entry.Action}, TargetTypes: []string{a.entry.TargetType}}, nil
+	return auditlog.Facets{Actors: []auditlog.Actor{auditlog.StaffActor()}, Actions: []auditaction.Action{a.entry.Action}, TargetTypes: []string{a.entry.TargetType}}, nil
 }
 
 func (a storedAudit) Export(context.Context, *ent.Scoped, events.AuditFilter) (iter.Seq2[[]byte, error], error) {

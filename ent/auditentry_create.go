@@ -13,6 +13,7 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/auditentry"
 	"github.com/getsphericon/sphericon/ent/workspace"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/auditactor"
 	"github.com/getsphericon/sphericon/internal/vocabulary/auditcredential"
 )
@@ -176,7 +177,7 @@ func (_c *AuditEntryCreate) SetNillableCredentialClientHost(v *string) *AuditEnt
 }
 
 // SetAction sets the "action" field.
-func (_c *AuditEntryCreate) SetAction(v string) *AuditEntryCreate {
+func (_c *AuditEntryCreate) SetAction(v auditaction.Action) *AuditEntryCreate {
 	_c.mutation.SetAction(v)
 	return _c
 }
@@ -358,7 +359,7 @@ func (_c *AuditEntryCreate) check() error {
 		return &ValidationError{Name: "action", err: errors.New(`ent: missing required field "AuditEntry.action"`)}
 	}
 	if v, ok := _c.mutation.Action(); ok {
-		if err := auditentry.ActionValidator(v); err != nil {
+		if err := auditentry.ActionValidator(string(v)); err != nil {
 			return &ValidationError{Name: "action", err: fmt.Errorf(`ent: validator failed for field "AuditEntry.action": %w`, err)}
 		}
 	}

@@ -32,6 +32,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/erasureprogress"
 )
 
@@ -415,7 +416,7 @@ func (m *Module) recordAudit(ctx context.Context, s *ent.Scoped, job *ent.Segmen
 	entry := &events.AuditEntry{
 		WorkspaceID: s.WorkspaceID(),
 		Actor:       events.SessionActor(job.UserID, job.ActorName),
-		Action:      events.ActionContactErasure,
+		Action:      auditaction.ContactErasure,
 		TargetType:  contact.Label,
 		Diff: map[string]any{
 			segmenterasure.FieldMemberID:      events.Became(job.MemberID),
@@ -425,7 +426,7 @@ func (m *Module) recordAudit(ctx context.Context, s *ent.Scoped, job *ent.Segmen
 		},
 	}
 	if job.SegmentID != nil {
-		entry.Action, entry.TargetType, entry.TargetID = events.ActionSegmentErasure, segment.Label, strconv.FormatInt(*job.SegmentID, 10)
+		entry.Action, entry.TargetType, entry.TargetID = auditaction.SegmentErasure, segment.Label, strconv.FormatInt(*job.SegmentID, 10)
 		entry.Diff[segmenterasure.FieldSegmentVersion] = events.Became(*job.SegmentVersion)
 	}
 	return m.bus.RecordAuditIn(ctx, s, entry)

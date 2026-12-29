@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
 	"github.com/getsphericon/sphericon/internal/vocabulary/membershipsource"
 )
@@ -72,7 +73,7 @@ func (ms *Module) changeRoleLocked(ctx context.Context, ts *ent.Scoped, actor ev
 		return nil, err
 	}
 	m.Edges.User = target.Edges.User
-	if err := ms.bus.RecordAuditIn(ctx, ts, membershipAudit(ts.WorkspaceID(), actor, events.ActionMembershipUpdate, target, string(role))); err != nil {
+	if err := ms.bus.RecordAuditIn(ctx, ts, membershipAudit(ts.WorkspaceID(), actor, auditaction.MembershipUpdate, target, string(role))); err != nil {
 		return nil, err
 	}
 	return m, nil
@@ -88,7 +89,7 @@ func (ms *Module) RaiseToAdminIn(ctx context.Context, ts *ent.Scoped, actor even
 	if err := ts.Membership().UpdateOneID(target.ID).SetRole(memberrole.Admin).Exec(ctx); err != nil {
 		return err
 	}
-	return ms.bus.RecordAuditIn(ctx, ts, membershipAudit(ts.WorkspaceID(), actor, events.ActionMembershipUpdate, target, string(memberrole.Admin)))
+	return ms.bus.RecordAuditIn(ctx, ts, membershipAudit(ts.WorkspaceID(), actor, auditaction.MembershipUpdate, target, string(memberrole.Admin)))
 }
 
 // DeactivateIn deactivates the Membership targetID of the Workspace ts on behalf of caller (ADR
@@ -130,7 +131,7 @@ func (ms *Module) deactivateLocked(ctx context.Context, ts *ent.Scoped, by deact
 		return nil, err
 	}
 	m.Edges.User = target.Edges.User
-	if err := ms.bus.RecordAuditIn(ctx, ts, membershipAudit(ts.WorkspaceID(), by.actor, events.ActionMembershipDeactivate, target, nil)); err != nil {
+	if err := ms.bus.RecordAuditIn(ctx, ts, membershipAudit(ts.WorkspaceID(), by.actor, auditaction.MembershipDeactivate, target, nil)); err != nil {
 		return nil, err
 	}
 	return m, nil
@@ -164,7 +165,7 @@ func (ms *Module) reactivateLocked(ctx context.Context, ts *ent.Scoped, actor ev
 		return nil, err
 	}
 	m.Edges.User = target.Edges.User
-	if err := ms.bus.RecordAuditIn(ctx, ts, membershipAudit(ts.WorkspaceID(), actor, events.ActionMembershipReactivate, target, string(target.Role))); err != nil {
+	if err := ms.bus.RecordAuditIn(ctx, ts, membershipAudit(ts.WorkspaceID(), actor, auditaction.MembershipReactivate, target, string(target.Role))); err != nil {
 		return nil, err
 	}
 	return m, nil
@@ -262,7 +263,7 @@ func (ms *Module) removeLocked(ctx context.Context, ts *ent.Scoped, actor events
 // Workspace workspaceID loaded with its User, by actor. It writes nothing: each removal records it
 // in its own transaction.
 func RemovalAudit(workspaceID int64, actor events.Actor, target *ent.Membership) *events.AuditEntry {
-	return membershipAudit(workspaceID, actor, events.ActionMembershipDelete, target, nil)
+	return membershipAudit(workspaceID, actor, auditaction.MembershipDelete, target, nil)
 }
 
 // TakeOwnershipIn makes the User userID an owner of the Workspace ts, inside the bus transaction
@@ -307,12 +308,12 @@ func (ms *Module) TakeOwnershipIn(ctx context.Context, ts *ent.Scoped, userID in
 			return err
 		}
 	}
-	return ms.bus.RecordAuditIn(ctx, ts, membershipAudit(ts.WorkspaceID(), actor, events.ActionMembershipTakeOwnership, target, string(memberrole.Owner)))
+	return ms.bus.RecordAuditIn(ctx, ts, membershipAudit(ts.WorkspaceID(), actor, auditaction.MembershipTakeOwnership, target, string(memberrole.Owner)))
 }
 
 // membershipAudit is the Audit entry of action by actor on target, a Membership loaded with its
 // User, whose Role became role (nil when it was removed).
-func membershipAudit(workspaceID int64, actor events.Actor, action string, target *ent.Membership, role any) *events.AuditEntry {
+func membershipAudit(workspaceID int64, actor events.Actor, action auditaction.Action, target *ent.Membership, role any) *events.AuditEntry {
 	return &events.AuditEntry{
 		WorkspaceID: workspaceID,
 		Actor:       actor,

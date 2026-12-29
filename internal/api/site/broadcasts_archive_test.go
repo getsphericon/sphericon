@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 )
 
 func archiveParams(id int64) siteapi.SiteBroadcastsArchiveParams {
@@ -185,8 +186,8 @@ func TestSiteBroadcastsArchiveIsAudited(t *testing.T) {
 	require.NoError(t, err)
 
 	entries := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
-	actions := lo.Map(entries, func(e *events.AuditEntry, _ int) string { return e.Action })
-	assert.Equal(t, []string{"broadcast.archive", "broadcast.unarchive"}, actions)
+	actions := lo.Map(entries, func(e *events.AuditEntry, _ int) auditaction.Action { return e.Action })
+	assert.Equal(t, []auditaction.Action{"broadcast.archive", "broadcast.unarchive"}, actions)
 	assert.Equal(t, events.ActorUser, entries[0].Actor.Kind)
 	assert.Equal(t, "Python crash course is here", entries[0].TargetName)
 }

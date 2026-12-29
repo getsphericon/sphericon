@@ -117,6 +117,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/webhookendpointhealth"
 	"github.com/getsphericon/sphericon/ent/whatsappuserkey"
 	"github.com/getsphericon/sphericon/ent/workspaceresult"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 )
 
 // ScopedEntity describes one Workspace-owned entity for tests that must cover every
@@ -139,7 +140,7 @@ type ScopedEntity struct {
 	// AuditActions are the actions its Audit entries record (`<entity>.<verb>`, the entity being
 	// schema.Audited.Action and the verbs internal/entgen's Verbs gives its kind). None when the
 	// entity is not audited.
-	AuditActions []string
+	AuditActions []auditaction.Action
 	// IDs lists the ids of the Workspace's rows, read through the raw client.
 	IDs func(ctx context.Context, c *Client, ws int64) ([]int64, error)
 	// Get reads the row through the scoped client.
@@ -209,7 +210,7 @@ func ScopedEntities() []*ScopedEntity {
 			Wrapper:        reflect.TypeFor[*APITokenScoped](),
 			Upsert:         false,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*APITokenUpdate](), reflect.TypeFor[*APITokenUpdateOne](), reflect.TypeFor[*APITokenScopedUpdateOne]()},
-			AuditActions:   []string{"api_token.create", "api_token.update", "api_token.delete"},
+			AuditActions:   []auditaction.Action{"api_token.create", "api_token.update", "api_token.delete"},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.APIToken.Query().Where(apitoken.WorkspaceID(ws)).Order(Asc(apitoken.FieldID)).IDs(ctx)
 			},
@@ -291,7 +292,7 @@ func ScopedEntities() []*ScopedEntity {
 			Wrapper:        reflect.TypeFor[*AdAudienceScoped](),
 			Upsert:         false,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*AdAudienceUpdate](), reflect.TypeFor[*AdAudienceUpdateOne](), reflect.TypeFor[*AdAudienceScopedUpdateOne]()},
-			AuditActions:   []string{},
+			AuditActions:   []auditaction.Action{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.AdAudience.Query().Where(adaudience.WorkspaceID(ws)).Order(Asc(adaudience.FieldID)).IDs(ctx)
 			},
@@ -387,7 +388,7 @@ func ScopedEntities() []*ScopedEntity {
 			Wrapper:        reflect.TypeFor[*AttentionBaselineScoped](),
 			Upsert:         false,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*AttentionBaselineUpdate](), reflect.TypeFor[*AttentionBaselineUpdateOne](), reflect.TypeFor[*AttentionBaselineScopedUpdateOne]()},
-			AuditActions:   []string{},
+			AuditActions:   []auditaction.Action{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.AttentionBaseline.Query().Where(attentionbaseline.WorkspaceID(ws)).Order(Asc(attentionbaseline.FieldID)).IDs(ctx)
 			},
@@ -436,7 +437,7 @@ func ScopedEntities() []*ScopedEntity {
 			Wrapper:        reflect.TypeFor[*AttentionItemScoped](),
 			Upsert:         false,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*AttentionItemUpdate](), reflect.TypeFor[*AttentionItemUpdateOne](), reflect.TypeFor[*AttentionItemScopedUpdateOne]()},
-			AuditActions:   []string{},
+			AuditActions:   []auditaction.Action{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.AttentionItem.Query().Where(attentionitem.WorkspaceID(ws)).Order(Asc(attentionitem.FieldID)).IDs(ctx)
 			},
@@ -489,7 +490,7 @@ func ScopedEntities() []*ScopedEntity {
 			Wrapper:        reflect.TypeFor[*AuditEntryScoped](),
 			Upsert:         true,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*AuditEntryUpdate](), reflect.TypeFor[*AuditEntryUpdateOne](), reflect.TypeFor[*AuditEntryScopedUpdateOne]()},
-			AuditActions:   []string{},
+			AuditActions:   []auditaction.Action{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.AuditEntry.Query().Where(auditentry.WorkspaceID(ws)).Order(Asc(auditentry.FieldID)).IDs(ctx)
 			},
@@ -586,7 +587,7 @@ func ScopedEntities() []*ScopedEntity {
 			Wrapper:        reflect.TypeFor[*AutomationScoped](),
 			Upsert:         false,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*AutomationUpdate](), reflect.TypeFor[*AutomationUpdateOne](), reflect.TypeFor[*AutomationScopedUpdateOne]()},
-			AuditActions:   []string{"automation.create", "automation.update", "automation.delete", "automation.archive", "automation.unarchive", "automation.publish", "automation.revert", "automation.deactivate"},
+			AuditActions:   []auditaction.Action{"automation.create", "automation.update", "automation.delete", "automation.archive", "automation.unarchive", "automation.publish", "automation.revert", "automation.deactivate"},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.Automation.Query().Where(automation.WorkspaceID(ws)).Order(Asc(automation.FieldID)).IDs(ctx)
 			},
@@ -687,7 +688,7 @@ func ScopedEntities() []*ScopedEntity {
 			Wrapper:        reflect.TypeFor[*AutomationAuthorScoped](),
 			Upsert:         true,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*AutomationAuthorUpdate](), reflect.TypeFor[*AutomationAuthorUpdateOne](), reflect.TypeFor[*AutomationAuthorScopedUpdateOne]()},
-			AuditActions:   []string{},
+			AuditActions:   []auditaction.Action{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.AutomationAuthor.Query().Where(automationauthor.WorkspaceID(ws)).Order(Asc(automationauthor.FieldID)).IDs(ctx)
 			},
@@ -776,7 +777,7 @@ func ScopedEntities() []*ScopedEntity {
 			Wrapper:        reflect.TypeFor[*AutomationOccurrenceCursorScoped](),
 			Upsert:         true,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*AutomationOccurrenceCursorUpdate](), reflect.TypeFor[*AutomationOccurrenceCursorUpdateOne](), reflect.TypeFor[*AutomationOccurrenceCursorScopedUpdateOne]()},
-			AuditActions:   []string{},
+			AuditActions:   []auditaction.Action{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.AutomationOccurrenceCursor.Query().Where(automationoccurrencecursor.WorkspaceID(ws)).Order(Asc(automationoccurrencecursor.FieldID)).IDs(ctx)
 			},
@@ -838,7 +839,7 @@ func ScopedEntities() []*ScopedEntity {
 			Wrapper:        reflect.TypeFor[*AutomationRunScoped](),
 			Upsert:         true,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*AutomationRunUpdate](), reflect.TypeFor[*AutomationRunUpdateOne](), reflect.TypeFor[*AutomationRunScopedUpdateOne]()},
-			AuditActions:   []string{},
+			AuditActions:   []auditaction.Action{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.AutomationRun.Query().Where(automationrun.WorkspaceID(ws)).Order(Asc(automationrun.FieldID)).IDs(ctx)
 			},
@@ -977,7 +978,7 @@ func ScopedEntities() []*ScopedEntity {
 			Wrapper:        reflect.TypeFor[*AutomationSkippedEntryScoped](),
 			Upsert:         true,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*AutomationSkippedEntryUpdate](), reflect.TypeFor[*AutomationSkippedEntryUpdateOne](), reflect.TypeFor[*AutomationSkippedEntryScopedUpdateOne]()},
-			AuditActions:   []string{},
+			AuditActions:   []auditaction.Action{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.AutomationSkippedEntry.Query().Where(automationskippedentry.WorkspaceID(ws)).Order(Asc(automationskippedentry.FieldID)).IDs(ctx)
 			},
@@ -1064,7 +1065,7 @@ func ScopedEntities() []*ScopedEntity {
 			Wrapper:        reflect.TypeFor[*AutomationStepRecordScoped](),
 			Upsert:         false,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*AutomationStepRecordUpdate](), reflect.TypeFor[*AutomationStepRecordUpdateOne](), reflect.TypeFor[*AutomationStepRecordScopedUpdateOne]()},
-			AuditActions:   []string{},
+			AuditActions:   []auditaction.Action{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.AutomationStepRecord.Query().Where(automationsteprecord.WorkspaceID(ws)).Order(Asc(automationsteprecord.FieldID)).IDs(ctx)
 			},
@@ -1164,7 +1165,7 @@ func ScopedEntities() []*ScopedEntity {
 			Wrapper:        reflect.TypeFor[*AutomationVersionScoped](),
 			Upsert:         false,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*AutomationVersionUpdate](), reflect.TypeFor[*AutomationVersionUpdateOne](), reflect.TypeFor[*AutomationVersionScopedUpdateOne]()},
-			AuditActions:   []string{},
+			AuditActions:   []auditaction.Action{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.AutomationVersion.Query().Where(automationversion.WorkspaceID(ws)).Order(Asc(automationversion.FieldID)).IDs(ctx)
 			},
@@ -1252,7 +1253,7 @@ func ScopedEntities() []*ScopedEntity {
 			Wrapper:        reflect.TypeFor[*BindingScoped](),
 			Upsert:         true,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*BindingUpdate](), reflect.TypeFor[*BindingUpdateOne](), reflect.TypeFor[*BindingScopedUpdateOne]()},
-			AuditActions:   []string{},
+			AuditActions:   []auditaction.Action{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.Binding.Query().Where(binding.WorkspaceID(ws)).Order(Asc(binding.FieldID)).IDs(ctx)
 			},
@@ -1343,7 +1344,7 @@ func ScopedEntities() []*ScopedEntity {
 			Wrapper:        reflect.TypeFor[*BrandKitScoped](),
 			Upsert:         true,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*BrandKitUpdate](), reflect.TypeFor[*BrandKitUpdateOne](), reflect.TypeFor[*BrandKitScopedUpdateOne]()},
-			AuditActions:   []string{"brand_kit.create", "brand_kit.update", "brand_kit.delete"},
+			AuditActions:   []auditaction.Action{"brand_kit.create", "brand_kit.update", "brand_kit.delete"},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.BrandKit.Query().Where(brandkit.WorkspaceID(ws)).Order(Asc(brandkit.FieldID)).IDs(ctx)
 			},
@@ -1409,7 +1410,7 @@ func ScopedEntities() []*ScopedEntity {
 			Wrapper:        reflect.TypeFor[*BroadcastScoped](),
 			Upsert:         false,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*BroadcastUpdate](), reflect.TypeFor[*BroadcastUpdateOne](), reflect.TypeFor[*BroadcastScopedUpdateOne]()},
-			AuditActions:   []string{"broadcast.create", "broadcast.update", "broadcast.delete", "broadcast.archive", "broadcast.unarchive"},
+			AuditActions:   []auditaction.Action{"broadcast.create", "broadcast.update", "broadcast.delete", "broadcast.archive", "broadcast.unarchive"},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.Broadcast.Query().Where(broadcast.WorkspaceID(ws)).Order(Asc(broadcast.FieldID)).IDs(ctx)
 			},
@@ -1583,7 +1584,7 @@ func ScopedEntities() []*ScopedEntity {
 			Wrapper:        reflect.TypeFor[*BroadcastAuthorScoped](),
 			Upsert:         true,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*BroadcastAuthorUpdate](), reflect.TypeFor[*BroadcastAuthorUpdateOne](), reflect.TypeFor[*BroadcastAuthorScopedUpdateOne]()},
-			AuditActions:   []string{},
+			AuditActions:   []auditaction.Action{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.BroadcastAuthor.Query().Where(broadcastauthor.WorkspaceID(ws)).Order(Asc(broadcastauthor.FieldID)).IDs(ctx)
 			},
@@ -1672,7 +1673,7 @@ func ScopedEntities() []*ScopedEntity {
 			Wrapper:        reflect.TypeFor[*BroadcastRecipientScoped](),
 			Upsert:         true,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*BroadcastRecipientUpdate](), reflect.TypeFor[*BroadcastRecipientUpdateOne](), reflect.TypeFor[*BroadcastRecipientScopedUpdateOne]()},
-			AuditActions:   []string{},
+			AuditActions:   []auditaction.Action{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.BroadcastRecipient.Query().Where(broadcastrecipient.WorkspaceID(ws)).Order(Asc(broadcastrecipient.FieldID)).IDs(ctx)
 			},
@@ -1764,7 +1765,7 @@ func ScopedEntities() []*ScopedEntity {
 			Wrapper:        reflect.TypeFor[*BroadcastVariantScoped](),
 			Upsert:         false,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*BroadcastVariantUpdate](), reflect.TypeFor[*BroadcastVariantUpdateOne](), reflect.TypeFor[*BroadcastVariantScopedUpdateOne]()},
-			AuditActions:   []string{},
+			AuditActions:   []auditaction.Action{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.BroadcastVariant.Query().Where(broadcastvariant.WorkspaceID(ws)).Order(Asc(broadcastvariant.FieldID)).IDs(ctx)
 			},
@@ -1850,7 +1851,7 @@ func ScopedEntities() []*ScopedEntity {
 			Wrapper:        reflect.TypeFor[*BusinessEventDeliveryScoped](),
 			Upsert:         true,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*BusinessEventDeliveryUpdate](), reflect.TypeFor[*BusinessEventDeliveryUpdateOne](), reflect.TypeFor[*BusinessEventDeliveryScopedUpdateOne]()},
-			AuditActions:   []string{},
+			AuditActions:   []auditaction.Action{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.BusinessEventDelivery.Query().Where(businesseventdelivery.WorkspaceID(ws)).Order(Asc(businesseventdelivery.FieldID)).IDs(ctx)
 			},
@@ -1941,7 +1942,7 @@ func ScopedEntities() []*ScopedEntity {
 			Wrapper:        reflect.TypeFor[*CapturedMessageScoped](),
 			Upsert:         false,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*CapturedMessageUpdate](), reflect.TypeFor[*CapturedMessageUpdateOne](), reflect.TypeFor[*CapturedMessageScopedUpdateOne]()},
-			AuditActions:   []string{},
+			AuditActions:   []auditaction.Action{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.CapturedMessage.Query().Where(capturedmessage.WorkspaceID(ws)).Order(Asc(capturedmessage.FieldID)).IDs(ctx)
 			},
@@ -2040,7 +2041,7 @@ func ScopedEntities() []*ScopedEntity {
 			Wrapper:        reflect.TypeFor[*ConfirmationScoped](),
 			Upsert:         true,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*ConfirmationUpdate](), reflect.TypeFor[*ConfirmationUpdateOne](), reflect.TypeFor[*ConfirmationScopedUpdateOne]()},
-			AuditActions:   []string{},
+			AuditActions:   []auditaction.Action{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.Confirmation.Query().Where(confirmation.WorkspaceID(ws)).Order(Asc(confirmation.FieldID)).IDs(ctx)
 			},
@@ -2122,7 +2123,7 @@ func ScopedEntities() []*ScopedEntity {
 			Wrapper:        reflect.TypeFor[*ConnectionScoped](),
 			Upsert:         false,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*ConnectionUpdate](), reflect.TypeFor[*ConnectionUpdateOne](), reflect.TypeFor[*ConnectionScopedUpdateOne]()},
-			AuditActions:   []string{"connection.create", "connection.update", "connection.delete", "connection.discard"},
+			AuditActions:   []auditaction.Action{"connection.create", "connection.update", "connection.delete", "connection.discard"},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.Connection.Query().Where(connection.WorkspaceID(ws)).Order(Asc(connection.FieldID)).IDs(ctx)
 			},
@@ -2257,7 +2258,7 @@ func ScopedEntities() []*ScopedEntity {
 			Wrapper:        reflect.TypeFor[*ConnectionImportStreamScoped](),
 			Upsert:         false,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*ConnectionImportStreamUpdate](), reflect.TypeFor[*ConnectionImportStreamUpdateOne](), reflect.TypeFor[*ConnectionImportStreamScopedUpdateOne]()},
-			AuditActions:   []string{},
+			AuditActions:   []auditaction.Action{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.ConnectionImportStream.Query().Where(connectionimportstream.WorkspaceID(ws)).Order(Asc(connectionimportstream.FieldID)).IDs(ctx)
 			},
@@ -2325,7 +2326,7 @@ func ScopedEntities() []*ScopedEntity {
 			Wrapper:        reflect.TypeFor[*ConnectionLimiterScoped](),
 			Upsert:         true,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*ConnectionLimiterUpdate](), reflect.TypeFor[*ConnectionLimiterUpdateOne](), reflect.TypeFor[*ConnectionLimiterScopedUpdateOne]()},
-			AuditActions:   []string{},
+			AuditActions:   []auditaction.Action{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.ConnectionLimiter.Query().Where(connectionlimiter.WorkspaceID(ws)).Order(Asc(connectionlimiter.FieldID)).IDs(ctx)
 			},
@@ -2386,7 +2387,7 @@ func ScopedEntities() []*ScopedEntity {
 			Wrapper:        reflect.TypeFor[*ConnectionProviderStateScoped](),
 			Upsert:         false,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*ConnectionProviderStateUpdate](), reflect.TypeFor[*ConnectionProviderStateUpdateOne](), reflect.TypeFor[*ConnectionProviderStateScopedUpdateOne]()},
-			AuditActions:   []string{},
+			AuditActions:   []auditaction.Action{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.ConnectionProviderState.Query().Where(connectionproviderstate.WorkspaceID(ws)).Order(Asc(connectionproviderstate.FieldID)).IDs(ctx)
 			},
@@ -2482,7 +2483,7 @@ func ScopedEntities() []*ScopedEntity {
 			Wrapper:        reflect.TypeFor[*ConnectionSyncRunScoped](),
 			Upsert:         false,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*ConnectionSyncRunUpdate](), reflect.TypeFor[*ConnectionSyncRunUpdateOne](), reflect.TypeFor[*ConnectionSyncRunScopedUpdateOne]()},
-			AuditActions:   []string{},
+			AuditActions:   []auditaction.Action{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.ConnectionSyncRun.Query().Where(connectionsyncrun.WorkspaceID(ws)).Order(Asc(connectionsyncrun.FieldID)).IDs(ctx)
 			},
@@ -2552,7 +2553,7 @@ func ScopedEntities() []*ScopedEntity {
 			Wrapper:        reflect.TypeFor[*ConnectionSystemStateScoped](),
 			Upsert:         true,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*ConnectionSystemStateUpdate](), reflect.TypeFor[*ConnectionSystemStateUpdateOne](), reflect.TypeFor[*ConnectionSystemStateScopedUpdateOne]()},
-			AuditActions:   []string{},
+			AuditActions:   []auditaction.Action{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.ConnectionSystemState.Query().Where(connectionsystemstate.WorkspaceID(ws)).Order(Asc(connectionsystemstate.FieldID)).IDs(ctx)
 			},
@@ -2618,7 +2619,7 @@ func ScopedEntities() []*ScopedEntity {
 			Wrapper:        reflect.TypeFor[*ConnectionTopicSubscriptionScoped](),
 			Upsert:         false,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*ConnectionTopicSubscriptionUpdate](), reflect.TypeFor[*ConnectionTopicSubscriptionUpdateOne](), reflect.TypeFor[*ConnectionTopicSubscriptionScopedUpdateOne]()},
-			AuditActions:   []string{},
+			AuditActions:   []auditaction.Action{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.ConnectionTopicSubscription.Query().Where(connectiontopicsubscription.WorkspaceID(ws)).Order(Asc(connectiontopicsubscription.FieldID)).IDs(ctx)
 			},
@@ -2697,7 +2698,7 @@ func ScopedEntities() []*ScopedEntity {
 			Wrapper:        reflect.TypeFor[*ConsentStampScoped](),
 			Upsert:         true,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*ConsentStampUpdate](), reflect.TypeFor[*ConsentStampUpdateOne](), reflect.TypeFor[*ConsentStampScopedUpdateOne]()},
-			AuditActions:   []string{},
+			AuditActions:   []auditaction.Action{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.ConsentStamp.Query().Where(consentstamp.WorkspaceID(ws)).Order(Asc(consentstamp.FieldID)).IDs(ctx)
 			},
@@ -2789,7 +2790,7 @@ func ScopedEntities() []*ScopedEntity {
 			Wrapper:        reflect.TypeFor[*ContactScoped](),
 			Upsert:         false,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*ContactUpdate](), reflect.TypeFor[*ContactUpdateOne](), reflect.TypeFor[*ContactScopedUpdateOne]()},
-			AuditActions:   []string{"contact.create", "contact.update", "contact.delete"},
+			AuditActions:   []auditaction.Action{"contact.create", "contact.update", "contact.delete"},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.Contact.Query().Where(contact.WorkspaceID(ws)).Order(Asc(contact.FieldID)).IDs(ctx)
 			},
@@ -2916,7 +2917,7 @@ func ScopedEntities() []*ScopedEntity {
 			Wrapper:        reflect.TypeFor[*ContactDateScoped](),
 			Upsert:         false,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*ContactDateUpdate](), reflect.TypeFor[*ContactDateUpdateOne](), reflect.TypeFor[*ContactDateScopedUpdateOne]()},
-			AuditActions:   []string{},
+			AuditActions:   []auditaction.Action{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.ContactDate.Query().Where(contactdate.WorkspaceID(ws)).Order(Asc(contactdate.FieldID)).IDs(ctx)
 			},
@@ -2972,7 +2973,7 @@ func ScopedEntities() []*ScopedEntity {
 			Wrapper:        reflect.TypeFor[*ContactImportScoped](),
 			Upsert:         false,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*ContactImportUpdate](), reflect.TypeFor[*ContactImportUpdateOne](), reflect.TypeFor[*ContactImportScopedUpdateOne]()},
-			AuditActions:   []string{},
+			AuditActions:   []auditaction.Action{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.ContactImport.Query().Where(contactimport.WorkspaceID(ws)).Order(Asc(contactimport.FieldID)).IDs(ctx)
 			},
@@ -3084,7 +3085,7 @@ func ScopedEntities() []*ScopedEntity {
 			Wrapper:        reflect.TypeFor[*ContactImportChunkScoped](),
 			Upsert:         false,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*ContactImportChunkUpdate](), reflect.TypeFor[*ContactImportChunkUpdateOne](), reflect.TypeFor[*ContactImportChunkScopedUpdateOne]()},
-			AuditActions:   []string{},
+			AuditActions:   []auditaction.Action{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.ContactImportChunk.Query().Where(contactimportchunk.WorkspaceID(ws)).Order(Asc(contactimportchunk.FieldID)).IDs(ctx)
 			},
@@ -3136,7 +3137,7 @@ func ScopedEntities() []*ScopedEntity {
 			Wrapper:        reflect.TypeFor[*ContactImportReportRowScoped](),
 			Upsert:         true,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*ContactImportReportRowUpdate](), reflect.TypeFor[*ContactImportReportRowUpdateOne](), reflect.TypeFor[*ContactImportReportRowScopedUpdateOne]()},
-			AuditActions:   []string{},
+			AuditActions:   []auditaction.Action{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.ContactImportReportRow.Query().Where(contactimportreportrow.WorkspaceID(ws)).Order(Asc(contactimportreportrow.FieldID)).IDs(ctx)
 			},
@@ -3193,7 +3194,7 @@ func ScopedEntities() []*ScopedEntity {
 			Wrapper:        reflect.TypeFor[*ControlGroupPeriodScoped](),
 			Upsert:         false,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*ControlGroupPeriodUpdate](), reflect.TypeFor[*ControlGroupPeriodUpdateOne](), reflect.TypeFor[*ControlGroupPeriodScopedUpdateOne]()},
-			AuditActions:   []string{},
+			AuditActions:   []auditaction.Action{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.ControlGroupPeriod.Query().Where(controlgroupperiod.WorkspaceID(ws)).Order(Asc(controlgroupperiod.FieldID)).IDs(ctx)
 			},
@@ -3248,7 +3249,7 @@ func ScopedEntities() []*ScopedEntity {
 			Wrapper:        reflect.TypeFor[*CustomFieldScoped](),
 			Upsert:         true,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*CustomFieldUpdate](), reflect.TypeFor[*CustomFieldUpdateOne](), reflect.TypeFor[*CustomFieldScopedUpdateOne]()},
-			AuditActions:   []string{"custom_field.create", "custom_field.update", "custom_field.delete"},
+			AuditActions:   []auditaction.Action{"custom_field.create", "custom_field.update", "custom_field.delete"},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.CustomField.Query().Where(customfield.WorkspaceID(ws)).Order(Asc(customfield.FieldID)).IDs(ctx)
 			},
@@ -3305,7 +3306,7 @@ func ScopedEntities() []*ScopedEntity {
 			Wrapper:        reflect.TypeFor[*DownloadLinkScoped](),
 			Upsert:         false,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*DownloadLinkUpdate](), reflect.TypeFor[*DownloadLinkUpdateOne](), reflect.TypeFor[*DownloadLinkScopedUpdateOne]()},
-			AuditActions:   []string{},
+			AuditActions:   []auditaction.Action{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.DownloadLink.Query().Where(downloadlink.WorkspaceID(ws)).Order(Asc(downloadlink.FieldID)).IDs(ctx)
 			},
@@ -3359,7 +3360,7 @@ func ScopedEntities() []*ScopedEntity {
 			Wrapper:        reflect.TypeFor[*EmailTemplateScoped](),
 			Upsert:         false,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*EmailTemplateUpdate](), reflect.TypeFor[*EmailTemplateUpdateOne](), reflect.TypeFor[*EmailTemplateScopedUpdateOne]()},
-			AuditActions:   []string{"template.create", "template.update", "template.delete"},
+			AuditActions:   []auditaction.Action{"template.create", "template.update", "template.delete"},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.EmailTemplate.Query().Where(emailtemplate.WorkspaceID(ws)).Order(Asc(emailtemplate.FieldID)).IDs(ctx)
 			},
@@ -3431,7 +3432,7 @@ func ScopedEntities() []*ScopedEntity {
 			Wrapper:        reflect.TypeFor[*EmailTemplateAuthorScoped](),
 			Upsert:         true,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*EmailTemplateAuthorUpdate](), reflect.TypeFor[*EmailTemplateAuthorUpdateOne](), reflect.TypeFor[*EmailTemplateAuthorScopedUpdateOne]()},
-			AuditActions:   []string{},
+			AuditActions:   []auditaction.Action{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.EmailTemplateAuthor.Query().Where(emailtemplateauthor.WorkspaceID(ws)).Order(Asc(emailtemplateauthor.FieldID)).IDs(ctx)
 			},
@@ -3520,7 +3521,7 @@ func ScopedEntities() []*ScopedEntity {
 			Wrapper:        reflect.TypeFor[*EmailTemplateTransactionalUseScoped](),
 			Upsert:         true,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*EmailTemplateTransactionalUseUpdate](), reflect.TypeFor[*EmailTemplateTransactionalUseUpdateOne](), reflect.TypeFor[*EmailTemplateTransactionalUseScopedUpdateOne]()},
-			AuditActions:   []string{},
+			AuditActions:   []auditaction.Action{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.EmailTemplateTransactionalUse.Query().Where(emailtemplatetransactionaluse.WorkspaceID(ws)).Order(Asc(emailtemplatetransactionaluse.FieldID)).IDs(ctx)
 			},
@@ -3574,7 +3575,7 @@ func ScopedEntities() []*ScopedEntity {
 			Wrapper:        reflect.TypeFor[*EngagementTrackingConsentScoped](),
 			Upsert:         false,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*EngagementTrackingConsentUpdate](), reflect.TypeFor[*EngagementTrackingConsentUpdateOne](), reflect.TypeFor[*EngagementTrackingConsentScopedUpdateOne]()},
-			AuditActions:   []string{},
+			AuditActions:   []auditaction.Action{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.EngagementTrackingConsent.Query().Where(engagementtrackingconsent.WorkspaceID(ws)).Order(Asc(engagementtrackingconsent.FieldID)).IDs(ctx)
 			},
@@ -3628,7 +3629,7 @@ func ScopedEntities() []*ScopedEntity {
 			Wrapper:        reflect.TypeFor[*EventScoped](),
 			Upsert:         true,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*EventUpdate](), reflect.TypeFor[*EventUpdateOne](), reflect.TypeFor[*EventScopedUpdateOne]()},
-			AuditActions:   []string{},
+			AuditActions:   []auditaction.Action{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.Event.Query().Where(event.WorkspaceID(ws)).Order(Asc(event.FieldID)).IDs(ctx)
 			},
@@ -3805,7 +3806,7 @@ func ScopedEntities() []*ScopedEntity {
 			Wrapper:        reflect.TypeFor[*EventSourceScoped](),
 			Upsert:         true,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*EventSourceUpdate](), reflect.TypeFor[*EventSourceUpdateOne](), reflect.TypeFor[*EventSourceScopedUpdateOne]()},
-			AuditActions:   []string{"event_source.create", "event_source.update", "event_source.delete"},
+			AuditActions:   []auditaction.Action{"event_source.create", "event_source.update", "event_source.delete"},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.EventSource.Query().Where(eventsource.WorkspaceID(ws)).Order(Asc(eventsource.FieldID)).IDs(ctx)
 			},
@@ -3872,7 +3873,7 @@ func ScopedEntities() []*ScopedEntity {
 			Wrapper:        reflect.TypeFor[*EventSourceIdentifyScoped](),
 			Upsert:         true,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*EventSourceIdentifyUpdate](), reflect.TypeFor[*EventSourceIdentifyUpdateOne](), reflect.TypeFor[*EventSourceIdentifyScopedUpdateOne]()},
-			AuditActions:   []string{},
+			AuditActions:   []auditaction.Action{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.EventSourceIdentify.Query().Where(eventsourceidentify.WorkspaceID(ws)).Order(Asc(eventsourceidentify.FieldID)).IDs(ctx)
 			},
@@ -3927,7 +3928,7 @@ func ScopedEntities() []*ScopedEntity {
 			Wrapper:        reflect.TypeFor[*EventSourceInputScoped](),
 			Upsert:         false,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*EventSourceInputUpdate](), reflect.TypeFor[*EventSourceInputUpdateOne](), reflect.TypeFor[*EventSourceInputScopedUpdateOne]()},
-			AuditActions:   []string{"event_source_input.create", "event_source_input.update", "event_source_input.delete", "event_source_input.archive", "event_source_input.unarchive"},
+			AuditActions:   []auditaction.Action{"event_source_input.create", "event_source_input.update", "event_source_input.delete", "event_source_input.archive", "event_source_input.unarchive"},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.EventSourceInput.Query().Where(eventsourceinput.WorkspaceID(ws)).Order(Asc(eventsourceinput.FieldID)).IDs(ctx)
 			},
@@ -3994,7 +3995,7 @@ func ScopedEntities() []*ScopedEntity {
 			Wrapper:        reflect.TypeFor[*EventSourceKeyScoped](),
 			Upsert:         false,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*EventSourceKeyUpdate](), reflect.TypeFor[*EventSourceKeyUpdateOne](), reflect.TypeFor[*EventSourceKeyScopedUpdateOne]()},
-			AuditActions:   []string{"event_source_key.create", "event_source_key.update", "event_source_key.delete"},
+			AuditActions:   []auditaction.Action{"event_source_key.create", "event_source_key.update", "event_source_key.delete"},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.EventSourceKey.Query().Where(eventsourcekey.WorkspaceID(ws)).Order(Asc(eventsourcekey.FieldID)).IDs(ctx)
 			},
@@ -4053,7 +4054,7 @@ func ScopedEntities() []*ScopedEntity {
 			Wrapper:        reflect.TypeFor[*FrequencyCapScoped](),
 			Upsert:         false,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*FrequencyCapUpdate](), reflect.TypeFor[*FrequencyCapUpdateOne](), reflect.TypeFor[*FrequencyCapScopedUpdateOne]()},
-			AuditActions:   []string{},
+			AuditActions:   []auditaction.Action{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.FrequencyCap.Query().Where(frequencycap.WorkspaceID(ws)).Order(Asc(frequencycap.FieldID)).IDs(ctx)
 			},
@@ -4112,7 +4113,7 @@ func ScopedEntities() []*ScopedEntity {
 			Wrapper:        reflect.TypeFor[*FrequencyCountScoped](),
 			Upsert:         false,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*FrequencyCountUpdate](), reflect.TypeFor[*FrequencyCountUpdateOne](), reflect.TypeFor[*FrequencyCountScopedUpdateOne]()},
-			AuditActions:   []string{},
+			AuditActions:   []auditaction.Action{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.FrequencyCount.Query().Where(frequencycount.WorkspaceID(ws)).Order(Asc(frequencycount.FieldID)).IDs(ctx)
 			},
@@ -4165,7 +4166,7 @@ func ScopedEntities() []*ScopedEntity {
 			Wrapper:        reflect.TypeFor[*HeldOrderEventScoped](),
 			Upsert:         true,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*HeldOrderEventUpdate](), reflect.TypeFor[*HeldOrderEventUpdateOne](), reflect.TypeFor[*HeldOrderEventScopedUpdateOne]()},
-			AuditActions:   []string{},
+			AuditActions:   []auditaction.Action{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.HeldOrderEvent.Query().Where(heldorderevent.WorkspaceID(ws)).Order(Asc(heldorderevent.FieldID)).IDs(ctx)
 			},
@@ -4225,7 +4226,7 @@ func ScopedEntities() []*ScopedEntity {
 			Wrapper:        reflect.TypeFor[*HoldScoped](),
 			Upsert:         true,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*HoldUpdate](), reflect.TypeFor[*HoldUpdateOne](), reflect.TypeFor[*HoldScopedUpdateOne]()},
-			AuditActions:   []string{"hold.create", "hold.update", "hold.delete"},
+			AuditActions:   []auditaction.Action{"hold.create", "hold.update", "hold.delete"},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.Hold.Query().Where(hold.WorkspaceID(ws)).Order(Asc(hold.FieldID)).IDs(ctx)
 			},
@@ -4292,7 +4293,7 @@ func ScopedEntities() []*ScopedEntity {
 			Wrapper:        reflect.TypeFor[*IdempotencyKeyScoped](),
 			Upsert:         true,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*IdempotencyKeyUpdate](), reflect.TypeFor[*IdempotencyKeyUpdateOne](), reflect.TypeFor[*IdempotencyKeyScopedUpdateOne]()},
-			AuditActions:   []string{},
+			AuditActions:   []auditaction.Action{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.IdempotencyKey.Query().Where(idempotencykey.WorkspaceID(ws)).Order(Asc(idempotencykey.FieldID)).IDs(ctx)
 			},
@@ -4362,7 +4363,7 @@ func ScopedEntities() []*ScopedEntity {
 			Wrapper:        reflect.TypeFor[*IdentitySecretScoped](),
 			Upsert:         true,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*IdentitySecretUpdate](), reflect.TypeFor[*IdentitySecretUpdateOne](), reflect.TypeFor[*IdentitySecretScopedUpdateOne]()},
-			AuditActions:   []string{"identity_secret.create", "identity_secret.update", "identity_secret.delete"},
+			AuditActions:   []auditaction.Action{"identity_secret.create", "identity_secret.update", "identity_secret.delete"},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.IdentitySecret.Query().Where(identitysecret.WorkspaceID(ws)).Order(Asc(identitysecret.FieldID)).IDs(ctx)
 			},
@@ -4416,7 +4417,7 @@ func ScopedEntities() []*ScopedEntity {
 			Wrapper:        reflect.TypeFor[*ImageScoped](),
 			Upsert:         false,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*ImageUpdate](), reflect.TypeFor[*ImageUpdateOne](), reflect.TypeFor[*ImageScopedUpdateOne]()},
-			AuditActions:   []string{},
+			AuditActions:   []auditaction.Action{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.Image.Query().Where(image.WorkspaceID(ws)).Order(Asc(image.FieldID)).IDs(ctx)
 			},
@@ -4485,7 +4486,7 @@ func ScopedEntities() []*ScopedEntity {
 			Wrapper:        reflect.TypeFor[*IntegrationScoped](),
 			Upsert:         false,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*IntegrationUpdate](), reflect.TypeFor[*IntegrationUpdateOne](), reflect.TypeFor[*IntegrationScopedUpdateOne]()},
-			AuditActions:   []string{"integration.create", "integration.update", "integration.delete", "integration.discard"},
+			AuditActions:   []auditaction.Action{"integration.create", "integration.update", "integration.delete", "integration.discard"},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.Integration.Query().Where(integration.WorkspaceID(ws)).Order(Asc(integration.FieldID)).IDs(ctx)
 			},
@@ -4620,7 +4621,7 @@ func ScopedEntities() []*ScopedEntity {
 			Wrapper:        reflect.TypeFor[*IntegrationKeyRotationScoped](),
 			Upsert:         false,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*IntegrationKeyRotationUpdate](), reflect.TypeFor[*IntegrationKeyRotationUpdateOne](), reflect.TypeFor[*IntegrationKeyRotationScopedUpdateOne]()},
-			AuditActions:   []string{"integration_key_rotation.create", "integration_key_rotation.update", "integration_key_rotation.delete"},
+			AuditActions:   []auditaction.Action{"integration_key_rotation.create", "integration_key_rotation.update", "integration_key_rotation.delete"},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.IntegrationKeyRotation.Query().Where(integrationkeyrotation.WorkspaceID(ws)).Order(Asc(integrationkeyrotation.FieldID)).IDs(ctx)
 			},
@@ -4673,7 +4674,7 @@ func ScopedEntities() []*ScopedEntity {
 			Wrapper:        reflect.TypeFor[*IntegrationLimiterScoped](),
 			Upsert:         true,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*IntegrationLimiterUpdate](), reflect.TypeFor[*IntegrationLimiterUpdateOne](), reflect.TypeFor[*IntegrationLimiterScopedUpdateOne]()},
-			AuditActions:   []string{},
+			AuditActions:   []auditaction.Action{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.IntegrationLimiter.Query().Where(integrationlimiter.WorkspaceID(ws)).Order(Asc(integrationlimiter.FieldID)).IDs(ctx)
 			},
@@ -4731,7 +4732,7 @@ func ScopedEntities() []*ScopedEntity {
 			Wrapper:        reflect.TypeFor[*IntegrationProviderStateScoped](),
 			Upsert:         false,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*IntegrationProviderStateUpdate](), reflect.TypeFor[*IntegrationProviderStateUpdateOne](), reflect.TypeFor[*IntegrationProviderStateScopedUpdateOne]()},
-			AuditActions:   []string{},
+			AuditActions:   []auditaction.Action{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.IntegrationProviderState.Query().Where(integrationproviderstate.WorkspaceID(ws)).Order(Asc(integrationproviderstate.FieldID)).IDs(ctx)
 			},
@@ -4796,7 +4797,7 @@ func ScopedEntities() []*ScopedEntity {
 			Wrapper:        reflect.TypeFor[*InvitationWorkspaceScoped](),
 			Upsert:         false,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*InvitationWorkspaceUpdate](), reflect.TypeFor[*InvitationWorkspaceUpdateOne](), reflect.TypeFor[*InvitationWorkspaceScopedUpdateOne]()},
-			AuditActions:   []string{},
+			AuditActions:   []auditaction.Action{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.InvitationWorkspace.Query().Where(invitationworkspace.WorkspaceID(ws)).Order(Asc(invitationworkspace.FieldID)).IDs(ctx)
 			},
@@ -4847,7 +4848,7 @@ func ScopedEntities() []*ScopedEntity {
 			Wrapper:        reflect.TypeFor[*JoinDomainScoped](),
 			Upsert:         false,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*JoinDomainUpdate](), reflect.TypeFor[*JoinDomainUpdateOne](), reflect.TypeFor[*JoinDomainScopedUpdateOne]()},
-			AuditActions:   []string{"join_domain.create", "join_domain.update", "join_domain.delete"},
+			AuditActions:   []auditaction.Action{"join_domain.create", "join_domain.update", "join_domain.delete"},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.JoinDomain.Query().Where(joindomain.WorkspaceID(ws)).Order(Asc(joindomain.FieldID)).IDs(ctx)
 			},
@@ -4904,7 +4905,7 @@ func ScopedEntities() []*ScopedEntity {
 			Wrapper:        reflect.TypeFor[*JoinLinkScoped](),
 			Upsert:         false,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*JoinLinkUpdate](), reflect.TypeFor[*JoinLinkUpdateOne](), reflect.TypeFor[*JoinLinkScopedUpdateOne]()},
-			AuditActions:   []string{},
+			AuditActions:   []auditaction.Action{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.JoinLink.Query().Where(joinlink.WorkspaceID(ws)).Order(Asc(joinlink.FieldID)).IDs(ctx)
 			},
@@ -4960,7 +4961,7 @@ func ScopedEntities() []*ScopedEntity {
 			Wrapper:        reflect.TypeFor[*KnownHostScoped](),
 			Upsert:         true,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*KnownHostUpdate](), reflect.TypeFor[*KnownHostUpdateOne](), reflect.TypeFor[*KnownHostScopedUpdateOne]()},
-			AuditActions:   []string{},
+			AuditActions:   []auditaction.Action{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.KnownHost.Query().Where(knownhost.WorkspaceID(ws)).Order(Asc(knownhost.FieldID)).IDs(ctx)
 			},
@@ -5017,7 +5018,7 @@ func ScopedEntities() []*ScopedEntity {
 			Wrapper:        reflect.TypeFor[*MembershipScoped](),
 			Upsert:         true,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*MembershipUpdate](), reflect.TypeFor[*MembershipUpdateOne](), reflect.TypeFor[*MembershipScopedUpdateOne]()},
-			AuditActions:   []string{},
+			AuditActions:   []auditaction.Action{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.Membership.Query().Where(membership.WorkspaceID(ws)).Order(Asc(membership.FieldID)).IDs(ctx)
 			},
@@ -5110,7 +5111,7 @@ func ScopedEntities() []*ScopedEntity {
 			Wrapper:        reflect.TypeFor[*NotifyScoped](),
 			Upsert:         true,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*NotifyUpdate](), reflect.TypeFor[*NotifyUpdateOne](), reflect.TypeFor[*NotifyScopedUpdateOne]()},
-			AuditActions:   []string{},
+			AuditActions:   []auditaction.Action{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.Notify.Query().Where(notify.WorkspaceID(ws)).Order(Asc(notify.FieldID)).IDs(ctx)
 			},
@@ -5186,7 +5187,7 @@ func ScopedEntities() []*ScopedEntity {
 			Wrapper:        reflect.TypeFor[*OAuthCodeScoped](),
 			Upsert:         false,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*OAuthCodeUpdate](), reflect.TypeFor[*OAuthCodeUpdateOne](), reflect.TypeFor[*OAuthCodeScopedUpdateOne]()},
-			AuditActions:   []string{},
+			AuditActions:   []auditaction.Action{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.OAuthCode.Query().Where(oauthcode.WorkspaceID(ws)).Order(Asc(oauthcode.FieldID)).IDs(ctx)
 			},
@@ -5252,7 +5253,7 @@ func ScopedEntities() []*ScopedEntity {
 			Wrapper:        reflect.TypeFor[*OnsiteFormScoped](),
 			Upsert:         false,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*OnsiteFormUpdate](), reflect.TypeFor[*OnsiteFormUpdateOne](), reflect.TypeFor[*OnsiteFormScopedUpdateOne]()},
-			AuditActions:   []string{"onsite_form.create", "onsite_form.update", "onsite_form.delete", "onsite_form.archive", "onsite_form.unarchive", "onsite_form.publish", "onsite_form.revert", "onsite_form.deactivate"},
+			AuditActions:   []auditaction.Action{"onsite_form.create", "onsite_form.update", "onsite_form.delete", "onsite_form.archive", "onsite_form.unarchive", "onsite_form.publish", "onsite_form.revert", "onsite_form.deactivate"},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.OnsiteForm.Query().Where(onsiteform.WorkspaceID(ws)).Order(Asc(onsiteform.FieldID)).IDs(ctx)
 			},
@@ -5318,7 +5319,7 @@ func ScopedEntities() []*ScopedEntity {
 			Wrapper:        reflect.TypeFor[*OnsiteFormAuthorScoped](),
 			Upsert:         true,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*OnsiteFormAuthorUpdate](), reflect.TypeFor[*OnsiteFormAuthorUpdateOne](), reflect.TypeFor[*OnsiteFormAuthorScopedUpdateOne]()},
-			AuditActions:   []string{},
+			AuditActions:   []auditaction.Action{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.OnsiteFormAuthor.Query().Where(onsiteformauthor.WorkspaceID(ws)).Order(Asc(onsiteformauthor.FieldID)).IDs(ctx)
 			},
@@ -5407,7 +5408,7 @@ func ScopedEntities() []*ScopedEntity {
 			Wrapper:        reflect.TypeFor[*OnsiteFormDailyFiguresScoped](),
 			Upsert:         true,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*OnsiteFormDailyFiguresUpdate](), reflect.TypeFor[*OnsiteFormDailyFiguresUpdateOne](), reflect.TypeFor[*OnsiteFormDailyFiguresScopedUpdateOne]()},
-			AuditActions:   []string{},
+			AuditActions:   []auditaction.Action{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.OnsiteFormDailyFigures.Query().Where(onsiteformdailyfigures.WorkspaceID(ws)).Order(Asc(onsiteformdailyfigures.FieldID)).IDs(ctx)
 			},
@@ -5471,7 +5472,7 @@ func ScopedEntities() []*ScopedEntity {
 			Wrapper:        reflect.TypeFor[*OnsiteFormDailyStepFiguresScoped](),
 			Upsert:         true,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*OnsiteFormDailyStepFiguresUpdate](), reflect.TypeFor[*OnsiteFormDailyStepFiguresUpdateOne](), reflect.TypeFor[*OnsiteFormDailyStepFiguresScopedUpdateOne]()},
-			AuditActions:   []string{},
+			AuditActions:   []auditaction.Action{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.OnsiteFormDailyStepFigures.Query().Where(onsiteformdailystepfigures.WorkspaceID(ws)).Order(Asc(onsiteformdailystepfigures.FieldID)).IDs(ctx)
 			},
@@ -5530,7 +5531,7 @@ func ScopedEntities() []*ScopedEntity {
 			Wrapper:        reflect.TypeFor[*OnsiteFormVersionScoped](),
 			Upsert:         false,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*OnsiteFormVersionUpdate](), reflect.TypeFor[*OnsiteFormVersionUpdateOne](), reflect.TypeFor[*OnsiteFormVersionScopedUpdateOne]()},
-			AuditActions:   []string{},
+			AuditActions:   []auditaction.Action{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.OnsiteFormVersion.Query().Where(onsiteformversion.WorkspaceID(ws)).Order(Asc(onsiteformversion.FieldID)).IDs(ctx)
 			},
@@ -5616,7 +5617,7 @@ func ScopedEntities() []*ScopedEntity {
 			Wrapper:        reflect.TypeFor[*OrderScoped](),
 			Upsert:         true,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*OrderUpdate](), reflect.TypeFor[*OrderUpdateOne](), reflect.TypeFor[*OrderScopedUpdateOne]()},
-			AuditActions:   []string{},
+			AuditActions:   []auditaction.Action{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.Order.Query().Where(order.WorkspaceID(ws)).Order(Asc(order.FieldID)).IDs(ctx)
 			},
@@ -5758,7 +5759,7 @@ func ScopedEntities() []*ScopedEntity {
 			Wrapper:        reflect.TypeFor[*OrderFactScoped](),
 			Upsert:         true,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*OrderFactUpdate](), reflect.TypeFor[*OrderFactUpdateOne](), reflect.TypeFor[*OrderFactScopedUpdateOne]()},
-			AuditActions:   []string{},
+			AuditActions:   []auditaction.Action{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.OrderFact.Query().Where(orderfact.WorkspaceID(ws)).Order(Asc(orderfact.FieldID)).IDs(ctx)
 			},
@@ -5827,7 +5828,7 @@ func ScopedEntities() []*ScopedEntity {
 			Wrapper:        reflect.TypeFor[*OrderFactIdentityScoped](),
 			Upsert:         false,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*OrderFactIdentityUpdate](), reflect.TypeFor[*OrderFactIdentityUpdateOne](), reflect.TypeFor[*OrderFactIdentityScopedUpdateOne]()},
-			AuditActions:   []string{},
+			AuditActions:   []auditaction.Action{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.OrderFactIdentity.Query().Where(orderfactidentity.WorkspaceID(ws)).Order(Asc(orderfactidentity.FieldID)).IDs(ctx)
 			},
@@ -5885,7 +5886,7 @@ func ScopedEntities() []*ScopedEntity {
 			Wrapper:        reflect.TypeFor[*OrderMovementScoped](),
 			Upsert:         false,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*OrderMovementUpdate](), reflect.TypeFor[*OrderMovementUpdateOne](), reflect.TypeFor[*OrderMovementScopedUpdateOne]()},
-			AuditActions:   []string{},
+			AuditActions:   []auditaction.Action{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.OrderMovement.Query().Where(ordermovement.WorkspaceID(ws)).Order(Asc(ordermovement.FieldID)).IDs(ctx)
 			},
@@ -5940,7 +5941,7 @@ func ScopedEntities() []*ScopedEntity {
 			Wrapper:        reflect.TypeFor[*OrderReportScoped](),
 			Upsert:         false,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*OrderReportUpdate](), reflect.TypeFor[*OrderReportUpdateOne](), reflect.TypeFor[*OrderReportScopedUpdateOne]()},
-			AuditActions:   []string{},
+			AuditActions:   []auditaction.Action{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.OrderReport.Query().Where(orderreport.WorkspaceID(ws)).Order(Asc(orderreport.FieldID)).IDs(ctx)
 			},
@@ -5996,7 +5997,7 @@ func ScopedEntities() []*ScopedEntity {
 			Wrapper:        reflect.TypeFor[*OutboundMessageScoped](),
 			Upsert:         true,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*OutboundMessageUpdate](), reflect.TypeFor[*OutboundMessageUpdateOne](), reflect.TypeFor[*OutboundMessageScopedUpdateOne]()},
-			AuditActions:   []string{},
+			AuditActions:   []auditaction.Action{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.OutboundMessage.Query().Where(outboundmessage.WorkspaceID(ws)).Order(Asc(outboundmessage.FieldID)).IDs(ctx)
 			},
@@ -6285,7 +6286,7 @@ func ScopedEntities() []*ScopedEntity {
 			Wrapper:        reflect.TypeFor[*ProviderOAuthAttemptScoped](),
 			Upsert:         false,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*ProviderOAuthAttemptUpdate](), reflect.TypeFor[*ProviderOAuthAttemptUpdateOne](), reflect.TypeFor[*ProviderOAuthAttemptScopedUpdateOne]()},
-			AuditActions:   []string{},
+			AuditActions:   []auditaction.Action{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.ProviderOAuthAttempt.Query().Where(provideroauthattempt.WorkspaceID(ws)).Order(Asc(provideroauthattempt.FieldID)).IDs(ctx)
 			},
@@ -6338,7 +6339,7 @@ func ScopedEntities() []*ScopedEntity {
 			Wrapper:        reflect.TypeFor[*ResultCreditScoped](),
 			Upsert:         true,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*ResultCreditUpdate](), reflect.TypeFor[*ResultCreditUpdateOne](), reflect.TypeFor[*ResultCreditScopedUpdateOne]()},
-			AuditActions:   []string{},
+			AuditActions:   []auditaction.Action{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.ResultCredit.Query().Where(resultcredit.WorkspaceID(ws)).Order(Asc(resultcredit.FieldID)).IDs(ctx)
 			},
@@ -6436,7 +6437,7 @@ func ScopedEntities() []*ScopedEntity {
 			Wrapper:        reflect.TypeFor[*ResultRecountScoped](),
 			Upsert:         false,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*ResultRecountUpdate](), reflect.TypeFor[*ResultRecountUpdateOne](), reflect.TypeFor[*ResultRecountScopedUpdateOne]()},
-			AuditActions:   []string{},
+			AuditActions:   []auditaction.Action{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.ResultRecount.Query().Where(resultrecount.WorkspaceID(ws)).Order(Asc(resultrecount.FieldID)).IDs(ctx)
 			},
@@ -6497,7 +6498,7 @@ func ScopedEntities() []*ScopedEntity {
 			Wrapper:        reflect.TypeFor[*RuleScoped](),
 			Upsert:         false,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*RuleUpdate](), reflect.TypeFor[*RuleUpdateOne](), reflect.TypeFor[*RuleScopedUpdateOne]()},
-			AuditActions:   []string{"rule.create", "rule.update", "rule.delete", "rule.discard", "rule.publish", "rule.revert", "rule.deactivate"},
+			AuditActions:   []auditaction.Action{"rule.create", "rule.update", "rule.delete", "rule.discard", "rule.publish", "rule.revert", "rule.deactivate"},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.Rule.Query().Where(rule.WorkspaceID(ws)).Order(Asc(rule.FieldID)).IDs(ctx)
 			},
@@ -6568,7 +6569,7 @@ func ScopedEntities() []*ScopedEntity {
 			Wrapper:        reflect.TypeFor[*RuleAuthorScoped](),
 			Upsert:         true,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*RuleAuthorUpdate](), reflect.TypeFor[*RuleAuthorUpdateOne](), reflect.TypeFor[*RuleAuthorScopedUpdateOne]()},
-			AuditActions:   []string{},
+			AuditActions:   []auditaction.Action{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.RuleAuthor.Query().Where(ruleauthor.WorkspaceID(ws)).Order(Asc(ruleauthor.FieldID)).IDs(ctx)
 			},
@@ -6657,7 +6658,7 @@ func ScopedEntities() []*ScopedEntity {
 			Wrapper:        reflect.TypeFor[*RuleFiringScoped](),
 			Upsert:         true,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*RuleFiringUpdate](), reflect.TypeFor[*RuleFiringUpdateOne](), reflect.TypeFor[*RuleFiringScopedUpdateOne]()},
-			AuditActions:   []string{},
+			AuditActions:   []auditaction.Action{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.RuleFiring.Query().Where(rulefiring.WorkspaceID(ws)).Order(Asc(rulefiring.FieldID)).IDs(ctx)
 			},
@@ -6729,7 +6730,7 @@ func ScopedEntities() []*ScopedEntity {
 			Wrapper:        reflect.TypeFor[*RuleVersionScoped](),
 			Upsert:         false,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*RuleVersionUpdate](), reflect.TypeFor[*RuleVersionUpdateOne](), reflect.TypeFor[*RuleVersionScopedUpdateOne]()},
-			AuditActions:   []string{},
+			AuditActions:   []auditaction.Action{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.RuleVersion.Query().Where(ruleversion.WorkspaceID(ws)).Order(Asc(ruleversion.FieldID)).IDs(ctx)
 			},
@@ -6802,7 +6803,7 @@ func ScopedEntities() []*ScopedEntity {
 			Wrapper:        reflect.TypeFor[*RuleVersionTriggerScoped](),
 			Upsert:         false,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*RuleVersionTriggerUpdate](), reflect.TypeFor[*RuleVersionTriggerUpdateOne](), reflect.TypeFor[*RuleVersionTriggerScopedUpdateOne]()},
-			AuditActions:   []string{},
+			AuditActions:   []auditaction.Action{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.RuleVersionTrigger.Query().Where(ruleversiontrigger.WorkspaceID(ws)).Order(Asc(ruleversiontrigger.FieldID)).IDs(ctx)
 			},
@@ -6869,7 +6870,7 @@ func ScopedEntities() []*ScopedEntity {
 			Wrapper:        reflect.TypeFor[*SegmentScoped](),
 			Upsert:         false,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*SegmentUpdate](), reflect.TypeFor[*SegmentUpdateOne](), reflect.TypeFor[*SegmentScopedUpdateOne]()},
-			AuditActions:   []string{"segment.create", "segment.update", "segment.delete", "segment.archive", "segment.unarchive"},
+			AuditActions:   []auditaction.Action{"segment.create", "segment.update", "segment.delete", "segment.archive", "segment.unarchive"},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.Segment.Query().Where(segment.WorkspaceID(ws)).Order(Asc(segment.FieldID)).IDs(ctx)
 			},
@@ -6938,7 +6939,7 @@ func ScopedEntities() []*ScopedEntity {
 			Wrapper:        reflect.TypeFor[*SegmentAuthorScoped](),
 			Upsert:         true,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*SegmentAuthorUpdate](), reflect.TypeFor[*SegmentAuthorUpdateOne](), reflect.TypeFor[*SegmentAuthorScopedUpdateOne]()},
-			AuditActions:   []string{},
+			AuditActions:   []auditaction.Action{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.SegmentAuthor.Query().Where(segmentauthor.WorkspaceID(ws)).Order(Asc(segmentauthor.FieldID)).IDs(ctx)
 			},
@@ -7027,7 +7028,7 @@ func ScopedEntities() []*ScopedEntity {
 			Wrapper:        reflect.TypeFor[*SegmentErasureScoped](),
 			Upsert:         false,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*SegmentErasureUpdate](), reflect.TypeFor[*SegmentErasureUpdateOne](), reflect.TypeFor[*SegmentErasureScopedUpdateOne]()},
-			AuditActions:   []string{},
+			AuditActions:   []auditaction.Action{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.SegmentErasure.Query().Where(segmenterasure.WorkspaceID(ws)).Order(Asc(segmenterasure.FieldID)).IDs(ctx)
 			},
@@ -7109,7 +7110,7 @@ func ScopedEntities() []*ScopedEntity {
 			Wrapper:        reflect.TypeFor[*SegmentErasureCandidateScoped](),
 			Upsert:         false,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*SegmentErasureCandidateUpdate](), reflect.TypeFor[*SegmentErasureCandidateUpdateOne](), reflect.TypeFor[*SegmentErasureCandidateScopedUpdateOne]()},
-			AuditActions:   []string{},
+			AuditActions:   []auditaction.Action{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.SegmentErasureCandidate.Query().Where(segmenterasurecandidate.WorkspaceID(ws)).Order(Asc(segmenterasurecandidate.FieldID)).IDs(ctx)
 			},
@@ -7160,7 +7161,7 @@ func ScopedEntities() []*ScopedEntity {
 			Wrapper:        reflect.TypeFor[*SegmentVersionScoped](),
 			Upsert:         false,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*SegmentVersionUpdate](), reflect.TypeFor[*SegmentVersionUpdateOne](), reflect.TypeFor[*SegmentVersionScopedUpdateOne]()},
-			AuditActions:   []string{},
+			AuditActions:   []auditaction.Action{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.SegmentVersion.Query().Where(segmentversion.WorkspaceID(ws)).Order(Asc(segmentversion.FieldID)).IDs(ctx)
 			},
@@ -7239,7 +7240,7 @@ func ScopedEntities() []*ScopedEntity {
 			Wrapper:        reflect.TypeFor[*SendCapLimiterScoped](),
 			Upsert:         true,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*SendCapLimiterUpdate](), reflect.TypeFor[*SendCapLimiterUpdateOne](), reflect.TypeFor[*SendCapLimiterScopedUpdateOne]()},
-			AuditActions:   []string{},
+			AuditActions:   []auditaction.Action{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.SendCapLimiter.Query().Where(sendcaplimiter.WorkspaceID(ws)).Order(Asc(sendcaplimiter.FieldID)).IDs(ctx)
 			},
@@ -7295,7 +7296,7 @@ func ScopedEntities() []*ScopedEntity {
 			Wrapper:        reflect.TypeFor[*SendingDomainScoped](),
 			Upsert:         false,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*SendingDomainUpdate](), reflect.TypeFor[*SendingDomainUpdateOne](), reflect.TypeFor[*SendingDomainScopedUpdateOne]()},
-			AuditActions:   []string{"sending_domain.create", "sending_domain.update", "sending_domain.delete", "sending_domain.discard"},
+			AuditActions:   []auditaction.Action{"sending_domain.create", "sending_domain.update", "sending_domain.delete", "sending_domain.discard"},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.SendingDomain.Query().Where(sendingdomain.WorkspaceID(ws)).Order(Asc(sendingdomain.FieldID)).IDs(ctx)
 			},
@@ -7376,7 +7377,7 @@ func ScopedEntities() []*ScopedEntity {
 			Wrapper:        reflect.TypeFor[*SendingDomainEnvelopeScoped](),
 			Upsert:         true,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*SendingDomainEnvelopeUpdate](), reflect.TypeFor[*SendingDomainEnvelopeUpdateOne](), reflect.TypeFor[*SendingDomainEnvelopeScopedUpdateOne]()},
-			AuditActions:   []string{},
+			AuditActions:   []auditaction.Action{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.SendingDomainEnvelope.Query().Where(sendingdomainenvelope.WorkspaceID(ws)).Order(Asc(sendingdomainenvelope.FieldID)).IDs(ctx)
 			},
@@ -7456,7 +7457,7 @@ func ScopedEntities() []*ScopedEntity {
 			Wrapper:        reflect.TypeFor[*SendingWindowScoped](),
 			Upsert:         false,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*SendingWindowUpdate](), reflect.TypeFor[*SendingWindowUpdateOne](), reflect.TypeFor[*SendingWindowScopedUpdateOne]()},
-			AuditActions:   []string{},
+			AuditActions:   []auditaction.Action{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.SendingWindow.Query().Where(sendingwindow.WorkspaceID(ws)).Order(Asc(sendingwindow.FieldID)).IDs(ctx)
 			},
@@ -7551,7 +7552,7 @@ func ScopedEntities() []*ScopedEntity {
 			Wrapper:        reflect.TypeFor[*StartTokenScoped](),
 			Upsert:         false,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*StartTokenUpdate](), reflect.TypeFor[*StartTokenUpdateOne](), reflect.TypeFor[*StartTokenScopedUpdateOne]()},
-			AuditActions:   []string{},
+			AuditActions:   []auditaction.Action{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.StartToken.Query().Where(starttoken.WorkspaceID(ws)).Order(Asc(starttoken.FieldID)).IDs(ctx)
 			},
@@ -7624,7 +7625,7 @@ func ScopedEntities() []*ScopedEntity {
 			Wrapper:        reflect.TypeFor[*SuppressionScoped](),
 			Upsert:         true,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*SuppressionUpdate](), reflect.TypeFor[*SuppressionUpdateOne](), reflect.TypeFor[*SuppressionScopedUpdateOne]()},
-			AuditActions:   []string{},
+			AuditActions:   []auditaction.Action{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.Suppression.Query().Where(suppression.WorkspaceID(ws)).Order(Asc(suppression.FieldID)).IDs(ctx)
 			},
@@ -7702,7 +7703,7 @@ func ScopedEntities() []*ScopedEntity {
 			Wrapper:        reflect.TypeFor[*TagScoped](),
 			Upsert:         true,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*TagUpdate](), reflect.TypeFor[*TagUpdateOne](), reflect.TypeFor[*TagScopedUpdateOne]()},
-			AuditActions:   []string{"tag.create", "tag.update", "tag.delete"},
+			AuditActions:   []auditaction.Action{"tag.create", "tag.update", "tag.delete"},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.Tag.Query().Where(tag.WorkspaceID(ws)).Order(Asc(tag.FieldID)).IDs(ctx)
 			},
@@ -7757,7 +7758,7 @@ func ScopedEntities() []*ScopedEntity {
 			Wrapper:        reflect.TypeFor[*TemplateHoldScoped](),
 			Upsert:         true,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*TemplateHoldUpdate](), reflect.TypeFor[*TemplateHoldUpdateOne](), reflect.TypeFor[*TemplateHoldScopedUpdateOne]()},
-			AuditActions:   []string{},
+			AuditActions:   []auditaction.Action{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.TemplateHold.Query().Where(templatehold.WorkspaceID(ws)).Order(Asc(templatehold.FieldID)).IDs(ctx)
 			},
@@ -7845,7 +7846,7 @@ func ScopedEntities() []*ScopedEntity {
 			Wrapper:        reflect.TypeFor[*TestSendReceiptScoped](),
 			Upsert:         false,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*TestSendReceiptUpdate](), reflect.TypeFor[*TestSendReceiptUpdateOne](), reflect.TypeFor[*TestSendReceiptScopedUpdateOne]()},
-			AuditActions:   []string{},
+			AuditActions:   []auditaction.Action{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.TestSendReceipt.Query().Where(testsendreceipt.WorkspaceID(ws)).Order(Asc(testsendreceipt.FieldID)).IDs(ctx)
 			},
@@ -7899,7 +7900,7 @@ func ScopedEntities() []*ScopedEntity {
 			Wrapper:        reflect.TypeFor[*TopicScoped](),
 			Upsert:         false,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*TopicUpdate](), reflect.TypeFor[*TopicUpdateOne](), reflect.TypeFor[*TopicScopedUpdateOne]()},
-			AuditActions:   []string{"topic.create", "topic.update", "topic.delete", "topic.archive", "topic.unarchive"},
+			AuditActions:   []auditaction.Action{"topic.create", "topic.update", "topic.delete", "topic.archive", "topic.unarchive"},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.Topic.Query().Where(topic.WorkspaceID(ws)).Order(Asc(topic.FieldID)).IDs(ctx)
 			},
@@ -7953,7 +7954,7 @@ func ScopedEntities() []*ScopedEntity {
 			Wrapper:        reflect.TypeFor[*TrackedLinkScoped](),
 			Upsert:         true,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*TrackedLinkUpdate](), reflect.TypeFor[*TrackedLinkUpdateOne](), reflect.TypeFor[*TrackedLinkScopedUpdateOne]()},
-			AuditActions:   []string{},
+			AuditActions:   []auditaction.Action{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.TrackedLink.Query().Where(trackedlink.WorkspaceID(ws)).Order(Asc(trackedlink.FieldID)).IDs(ctx)
 			},
@@ -8017,7 +8018,7 @@ func ScopedEntities() []*ScopedEntity {
 			Wrapper:        reflect.TypeFor[*TrackingAttemptScoped](),
 			Upsert:         false,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*TrackingAttemptUpdate](), reflect.TypeFor[*TrackingAttemptUpdateOne](), reflect.TypeFor[*TrackingAttemptScopedUpdateOne]()},
-			AuditActions:   []string{},
+			AuditActions:   []auditaction.Action{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.TrackingAttempt.Query().Where(trackingattempt.WorkspaceID(ws)).Order(Asc(trackingattempt.FieldID)).IDs(ctx)
 			},
@@ -8138,7 +8139,7 @@ func ScopedEntities() []*ScopedEntity {
 			Wrapper:        reflect.TypeFor[*TrackingDomainScoped](),
 			Upsert:         false,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*TrackingDomainUpdate](), reflect.TypeFor[*TrackingDomainUpdateOne](), reflect.TypeFor[*TrackingDomainScopedUpdateOne]()},
-			AuditActions:   []string{"tracking_domain.create", "tracking_domain.update", "tracking_domain.delete"},
+			AuditActions:   []auditaction.Action{"tracking_domain.create", "tracking_domain.update", "tracking_domain.delete"},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.TrackingDomain.Query().Where(trackingdomain.WorkspaceID(ws)).Order(Asc(trackingdomain.FieldID)).IDs(ctx)
 			},
@@ -8203,7 +8204,7 @@ func ScopedEntities() []*ScopedEntity {
 			Wrapper:        reflect.TypeFor[*UnsubscribeScoped](),
 			Upsert:         true,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*UnsubscribeUpdate](), reflect.TypeFor[*UnsubscribeUpdateOne](), reflect.TypeFor[*UnsubscribeScopedUpdateOne]()},
-			AuditActions:   []string{},
+			AuditActions:   []auditaction.Action{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.Unsubscribe.Query().Where(unsubscribe.WorkspaceID(ws)).Order(Asc(unsubscribe.FieldID)).IDs(ctx)
 			},
@@ -8309,7 +8310,7 @@ func ScopedEntities() []*ScopedEntity {
 			Wrapper:        reflect.TypeFor[*UsageScoped](),
 			Upsert:         true,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*UsageUpdate](), reflect.TypeFor[*UsageUpdateOne](), reflect.TypeFor[*UsageScopedUpdateOne]()},
-			AuditActions:   []string{},
+			AuditActions:   []auditaction.Action{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.Usage.Query().Where(usage.WorkspaceID(ws)).Order(Asc(usage.FieldID)).IDs(ctx)
 			},
@@ -8372,7 +8373,7 @@ func ScopedEntities() []*ScopedEntity {
 			Wrapper:        reflect.TypeFor[*VisitorScoped](),
 			Upsert:         true,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*VisitorUpdate](), reflect.TypeFor[*VisitorUpdateOne](), reflect.TypeFor[*VisitorScopedUpdateOne]()},
-			AuditActions:   []string{},
+			AuditActions:   []auditaction.Action{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.Visitor.Query().Where(visitor.WorkspaceID(ws)).Order(Asc(visitor.FieldID)).IDs(ctx)
 			},
@@ -8464,7 +8465,7 @@ func ScopedEntities() []*ScopedEntity {
 			Wrapper:        reflect.TypeFor[*WebhookAttemptScoped](),
 			Upsert:         false,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*WebhookAttemptUpdate](), reflect.TypeFor[*WebhookAttemptUpdateOne](), reflect.TypeFor[*WebhookAttemptScopedUpdateOne]()},
-			AuditActions:   []string{},
+			AuditActions:   []auditaction.Action{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.WebhookAttempt.Query().Where(webhookattempt.WorkspaceID(ws)).Order(Asc(webhookattempt.FieldID)).IDs(ctx)
 			},
@@ -8523,7 +8524,7 @@ func ScopedEntities() []*ScopedEntity {
 			Wrapper:        reflect.TypeFor[*WebhookDeliveryScoped](),
 			Upsert:         true,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*WebhookDeliveryUpdate](), reflect.TypeFor[*WebhookDeliveryUpdateOne](), reflect.TypeFor[*WebhookDeliveryScopedUpdateOne]()},
-			AuditActions:   []string{},
+			AuditActions:   []auditaction.Action{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.WebhookDelivery.Query().Where(webhookdelivery.WorkspaceID(ws)).Order(Asc(webhookdelivery.FieldID)).IDs(ctx)
 			},
@@ -8589,7 +8590,7 @@ func ScopedEntities() []*ScopedEntity {
 			Wrapper:        reflect.TypeFor[*WebhookEndpointScoped](),
 			Upsert:         false,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*WebhookEndpointUpdate](), reflect.TypeFor[*WebhookEndpointUpdateOne](), reflect.TypeFor[*WebhookEndpointScopedUpdateOne]()},
-			AuditActions:   []string{"webhook_endpoint.create", "webhook_endpoint.update", "webhook_endpoint.delete"},
+			AuditActions:   []auditaction.Action{"webhook_endpoint.create", "webhook_endpoint.update", "webhook_endpoint.delete"},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.WebhookEndpoint.Query().Where(webhookendpoint.WorkspaceID(ws)).Order(Asc(webhookendpoint.FieldID)).IDs(ctx)
 			},
@@ -8682,7 +8683,7 @@ func ScopedEntities() []*ScopedEntity {
 			Wrapper:        reflect.TypeFor[*WebhookEndpointHealthScoped](),
 			Upsert:         false,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*WebhookEndpointHealthUpdate](), reflect.TypeFor[*WebhookEndpointHealthUpdateOne](), reflect.TypeFor[*WebhookEndpointHealthScopedUpdateOne]()},
-			AuditActions:   []string{},
+			AuditActions:   []auditaction.Action{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.WebhookEndpointHealth.Query().Where(webhookendpointhealth.WorkspaceID(ws)).Order(Asc(webhookendpointhealth.FieldID)).IDs(ctx)
 			},
@@ -8747,7 +8748,7 @@ func ScopedEntities() []*ScopedEntity {
 			Wrapper:        reflect.TypeFor[*WhatsAppUserKeyScoped](),
 			Upsert:         true,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*WhatsAppUserKeyUpdate](), reflect.TypeFor[*WhatsAppUserKeyUpdateOne](), reflect.TypeFor[*WhatsAppUserKeyScopedUpdateOne]()},
-			AuditActions:   []string{},
+			AuditActions:   []auditaction.Action{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.WhatsAppUserKey.Query().Where(whatsappuserkey.WorkspaceID(ws)).Order(Asc(whatsappuserkey.FieldID)).IDs(ctx)
 			},
@@ -8823,7 +8824,7 @@ func ScopedEntities() []*ScopedEntity {
 			Wrapper:        reflect.TypeFor[*WorkspaceResultScoped](),
 			Upsert:         false,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*WorkspaceResultUpdate](), reflect.TypeFor[*WorkspaceResultUpdateOne](), reflect.TypeFor[*WorkspaceResultScopedUpdateOne]()},
-			AuditActions:   []string{"workspace_result.create", "workspace_result.update", "workspace_result.delete"},
+			AuditActions:   []auditaction.Action{"workspace_result.create", "workspace_result.update", "workspace_result.delete"},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.WorkspaceResult.Query().Where(workspaceresult.WorkspaceID(ws)).Order(Asc(workspaceresult.FieldID)).IDs(ctx)
 			},

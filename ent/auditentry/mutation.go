@@ -10,6 +10,7 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/auditactor"
 	"github.com/getsphericon/sphericon/internal/vocabulary/auditcredential"
 )
@@ -30,7 +31,7 @@ type Mutation struct {
 	credential_token_name  *string
 	credential_client_name *string
 	credential_client_host *string
-	action                 *string
+	action                 *auditaction.Action
 	target_type            *string
 	target_id              *string
 	target_name            *string
@@ -397,12 +398,12 @@ func (m *Mutation) ResetCredentialClientHost() {
 }
 
 // SetAction sets the "action" field.
-func (m *Mutation) SetAction(s string) {
-	m.action = &s
+func (m *Mutation) SetAction(a auditaction.Action) {
+	m.action = &a
 }
 
 // Action returns the value of the "action" field in the mutation.
-func (m *Mutation) Action() (r string, exists bool) {
+func (m *Mutation) Action() (r auditaction.Action, exists bool) {
 	v := m.action
 	if v == nil {
 		return
@@ -909,7 +910,7 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		m.SetCredentialClientHost(v)
 		return nil
 	case FieldAction:
-		v, ok := value.(string)
+		v, ok := value.(auditaction.Action)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}

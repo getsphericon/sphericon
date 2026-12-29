@@ -9,6 +9,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 
 	"github.com/getsphericon/sphericon/ent/workspace"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 )
 
@@ -102,7 +103,7 @@ func (*AuditEntry) WebhookSample(s Sample) DomainEvent {
 		Actor: Actor{Kind: ActorUser, ID: "1", Name: "Ada", Credential: Credential{
 			Kind: CredentialPersonalToken, TokenID: "1", TokenName: "CI",
 		}},
-		Action: ActionWorkspaceUpdate, TargetType: workspace.Label, TargetID: strconv.FormatInt(s.WorkspaceID, 10), TargetName: "Example",
+		Action: auditaction.WorkspaceUpdate, TargetType: workspace.Label, TargetID: strconv.FormatInt(s.WorkspaceID, 10), TargetName: "Example",
 		Diff:      map[string]any{"name": Became("Example")},
 		RequestID: "request-1", IP: "192.0.2.1", UserAgent: "example/1.0",
 	}

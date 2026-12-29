@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 )
 
 // Sending domain, Integration, Webhook endpoint and API token are audited through the
@@ -44,7 +45,7 @@ func TestAccessAndConfigEntitiesAreAuditedWithoutSecrets(t *testing.T) {
 	require.NoError(t, err)
 	tokenResp := token
 
-	actions := map[string]*events.AuditEntry{}
+	actions := map[auditaction.Action]*events.AuditEntry{}
 	var all strings.Builder
 	for _, e := range testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry) {
 		actions[e.Action] = e
@@ -52,7 +53,7 @@ func TestAccessAndConfigEntitiesAreAuditedWithoutSecrets(t *testing.T) {
 		require.NoError(t, merr)
 		all.Write(b)
 	}
-	for _, action := range []string{"sending_domain.create", "integration.create", "webhook_endpoint.create", "api_token.create"} {
+	for _, action := range []auditaction.Action{"sending_domain.create", "integration.create", "webhook_endpoint.create", "api_token.create"} {
 		assert.Contains(t, actions, action)
 	}
 	assert.Equal(t, "changed", actions["sending_domain.create"].Diff["dkim_private_key_encrypted"])
@@ -85,7 +86,7 @@ func TestWorkspaceSettingsChangeIsAudited(t *testing.T) {
 
 	got := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
 	gotActions := auditActions(got)
-	require.Equal(t, []string{events.ActionWorkspaceUpdate}, gotActions)
+	require.Equal(t, []auditaction.Action{auditaction.WorkspaceUpdate}, gotActions)
 	e := got[0]
 	assert.Equal(t, events.ActorUser, e.Actor.Kind)
 	assert.Equal(t, "Acme Renamed", e.TargetName)

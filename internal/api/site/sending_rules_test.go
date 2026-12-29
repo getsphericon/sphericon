@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 )
 
 func sendingRules(t *testing.T, c *siteapi.Client, ws siteapi.EntityID) *siteapi.SiteSendingRulesResource {
@@ -159,8 +160,8 @@ func TestAnOwnerReplacesTheSendingRulesAndTheChangeIsAudited(t *testing.T) {
 	assert.Equal(t, wantCaps, read.FrequencyCaps)
 	assert.Equal(t, wantWindows, read.SendingWindows)
 	published := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
-	actions := lo.Map(published, func(e *events.AuditEntry, _ int) string { return e.Action })
-	require.Equal(t, []string{events.ActionWorkspaceSendingRulesChange}, actions)
+	actions := lo.Map(published, func(e *events.AuditEntry, _ int) auditaction.Action { return e.Action })
+	require.Equal(t, []auditaction.Action{auditaction.WorkspaceSendingRulesChange}, actions)
 	entry := published[0]
 	diff, err := json.Marshal(entry.Diff)
 	require.NoError(t, err)
@@ -194,7 +195,7 @@ func TestAnOwnerReplacesTheSendingRulesAndTheChangeIsAudited(t *testing.T) {
 			]
 		}
 	}`, string(diff))
-	recorded := env.AuditEntries(t, fixtures.AcmeID, events.ActionWorkspaceSendingRulesChange)
+	recorded := env.AuditEntries(t, fixtures.AcmeID, auditaction.WorkspaceSendingRulesChange)
 	actors := lo.Map(recorded, func(e *events.AuditEntry, _ int) string { return e.Actor.Name })
 	assert.Equal(t, []string{fixtures.OwnerJohnName}, actors)
 }
@@ -210,8 +211,8 @@ func TestAnAuditEntryNamesOnlyTheListThatChanged(t *testing.T) {
 	require.NoError(t, err)
 
 	published := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
-	actions := lo.Map(published, func(e *events.AuditEntry, _ int) string { return e.Action })
-	require.Equal(t, []string{events.ActionWorkspaceSendingRulesChange}, actions)
+	actions := lo.Map(published, func(e *events.AuditEntry, _ int) auditaction.Action { return e.Action })
+	require.Equal(t, []auditaction.Action{auditaction.WorkspaceSendingRulesChange}, actions)
 	assert.Contains(t, published[0].Diff, "sending_windows")
 	assert.NotContains(t, published[0].Diff, "frequency_caps")
 }

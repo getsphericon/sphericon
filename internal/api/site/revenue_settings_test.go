@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 )
 
 func revenueSettings(t *testing.T, c *siteapi.Client) *siteapi.SiteRevenueSettingsResource {
@@ -137,14 +138,14 @@ func TestEveryChangeOfTheRevenueSettingsIsAuditedAndARepeatIsNot(t *testing.T) {
 	require.NoError(t, err)
 
 	published := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
-	actions := lo.Map(published, func(e *events.AuditEntry, _ int) string { return e.Action })
-	require.Equal(t, []string{events.ActionWorkspaceUpdate}, actions)
+	actions := lo.Map(published, func(e *events.AuditEntry, _ int) auditaction.Action { return e.Action })
+	require.Equal(t, []auditaction.Action{auditaction.WorkspaceUpdate}, actions)
 	entry := published[0]
 	diff, err := json.Marshal(entry.Diff)
 	require.NoError(t, err)
 	assert.JSONEq(t, `{"reporting_currency":{"from":null,"to":"EUR"},"attribution_window_days":{"from":5,"to":10}}`, string(diff))
 
-	recorded := env.AuditEntries(t, fixtures.AcmeID, events.ActionWorkspaceUpdate)
+	recorded := env.AuditEntries(t, fixtures.AcmeID, auditaction.WorkspaceUpdate)
 	actors := lo.Map(recorded, func(e *events.AuditEntry, _ int) string { return e.Actor.Name })
 	assert.Equal(t, []string{fixtures.AdminAliceName}, actors)
 }
@@ -163,8 +164,8 @@ func TestTheFirstOrderCompletedChoosesTheReportingCurrencyAsTheSystemOnce(t *tes
 	settings := revenueSettings(t, env.SiteActor(t, fixtures.OwnerJohnEmail))
 	assert.Equal(t, siteapi.CurrencyCode("EUR"), settings.ReportingCurrency.Value)
 	published := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
-	actions := lo.Map(published, func(e *events.AuditEntry, _ int) string { return e.Action })
-	require.Equal(t, []string{events.ActionWorkspaceUpdate}, actions)
+	actions := lo.Map(published, func(e *events.AuditEntry, _ int) auditaction.Action { return e.Action })
+	require.Equal(t, []auditaction.Action{auditaction.WorkspaceUpdate}, actions)
 	entry := published[0]
 	assert.Equal(t, events.ActorSystem, entry.Actor.Kind)
 	diff, err := json.Marshal(entry.Diff)

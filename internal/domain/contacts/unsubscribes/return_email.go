@@ -9,6 +9,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 )
@@ -44,7 +45,7 @@ func (m *Module) PublishEmailReturn(ctx context.Context, s *ent.Scoped, r EmailR
 		if err := m.bus.RecordAuditIn(ctx, s, &events.AuditEntry{
 			WorkspaceID: s.WorkspaceID(),
 			Actor:       r.Actor,
-			Action:      events.ActionUnsubscribeLift,
+			Action:      auditaction.UnsubscribeLift,
 			TargetType:  unsubscribe.Label,
 			TargetID:    strconv.FormatInt(r.LiftedID, 10),
 			// Names what was lifted, never the address: the opt-out is keyed by it, and the Audit log keeps no

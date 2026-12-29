@@ -140,7 +140,7 @@ func TestAnOrganizationOwnerReactivatesAPersonInOneWorkspace(t *testing.T) {
 	assert.False(t, dental.DeactivatedAt.Null)
 	entries := env.AuditEntries(t, fixtures.HarborCyclesID)
 	recorded := lo.Map(entries, func(e *events.AuditEntry, _ int) string {
-		return e.Action + " " + e.TargetName + " by " + e.Actor.Name
+		return string(e.Action) + " " + e.TargetName + " by " + e.Actor.Name
 	})
 	assert.Equal(t, []string{"membership.reactivate Devon Park by Nadia Okafor"}, recorded)
 	inDental := env.AuditEntries(t, fixtures.HarborDentalID)

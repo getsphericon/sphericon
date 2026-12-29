@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/organizationpeople"
 	"github.com/getsphericon/sphericon/internal/usecase/teammembers"
 	"github.com/getsphericon/sphericon/internal/usecase/workspaceview"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
 
 	"github.com/getsphericon/sphericon/internal/usecase/organizationprovisioning"
@@ -306,6 +307,8 @@ type Inputs interface {
 	// goverter:map Data File | fileIn
 	// goverter:ignore MembershipID
 	ImageUpload(source externalapi.ImagesCreateReq) imageupload.Input
+	// goverter:enum:transform value
+	AuditActionIn(source externalapi.AuditAction) auditaction.Action
 	// The Audit log's filter: an absent bound is unbounded and an absent filter matches every entry.
 	// goverter:map ActorKind | auditActorKindIn
 	// goverter:map Action | auditActionIn
@@ -796,7 +799,12 @@ func optTimestampIn(o externalapi.OptTimestamp) time.Time {
 
 func auditActorKindIn(o externalapi.OptAuditActorKind) string { return string(o.Or("")) }
 
-func auditActionIn(o externalapi.OptAuditAction) string { return string(o.Or("")) }
+func auditActionIn(c Inputs, o externalapi.OptAuditAction) auditaction.Action {
+	if !o.Set {
+		return ""
+	}
+	return c.AuditActionIn(o.Value)
+}
 
 // transactionalVariablesIn is the per-call variables of a Transactional send, as the module decodes them.
 func transactionalVariablesIn(o externalapi.OptJSONObject) map[string]json.RawMessage {

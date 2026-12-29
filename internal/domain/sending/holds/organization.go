@@ -13,18 +13,12 @@ import (
 	entworkspace "github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 )
 
 // organizationTarget is what an Audit entry of an Organization's hold is about: its ids are not
 // those of the Workspaces' holds.
 const organizationTarget = "organization_hold"
-
-// The verbs of the Audit actions of a hold, as the audited Hold entity records them.
-const (
-	actionCreate = "hold.create"
-	actionUpdate = "hold.update"
-	actionDelete = "hold.delete"
-)
 
 // SetOnOrganizationInput is a hold a setter sets on an Organization: which one, who acts, as the
 // Audit log of each of its Workspaces names them, and the hold.
@@ -113,9 +107,9 @@ func (h *Holds) SetOnOrganization(ctx context.Context, in SetOnOrganizationInput
 		if !changed {
 			return nil
 		}
-		audit := organizationAudit{actor: in.Actor, action: actionCreate, before: before, after: after}
+		audit := organizationAudit{actor: in.Actor, action: auditaction.HoldCreate, before: before, after: after}
 		if before != nil {
-			audit.action = actionUpdate
+			audit.action = auditaction.HoldUpdate
 		}
 		return h.recordInWorkspaces(ctx, u, audit)
 	})
@@ -144,7 +138,7 @@ func (h *Holds) ClearOnOrganization(ctx context.Context, in ClearOnOrganizationI
 			return err
 		}
 		change = OrganizationChange{Hold: existing, Changed: true}
-		return h.recordInWorkspaces(ctx, u, organizationAudit{actor: in.Actor, action: actionDelete, before: existing})
+		return h.recordInWorkspaces(ctx, u, organizationAudit{actor: in.Actor, action: auditaction.HoldDelete, before: existing})
 	})
 	if err != nil {
 		return OrganizationChange{}, err
@@ -179,7 +173,7 @@ func (h *Holds) OfOrganization(ctx context.Context, organizationID int64) ([]*en
 // new one, after for a clear.
 type organizationAudit struct {
 	actor         events.Actor
-	action        string
+	action        auditaction.Action
 	before, after *ent.OrganizationHold
 }
 

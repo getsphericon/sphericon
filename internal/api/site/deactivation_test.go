@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 )
 
 func deactivateParams(workspace, membership int64) siteapi.SiteMembershipsDeactivateParams {
@@ -42,7 +43,7 @@ func TestDeactivatingAMemberTakesTheirAccessAndReactivationReturnsIt(t *testing.
 	listed := lo.Map(members, func(m siteapi.SiteMembershipResource, _ int) siteapi.EmailAddress { return m.Email })
 	assert.Equal(t, []siteapi.EmailAddress{fixtures.OwnerJohnEmail, fixtures.AdminAliceEmail, fixtures.AcmeDomainJoinerDeactivatedEmail, fixtures.MemberMaryEmail}, listed, "Deactivated members are listed last, the earlier Deactivation first")
 
-	entries := env.AuditEntries(t, testhelper.Key(acme), events.ActionMembershipDeactivate)
+	entries := env.AuditEntries(t, testhelper.Key(acme), auditaction.MembershipDeactivate)
 	assert.Equal(t, []string{testhelper.ID(fixtures.AcmeMemberMembershipID)}, auditTargetIDs(entries))
 	assert.Equal(t, []string{fixtures.OwnerJohnName}, lo.Map(entries, func(e *events.AuditEntry, _ int) string { return e.Actor.Name }))
 
@@ -57,7 +58,7 @@ func TestDeactivatingAMemberTakesTheirAccessAndReactivationReturnsIt(t *testing.
 	assert.True(t, reactivated.DeactivatedAt.IsNull())
 	after := workspaceIDs(t, mary)
 	assert.Contains(t, after, acme)
-	reactivations := env.AuditEntries(t, testhelper.Key(acme), events.ActionMembershipReactivate)
+	reactivations := env.AuditEntries(t, testhelper.Key(acme), auditaction.MembershipReactivate)
 	assert.Equal(t, []string{testhelper.ID(fixtures.AcmeMemberMembershipID)}, auditTargetIDs(reactivations))
 }
 
@@ -76,7 +77,7 @@ func TestDeleteForGoodDeletesADeactivatedMember(t *testing.T) {
 
 	emails := lo.Map(acmeMembers(t, owner), func(m siteapi.SiteMembershipResource, _ int) siteapi.EmailAddress { return m.Email })
 	assert.NotContains(t, emails, siteapi.EmailAddress(fixtures.MemberMaryEmail))
-	deletions := env.AuditEntries(t, testhelper.Key(acme), events.ActionMembershipDelete)
+	deletions := env.AuditEntries(t, testhelper.Key(acme), auditaction.MembershipDelete)
 	assert.Equal(t, []string{testhelper.ID(fixtures.AcmeMemberMembershipID)}, auditTargetIDs(deletions))
 }
 

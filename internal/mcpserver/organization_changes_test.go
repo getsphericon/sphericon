@@ -11,8 +11,8 @@ import (
 
 	"github.com/getsphericon/sphericon/ent/invitation"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 )
 
 // Each change of an Organization (ADR 0412): declined it does nothing, approved it happens once.
@@ -40,7 +40,7 @@ func organizationChanges() map[string]organizationChange {
 			args: map[string]any{"workspaceId": testhelper.ID(fixtures.HarborBakeryID), "ifMatch": testhelper.ETag(1), "name": "Harbor Bread"},
 			done: func(t *testing.T, env *testhelper.TestEnv) string {
 				t.Helper()
-				return once(t, env, fixtures.HarborBakeryID, events.ActionWorkspaceUpdate)
+				return once(t, env, fixtures.HarborBakeryID, auditaction.WorkspaceUpdate)
 			},
 		},
 		"inviting": {
@@ -62,7 +62,7 @@ func organizationChanges() map[string]organizationChange {
 			},
 			done: func(t *testing.T, env *testhelper.TestEnv) string {
 				t.Helper()
-				return once(t, env, fixtures.HarborCyclesID, events.ActionMembershipUpdate)
+				return once(t, env, fixtures.HarborCyclesID, auditaction.MembershipUpdate)
 			},
 		},
 		"deactivating everywhere": {
@@ -70,7 +70,7 @@ func organizationChanges() map[string]organizationChange {
 			args: map[string]any{"userId": testhelper.ID(fixtures.HarborDevonID)},
 			done: func(t *testing.T, env *testhelper.TestEnv) string {
 				t.Helper()
-				return once(t, env, fixtures.HarborBakeryID, events.ActionMembershipDeactivate)
+				return once(t, env, fixtures.HarborBakeryID, auditaction.MembershipDeactivate)
 			},
 		},
 	}
@@ -78,10 +78,10 @@ func organizationChanges() map[string]organizationChange {
 
 // once reads the Workspace's Audit log, which tells a change made once from one made again: "" unless
 // it holds the action exactly once.
-func once(t *testing.T, env *testhelper.TestEnv, workspaceID int64, action string) string {
+func once(t *testing.T, env *testhelper.TestEnv, workspaceID int64, action auditaction.Action) string {
 	t.Helper()
 	entries := env.AuditEntries(t, workspaceID, action)
-	return lo.Ternary(len(entries) == 1, action, "")
+	return lo.Ternary(len(entries) == 1, string(action), "")
 }
 
 // approveByHand asks for the change and answers the repeat that approves it, without making it.

@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 )
 
 // tokenActor is the actor of the fixture Acme token `ExternalScoped` hands out for scopes.
@@ -29,13 +30,13 @@ func tokenActor(t *testing.T, env *testhelper.TestEnv, scopes ...apitokens.Scope
 // order: every entry is attributed to the token, and no secret (nor any sealed value the row
 // held) reaches an entry; a sensitive field appears in a diff only as "changed". The entries of
 // another target (the first sender an account is saved with) are checked by the caller.
-func assertTokenAudited(t *testing.T, env *testhelper.TestEnv, scopes []apitokens.Scope, targetID externalapi.EntityID, targetName string, wantActions, sensitiveFields, secrets []string) {
+func assertTokenAudited(t *testing.T, env *testhelper.TestEnv, scopes []apitokens.Scope, targetID externalapi.EntityID, targetName string, wantActions []auditaction.Action, sensitiveFields, secrets []string) {
 	t.Helper()
 	queued := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
 	got := lo.Filter(queued, func(e *events.AuditEntry, _ int) bool {
 		return e.TargetID == string(targetID)
 	})
-	actions := lo.Map(got, func(e *events.AuditEntry, _ int) string { return e.Action })
+	actions := lo.Map(got, func(e *events.AuditEntry, _ int) auditaction.Action { return e.Action })
 	require.Equal(t, wantActions, actions)
 	actor := tokenActor(t, env, scopes...)
 	for _, e := range got {
@@ -85,12 +86,12 @@ func TestExternalIntegrationWritesAreAuditedUnderTheToken(t *testing.T) {
 	// The account the Integration sends through is saved with its first sender (#3410): a Connection
 	// and one more Integration, created by the token, that the entries below are not about.
 	queued := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
-	others := lo.FilterMap(queued, func(e *events.AuditEntry, _ int) (string, bool) {
+	others := lo.FilterMap(queued, func(e *events.AuditEntry, _ int) (auditaction.Action, bool) {
 		return e.Action, e.TargetID != string(created.ID)
 	})
-	require.Equal(t, []string{"connection.create", "integration.create"}, others)
+	require.Equal(t, []auditaction.Action{"connection.create", "integration.create"}, others)
 	assertTokenAudited(t, env, []apitokens.Scope{apitokens.ScopeIntegrationsRead, apitokens.ScopeIntegrationsWrite}, created.ID, "Audited mailer",
-		[]string{"integration.create", "integration.update", "integration.discard"},
+		[]auditaction.Action{"integration.create", "integration.update", "integration.discard"},
 		[]string{"config_encrypted"},
 		[]string{smtpSecret, row.ConfigEncrypted, updated.ConfigEncrypted})
 }
@@ -119,7 +120,7 @@ func TestExternalSendingDomainWritesAreAuditedUnderTheToken(t *testing.T) {
 	require.NoError(t, err)
 
 	assertTokenAudited(t, env, []apitokens.Scope{apitokens.ScopeSendingDomainsRead, apitokens.ScopeSendingDomainsWrite}, created.ID, "audited.example.com",
-		[]string{"sending_domain.create", "sending_domain.update", "sending_domain.discard"},
+		[]auditaction.Action{"sending_domain.create", "sending_domain.update", "sending_domain.discard"},
 		[]string{"dkim_private_key_encrypted"},
 		[]string{"PRIVATE KEY", row.DkimPrivateKeyEncrypted, updated.DkimPrivateKeyEncrypted})
 }

@@ -11,9 +11,9 @@ import (
 	"github.com/getsphericon/sphericon/config"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/postgres"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 )
 
 func namingOffer(t *testing.T, c *siteapi.Client) *siteapi.SiteFirstOrganizationResource {
@@ -93,7 +93,7 @@ func TestASignUpFromACompanyIsOfferedItsNameAndEndsInTheWorkspaceNamedByTheDomai
 	userID := userByEmail(t, env, "grace@mail.northwind.com").ID
 	owners := ownersOf(t, env, testhelper.Key(ws[0].Organization.Value.ID))
 	assert.Equal(t, []int64{userID}, owners)
-	created := env.AuditEntries(t, testhelper.Key(first), events.ActionWorkspaceCreate)
+	created := env.AuditEntries(t, testhelper.Key(first), auditaction.WorkspaceCreate)
 	targets := auditTargetIDs(created)
 	assert.Equal(t, []string{string(first)}, targets)
 }

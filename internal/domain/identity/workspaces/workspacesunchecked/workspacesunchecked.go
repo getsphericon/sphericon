@@ -32,6 +32,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/timezone"
 )
 
@@ -173,7 +174,7 @@ func (m *Module) ApplyDeletion(ctx context.Context, tx *ent.Client, d *Deletion,
 		return nil, err
 	}
 	diff := map[string]any{workspaces.DiffDeleted: events.Change(false, true)}
-	if err := m.bus.RecordAuditIn(ctx, tx, events.WorkspaceAudit(ws, actor, events.ActionWorkspaceDelete, diff)); err != nil {
+	if err := m.bus.RecordAuditIn(ctx, tx, events.WorkspaceAudit(ws, actor, auditaction.WorkspaceDelete, diff)); err != nil {
 		return nil, err
 	}
 	return deleted, nil
@@ -200,7 +201,7 @@ func (m *Module) RestoreIn(ctx context.Context, tx *ent.Client, id int64, actor 
 		return nil, err
 	}
 	diff := map[string]any{workspaces.DiffDeleted: events.Change(true, false)}
-	if err := m.bus.RecordAuditIn(ctx, tx, events.WorkspaceAudit(ws, actor, events.ActionWorkspaceRestore, diff)); err != nil {
+	if err := m.bus.RecordAuditIn(ctx, tx, events.WorkspaceAudit(ws, actor, auditaction.WorkspaceRestore, diff)); err != nil {
 		return nil, err
 	}
 	return ws, nil
@@ -364,7 +365,7 @@ func (m *Module) SwitchConfirmedOptInIn(ctx context.Context, s *ent.Scoped, in S
 	}
 	return SwitchedConfirmedOptIn{
 		Workspace: after,
-		Audit:     events.WorkspaceAudit(after, s.Actor(), events.ActionWorkspaceUpdate, diff),
+		Audit:     events.WorkspaceAudit(after, s.Actor(), auditaction.WorkspaceUpdate, diff),
 	}, nil
 }
 

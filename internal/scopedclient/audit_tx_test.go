@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 )
 
 var errAfterWrite = errors.New("the transaction fails after the write")
@@ -45,8 +46,8 @@ func TestAnAuditedWriteRunsInTheTransactionItsOpenerOpens(t *testing.T) {
 	failing := c.Scoped(acme).As(johnActor, failAfterWrite{bus: bus})
 	// actions lists the actions of the entity's queued Audit entries, of the row with the target id
 	// when one is given.
-	actions := func(e *ent.ScopedEntity, target ...string) []string {
-		var out []string
+	actions := func(e *ent.ScopedEntity, target ...string) []auditaction.Action {
+		var out []auditaction.Action
 		for _, env := range testEnv.QueuedEnvelopes(t, events.NameAuditEntry) {
 			var entry events.AuditEntry
 			require.NoError(t, json.Unmarshal(env.Data, &entry))
@@ -85,7 +86,7 @@ func TestAnAuditedWriteRunsInTheTransactionItsOpenerOpens(t *testing.T) {
 			after, err := e.IDs(ctx, c, ws)
 			require.NoError(t, err)
 			assert.Equal(t, ids, after, "a rolled-back create leaves no row")
-			created := lo.Filter(actions(e), func(a string, _ int) bool { return strings.HasSuffix(a, ".create") })
+			created := lo.Filter(actions(e), func(a auditaction.Action, _ int) bool { return strings.HasSuffix(string(a), ".create") })
 			assert.Empty(t, created, "a rolled-back create leaves no entry")
 		})
 	}

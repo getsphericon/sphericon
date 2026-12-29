@@ -20,6 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
@@ -86,7 +87,7 @@ func TestSiteWebhookTestSendReportsTheAnswerAndIsAudited(t *testing.T) {
 	assert.Nil(t, row.DisabledAt, "a 410 on a test does not disable the endpoint")
 	assert.Nil(t, row.Edges.Health.ConsecutiveFailures)
 
-	entries := env.AuditEntries(t, fixtures.AcmeID, events.ActionWebhookEndpointTest)
+	entries := env.AuditEntries(t, fixtures.AcmeID, auditaction.WebhookEndpointTest)
 	targets := auditTargetIDs(entries)
 	require.Equal(t, []string{strconv.FormatInt(fixtures.WebhookCodebasicsID, 10)}, targets)
 	assert.Equal(t, "webhook_endpoint", entries[0].TargetType)

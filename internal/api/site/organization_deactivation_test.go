@@ -20,6 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 )
 
 func deactivateEverywhere(t *testing.T, c *siteapi.Client, organizationID siteapi.EntityID, userID int64) error {
@@ -45,9 +46,9 @@ func placeNames(places []siteapi.SiteOrganizationPersonPlace) []string {
 func recordedOn(t *testing.T, env *testhelper.TestEnv, workspaceID int64) []string {
 	t.Helper()
 	entries := env.AuditEntries(t, workspaceID,
-		events.ActionMembershipTakeOwnership, events.ActionMembershipDeactivate)
+		auditaction.MembershipTakeOwnership, auditaction.MembershipDeactivate)
 	return lo.Map(entries, func(e *events.AuditEntry, _ int) string {
-		return e.Action + " " + e.TargetName + " by " + e.Actor.Name
+		return string(e.Action) + " " + e.TargetName + " by " + e.Actor.Name
 	})
 }
 
@@ -262,7 +263,7 @@ func TestAnOrganizationOwnerIsNotDeactivatedEverywhere(t *testing.T) {
 
 	after := workspaceIDs(t, john)
 	assert.Equal(t, before, after)
-	entries := env.AuditEntries(t, fixtures.AcmeID, events.ActionMembershipDeactivate)
+	entries := env.AuditEntries(t, fixtures.AcmeID, auditaction.MembershipDeactivate)
 	assert.Empty(t, entries)
 }
 

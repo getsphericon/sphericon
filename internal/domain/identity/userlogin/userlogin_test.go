@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/throttle"
 	"github.com/getsphericon/sphericon/internal/kernel/authtoken"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 )
 
 type rig struct {
@@ -54,7 +55,7 @@ func (r rig) logins(t *testing.T, userID int64) map[int64]any {
 	t.Helper()
 	out := map[int64]any{}
 	for _, e := range testhelper.Queued[*events.AuditEntry](t, r.env, events.NameAuditEntry) {
-		if e.Action == events.ActionUserLogin && e.TargetID == testhelper.ID(userID) {
+		if e.Action == auditaction.UserLogin && e.TargetID == testhelper.ID(userID) {
 			out[e.WorkspaceID] = e.Diff["method"]
 		}
 	}

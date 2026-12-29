@@ -21,6 +21,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
@@ -224,8 +225,8 @@ func TestExternalContactsBackfill(t *testing.T) {
 		assert.Empty(t, queued, "history reaches no consumer: %s", action)
 	}
 	entries := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
-	audited := lo.Map(entries, func(e *events.AuditEntry, _ int) string { return e.Action })
-	assert.Equal(t, []string{events.ActionContactImport}, audited)
+	audited := lo.Map(entries, func(e *events.AuditEntry, _ int) auditaction.Action { return e.Action })
+	assert.Equal(t, []auditaction.Action{auditaction.ContactImport}, audited)
 }
 
 // The live path refuses history and the system's own actions, and the answer reports each refusal

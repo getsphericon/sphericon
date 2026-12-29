@@ -41,6 +41,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/signinreason"
 )
@@ -544,7 +545,7 @@ func (a *Module) updateProfileIn(ctx context.Context, tx *ent.Client, id int64, 
 	if err != nil || w.PasswordHash == nil {
 		return saved, err
 	}
-	return saved, a.RecordUserAction(ctx, tx, UserAction{User: saved, Action: events.ActionUserPasswordChange, Diff: map[string]any{"password": "changed"}})
+	return saved, a.RecordUserAction(ctx, tx, UserAction{User: saved, Action: auditaction.UserPasswordChange, Diff: map[string]any{"password": "changed"}})
 }
 
 // Reset is a Verified User's password set from a reset link: the User as it stands afterwards, and
@@ -594,7 +595,7 @@ func (a *Module) EndSessions(ctx context.Context, id int64) error {
 		if err != nil {
 			return err
 		}
-		return a.RecordUserAction(ctx, tx, UserAction{User: u, Action: events.ActionUserSignOutEverywhere})
+		return a.RecordUserAction(ctx, tx, UserAction{User: u, Action: auditaction.UserSignOutEverywhere})
 	})
 }
 
@@ -641,7 +642,7 @@ const LoginPasskey = "passkey"
 // written, so an entry that fails is logged and never refuses the sign-in.
 func (a *Module) RecordLogin(ctx context.Context, u *ent.User, method string) {
 	err := a.bus.WithinTx(ctx, func(tx *ent.Client) error {
-		return a.RecordUserAction(ctx, tx, UserAction{User: u, Action: events.ActionUserLogin, Diff: map[string]any{"method": method}})
+		return a.RecordUserAction(ctx, tx, UserAction{User: u, Action: auditaction.UserLogin, Diff: map[string]any{"method": method}})
 	})
 	if err != nil {
 		slog.ErrorContext(ctx, "audit: login not recorded", "error", err)
@@ -652,7 +653,7 @@ func (a *Module) RecordLogin(ctx context.Context, u *ent.User, method string) {
 // target, the action and its diff.
 type UserAction struct {
 	User   *ent.User
-	Action string
+	Action auditaction.Action
 	Diff   map[string]any
 }
 
@@ -661,7 +662,7 @@ type UserAction struct {
 type ActionOnUser struct {
 	Actor  events.Actor
 	User   *ent.User
-	Action string
+	Action auditaction.Action
 	Diff   map[string]any
 }
 

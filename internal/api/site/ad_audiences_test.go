@@ -19,7 +19,9 @@ import (
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/ent/adaudience"
 	entconnection "github.com/getsphericon/sphericon/ent/connection"
+	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/sending/adaudiences"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/jobs"
@@ -407,6 +409,16 @@ func TestSiteAdAudienceTurnedOffAndLeft(t *testing.T) {
 	testhelper.SiteRefusal(t, d.owner.SiteConnectionsDelete(ctx, connectionParams), http.StatusConflict)
 	testhelper.SiteRefusal(t, d.owner.SiteConnectionsDeleteAuthorization(ctx,
 		siteapi.SiteConnectionsDeleteAuthorizationParams{WorkspaceID: workspace, ConnectionID: connection}), http.StatusConflict)
+
+	// /api names the Ad audience among what keeps the Connection, and refuses the deletion too.
+	api := d.env.ExternalScoped(t, apitokens.ScopeIntegrationsRead, apitokens.ScopeIntegrationsWrite)
+	apiConnection := testhelper.EID[externalapi.EntityID](testhelper.Key(connection))
+	uses, err := api.ConnectionsDependencies(ctx, externalapi.ConnectionsDependenciesParams{ConnectionID: apiConnection})
+	require.NoError(t, err)
+	assert.True(t, uses.AdAudiences)
+	// test writes: only /ui turns an Ad audience on, so the deletion /api must refuse is asked for here
+	err = api.ConnectionsDelete(ctx, externalapi.ConnectionsDeleteParams{ConnectionID: apiConnection})
+	testhelper.ExternalRefusal(t, err, http.StatusConflict)
 
 	// A refusal to delete keeps the row, to be tried again daily.
 	d.platform.Refuse(&v1.Issue{Kind: v1.IssueKind_ISSUE_KIND_PERMISSION_DENIED})

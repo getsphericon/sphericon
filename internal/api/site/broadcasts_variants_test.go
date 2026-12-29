@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 )
 
 // A Broadcast holds one Variant for now (ADR 0152): a create with two is a 400 naming `variants`,
@@ -92,8 +93,8 @@ func TestSiteBroadcastCreateRecordsItsContent(t *testing.T) {
 	require.NoError(t, err)
 
 	entries := env.AuditEntries(t, fixtures.AcmeID, "broadcast.create", "broadcast.update")
-	actions := lo.Map(entries, func(e *events.AuditEntry, _ int) string { return e.Action })
-	require.Equal(t, []string{"broadcast.create"}, actions)
+	actions := lo.Map(entries, func(e *events.AuditEntry, _ int) auditaction.Action { return e.Action })
+	require.Equal(t, []auditaction.Action{"broadcast.create"}, actions)
 	require.Equal(t, string(created.ID), entries[0].TargetID)
 	diff := entries[0].Diff
 	assert.Subset(t, lo.Keys(diff), lo.Without(broadcastvariant.Columns, bookkeeping...))
@@ -127,8 +128,8 @@ func TestSiteBroadcastSaveRecordsOneEntry(t *testing.T) {
 	require.NoError(t, err)
 
 	entries := env.AuditEntries(t, fixtures.AcmeID, "broadcast.update")[settled:]
-	actions := lo.Map(entries, func(e *events.AuditEntry, _ int) string { return e.Action })
-	require.Equal(t, []string{"broadcast.update", "broadcast.update"}, actions)
+	actions := lo.Map(entries, func(e *events.AuditEntry, _ int) auditaction.Action { return e.Action })
+	require.Equal(t, []auditaction.Action{"broadcast.update", "broadcast.update"}, actions)
 	fields := lo.Map(entries, func(e *events.AuditEntry, _ int) []string { return lo.Keys(e.Diff) })
 	assert.ElementsMatch(t, []string{broadcast.FieldName, broadcastvariant.FieldSubject}, fields[0])
 	assert.ElementsMatch(t, []string{broadcastvariant.FieldSubject}, fields[1])

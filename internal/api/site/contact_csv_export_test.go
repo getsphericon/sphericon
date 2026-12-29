@@ -22,6 +22,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 )
 
 // csvExportLink asks for a CSV export of Contacts and returns the token of its link. The link is
@@ -282,7 +283,7 @@ var proPlanEmails = []string{
 func exportEntries(t *testing.T, env *testhelper.TestEnv) []*events.AuditEntry {
 	t.Helper()
 	return lo.Filter(testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry), func(e *events.AuditEntry, _ int) bool {
-		return e.Action == events.ActionContactExport
+		return e.Action == auditaction.ContactExport
 	})
 }
 

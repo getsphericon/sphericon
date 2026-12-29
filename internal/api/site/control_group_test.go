@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 )
 
 // The Control group (ADR 0163) as the console turns it on, changes and resets it.
@@ -82,7 +83,7 @@ func TestAnAdminTurnsTheControlGroupOn(t *testing.T) {
 	assert.True(t, periods[0].EndedAt.Null, "the period runs")
 	assert.Equal(t, siteapi.ControlGroupShare(10), periods[0].Share)
 	entries := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
-	entry, found := lo.Find(entries, func(e *events.AuditEntry) bool { return e.Action == events.ActionWorkspaceControlGroupChange })
+	entry, found := lo.Find(entries, func(e *events.AuditEntry) bool { return e.Action == auditaction.WorkspaceControlGroupChange })
 	require.True(t, found)
 	diff, err := json.Marshal(lo.OmitByKeys(entry.Diff, []string{"control_group_period"}))
 	require.NoError(t, err)

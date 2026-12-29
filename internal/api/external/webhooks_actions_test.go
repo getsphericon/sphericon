@@ -19,6 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
@@ -155,15 +156,15 @@ func TestExternalWebhookActionsAreAuditedAsTheAPIToken(t *testing.T) {
 	_, err = c.WebhooksCreateTestDelivery(ctx, &externalapi.TestWebhookInput{EventType: testhelper.ExternalSystemWebhook(systemevent.ContactCreated)}, externalapi.WebhooksCreateTestDeliveryParams{WebhookID: id})
 	require.NoError(t, err)
 
-	actions := map[string]*events.AuditEntry{}
+	actions := map[auditaction.Action]*events.AuditEntry{}
 	for _, e := range testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry) {
 		actions[e.Action] = e
 	}
-	require.Contains(t, actions, "webhook_endpoint.update")
+	require.Contains(t, actions, auditaction.Action("webhook_endpoint.update"))
 	assert.Equal(t, "api_token", actions["webhook_endpoint.update"].Actor.Kind)
 	assert.Equal(t, "changed", actions["webhook_endpoint.update"].Diff["secret_encrypted"])
-	require.Contains(t, actions, events.ActionWebhookEndpointTest)
-	assert.Equal(t, "api_token", actions[events.ActionWebhookEndpointTest].Actor.Kind)
+	require.Contains(t, actions, auditaction.WebhookEndpointTest)
+	assert.Equal(t, "api_token", actions[auditaction.WebhookEndpointTest].Actor.Kind)
 }
 
 func TestSuppressionWebhookSubscriptionAndSampleRequireSuppressionAuthority(t *testing.T) {

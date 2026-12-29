@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 )
 
 func listTopicNames(t *testing.T, c *siteapi.Client, archived bool) []string {
@@ -189,7 +190,7 @@ func TestSiteEachTopicWriteIsAudited(t *testing.T) {
 	require.NoError(t, err)
 
 	got := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
-	assert.Equal(t, []string{"topic.create", "topic.update", "topic.archive", "topic.unarchive"}, auditActions(got))
+	assert.Equal(t, []auditaction.Action{"topic.create", "topic.update", "topic.archive", "topic.unarchive"}, auditActions(got))
 	assert.Equal(t, "Receipts", got[0].TargetName)
 	assert.Equal(t, events.ActorUser, got[0].Actor.Kind)
 }

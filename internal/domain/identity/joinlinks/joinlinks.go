@@ -24,6 +24,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 )
 
 // diffReplaced keys the Audit diff of a creation by whether it ended a standing link: no column holds it.
@@ -125,7 +126,7 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, actor events.Actor, 
 		return m.bus.RecordAuditIn(ctx, l.Scope(), &events.AuditEntry{
 			WorkspaceID: s.WorkspaceID(),
 			Actor:       actor,
-			Action:      events.ActionJoinLinkCreate,
+			Action:      auditaction.JoinLinkCreate,
 			TargetType:  joinlink.Label,
 			TargetID:    strconv.FormatInt(made.ID, 10),
 			Diff:        map[string]any{diffReplaced: events.Became(replaced > 0)},
@@ -179,7 +180,7 @@ func (m *Module) endIn(ctx context.Context, ts *ent.Scoped, actor events.Actor, 
 	return true, m.bus.RecordAuditIn(ctx, ts, &events.AuditEntry{
 		WorkspaceID: ts.WorkspaceID(),
 		Actor:       actor,
-		Action:      events.ActionJoinLinkRevoke,
+		Action:      auditaction.JoinLinkRevoke,
 		TargetType:  joinlink.Label,
 		TargetID:    strconv.FormatInt(row.ID, 10),
 	})

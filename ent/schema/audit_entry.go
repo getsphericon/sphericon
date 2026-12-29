@@ -7,6 +7,7 @@ import (
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/auditactor"
 	"github.com/getsphericon/sphericon/internal/vocabulary/auditcredential"
 )
@@ -93,6 +94,7 @@ func (AuditEntry) Fields() []ent.Field {
 			Immutable(),
 		// <entity>.<verb>, e.g. membership.update.
 		field.String("action").
+			GoType(auditaction.Action("")).
 			NotEmpty().
 			Immutable(),
 		field.String("target_type").

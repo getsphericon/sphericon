@@ -21,6 +21,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 )
 
 func brandKitInput() *siteapi.SiteSaveBrandKitInput {
@@ -135,9 +136,9 @@ func TestSiteBrandKitSaveIsAudited(t *testing.T) {
 	saveBrandKit(t, c, testhelper.EID[siteapi.EntityID](fixtures.VandelayID), changed)
 
 	entries := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
-	actions := lo.Map(entries, func(entry *events.AuditEntry, _ int) string { return entry.Action })
+	actions := lo.Map(entries, func(entry *events.AuditEntry, _ int) auditaction.Action { return entry.Action })
 	updates := lo.Filter(entries, func(entry *events.AuditEntry, _ int) bool { return entry.Action == "brand_kit.update" })
-	assert.Contains(t, actions, "brand_kit.create")
+	assert.Contains(t, actions, auditaction.Action("brand_kit.create"))
 	require.NotEmpty(t, updates)
 	update := updates[len(updates)-1]
 	assert.Equal(t, map[string]any{"text_color": map[string]any{"from": "#102030", "to": "#000000"}}, update.Diff)
