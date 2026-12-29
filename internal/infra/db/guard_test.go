@@ -99,6 +99,20 @@ func TestGuardRefusesABinaryOlderThanTheFloorAndNamesTheRelease(t *testing.T) {
 	assert.Equal(t, was, held)
 }
 
+// The release build names the version without the leading "v" (.goreleaser.yaml); the floor has it.
+func TestGuardComparesTheVersionAsTheReleaseBuildNamesItWithTheFloor(t *testing.T) {
+	sqlDB, was := migrated(t)
+
+	err := guard(buildinfo.Bare(olderBuild), false, tableFrom(was, 0)).Check(t.Context(), sqlDB)
+
+	var refusal *db.RefusalError
+	require.ErrorAs(t, err, &refusal)
+	assert.Contains(t, err.Error(), was.Floor+" or newer")
+
+	err = guard(buildinfo.Bare(was.Floor), false, tableFrom(was, 0)).Check(t.Context(), sqlDB)
+	require.NoError(t, err)
+}
+
 // The last release of a Major is the floor of the next one: it runs on the next schema.
 func TestGuardLetsTheLastReleaseOfAMajorStartOnTheNextMajorsSchema(t *testing.T) {
 	sqlDB, was := migrated(t)
