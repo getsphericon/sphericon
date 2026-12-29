@@ -1216,18 +1216,60 @@ func (f Filter) inStates() predicate.Contact {
 	return contact.Or(kept...)
 }
 
-// Query is the Workspace's Contacts narrowed by f, with their Tags, ascending by id: the one list /ui
-// and /api both read, and the one of a Segment's members (ADR 0342).
+// Query is the Workspace's Contacts narrowed by f, with their Tags, ascending by id: the one list /api
+// reads, and the one of a Segment's members (ADR 0342).
 func (f Filter) Query(s *ent.Scoped) *ent.ContactQuery {
+	return f.query(s, ListOrder{})
+}
+
+// query is Query in the order o.
+func (f Filter) query(s *ent.Scoped, o ListOrder) *ent.ContactQuery {
 	return s.Contact().Query().
 		WithTags(func(q *ent.TagQuery) { q.Order(ent.Asc(tag.FieldName)) }).
 		Where(f.Where()...).
-		Order(ent.Asc(contact.FieldID))
+		Order(o.terms()...)
 }
 
-// List returns one page of the Workspace's Contacts, narrowed by f.
-func (m *Module) List(ctx context.Context, s *ent.Scoped, p pagination.Params, f Filter) (pagination.Page[*ent.Contact], error) {
-	return pagination.List(ctx, p, f.Query(s))
+// Sort is what the console's Contacts list is ordered by.
+type Sort string
+
+const (
+	// SortCreatedAt orders by when the Contact was created.
+	SortCreatedAt Sort = "createdAt"
+	// SortEmail orders by email address.
+	SortEmail Sort = "email"
+)
+
+// ListOrder is the order of the console's Contacts list; the zero value is ascending by id (ADR 0342).
+type ListOrder struct {
+	// Sort is what the list is ordered by; empty is the id.
+	Sort Sort
+	// Direction of the order; empty is ascending by id and by email, the newest first by a time.
+	Direction pagination.Direction
+}
+
+// terms is the ORDER BY of the order. The id breaks every tie in the same direction, so a page is
+// stable, and each order is one an index of the Contacts reads (ent/schema/contact.go). A Contact
+// without an email comes last by email, in both directions.
+func (o ListOrder) terms() []contact.OrderOption {
+	dir := o.Direction
+	if dir == "" {
+		dir = pagination.Asc
+		if o.Sort == SortCreatedAt {
+			dir = pagination.Desc
+		}
+	}
+	term := sql.OrderAsc()
+	if dir == pagination.Desc {
+		term = sql.OrderDesc()
+	}
+	switch o.Sort {
+	case SortCreatedAt:
+		return []contact.OrderOption{contact.ByCreatedAt(term), contact.ByID(term)}
+	case SortEmail:
+		return []contact.OrderOption{contact.ByEmail(term, sql.OrderNullsLast()), contact.ByID(term)}
+	}
+	return []contact.OrderOption{contact.ByID(term)}
 }
 
 // Listed is a Contact as the console's list shows it: with its State on each Channel (ADR 0213).
@@ -1236,9 +1278,16 @@ type Listed struct {
 	EmailState, SMSState, TelegramState, WhatsappState eligibility.State
 }
 
-// ListWithStates is List with each Contact's Channel states, read for the whole page at once.
-func (m *Module) ListWithStates(ctx context.Context, s *ent.Scoped, p pagination.Params, f Filter) (pagination.Page[Listed], error) {
-	page, err := m.List(ctx, s, p, f)
+// ListInput narrows and orders the console's Contacts list.
+type ListInput struct {
+	Filter Filter
+	Order  ListOrder
+}
+
+// ListWithStates returns one page of the Workspace's Contacts that in keeps, in its order, each with
+// its Channel states, read for the whole page at once.
+func (m *Module) ListWithStates(ctx context.Context, s *ent.Scoped, p pagination.Params, in ListInput) (pagination.Page[Listed], error) {
+	page, err := pagination.List(ctx, p, in.Filter.query(s, in.Order))
 	if err != nil {
 		return pagination.Page[Listed]{}, err
 	}

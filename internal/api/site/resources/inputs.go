@@ -172,6 +172,7 @@ import (
 // goverter:extend broadcastChannelPtrIn
 // goverter:extend enrollmentProgressStateIn
 // goverter:extend automationsSortIn
+// goverter:extend contactsSortIn
 // goverter:extend rulesSortIn
 // goverter:extend segmentsSortIn
 // goverter:extend sortDirectionIn
@@ -635,6 +636,20 @@ type Inputs interface {
 	// goverter:map CreatedAfter | optTimestampIn
 	// goverter:map UpdatedAfter | optTimestampIn
 	ContactsListFilter(source siteapi.SiteContactsListParams) contacts.Filter
+	ContactsListOrder(source siteapi.SiteContactsListParams) contacts.ListOrder
+	// The Contacts list: its filter and its order, both read from the query.
+	// goverter:map . Filter
+	// goverter:map . Order
+	ContactsList(source siteapi.SiteContactsListParams) contacts.ListInput
+	// The Contacts list's filter of the Tags the matched Contacts carry, read as ContactsListFilter
+	// reads it.
+	// goverter:map Country Countries
+	// goverter:map Channel | anyChannelIn
+	// goverter:map ChannelState States
+	// goverter:map LeftTopic LeftTopicIDs | leftTopicsIn
+	// goverter:map CreatedAfter | optTimestampIn
+	// goverter:map UpdatedAfter | optTimestampIn
+	ContactTagCountsFilter(source siteapi.SiteContactTagCountsListParams) contacts.Filter
 	// The Contacts selected in the list to erase (ADR 0283). The filter is the request's query
 	// (ContactsSelectionFilter), which the handler assigns.
 	// goverter:map ContactIds Selection | chosenContactsIn
@@ -912,6 +927,8 @@ type Inputs interface {
 	RulesSort(source siteapi.SiteRulesSort) rules.Sort
 	// goverter:enum:transform value
 	SegmentsSort(source siteapi.SiteSegmentsSort) segments.Sort
+	// goverter:enum:transform value
+	ContactsSort(source siteapi.SiteContactsSort) contacts.Sort
 	// goverter:enum:transform value
 	SortDirection(source siteapi.SortDirection) pagination.Direction
 	// goverter:enum:transform value
@@ -1859,6 +1876,11 @@ func enrollmentProgressStateIn(c Inputs, o siteapi.OptEnrollmentProgressState) r
 // automationsSortIn is what the Automation list is ordered by: empty for the default.
 func automationsSortIn(c Inputs, o siteapi.OptSiteAutomationsSort) automations.Sort {
 	return convert.Via(o, c.AutomationsSort)
+}
+
+// contactsSortIn is what the Contacts list is ordered by: empty for the default.
+func contactsSortIn(c Inputs, o siteapi.OptSiteContactsSort) contacts.Sort {
+	return convert.Via(o, c.ContactsSort)
 }
 
 // rulesSortIn is what the Rule list is ordered by: empty for the default.

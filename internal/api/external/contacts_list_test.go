@@ -27,7 +27,7 @@ func contactPages(t *testing.T, c *externalapi.Client, size int32) [][]externala
 	return pages
 }
 
-// Dunder's nine Contacts are listed ascending by id, the order of the console (ADR 0342), a page of
+// Dunder's nine Contacts are listed ascending by id (ADR 0342), a page of
 // four at a time with the totals of the whole list.
 func TestExternalContactsListPagesByNumberInTheOrderOfTheConsole(t *testing.T) {
 	env := testhelper.Setup(t)
@@ -47,8 +47,8 @@ func TestExternalContactsListPagesByNumberInTheOrderOfTheConsole(t *testing.T) {
 	assert.Equal(t, int32(3), got.TotalPages)
 }
 
-// /api and /ui list the same Contacts in the same order for the same page (ADR 0342): both read
-// the module's one list.
+// /api and a /ui request that names no order list the same Contacts for the same page (ADR 0342):
+// both narrow them by one filter and order them by id.
 func TestExternalContactsListIsInTheOrderOfTheConsole(t *testing.T) {
 	env := testhelper.Setup(t)
 	api := env.ExternalScoped(t, apitokens.ScopeContactsRead)

@@ -33879,6 +33879,17 @@ func (s *SiteContactsListOK) Validate() error {
 	return nil
 }
 
+func (s SiteContactsSort) Validate() error {
+	switch s {
+	case "createdAt":
+		return nil
+	case "email":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
 func (s *SiteContactsTagInput) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer

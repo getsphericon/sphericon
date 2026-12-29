@@ -55939,6 +55939,71 @@ func (o OptSiteContactErasure) Ptr() *SiteContactErasure {
 	return &v
 }
 
+// NewOptSiteContactsSort returns new OptSiteContactsSort with value set to v.
+func NewOptSiteContactsSort(v SiteContactsSort) OptSiteContactsSort {
+	return OptSiteContactsSort{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptSiteContactsSort is optional SiteContactsSort.
+type OptSiteContactsSort struct {
+	Value SiteContactsSort
+	Set   bool
+}
+
+// IsSet returns true if OptSiteContactsSort was set.
+func (o OptSiteContactsSort) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptSiteContactsSort) Reset() {
+	var v SiteContactsSort
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptSiteContactsSort) SetTo(v SiteContactsSort) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptSiteContactsSort) Get() (v SiteContactsSort, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptSiteContactsSort) Or(d SiteContactsSort) SiteContactsSort {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptSiteContactsSortFromPtr returns new OptSiteContactsSort with value set to *v.
+//
+// A nil v is not set.
+func NewOptSiteContactsSortFromPtr(v *SiteContactsSort) OptSiteContactsSort {
+	if v == nil {
+		return OptSiteContactsSort{}
+	}
+	return NewOptSiteContactsSort(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptSiteContactsSort) Ptr() *SiteContactsSort {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptSiteDataSourceDefinition returns new OptSiteDataSourceDefinition with value set to v.
 func NewOptSiteDataSourceDefinition(v SiteDataSourceDefinition) OptSiteDataSourceDefinition {
 	return OptSiteDataSourceDefinition{
@@ -82253,6 +82318,49 @@ func (s *SiteContactsListOK) SetTotalItems(val int32) {
 // SetTotalPages sets the value of TotalPages.
 func (s *SiteContactsListOK) SetTotalPages(val int32) {
 	s.TotalPages = val
+}
+
+// What the Contacts list is ordered by.
+// Ref: #/components/schemas/SiteContactsSort
+type SiteContactsSort string
+
+const (
+	SiteContactsSortCreatedAt SiteContactsSort = "createdAt"
+	SiteContactsSortEmail     SiteContactsSort = "email"
+)
+
+// AllValues returns all SiteContactsSort values.
+func (SiteContactsSort) AllValues() []SiteContactsSort {
+	return []SiteContactsSort{
+		SiteContactsSortCreatedAt,
+		SiteContactsSortEmail,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SiteContactsSort) MarshalText() ([]byte, error) {
+	switch s {
+	case SiteContactsSortCreatedAt:
+		return []byte(s), nil
+	case SiteContactsSortEmail:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SiteContactsSort) UnmarshalText(data []byte) error {
+	switch SiteContactsSort(data) {
+	case SiteContactsSortCreatedAt:
+		*s = SiteContactsSortCreatedAt
+		return nil
+	case SiteContactsSortEmail:
+		*s = SiteContactsSortEmail
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
 }
 
 // Request body for giving one tag to several contacts, or taking it off them.

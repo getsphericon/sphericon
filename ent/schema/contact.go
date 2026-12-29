@@ -9,6 +9,7 @@ import (
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/contactindex"
 	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
 
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
@@ -141,6 +142,13 @@ func (Contact) Indexes() []ent.Index {
 		// A Workspace's Contacts created in a window of time: the reports of new people and the list's
 		// filter by creation.
 		index.Fields("workspace_id", "created_at", "id"),
+		// The list sorted by email, a Contact without one last in both directions: one index for each,
+		// since a scan of either backward puts the empty ones first. ent says which part descends and
+		// not where its nulls go, which the migration's diff adds (internal/infra/devdb/nullslast.go).
+		index.Fields("workspace_id", "email", "id"),
+		index.Fields("workspace_id", "email", "id").
+			StorageKey(contactindex.EmailDescending).
+			Annotations(entsql.DescColumns("email", "id")),
 		index.Fields("workspace_id").
 			StorageKey("contacts_workspace_id_identified").
 			Annotations(entsql.IndexWhere("email IS NOT NULL AND email <> ''")),

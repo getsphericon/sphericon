@@ -9368,6 +9368,11 @@ export const SiteContactTimeline = zod.object({
 export type SiteContactTimeline = zod.input<typeof SiteContactTimeline>;
 export type SiteContactTimelineOutput = zod.output<typeof SiteContactTimeline>;
 
+export const SiteContactsSort = zod.enum(['createdAt', 'email']).describe('What the Contacts list is ordered by');
+
+export type SiteContactsSort = zod.input<typeof SiteContactsSort>;
+export type SiteContactsSortOutput = zod.output<typeof SiteContactsSort>;
+
 export const siteContactsTagInputContactIdsMin = 1;
 export const siteContactsTagInputContactIdsMax = 100;
 
@@ -17519,7 +17524,9 @@ export const SiteContactsListQueryParams = zod.object({
   "channelState": zod.array(ChannelState).exactOptional().describe('Keeps the contacts whose `ChannelState` on `channel` is one of these; every state when absent. Without `channel`, a contact is kept by its state on any one Channel, but by `none` only when it has no Destination on any Channel'),
   "leftTopic": zod.array(EntityId).exactOptional().describe('Keeps the contacts whose email address has left one of these Topics (ADR 0276): an opt-out of exactly it, so a contact that left another Topic, an Automation, all Broadcasts or everything is not kept. A Topic of another Workspace keeps nobody; every contact when absent'),
   "createdAfter": Timestamp.exactOptional().describe('Keeps the contacts created at this time or later'),
-  "updatedAfter": Timestamp.exactOptional().describe('Keeps the contacts last changed at this time or later')
+  "updatedAfter": Timestamp.exactOptional().describe('Keeps the contacts last changed at this time or later'),
+  "sort": SiteContactsSort.exactOptional().describe('What the list is ordered by; the default is the id, ascending (ADR 0342). Contacts equal in it are ordered by id, and by email a Contact without one comes last, in both directions'),
+  "direction": SortDirection.exactOptional().describe('The direction of the order; the default is asc by id or by email, desc, the newest first, by a time')
 })
 
 export const SiteContactsListResponse = zod.object({
