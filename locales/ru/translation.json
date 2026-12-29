@@ -2592,6 +2592,10 @@
       "fix": "Изменить email"
     },
     "emailWording": "Текст согласия",
+    "emptyFields_one": "{{count, number}} пустое поле",
+    "emptyFields_few": "{{count, number}} пустых поля",
+    "emptyFields_many": "{{count, number}} пустых полей",
+    "emptyFields_other": "{{count, number}} пустого поля",
     "erase": "Стереть",
     "eraseConfirmDescription": "Безвозвратно удаляются персональные данные контакта, события, теги и пользовательские поля, а записи о доставке обезличиваются. Отписки и исключения сохраняются, чтобы человеку больше никогда не писали. Это действие нельзя отменить.",
     "eraseConfirmTitle": "Стереть контакт",

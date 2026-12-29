@@ -1,6 +1,5 @@
-import { Group, Select, Stack, Table, Text, Title } from '@mantine/core'
+import { Group, Stack, Table, Text, Title } from '@mantine/core'
 import { useSuspenseQuery } from '@tanstack/react-query'
-import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { EventActionName } from '../../components/EventActionName.tsx'
@@ -8,13 +7,14 @@ import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
 import { TableRefresh } from '../../components/TableRefresh.tsx'
 import { getSiteContactTimelinesGetSuspenseQueryOptions } from '../../generated/site-orval/site-events/site-events.ts'
-import { useEventActionGroups } from '../../hooks/useEventActionLabel.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 
 interface Props {
   workspaceId: string
   contactId: string
   includeMachine: boolean
+  // The action the tab is narrowed to, by the filter of the Events table under the grid.
+  action: string | undefined
 }
 
 export function ContactTimeline(props: Props) {
@@ -26,7 +26,7 @@ export function ContactTimeline(props: Props) {
   )
 }
 
-function TimelineGrid({ workspaceId, contactId, includeMachine }: Props) {
+function TimelineGrid({ workspaceId, contactId, includeMachine, action: only }: Props) {
   const { t } = useTranslation()
   const { formatDay, formatNumber } = useFormat()
   const options = getSiteContactTimelinesGetSuspenseQueryOptions(workspaceId, contactId, {
@@ -34,9 +34,7 @@ function TimelineGrid({ workspaceId, contactId, includeMachine }: Props) {
   })
   const { days, points } = useSuspenseQuery(options).data
   const lanes = Map.groupBy(points, (point) => point.action)
-  const [actionFilter, setActionFilter] = useState<string | null>(null)
-  const eventGroups = useEventActionGroups()
-  const shown = [...lanes].filter(([action]) => !actionFilter || action === actionFilter)
+  const shown = [...lanes].filter(([action]) => only === undefined || action === only)
   const first = days.at(0)
   const last = days.at(-1)
   const title = t(($) => $.activity.timelineTitle)
@@ -44,21 +42,11 @@ function TimelineGrid({ workspaceId, contactId, includeMachine }: Props) {
     <Stack>
       <Group justify="space-between">
         <Title order={2}>{title}</Title>
-        <Select
-          size="xs"
-          clearable
-          searchable
-          aria-label={t(($) => $.activity.action)}
-          placeholder={t(($) => $.activity.action)}
-          value={actionFilter}
-          onChange={setActionFilter}
-          data={eventGroups(lanes.keys())}
-        />
         <TableRefresh queryKey={options.queryKey} />
       </Group>
       {shown.length === 0 ? (
         <Text size="sm" c="dimmed">
-          {actionFilter ? t(($) => $.table.noSearchResults) : t(($) => $.activity.timelineEmpty)}
+          {only ? t(($) => $.table.noSearchResults) : t(($) => $.activity.timelineEmpty)}
         </Text>
       ) : (
         <Table.ScrollContainer minWidth={880}>

@@ -30,6 +30,7 @@ import {
 } from '../../generated/site-orval/site-engagement-tracking/site-engagement-tracking.ts'
 import {
   getSiteContactTimelinesGetMockHandler,
+  getSiteEventsActionsMockHandler,
   getSiteEventsListMockHandler,
 } from '../../generated/site-orval/site-events/site-events.msw.ts'
 import {
@@ -52,6 +53,7 @@ import { expectAccessible } from '../../test/expectAccessible.ts'
 import {
   channelConsent,
   contactConsent,
+  eventActions,
   NO_CONSENT,
   optOut,
   page,
@@ -96,6 +98,7 @@ beforeEach(() => {
     getSiteContactTimelinesGetMockHandler({ days: [], points: [] }),
     getSiteTelegramListBindingsMockHandler([]),
     getSiteContactConsentsGetMockHandler(NO_CONSENT),
+    getSiteEventsActionsMockHandler(eventActions(['lesson_completed'])),
     getSiteIntegrationsListMockHandler([]),
   )
 })
@@ -140,6 +143,80 @@ test('the custom fields stand by key in a list of their own, under the core attr
   await expect.element(labels.nth(-3)).toHaveTextContent('Updated at')
   await expect.element(labels.nth(-2)).toHaveTextContent('courses')
   await expect.element(labels.nth(-1)).toHaveTextContent('plan')
+})
+
+test('the Details tab opens with the state of each Channel, leading to the Channels tab', async () => {
+  worker.use(
+    getSiteContactsGetMockHandler(ADA),
+    getSiteContactConsentsGetMockHandler(
+      contactConsent([
+        channelConsent({ state: 'suppressed' }),
+        channelConsent({ channel: 'sms', destination: '+14155550810' }),
+        // Only the history of a Destination the Contact had is left.
+        channelConsent({ channel: 'telegram', destination: null, state: 'none' }),
+      ]),
+    ),
+  )
+
+  const { screen, router } = await renderWithRouter(<ContactDetailPage />, DETAIL_ROUTE)
+
+  await expect.element(screen.getByText('Suppressed')).toBeVisible()
+  await expect.element(screen.getByText('Can receive')).toBeVisible()
+  await expect.element(screen.getByText('No destination')).not.toBeInTheDocument()
+  await expectAccessible()
+  await screen.getByRole('link', { name: 'ada@example.com' }).click()
+  await expect
+    .poll(() => router.state.location.pathname)
+    .toBe(`/workspaces/101/contacts/${testId(9)}/channels`)
+})
+
+test('the core fields the contact has none of are folded behind their count', async () => {
+  worker.use(getSiteContactsGetMockHandler({ ...ADA, city: 'London', customFields: null }))
+
+  const { screen } = await renderWithRouter(<ContactDetailPage />, DETAIL_ROUTE)
+
+  await expect.element(screen.getByText('London', { exact: true })).toBeVisible()
+  const toggle = screen.getByRole('button', { name: '6 empty fields' })
+  await expect.element(toggle).toHaveAttribute('aria-expanded', 'false')
+  await expect.element(screen.getByText('Birthday')).not.toBeVisible()
+
+  await toggle.click()
+
+  await expect.element(screen.getByText('Birthday')).toBeVisible()
+})
+
+test('an action picked over the events narrows the events and the timeline, and stays in the URL', async () => {
+  const requested: (string | null)[] = []
+  worker.use(
+    getSiteContactsGetMockHandler(ADA),
+    getSiteContactTimelinesGetMockHandler({
+      days: ['2026-01-01'],
+      points: [
+        { day: '2026-01-01', action: 'lesson_completed', count: 7 },
+        { day: '2026-01-01', action: 'signup', count: 1 },
+      ],
+    }),
+    http.get<{ workspaceId: string }>(getSiteEventsListUrl(':workspaceId'), ({ request }) => {
+      requested.push(new URL(request.url).searchParams.get('action'))
+      return HttpResponse.json(page([]))
+    }),
+  )
+
+  const { screen, router } = await renderWithRouter(
+    <ContactEventsPage />,
+    withSearch(EVENTS_ROUTE, { machine: 'true' }),
+  )
+  const timeline = screen.getByRole('table', { name: 'Activity over the last 30 days' })
+  await expect.element(timeline.getByRole('rowheader', { name: 'signup' })).toBeVisible()
+  await screen.getByRole('button', { name: 'Action', exact: true }).click()
+  await screen.getByRole('radio', { name: 'lesson_completed' }).click()
+
+  await expect.poll(() => requested.at(-1)).toBe('lesson_completed')
+  await expect
+    .poll(() => router.state.location.search)
+    .toEqual({ action: 'lesson_completed', machine: true })
+  await expect.element(timeline.getByRole('rowheader', { name: 'lesson_completed' })).toBeVisible()
+  await expect.element(timeline.getByRole('rowheader', { name: 'signup' })).not.toBeInTheDocument()
 })
 
 test('the timeline shows daily counts even when the selected log page is empty', async () => {

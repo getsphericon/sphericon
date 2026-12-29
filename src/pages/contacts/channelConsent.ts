@@ -1,3 +1,4 @@
+import type { StatusType } from '../../components/StatusIndicator.tsx'
 import type {
   ChannelConsent,
   ChannelState,
@@ -21,4 +22,13 @@ export const channelStateColors: Record<ChannelState, string> = {
   needs_confirmation: 'yellow',
   opted_out: 'red',
   suppressed: 'red',
+}
+
+// The type of the status a Channel state is, where it is said in words.
+export const channelStateTypes: Record<ChannelState, StatusType> = {
+  none: 'notStarted',
+  may_receive: 'success',
+  needs_confirmation: 'pending',
+  opted_out: 'error',
+  suppressed: 'error',
 }

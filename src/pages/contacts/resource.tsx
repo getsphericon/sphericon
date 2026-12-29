@@ -198,7 +198,11 @@ function ContactEdit() {
         <Stack>
           <ContactFields form={form} profile phoneNote={phoneNote} />
           <Group justify="flex-end">
-            <ButtonLink variant="default" to={contactsRoute.to} params={{ workspaceId }}>
+            <ButtonLink
+              variant="default"
+              to={contactsDetailRoute.to}
+              params={{ workspaceId, contactId }}
+            >
               {t(($) => $.actions.cancel)}
             </ButtonLink>
             <Button type="submit" loading={mutation.isPending}>

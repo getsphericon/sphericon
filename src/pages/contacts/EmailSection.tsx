@@ -7,7 +7,6 @@ import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
 import { StatusIndicator } from '../../components/StatusIndicator.tsx'
-import type { StatusType } from '../../components/StatusIndicator.tsx'
 import type {
   ChannelConsent,
   ChannelState,
@@ -21,7 +20,7 @@ import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useOptOutVias } from '../../hooks/useConsentLabels.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
-import { channelConsent } from './channelConsent.ts'
+import { channelConsent, channelStateTypes } from './channelConsent.ts'
 import { ConfirmationList } from './ConfirmationList.tsx'
 import { ConsentHistory, PastConsent } from './ConsentHistory.tsx'
 import type { ConsentNames } from './consentNames.tsx'
@@ -143,14 +142,6 @@ function ConfirmationRequestButton({
   )
 }
 
-const CHANNEL_STATE_TYPES: Record<ChannelState, StatusType> = {
-  none: 'notStarted',
-  may_receive: 'success',
-  needs_confirmation: 'pending',
-  opted_out: 'error',
-  suppressed: 'error',
-}
-
 // EmailState is the address's one status, and in its popover why it holds.
 function EmailState({ email }: { email: ChannelConsent }) {
   const { t } = useTranslation()
@@ -181,7 +172,7 @@ function EmailState({ email }: { email: ChannelConsent }) {
   }
   return (
     <Group>
-      <StatusIndicator type={CHANNEL_STATE_TYPES[email.state]} details={details[email.state]}>
+      <StatusIndicator type={channelStateTypes[email.state]} details={details[email.state]}>
         {t(($) => $.channelStates[email.state])}
       </StatusIndicator>
     </Group>

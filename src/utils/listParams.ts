@@ -274,13 +274,15 @@ export const eventsListParams = (
   ...(search.createdBefore && { createdBefore: search.createdBefore }),
 })
 
-// The events of one Contact, the machine ones (ADR 0053) only when the switch asks for them.
+// The events of one Contact, of one action when the filter names it, the machine ones (ADR 0053)
+// only when the switch asks for them.
 export const contactEventsListParams = (
   contactId: string,
-  search: Paged & { machine: boolean },
+  search: Paged & Filters<Pick<SiteEventsListParams, 'action'>> & { machine: boolean },
 ): SiteEventsListParams => ({
   ...paging(search),
   contactId,
+  ...(search.action && { action: search.action }),
   includeMachine: search.machine,
 })
 

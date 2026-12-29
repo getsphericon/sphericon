@@ -2390,6 +2390,7 @@ export default interface Resources {
         "fix": "Change email address"
       },
       "emailWording": "Consent wording",
+      "emptyFields": "{{count, number}} empty field" | "{{count, number}} empty fields",
       "erase": "Erase",
       "eraseConfirmDescription": "This permanently removes the contact's personal data, events, tags and custom fields, and anonymizes its delivery records. Unsubscribes and suppressions are kept so the person is never messaged again. This cannot be undone.",
       "eraseConfirmTitle": "Erase contact",

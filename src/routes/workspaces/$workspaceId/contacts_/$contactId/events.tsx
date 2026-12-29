@@ -9,7 +9,11 @@ import { workspacePageHead } from '../../../../../utils/pageHead.ts'
 import { preload } from '../../../../../utils/preload.ts'
 
 export const Route = createFileRoute('/workspaces/$workspaceId/contacts_/$contactId/events')({
-  validateSearch: z.object({ page: pageParam, machine: z.boolean().default(false).catch(false) }),
+  validateSearch: z.object({
+    action: z.string().optional().catch(undefined),
+    page: pageParam,
+    machine: z.boolean().default(false).catch(false),
+  }),
   search: { middlewares: [stripSearchParams({ ...PAGED_DEFAULTS, machine: false })] },
   loaderDeps: ({ search }) => search,
   // The page's list, loaded before the page shows it.

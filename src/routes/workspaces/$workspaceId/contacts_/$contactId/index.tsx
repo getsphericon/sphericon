@@ -1,7 +1,9 @@
 import { createFileRoute } from '@tanstack/react-router'
 
+import { getSiteContactConsentsGetQueryOptions } from '../../../../../generated/site-orval/site-consent/site-consent.ts'
 import { i18n } from '../../../../../i18n.ts'
 import { workspacePageHead } from '../../../../../utils/pageHead.ts'
+import { preload } from '../../../../../utils/preload.ts'
 
 declare module '@tanstack/react-router' {
   interface HistoryState {
@@ -12,6 +14,13 @@ declare module '@tanstack/react-router' {
 }
 
 export const Route = createFileRoute('/workspaces/$workspaceId/contacts_/$contactId/')({
+  // The Channel states at the top of the page; a failure is left to the page, which shows it there.
+  loader: async ({ context, params }) => {
+    await preload(
+      context.queryClient,
+      getSiteContactConsentsGetQueryOptions(params.workspaceId, params.contactId),
+    )
+  },
   head: (context) =>
     workspacePageHead(
       context,

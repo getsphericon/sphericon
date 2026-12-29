@@ -646,7 +646,9 @@ The charts are Mantine's (`@mantine/charts`), with their defaults.
   (Its table-view page puts a fetch error in an alert inside the table's empty area; `PagedTable`
   puts the same `ApiErrorAlert` above the table. That is a departure, kept because the table keeps
   its place while a refresh fails.)
-- An empty value in a cell or a key-value row is a hyphen, not a blank and not `0`.
+- An empty value in a cell or a key-value row is a hyphen, not a blank and not `0`. A list of many
+  fields that are mostly empty (a Contact's) shows the filled ones and folds the rest behind a subtle
+  button that counts them ("5 empty fields").
 
 `PagedTable` takes the anatomy as `collection` (the title of the collection) and `empty`
 (`title`, an optional `description`, and the `action` button), and hands it to the grid as its

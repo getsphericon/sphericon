@@ -1,7 +1,7 @@
 import { DataList, Group } from '@mantine/core'
 import type { ReactNode } from 'react'
 
-interface Attribute {
+export interface Attribute {
   label: string
   value: string
   icon?: ReactNode

@@ -2524,6 +2524,9 @@
       "fix": "Cambiar el correo"
     },
     "emailWording": "Texto del consentimiento",
+    "emptyFields_one": "{{count, number}} campo vacío",
+    "emptyFields_many": "{{count, number}} de campos vacíos",
+    "emptyFields_other": "{{count, number}} campos vacíos",
     "erase": "Borrar",
     "eraseConfirmDescription": "Esto elimina definitivamente los datos personales, eventos, etiquetas y campos personalizados del contacto, y anonimiza sus registros de entrega. Las bajas y supresiones se conservan para que nunca se vuelva a enviar nada a la persona. No se puede deshacer.",
     "eraseConfirmTitle": "Borrar contacto",
