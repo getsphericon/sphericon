@@ -24,7 +24,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/eventintake"
 	"github.com/getsphericon/sphericon/internal/infra/intakemetrics"
 	"github.com/getsphericon/sphericon/internal/infra/trackingattempts"
-	"github.com/getsphericon/sphericon/internal/kernel/batch"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/trackingintake"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -89,11 +88,8 @@ func (o intakeObserver) observeTracking(req middleware.Request, next middleware.
 		}
 		settled[i] = trackingattempts.Settlement{Row: row, Result: result}
 	}
-	// The attempts are settled whatever became of the request's context.
-	finishing, cancel := context.WithTimeout(context.WithoutCancel(ctx), batch.RecordTimeout)
-	defer cancel()
-	if finishErr := r.Finish(finishing, s, settled); finishErr != nil {
-		slog.WarnContext(ctx, "could not finish tracking attempts", "request_id", r.ID, "error", finishErr)
+	if finishErr := r.Finish(ctx, s, settled); finishErr != nil {
+		slog.WarnContext(ctx, "could not finish tracking attempts", "request_id", r.ID, "attempts", len(settled), "error", finishErr)
 	}
 	return answer, err
 }

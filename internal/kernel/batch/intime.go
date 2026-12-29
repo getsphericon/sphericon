@@ -13,9 +13,9 @@ import (
 // what it did.
 const Reserve = 5 * time.Second
 
-// RecordTimeout is what each record of a batch may take, made whatever became of the request's
-// context: the Audit entry of a Contacts batch, the Live Events attempts of an Events batch. Twice
-// it fits in Reserve with time left to answer.
+// RecordTimeout is what a record made whatever became of the request's context may take: the
+// Audit entry of a Contacts batch, the Live Events attempts of a tracking request. Twice it fits
+// in Reserve with time left to answer.
 const RecordTimeout = 2 * time.Second
 
 // requestDeadline is the context key of the deadline Deadline took Reserve from.
