@@ -70,6 +70,26 @@ func (_u *SchemaStateUpdate) SetNillableFloor(v *string) *SchemaStateUpdate {
 	return _u
 }
 
+// SetMigratedBy sets the "migrated_by" field.
+func (_u *SchemaStateUpdate) SetMigratedBy(v string) *SchemaStateUpdate {
+	_u.mutation.SetMigratedBy(v)
+	return _u
+}
+
+// SetNillableMigratedBy sets the "migrated_by" field if the given value is not nil.
+func (_u *SchemaStateUpdate) SetNillableMigratedBy(v *string) *SchemaStateUpdate {
+	if v != nil {
+		_u.SetMigratedBy(*v)
+	}
+	return _u
+}
+
+// ClearMigratedBy clears the value of the "migrated_by" field.
+func (_u *SchemaStateUpdate) ClearMigratedBy() *SchemaStateUpdate {
+	_u.mutation.ClearMigratedBy()
+	return _u
+}
+
 // Mutation returns the SchemaStateMutation object of the builder.
 func (_u *SchemaStateUpdate) Mutation() *SchemaStateMutation {
 	return _u.mutation
@@ -138,6 +158,12 @@ func (_u *SchemaStateUpdate) sqlSave(ctx context.Context) (_node int, err error)
 	if value, ok := _u.mutation.Floor(); ok {
 		_spec.SetField(schemastate.FieldFloor, field.TypeString, value)
 	}
+	if value, ok := _u.mutation.MigratedBy(); ok {
+		_spec.SetField(schemastate.FieldMigratedBy, field.TypeString, value)
+	}
+	if _u.mutation.MigratedByCleared() {
+		_spec.ClearField(schemastate.FieldMigratedBy, field.TypeString)
+	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
@@ -198,6 +224,26 @@ func (_u *SchemaStateUpdateOne) SetNillableFloor(v *string) *SchemaStateUpdateOn
 	if v != nil {
 		_u.SetFloor(*v)
 	}
+	return _u
+}
+
+// SetMigratedBy sets the "migrated_by" field.
+func (_u *SchemaStateUpdateOne) SetMigratedBy(v string) *SchemaStateUpdateOne {
+	_u.mutation.SetMigratedBy(v)
+	return _u
+}
+
+// SetNillableMigratedBy sets the "migrated_by" field if the given value is not nil.
+func (_u *SchemaStateUpdateOne) SetNillableMigratedBy(v *string) *SchemaStateUpdateOne {
+	if v != nil {
+		_u.SetMigratedBy(*v)
+	}
+	return _u
+}
+
+// ClearMigratedBy clears the value of the "migrated_by" field.
+func (_u *SchemaStateUpdateOne) ClearMigratedBy() *SchemaStateUpdateOne {
+	_u.mutation.ClearMigratedBy()
 	return _u
 }
 
@@ -298,6 +344,12 @@ func (_u *SchemaStateUpdateOne) sqlSave(ctx context.Context) (_node *SchemaState
 	}
 	if value, ok := _u.mutation.Floor(); ok {
 		_spec.SetField(schemastate.FieldFloor, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.MigratedBy(); ok {
+		_spec.SetField(schemastate.FieldMigratedBy, field.TypeString, value)
+	}
+	if _u.mutation.MigratedByCleared() {
+		_spec.ClearField(schemastate.FieldMigratedBy, field.TypeString)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &SchemaState{config: _u.config}

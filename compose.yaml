@@ -9,7 +9,8 @@
 # Every other setting goes to `.env` too, so this file stays as it was downloaded. Each release has
 # its own, with its version inside. Upgrade: replace this file by the new release's, then
 # `docker compose run --rm migrate && docker compose up -d`. The migration runs beside the running app,
-# and one that fails leaves it serving; `up` alone stops the app before `migrate` starts.
+# and one that fails leaves it serving. `up` alone would stop the app first, so it refuses until then
+# (`pre_stop` below, ADR 0413).
 # Before crossing a Major, upgrade to the last release of the current Major, and repeat for each Major
 # you cross: an older app may fail on the new schema. `floor` in the output of
 # `docker compose run --rm migrate migrate --status --json` names these releases.
@@ -61,6 +62,10 @@ services:
     # Docker kills the app 10s after the stop signal by default; a shutdown takes up to 30s
     # (app.StopTimeout and the telemetry flush), the time a running job needs to be handed back.
     stop_grace_period: 40s
+    # Runs in the container Compose is about to replace, before anything changes, and keeps it there while
+    # the release of this file has not migrated the database (ADR 0413).
+    pre_stop:
+      - command: ['sphericon', 'migrate', '--require', '${SPHERICON_VERSION:-0.29.0}'] # x-release-please-version
     # Loopback only, for this machine or a reverse proxy of its own. A client that reaches the port from
     # a private address could name its own address in X-Forwarded-For (SPHERICON_TRUSTED_PROXY_CIDRS).
     # A proxy in another container needs no published port: attach it to this file's network
