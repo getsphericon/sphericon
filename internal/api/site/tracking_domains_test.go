@@ -116,12 +116,13 @@ func TestSiteTrackingDomainsSetRefusesTheInstancesDedicatedHosts(t *testing.T) {
 	}))
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ws := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
+	ownHost := i18n.TIn(i18n.English, i18n.ErrorsTrackingDomainOwnHost, nil)
 
 	for _, host := range []string{"mcp.sphericon.example", "media.sphericon.example"} {
 		_, err := setTrackingDomain(t, c, ws, host)
 
 		problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-		assert.Equalf(t, i18n.TIn(i18n.English, i18n.ErrorsTrackingDomainOwnHost, nil), problem.Fields["host"], "%s", host)
+		assert.Equalf(t, ownHost, problem.Fields["host"], "%s", host)
 	}
 }
 

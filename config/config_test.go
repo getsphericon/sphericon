@@ -280,11 +280,10 @@ func TestOwnHostsNamesTheHostOfEveryOriginSetting(t *testing.T) {
 	fields := lo.Filter(reflect.VisibleFields(reflect.TypeFor[config.Config]()), func(f reflect.StructField, _ int) bool {
 		return f.Type == reflect.TypeFor[origin.Origin]()
 	})
-	want := lo.Map(fields, func(f reflect.StructField, _ int) string {
-		host := strings.ToLower(f.Name) + ".example"
-		reflect.ValueOf(cfg).Elem().FieldByIndex(f.Index).Set(reflect.ValueOf(origin.HTTPS(host)))
-		return host
-	})
+	want := lo.Map(fields, func(f reflect.StructField, _ int) string { return strings.ToLower(f.Name) + ".example" })
+	for i, f := range fields {
+		reflect.ValueOf(cfg).Elem().FieldByIndex(f.Index).Set(reflect.ValueOf(origin.HTTPS(want[i])))
+	}
 
 	got := cfg.OwnHosts()
 

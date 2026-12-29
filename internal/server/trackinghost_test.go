@@ -50,13 +50,10 @@ func TestTrackingHostGateLooksUpOnlyNamesThatCanBeATrackingDomain(t *testing.T) 
 	assert.Equal(t, 1, lookups, "a candidate host is looked up")
 }
 
-// Each of the Instance's own hosts reaches its handler with no query for a Tracking domain, named by
-// the connection or by the edge's header.
+// Each of the Instance's own hosts reaches its handler with no query for a Tracking domain. Through
+// the edge's header, which is for customers' hosts, only the app's and the hosts that serve their own
+// paths are answered.
 func TestTrackingHostGateLooksUpNoOwnHost(t *testing.T) {
-	hosts := []string{
-		"app.sphericon.example", "api.sphericon.example", "mcp.sphericon.example", "t.sphericon.example",
-		"forms.sphericon.example", "links.sphericon.example", "ingest.sphericon.example", "media.sphericon.example",
-	}
 	env := testhelper.Setup(t, testhelper.WithConfig(func(c *config.Config) {
 		c.AppURL, c.APIURL = "https://app.sphericon.example", "https://api.sphericon.example"
 		c.MCPURL, c.TrackerURL = "https://mcp.sphericon.example", "https://t.sphericon.example"
@@ -64,22 +61,33 @@ func TestTrackingHostGateLooksUpNoOwnHost(t *testing.T) {
 		c.IngestURL, c.MediaURL = "https://ingest.sphericon.example", "https://media.sphericon.example"
 		c.TrackingHostHeader = edgeHeader
 	}))
-	lookups := 0
+	asked := ""
+	var lookedUp []string
 	env.Unscoped.TrackingDomain.Intercept(ent.InterceptFunc(func(next ent.Querier) ent.Querier {
 		return ent.QuerierFunc(func(ctx context.Context, q ent.Query) (ent.Value, error) {
-			lookups++
+			lookedUp = append(lookedUp, asked)
 			return next.Query(ctx, q)
 		})
 	}))
 
-	for _, host := range hosts {
+	for host, throughEdge := range map[string]int{
+		"app.sphericon.example":    http.StatusOK,
+		"links.sphericon.example":  http.StatusOK,
+		"ingest.sphericon.example": http.StatusOK,
+		"api.sphericon.example":    http.StatusNotFound,
+		"mcp.sphericon.example":    http.StatusNotFound,
+		"t.sphericon.example":      http.StatusNotFound,
+		"forms.sphericon.example":  http.StatusNotFound,
+		"media.sphericon.example":  http.StatusNotFound,
+	} {
+		asked = host
 		direct := hostReq(env, http.MethodGet, host, "/healthz")
-		throughEdge := viaPeer(env, "127.0.0.1:4444", host)
+		edge := viaPeer(env, "127.0.0.1:4444", host)
 
 		assert.Equalf(t, http.StatusOK, direct.Code, "%s", host)
-		assert.Equalf(t, http.StatusOK, throughEdge, "%s through the edge", host)
+		assert.Equalf(t, throughEdge, edge, "%s through the edge", host)
 	}
-	assert.Zero(t, lookups)
+	assert.Empty(t, lookedUp)
 }
 
 func hostReq(env *testhelper.TestEnv, method, host, path string) *httptest.ResponseRecorder {
