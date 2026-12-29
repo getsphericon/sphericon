@@ -637,6 +637,10 @@ type Inputs interface {
 	// goverter:map UpdatedAfter | optTimestampIn
 	ContactsListFilter(source siteapi.SiteContactsListParams) contacts.Filter
 	ContactsListOrder(source siteapi.SiteContactsListParams) contacts.ListOrder
+	// The Contacts list: its filter and its order, both read from the query.
+	// goverter:map . Filter
+	// goverter:map . Order
+	ContactsList(source siteapi.SiteContactsListParams) contacts.ListInput
 	// The Contacts list's filter of the Tags the matched Contacts carry, read as ContactsListFilter
 	// reads it.
 	// goverter:map Country Countries

@@ -6031,18 +6031,42 @@ const (
 	ContactDualingMemberEmail = "member@dualing.test"
 	// ContactDualingMemberID is from fixtures/contacts.
 	ContactDualingMemberID = 946961
+	// ContactDuffBareEmail is from fixtures/contacts.
+	ContactDuffBareEmail = "bare@duff.test"
+	// ContactDuffBareID is from fixtures/contacts.
+	ContactDuffBareID = 7704
 	// ContactDuffDatedEmail is from fixtures/contacts.
 	ContactDuffDatedEmail = "dated@duff.test"
 	// ContactDuffDatedID is from fixtures/contacts.
 	ContactDuffDatedID = 7710
+	// ContactDuffFirstEmail is from fixtures/contacts.
+	ContactDuffFirstEmail = "first@duff.test"
+	// ContactDuffFirstID is from fixtures/contacts.
+	ContactDuffFirstID = 7708
+	// ContactDuffLocalEmail is from fixtures/contacts.
+	ContactDuffLocalEmail = "local@duff.test"
+	// ContactDuffLocalID is from fixtures/contacts.
+	ContactDuffLocalID = 7705
 	// ContactDuffOneChatID is from fixtures/contacts.
 	ContactDuffOneChatID = 7712
 	// ContactDuffPlainGbEmail is from fixtures/contacts.
 	ContactDuffPlainGbEmail = "plain-gb@filter.test"
 	// ContactDuffPlainGbID is from fixtures/contacts.
 	ContactDuffPlainGbID = 7702
+	// ContactDuffSecondEmail is from fixtures/contacts.
+	ContactDuffSecondEmail = "second@duff.test"
+	// ContactDuffSecondID is from fixtures/contacts.
+	ContactDuffSecondID = 7709
+	// ContactDuffTextEmail is from fixtures/contacts.
+	ContactDuffTextEmail = "text@duff.test"
+	// ContactDuffTextID is from fixtures/contacts.
+	ContactDuffTextID = 7706
 	// ContactDuffTwoChatsID is from fixtures/contacts.
 	ContactDuffTwoChatsID = 7711
+	// ContactDuffUnixEmail is from fixtures/contacts.
+	ContactDuffUnixEmail = "unix@duff.test"
+	// ContactDuffUnixID is from fixtures/contacts.
+	ContactDuffUnixID = 7707
 	// ContactDuffVipDeEmail is from fixtures/contacts.
 	ContactDuffVipDeEmail = "vip-de@filter.test"
 	// ContactDuffVipDeID is from fixtures/contacts.
@@ -6051,6 +6075,10 @@ const (
 	ContactDuffVipGbEmail = "vip-gb@filter.test"
 	// ContactDuffVipGbID is from fixtures/contacts.
 	ContactDuffVipGbID = 7700
+	// ContactDuffZuluEmail is from fixtures/contacts.
+	ContactDuffZuluEmail = "zulu@duff.test"
+	// ContactDuffZuluID is from fixtures/contacts.
+	ContactDuffZuluID = 7703
 	// ContactEmmaEmail is from fixtures/contacts.
 	ContactEmmaEmail = "emma.sql@codebasics.dev"
 	// ContactEmmaID is from fixtures/contacts.
@@ -6141,14 +6169,62 @@ const (
 	ContactGoneBobEmail = "bob@gone.example.com"
 	// ContactGoneBobID is from fixtures/contacts.
 	ContactGoneBobID = 910401
+	// ContactGothamEdgeEighthEmail is from fixtures/contacts.
+	ContactGothamEdgeEighthEmail = "edge8@gotham.example"
+	// ContactGothamEdgeEighthID is from fixtures/contacts.
+	ContactGothamEdgeEighthID = 20056
+	// ContactGothamEdgeFifthEmail is from fixtures/contacts.
+	ContactGothamEdgeFifthEmail = "edge5@gotham.example"
+	// ContactGothamEdgeFifthID is from fixtures/contacts.
+	ContactGothamEdgeFifthID = 20053
+	// ContactGothamEdgeFirstEmail is from fixtures/contacts.
+	ContactGothamEdgeFirstEmail = "edge1@gotham.example"
+	// ContactGothamEdgeFirstID is from fixtures/contacts.
+	ContactGothamEdgeFirstID = 20049
+	// ContactGothamEdgeFourthEmail is from fixtures/contacts.
+	ContactGothamEdgeFourthEmail = "edge4@gotham.example"
+	// ContactGothamEdgeFourthID is from fixtures/contacts.
+	ContactGothamEdgeFourthID = 20052
 	// ContactGothamEdgeSecondEmail is from fixtures/contacts.
 	ContactGothamEdgeSecondEmail = "edge2@gotham.example"
 	// ContactGothamEdgeSecondID is from fixtures/contacts.
 	ContactGothamEdgeSecondID = 20050
+	// ContactGothamEdgeSeventhEmail is from fixtures/contacts.
+	ContactGothamEdgeSeventhEmail = "edge7@gotham.example"
+	// ContactGothamEdgeSeventhID is from fixtures/contacts.
+	ContactGothamEdgeSeventhID = 20055
+	// ContactGothamEdgeSixthEmail is from fixtures/contacts.
+	ContactGothamEdgeSixthEmail = "edge6@gotham.example"
+	// ContactGothamEdgeSixthID is from fixtures/contacts.
+	ContactGothamEdgeSixthID = 20054
+	// ContactGothamEdgeThirdEmail is from fixtures/contacts.
+	ContactGothamEdgeThirdEmail = "edge3@gotham.example"
+	// ContactGothamEdgeThirdID is from fixtures/contacts.
+	ContactGothamEdgeThirdID = 20051
 	// ContactGothamEventSourceID is from fixtures/contacts.
 	ContactGothamEventSourceID = 20106
 	// ContactGothamImportedID is from fixtures/contacts.
 	ContactGothamImportedID = 20105
+	// ContactGothamSignupAPIEmail is from fixtures/contacts.
+	ContactGothamSignupAPIEmail = "signup-api@gotham.example"
+	// ContactGothamSignupAPIID is from fixtures/contacts.
+	ContactGothamSignupAPIID = 20101
+	// ContactGothamSignupLateEmail is from fixtures/contacts.
+	ContactGothamSignupLateEmail = "signup-late@gotham.example"
+	// ContactGothamSignupLateID is from fixtures/contacts.
+	ContactGothamSignupLateID = 20103
+	// ContactGothamSignupManualEmail is from fixtures/contacts.
+	ContactGothamSignupManualEmail = "signup-manual@gotham.example"
+	// ContactGothamSignupManualID is from fixtures/contacts.
+	ContactGothamSignupManualID = 20100
+	// ContactGothamSignupNoonEmail is from fixtures/contacts.
+	ContactGothamSignupNoonEmail = "signup-api-noon@gotham.example"
+	// ContactGothamSignupNoonID is from fixtures/contacts.
+	ContactGothamSignupNoonID = 20104
+	// ContactGothamSignupTrackerEmail is from fixtures/contacts.
+	ContactGothamSignupTrackerEmail = "signup-tracker@gotham.example"
+	// ContactGothamSignupTrackerID is from fixtures/contacts.
+	ContactGothamSignupTrackerID = 20102
 	// ContactGuestOrdersAvaEmail is from fixtures/contacts.
 	ContactGuestOrdersAvaEmail = "ava@guestorders.test"
 	// ContactGuestOrdersAvaID is from fixtures/contacts.

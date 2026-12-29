@@ -1,6 +1,7 @@
 package site_test
 
 import (
+	"slices"
 	"testing"
 
 	"github.com/samber/lo"
@@ -42,8 +43,21 @@ var (
 func TestSiteContactsListSortsByCreationTheNewestFirst(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.GothamOwnerGusEmail)
-	newestFirst := contactEntityIDs(20106, 20103, 20102, 20105, 20104, 20101, 20100,
-		20056, 20055, 20054, 20053, 20052, 20051, 20050, 20049)
+	newestFirst := contactEntityIDs(fixtures.ContactGothamEventSourceID,
+		fixtures.ContactGothamSignupLateID,
+		fixtures.ContactGothamSignupTrackerID,
+		fixtures.ContactGothamImportedID,
+		fixtures.ContactGothamSignupNoonID,
+		fixtures.ContactGothamSignupAPIID,
+		fixtures.ContactGothamSignupManualID,
+		fixtures.ContactGothamEdgeEighthID,
+		fixtures.ContactGothamEdgeSeventhID,
+		fixtures.ContactGothamEdgeSixthID,
+		fixtures.ContactGothamEdgeFifthID,
+		fixtures.ContactGothamEdgeFourthID,
+		fixtures.ContactGothamEdgeThirdID,
+		fixtures.ContactGothamEdgeSecondID,
+		fixtures.ContactGothamEdgeFirstID)
 	list := func(direction siteapi.OptSortDirection) []siteapi.EntityID {
 		return sortedContactPages(t, c, siteapi.SiteContactsListParams{
 			WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.GothamID),
@@ -51,9 +65,11 @@ func TestSiteContactsListSortsByCreationTheNewestFirst(t *testing.T) {
 		})
 	}
 
+	oldestFirst := slices.Clone(newestFirst)
+	slices.Reverse(oldestFirst)
+
 	assert.Equal(t, newestFirst, list(siteapi.OptSortDirection{}), "by a time the default is the newest first")
-	assert.Equal(t, lo.Reverse(contactEntityIDs(20106, 20103, 20102, 20105, 20104, 20101, 20100,
-		20056, 20055, 20054, 20053, 20052, 20051, 20050, 20049)), list(sortAscending))
+	assert.Equal(t, oldestFirst, list(sortAscending))
 }
 
 // Duff's thirteen Contacts were created in one moment, as an import makes them: a page boundary
@@ -68,8 +84,32 @@ func TestSiteContactsListKeepsOneOrderAmongContactsCreatedInOneMoment(t *testing
 		})
 	}
 
-	assert.Equal(t, contactEntityIDs(7712, 7711, 7710, 7709, 7708, 7707, 7706, 7705, 7704, 7703, 7702, 7701, 7700), list(sortDescending))
-	assert.Equal(t, contactEntityIDs(7700, 7701, 7702, 7703, 7704, 7705, 7706, 7707, 7708, 7709, 7710, 7711, 7712), list(sortAscending))
+	assert.Equal(t, contactEntityIDs(fixtures.ContactDuffOneChatID,
+		fixtures.ContactDuffTwoChatsID,
+		fixtures.ContactDuffDatedID,
+		fixtures.ContactDuffSecondID,
+		fixtures.ContactDuffFirstID,
+		fixtures.ContactDuffUnixID,
+		fixtures.ContactDuffTextID,
+		fixtures.ContactDuffLocalID,
+		fixtures.ContactDuffBareID,
+		fixtures.ContactDuffZuluID,
+		fixtures.ContactDuffPlainGbID,
+		fixtures.ContactDuffVipDeID,
+		fixtures.ContactDuffVipGbID), list(sortDescending))
+	assert.Equal(t, contactEntityIDs(fixtures.ContactDuffVipGbID,
+		fixtures.ContactDuffVipDeID,
+		fixtures.ContactDuffPlainGbID,
+		fixtures.ContactDuffZuluID,
+		fixtures.ContactDuffBareID,
+		fixtures.ContactDuffLocalID,
+		fixtures.ContactDuffTextID,
+		fixtures.ContactDuffUnixID,
+		fixtures.ContactDuffFirstID,
+		fixtures.ContactDuffSecondID,
+		fixtures.ContactDuffDatedID,
+		fixtures.ContactDuffTwoChatsID,
+		fixtures.ContactDuffOneChatID), list(sortAscending))
 }
 
 // Two of Duff's Contacts have no email: they come last in both directions.
@@ -88,10 +128,36 @@ func TestSiteContactsListSortsByEmailWithoutOneLast(t *testing.T) {
 	}
 	// bare, dated, first, local, plain-gb, second, text, unix, vip-de, vip-gb, zulu, then the two
 	// without an email.
-	aToZ := contactEntityIDs(7704, 7710, 7708, 7705, 7702, 7709, 7706, 7707, 7701, 7700, 7703, 7711, 7712)
-	zToA := contactEntityIDs(7703, 7700, 7701, 7707, 7706, 7709, 7702, 7705, 7708, 7710, 7704, 7712, 7711)
+	aToZ := contactEntityIDs(fixtures.ContactDuffBareID,
+		fixtures.ContactDuffDatedID,
+		fixtures.ContactDuffFirstID,
+		fixtures.ContactDuffLocalID,
+		fixtures.ContactDuffPlainGbID,
+		fixtures.ContactDuffSecondID,
+		fixtures.ContactDuffTextID,
+		fixtures.ContactDuffUnixID,
+		fixtures.ContactDuffVipDeID,
+		fixtures.ContactDuffVipGbID,
+		fixtures.ContactDuffZuluID,
+		fixtures.ContactDuffTwoChatsID,
+		fixtures.ContactDuffOneChatID)
+	zToA := contactEntityIDs(fixtures.ContactDuffZuluID,
+		fixtures.ContactDuffVipGbID,
+		fixtures.ContactDuffVipDeID,
+		fixtures.ContactDuffUnixID,
+		fixtures.ContactDuffTextID,
+		fixtures.ContactDuffSecondID,
+		fixtures.ContactDuffPlainGbID,
+		fixtures.ContactDuffLocalID,
+		fixtures.ContactDuffFirstID,
+		fixtures.ContactDuffDatedID,
+		fixtures.ContactDuffBareID,
+		fixtures.ContactDuffOneChatID,
+		fixtures.ContactDuffTwoChatsID)
 
 	assert.Equal(t, aToZ, list(siteapi.OptSortDirection{}, ""), "by email the default is A to Z")
 	assert.Equal(t, zToA, list(sortDescending, ""))
-	assert.Equal(t, contactEntityIDs(7700, 7701, 7702), list(sortDescending, "@filter.test"), "the search stands with the order")
+	assert.Equal(t, contactEntityIDs(fixtures.ContactDuffVipGbID,
+		fixtures.ContactDuffVipDeID,
+		fixtures.ContactDuffPlainGbID), list(sortDescending, "@filter.test"), "the search stands with the order")
 }

@@ -807,6 +807,12 @@ func (c *InputsImpl) ContactUpdate(source *site.SiteUpdateContactInput) contacts
 	}
 	return contactsUpdateInput
 }
+func (c *InputsImpl) ContactsList(source site.SiteContactsListParams) contacts.ListInput {
+	var contactsListInput contacts.ListInput
+	contactsListInput.Filter = c.ContactsListFilter(source)
+	contactsListInput.Order = c.ContactsListOrder(source)
+	return contactsListInput
+}
 func (c *InputsImpl) ContactsListFilter(source site.SiteContactsListParams) contacts.Filter {
 	var contactsFilter contacts.Filter
 	contactsFilter.Search = stringIn(source.Search)

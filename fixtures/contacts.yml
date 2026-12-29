@@ -1529,7 +1529,7 @@
   updated_at: '{{daysAgo 20}}'
 
 # Gotham (workspace 61): one Contact per send at the daylight-saving boundaries.
-- id: 20049
+- id: 20049 # fixture: ContactGothamEdgeFirst
   source: manual
   revision: 1
   email: edge1@gotham.example
@@ -1543,42 +1543,42 @@
   workspace_id: 61
   created_at: '2026-01-02 00:00:00'
   updated_at: '2026-01-02 00:00:00'
-- id: 20051
+- id: 20051 # fixture: ContactGothamEdgeThird
   source: manual
   revision: 1
   email: edge3@gotham.example
   workspace_id: 61
   created_at: '2026-01-02 00:00:00'
   updated_at: '2026-01-02 00:00:00'
-- id: 20052
+- id: 20052 # fixture: ContactGothamEdgeFourth
   source: manual
   revision: 1
   email: edge4@gotham.example
   workspace_id: 61
   created_at: '2026-01-02 00:00:00'
   updated_at: '2026-01-02 00:00:00'
-- id: 20053
+- id: 20053 # fixture: ContactGothamEdgeFifth
   source: manual
   revision: 1
   email: edge5@gotham.example
   workspace_id: 61
   created_at: '2026-01-02 00:00:00'
   updated_at: '2026-01-02 00:00:00'
-- id: 20054
+- id: 20054 # fixture: ContactGothamEdgeSixth
   source: manual
   revision: 1
   email: edge6@gotham.example
   workspace_id: 61
   created_at: '2026-01-02 00:00:00'
   updated_at: '2026-01-02 00:00:00'
-- id: 20055
+- id: 20055 # fixture: ContactGothamEdgeSeventh
   source: manual
   revision: 1
   email: edge7@gotham.example
   workspace_id: 61
   created_at: '2026-01-02 00:00:00'
   updated_at: '2026-01-02 00:00:00'
-- id: 20056
+- id: 20056 # fixture: ContactGothamEdgeEighth
   source: manual
   revision: 1
   email: edge8@gotham.example
@@ -1587,35 +1587,35 @@
   updated_at: '2026-01-02 00:00:00'
 # Gotham (America/New_York) sign-ups around its midnights, for the New people report: the
 # first four straddle midnight EST on 7/8 March (05:00Z) and midnight EDT on 8/9 March (04:00Z).
-- id: 20100
+- id: 20100 # fixture: ContactGothamSignupManual
   revision: 1
   email: signup-manual@gotham.example
   source: manual
   workspace_id: 61
   created_at: '2026-03-08 04:59:00+00'
   updated_at: '2026-03-08 04:59:00+00'
-- id: 20101
+- id: 20101 # fixture: ContactGothamSignupAPI
   revision: 1
   email: signup-api@gotham.example
   source: api
   workspace_id: 61
   created_at: '2026-03-08 05:00:00+00'
   updated_at: '2026-03-08 05:00:00+00'
-- id: 20102
+- id: 20102 # fixture: ContactGothamSignupTracker
   revision: 1
   email: signup-tracker@gotham.example
   source: tracker
   workspace_id: 61
   created_at: '2026-03-09 03:59:00+00'
   updated_at: '2026-03-09 03:59:00+00'
-- id: 20103
+- id: 20103 # fixture: ContactGothamSignupLate
   revision: 1
   email: signup-late@gotham.example
   source: manual
   workspace_id: 61
   created_at: '2026-03-09 04:00:00+00'
   updated_at: '2026-03-09 04:00:00+00'
-- id: 20104
+- id: 20104 # fixture: ContactGothamSignupNoon
   revision: 1
   email: signup-api-noon@gotham.example
   source: api
@@ -1929,7 +1929,7 @@
   updated_at: '2026-01-01 00:00:00'
 # Duff: the values of trial_ends in each shape a moment test tells apart (Custom field 7700): three ISO
 # forms, text and Unix seconds.
-- id: 7703
+- id: 7703 # fixture: ContactDuffZulu
   source: manual
   revision: 1
   email: zulu@duff.test
@@ -1937,7 +1937,7 @@
   workspace_id: 94
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
-- id: 7704
+- id: 7704 # fixture: ContactDuffBare
   source: manual
   revision: 1
   email: bare@duff.test
@@ -1945,7 +1945,7 @@
   workspace_id: 94
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
-- id: 7705
+- id: 7705 # fixture: ContactDuffLocal
   source: manual
   revision: 1
   email: local@duff.test
@@ -1953,7 +1953,7 @@
   workspace_id: 94
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
-- id: 7706
+- id: 7706 # fixture: ContactDuffText
   source: manual
   revision: 1
   email: text@duff.test
@@ -1961,7 +1961,7 @@
   workspace_id: 94
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
-- id: 7707
+- id: 7707 # fixture: ContactDuffUnix
   source: manual
   revision: 1
   email: unix@duff.test
@@ -1970,7 +1970,7 @@
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
 # Duff: renewal, a string field (Custom field 7701), holds text first and then an ISO string.
-- id: 7708
+- id: 7708 # fixture: ContactDuffFirst
   source: manual
   revision: 1
   email: first@duff.test
@@ -1978,7 +1978,7 @@
   workspace_id: 94
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
-- id: 7709
+- id: 7709 # fixture: ContactDuffSecond
   source: manual
   revision: 1
   email: second@duff.test

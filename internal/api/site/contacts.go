@@ -4,7 +4,6 @@ import (
 	"context"
 
 	"github.com/getsphericon/sphericon/internal/api/site/resources"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
@@ -15,10 +14,7 @@ import (
 func (h *Handlers) SiteContactsList(ctx context.Context, params siteapi.SiteContactsListParams) (*siteapi.SiteContactsListOK, error) {
 	scoped := workspaceScope(ctx)
 
-	page, err := h.Contacts.ListWithStates(ctx, scoped, pagination.ParamsOf(params.Page, params.PageSize), contacts.ListInput{
-		Filter: inputs.ContactsListFilter(params),
-		Order:  inputs.ContactsListOrder(params),
-	})
+	page, err := h.Contacts.ListWithStates(ctx, scoped, pagination.ParamsOf(params.Page, params.PageSize), inputs.ContactsList(params))
 	if err != nil {
 		return nil, err
 	}
