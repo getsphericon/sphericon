@@ -53,8 +53,11 @@ import {
   testId,
   workspace,
 } from '../../../test/payloads.ts'
+import { idle } from '../../../test/queryClients.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
+import { requestGate } from '../../../test/requestGate.ts'
 import { routeMount, withSearch } from '../../../test/routeMount.ts'
+import { settingOf } from '../../../test/settings.ts'
 import { siteRefusal } from '../../../test/siteRefusal.ts'
 import { worker } from '../../../test/worker.ts'
 import { PlatformSourcePage } from './platform-source.tsx'
@@ -989,7 +992,15 @@ test('a subscription the service no longer offers can only be removed', async ()
 
 test("Test connection shows a store's streams and topics, and keeps an unavailable import disabled", async () => {
   worker.use(
-    getSiteConnectionsCatalogMockHandler([SHOPIFY_SETUP_PROVIDER]),
+    getSiteConnectionsCatalogMockHandler([
+      {
+        ...SHOPIFY_SETUP_PROVIDER,
+        dataSource: {
+          ...SHOPIFY_DATA_SOURCE,
+          subscriptionTopics: [{ id: 'orders', displayName: 'Order events', parametersSchema: '' }],
+        },
+      },
+    ]),
     getSiteWorkspacesListMockHandler([workspace({ permissions: ['integrations:manage'] })]),
     getSiteConnectionsListMockHandler([store]),
     getSiteConnectionsGetMockHandler(store),
@@ -1009,29 +1020,55 @@ test("Test connection shows a store's streams and topics, and keeps an unavailab
   const { screen } = await openStore()
   await openStoreActions(screen)
   await screen.getByRole('menuitem', { name: 'Test connection' }).click()
-  const check = screen.getByRole('dialog', { name: 'Test connection' })
-  // The stream and the topic are both named Orders: each is a row with its own state.
-  await expect
-    .poll(() =>
-      check
-        .getByRole('term')
-        .elements()
-        .map((term) => term.textContent),
-    )
-    .toEqual(['Account access', 'Orders', 'Orders'])
-  await expect
-    .poll(() =>
-      check
-        .getByRole('definition')
-        .elements()
-        .map((value) => value.textContent),
-    )
-    .toEqual([
-      'Available',
-      'UnavailableAsk the provider administrator to grant the required permission.',
-      'Available',
-    ])
+  const stream = settingOf(screen, 'Orders')
+  await expect.element(stream.getByText('Unavailable', { exact: true })).toBeVisible()
+  await expect.element(stream.getByText(/grant the required permission/)).toBeVisible()
+  const topic = settingOf(screen, 'Order events')
+  await expect.element(topic.getByText('Available', { exact: true })).toBeVisible()
+  await expectAccessible()
   await userEvent.keyboard('{Escape}')
+  // The store's dialog closed and opened again still knows what the check found.
+  await userEvent.keyboard('{Escape}')
+  await screen.getByRole('button', { name: 'Test store' }).click()
   await screen.getByRole('button', { name: 'Orders', exact: true }).click()
   await expect.element(screen.getByRole('button', { name: 'Resume import' })).toBeDisabled()
+})
+
+test('Test connection asks anew while a check of the same store still runs', async () => {
+  const first = requestGate()
+  const answer = { permissions: [], warnings: [], features: [] }
+  worker.use(
+    getSiteConnectionsCatalogMockHandler([SHOPIFY_SETUP_PROVIDER]),
+    getSiteWorkspacesListMockHandler([workspace({ permissions: ['integrations:manage'] })]),
+    getSiteConnectionsListMockHandler([store]),
+    getSiteConnectionsGetMockHandler(store),
+    getSiteConnectionsListTopicSubscriptionsMockHandler([activeOrderTopic]),
+    getSiteConnectionsListBusinessEventDeliveriesMockHandler(page([])),
+    http.post(
+      getSiteConnectionsCheckUrl(':workspaceId', ':connectionId'),
+      inTurn(
+        async () => {
+          await first.hold()
+          return HttpResponse.json({ ...answer, access: 'unavailable' })
+        },
+        async () => {
+          await first.received
+          return HttpResponse.json({ ...answer, access: 'available' })
+        },
+      ),
+    ),
+  )
+
+  const { screen } = await openStore()
+  await openStoreActions(screen)
+  await screen.getByRole('menuitem', { name: 'Test connection' }).click()
+  await first.received
+  await userEvent.keyboard('{Escape}')
+  await openStoreActions(screen)
+  await screen.getByRole('menuitem', { name: 'Test connection' }).click()
+  const check = screen.getByRole('dialog', { name: 'Test connection' })
+  await expect.element(check.getByText('Available', { exact: true })).toBeVisible()
+  first.release()
+  await idle()
+  await expect.element(check.getByText('Available', { exact: true })).toBeVisible()
 })

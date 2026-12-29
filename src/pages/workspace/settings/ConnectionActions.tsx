@@ -8,6 +8,7 @@ import {
   IconPlug,
   IconPlugOff,
 } from '@tabler/icons-react'
+import { useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -19,11 +20,11 @@ import type {
   ConnectionResource,
   SiteIntegrationResource,
 } from '../../../generated/site-orval/models.ts'
+import { getSiteConnectionsCheckQueryKey } from '../../../generated/site-orval/site-connections/site-connections.ts'
 import { useProviderEntry } from '../../../hooks/useProviderEntry.ts'
 import { ConnectionCheckModal, EditConnectionForm } from './ConnectionForms.tsx'
 import { ConnectionUsesDialog } from './ConnectionUsesDialog.tsx'
 import type { ConnectionUseAction } from './ConnectionUsesDialog.tsx'
-import { useConnectionCheck } from './useAccountAccess.ts'
 
 export function ConnectionActions({
   workspaceId,
@@ -53,8 +54,7 @@ export function ConnectionActions({
   const [editing, edit] = useDisclosure()
   const [checking, checkDialog] = useDisclosure()
   const entry = useProviderEntry(workspaceId, connection.providerId)
-  const check = useConnectionCheck({ workspaceId, connection, senders })
-  const runCheck = () => void check.recheck()
+  const queryClient = useQueryClient()
 
   const items = (
     <>
@@ -67,8 +67,12 @@ export function ConnectionActions({
             <Menu.Item
               leftSection={<Icon icon={IconPlug} />}
               onClick={() => {
+                // A check still running may have left before new credentials were saved: the
+                // dialog asks anew rather than wait for it.
+                void queryClient.cancelQueries({
+                  queryKey: getSiteConnectionsCheckQueryKey(workspaceId, connection.id),
+                })
                 checkDialog.open()
-                runCheck()
               }}
             >
               {t(($) => $.settings.connections.test)}
@@ -124,11 +128,8 @@ export function ConnectionActions({
         <ConnectionCheckModal
           workspaceId={workspaceId}
           record={connection}
-          pending={check.checking}
-          failed={check.failed}
-          report={check.report}
+          senders={senders}
           onClose={checkDialog.close}
-          onRetry={runCheck}
           onEdit={edit.open}
           onReauthorize={onReauthorize}
         />

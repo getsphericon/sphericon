@@ -63,7 +63,8 @@ function StoreDetails({
   const { data: store } = useSuspenseQuery(
     getSiteConnectionsGetSuspenseQueryOptions(workspaceId, connectionId),
   )
-  const { report } = useConnectionCheck({ workspaceId, connection: store })
+  const check = useConnectionCheck({ workspaceId, connection: store })
+  const report = check.failed ? undefined : check.report
   if (store.providerId !== provider.providerId) {
     return <Alert>{t(($) => $.settings.store.connectionNotFound)}</Alert>
   }

@@ -18,7 +18,7 @@ import { useCheckIssueLabels } from './useCheckIssueLabels.ts'
 // What the check found, as the rows of a DataList (docs/standards/ui.md, "Settings"), in a dialog and
 // on an account's page alike: each finding is a term with its state, and what else the check says of
 // it are lines under that state. `source` names the Data source's streams and topics.
-export function ConnectionCheckFindings({
+export function ConnectionCheckReport({
   report,
   source,
 }: {
@@ -47,6 +47,11 @@ export function ConnectionCheckFindings({
     setupRequired: t(($) => $.settings.connectionCheck.hookSetupRequired),
     verified: t(($) => $.settings.connectionCheck.hookVerified),
   }
+  const balance =
+    report.accountBalance &&
+    numberFormat(locale, { style: 'currency', currency: report.accountBalance.currency }).format(
+      report.accountBalance.amount,
+    )
   const permission = (name: string) =>
     name === ACCOUNT_BALANCE_READ_PERMISSION
       ? t(($) => $.settings.connectionCheck.balancePermission)
@@ -100,15 +105,7 @@ export function ConnectionCheckFindings({
           value={states[entry.availability]}
         />
       ))}
-      {report.accountBalance && (
-        <Finding
-          label={t(($) => $.settings.connectionCheck.balance)}
-          value={numberFormat(locale, {
-            style: 'currency',
-            currency: report.accountBalance.currency,
-          }).format(report.accountBalance.amount)}
-        />
-      )}
+      {balance && <Finding label={t(($) => $.settings.connectionCheck.balance)} value={balance} />}
       {report.senders?.map((sender) => (
         <Finding
           key={sender.integrationId}

@@ -1,4 +1,4 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import type {
@@ -52,24 +52,26 @@ function stateOf(value: ConnectionCheck | undefined) {
   return value.access === 'available' ? 'working' : 'refused'
 }
 
-// The one connection check of a Connection: a dialog, a page and a modal over the page read the same
-// answer. It runs on `recheck`, and with `onOpen` also when the screen first shows it. The answer
-// lives only while something on screen reads it, so a page opened again checks again.
-export function useConnectionCheck({
-  workspaceId,
-  connection: { id: connectionId, settingsVersion },
-  senders = [],
-  onOpen = false,
-}: {
+interface CheckedAccount {
   workspaceId: string
   connection: Pick<ConnectionResource, 'id' | 'settingsVersion'>
   // The account's own senders.
   senders?: SiteIntegrationResource[] | undefined
-  onOpen?: boolean
-}) {
-  const queryClient = useQueryClient()
+}
+
+// The one connection check of a Connection: a dialog, a page and a modal over the page read the same
+// answer. `runs` says when showing a screen runs it: a page `once`, while nothing has the answer yet,
+// and the dialog `always`, since opening it asks for a check. Without it the screen only reads the
+// last answer and keeps it for the cache's usual time, so that a dialog opened again still knows it;
+// an answer no such screen read goes with the screens that ran it, so a page opened later checks
+// again.
+export function useConnectionCheck({
+  workspaceId,
+  connection: { id: connectionId, settingsVersion },
+  senders = [],
+  runs,
+}: CheckedAccount & { runs?: 'once' | 'always' | undefined }) {
   const bot = senders.find((sender) => sender.channel === 'telegram' && sender.enabled)
-  const requestKey = getSiteConnectionsCheckQueryKey(workspaceId, connectionId)
   const check = useQuery(
     getSiteConnectionsCheckQueryOptions(workspaceId, connectionId, {
       query: {
@@ -78,26 +80,27 @@ export function useConnectionCheck({
         // credential change (the access form rechecks after a save), and a bot can acquire a new
         // webhook on an edit, so the check is keyed by its revision without storing the webhook URL in
         // the cache key.
-        queryKey: [...requestKey, settingsVersion, bot?.id, bot?.revision],
-        gcTime: 0,
-        enabled: onOpen,
-        staleTime: 'static',
+        queryKey: [
+          ...getSiteConnectionsCheckQueryKey(workspaceId, connectionId),
+          settingsVersion,
+          bot?.id,
+          bot?.revision,
+        ],
+        ...(runs && { gcTime: 0 }),
+        enabled: runs !== undefined,
+        // A static answer is left alone by the refetch that follows every write.
+        staleTime: runs === 'always' ? Number.POSITIVE_INFINITY : 'static',
+        refetchOnMount: runs === 'always' ? 'always' : true,
         retry: false,
         refetchOnWindowFocus: false,
       },
     }),
   )
-  // A check on request asks anew: one still running may have left before new credentials were saved,
-  // and a refetch of a query that has no answer yet would wait for it.
-  async function recheck() {
-    await queryClient.cancelQueries({ queryKey: requestKey })
-    return check.refetch()
-  }
   return {
-    report: check.isError ? undefined : check.data,
+    report: check.data,
     failed: check.isError,
     checking: check.isFetching,
-    recheck,
+    recheck: check.refetch,
   }
 }
 
@@ -110,17 +113,16 @@ export function useAccountAccess({
   workspaceId,
   canCheck,
   senders,
-}: {
-  connection: Pick<ConnectionResource, 'id' | 'settingsVersion'>
-  workspaceId: string
-  canCheck: boolean
-  // The account's own senders.
-  senders: SiteIntegrationResource[]
-}) {
+}: CheckedAccount & { canCheck: boolean }) {
   const { t } = useTranslation()
   const notify = useNotify()
-  const check = useConnectionCheck({ workspaceId, connection, senders, onOpen: canCheck })
-  const report: ConnectionCheck | undefined = canCheck ? check.report : undefined
+  const check = useConnectionCheck({
+    workspaceId,
+    connection,
+    senders,
+    runs: canCheck ? 'once' : undefined,
+  })
+  const report: ConnectionCheck | undefined = canCheck && !check.failed ? check.report : undefined
   const state: 'working' | 'refused' | 'unconfirmed' | 'unchecked' = canCheck
     ? stateOf(report)
     : 'unchecked'

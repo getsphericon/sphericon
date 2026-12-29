@@ -7,11 +7,16 @@ import { ConnectionForm } from '../../../components/sending-setup/ConnectionForm
 import { usesConnectionSettings } from '../../../components/sending-setup/providerSetup.ts'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
 import { ProviderSetup } from '../../../generated/site-orval/models.ts'
-import type { ConnectionCheck, ConnectionResource } from '../../../generated/site-orval/models.ts'
+import type {
+  ConnectionCheck,
+  ConnectionResource,
+  SiteIntegrationResource,
+} from '../../../generated/site-orval/models.ts'
 import { getSiteConnectionsCatalogSuspenseQueryOptions } from '../../../generated/site-orval/site-connections/site-connections.ts'
 import { useProviderEntry } from '../../../hooks/useProviderEntry.ts'
 import { catalogEntry } from '../../../utils/catalogEntry.ts'
-import { ConnectionCheckFindings } from './ConnectionCheckReport.tsx'
+import { ConnectionCheckReport } from './ConnectionCheckReport.tsx'
+import { useConnectionCheck } from './useAccountAccess.ts'
 
 function hasDeniedPermission(report: ConnectionCheck | undefined) {
   return (
@@ -24,26 +29,26 @@ function hasDeniedPermission(report: ConnectionCheck | undefined) {
 export function ConnectionCheckModal({
   workspaceId,
   record,
-  report,
-  pending,
-  failed,
+  senders,
   onClose,
-  onRetry,
   onEdit,
   onReauthorize,
 }: {
   workspaceId: string
   record: ConnectionResource
-  report: ConnectionCheck | undefined
-  pending: boolean
-  failed: boolean
+  senders: SiteIntegrationResource[] | undefined
   onClose: () => void
-  onRetry: () => void
   onEdit: () => void
   onReauthorize?: (() => void) | undefined
 }) {
   const { t } = useTranslation()
   const entry = useProviderEntry(workspaceId, record.providerId)
+  const {
+    report,
+    failed,
+    checking: pending,
+    recheck,
+  } = useConnectionCheck({ workspaceId, connection: record, senders, runs: 'always' })
   const permissionDenied = hasDeniedPermission(report)
   const invalidCredentials = report?.issue === 'invalidCredentials'
   let repair: (() => void) | undefined
@@ -64,7 +69,7 @@ export function ConnectionCheckModal({
         )}
         {report && (
           <DataList aria-live="polite">
-            <ConnectionCheckFindings report={report} source={entry?.dataSource} />
+            <ConnectionCheckReport report={report} source={entry?.dataSource} />
           </DataList>
         )}
         {entry?.setup === ProviderSetup.oauth && permissionDenied && (
@@ -74,7 +79,7 @@ export function ConnectionCheckModal({
         )}
         {!pending && (
           <Group justify="end">
-            <Button variant="default" onClick={onRetry}>
+            <Button variant="default" onClick={() => void recheck()}>
               {t(($) => $.settings.connections.testAgain)}
             </Button>
             {record.canChangeAuthorization && repair && (

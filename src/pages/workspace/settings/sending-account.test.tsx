@@ -1,5 +1,6 @@
 import { http, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
+import { userEvent } from 'vitest/browser'
 
 import type {
   CallbackSetup,
@@ -18,12 +19,15 @@ import { getSiteAuditListUrl } from '../../../generated/site-orval/site-audit/si
 import {
   getSiteConnectionsCatalogMockHandler,
   getSiteConnectionsCheckMockHandler,
+  getSiteConnectionsGetMockHandler,
+  getSiteConnectionsListMockHandler,
 } from '../../../generated/site-orval/site-connections/site-connections.msw.ts'
 import {
   getSiteConnectionsGetUrl,
   getSiteConnectionsCheckUrl,
   getSiteConnectionsUpdateUrl,
 } from '../../../generated/site-orval/site-connections/site-connections.ts'
+import { getSiteInstanceGetReleaseMockHandler } from '../../../generated/site-orval/site-instance/site-instance.msw.ts'
 import {
   getSiteIntegrationsListMockHandler,
   getSiteIntegrationsGetMockHandler,
@@ -53,6 +57,7 @@ import { answerOf, inTurn } from '../../../test/answers.ts'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import {
   ALL_SETUP_STEPS,
+  SHOPIFY_DATA_SOURCE,
   TIMESTAMPS,
   emailIntegration,
   genericEmailConfig,
@@ -64,7 +69,7 @@ import {
 } from '../../../test/payloads.ts'
 import { idle } from '../../../test/queryClients.ts'
 import { recording } from '../../../test/recording.ts'
-import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
+import { renderApp, renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount } from '../../../test/routeMount.ts'
 import { connection, refusedStanding, unreadableStanding } from '../../../test/sendingProviders.ts'
 import { siteRefusal } from '../../../test/siteRefusal.ts'
@@ -443,6 +448,7 @@ test("says on the page all that a check found, a sender's limits beside its issu
             perDay: null,
           },
         ],
+        importStreams: [{ id: 'customers', availability: 'unknown' }],
         features: [
           {
             capability: 'deliveryCallbacks',
@@ -453,6 +459,14 @@ test("says on the page all that a check found, a sender's limits beside its issu
         ],
       }),
       getSiteIntegrationsListMockHandler([]),
+      getSiteConnectionsCatalogMockHandler([
+        siteProvider({
+          providerId: 'smtp',
+          displayName: 'SMTP',
+          dataSource: SHOPIFY_DATA_SOURCE,
+          logoHash: '',
+        }),
+      ]),
     ],
   )
   const access = screen.getByRole('region', { name: 'Access' })
@@ -460,6 +474,7 @@ test("says on the page all that a check found, a sender's limits beside its issu
   await expect
     .element(access.getByText('Ask the provider administrator to grant the required permission.'))
     .toBeVisible()
+  await expect.element(access.getByText('Customers')).toBeVisible()
   await expect.element(access.getByText('14 messages a second')).toBeVisible()
   await expect
     .element(access.getByText('The delivery callback is waiting for setup.'))
@@ -467,6 +482,38 @@ test("says on the page all that a check found, a sender's limits beside its issu
   await expect
     .element(access.getByText('Finish setting up signed delivery callbacks.'))
     .toBeVisible()
+})
+
+test("opening an account checks it anew after a row's Test connection", async () => {
+  const workspace = workspacePayload({ permissions: ['integrations:manage'] })
+  worker.use(
+    getSiteInstanceGetReleaseMockHandler({}),
+    getSiteWorkspacesListMockHandler([workspace]),
+    catalog,
+    getSiteConnectionsListMockHandler([account]),
+    getSiteConnectionsGetMockHandler(account),
+    getSiteIntegrationsListMockHandler([]),
+    getSiteSetupChecklistGetMockHandler(checklist()),
+    getSiteSendingDomainsListMockHandler(page([])),
+    http.post(
+      getSiteConnectionsCheckUrl(':workspaceId', ':connectionId'),
+      inTurn(
+        () => HttpResponse.json({ ...available, access: 'unavailable' }),
+        () => HttpResponse.json(available),
+      ),
+    ),
+  )
+  const { screen } = await renderApp(
+    `/workspaces/${workspace.id}/settings/sending-providers/${account.providerId}`,
+  )
+  await screen.getByRole('button', { name: 'More actions' }).click()
+  await screen.getByRole('menuitem', { name: 'Test connection' }).click()
+  const dialog = screen.getByRole('dialog', { name: 'Test connection' })
+  await expect.element(dialog.getByText('Unavailable')).toBeVisible()
+  await userEvent.keyboard('{Escape}')
+  await expect.element(dialog).not.toBeInTheDocument()
+  await screen.getByRole('link', { name: account.name }).click()
+  await expect.element(screen.getByText('Access works').first()).toBeVisible()
 })
 
 test('does not check again for the Add sender dialog over the page', async () => {
