@@ -65,6 +65,9 @@ func (m *Module) CreateWorkspaceByToken(ctx context.Context, c Caller, in TokenW
 				return err
 			}
 			if made != nil {
+				if err := m.RequireOwnerIn(ctx, tx, c); err != nil {
+					return err
+				}
 				created, err = tx.Workspace.Query().Where(workspace.ID(*made), workspace.OrganizationID(c.OrganizationID)).Only(ctx)
 				return err
 			}

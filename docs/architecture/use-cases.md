@@ -91,7 +91,8 @@ owns (`organizations.Module.SoleOwnedIn`), locks the Owner rows of its Workspace
 (`memberships.Module.SoleOwnershipIn`), refuses the only Owner of a live Workspace and the last Organization
 Owner of an Organization, ends the User's Organization Owner roles (`LeaveIn`), leaves each Workspace
 (`memberships.Module.LeaveIn`, or `membershipsunchecked.Module.LeaveDoomedWorkspaceIn` for one in its deletion
-window) and applies the deletion last (`ApplyDeletion`), which deletes the row and publishes `UserDeleted`;
+window), ends the Invitations they had sent, all locked first by their ids
+(`invitations.Module.LockSentIn`), and applies the deletion last (`ApplyDeletion`), which deletes the row and publishes `UserDeleted`;
 the ends of access to an Organization (`internal/usecase/organizationaccess`), which take an
 Organization Owner's role, or revoke an Organization token or an agent connection, and in the same
 transaction end what stood only as long as it: the Invitations sent with it and the agent

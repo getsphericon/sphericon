@@ -158,6 +158,11 @@ func (m *Module) EndOfCreatorIn(ctx context.Context, ts *ent.Scoped, userID int6
 	return m.endIn(ctx, ts, events.Actor{Kind: events.ActorSystem}, joinlink.CreatedBy(userID))
 }
 
+// HasOfCreatorIn reports whether EndOfCreatorIn would end the Join link now. It locks nothing.
+func (m *Module) HasOfCreatorIn(ctx context.Context, ts *ent.Scoped, userID int64) (bool, error) {
+	return ts.JoinLink().Query().Where(joinlink.CreatedBy(userID)).Exist(ctx)
+}
+
 // endIn deletes the Workspace's Join link that which admits and records `join_link.revoke` by actor,
 // on the transaction ts is bound to; false, with nothing recorded, when there is none.
 func (m *Module) endIn(ctx context.Context, ts *ent.Scoped, actor events.Actor, which ...predicate.JoinLink) (bool, error) {

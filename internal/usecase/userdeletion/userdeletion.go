@@ -180,22 +180,54 @@ func (uc *UseCase) Delete(ctx context.Context, userID int64, proof users.Identit
 	})
 }
 
-// leaveOrganizationsIn ends the User's Organization Owner roles and what lasted as long as each:
-// the Invitations they sent from the Organization and their agent connections to it (ADR 0412).
-func (uc *UseCase) leaveOrganizationsIn(ctx context.Context, tx *ent.Client, leaving *ent.User) error {
+// leaveOrganizationsIn ends the User's Organization Owner roles and their agent connections to those
+// Organizations (ADR 0412), and answers both. What the two had sent is ended by endSentIn.
+func (uc *UseCase) leaveOrganizationsIn(ctx context.Context, tx *ent.Client, leaving *ent.User) ([]organizations.Ownership, []int64, error) {
 	lost, err := uc.organizations.LeaveIn(ctx, tx, leaving)
 	if err != nil {
+		return nil, nil, err
+	}
+	var connections []int64
+	for _, role := range lost {
+		ended, err := uc.tokens.EndOfOwnerIn(ctx, tx, role)
+		if err != nil {
+			return nil, nil, err
+		}
+		connections = append(connections, ended...)
+	}
+	return lost, connections, nil
+}
+
+// sent is what the User had sent Invitations by: the Organization Owner roles and agent connections
+// that ended, and their Memberships.
+type sent struct {
+	userID      int64
+	roles       []organizations.Ownership
+	connections []int64
+	memberships []*ent.Membership
+}
+
+// endSentIn ends the Invitations the User and their agent connections sent, and the Join links they
+// made. It comes after the roles and the Memberships have ended, the order of every change that ends
+// either, and holds all the Invitations first, in the one order of their ids.
+func (uc *UseCase) endSentIn(ctx context.Context, tx *ent.Client, by sent) error {
+	if err := uc.invitations.LockSentIn(ctx, tx, by.userID, by.connections...); err != nil {
 		return err
 	}
-	for _, role := range lost {
+	for _, role := range by.roles {
 		if err := uc.invitations.EndOfOrganizationOwnerIn(ctx, tx, role); err != nil {
 			return err
 		}
-		connections, err := uc.tokens.EndOfOwnerIn(ctx, tx, role)
-		if err != nil {
+	}
+	if err := uc.invitations.EndOfTokensIn(ctx, tx, by.connections...); err != nil {
+		return err
+	}
+	for _, m := range by.memberships {
+		ts := tx.Scoped(m.WorkspaceID)
+		if _, err := uc.invitations.EndOfInviterIn(ctx, ts, by.userID); err != nil {
 			return err
 		}
-		if err := uc.invitations.EndOfTokensIn(ctx, tx, connections...); err != nil {
+		if _, err := uc.joinLinks.EndOfCreatorIn(ctx, ts, by.userID); err != nil {
 			return err
 		}
 	}
@@ -229,7 +261,8 @@ func (uc *UseCase) deleteIn(ctx context.Context, tx *ent.Client, proven *ent.Use
 	if len(live) > 0 || len(organizationsOwned) > 0 {
 		return users.RefuseSoleOwner(live, organizationsOwned)
 	}
-	if err := uc.leaveOrganizationsIn(ctx, tx, deletion.User()); err != nil {
+	roles, connections, err := uc.leaveOrganizationsIn(ctx, tx, deletion.User())
+	if err != nil {
 		return err
 	}
 	// A Billing member's role goes with the User (ADR 0411), recorded as ended.
@@ -247,14 +280,11 @@ func (uc *UseCase) deleteIn(ctx context.Context, tx *ent.Client, proven *ent.Use
 		if err != nil {
 			return err
 		}
-		// The Invitations and the Join link they made end with their Membership (ADR 0354), in a
-		// Workspace in its deletion window too: it may be restored.
-		if _, err := uc.invitations.EndOfInviterIn(ctx, ts, userID); err != nil {
-			return err
-		}
-		if _, err := uc.joinLinks.EndOfCreatorIn(ctx, ts, userID); err != nil {
-			return err
-		}
+	}
+	// The Invitations and the Join links they made end with their Memberships (ADR 0354), in a
+	// Workspace in its deletion window too: it may be restored.
+	if err := uc.endSentIn(ctx, tx, sent{userID: userID, roles: roles, connections: connections, memberships: owned.Held}); err != nil {
+		return err
 	}
 	// The User's Internal Contacts are erased before the User, in every Workspace that holds one:
 	// the foreign key refuses the opposite order (ADR 0231). The User's row is locked, so the

@@ -53,14 +53,11 @@ func (u *UseCase) HandOver(ctx context.Context, c organizations.Caller, userID i
 // endOfOwner ends what stands only as long as the lost role, in the transaction that takes it.
 func (u *UseCase) endOfOwner(ctx context.Context) organizations.OwnerEnded {
 	return func(tx events.InTx, lost organizations.Ownership) error {
-		if err := u.invitations.EndOfOrganizationOwnerIn(ctx, tx, lost); err != nil {
-			return err
-		}
 		connections, err := u.tokens.EndOfOwnerIn(ctx, tx, lost)
 		if err != nil {
 			return err
 		}
-		return u.invitations.EndOfTokensIn(ctx, tx, connections...)
+		return u.invitations.EndOfOrganizationOwnerIn(ctx, tx, lost, connections...)
 	}
 }
 

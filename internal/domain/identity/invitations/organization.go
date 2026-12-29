@@ -95,6 +95,9 @@ func (m *Module) InviteFromOrganization(ctx context.Context, c organizations.Cal
 		if err := m.countIn(ctx, tx, c.OrganizationID, len(planned.Invites)); err != nil {
 			return err
 		}
+		if err := lockPendingOf(ctx, u, batch.emails, batch.ids); err != nil {
+			return err
+		}
 		issuance, err := m.organizationIssuance(ctx, u, c)
 		if err != nil {
 			return err
@@ -383,13 +386,38 @@ func (m *Module) RevokeForOrganization(ctx context.Context, c organizations.Call
 	})
 }
 
-// EndOfOrganizationOwnerIn ends the pending Invitations the lost owner made from the Organization, on the
+// EndOfOrganizationOwnerIn ends the pending Invitations the lost owner made from the Organization, and
+// those sent by the agent connections of theirs that ended with the role, on the
 // transaction tx, and records `invitation.revoke` in each Workspace with the system as the actor:
 // they work while their author is an Organization Owner (ADR 0411). The change that takes the role
 // away calls it in its transaction. An acceptance and the lookup of a link read the role too.
-func (m *Module) EndOfOrganizationOwnerIn(ctx context.Context, tx events.InTx, lost organizations.Ownership) error {
-	return m.endWholeIn(ctx, tx, invitation.OrganizationID(lost.OrganizationID), invitation.InvitedBy(lost.UserID),
-		invitation.SourceEQ(invitationsource.Organization))
+func (m *Module) EndOfOrganizationOwnerIn(ctx context.Context, tx events.InTx, lost organizations.Ownership, connections ...int64) error {
+	return m.endWholeIn(ctx, tx, invitation.Or(
+		invitation.And(invitation.OrganizationID(lost.OrganizationID), invitation.InvitedBy(lost.UserID),
+			invitation.SourceEQ(invitationsource.Organization)),
+		sentWithTokens(connections),
+	))
+}
+
+// sentWithTokens is the Invitations made with the Organization tokens or agent connections ids.
+func sentWithTokens(ids []int64) predicate.Invitation {
+	return invitation.And(invitation.OrganizationTokenIDIn(ids...), invitation.SourceEQ(invitationsource.Token))
+}
+
+// LockSentIn locks, on the transaction tx, every pending Invitation that the User userID or one of
+// the agent connections sent, by ascending id. A User deletion calls it before it ends them one
+// Organization and one Workspace after another, which is not the order of their ids.
+func (m *Module) LockSentIn(ctx context.Context, tx events.InTx, userID int64, connections ...int64) error {
+	u, err := m.bus.UnscopedIn(tx)
+	if err != nil {
+		return err
+	}
+	_, err = u.Invitation.Query().
+		Where(invitation.AcceptedAtIsNil(), invitation.Or(invitation.InvitedBy(userID), sentWithTokens(connections))).
+		Order(ent.Asc(invitation.FieldID)).
+		ForUpdate().
+		IDs(ctx)
+	return err
 }
 
 // EndOfTokensIn is EndOfOrganizationOwnerIn for the pending Invitations made with the Organization
@@ -399,17 +427,17 @@ func (m *Module) EndOfTokensIn(ctx context.Context, tx events.InTx, tokenIDs ...
 	if len(tokenIDs) == 0 {
 		return nil
 	}
-	return m.endWholeIn(ctx, tx, invitation.OrganizationTokenIDIn(tokenIDs...), invitation.SourceEQ(invitationsource.Token))
+	return m.endWholeIn(ctx, tx, sentWithTokens(tokenIDs))
 }
 
 // endWholeIn ends the pending Invitations which match, on the transaction tx, by the system.
-func (m *Module) endWholeIn(ctx context.Context, tx events.InTx, which ...predicate.Invitation) error {
+func (m *Module) endWholeIn(ctx context.Context, tx events.InTx, which predicate.Invitation) error {
 	u, err := m.bus.UnscopedIn(tx)
 	if err != nil {
 		return err
 	}
 	invs, err := u.Invitation.Query().
-		Where(append(which, invitation.AcceptedAtIsNil())...).
+		Where(which, invitation.AcceptedAtIsNil()).
 		WithPlaces().
 		Order(ent.Asc(invitation.FieldID)).
 		ForUpdate().

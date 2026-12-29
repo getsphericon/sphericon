@@ -51,8 +51,9 @@ type Everywhere struct {
 	Ends Admissions
 }
 
-// PreviewEverywhere is what DeactivateEverywhere would do now, under the same refusals. It changes
-// nothing: it ends the ways in and rolls that back, to say which there are. For a caller with a token BecomesOwnerOf is always empty: such a Workspace refuses it.
+// PreviewEverywhere is what DeactivateEverywhere would do now, under the same refusals. It writes
+// nothing, for it takes no Workspace lock. For a caller with a token BecomesOwnerOf is always empty:
+// such a Workspace refuses it.
 func (u *UseCase) PreviewEverywhere(ctx context.Context, c organizations.Caller, userID int64) (Everywhere, error) {
 	target, scopes, err := u.targetOf(ctx, c, userID)
 	if err != nil {
@@ -82,42 +83,46 @@ func (u *UseCase) PreviewEverywhere(ctx context.Context, c organizations.Caller,
 				out.BecomesOwnerOf = append(out.BecomesOwnerOf, ws)
 			}
 		}
-		if out.Ends, err = u.endingIn(ctx, tx, c, p, places); err != nil {
-			return err
-		}
-		return errPreviewed
+		out.Ends, err = u.endingIn(ctx, tx, c, p, places)
+		return err
 	})
-	if !errors.Is(err, errPreviewed) {
+	if err != nil {
 		return Everywhere{}, err
 	}
 	return out, nil
 }
 
-// endingIn ends the ways in that a Deactivation everywhere of p would, for a preview, which rolls
-// them back.
+// endingIn reads which ways in a Deactivation everywhere of p would end: what endAdmissionsIn ends
+// where they have access, and the Invitations to them elsewhere and to be a Billing member.
 func (u *UseCase) endingIn(ctx context.Context, tx events.InTx, c organizations.Caller, p person, places places) (Admissions, error) {
-	var out Admissions
+	billing, err := u.invitations.HasBillingInvitationIn(ctx, tx, c.OrganizationID, p.email)
+	if err != nil {
+		return Admissions{}, err
+	}
+	out := Admissions{Received: billing}
 	for _, place := range places.active {
-		m, err := u.memberships.LockSelfIn(ctx, place.scope, p.userID)
+		sent, err := u.invitations.HasSentIn(ctx, place.scope, p.userID)
 		if err != nil {
 			return Admissions{}, err
 		}
-		ended, err := u.endAdmissionsIn(ctx, place.scope, m.Membership)
+		received, err := u.invitations.HasReceivedIn(ctx, place.scope, p.email)
 		if err != nil {
 			return Admissions{}, err
 		}
-		out = out.add(ended)
+		link, err := u.joinLinks.HasOfCreatorIn(ctx, place.scope, p.userID)
+		if err != nil {
+			return Admissions{}, err
+		}
+		out = out.add(Admissions{Sent: sent, Received: received, JoinLink: link})
 	}
 	for _, ts := range places.others {
-		received, err := u.invitations.EndToIn(ctx, ts, p.email)
+		received, err := u.invitations.HasReceivedIn(ctx, ts, p.email)
 		if err != nil {
 			return Admissions{}, err
 		}
-		out.Received = out.Received || received > 0
+		out.Received = out.Received || received
 	}
-	billing, err := u.invitations.EndBillingInvitationsIn(ctx, tx, invitations.EndBillingInput{OrganizationID: c.OrganizationID, Email: p.email, Actor: c.Actor})
-	out.Received = out.Received || billing > 0
-	return out, err
+	return out, nil
 }
 
 // DeactivateEverywhere takes the access of the User userID to every Workspace of the caller's
@@ -149,6 +154,12 @@ func (u *UseCase) deactivateEverywhere(ctx context.Context, c organizations.Call
 	}
 	ids := lo.Map(scopes, func(s *ent.Scoped, _ int) int64 { return s.WorkspaceID() })
 	return u.bus.WithinWorkspaceLocksScopedTx(ctx, scopes, func(tx events.InTx, locked []*ent.Scoped) error {
+		// A deletion of the person by themself locks their Memberships before their Invitations, the
+		// opposite of what follows: one of the two waits here, for the other to end.
+		target, err = u.users.HoldIn(ctx, tx, userID)
+		if err != nil {
+			return db.NotFoundAs(err, ErrPersonNotFound)
+		}
 		// An appointment or a handover to the person waits, so no Organization Owner is left
 		// deactivated everywhere. After the Workspace locks, the one order.
 		if err := u.orgs.LockOwnersIn(ctx, tx, c.OrganizationID); err != nil {

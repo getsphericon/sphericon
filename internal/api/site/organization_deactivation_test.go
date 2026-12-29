@@ -312,3 +312,66 @@ func TestADeactivationEverywhereReachesAWorkspaceCreatedMeanwhile(t *testing.T) 
 	require.NoError(t, err)
 	assert.Equal(t, []siteapi.EntityID{testhelper.EID[siteapi.EntityID](fixtures.GlobexID)}, listedWorkspaceIDs(left))
 }
+
+// wesInvites makes Nadia an Owner beside Wes in each of his Workspaces, so that he may go, and
+// answers an Invitation he sent from the team of one.
+func wesInvites(t *testing.T, env *testhelper.TestEnv, nadia, wes *siteapi.Client) siteapi.EntityID {
+	t.Helper()
+	for _, ws := range []int64{fixtures.HarborBakeryID, fixtures.HarborCyclesID, fixtures.HarborDentalID} {
+		err := takeOwnership(t, nadia, fixtures.HarborOrganizationID, ws)
+		require.NoError(t, err)
+	}
+	bakery := testhelper.EID[siteapi.EntityID](fixtures.HarborBakeryID)
+	// test writes: the Invitation is what the Deactivation and the deletion both end
+	_, err := wes.SiteInvitationsCreate(t.Context(),
+		&siteapi.SiteCreateInvitationInput{Emails: []siteapi.SiteInvitationAddress{"friend@example.com"}, Role: siteapi.SiteInvitableRoleMember},
+		siteapi.SiteInvitationsCreateParams{WorkspaceID: bakery})
+	require.NoError(t, err)
+	sent, found := invitationTo(t, env, bakery, "friend@example.com")
+	require.True(t, found)
+	return sent.ID
+}
+
+// Wes deletes himself while Nadia deactivates him everywhere: the deletion waits for the
+// Deactivation on his User, before either holds what the other needs.
+func TestADeactivationEverywhereAndTheirOwnDeletionTakeTurns(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.Committed())
+	nadia := env.SiteActor(t, fixtures.HarborOrgOwnerNadiaEmail)
+	wes := env.SiteActor(t, fixtures.HarborWorkspaceOwnerWesEmail)
+	id := wesInvites(t, env, nadia, wes)
+	proven, err := proveUser(t, env, wes, &deleteUserInput{CurrentPassword: siteapi.NewOptString(fixtures.HarborWorkspaceOwnerWesPassword)})
+	require.NoError(t, err)
+	release := holdInvitation(t, env, id)
+
+	errs := env.QueueBehind(t, release,
+		testhelper.Writer{Name: "deactivate", Run: func() error {
+			return deactivateEverywhere(t, nadia, harborOrganization, fixtures.HarborWorkspaceOwnerWesID)
+		}},
+		testhelper.Writer{Name: "delete", Run: func() error {
+			// test writes: the deletion is the writer under test
+			_, err := proven.SiteUserDeleteMe(t.Context())
+			return err
+		}},
+	)
+
+	require.NoError(t, errs["deactivate"])
+	require.NoError(t, errs["delete"])
+}
+
+// The preview says that Wes's Invitation would end while another change holds it: it only reads.
+func TestThePreviewOfADeactivationWaitsForNoInvitation(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.Committed())
+	nadia := env.SiteActor(t, fixtures.HarborOrgOwnerNadiaEmail)
+	id := wesInvites(t, env, nadia, env.SiteActor(t, fixtures.HarborWorkspaceOwnerWesEmail))
+	release := holdInvitation(t, env, id)
+	defer release()
+	answered := make(chan error, 1)
+
+	go func() {
+		_, err := previewDeactivation(t, nadia, harborOrganization, fixtures.HarborWorkspaceOwnerWesID)
+		answered <- err
+	}()
+
+	err := testhelper.Receive(t, answered, "the preview answers while the Invitation is held")
+	require.NoError(t, err)
+}
