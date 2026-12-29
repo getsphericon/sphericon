@@ -273,7 +273,7 @@ export const eventsListParams = (
     Filters<
       Pick<
         SiteEventsListParams,
-        'action' | 'broadcastId' | 'automationId' | 'createdAfter' | 'createdBefore'
+        'action' | 'broadcastId' | 'automationId' | 'occurredAfter' | 'occurredBefore'
       >
     >,
 ): SiteEventsListParams => ({
@@ -281,8 +281,8 @@ export const eventsListParams = (
   ...(search.action && { action: search.action }),
   ...(search.broadcastId && { broadcastId: search.broadcastId }),
   ...(search.automationId && { automationId: search.automationId }),
-  ...(search.createdAfter && { createdAfter: search.createdAfter }),
-  ...(search.createdBefore && { createdBefore: search.createdBefore }),
+  ...(search.occurredAfter && { occurredAfter: search.occurredAfter }),
+  ...(search.occurredBefore && { occurredBefore: search.occurredBefore }),
 })
 
 // The events of one Contact, of one action when the filter names it, the machine ones (ADR 0053)

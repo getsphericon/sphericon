@@ -16764,15 +16764,15 @@ func (c *Client) sendEventsList(ctx context.Context, params EventsListParams, re
 		}
 	}
 	{
-		// Encode "createdAfter" parameter.
+		// Encode "occurredAfter" parameter.
 		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "createdAfter",
+			Name:    "occurredAfter",
 			Style:   uri.QueryStyleForm,
 			Explode: false,
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.CreatedAfter.Get(); ok {
+			if val, ok := params.OccurredAfter.Get(); ok {
 				if unwrapped := time.Time(val); true {
 					return e.EncodeValue(conv.DateTimeToString(unwrapped))
 				}
@@ -16784,15 +16784,15 @@ func (c *Client) sendEventsList(ctx context.Context, params EventsListParams, re
 		}
 	}
 	{
-		// Encode "createdBefore" parameter.
+		// Encode "occurredBefore" parameter.
 		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "createdBefore",
+			Name:    "occurredBefore",
 			Style:   uri.QueryStyleForm,
 			Explode: false,
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.CreatedBefore.Get(); ok {
+			if val, ok := params.OccurredBefore.Get(); ok {
 				if unwrapped := time.Time(val); true {
 					return e.EncodeValue(conv.DateTimeToString(unwrapped))
 				}

@@ -117,16 +117,16 @@ test('says an email event of a send through a Test inbox was captured, not deliv
 })
 
 test('the period in the URL search filters the feed and shows on its control', async () => {
-  const createdAfter = startOfDay('2026-03-01')
-  const createdBefore = startOfDay('2026-03-08')
-  const requested: { createdAfter: string | null; createdBefore: string | null }[] = []
+  const occurredAfter = startOfDay('2026-03-01')
+  const occurredBefore = startOfDay('2026-03-08')
+  const requested: { occurredAfter: string | null; occurredBefore: string | null }[] = []
   worker.use(
     noActions(),
     http.get<{ workspaceId: string }>(getSiteEventsListUrl(':workspaceId'), ({ request }) => {
       const params = new URL(request.url).searchParams
       requested.push({
-        createdAfter: params.get('createdAfter'),
-        createdBefore: params.get('createdBefore'),
+        occurredAfter: params.get('occurredAfter'),
+        occurredBefore: params.get('occurredBefore'),
       })
       return HttpResponse.json(page([]))
     }),
@@ -134,13 +134,13 @@ test('the period in the URL search filters the feed and shows on its control', a
 
   const { screen } = await renderWithRouter(
     <ActivityPage />,
-    withSearch(mount, { createdAfter, createdBefore }),
+    withSearch(mount, { occurredAfter, occurredBefore }),
   )
 
   await expect
     .element(screen.getByRole('button', { name: /^Period/ }))
     .toHaveTextContent(`Period${formatDay('2026-03-01', 'en')} – ${formatDay('2026-03-07', 'en')}`)
-  await expect.poll(() => requested).toContainEqual({ createdAfter, createdBefore })
+  await expect.poll(() => requested).toContainEqual({ occurredAfter, occurredBefore })
 })
 
 test('a period is applied once both of its days are picked', async () => {
@@ -149,22 +149,22 @@ test('a period is applied once both of its days are picked', async () => {
   const { screen, router } = await renderWithRouter(
     <ActivityPage />,
     withSearch(mount, {
-      createdAfter: startOfDay('2026-03-01'),
-      createdBefore: startOfDay('2026-03-08'),
+      occurredAfter: startOfDay('2026-03-01'),
+      occurredBefore: startOfDay('2026-03-08'),
     }),
   )
   await screen.getByRole('button', { name: /^Period/ }).click()
   await screen.getByRole('button', { name: '10 March 2026' }).click()
   expect(router.state.location.search).toEqual({
-    createdAfter: startOfDay('2026-03-01'),
-    createdBefore: startOfDay('2026-03-08'),
+    occurredAfter: startOfDay('2026-03-01'),
+    occurredBefore: startOfDay('2026-03-08'),
   })
   await screen.getByRole('button', { name: '12 March 2026' }).click()
 
   await expect
     .poll(() => router.state.location.search)
     .toEqual({
-      createdAfter: startOfDay('2026-03-10'),
-      createdBefore: startOfDay('2026-03-13'),
+      occurredAfter: startOfDay('2026-03-10'),
+      occurredBefore: startOfDay('2026-03-13'),
     })
 })

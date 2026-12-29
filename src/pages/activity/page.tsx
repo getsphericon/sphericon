@@ -102,7 +102,11 @@ export function ActivityPage() {
               searchable
               data={actionOptions}
             />
-            <GridPeriodFilter label={t(($) => $.activity.period)} />
+            <GridPeriodFilter
+              label={t(($) => $.activity.period)}
+              afterColumn="occurredAfter"
+              beforeColumn="occurredBefore"
+            />
             <ActiveTableFilters filters={filters} />
           </>
         ),
@@ -119,8 +123,8 @@ export function ActivityPage() {
       columnVisibility={{
         broadcastId: false,
         automationId: false,
-        createdAfter: false,
-        createdBefore: false,
+        occurredAfter: false,
+        occurredBefore: false,
       }}
       rowClick={{
         expand: { content: (record) => <EventRowDetails record={record} detailed /> },
@@ -148,8 +152,8 @@ export function ActivityPage() {
         },
         { id: 'broadcastId', accessorFn: () => undefined, filterFn: selectFilterFn },
         { id: 'automationId', accessorFn: () => undefined, filterFn: selectFilterFn },
-        { id: 'createdAfter', accessorFn: () => undefined, filterFn: selectFilterFn },
-        { id: 'createdBefore', accessorFn: () => undefined, filterFn: selectFilterFn },
+        { id: 'occurredAfter', accessorFn: () => undefined, filterFn: selectFilterFn },
+        { id: 'occurredBefore', accessorFn: () => undefined, filterFn: selectFilterFn },
         {
           id: 'subject',
           header: t(($) => $.activity.subject),

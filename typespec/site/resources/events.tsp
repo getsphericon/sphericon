@@ -154,11 +154,19 @@ namespace SiteEvents {
     /** List the opens and clicks made by software (machine engagement) too; omitted, they are left out */
     @query includeMachine?: boolean,
 
-    /** Only the events recorded at or after this time (`createdAt`) */
-    @query createdAfter?: Timestamp,
+    /**
+     * Only the events that happened at or after this time (`occurredAt`, not when they were
+     * recorded): an event loaded as history is found at the time it happened. To follow new events,
+     * use Webhook endpoints rather than this filter; history is not delivered to them.
+     */
+    @query occurredAfter?: Timestamp,
 
-    /** Only the events recorded strictly before this time (`createdAt`) */
-    @query createdBefore?: Timestamp,
+    /**
+     * Only the events that happened strictly before this time (`occurredAt`, not when they were
+     * recorded): an event loaded as history is found at the time it happened. To follow new events,
+     * use Webhook endpoints rather than this filter; history is not delivered to them.
+     */
+    @query occurredBefore?: Timestamp,
   ): Page<SiteEventResource> | SiteErrorResponse;
 
   /** Distinct event actions in the workspace, sorted — powers the segment builder */

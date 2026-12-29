@@ -10490,10 +10490,14 @@ type EventsListParams struct {
 	AutomationID OptEntityID `json:",omitempty,omitzero"`
 	// True lists the opens and clicks made by software too; the default leaves them out.
 	IncludeMachine OptBool `json:",omitempty,omitzero"`
-	// Only the Events recorded at or after this time (`createdAt`, not when they happened).
-	CreatedAfter OptTimestamp `json:",omitempty,omitzero"`
-	// Only the Events recorded strictly before this time (`createdAt`, not when they happened).
-	CreatedBefore OptTimestamp `json:",omitempty,omitzero"`
+	// Only the Events that happened at or after this time (`occurredAt`, not when they were recorded): an
+	// Event loaded as history is found at the time it happened. To follow new Events, use Webhook
+	// endpoints rather than this filter; history is not delivered to them.
+	OccurredAfter OptTimestamp `json:",omitempty,omitzero"`
+	// Only the Events that happened strictly before this time (`occurredAt`, not when they were recorded):
+	// an Event loaded as history is found at the time it happened. To follow new Events, use Webhook
+	// endpoints rather than this filter; history is not delivered to them.
+	OccurredBefore OptTimestamp `json:",omitempty,omitzero"`
 }
 
 func unpackEventsListParams(packed middleware.Parameters) (params EventsListParams) {
@@ -10562,20 +10566,20 @@ func unpackEventsListParams(packed middleware.Parameters) (params EventsListPara
 	}
 	{
 		key := middleware.ParameterKey{
-			Name: "createdAfter",
+			Name: "occurredAfter",
 			In:   "query",
 		}
 		if v, ok := packed[key]; ok {
-			params.CreatedAfter = v.(OptTimestamp)
+			params.OccurredAfter = v.(OptTimestamp)
 		}
 	}
 	{
 		key := middleware.ParameterKey{
-			Name: "createdBefore",
+			Name: "occurredBefore",
 			In:   "query",
 		}
 		if v, ok := packed[key]; ok {
-			params.CreatedBefore = v.(OptTimestamp)
+			params.OccurredBefore = v.(OptTimestamp)
 		}
 	}
 	return params
@@ -10996,19 +11000,19 @@ func decodeEventsListParams(args [0]string, argsEscaped bool, r *http.Request) (
 			Err:  err,
 		}
 	}
-	// Decode query: createdAfter.
+	// Decode query: occurredAfter.
 	if err := func() error {
 		cfg := uri.QueryParameterDecodingConfig{
-			Name:    "createdAfter",
+			Name:    "occurredAfter",
 			Style:   uri.QueryStyleForm,
 			Explode: false,
 		}
 
 		if err := q.HasParam(cfg); err == nil {
 			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				var paramsDotCreatedAfterVal Timestamp
+				var paramsDotOccurredAfterVal Timestamp
 				if err := func() error {
-					var paramsDotCreatedAfterValVal time.Time
+					var paramsDotOccurredAfterValVal time.Time
 					if err := func() error {
 						val, err := d.DecodeValue()
 						if err != nil {
@@ -11020,17 +11024,17 @@ func decodeEventsListParams(args [0]string, argsEscaped bool, r *http.Request) (
 							return err
 						}
 
-						paramsDotCreatedAfterValVal = c
+						paramsDotOccurredAfterValVal = c
 						return nil
 					}(); err != nil {
 						return err
 					}
-					paramsDotCreatedAfterVal = Timestamp(paramsDotCreatedAfterValVal)
+					paramsDotOccurredAfterVal = Timestamp(paramsDotOccurredAfterValVal)
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.CreatedAfter.SetTo(paramsDotCreatedAfterVal)
+				params.OccurredAfter.SetTo(paramsDotOccurredAfterVal)
 				return nil
 			}); err != nil {
 				return err
@@ -11039,24 +11043,24 @@ func decodeEventsListParams(args [0]string, argsEscaped bool, r *http.Request) (
 		return nil
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
-			Name: "createdAfter",
+			Name: "occurredAfter",
 			In:   "query",
 			Err:  err,
 		}
 	}
-	// Decode query: createdBefore.
+	// Decode query: occurredBefore.
 	if err := func() error {
 		cfg := uri.QueryParameterDecodingConfig{
-			Name:    "createdBefore",
+			Name:    "occurredBefore",
 			Style:   uri.QueryStyleForm,
 			Explode: false,
 		}
 
 		if err := q.HasParam(cfg); err == nil {
 			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				var paramsDotCreatedBeforeVal Timestamp
+				var paramsDotOccurredBeforeVal Timestamp
 				if err := func() error {
-					var paramsDotCreatedBeforeValVal time.Time
+					var paramsDotOccurredBeforeValVal time.Time
 					if err := func() error {
 						val, err := d.DecodeValue()
 						if err != nil {
@@ -11068,17 +11072,17 @@ func decodeEventsListParams(args [0]string, argsEscaped bool, r *http.Request) (
 							return err
 						}
 
-						paramsDotCreatedBeforeValVal = c
+						paramsDotOccurredBeforeValVal = c
 						return nil
 					}(); err != nil {
 						return err
 					}
-					paramsDotCreatedBeforeVal = Timestamp(paramsDotCreatedBeforeValVal)
+					paramsDotOccurredBeforeVal = Timestamp(paramsDotOccurredBeforeValVal)
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.CreatedBefore.SetTo(paramsDotCreatedBeforeVal)
+				params.OccurredBefore.SetTo(paramsDotOccurredBeforeVal)
 				return nil
 			}); err != nil {
 				return err
@@ -11087,7 +11091,7 @@ func decodeEventsListParams(args [0]string, argsEscaped bool, r *http.Request) (
 		return nil
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
-			Name: "createdBefore",
+			Name: "occurredBefore",
 			In:   "query",
 			Err:  err,
 		}

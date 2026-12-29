@@ -280,8 +280,8 @@ type Inputs interface {
 	SegmentsListFilter(source externalapi.SegmentsListParams) segments.ListFilter
 	// goverter:ignore Search
 	TopicsListFilter(source externalapi.TopicsListParams) topics.ListFilter
-	// goverter:map CreatedAfter | optTimestampIn
-	// goverter:map CreatedBefore | optTimestampIn
+	// goverter:map OccurredAfter | optTimestampIn
+	// goverter:map OccurredBefore | optTimestampIn
 	EventsLogFilter(source externalapi.EventsListParams) eventlogpage.LogFilter
 	// goverter:map SegmentID | entityIDPtrIn
 	// goverter:map . Filter

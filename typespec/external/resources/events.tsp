@@ -110,11 +110,19 @@ model EventsListFilter {
   /** true lists the opens and clicks made by software too; the default leaves them out */
   @query includeMachine?: boolean;
 
-  /** Only the Events recorded at or after this time (`createdAt`, not when they happened) */
-  @query createdAfter?: Timestamp;
+  /**
+   * Only the Events that happened at or after this time (`occurredAt`, not when they were recorded):
+   * an Event loaded as history is found at the time it happened. To follow new Events, use Webhook
+   * endpoints rather than this filter; history is not delivered to them.
+   */
+  @query occurredAfter?: Timestamp;
 
-  /** Only the Events recorded strictly before this time (`createdAt`, not when they happened) */
-  @query createdBefore?: Timestamp;
+  /**
+   * Only the Events that happened strictly before this time (`occurredAt`, not when they were
+   * recorded): an Event loaded as history is found at the time it happened. To follow new Events, use
+   * Webhook endpoints rather than this filter; history is not delivered to them.
+   */
+  @query occurredBefore?: Timestamp;
 }
 
 /** Event payload */

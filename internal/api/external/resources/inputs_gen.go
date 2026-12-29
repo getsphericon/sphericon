@@ -763,8 +763,8 @@ func (c *InputsImpl) EventsLogFilter(source external.EventsListParams) eventlogp
 	eventlogpageLogFilter.BroadcastID = entityIDPtrIn(source.BroadcastID)
 	eventlogpageLogFilter.AutomationID = entityIDPtrIn(source.AutomationID)
 	eventlogpageLogFilter.IncludeMachine = boolIn(source.IncludeMachine)
-	eventlogpageLogFilter.CreatedAfter = optTimestampIn(source.CreatedAfter)
-	eventlogpageLogFilter.CreatedBefore = optTimestampIn(source.CreatedBefore)
+	eventlogpageLogFilter.OccurredAfter = optTimestampIn(source.OccurredAfter)
+	eventlogpageLogFilter.OccurredBefore = optTimestampIn(source.OccurredBefore)
 	return eventlogpageLogFilter
 }
 func (c *InputsImpl) FiringsFilter(source external.RuleFiringsListParams) rules.FiringsFilter {
