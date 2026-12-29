@@ -3,6 +3,7 @@ package automations
 import (
 	"context"
 	"fmt"
+	"log/slog"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
@@ -84,6 +85,9 @@ func (m *HTTPStepExecution) attempt(ctx context.Context, s *ent.Scoped, in Execu
 	if err != nil {
 		return m.failHTTP(ctx, s, runPosition{runID: run.ID, step: step}, failure{Kind: runstate.FailureKindInvalidBody}, jobrun.Outcome{Cancel: err})
 	}
+	// The run and the id of the Step the Enrollment stands on, which every version keeps
+	// (ADR 0122).
+	webhookID := fmt.Sprintf("automation_%d_%s", run.ID, step)
 	// An exit committed before this fence prevents the call; an exit during it waits until
 	// the call returns. Release it before the lifecycle move, which takes the row's write lock.
 	var answer webhook.Answer
@@ -91,9 +95,7 @@ func (m *HTTPStepExecution) attempt(ctx context.Context, s *ent.Scoped, in Execu
 		var err error
 		answer, err = webhook.Exchange(ctx, m.client, webhook.Call{
 			URL: opened.URL, Secret: opened.Secret, Headers: opened.Headers, Body: []byte(body), At: m.steps.now(),
-			// The run and the id of the Step the Enrollment stands on, which every version keeps
-			// (ADR 0122).
-			ID: fmt.Sprintf("automation_%d_%s", run.ID, step),
+			ID: webhookID,
 		})
 		return err
 	})
@@ -107,6 +109,7 @@ func (m *HTTPStepExecution) attempt(ctx context.Context, s *ent.Scoped, in Execu
 	if interrupted, cause := jobrun.Interrupted(ctx, sendErr); interrupted {
 		return jobrun.Outcome{}, cause
 	}
+	webhook.LogFailure(ctx, sendErr, slog.String("webhook_id", webhookID), slog.Int("attempt", attempt.Number))
 	decision := httpcall.OneOff.Decide(sendErr, attempt, m.steps.now())
 	if decision.Outcome != httpcall.GiveUp {
 		return decision.JobOutcome(sendErr), nil

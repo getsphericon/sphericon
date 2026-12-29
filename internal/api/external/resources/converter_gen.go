@@ -3069,6 +3069,12 @@ func (c *ConverterImpl) EnrollmentFailureKindToResource(source runstate.FailureK
 	switch source {
 	case runstate.FailureKindBlockedAddress:
 		externalapiEnrollmentFailureKind = external.EnrollmentFailureKindBlockedAddress
+	case runstate.FailureKindConnectionRefused:
+		externalapiEnrollmentFailureKind = external.EnrollmentFailureKindConnectionRefused
+	case runstate.FailureKindConnectionReset:
+		externalapiEnrollmentFailureKind = external.EnrollmentFailureKindConnectionReset
+	case runstate.FailureKindDNS:
+		externalapiEnrollmentFailureKind = external.EnrollmentFailureKindDNS
 	case runstate.FailureKindExecution:
 		externalapiEnrollmentFailureKind = external.EnrollmentFailureKindExecution
 	case runstate.FailureKindHTTPStatus:
@@ -3077,6 +3083,10 @@ func (c *ConverterImpl) EnrollmentFailureKindToResource(source runstate.FailureK
 		externalapiEnrollmentFailureKind = external.EnrollmentFailureKindInvalidBody
 	case runstate.FailureKindNetwork:
 		externalapiEnrollmentFailureKind = external.EnrollmentFailureKindNetwork
+	case runstate.FailureKindProtocol:
+		externalapiEnrollmentFailureKind = external.EnrollmentFailureKindProtocol
+	case runstate.FailureKindTLS:
+		externalapiEnrollmentFailureKind = external.EnrollmentFailureKindTLS
 	case runstate.FailureKindTimeout:
 		externalapiEnrollmentFailureKind = external.EnrollmentFailureKindTimeout
 	default:
@@ -6416,10 +6426,20 @@ func (c *ConverterImpl) WebhookErrorKindToResource(source webhookerror.Kind) ext
 	switch source {
 	case webhookerror.BlockedAddress:
 		externalapiWebhookErrorKind = external.WebhookErrorKindBlockedAddress
+	case webhookerror.ConnectionRefused:
+		externalapiWebhookErrorKind = external.WebhookErrorKindConnectionRefused
+	case webhookerror.ConnectionReset:
+		externalapiWebhookErrorKind = external.WebhookErrorKindConnectionReset
+	case webhookerror.DNS:
+		externalapiWebhookErrorKind = external.WebhookErrorKindDNS
 	case webhookerror.HTTPStatus:
 		externalapiWebhookErrorKind = external.WebhookErrorKindHTTPStatus
 	case webhookerror.Network:
 		externalapiWebhookErrorKind = external.WebhookErrorKindNetwork
+	case webhookerror.Protocol:
+		externalapiWebhookErrorKind = external.WebhookErrorKindProtocol
+	case webhookerror.TLS:
+		externalapiWebhookErrorKind = external.WebhookErrorKindTLS
 	case webhookerror.Timeout:
 		externalapiWebhookErrorKind = external.WebhookErrorKindTimeout
 	default:

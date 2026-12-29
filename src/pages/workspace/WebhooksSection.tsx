@@ -94,7 +94,7 @@ import { can } from '../../utils/permissions.ts'
 import { isSystemEvent, permitsSystemEvent } from '../../utils/systemEvents.ts'
 import { workspaceOptions } from '../../utils/workspace.ts'
 import { HistoryMenuItem } from './AuditLogSection.tsx'
-import { useDeliveryErrorText } from './useDeliveryErrorText.ts'
+import { useDeliveryErrorCheck, useDeliveryErrorText } from './useDeliveryErrorText.ts'
 
 function useWebhookOptions(workspaceId: string) {
   const auditOffered = useAuditLogOffered(workspaceId)
@@ -208,7 +208,9 @@ export function WebhookStatus({ record }: { record: SiteWebhookEndpointResource 
   const { t } = useTranslation()
   const { formatDateTime } = useFormat()
   const failureSummary = useFailureSummary()
+  const errorCheck = useDeliveryErrorCheck()
   const failure = record.failure ? failureSummary(record.failure) : null
+  const check = record.failure ? errorCheck(record.failure.kind) : null
 
   if (!record.enabled) {
     const reason = record.disabledReason
@@ -224,6 +226,7 @@ export function WebhookStatus({ record }: { record: SiteWebhookEndpointResource 
         details={[
           reason && record.disabledAt ? `${reason} (${formatDateTime(record.disabledAt)})` : reason,
           failure,
+          check,
         ]}
       >
         {t(($) => $.settings.webhooks.disabled)}
@@ -232,7 +235,7 @@ export function WebhookStatus({ record }: { record: SiteWebhookEndpointResource 
   }
   if (failure !== null) {
     return (
-      <StatusIndicator type="error" details={[failure]}>
+      <StatusIndicator type="error" details={[failure, check]}>
         {t(($) => $.settings.webhooks.failing)}
       </StatusIndicator>
     )
@@ -245,6 +248,7 @@ type TestEventValues = z.input<typeof zTestWebhookInput>
 function TestResultAlert({ result }: { result: WebhookTestResult }) {
   const { t } = useTranslation()
   const errorText = useDeliveryErrorText()
+  const errorCheck = useDeliveryErrorCheck()
   if (result.delivered) {
     return (
       <Alert color="teal" mt="md">
@@ -252,10 +256,13 @@ function TestResultAlert({ result }: { result: WebhookTestResult }) {
       </Alert>
     )
   }
-  const reason = errorText(result.kind ?? 'network', result.status)
+  const kind = result.kind ?? 'network'
+  const reason = errorText(kind, result.status)
+  const check = errorCheck(kind)
   return (
     <Alert color="red" mt="md">
-      {t(($) => $.settings.webhooks.testFailed, { reason })}
+      <Text size="sm">{t(($) => $.settings.webhooks.testFailed, { reason })}</Text>
+      {check === null ? null : <Text size="sm">{check}</Text>}
     </Alert>
   )
 }

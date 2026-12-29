@@ -78,6 +78,12 @@ const (
 	FailureKindBlockedAddress FailureKind = "blocked_address"
 	FailureKindHTTPStatus     FailureKind = "http_status"
 	FailureKindNetwork        FailureKind = "network"
+
+	FailureKindDNS               FailureKind = "dns"
+	FailureKindConnectionRefused FailureKind = "connection_refused"
+	FailureKindConnectionReset   FailureKind = "connection_reset"
+	FailureKindTLS               FailureKind = "tls"
+	FailureKindProtocol          FailureKind = "protocol"
 )
 
 // failureKindOrder is every failure kind, in the order its column lists them.
@@ -88,6 +94,12 @@ var failureKindOrder = closedset.Order[FailureKind]{
 	FailureKindBlockedAddress: 3,
 	FailureKindHTTPStatus:     4,
 	FailureKindNetwork:        5,
+
+	FailureKindDNS:               6,
+	FailureKindConnectionRefused: 7,
+	FailureKindConnectionReset:   8,
+	FailureKindTLS:               9,
+	FailureKindProtocol:          10,
 }
 
 // Values is every failure kind, as an ent enum column takes them.

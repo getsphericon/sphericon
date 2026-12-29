@@ -338,6 +338,23 @@ func TestHTTPStepToABlockedAddressFailsAtOnce(t *testing.T) {
 	assert.Empty(t, h.rcv.received())
 }
 
+func TestHTTPStepThatReachesNoListenerKeepsItsKindAndRetries(t *testing.T) {
+	h := newHTTPStepHarness(t)
+	runID := int64(fixtures.AutomationRunQuahogHookID)
+	h.rcv.srv.Close()
+	w := h.worker(h.rcv.allow)
+
+	require.ErrorContains(t, h.attempt(w, runID, 1), "connection refused")
+	assert.Equal(t, runstate.ProgressStateActive, h.run(runID).status, "a retry is still to come")
+
+	require.ErrorContains(t, h.attempt(w, runID, automations.RunHTTPStepArgs{}.InsertOpts().MaxAttempts), "connection refused")
+	r := h.run(runID)
+	assert.Equal(t, runstate.ProgressStateFailed, r.status)
+	require.NotNil(t, r.kind)
+	assert.Equal(t, runstate.FailureKindConnectionRefused, *r.kind)
+	assert.Nil(t, r.httpStatus)
+}
+
 func TestHTTPStepWhoseBodyIsNotJSONFailsAtOnce(t *testing.T) {
 	// Valid with no Contact at save time, not once a first name is put in unquoted.
 	h := newHTTPStepHarness(t)

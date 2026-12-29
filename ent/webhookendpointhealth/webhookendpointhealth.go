@@ -92,7 +92,7 @@ var (
 // LastErrorKindValidator is a validator for the "last_error_kind" field enum values. It is called by the builders before save.
 func LastErrorKindValidator(lek webhookerror.Kind) error {
 	switch lek {
-	case "timeout", "blocked_address", "http_status", "network":
+	case "timeout", "blocked_address", "http_status", "dns", "connection_refused", "connection_reset", "tls", "protocol", "network":
 		return nil
 	default:
 		return fmt.Errorf("webhookendpointhealth: invalid enum value for last_error_kind field: %q", lek)

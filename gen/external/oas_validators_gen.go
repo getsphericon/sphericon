@@ -17985,6 +17985,16 @@ func (s EnrollmentFailureKind) Validate() error {
 		return nil
 	case "http_status":
 		return nil
+	case "dns":
+		return nil
+	case "connection_refused":
+		return nil
+	case "connection_reset":
+		return nil
+	case "tls":
+		return nil
+	case "protocol":
+		return nil
 	case "network":
 		return nil
 	case "execution":
@@ -40208,6 +40218,16 @@ func (s WebhookErrorKind) Validate() error {
 	case "blocked_address":
 		return nil
 	case "http_status":
+		return nil
+	case "dns":
+		return nil
+	case "connection_refused":
+		return nil
+	case "connection_reset":
+		return nil
+	case "tls":
+		return nil
+	case "protocol":
 		return nil
 	case "network":
 		return nil

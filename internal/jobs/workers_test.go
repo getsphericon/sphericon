@@ -444,6 +444,27 @@ func TestDeliverWebhookWorkerRemembersFailures(t *testing.T) {
 	assert.Equal(t, new(http.StatusServiceUnavailable), attempts[3].HTTPStatus)
 }
 
+// A receiver nothing listens for is named as such, on the endpoint and on the attempt, and is retried.
+func TestDeliverWebhookWorkerNamesARefusedConnection(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	rcv := newWebhookReceiver(t)
+	rcv.srv.Close()
+	ws := env.DB.Scoped(fixtures.AcmeID)
+	w := deliverWebhookWorker(env, toReceiver(rcv.srv.URL, webhook.NewClientAllowing(2*time.Second, rcv.allow)), time.Now)
+
+	err := w.Work(ctx, job(jobs.DeliverWebhookArgs{WorkspaceID: fixtures.AcmeID, EndpointID: fixtures.WebhookCodebasicsID, DeliveryID: "msg_1"}))
+
+	require.ErrorContains(t, err, "connection refused")
+	var cancelled *rivertype.JobCancelError
+	assert.NotErrorAs(t, err, &cancelled, "the delivery is retried")
+	e := ws.WebhookEndpoint().Query().Where(webhookendpoint.ID(fixtures.WebhookCodebasicsID)).WithHealth().OnlyX(ctx)
+	require.NotNil(t, e.Edges.Health.LastErrorKind)
+	assert.Equal(t, webhookerror.ConnectionRefused, *e.Edges.Health.LastErrorKind)
+	attempt := ws.WebhookAttempt().Query().Where(webhookattempt.DeliveryID("msg_1")).Order(ent.Desc(webhookattempt.FieldID)).FirstX(ctx)
+	assert.Equal(t, new(webhookerror.ConnectionRefused), attempt.ErrorKind)
+}
+
 // One tick queues a check of the domains due one, never-checked ones first: Acme's unverified
 // domain, never checked, is queued with its Workspace, and its deleted one, never checked either,
 // is not.

@@ -50,6 +50,26 @@ func TestEachPolicyDecidesEveryFailureWithAttemptsLeftAndOnTheLastAttempt(t *tes
 			err:        &webhook.DeliveryError{Kind: webhookerror.Network},
 			oneOffLeft: retry, oneOffLast: exhausted, subscriptionLeft: retry, subscriptionLast: exhausted,
 		},
+		"unknown host": {
+			err:        &webhook.DeliveryError{Kind: webhookerror.DNS},
+			oneOffLeft: retry, oneOffLast: exhausted, subscriptionLeft: retry, subscriptionLast: exhausted,
+		},
+		"refused connection": {
+			err:        &webhook.DeliveryError{Kind: webhookerror.ConnectionRefused},
+			oneOffLeft: retry, oneOffLast: exhausted, subscriptionLeft: retry, subscriptionLast: exhausted,
+		},
+		"dropped connection": {
+			err:        &webhook.DeliveryError{Kind: webhookerror.ConnectionReset},
+			oneOffLeft: retry, oneOffLast: exhausted, subscriptionLeft: retry, subscriptionLast: exhausted,
+		},
+		"failed TLS": {
+			err:        &webhook.DeliveryError{Kind: webhookerror.TLS},
+			oneOffLeft: retry, oneOffLast: exhausted, subscriptionLeft: retry, subscriptionLast: exhausted,
+		},
+		"answer that is not HTTP": {
+			err:        &webhook.DeliveryError{Kind: webhookerror.Protocol},
+			oneOffLeft: retry, oneOffLast: exhausted, subscriptionLeft: retry, subscriptionLast: exhausted,
+		},
 		"an error the client did not classify": {
 			err:        errors.New("connection reset"),
 			oneOffLeft: retry, oneOffLast: exhausted, subscriptionLeft: retry, subscriptionLast: exhausted,
@@ -129,7 +149,10 @@ type failedAttempt struct {
 }
 
 func drawFailedAttempt(t *rapid.T) failedAttempt {
-	kind := rapid.SampledFrom([]webhookerror.Kind{webhookerror.Timeout, webhookerror.Network, webhookerror.BlockedAddress, webhookerror.HTTPStatus}).Draw(t, "kind")
+	kind := rapid.SampledFrom([]webhookerror.Kind{
+		webhookerror.Timeout, webhookerror.DNS, webhookerror.ConnectionRefused, webhookerror.ConnectionReset, webhookerror.TLS,
+		webhookerror.Protocol, webhookerror.Network, webhookerror.BlockedAddress, webhookerror.HTTPStatus,
+	}).Draw(t, "kind")
 	code := rapid.IntRange(300, 599).Draw(t, "status")
 	retryAfter := rapid.SampledFrom([]string{"", "0", "120", "999999999", "soon", "Sun, 18 Oct 2026 09:02:00 GMT"}).Draw(t, "retryAfter")
 	limit := rapid.IntRange(1, 30).Draw(t, "limit")

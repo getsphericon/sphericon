@@ -105,7 +105,8 @@ type Answer struct {
 // later Steps (ADR 0161). A body that could not be read to its end is returned as far as it was
 // read, as it was before the limit.
 func Exchange(ctx context.Context, client Doer, c Call) (Answer, error) {
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, c.URL, bytes.NewReader(c.Body))
+	seen := &progress{}
+	req, err := http.NewRequestWithContext(seen.trace(ctx), http.MethodPost, c.URL, bytes.NewReader(c.Body))
 	if err != nil {
 		return Answer{}, err
 	}
@@ -132,7 +133,7 @@ func Exchange(ctx context.Context, client Doer, c Call) (Answer, error) {
 
 	resp, err := client.Do(req)
 	if err != nil {
-		return Answer{}, transportError(err)
+		return Answer{}, transportError(err, seen)
 	}
 	defer func() { _ = resp.Body.Close() }()
 	// Read the answer, up to the limit and one byte past it, whatever its status: the byte past

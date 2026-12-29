@@ -33,13 +33,19 @@ import { Route as listRoute } from '../../../routes/workspaces/$workspaceId/sett
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/webhooks_/$webhookId.tsx'
 import { withPage } from '../../../searchSchemas.ts'
 import { webhookAttemptsListParams } from '../../../utils/listParams.ts'
-import { useDeliveryErrorText } from '../useDeliveryErrorText.ts'
+import { useDeliveryErrorCheck, useDeliveryErrorText } from '../useDeliveryErrorText.ts'
 import { WebhookActions, WebhookEvents, WebhookStatus } from '../WebhooksSection.tsx'
 
 function AttemptResult({ attempt }: { attempt: SiteWebhookAttempt }) {
   const errorText = useDeliveryErrorText()
-  const result = errorText(attempt.errorKind ?? 'http_status', attempt.httpStatus)
-  return <StatusIndicator type={attempt.errorKind ? 'error' : 'success'}>{result}</StatusIndicator>
+  const errorCheck = useDeliveryErrorCheck()
+  const kind = attempt.errorKind ?? 'http_status'
+  const result = errorText(kind, attempt.httpStatus)
+  return (
+    <StatusIndicator type={attempt.errorKind ? 'error' : 'success'} details={[errorCheck(kind)]}>
+      {result}
+    </StatusIndicator>
+  )
 }
 
 // The endpoint's attempts, newest first, paged by number with the outcome filter in the route's
