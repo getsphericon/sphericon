@@ -2547,7 +2547,6 @@ export default interface Resources {
       "anyTime": "Any time",
       "last30Days": "Last 30 days",
       "last7Days": "Last 7 days",
-      "since": "{{filter}}: {{day}}",
       "today": "Today"
     },
     "deletedWorkspaces": {

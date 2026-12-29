@@ -289,10 +289,31 @@ test('the dates in the URL search filter the request and show on their controls'
   expect(requested).toEqual([{ createdAfter, updatedAfter }])
   await expect
     .element(screen.getByRole('button', { name: 'Created since' }))
-    .toHaveTextContent(`Created since: ${formatDay('2026-03-01', 'en')}`)
+    .toHaveTextContent(formatDay('2026-03-01', 'en'))
   await expect
     .element(screen.getByRole('button', { name: 'Updated since' }))
-    .toHaveTextContent(`Updated since: ${formatDay('2026-03-05', 'en')}`)
+    .toHaveTextContent(formatDay('2026-03-05', 'en'))
+})
+
+test('picking another day moves the date filter in the URL search, and clearing the chip drops it', async () => {
+  worker.use(getSiteContactsListMockHandler(page([ALICE])))
+
+  const { screen, router } = await renderWithRouter(
+    <ContactsListPage />,
+    withSearch(LIST_ROUTE, { createdAfter: startOfDay('2026-03-01') }),
+  )
+  await screen.getByRole('button', { name: 'Created since' }).click()
+  await screen.getByRole('button', { name: '12 March 2026' }).click()
+
+  await expect
+    .poll(() => router.state.location.search)
+    .toEqual({ createdAfter: startOfDay('2026-03-12') })
+  await expect
+    .element(screen.getByRole('button', { name: '12 March 2026' }))
+    .not.toBeInTheDocument()
+
+  await screen.getByRole('button', { name: 'Clear filter', exact: true }).click()
+  await expect.poll(() => router.state.location.search).toEqual({})
 })
 
 test('picking a Tag puts it in the URL search and keeps the text search', async () => {

@@ -501,7 +501,9 @@ is ADR 0068: the User's, or the browser's while they chose none.
   and Automations on Activity, and the identifier on Live events.
   `PagedTable`'s `search` binds the grid to the
   route; a page declares its columns and its chips and maps nothing. Changes start on page one. The
-  search comes first at the left edge of the toolbar, then the chips. A filter
+  search comes first at the left edge of the toolbar, then the chips. The search has one width in
+  every table, set in the theme (`src/theme.tsx`), and every filter is a chip, a date or a period
+  too (`GridSinceFilter`, `GridPeriodFilter`), so the toolbar of a list with no filter set is one row. A filter
   that matches nothing is zero results, not an empty list ("Empty states"). A small catalogue the
   server returns whole (Custom fields) is searched by the grid itself, its text in the route.
 - A list shows only the Channels a Contact has a Destination on, and filters them all with one chip:

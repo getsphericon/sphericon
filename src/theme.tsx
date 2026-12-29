@@ -140,6 +140,9 @@ const theme = createTheme({
     TableScrollContainer: TableScrollContainer.extend({
       defaultProps: { scrollAreaProps: { viewportProps: { tabIndex: 0 } } },
     }),
+    // Every table's text search has one width, the grid's own basis for it: Mantine stretches it over
+    // the free room of the toolbar, so it would differ from table to table with the filters beside it.
+    DataGridGlobalFilter: DataGrid.GlobalFilter.extend({ defaultProps: { flex: '0 1 15rem' } }),
     // Size grid columns to their contents. Fixed layout gives spare width to the last column,
     // even when an earlier column clips a contact address or a resource name.
     // Rows a click opens have the pointer, as Mantine's own row-click demos set it: the grid

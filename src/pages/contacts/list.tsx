@@ -302,14 +302,8 @@ export function ContactsListPage() {
               <DataGrid.SelectFilter column="country" searchable data={countryOptions} />
               <ChannelFilter channel={search.channel} states={search.channelState ?? []} />
               <LeftTopicFilter workspaceId={workspaceId} picked={search.leftTopic ?? []} />
-              <GridSinceFilter
-                column="createdAfter"
-                label={t(($) => $.contacts.createdSinceFilter)}
-              />
-              <GridSinceFilter
-                column="updatedAfter"
-                label={t(($) => $.contacts.updatedSinceFilter)}
-              />
+              <GridSinceFilter column="createdAfter" />
+              <GridSinceFilter column="updatedAfter" />
             </>
           ),
         }}
