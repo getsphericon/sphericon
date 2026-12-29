@@ -15,7 +15,7 @@ overrides:
 packageExtensionsChecksum: sha256-KuvqlQVrhX3wQN3aXmc5usPA8KQGd1rqVwPSGO2l3Is=
 
 patchedDependencies:
-  '@blocknote/core@0.58.0': efa81111df0a2534fd88a038408f67cbae2d68aaca4154dd9ddb04eee81a76ed
+  '@blocknote/core@0.59.0': efa81111df0a2534fd88a038408f67cbae2d68aaca4154dd9ddb04eee81a76ed
   '@mantine/tiptap@10.0.0-alpha.1': 7b4a6b434ce7a9669a7b5705348dadbee83f7ba5e2ed7ff3d8debff0e6cc3b75
   '@orval/query@8.57.0': 53bae6ef953669837eefdf12863acb184414f09e06f6292541463c5a078746ee
   '@tanstack/devtools-event-bus@0.4.3': cc0840aef7d5e6e74c2bda18bd6d800f9f626b61ea2690e8771d5a7177861cc0
@@ -368,14 +368,14 @@ importers:
   libs/email-editor/editor:
     dependencies:
       '@blocknote/core':
-        specifier: 0.58.0
-        version: 0.58.0(patch_hash=efa81111df0a2534fd88a038408f67cbae2d68aaca4154dd9ddb04eee81a76ed)(@types/hast@3.0.5)
+        specifier: 0.59.0
+        version: 0.59.0(patch_hash=efa81111df0a2534fd88a038408f67cbae2d68aaca4154dd9ddb04eee81a76ed)(@types/hast@3.0.5)
       '@blocknote/mantine':
-        specifier: 0.58.0
-        version: 0.58.0(@floating-ui/dom@1.8.1)(@mantine/core@10.0.0-alpha.1(@mantine/hooks@10.0.0-alpha.1(react-dom@19.3.1(patch_hash=f27d570740e99e9c6c1f6dd967956700fcb2eadecc378730acf5d0f6b8decd28)(react@19.3.1))(react@19.3.1))(@types/react@19.3.4)(react-dom@19.3.1(patch_hash=f27d570740e99e9c6c1f6dd967956700fcb2eadecc378730acf5d0f6b8decd28)(react@19.3.1))(react@19.3.1))(@mantine/hooks@10.0.0-alpha.1(react-dom@19.3.1(patch_hash=f27d570740e99e9c6c1f6dd967956700fcb2eadecc378730acf5d0f6b8decd28)(react@19.3.1))(react@19.3.1))(@types/hast@3.0.5)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(patch_hash=f27d570740e99e9c6c1f6dd967956700fcb2eadecc378730acf5d0f6b8decd28)(react@19.3.1))(react@19.3.1)(typescript@7.1.2)
+        specifier: 0.59.0
+        version: 0.59.0(@floating-ui/dom@1.8.1)(@mantine/core@10.0.0-alpha.1(@mantine/hooks@10.0.0-alpha.1(react-dom@19.3.1(patch_hash=f27d570740e99e9c6c1f6dd967956700fcb2eadecc378730acf5d0f6b8decd28)(react@19.3.1))(react@19.3.1))(@types/react@19.3.4)(react-dom@19.3.1(patch_hash=f27d570740e99e9c6c1f6dd967956700fcb2eadecc378730acf5d0f6b8decd28)(react@19.3.1))(react@19.3.1))(@mantine/hooks@10.0.0-alpha.1(react-dom@19.3.1(patch_hash=f27d570740e99e9c6c1f6dd967956700fcb2eadecc378730acf5d0f6b8decd28)(react@19.3.1))(react@19.3.1))(@types/hast@3.0.5)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(patch_hash=f27d570740e99e9c6c1f6dd967956700fcb2eadecc378730acf5d0f6b8decd28)(react@19.3.1))(react@19.3.1)(typescript@7.1.2)
       '@blocknote/react':
-        specifier: 0.58.0
-        version: 0.58.0(@floating-ui/dom@1.8.1)(@types/hast@3.0.5)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(patch_hash=f27d570740e99e9c6c1f6dd967956700fcb2eadecc378730acf5d0f6b8decd28)(react@19.3.1))(react@19.3.1)(typescript@7.1.2)
+        specifier: 0.59.0
+        version: 0.59.0(@floating-ui/dom@1.8.1)(@types/hast@3.0.5)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(patch_hash=f27d570740e99e9c6c1f6dd967956700fcb2eadecc378730acf5d0f6b8decd28)(react@19.3.1))(react@19.3.1)(typescript@7.1.2)
       '@mantine/core':
         specifier: 10.0.0-alpha.1
         version: 10.0.0-alpha.1(@mantine/hooks@10.0.0-alpha.1(react-dom@19.3.1(patch_hash=f27d570740e99e9c6c1f6dd967956700fcb2eadecc378730acf5d0f6b8decd28)(react@19.3.1))(react@19.3.1))(@types/react@19.3.4)(react-dom@19.3.1(patch_hash=f27d570740e99e9c6c1f6dd967956700fcb2eadecc378730acf5d0f6b8decd28)(react@19.3.1))(react@19.3.1)
@@ -529,8 +529,8 @@ packages:
   '@blazediff/core@1.10.0':
     resolution: {integrity: sha512-AOQff0zgR7cGsZL+4E7hVkmujoPUpm0J9xzWGWZj5wCjd3gmxESXAPfKyuzs93VdpQNFhHlBhfOjrcZ+XTERtQ==}
 
-  '@blocknote/core@0.58.0':
-    resolution: {integrity: sha512-wGfNE4sgMq7UIZ0MNMihx1ioz1GrmpooOr6xv60F9In7MC/iVdMEpyDGGKjKjGDJfbMnxSLu76IOMqLS/+GUQQ==}
+  '@blocknote/core@0.59.0':
+    resolution: {integrity: sha512-noCGja+wmXSz+qmNlhCsGDZ4MDaglXjaJfTSxYjgXFhd2su+WwKOJ6H+ZFHa3DdN9b5aYuJTz/9adfXUQt0KUQ==}
     peerDependencies:
       '@y/prosemirror': ^2.0.0-15
       '@y/protocols': ^1.0.6-rc.1
@@ -552,16 +552,16 @@ packages:
       yjs:
         optional: true
 
-  '@blocknote/mantine@0.58.0':
-    resolution: {integrity: sha512-YzNPC9JDckez7v0v34UPnfG7J1u1AVo8DMPPVUWbOvO2lcnXMHyzodGL7jS9fQtVa3K7v2MsJOxY4fvzyUMHoQ==}
+  '@blocknote/mantine@0.59.0':
+    resolution: {integrity: sha512-u/hhhbIVlh/n+SsqaH9oaaj8FOP2uy7krUMrgK7BwwkKogXwDc3H1MTaO65x9gUr9CuLpjOYVZ3ZIb5kCfqR0Q==}
     peerDependencies:
       '@mantine/core': ^10.0.0-0
       '@mantine/hooks': ^10.0.0-0
       react: ^18.0 || ^19.0 || >= 19.0.0-rc
       react-dom: ^18.0 || ^19.0 || >= 19.0.0-rc
 
-  '@blocknote/react@0.58.0':
-    resolution: {integrity: sha512-DRAezuNbigh/ui9A2YjQyC9lFPgACUHak32+JsycXSlH2hcsr1eWwdHeIuBcXagOctmPltiLp/tcosdyrFXRvA==}
+  '@blocknote/react@0.59.0':
+    resolution: {integrity: sha512-HkVYAmJumzwvvfcPUzGVQqSnkoGGl6Z45fNO/sIZZEa4GqRTuD94YEpzXGCimwrzuGhfSNp0OgeeTBy80RPwXQ==}
     peerDependencies:
       react: ^18.0 || ^19.0 || >= 19.0.0-rc
       react-dom: ^18.0 || ^19.0 || >= 19.0.0-rc
@@ -6143,7 +6143,7 @@ snapshots:
 
   '@blazediff/core@1.10.0': {}
 
-  '@blocknote/core@0.58.0(patch_hash=efa81111df0a2534fd88a038408f67cbae2d68aaca4154dd9ddb04eee81a76ed)(@types/hast@3.0.5)':
+  '@blocknote/core@0.59.0(patch_hash=efa81111df0a2534fd88a038408f67cbae2d68aaca4154dd9ddb04eee81a76ed)(@types/hast@3.0.5)':
     dependencies:
       '@handlewithcare/prosemirror-inputrules': 0.1.4(prosemirror-model@1.26.0)(prosemirror-state@1.4.4)(prosemirror-view@1.46.0)
       '@shikijs/types': 4.8.2
@@ -6157,6 +6157,7 @@ snapshots:
       '@tiptap/extensions': 3.35.3(@tiptap/core@3.35.3(@tiptap/pm@3.35.3))(@tiptap/pm@3.35.3)
       '@tiptap/pm': 3.35.3
       lib0: 1.0.0-rc.36
+      prosemirror-gapcursor: 1.4.1
       prosemirror-highlight: 0.16.0(@shikijs/types@4.8.2)(@types/hast@3.0.5)(prosemirror-model@1.26.0)(prosemirror-state@1.4.4)(prosemirror-transform@1.14.0)(prosemirror-view@1.46.0)
       prosemirror-model: 1.26.0
       prosemirror-state: 1.4.4
@@ -6173,10 +6174,10 @@ snapshots:
       - refractor
       - sugar-high
 
-  '@blocknote/mantine@0.58.0(@floating-ui/dom@1.8.1)(@mantine/core@10.0.0-alpha.1(@mantine/hooks@10.0.0-alpha.1(react-dom@19.3.1(patch_hash=f27d570740e99e9c6c1f6dd967956700fcb2eadecc378730acf5d0f6b8decd28)(react@19.3.1))(react@19.3.1))(@types/react@19.3.4)(react-dom@19.3.1(patch_hash=f27d570740e99e9c6c1f6dd967956700fcb2eadecc378730acf5d0f6b8decd28)(react@19.3.1))(react@19.3.1))(@mantine/hooks@10.0.0-alpha.1(react-dom@19.3.1(patch_hash=f27d570740e99e9c6c1f6dd967956700fcb2eadecc378730acf5d0f6b8decd28)(react@19.3.1))(react@19.3.1))(@types/hast@3.0.5)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(patch_hash=f27d570740e99e9c6c1f6dd967956700fcb2eadecc378730acf5d0f6b8decd28)(react@19.3.1))(react@19.3.1)(typescript@7.1.2)':
+  '@blocknote/mantine@0.59.0(@floating-ui/dom@1.8.1)(@mantine/core@10.0.0-alpha.1(@mantine/hooks@10.0.0-alpha.1(react-dom@19.3.1(patch_hash=f27d570740e99e9c6c1f6dd967956700fcb2eadecc378730acf5d0f6b8decd28)(react@19.3.1))(react@19.3.1))(@types/react@19.3.4)(react-dom@19.3.1(patch_hash=f27d570740e99e9c6c1f6dd967956700fcb2eadecc378730acf5d0f6b8decd28)(react@19.3.1))(react@19.3.1))(@mantine/hooks@10.0.0-alpha.1(react-dom@19.3.1(patch_hash=f27d570740e99e9c6c1f6dd967956700fcb2eadecc378730acf5d0f6b8decd28)(react@19.3.1))(react@19.3.1))(@types/hast@3.0.5)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(patch_hash=f27d570740e99e9c6c1f6dd967956700fcb2eadecc378730acf5d0f6b8decd28)(react@19.3.1))(react@19.3.1)(typescript@7.1.2)':
     dependencies:
-      '@blocknote/core': 0.58.0(patch_hash=efa81111df0a2534fd88a038408f67cbae2d68aaca4154dd9ddb04eee81a76ed)(@types/hast@3.0.5)
-      '@blocknote/react': 0.58.0(@floating-ui/dom@1.8.1)(@types/hast@3.0.5)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(patch_hash=f27d570740e99e9c6c1f6dd967956700fcb2eadecc378730acf5d0f6b8decd28)(react@19.3.1))(react@19.3.1)(typescript@7.1.2)
+      '@blocknote/core': 0.59.0(patch_hash=efa81111df0a2534fd88a038408f67cbae2d68aaca4154dd9ddb04eee81a76ed)(@types/hast@3.0.5)
+      '@blocknote/react': 0.59.0(@floating-ui/dom@1.8.1)(@types/hast@3.0.5)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(patch_hash=f27d570740e99e9c6c1f6dd967956700fcb2eadecc378730acf5d0f6b8decd28)(react@19.3.1))(react@19.3.1)(typescript@7.1.2)
       '@mantine/core': 10.0.0-alpha.1(@mantine/hooks@10.0.0-alpha.1(react-dom@19.3.1(patch_hash=f27d570740e99e9c6c1f6dd967956700fcb2eadecc378730acf5d0f6b8decd28)(react@19.3.1))(react@19.3.1))(@types/react@19.3.4)(react-dom@19.3.1(patch_hash=f27d570740e99e9c6c1f6dd967956700fcb2eadecc378730acf5d0f6b8decd28)(react@19.3.1))(react@19.3.1)
       '@mantine/hooks': 10.0.0-alpha.1(react-dom@19.3.1(patch_hash=f27d570740e99e9c6c1f6dd967956700fcb2eadecc378730acf5d0f6b8decd28)(react@19.3.1))(react@19.3.1)
       react: 19.3.1
@@ -6200,14 +6201,15 @@ snapshots:
       - y-protocols
       - yjs
 
-  '@blocknote/react@0.58.0(@floating-ui/dom@1.8.1)(@types/hast@3.0.5)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(patch_hash=f27d570740e99e9c6c1f6dd967956700fcb2eadecc378730acf5d0f6b8decd28)(react@19.3.1))(react@19.3.1)(typescript@7.1.2)':
+  '@blocknote/react@0.59.0(@floating-ui/dom@1.8.1)(@types/hast@3.0.5)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(patch_hash=f27d570740e99e9c6c1f6dd967956700fcb2eadecc378730acf5d0f6b8decd28)(react@19.3.1))(react@19.3.1)(typescript@7.1.2)':
     dependencies:
-      '@blocknote/core': 0.58.0(patch_hash=efa81111df0a2534fd88a038408f67cbae2d68aaca4154dd9ddb04eee81a76ed)(@types/hast@3.0.5)
+      '@blocknote/core': 0.59.0(patch_hash=efa81111df0a2534fd88a038408f67cbae2d68aaca4154dd9ddb04eee81a76ed)(@types/hast@3.0.5)
       '@floating-ui/react': 0.27.20(react-dom@19.3.1(patch_hash=f27d570740e99e9c6c1f6dd967956700fcb2eadecc378730acf5d0f6b8decd28)(react@19.3.1))(react@19.3.1)
       '@tiptap/core': 3.35.3(@tiptap/pm@3.35.3)
       '@tiptap/pm': 3.35.3
       '@tiptap/react': 3.35.3(@floating-ui/dom@1.8.1)(@tiptap/core@3.35.3(@tiptap/pm@3.35.3))(@tiptap/pm@3.35.3)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(patch_hash=f27d570740e99e9c6c1f6dd967956700fcb2eadecc378730acf5d0f6b8decd28)(react@19.3.1))(react@19.3.1)
       frimousse: 0.4.0(react@19.3.1)(typescript@7.1.2)
+      prosemirror-gapcursor: 1.4.1
       react: 19.3.1
       react-dom: 19.3.1(patch_hash=f27d570740e99e9c6c1f6dd967956700fcb2eadecc378730acf5d0f6b8decd28)(react@19.3.1)
       react-fast-compare: 3.2.4

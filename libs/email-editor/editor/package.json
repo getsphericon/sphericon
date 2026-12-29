@@ -7,9 +7,9 @@
     "./addresses": "./sendableAddress.ts"
   },
   "dependencies": {
-    "@blocknote/core": "0.58.0",
-    "@blocknote/mantine": "0.58.0",
-    "@blocknote/react": "0.58.0",
+    "@blocknote/core": "0.59.0",
+    "@blocknote/mantine": "0.59.0",
+    "@blocknote/react": "0.59.0",
     "@sphericon/liquid": "workspace:*",
     "@tabler/icons-react": "^3.64.0"
   },

@@ -12,7 +12,7 @@ import (
 
 // The schema of the Email blocks (ADR 0218), as the one JSON Schema (draft 2020-12) of a document
 // and the one of a message's style: the blocks, inline content and styles the editor's BlockNote
-// schema is made of, with the props BlockNote 0.58.0 stores for each and the values a prop may take.
+// schema is made of, with the props BlockNote 0.59.0 stores for each and the values a prop may take.
 // Check validates a write by these schemas, and Describe gives the same ones to whoever writes, so
 // the two cannot drift; Render reads the same names. A change of the pinned BlockNote version that
 // changes a prop shows here first, in the golden document's test.
@@ -121,7 +121,7 @@ type Color struct {
 	Background string
 }
 
-// colors are BlockNote's named colors with their values (COLORS_DEFAULT of @blocknote/core 0.58.0).
+// colors are BlockNote's named colors with their values (COLORS_DEFAULT of @blocknote/core 0.59.0).
 var colors = []Color{
 	{Name: "gray", Text: "#676767", Background: "#e8e8e8"},
 	{Name: "brown", Text: "#7b5540", Background: "#f1e5df"},
