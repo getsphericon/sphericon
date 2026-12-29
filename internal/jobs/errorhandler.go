@@ -19,8 +19,7 @@ import (
 // here, and every other failure follows river's retry schedule. A receiver's failed answer to an
 // outbound call (a webhook.DeliveryError: a Webhook delivery, an HTTP step, a Rule's HTTP Action)
 // is no error of the application's: its owner records it (the endpoint's health, the step's
-// result) and logs why a call got no answer (webhook.LogFailure), so river's retry of it writes no
-// line of its own.
+// result), so it is retried without a line in the log.
 type errorHandler struct {
 	logger *slog.Logger
 }

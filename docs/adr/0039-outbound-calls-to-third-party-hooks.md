@@ -22,7 +22,9 @@ status: accepted
 > **Amended by #4162:** a call that got no HTTP status fails as `timeout`, `blocked_address`, `dns`,
 > `connection_refused`, `connection_reset`, `tls`, `protocol` or, for none of those, `network`. All but
 > `blocked_address` are retried. The text of the transport error may name an address of the Instance's
-> own network, so it goes to the log alone, never to an answer of the app.
+> own network, so no answer of the app holds it. The log does not either: a receiver that does not
+> answer is its owner's matter, and the kind on the attempt, the Step or the Firing tells them what to
+> check.
 
 Sphericon calls other services' URLs from two places: a Webhook endpoint (domain events to a URL)
 and the HTTP step of an Automation. Both go through the one hardened client (`webhook.NewClient`);
