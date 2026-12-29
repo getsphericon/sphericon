@@ -90,6 +90,19 @@ func (m *Module) RemoveTagFromAll(ctx context.Context, s *ent.Scoped, contactIDs
 	})
 }
 
+// RestampTaggedIn writes every Contact that has the Tag tagID, inside the transaction s is bound to,
+// before the Tag's deletion takes it off them: the delete cascades to the join rows and writes no
+// Contact, so a reader that follows the write stamp (ADR 0417) would keep the Tag on them. It locks
+// the Tag's row first: a Contact being given the Tag has then either committed, and is written here,
+// or waits and is refused by the key. It records no Event and no Audit entry, as the deletion is the
+// Tag's.
+func (m *Module) RestampTaggedIn(ctx context.Context, s *ent.Scoped, tagID int64) error {
+	if _, err := s.Tag().Query().Where(tag.ID(tagID)).ForUpdate().Only(ctx); err != nil {
+		return db.NotFoundAs(err, tags.ErrNotFound)
+	}
+	return events.Unaudited(s).Contact().Update().Where(contact.HasTagsWith(tag.ID(tagID))).Exec(ctx)
+}
+
 // tagLocked gives the Tag to those of the locked Contacts that lack it and publishes contact.tagged for each.
 func (m *Module) tagLocked(ctx context.Context, s *ent.Scoped, cs []*ent.Contact, t *ent.Tag) error {
 	_, lacking, err := splitByTag(ctx, s, cs, t.ID)
