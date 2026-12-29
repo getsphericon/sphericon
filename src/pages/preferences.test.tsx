@@ -494,7 +494,7 @@ test('a Telegram page names the full opt-out by messages', async () => {
   await expect
     .element(screen.getByRole('button', { name: 'Unsubscribe from all marketing messages' }))
     .toBeVisible()
-  await expect.element(screen.getByText(stillArrives)).toBeVisible()
+  await expect.element(screen.getByText(stillArrives)).not.toBeInTheDocument()
   await expect
     .element(screen.getByRole('button', { name: 'Unsubscribe from all marketing email' }))
     .not.toBeInTheDocument()
@@ -507,6 +507,31 @@ test('a link of the full opt-out shows it first', async () => {
     .element(screen.getByRole('button').first())
     .toHaveAccessibleName('Unsubscribe from all marketing email')
   await expect.element(screen.getByText(stillArrives)).toBeVisible()
+})
+
+test.each(['telegram', 'whatsapp'] as const)(
+  'a stopped %s page has no line of what still arrives',
+  async (channel) => {
+    worker.use(
+      getSitePublicPreferencesReadMockHandler({
+        ...page,
+        channel,
+        sources: [{ source: everything, state: 'opted_out', covered: false }],
+      }),
+    )
+    const { screen } = await renderWithRouter(<PreferencesPage />, mount)
+    await expect.element(screen.getByText('All marketing messages · Opted out')).toBeVisible()
+    await expect.element(screen.getByText(stillArrives)).not.toBeInTheDocument()
+  },
+)
+
+test('a WhatsApp page offers the full opt-out with no line', async () => {
+  worker.use(getSitePublicPreferencesReadMockHandler({ ...page, channel: 'whatsapp' }))
+  const { screen } = await renderWithRouter(<PreferencesPage />, mount)
+  await expect
+    .element(screen.getByRole('button', { name: 'Unsubscribe from all marketing messages' }))
+    .toBeVisible()
+  await expect.element(screen.getByText(stillArrives)).not.toBeInTheDocument()
 })
 
 const smsPage: SitePreferencePage = { ...page, channel: 'sms', firstAction: everything }
