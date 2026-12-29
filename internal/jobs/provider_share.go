@@ -11,8 +11,8 @@ import (
 )
 
 // providerShare says of every job which queue's worker it takes, so that one Provider takes no
-// more than its share of them (ADR 0351) and neither does one customer's receiver (ADR 0416), and puts off, spending no attempt, a job that ends for a
-// call held back.
+// more than its share of them (ADR 0351) and neither does one customer's receiver (ADR 0416). It puts
+// off, spending no attempt, a job that ends for a Provider call held back.
 type providerShare struct{ river.MiddlewareDefaults }
 
 func (*providerShare) Work(ctx context.Context, job *rivertype.JobRow, doInner func(context.Context) error) error {

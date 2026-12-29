@@ -17,8 +17,8 @@ const (
 	// pace is known they come back minStep apart.
 	minStep = 20 * time.Millisecond
 	maxStep = 10 * time.Second
-	// longestLine is how long after the pause the last held call comes back at most. The calls a longer
-	// line would hold share its second half.
+	// longestLine is how long after its start the last call of a line comes back at most. The calls a
+	// longer line would hold share its second half.
 	longestLine = time.Hour
 	// paceWindow is how long a receiver that refuses nothing is watched before its pace is read again.
 	paceWindow = 10 * time.Second
@@ -37,7 +37,8 @@ type Receiver struct {
 // job comes back after Wait with no attempt spent.
 type HeldError struct {
 	Wait time.Duration
-	// Refusal is the 429 that paused the receiver, nil for a call held for want of a worker.
+	// Refusal is the status and the Retry-After of the 429 that paused the receiver, without its text,
+	// which answered another call. It is nil for a call held for want of a worker.
 	Refusal *webhook.DeliveryError
 }
 
@@ -57,9 +58,10 @@ func (e *HeldError) Unwrap() error {
 }
 
 // Receivers holds back the calls of jobs to the receivers that ask for it (ADR 0416). A 429 pauses the
-// receiver and not the one call, and one receiver takes at most half of a queue's workers. Every job
-// that calls a customer's receiver calls through it; a call a person waits for does not. The state is
-// in the memory of the replica, as a Provider's breaker is (ADR 0351).
+// receiver and not the one call, and one receiver takes at most half of a queue's workers. A Webhook
+// delivery, an HTTP step and a Rule's HTTP Action are called through it. A test delivery and a Redelivery,
+// which a person asked for, are not: they are neither held nor counted. The state is in the memory of
+// the replica, as a Provider's breaker is (ADR 0351).
 type Receivers struct {
 	now func() time.Time
 
@@ -79,12 +81,36 @@ type receiver struct {
 	// pausedUntil is when the pause of the last 429 ends, and refusal that answer.
 	pausedUntil time.Time
 	refusal     *webhook.DeliveryError
-	// lineEnd is when the last held call comes back, step how long after it the next one does.
-	lineEnd time.Time
-	step    time.Duration
+	// paused is the line of the calls held for the pause, busy of those held for want of a worker: they
+	// do not stand behind a backlog that a pause left. In both, step is the time between two calls.
+	paused, busy line
+	step         time.Duration
 	// taken counts the calls the receiver took since measuredAt, from which step is worked out.
 	taken      int
 	measuredAt time.Time
+}
+
+// line is held calls that come back one after another.
+type line struct {
+	// end is where the next call stands. last is when the last one comes back, which is later than end in
+	// a line that was folded.
+	end, last time.Time
+}
+
+// join puts a call at the end of the line, which starts at from, and says when it comes back. The calls
+// so return at a rate that does not grow with how many are held, until the line is longestLine long.
+func (l *line) join(from time.Time, step time.Duration) time.Time {
+	if l.end.Before(from) {
+		l.end = from
+	}
+	l.end = l.end.Add(step)
+	if l.end.Sub(from) > longestLine {
+		l.end = from.Add(longestLine / 2)
+	}
+	if l.end.After(l.last) {
+		l.last = l.end
+	}
+	return l.end
 }
 
 // Call makes one call of a job to the receiver, or returns a *HeldError and leaves send alone. It
@@ -112,10 +138,10 @@ func (r *Receivers) admit(to Receiver, of pool) *HeldError {
 		r.known[to] = c
 	}
 	if now.Before(c.pausedUntil) {
-		return &HeldError{Wait: c.wait(now, c.pausedUntil), Refusal: c.refusal}
+		return &HeldError{Wait: c.paused.join(c.pausedUntil, c.step).Sub(now), Refusal: c.refusal}
 	}
 	if of.workers > 0 && c.calls[of.queue] >= share(of.workers) {
-		return &HeldError{Wait: c.wait(now, now)}
+		return &HeldError{Wait: c.busy.join(now, c.step).Sub(now)}
 	}
 	c.calls[of.queue]++
 	return nil
@@ -133,14 +159,14 @@ func (r *Receivers) done(to Receiver, of pool, err error) {
 		if !now.Before(c.pausedUntil) {
 			c.measure(now)
 		}
-		c.refusal = limited
+		c.refusal = &webhook.DeliveryError{Kind: limited.Kind, Status: limited.Status, RetryAfter: limited.RetryAfter}
 		if until := now.Add(webhook.HookSnooze(limited.RetryAfter, now)); until.After(c.pausedUntil) {
 			c.pausedUntil = until
 		}
 		return
 	}
 	if _, answered := errors.AsType[*webhook.DeliveryError](err); err != nil && !answered {
-		return // nothing was sent: the call was stopped on our side
+		return // an error of ours, which says nothing of the receiver
 	}
 	c.taken++
 	if now.Sub(c.measuredAt) >= paceWindow && now.Sub(c.pausedUntil) >= paceWindow {
@@ -168,20 +194,7 @@ func (c *receiver) idle(now time.Time) bool {
 			return false
 		}
 	}
-	return !now.Before(c.pausedUntil) && !now.Before(c.lineEnd)
-}
-
-// wait puts a held call at the end of the line, which starts at from, and says how long that is. The
-// calls so come back one by one, at a rate that does not grow with how many are held.
-func (c *receiver) wait(now, from time.Time) time.Duration {
-	if c.lineEnd.Before(from) {
-		c.lineEnd = from
-	}
-	c.lineEnd = c.lineEnd.Add(c.step)
-	if c.lineEnd.Sub(from) > longestLine {
-		c.lineEnd = from.Add(longestLine / 2)
-	}
-	return c.lineEnd.Sub(now)
+	return !now.Before(c.pausedUntil) && !now.Before(c.paused.last) && !now.Before(c.busy.last)
 }
 
 // measure works the step out from the calls taken since the last measure, a pause between them

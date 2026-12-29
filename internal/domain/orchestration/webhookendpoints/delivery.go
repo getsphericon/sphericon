@@ -48,9 +48,14 @@ func (m *Module) Deliver(ctx context.Context, s *ent.Scoped, id int64, in Delive
 	if interrupted, cause := jobrun.Interrupted(ctx, sent.err); interrupted {
 		return jobrun.Outcome{Err: cause}
 	}
-	// A delivery held back was not sent: there is no attempt to record.
-	if _, held := errors.AsType[*httpcall.HeldError](sent.err); held {
-		return httpcall.Subscription.Decide(sent.err, in.Attempt, m.now()).JobOutcome(sent.err)
+	// A delivery held back was not sent: there is no attempt to record. One given up while it is held is
+	// recorded with the refusal it was held for, or nothing would tell the owner that it was lost.
+	if held, ok := errors.AsType[*httpcall.HeldError](sent.err); ok {
+		decision := httpcall.Subscription.Decide(sent.err, in.Attempt, m.now())
+		if decision.Outcome != httpcall.GiveUp {
+			return decision.JobOutcome(sent.err)
+		}
+		sent.result = TestResult{Kind: held.Refusal.Kind, Status: held.Refusal.Status}
 	}
 	if err := m.recordDelivery(ctx, s, sent.endpoint, sent.err, func(ts *ent.Scoped) error {
 		return m.saveAttempt(ctx, ts, saved{endpoint: id, deliveryID: sent.delivery.DeliveryID, eventType: sent.delivery.EventType, origin: webhookattemptorigin.Schedule, result: sent.result})

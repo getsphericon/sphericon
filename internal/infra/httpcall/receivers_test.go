@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/httpcall"
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
 	"github.com/getsphericon/sphericon/internal/kernel/jobrun"
+	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
 )
 
 var shop = httpcall.Receiver{WorkspaceID: 1, URL: "https://shop.example.com/hook"}
@@ -104,6 +105,49 @@ func TestHeldCallsComeBackOneByOneWithinAnHourOfThePause(t *testing.T) {
 	assert.Less(t, waits[0], waits[999])
 	assert.Greater(t, slices.Min(waits), time.Minute)
 	assert.LessOrEqual(t, slices.Max(waits), time.Hour+time.Minute)
+}
+
+// A call held for want of a worker does not stand behind the backlog a pause left.
+func TestACallHeldForAWorkerDoesNotWaitBehindThoseOfAPause(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		receivers := httpcall.NewReceivers(time.Now)
+		webhooks := httpcall.InWorkers(t.Context(), "webhooks", 2)
+		answer := func(context.Context) error { return nil }
+		require.Error(t, receivers.Call(webhooks, shop, func(context.Context) error { return status(http.StatusTooManyRequests, "60") }))
+		var last *httpcall.HeldError
+		for range 20_000 {
+			require.ErrorAs(t, receivers.Call(webhooks, shop, answer), &last)
+		}
+		require.Greater(t, last.Wait, 5*time.Minute)
+		time.Sleep(time.Minute)
+		release := make(chan struct{})
+		var call sync.WaitGroup
+		call.Go(func() {
+			assert.NoError(t, receivers.Call(webhooks, shop, func(context.Context) error {
+				<-release
+				return nil
+			}))
+		})
+		synctest.Wait()
+
+		held, ok := errors.AsType[*httpcall.HeldError](receivers.Call(webhooks, shop, answer))
+
+		require.True(t, ok)
+		assert.Less(t, held.Wait, time.Second)
+		close(release)
+		call.Wait()
+	})
+}
+
+// The text of a refusal answered one call, and may name its Contact: no other call carries it.
+func TestAHeldCallCarriesNoTextOfTheRefusal(t *testing.T) {
+	g := newGate(t)
+	refusal := &webhook.DeliveryError{Kind: webhookerror.HTTPStatus, Status: http.StatusTooManyRequests, RetryAfter: "60", Excerpt: "ann@example.com"}
+	require.True(t, g.made(shop, refusal))
+
+	held := g.held(shop)
+
+	assert.Equal(t, &webhook.DeliveryError{Kind: webhookerror.HTTPStatus, Status: http.StatusTooManyRequests, RetryAfter: "60"}, held.Refusal)
 }
 
 func TestAReceiverTakesHalfOfAQueuesWorkers(t *testing.T) {
