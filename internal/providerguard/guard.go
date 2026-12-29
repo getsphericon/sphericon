@@ -18,7 +18,6 @@ import (
 
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 
-	"github.com/getsphericon/sphericon/internal/kernel/docslinks"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 )
 
@@ -93,7 +92,7 @@ func Scan(tree fs.FS, manifests []*v1.ProviderManifest) ([]string, error) {
 			return nil
 		}
 		if name == docsRegistry {
-			hits, err := m.scanDocs(data, manifests)
+			hits, err := m.scanDocs(data)
 			findings = append(findings, hits...)
 			return err
 		}
@@ -111,22 +110,17 @@ func Scan(tree fs.FS, manifests []*v1.ProviderManifest) ([]string, error) {
 	return findings, err
 }
 
-// ADR 0259 requires a registry entry for every guide the app shows. Only the
-// matching manifest can supply the Provider-specific link (ADR 0335).
-func (m matcher) scanDocs(data []byte, manifests []*v1.ProviderManifest) ([]string, error) {
+// The registry of the Docs links lists no Provider: a Provider's guide is named by its manifest
+// (ADR 0422).
+func (m matcher) scanDocs(data []byte) ([]string, error) {
 	var links map[string]string
 	if err := json.Unmarshal(data, &links); err != nil {
 		return nil, err
 	}
-	for _, manifest := range manifests {
-		id := "integration-" + manifest.GetProviderId()
-		if guide, ok := links[id]; ok && docslinks.MatchesPath(manifest.GetDocumentationUrl(), guide) {
-			delete(links, id)
-		}
-	}
 	var hits []string
 	for id, guide := range links {
-		if strings.HasPrefix(id, "integration-") || m.valueIsProvider(id, false, false) || m.valueIsProvider(guide, false, false) {
+		if strings.HasPrefix(id, "integration-") || strings.HasPrefix(guide, "/docs/integrations/") ||
+			m.valueIsProvider(id, true, false) || m.valueIsProvider(guide, false, false) {
 			hits = append(hits, fmt.Sprintf("%s: %q %q", docsRegistry, id, guide))
 		}
 	}

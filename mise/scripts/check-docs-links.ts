@@ -1,5 +1,6 @@
 // ADR 0259: a Docs link a release carries answers for good, so every one of them is in the registry
-// (internal/kernel/docslinks/links.json) the documentation site keeps answering. This fails when:
+// (internal/kernel/docslinks/links.json) the documentation site keeps answering. A Provider's guide
+// is not in it and not checked here: its manifest names it (ADR 0422). This fails when:
 // - a path of the registry does not start with `/` or carries a `?query` or a `#fragment`;
 // - a shipped source holds a getsphericon.com address that is not the site followed by a
 //   registered path, or one with a fragment;

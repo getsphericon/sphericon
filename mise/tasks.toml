@@ -935,7 +935,8 @@ run = "lychee --config lychee.toml --offline --no-progress '**/*.md'"
 
 ["check:docs-links"]
 # ADR 0259: every getsphericon.com address a release ships is a path of
-# internal/kernel/docslinks/links.json, without a #fragment, and the console links no other site;
+# internal/kernel/docslinks/links.json, without a #fragment, and the console links no other site
+# (a Provider's guide is its manifest's and not in the registry, ADR 0422);
 # --remote also asks the live site for every path (the release pull request's gate)
 description = "ADR 0259: every getsphericon.com address a release ships is in docslinks/links.json; --remote also asks the live site"
 run = "node mise/scripts/check-docs-links.ts"
