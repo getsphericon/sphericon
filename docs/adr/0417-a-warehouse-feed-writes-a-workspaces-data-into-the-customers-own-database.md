@@ -46,6 +46,9 @@ every event name and a column for every property, and cannot delete a person.
   - of two versions of a row the newer one wins, in whatever order they arrive;
   - a removal takes every version of the row away from every query;
   - the feed creates and extends its own tables and touches no other.
+- **The feed marks the tables it makes and refuses a table of the same name without its mark**, or with the mark of
+  another Workspace's feed. The connection check says so and asks for a database, schema or dataset of the feed's own.
+  The names stay plain, with no prefix.
 - **It is in the core.** One company needs it for its own reports, and it takes one repository and one release. By the
   rule of [[0014-open-core-boundary]] it stays there.
 - **Rows go straight from Postgres to the database**, with no bucket between where the database allows it. Postgres
@@ -61,10 +64,16 @@ The tables, their columns and their names are the same in every database.
 
 - **One database (or schema, or dataset) holds one Workspace.**
 - **`events` is one table for every action.** The Contact, the Broadcast, the Automation and the Channel are typed
-  columns, and the other properties are one JSON column.
+  columns, and the other properties are one JSON column. An open or a click made by software is there, marked
+  `machine`. An Event about a message a Test inbox captured is not sent. The copies of the address and the phone that
+  an Event keeps for debugging are not sent either.
 - **Each System event has a view with ordinary columns**, such as `message_clicked`, generated from the System event
   catalogue. An analyst works as with a table for each event, and a BI tool that reads JSON poorly sees typed columns.
+  The views leave out what software opened or clicked, so that a count agrees with the app's.
 - **`contacts` holds the present state**, one row for each Contact, with Custom fields as JSON and the ids of Tags.
+  The address, the phone and the name are in the clear, for the analyst joins by them, and in this table alone.
+  Whether a person may be written to is not in it: that state is kept apart from the Contact, so a change of it does
+  not reach the Contact's row. Unsubscribes are there as Events.
 - **`orders` and `order_movements` are tables of their own.** An order Event is the customer's and is deleted by an
   Erasure, while the Order stays
   ([[0064-revenue-is-read-from-order-events-and-credited-to-the-last-clicked-message]]): revenue summed from Events
@@ -89,7 +98,8 @@ The tables, their columns and their names are the same in every database.
 - **A failure stops the cursor and loses nothing.** The app retries with growing pauses and says so in Needs
   attention. One failing table does not stop the others, so each table has its own cursor.
 - **A feed that stood still for longer than removals are kept (30 days) starts over**, as it can no longer know what
-  was deleted: it empties its tables and sends the whole history again.
+  was deleted. It loads the whole history into new tables beside the old ones, which stay readable meanwhile, and
+  swaps each when it is full.
 
 ### What is checked before it runs
 
@@ -115,6 +125,14 @@ its settings.
 
 ## Considered options
 
+- **Emptying the tables to start over.** Reports are empty or partial for as long as the load takes. In ClickHouse a
+  materialized view the customer built on `events` counts every row again: in a test it held 20 rows for 10. Loaded
+  beside and exchanged, it kept its 10 and went on with the rows that followed.
+- **Writing into a table that is already there**, as RudderStack does. The customer's own `events` would get our
+  columns and rows, and an Erasure would delete from it.
+- **A prefix on every table.** It makes every query longer to avoid what a schema of its own avoids.
+- **Leaving `machine` to the reader in the views too**, as the platforms compared do. The count would disagree with
+  the app's until the analyst learns why.
 - **A contract written for ClickHouse, made general with the second database.** The app would know engines and sort
   keys, and each later adapter would work around them.
 - **One small operation for each step (create a table, add a column, load), as RudderStack's interface has.** The app
@@ -141,6 +159,9 @@ its settings.
   without a word, so the guide gives the first form and an example of a view for the customer's own event.
 - **Erased data leaves every query at the next pass, and the disk when the database next cleans up.** The customer's
   backups, and the tables and materialized views the customer built from these, are the customer's to clean.
+- **Starting over needs room for a second copy** while it runs. A materialized view the customer built keeps working
+  and lacks what the reload brought, so the guide tells the customer to build it again.
+- The people who are subscribed now are not one query away; a table of that state may follow.
 - A paused or failing feed delays the Erasure in the customer's copy, which the guide says.
 - A column is the same in every database, so a type only one of them has is not used.
 - The write hook, its column and its index are kept on Contacts for every Instance, with or without a feed.
