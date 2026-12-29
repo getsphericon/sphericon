@@ -1,7 +1,6 @@
 package events
 
 import (
-	"cmp"
 	"strconv"
 	"time"
 
@@ -68,13 +67,13 @@ func (e *CollectedEvent) WebhookShape() any {
 	}
 }
 
-// visitorNamespaceOrNull is the namespace of the Event's visitor id: the tracker's unless an Event
-// source's, and null when the Event has no visitor.
+// visitorNamespaceOrNull is the namespace of the Event's visitor id (visitornamespace.Of), null when
+// the Event has no visitor.
 func (e *CollectedEvent) visitorNamespaceOrNull() *visitornamespace.Namespace {
 	if e.VisitorID == "" {
 		return nil
 	}
-	return new(cmp.Or(e.VisitorNamespace, visitornamespace.Tracker))
+	return new(visitornamespace.Of(e.EventSourceID, string(e.VisitorNamespace)))
 }
 
 type auditActorData struct {

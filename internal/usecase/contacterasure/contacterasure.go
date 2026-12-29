@@ -28,7 +28,6 @@
 package contacterasure
 
 import (
-	"cmp"
 	"context"
 	"fmt"
 	"strconv"
@@ -133,7 +132,7 @@ func (i Identifier) checked() (subject, error) {
 	if given != 1 || (i.VisitorID != nil && *i.VisitorID == "") {
 		return subject{}, ErrIdentifier
 	}
-	out := subject{ContactID: i.ContactID, VisitorID: lo.FromPtr(i.VisitorID), VisitorNamespace: cmp.Or(i.VisitorNamespace, visitornamespace.Tracker), UserID: i.UserID}
+	out := subject{ContactID: i.ContactID, VisitorID: lo.FromPtr(i.VisitorID), VisitorNamespace: i.VisitorNamespace.OrTracker(), UserID: i.UserID}
 	if i.Address != nil {
 		var err error
 		if out.Email, out.Phone, err = readAddress(*i.Address); err != nil {
@@ -501,22 +500,12 @@ func (u *UseCase) resolve(ctx context.Context, s *ent.Scoped, id subject) (*Targ
 	t.InDeliveries = inDeliveries(c, id)
 	// Every Visitor bound to the Contact, an Event source's included: its Events carry its id and its
 	// Event source.
-	bound, err := s.Visitor().Query().Where(visitor.ContactID(c.ID)).All(ctx)
+	bound, err := s.Visitor().Query().Where(visitor.ContactID(c.ID)).WithEventSource().All(ctx)
 	if err != nil {
 		return nil, err
 	}
-	sources, err := s.EventSource().Query().All(ctx)
-	if err != nil {
-		return nil, err
-	}
-	namespaceOf := lo.SliceToMap(sources, func(e *ent.EventSource) (int64, visitornamespace.Namespace) {
-		return e.ID, visitornamespace.OfPlatform(e.Platform)
-	})
 	t.Visitors = lo.Map(bound, func(v *ent.Visitor, _ int) events.VisitorRef {
-		ns := visitornamespace.Tracker
-		if v.EventSourceID != nil {
-			ns = namespaceOf[*v.EventSourceID]
-		}
+		ns := visitornamespace.Of(lo.FromPtr(v.EventSourceID), lo.FromPtr(v.Edges.EventSource).Platform)
 		return events.VisitorRef{EventSourceID: v.EventSourceID, VisitorID: v.VisitorID, Namespace: ns}
 	})
 	if t.TelegramUsers, err = u.chats.DestinationsOf(ctx, s, c.ID); err != nil {
