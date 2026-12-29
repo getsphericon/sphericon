@@ -1,7 +1,7 @@
 import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
-import { FilterSelect } from '../components/FilterInputs.tsx'
+import { SelectChip } from '../components/FilterInputs.tsx'
 import { useAuditActionLabel } from '../hooks/useAuditActionLabel.ts'
 import { labelledActionFilter } from '../utils/actionFilter.ts'
 
@@ -11,14 +11,11 @@ export function AuditActionFilter({ actions, value }: { actions: string[]; value
   const { t } = useTranslation()
   const navigate = useNavigate()
   const labelOf = useAuditActionLabel()
-  const label = t(($) => $.console.instance.auditLog.action)
   return (
-    <FilterSelect
-      size="grid-toolbar"
+    <SelectChip
+      label={t(($) => $.console.instance.auditLog.action)}
+      shown={value === null ? null : labelOf(value)}
       filter={labelledActionFilter}
-      searchable
-      clearable
-      aria-label={label}
       placeholder={t(($) => $.settings.auditLog.anyAction)}
       value={value}
       onChange={(next) =>

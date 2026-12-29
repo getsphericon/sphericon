@@ -288,11 +288,11 @@ test('the dates in the URL search filter the request and show on their controls'
   await expect.element(screen.getByText('alice@example.com')).toBeInTheDocument()
   expect(requested).toEqual([{ createdAfter, updatedAfter }])
   await expect
-    .element(screen.getByRole('button', { name: 'Created since' }))
-    .toHaveTextContent(formatDay('2026-03-01', 'en'))
+    .element(screen.getByRole('button', { name: /^Created since/ }))
+    .toHaveTextContent(`Created since${formatDay('2026-03-01', 'en')}`)
   await expect
-    .element(screen.getByRole('button', { name: 'Updated since' }))
-    .toHaveTextContent(formatDay('2026-03-05', 'en'))
+    .element(screen.getByRole('button', { name: /^Updated since/ }))
+    .toHaveTextContent(`Updated since${formatDay('2026-03-05', 'en')}`)
 })
 
 test('picking another day moves the date filter in the URL search, and clearing the chip drops it', async () => {
@@ -302,7 +302,7 @@ test('picking another day moves the date filter in the URL search, and clearing 
     <ContactsListPage />,
     withSearch(LIST_ROUTE, { createdAfter: startOfDay('2026-03-01') }),
   )
-  await screen.getByRole('button', { name: 'Created since' }).click()
+  await screen.getByRole('button', { name: /^Created since/ }).click()
   await screen.getByRole('button', { name: '12 March 2026' }).click()
 
   await expect

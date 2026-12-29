@@ -9,6 +9,7 @@ import { testId } from '../../../test/payloads.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount } from '../../../test/routeMount.ts'
 import { worker } from '../../../test/worker.ts'
+import { formatDay } from '../../../utils/datetime.ts'
 import { RecentActivityPage } from './recentActivity.tsx'
 
 const workspaceId = '101'
@@ -32,15 +33,15 @@ test('the selected day shows the Contact and links to their history', async () =
     <RecentActivityPage />,
     routeMount(Route, { workspaceId }),
   )
-  await expect.element(screen.getByLabelText('Report day')).toHaveTextContent('01/02/2026')
+  const day = screen.getByRole('button', { name: /^Report day/ })
+  await expect.element(day).toHaveTextContent(`Report day${formatDay('2026-01-02', 'en')}`)
   await expectAccessible()
   await expect
     .element(screen.getByRole('link', { name: 'shop-customer' }))
     .toHaveAttribute('href', routeMount(history, { workspaceId, contactId }).initialPath)
 
-  await screen.getByLabelText('Report day').click()
+  await day.click()
   await screen.getByRole('button', { name: '3 January 2026' }).click()
-  await screen.getByRole('dialog').getByRole('button', { name: 'Save' }).click()
   await expect.poll(() => router.state.location.search).toEqual({ day: '2026-01-03' })
   await screen.getByRole('button', { name: 'Clear filter' }).click()
   await expect.poll(() => router.state.location.search).toEqual({})

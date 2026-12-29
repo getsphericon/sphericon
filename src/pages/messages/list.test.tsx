@@ -146,8 +146,8 @@ test('every filter in the URL search narrows the list, and each is cleared from 
   const searchField = screen.getByRole('textbox', { name: 'Search by recipient' })
   await expect.element(searchField).toHaveValue('bob')
   await expect
-    .element(screen.getByRole('button', { name: 'Sent' }))
-    .toHaveTextContent(`${formatDay('2026-03-01', 'en')} – ${formatDay('2026-03-07', 'en')}`)
+    .element(screen.getByRole('button', { name: /^Sent/ }))
+    .toHaveTextContent(`Sent${formatDay('2026-03-01', 'en')} – ${formatDay('2026-03-07', 'en')}`)
   // Clear filters clears the filters; the text search is the field's own.
   await screen.getByRole('button', { name: 'Clear filters', exact: true }).click()
   await expect.poll(() => router.state.location.search).toEqual({ search: 'bob' })
