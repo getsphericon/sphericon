@@ -1,5 +1,6 @@
 import { CodeHighlight } from '@mantine/code-highlight'
 import {
+  Button,
   Anchor,
   Breadcrumbs,
   createTheme,
@@ -39,6 +40,20 @@ export const trailTheme = createTheme({
       defaultProps: {
         c: 'color-mix(in oklab, var(--mantine-color-anchor), var(--mantine-color-dimmed))',
         underline: 'hover',
+      },
+    }),
+  },
+})
+
+// The buttons of a page a recipient opens (PublicBrand), within the app's theme: their labels name
+// a Sending source and are read on a phone, so a long one wraps and the button grows with it, where
+// Mantine cuts it off at the button's edge.
+export const recipientTheme = createTheme({
+  components: {
+    Button: Button.extend({
+      styles: {
+        root: { height: 'auto', minHeight: 'var(--button-height)', paddingBlock: '0.25rem' },
+        label: { whiteSpace: 'normal' },
       },
     }),
   },

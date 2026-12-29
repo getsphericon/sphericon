@@ -1,4 +1,4 @@
-import { Card, Divider, Loader, Stack, Text } from '@mantine/core'
+import { Card, Divider, Loader, Stack, Text, Title } from '@mantine/core'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
@@ -11,6 +11,7 @@ import type {
   SendingSource,
   SitePreferenceChannel,
   SitePreferenceChannelStop,
+  SitePreferencePage,
   SitePreferenceSource,
   SitePreferenceTopic,
   SitePreferenceTracking,
@@ -39,7 +40,7 @@ export function PreferencesPage() {
   const { t } = useTranslation()
   return (
     <CenteredLayout maw={560} align="center">
-      <Card withBorder w="100%" padding="xl">
+      <Card withBorder w="100%" padding="md">
         {token ? (
           <QueryBoundary
             fallback={<Loader />}
@@ -103,11 +104,12 @@ const channelDisplay: Record<
   },
 }
 
-function Preferences({ token }: { token: string }) {
-  const { t } = useTranslation()
-  const { data: page } = useSuspenseQuery(getSitePublicPreferencesReadSuspenseQueryOptions(token))
-  const destination = page.destination?.label
-  const display = page.channel && channelDisplay[page.channel]
+function standsOptedOutOfAll(sources: SitePreferenceSource[]) {
+  return sources.some(({ source, state }) => source.kind === 'everything' && state === 'opted_out')
+}
+
+// The link's source, to be shown first and alone, and the rest of the sources and Topics without it.
+function splitByFirstAction(page: SitePreferencePage) {
   const firstKey = page.firstAction && sourceKey(page.firstAction)
   const firstTopic = page.topics.find(({ source }) => sourceKey(source.source) === firstKey)
   const first = page.sources.find(({ source }) => sourceKey(source) === firstKey)
@@ -122,11 +124,21 @@ function Preferences({ token }: { token: string }) {
       ...topic,
       automations: topic.automations.filter(({ source }) => sourceKey(source) !== firstKey),
     }))
+  return { first, firstNested, firstTopic, others, topics }
+}
+
+function Preferences({ token }: { token: string }) {
+  const { t } = useTranslation()
+  const { data: page } = useSuspenseQuery(getSitePublicPreferencesReadSuspenseQueryOptions(token))
+  const destination = page.destination?.label
+  const display = page.channel && channelDisplay[page.channel]
+  const { first, firstNested, firstTopic, others, topics } = splitByFirstAction(page)
   // Topics stand between the Broadcasts and the Automations on their own and the full opt-out, which
   // stays the last of the sources.
   const beforeTopics = others.filter(({ source }) => source.kind !== 'everything')
   const fullOptOut = others.find(({ source }) => source.kind === 'everything')
   const choiceProps = {
+    fullOptOutStands: standsOptedOutOfAll(page.sources),
     brand: page.brand,
     token,
     marketing: display?.marketing ?? 'messages',
@@ -135,7 +147,7 @@ function Preferences({ token }: { token: string }) {
     widening: page.widening,
   }
   return (
-    <PublicBrand brand={page.brand}>
+    <PublicBrand brand={page.brand} align="flex-start">
       <PageHeader title={t(($) => $.preferences.title)} />
       <Text variant="strong">{page.workspaceName}</Text>
       {destination ? (
@@ -149,11 +161,12 @@ function Preferences({ token }: { token: string }) {
         <TestOptOut brand={page.brand} token={token} />
       ) : (
         <Stack w="100%">
-          {first ? <SourceChoice {...choiceProps} choice={first} /> : null}
-          {firstNested ? <SourceChoice {...choiceProps} choice={firstNested} /> : null}
-          {firstTopic ? <TopicChoice {...choiceProps} topic={firstTopic} /> : null}
+          {first ? <SourceChoice {...choiceProps} prominent choice={first} /> : null}
+          {firstNested ? <SourceChoice {...choiceProps} prominent choice={firstNested} /> : null}
+          {firstTopic ? <TopicChoice {...choiceProps} prominent topic={firstTopic} /> : null}
           <ChannelStop stop={page.channelStop} />
           <WideningReason reason={page.wideningReason} />
+          {first?.source.kind === 'everything' ? <Divider /> : null}
           {beforeTopics.map((choice) => (
             <SourceChoice key={sourceKey(choice.source)} {...choiceProps} choice={choice} />
           ))}
@@ -170,6 +183,7 @@ function Preferences({ token }: { token: string }) {
             <TrackingChoice
               brand={page.brand}
               token={token}
+              marketing={choiceProps.marketing}
               tracking={page.tracking}
               showGrantReason={page.tracking.grantReason !== page.wideningReason}
             />
@@ -205,8 +219,11 @@ function ChannelStop({ stop }: { stop: SitePreferenceChannelStop | undefined }) 
 
 function TopicChoice({
   topic,
+  prominent = false,
   ...props
 }: {
+  prominent?: boolean
+  fullOptOutStands: boolean
   brand: SitePublicBrand
   token: string
   topic: SitePreferenceTopic
@@ -218,7 +235,7 @@ function TopicChoice({
   const { automations } = topic
   return (
     <Stack gap="xs">
-      <SourceChoice {...props} choice={topic.source} />
+      <SourceChoice {...props} prominent={prominent} choice={topic.source} />
       {automations.length > 0 ? (
         <Stack gap="xs" pl="md">
           {automations.map((choice) => (
@@ -264,7 +281,13 @@ function SourceChoice({
   channelWideStop,
   transactional,
   widening,
+  fullOptOutStands,
+  prominent = false,
 }: {
+  // Whether the Destination stands opted out of all marketing, which covers every other source.
+  fullOptOutStands: boolean
+  // The source the link came from: its opt-out is the page's one prominent action.
+  prominent?: boolean
   brand: SitePublicBrand
   token: string
   choice: SitePreferenceSource
@@ -281,51 +304,77 @@ function SourceChoice({
   const returnPath = isFullOptOut ? choice.widening : widening
   const smsStop = channelWideStop && isFullOptOut
   const { label, optOutLabel } = useSourceNames(source, publicName, marketing)
-  const note =
-    isFullOptOut && transactional ? (
-      <Text size="sm">{t(($) => $.preferences.stillArrives)}</Text>
-    ) : null
-  if (covered) {
-    return <Text component="output">{t(($) => $.preferences.covered, { source: label })}</Text>
+  const optedOut = state === 'opted_out'
+  const underFullOptOut = fullOptOutStands && !isFullOptOut && (covered || !optedOut)
+  const stateText = () => {
+    if (underFullOptOut) {
+      return marketing === 'mail'
+        ? t(($) => $.preferences.coveredByMarketingEmail, { source: label })
+        : t(($) => $.preferences.coveredByMarketingMessages, { source: label })
+    }
+    if (covered) {
+      return t(($) => $.preferences.covered, { source: label })
+    }
+    return optedOut
+      ? t(($) => $.preferences.optedOut, { source: label })
+      : t(($) => $.preferences.receiving, { source: label })
   }
-  if (state === 'opted_out') {
+  const action = () => {
+    // What a wider opt-out already stops has nothing to do here.
+    if (underFullOptOut || covered) {
+      return null
+    }
+    if (optedOut) {
+      return (
+        <>
+          {returnPath === 'direct' ? (
+            <PublicBrandButton
+              brand={brand}
+              secondary
+              loading={returnToSource.isPending}
+              onClick={() => returnToSource.mutate({ token, data: { source } })}
+            >
+              {t(($) => $.preferences.returnTo, { source: label })}
+            </PublicBrandButton>
+          ) : null}
+          {returnPath === 'fresh_link' ? (
+            <RequestFreshLinkButton brand={brand} token={token} marketing={marketing} />
+          ) : null}
+          {returnPath === 'confirmation_request' ? (
+            <RequestConfirmationButton brand={brand} token={token} />
+          ) : null}
+          {returnToSource.isError ? <OptOutError error={returnToSource.error} /> : null}
+        </>
+      )
+    }
+    // A Channel-wide stop is the one opt-out of its page.
+    if (channelWideStop && !smsStop) {
+      return null
+    }
     return (
-      <Stack gap="xs" align="start">
-        <Text component="output">{t(($) => $.preferences.optedOut, { source: label })}</Text>
-        {returnPath === 'direct' ? (
-          <PublicBrandButton
-            brand={brand}
-            loading={returnToSource.isPending}
-            onClick={() => returnToSource.mutate({ token, data: { source } })}
-          >
-            {t(($) => $.preferences.returnTo, { source: label })}
-          </PublicBrandButton>
-        ) : null}
-        {returnPath === 'fresh_link' ? (
-          <RequestFreshLinkButton brand={brand} token={token} />
-        ) : null}
-        {returnPath === 'confirmation_request' ? (
-          <RequestConfirmationButton brand={brand} token={token} />
-        ) : null}
-        {returnToSource.isError ? <OptOutError error={returnToSource.error} /> : null}
-        {note}
-      </Stack>
+      <>
+        <PublicBrandButton
+          brand={brand}
+          secondary={!prominent}
+          loading={perform.isPending}
+          onClick={() => perform.mutate({ token, data: { source } })}
+        >
+          {smsStop ? t(($) => $.preferences.stopSms) : optOutLabel}
+        </PublicBrandButton>
+        {perform.isError ? <OptOutError error={perform.error} /> : null}
+      </>
     )
-  }
-  if (channelWideStop && !smsStop) {
-    return <Text>{t(($) => $.preferences.receiving, { source: label })}</Text>
   }
   return (
     <Stack gap="xs" align="start">
-      <PublicBrandButton
-        brand={brand}
-        loading={perform.isPending}
-        onClick={() => perform.mutate({ token, data: { source } })}
-      >
-        {smsStop ? t(($) => $.preferences.stopSms) : optOutLabel}
-      </PublicBrandButton>
-      {perform.isError ? <OptOutError error={perform.error} /> : null}
-      {note}
+      <Text component="output">{stateText()}</Text>
+      {source.kind === 'broadcasts' ? (
+        <Text size="sm">{t(($) => $.preferences.broadcastsExplained)}</Text>
+      ) : null}
+      {action()}
+      {isFullOptOut && transactional ? (
+        <Text size="sm">{t(($) => $.preferences.stillArrives)}</Text>
+      ) : null}
     </Stack>
   )
 }
@@ -333,11 +382,13 @@ function SourceChoice({
 function TrackingChoice({
   brand,
   token,
+  marketing,
   tracking,
   showGrantReason,
 }: {
   brand: SitePublicBrand
   token: string
+  marketing: MarketingNoun
   tracking: SitePreferenceTracking
   showGrantReason: boolean
 }) {
@@ -346,10 +397,13 @@ function TrackingChoice({
   const grant = useSitePublicPreferencesCreateEngagementTrackingGrant()
   const pending = refuse.isPending || grant.isPending
   const error = refuse.error ?? grant.error
-  const canOfferGrant = tracking.state !== 'granted'
+  // Allowing is offered only where it would change something: the Workspace's default may track
+  // already, with nothing said by the person.
+  const canOfferGrant = tracking.effective !== 'track'
   return (
     <Stack gap="xs" align="start">
-      <Text variant="strong">{t(($) => $.preferenceTracking.title)}</Text>
+      <Divider w="100%" mb="xs" />
+      <Title order={2}>{t(($) => $.preferenceTracking.title)}</Title>
       <Text component="output">
         {tracking.effective === 'track'
           ? t(($) => $.preferenceTracking.allowed)
@@ -358,6 +412,7 @@ function TrackingChoice({
       {tracking.state !== 'denied' ? (
         <PublicBrandButton
           brand={brand}
+          secondary
           loading={pending}
           onClick={() => {
             grant.reset()
@@ -372,6 +427,7 @@ function TrackingChoice({
           {tracking.grant === 'direct' ? (
             <PublicBrandButton
               brand={brand}
+              secondary
               loading={pending}
               onClick={() => {
                 refuse.reset()
@@ -382,7 +438,7 @@ function TrackingChoice({
             </PublicBrandButton>
           ) : null}
           {tracking.grant === 'fresh_link' ? (
-            <RequestFreshLinkButton brand={brand} token={token} />
+            <RequestFreshLinkButton brand={brand} token={token} marketing={marketing} />
           ) : null}
           {showGrantReason && <WideningReason reason={tracking.grantReason} />}
         </>
@@ -392,7 +448,15 @@ function TrackingChoice({
   )
 }
 
-function RequestFreshLinkButton({ brand, token }: { brand: SitePublicBrand; token: string }) {
+function RequestFreshLinkButton({
+  brand,
+  token,
+  marketing,
+}: {
+  brand: SitePublicBrand
+  token: string
+  marketing: MarketingNoun
+}) {
   const { t } = useTranslation()
   const request = useSitePublicPreferencesCreateFreshLink({
     mutation: { meta: { invalidates: false } },
@@ -402,6 +466,12 @@ function RequestFreshLinkButton({ brand, token }: { brand: SitePublicBrand; toke
       brand={brand}
       request={request}
       onRequest={() => request.mutate({ token })}
+      explanation={
+        // Only email and Telegram send a fresh link (ADR 0121).
+        marketing === 'mail'
+          ? t(($) => $.preferences.oldLinkAddress)
+          : t(($) => $.preferences.oldLinkChat)
+      }
       label={t(($) => $.preferences.requestFreshLink)}
       done={t(($) => $.preferences.freshLinkRequested)}
     />
@@ -429,6 +499,7 @@ function LinkRequest({
   brand,
   request,
   onRequest,
+  explanation,
   label,
   done,
 }: {
@@ -440,6 +511,7 @@ function LinkRequest({
     error: unknown
   }
   onRequest: () => void
+  explanation?: string
   label: string
   done: string
 }) {
@@ -451,7 +523,8 @@ function LinkRequest({
   }
   return (
     <>
-      <PublicBrandButton brand={brand} loading={request.isPending} onClick={onRequest}>
+      {explanation ? <Text size="sm">{explanation}</Text> : null}
+      <PublicBrandButton brand={brand} secondary loading={request.isPending} onClick={onRequest}>
         {label}
       </PublicBrandButton>
       {request.isError ? <OptOutError error={request.error} /> : null}

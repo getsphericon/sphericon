@@ -548,3 +548,125 @@ test('a stopped SMS page names the stop by all marketing messages', async () => 
   await expect.element(screen.getByText('All marketing messages · Opted out')).toBeVisible()
   await expect.element(screen.getByText(stillArrives)).not.toBeInTheDocument()
 })
+
+const oldLinkToAddress =
+  'The link you opened is an old one. A new one can be sent to this address to confirm that it is yours.'
+
+test('each source says what the person receives, has left or has covered by all marketing', async () => {
+  worker.use(
+    getSitePublicPreferencesReadMockHandler({
+      ...page,
+      sources: [
+        { source: broadcasts, state: 'receiving', covered: false },
+        { source: automation, publicName: 'Weekly tips', state: 'opted_out', covered: false },
+        { source: everything, state: 'opted_out', covered: false, widening: 'unavailable' },
+      ],
+    }),
+  )
+  const { screen } = await renderWithRouter(<PreferencesPage />, mount)
+  await expect
+    .element(
+      screen.getByText(
+        'All Broadcasts · Stopped because you unsubscribed from all marketing email',
+      ),
+    )
+    .toBeVisible()
+  await expect.element(screen.getByText('Weekly tips · Opted out')).toBeVisible()
+  await expect.element(screen.getByText('All marketing email · Opted out')).toBeVisible()
+  await expect
+    .element(screen.getByRole('button', { name: 'Unsubscribe from All Broadcasts' }))
+    .not.toBeInTheDocument()
+})
+
+test('a Broadcast link offers leaving Broadcasts first and says what a received source is', async () => {
+  worker.use(getSitePublicPreferencesReadMockHandler({ ...page, firstAction: broadcasts }))
+  const { screen } = await renderWithRouter(<PreferencesPage />, mount)
+  await expect
+    .element(screen.getByRole('button').first())
+    .toHaveAccessibleName('Unsubscribe from All Broadcasts')
+  await expect.element(screen.getByText('All Broadcasts · Receiving')).toBeVisible()
+  await expect.element(screen.getByText('Weekly tips · Receiving')).toBeVisible()
+  await expect.element(screen.getByText('All marketing email · Receiving')).toBeVisible()
+  await expect.element(screen.getByText("These are the sender's news and offers")).toBeVisible()
+})
+
+test('tracking that is on by default can be refused and not allowed', async () => {
+  worker.use(
+    getSitePublicPreferencesReadMockHandler({
+      ...page,
+      sources: [],
+      tracking: { state: 'default', effective: 'track', grant: 'fresh_link' },
+    }),
+  )
+  const { screen } = await renderWithRouter(<PreferencesPage />, mount)
+  await expect.element(screen.getByRole('button', { name: 'Refuse tracking' })).toBeVisible()
+  await expect
+    .element(screen.getByRole('button', { name: 'Send me a new link' }))
+    .not.toBeInTheDocument()
+  await expect.element(screen.getByText(oldLinkToAddress)).not.toBeInTheDocument()
+})
+
+test.each([
+  [
+    'email tracking',
+    { sources: [], tracking: { state: 'default', effective: 'dont_track', grant: 'fresh_link' } },
+    oldLinkToAddress,
+  ],
+  [
+    'an email return',
+    {
+      widening: 'fresh_link',
+      sources: [{ source: broadcasts, state: 'opted_out', covered: false }],
+    },
+    oldLinkToAddress,
+  ],
+  [
+    'a Telegram return',
+    {
+      channel: 'telegram',
+      widening: 'fresh_link',
+      sources: [{ source: broadcasts, state: 'opted_out', covered: false }],
+    },
+    'The link you opened is an old one. A new one can be sent to this chat to confirm that it is yours.',
+  ],
+] as const)('an older link explains the new link for %s', async (_, shown, explanation) => {
+  worker.use(
+    getSitePublicPreferencesReadMockHandler({
+      ...page,
+      ...shown,
+      sources: [...shown.sources],
+    }),
+  )
+  const { screen } = await renderWithRouter(<PreferencesPage />, mount)
+  await expect.element(screen.getByRole('button', { name: 'Send me a new link' })).toBeVisible()
+  await expect.element(screen.getByText(explanation)).toBeVisible()
+})
+
+test.each([
+  {
+    channel: 'sms',
+    action: 'Stop text messages',
+    channelStop: 'start_keyword',
+    firstAction: everything,
+  },
+  {
+    channel: 'telegram',
+    action: 'Unsubscribe from Weekly tips',
+    channelStop: 'bot_start',
+    firstAction: automation,
+  },
+  {
+    channel: 'whatsapp',
+    action: 'Unsubscribe from Weekly tips',
+    channelStop: 'start_keyword',
+    firstAction: automation,
+  },
+] as const)(
+  'a $channel page keeps its actions and its Channel stop',
+  async ({ action, ...shown }) => {
+    worker.use(getSitePublicPreferencesReadMockHandler({ ...page, ...shown }))
+    const { screen } = await renderWithRouter(<PreferencesPage />, mount)
+    await expect.element(screen.getByRole('button', { name: action })).toBeVisible()
+    await expect.element(screen.getByText(/to receive messages again/)).toBeVisible()
+  },
+)
