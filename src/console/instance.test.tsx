@@ -641,7 +641,7 @@ test("pages the Instance audit log by the route's search, and an action change r
   await expect.poll(() => rendered).toContainEqual({ page: 3 })
   expect(asked).toContainEqual(['3', '25', null])
 
-  await screen.getByRole('combobox', { name: 'Action' }).click()
+  await screen.getByRole('button', { name: 'Action', exact: true }).click()
   await screen.getByRole('option', { name: /default Send cap/i }).click()
 
   await expect.poll(() => asked).toContainEqual(['1', '25', 'instance.default_send_cap_change'])

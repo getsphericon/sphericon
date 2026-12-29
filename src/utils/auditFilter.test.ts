@@ -93,15 +93,14 @@ test('a cleared or unreadable "By" value narrows to no actor', () => {
   expect(withActor(before, 'robot:1')).toEqual({})
 })
 
-test('a period is applied only once both of its days are picked', () => {
+test('a period replaces the one before, and none lifts it', () => {
   const before = { action: 'tag.create' as const, from: '2026-01-01', to: '2026-01-31' }
   expect(withPeriod(before, ['2026-03-01', '2026-03-31'])).toEqual({
     action: 'tag.create',
     from: '2026-03-01',
     to: '2026-03-31',
   })
-  expect(withPeriod(before, ['2026-03-01', null])).toBeUndefined()
-  expect(withPeriod(before, [null, null])).toEqual({ action: 'tag.create' })
+  expect(withPeriod(before, null)).toEqual({ action: 'tag.create' })
 })
 
 test('chips show the single-value filters no select shows', () => {

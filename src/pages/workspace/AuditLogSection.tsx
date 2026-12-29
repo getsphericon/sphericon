@@ -9,11 +9,8 @@ import {
   Text,
   useModalCloseGuard,
 } from '@mantine/core'
-import type { DatesRangeValue } from '@mantine/dates'
 import { IconHistory } from '@tabler/icons-react'
 import { useQuery, useQueryClient, useSuspenseQuery } from '@tanstack/react-query'
-import { useLocation } from '@tanstack/react-router'
-import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type * as z from 'zod'
@@ -21,14 +18,14 @@ import type * as z from 'zod'
 import { ActionOption } from '../../components/ActionName.tsx'
 import { AuditActionName } from '../../components/AuditActionName.tsx'
 import { CredentialNote } from '../../components/CredentialNote.tsx'
-import { PeriodInput } from '../../components/DateFilters.tsx'
-import { FilterSelect } from '../../components/FilterInputs.tsx'
+import { PeriodChip } from '../../components/DateFilters.tsx'
+import { SelectChip } from '../../components/FilterInputs.tsx'
 import { Icon } from '../../components/Icon.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { MenuItemLink } from '../../components/RouterLink.tsx'
 import { TableSkeleton } from '../../components/Skeletons.tsx'
-import { ActiveTableFilters, ResetFiltersButton } from '../../components/TableFilters.tsx'
+import { ActiveTableFilters } from '../../components/TableFilters.tsx'
 import { TableToolbarAction } from '../../components/TableRefresh.tsx'
 import { refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
@@ -302,12 +299,7 @@ function AuditTable({
             : t(($) => $.settings.auditLog.empty),
       }}
       searchField={
-        <FilterBar
-          key={JSON.stringify([filter.from, filter.to])}
-          facets={facets.data}
-          filter={filter}
-          onFilterChange={onFilterChange}
-        />
+        <FilterBar facets={facets.data} filter={filter} onFilterChange={onFilterChange} />
       }
       tableActions={<AuditExportAction workspaceId={workspaceId} filter={filter} />}
       columns={[
@@ -505,7 +497,7 @@ function RetentionControl({ workspaceId }: { workspaceId: string }) {
 }
 
 // withCurrent offers the values of the log, and the filter's own value even when the log no
-// longer holds it, so a select never hides a filter that is applied.
+// longer holds it, so a chip never hides a filter that is applied.
 function withCurrent<T extends string>(values: T[], current: T | undefined) {
   return current && !values.includes(current) ? [current, ...values] : values
 }
@@ -533,16 +525,11 @@ function FilterChips({ filter, onFilterChange }: FilterProps) {
   )
 }
 
-// FilterBar is the grid's toolbar: it narrows the log by period, actor, action and target type,
+// FilterBar is the chips of the grid's toolbar: it narrows the log by period, actor, action and target type,
 // choosing among the values that occur in the log (`facets`); every change applies at once through
 // the route's search, the single owner of the filter.
 function FilterBar({ facets, filter, onFilterChange }: FilterProps & { facets: SiteAuditFacets }) {
   const { t } = useTranslation()
-  const hasQuery = useLocation({ select: (location) => Boolean(location.searchStr) })
-  const [range, setRange] = useState<DatesRangeValue<string>>([
-    filter.from ?? null,
-    filter.to ?? null,
-  ])
   const actorLabel = useActorLabel()
   const actionLabel = useAuditActionLabel()
   const kindLabels: Record<AuditActorKind, string> = {
@@ -557,41 +544,34 @@ function FilterBar({ facets, filter, onFilterChange }: FilterProps & { facets: S
     current && filter.actorKind && !facets.actors.some((actor) => actorValue(actor) === current)
       ? [...facets.actors, { kind: filter.actorKind, id: filter.actorId ?? null, name: null }]
       : facets.actors
+  const actorName = (actor: AuditActor) => actorLabel(actor) || kindLabels[actor.kind]
   const actorGroups = zAuditActorKind.options.flatMap((kind) => {
     const items = actors
       .filter((actor) => actor.kind === kind)
-      .map((actor) => ({ value: actorValue(actor), label: actorLabel(actor) || kindLabels[kind] }))
+      .map((actor) => ({ value: actorValue(actor), label: actorName(actor) }))
     return items.length > 0 ? [{ group: kindLabels[kind], items }] : []
   })
+  const picked = actors.find((actor) => actorValue(actor) === current)
 
   return (
-    <Group gap="xs">
-      <PeriodInput
+    <>
+      <PeriodChip
         label={t(($) => $.settings.auditLog.period)}
-        range={range}
-        onChange={(next) => {
-          setRange(next)
-          const period = withPeriod(filter, next)
-          if (period) {
-            onFilterChange(period)
-          }
-        }}
+        from={filter.from ?? null}
+        to={filter.to ?? null}
+        onChange={(range) => onFilterChange(withPeriod(filter, range))}
       />
-      <FilterSelect
-        size="grid-toolbar"
-        searchable
-        clearable
-        aria-label={t(($) => $.settings.auditLog.actor)}
+      <SelectChip
+        label={t(($) => $.settings.auditLog.actor)}
+        shown={picked ? actorName(picked) : null}
         placeholder={t(($) => $.settings.auditLog.anyActor)}
         data={actorGroups}
         value={current}
         onChange={(value) => onFilterChange(withActor(filter, value))}
       />
-      <FilterSelect
-        size="grid-toolbar"
-        searchable
-        clearable
-        aria-label={t(($) => $.settings.auditLog.action)}
+      <SelectChip
+        label={t(($) => $.settings.auditLog.action)}
+        shown={filter.action ? actionLabel(filter.action) : null}
         placeholder={t(($) => $.settings.auditLog.anyAction)}
         data={withCurrent(facets.actions, filter.action).map((value) => ({
           value,
@@ -602,25 +582,22 @@ function FilterBar({ facets, filter, onFilterChange }: FilterProps & { facets: S
         value={filter.action ?? null}
         onChange={(value) => onFilterChange(withAction(filter, value))}
       />
-      <FilterSelect
-        size="grid-toolbar"
-        searchable
-        clearable
-        aria-label={t(($) => $.settings.auditLog.targetType)}
+      <SelectChip
+        label={t(($) => $.settings.auditLog.targetType)}
+        shown={filter.targetType ?? null}
         placeholder={t(($) => $.settings.auditLog.anyTarget)}
         data={withCurrent(facets.targetTypes, filter.targetType)}
         value={filter.targetType ?? null}
         onChange={(value) => onFilterChange(withValue(filter, 'targetType', value))}
       />
       <FilterChips filter={filter} onFilterChange={onFilterChange} />
-      <ResetFiltersButton
-        active={hasQuery || Boolean(range[0]) || Object.keys(auditQuery(filter)).length > 0}
-        onClear={() => {
-          setRange([null, null])
-          onFilterChange({})
-        }}
-      />
-    </Group>
+      {Object.keys(auditQuery(filter)).length > 0 ? (
+        <TableToolbarAction
+          label={t(($) => $.table.clearFilters)}
+          onClick={() => onFilterChange({})}
+        />
+      ) : null}
+    </>
   )
 }
 

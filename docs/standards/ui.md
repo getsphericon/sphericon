@@ -532,9 +532,9 @@ is ADR 0068: the User's, or the browser's while they chose none.
   shown while one is set, clears them all and leaves the text search, which its field clears. On a
   narrow screen the grid's toolbar wraps its items onto more rows; none is cut off.
 - A feed (Activity, the Audit log, the live events, a Contact's and the workspace's recent activity)
-  is not a paged list's grid and keeps its own filters: `FilterTextInput` for its search, a
-  removable pill of `ActiveTableFilters` for a filter a link sets, and `ResetFiltersButton`, the
-  first of the table's actions.
+  may filter by what is not a column's value. Its filters are chips of the same toolbar all the same:
+  `SelectChip`, `PeriodChip` or `DayChip`, `FilterTextInput` for a text, and a removable pill of
+  `ActiveTableFilters` for a filter a link sets.
 - An analytics report has no filter reset: its window is its one filter and shows its own value.
   Only a report that is a table (Events, Deliverability, Clicks by link) has Refresh; a chart is
   read, not managed (`ReportBoundary`).
@@ -545,7 +545,7 @@ is ADR 0068: the User's, or the browser's while they chose none.
   `DataGrid.ExportButton` is a labelled button too): what acts on the rows (Export CSV, Delete all,
   a destructive one behind its confirmation), then Refresh last, the one icon, an
   `ActionIcon` with its name as tooltip and accessible name (Cloudscape's refresh is an icon
-  button as well). A filter reset with nothing to clear is disabled. `DataTable` and `PagedTable` draw the one toolbar: search and filters at the left, a slot for the page's own switches (`switches`: Live, machine events), then `tableActions` and Refresh at the right. Pass the list’s `refreshQueryKey` for Refresh, which by default brings the grid's text search; `search` turns the search on or off apart from Refresh. A grid can supply a filter for its records in place of text search (`toolbarFilter`). A grid never builds its own toolbar. Every server-backed grid has Refresh, including embedded
+  button as well). A filter reset is shown only while a filter is set. `DataTable` and `PagedTable` draw the one toolbar: search and filters at the left, a slot for the page's own switches (`switches`: Live, machine events), then `tableActions` and Refresh at the right. Pass the list’s `refreshQueryKey` for Refresh, which by default brings the grid's text search; `search` turns the search on or off apart from Refresh. A grid can supply a filter for its records in place of text search (`toolbarFilter`). A grid never builds its own toolbar. Every server-backed grid has Refresh, including embedded
   settings lists and console grids; it reloads the displayed query with its current filters and
   page. Creation and import belong to the add control of the page header. A visually hidden polite
   live region announces the last successful refresh. Keep freshness visible on screens where a

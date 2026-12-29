@@ -79,17 +79,10 @@ export function withActor(filter: AuditFilter, value: string | null): AuditFilte
   return { ...rest, actorKind: kind.data, ...(id ? { actorId: id } : {}) }
 }
 
-// withPeriod narrows the filter to the days of a picked range. A range picked by half (its
-// first day only) is not a period yet: it answers undefined and the filter stays as it is.
-export function withPeriod(
-  filter: AuditFilter,
-  [from, to]: [string | null, string | null],
-): AuditFilter | undefined {
+// withPeriod narrows the filter to the days of a period, or, for none, to every day.
+export function withPeriod(filter: AuditFilter, range: [string, string] | null): AuditFilter {
   const rest = omit(filter, ['from', 'to'])
-  if (from && to) {
-    return { ...rest, from, to }
-  }
-  return from || to ? undefined : rest
+  return range ? { ...rest, from: range[0], to: range[1] } : rest
 }
 
 // The filters that narrow to one value no select offers: set by following a link or by

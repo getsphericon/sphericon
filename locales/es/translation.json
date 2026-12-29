@@ -2690,7 +2690,6 @@
     "selectRow": "Seleccionar fila"
   },
   "dateFilter": {
-    "anyTime": "Cualquier momento",
     "last30Days": "Últimos 30 días",
     "last7Days": "Últimos 7 días",
     "today": "Hoy"

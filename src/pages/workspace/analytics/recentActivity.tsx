@@ -1,18 +1,16 @@
-import { EmptyState, Group, VisuallyHidden } from '@mantine/core'
-import { DataGrid } from '@mantine/data-grid'
-import { DatePickerInput } from '@mantine/dates'
+import { EmptyState } from '@mantine/core'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { linkOptions } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
 import { DataTable } from '../../../components/DataTable.tsx'
+import { DayChip } from '../../../components/DateFilters.tsx'
 import { EventActionCell } from '../../../components/EventActionName.tsx'
 import { PageHeader } from '../../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { RelativeTime } from '../../../components/RelativeTime.tsx'
 import { RowLink } from '../../../components/RowLink.tsx'
 import { TableSkeleton } from '../../../components/Skeletons.tsx'
-import { TableRefresh } from '../../../components/TableRefresh.tsx'
 import { getSiteAnalyticsRecentActivitySuspenseQueryOptions } from '../../../generated/site-orval/site-analytics/site-analytics.ts'
 import { Route } from '../../../routes/workspaces/$workspaceId/analytics/recent-activity.tsx'
 import { Route as history } from '../../../routes/workspaces/$workspaceId/contacts_/$contactId/events.tsx'
@@ -43,12 +41,23 @@ function RecentActivity() {
     linkOptions({ to: history.to, params: { workspaceId, contactId: r.contactId } })
   const query = getSiteAnalyticsRecentActivitySuspenseQueryOptions(workspaceId, day ? { day } : {})
   const { data } = useSuspenseQuery(query)
+  const showDay = (next: string | undefined) =>
+    void navigate({ search: (prev) => ({ ...prev, day: next }) })
   return (
     <DataTable
       getRowId={(record) => record.contactId}
       data={data.items}
       rowClick={{ link: contactHistory }}
       emptyState={<EmptyState title={t(($) => $.recentActivity.empty)} />}
+      toolbarFilter={
+        <DayChip
+          label={t(($) => $.recentActivity.day)}
+          day={data.day}
+          onChange={showDay}
+          onClear={day === undefined ? undefined : () => showDay(undefined)}
+        />
+      }
+      refreshQueryKey={query.queryKey}
       columns={[
         {
           accessorKey: 'contactLabel',
@@ -70,26 +79,6 @@ function RecentActivity() {
           cell: ({ row: { original: record } }) => <RelativeTime value={record.occurredAt} />,
         },
       ]}
-    >
-      <DataGrid.Toolbar>
-        <Group gap="xs" w="100%">
-          <DatePickerInput
-            size="xs"
-            w={168}
-            miw={0}
-            label={<VisuallyHidden>{t(($) => $.recentActivity.day)}</VisuallyHidden>}
-            labelProps={{ display: 'block' }}
-            valueFormat="L"
-            clearable={day !== undefined}
-            clearButtonProps={{ 'aria-label': t(($) => $.table.clearFilter) }}
-            value={data.day}
-            onChange={(value) => {
-              void navigate({ search: (prev) => ({ ...prev, day: value ?? undefined }) })
-            }}
-          />
-          <TableRefresh queryKey={query.queryKey} size="grid-toolbar" />
-        </Group>
-      </DataGrid.Toolbar>
-    </DataTable>
+    />
   )
 }

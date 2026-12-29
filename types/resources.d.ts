@@ -2544,7 +2544,6 @@ export default interface Resources {
       "selectRow": "Select row"
     },
     "dateFilter": {
-      "anyTime": "Any time",
       "last30Days": "Last 30 days",
       "last7Days": "Last 7 days",
       "today": "Today"

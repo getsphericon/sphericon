@@ -1,8 +1,6 @@
 import { Group, Pill, Scroller } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 
-import { TableToolbarAction } from './TableRefresh.tsx'
-
 interface TableFilter {
   key: string
   label: string
@@ -33,16 +31,5 @@ export function ActiveTableFilters({ filters }: { filters: TableFilter[] }) {
         ))}
       </Group>
     </Scroller>
-  )
-}
-
-export function ResetFiltersButton({ active, onClear }: { active: boolean; onClear: () => void }) {
-  const { t } = useTranslation()
-  return (
-    <TableToolbarAction
-      label={t(($) => $.table.clearFilters)}
-      disabled={!active}
-      onClick={onClear}
-    />
   )
 }

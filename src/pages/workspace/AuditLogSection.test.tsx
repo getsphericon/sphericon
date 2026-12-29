@@ -58,6 +58,18 @@ async function renderSection(props: Partial<ComponentProps<typeof AuditLogSectio
   )
 }
 
+type Screen = Awaited<ReturnType<typeof renderSection>>['screen']
+
+// A filter's chip: its text is the filter's name and then its value.
+const chip = (screen: Screen, name: string) =>
+  screen.getByRole('button', { name: new RegExp(`^${name}`) })
+
+// The select a chip opens.
+async function openChip(screen: Screen, name: string) {
+  await chip(screen, name).click()
+  return screen.getByRole('combobox', { name })
+}
+
 // With audit:configure the section reads the retention window; tests that care override it.
 beforeEach(() => {
   worker.use(
@@ -77,7 +89,7 @@ test('lists who changed what, with the change', async () => {
   worker.use(getSiteAuditListMockHandler(page([entry()])))
   const { screen } = await renderSection()
 
-  await expect.element(screen.getByRole('combobox', { name: 'Action' })).toBeInTheDocument()
+  await expect.element(chip(screen, 'Action')).toBeInTheDocument()
   await expectAccessible()
   await expect.element(screen.getByText('John', { exact: true })).toBeInTheDocument()
   await expect
@@ -183,9 +195,7 @@ test('sends the applied filter to the list and to the export', async () => {
     )
     .toBe(true)
   expect(queries.some((q) => q.includes('ip=10.0.0.1'))).toBe(true)
-  await expect
-    .element(screen.getByRole('combobox', { name: 'Target type' }))
-    .toHaveValue('integration')
+  await expect.element(chip(screen, 'Target type')).toHaveTextContent('Target typeintegration')
 
   await screen.getByRole('button', { name: 'Export CSV' }).click()
   await expect.poll(() => exported).toContain('targetType=integration')
@@ -197,7 +207,7 @@ test('choosing an actor or an action among those of the log applies it at once',
   const onFilterChange = vi.fn<(filter: AuditFilter) => void>()
   const { screen } = await renderSection({ filter: { ip: '10.0.0.1' }, onFilterChange })
 
-  await screen.getByRole('combobox', { name: 'Actor' }).click()
+  await openChip(screen, 'Actor')
   await screen.getByRole('option', { name: 'Jane' }).click()
   expect(onFilterChange).toHaveBeenLastCalledWith({
     ip: '10.0.0.1',
@@ -205,7 +215,7 @@ test('choosing an actor or an action among those of the log applies it at once',
     actorId: testId(2),
   })
 
-  await screen.getByRole('combobox', { name: 'Action' }).click()
+  await openChip(screen, 'Action')
   await screen.getByRole('option', { name: /Changed an integration/ }).click()
   expect(onFilterChange).toHaveBeenLastCalledWith({ ip: '10.0.0.1', action: 'integration.update' })
 })
@@ -216,11 +226,9 @@ test('a filter the log no longer holds stays selected', async () => {
     filter: { actorKind: 'user', actorId: testId(9), action: 'contact.delete' },
   })
 
-  await expect.element(screen.getByRole('combobox', { name: 'Actor' })).toHaveValue(testId(9))
-  await expect
-    .element(screen.getByRole('combobox', { name: 'Action' }))
-    .toHaveValue('Deleted a contact')
-  await screen.getByRole('combobox', { name: 'Actor' }).click()
+  await expect.element(chip(screen, 'Actor')).toHaveTextContent(`Actor${testId(9)}`)
+  await expect.element(chip(screen, 'Action')).toHaveTextContent('ActionDeleted a contact')
+  await openChip(screen, 'Actor')
   await expect
     .element(screen.getByRole('option', { name: `API token #${testId(77)}` }))
     .toBeInTheDocument()
@@ -230,7 +238,7 @@ test('the system as the actor filter is named, though it has no id', async () =>
   worker.use(getSiteAuditListMockHandler(page([entry()])))
   const { screen } = await renderSection({ filter: { actorKind: 'system' } })
 
-  await expect.element(screen.getByRole('combobox', { name: 'Actor' })).toHaveValue('System')
+  await expect.element(chip(screen, 'Actor')).toHaveTextContent('ActorSystem')
 })
 
 test('a period preset narrows the log to its days', async () => {
@@ -240,8 +248,6 @@ test('a period preset narrows the log to its days', async () => {
 
   await screen.getByRole('button', { name: 'Period' }).click()
   await screen.getByRole('button', { name: 'Last 7 days' }).click()
-  // On a narrow screen the picker opens as a drawer, which applies the pick on Save.
-  await screen.getByRole('button', { name: 'Save' }).click()
   expect(onFilterChange).toHaveBeenLastCalledWith({
     ip: '10.0.0.1',
     from: expect.any(String),
@@ -295,7 +301,7 @@ test.each([402, 403])('renders nothing when the API answers %i', async (status) 
   )
   const { screen } = await renderSection()
 
-  await expect.element(screen.getByRole('combobox', { name: 'Action' })).not.toBeInTheDocument()
+  await expect.element(chip(screen, 'Action')).not.toBeInTheDocument()
   await expect.element(screen.getByRole('button', { name: 'Refresh' })).not.toBeInTheDocument()
 })
 
@@ -374,7 +380,7 @@ test('the retention control is not offered without its license', async () => {
   )
   const { screen } = await renderSection()
 
-  await expect.element(screen.getByRole('combobox', { name: 'Action' })).toBeInTheDocument()
+  await expect.element(chip(screen, 'Action')).toBeInTheDocument()
   await expect
     .poll(() => retentionRequests)
     .toEqual([`GET /ui/workspaces/${WORKSPACE_ID}/audit-entries/retention`])
@@ -444,7 +450,7 @@ test('the action filter finds an action by its words or by its code, and filters
   worker.use(getSiteAuditListMockHandler(page([entry()])))
   const onFilterChange = vi.fn<(filter: AuditFilter) => void>()
   const { screen } = await renderSection({ onFilterChange })
-  const action = screen.getByRole('combobox', { name: 'Action' })
+  const action = await openChip(screen, 'Action')
 
   await action.fill('role')
   await expect

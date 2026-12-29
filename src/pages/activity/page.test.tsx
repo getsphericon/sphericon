@@ -111,8 +111,8 @@ test('the period in the URL search filters the feed and shows on its control', a
   )
 
   await expect
-    .element(screen.getByRole('button', { name: 'Period' }))
-    .toHaveTextContent(`${formatDay('2026-03-01', 'en')} – ${formatDay('2026-03-07', 'en')}`)
+    .element(screen.getByRole('button', { name: /^Period/ }))
+    .toHaveTextContent(`Period${formatDay('2026-03-01', 'en')} – ${formatDay('2026-03-07', 'en')}`)
   await expect.poll(() => requested).toContainEqual({ createdAfter, createdBefore })
 })
 
@@ -126,7 +126,7 @@ test('a period is applied once both of its days are picked', async () => {
       createdBefore: startOfDay('2026-03-08'),
     }),
   )
-  await screen.getByRole('button', { name: 'Period' }).click()
+  await screen.getByRole('button', { name: /^Period/ }).click()
   await screen.getByRole('button', { name: '10 March 2026' }).click()
   expect(router.state.location.search).toEqual({
     createdAfter: startOfDay('2026-03-01'),
