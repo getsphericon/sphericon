@@ -3235,16 +3235,16 @@ func auditDiff(d map[string]jx.Raw) siteapi.NilJSONObject {
 
 // webhookFailure is the endpoint's failure state; it is absent while the endpoint is healthy.
 func webhookFailure(c Converter, e *ent.WebhookEndpoint) siteapi.OptWebhookFailure {
-	h := webhookendpoints.HealthOf(e)
-	if h.ConsecutiveFailures == nil || h.FailingSince == nil || h.LastFailureAt == nil || h.LastErrorKind == nil {
+	f, failing := webhookendpoints.FailureOf(e)
+	if !failing {
 		return siteapi.OptWebhookFailure{}
 	}
 	return siteapi.NewOptWebhookFailure(siteapi.WebhookFailure{
-		ConsecutiveFailures: narrow.Int32(*h.ConsecutiveFailures),
-		Since:               siteapi.Timestamp(*h.FailingSince),
-		LastFailureAt:       siteapi.Timestamp(*h.LastFailureAt),
-		Kind:                c.WebhookErrorKindToResource(*h.LastErrorKind),
-		Status:              optInt32(h.LastErrorStatus),
+		ConsecutiveFailures: narrow.Int32(f.ConsecutiveFailures),
+		Since:               siteapi.Timestamp(f.Since),
+		LastFailureAt:       siteapi.Timestamp(f.LastFailureAt),
+		Kind:                c.WebhookErrorKindToResource(f.Kind),
+		Status:              optInt32(f.Status),
 	})
 }
 
@@ -3672,24 +3672,18 @@ func nilSendingSource(c Converter, kind *sendingsource.Kind, automationID, topic
 	return siteapi.NewNilSendingSource(sendingSource(c, *kind, automationID, topicID))
 }
 
-// visitorNamespace is whose id a Visitor's is: its Event source's platform, the tracker's without one
-// (the export loads the Event source edge).
+// visitorNamespace is whose id a Visitor's is (visitornamespace.Of). The reader loads the Event
+// source edge.
 func visitorNamespace(_ Converter, v *ent.Visitor) string {
-	if v.Edges.EventSource == nil {
-		return string(visitornamespace.Tracker)
-	}
-	return v.Edges.EventSource.Platform
+	return string(visitornamespace.Of(lo.FromPtr(v.EventSourceID), lo.FromPtr(v.Edges.EventSource).Platform))
 }
 
 // eventVisitorNamespace is whose id an Event's visitor id is, null for an Event of no visitor.
 func eventVisitorNamespace(_ Converter, e *ent.Event) siteapi.NilString {
-	switch {
-	case e.VisitorID == nil:
+	if e.VisitorID == nil {
 		return siteapi.NilString{Null: true}
-	case e.Edges.EventSource == nil:
-		return siteapi.NewNilString(string(visitornamespace.Tracker))
 	}
-	return siteapi.NewNilString(e.Edges.EventSource.Platform)
+	return siteapi.NewNilString(string(visitornamespace.Of(lo.FromPtr(e.EventSourceID), lo.FromPtr(e.Edges.EventSource).Platform)))
 }
 
 // unsubscribeSendingSource is the Sending source an opt-out is of.

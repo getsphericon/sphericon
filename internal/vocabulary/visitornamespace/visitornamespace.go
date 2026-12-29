@@ -4,7 +4,11 @@
 // in the words of the public contract (VisitorNamespace).
 package visitornamespace
 
-import "regexp"
+import (
+	"cmp"
+	"fmt"
+	"regexp"
+)
 
 // Namespace is the word of a Visitor's namespace, the contract's VisitorNamespace: "tracker", or the
 // platform of the Event source the Visitor belongs to.
@@ -31,6 +35,23 @@ func ValidPlatformID(id string) bool {
 
 // OfPlatform is the namespace of the Visitors of an Event source of platform, whose word it is.
 func OfPlatform(platform string) Namespace { return Namespace(platform) }
+
+// Of is the namespace of a Visitor, or of an Event's visitor id: that of the Event source it names,
+// whose platform the reader passes, and the tracker's when it names none (eventSourceID 0, ADR
+// 0236). A named source with no platform is a reader's bug (it did not load the source), and showing
+// it as the tracker's would mix two Visitors, so it panics.
+func Of(eventSourceID int64, platform string) Namespace {
+	if eventSourceID == 0 {
+		return Tracker
+	}
+	if platform == "" {
+		panic(fmt.Sprintf("visitornamespace: Event source %d read without its platform", eventSourceID))
+	}
+	return OfPlatform(platform)
+}
+
+// OrTracker is the namespace a caller named, the tracker's when it named none.
+func (n Namespace) OrTracker() Namespace { return cmp.Or(n, Tracker) }
 
 // Platform is the Event source platform whose Visitors the namespace holds, false for the tracker's,
 // which no Event source holds.
