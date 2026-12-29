@@ -135,7 +135,7 @@ func deferralBackoff(err error) time.Duration {
 	case errors.Is(err, messaging.ErrExecutorBusy):
 		// A local slot frees as soon as another call completes, and the send already waited for
 		// one in its worker. Queue a short jittered retry, with no provider throttle penalty.
-		return sendpolicy.DeferralFloor
+		return sendpolicy.NoPlaceFloor
 	case errors.Is(err, messaging.ErrQuotaExceeded):
 		return QuotaBackoff
 	case errors.Is(err, messaging.ErrBusy), errors.Is(err, messaging.ErrNotAnswering):
