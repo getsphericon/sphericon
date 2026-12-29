@@ -305,6 +305,7 @@ function AccountsTable({
               connection={account.connection}
               senders={account.senders}
               canManage={canManage}
+              canCheck={account.connection.canCheck}
             />
           ),
         },

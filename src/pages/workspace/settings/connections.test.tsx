@@ -445,6 +445,9 @@ test('shows operator management and only permits the controls granted to the wor
   await expect
     .element(screen.getByRole('menuitem', { name: 'Pause all uses' }))
     .not.toBeInTheDocument()
+  await expect
+    .element(screen.getByRole('menuitem', { name: 'Test connection' }))
+    .not.toBeInTheDocument()
   await screen.getByRole('menuitem', { name: 'Review uses' }).click()
   const review = screen.getByRole('dialog', { name: 'Review uses' })
   await expect.element(review.getByText('Approved sender account')).toBeVisible()

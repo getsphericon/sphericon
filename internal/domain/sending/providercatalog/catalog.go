@@ -491,14 +491,29 @@ func (m *Module) AccountSetup(ctx context.Context, provider providers.ID) (Setup
 	if err != nil {
 		return Setup{}, err
 	}
-	entry := m.entry(ctx, observation, false, nil)
-	if entry.Setup == SetupExecutorUnavailable {
+	return m.entry(ctx, observation, false, nil).accountSetup()
+}
+
+// accountSetup is what AccountSetup answers of the Provider of the entry.
+func (e Entry) accountSetup() (Setup, error) {
+	if e.Setup == SetupExecutorUnavailable {
 		return Setup{}, errCatalogUnavailable
 	}
-	if entry.Setup != SetupAccountSchema {
+	if e.Setup != SetupAccountSchema {
 		return Setup{}, ErrSetupUnsupported
 	}
-	return *entry.settings, nil
+	return *e.settings, nil
+}
+
+// RequireAccountCheck is the refusal the check of an account holding settings of the entry's Provider
+// meets, by AccountSetup and Setup.RequireAccountCheck, without asking the executor. The zero Entry, of
+// a Provider whose manifest cannot be read, is refused as unsupported too.
+func (e Entry) RequireAccountCheck() error {
+	setup, err := e.accountSetup()
+	if err != nil {
+		return err
+	}
+	return setup.RequireAccountCheck()
 }
 
 // Maturity is how far an adapter is along, as the catalog names it.

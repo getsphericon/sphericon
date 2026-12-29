@@ -36008,7 +36008,7 @@
           },
           "canCheck": {
             "type": "boolean",
-            "description": "Whether the console offers a check of its account: the Provider authorizes by OAuth, the account\nis authorized, or the Workspace may change its settings."
+            "description": "Whether a check of its account is not refused as unsupported: the console offers one only then.\nAn account authorized by OAuth is checked, and so is one whose Provider takes account settings,\nwhoever may change them. A Provider that asks nothing of an account, or whose manifest cannot be\nread, has no check."
           },
           "maxPerSecond": {
             "anyOf": [
@@ -36281,7 +36281,7 @@
           },
           "canCheck": {
             "type": "boolean",
-            "description": "Whether the console offers a check of its account: the Provider authorizes by OAuth, the account\nis authorized, or the Workspace may change its settings."
+            "description": "Whether a check of its account is not refused as unsupported: the console offers one only then.\nAn account authorized by OAuth is checked, and so is one whose Provider takes account settings,\nwhoever may change them. A Provider that asks nothing of an account, or whose manifest cannot be\nread, has no check."
           },
           "maxPerSecond": {
             "anyOf": [

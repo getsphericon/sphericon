@@ -12,8 +12,8 @@ import { SendingAccountSection } from './SendingAccountSection.tsx'
 
 // The account's access: its name and credentials, each behind a pencil, then what the connection
 // check found as rows of the same list (docs/standards/ui.md, "Settings"). Check again is in the
-// section's header for a manager of integrations; the last report stays on screen while it runs and
-// its outcome is a toast. What the check found is said here only: the page's
+// section's header for a manager of integrations, where the account has a check (`canCheck`); the last
+// report stays on screen while it runs and its outcome is a toast. What the check found is said here only: the page's
 // status is the server's.
 export function SendingAccountAccess({
   access,
@@ -34,7 +34,8 @@ export function SendingAccountAccess({
     <SendingAccountSection
       title={t(($) => $.settings.sendingProviders.account.accessHeading)}
       actions={
-        canManage && (
+        canManage &&
+        connection.canCheck && (
           <Button variant="default" loading={checking} onClick={access.recheck}>
             {t(($) => $.settings.sendingProviders.account.checkAgain)}
           </Button>

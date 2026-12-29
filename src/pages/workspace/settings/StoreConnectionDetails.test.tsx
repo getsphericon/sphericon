@@ -481,6 +481,30 @@ test('a store whose setup is not OAuth offers no revoke and no callback verifica
     .not.toBeInTheDocument()
 })
 
+test('a store whose settings the Workspace may not change still offers the check', async () => {
+  const { oauthMetadata: _oauthMetadata, ...base } = store
+  const held: ConnectionDetails = { ...base, managed: true, canChangeAuthorization: false }
+  worker.use(
+    getSiteConnectionsCatalogMockHandler([
+      {
+        ...SHOPIFY_SETUP_PROVIDER,
+        dataSource: { ...SHOPIFY_DATA_SOURCE, subscriptionTopics: [] },
+        setup: 'accountSchema',
+      },
+    ]),
+    getSiteWorkspacesListMockHandler([workspace({ permissions: ['integrations:manage'] })]),
+    getSiteConnectionsListMockHandler([held]),
+    getSiteConnectionsGetMockHandler(held),
+  )
+
+  const { screen } = await openStore()
+  await openStoreActions(screen)
+  await expect.element(screen.getByRole('menuitem', { name: 'Test connection' })).toBeVisible()
+  await expect
+    .element(screen.getByRole('heading', { name: 'Authentication' }))
+    .not.toBeInTheDocument()
+})
+
 test('a Member who manages Connections inspects operation outcomes and recovers a delivery', async () => {
   const settled: string[] = []
   worker.use(
@@ -654,6 +678,7 @@ test('configures and copies the receiving address for a manual callback source',
     ...baseConnection,
     name: 'Manual callback',
     canChangeAuthorization: false,
+    canCheck: false,
     providerId: provider.providerId,
   }
   const address = 'https://app.example.com/hooks/connections/manual-callback-address'
