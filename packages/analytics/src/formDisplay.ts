@@ -30,6 +30,8 @@ export interface FormDisplayContext {
   getVisitorId: () => string | undefined
   /** Takes an observation to send, and answers false when Tracker consent does not allow it. */
   observe: (observation: FormObservation) => boolean
+  /** Runs `keep` once a refreshed configuration confirms the grant, and drops it if none does. */
+  whenConfirmed: (keep: () => void) => void
 }
 
 export interface FormPage {
@@ -154,7 +156,7 @@ function displaySlot(form: PublicForm): FormSlot | null {
 // Display forms independently of Tracking domain requests and browser identity.
 export function createFormDisplay(origin: string, key: string, context: FormDisplayContext) {
   const client = formClient(origin)
-  const history = createFormHistory(key, context.granted)
+  const history = createFormHistory(key, context)
   let forms: PublicForm[] = []
   let page: FormPage
   let expiresAt = 0
@@ -185,6 +187,12 @@ export function createFormDisplay(origin: string, key: string, context: FormDisp
   )
 
   const visitStartedAt = () => page.visit?.[0] ?? 0
+
+  // Reads the visit of this moment later: a page opened while no grant was live is counted after it.
+  function visitOfNow(): () => number {
+    const current = page
+    return () => current.visit?.[0] ?? visitStartedAt()
+  }
 
   // The conditions of the Display rules: all of them hold.
   function qualifies(form: PublicForm): boolean {
@@ -414,7 +422,7 @@ export function createFormDisplay(origin: string, key: string, context: FormDisp
                 if (reportedStart && dialog.isConnected) {
                   observe('reached', 'success')
                 }
-                history.record(selected.id, true, visitStartedAt())
+                history.record(selected.id, true, visitOfNow())
                 audience.invalidate()
                 if (Date.now() < expiresAt) {
                   audience.update(forms)
@@ -428,7 +436,7 @@ export function createFormDisplay(origin: string, key: string, context: FormDisp
         () => {
           open.delete(slot)
           if (!preview && !submitted && dialog.dataset.presented) {
-            history.record(selected.id, false, visitStartedAt())
+            history.record(selected.id, false, visitOfNow())
             observe('closed')
           }
           evaluate()

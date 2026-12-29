@@ -20,6 +20,7 @@ export function observeWorkspaceConfig(
   context: FormDisplayContext & {
     apply: (policy: FormConfig | null, expiresAt: number) => void
     suspend: () => void
+    confirm: () => void
   },
 ) {
   const origin = formOrigin(config, scriptOrigin)
@@ -90,6 +91,7 @@ export function observeWorkspaceConfig(
       loading = false
       context.apply(policy, expiresAt)
       display.refresh(policy.forms, expiresAt)
+      context.confirm()
       check()
     } catch {
       if (!request.signal.aborted) {
