@@ -303,7 +303,8 @@ An **Import** of what an earlier system holds, loaded as history: Events that ha
 Workspace came to sphericon, recorded with the time they really happened, and Contacts whose
 **Contact intake** the API's caller marks as one. An Event an **Event source** receives after the live
 window is one too. To segmentation a backfilled Event, or one a backfilled Contact records, is an
-ordinary Event; to Automations and webhooks it is history and never a trigger.
+ordinary Event; to Automations and webhooks it is history and never a trigger. By default a Workspace
+runs one of the API's backfill batches at a time.
 _Avoid_: Historical import, replay, silent event
 
 **Contact intake**:

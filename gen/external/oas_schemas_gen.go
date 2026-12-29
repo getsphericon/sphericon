@@ -60221,8 +60221,8 @@ type RecordEventsInput struct {
 	// Load history: the events are only recorded, so segments see them but no Automation enrolls on them
 	// and no webhook endpoint receives them. Use it to bring the events of an earlier system into a new
 	// setup. Each backfilled Event needs a `clientEventId`, which makes a repeated load record nothing
-	// twice. Send batches of history one after another, each when the last one is answered: one runs at a
-	// time in a Workspace. Defaults to false.
+	// twice. Send batches of history one after another, each when the last one is answered: by default one
+	// runs at a time in a Workspace. Defaults to false.
 	Backfill OptBool `json:"backfill"`
 	// Events to record, at most 1000.
 	Events []EventInput `json:"events"`
@@ -77991,7 +77991,7 @@ type UpsertContactsInput struct {
 	// events this records are history, so segments see them and no Automation, Rule or webhook endpoint
 	// reacts to them. Use it to bring the contacts of an earlier system into a new setup, then their
 	// events with `backfill` on `POST /events`. Send batches of history one after another, each when the
-	// last one is answered: one runs at a time in a Workspace. Defaults to false.
+	// last one is answered: by default one runs at a time in a Workspace. Defaults to false.
 	Backfill OptBool `json:"backfill"`
 	// Contacts to upsert, at most 1000.
 	Contacts []UpsertContactInput `json:"contacts"`

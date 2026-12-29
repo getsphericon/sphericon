@@ -236,7 +236,7 @@ model UpsertContactsInput {
    * the events this records are history, so segments see them and no Automation, Rule or webhook
    * endpoint reacts to them. Use it to bring the contacts of an earlier system into a new setup,
    * then their events with `backfill` on `POST /events`. Send batches of history one after another,
-   * each when the last one is answered: one runs at a time in a Workspace. Defaults to false.
+   * each when the last one is answered: by default one runs at a time in a Workspace. Defaults to false.
    */
   backfill?: boolean;
 
@@ -328,7 +328,7 @@ namespace ContactsBatch {
    * does not answer for is accepted. With `backfill: true` the contacts are brought as history and
    * start nothing.
    *
-   * A Workspace runs one batch with `backfill: true` at a time, of this operation and of
+   * By default a Workspace runs one batch with `backfill: true` at a time, of this operation and of
    * `POST /events` together. A second one is answered `429` with the code `backfill_in_progress` and
    * `Retry-After`, and nothing of it is written: send batches of history one after another.
    *

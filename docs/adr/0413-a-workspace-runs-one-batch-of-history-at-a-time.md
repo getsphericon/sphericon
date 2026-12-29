@@ -5,7 +5,8 @@ build: done
 
 # A Workspace runs one batch of history at a time
 
-Amends [[0025-rate-limiting-hybrid-store-workspace-key]].
+Amends [[0025-rate-limiting-hybrid-store-workspace-key]] and
+[[0222-the-external-api-follows-http-standards-then-stripes-practice]].
 
 ## Context
 

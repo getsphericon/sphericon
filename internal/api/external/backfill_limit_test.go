@@ -3,7 +3,9 @@ package external_test
 import (
 	"context"
 	"errors"
+	"fmt"
 	"net/http"
+	"sync"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -19,23 +21,27 @@ import (
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/credentials"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// oneBackfill is an Instance that runs running batches of history of a Workspace at once, over a
+// backfillLimited is an Instance that runs running batches of history of a Workspace at once, over a
 // database of its own, so that two requests meet.
-func oneBackfill(t *testing.T, running int) *testhelper.TestEnv {
+func backfillLimited(t *testing.T, running int) *testhelper.TestEnv {
 	t.Helper()
 	return testhelper.Setup(t, testhelper.Committed(), testhelper.WithRateLimits(config.RateLimits{Backfills: running}))
 }
 
-// loader is a client of a Workspace that writes both its Events and its Contacts, and keeps the
-// headers of its last answer.
-func loader(t *testing.T, env *testhelper.TestEnv, workspaceID int64) (*externalapi.Client, *http.Header) {
+// loader is a client that writes with bearer and keeps the headers of its last answer.
+func loader(t *testing.T, env *testhelper.TestEnv, bearer string) (*externalapi.Client, *http.Header) {
 	t.Helper()
 	headers := &http.Header{}
-	bearer := env.ScopedBearerFor(t, workspaceID, apitokens.ScopeEventsWrite, apitokens.ScopeContactsWrite)
 	return env.ExternalVia(t, bearer, answered(headers)), headers
+}
+
+// acmeBearer writes both the Events and the Contacts of Acme.
+func acmeBearer() string {
+	return credentials.APIToken.Value(fixtures.AnchorTokenPrefix, fixtures.AnchorTokenSecret)
 }
 
 // gate stops the first write that reaches it until it is opened.
@@ -66,12 +72,7 @@ func finishing(t *testing.T, g *gate, send func() error) (finish func()) {
 	case <-time.After(30 * time.Second):
 		require.FailNow(t, "the batch never reached its write")
 	}
-	var opened atomic.Bool
-	release := func() {
-		if opened.CompareAndSwap(false, true) {
-			close(g.open)
-		}
-	}
+	release := sync.OnceFunc(func() { close(g.open) })
 	t.Cleanup(release)
 	return func() {
 		release()
@@ -93,12 +94,14 @@ func atAttempt(env *testhelper.TestEnv, clientEventID string) *gate {
 	return g
 }
 
-// atContact runs do before the Contact with subjectID is written.
-func atContact(env *testhelper.TestEnv, subjectID string, do func()) {
+// atContact runs do before the Contact with subjectID is written; its error fails the write.
+func atContact(env *testhelper.TestEnv, subjectID string, do func() error) {
 	env.Unscoped.Contact.Use(func(next ent.Mutator) ent.Mutator {
 		return hook.ContactFunc(func(ctx context.Context, m *ent.ContactMutation) (ent.Value, error) {
 			if id, _ := m.SubjectID(); id == subjectID {
-				do()
+				if err := do(); err != nil {
+					return nil, err
+				}
 			}
 			return next.Mutate(ctx, m)
 		})
@@ -108,6 +111,11 @@ func atContact(env *testhelper.TestEnv, subjectID string, do func()) {
 func historyEvents(subjects ...string) *externalapi.RecordEventsInput {
 	in := subjectEvents(subjects...)
 	in.Backfill = externalapi.NewOptBool(true)
+	// A backfilled Event says when it happened.
+	past := externalapi.NewOptNilTimestamp(externalapi.Timestamp(time.Now().Add(-time.Hour)))
+	for i := range in.Events {
+		in.Events[i].OccurredAt = past
+	}
 	return in
 }
 
@@ -117,19 +125,39 @@ func historyContacts(subjects ...string) *externalapi.UpsertContactsInput {
 	return in
 }
 
+// sendEvents sends in, and fails unless every Event of it is accepted.
 func sendEvents(t *testing.T, c *externalapi.Client, in *externalapi.RecordEventsInput) func() error {
 	t.Helper()
 	return func() error {
-		_, err := c.EventsCreate(t.Context(), in, externalapi.EventsCreateParams{})
-		return err
+		// test writes: sending the batch is the operation under test: each caller checks its answer
+		res, err := c.EventsCreate(t.Context(), in, externalapi.EventsCreateParams{})
+		if err != nil {
+			return err
+		}
+		for _, r := range res.Results {
+			if r.Status != externalapi.EventResultStatusAccepted {
+				return fmt.Errorf("event %d is %s: %s", r.Index, r.Status, r.Error.Value.Detail.Or(""))
+			}
+		}
+		return nil
 	}
 }
 
+// sendContacts sends in, and fails unless every Contact of it is written.
 func sendContacts(t *testing.T, c *externalapi.Client, in *externalapi.UpsertContactsInput) func() error {
 	t.Helper()
 	return func() error {
-		_, err := c.ContactsBatchUpsert(t.Context(), in, externalapi.ContactsBatchUpsertParams{})
-		return err
+		// test writes: sending the batch is the operation under test: each caller checks its answer
+		res, err := c.ContactsBatchUpsert(t.Context(), in, externalapi.ContactsBatchUpsertParams{})
+		if err != nil {
+			return err
+		}
+		for _, r := range res.Results {
+			if r.Status == externalapi.ContactBatchStatusFailed {
+				return fmt.Errorf("contact %d failed: %s", r.Index, r.Error.Value.Detail.Or(""))
+			}
+		}
+		return nil
 	}
 }
 
@@ -148,10 +176,10 @@ func waitsItsTurn(t *testing.T, err error, headers *http.Header) {
 }
 
 func TestASecondBatchOfHistoryWaitsForTheOneThatRuns(t *testing.T) {
-	env := oneBackfill(t, 1)
-	first, _ := loader(t, env, fixtures.AcmeID)
-	second, headers := loader(t, env, fixtures.AcmeID)
-	elsewhere, _ := loader(t, env, fixtures.GlobexID)
+	env := backfillLimited(t, 1)
+	first, _ := loader(t, env, acmeBearer())
+	second, headers := loader(t, env, acmeBearer())
+	elsewhere, _ := loader(t, env, env.ScopedBearerFor(t, fixtures.GlobexID, apitokens.ScopeEventsWrite))
 	finish := finishing(t, atAttempt(env, "id-running"), sendEvents(t, first, historyEvents("running")))
 
 	refused := historyEvents("refused")
@@ -188,11 +216,14 @@ func TestASecondBatchOfHistoryWaitsForTheOneThatRuns(t *testing.T) {
 }
 
 func TestABatchOfContactsHistoryHoldsTheSamePlace(t *testing.T) {
-	env := oneBackfill(t, 1)
-	first, _ := loader(t, env, fixtures.AcmeID)
-	second, headers := loader(t, env, fixtures.AcmeID)
+	env := backfillLimited(t, 1)
+	first, _ := loader(t, env, acmeBearer())
+	second, headers := loader(t, env, acmeBearer())
 	g := newGate()
-	atContact(env, "running", g.stop)
+	atContact(env, "running", func() error {
+		g.stop()
+		return nil
+	})
 	finish := finishing(t, g, sendContacts(t, first, historyContacts("running")))
 
 	_, err := second.EventsCreate(t.Context(), historyEvents("refused"), externalapi.EventsCreateParams{})
@@ -204,9 +235,9 @@ func TestABatchOfContactsHistoryHoldsTheSamePlace(t *testing.T) {
 }
 
 func TestALiveBatchHoldsNoPlaceOfHistory(t *testing.T) {
-	env := oneBackfill(t, 1)
-	first, _ := loader(t, env, fixtures.AcmeID)
-	second, _ := loader(t, env, fixtures.AcmeID)
+	env := backfillLimited(t, 1)
+	first, _ := loader(t, env, acmeBearer())
+	second, _ := loader(t, env, acmeBearer())
 	finish := finishing(t, atAttempt(env, "id-running"), sendEvents(t, first, subjectEvents("running")))
 
 	history := sendEvents(t, second, historyEvents("history"))
@@ -216,9 +247,9 @@ func TestALiveBatchHoldsNoPlaceOfHistory(t *testing.T) {
 }
 
 func TestWithNoLimitTwoBatchesOfHistoryRunAtOnce(t *testing.T) {
-	env := oneBackfill(t, 0)
-	first, _ := loader(t, env, fixtures.AcmeID)
-	second, _ := loader(t, env, fixtures.AcmeID)
+	env := backfillLimited(t, 0)
+	first, _ := loader(t, env, acmeBearer())
+	second, _ := loader(t, env, acmeBearer())
 	finish := finishing(t, atAttempt(env, "id-running"), sendEvents(t, first, historyEvents("running")))
 
 	beside := sendEvents(t, second, historyEvents("beside"))
@@ -229,24 +260,17 @@ func TestWithNoLimitTwoBatchesOfHistoryRunAtOnce(t *testing.T) {
 
 func TestABatchOfHistoryThatEndsBadlyFreesItsPlace(t *testing.T) {
 	for name, end := range map[string]func(t *testing.T, env *testhelper.TestEnv, c *externalapi.Client){
-		"an error": func(t *testing.T, env *testhelper.TestEnv, c *externalapi.Client) {
+		"failed items": func(t *testing.T, env *testhelper.TestEnv, c *externalapi.Client) {
 			t.Helper()
-			var broken atomic.Bool
-			broken.Store(true)
-			env.Unscoped.Contact.Intercept(ent.InterceptFunc(func(next ent.Querier) ent.Querier {
-				return ent.QuerierFunc(func(ctx context.Context, q ent.Query) (ent.Value, error) {
-					if broken.CompareAndSwap(true, false) {
-						return nil, errors.New("the database is gone")
-					}
-					return next.Query(ctx, q)
-				})
-			}))
-			_, err := c.EventsCreate(t.Context(), historyEvents("broken"), externalapi.EventsCreateParams{})
-			testhelper.ExternalRefusal(t, err, http.StatusInternalServerError)
+			atContact(env, "broken", func() error { return errors.New("the database is gone") })
+			res, err := c.ContactsBatchUpsert(t.Context(), historyContacts("broken"), externalapi.ContactsBatchUpsertParams{})
+			require.NoError(t, err)
+			statuses := contactStatuses(res)
+			require.Equal(t, []externalapi.ContactBatchStatus{externalapi.ContactBatchStatusFailed}, statuses)
 		},
 		"a panic": func(t *testing.T, env *testhelper.TestEnv, c *externalapi.Client) {
 			t.Helper()
-			atContact(env, "broken", func() { panic("a bug in the write") })
+			atContact(env, "broken", func() error { panic("a bug in the write") })
 			_, err := c.ContactsBatchUpsert(t.Context(), historyContacts("broken"), externalapi.ContactsBatchUpsertParams{})
 			testhelper.ExternalRefusal(t, err, http.StatusInternalServerError)
 		},
@@ -269,8 +293,8 @@ func TestABatchOfHistoryThatEndsBadlyFreesItsPlace(t *testing.T) {
 		},
 	} {
 		t.Run(name, func(t *testing.T) {
-			env := oneBackfill(t, 1)
-			c, _ := loader(t, env, fixtures.AcmeID)
+			env := backfillLimited(t, 1)
+			c, _ := loader(t, env, acmeBearer())
 			end(t, env, c)
 
 			next := sendEvents(t, c, historyEvents("next"))

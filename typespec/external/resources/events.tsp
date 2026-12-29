@@ -177,7 +177,7 @@ model RecordEventsInput {
    * enrolls on them and no webhook endpoint receives them. Use it to bring the events of
    * an earlier system into a new setup. Each backfilled Event needs a `clientEventId`, which
    * makes a repeated load record nothing twice. Send batches of history one after another, each
-   * when the last one is answered: one runs at a time in a Workspace. Defaults to false.
+   * when the last one is answered: by default one runs at a time in a Workspace. Defaults to false.
    */
   backfill?: boolean;
 
@@ -266,7 +266,7 @@ interface Events {
    * Contact: those of an unknown person are recorded without one and are not linked later, so load
    * the Contacts first, through `POST /contacts/batch`.
    *
-   * A Workspace runs one batch with `backfill: true` at a time, of this operation and of
+   * By default a Workspace runs one batch with `backfill: true` at a time, of this operation and of
    * `POST /contacts/batch` together. A second one is answered `429` with the code
    * `backfill_in_progress` and `Retry-After`, and nothing of it is recorded: send batches of history
    * one after another.

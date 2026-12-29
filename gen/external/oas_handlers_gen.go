@@ -9381,9 +9381,9 @@ func (s *Server) handleContactLookupsCreateRequest(args [0]string, argsEscaped b
 // does not exist, has no mail exchanger or publishes a null MX. A domain DNS does not answer for is
 // accepted. With `backfill: true` the contacts are brought as history and start nothing.
 //
-// A Workspace runs one batch with `backfill: true` at a time, of this operation and of `POST /events`
-// together. A second one is answered `429` with the code `backfill_in_progress` and `Retry-After`, and
-// nothing of it is written: send batches of history one after another.
+// By default a Workspace runs one batch with `backfill: true` at a time, of this operation and of
+// `POST /events` together. A second one is answered `429` with the code `backfill_in_progress` and
+// `Retry-After`, and nothing of it is written: send batches of history one after another.
 //
 // The time of a request is limited, so a batch may answer before every item is done: an item left is
 // `failed` with the code `not_processed`, and the response has `Retry-After`. Send those items again.
@@ -17331,7 +17331,7 @@ func (s *Server) handleEventPropertiesListRequest(args [0]string, argsEscaped bo
 // `backfill: true` create no Contact: those of an unknown person are recorded without one and are not
 // linked later, so load the Contacts first, through `POST /contacts/batch`.
 //
-// A Workspace runs one batch with `backfill: true` at a time, of this operation and of
+// By default a Workspace runs one batch with `backfill: true` at a time, of this operation and of
 // `POST /contacts/batch` together. A second one is answered `429` with the code `backfill_in_progress`
 // and `Retry-After`, and nothing of it is recorded: send batches of history one after another.
 //
