@@ -18273,6 +18273,10 @@ const (
 	TagDefinitionsWaitID = 930104
 	// TagDefinitionsWaitName is from fixtures/tags.
 	TagDefinitionsWaitName = "wait-tag"
+	// TagDuffFilterBetaID is from fixtures/tags.
+	TagDuffFilterBetaID = 7701
+	// TagDuffFilterBetaName is from fixtures/tags.
+	TagDuffFilterBetaName = "filter-beta"
 	// TagDunderTrialID is from fixtures/tags.
 	TagDunderTrialID = 5590
 	// TagDunderTrialName is from fixtures/tags.

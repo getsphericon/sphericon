@@ -97,8 +97,9 @@ func (m *Module) RemoveTagFromAll(ctx context.Context, s *ent.Scoped, contactIDs
 // or waits and is refused by the key. It records no Event and no Audit entry, as the deletion is the
 // Tag's.
 func (m *Module) RestampTaggedIn(ctx context.Context, s *ent.Scoped, tagID int64) error {
-	if _, err := s.Tag().Query().Where(tag.ID(tagID)).ForUpdate().Only(ctx); err != nil {
-		return db.NotFoundAs(err, tags.ErrNotFound)
+	// A Tag that is gone locks nothing and no Contact has it: the delete that follows refuses it.
+	if _, err := s.Tag().Query().Where(tag.ID(tagID)).ForUpdate().All(ctx); err != nil {
+		return err
 	}
 	return events.Unaudited(s).Contact().Update().Where(contact.HasTagsWith(tag.ID(tagID))).Exec(ctx)
 }

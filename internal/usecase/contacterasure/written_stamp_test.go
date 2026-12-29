@@ -9,6 +9,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/analyticsremoval"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 	"github.com/getsphericon/sphericon/internal/vocabulary/analyticsremovalkind"
 )
 
@@ -17,15 +18,13 @@ import (
 func TestAnErasureDetachesThePersonsOrdersWithItsOwnStamp(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.Committed())
 	ctx := t.Context()
-	// test writes: the Order of the person who is erased
-	order, err := env.DB.Scoped(fixtures.InitechID).Order().Create().
-		SetOrderID("erasure-stamp").SetCurrency("USD").SetContactID(fixtures.ContactErasableID).Save(ctx)
+	order := env.Unscoped.Order.GetX(ctx, fixtures.OrderAcmeID)
+
+	err := erase(t, env, fixtures.AcmeID, contacterasure.Identifier{ContactID: fixtures.ContactAliceID})
 	require.NoError(t, err)
 
-	eraseErasable(t, env)
-
 	erasure := env.Unscoped.AnalyticsRemoval.Query().Where(
-		analyticsremoval.KindEQ(analyticsremovalkind.Contact), analyticsremoval.SubjectID(fixtures.ContactErasableID)).OnlyX(ctx)
+		analyticsremoval.KindEQ(analyticsremovalkind.Contact), analyticsremoval.SubjectID(fixtures.ContactAliceID)).OnlyX(ctx)
 	after := env.Unscoped.Order.GetX(ctx, order.ID)
 	assert.Nil(t, after.ContactID)
 	assert.Equal(t, erasure.WrittenXid, after.WrittenXid)

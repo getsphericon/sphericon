@@ -9511,3 +9511,43 @@
   workspace_id: 904100
   occurred_at: '{{daysAgo 1}}'
   created_at: '{{daysAgo 1}}'
+# Opt-in volume for the query plan of a Warehouse feed's read (ADR 0417): of Acme (1) and Initech (3),
+# mostly rows written before the position (write stamp 5) and some after it (10), few of those Acme's.
+# {{if dataset . "warehouse-feed-volume"}}
+# {{range $i := seq 3000001 3000500}}
+- id: '{{$i}}'
+  action: page_view
+  occurred_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  workspace_id: 1
+  written_xid: '5'
+# {{end}}
+# {{range $i := seq 3000501 3004500}}
+- id: '{{$i}}'
+  action: page_view
+  occurred_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  workspace_id: 3
+  written_xid: '5'
+# {{end}}
+# {{range $i := seq 3004501 3005000}}
+- id: '{{$i}}'
+  action: page_view
+  occurred_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  workspace_id: 3
+  written_xid: '10'
+# {{end}}
+# {{range $i := seq 3005001 3005005}}
+- id: '{{$i}}'
+  action: page_view
+  occurred_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  workspace_id: 1
+  written_xid: '10'
+# {{end}}
+# {{end}}
