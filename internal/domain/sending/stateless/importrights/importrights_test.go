@@ -14,11 +14,11 @@ func TestWhatTheImportOfAStreamTakes(t *testing.T) {
 		kind  importrights.Kind
 		takes importrights.Rights
 	}{
-		"customers":                  {importrights.Customers, importrights.Rights{Contacts: true}},
-		"events":                     {importrights.Events, importrights.Rights{Events: true}},
-		"orders":                     {importrights.Orders, importrights.Rights{}},
-		"unknown":                    {importrights.Unknown, both},
-		"a value of no declared one": {importrights.Kind(99), both},
+		"a stream of customers":       {importrights.Customers, importrights.Rights{Contacts: true}},
+		"a stream of events":          {importrights.Events, importrights.Rights{Events: true}},
+		"a stream of orders":          {importrights.Orders, importrights.Rights{}},
+		"a stream of an unknown kind": {importrights.Unknown, both},
+		"a value of no declared one":  {importrights.Kind(99), both},
 	}
 	for name, tc := range cases {
 		t.Run(name, func(t *testing.T) {
