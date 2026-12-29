@@ -1,6 +1,7 @@
 package sources_test
 
 import (
+	"net/http"
 	"strings"
 	"testing"
 
@@ -65,4 +66,68 @@ func TestAnEventSourcesAttemptShowsAValueLeftOutWholeInItsPayload(t *testing.T) 
 	require.NoError(t, err)
 	assert.NotContains(t, attempt.Reason, long)
 	assert.Equal(t, map[string]any{"firstName": long}, attempt.Payload["traits"])
+}
+
+// A platform may send a phone as a JSON number: without a "+" and a country code it names nobody for
+// certain (ADR 0072).
+func TestAnIdentifyWithAPhoneThatIsNotTextIsAcceptedAndLiveEventsNamesThePhone(t *testing.T) {
+	for name, tc := range map[string]struct{ path, key string }{
+		"public key":  {segmentPath, segmentKey},
+		"server-only": {rudderPath, rudderKey},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := setup(t)
+
+			deliverOK(t, env, delivery{path: tc.path, key: tc.key, body: identifyOf(t, "user-numbered", map[string]any{"traits": map[string]any{"phone": 14155550100}})})
+
+			c := starkContact(t, env, "user-numbered")
+			assert.Nil(t, c.Phone)
+			attempt, err := env.DB.Scoped(fixtures.StarkID).TrackingAttempt().Query().Where(trackingattempt.SubjectID("user-numbered")).Only(t.Context())
+			require.NoError(t, err)
+			assert.Equal(t, "accepted", attempt.Outcome)
+			assert.Equal(t, "Stored, with a warning: the phone was left out, since it is no phone number or lacks its country code", attempt.Reason)
+		})
+	}
+}
+
+func TestAnIdentifyWithANullPhoneNamesNothingInLiveEvents(t *testing.T) {
+	env := setup(t)
+
+	deliverOK(t, env, delivery{path: segmentPath, key: segmentKey, body: identifyOf(t, "user-null", map[string]any{"traits": map[string]any{"phone": nil}})})
+
+	c := starkContact(t, env, "user-null")
+	assert.Nil(t, c.Phone)
+	attempt, err := env.DB.Scoped(fixtures.StarkID).TrackingAttempt().Query().Where(trackingattempt.SubjectID("user-null")).Only(t.Context())
+	require.NoError(t, err)
+	assert.Equal(t, "accepted", attempt.Outcome)
+	assert.Empty(t, attempt.Reason)
+}
+
+func TestAnIdentifyWithOnlyAPhoneThatIsNotTextIsRefusedAsOneWithoutAnIdentity(t *testing.T) {
+	env := setup(t)
+	before := starkContactIDs(t, env)
+
+	rec := deliver(t, env, delivery{path: segmentPath, key: segmentKey, body: identifyOf(t, "", map[string]any{"traits": map[string]any{"phone": 14155550100}})})
+
+	require.Equal(t, http.StatusBadRequest, rec.Code, rec.Body.String())
+	detail := problemOf(t, rec)
+	after := starkContactIDs(t, env)
+	outcomes := attemptOutcomes(t, env, "segment")
+	assert.Contains(t, detail, "an identify needs a userId, an email or a phone")
+	assert.Equal(t, before, after)
+	assert.Equal(t, []string{"rejected"}, outcomes)
+}
+
+// Only a phone that is not text is left out (ADR 0072).
+func TestAnIdentifyWithATextThatIsNoPhoneIsRefused(t *testing.T) {
+	env := setup(t)
+	before := starkContactIDs(t, env)
+
+	rec := deliver(t, env, delivery{path: segmentPath, key: segmentKey, body: identifyOf(t, "user-typed", map[string]any{"traits": map[string]any{"phone": "call me"}})})
+
+	require.Equal(t, http.StatusBadRequest, rec.Code, rec.Body.String())
+	after := starkContactIDs(t, env)
+	outcomes := attemptOutcomes(t, env, "segment")
+	assert.Equal(t, before, after)
+	assert.Equal(t, []string{"rejected"}, outcomes)
 }

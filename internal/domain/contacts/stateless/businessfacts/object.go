@@ -1,4 +1,5 @@
-// Package businessfacts interprets input facts from Business events without resolving their identity.
+// Package businessfacts interprets input facts, of Business events and of Event sources' messages,
+// without resolving their identity.
 package businessfacts
 
 import (
