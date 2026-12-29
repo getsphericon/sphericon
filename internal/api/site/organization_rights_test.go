@@ -1,7 +1,6 @@
 package site_test
 
 import (
-	"context"
 	"net/http"
 	"testing"
 
@@ -118,6 +117,21 @@ func TestAChangeOfAnInvitationAndTheDeletionOfItsOrganizationTakeTurns(t *testin
 	}
 }
 
+// holdInvitation holds the row of the pending Invitation id in a transaction of its own until
+// release is called.
+func holdInvitation(t *testing.T, env *testhelper.TestEnv, id siteapi.EntityID) (release func()) {
+	t.Helper()
+	return env.HoldOpen(t, env.DB.Scoped(fixtures.HarborBakeryID), func(ts *ent.Scoped) error {
+		u, err := env.Bus.UnscopedIn(ts)
+		if err != nil {
+			return err
+		}
+		// test writes: the row is held so that the writers wait for it
+		_, err = u.Invitation.Query().Where(invitation.ID(testhelper.Key(id))).ForUpdate().Only(t.Context())
+		return err
+	})
+}
+
 // The acceptance holds the Invitation's row when the resend reads it: the resend waits, then finds it
 // accepted, and mails no dead link.
 func TestAResendThatMeetsTheAcceptanceOfABillingInvitationFindsNone(t *testing.T) {
@@ -125,20 +139,9 @@ func TestAResendThatMeetsTheAcceptanceOfABillingInvitationFindsNone(t *testing.T
 	id, token := invitedToBilling(t, env, accountant)
 	nadia := env.SiteActor(t, fixtures.HarborOrgOwnerNadiaEmail)
 	anonymous := env.SiteAnonymous(t)
-	held, let, ended := make(chan struct{}), make(chan struct{}), make(chan error, 1)
-	go func() {
-		ctx := context.WithoutCancel(t.Context())
-		ended <- env.Bus.WithinTx(ctx, func(tx *ent.Client) error {
-			// test writes: the row is held so that both writers wait for it
-			_, err := tx.Invitation.Query().Where(invitation.ID(testhelper.Key(id))).ForUpdate().Only(ctx)
-			close(held)
-			<-let
-			return err
-		})
-	}()
-	testhelper.Receive(t, held, "the Invitation is held")
+	release := holdInvitation(t, env, id)
 
-	errs := env.QueueBehind(t, func() { close(let) },
+	errs := env.QueueBehind(t, release,
 		testhelper.Writer{Name: "accept", Run: func() error {
 			return acceptInvitation(t, anonymous, token, &siteapi.SiteAcceptInvitationInput{
 				Name: siteapi.NewOptUserName("Ada Lovelace"), Password: siteapi.NewOptString(formPassword),
@@ -152,8 +155,6 @@ func TestAResendThatMeetsTheAcceptanceOfABillingInvitationFindsNone(t *testing.T
 		}},
 	)
 
-	holdErr := testhelper.Receive(t, ended, "the hold ends")
-	require.NoError(t, holdErr)
 	require.NoError(t, errs["accept"])
 	testhelper.SiteRefusal(t, errs["resend"], http.StatusNotFound)
 	log := billingLog(t, env)
@@ -161,4 +162,32 @@ func TestAResendThatMeetsTheAcceptanceOfABillingInvitationFindsNone(t *testing.T
 		"organization.billing_member_invite by " + fixtures.HarborOrgOwnerNadiaName,
 		"organization.billing_member_add by Ada Lovelace",
 	}, log)
+}
+
+// Devon invited two addresses, and Nadia takes his role while she invites the same two in the
+// opposite order: both lock the Invitations by their ids, whatever order the addresses came in.
+func TestABatchAndTheEndOfAnOwnersRoleTakeTurnsOverTheSameInvitations(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.Committed())
+	nadia := env.SiteActor(t, fixtures.HarborOrgOwnerNadiaEmail)
+	err := appoint(t, nadia, fixtures.HarborDevonID)
+	require.NoError(t, err)
+	const first, second = "first@example.com", "second@example.com"
+	sent, err := inviteFromHarbor(t, env.SiteActor(t, fixtures.HarborDevonEmail), threeOfHarbor(), first, second)
+	require.NoError(t, err)
+	release := holdInvitation(t, env, sent.Invitations[0].ID)
+
+	errs := env.QueueBehind(t, release,
+		testhelper.Writer{Name: "remove", Run: func() error { return removeOwner(t, nadia, fixtures.HarborDevonID) }},
+		testhelper.Writer{Name: "invite", Run: func() error {
+			_, err := inviteFromHarbor(t, nadia, threeOfHarbor(), second, first)
+			return err
+		}},
+	)
+
+	require.NoError(t, errs["remove"])
+	require.NoError(t, errs["invite"])
+	for _, address := range []string{first, second} {
+		_, pending := invitationTo(t, env, testhelper.EID[siteapi.EntityID](fixtures.HarborBakeryID), address)
+		assert.True(t, pending, "%s is invited by Nadia", address)
+	}
 }

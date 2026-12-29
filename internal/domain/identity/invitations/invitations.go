@@ -394,6 +394,13 @@ func (m *Module) Invite(ctx context.Context, s *ent.Scoped, actor events.Actor, 
 		if err := m.countIn(ctx, ts, organizationID, len(invitable)); err != nil {
 			return err
 		}
+		u, err := m.bus.UnscopedIn(ts)
+		if err != nil {
+			return err
+		}
+		if err := lockPendingOf(ctx, u, invitable, []int64{ts.WorkspaceID()}); err != nil {
+			return err
+		}
 		issuance := issuance{module: m, actor: actor, source: invitationsource.Workspace, organizationID: organizationID, invitedBy: in.InvitedBy}
 		for _, email := range invitable {
 			issued, err := issuance.issue(ctx, ts, email, []Place{{WorkspaceID: ts.WorkspaceID(), Role: in.Role}})
@@ -611,6 +618,18 @@ func pendingOf(u *ent.Unscoped, email emailaddress.Address, ids []int64) *ent.In
 		Order(ent.Asc(invitation.FieldID))
 }
 
+// lockPendingOf locks the pending Invitations a batch to emails into the Workspaces ids renews or
+// withdraws, by ascending id, before the first of them is issued: the batch goes in the order the
+// addresses were typed, and whoever ends several of these Invitations locks them by their ids.
+func lockPendingOf(ctx context.Context, u *ent.Unscoped, emails []emailaddress.Address, ids []int64) error {
+	_, err := u.Invitation.Query().
+		Where(invitation.EmailIn(emails...), invitation.AcceptedAtIsNil(), AdmitsTo(ids...)).
+		Order(ent.Asc(invitation.FieldID)).
+		ForUpdate().
+		IDs(ctx)
+	return err
+}
+
 // issue writes the Invitation of one address into places, on the transaction tx, which holds the
 // lock of each of their Workspaces: the pending one that admits to none but these renewed (a fresh
 // link, the new Roles), or a new one. Any other pending one of the address loses these Workspaces,
@@ -736,8 +755,33 @@ func (m *Module) RevokeInvitation(ctx context.Context, s *ent.Scoped, actor even
 // change that takes the right away (the teammembers and userdeletion use cases) calls it in the same
 // transaction. One made from the Organization works while its author owns that (ADR 0411).
 func (m *Module) EndOfInviterIn(ctx context.Context, ts *ent.Scoped, userID int64) (int, error) {
-	return m.endAllIn(ctx, ts, events.Actor{Kind: events.ActorSystem},
-		invitation.InvitedBy(userID), invitation.SourceEQ(invitationsource.Workspace))
+	return m.endAllIn(ctx, ts, events.Actor{Kind: events.ActorSystem}, sentFromTeamBy(userID))
+}
+
+// sentFromTeamBy is the Invitations userID sent from a Workspace's team.
+func sentFromTeamBy(userID int64) predicate.Invitation {
+	return invitation.And(invitation.InvitedBy(userID), invitation.SourceEQ(invitationsource.Workspace))
+}
+
+// HasSentIn reports whether EndOfInviterIn would end an Invitation now. It locks nothing.
+func (m *Module) HasSentIn(ctx context.Context, ts *ent.Scoped, userID int64) (bool, error) {
+	return m.pendingIn(ctx, ts, sentFromTeamBy(userID))
+}
+
+// HasReceivedIn reports whether EndToIn would end an Invitation now. It locks nothing.
+func (m *Module) HasReceivedIn(ctx context.Context, ts *ent.Scoped, email emailaddress.Address) (bool, error) {
+	return m.pendingIn(ctx, ts, invitation.Email(email))
+}
+
+// pendingIn reports whether endAllIn would find a pending Invitation which matches.
+func (m *Module) pendingIn(ctx context.Context, ts *ent.Scoped, which predicate.Invitation) (bool, error) {
+	u, err := m.bus.UnscopedIn(ts)
+	if err != nil {
+		return false, err
+	}
+	return u.Invitation.Query().
+		Where(which, invitation.AcceptedAtIsNil(), AdmitsTo(ts.WorkspaceID())).
+		Exist(ctx)
 }
 
 // EndToIn withdraws the Workspace from the pending Invitations to email, on the transaction ts is

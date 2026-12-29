@@ -152,6 +152,18 @@ type EndBillingInput struct {
 	Actor          events.Actor
 }
 
+// HasBillingInvitationIn reports whether EndBillingInvitationsIn would end an Invitation of the
+// address now. It locks nothing.
+func (m *Module) HasBillingInvitationIn(ctx context.Context, tx events.InTx, organizationID int64, email emailaddress.Address) (bool, error) {
+	u, err := m.bus.UnscopedIn(tx)
+	if err != nil {
+		return false, err
+	}
+	return u.Invitation.Query().
+		Where(invitation.Email(email), invitation.AcceptedAtIsNil(), BillingOf(organizationID)).
+		Exist(ctx)
+}
+
 // EndBillingInvitationsIn ends, on the transaction tx, the pending Invitations of the address to be
 // a Billing member of the Organization, records each in its audit log and answers how many there
 // were.
