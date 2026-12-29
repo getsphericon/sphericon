@@ -7,12 +7,12 @@ type Kind string
 
 // The values of the contract's WebhookChangeSourceKind enum, in its order.
 const (
-	Contact           Kind = "contact"
 	User              Kind = "user"
 	APIToken          Kind = "api_token"
 	OrganizationToken Kind = "organization_token"
-	PersonalToken     Kind = "personal_token"
-	AgentConnection   Kind = "agent_connection"
 	Staff             Kind = "staff"
 	System            Kind = "system"
+	Contact           Kind = "contact"
+	PersonalToken     Kind = "personal_token"
+	AgentConnection   Kind = "agent_connection"
 )

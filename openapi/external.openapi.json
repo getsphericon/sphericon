@@ -78590,16 +78590,16 @@
       "WebhookChangeSourceKind": {
         "type": "string",
         "enum": [
-          "contact",
           "user",
           "api_token",
           "organization_token",
-          "personal_token",
-          "agent_connection",
           "staff",
-          "system"
+          "system",
+          "contact",
+          "personal_token",
+          "agent_connection"
         ],
-        "description": "What made the change a delivery tells of (ADR 0421)"
+        "description": "What made the change a delivery tells of (ADR 0421): the kinds of actor an Audit entry names, the\nperson themselves, and the credentials that act for a User. `WebhookChangeSource.kind` says what each\nmeans"
       },
       "WebhookDisabledReason": {
         "type": "string",

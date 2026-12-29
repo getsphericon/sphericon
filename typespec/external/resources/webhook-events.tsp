@@ -7,31 +7,14 @@ using TypeSpec.OpenAPI;
 
 namespace Sphericon;
 
-/** What made the change a delivery tells of (ADR 0421) */
+/** What made the change a delivery tells of (ADR 0421): the kinds of actor an Audit entry names, the
+ * person themselves, and the credentials that act for a User. `WebhookChangeSource.kind` says what each
+ * means */
 enum WebhookChangeSourceKind {
-  /** The person themselves, known or not: a page, a link, a form, a message to a bot */
+  ...AuditActorKind,
   contact,
-
-  /** A User in the console */
-  user,
-
-  /** A request with an API token of the Workspace */
-  api_token,
-
-  /** A request with an Organization token */
-  organization_token,
-
-  /** A request with a Personal token of a User */
   personal_token,
-
-  /** A request through an Agent connection */
   agent_connection,
-
-  /** The platform's own staff */
-  staff,
-
-  /** The app itself, or a provider or another connected service that reported it */
-  system,
 }
 
 /** What made the change a delivery tells of: whose request, page or message published the event. An event published later in answer to a change, by a Rule, an Automation or a background job, says `system` and not the source of the change it answers. A User or a staff member is never identified here. */
