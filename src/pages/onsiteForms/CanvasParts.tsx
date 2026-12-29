@@ -27,7 +27,10 @@ export function BlockInput({
   readOnly?: boolean | undefined
   multiline: boolean
 }) {
-  const blockId = useCanvas((state) => state.selectedItem?.props.id)
+  const blockId = useCanvas((state) => {
+    const block: { props: { id: string } } | null = state.selectedItem
+    return block?.props.id
+  })
   const fieldError = useContext(CanvasFieldError)
   const error = blockId === undefined ? undefined : fieldError(blockId, name)
   const Input = multiline ? Textarea : TextInput

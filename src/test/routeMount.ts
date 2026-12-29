@@ -5,7 +5,8 @@ import type { AnyRoute } from '@tanstack/react-router'
 // ancestry and ids, and `Route.useParams()` resolves) and the concrete entry with its `$param`s
 // filled in.
 export function routeMount(route: AnyRoute, params: Record<string, string> = {}) {
-  const filled = route.fullPath.replaceAll(/\$(\w+)/g, (_: string, name: string) => {
+  const fullPath: string = route.fullPath
+  const filled = fullPath.replaceAll(/\$(\w+)/g, (_, name: string) => {
     const value = params[name]
     if (value === undefined) {
       throw new Error(`missing route param ${name}`)

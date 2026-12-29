@@ -111,7 +111,7 @@ function Harness({ initial, saved }: { initial: WhatsAppContent; saved: WhatsApp
 }
 
 const render = async (initial: WhatsAppContent, saved: WhatsAppContent[] = []) =>
-  await renderWithRouter(
+  renderWithRouter(
     <Harness initial={initial} saved={saved} />,
     routeMount(workspaceRoute, { workspaceId: '1' }),
   )

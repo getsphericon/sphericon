@@ -80,7 +80,7 @@ export function usePanelForm<TDraft>({
         if (placed.unplaced !== undefined) {
           unplaced(placed.unplaced)
         }
-        return await Promise.resolve({ form: 'refused', fields: placed.fields })
+        return Promise.resolve({ form: 'refused', fields: placed.fields })
       },
     },
     listeners: {

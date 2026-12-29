@@ -111,7 +111,7 @@ test('turning on takes a Connection the Segment does not use and the statement',
   serve({ items: [], connections: [CONNECTION] })
   worker.use(
     http.post(getSiteAdAudiencesTurnOnUrl('101', testId(1)), async (info) => {
-      return await recording(sent, answer)(info)
+      return recording(sent, answer)(info)
     }),
   )
   const { screen } = await render()

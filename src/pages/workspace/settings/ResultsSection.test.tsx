@@ -56,7 +56,7 @@ async function render(workspace: SiteWorkspaceResource) {
     getSiteEventsActionsMockHandler({ actions: [], messageActions: [] }),
     getSiteEventsPropertyKeysMockHandler({ keys: [] }),
   )
-  return await renderWithRouter(
+  return renderWithRouter(
     <>
       <ResultsSection workspace={workspace} />
       <Outlet />

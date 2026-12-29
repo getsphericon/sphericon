@@ -6,7 +6,7 @@ import type * as z from 'zod'
 
 import { submitRefusals } from '../../forms/refusals.ts'
 import { withForm } from '../../forms/useAppForm.ts'
-import { SiteUpdateWorkspaceInput as zSiteUpdateWorkspaceInput } from '../../generated/site-orval/forms.ts'
+import type { SiteUpdateWorkspaceInput as zSiteUpdateWorkspaceInput } from '../../generated/site-orval/forms.ts'
 import type {
   SitePostalAddress,
   SiteWorkspaceUpdateResult,

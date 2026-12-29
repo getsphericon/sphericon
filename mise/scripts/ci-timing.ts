@@ -16,7 +16,7 @@ async function gh(args: string[]): Promise<unknown> {
   return new Promise((resolve, reject) => {
     execFile('gh', args, { maxBuffer: 64 * 1024 * 1024 }, (error, stdout) => {
       if (error) {
-        reject(error)
+        reject(new Error(`gh ${args.join(' ')} failed`, { cause: error }))
         return
       }
       resolve(JSON.parse(stdout))

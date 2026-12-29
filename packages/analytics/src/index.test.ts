@@ -172,7 +172,7 @@ test('telegramStartLink asks for a link for the current visitor and returns its 
 
   await expect(telegramStartLink()).resolves.toBe(START_LINK.url)
 
-  const [request] = sentRequests.filter((r) => r.url.endsWith('/collect/telegram-start-links'))
+  const request = sentRequests.find((r) => r.url.endsWith('/collect/telegram-start-links'))
   expect(request?.method).toBe('POST')
   expect(request?.headers.get('x-collect-key')).toBe('ck_test')
   expect(await sentBody('/collect/telegram-start-links')).toMatchObject({

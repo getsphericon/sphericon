@@ -48,8 +48,7 @@ export function useReviewModal<
   const actionFeedback = useMutationFeedback()
 
   const queryClient = useQueryClient()
-  const readAfresh: ReadAfresh = async (options) =>
-    await queryClient.query({ ...options, staleTime: 0 })
+  const readAfresh: ReadAfresh = async (options) => queryClient.query({ ...options, staleTime: 0 })
   const read = useMutation({
     mutationFn: async (request: T) => {
       const [snapshot] = await Promise.all([

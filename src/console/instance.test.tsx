@@ -101,7 +101,7 @@ test('the activity destination suggests workspaces for the typed search', async 
     http.get(getStaffInstanceListActivityWorkspacesUrl(), async ({ request }) => {
       const search = new URL(request.url).searchParams.get('search')
       searches.push(search)
-      return await answerOf(results, search)
+      return answerOf(results, search)
     }),
     http.put<PathParams, StaffActivityDestinationInput>(
       getStaffInstanceSetActivityDestinationUrl(),

@@ -1,9 +1,7 @@
 import type * as z from 'zod'
 
-import {
-  SiteCreateContactInput as zSiteCreateContactInput,
-  SiteUpdateContactInput as zSiteUpdateContactInput,
-} from '../../generated/site-orval/forms.ts'
+import type { SiteUpdateContactInput as zSiteUpdateContactInput } from '../../generated/site-orval/forms.ts'
+import { SiteCreateContactInput as zSiteCreateContactInput } from '../../generated/site-orval/forms.ts'
 
 // The Contact the form edits is the /ui Contact as it is (ADR 0203, ADR 0206): an edit starts
 // from the read Contact and a create from the create model's defaults, and Save sends the values as

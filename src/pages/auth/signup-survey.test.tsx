@@ -28,7 +28,7 @@ function captureSubmissions() {
 }
 
 async function renderSurvey() {
-  return await renderWithRouter(<SignupSurveyPage />, routeMount(Route))
+  return renderWithRouter(<SignupSurveyPage />, routeMount(Route))
 }
 
 // Answers the three required questions and lands on the optional last screen.

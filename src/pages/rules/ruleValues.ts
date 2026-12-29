@@ -1,10 +1,10 @@
 import type * as z from 'zod'
 
 import { emptyGroup } from '../../components/conditions/condition.ts'
+import type { SiteUpdateRuleInput as zSiteUpdateRuleInput } from '../../generated/site-orval/forms.ts'
 import {
   SiteCreateRuleInput as zSiteCreateRuleInput,
   SiteRuleActionInput as zSiteRuleActionInput,
-  SiteUpdateRuleInput as zSiteUpdateRuleInput,
 } from '../../generated/site-orval/forms.ts'
 import { RuleActionType } from '../../generated/site-orval/models.ts'
 

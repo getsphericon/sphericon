@@ -30,10 +30,10 @@ export const INLINE_TAGS: Record<string, string> = {
   'tg-spoiler': 'tg-spoiler',
 }
 
-const escapeAttribute = (text: string) => text.replace(/[&<>"]/g, (c) => ESCAPES[c] ?? c)
+const escapeAttribute = (text: string) => text.replaceAll(/[&<>"]/g, (c) => ESCAPES[c] ?? c)
 
 // escapeHtml escapes text for the editor's HTML, all of it.
-const escapeHtml = (text: string) => text.replace(/[&<>]/g, (c) => ESCAPES[c] ?? c)
+const escapeHtml = (text: string) => text.replaceAll(/[&<>]/g, (c) => ESCAPES[c] ?? c)
 
 // escapeText escapes text for Telegram's HTML, but for its Liquid.
 const escapeText = (text: string) =>
@@ -94,7 +94,7 @@ const inlineHtml = (node: Node) =>
 // holds, a block of Telegram's a piece of its own.
 function linesOf(nodes: NodeListOf<ChildNode>, blocks: boolean): Piece[][] {
   const lines: Piece[][] = [[]]
-  const current = () => lines[lines.length - 1] ?? []
+  const current = () => lines.at(-1) ?? []
   for (const node of nodes) {
     if (node.nodeType === Node.TEXT_NODE) {
       const [first = '', ...rest] = (node.textContent ?? '').split('\n')

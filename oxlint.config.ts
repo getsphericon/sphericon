@@ -49,6 +49,44 @@ export default defineConfig({
     'typescript/no-explicit-any': 'error',
     'typescript/no-restricted-types': 'error',
     'typescript/no-misused-promises': 'error',
+    // What calls or reads a member of an any, which a library's types let through no-explicit-any,
+    // is unchecked. An any given a type where it comes in is not: no-unsafe-assignment and its like,
+    // which refuse that too, stay off.
+    'typescript/no-unsafe-call': 'error',
+    'typescript/no-unsafe-member-access': 'error',
+    'typescript/no-unsafe-function-type': 'error',
+    'typescript/no-mixed-enums': 'error',
+    'typescript/restrict-plus-operands': 'error',
+    'typescript/ban-ts-comment': 'error',
+    'typescript/use-unknown-in-catch-callback-variable': 'error',
+    'typescript/prefer-promise-reject-errors': 'error',
+    // A promise returned from a try without await skips its catch.
+    'typescript/return-await': 'error',
+    // Test files of the analytics package name the type of a module they import dynamically.
+    'typescript/consistent-type-imports': ['error', { disallowTypeAnnotations: false }],
+    'eslint/array-callback-return': 'error',
+    'eslint/no-self-compare': 'error',
+    'eslint/no-constructor-return': 'error',
+    'eslint/no-fallthrough': 'error',
+    'eslint/default-case-last': 'error',
+    'eslint/no-loop-func': 'error',
+    'eslint/no-new-func': 'error',
+    'eslint/guard-for-in': 'error',
+    'eslint/no-var': 'error',
+    'eslint/prefer-const': 'error',
+    'import/no-mutable-exports': 'error',
+    'oxc/no-accumulating-spread': 'error',
+    'unicorn/no-abusive-eslint-disable': 'error',
+    'unicorn/prefer-node-protocol': 'error',
+    'unicorn/prefer-array-some': 'error',
+    'unicorn/prefer-array-find': 'error',
+    'unicorn/prefer-array-flat-map': 'error',
+    'unicorn/prefer-at': 'error',
+    'unicorn/prefer-string-replace-all': 'error',
+    'unicorn/throw-new-error': 'error',
+    'jsx-a11y/anchor-ambiguous-text': 'error',
+    'vitest/no-identical-title': 'error',
+    'vitest/no-test-return-statement': 'error',
     'typescript/no-deprecated': 'error',
     'typescript/only-throw-error': [
       'error',
@@ -247,6 +285,17 @@ export default defineConfig({
     {
       files: ['libs/**', 'src/**'],
       rules: { 'react/jsx-no-literals': ['error', { allowedStrings: [':', '(', ')'] }] },
+    },
+    // These assert on the OpenAPI document the emitter returns, whose types leave its members any: a
+    // wrong member fails the assertion.
+    {
+      files: ['typespec/lib/*.test.ts'],
+      rules: { 'typescript/no-unsafe-member-access': 'off' },
+    },
+    // A declaration of a package's types replaces them only from a file with no import or export.
+    {
+      files: ['types/dagre.d.ts'],
+      rules: { 'import/unambiguous': 'off' },
     },
     // The files that wrap a restricted import: Mantine's PasswordInput and the data grid's store.
     {
