@@ -3578,3 +3578,12 @@
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   api_version: "RAW='2026-12-10'"
+- id: 949980 # key: [1, "", 0, "", ["contacts:import", "events:write", "integrations:write"]]
+  name: 'scoped contacts:import,events:write,integrations:write'
+  prefix: 'sc0000949980'
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000949980"}}'
+  scopes: '["contacts:import","events:write","integrations:write"]'
+  workspace_id: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"

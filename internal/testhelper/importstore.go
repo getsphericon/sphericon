@@ -7,9 +7,13 @@ import (
 	providerexec "github.com/getsphericon/integrations"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/getsphericon/integrations/integrationstest"
+	"github.com/samber/lo"
+	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/timestamppb"
 
+	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 )
 
 // The streams of ImportStore, one of each kind of record.
@@ -81,4 +85,31 @@ func importStoreCustomer(id, email string, subscribedAt time.Time) *v1.ImportOpe
 			RecordedAt: timestamppb.New(subscribedAt),
 		},
 	}}}
+}
+
+// ImportStoreInvoices is the stream of a kind the app does not know, which WithNewerImportStore adds.
+const ImportStoreInvoices = "invoices"
+
+// WithNewerImportStore runs ImportStore as an executor newer than the app lists it: with a stream of
+// a kind of record the app does not know. A manifest of the app's own version cannot declare one.
+func WithNewerImportStore() Option {
+	registry := providerexec.NewRegistry()
+	lo.Must0(registry.Register(ImportStore{}.Provider()))
+	listed := lo.Must(providerexecutor.New(registry, nil, providerexecutor.Policy{Now: time.Now, CheckCompatibility: connections.CheckManifest}))
+	return WithProviderExecutor(newerImportStore{listed})
+}
+
+type newerImportStore struct{ providerexecutor.Providers }
+
+func (s newerImportStore) Observations(ctx context.Context) []providerexecutor.Observation {
+	return lo.Map(s.Providers.Observations(ctx), func(o providerexecutor.Observation, _ int) providerexecutor.Observation {
+		if o.Manifest.GetProviderId() != (ImportStore{}).Manifest().GetProviderId() {
+			return o
+		}
+		o.Manifest = proto.CloneOf(o.Manifest)
+		o.Manifest.DataSource.ImportStreams = append(o.Manifest.DataSource.ImportStreams,
+			&v1.ImportStream{Id: ImportStoreInvoices, DisplayName: "Invoices", SyncModes: []string{"backfill"}, Reader: v1.ImportReader(99)},
+		)
+		return o
+	})
 }

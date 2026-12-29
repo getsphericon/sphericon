@@ -100,15 +100,17 @@ func TestAnImportTakesTheScopesOfItsKind(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithEmbeddedProvider(testhelper.ImportStore{}.Provider()))
 	ctx := t.Context()
 	connection := connectImportStore(t, env)
+	// A stream the Provider no longer offers takes the scopes of every kind.
+	const gone = "gone"
 	// The scopes a token holds, and the kinds of import they do not reach.
 	for name, token := range map[string]struct {
 		scopes  []apitokens.Scope
 		refused []string
 	}{
-		"reading integrations": {[]apitokens.Scope{apitokens.ScopeIntegrationsRead}, []string{testhelper.ImportStoreCustomers, testhelper.ImportStoreEvents, testhelper.ImportStoreOrders}},
-		"writing integrations": {[]apitokens.Scope{apitokens.ScopeIntegrationsWrite}, []string{testhelper.ImportStoreCustomers, testhelper.ImportStoreEvents}},
-		"importing contacts":   {[]apitokens.Scope{apitokens.ScopeIntegrationsWrite, apitokens.ScopeContactsImport}, []string{testhelper.ImportStoreEvents}},
-		"writing events":       {[]apitokens.Scope{apitokens.ScopeIntegrationsWrite, apitokens.ScopeEventsWrite}, []string{testhelper.ImportStoreCustomers}},
+		"reading integrations": {[]apitokens.Scope{apitokens.ScopeIntegrationsRead}, []string{testhelper.ImportStoreCustomers, testhelper.ImportStoreEvents, testhelper.ImportStoreOrders, gone}},
+		"writing integrations": {[]apitokens.Scope{apitokens.ScopeIntegrationsWrite}, []string{testhelper.ImportStoreCustomers, testhelper.ImportStoreEvents, gone}},
+		"importing contacts":   {[]apitokens.Scope{apitokens.ScopeIntegrationsWrite, apitokens.ScopeContactsImport}, []string{testhelper.ImportStoreEvents, gone}},
+		"writing events":       {[]apitokens.Scope{apitokens.ScopeIntegrationsWrite, apitokens.ScopeEventsWrite}, []string{testhelper.ImportStoreCustomers, gone}},
 	} {
 		client := env.ExternalScoped(t, token.scopes...)
 		for _, stream := range token.refused {
@@ -197,6 +199,18 @@ func TestAnImportLiftsNoUnsubscribeOrSuppression(t *testing.T) {
 	require.Equal(t, int64(2), done.Progress.Updated)
 	assert.Equal(t, unsubscribed, refusals(fixtures.ContactUnsubscribedEverythingEmail))
 	assert.Equal(t, suppressed, refusals(fixtures.ContactBouncedEmail))
+}
+
+// The scopes of every kind reach a stream the Provider no longer offers.
+func TestAScriptReadsAnImportTheProviderNoLongerOffers(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.WithEmbeddedProvider(testhelper.ImportStore{}.Provider()))
+	connection := connectImportStore(t, env)
+	client := env.ExternalScoped(t, apitokens.ScopeIntegrationsWrite, apitokens.ScopeContactsImport, apitokens.ScopeEventsWrite)
+
+	read, err := client.StreamImportsGet(t.Context(), externalapi.StreamImportsGetParams{ConnectionID: connection, StreamID: "gone"})
+
+	require.NoError(t, err)
+	assert.Equal(t, externalapi.StreamImportStateIdle, read.State)
 }
 
 // A merge patch keeps the fields it leaves out (RFC 7396).

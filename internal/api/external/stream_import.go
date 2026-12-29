@@ -3,8 +3,6 @@ package external
 import (
 	"context"
 
-	v1 "github.com/getsphericon/integrations/gen/integration/v1"
-
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/auth"
 	"github.com/getsphericon/sphericon/internal/api/external/resources"
@@ -17,19 +15,15 @@ func streamTarget(connectionID externalapi.EntityID, streamID string) connection
 	return connections.ImportTarget{ConnectionID: resources.EntityKey(connectionID), StreamID: streamID}
 }
 
-// importScopes are what a kind of import takes beyond the integrations:write the contract declares
-// for every operation of one: only the Provider says which kind a stream is. A stream it no longer
-// offers reads UNSPECIFIED and takes them all.
-var importScopes = map[v1.ImportReader][]apitokens.Scope{
-	v1.ImportReader_IMPORT_READER_CUSTOMERS:   {apitokens.ScopeContactsImport},
-	v1.ImportReader_IMPORT_READER_EVENTS:      {apitokens.ScopeEventsWrite},
-	v1.ImportReader_IMPORT_READER_ORDERS:      nil,
-	v1.ImportReader_IMPORT_READER_UNSPECIFIED: {apitokens.ScopeContactsImport, apitokens.ScopeEventsWrite},
-}
-
+// importCommand answers with the scopes a kind of import takes beyond the integrations:write the
+// contract declares for every operation of one.
 func importCommand(ctx context.Context, connectionID externalapi.EntityID, streamID string) connections.StreamImportCommand {
-	return connections.StreamImportCommand{Target: streamTarget(connectionID, streamID), Allow: func(reader v1.ImportReader) error {
-		return auth.RequireTokenScopes(ctx, importScopes[reader]...)
+	holds := func(scope apitokens.Scope) func() error {
+		return func() error { return auth.RequireTokenScopes(ctx, scope) }
+	}
+	return connections.StreamImportCommand{Target: streamTarget(connectionID, streamID), Authority: connections.ImportAuthority{
+		Contacts: holds(apitokens.ScopeContactsImport),
+		Events:   holds(apitokens.ScopeEventsWrite),
 	}}
 }
 
