@@ -12,6 +12,7 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/kernel/bounds/contactbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/csvimport"
@@ -29,35 +30,50 @@ var reservedKeys = map[string]bool{
 
 // textAttribute reads one text core attribute from a trait or a CSV import's cell: where it goes in
 // a Core, the value a string stands for (false when it is no valid value of the attribute), the
-// reason an import gives for a cell that is none and, for one refused for its length alone, that
-// length.
+// reason an import gives for a cell that is none, and what Live Events says a trait had to be,
+// with the attribute's maximum length where the words name one.
 type textAttribute struct {
-	field  func(*Core) *patch.Field[string]
-	value  func(string) (string, bool)
-	reason csvimport.Reason
-	limit  int
+	field    func(*Core) *patch.Field[string]
+	value    func(string) (string, bool)
+	reason   csvimport.Reason
+	expected i18n.ID
+	limit    int
 }
 
-// birthdayReason is the reason of a birthday that is none, the one attribute that is no text.
-const birthdayReason = csvimport.ReasonNotDate
+// boundedText is a text attribute any text of at most limit characters is a value of.
+func boundedText(field func(*Core) *patch.Field[string], limit int) textAttribute {
+	value := func(s string) (string, bool) { return text(s, limit) }
+	return textAttribute{field, value, csvimport.ReasonTooLong, i18n.WarningsLiveExpectedText, limit}
+}
 
 // DroppedTrait is a trait of a core attribute that was left out as no valid value of it: the
-// attribute's name, the value that was sent and why it is none.
+// attribute's name and the value that was sent.
 type DroppedTrait struct {
-	Name   string
-	Value  any
-	Reason csvimport.Reason
+	Name  string
+	Value any
 }
 
 // textAttributes are the text core attributes, by the contract's name of each.
 var textAttributes = map[string]textAttribute{
-	fieldname.FirstName: {func(c *Core) *patch.Field[string] { return &c.FirstName }, name, csvimport.ReasonTooLong, contactbounds.NameMaxLength},
-	fieldname.LastName:  {func(c *Core) *patch.Field[string] { return &c.LastName }, name, csvimport.ReasonTooLong, contactbounds.NameMaxLength},
-	fieldname.City:      {func(c *Core) *patch.Field[string] { return &c.City }, city, csvimport.ReasonTooLong, contactbounds.CityMaxLength},
-	fieldname.TimeZone:  {func(c *Core) *patch.Field[string] { return &c.TimeZone }, timeZoneName, csvimport.ReasonNotTimeZone, 0},
-	fieldname.Country:   {func(c *Core) *patch.Field[string] { return &c.Country }, countryCode, csvimport.ReasonNotCountry, 0},
-	fieldname.Locale:    {func(c *Core) *patch.Field[string] { return &c.Locale }, localeTag, csvimport.ReasonNotLocale, 0},
-	fieldname.Avatar:    {func(c *Core) *patch.Field[string] { return &c.Avatar }, avatarURL, csvimport.ReasonNotImageURL, 0},
+	fieldname.FirstName: boundedText(func(c *Core) *patch.Field[string] { return &c.FirstName }, contactbounds.NameMaxLength),
+	fieldname.LastName:  boundedText(func(c *Core) *patch.Field[string] { return &c.LastName }, contactbounds.NameMaxLength),
+	fieldname.City:      boundedText(func(c *Core) *patch.Field[string] { return &c.City }, contactbounds.CityMaxLength),
+	fieldname.TimeZone: {
+		func(c *Core) *patch.Field[string] { return &c.TimeZone }, timeZoneName,
+		csvimport.ReasonNotTimeZone, i18n.WarningsLiveExpectedTimeZone, 0,
+	},
+	fieldname.Country: {
+		func(c *Core) *patch.Field[string] { return &c.Country }, countryCode,
+		csvimport.ReasonNotCountry, i18n.WarningsLiveExpectedCountry, 0,
+	},
+	fieldname.Locale: {
+		func(c *Core) *patch.Field[string] { return &c.Locale }, localeTag,
+		csvimport.ReasonNotLocale, i18n.WarningsLiveExpectedLocale, 0,
+	},
+	fieldname.Avatar: {
+		func(c *Core) *patch.Field[string] { return &c.Avatar }, avatarURL,
+		csvimport.ReasonNotImageURL, i18n.WarningsLiveExpectedImageUrl, contactbounds.ImageURLMaxLength,
+	},
 }
 
 // FromTraits splits the traits of an Identify into the core attributes they assert and the Custom
@@ -69,21 +85,18 @@ func FromTraits(traits map[string]any) (core Core, fields map[string]any, droppe
 	for _, key := range slices.Sorted(maps.Keys(traits)) {
 		value := traits[key]
 		var left bool
-		var reason csvimport.Reason
 		switch {
 		case !reservedKeys[key]:
 			fields[key] = value
 		case key == fieldname.Birthday:
 			core.Birthday, left = traitOf(value, birthday)
-			reason = birthdayReason
 		default:
 			if a, ok := textAttributes[key]; ok {
 				*a.field(&core), left = traitOf(value, a.value)
-				reason = a.reason
 			}
 		}
 		if left {
-			dropped = append(dropped, DroppedTrait{Name: key, Value: value, Reason: reason})
+			dropped = append(dropped, DroppedTrait{Name: key, Value: value})
 		}
 	}
 	return core, fields, dropped
@@ -136,10 +149,6 @@ func canonicalLocale(s string) string {
 	}
 	return tag.String()
 }
-
-func name(s string) (string, bool) { return text(s, contactbounds.NameMaxLength) }
-
-func city(s string) (string, bool) { return text(s, contactbounds.CityMaxLength) }
 
 // text is a trimmed text attribute of at most limit characters. Identify's traits are an untyped
 // object in the collect contract, so one read from a trait is held to the contacts contract's bound.

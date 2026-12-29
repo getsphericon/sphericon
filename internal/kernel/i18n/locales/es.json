@@ -222,7 +222,7 @@
   "warnings.live_expected_time_zone": "un nombre de zona horaria de IANA",
   "warnings.live_expected_country": "un código de país ISO 3166-1 alfa-2",
   "warnings.live_expected_locale": "una etiqueta de idioma BCP 47",
-  "warnings.live_expected_image_url": "una dirección https de una imagen",
+  "warnings.live_expected_image_url": "una dirección https de una imagen de {{.Max}} caracteres como máximo",
   "warnings.live_expected_date": "una fecha con el formato AAAA-MM-DD",
   "warnings.postal_code_pattern": "Este código postal no coincide con el formato habitual del país seleccionado.",
   "errors.postal_address_field_required": "este campo es obligatorio para el país seleccionado",

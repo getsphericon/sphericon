@@ -9,7 +9,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
-	"github.com/getsphericon/sphericon/internal/vocabulary/csvimport"
 )
 
 func TestATraitOfACoreAttributeWritesTheAttributeNotACustomField(t *testing.T) {
@@ -60,12 +59,12 @@ func TestAnInvalidValueOfACoreAttributeIsDropped(t *testing.T) {
 	assert.Equal(t, contacts.Core{}, core, "every attribute keeps its stored value")
 	assert.Empty(t, fields, "and none becomes a Custom field")
 	assert.Equal(t, []contacts.DroppedTrait{
-		{Name: fieldname.Avatar, Value: "http://example.com/ada.png", Reason: csvimport.ReasonNotImageURL},
-		{Name: fieldname.Birthday, Value: "10/12/1815", Reason: csvimport.ReasonNotDate},
-		{Name: fieldname.Country, Value: "USA", Reason: csvimport.ReasonNotCountry},
-		{Name: fieldname.FirstName, Value: 42.0, Reason: csvimport.ReasonTooLong},
-		{Name: fieldname.Locale, Value: "not a tag", Reason: csvimport.ReasonNotLocale},
-		{Name: fieldname.TimeZone, Value: "Mars/Olympus", Reason: csvimport.ReasonNotTimeZone},
+		{Name: fieldname.Avatar, Value: "http://example.com/ada.png"},
+		{Name: fieldname.Birthday, Value: "10/12/1815"},
+		{Name: fieldname.Country, Value: "USA"},
+		{Name: fieldname.FirstName, Value: 42.0},
+		{Name: fieldname.Locale, Value: "not a tag"},
+		{Name: fieldname.TimeZone, Value: "Mars/Olympus"},
 	}, dropped, "a blank text is no value, so the city is not told of")
 }
 

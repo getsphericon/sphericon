@@ -217,7 +217,8 @@ type Result struct {
 	// already: an upsert fills an alias key, never overwrites it.
 	Phone *string
 	// Warnings are what of a Contact intake row the importer should see (ADR 0117, ADR 0138): a
-	// disposable address, a role's, a likely typo, a consent time dropped. Only the Contact intake sets them.
+	// disposable address, a role's, a likely typo, a consent time dropped. The Contact intake sets these;
+	// UpsertIn sets WarningPhoneConsentNotCarried too.
 	Warnings []Warning
 	// SuggestedEmail is the row's address with its likely typo corrected, set with
 	// WarningEmailTypo and empty otherwise. Only the Contact intake sets it (ADR 0238).
@@ -547,11 +548,10 @@ func prepared(in UpsertInput) (UpsertInput, error) {
 	return in, nil
 }
 
-// upsertIn is Upsert in the transaction s is bound to. An import's (ch other than recordChanges)
+// upsertIn is Upsert in the transaction s is bound to, of an input whose Traits UpsertIn has split
+// (an import's row has none). An import's (ch other than recordChanges)
 // refuses a Custom field value its field's type does not read (checkFieldTypes, ADR 0138).
 func (m *Module) upsertIn(ctx context.Context, s *ent.Scoped, src contactsource.Source, in UpsertInput, ch changes) (Result, error) {
-	// An import's row has no Traits, and UpsertIn has split its own already.
-	in, _ = withTraits(in)
 	in, err := prepared(in)
 	if err != nil {
 		return Result{}, err
