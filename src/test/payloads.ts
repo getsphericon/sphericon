@@ -868,6 +868,7 @@ const ATTENTION_SUBJECT_TYPE = {
   enrollmentsFailed: 'automation',
   broadcastFailed: 'broadcast',
   webhookDisabled: 'webhookEndpoint',
+  webhookDeliveriesLate: 'webhookEndpoint',
   sendingDomainNotBulkReady: 'sendingDomain',
   postalAddressMissing: null,
   consentStatementMissing: null,

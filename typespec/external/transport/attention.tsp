@@ -78,6 +78,11 @@ enum AttentionKind {
   /** A Webhook endpoint is disabled, whether its deliveries turned it off or a member did */
   webhookDisabled,
 
+  /** An enabled Webhook endpoint has a delivery that has waited for its turn for more than 24 hours.
+   * One still waiting 72 hours after its event is given up. `since` is when the oldest of them was
+   * kept (ADR 0418). */
+  webhookDeliveriesLate,
+
   /** A verified Sending domain whose last DMARC lookup found no published record: it is not
    * bulk-ready (ADR 0012), and Gmail and Yahoo reject or spam-folder bulk mail from it */
   sendingDomainNotBulkReady,

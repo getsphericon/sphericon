@@ -96,6 +96,16 @@ func LastFailureAt(v time.Time) predicate.WebhookEndpointHealth {
 	return predicate.WebhookEndpointHealth(sql.FieldEQ(FieldLastFailureAt, v))
 }
 
+// PausedUntil applies equality check predicate on the "paused_until" field. It's identical to PausedUntilEQ.
+func PausedUntil(v time.Time) predicate.WebhookEndpointHealth {
+	return predicate.WebhookEndpointHealth(sql.FieldEQ(FieldPausedUntil, v))
+}
+
+// PausedStatus applies equality check predicate on the "paused_status" field. It's identical to PausedStatusEQ.
+func PausedStatus(v int) predicate.WebhookEndpointHealth {
+	return predicate.WebhookEndpointHealth(sql.FieldEQ(FieldPausedStatus, v))
+}
+
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.
 func CreatedAtEQ(v time.Time) predicate.WebhookEndpointHealth {
 	return predicate.WebhookEndpointHealth(sql.FieldEQ(FieldCreatedAt, v))
@@ -454,6 +464,106 @@ func LastFailureAtIsNil() predicate.WebhookEndpointHealth {
 // LastFailureAtNotNil applies the NotNil predicate on the "last_failure_at" field.
 func LastFailureAtNotNil() predicate.WebhookEndpointHealth {
 	return predicate.WebhookEndpointHealth(sql.FieldNotNull(FieldLastFailureAt))
+}
+
+// PausedUntilEQ applies the EQ predicate on the "paused_until" field.
+func PausedUntilEQ(v time.Time) predicate.WebhookEndpointHealth {
+	return predicate.WebhookEndpointHealth(sql.FieldEQ(FieldPausedUntil, v))
+}
+
+// PausedUntilNEQ applies the NEQ predicate on the "paused_until" field.
+func PausedUntilNEQ(v time.Time) predicate.WebhookEndpointHealth {
+	return predicate.WebhookEndpointHealth(sql.FieldNEQ(FieldPausedUntil, v))
+}
+
+// PausedUntilIn applies the In predicate on the "paused_until" field.
+func PausedUntilIn(vs ...time.Time) predicate.WebhookEndpointHealth {
+	return predicate.WebhookEndpointHealth(sql.FieldIn(FieldPausedUntil, vs...))
+}
+
+// PausedUntilNotIn applies the NotIn predicate on the "paused_until" field.
+func PausedUntilNotIn(vs ...time.Time) predicate.WebhookEndpointHealth {
+	return predicate.WebhookEndpointHealth(sql.FieldNotIn(FieldPausedUntil, vs...))
+}
+
+// PausedUntilGT applies the GT predicate on the "paused_until" field.
+func PausedUntilGT(v time.Time) predicate.WebhookEndpointHealth {
+	return predicate.WebhookEndpointHealth(sql.FieldGT(FieldPausedUntil, v))
+}
+
+// PausedUntilGTE applies the GTE predicate on the "paused_until" field.
+func PausedUntilGTE(v time.Time) predicate.WebhookEndpointHealth {
+	return predicate.WebhookEndpointHealth(sql.FieldGTE(FieldPausedUntil, v))
+}
+
+// PausedUntilLT applies the LT predicate on the "paused_until" field.
+func PausedUntilLT(v time.Time) predicate.WebhookEndpointHealth {
+	return predicate.WebhookEndpointHealth(sql.FieldLT(FieldPausedUntil, v))
+}
+
+// PausedUntilLTE applies the LTE predicate on the "paused_until" field.
+func PausedUntilLTE(v time.Time) predicate.WebhookEndpointHealth {
+	return predicate.WebhookEndpointHealth(sql.FieldLTE(FieldPausedUntil, v))
+}
+
+// PausedUntilIsNil applies the IsNil predicate on the "paused_until" field.
+func PausedUntilIsNil() predicate.WebhookEndpointHealth {
+	return predicate.WebhookEndpointHealth(sql.FieldIsNull(FieldPausedUntil))
+}
+
+// PausedUntilNotNil applies the NotNil predicate on the "paused_until" field.
+func PausedUntilNotNil() predicate.WebhookEndpointHealth {
+	return predicate.WebhookEndpointHealth(sql.FieldNotNull(FieldPausedUntil))
+}
+
+// PausedStatusEQ applies the EQ predicate on the "paused_status" field.
+func PausedStatusEQ(v int) predicate.WebhookEndpointHealth {
+	return predicate.WebhookEndpointHealth(sql.FieldEQ(FieldPausedStatus, v))
+}
+
+// PausedStatusNEQ applies the NEQ predicate on the "paused_status" field.
+func PausedStatusNEQ(v int) predicate.WebhookEndpointHealth {
+	return predicate.WebhookEndpointHealth(sql.FieldNEQ(FieldPausedStatus, v))
+}
+
+// PausedStatusIn applies the In predicate on the "paused_status" field.
+func PausedStatusIn(vs ...int) predicate.WebhookEndpointHealth {
+	return predicate.WebhookEndpointHealth(sql.FieldIn(FieldPausedStatus, vs...))
+}
+
+// PausedStatusNotIn applies the NotIn predicate on the "paused_status" field.
+func PausedStatusNotIn(vs ...int) predicate.WebhookEndpointHealth {
+	return predicate.WebhookEndpointHealth(sql.FieldNotIn(FieldPausedStatus, vs...))
+}
+
+// PausedStatusGT applies the GT predicate on the "paused_status" field.
+func PausedStatusGT(v int) predicate.WebhookEndpointHealth {
+	return predicate.WebhookEndpointHealth(sql.FieldGT(FieldPausedStatus, v))
+}
+
+// PausedStatusGTE applies the GTE predicate on the "paused_status" field.
+func PausedStatusGTE(v int) predicate.WebhookEndpointHealth {
+	return predicate.WebhookEndpointHealth(sql.FieldGTE(FieldPausedStatus, v))
+}
+
+// PausedStatusLT applies the LT predicate on the "paused_status" field.
+func PausedStatusLT(v int) predicate.WebhookEndpointHealth {
+	return predicate.WebhookEndpointHealth(sql.FieldLT(FieldPausedStatus, v))
+}
+
+// PausedStatusLTE applies the LTE predicate on the "paused_status" field.
+func PausedStatusLTE(v int) predicate.WebhookEndpointHealth {
+	return predicate.WebhookEndpointHealth(sql.FieldLTE(FieldPausedStatus, v))
+}
+
+// PausedStatusIsNil applies the IsNil predicate on the "paused_status" field.
+func PausedStatusIsNil() predicate.WebhookEndpointHealth {
+	return predicate.WebhookEndpointHealth(sql.FieldIsNull(FieldPausedStatus))
+}
+
+// PausedStatusNotNil applies the NotNil predicate on the "paused_status" field.
+func PausedStatusNotNil() predicate.WebhookEndpointHealth {
+	return predicate.WebhookEndpointHealth(sql.FieldNotNull(FieldPausedStatus))
 }
 
 // HasWorkspace applies the HasEdge predicate on the "workspace" edge.

@@ -26,6 +26,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/insights/analyticsstore"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/blobstore"
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
@@ -338,7 +339,7 @@ func TestEraseDueRemovesTheWorkspacesJobs(t *testing.T) {
 	later := at.Add(7 * 24 * time.Hour)
 	for _, ws := range []int64{fixtures.RazedID, fixtures.AcmeID} {
 		bounceIn(t, env, ws, "bounced@example.com")
-		env.EnqueueDiscardedJob(t, jobs.DeliverWebhookArgs{WorkspaceID: ws, EndpointID: 1, DeliveryID: "d"})
+		env.EnqueueDiscardedJob(t, webhookendpoints.DeliverArgs{WorkspaceID: ws, EndpointID: 1, DeliveryID: "d"})
 		env.EnqueueScheduledJob(t, broadcasts.SendArgs{WorkspaceID: ws, BroadcastID: 1}, later)
 	}
 	env.EnqueueRunningJob(t, automations.RunStepArgs{WorkspaceID: fixtures.RazedID, RunID: 1})
@@ -349,7 +350,7 @@ func TestEraseDueRemovesTheWorkspacesJobs(t *testing.T) {
 	runErase(t, env, at)
 
 	fanOuts := workspacesOfJobs(t, env, jobs.WebhookEventArgs{}.Kind())
-	deliveries := workspacesOfJobs(t, env, jobs.DeliverWebhookArgs{}.Kind())
+	deliveries := workspacesOfJobs(t, env, webhookendpoints.DeliverArgs{}.Kind())
 	sends := workspacesOfJobs(t, env, broadcasts.SendArgs{}.Kind())
 	steps := workspacesOfJobs(t, env, automations.RunStepArgs{}.Kind())
 	prunes := lo.Map(env.JobRowsOf(t, jobs.PruneReceiptsArgs{}.Kind()), func(j *rivertype.JobRow, _ int) rivertype.JobState { return j.State })
@@ -382,7 +383,7 @@ func TestAJobOfAnErasedWorkspaceWritesNothing(t *testing.T) {
 
 	states := lo.Map(env.JobRowsOf(t, jobs.WebhookEventArgs{}.Kind()), func(j *rivertype.JobRow, _ int) rivertype.JobState { return j.State })
 	assert.Equal(t, []rivertype.JobState{rivertype.JobStateCancelled, rivertype.JobStateCompleted}, states)
-	deliveries := workspacesOfJobs(t, env, jobs.DeliverWebhookArgs{}.Kind())
+	deliveries := workspacesOfJobs(t, env, webhookendpoints.DeliverArgs{}.Kind())
 	assert.Equal(t, []int64{fixtures.AcmeID}, deliveries)
 }
 

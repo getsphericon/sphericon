@@ -50,8 +50,8 @@ const (
 	NotRetryable Reason = "not_retryable"
 	// AttemptsExhausted: the attempt that failed was the call's last.
 	AttemptsExhausted Reason = "attempts_exhausted"
-	// RateLimitedPastHorizon: the receiver still answers 429 webhook.HookRetryHorizon after the
-	// call was first queued.
+	// RateLimitedPastHorizon: the receiver still answers 429, or the call is still held by the pause it
+	// asked for, webhook.HookRetryHorizon after the call was first queued.
 	RateLimitedPastHorizon Reason = "rate_limited_past_horizon"
 )
 
@@ -67,16 +67,18 @@ type Decision struct {
 // webhook.Send, at now, read once the receiver has answered. A success is not its business: the
 // owner handles a nil sendErr before. A 429 is neither a success nor a failure: it waits as long
 // as the receiver asked (webhook.HookSnooze), spending no attempt, until HookRetryHorizon has
-// passed since the call was queued. A call held back while its receiver is paused waits as long as
-// the gate says, to the same horizon; one held for want of a worker was refused by nobody and has no
-// horizon. Any other failure gives up when the policy does not retry it or when it was the last
+// passed since the call was queued. A call held back while its receiver is paused, by a 429 or a
+// 503, waits as long as the gate says, to the same horizon; one held for want of a worker was refused
+// by nobody and has no horizon. Any other failure, the 503 that asked for a pause among them, gives up when the policy does not retry it or when it was the last
 // attempt, and retries otherwise.
 func (p Policy) Decide(sendErr error, attempt jobrun.Attempt, now time.Time) Decision {
 	limited := webhook.RateLimited(sendErr)
-	if limited != nil && now.Sub(attempt.CreatedAt) >= webhook.HookRetryHorizon {
+	held, isHeld := errors.AsType[*HeldError](sendErr)
+	refused := limited != nil || isHeld && held.Refusal != nil
+	if refused && webhook.PastHorizon(attempt.CreatedAt, now) {
 		return Decision{Outcome: GiveUp, Reason: RateLimitedPastHorizon}
 	}
-	if held, ok := errors.AsType[*HeldError](sendErr); ok {
+	if isHeld {
 		return Decision{Outcome: Wait, Wait: held.Wait}
 	}
 	if limited != nil {

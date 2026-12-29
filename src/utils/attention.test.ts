@@ -262,6 +262,14 @@ test.each<Row>([
       'It receives no events until it is enabled again. Its status in the list of webhook endpoints says why.',
   },
   {
+    kind: 'webhookDeliveriesLate',
+    severity: 'notice',
+    names: ['https://a.test/x'],
+    title: 'The deliveries to https://a.test/x have waited for more than a day',
+    detail:
+      'A delivery that is still waiting 72 hours after its event is given up. Check how fast your receiver accepts requests. The endpoint’s page shows how many wait.',
+  },
+  {
     kind: 'consentStatementMissing',
     severity: 'blocked',
     names: [''],

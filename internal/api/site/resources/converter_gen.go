@@ -786,6 +786,8 @@ func (c *ConverterImpl) AttentionKindToResource(source needsattentionreport.Kind
 		siteapiAttentionKind = site.AttentionKindSendingDomainNotBulkReady
 	case needsattentionreport.KindSendingDomainVerificationLost:
 		siteapiAttentionKind = site.AttentionKindSendingDomainVerificationLost
+	case needsattentionreport.KindWebhookDeliveriesLate:
+		siteapiAttentionKind = site.AttentionKindWebhookDeliveriesLate
 	case needsattentionreport.KindWebhookDisabled:
 		siteapiAttentionKind = site.AttentionKindWebhookDisabled
 	default:
@@ -10395,6 +10397,7 @@ func (c *ConverterImpl) WebhookEndpointToResource(source webhookendpoints.Endpoi
 	}
 	siteapiSiteWebhookEndpointResource.DisabledReason = optWebhookDisabledReason(c, pWebhookdisabledReason)
 	siteapiSiteWebhookEndpointResource.Failure = webhookFailure(c, source.WebhookEndpoint)
+	siteapiSiteWebhookEndpointResource.PausedUntil = nilTimestamp(source.PausedUntil)
 	var pInt642 *int64
 	if source.WebhookEndpoint != nil {
 		pInt642 = &source.WebhookEndpoint.Revision
@@ -10412,6 +10415,7 @@ func (c *ConverterImpl) WebhookEndpointToResource(source webhookendpoints.Endpoi
 		pTimeTime3 = &source.WebhookEndpoint.UpdatedAt
 	}
 	siteapiSiteWebhookEndpointResource.UpdatedAt = timestampOf(pTimeTime3)
+	siteapiSiteWebhookEndpointResource.WaitingDeliveries = optInt32(source.WaitingDeliveries)
 	return siteapiSiteWebhookEndpointResource, nil
 }
 func (c *ConverterImpl) WebhookErrorKindToResource(source webhookerror.Kind) site.WebhookErrorKind {
@@ -10425,6 +10429,8 @@ func (c *ConverterImpl) WebhookErrorKindToResource(source webhookerror.Kind) sit
 		siteapiWebhookErrorKind = site.WebhookErrorKindConnectionReset
 	case webhookerror.DNS:
 		siteapiWebhookErrorKind = site.WebhookErrorKindDNS
+	case webhookerror.Expired:
+		siteapiWebhookErrorKind = site.WebhookErrorKindExpired
 	case webhookerror.HTTPStatus:
 		siteapiWebhookErrorKind = site.WebhookErrorKindHTTPStatus
 	case webhookerror.Network:

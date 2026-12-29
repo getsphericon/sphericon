@@ -17,6 +17,7 @@ export function useDeliveryErrorText() {
       tls: t(($) => $.settings.webhooks.errorTls),
       protocol: t(($) => $.settings.webhooks.errorProtocol),
       network: t(($) => $.settings.webhooks.errorNetwork),
+      expired: t(($) => $.settings.webhooks.errorExpired),
     })[kind]
 }
 
@@ -35,5 +36,6 @@ export function useDeliveryErrorCheck() {
       tls: t(($) => $.settings.webhooks.checkTls),
       protocol: t(($) => $.settings.webhooks.checkProtocol),
       network: t(($) => $.settings.webhooks.checkNetwork),
+      expired: t(($) => $.settings.webhooks.checkExpired),
     })[kind]
 }

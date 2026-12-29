@@ -15,6 +15,7 @@ import (
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -92,7 +93,7 @@ func TestSuppressionWebhookPairsAContactlessAdditionAndLift(t *testing.T) {
 	assert.NotContains(t, activeIDs, externalapi.EntityID(first.ID))
 
 	env.PerformEnqueuedJobs(t, jobs.WebhookEventArgs{})
-	env.PerformEnqueuedJobsNewestFirst(t, jobs.DeliverWebhookArgs{})
+	env.PerformEnqueuedJobsNewestFirst(t, webhookendpoints.DeliverArgs{})
 	var pairs []string
 	for len(received) > 0 {
 		call := <-received

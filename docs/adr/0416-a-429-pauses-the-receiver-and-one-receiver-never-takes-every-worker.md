@@ -8,6 +8,11 @@ build: done
 Amends [[0039-outbound-calls-to-third-party-hooks]] (what a 429 does, and to which calls). It follows
 [[0351-a-failing-provider-is-paused-and-never-takes-every-worker]], which decided the same for Providers.
 
+> **Amended by [[0418-a-webhook-delivery-that-waits-is-kept-until-its-turn]]:** the 72 hours of a
+> Webhook delivery run from when it was kept, also for one held for want of a worker. The end of a pause is kept with
+> the endpoint, which the replicas share. A `503` with `Retry-After` pauses the receiver as a 429 does. A Redelivery is
+> held and counted as the other calls, and goes before them. A new URL or an enable of the endpoint ends the pause.
+
 ## Context
 
 A 429 put off the one call it answered. The next delivery to the same receiver was sent at once, refused and
@@ -37,7 +42,8 @@ is only slow did the same without a 429.
   given up so keeps the refusal as an attempt, though none was made: it is how the owner sees that the
   delivery was lost and finds its id for a Redelivery. One held only for want of a worker was refused by
   nobody and waits on.
-- **A test delivery and a Redelivery are not held**: a person asked for them, and each is one request. They are
+- **A test delivery and a Redelivery are not held** (for a Redelivery amended by
+  [[0418-a-webhook-delivery-that-waits-is-kept-until-its-turn]]): a person asked for them, and each is one request. They are
   not counted among the calls of the receiver either, so many Redeliveries at once to a receiver that does not
   answer can still take every worker.
 - **The state is in the memory of a replica**, as a Provider's breaker is. After a restart the first 429

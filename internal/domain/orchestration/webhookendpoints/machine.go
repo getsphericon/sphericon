@@ -40,12 +40,16 @@ const (
 // HealthChange describes one operation. Fail carries its delivery error; At dates its run. Reason is
 // what the change records when it moves the endpoint to Disabled, decided once and read by the
 // machine and its write alike: the owner's on Disable, the one a retiring failure gives (Judge), and
-// empty for a change that does not disable the endpoint.
+// empty for a change that does not disable the endpoint. PausedUntil is until when the answer of a
+// RateLimit, or of a Fail that asked for it, pauses the receiver, zero when it pauses nothing, as with
+// a delivery given up while the pause held it, which is a RateLimit too.
 type HealthChange struct {
 	Trigger HealthTrigger
 	Failure *webhook.DeliveryError
 	At      time.Time
 	Reason  webhookdisabled.Reason
+
+	PausedUntil time.Time
 }
 
 // Judge is c against before, the endpoint as read in the transaction that applies c: a Fail carries
@@ -61,10 +65,10 @@ func (c HealthChange) Judge(before *ent.WebhookEndpoint) HealthChange {
 // HealthWrites are the compare-and-swap writes of the endpoint's health (ADR 0109), one for each
 // trigger that moves it: the machine hands the fired trigger's write the state the move leaves and
 // the one it enters, the same for an internal transition. Their Read is not called, since the machine
-// reads the state of before. A caller sets the writes of the triggers it fires; RateLimit moves
-// nothing and has none.
+// reads the state of before. A caller sets the writes of the triggers it fires; RateLimit moves no
+// state, and its write stores the pause, as Fail's does.
 type HealthWrites struct {
-	Succeed, Fail, Enable, Disable lifecycle.Storage[HealthState]
+	Succeed, Fail, RateLimit, Enable, Disable lifecycle.Storage[HealthState]
 }
 
 func healthState(e *ent.WebhookEndpoint) HealthState {
@@ -105,8 +109,9 @@ func HealthMachine(before *ent.WebhookEndpoint, change HealthChange, writes Heal
 		failing.InternalTransition(Fail, internal, valid, when(!retires))
 		disabled.Ignore(Fail)
 	case RateLimit:
-		healthy.Ignore(RateLimit)
-		failing.Ignore(RateLimit)
+		write = writes.RateLimit
+		healthy.InternalTransition(RateLimit, internal)
+		failing.InternalTransition(RateLimit, internal)
 		disabled.Ignore(RateLimit)
 	case Enable:
 		write = writes.Enable

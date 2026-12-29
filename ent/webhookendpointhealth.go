@@ -38,6 +38,10 @@ type WebhookEndpointHealth struct {
 	LastErrorStatus *int `json:"last_error_status,omitempty"`
 	// LastFailureAt holds the value of the "last_failure_at" field.
 	LastFailureAt *time.Time `json:"last_failure_at,omitempty"`
+	// PausedUntil holds the value of the "paused_until" field.
+	PausedUntil *time.Time `json:"paused_until,omitempty"`
+	// PausedStatus holds the value of the "paused_status" field.
+	PausedStatus *int `json:"paused_status,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the WebhookEndpointHealthQuery when eager-loading is set.
 	Edges        WebhookEndpointHealthEdges `json:"edges"`
@@ -82,11 +86,11 @@ func (*WebhookEndpointHealth) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case webhookendpointhealth.FieldID, webhookendpointhealth.FieldWorkspaceID, webhookendpointhealth.FieldWebhookEndpointID, webhookendpointhealth.FieldConsecutiveFailures, webhookendpointhealth.FieldLastErrorStatus:
+		case webhookendpointhealth.FieldID, webhookendpointhealth.FieldWorkspaceID, webhookendpointhealth.FieldWebhookEndpointID, webhookendpointhealth.FieldConsecutiveFailures, webhookendpointhealth.FieldLastErrorStatus, webhookendpointhealth.FieldPausedStatus:
 			values[i] = new(sql.NullInt64)
 		case webhookendpointhealth.FieldLastErrorKind:
 			values[i] = new(sql.NullString)
-		case webhookendpointhealth.FieldCreatedAt, webhookendpointhealth.FieldUpdatedAt, webhookendpointhealth.FieldFailingSince, webhookendpointhealth.FieldLastFailureAt:
+		case webhookendpointhealth.FieldCreatedAt, webhookendpointhealth.FieldUpdatedAt, webhookendpointhealth.FieldFailingSince, webhookendpointhealth.FieldLastFailureAt, webhookendpointhealth.FieldPausedUntil:
 			values[i] = new(sql.NullTime)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -167,6 +171,20 @@ func (_m *WebhookEndpointHealth) assignValues(columns []string, values []any) er
 			} else if value.Valid {
 				_m.LastFailureAt = new(time.Time)
 				*_m.LastFailureAt = value.Time
+			}
+		case webhookendpointhealth.FieldPausedUntil:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field paused_until", values[i])
+			} else if value.Valid {
+				_m.PausedUntil = new(time.Time)
+				*_m.PausedUntil = value.Time
+			}
+		case webhookendpointhealth.FieldPausedStatus:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field paused_status", values[i])
+			} else if value.Valid {
+				_m.PausedStatus = new(int)
+				*_m.PausedStatus = int(value.Int64)
 			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
@@ -249,6 +267,16 @@ func (_m *WebhookEndpointHealth) String() string {
 	if v := _m.LastFailureAt; v != nil {
 		builder.WriteString("last_failure_at=")
 		builder.WriteString(v.Format(time.ANSIC))
+	}
+	builder.WriteString(", ")
+	if v := _m.PausedUntil; v != nil {
+		builder.WriteString("paused_until=")
+		builder.WriteString(v.Format(time.ANSIC))
+	}
+	builder.WriteString(", ")
+	if v := _m.PausedStatus; v != nil {
+		builder.WriteString("paused_status=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
 	}
 	builder.WriteByte(')')
 	return builder.String()

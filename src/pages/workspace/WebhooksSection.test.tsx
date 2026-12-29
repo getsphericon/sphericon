@@ -51,6 +51,7 @@ function endpoint(over: Partial<SiteWebhookEndpointResource> = {}): SiteWebhookE
     secret: 'whsec_1',
     eventTypes: [],
     enabled: true,
+    pausedUntil: null,
     revision: 1,
     ...TIMESTAMPS,
     ...over,
@@ -195,6 +196,17 @@ test('shows an endpoint turned off for failing with its last error', async () =>
     .toBeInTheDocument()
   await expect.element(screen.getByText(/Timed out: 3 deliveries failed/)).toBeInTheDocument()
   await expect.element(screen.getByText(/Check that the receiver answers quickly/)).toBeVisible()
+})
+
+test('shows until when the receiver of an endpoint is paused', async () => {
+  worker.use(list([endpoint({ pausedUntil: '2026-01-02T00:00:00Z' })]))
+  const { screen } = await renderWithRouter(<WebhooksPage />, mount)
+
+  await expect.element(screen.getByRole('button', { name: 'Paused' })).toBeVisible()
+  await expect.element(screen.getByText('Enabled', { exact: true })).not.toBeInTheDocument()
+  await screen.getByRole('button', { name: 'Paused' }).click()
+
+  await expect.element(screen.getByText(/deliveries wait until .*\d/)).toBeInTheDocument()
 })
 
 test('tells a member without the permission so at the address of a new endpoint', async () => {

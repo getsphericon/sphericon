@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/webhookdelivery"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/ent/workspace"
+	"github.com/getsphericon/sphericon/internal/vocabulary/webhookwait"
 )
 
 // WebhookDeliveryCreate is the builder for creating a WebhookDelivery entity.
@@ -94,6 +95,20 @@ func (_c *WebhookDeliveryCreate) SetEventType(v string) *WebhookDeliveryCreate {
 // SetBody sets the "body" field.
 func (_c *WebhookDeliveryCreate) SetBody(v []byte) *WebhookDeliveryCreate {
 	_c.mutation.SetBody(v)
+	return _c
+}
+
+// SetWaitState sets the "wait_state" field.
+func (_c *WebhookDeliveryCreate) SetWaitState(v webhookwait.State) *WebhookDeliveryCreate {
+	_c.mutation.SetWaitState(v)
+	return _c
+}
+
+// SetNillableWaitState sets the "wait_state" field if the given value is not nil.
+func (_c *WebhookDeliveryCreate) SetNillableWaitState(v *webhookwait.State) *WebhookDeliveryCreate {
+	if v != nil {
+		_c.SetWaitState(*v)
+	}
 	return _c
 }
 
@@ -186,6 +201,11 @@ func (_c *WebhookDeliveryCreate) check() error {
 	if _, ok := _c.mutation.Body(); !ok {
 		return &ValidationError{Name: "body", err: errors.New(`ent: missing required field "WebhookDelivery.body"`)}
 	}
+	if v, ok := _c.mutation.WaitState(); ok {
+		if err := webhookdelivery.WaitStateValidator(v); err != nil {
+			return &ValidationError{Name: "wait_state", err: fmt.Errorf(`ent: validator failed for field "WebhookDelivery.wait_state": %w`, err)}
+		}
+	}
 	if len(_c.mutation.WorkspaceIDs()) == 0 {
 		return &ValidationError{Name: "workspace", err: errors.New(`ent: missing required edge "WebhookDelivery.workspace"`)}
 	}
@@ -244,6 +264,10 @@ func (_c *WebhookDeliveryCreate) createSpec() (*WebhookDelivery, *sqlgraph.Creat
 	if value, ok := _c.mutation.Body(); ok {
 		_spec.SetField(webhookdelivery.FieldBody, field.TypeBytes, value)
 		_node.Body = value
+	}
+	if value, ok := _c.mutation.WaitState(); ok {
+		_spec.SetField(webhookdelivery.FieldWaitState, field.TypeEnum, value)
+		_node.WaitState = &value
 	}
 	if nodes := _c.mutation.WorkspaceIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
@@ -360,6 +384,24 @@ func (u *WebhookDeliveryUpsert) UpdateUpdatedAt() *WebhookDeliveryUpsert {
 	return u
 }
 
+// SetWaitState sets the "wait_state" field.
+func (u *WebhookDeliveryUpsert) SetWaitState(v webhookwait.State) *WebhookDeliveryUpsert {
+	u.Set(webhookdelivery.FieldWaitState, v)
+	return u
+}
+
+// UpdateWaitState sets the "wait_state" field to the value that was provided on create.
+func (u *WebhookDeliveryUpsert) UpdateWaitState() *WebhookDeliveryUpsert {
+	u.SetExcluded(webhookdelivery.FieldWaitState)
+	return u
+}
+
+// ClearWaitState clears the value of the "wait_state" field.
+func (u *WebhookDeliveryUpsert) ClearWaitState() *WebhookDeliveryUpsert {
+	u.SetNull(webhookdelivery.FieldWaitState)
+	return u
+}
+
 // UpdateNewValues updates the mutable fields using the new values that were set on create except the ID field.
 // Using this option is equivalent to using:
 //
@@ -440,6 +482,27 @@ func (u *WebhookDeliveryUpsertOne) SetUpdatedAt(v time.Time) *WebhookDeliveryUps
 func (u *WebhookDeliveryUpsertOne) UpdateUpdatedAt() *WebhookDeliveryUpsertOne {
 	return u.Update(func(s *WebhookDeliveryUpsert) {
 		s.UpdateUpdatedAt()
+	})
+}
+
+// SetWaitState sets the "wait_state" field.
+func (u *WebhookDeliveryUpsertOne) SetWaitState(v webhookwait.State) *WebhookDeliveryUpsertOne {
+	return u.Update(func(s *WebhookDeliveryUpsert) {
+		s.SetWaitState(v)
+	})
+}
+
+// UpdateWaitState sets the "wait_state" field to the value that was provided on create.
+func (u *WebhookDeliveryUpsertOne) UpdateWaitState() *WebhookDeliveryUpsertOne {
+	return u.Update(func(s *WebhookDeliveryUpsert) {
+		s.UpdateWaitState()
+	})
+}
+
+// ClearWaitState clears the value of the "wait_state" field.
+func (u *WebhookDeliveryUpsertOne) ClearWaitState() *WebhookDeliveryUpsertOne {
+	return u.Update(func(s *WebhookDeliveryUpsert) {
+		s.ClearWaitState()
 	})
 }
 
@@ -689,6 +752,27 @@ func (u *WebhookDeliveryUpsertBulk) SetUpdatedAt(v time.Time) *WebhookDeliveryUp
 func (u *WebhookDeliveryUpsertBulk) UpdateUpdatedAt() *WebhookDeliveryUpsertBulk {
 	return u.Update(func(s *WebhookDeliveryUpsert) {
 		s.UpdateUpdatedAt()
+	})
+}
+
+// SetWaitState sets the "wait_state" field.
+func (u *WebhookDeliveryUpsertBulk) SetWaitState(v webhookwait.State) *WebhookDeliveryUpsertBulk {
+	return u.Update(func(s *WebhookDeliveryUpsert) {
+		s.SetWaitState(v)
+	})
+}
+
+// UpdateWaitState sets the "wait_state" field to the value that was provided on create.
+func (u *WebhookDeliveryUpsertBulk) UpdateWaitState() *WebhookDeliveryUpsertBulk {
+	return u.Update(func(s *WebhookDeliveryUpsert) {
+		s.UpdateWaitState()
+	})
+}
+
+// ClearWaitState clears the value of the "wait_state" field.
+func (u *WebhookDeliveryUpsertBulk) ClearWaitState() *WebhookDeliveryUpsertBulk {
+	return u.Update(func(s *WebhookDeliveryUpsert) {
+		s.ClearWaitState()
 	})
 }
 

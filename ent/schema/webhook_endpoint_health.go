@@ -13,8 +13,8 @@ import (
 
 // WebhookEndpointHealth is the current failure run of one webhook endpoint (ADR 0039, ADR 0168),
 // written by the delivery worker with no actor, so it is not audited and moves no revision of the
-// endpoint. One row per endpoint, made with it; all nil while the endpoint is healthy, and a 2xx
-// clears them.
+// endpoint. One row per endpoint, made with it; the run is all nil while the endpoint is healthy, and a
+// 2xx clears it. The pause of its receiver stands beside the run (ADR 0418).
 type WebhookEndpointHealth struct {
 	ent.Schema
 }
@@ -52,6 +52,16 @@ func (WebhookEndpointHealth) Fields() []ent.Field {
 			Nillable(),
 		field.Time("last_failure_at").
 			Annotations(Attribute(reasonLatest)).
+			Optional().
+			Nillable(),
+		// Until when the receiver is paused, and the status of the answer that asked for it: written with
+		// the refusal of a delivery and read by every replica (ADR 0418). A time that has passed says
+		// nothing.
+		field.Time("paused_until").
+			Annotations(Attribute(reasonLatest)).
+			Optional().
+			Nillable(),
+		field.Int("paused_status").
 			Optional().
 			Nillable(),
 	}

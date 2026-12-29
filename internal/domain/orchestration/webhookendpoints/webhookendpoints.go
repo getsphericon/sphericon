@@ -20,6 +20,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/samber/lo"
+
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookattemptorigin"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookdisabled"
 
@@ -31,6 +33,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/httpcall"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/webhookdelivery"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/ent/webhookendpointhealth"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
@@ -77,6 +80,11 @@ type Endpoint struct {
 	Secret          string
 	// PreviousSecret is the secret a Key rotation replaced, while its overlap runs; empty otherwise.
 	PreviousSecret string
+	// PausedUntil is until when the receiver is paused (ADR 0418), nil with no pause or once that time
+	// has passed.
+	PausedUntil *time.Time
+	// WaitingDeliveries is how many deliveries wait (ADR 0418), nil in a list, which does not count them.
+	WaitingDeliveries *int
 }
 
 // CreateInput is a new endpoint. A nil Enabled keeps the default (enabled).
@@ -135,7 +143,7 @@ type Module struct {
 
 // New builds the module. lic may be nil (unlicensed). client is the one hardened
 // outbound client, which a queued delivery (Deliver) and a test delivery (TestSend) both send
-// through. receivers holds back only the queued ones: a person waits for a test or a Redelivery.
+// through. receivers holds back the queued ones, a Redelivery included; a person waits for a test.
 // now is the Instance clock.
 func New(bus *events.Bus, cipher *secrets.Cipher, lic Licensing, client webhook.Doer, receivers *httpcall.Receivers, now func() time.Time) *Module {
 	return &Module{bus: bus, cipher: cipher, lic: lic, client: client, receivers: receivers, now: now}
@@ -207,7 +215,7 @@ func (m *Module) RotateSecret(ctx context.Context, s *ent.Scoped, id int64) (Sec
 	if err != nil {
 		return SecretRotation{}, db.NotFoundAs(err, ErrNotFound)
 	}
-	rotation.Endpoint, err = m.open(ctx, s, row)
+	rotation.Endpoint, err = m.openCounted(ctx, s, row)
 	return rotation, err
 }
 
@@ -268,7 +276,7 @@ func (m *Module) TestSend(ctx context.Context, s *ent.Scoped, id int64, in TestS
 		return TestResult{}, err
 	}
 	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
-		if err := m.saveAttempt(ctx, ts, saved{endpoint: id, deliveryID: deliveryID, eventType: eventType, origin: webhookattemptorigin.Test, result: res}); err != nil {
+		if err := m.saveAttempts(ctx, ts, saved{endpoint: id, deliveryID: deliveryID, eventType: eventType, origin: webhookattemptorigin.Test, result: res}); err != nil {
 			return err
 		}
 		return m.recordTest(ctx, ts, e, eventType, res)
@@ -285,16 +293,18 @@ type saved struct {
 	result                TestResult
 }
 
-func (m *Module) saveAttempt(ctx context.Context, s *ent.Scoped, a saved) error {
-	create := s.WebhookAttempt().Create().SetWebhookEndpointID(a.endpoint).SetDeliveryID(a.deliveryID).
-		SetEventType(a.eventType).SetOrigin(a.origin).SetCreatedAt(m.now())
-	if a.result.Status != 0 {
-		create.SetHTTPStatus(a.result.Status)
-	}
-	if a.result.Kind != "" {
-		create.SetErrorKind(a.result.Kind)
-	}
-	return create.Exec(ctx)
+func (m *Module) saveAttempts(ctx context.Context, s *ent.Scoped, attempts ...saved) error {
+	return s.WebhookAttempt().CreateBulk(lo.Map(attempts, func(a saved, _ int) *ent.WebhookAttemptScopedCreate {
+		create := s.WebhookAttempt().Create().SetWebhookEndpointID(a.endpoint).SetDeliveryID(a.deliveryID).
+			SetEventType(a.eventType).SetOrigin(a.origin).SetCreatedAt(m.now())
+		if a.result.Status != 0 {
+			create.SetHTTPStatus(a.result.Status)
+		}
+		if a.result.Kind != "" {
+			create.SetErrorKind(a.result.Kind)
+		}
+		return create
+	})...).Exec(ctx)
 }
 
 // send delivers body to the endpoint, naming the API version the endpoint pins in Sphericon-Version
@@ -345,6 +355,22 @@ func urlName(raw string) string {
 	return u.Scheme + "://" + u.Host
 }
 
+// openCounted is open with the number of the deliveries that wait for the endpoint, which only an answer
+// about one endpoint counts.
+func (m *Module) openCounted(ctx context.Context, s *ent.Scoped, e *ent.WebhookEndpoint) (Endpoint, error) {
+	opened, err := m.open(ctx, s, e)
+	if err != nil {
+		return Endpoint{}, err
+	}
+	waiting, err := s.WebhookDelivery().Query().
+		Where(webhookdelivery.WebhookEndpointID(e.ID), webhookdelivery.WaitStateNotNil()).Count(ctx)
+	if err != nil {
+		return Endpoint{}, err
+	}
+	opened.WaitingDeliveries = &waiting
+	return opened, nil
+}
+
 // open is the Endpoint of e with its secret and its health (HealthOf), read from s when e was read
 // without it.
 func (m *Module) open(ctx context.Context, s *ent.Scoped, e *ent.WebhookEndpoint) (Endpoint, error) {
@@ -359,7 +385,7 @@ func (m *Module) open(ctx context.Context, s *ent.Scoped, e *ent.WebhookEndpoint
 	if err != nil {
 		return Endpoint{}, err
 	}
-	return Endpoint{WebhookEndpoint: e, Secret: secret, PreviousSecret: previous}, nil
+	return Endpoint{WebhookEndpoint: e, Secret: secret, PreviousSecret: previous, PausedUntil: m.pausedUntil(e)}, nil
 }
 
 // secretsOf opens the endpoint's signing secret and, while a rotation's overlap runs by the
@@ -440,7 +466,7 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, in CreateInput) (End
 	if err != nil {
 		return Endpoint{}, err
 	}
-	return m.open(ctx, s, e)
+	return m.openCounted(ctx, s, e)
 }
 
 // Update applies the set fields, a URL trimmed, conditional on the revision the edit was made on
@@ -469,10 +495,17 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 			if err := in.Guard(ctx, l); err != nil {
 				return err
 			}
+			moved, err := urlChanges(ctx, l.Scope(), id, in.URL)
+			if err != nil {
+				return err
+			}
 			edit := l.WebhookEndpoint().EditAt(id, in.Revision)
+			// A new URL starts without the old one's pause (ADR 0418): the generation tells the replicas.
+			if moved {
+				edit.AddHealthGeneration(1)
+			}
 			in.URL.ApplySet(edit.SetURL)
 			in.EventTypes.ApplySet(edit.SetEventTypes)
-			var err error
 			if toggles {
 				e, err = m.toggle(ctx, l.Scope(), edit, id, in.Revision, enabled)
 			} else {
@@ -481,13 +514,42 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 			if err != nil {
 				return err
 			}
+			if moved {
+				// An enable in the same edit has queued what waits already.
+				if err := m.startAnew(ctx, l.Scope(), e, toggles && enabled); err != nil {
+					return err
+				}
+			}
 			return in.Authority.over(e.EventTypes)
 		})
 	})
 	if err != nil {
 		return Endpoint{}, db.NotFoundAs(err, ErrNotFound)
 	}
-	return m.open(ctx, s, e)
+	return m.openCounted(ctx, s, e)
+}
+
+// urlChanges reports whether an edit that sends a URL gives the endpoint of id another one. An endpoint
+// that is gone changes nothing: the edit's write refuses it.
+func urlChanges(ctx context.Context, ts *ent.Scoped, id int64, sent patch.Field[string]) (bool, error) {
+	to, ok := sent.Get()
+	if !ok {
+		return false, nil
+	}
+	moves, err := ts.WebhookEndpoint().Query().Where(webhookendpoint.ID(id), webhookendpoint.URLNEQ(to)).Exist(ctx)
+	return moves, err
+}
+
+// startAnew ends the pause of an endpoint that was given a new URL and, while it is enabled, queues
+// what waits for it, unless queued says that is done.
+func (m *Module) startAnew(ctx context.Context, ts *ent.Scoped, e *ent.WebhookEndpoint, queued bool) error {
+	if err := endPause(ctx, ts, e.ID); err != nil {
+		return err
+	}
+	if queued || !IsEnabled(e) {
+		return nil
+	}
+	return m.bus.EnqueueIn(ctx, ts, RequeueArgs{WorkspaceID: e.WorkspaceID, EndpointID: e.ID}, nil)
 }
 
 // over is nil when the caller may receive every type of the endpoint's resulting filter.
@@ -532,7 +594,7 @@ func (m *Module) Get(ctx context.Context, s *ent.Scoped, id int64) (Endpoint, er
 	if err != nil {
 		return Endpoint{}, db.NotFoundAs(err, ErrNotFound)
 	}
-	return m.open(ctx, s, e)
+	return m.openCounted(ctx, s, e)
 }
 
 // List returns one page of the Workspace's endpoints, ascending by id.

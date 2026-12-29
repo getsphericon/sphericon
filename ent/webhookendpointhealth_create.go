@@ -133,6 +133,34 @@ func (_c *WebhookEndpointHealthCreate) SetNillableLastFailureAt(v *time.Time) *W
 	return _c
 }
 
+// SetPausedUntil sets the "paused_until" field.
+func (_c *WebhookEndpointHealthCreate) SetPausedUntil(v time.Time) *WebhookEndpointHealthCreate {
+	_c.mutation.SetPausedUntil(v)
+	return _c
+}
+
+// SetNillablePausedUntil sets the "paused_until" field if the given value is not nil.
+func (_c *WebhookEndpointHealthCreate) SetNillablePausedUntil(v *time.Time) *WebhookEndpointHealthCreate {
+	if v != nil {
+		_c.SetPausedUntil(*v)
+	}
+	return _c
+}
+
+// SetPausedStatus sets the "paused_status" field.
+func (_c *WebhookEndpointHealthCreate) SetPausedStatus(v int) *WebhookEndpointHealthCreate {
+	_c.mutation.SetPausedStatus(v)
+	return _c
+}
+
+// SetNillablePausedStatus sets the "paused_status" field if the given value is not nil.
+func (_c *WebhookEndpointHealthCreate) SetNillablePausedStatus(v *int) *WebhookEndpointHealthCreate {
+	if v != nil {
+		_c.SetPausedStatus(*v)
+	}
+	return _c
+}
+
 // SetID sets the "id" field.
 func (_c *WebhookEndpointHealthCreate) SetID(v int64) *WebhookEndpointHealthCreate {
 	_c.mutation.SetID(v)
@@ -278,6 +306,14 @@ func (_c *WebhookEndpointHealthCreate) createSpec() (*WebhookEndpointHealth, *sq
 	if value, ok := _c.mutation.LastFailureAt(); ok {
 		_spec.SetField(webhookendpointhealth.FieldLastFailureAt, field.TypeTime, value)
 		_node.LastFailureAt = &value
+	}
+	if value, ok := _c.mutation.PausedUntil(); ok {
+		_spec.SetField(webhookendpointhealth.FieldPausedUntil, field.TypeTime, value)
+		_node.PausedUntil = &value
+	}
+	if value, ok := _c.mutation.PausedStatus(); ok {
+		_spec.SetField(webhookendpointhealth.FieldPausedStatus, field.TypeInt, value)
+		_node.PausedStatus = &value
 	}
 	if nodes := _c.mutation.WorkspaceIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{

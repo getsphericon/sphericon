@@ -589,6 +589,14 @@
         "title_many": "Los registros DKIM de {{count, number}} de dominios de envío han desaparecido",
         "title_other": "Los registros DKIM de {{count, number}} dominios de envío han desaparecido"
       },
+      "webhookDeliveriesLate": {
+        "detail_one": "Una entrega que siga en espera 72 horas después de su evento se descarta. Comprueba con qué rapidez acepta solicitudes tu receptor. La página del endpoint muestra cuántas esperan.",
+        "detail_many": "Una entrega que siga en espera 72 horas después de su evento se descarta. Comprueba con qué rapidez aceptan solicitudes tus receptores. La página de cada endpoint muestra cuántas esperan.",
+        "detail_other": "Una entrega que siga en espera 72 horas después de su evento se descarta. Comprueba con qué rapidez aceptan solicitudes tus receptores. La página de cada endpoint muestra cuántas esperan.",
+        "title_one": "Las entregas a {{name}} llevan más de un día en espera",
+        "title_many": "{{count, number}} endpoints de webhook tienen entregas en espera desde hace más de un día",
+        "title_other": "{{count, number}} endpoints de webhook tienen entregas en espera desde hace más de un día"
+      },
       "webhookDisabled": {
         "detail_one": "No recibe eventos hasta que se vuelva a activar. Su estado en la lista de endpoints de webhook indica el motivo.",
         "detail_many": "No reciben eventos hasta que se vuelvan a activar. El estado de cada uno en la lista de endpoints de webhook indica el motivo.",
@@ -5685,6 +5693,7 @@
       "checkConnectionRefused": "Comprueba el puerto de la URL y que el servidor está en marcha",
       "checkConnectionReset": "Revisa los registros del servidor y cualquier proxy o cortafuegos delante de él",
       "checkDns": "Revisa cómo está escrito el host en la URL y sus registros DNS",
+      "checkExpired": "Vuelve a entregarlo si el receptor aún lo necesita",
       "checkNetwork": "Comprueba que esta instancia puede alcanzar el receptor",
       "checkProtocol": "Comprueba que la URL y el puerto llevan a un servidor HTTP",
       "checkTimeout": "Comprueba que el receptor responde con rapidez y trabaja después de responder",
@@ -5710,6 +5719,7 @@
       "errorConnectionRefused": "Conexión rechazada",
       "errorConnectionReset": "Conexión cerrada",
       "errorDns": "Host no encontrado",
+      "errorExpired": "No enviado: esperó demasiado",
       "errorHttpStatus": "HTTP {{status}}",
       "errorNetwork": "Error de red",
       "errorProtocol": "Respuesta no válida",
@@ -5734,10 +5744,13 @@
       "outcomeColumn": "Resultado",
       "outcomeDelivered": "Entregado",
       "outcomeFailed": "Fallido",
+      "paused": "En pausa",
+      "pauseDetail": "El receptor pidió menos solicitudes: las entregas esperan hasta el {{time}}. Desactiva y activa el endpoint para terminar la pausa.",
       "recentDeliveries": "Entregas recientes",
       "redeliver": "Reenviar",
       "redeliveryError": "No se pudo reenviar",
       "redeliveryQueued": "Reenvío en cola: su intento aparecerá en la lista cuando se haga",
+      "redeliveryQueuedPaused": "Reenvío en cola: el receptor está en pausa, así que se enviará cuando la pausa termine, el {{time}}",
       "requestTime": "Último intento",
       "rotate": "Rotar secreto",
       "rotateConfirmBody": "El secreto nuevo firma de inmediato. El actual firma junto a él durante 24 horas, para que tu receptor verifique con cualquiera mientras lo actualizas.",
@@ -5758,7 +5771,8 @@
       "testEventLabel": "Tipo de evento",
       "testFailed": "No entregado: {{reason}}",
       "urlColumn": "URL",
-      "urlLabel": "URL del endpoint"
+      "urlLabel": "URL del endpoint",
+      "waitingDeliveries": "Entregas en espera"
     }
   },
   "setupChecklist": {

@@ -203,7 +203,7 @@ type Deps struct {
 func Registrations(deps Deps, more ...jobextension.Registration) []jobextension.Registration {
 	entClient, unscoped := deps.Ent, deps.Unscoped
 	now, stepper := deps.Clock, deps.StepExecution
-	dispatcher := NewWebhookDispatcher(now)
+	dispatcher := NewWebhookDispatcher(deps.Bus, now)
 	if deps.Webhooks != nil {
 		dispatcher = deps.Webhooks(dispatcher)
 	}
@@ -222,6 +222,7 @@ func Registrations(deps Deps, more ...jobextension.Registration) []jobextension.
 		jobextension.OfWorkspace(NewRunHTTPStepWorker(unscoped, deps.HTTPStepExecution, rand.Float64)),
 		jobextension.OfWorkspace(NewDeliverWebhookWorker(unscoped, deps.Endpoints, rand.Float64)),
 		jobextension.OfWorkspace(NewRedeliverWebhookWorker(unscoped, deps.Endpoints)),
+		jobextension.OfWorkspace(NewRequeueWebhooksWorker(unscoped, deps.Endpoints)),
 		jobextension.OfWorkspace(NewNoticeEventWorker(deps.Notices, deps.Bus)),
 		jobextension.OfInstance(NewSendNoticeWorker(deps.Notices)),
 		jobextension.OfWorkspace(NewSendNotifyNoticeWorker(deps.Notices)),

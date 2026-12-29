@@ -7238,6 +7238,8 @@ func (s *AttentionKind) Decode(d *jx.Decoder) error {
 		*s = AttentionKindBroadcastFailed
 	case AttentionKindWebhookDisabled:
 		*s = AttentionKindWebhookDisabled
+	case AttentionKindWebhookDeliveriesLate:
+		*s = AttentionKindWebhookDeliveriesLate
 	case AttentionKindSendingDomainNotBulkReady:
 		*s = AttentionKindSendingDomainNotBulkReady
 	case AttentionKindIntegrationNoInboundAdapter:
@@ -133731,6 +133733,8 @@ func (s *WebhookErrorKind) Decode(d *jx.Decoder) error {
 		*s = WebhookErrorKindProtocol
 	case WebhookErrorKindNetwork:
 		*s = WebhookErrorKindNetwork
+	case WebhookErrorKindExpired:
+		*s = WebhookErrorKindExpired
 	default:
 		*s = WebhookErrorKind(v)
 	}
@@ -134635,6 +134639,10 @@ func (s *WebhookResource) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
+		e.FieldStart("pausedUntil")
+		s.PausedUntil.Encode(e)
+	}
+	{
 		e.FieldStart("revision")
 		s.Revision.Encode(e)
 	}
@@ -134646,9 +134654,15 @@ func (s *WebhookResource) encodeFields(e *jx.Encoder) {
 		e.FieldStart("updatedAt")
 		s.UpdatedAt.Encode(e)
 	}
+	{
+		if s.WaitingDeliveries.Set {
+			e.FieldStart("waitingDeliveries")
+			s.WaitingDeliveries.Encode(e)
+		}
+	}
 }
 
-var jsonFieldsNameOfWebhookResource = [11]string{
+var jsonFieldsNameOfWebhookResource = [13]string{
 	0:  "id",
 	1:  "url",
 	2:  "eventTypes",
@@ -134657,9 +134671,11 @@ var jsonFieldsNameOfWebhookResource = [11]string{
 	5:  "disabledAt",
 	6:  "disabledReason",
 	7:  "failure",
-	8:  "revision",
-	9:  "createdAt",
-	10: "updatedAt",
+	8:  "pausedUntil",
+	9:  "revision",
+	10: "createdAt",
+	11: "updatedAt",
+	12: "waitingDeliveries",
 }
 
 // Decode decodes WebhookResource from json.
@@ -134763,8 +134779,18 @@ func (s *WebhookResource) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"failure\"")
 			}
-		case "revision":
+		case "pausedUntil":
 			requiredBitSet[1] |= 1 << 0
+			if err := func() error {
+				if err := s.PausedUntil.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"pausedUntil\"")
+			}
+		case "revision":
+			requiredBitSet[1] |= 1 << 1
 			if err := func() error {
 				if err := s.Revision.Decode(d); err != nil {
 					return err
@@ -134774,7 +134800,7 @@ func (s *WebhookResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"revision\"")
 			}
 		case "createdAt":
-			requiredBitSet[1] |= 1 << 1
+			requiredBitSet[1] |= 1 << 2
 			if err := func() error {
 				if err := s.CreatedAt.Decode(d); err != nil {
 					return err
@@ -134784,7 +134810,7 @@ func (s *WebhookResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"createdAt\"")
 			}
 		case "updatedAt":
-			requiredBitSet[1] |= 1 << 2
+			requiredBitSet[1] |= 1 << 3
 			if err := func() error {
 				if err := s.UpdatedAt.Decode(d); err != nil {
 					return err
@@ -134792,6 +134818,16 @@ func (s *WebhookResource) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"updatedAt\"")
+			}
+		case "waitingDeliveries":
+			if err := func() error {
+				s.WaitingDeliveries.Reset()
+				if err := s.WaitingDeliveries.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"waitingDeliveries\"")
 			}
 		default:
 			return d.Skip()
@@ -134804,7 +134840,7 @@ func (s *WebhookResource) Decode(d *jx.Decoder) error {
 	var failures []validate.FieldError
 	for i, mask := range [2]uint8{
 		0b00011111,
-		0b00000111,
+		0b00001111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.

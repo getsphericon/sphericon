@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/api/site/resources"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/bulkerasure"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/suppressions"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/jobs"
@@ -184,7 +185,7 @@ func TestSegmentErasureKeepsChangedAndLateContactsAndRecordsOneOutcome(t *testin
 	})
 	endpoints := lo.Map(erasedDeliveries, func(delivery testhelper.QueuedDelivery, _ int) int64 { return delivery.EndpointID })
 	require.Equal(t, []int64{fixtures.WebhookInitechID}, endpoints)
-	env.PerformEnqueuedJobs(t, jobs.DeliverWebhookArgs{})
+	env.PerformEnqueuedJobs(t, webhookendpoints.DeliverArgs{})
 	attempts, err := owner.SiteWebhookAttemptsList(ctx, siteapi.SiteWebhookAttemptsListParams{
 		WorkspaceID: erasureParams.WorkspaceID, WebhookID: idStr(fixtures.WebhookInitechID),
 	})

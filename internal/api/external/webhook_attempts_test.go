@@ -13,6 +13,7 @@ import (
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -57,7 +58,7 @@ func (h *webhookAttemptsHarness) deliver(email string) {
 	// test writes: the Contact's creation is the event whose delivery every caller reads back as an attempt
 	_, err := h.contacts.ContactsCreate(h.t.Context(), &externalapi.CreateContactInput{Email: externalapi.NewOptNilEmailAddress(externalapi.EmailAddress(email))}, externalapi.ContactsCreateParams{})
 	require.NoError(h.t, err)
-	h.env.TryPerformEnqueuedJobs(h.t, jobs.WebhookEventArgs{}, jobs.DeliverWebhookArgs{})
+	h.env.TryPerformEnqueuedJobs(h.t, jobs.WebhookEventArgs{}, webhookendpoints.DeliverArgs{})
 }
 
 func (h *webhookAttemptsHarness) list(outcome externalapi.OptWebhookAttemptOutcome, page, pageSize int32) *externalapi.WebhookAttemptPage {

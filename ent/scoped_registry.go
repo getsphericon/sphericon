@@ -8562,6 +8562,9 @@ func ScopedEntities() []*ScopedEntity {
 				b.SetDeliveryID(src.DeliveryID)
 				b.SetEventType(src.EventType)
 				b.SetBody(src.Body)
+				if src.WaitState != nil {
+					b.SetWaitState(*src.WaitState)
+				}
 				switch via {
 				case ReplantBulk:
 					created, err := s.WebhookDelivery().CreateBulk(b).Save(ctx)
@@ -8723,6 +8726,12 @@ func ScopedEntities() []*ScopedEntity {
 				}
 				if src.LastFailureAt != nil {
 					b.SetLastFailureAt(*src.LastFailureAt)
+				}
+				if src.PausedUntil != nil {
+					b.SetPausedUntil(*src.PausedUntil)
+				}
+				if src.PausedStatus != nil {
+					b.SetPausedStatus(*src.PausedStatus)
 				}
 				switch via {
 				case ReplantBulk:

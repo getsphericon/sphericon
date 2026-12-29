@@ -78,6 +78,10 @@ func TestEachPolicyDecidesEveryFailureWithAttemptsLeftAndOnTheLastAttempt(t *tes
 			err:        status(http.StatusServiceUnavailable, ""),
 			oneOffLeft: retry, oneOffLast: exhausted, subscriptionLeft: retry, subscriptionLast: exhausted,
 		},
+		"503 with Retry-After, which pauses the receiver and is a failure all the same": {
+			err:        status(http.StatusServiceUnavailable, "120"),
+			oneOffLeft: retry, oneOffLast: exhausted, subscriptionLeft: retry, subscriptionLast: exhausted,
+		},
 		"408": {
 			err:        status(http.StatusRequestTimeout, ""),
 			oneOffLeft: retry, oneOffLast: exhausted, subscriptionLeft: retry, subscriptionLast: exhausted,
@@ -162,6 +166,18 @@ func drawFailedAttempt(t *rapid.T) failedAttempt {
 		err:     &webhook.DeliveryError{Kind: kind, Status: code, RetryAfter: retryAfter},
 		attempt: jobrun.Attempt{Number: number, Limit: limit, CreatedAt: queuedAt},
 		now:     queuedAt.Add(age),
+	}
+}
+
+// A call held by the pause of a 503 waits and is given up as one held by a 429, also when the pause
+// was learned from a stored one, which has the status alone.
+func TestACallHeldByThePauseOfA503IsGivenUpAtTheHorizon(t *testing.T) {
+	held := &httpcall.HeldError{Wait: 5 * time.Minute, Refusal: &webhook.DeliveryError{Kind: webhookerror.HTTPStatus, Status: http.StatusServiceUnavailable}}
+	last := jobrun.Attempt{Number: 3, Limit: 3, CreatedAt: queuedAt}
+
+	for _, policy := range []httpcall.Policy{httpcall.OneOff, httpcall.Subscription} {
+		assert.Equal(t, wait(5*time.Minute), policy.Decide(held, last, queuedAt))
+		assert.Equal(t, pastHorizon, policy.Decide(held, last, queuedAt.Add(webhook.HookRetryHorizon)))
 	}
 }
 

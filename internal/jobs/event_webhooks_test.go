@@ -19,6 +19,7 @@ import (
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/app"
 	"github.com/getsphericon/sphericon/internal/domain/instance/instancestates"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
@@ -288,7 +289,7 @@ func TestWebhookWorkerDeliversOnlyTheSelectedChannel(t *testing.T) {
 			Sources: []contactevents.CarriedSource{{Kind: sendingsource.KindBroadcasts}},
 		}).On(channel, destination))
 	}
-	env.PerformEnqueuedJobs(t, jobs.WebhookEventArgs{}, jobs.DeliverWebhookArgs{})
+	env.PerformEnqueuedJobs(t, jobs.WebhookEventArgs{}, webhookendpoints.DeliverArgs{})
 
 	require.NotEmpty(t, payloads)
 	var payload struct {
@@ -356,7 +357,7 @@ func TestFinalSendOutcomesUseTheSelectedChannelInSignedDelivery(t *testing.T) {
 			})
 		}
 	}
-	env.PerformEnqueuedJobs(t, jobs.WebhookEventArgs{}, jobs.DeliverWebhookArgs{})
+	env.PerformEnqueuedJobs(t, jobs.WebhookEventArgs{}, webhookendpoints.DeliverArgs{})
 
 	var delivered []string
 	for len(received) > 0 {

@@ -1906,6 +1906,8 @@ func (s AttentionKind) Validate() error {
 		return nil
 	case "webhookDisabled":
 		return nil
+	case "webhookDeliveriesLate":
+		return nil
 	case "sendingDomainNotBulkReady":
 		return nil
 	case "integrationNoInboundAdapter":
@@ -40348,6 +40350,8 @@ func (s WebhookErrorKind) Validate() error {
 	case "protocol":
 		return nil
 	case "network":
+		return nil
+	case "expired":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)

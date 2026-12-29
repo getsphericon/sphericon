@@ -75,7 +75,7 @@ type hookRetryHarness struct {
 	t      *testing.T
 	env    *riverEnv
 	clock  *riversharedtest.TimeStub
-	worker *rivertest.Worker[jobs.DeliverWebhookArgs, *sql.Tx]
+	worker *rivertest.Worker[webhookendpoints.DeliverArgs, *sql.Tx]
 	tx     *sql.Tx
 	now    time.Time
 	// endpointID is the endpoint the job delivers to, WebhookCodebasics unless a test names another.
@@ -102,7 +102,7 @@ func newHookRetryHarnessAt(t *testing.T, status int, retryAfter string, now time
 	// transaction, which would hold the one connection the test's txdb has, and the worker reads
 	// and writes the endpoint through it.
 	queueDB := testhelper.RealDB(t)
-	h.worker = rivertest.NewWorker(t, riverdatabasesql.New(queueDB), &river.Config{Test: river.TestConfig{Time: h.clock}}, river.Worker[jobs.DeliverWebhookArgs](w))
+	h.worker = rivertest.NewWorker(t, riverdatabasesql.New(queueDB), &river.Config{Test: river.TestConfig{Time: h.clock}}, river.Worker[webhookendpoints.DeliverArgs](w))
 	var err error
 	h.tx, err = queueDB.BeginTx(ctx, nil)
 	require.NoError(t, err)
@@ -114,7 +114,7 @@ func newHookRetryHarnessAt(t *testing.T, status int, retryAfter string, now time
 // worker's own (a failed delivery), the result what river stored.
 func (h *hookRetryHarness) work(maxAttempts int) (*rivertest.WorkResult, error) {
 	h.t.Helper()
-	inserted, err := h.env.queue.InsertTx(context.Background(), h.tx, jobs.DeliverWebhookArgs{
+	inserted, err := h.env.queue.InsertTx(context.Background(), h.tx, webhookendpoints.DeliverArgs{
 		WorkspaceID: fixtures.AcmeID, EndpointID: h.endpointID, DeliveryID: "msg_1",
 	}, &river.InsertOpts{MaxAttempts: maxAttempts})
 	require.NoError(h.t, err)
@@ -177,16 +177,17 @@ func TestDeliverWebhookRateLimitLeavesAFailingRunAsItWas(t *testing.T) {
 	assert.Equal(t, 3, *h.endpoint().Edges.Health.ConsecutiveFailures)
 }
 
-func TestDeliverWebhookRateLimitEndsTheJobPastTheHorizon(t *testing.T) {
-	h := newHookRetryHarness(t, http.StatusTooManyRequests, "1")
-	h.now = h.now.Add(webhook.HookRetryHorizon + time.Hour)
+// A delivery whose turn comes past the horizon is not sent, so the receiver's 503 is not heard.
+func TestDeliverWebhookPastTheHorizonEndsTheJobWithoutACall(t *testing.T) {
+	h := newHookRetryHarness(t, http.StatusServiceUnavailable, "")
+	h.now = h.now.Add(webhook.HookRetryHorizon)
 
 	res, err := h.work(webhook.HookMaxAttempts())
 	require.NoError(t, err)
 
 	assert.Equal(t, rivertype.JobStateCancelled, res.Job.State)
 	e := h.endpoint()
-	assert.Nil(t, e.Edges.Health.ConsecutiveFailures, "giving up on a rate limited delivery is not a failure of the endpoint")
+	assert.Nil(t, e.Edges.Health.ConsecutiveFailures, "giving up a delivery is not a failure of the endpoint")
 	assert.Nil(t, e.DisabledAt)
 }
 
@@ -198,7 +199,7 @@ func TestDeliverWebhookGoneDisablesTheEndpointAndTheJobEnds(t *testing.T) {
 	require.Equal(t, rivertype.JobStateRetryable, res.Job.State)
 	assert.NotNil(t, h.endpoint().DisabledAt)
 
-	// The retry finds the endpoint disabled and drops the delivery.
+	// The retry finds the endpoint disabled and leaves the delivery to the enable.
 	again, err := h.worker.WorkJob(t.Context(), h.t, h.tx, res.Job)
 	require.NoError(t, err)
 	assert.Equal(t, rivertype.JobStateCompleted, again.Job.State)

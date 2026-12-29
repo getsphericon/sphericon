@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
@@ -53,7 +54,7 @@ func TestPurgeWorkspaceJobsRemovesEveryJobOfTheWorkspace(t *testing.T) {
 	later := time.Now().Add(7 * 24 * time.Hour)
 	for _, ws := range []int64{fixtures.InitechID, fixtures.AcmeID} {
 		env.EnqueueJob(t, webhookJob(t, ws, 0, "bounced@example.com", "bounce"))
-		env.EnqueueDiscardedJob(t, jobs.DeliverWebhookArgs{WorkspaceID: ws, EndpointID: 1, DeliveryID: "d"})
+		env.EnqueueDiscardedJob(t, webhookendpoints.DeliverArgs{WorkspaceID: ws, EndpointID: 1, DeliveryID: "d"})
 		env.EnqueueScheduledJob(t, broadcasts.SendArgs{WorkspaceID: ws, BroadcastID: 1}, later)
 	}
 	env.EnqueueRunningJob(t, automations.RunStepArgs{WorkspaceID: fixtures.InitechID, RunID: 1})
@@ -64,7 +65,7 @@ func TestPurgeWorkspaceJobsRemovesEveryJobOfTheWorkspace(t *testing.T) {
 	}))
 
 	webhooks := workspacesOfJobs(t, env, jobs.WebhookEventArgs{}.Kind())
-	deliveries := workspacesOfJobs(t, env, jobs.DeliverWebhookArgs{}.Kind())
+	deliveries := workspacesOfJobs(t, env, webhookendpoints.DeliverArgs{}.Kind())
 	sends := workspacesOfJobs(t, env, broadcasts.SendArgs{}.Kind())
 	steps := workspacesOfJobs(t, env, automations.RunStepArgs{}.Kind())
 	prunes := env.JobsOf(t, jobs.PruneReceiptsArgs{}.Kind())
@@ -82,14 +83,14 @@ func TestPurgeWorkspaceJobsRemovesTheDeliveriesTheWebhooksConsumerQueued(t *test
 	ctx := t.Context()
 	require.NoError(t, env.Bus.Publish(ctx, &contactevents.ContactCreated{WorkspaceID: fixtures.InitechID, ContactID: fixtures.ContactErasableID}))
 	env.PerformEnqueuedJobs(t, jobs.WebhookEventArgs{})
-	queued := workspacesOfJobs(t, env, jobs.DeliverWebhookArgs{}.Kind())
+	queued := workspacesOfJobs(t, env, webhookendpoints.DeliverArgs{}.Kind())
 	require.Equal(t, []int64{fixtures.InitechID}, queued, "the delivery names its Workspace")
 
 	require.NoError(t, env.Bus.WithinWorkspacePurgeTx(ctx, func(tx *ent.Client) error {
 		return env.Bus.PurgeWorkspaceJobsIn(ctx, tx, fixtures.InitechID)
 	}))
 
-	deliveries := env.JobsOf(t, jobs.DeliverWebhookArgs{}.Kind())
+	deliveries := env.JobsOf(t, webhookendpoints.DeliverArgs{}.Kind())
 	assert.Empty(t, deliveries)
 }
 
@@ -98,13 +99,13 @@ func TestPurgeWorkspaceJobsRemovesTheDeliveriesTheWebhooksConsumerQueued(t *test
 func TestPurgeWorkspaceJobsInRefusesAnyOtherTransactionOfTheBus(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	env.EnqueueJob(t, jobs.DeliverWebhookArgs{WorkspaceID: fixtures.InitechID, EndpointID: 1, DeliveryID: "d"})
+	env.EnqueueJob(t, webhookendpoints.DeliverArgs{WorkspaceID: fixtures.InitechID, EndpointID: 1, DeliveryID: "d"})
 
 	require.NoError(t, env.Bus.WithinTx(ctx, func(tx *ent.Client) error {
 		assert.ErrorIs(t, env.Bus.PurgeWorkspaceJobsIn(ctx, tx, fixtures.InitechID), events.ErrNotInPurgeTx)
 		return nil
 	}))
 
-	deliveries := workspacesOfJobs(t, env, jobs.DeliverWebhookArgs{}.Kind())
+	deliveries := workspacesOfJobs(t, env, webhookendpoints.DeliverArgs{}.Kind())
 	assert.Equal(t, []int64{fixtures.InitechID}, deliveries)
 }

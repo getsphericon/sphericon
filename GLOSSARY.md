@@ -2052,8 +2052,19 @@ A Workspace's HTTP destination for signed deliveries of selected events. An empt
 all ordinary live Events. Audit entries, Needs attention and Suppression changes each require
 an explicit subscription. The endpoint remembers its own failures and
 **disables itself** on a 410 or after persistent failure (a 429 is not a failure), and its owners
-are told by email. Outbound only; the opposite of an Ingest hook.
+are told by email. A disabled endpoint is sent nothing. The **Webhook deliveries** queued before that wait,
+and go out once it is enabled, the oldest first, those that failed and were to be tried again included, but for
+those kept more than 72 hours ago; what happens while it
+is disabled is never sent. Outbound only; the opposite of an Ingest hook.
 _Avoid_: Webhook (unqualified), callback
+
+**Endpoint pause**:
+The time until which the receiver of a **Webhook endpoint** asked not to be called, by answering a delivery
+with a 429, or with a 503 that names a `Retry-After`. Queued **Webhook deliveries** and **Redeliveries**
+wait until then, and the endpoint shows until when. It ends by itself, or when the endpoint is enabled or
+given a new URL. An enable ends it for the Workspace's other endpoints with the same URL too. A test goes out all the same. A delivery that waits for it is no failure of the endpoint,
+while the 503 that asked for it is one. No email is sent about it.
+_Avoid_: Rate limit, throttling, suspension
 
 **Webhook delivery**:
 One event sent to one **Webhook endpoint**, with the body it carries, whatever the number of tries. It is
@@ -2062,13 +2073,14 @@ _Avoid_: Webhook message, notification
 
 **Webhook attempt**:
 One request the app made to a **Webhook endpoint**: a try of a **Webhook delivery**, a **Redelivery** or a
-test, with the answer it got. Attempts are the endpoint's delivery log and are kept for a limited time.
+test, with the answer it got. A delivery given up without a request leaves one too, which says so. Attempts are the endpoint's delivery log and are kept for a limited time.
 _Avoid_: Delivery log entry, webhook call
 
 **Redelivery**:
 Sending a kept **Webhook delivery** to its **Webhook endpoint** again, with the same body and id, so the
 receiver can drop it if it already has it. One try, asked for by a person or a client, never by the
-retry schedule.
+retry schedule. During an **Endpoint pause** it waits, and goes when the pause ends, before the deliveries
+that wait. If the endpoint is disabled before it goes, its delivery is sent once the endpoint is enabled.
 _Avoid_: Replay, resend, retry
 
 **Reply handling**:
@@ -2512,8 +2524,9 @@ limit, a Broadcast scheduled within a day that the Send cap or its Connection's 
 sandbox, a provider that has not answered an account for an hour while its mail waits, a Sending domain
 without DMARC, a Mailbox provider that rejects a Sending domain's mail (**Sender rejection**), an email Integration with no Inbound adapter, so no bounce or
 complaint of its mail comes back, or one whose **Ingest hook** went quiet, a **Quiet Event source input**, listing the Automations it left quiet, a live Automation whose Event Trigger went quiet for another cause); notice, sending is not hurt now (what failed without a
-retry this week, Automation runs or a Broadcast, and a disabled Webhook endpoint, turned off by its
-deliveries or by a member). A Broadcast series whose feed cannot be read is an item too. Every item is read live from the rows that hold the fact;
+retry this week, Automation runs or a Broadcast, a disabled Webhook endpoint, turned off by its
+deliveries or by a member, and an enabled one with a **Webhook delivery** that has waited for its turn for more
+than 24 hours). A Broadcast series whose feed cannot be read is an item too. Every item is read live from the rows that hold the fact;
 none is stored. A Workspace suspension and a Staff hold are banners of their own, not items, and a
 Recommendation is not one either.
 _Avoid_: Alerts, notifications, issues, health

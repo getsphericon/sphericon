@@ -3693,6 +3693,7 @@ const (
 	AttentionKindEnrollmentsFailed                   AttentionKind = "enrollmentsFailed"
 	AttentionKindBroadcastFailed                     AttentionKind = "broadcastFailed"
 	AttentionKindWebhookDisabled                     AttentionKind = "webhookDisabled"
+	AttentionKindWebhookDeliveriesLate               AttentionKind = "webhookDeliveriesLate"
 	AttentionKindSendingDomainNotBulkReady           AttentionKind = "sendingDomainNotBulkReady"
 	AttentionKindIntegrationNoInboundAdapter         AttentionKind = "integrationNoInboundAdapter"
 	AttentionKindIntegrationSilentIngestHook         AttentionKind = "integrationSilentIngestHook"
@@ -3729,6 +3730,7 @@ func (AttentionKind) AllValues() []AttentionKind {
 		AttentionKindEnrollmentsFailed,
 		AttentionKindBroadcastFailed,
 		AttentionKindWebhookDisabled,
+		AttentionKindWebhookDeliveriesLate,
 		AttentionKindSendingDomainNotBulkReady,
 		AttentionKindIntegrationNoInboundAdapter,
 		AttentionKindIntegrationSilentIngestHook,
@@ -3786,6 +3788,8 @@ func (s AttentionKind) MarshalText() ([]byte, error) {
 	case AttentionKindBroadcastFailed:
 		return []byte(s), nil
 	case AttentionKindWebhookDisabled:
+		return []byte(s), nil
+	case AttentionKindWebhookDeliveriesLate:
 		return []byte(s), nil
 	case AttentionKindSendingDomainNotBulkReady:
 		return []byte(s), nil
@@ -3877,6 +3881,9 @@ func (s *AttentionKind) UnmarshalText(data []byte) error {
 		return nil
 	case AttentionKindWebhookDisabled:
 		*s = AttentionKindWebhookDisabled
+		return nil
+	case AttentionKindWebhookDeliveriesLate:
+		*s = AttentionKindWebhookDeliveriesLate
 		return nil
 	case AttentionKindSendingDomainNotBulkReady:
 		*s = AttentionKindSendingDomainNotBulkReady
@@ -77792,7 +77799,9 @@ type UpdateWebhookInput struct {
 	// Event selections. An empty filter receives all ordinary live Workspace Events. Operational Events
 	// always require explicit selection.
 	EventTypes []WebhookEventSelectionInput `json:"eventTypes"`
-	// Whether the endpoint receives deliveries.
+	// Whether the endpoint receives deliveries. Those queued before it is turned off wait, and go out once
+	// it is turned on, the oldest first, unless they are more than 72 hours old. Events that happen while
+	// it is off are not sent later.
 	Enabled OptBool `json:"enabled"`
 }
 
@@ -81261,7 +81270,9 @@ func (s *WebhookDisabledReason) UnmarshalText(data []byte) error {
 // answer, see `status`), `dns` (the host name did not resolve), `connection_refused` (nothing accepts
 // connections on the port), `connection_reset` (the connection was reset or closed before an answer),
 // `tls` (the handshake failed or the certificate was not accepted), `protocol` (the answer is not
-// HTTP) and `network` (any other transport failure).
+// HTTP), `network` (any other transport failure) and `expired` (no request was made: the delivery had
+// waited for 72 hours, for example while its endpoint was disabled, and was given up; it can be
+// redelivered).
 // Ref: #/components/schemas/WebhookErrorKind
 type WebhookErrorKind string
 
@@ -81275,6 +81286,7 @@ const (
 	WebhookErrorKindTLS               WebhookErrorKind = "tls"
 	WebhookErrorKindProtocol          WebhookErrorKind = "protocol"
 	WebhookErrorKindNetwork           WebhookErrorKind = "network"
+	WebhookErrorKindExpired           WebhookErrorKind = "expired"
 )
 
 // AllValues returns all WebhookErrorKind values.
@@ -81289,6 +81301,7 @@ func (WebhookErrorKind) AllValues() []WebhookErrorKind {
 		WebhookErrorKindTLS,
 		WebhookErrorKindProtocol,
 		WebhookErrorKindNetwork,
+		WebhookErrorKindExpired,
 	}
 }
 
@@ -81312,6 +81325,8 @@ func (s WebhookErrorKind) MarshalText() ([]byte, error) {
 	case WebhookErrorKindProtocol:
 		return []byte(s), nil
 	case WebhookErrorKindNetwork:
+		return []byte(s), nil
+	case WebhookErrorKindExpired:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -81347,6 +81362,9 @@ func (s *WebhookErrorKind) UnmarshalText(data []byte) error {
 		return nil
 	case WebhookErrorKindNetwork:
 		*s = WebhookErrorKindNetwork
+		return nil
+	case WebhookErrorKindExpired:
+		*s = WebhookErrorKindExpired
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -81844,6 +81862,10 @@ type WebhookResource struct {
 	DisabledReason OptWebhookDisabledReason `json:"disabledReason"`
 	// Present while deliveries are failing; cleared by the next 2xx.
 	Failure OptWebhookFailure `json:"failure"`
+	// Until when the receiver is paused: it answered a delivery with `429`, or `503` with `Retry-After`,
+	// so queued deliveries wait until then. `null` with no pause, or once the time has passed. Disabling
+	// and enabling the endpoint, or changing its URL, ends the pause.
+	PausedUntil NilTimestamp `json:"pausedUntil"`
 	// The revision of the state this answer shows (ADR 0119, 0222), which is also the answer's `ETag`: an
 	// update names it in `If-Match`.
 	Revision Revision `json:"revision"`
@@ -81851,6 +81873,10 @@ type WebhookResource struct {
 	CreatedAt Timestamp `json:"createdAt"`
 	// Last update timestamp.
 	UpdatedAt Timestamp `json:"updatedAt"`
+	// How many deliveries wait: those that have not had their turn, and those a disabled endpoint keeps. A
+	// retry after a failure is not counted. Set where the endpoint is answered on its own, absent in a
+	// list (ADR 0418).
+	WaitingDeliveries OptInt32 `json:"waitingDeliveries"`
 }
 
 // GetID returns the value of ID.
@@ -81893,6 +81919,11 @@ func (s *WebhookResource) GetFailure() OptWebhookFailure {
 	return s.Failure
 }
 
+// GetPausedUntil returns the value of PausedUntil.
+func (s *WebhookResource) GetPausedUntil() NilTimestamp {
+	return s.PausedUntil
+}
+
 // GetRevision returns the value of Revision.
 func (s *WebhookResource) GetRevision() Revision {
 	return s.Revision
@@ -81906,6 +81937,11 @@ func (s *WebhookResource) GetCreatedAt() Timestamp {
 // GetUpdatedAt returns the value of UpdatedAt.
 func (s *WebhookResource) GetUpdatedAt() Timestamp {
 	return s.UpdatedAt
+}
+
+// GetWaitingDeliveries returns the value of WaitingDeliveries.
+func (s *WebhookResource) GetWaitingDeliveries() OptInt32 {
+	return s.WaitingDeliveries
 }
 
 // SetID sets the value of ID.
@@ -81948,6 +81984,11 @@ func (s *WebhookResource) SetFailure(val OptWebhookFailure) {
 	s.Failure = val
 }
 
+// SetPausedUntil sets the value of PausedUntil.
+func (s *WebhookResource) SetPausedUntil(val NilTimestamp) {
+	s.PausedUntil = val
+}
+
 // SetRevision sets the value of Revision.
 func (s *WebhookResource) SetRevision(val Revision) {
 	s.Revision = val
@@ -81961,6 +82002,11 @@ func (s *WebhookResource) SetCreatedAt(val Timestamp) {
 // SetUpdatedAt sets the value of UpdatedAt.
 func (s *WebhookResource) SetUpdatedAt(val Timestamp) {
 	s.UpdatedAt = val
+}
+
+// SetWaitingDeliveries sets the value of WaitingDeliveries.
+func (s *WebhookResource) SetWaitingDeliveries(val OptInt32) {
+	s.WaitingDeliveries = val
 }
 
 // WebhookResourceHeaders wraps WebhookResource with response headers.
