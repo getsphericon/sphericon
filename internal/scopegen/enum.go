@@ -98,6 +98,17 @@ var AttentionWebhookKinds = Table{
 	),
 }
 
+// ChangeSourceKinds is what made the change a webhook delivery tells of, which a request is marked with
+// (ADR 0421).
+var ChangeSourceKinds = Table{
+	Spec: externalSpec, Out: "internal/vocabulary/changesource/kinds_gen.go", Package: "changesource",
+	Decls: Enum{
+		Schema: "WebhookChangeSourceKind",
+		Doc:    []string{"Kind is what made a change."},
+		Type:   "Kind",
+	}.Decls,
+}
+
 // ErasureKinds are the kinds the contact.erased event and its webhook payload carry.
 var ErasureKinds = Table{
 	Spec: externalSpec, Out: "internal/infra/events/contactevents/erasure_kinds_gen.go", Package: "contactevents",

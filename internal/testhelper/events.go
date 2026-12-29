@@ -255,6 +255,20 @@ type QueuedDelivery struct {
 	Body                    json.RawMessage
 }
 
+// ChangeSource is what the delivery says made the change (ADR 0421), as its JSON decodes.
+func (d QueuedDelivery) ChangeSource(t *testing.T) any {
+	t.Helper()
+	return ChangeSourceOf(t, d.Body)
+}
+
+// ChangeSourceOf is ChangeSource of the body a receiver got.
+func ChangeSourceOf(t *testing.T, body []byte) any {
+	t.Helper()
+	var delivered map[string]any
+	require.NoError(t, json.Unmarshal(body, &delivered))
+	return delivered["changeSource"]
+}
+
 // QueuedDeliveries are the queued webhook deliveries, oldest first.
 func (env *TestEnv) QueuedDeliveries(t *testing.T) []QueuedDelivery {
 	t.Helper()

@@ -22,6 +22,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/changesource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
@@ -363,37 +364,38 @@ func TestEveryRequestOfAnAPITokenMarksWhatItPublishes(t *testing.T) {
 
 			require.NoError(t, err)
 			sources := sourcesOf(t, env, systemevent.ContactCreated)
-			assert.Equal(t, []events.ChangeSource{{APITokenID: fixtures.HalcyonCrmTokenID}}, sources)
+			assert.Equal(t, []events.ChangeSource{{Kind: changesource.APIToken, APITokenID: fixtures.HalcyonCrmTokenID}}, sources)
 		})
 	}
 }
 
-// A User's own credential leaves no mark, as a change made in the console leaves none.
-func TestAUsersOwnTokenLeavesNoMark(t *testing.T) {
-	for name, client := range map[string]func(*testing.T, *testhelper.TestEnv) *externalapi.Client{
-		"a Personal token": func(t *testing.T, env *testhelper.TestEnv) *externalapi.Client {
+// A User's own credential marks what it publishes with its kind and names no token, so no endpoint can
+// leave it out.
+func TestAUsersOwnTokenMarksItsKindAlone(t *testing.T) {
+	for kind, client := range map[changesource.Kind]func(*testing.T, *testhelper.TestEnv) *externalapi.Client{
+		changesource.PersonalToken: func(t *testing.T, env *testhelper.TestEnv) *externalapi.Client {
 			t.Helper()
 			return env.ExternalWithToken(t, env.PersonalBearerIn(t, fixtures.HalcyonID, fixtures.HalcyonOwnerHalEmail, apitokens.ScopeContactsWrite))
 		},
-		"an Agent connection": func(t *testing.T, env *testhelper.TestEnv) *externalapi.Client {
+		changesource.AgentConnection: func(t *testing.T, env *testhelper.TestEnv) *externalapi.Client {
 			t.Helper()
 			return env.ExternalOverMCP(t, env.AgentConnectionBearerIn(t, fixtures.HalcyonID, fixtures.HalcyonOwnerHalEmail,
 				apitokens.ScopeContactsRead, apitokens.ScopeContactsWrite, apitokens.ScopeEventsWrite, apitokens.ScopeMcpSend))
 		},
 	} {
-		t.Run(name, func(t *testing.T) {
+		t.Run(string(kind), func(t *testing.T) {
 			env := testhelper.Setup(t)
 
 			createContact(t, client(t, env), "own@halcyon.example")
 
 			sources := sourcesOf(t, env, systemevent.ContactCreated)
-			assert.Equal(t, []events.ChangeSource{{}}, sources)
+			assert.Equal(t, []events.ChangeSource{{Kind: kind}}, sources)
 		})
 	}
 }
 
-// An Organization token leaves no mark on what it changes in a Workspace either.
-func TestAnOrganizationTokenLeavesNoMark(t *testing.T) {
+// So does an Organization token, on what it changes in a Workspace.
+func TestAnOrganizationTokenMarksItsKindAlone(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalWithToken(t, acmeToken(t, env, fixtures.OwnerJohnEmail, workspacesRead, workspacesWrite))
 	organization, workspace := entityIDString(fixtures.AcmeOrganizationID), entityIDString(fixtures.AcmeID)
@@ -405,7 +407,7 @@ func TestAnOrganizationTokenLeavesNoMark(t *testing.T) {
 
 	require.NoError(t, err)
 	sources := lo.Uniq(sourcesOf(t, env, events.NameAuditEntry))
-	assert.Equal(t, []events.ChangeSource{{}}, sources)
+	assert.Equal(t, []events.ChangeSource{{Kind: changesource.OrganizationToken}}, sources)
 }
 
 // sourcesOf is the ChangeSource of each queued event of the name.

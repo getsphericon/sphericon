@@ -42575,7 +42575,16 @@
       },
       "AttentionOpenedWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -42616,6 +42625,10 @@
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
           },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
+          },
           "data": {
             "$ref": "#/components/schemas/AttentionWebhookData",
             "description": "What happened, shaped by `type`"
@@ -42645,7 +42658,16 @@
       },
       "AttentionResolvedWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -42685,6 +42707,10 @@
               }
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
           },
           "data": {
             "$ref": "#/components/schemas/AttentionWebhookData",
@@ -43417,7 +43443,16 @@
       },
       "AuditEntryWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -43457,6 +43492,10 @@
               }
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
           },
           "data": {
             "$ref": "#/components/schemas/AuditEntryWebhookData",
@@ -43716,7 +43755,16 @@
       },
       "AutomationCompletedWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -43756,6 +43804,10 @@
               }
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
           },
           "data": {
             "$ref": "#/components/schemas/EnrollmentCompletedWebhookData",
@@ -44024,7 +44076,16 @@
       },
       "AutomationEnrolledWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -44064,6 +44125,10 @@
               }
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
           },
           "data": {
             "$ref": "#/components/schemas/EnrollmentWebhookData",
@@ -44277,7 +44342,16 @@
       },
       "AutomationExitedWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -44317,6 +44391,10 @@
               }
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
           },
           "data": {
             "$ref": "#/components/schemas/EnrollmentExitWebhookData",
@@ -44373,7 +44451,16 @@
       },
       "AutomationFailedWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -44413,6 +44500,10 @@
               }
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
           },
           "data": {
             "$ref": "#/components/schemas/EnrollmentFailedWebhookData",
@@ -44509,7 +44600,16 @@
       },
       "AutomationGoalReachedWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -44549,6 +44649,10 @@
               }
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
           },
           "data": {
             "$ref": "#/components/schemas/EnrollmentGoalWebhookData",
@@ -50931,7 +51035,16 @@
       },
       "ContactConsentSupersededWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -50971,6 +51084,10 @@
               }
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
           },
           "data": {
             "$ref": "#/components/schemas/ConsentSupersededWebhookData",
@@ -51068,7 +51185,16 @@
       },
       "ContactCreatedWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -51108,6 +51234,10 @@
               }
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
           },
           "data": {
             "$ref": "#/components/schemas/ContactCreatedWebhookData",
@@ -51271,7 +51401,16 @@
       },
       "ContactErasedWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -51311,6 +51450,10 @@
               }
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
           },
           "data": {
             "$ref": "#/components/schemas/ContactErasedWebhookData",
@@ -52458,7 +52601,16 @@
       },
       "ContactFieldChangedWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -52498,6 +52650,10 @@
               }
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
           },
           "data": {
             "$ref": "#/components/schemas/ContactFieldChangedWebhookData",
@@ -52631,7 +52787,16 @@
       },
       "ContactOptOutsCarriedWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -52671,6 +52836,10 @@
               }
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
           },
           "data": {
             "$ref": "#/components/schemas/OptOutsCarriedWebhookData",
@@ -53054,7 +53223,16 @@
       },
       "ContactTaggedWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -53094,6 +53272,10 @@
               }
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
           },
           "data": {
             "$ref": "#/components/schemas/ContactTagWebhookData",
@@ -53150,7 +53332,16 @@
       },
       "ContactUntaggedWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -53190,6 +53381,10 @@
               }
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
           },
           "data": {
             "$ref": "#/components/schemas/ContactTagWebhookData",
@@ -55272,7 +55467,16 @@
       },
       "CustomerWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -55311,6 +55515,10 @@
               }
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
           },
           "data": {
             "$ref": "#/components/schemas/CustomerEventWebhookData",
@@ -56044,7 +56252,16 @@
       },
       "EmailBouncedWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -56084,6 +56301,10 @@
               }
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
           },
           "data": {
             "$ref": "#/components/schemas/EmailDeliveryWebhookData",
@@ -56454,7 +56675,16 @@
       },
       "EmailComplainedWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -56494,6 +56724,10 @@
               }
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
           },
           "data": {
             "$ref": "#/components/schemas/EmailDeliveryWebhookData",
@@ -56651,7 +56885,16 @@
       },
       "EmailConfirmedWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -56691,6 +56934,10 @@
               }
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
           },
           "data": {
             "$ref": "#/components/schemas/EmailConfirmedWebhookData",
@@ -56753,7 +57000,16 @@
       },
       "EmailDelayedWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -56793,6 +57049,10 @@
               }
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
           },
           "data": {
             "$ref": "#/components/schemas/EmailDeliveryWebhookData",
@@ -57081,7 +57341,16 @@
       },
       "EmailDroppedWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -57121,6 +57390,10 @@
               }
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
           },
           "data": {
             "$ref": "#/components/schemas/EmailDeliveryWebhookData",
@@ -57231,7 +57504,16 @@
       },
       "EmailEngagementTrackingDeniedWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -57271,6 +57553,10 @@
               }
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
           },
           "data": {
             "$ref": "#/components/schemas/EngagementTrackingWebhookData",
@@ -57333,7 +57619,16 @@
       },
       "EmailEngagementTrackingGrantedWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -57373,6 +57668,10 @@
               }
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
           },
           "data": {
             "$ref": "#/components/schemas/EngagementTrackingWebhookData",
@@ -57601,7 +57900,16 @@
       },
       "EmailOpenedWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -57641,6 +57949,10 @@
               }
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
           },
           "data": {
             "$ref": "#/components/schemas/EmailEngagementWebhookData",
@@ -57787,7 +58099,16 @@
       },
       "EmailResubscribedWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -57827,6 +58148,10 @@
               }
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
           },
           "data": {
             "$ref": "#/components/schemas/EmailResubscribedWebhookData",
@@ -58260,7 +58585,16 @@
       },
       "EmailUnsubscribedWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -58300,6 +58634,10 @@
               }
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
           },
           "data": {
             "$ref": "#/components/schemas/EmailUnsubscribedWebhookData",
@@ -62744,7 +63082,16 @@
       },
       "MessageClickedWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -62784,6 +63131,10 @@
               }
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
           },
           "data": {
             "$ref": "#/components/schemas/MessageClickWebhookData",
@@ -62872,7 +63223,16 @@
       },
       "MessageDeliveredWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -62912,6 +63272,10 @@
               }
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
           },
           "data": {
             "$ref": "#/components/schemas/MessageDeliveryWebhookData",
@@ -63301,7 +63665,16 @@
       },
       "MessageFailedWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -63341,6 +63714,10 @@
               }
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
           },
           "data": {
             "$ref": "#/components/schemas/MessageOutcomeWebhookData",
@@ -64212,7 +64589,16 @@
       },
       "MessageSentWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -64252,6 +64638,10 @@
               }
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
           },
           "data": {
             "$ref": "#/components/schemas/MessageOutcomeWebhookData",
@@ -64355,7 +64745,16 @@
       },
       "MessageSkippedWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -64395,6 +64794,10 @@
               }
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
           },
           "data": {
             "$ref": "#/components/schemas/MessageOutcomeWebhookData",
@@ -64596,7 +64999,16 @@
       },
       "MessageUnconfirmedWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -64636,6 +65048,10 @@
               }
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
           },
           "data": {
             "$ref": "#/components/schemas/MessageOutcomeWebhookData",
@@ -64705,7 +65121,16 @@
       },
       "MessageUndeliveredWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -64745,6 +65170,10 @@
               }
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
           },
           "data": {
             "$ref": "#/components/schemas/MessageDeliveryWebhookData",
@@ -65063,7 +65492,16 @@
       },
       "OnsiteFormClickedWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -65103,6 +65541,10 @@
               }
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
           },
           "data": {
             "$ref": "#/components/schemas/CustomerEventWebhookData",
@@ -65159,7 +65601,16 @@
       },
       "OnsiteFormClosedWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -65199,6 +65650,10 @@
               }
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
           },
           "data": {
             "$ref": "#/components/schemas/CustomerEventWebhookData",
@@ -65280,7 +65735,16 @@
       },
       "OnsiteFormShownWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -65320,6 +65784,10 @@
               }
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
           },
           "data": {
             "$ref": "#/components/schemas/CustomerEventWebhookData",
@@ -65376,7 +65844,16 @@
       },
       "OnsiteFormSubmittedWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -65416,6 +65893,10 @@
               }
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
           },
           "data": {
             "$ref": "#/components/schemas/CustomerEventWebhookData",
@@ -71458,7 +71939,16 @@
       },
       "SmsConfirmedWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -71498,6 +71988,10 @@
               }
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
           },
           "data": {
             "$ref": "#/components/schemas/SmsConfirmedWebhookData",
@@ -71560,7 +72054,16 @@
       },
       "SmsEngagementTrackingDeniedWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -71600,6 +72103,10 @@
               }
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
           },
           "data": {
             "$ref": "#/components/schemas/EngagementTrackingWebhookData",
@@ -71662,7 +72169,16 @@
       },
       "SmsEngagementTrackingGrantedWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -71702,6 +72218,10 @@
               }
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
           },
           "data": {
             "$ref": "#/components/schemas/EngagementTrackingWebhookData",
@@ -71812,7 +72332,16 @@
       },
       "SmsReceivedWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -71852,6 +72381,10 @@
               }
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
           },
           "data": {
             "$ref": "#/components/schemas/SmsReceivedWebhookData",
@@ -72031,7 +72564,16 @@
       },
       "SmsUnsubscribedWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -72071,6 +72613,10 @@
               }
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
           },
           "data": {
             "$ref": "#/components/schemas/SmsUnsubscribedWebhookData",
@@ -72745,7 +73291,16 @@
       },
       "SuppressionAddedWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -72786,6 +73341,10 @@
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
           },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
+          },
           "data": {
             "$ref": "#/components/schemas/SuppressionWebhookData",
             "description": "What happened, shaped by `type`"
@@ -72800,7 +73359,16 @@
       },
       "SuppressionLiftedWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -72840,6 +73408,10 @@
               }
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
           },
           "data": {
             "$ref": "#/components/schemas/SuppressionWebhookData",
@@ -73631,7 +74203,16 @@
       },
       "TelegramBoundWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -73671,6 +74252,10 @@
               }
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
           },
           "data": {
             "$ref": "#/components/schemas/TelegramBindingWebhookData",
@@ -74042,7 +74627,16 @@
       },
       "TelegramEngagementTrackingDeniedWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -74082,6 +74676,10 @@
               }
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
           },
           "data": {
             "$ref": "#/components/schemas/EngagementTrackingWebhookData",
@@ -74144,7 +74742,16 @@
       },
       "TelegramEngagementTrackingGrantedWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -74184,6 +74791,10 @@
               }
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
           },
           "data": {
             "$ref": "#/components/schemas/EngagementTrackingWebhookData",
@@ -74300,7 +74911,16 @@
       },
       "TelegramReceivedWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -74340,6 +74960,10 @@
               }
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
           },
           "data": {
             "$ref": "#/components/schemas/TelegramReceivedWebhookData",
@@ -74471,7 +75095,16 @@
       },
       "TelegramResubscribedWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -74511,6 +75144,10 @@
               }
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
           },
           "data": {
             "$ref": "#/components/schemas/TelegramResubscribedWebhookData",
@@ -74788,7 +75425,16 @@
       },
       "TelegramUnboundWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -74828,6 +75474,10 @@
               }
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
           },
           "data": {
             "$ref": "#/components/schemas/TelegramUnboundWebhookData",
@@ -74954,7 +75604,16 @@
       },
       "TelegramUnsubscribedWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -74994,6 +75653,10 @@
               }
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
           },
           "data": {
             "$ref": "#/components/schemas/TelegramUnsubscribedWebhookData",
@@ -77901,6 +78564,43 @@
         },
         "description": "The version and the Step of the Automation message an Event is about"
       },
+      "WebhookChangeSource": {
+        "type": "object",
+        "required": ["kind", "apiTokenId"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "description": "The kind, an open enum (ADR 0345): `WebhookChangeSourceKind` lists the kinds known today, and a later release may add one, so a receiver accepts a string it does not know. `contact`: the person themselves, known or not, by a page, a link, a form or a message to a bot. `user`: a User in the console. `api_token`: a request with an API token of the Workspace. `organization_token`: a request with an Organization token. `personal_token`: a request with a Personal token. `agent_connection`: a request through an Agent connection. `staff`: the platform's own staff. `system`: the app (a Rule, an Automation, a background job), or a provider or another connected service that reported it.",
+            "x-open-enum": "WebhookChangeSourceKind"
+          },
+          "apiTokenId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The API token of an `api_token` change, by its id: a receiver that writes with the token knows its own changes by it. Null for every other kind"
+          }
+        },
+        "description": "What made the change a delivery tells of: whose request, page or message published the event. An event published later in answer to a change, by a Rule, an Automation or a background job, says `system` and not the source of the change it answers. A User or a staff member is never identified here."
+      },
+      "WebhookChangeSourceKind": {
+        "type": "string",
+        "enum": [
+          "contact",
+          "user",
+          "api_token",
+          "organization_token",
+          "personal_token",
+          "agent_connection",
+          "staff",
+          "system"
+        ],
+        "description": "What made the change a delivery tells of (ADR 0421)"
+      },
       "WebhookDisabledReason": {
         "type": "string",
         "enum": ["owner", "gone", "persistent_failure"],
@@ -79299,7 +79999,16 @@
       },
       "WhatsappConfirmedWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -79339,6 +80048,10 @@
               }
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
           },
           "data": {
             "$ref": "#/components/schemas/WhatsappConfirmedWebhookData",
@@ -79401,7 +80114,16 @@
       },
       "WhatsappEngagementTrackingDeniedWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -79441,6 +80163,10 @@
               }
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
           },
           "data": {
             "$ref": "#/components/schemas/EngagementTrackingWebhookData",
@@ -79503,7 +80229,16 @@
       },
       "WhatsappEngagementTrackingGrantedWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -79543,6 +80278,10 @@
               }
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
           },
           "data": {
             "$ref": "#/components/schemas/EngagementTrackingWebhookData",
@@ -79657,7 +80396,16 @@
       },
       "WhatsappNumberChangedWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -79697,6 +80445,10 @@
               }
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
           },
           "data": {
             "$ref": "#/components/schemas/WhatsappNumberChangedWebhookData",
@@ -79916,7 +80668,16 @@
       },
       "WhatsappReadWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -79956,6 +80717,10 @@
               }
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
           },
           "data": {
             "$ref": "#/components/schemas/WhatsappReadWebhookData",
@@ -80049,7 +80814,16 @@
       },
       "WhatsappReceivedWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -80089,6 +80863,10 @@
               }
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
           },
           "data": {
             "$ref": "#/components/schemas/WhatsappReceivedWebhookData",
@@ -80182,7 +80960,16 @@
       },
       "WhatsappResubscribedWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -80222,6 +81009,10 @@
               }
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
           },
           "data": {
             "$ref": "#/components/schemas/WhatsappResubscribedWebhookData",
@@ -80348,7 +81139,16 @@
       },
       "WhatsappUnsubscribedWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -80388,6 +81188,10 @@
               }
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
           },
           "data": {
             "$ref": "#/components/schemas/WhatsappUnsubscribedWebhookData",
