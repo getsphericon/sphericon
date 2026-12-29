@@ -234,7 +234,7 @@ func TestANullPhoneTraitNamesNothing(t *testing.T) {
 
 func TestAnEventsOwnPhoneIsUsedOverAPhoneTraitThatIsNotText(t *testing.T) {
 	d := newTypedDeliveries(t, map[string][]typedOperation{"own": {
-		{traits: map[string]any{fieldname.Email: "own-phone@example.com", fieldname.Phone: 14155550100}, phone: "+14155550188"},
+		{traits: map[string]any{fieldname.Email: "own-phone@example.com", fieldname.Phone: 14155550100}, phone: "+14155550166"},
 	}})
 
 	delivery := d.process(t, "own")
@@ -243,7 +243,7 @@ func TestAnEventsOwnPhoneIsUsedOverAPhoneTraitThatIsNotText(t *testing.T) {
 		{Kind: siteapi.BusinessOperationKindIdentify, Outcome: siteapi.BusinessOperationOutcomeAccepted},
 	}, delivery.Operations)
 	person := d.contact(t, "own-phone@example.com")
-	assert.Equal(t, new("+14155550188"), person.Phone)
+	assert.Equal(t, new("+14155550166"), person.Phone)
 }
 
 // A dropped trait's name is what both contracts say was left out, so every core attribute has to be
