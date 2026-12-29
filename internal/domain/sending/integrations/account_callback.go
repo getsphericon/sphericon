@@ -67,7 +67,7 @@ func (m *Module) setAccountCallback(ctx context.Context, s *ent.Scoped, connecti
 	// only when it would not deliver what is needed. The verify token is the account's.
 	setup := providers.AccountCallbackManual
 	holds, err := m.hooks.Set(ctx, accountHook(account, address))
-	if err != nil {
+	if err != nil && !providerhook.Refused(err) {
 		slog.WarnContext(ctx, "the Provider did not set the account's callback address", "connection_id", connectionID, "err", err)
 	}
 	if holds == hookownership.HookOwned {
@@ -186,7 +186,7 @@ func (m *Module) ReleaseAccountCallback(ctx context.Context, u *ent.Unscoped, ar
 		// The release was not tried: the job that asked for it waits and tries then.
 		return err
 	}
-	if err != nil {
+	if err != nil && !providerhook.Refused(err) {
 		slog.WarnContext(ctx, "release the account's callback address failed", "provider", account.Provider, "err", err)
 	}
 	return nil

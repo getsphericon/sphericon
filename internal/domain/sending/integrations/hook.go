@@ -264,20 +264,19 @@ func (m *Module) undoHook(ctx context.Context, s *ent.Scoped, id int64, r *hookR
 		return
 	}
 	ctx = context.WithoutCancel(ctx)
-	hook, want, done := r.hook, m.heldURL(ctx, s, id, r), hookownership.HookFree
-	var holds hookownership.HookOwnership
+	hook, want := r.hook, m.heldURL(ctx, s, id, r)
 	var err error
 	switch want {
 	case r.hook.URL:
 		return
 	case "":
-		holds, err = m.hooks.Release(ctx, hook)
+		_, err = m.hooks.Release(ctx, hook)
 	default:
-		hook.URL, hook.PreviousURL, hook.DiscardPending, done = want, r.hook.URL, false, hookownership.HookOwned
-		holds, err = m.hooks.Set(ctx, hook)
+		hook.URL, hook.PreviousURL, hook.DiscardPending = want, r.hook.URL, false
+		_, err = m.hooks.Set(ctx, hook)
 	}
-	if err != nil || holds != done {
-		slog.WarnContext(ctx, "take back the sender's hook failed", "provider", hook.Provider, "ownership", holds, "err", err)
+	if err != nil && !providerhook.Refused(err) {
+		slog.WarnContext(ctx, "take back the sender's hook failed", "provider", hook.Provider, "err", err)
 	}
 }
 
@@ -461,7 +460,7 @@ func (h hooked) release(ctx context.Context, m *Module, s *ent.Scoped, row *ent.
 		// The release was not tried: the job that asked for it waits and tries then.
 		return err
 	}
-	if err != nil {
+	if err != nil && !providerhook.Refused(err) {
 		slog.WarnContext(ctx, "release the sender's hook failed", "provider", h.provider, "err", err)
 	}
 	return nil

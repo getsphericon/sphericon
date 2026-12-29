@@ -4,7 +4,6 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"log/slog"
 	"time"
 
 	"github.com/getsphericon/sphericon/ent"
@@ -122,7 +121,7 @@ func (m *Module) complete(ctx context.Context, s *ent.Scoped, in OrderEvent, par
 
 // drainHeld retains the Events that arrived before the Order Completed into r and drops them; the
 // caller restates the Order once for all of them. One that names no currency is in the Order's;
-// one that can no longer be read is dropped with a log line.
+// one that can no longer be read is dropped.
 func (m *Module) drainHeld(ctx context.Context, s *ent.Scoped, r *restatement) error {
 	ord := r.ord
 	held, err := s.HeldOrderEvent().Query().Where(heldorderevent.OriginKey(ord.OriginKey), heldorderevent.OrderID(ord.OrderID)).
@@ -138,12 +137,13 @@ func (m *Module) drainHeld(ctx context.Context, s *ent.Scoped, r *restatement) e
 			h.Properties[propTotal] = json.Number(text)
 		}
 		p, err := Parse(action, h.Properties, &ord.Currency)
-		if IsRefusal(err) {
-			slog.WarnContext(ctx, "held order event not read", "reason", err.Error(), "event_id", h.EventID)
-		} else if err != nil {
+		if err != nil && !IsRefusal(err) {
 			return err
-		} else if err := r.adjust(ctx, s, kindOf(action), p, h.EventID, occurredAt); err != nil {
-			return err
+		}
+		if err == nil {
+			if err := r.adjust(ctx, s, kindOf(action), p, h.EventID, occurredAt); err != nil {
+				return err
+			}
 		}
 		if err := s.HeldOrderEvent().DeleteOneID(h.ID).Exec(ctx); err != nil {
 			return fmt.Errorf("drop a held Event of order %q: %w", ord.OrderID, err)
@@ -166,7 +166,6 @@ func (m *Module) adjust(ctx context.Context, s *ent.Scoped, in OrderEvent) error
 		// Ingest checked an Event without a currency only as a number while its Order was not
 		// known; the Order recorded since may have fewer places. It is not read, as a held one
 		// is not (drainHeld).
-		slog.WarnContext(ctx, "order event not read", "reason", err.Error(), "event_id", in.EventID)
 		return nil
 	}
 	if err != nil {
@@ -253,7 +252,6 @@ func heldKindOf(k orderfactkind.Kind) orderfactkind.Held {
 // adjust retains an Updated, Refunded or Cancelled, unless it is in another currency than its Order.
 func (r *restatement) adjust(ctx context.Context, s *ent.Scoped, kind orderfactkind.Kind, p Parsed, eventKey string, at time.Time) error {
 	if p.Currency != r.ord.Currency {
-		slog.WarnContext(ctx, "order event in another currency than its order not read", "event_key", eventKey)
 		return nil
 	}
 	return r.retain(ctx, s, kind, p, eventKey, at)

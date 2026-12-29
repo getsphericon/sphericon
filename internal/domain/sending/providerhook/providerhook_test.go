@@ -49,8 +49,7 @@ type outcome struct {
 }
 
 func outcomeOf(holds hookownership.HookOwnership, err error) outcome {
-	_, refused := errors.AsType[*providerhook.RefusedError](err)
-	return outcome{holds: holds, unanswered: errors.Is(err, providerhook.ErrUnanswered), refused: refused}
+	return outcome{holds: holds, unanswered: errors.Is(err, providerhook.ErrUnanswered), refused: providerhook.Refused(err)}
 }
 
 func TestSetAnswersWhoHoldsThePlace(t *testing.T) {

@@ -30,6 +30,13 @@ var ErrUnanswered = errors.New("the Provider did not answer about the callback a
 // RefusedError is a Provider's refusal of a change.
 type RefusedError struct{ Issue *integrationv1.Issue }
 
+// Refused reports that err is the Provider's refusal: the account's own matter, which the log of the
+// application does not hold.
+func Refused(err error) bool {
+	_, ok := errors.AsType[*RefusedError](err)
+	return ok
+}
+
 func (e *RefusedError) Error() string {
 	return fmt.Sprintf("the Provider refused the callback address: %s, code %d", e.Issue.GetKind(), e.Issue.GetErrorCode())
 }
