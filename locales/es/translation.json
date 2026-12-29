@@ -2693,7 +2693,6 @@
     "anyTime": "Cualquier momento",
     "last30Days": "Últimos 30 días",
     "last7Days": "Últimos 7 días",
-    "since": "{{filter}}: {{day}}",
     "today": "Hoy"
   },
   "deletedWorkspaces": {

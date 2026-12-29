@@ -101,7 +101,6 @@ export function LiveEventsPage() {
             />
             <FilterTextInput
               size="grid-toolbar"
-              w={200}
               placeholder={t(($) => $.liveEvents.identifier)}
               value={search.identifier ?? ''}
               onChange={(e) => update({ identifier: e.currentTarget.value || undefined })}

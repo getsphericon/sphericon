@@ -2767,7 +2767,6 @@
     "anyTime": "За всё время",
     "last30Days": "Последние 30 дней",
     "last7Days": "Последние 7 дней",
-    "since": "{{filter}}: {{day}}",
     "today": "Сегодня"
   },
   "deletedWorkspaces": {

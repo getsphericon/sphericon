@@ -11,7 +11,7 @@ import { page, testId } from '../../test/payloads.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
-import { formatDateTime, startOfDay } from '../../utils/datetime.ts'
+import { formatDateTime, formatDay, startOfDay } from '../../utils/datetime.ts'
 import { MessagesListPage } from './list.tsx'
 
 const LIST_ROUTE = routeMount(messagesRoute, { workspaceId: '101' })
@@ -147,7 +147,7 @@ test('every filter in the URL search narrows the list, and each is cleared from 
   await expect.element(searchField).toHaveValue('bob')
   await expect
     .element(screen.getByRole('button', { name: 'Sent' }))
-    .toHaveTextContent('03/01/2026 – 03/07/2026')
+    .toHaveTextContent(`${formatDay('2026-03-01', 'en')} – ${formatDay('2026-03-07', 'en')}`)
   // Clear filters clears the filters; the text search is the field's own.
   await screen.getByRole('button', { name: 'Clear filters', exact: true }).click()
   await expect.poll(() => router.state.location.search).toEqual({ search: 'bob' })
