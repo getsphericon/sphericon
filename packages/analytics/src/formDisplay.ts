@@ -2,7 +2,6 @@ import { v4 as uuid } from 'uuid'
 
 import { ResponseEntryReferrerMaxLength, ResponsePageMaxLength } from './bounds.gen.ts'
 import { LIBRARY } from './collectClient.ts'
-import type { CollectClient } from './collectClient.ts'
 import { createFormAudience } from './formAudience.ts'
 import { formClient } from './formClient.ts'
 import { loadFormContent } from './formContent.ts'
@@ -23,9 +22,14 @@ export { showFormPreview } from './formPreview.ts'
 
 export type PublicForm = PublishedForm
 
+/** What a form saw. The tracker adds the Visitor and the time it is sent. */
+export type FormObservation = Omit<OnsiteFormObservationInput, 'visitorId' | 'sentAt'>
+
 export interface FormDisplayContext {
   granted: () => boolean
-  tracker: () => { client: CollectClient; visitorId: string; requests: AbortController } | null
+  visitorId: () => string | undefined
+  /** Takes an observation to send, and answers false when Tracker consent does not allow it. */
+  observe: (observation: FormObservation) => boolean
 }
 
 export interface FormPage {
@@ -168,7 +172,7 @@ export function createFormDisplay(origin: string, key: string, context: FormDisp
   const clicks = new Set<string>()
   const requests = new Set<string>()
   const desktop = matchMedia('(hover: hover) and (pointer: fine)')
-  const getVisitorId = () => context.tracker()?.visitorId
+  const getVisitorId = context.visitorId
   const audience = createFormAudience(
     { origin, key },
     { granted: context.granted, getVisitorId },
@@ -335,31 +339,17 @@ export function createFormDisplay(origin: string, key: string, context: FormDisp
         if (preview) {
           return false
         }
-        const tracker = context.tracker()
-        if (!tracker) {
-          return false
-        }
-        const occurredAt = new Date().toISOString()
-        // Keep the original ID on transport retries and cancel them on consent withdrawal.
-        void tracker.client
-          .collectOnsiteFormObservationsCreate(
-            {
-              formId: selected.id,
-              versionId: selected.version,
-              kind,
-              step,
-              device,
-              clientEventId: uuid(),
-              visitorId: tracker.visitorId,
-              context: getResponseContext(),
-              occurredAt,
-              sentAt: occurredAt,
-              library: LIBRARY,
-            },
-            { signal: tracker.requests.signal },
-          )
-          .catch(() => undefined)
-        return true
+        return context.observe({
+          formId: selected.id,
+          versionId: selected.version,
+          kind,
+          step,
+          device,
+          clientEventId: uuid(),
+          context: getResponseContext(),
+          occurredAt: new Date().toISOString(),
+          library: LIBRARY,
+        })
       }
       // A funnel holds no more results than starts: the success step is reported after a reported start.
       let reportedStart = false

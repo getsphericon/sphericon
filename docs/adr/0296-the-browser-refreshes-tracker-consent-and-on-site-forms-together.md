@@ -47,6 +47,9 @@ guide. Apply changes to installed SDKs on refresh.
 - During initial configuration loading only, hold calls in page memory until the policy is
   known. Replay in order only those allowed at call time under that policy. Drop them on
   timeout or refusal. Never replay activity from before a grant while waiting for the banner.
+- A Form observation not yet delivered when the configuration is refreshed waits in page memory, as
+  unsent Events and Identifies do, one made during the refresh included. It leaves once the refreshed
+  configuration still permits tracking, and is dropped without a grant.
 - In `pending`, leave prior identifiers and persisted events untouched and unread. In `denied`,
   clear the Visitor cookie, local queue, in-memory identifiers, tokens and unsent events,
   cancel retries and propagate withdrawal to other tabs of this site and Workspace. A later
