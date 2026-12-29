@@ -15,7 +15,7 @@ import (
 )
 
 // OpenedAccount is the account of a Connection with its settings opened, for the senders that use it.
-// What a Data source or an Ad platform is called with is an AccountBinding.
+// What a Provider that does not send is called with is an AccountBinding.
 type OpenedAccount struct {
 	ID       int64
 	Provider providers.ID

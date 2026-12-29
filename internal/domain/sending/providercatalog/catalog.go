@@ -285,6 +285,12 @@ func (e Entry) TakesAdAudiences() bool {
 	return e.AdAudiences != nil && (e.Setup == SetupOAuth || e.Setup == SetupAccountSchema)
 }
 
+// ConnectsAccount reports a Provider whose account a Member can connect and check on this Instance:
+// the app takes its setup, and it is one that connectsAccount names.
+func (e Entry) ConnectsAccount() bool {
+	return (e.Setup == SetupOAuth || e.Setup == SetupAccountSchema) && e.settings.ConnectsAccount
+}
+
 // EventSourceAvailable reports whether this app can accept the source's forwarded events.
 func (e Entry) EventSourceAvailable() bool {
 	return e.EventSourceSetup != nil && *e.EventSourceSetup == SetupEventSource
@@ -303,8 +309,7 @@ func (m *Module) SetupEntries(ctx context.Context, role memberrole.Role) ([]Entr
 	for i := range entries {
 		entry := &entries[i]
 		entry.CanAddEventSourceInput = canAddInput && entry.EventSourceAvailable()
-		entry.CanAuthorizeAccount = canAuthorize && (entry.Setup == SetupOAuth ||
-			entry.Setup == SetupAccountSchema && (entry.DataSource != nil || entry.AdAudiences != nil) && !entry.settings.AccountFree)
+		entry.CanAuthorizeAccount = canAuthorize && entry.ConnectsAccount()
 		entry.CanCreateConnection = canAuthorize && entry.Setup == SetupAccountSchema && entry.settings.AccountFree
 		if entry.settings.Account == nil || entry.AccountSchema == "" {
 			continue
@@ -627,7 +632,7 @@ func readManifest(manifest *integrationv1.ProviderManifest) manifestReading {
 		ProviderID:          ManifestID(manifest),
 		Account:             account,
 		DataSource:          manifest.GetDataSource(),
-		AdPlatform:          manifest.GetAdAudiences() != nil,
+		ConnectsAccount:     connectsAccount(manifest),
 		AccountFree:         connectionDataSource(manifest) && !sends(manifest) && manifest.GetOauth() == nil && manifest.GetAccountSchemaJson() == "",
 		Keyed:               keyedAccount(manifest),
 		SMS:                 sms,
@@ -727,7 +732,7 @@ func setupStatus(manifest *integrationv1.ProviderManifest) SetupStatus {
 	if connectionDataSource(manifest) && !sends(manifest) && manifest.GetSettingsVersion() != 0 {
 		return SetupAccountSchema
 	}
-	if manifest.GetAdAudiences() != nil && !sends(manifest) && manifest.GetSettingsVersion() != 0 && manifest.GetAccountSchemaJson() != "" {
+	if connectsAccount(manifest) && manifest.GetSettingsVersion() != 0 {
 		return SetupAccountSchema
 	}
 	if sends(manifest) {
@@ -775,7 +780,7 @@ func adAudiencesOf(manifest *integrationv1.ProviderManifest) *AdAudiences {
 
 // oauthSetup is how an account is set up whose operations take a token: a Member authorizes it on the
 // Provider's site, or enters its own keys as the settings of any account. An account with keys
-// imports and keeps Ad audiences: nothing else of the app replaces a token the Provider ends early (ADR 0401).
+// takes no events and no topic subscriptions: nothing there replaces a token the Provider ends early (ADR 0401).
 func oauthSetup(manifest *integrationv1.ProviderManifest) SetupStatus {
 	switch {
 	case manifest.GetSettingsVersion() == 0:
@@ -784,7 +789,7 @@ func oauthSetup(manifest *integrationv1.ProviderManifest) SetupStatus {
 		return SetupOAuth
 	case !keyedAccount(manifest):
 		return SetupUpgradeRequired
-	case sends(manifest) || !connectionDataSource(manifest) && manifest.GetAdAudiences() == nil ||
+	case !connectsAccount(manifest) ||
 		len(manifest.GetDataSource().GetSubscriptionTopics()) != 0 || manifest.GetDataSource().GetReceiveEvents() != nil:
 		return SetupUnsupportedProvider
 	default:
@@ -799,6 +804,13 @@ func connectionDataSource(manifest *integrationv1.ProviderManifest) bool {
 	definition := manifest.GetDataSource()
 	return definition.GetReceiveEvents().GetMode() == integrationv1.EventReceptionMode_EVENT_RECEPTION_MODE_DIRECT ||
 		len(definition.GetImportStreams()) != 0 || len(definition.GetSubscriptionTopics()) != 0
+}
+
+// connectsAccount is the one rule that says whether an account of the Provider is connected and
+// checked (ADR 0422): the Provider authorizes by OAuth or has an account schema, and does not send.
+// What else it does with the account is not asked.
+func connectsAccount(manifest *integrationv1.ProviderManifest) bool {
+	return (manifest.GetOauth() != nil || manifest.GetAccountSchemaJson() != "") && !sends(manifest)
 }
 
 // sends is whether the Provider offers a sending Capability: what it sends is its Capabilities', not its id's.

@@ -19,7 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
-// AccountBinding identifies the stable origin and opens the credentials of a Data source Connection.
+// AccountBinding identifies the stable origin and opens the credentials of a Connection that does not send.
 // Credentials belong to the selected executor and must never be returned by an API or logged.
 type AccountBinding struct {
 	ProviderID  providers.ID
@@ -131,7 +131,7 @@ func (m *Module) checkNewAuthorization(ctx context.Context, account OpenedAccoun
 		return authorizationCheck{}, errAuthorizationRejected
 	}
 	var id string
-	if (setup.DataSource != nil || setup.AdPlatform) && setup.Account != nil {
+	if setup.ConnectsAccount && setup.Account != nil {
 		id = raw.GetAccountId()
 		if report.Access == CheckUnavailable {
 			return authorizationCheck{}, errAuthorizationRejected
