@@ -15,6 +15,7 @@ import (
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/app"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
 	"github.com/getsphericon/sphericon/internal/jobs"
@@ -74,7 +75,7 @@ func TestCloseGivesARunningJobItsAttemptBack(t *testing.T) {
 	pool, err := db.OpenRiverDB(a.Config.DatabaseURL, a.Config.DBPool)
 	require.NoError(t, err)
 	t.Cleanup(func() { cleanup.Close(pool, "pool") })
-	res, err := testhelper.RiverClientOn(t, pool).JobList(t.Context(), river.NewJobListParams().Kinds(jobs.DeliverWebhookArgs{}.Kind()))
+	res, err := testhelper.RiverClientOn(t, pool).JobList(t.Context(), river.NewJobListParams().Kinds(webhookendpoints.DeliverArgs{}.Kind()))
 	require.NoError(t, err)
 	own, deliveryIDs := deliveriesTo(t, res.Jobs, testhelper.Key(created.Response.ID))
 	require.Equal(t, []string{held}, deliveryIDs, "the endpoint's one job is the delivery it held")
@@ -90,7 +91,7 @@ func TestCloseGivesARunningJobItsAttemptBack(t *testing.T) {
 func deliveriesTo(t *testing.T, listed []*rivertype.JobRow, endpointID int64) (own []*rivertype.JobRow, deliveryIDs []string) {
 	t.Helper()
 	for _, row := range listed {
-		var args jobs.DeliverWebhookArgs
+		var args webhookendpoints.DeliverArgs
 		require.NoError(t, json.Unmarshal(row.EncodedArgs, &args))
 		if args.EndpointID == endpointID {
 			own, deliveryIDs = append(own, row), append(deliveryIDs, args.DeliveryID)

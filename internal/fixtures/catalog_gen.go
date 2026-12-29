@@ -19677,6 +19677,12 @@ const (
 	WebhookDeliveryGlobexID = 900
 	// WebhookDeliveryInitechAuditID is from fixtures/webhook_deliveries.
 	WebhookDeliveryInitechAuditID = 301
+	// WebhookDeliveryNoticingFirstID is from fixtures/webhook_deliveries.
+	WebhookDeliveryNoticingFirstID = 980061
+	// WebhookDeliveryNoticingSecondID is from fixtures/webhook_deliveries.
+	WebhookDeliveryNoticingSecondID = 980060
+	// WebhookDeliveryNoticingStaleID is from fixtures/webhook_deliveries.
+	WebhookDeliveryNoticingStaleID = 980062
 	// WebhookDeliveryUnheldID is from fixtures/webhook_deliveries.
 	WebhookDeliveryUnheldID = 3374000
 	// WebhookDeliveryUnheldLongerID is from fixtures/webhook_deliveries.

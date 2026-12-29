@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"slices"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"testing/synctest"
 	"time"
@@ -83,11 +84,179 @@ func TestA429PausesEveryCallToItsReceiverAndNoOther(t *testing.T) {
 func TestAnyOtherAnswerPausesNothing(t *testing.T) {
 	g := newGate(t)
 
-	for _, answer := range []error{nil, status(http.StatusServiceUnavailable, "120"), errors.New("stopped on our side")} {
+	for _, answer := range []error{
+		nil, status(http.StatusServiceUnavailable, ""), status(http.StatusServiceUnavailable, "soon"),
+		status(http.StatusInternalServerError, "120"), errors.New("stopped on our side"),
+	} {
 		assert.True(t, g.made(shop, answer))
 	}
 
 	assert.True(t, g.made(shop, nil))
+}
+
+func TestA503WithRetryAfterPausesItsReceiverAsA429Does(t *testing.T) {
+	g := newGate(t)
+
+	require.True(t, g.made(shop, status(http.StatusServiceUnavailable, "120")))
+
+	held := g.held(shop)
+	assert.Equal(t, http.StatusServiceUnavailable, held.Refusal.Status)
+	assert.Greater(t, held.Wait, 2*time.Minute)
+	g.now = g.now.Add(2 * time.Minute)
+	assert.True(t, g.made(shop, status(http.StatusServiceUnavailable, "86400")), "the pause is over")
+
+	g.now = g.now.Add(webhook.HookSnoozeMax - time.Second)
+	assert.False(t, g.made(shop, nil))
+	g.now = g.now.Add(time.Second)
+	assert.True(t, g.made(shop, nil), "no longer than a 429 pauses")
+}
+
+// madeFor is made for a delivery to the endpoint.
+func (g *gate) madeFor(ctx context.Context, endpoint httpcall.Endpoint, err error) bool {
+	g.t.Helper()
+	made := false
+	got := g.CallFor(ctx, shop, endpoint, func(context.Context) error {
+		made = true
+		return err
+	})
+	if made {
+		assert.Equal(g.t, err, got, "the answer comes back as it is")
+	}
+	return made
+}
+
+func TestAStoredPauseHoldsTheCallsOfAGateThatHeardNoRefusal(t *testing.T) {
+	g := newGate(t)
+	paused := httpcall.Endpoint{Generations: map[int64]int64{1: 0}, PausedUntil: g.now.Add(time.Minute), PausedStatus: http.StatusTooManyRequests}
+
+	assert.False(t, g.madeFor(t.Context(), paused, nil))
+
+	held := g.held(shop)
+	assert.Equal(t, http.StatusTooManyRequests, held.Refusal.Status, "for its own calls to the URL too")
+	g.now = g.now.Add(time.Minute)
+	assert.True(t, g.madeFor(t.Context(), paused, nil), "a time that has passed holds nothing")
+}
+
+// An enable or a new URL raises the endpoint's generation: a gate that sees it forgets the pause, and
+// learns nothing from a delivery read before.
+func TestANewerGenerationOfTheEndpointEndsThePause(t *testing.T) {
+	g := newGate(t)
+	before, after := read(0), read(1)
+	require.True(t, g.madeFor(t.Context(), before, status(http.StatusTooManyRequests, "3600")))
+	require.False(t, g.madeFor(t.Context(), before, nil))
+	moved := httpcall.Endpoint{Generations: map[int64]int64{1: 0, 2: 5}}
+	require.False(t, g.madeFor(t.Context(), moved, nil), "an endpoint that was given this URL ends nothing")
+
+	assert.True(t, g.madeFor(t.Context(), after, nil))
+
+	assert.True(t, g.made(shop, nil))
+}
+
+// read is the one endpoint of the receiver's URL as read in the generation.
+func read(generation int64) httpcall.Endpoint {
+	return httpcall.Endpoint{Generations: map[int64]int64{1: generation}}
+}
+
+// A call that was under way when its endpoint started anew is refused for the pause that was ended.
+func TestARefusalOfACallMadeBeforeTheNewGenerationPausesNothing(t *testing.T) {
+	g := newGate(t)
+	before, after := read(0), read(1)
+	stale := httpcall.Endpoint{Generations: before.Generations, PausedUntil: g.now.Add(time.Hour), PausedStatus: http.StatusTooManyRequests}
+	refusal := status(http.StatusTooManyRequests, "3600")
+
+	err := g.CallFor(t.Context(), shop, before, func(ctx context.Context) error {
+		assert.True(t, g.madeFor(ctx, after, nil))
+		assert.True(t, g.madeFor(ctx, stale, nil), "a pause stored before says nothing")
+		return refusal
+	})
+
+	require.ErrorIs(t, err, refusal)
+	assert.True(t, g.madeFor(t.Context(), after, nil))
+}
+
+// So is any other call to the receiver: an HTTP step's, and a delivery to another endpoint of the URL.
+func TestARefusalOfAnyCallMadeBeforeThePauseWasEndedPausesNothing(t *testing.T) {
+	refusal := status(http.StatusTooManyRequests, "3600")
+	before := httpcall.Endpoint{Generations: map[int64]int64{1: 0, 2: 0}}
+	after := httpcall.Endpoint{Generations: map[int64]int64{1: 1, 2: 1}}
+	for name, underWay := range map[string]httpcall.Endpoint{"an HTTP step": {}, "a delivery": before} {
+		t.Run(name, func(t *testing.T) {
+			g := newGate(t)
+			require.True(t, g.madeFor(t.Context(), before, nil))
+
+			err := g.CallFor(t.Context(), shop, underWay, func(ctx context.Context) error {
+				assert.True(t, g.madeFor(ctx, after, nil))
+				return refusal
+			})
+
+			require.ErrorIs(t, err, refusal)
+			assert.True(t, g.made(shop, nil))
+		})
+	}
+}
+
+// A call a person asked for does not stand in the line of a pause: it comes back when the pause ends,
+// before every call that does.
+func TestACallAheadComesBackWhenThePauseEndsBeforeTheBacklog(t *testing.T) {
+	g := newGate(t)
+	require.True(t, g.made(shop, status(http.StatusTooManyRequests, "60")))
+	backlog := make([]time.Duration, 0, 1000)
+	for range cap(backlog) {
+		backlog = append(backlog, g.held(shop).Wait)
+	}
+
+	err := g.CallFor(t.Context(), shop, httpcall.Endpoint{Ahead: true}, func(context.Context) error {
+		assert.Fail(t, "a call was made to a receiver that is paused")
+		return nil
+	})
+
+	held, ok := errors.AsType[*httpcall.HeldError](err)
+	require.True(t, ok)
+	assert.Equal(t, time.Minute, held.Wait)
+	assert.Less(t, held.Wait, slices.Min(backlog))
+	g.now = g.now.Add(held.Wait)
+	assert.True(t, g.madeFor(t.Context(), httpcall.Endpoint{Ahead: true}, nil))
+}
+
+// Twenty Redeliveries at once to a receiver that does not answer take, with its other deliveries, half
+// of the queue's workers. Each of the others is made later.
+func TestCallsAheadCountAmongTheCallsOfTheirReceiver(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		receivers := httpcall.NewReceivers(time.Now)
+		webhooks := httpcall.InWorkers(t.Context(), "webhooks", 20)
+		release := make(chan struct{})
+		var made, held atomic.Int32
+		var calls sync.WaitGroup
+		call := func(endpoint httpcall.Endpoint) {
+			calls.Go(func() {
+				err := receivers.CallFor(webhooks, shop, endpoint, func(context.Context) error {
+					made.Add(1)
+					<-release
+					return nil
+				})
+				if _, ok := errors.AsType[*httpcall.HeldError](err); ok {
+					held.Add(1)
+				}
+			})
+		}
+		for range 5 {
+			call(httpcall.Endpoint{})
+		}
+		synctest.Wait()
+
+		for range 20 {
+			call(httpcall.Endpoint{Ahead: true})
+		}
+		synctest.Wait()
+
+		assert.EqualValues(t, 10, made.Load())
+		assert.EqualValues(t, 15, held.Load())
+		close(release)
+		calls.Wait()
+		for range held.Load() {
+			require.NoError(t, receivers.CallFor(webhooks, shop, httpcall.Endpoint{Ahead: true}, func(context.Context) error { return nil }))
+		}
+	})
 }
 
 // The held calls come back one after another. The line is no longer than an hour past the pause, however many calls it holds.
@@ -133,6 +302,36 @@ func TestACallHeldForAWorkerDoesNotWaitBehindThoseOfAPause(t *testing.T) {
 
 		held, ok := errors.AsType[*httpcall.HeldError](receivers.Call(webhooks, shop, answer))
 
+		require.True(t, ok)
+		assert.Less(t, held.Wait, time.Second)
+		close(release)
+		call.Wait()
+	})
+}
+
+// A call a person asked for does not stand behind the others that wait for a worker either.
+func TestACallAheadHeldForAWorkerComesBackBeforeTheOthers(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		receivers := httpcall.NewReceivers(time.Now)
+		webhooks := httpcall.InWorkers(t.Context(), "webhooks", 2)
+		answer := func(context.Context) error { return nil }
+		release := make(chan struct{})
+		var call sync.WaitGroup
+		call.Go(func() {
+			assert.NoError(t, receivers.Call(webhooks, shop, func(context.Context) error {
+				<-release
+				return nil
+			}))
+		})
+		synctest.Wait()
+		var last *httpcall.HeldError
+		for range 20_000 {
+			require.ErrorAs(t, receivers.Call(webhooks, shop, answer), &last)
+		}
+
+		held, ok := errors.AsType[*httpcall.HeldError](receivers.CallFor(webhooks, shop, httpcall.Endpoint{Ahead: true}, answer))
+
+		assert.Greater(t, last.Wait, 5*time.Minute)
 		require.True(t, ok)
 		assert.Less(t, held.Wait, time.Second)
 		close(release)

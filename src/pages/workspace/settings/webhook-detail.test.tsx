@@ -61,6 +61,7 @@ function endpointHandlers(id: string, over: Partial<SiteWebhookEndpointResource>
       secret: 'whsec_selected',
       eventTypes: [],
       enabled: true,
+      pausedUntil: null,
       revision: 1,
       ...TIMESTAMPS,
       ...over,
@@ -122,6 +123,24 @@ test('pages the endpoint’s attempts and filters them by outcome', async () => 
   expect(asked.at(-1)).toBe('1 failed')
 })
 
+test('says that a delivery given up without a request waited too long', async () => {
+  const id = testId(1)
+  const { httpStatus: _none, ...unanswered } = attempt()
+  worker.use(
+    ...endpointHandlers(id),
+    attempts([{ ...unanswered, outcome: 'failed', errorKind: 'expired' }]),
+  )
+  const { screen } = await renderWithRouter(
+    <WebhookDetailPage />,
+    routeMount(Route, { workspaceId: WORKSPACE, webhookId: id }),
+  )
+
+  await screen.getByRole('button', { name: 'Not sent: waited too long' }).click()
+  await expect
+    .element(screen.getByText('Redeliver it if the receiver still needs it'))
+    .toBeVisible()
+})
+
 test('redelivers a delivery from its attempt and shows the refusal of a disabled endpoint', async () => {
   const id = testId(1)
   const bodies: unknown[] = []
@@ -160,6 +179,26 @@ test('redelivers a delivery from its attempt and shows the refusal of a disabled
   await expect.element(screen.getByText('The webhook endpoint is disabled')).toBeInTheDocument()
 })
 
+test('says that a Redelivery to a paused receiver is sent after the pause, and until when', async () => {
+  const id = testId(1)
+  worker.use(
+    ...endpointHandlers(id, { pausedUntil: '2026-12-10T11:00:00Z' }),
+    attempts([attempt()]),
+    http.post(getSiteWebhookRedeliveriesCreateUrl(':workspaceId', ':webhookId'), () =>
+      HttpResponse.json({ deliveryId: 'evt_example' }, { status: 202 }),
+    ),
+  )
+  const { screen } = await renderWithRouter(
+    <WebhookDetailPage />,
+    routeMount(Route, { workspaceId: WORKSPACE, webhookId: id }),
+  )
+
+  await screen.getByRole('button', { name: 'More actions' }).click()
+  await screen.getByRole('menuitem', { name: 'Redeliver' }).click()
+
+  await expect.element(screen.getByText(/sent after the pause ends at .*\d/)).toBeInTheDocument()
+})
+
 test('shows the new secret and when the previous one stops signing after a rotation', async () => {
   const id = testId(1)
   worker.use(
@@ -178,6 +217,7 @@ test('shows the new secret and when the previous one stops signing after a rotat
               secret: 'whsec_brand_new',
               eventTypes: [],
               enabled: true,
+              pausedUntil: null,
               revision: 2,
               ...TIMESTAMPS,
             },
@@ -266,4 +306,30 @@ test('copies the selected endpoint’s secret and returns to the list after dele
 
   await expect.poll(() => deleted).toEqual([id])
   await expect.poll(() => router.state.location.pathname).toBe('/workspaces/101/settings/webhooks')
+})
+
+test('shows how many deliveries wait', async () => {
+  const id = testId(1)
+  worker.use(...endpointHandlers(id, { waitingDeliveries: 1234 }), attempts([]))
+
+  const { screen } = await renderWithRouter(
+    <WebhookDetailPage />,
+    routeMount(Route, { workspaceId: WORKSPACE, webhookId: id }),
+  )
+
+  await expect.element(screen.getByText('Waiting deliveries')).toBeVisible()
+  await expect.element(screen.getByText('1,234')).toBeVisible()
+})
+
+test('says nothing of waiting deliveries when none wait', async () => {
+  const id = testId(1)
+  worker.use(...endpointHandlers(id, { waitingDeliveries: 0 }), attempts([]))
+
+  const { screen } = await renderWithRouter(
+    <WebhookDetailPage />,
+    routeMount(Route, { workspaceId: WORKSPACE, webhookId: id }),
+  )
+
+  await expect.element(screen.getByText('https://example.com/hook')).toBeVisible()
+  expect(screen.getByText('Waiting deliveries').query()).toBeNull()
 })

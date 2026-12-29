@@ -62,11 +62,11 @@ func TestADeliveryIsPutOffWhileItsReceiverHasHalfOfTheWorkers(t *testing.T) {
 	// river's rows live in a database of their own, as in the delivery job's retry tests.
 	queueDB := testhelper.RealDB(t)
 	cfg := jobs.WorkerConfig(testhelper.Module[*workspaces.Module](env.TestEnv))
-	worker := rivertest.NewWorker(t, riverdatabasesql.New(queueDB), cfg, river.Worker[jobs.DeliverWebhookArgs](jobs.NewDeliverWebhookWorker(env.Unscoped, endpoints, lowestDraw)))
+	worker := rivertest.NewWorker(t, riverdatabasesql.New(queueDB), cfg, river.Worker[webhookendpoints.DeliverArgs](jobs.NewDeliverWebhookWorker(env.Unscoped, endpoints, lowestDraw)))
 	tx, err := queueDB.BeginTx(t.Context(), nil)
 	require.NoError(t, err)
 	t.Cleanup(func() { _ = tx.Rollback() })
-	inserted, err := env.queue.InsertTx(t.Context(), tx, jobs.DeliverWebhookArgs{WorkspaceID: fixtures.AcmeID, EndpointID: fixtures.WebhookCodebasicsID, DeliveryID: "msg_1"}, nil)
+	inserted, err := env.queue.InsertTx(t.Context(), tx, webhookendpoints.DeliverArgs{WorkspaceID: fixtures.AcmeID, EndpointID: fixtures.WebhookCodebasicsID, DeliveryID: "msg_1"}, nil)
 	require.NoError(t, err)
 
 	res, err := worker.WorkJob(t.Context(), t, tx, inserted.Job)

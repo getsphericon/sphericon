@@ -26,9 +26,14 @@ import (
 
 // received is one request the receiver of a redelivery harness got.
 type received struct {
+	path   string
 	header http.Header
 	body   []byte
 }
+
+// redeliveryPath is where the harness's endpoint receives, which tells its requests from those of the
+// Workspace's other endpoints.
+const redeliveryPath = "/hooks/redelivery"
 
 type webhookRedeliveriesHarness struct {
 	*webhookAttemptsHarness
@@ -36,9 +41,14 @@ type webhookRedeliveriesHarness struct {
 	mu       sync.Mutex
 	requests []received
 	writer   *externalapi.Client
+	// retryAfter is the Retry-After the receiver answers with, none while empty.
+	retryAfter atomic.Value
+	// during runs while the endpoint's receiver has a request, between what it decides to answer and the
+	// answer.
+	during atomic.Pointer[func()]
 }
 
-func newWebhookRedeliveriesHarness(t *testing.T) *webhookRedeliveriesHarness {
+func newWebhookRedeliveriesHarness(t *testing.T, opts ...testhelper.Option) *webhookRedeliveriesHarness {
 	t.Helper()
 	status := &atomic.Int32{}
 	status.Store(http.StatusNoContent)
@@ -50,24 +60,38 @@ func newWebhookRedeliveriesHarness(t *testing.T) *webhookRedeliveriesHarness {
 			return
 		}
 		h.mu.Lock()
-		h.requests = append(h.requests, received{header: r.Header.Clone(), body: body})
+		h.requests = append(h.requests, received{path: r.URL.Path, header: r.Header.Clone(), body: body})
 		h.mu.Unlock()
-		w.WriteHeader(int(status.Load()))
+		if after, ok := h.retryAfter.Load().(string); ok {
+			w.Header().Set("Retry-After", after)
+		}
+		answer := int(status.Load())
+		if during := h.during.Load(); during != nil && r.URL.Path == redeliveryPath {
+			(*during)()
+		}
+		w.WriteHeader(answer)
 	}))
 	t.Cleanup(receiver.Close)
 	clock := testhelper.NewClock(time.Now().Truncate(time.Second))
-	env := testhelper.Setup(t, testhelper.WithClock(clock.Now), testhelper.WithWebhookReceiver(receiver.URL))
+	env := testhelper.Setup(t, append(opts, testhelper.WithClock(clock.Now), testhelper.WithWebhookReceiver(receiver.URL))...)
 	manager := env.ExternalScoped(t, apitokens.ScopeWebhooksRead, apitokens.ScopeWebhooksWrite)
-	// test writes: the endpoint whose deliveries are sent again
-	created, err := manager.WebhooksCreate(t.Context(), &externalapi.CreateWebhookInput{
-		URL:        "https://example.com/hooks/redelivery",
+	h.webhookAttemptsHarness = &webhookAttemptsHarness{t: t, env: env, clock: clock, status: status, manager: manager,
+		contacts: env.ExternalScoped(t, apitokens.ScopeContactsWrite, apitokens.ScopeContactsErase)}
+	h.writer = manager
+	h.id = h.subscribe()
+	return h
+}
+
+// subscribe makes an endpoint at the harness's URL that hears of new Contacts, and returns its id.
+func (h *webhookRedeliveriesHarness) subscribe() externalapi.EntityID {
+	h.t.Helper()
+	// test writes: the endpoint whose deliveries are under test
+	created, err := h.manager.WebhooksCreate(h.t.Context(), &externalapi.CreateWebhookInput{
+		URL:        "https://example.com" + redeliveryPath,
 		EventTypes: []externalapi.WebhookEventSelectionInput{testhelper.ExternalSystemWebhook(systemevent.ContactCreated)},
 	}, externalapi.WebhooksCreateParams{})
-	require.NoError(t, err)
-	h.webhookAttemptsHarness = &webhookAttemptsHarness{t: t, env: env, clock: clock, status: status, manager: manager,
-		contacts: env.ExternalScoped(t, apitokens.ScopeContactsWrite, apitokens.ScopeContactsErase), id: created.Response.ID}
-	h.writer = manager
-	return h
+	require.NoError(h.t, err)
+	return created.Response.ID
 }
 
 // requestsOf are the requests the receiver got for the delivery, in the order it got them.
@@ -83,7 +107,7 @@ func (h *webhookRedeliveriesHarness) deliverOne(email string) (contactID externa
 	// test writes: the Contact whose creation the endpoint hears of
 	c, err := h.contacts.ContactsCreate(h.t.Context(), &externalapi.CreateContactInput{Email: externalapi.NewOptNilEmailAddress(externalapi.EmailAddress(email))}, externalapi.ContactsCreateParams{})
 	require.NoError(h.t, err)
-	h.env.TryPerformEnqueuedJobs(h.t, jobs.WebhookEventArgs{}, jobs.DeliverWebhookArgs{})
+	h.env.TryPerformEnqueuedJobs(h.t, jobs.WebhookEventArgs{}, webhookendpoints.DeliverArgs{})
 	return c.Response.ID, h.list(externalapi.OptWebhookAttemptOutcome{}, 1, 1).Items[0].DeliveryID
 }
 

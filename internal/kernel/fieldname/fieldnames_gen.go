@@ -333,6 +333,7 @@ const (
 	Password                                      = "password"
 	Paths                                         = "paths"
 	Paused                                        = "paused"
+	PausedUntil                                   = "pausedUntil"
 	PerDay                                        = "perDay"
 	PeriodMinutes                                 = "periodMinutes"
 	Permission                                    = "permission"

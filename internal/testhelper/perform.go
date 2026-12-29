@@ -1,6 +1,7 @@
 package testhelper
 
 import (
+	"cmp"
 	"context"
 	"database/sql"
 	"slices"
@@ -66,8 +67,8 @@ func (env *TestEnv) workerConfig(tb testing.TB) *river.Config {
 	return cfg
 }
 
-// PerformEnqueuedJobs works the jobs waiting in the test's queue, oldest first, each by its real
-// worker in a transaction on the test's connection, until none is left, so a job a job queues is
+// PerformEnqueuedJobs works the jobs waiting in the test's queue, by their priority and then the oldest
+// first, as river takes them, each by its real worker in a transaction on the test's connection, until none is left, so a job a job queues is
 // worked too. With only, it works the jobs of those kinds and leaves the others waiting. A worker
 // that fails, or a waiting job with no registration, fails the test.
 func (env *TestEnv) PerformEnqueuedJobs(t *testing.T, only ...river.JobArgs) {
@@ -103,7 +104,7 @@ func (env *TestEnv) PerformEnqueuedJobsNewestFirst(t *testing.T, only ...river.J
 }
 
 // performEnqueuedJobs is PerformEnqueuedJobs for the waiting jobs that match (all of them when match
-// is nil), in order of their ids; without mustSucceed a job whose worker fails is left to retry, as
+// is nil), each round by their priority and then in order of their ids; without mustSucceed a job whose worker fails is left to retry, as
 // river leaves it, and the test goes on.
 func (env *TestEnv) performEnqueuedJobs(tb testing.TB, mustSucceed bool, match func(*rivertype.JobRow) bool, order river.SortOrder, only ...river.JobArgs) {
 	tb.Helper()
@@ -116,6 +117,7 @@ func (env *TestEnv) performEnqueuedJobs(tb testing.TB, mustSucceed bool, match f
 	for range maxPerformRounds {
 		res, err := env.riverClient.JobList(tb.Context(), params)
 		require.NoError(tb, err)
+		slices.SortStableFunc(res.Jobs, func(a, b *rivertype.JobRow) int { return cmp.Compare(a.Priority, b.Priority) })
 		worked := 0
 		for _, job := range res.Jobs {
 			if match != nil && !match(job) {

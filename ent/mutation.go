@@ -238,6 +238,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookattemptorigin"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookdisabled"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
+	"github.com/getsphericon/sphericon/internal/vocabulary/webhookwait"
 	"github.com/getsphericon/sphericon/internal/vocabulary/whatsappmessage"
 	"github.com/getsphericon/sphericon/internal/vocabulary/whatsappobservation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/zonejudgment"
@@ -47806,6 +47807,23 @@ func (m *WebhookDeliveryMutation) OldBody(ctx context.Context) (v []byte, err er
 	return oldValue.Body, nil
 }
 
+// OldWaitState returns the old "wait_state" field's value of the WebhookDelivery entity.
+// If the WebhookDelivery object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WebhookDeliveryMutation) OldWaitState(ctx context.Context) (v *webhookwait.State, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldWaitState is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldWaitState requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWaitState: %w", err)
+	}
+	return oldValue.WaitState, nil
+}
+
 // OldField returns the old value of the field from the database. An error is
 // returned if the mutation operation is not UpdateOne, or the query to the
 // database failed.
@@ -47827,6 +47845,8 @@ func (m *WebhookDeliveryMutation) OldField(ctx context.Context, name string) (en
 		return m.OldEventType(ctx)
 	case webhookdelivery.FieldBody:
 		return m.OldBody(ctx)
+	case webhookdelivery.FieldWaitState:
+		return m.OldWaitState(ctx)
 	}
 	return nil, fmt.Errorf("unknown WebhookDelivery field %s", name)
 }
@@ -48481,6 +48501,40 @@ func (m *WebhookEndpointHealthMutation) OldLastFailureAt(ctx context.Context) (v
 	return oldValue.LastFailureAt, nil
 }
 
+// OldPausedUntil returns the old "paused_until" field's value of the WebhookEndpointHealth entity.
+// If the WebhookEndpointHealth object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WebhookEndpointHealthMutation) OldPausedUntil(ctx context.Context) (v *time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldPausedUntil is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldPausedUntil requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPausedUntil: %w", err)
+	}
+	return oldValue.PausedUntil, nil
+}
+
+// OldPausedStatus returns the old "paused_status" field's value of the WebhookEndpointHealth entity.
+// If the WebhookEndpointHealth object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WebhookEndpointHealthMutation) OldPausedStatus(ctx context.Context) (v *int, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldPausedStatus is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldPausedStatus requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPausedStatus: %w", err)
+	}
+	return oldValue.PausedStatus, nil
+}
+
 // OldField returns the old value of the field from the database. An error is
 // returned if the mutation operation is not UpdateOne, or the query to the
 // database failed.
@@ -48504,6 +48558,10 @@ func (m *WebhookEndpointHealthMutation) OldField(ctx context.Context, name strin
 		return m.OldLastErrorStatus(ctx)
 	case webhookendpointhealth.FieldLastFailureAt:
 		return m.OldLastFailureAt(ctx)
+	case webhookendpointhealth.FieldPausedUntil:
+		return m.OldPausedUntil(ctx)
+	case webhookendpointhealth.FieldPausedStatus:
+		return m.OldPausedStatus(ctx)
 	}
 	return nil, fmt.Errorf("unknown WebhookEndpointHealth field %s", name)
 }

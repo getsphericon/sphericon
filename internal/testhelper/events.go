@@ -17,8 +17,8 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/webhookdelivery"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
@@ -227,6 +227,16 @@ func (env *TestEnv) RetryJobs(t *testing.T, only ...river.JobArgs) {
 	})
 }
 
+// RetryFailedJobs is RetryJobs for the jobs that wait for their next attempt alone, as river does when
+// the time of it comes: a job that ended stays ended.
+func (env *TestEnv) RetryFailedJobs(t *testing.T, only ...river.JobArgs) {
+	t.Helper()
+	env.forEachJob(t, only, []rivertype.JobState{rivertype.JobStateRetryable}, func(id int64) error {
+		_, err := env.riverClient.JobRetry(t.Context(), id)
+		return err
+	})
+}
+
 // RunScheduledJobs makes the jobs of the kinds of only that were put off to a later time available
 // at once, so the next PerformEnqueuedJobs works them, as river does when their time comes.
 func (env *TestEnv) RunScheduledJobs(t *testing.T, only ...river.JobArgs) {
@@ -248,8 +258,8 @@ type QueuedDelivery struct {
 // QueuedDeliveries are the queued webhook deliveries, oldest first.
 func (env *TestEnv) QueuedDeliveries(t *testing.T) []QueuedDelivery {
 	t.Helper()
-	queued := argsOf[jobs.DeliverWebhookArgs](t, env.JobRowsOf(t, jobs.DeliverWebhookArgs{}.Kind()))
-	return lo.Map(queued, func(args jobs.DeliverWebhookArgs, _ int) QueuedDelivery {
+	queued := argsOf[webhookendpoints.DeliverArgs](t, env.JobRowsOf(t, webhookendpoints.DeliverArgs{}.Kind()))
+	return lo.Map(queued, func(args webhookendpoints.DeliverArgs, _ int) QueuedDelivery {
 		kept, err := env.DB.Scoped(args.WorkspaceID).WebhookDelivery().Query().
 			Where(webhookdelivery.WebhookEndpointID(args.EndpointID), webhookdelivery.DeliveryID(args.DeliveryID)).Only(t.Context())
 		require.NoError(t, err, "the delivery %s of endpoint %d is kept", args.DeliveryID, args.EndpointID)

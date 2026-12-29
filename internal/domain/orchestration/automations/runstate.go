@@ -70,6 +70,8 @@ func failureKindOf(k webhookerror.Kind) runstate.FailureKind {
 		return runstate.FailureKindProtocol
 	case webhookerror.Network:
 		return runstate.FailureKindNetwork
+	case webhookerror.Expired:
+		// Only a kept Webhook delivery expires: an HTTP step has none.
 	}
 	panic("automations: unknown delivery error kind " + string(k))
 }

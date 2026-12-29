@@ -91,6 +91,25 @@ func (b *Bus) EnqueueNowIn(ctx context.Context, in InTx, args river.JobArgs, opt
 	return pub.EnqueueNow(ctx, args, opts)
 }
 
+// TakeBackIn deletes the jobs params selects, as many as one batch of params holds, in the transaction
+// in is bound to, and returns them: the caller queues what they were to do anew, or records that it
+// waits. A running job is not taken, nor one another transaction holds, as river does to start it; one
+// that started or ended before the delete reached it is not selected any more.
+func (b *Bus) TakeBackIn(ctx context.Context, in InTx, params *river.JobDeleteManyParams) ([]*rivertype.JobRow, error) {
+	pub, err := b.publisherOf(in)
+	if err != nil {
+		return nil, err
+	}
+	if b.jobs == nil {
+		return nil, ErrNoJobQueue
+	}
+	res, err := b.jobs.JobDeleteManyTx(ctx, pub.tx.SQL(), params)
+	if err != nil {
+		return nil, err
+	}
+	return res.Jobs, nil
+}
+
 // EnqueueManyIn is EnqueueIn of several jobs in one statement, each with the options of its kind.
 func (b *Bus) EnqueueManyIn(ctx context.Context, in InTx, args []river.JobArgs) error {
 	pub, err := b.publisherOf(in)
@@ -98,6 +117,16 @@ func (b *Bus) EnqueueManyIn(ctx context.Context, in InTx, args []river.JobArgs) 
 		return err
 	}
 	return pub.EnqueueMany(ctx, args)
+}
+
+// EnqueueManyNewIn is EnqueueManyIn for jobs unique by their options: a job that stands already for one
+// of args is left as it is, and returned.
+func (b *Bus) EnqueueManyNewIn(ctx context.Context, in InTx, args []river.JobArgs) (standing []*rivertype.JobRow, err error) {
+	pub, err := b.publisherOf(in)
+	if err != nil {
+		return nil, err
+	}
+	return pub.EnqueueManyNew(ctx, args)
 }
 
 // UnfinishedIn reports whether a job of the kind whose args hold match waits, runs or is to be

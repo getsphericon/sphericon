@@ -2,6 +2,7 @@ package providercatalog_test
 
 import (
 	"context"
+	"errors"
 	"strings"
 	"testing"
 	"testing/synctest"
@@ -19,6 +20,7 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
+	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
@@ -129,6 +131,70 @@ func (s *slowCatalog) ListProviders(ctx context.Context) ([]*integrationv1.Provi
 		return nil, ctx.Err()
 	}
 	return []*integrationv1.ProviderManifest{vonage.New(nil, "").Manifest}, nil
+}
+
+// A console page left while the catalog was read was logged as a fault of the server: the module
+// answered that the catalog is unavailable, and not that the request was canceled.
+func TestAnUnavailableCatalogKeepsItsCause(t *testing.T) {
+	account := string(vonage.ID)
+	for name, call := range map[string]func(ctx context.Context, catalog *providercatalog.Module) error{
+		"the catalog": func(ctx context.Context, catalog *providercatalog.Module) error {
+			_, err := catalog.Entries(ctx)
+			return err
+		},
+		"a sender's options": func(ctx context.Context, catalog *providercatalog.Module) error {
+			_, err := catalog.SenderOptions(ctx, &integrationv1.ListOptionsRequest{ProviderId: account})
+			return err
+		},
+		"consent forms": func(ctx context.Context, catalog *providercatalog.Module) error {
+			_, err := catalog.ConsentForms(ctx, &integrationv1.ListConsentFormsRequest{ProviderId: account})
+			return err
+		},
+		"an authorization": func(ctx context.Context, catalog *providercatalog.Module) error {
+			_, err := catalog.OAuth(ctx, &integrationv1.OAuthRequest{ProviderId: account})
+			return err
+		},
+		"a topic subscription": func(ctx context.Context, catalog *providercatalog.Module) error {
+			_, err := catalog.SetTopicSubscription(ctx, &integrationv1.TopicSubscriptionRequest{ProviderId: account})
+			return err
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			router, err := providerexecutor.New(&canceledExecutor{executorFixture{manifest: vonage.New(nil, "").Manifest}}, nil, providerexecutor.Policy{Now: time.Now})
+			require.NoError(t, err)
+			catalog := providercatalog.New(router)
+			_, err = catalog.Entries(t.Context())
+			require.NoError(t, err)
+			ctx, leave := context.WithCancel(t.Context())
+			leave()
+
+			err = call(ctx, catalog)
+
+			require.ErrorIs(t, err, context.Canceled)
+			refusal, ok := errors.AsType[*validation.RefusalError](err)
+			require.True(t, ok)
+			require.Equal(t, validation.KindUnavailable, refusal.Kind())
+		})
+	}
+}
+
+// canceledExecutor answers each operation as an executor whose caller left.
+type canceledExecutor struct{ executorFixture }
+
+func (*canceledExecutor) ListOptions(ctx context.Context, _ *integrationv1.ListOptionsRequest) (*integrationv1.ListOptionsResponse, error) {
+	return nil, ctx.Err()
+}
+
+func (*canceledExecutor) ListConsentForms(ctx context.Context, _ *integrationv1.ListConsentFormsRequest) (*integrationv1.ListConsentFormsResponse, error) {
+	return nil, ctx.Err()
+}
+
+func (*canceledExecutor) OAuth(ctx context.Context, _ *integrationv1.OAuthRequest) (*integrationv1.OAuthResponse, error) {
+	return nil, ctx.Err()
+}
+
+func (*canceledExecutor) SetTopicSubscription(ctx context.Context, _ *integrationv1.TopicSubscriptionRequest) (*integrationv1.TopicSubscriptionResponse, error) {
+	return nil, ctx.Err()
 }
 
 func TestPeriodicQuotaFollowsSelectedManifest(t *testing.T) {

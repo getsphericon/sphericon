@@ -11,8 +11,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
 	"github.com/getsphericon/sphericon/internal/server"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -44,7 +44,7 @@ func TestTheJobQueueUIServesItsPagesAndHidesArguments(t *testing.T) {
 func TestTheJobQueueProxyKeepsTheAllowlistedFieldsAndNothingElse(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.Committed())
 	workspace := jobkind.Workspace{WorkspaceID: fixtures.AcmeID}
-	job := jobs.DeliverWebhookArgs{
+	job := webhookendpoints.DeliverArgs{
 		Workspace:  workspace,
 		DeliveryID: "private-delivery-id",
 	}

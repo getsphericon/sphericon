@@ -288,6 +288,7 @@ export const AttentionKind = {
   enrollmentsFailed: 'enrollmentsFailed',
   broadcastFailed: 'broadcastFailed',
   webhookDisabled: 'webhookDisabled',
+  webhookDeliveriesLate: 'webhookDeliveriesLate',
   sendingDomainNotBulkReady: 'sendingDomainNotBulkReady',
   integrationNoInboundAdapter: 'integrationNoInboundAdapter',
   integrationSilentIngestHook: 'integrationSilentIngestHook',
@@ -6542,6 +6543,24 @@ export interface BusinessEventDelivery {
   /** The User id of the Member who acknowledged this Conflict; absent once that User is erased. */
   acknowledgedBy?: EntityId;
 }
+
+/**
+ * Why a request to a third party failed, whatever it was made for.
+ */
+export type CallFailureKind = typeof CallFailureKind[keyof typeof CallFailureKind];
+
+
+export const CallFailureKind = {
+  timeout: 'timeout',
+  blocked_address: 'blocked_address',
+  http_status: 'http_status',
+  dns: 'dns',
+  connection_refused: 'connection_refused',
+  connection_reset: 'connection_reset',
+  tls: 'tls',
+  protocol: 'protocol',
+  network: 'network',
+} as const;
 
 /**
  * How the callbacks of an SMS or a WhatsApp sender reach the Integration's hook (ADR 0308).
@@ -22248,7 +22267,7 @@ export interface SiteUpdateWebhookInput {
   url?: string;
   /** Event selections. An empty filter receives all ordinary live Workspace Events. Operational Events always require explicit selection. */
   eventTypes?: WebhookEventSelectionInput[];
-  /** Whether the endpoint receives deliveries */
+  /** Whether the endpoint receives deliveries. Those queued before it is turned off wait, and go out once it is turned on, the oldest first, unless they are more than 72 hours old. Events that happen while it is off are not sent later. */
   enabled?: boolean;
   /** The resource's `id` as read: taken and ignored */
   id?: unknown;
@@ -22260,12 +22279,16 @@ export interface SiteUpdateWebhookInput {
   disabledReason?: unknown;
   /** The resource's `failure` as read: taken and ignored */
   failure?: unknown;
+  /** The resource's `pausedUntil` as read: taken and ignored */
+  pausedUntil?: unknown;
   /** The resource's `revision` as read: taken and ignored */
   revision?: unknown;
   /** The resource's `createdAt` as read: taken and ignored */
   createdAt?: unknown;
   /** The resource's `updatedAt` as read: taken and ignored */
   updatedAt?: unknown;
+  /** The resource's `waitingDeliveries` as read: taken and ignored */
+  waitingDeliveries?: unknown;
 }
 
 /**
@@ -22558,8 +22581,10 @@ export const WebhookAttemptOrigin = {
  * `http_status` (a non-2xx answer, see `status`), `dns` (the host name did not resolve),
  * `connection_refused` (nothing accepts connections on the port), `connection_reset` (the
  * connection was reset or closed before an answer), `tls` (the handshake failed or the
- * certificate was not accepted), `protocol` (the answer is not HTTP) and `network` (any
- * other transport failure).
+ * certificate was not accepted), `protocol` (the answer is not HTTP), `network` (any
+ * other transport failure) and `expired` (no request was made: the delivery had waited for
+ * 72 hours, for example while its endpoint was disabled, and was given up; it can be
+ * redelivered).
  */
 export type WebhookErrorKind = typeof WebhookErrorKind[keyof typeof WebhookErrorKind];
 
@@ -22574,6 +22599,7 @@ export const WebhookErrorKind = {
   tls: 'tls',
   protocol: 'protocol',
   network: 'network',
+  expired: 'expired',
 } as const;
 
 /**
@@ -22647,12 +22673,20 @@ export interface SiteWebhookEndpointResource {
   disabledReason?: WebhookDisabledReason;
   /** Present while deliveries are failing; cleared by the next 2xx */
   failure?: WebhookFailure;
+  /** Until when the receiver is paused: it answered a delivery with `429`, or `503` with `Retry-After`, so queued deliveries wait until then. `null` with no pause, or once the time has passed. Disabling and enabling the endpoint, or changing its URL, ends the pause */
+  pausedUntil: Timestamp | null;
   /** The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored (ADR 0205) */
   revision: Revision;
   /** Creation timestamp */
   createdAt: Timestamp;
   /** Last update timestamp */
   updatedAt: Timestamp;
+  /**
+     * How many deliveries wait: those that have not had their turn, and those a disabled endpoint
+     * keeps. A retry after a failure is not counted. Set where the endpoint is answered on its own,
+     * absent in a list (ADR 0418)
+     */
+  waitingDeliveries?: number;
 }
 
 /**
@@ -23761,7 +23795,7 @@ export interface UpdateWebhookInput {
   url?: string;
   /** Event selections. An empty filter receives all ordinary live Workspace Events. Operational Events always require explicit selection. */
   eventTypes?: WebhookEventSelectionInput[];
-  /** Whether the endpoint receives deliveries */
+  /** Whether the endpoint receives deliveries. Those queued before it is turned off wait, and go out once it is turned on, the oldest first, unless they are more than 72 hours old. Events that happen while it is off are not sent later. */
   enabled?: boolean;
 }
 

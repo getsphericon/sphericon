@@ -2912,8 +2912,11 @@ type Invoker interface {
 	// SiteWebhookRedeliveriesCreate invokes SiteWebhookRedeliveries_create operation.
 	//
 	// Send a kept delivery again, delivered or given up, with the same body and `webhook-id`. One attempt,
-	// with no retry schedule: it appears in the attempt list once made. A disabled endpoint answers 409
-	// (`webhook_endpoint_disabled`); a delivery no longer kept answers 404. Owners and admins only.
+	// with no retry schedule: it appears in the attempt list once made. A paused receiver (the endpoint's
+	// `pausedUntil`) delays it: it is sent when the pause ends, before the deliveries that wait, and one
+	// still held 72 hours after the request is given up, with the refusal as its attempt. A disabled
+	// endpoint answers 409 (`webhook_endpoint_disabled`); a delivery no longer kept answers 404. Owners
+	// and admins only.
 	//
 	// POST /workspaces/{workspaceId}/webhooks/{webhookId}/redeliveries
 	SiteWebhookRedeliveriesCreate(ctx context.Context, request *SiteRedeliverWebhookInput, params SiteWebhookRedeliveriesCreateParams, options ...RequestOption) (*SiteWebhookRedeliveryResponse, error)
@@ -74098,8 +74101,11 @@ func (c *Client) sendSiteWebhookAttemptsList(ctx context.Context, params SiteWeb
 // SiteWebhookRedeliveriesCreate invokes SiteWebhookRedeliveries_create operation.
 //
 // Send a kept delivery again, delivered or given up, with the same body and `webhook-id`. One attempt,
-// with no retry schedule: it appears in the attempt list once made. A disabled endpoint answers 409
-// (`webhook_endpoint_disabled`); a delivery no longer kept answers 404. Owners and admins only.
+// with no retry schedule: it appears in the attempt list once made. A paused receiver (the endpoint's
+// `pausedUntil`) delays it: it is sent when the pause ends, before the deliveries that wait, and one
+// still held 72 hours after the request is given up, with the refusal as its attempt. A disabled
+// endpoint answers 409 (`webhook_endpoint_disabled`); a delivery no longer kept answers 404. Owners
+// and admins only.
 //
 // POST /workspaces/{workspaceId}/webhooks/{webhookId}/redeliveries
 func (c *Client) SiteWebhookRedeliveriesCreate(ctx context.Context, request *SiteRedeliverWebhookInput, params SiteWebhookRedeliveriesCreateParams, options ...RequestOption) (*SiteWebhookRedeliveryResponse, error) {

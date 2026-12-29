@@ -202,15 +202,19 @@ function useFailureSummary() {
     })
 }
 
-// WebhookStatus is the one status of an endpoint: Disabled wins over Failing, and the reason,
-// the time it was turned off and the failing deliveries open in its popover.
+// WebhookStatus is the one status of an endpoint: Disabled wins over Failing, Failing over Paused,
+// and the reason, the time it was turned off, the failing deliveries and the pause of the receiver
+// open in its popover.
 export function WebhookStatus({ record }: { record: SiteWebhookEndpointResource }) {
   const { t } = useTranslation()
-  const { formatDateTime } = useFormat()
+  const { formatDateTime, formatZonedDateTime } = useFormat()
   const failureSummary = useFailureSummary()
   const errorCheck = useDeliveryErrorCheck()
   const failure = record.failure ? failureSummary(record.failure) : null
   const check = record.failure ? errorCheck(record.failure.kind) : null
+  const pause = record.pausedUntil
+    ? t(($) => $.settings.webhooks.pauseDetail, { time: formatZonedDateTime(record.pausedUntil) })
+    : null
 
   if (!record.enabled) {
     const reason = record.disabledReason
@@ -235,8 +239,15 @@ export function WebhookStatus({ record }: { record: SiteWebhookEndpointResource 
   }
   if (failure !== null) {
     return (
-      <StatusIndicator type="error" details={[failure, check]}>
+      <StatusIndicator type="error" details={[failure, check, pause]}>
         {t(($) => $.settings.webhooks.failing)}
+      </StatusIndicator>
+    )
+  }
+  if (pause !== null) {
+    return (
+      <StatusIndicator type="pending" details={[pause]}>
+        {t(($) => $.settings.webhooks.paused)}
       </StatusIndicator>
     )
   }

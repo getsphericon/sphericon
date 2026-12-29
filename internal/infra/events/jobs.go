@@ -18,8 +18,8 @@ var ErrNoJobQueue = errors.New("events: the bus has no job queue")
 
 // JobQueue is the queue inside the caller's transaction: the river client over database/sql
 // satisfies it. A job inserted joins the transaction, so it exists iff that transaction
-// commits; a delete (the purge of a Workspace's erase, PurgeWorkspaceJobsIn) commits or rolls back
-// with it too.
+// commits; a delete (the purge of a Workspace's erase, PurgeWorkspaceJobsIn, and TakeBackIn) commits or
+// rolls back with it too.
 type JobQueue interface {
 	InsertTx(ctx context.Context, tx *sql.Tx, args river.JobArgs, opts *river.InsertOpts) (*rivertype.JobInsertResult, error)
 	InsertManyTx(ctx context.Context, tx *sql.Tx, params []river.InsertManyParams) ([]*rivertype.JobInsertResult, error)
@@ -69,7 +69,17 @@ func (p *txPublisher) EnqueueNow(ctx context.Context, args river.JobArgs, opts *
 
 // EnqueueMany inserts the jobs on the publisher's transaction (EnqueueManyIn).
 func (p *txPublisher) EnqueueMany(ctx context.Context, args []river.JobArgs) error {
-	return p.insertMany(ctx, lo.Map(args, func(a river.JobArgs, _ int) river.InsertManyParams { return river.InsertManyParams{Args: a} }))
+	_, err := p.EnqueueManyNew(ctx, args)
+	return err
+}
+
+// EnqueueManyNew inserts the jobs on the publisher's transaction but those that stand, which it
+// returns (EnqueueManyNewIn).
+func (p *txPublisher) EnqueueManyNew(ctx context.Context, args []river.JobArgs) ([]*rivertype.JobRow, error) {
+	inserted, err := p.insertResults(ctx, lo.Map(args, func(a river.JobArgs, _ int) river.InsertManyParams { return river.InsertManyParams{Args: a} }))
+	return lo.FilterMap(inserted, func(r *rivertype.JobInsertResult, _ int) (*rivertype.JobRow, bool) {
+		return r.Job, r.UniqueSkippedAsDuplicate
+	}), err
 }
 
 // Unfinished looks for a job that stands, by its kind and args (UnfinishedIn).
@@ -94,12 +104,17 @@ func (p *txPublisher) Unfinished(ctx context.Context, kind string, match map[str
 
 // insertMany inserts the jobs of params on the publisher's transaction, none when params is empty.
 func (p *txPublisher) insertMany(ctx context.Context, params []river.InsertManyParams) error {
+	_, err := p.insertResults(ctx, params)
+	return err
+}
+
+// insertResults is insertMany with what river did for each job.
+func (p *txPublisher) insertResults(ctx context.Context, params []river.InsertManyParams) ([]*rivertype.JobInsertResult, error) {
 	if len(params) == 0 {
-		return nil // river refuses an empty insert
+		return nil, nil // river refuses an empty insert
 	}
 	if p.bus.jobs == nil {
-		return ErrNoJobQueue
+		return nil, ErrNoJobQueue
 	}
-	_, err := p.bus.jobs.InsertManyTx(ctx, p.tx.SQL(), params)
-	return err
+	return p.bus.jobs.InsertManyTx(ctx, p.tx.SQL(), params)
 }

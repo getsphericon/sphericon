@@ -1,5 +1,6 @@
 import { FillMillisecondsMin } from './bounds.gen.ts'
 import { formClient } from './formClient.ts'
+import type { FormDisplayContext, FormSubmitter } from './formDisplay.ts'
 import type { FormStep } from './formDocument.ts'
 import type {
   FormProof,
@@ -8,14 +9,20 @@ import type {
   SiteOnsiteFormDevice,
 } from './generated/forms/models.ts'
 
+// How long a submit waits for the configuration that confirms the grant it was made under.
+const CONFIRMATION_WAIT_MS = 5000
+
+type SubmitConsent = Pick<FormDisplayContext, 'granted' | 'submitterOfNow' | 'whenConfirmed'>
+
 export interface LiveFormSubmission {
   origin: string
   key: string
   id: string
   version: string
   device?: SiteOnsiteFormDevice
-  getResponseContext?: () => FormResponseContext
-  getVisitorId?: () => string | undefined
+  /** Reads the context of the moment it is called at, once its visit is counted. */
+  contextOfNow?: () => () => FormResponseContext
+  consent?: SubmitConsent
   onComplete?: () => void
   onClick?: (step: FormStep) => void
   preview?: false
@@ -83,6 +90,24 @@ async function solveFormChallenge(
   }
 }
 
+// Whether a live configuration still grants what the submitter was granted. One being refreshed is
+// waited for while the person looks at the page: a hidden page may be frozen or closed with the submit in it.
+async function confirmed(
+  { granted, whenConfirmed }: SubmitConsent,
+  { withdrawn }: FormSubmitter,
+): Promise<boolean> {
+  if (!granted() && !withdrawn.aborted && !document.hidden) {
+    await new Promise<void>((resolve) => {
+      const proceed = () => resolve()
+      whenConfirmed(proceed)
+      withdrawn.addEventListener('abort', proceed)
+      document.addEventListener('visibilitychange', proceed, { once: true })
+      setTimeout(proceed, CONFIRMATION_WAIT_MS)
+    })
+  }
+  return granted() && !withdrawn.aborted
+}
+
 // One filling of a displayed form: its ID and the solved challenge, asked for when the form is
 // shown and kept for every try at submitting it.
 export function createFilling(submission: LiveFormSubmission) {
@@ -127,22 +152,29 @@ export function createFilling(submission: LiveFormSubmission) {
       answers: FormData
       reviewedEmail: string | undefined
     }): Promise<{ suggestedEmail: string } | undefined> {
-      const { origin, key, id, version, device, getVisitorId, getResponseContext } = submission
+      const { origin, key, id, version, device, consent, contextOfNow } = submission
+      const submitter = consent?.submitterOfNow()
+      const context = contextOfNow?.()
+      // The proof is good for another minute at least, so it outlives the wait for the configuration.
       const { submissionId: filled, proof } = await prove()
-      const visitorId = getVisitorId?.()
-      const context = visitorId ? getResponseContext?.() : undefined
+      const permitted = consent && submitter && (await confirmed(consent, submitter))
       const body: FormSubmitInput = {
         key,
         id,
         version,
         submissionId: filled,
         proof,
-        ...(visitorId && { visitorId }),
+        ...(permitted && {
+          visitorId: submitter.visitorId,
+          ...(context && { context: context() }),
+        }),
         ...(device && { device }),
-        ...(context && { context }),
         ...answerFields(answers, reviewedEmail),
       }
-      const response = await formClient(origin).formSubmissionCreate(body)
+      const response = await formClient(origin).formSubmissionCreate(body, {
+        // A page that is going takes any other request with it.
+        keepalive: document.hidden,
+      })
       if (response.status === 410) {
         throw new FormClosedError()
       }

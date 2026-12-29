@@ -36,7 +36,7 @@ func applyHealth(t *rapid.T, before *ent.WebhookEndpoint, change webhookendpoint
 
 // everyTrigger gives each trigger the one write.
 func everyTrigger(write lifecycle.Storage[webhookendpoints.HealthState]) webhookendpoints.HealthWrites {
-	return webhookendpoints.HealthWrites{Succeed: write, Fail: write, Enable: write, Disable: write}
+	return webhookendpoints.HealthWrites{Succeed: write, Fail: write, RateLimit: write, Enable: write, Disable: write}
 }
 
 func healthyEndpoint() *ent.WebhookEndpoint {

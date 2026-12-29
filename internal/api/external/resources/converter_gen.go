@@ -66,6 +66,7 @@ import (
 	segmentuses "github.com/getsphericon/sphericon/internal/usecase/segmentuses"
 	teammembers "github.com/getsphericon/sphericon/internal/usecase/teammembers"
 	workspaceview "github.com/getsphericon/sphericon/internal/usecase/workspaceview"
+	apiversion "github.com/getsphericon/sphericon/internal/vocabulary/apiversion"
 	auditaction "github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 	authorkind "github.com/getsphericon/sphericon/internal/vocabulary/authorkind"
 	automationstep "github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
@@ -594,6 +595,8 @@ func (c *ConverterImpl) AttentionKindToResource(source needsattentionreport.Kind
 		externalapiAttentionKind = external.AttentionKindSendingDomainNotBulkReady
 	case needsattentionreport.KindSendingDomainVerificationLost:
 		externalapiAttentionKind = external.AttentionKindSendingDomainVerificationLost
+	case needsattentionreport.KindWebhookDeliveriesLate:
+		externalapiAttentionKind = external.AttentionKindWebhookDeliveriesLate
 	case needsattentionreport.KindWebhookDisabled:
 		externalapiAttentionKind = external.AttentionKindWebhookDisabled
 	default:
@@ -6820,6 +6823,8 @@ func (c *ConverterImpl) WebhookErrorKindToResource(source webhookerror.Kind) ext
 		externalapiWebhookErrorKind = external.WebhookErrorKindConnectionReset
 	case webhookerror.DNS:
 		externalapiWebhookErrorKind = external.WebhookErrorKindDNS
+	case webhookerror.Expired:
+		externalapiWebhookErrorKind = external.WebhookErrorKindExpired
 	case webhookerror.HTTPStatus:
 		externalapiWebhookErrorKind = external.WebhookErrorKindHTTPStatus
 	case webhookerror.Network:
@@ -6856,25 +6861,65 @@ func (c *ConverterImpl) WebhookTestResultToResource(source webhookendpoints.Test
 	externalapiWebhookTestResult.Kind = optWebhookErrorKindOf(c, source.Kind)
 	return externalapiWebhookTestResult
 }
-func (c *ConverterImpl) WebhookToResource(source *ent.WebhookEndpoint) (external.WebhookResource, error) {
+func (c *ConverterImpl) WebhookToResource(source webhookendpoints.Endpoint) (external.WebhookResource, error) {
 	var externalapiWebhookResource external.WebhookResource
-	if source != nil {
-		externalapiWebhookResource.ID = EntityID((*source).ID)
-		externalapiWebhookResource.URL = (*source).URL
-		externalapiWebhookEventSelectionList, err := webhookSelections(c, (*source).EventTypes)
-		if err != nil {
-			return externalapiWebhookResource, err
-		}
-		externalapiWebhookResource.EventTypes = externalapiWebhookEventSelectionList
-		externalapiWebhookResource.Enabled = webhookendpoints.IsEnabled(source)
-		externalapiWebhookResource.APIVersion = external.PinnedAPIVersion((*source).APIVersion)
-		externalapiWebhookResource.DisabledAt = optTimestamp((*source).DisabledAt)
-		externalapiWebhookResource.DisabledReason = optWebhookDisabledReason(c, (*source).DisabledReason)
-		externalapiWebhookResource.Failure = webhookFailure(c, source)
-		externalapiWebhookResource.Revision = revision((*source).Revision)
-		externalapiWebhookResource.CreatedAt = timestamp((*source).CreatedAt)
-		externalapiWebhookResource.UpdatedAt = timestamp((*source).UpdatedAt)
+	var pInt64 *int64
+	if source.WebhookEndpoint != nil {
+		pInt64 = &source.WebhookEndpoint.ID
 	}
+	if pInt64 != nil {
+		externalapiWebhookResource.ID = EntityID(*pInt64)
+	}
+	var pString *string
+	if source.WebhookEndpoint != nil {
+		pString = &source.WebhookEndpoint.URL
+	}
+	if pString != nil {
+		externalapiWebhookResource.URL = *pString
+	}
+	externalapiWebhookEventSelectionList, err := webhookSelections(c, source.WebhookEndpoint)
+	if err != nil {
+		return externalapiWebhookResource, err
+	}
+	externalapiWebhookResource.EventTypes = externalapiWebhookEventSelectionList
+	externalapiWebhookResource.Enabled = webhookendpoints.IsEnabled(source.WebhookEndpoint)
+	var pApiversionVersion *apiversion.Version
+	if source.WebhookEndpoint != nil {
+		pApiversionVersion = &source.WebhookEndpoint.APIVersion
+	}
+	if pApiversionVersion != nil {
+		externalapiWebhookResource.APIVersion = external.PinnedAPIVersion(*pApiversionVersion)
+	}
+	var pTimeTime *time.Time
+	if source.WebhookEndpoint != nil {
+		pTimeTime = source.WebhookEndpoint.DisabledAt
+	}
+	externalapiWebhookResource.DisabledAt = optTimestamp(pTimeTime)
+	var pWebhookdisabledReason *webhookdisabled.Reason
+	if source.WebhookEndpoint != nil {
+		pWebhookdisabledReason = source.WebhookEndpoint.DisabledReason
+	}
+	externalapiWebhookResource.DisabledReason = optWebhookDisabledReason(c, pWebhookdisabledReason)
+	externalapiWebhookResource.Failure = webhookFailure(c, source.WebhookEndpoint)
+	externalapiWebhookResource.PausedUntil = nilTimestamp(source.PausedUntil)
+	var pInt642 *int64
+	if source.WebhookEndpoint != nil {
+		pInt642 = &source.WebhookEndpoint.Revision
+	}
+	if pInt642 != nil {
+		externalapiWebhookResource.Revision = revision(*pInt642)
+	}
+	var pTimeTime2 *time.Time
+	if source.WebhookEndpoint != nil {
+		pTimeTime2 = &source.WebhookEndpoint.CreatedAt
+	}
+	externalapiWebhookResource.CreatedAt = c.pTimeTimeToExternalapiTimestamp(pTimeTime2)
+	var pTimeTime3 *time.Time
+	if source.WebhookEndpoint != nil {
+		pTimeTime3 = &source.WebhookEndpoint.UpdatedAt
+	}
+	externalapiWebhookResource.UpdatedAt = c.pTimeTimeToExternalapiTimestamp(pTimeTime3)
+	externalapiWebhookResource.WaitingDeliveries = optInt32(source.WaitingDeliveries)
 	return externalapiWebhookResource, nil
 }
 func (c *ConverterImpl) WeekdayToResource(source localcalendar.Weekday) external.Weekday {

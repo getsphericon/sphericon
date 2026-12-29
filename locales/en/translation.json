@@ -551,6 +551,12 @@
         "title_one": "The DKIM record of {{name}} is gone",
         "title_other": "The DKIM records of {{count, number}} sending domains are gone"
       },
+      "webhookDeliveriesLate": {
+        "detail_one": "A delivery that is still waiting 72 hours after its event is given up. Check how fast your receiver accepts requests. The endpoint’s page shows how many wait.",
+        "detail_other": "A delivery that is still waiting 72 hours after its event is given up. Check how fast your receivers accept requests. The page of each endpoint shows how many wait.",
+        "title_one": "The deliveries to {{name}} have waited for more than a day",
+        "title_other": "{{count, number}} webhook endpoints have deliveries that have waited for more than a day"
+      },
       "webhookDisabled": {
         "detail_one": "It receives no events until it is enabled again. Its status in the list of webhook endpoints says why.",
         "detail_other": "They receive no events until they are enabled again. The status of each in the list of webhook endpoints says why.",
@@ -5561,6 +5567,7 @@
       "checkConnectionRefused": "Check the port in the URL and that the server is running",
       "checkConnectionReset": "Check the server’s logs and any proxy or firewall in front of it",
       "checkDns": "Check the spelling of the host name in the URL and its DNS records",
+      "checkExpired": "Redeliver it if the receiver still needs it",
       "checkNetwork": "Check that this instance can reach the receiver",
       "checkProtocol": "Check that the URL and port lead to an HTTP server",
       "checkTimeout": "Check that the receiver answers quickly and does its work afterwards",
@@ -5586,6 +5593,7 @@
       "errorConnectionRefused": "Connection refused",
       "errorConnectionReset": "Connection closed",
       "errorDns": "Host name not found",
+      "errorExpired": "Not sent: waited too long",
       "errorHttpStatus": "HTTP {{status}}",
       "errorNetwork": "Network error",
       "errorProtocol": "Invalid answer",
@@ -5608,10 +5616,13 @@
       "outcomeColumn": "Outcome",
       "outcomeDelivered": "Delivered",
       "outcomeFailed": "Failed",
+      "paused": "Paused",
+      "pauseDetail": "The receiver asked for fewer requests: deliveries wait until {{time}}. Disable and enable the endpoint to end the pause.",
       "recentDeliveries": "Recent deliveries",
       "redeliver": "Redeliver",
       "redeliveryError": "Failed to redeliver",
       "redeliveryQueued": "Redelivery queued: its attempt appears in the list once it is made",
+      "redeliveryQueuedPaused": "Redelivery queued: the receiver is paused, so it is sent after the pause ends at {{time}}",
       "requestTime": "Last attempt",
       "rotate": "Rotate secret",
       "rotateConfirmBody": "The new secret signs at once. The current one signs beside it for 24 hours, so your receiver verifies with either while you update it.",
@@ -5632,7 +5643,8 @@
       "testEventLabel": "Event type",
       "testFailed": "Not delivered: {{reason}}",
       "urlColumn": "URL",
-      "urlLabel": "Endpoint URL"
+      "urlLabel": "Endpoint URL",
+      "waitingDeliveries": "Waiting deliveries"
     }
   },
   "setupChecklist": {

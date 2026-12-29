@@ -69,7 +69,7 @@ model UpdateWebhookInput {
   /** Event selections. An empty filter receives all ordinary live Workspace Events. Operational Events always require explicit selection. */
   eventTypes?: WebhookEventSelectionInput[];
 
-  /** Whether the endpoint receives deliveries */
+  /** Whether the endpoint receives deliveries. Those queued before it is turned off wait, and go out once it is turned on, the oldest first, unless they are more than 72 hours old. Events that happen while it is off are not sent later. */
   enabled?: boolean;
 }
 
@@ -82,16 +82,8 @@ model TestWebhookInput {
   eventType: WebhookEventSelectionInput;
 }
 
-/**
- * Why a delivery to a webhook endpoint failed. A closed set: `timeout` (no answer in
- * time), `blocked_address` (the URL names an address this instance does not permit),
- * `http_status` (a non-2xx answer, see `status`), `dns` (the host name did not resolve),
- * `connection_refused` (nothing accepts connections on the port), `connection_reset` (the
- * connection was reset or closed before an answer), `tls` (the handshake failed or the
- * certificate was not accepted), `protocol` (the answer is not HTTP) and `network` (any
- * other transport failure).
- */
-enum WebhookErrorKind {
+/** Why a request to a third party failed, whatever it was made for. */
+enum CallFailureKind {
   timeout: "timeout",
   blocked_address: "blocked_address",
   http_status: "http_status",
@@ -101,6 +93,22 @@ enum WebhookErrorKind {
   tls: "tls",
   protocol: "protocol",
   network: "network",
+}
+
+/**
+ * Why a delivery to a webhook endpoint failed. A closed set: `timeout` (no answer in
+ * time), `blocked_address` (the URL names an address this instance does not permit),
+ * `http_status` (a non-2xx answer, see `status`), `dns` (the host name did not resolve),
+ * `connection_refused` (nothing accepts connections on the port), `connection_reset` (the
+ * connection was reset or closed before an answer), `tls` (the handshake failed or the
+ * certificate was not accepted), `protocol` (the answer is not HTTP), `network` (any
+ * other transport failure) and `expired` (no request was made: the delivery had waited for
+ * 72 hours, for example while its endpoint was disabled, and was given up; it can be
+ * redelivered).
+ */
+enum WebhookErrorKind {
+  ...CallFailureKind,
+  expired: "expired",
 }
 
 /**

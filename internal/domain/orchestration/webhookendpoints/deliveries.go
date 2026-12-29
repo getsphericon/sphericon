@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/riverqueue/river"
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
@@ -13,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/drain"
+	"github.com/getsphericon/sphericon/internal/vocabulary/webhookwait"
 )
 
 // Retention is how long a Webhook attempt and a Webhook delivery are kept (ADR 0345): a diagnostic
@@ -26,46 +28,58 @@ var _ = db.Declare(
 )
 
 // Keep keeps in the Workspace of s the delivery of an event to each endpoint that receives it, with
-// its signed body, and returns those endpoints: the dispatcher then queues the job that sends each
-// one. An endpoint that already has the delivery (a dispatch queued again) keeps the one it has. The
-// delivery is dated by the Instance clock, from which its 30 days run. An event no endpoint
-// receives builds no body.
+// its signed body. The job that sends each one is queued in the same transaction, so a delivery that
+// waits has its job. An endpoint that already has the delivery (a dispatch queued again) keeps the one it
+// has, and its job. The delivery is dated by the Instance clock,
+// from which its 30 days and its retry horizon run. An event no endpoint receives builds no body.
 //
 // Nothing about an erased Contact leaves (ADR 0021): an event that names a Contact gone since it was
 // published keeps no delivery. The Contact is read only once an endpoint is found, as most events
 // reach none. An event that names only a Destination, an Audit entry and contact.erased name no
 // Contact.
-func (sub *Subscriptions) Keep(ctx context.Context, s *ent.Scoped, delivery events.WebhookDelivery) ([]*ent.WebhookEndpoint, error) {
+func (sub *Subscriptions) Keep(ctx context.Context, s *ent.Scoped, delivery events.WebhookDelivery) error {
 	endpoints, err := sub.Subscribed(ctx, s, delivery)
 	if err != nil || len(endpoints) == 0 {
-		return nil, err
+		return err
 	}
 	if delivery.ContactID != 0 {
 		there, err := s.Contact().Query().Where(contact.ID(delivery.ContactID)).Exist(ctx)
 		if err != nil || !there {
-			return nil, err
+			return err
 		}
 	}
 	body, err := delivery.Body(ctx)
 	if err != nil {
-		return nil, err
+		return err
 	}
+	return sub.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+		if err := sub.keep(ctx, ts, endpoints, delivery, body); err != nil {
+			return err
+		}
+		return sub.bus.EnqueueManyIn(ctx, ts, lo.Map(endpoints, func(e *ent.WebhookEndpoint, _ int) river.JobArgs {
+			return DeliverArgs{WorkspaceID: e.WorkspaceID, EndpointID: e.ID, DeliveryID: delivery.ID}
+		}))
+	})
+}
+
+// keep stores the delivery of the event to each of the endpoints, unless it is stored already.
+func (sub *Subscriptions) keep(ctx context.Context, ts *ent.Scoped, endpoints []*ent.WebhookEndpoint, delivery events.WebhookDelivery, body []byte) error {
 	at := sub.now()
 	builders := lo.Map(endpoints, func(e *ent.WebhookEndpoint, _ int) *ent.WebhookDeliveryScopedCreate {
-		c := s.WebhookDelivery().Create().SetWebhookEndpointID(e.ID).SetDeliveryID(delivery.ID).
-			SetEventType(delivery.Name).SetBody(body).SetCreatedAt(at).SetUpdatedAt(at)
+		c := ts.WebhookDelivery().Create().SetWebhookEndpointID(e.ID).SetDeliveryID(delivery.ID).
+			SetEventType(delivery.Name).SetBody(body).SetWaitState(webhookwait.Waiting).SetCreatedAt(at).SetUpdatedAt(at)
 		if delivery.ContactID != 0 {
 			c.SetContactID(delivery.ContactID)
 		}
 		return c
 	})
-	err = s.WebhookDelivery().CreateBulk(builders...).
+	err := ts.WebhookDelivery().CreateBulk(builders...).
 		OnConflictColumns(webhookdelivery.FieldWorkspaceID, webhookdelivery.FieldWebhookEndpointID, webhookdelivery.FieldDeliveryID).
 		DoNothing().Exec(ctx)
 	if _, err := db.Inserted(err); err != nil {
-		return nil, fmt.Errorf("keep the webhook deliveries: %w", err)
+		return fmt.Errorf("keep the webhook deliveries: %w", err)
 	}
-	return endpoints, nil
+	return nil
 }
 
 // PruneDeliveries deletes the Webhook deliveries of every Workspace kept past Retention, a batch at

@@ -26,6 +26,9 @@ type Mutation struct {
 	last_error_status       *int
 	addlast_error_status    *int
 	last_failure_at         *time.Time
+	paused_until            *time.Time
+	paused_status           *int
+	addpaused_status        *int
 	clearedFields           map[string]struct{}
 	workspace               *int64
 	clearedworkspace        bool
@@ -326,6 +329,91 @@ func (m *Mutation) ResetLastFailureAt() {
 	delete(m.clearedFields, FieldLastFailureAt)
 }
 
+// SetPausedUntil sets the "paused_until" field.
+func (m *Mutation) SetPausedUntil(t time.Time) {
+	m.paused_until = &t
+}
+
+// PausedUntil returns the value of the "paused_until" field in the mutation.
+func (m *Mutation) PausedUntil() (r time.Time, exists bool) {
+	v := m.paused_until
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearPausedUntil clears the value of the "paused_until" field.
+func (m *Mutation) ClearPausedUntil() {
+	m.paused_until = nil
+	m.clearedFields[FieldPausedUntil] = struct{}{}
+}
+
+// PausedUntilCleared returns if the "paused_until" field was cleared in this mutation.
+func (m *Mutation) PausedUntilCleared() bool {
+	_, ok := m.clearedFields[FieldPausedUntil]
+	return ok
+}
+
+// ResetPausedUntil resets all changes to the "paused_until" field.
+func (m *Mutation) ResetPausedUntil() {
+	m.paused_until = nil
+	delete(m.clearedFields, FieldPausedUntil)
+}
+
+// SetPausedStatus sets the "paused_status" field.
+func (m *Mutation) SetPausedStatus(i int) {
+	m.paused_status = &i
+	m.addpaused_status = nil
+}
+
+// PausedStatus returns the value of the "paused_status" field in the mutation.
+func (m *Mutation) PausedStatus() (r int, exists bool) {
+	v := m.paused_status
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// AddPausedStatus adds i to the "paused_status" field.
+func (m *Mutation) AddPausedStatus(i int) {
+	if m.addpaused_status != nil {
+		*m.addpaused_status += i
+	} else {
+		m.addpaused_status = &i
+	}
+}
+
+// AddedPausedStatus returns the value that was added to the "paused_status" field in this mutation.
+func (m *Mutation) AddedPausedStatus() (r int, exists bool) {
+	v := m.addpaused_status
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearPausedStatus clears the value of the "paused_status" field.
+func (m *Mutation) ClearPausedStatus() {
+	m.paused_status = nil
+	m.addpaused_status = nil
+	m.clearedFields[FieldPausedStatus] = struct{}{}
+}
+
+// PausedStatusCleared returns if the "paused_status" field was cleared in this mutation.
+func (m *Mutation) PausedStatusCleared() bool {
+	_, ok := m.clearedFields[FieldPausedStatus]
+	return ok
+}
+
+// ResetPausedStatus resets all changes to the "paused_status" field.
+func (m *Mutation) ResetPausedStatus() {
+	m.paused_status = nil
+	m.addpaused_status = nil
+	delete(m.clearedFields, FieldPausedStatus)
+}
+
 // ClearWorkspace clears the "workspace" edge to the Workspace entity.
 func (m *Mutation) ClearWorkspace() {
 	m.clearedworkspace = true
@@ -414,7 +502,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 9)
+	fields := make([]string, 0, 11)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -442,6 +530,12 @@ func (m *Mutation) Fields() []string {
 	if m.last_failure_at != nil {
 		fields = append(fields, FieldLastFailureAt)
 	}
+	if m.paused_until != nil {
+		fields = append(fields, FieldPausedUntil)
+	}
+	if m.paused_status != nil {
+		fields = append(fields, FieldPausedStatus)
+	}
 	return fields
 }
 
@@ -468,6 +562,10 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.LastErrorStatus()
 	case FieldLastFailureAt:
 		return m.LastFailureAt()
+	case FieldPausedUntil:
+		return m.PausedUntil()
+	case FieldPausedStatus:
+		return m.PausedStatus()
 	}
 	return nil, false
 }
@@ -547,6 +645,20 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetLastFailureAt(v)
 		return nil
+	case FieldPausedUntil:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPausedUntil(v)
+		return nil
+	case FieldPausedStatus:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPausedStatus(v)
+		return nil
 	}
 	return fmt.Errorf("unknown WebhookEndpointHealth field %s", name)
 }
@@ -561,6 +673,9 @@ func (m *Mutation) AddedFields() []string {
 	if m.addlast_error_status != nil {
 		fields = append(fields, FieldLastErrorStatus)
 	}
+	if m.addpaused_status != nil {
+		fields = append(fields, FieldPausedStatus)
+	}
 	return fields
 }
 
@@ -573,6 +688,8 @@ func (m *Mutation) AddedField(name string) (ent.Value, bool) {
 		return m.AddedConsecutiveFailures()
 	case FieldLastErrorStatus:
 		return m.AddedLastErrorStatus()
+	case FieldPausedStatus:
+		return m.AddedPausedStatus()
 	}
 	return nil, false
 }
@@ -596,6 +713,13 @@ func (m *Mutation) AddField(name string, value ent.Value) error {
 		}
 		m.AddLastErrorStatus(v)
 		return nil
+	case FieldPausedStatus:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddPausedStatus(v)
+		return nil
 	}
 	return fmt.Errorf("unknown WebhookEndpointHealth numeric field %s", name)
 }
@@ -618,6 +742,12 @@ func (m *Mutation) ClearedFields() []string {
 	}
 	if m.FieldCleared(FieldLastFailureAt) {
 		fields = append(fields, FieldLastFailureAt)
+	}
+	if m.FieldCleared(FieldPausedUntil) {
+		fields = append(fields, FieldPausedUntil)
+	}
+	if m.FieldCleared(FieldPausedStatus) {
+		fields = append(fields, FieldPausedStatus)
 	}
 	return fields
 }
@@ -647,6 +777,12 @@ func (m *Mutation) ClearField(name string) error {
 		return nil
 	case FieldLastFailureAt:
 		m.ClearLastFailureAt()
+		return nil
+	case FieldPausedUntil:
+		m.ClearPausedUntil()
+		return nil
+	case FieldPausedStatus:
+		m.ClearPausedStatus()
 		return nil
 	}
 	return fmt.Errorf("unknown WebhookEndpointHealth nullable field %s", name)
@@ -682,6 +818,12 @@ func (m *Mutation) ResetField(name string) error {
 		return nil
 	case FieldLastFailureAt:
 		m.ResetLastFailureAt()
+		return nil
+	case FieldPausedUntil:
+		m.ResetPausedUntil()
+		return nil
+	case FieldPausedStatus:
+		m.ResetPausedStatus()
 		return nil
 	}
 	return fmt.Errorf("unknown WebhookEndpointHealth field %s", name)

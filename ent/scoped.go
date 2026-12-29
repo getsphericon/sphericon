@@ -184,6 +184,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookattemptorigin"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookdisabled"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
+	"github.com/getsphericon/sphericon/internal/vocabulary/webhookwait"
 	"github.com/getsphericon/sphericon/internal/vocabulary/whatsappmessage"
 	"github.com/getsphericon/sphericon/internal/vocabulary/whatsappobservation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/zonejudgment"
@@ -118344,6 +118345,24 @@ func (x *WebhookDeliveryScopedCreate) SetBody(v []byte) *WebhookDeliveryScopedCr
 
 const RoleOf_WebhookDeliveryScopedCreate_SetBody = RoleStep
 
+// SetWaitState sets the "wait_state" field.
+func (x *WebhookDeliveryScopedCreate) SetWaitState(v webhookwait.State) *WebhookDeliveryScopedCreate {
+	x.set = append(x.set, func(b *WebhookDeliveryCreate) { b.SetWaitState(v) })
+	return x
+}
+
+const RoleOf_WebhookDeliveryScopedCreate_SetWaitState = RoleStep
+
+// SetNillableWaitState sets the "wait_state" field if the given value is not nil.
+func (x *WebhookDeliveryScopedCreate) SetNillableWaitState(v *webhookwait.State) *WebhookDeliveryScopedCreate {
+	if v != nil {
+		x.SetWaitState(*v)
+	}
+	return x
+}
+
+const RoleOf_WebhookDeliveryScopedCreate_SetNillableWaitState = RoleStep
+
 // SetWebhookEndpoint sets the "webhook_endpoint" edge to the WebhookEndpoint entity.
 func (x *WebhookDeliveryScopedCreate) SetWebhookEndpoint(v *WebhookEndpoint) *WebhookDeliveryScopedCreate {
 	x.set = append(x.set, func(b *WebhookDeliveryCreate) { b.SetWebhookEndpoint(v) })
@@ -118480,6 +118499,36 @@ func (u *WebhookDeliveryScopedUpsert) UpdateUpdatedAt() *WebhookDeliveryScopedUp
 }
 
 const RoleOf_WebhookDeliveryScopedUpsert_UpdateUpdatedAt = RoleStep
+
+// SetWaitState sets the "wait_state" field.
+func (u *WebhookDeliveryScopedUpsert) SetWaitState(v webhookwait.State) *WebhookDeliveryScopedUpsert {
+	u.u.Set(webhookdelivery.FieldWaitState, v)
+	return u
+}
+
+const RoleOf_WebhookDeliveryScopedUpsert_SetWaitState = RoleStep
+
+const SetsState_WebhookDeliveryScopedUpsert_SetWaitState = "WaitState"
+
+// UpdateWaitState sets the "wait_state" field to the value that was provided on create.
+func (u *WebhookDeliveryScopedUpsert) UpdateWaitState() *WebhookDeliveryScopedUpsert {
+	u.u.SetExcluded(webhookdelivery.FieldWaitState)
+	return u
+}
+
+const RoleOf_WebhookDeliveryScopedUpsert_UpdateWaitState = RoleStep
+
+const SetsState_WebhookDeliveryScopedUpsert_UpdateWaitState = "WaitState"
+
+// ClearWaitState clears the value of the "wait_state" field.
+func (u *WebhookDeliveryScopedUpsert) ClearWaitState() *WebhookDeliveryScopedUpsert {
+	u.u.SetNull(webhookdelivery.FieldWaitState)
+	return u
+}
+
+const RoleOf_WebhookDeliveryScopedUpsert_ClearWaitState = RoleStep
+
+const ClearsState_WebhookDeliveryScopedUpsert_ClearWaitState = "WaitState"
 
 // WebhookDeliveryScopedUpsertOne is the "upsert" of one WebhookDelivery: the create it was started on, which a setter
 // called later still changes, and what to do on a conflict.
@@ -118664,6 +118713,38 @@ func (x *WebhookDeliveryScopedUpdateOne) SetUpdatedAt(v time.Time) *WebhookDeliv
 
 const RoleOf_WebhookDeliveryScopedUpdateOne_SetUpdatedAt = RoleStep
 
+// SetWaitState sets the "wait_state" field.
+func (x *WebhookDeliveryScopedUpdateOne) SetWaitState(v webhookwait.State) *WebhookDeliveryScopedUpdateOne {
+	x.set = append(x.set, func(b *WebhookDeliveryUpdateOne) { b.SetWaitState(v) })
+	return x
+}
+
+const RoleOf_WebhookDeliveryScopedUpdateOne_SetWaitState = RoleStep
+
+const SetsState_WebhookDeliveryScopedUpdateOne_SetWaitState = "WaitState"
+
+// SetNillableWaitState sets the "wait_state" field if the given value is not nil.
+func (x *WebhookDeliveryScopedUpdateOne) SetNillableWaitState(v *webhookwait.State) *WebhookDeliveryScopedUpdateOne {
+	if v != nil {
+		x.SetWaitState(*v)
+	}
+	return x
+}
+
+const RoleOf_WebhookDeliveryScopedUpdateOne_SetNillableWaitState = RoleStep
+
+const SetsState_WebhookDeliveryScopedUpdateOne_SetNillableWaitState = "WaitState"
+
+// ClearWaitState clears the value of the "wait_state" field.
+func (x *WebhookDeliveryScopedUpdateOne) ClearWaitState() *WebhookDeliveryScopedUpdateOne {
+	x.set = append(x.set, func(b *WebhookDeliveryUpdateOne) { b.ClearWaitState() })
+	return x
+}
+
+const RoleOf_WebhookDeliveryScopedUpdateOne_ClearWaitState = RoleStep
+
+const ClearsState_WebhookDeliveryScopedUpdateOne_ClearWaitState = "WaitState"
+
 // Save updates the WebhookDelivery.
 func (x *WebhookDeliveryScopedUpdateOne) Save(ctx context.Context) (*WebhookDelivery, error) {
 	return x.save(ctx, "update", skipUnchanged)
@@ -118753,6 +118834,38 @@ func (x *WebhookDeliveryScopedUpdate) SetUpdatedAt(v time.Time) *WebhookDelivery
 }
 
 const RoleOf_WebhookDeliveryScopedUpdate_SetUpdatedAt = RoleStep
+
+// SetWaitState sets the "wait_state" field.
+func (x *WebhookDeliveryScopedUpdate) SetWaitState(v webhookwait.State) *WebhookDeliveryScopedUpdate {
+	x.set = append(x.set, func(b *WebhookDeliveryUpdate) { b.SetWaitState(v) })
+	return x
+}
+
+const RoleOf_WebhookDeliveryScopedUpdate_SetWaitState = RoleStep
+
+const SetsState_WebhookDeliveryScopedUpdate_SetWaitState = "WaitState"
+
+// SetNillableWaitState sets the "wait_state" field if the given value is not nil.
+func (x *WebhookDeliveryScopedUpdate) SetNillableWaitState(v *webhookwait.State) *WebhookDeliveryScopedUpdate {
+	if v != nil {
+		x.SetWaitState(*v)
+	}
+	return x
+}
+
+const RoleOf_WebhookDeliveryScopedUpdate_SetNillableWaitState = RoleStep
+
+const SetsState_WebhookDeliveryScopedUpdate_SetNillableWaitState = "WaitState"
+
+// ClearWaitState clears the value of the "wait_state" field.
+func (x *WebhookDeliveryScopedUpdate) ClearWaitState() *WebhookDeliveryScopedUpdate {
+	x.set = append(x.set, func(b *WebhookDeliveryUpdate) { b.ClearWaitState() })
+	return x
+}
+
+const RoleOf_WebhookDeliveryScopedUpdate_ClearWaitState = RoleStep
+
+const ClearsState_WebhookDeliveryScopedUpdate_ClearWaitState = "WaitState"
 
 // build makes the ent update on the client of s.
 func (x *WebhookDeliveryScopedUpdate) build(s *Scoped) *WebhookDeliveryUpdate {
@@ -120664,6 +120777,42 @@ func (x *WebhookEndpointHealthScopedCreate) SetNillableLastFailureAt(v *time.Tim
 
 const RoleOf_WebhookEndpointHealthScopedCreate_SetNillableLastFailureAt = RoleStep
 
+// SetPausedUntil sets the "paused_until" field.
+func (x *WebhookEndpointHealthScopedCreate) SetPausedUntil(v time.Time) *WebhookEndpointHealthScopedCreate {
+	x.set = append(x.set, func(b *WebhookEndpointHealthCreate) { b.SetPausedUntil(v) })
+	return x
+}
+
+const RoleOf_WebhookEndpointHealthScopedCreate_SetPausedUntil = RoleStep
+
+// SetNillablePausedUntil sets the "paused_until" field if the given value is not nil.
+func (x *WebhookEndpointHealthScopedCreate) SetNillablePausedUntil(v *time.Time) *WebhookEndpointHealthScopedCreate {
+	if v != nil {
+		x.SetPausedUntil(*v)
+	}
+	return x
+}
+
+const RoleOf_WebhookEndpointHealthScopedCreate_SetNillablePausedUntil = RoleStep
+
+// SetPausedStatus sets the "paused_status" field.
+func (x *WebhookEndpointHealthScopedCreate) SetPausedStatus(v int) *WebhookEndpointHealthScopedCreate {
+	x.set = append(x.set, func(b *WebhookEndpointHealthCreate) { b.SetPausedStatus(v) })
+	return x
+}
+
+const RoleOf_WebhookEndpointHealthScopedCreate_SetPausedStatus = RoleStep
+
+// SetNillablePausedStatus sets the "paused_status" field if the given value is not nil.
+func (x *WebhookEndpointHealthScopedCreate) SetNillablePausedStatus(v *int) *WebhookEndpointHealthScopedCreate {
+	if v != nil {
+		x.SetPausedStatus(*v)
+	}
+	return x
+}
+
+const RoleOf_WebhookEndpointHealthScopedCreate_SetNillablePausedStatus = RoleStep
+
 // SetWebhookEndpoint sets the "webhook_endpoint" edge to the WebhookEndpoint entity.
 func (x *WebhookEndpointHealthScopedCreate) SetWebhookEndpoint(v *WebhookEndpoint) *WebhookEndpointHealthScopedCreate {
 	x.set = append(x.set, func(b *WebhookEndpointHealthCreate) { b.SetWebhookEndpoint(v) })
@@ -120940,6 +121089,66 @@ func (x *WebhookEndpointHealthScopedUpdateOne) ClearLastFailureAt() *WebhookEndp
 
 const RoleOf_WebhookEndpointHealthScopedUpdateOne_ClearLastFailureAt = RoleStep
 
+// SetPausedUntil sets the "paused_until" field.
+func (x *WebhookEndpointHealthScopedUpdateOne) SetPausedUntil(v time.Time) *WebhookEndpointHealthScopedUpdateOne {
+	x.set = append(x.set, func(b *WebhookEndpointHealthUpdateOne) { b.SetPausedUntil(v) })
+	return x
+}
+
+const RoleOf_WebhookEndpointHealthScopedUpdateOne_SetPausedUntil = RoleStep
+
+// SetNillablePausedUntil sets the "paused_until" field if the given value is not nil.
+func (x *WebhookEndpointHealthScopedUpdateOne) SetNillablePausedUntil(v *time.Time) *WebhookEndpointHealthScopedUpdateOne {
+	if v != nil {
+		x.SetPausedUntil(*v)
+	}
+	return x
+}
+
+const RoleOf_WebhookEndpointHealthScopedUpdateOne_SetNillablePausedUntil = RoleStep
+
+// ClearPausedUntil clears the value of the "paused_until" field.
+func (x *WebhookEndpointHealthScopedUpdateOne) ClearPausedUntil() *WebhookEndpointHealthScopedUpdateOne {
+	x.set = append(x.set, func(b *WebhookEndpointHealthUpdateOne) { b.ClearPausedUntil() })
+	return x
+}
+
+const RoleOf_WebhookEndpointHealthScopedUpdateOne_ClearPausedUntil = RoleStep
+
+// SetPausedStatus sets the "paused_status" field.
+func (x *WebhookEndpointHealthScopedUpdateOne) SetPausedStatus(v int) *WebhookEndpointHealthScopedUpdateOne {
+	x.set = append(x.set, func(b *WebhookEndpointHealthUpdateOne) { b.SetPausedStatus(v) })
+	return x
+}
+
+const RoleOf_WebhookEndpointHealthScopedUpdateOne_SetPausedStatus = RoleStep
+
+// SetNillablePausedStatus sets the "paused_status" field if the given value is not nil.
+func (x *WebhookEndpointHealthScopedUpdateOne) SetNillablePausedStatus(v *int) *WebhookEndpointHealthScopedUpdateOne {
+	if v != nil {
+		x.SetPausedStatus(*v)
+	}
+	return x
+}
+
+const RoleOf_WebhookEndpointHealthScopedUpdateOne_SetNillablePausedStatus = RoleStep
+
+// AddPausedStatus adds value to the "paused_status" field.
+func (x *WebhookEndpointHealthScopedUpdateOne) AddPausedStatus(v int) *WebhookEndpointHealthScopedUpdateOne {
+	x.set = append(x.set, func(b *WebhookEndpointHealthUpdateOne) { b.AddPausedStatus(v) })
+	return x
+}
+
+const RoleOf_WebhookEndpointHealthScopedUpdateOne_AddPausedStatus = RoleStep
+
+// ClearPausedStatus clears the value of the "paused_status" field.
+func (x *WebhookEndpointHealthScopedUpdateOne) ClearPausedStatus() *WebhookEndpointHealthScopedUpdateOne {
+	x.set = append(x.set, func(b *WebhookEndpointHealthUpdateOne) { b.ClearPausedStatus() })
+	return x
+}
+
+const RoleOf_WebhookEndpointHealthScopedUpdateOne_ClearPausedStatus = RoleStep
+
 // Save updates the WebhookEndpointHealth.
 func (x *WebhookEndpointHealthScopedUpdateOne) Save(ctx context.Context) (*WebhookEndpointHealth, error) {
 	return x.save(ctx, "update", skipUnchanged)
@@ -121175,6 +121384,66 @@ func (x *WebhookEndpointHealthScopedUpdate) ClearLastFailureAt() *WebhookEndpoin
 }
 
 const RoleOf_WebhookEndpointHealthScopedUpdate_ClearLastFailureAt = RoleStep
+
+// SetPausedUntil sets the "paused_until" field.
+func (x *WebhookEndpointHealthScopedUpdate) SetPausedUntil(v time.Time) *WebhookEndpointHealthScopedUpdate {
+	x.set = append(x.set, func(b *WebhookEndpointHealthUpdate) { b.SetPausedUntil(v) })
+	return x
+}
+
+const RoleOf_WebhookEndpointHealthScopedUpdate_SetPausedUntil = RoleStep
+
+// SetNillablePausedUntil sets the "paused_until" field if the given value is not nil.
+func (x *WebhookEndpointHealthScopedUpdate) SetNillablePausedUntil(v *time.Time) *WebhookEndpointHealthScopedUpdate {
+	if v != nil {
+		x.SetPausedUntil(*v)
+	}
+	return x
+}
+
+const RoleOf_WebhookEndpointHealthScopedUpdate_SetNillablePausedUntil = RoleStep
+
+// ClearPausedUntil clears the value of the "paused_until" field.
+func (x *WebhookEndpointHealthScopedUpdate) ClearPausedUntil() *WebhookEndpointHealthScopedUpdate {
+	x.set = append(x.set, func(b *WebhookEndpointHealthUpdate) { b.ClearPausedUntil() })
+	return x
+}
+
+const RoleOf_WebhookEndpointHealthScopedUpdate_ClearPausedUntil = RoleStep
+
+// SetPausedStatus sets the "paused_status" field.
+func (x *WebhookEndpointHealthScopedUpdate) SetPausedStatus(v int) *WebhookEndpointHealthScopedUpdate {
+	x.set = append(x.set, func(b *WebhookEndpointHealthUpdate) { b.SetPausedStatus(v) })
+	return x
+}
+
+const RoleOf_WebhookEndpointHealthScopedUpdate_SetPausedStatus = RoleStep
+
+// SetNillablePausedStatus sets the "paused_status" field if the given value is not nil.
+func (x *WebhookEndpointHealthScopedUpdate) SetNillablePausedStatus(v *int) *WebhookEndpointHealthScopedUpdate {
+	if v != nil {
+		x.SetPausedStatus(*v)
+	}
+	return x
+}
+
+const RoleOf_WebhookEndpointHealthScopedUpdate_SetNillablePausedStatus = RoleStep
+
+// AddPausedStatus adds value to the "paused_status" field.
+func (x *WebhookEndpointHealthScopedUpdate) AddPausedStatus(v int) *WebhookEndpointHealthScopedUpdate {
+	x.set = append(x.set, func(b *WebhookEndpointHealthUpdate) { b.AddPausedStatus(v) })
+	return x
+}
+
+const RoleOf_WebhookEndpointHealthScopedUpdate_AddPausedStatus = RoleStep
+
+// ClearPausedStatus clears the value of the "paused_status" field.
+func (x *WebhookEndpointHealthScopedUpdate) ClearPausedStatus() *WebhookEndpointHealthScopedUpdate {
+	x.set = append(x.set, func(b *WebhookEndpointHealthUpdate) { b.ClearPausedStatus() })
+	return x
+}
+
+const RoleOf_WebhookEndpointHealthScopedUpdate_ClearPausedStatus = RoleStep
 
 // build makes the ent update on the client of s.
 func (x *WebhookEndpointHealthScopedUpdate) build(s *Scoped) *WebhookEndpointHealthUpdate {

@@ -9,6 +9,7 @@ const ExampleWebhook: WebhookResource = #{
   url: "https://example.com/hooks/sphericon",
   eventTypes: #[#{ kind: "system", action: SystemEventAction.contactCreated }],
   enabled: true,
+  pausedUntil: null,
   apiVersion: "2026-12-10",
   revision: 1,
   createdAt: "2026-03-01T10:00:00Z",
@@ -50,6 +51,9 @@ model WebhookResource {
   /** Present while deliveries are failing; cleared by the next 2xx */
   failure?: WebhookFailure;
 
+  /** Until when the receiver is paused: it answered a delivery with `429`, or `503` with `Retry-After`, so queued deliveries wait until then. `null` with no pause, or once the time has passed. Disabling and enabling the endpoint, or changing its URL, ends the pause */
+  pausedUntil: Timestamp | null;
+
   /** The revision of the state this answer shows (ADR 0119, 0222), which is also the answer's `ETag`: an update names it in `If-Match` */
   revision: Revision;
 
@@ -58,6 +62,11 @@ model WebhookResource {
 
   /** Last update timestamp */
   updatedAt: Timestamp;
+
+  /** How many deliveries wait: those that have not had their turn, and those a disabled endpoint
+   * keeps. A retry after a failure is not counted. Set where the endpoint is answered on its own,
+   * absent in a list (ADR 0418) */
+  waitingDeliveries?: int32;
 }
 
 /** A page of the Workspace's Webhook endpoints, ascending by id, with the exact totals (ADR 0342) */
@@ -257,7 +266,7 @@ model WebhookRedeliveryAccepted {
 
 @tag("Webhooks")
 namespace WebhookRedeliveries {
-  /** Send a kept delivery again, delivered or given up, with the same body and `webhook-id`, so a receiver that already has it drops it, signed at the time of sending. It is one attempt: no retry schedule, and a failure does not count toward disabling the endpoint. Answers `202`; the attempt appears in the attempt list with origin `redelivery`. A disabled endpoint answers `409` (`webhook_endpoint_disabled`); a delivery no longer kept, aged out after 30 days or erased with its Contact, answers `404`. Needs the webhooks:write scope. */
+  /** Send a kept delivery again, delivered or given up, with the same body and `webhook-id`, so a receiver that already has it drops it, signed at the time of sending. It is one attempt: no retry schedule, and a failure does not count toward disabling the endpoint. Answers `202`; the attempt appears in the attempt list with origin `redelivery`. A paused receiver (the endpoint's `pausedUntil`) delays it: it is sent when the pause ends, before the deliveries that wait, and one still held 72 hours after the request is given up, with the refusal as its attempt. A disabled endpoint answers `409` (`webhook_endpoint_disabled`); a delivery no longer kept, aged out after 30 days or erased with its Contact, answers `404`. Needs the webhooks:write scope. */
   @summary("Send a Webhook delivery again")
   @createsResource(WebhookRedeliveryResource)
   @post

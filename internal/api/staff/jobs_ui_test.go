@@ -11,6 +11,7 @@ import (
 
 	staffapi "github.com/getsphericon/sphericon/gen/staff"
 	"github.com/getsphericon/sphericon/internal/domain/identity/staffmembers"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
@@ -144,7 +145,7 @@ func TestTheStaffJobQueueDoesNotExposeWorkspacePayloads(t *testing.T) {
 	h := newHarness(t)
 	reader := h.signedIn(t, fixtures.StaffJobsReaderEmail)
 	workspace := jobkind.Workspace{WorkspaceID: fixtures.AcmeID}
-	job := jobs.DeliverWebhookArgs{
+	job := webhookendpoints.DeliverArgs{
 		Workspace:  workspace,
 		DeliveryID: "private-delivery-id",
 	}
