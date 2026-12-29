@@ -30,6 +30,11 @@ table for every event name and a column for every property, and cannot delete a 
   rejected a push because credentials, retries and a warehouse schema would live in this repository. Connections have
   since given the first two a home, and the third lives in the adapter
   ([[0319-the-app-has-no-code-for-a-particular-provider]]).
+- **It is an ordinary integration.** ClickHouse is a Provider in the catalog, the feed is a Capability of its
+  Connection, and whoever may manage integrations (`integrations:manage`) turns it on. Each table keeps its position,
+  its state and its runs as an Import stream does
+  ([[0350-each-subscription-and-import-stream-keeps-its-own-state-and-runs-in-the-background]]), and the Connection's
+  page shows them. There is no Permission, page or statement of its own.
 - **It is in the core.** One company needs it for its own reports, and it takes one repository and one release. By the
   rule of [[0014-open-core-boundary]] it stays there.
 - **It inserts over HTTPS straight from Postgres**, with no bucket between. Postgres keeps every fact
@@ -75,7 +80,7 @@ table for every event name and a column for every property, and cannot delete a 
 - **A failure stops the cursor and loses nothing.** The app retries with growing pauses and says so in Needs attention.
   One failing table does not stop the others, so each table has its own cursor.
 - **A feed that stood still for longer than removals are kept (30 days) starts over**, as it can no longer know what was
-  deleted.
+  deleted: it empties its tables and sends the whole history again.
 
 ### What is checked before it runs
 
@@ -108,9 +113,4 @@ table for every event name and a column for every property, and cannot delete a 
 - A paused or failing feed delays the Erasure in the customer's copy, which the guide says.
 - The write hook, its column and its index are kept on Contacts for every Instance, with or without a feed.
 - The speed on hundreds of millions of Events, and with more than 1,024 distinct property names, was not measured.
-
-## Left to the spec
-
-The Permission to turn a feed on, the screen that shows its state, and whether starting over empties the tables or
-fills new ones beside them. A cluster, a window without loads, a choice of partitions and a choice of tables or fields
-are not in the first version.
+- The first version has no cluster, no window without loads, no choice of partitions and no choice of tables or fields.
