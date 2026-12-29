@@ -1,5 +1,5 @@
 import { http, HttpResponse } from 'msw'
-import { expect, onTestFinished, test, vi } from 'vitest'
+import { afterEach, expect, onTestFinished, test, vi } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
 
 import { formDisplayHandler, stubPointer } from '../../../src/test/trackerForms.ts'
@@ -8,6 +8,12 @@ import { formTestDocument } from './formTestDocument.ts'
 import type { OnsiteFormObservationInput } from './generated/collect/models.ts'
 import { initTracking, setTrackerConsent } from './index.ts'
 
+const CONFIG_LIFETIME_MS = 60_000
+
+afterEach(() => {
+  vi.useRealTimers()
+})
+
 test('counts a phone popup when its Teaser opens, and counts Escape as a dismissal', async () => {
   const forms = [
     { id: '51', version: '82', audience: 'everyone', format: 'popup', rules: {} },
@@ -15,7 +21,7 @@ test('counts a phone popup when its Teaser opens, and counts Escape as a dismiss
   ]
   stubPointer(false)
   const refresh = vi.fn<(cache: RequestCache) => Response>(() =>
-    HttpResponse.json({ requireTrackerConsent: true, forms }, { headers: { Age: '59' } }),
+    HttpResponse.json({ requireTrackerConsent: true, forms }),
   )
   const observed: OnsiteFormObservationInput[] = []
   worker.use(
@@ -38,6 +44,8 @@ test('counts a phone popup when its Teaser opens, and counts Escape as a dismiss
     ),
   )
 
+  // The configuration expires when the test says so, never between two of its steps.
+  vi.useFakeTimers()
   initTracking({ collectKey: 'ck_phone_popup_observations', baseUrl: location.origin })
   const teaser = page.getByRole('button', { name: 'Phone signup' })
   await expect.element(teaser).toBeVisible()
@@ -46,9 +54,8 @@ test('counts a phone popup when its Teaser opens, and counts Escape as a dismiss
   await teaser.click()
   await expect.element(dialog).toBeVisible()
   setTrackerConsent('granted')
-  await vi.waitFor(() => expect(refresh).toHaveBeenCalledWith('no-cache'), {
-    timeout: 3000,
-  })
+  await vi.advanceTimersByTimeAsync(CONFIG_LIFETIME_MS)
+  await expect.poll(() => refresh.mock.calls).toEqual([['default'], ['no-cache']])
   expect(observed).toEqual([])
   setTrackerConsent('denied')
   await userEvent.keyboard('{Escape}')
@@ -57,15 +64,11 @@ test('counts a phone popup when its Teaser opens, and counts Escape as a dismiss
 
   const originalURL = location.href
   onTestFinished(() => history.replaceState(history.state, '', originalURL))
-  refresh.mockClear()
   setTrackerConsent('granted')
   history.pushState(history.state, '', '?popup-observation-test=next')
   await expect.element(teaser).toBeVisible()
   await teaser.click()
   await expect.element(dialog).toBeVisible()
-  await vi.waitFor(() => expect(refresh).toHaveBeenCalledWith('no-cache'), {
-    timeout: 3000,
-  })
   await userEvent.keyboard('{Escape}')
   await expect.element(dialog).not.toBeInTheDocument()
   const observation = {
@@ -80,12 +83,12 @@ test('counts a phone popup when its Teaser opens, and counts Escape as a dismiss
     sentAt: expect.any(String),
   }
   // `shown` and `reached` leave together and arrive in either order.
-  await vi.waitFor(() =>
-    expect(observed.toSorted((a, b) => a.kind.localeCompare(b.kind))).toEqual([
+  await expect
+    .poll(() => observed.toSorted((a, b) => a.kind.localeCompare(b.kind)))
+    .toEqual([
       expect.objectContaining({ ...observation, kind: 'closed' }),
       expect.objectContaining({ ...observation, kind: 'reached' }),
       expect.objectContaining({ ...observation, kind: 'shown' }),
-    ]),
-  )
+    ])
   await expect.element(teaser).not.toBeInTheDocument()
 })

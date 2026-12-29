@@ -3,6 +3,7 @@ import { v4 as uuid } from 'uuid'
 import { CollectEventsMaxItems } from './bounds.gen.ts'
 import { collectClient, LIBRARY, submitEvents } from './collectClient.ts'
 import type { CollectClient } from './collectClient.ts'
+import type { FormObservation } from './formDisplay.ts'
 import { clearGrantedFormHistory } from './formHistory.ts'
 import { replaceLinkIdentityURL } from './formNavigation.ts'
 import { forcedLiveFormID, takeFormPreview } from './formPreviewLink.ts'
@@ -86,6 +87,12 @@ interface PendingIdentify {
   expired: AbortController
   /** Takes it out of the queue and resolves the site's call. */
   settle: (landed: boolean) => void
+}
+
+interface PendingObservation {
+  observation: FormObservation
+  /** Absent until it is first sent when no Visitor was known at its moment. */
+  visitorId: string | undefined
 }
 
 declare global {
@@ -224,12 +231,39 @@ async function sendIdentifies(runtime: Runtime): Promise<void> {
   }
 }
 
+// The Form observations the collector has not settled. As Identifies do, they outlive a paused runtime
+// and are never stored: a refresh of the configuration pauses it while a form is open.
+let pendingObservations: PendingObservation[] = []
+
+// Each leaves on its own, and one sent again keeps its ID, so it counts once.
+async function sendObservation(runtime: Runtime, pending: PendingObservation): Promise<void> {
+  const { signal } = runtime.requests
+  pending.visitorId ??= runtime.visitorId
+  await runtime.client
+    .collectOnsiteFormObservationsCreate(
+      {
+        ...pending.observation,
+        visitorId: pending.visitorId,
+        sentAt: new Date().toISOString(),
+      },
+      { signal },
+    )
+    .catch(() => undefined)
+  // A paused runtime leaves it to the next one.
+  if (!signal.aborted) {
+    pendingObservations = pendingObservations.filter((other) => other !== pending)
+  }
+}
+
 // The page's runtime while the tracker may send, null before it starts and while it is paused.
 let activeRuntime: Runtime | null = null
 let trackerConfig: TrackerConfig | null = null
 let siteChoice: TrackerConsent | undefined
 let previewPage = false
 let workspacePolicy: WorkspaceConsentPolicy | null | undefined = undefined
+// The last policy the Form host answered. A refresh that fails is not a withdrawal, so what an open form
+// saw meanwhile is kept under it, and sent only under the next one.
+let lastPolicy: WorkspaceConsentPolicy | undefined
 let policyExpiresAt = Infinity
 let configObserver: ReturnType<typeof observeWorkspaceConfig> | undefined
 let suspendedEvents: CollectEventInput[] | undefined
@@ -248,13 +282,17 @@ let identityToken: string | null = null
 
 /** Returns the current permission to track. */
 export function getTrackerConsent(): TrackerConsent {
+  return consentUnder(workspacePolicy)
+}
+
+function consentUnder(policy: WorkspaceConsentPolicy | null | undefined): TrackerConsent {
   if (siteChoice === 'denied') {
     return 'denied'
   }
-  if (!workspacePolicy) {
+  if (!policy) {
     return 'pending'
   }
-  return siteChoice ?? (workspacePolicy.requireTrackerConsent ? 'pending' : 'granted')
+  return siteChoice ?? (policy.requireTrackerConsent ? 'pending' : 'granted')
 }
 
 /** Observes effective consent changes. Returns a function that removes the listener. */
@@ -282,6 +320,7 @@ function applySiteChoice(state: TrackerConsent): void {
   siteChoice = state
   if (state !== 'granted') {
     deferredCommands.length = 0
+    pendingObservations = []
     pauseDelivery()
   }
   if (state === 'denied') {
@@ -315,12 +354,16 @@ export function configureTrackerConsent(
   expiresAt = Infinity,
 ): void {
   workspacePolicy = policy
+  lastPolicy = policy ?? lastPolicy
   policyExpiresAt = expiresAt
   if (getTrackerConsent() !== 'granted') {
     pauseDelivery()
   }
   if (policy === null) {
     deferredCommands.length = 0
+  }
+  if (consentUnder(lastPolicy) !== 'granted') {
+    pendingObservations = []
   }
   replayDeferredCommands()
   resumeDelivery()
@@ -387,8 +430,27 @@ function resumeDelivery(): Runtime | null {
   activeRuntime = runtime
   flushSoon()
   void sendIdentifies(runtime)
+  for (const pending of pendingObservations) {
+    void sendObservation(runtime, pending)
+  }
   presentLinkIdentityOnInteraction()
   return runtime
+}
+
+// While the configuration is refreshed the observation waits for the answer. It names the Visitor of
+// its moment, or after a reset the one the next runtime starts: none is created meanwhile.
+function observeForm(observation: FormObservation): boolean {
+  if (!trackerConfig || consentUnder(lastPolicy) !== 'granted') {
+    return false
+  }
+  const runtime = resumeDelivery()
+  const known = resetOnResume ? undefined : readVisitorCookie(trackerConfig.collectKey)
+  const pending = { observation, visitorId: runtime?.visitorId ?? known }
+  pendingObservations = [...pendingObservations, pending]
+  if (runtime) {
+    void sendObservation(runtime, pending)
+  }
+  return true
 }
 
 /** Reports the site's Tracker consent choice for this page. */
@@ -567,7 +629,8 @@ export function initTracking(config?: TrackerConfig, scriptOrigin?: string): voi
       apply: configureTrackerConsent,
       suspend: pauseDelivery,
       granted: hasLiveGrant,
-      tracker: resumeDelivery,
+      getVisitorId: () => resumeDelivery()?.visitorId,
+      observe: observeForm,
     })
   }
   replayDeferredCommands()
