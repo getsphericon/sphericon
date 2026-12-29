@@ -180,13 +180,10 @@ func (m *Module) requireOwnPlace(ctx context.Context, s *ent.Scoped, connectionI
 		return err
 	}
 	feature, _ := lo.Find(report.Features, func(f connections.FeatureCheck) bool { return f.Capability == providercatalog.CapabilityWarehouseFeed })
-	switch {
-	case len(feature.ForeignTables) != 0:
+	if len(feature.ForeignTables) != 0 {
 		return ErrForeignTables
-	case feature.Availability == connections.CheckUnknown:
-		return connections.ErrVerificationUnavailable
 	}
-	return report.RequireCapability(providercatalog.CapabilityWarehouseFeed, fieldname.ConnectionID)
+	return report.RequireVerifiedCapability(providercatalog.CapabilityWarehouseFeed, fieldname.ConnectionID)
 }
 
 const diffInterval = "interval"

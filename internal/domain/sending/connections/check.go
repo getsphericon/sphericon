@@ -240,6 +240,16 @@ func (r CheckReport) RequireCapability(capability providercatalog.Capability, fi
 	return validation.RefuseField(field, "connections: provider does not offer the capability", i18n.ErrorsProviderSetupUnsupported)
 }
 
+// RequireVerifiedCapability also refuses an inconclusive probe, with ErrVerificationUnavailable.
+func (r CheckReport) RequireVerifiedCapability(capability providercatalog.Capability, field string) error {
+	for _, feature := range r.Features {
+		if feature.Capability == capability && feature.Availability == CheckUnknown {
+			return ErrVerificationUnavailable
+		}
+	}
+	return r.RequireCapability(capability, field)
+}
+
 // issueKey words the issue of a check for a Member.
 func issueKey(issue CheckIssue) i18n.ID {
 	switch issue {
