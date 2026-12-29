@@ -1636,6 +1636,13 @@ a place in the Control group is not in it. A Member turns it on by stating that 
 advertising (ADR 0402).
 _Avoid_: Audience (alone), custom audience, retargeting list, ad segment
 
+**Warehouse feed**:
+A continuous copy of a Workspace's data in a database of the customer's own, such as ClickHouse or BigQuery,
+written by the app through a **Connection** for the customer's reports. It carries Events, Contacts, Orders
+and the names of what they refer to, and not the content of the messages sent. An **Erasure** reaches it. Not
+a **Data sync**, which brings records in (ADR 0417).
+_Avoid_: Destination (that is an address), export, Export stream, sync, warehouse (alone)
+
 **Business event**:
 An occurrence reported directly by a service, such as a store receiving an order or a support
 desk closing a ticket. It can identify a Contact and record an Event independently of a **Data sync**.

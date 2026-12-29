@@ -5,6 +5,9 @@ build: done
 
 # Export streams are removed
 
+> **See also [[0417-a-warehouse-feed-writes-a-workspaces-data-into-the-customers-own-database]]:** the continuous
+> feed designed again from a scenario.
+
 > Supersedes [[0045-export-streams-are-a-pull-api-with-a-time-cursor]],
 > [[0246-an-exported-row-changes-only-by-a-write-of-its-own]] and
 > [[0251-an-export-stream-reads-up-to-the-oldest-running-transaction]].
