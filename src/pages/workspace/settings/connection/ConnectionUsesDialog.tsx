@@ -2,21 +2,21 @@ import { Alert, Button, Group, List, Loader, Modal, Stack, Text } from '@mantine
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
-import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
+import { QueryBoundary } from '../../../../components/QueryBoundary.tsx'
 import type {
   SiteConnectionDependencies,
   ConnectionResource,
-} from '../../../generated/site-orval/models.ts'
+} from '../../../../generated/site-orval/models.ts'
 import {
   getSiteConnectionsDependenciesSuspenseQueryOptions,
   useSiteConnectionsDelete,
   useSiteConnectionsPause,
   useSiteConnectionsResume,
   useSiteConnectionsDeleteAuthorization,
-} from '../../../generated/site-orval/site-connections/site-connections.ts'
-import { useConfirmation } from '../../../hooks/useConfirmation.tsx'
-import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
-import { useProviderEntry } from '../../../hooks/useProviderEntry.ts'
+} from '../../../../generated/site-orval/site-connections/site-connections.ts'
+import { useConfirmation } from '../../../../hooks/useConfirmation.tsx'
+import { useMutationFeedback } from '../../../../hooks/useMutationFeedback.ts'
+import { useProviderEntry } from '../../../../hooks/useProviderEntry.ts'
 
 export type ConnectionUseAction = 'review' | 'pause' | 'resume' | 'revoke'
 

@@ -34,6 +34,12 @@ model ConnectionResource {
   /** Whether Workspace managers may remove it when it has no uses. */
   canDelete: boolean;
 
+  /**
+   * Whether the console offers a check of its account: the Provider authorizes by OAuth, the account
+   * is authorized, or the Workspace may change its settings.
+   */
+  canCheck: boolean;
+
   /** Provider limit set on the Connection: most messages per second, shared by every Integration through it (ADR 0327); null means none set */
   maxPerSecond: int32 | null;
 
@@ -799,6 +805,7 @@ const exampleConnection: ConnectionResource = #{
   canChangeAuthorization: true,
   canSetPause: true,
   canDelete: true,
+  canCheck: true,
   revision: 1,
   maxPerSecond: 10,
   maxPerDay: null,

@@ -8,7 +8,6 @@ import { ProviderLogo } from '../../../components/ProviderLogo.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { AnchorLink } from '../../../components/RouterLink.tsx'
 import { PageSkeleton } from '../../../components/Skeletons.tsx'
-import { ProviderSetup } from '../../../generated/site-orval/models.ts'
 import {
   getSiteConnectionsCatalogSuspenseQueryOptions,
   getSiteConnectionsGetSuspenseQueryOptions,
@@ -17,11 +16,11 @@ import { Route as listRoute } from '../../../routes/workspaces/$workspaceId/sett
 import { Route as connectionRoute } from '../../../routes/workspaces/$workspaceId/settings/ad-platforms_/$connectionId.tsx'
 import { catalogEntry } from '../../../utils/catalogEntry.ts'
 import { can } from '../../../utils/permissions.ts'
-import { AccountStanding } from './AccountStanding.tsx'
-import { ConnectionStatusIndicator } from './ConnectionStatusIndicator.tsx'
+import { AccountStanding } from './connection/AccountStanding.tsx'
+import { ConnectionAccountSettings } from './connection/ConnectionAccountSettings.tsx'
+import { ConnectionAuthentication } from './connection/ConnectionAuthentication.tsx'
+import { ConnectionStatusIndicator } from './connection/ConnectionStatusIndicator.tsx'
 import { SettingsFrame } from './SettingsFrame.tsx'
-import { ConnectionAuthentication, StoreSettings } from './StoreConnectionDetails.tsx'
-import { hasConnectionAccount } from './useAccountAccess.ts'
 
 // The page of a Connection to an Ad platform: its account, check, pause, name, uses and deletion,
 // as a store's Connection has them.
@@ -68,8 +67,6 @@ function ConnectionPage() {
         if (!provider?.adAudiences) {
           return <Alert>{t(($) => $.settings.store.connectionNotFound)}</Alert>
         }
-        const oauth = provider.setup === ProviderSetup.oauth
-        const hasAccount = hasConnectionAccount(connection, oauth)
         return (
           <Stack gap="xl">
             <Text>{provider.displayName}</Text>
@@ -78,21 +75,16 @@ function ConnectionPage() {
               standing={connection.standing}
               sendQuotaPermission={provider.sendQuotaPermission}
             />
-            {hasAccount && (
-              <ConnectionAuthentication
-                store={connection}
-                provider={{ displayName: provider.displayName }}
-                oauth={oauth || Boolean(connection.oauthMetadata)}
-                oauthMethod={t(($) => $.settings.adPlatforms.oauthMethod)}
-              />
-            )}
-            <StoreSettings
+            <ConnectionAuthentication
+              connection={connection}
+              entry={{ displayName: provider.displayName, setup: provider.setup }}
+              oauthMethod={t(($) => $.settings.adPlatforms.oauthMethod)}
+            />
+            <ConnectionAccountSettings
               workspaceId={workspaceId}
-              store={connection}
+              connection={connection}
+              entry={provider}
               canManage={can(workspace, 'integrations:manage')}
-              oauth={oauth}
-              hasAccount={hasAccount}
-              accountSchema={provider.accountSchema}
               page="adPlatforms"
               onDelete={close}
             />

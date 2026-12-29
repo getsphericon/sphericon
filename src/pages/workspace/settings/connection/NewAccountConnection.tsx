@@ -1,7 +1,7 @@
-import { ProviderSetup } from '../../../generated/site-orval/models.ts'
-import type { SiteProviderCatalogEntry } from '../../../generated/site-orval/models.ts'
-import { readStoreOAuth, rememberStoreOAuth } from '../../../utils/storeOAuth.ts'
-import type { AccountPage } from '../../../utils/storeOAuth.ts'
+import { ProviderSetup } from '../../../../generated/site-orval/models.ts'
+import type { SiteProviderCatalogEntry } from '../../../../generated/site-orval/models.ts'
+import { readStoreOAuth } from '../../../../utils/storeOAuth.ts'
+import type { AccountPage } from '../../../../utils/storeOAuth.ts'
 import { DataSourceConnectionForm } from './DataSourceConnectionForm.tsx'
 import { OAuthConnectionForm } from './OAuthConnectionForm.tsx'
 
@@ -32,9 +32,7 @@ export function NewAccountConnection({
         providerId={providerId}
         accountSchema={provider.accountSchema}
         draft={attempt?.providerId === providerId ? attempt.draft : undefined}
-        onRedirect={(url, draft) =>
-          rememberStoreOAuth(workspaceId, url, { providerId, draft, ...(page && { page }) })
-        }
+        page={page}
       />
     )
   }

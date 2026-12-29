@@ -45,19 +45,25 @@ var (
 	)
 )
 
+// OAuthStartInput is what starts an authorization. Authorization holds settings under the names of
+// the Provider's account schema, the property that identifies the account among them; an existing
+// Connection keeps what of them is left out.
 type OAuthStartInput struct {
+	ProviderID    providers.ID
+	Authorization map[string]string
+	Name          string
+	ConnectionID  int64
+}
+
+// oauthAttempt is an authorization under way, sealed until the Provider's callback.
+type oauthAttempt struct {
 	ProviderID   providers.ID      `json:"ProviderID"`
 	Account      string            `json:"Account"`
 	Settings     map[string]string `json:"Settings,omitempty"`
 	Name         string            `json:"Name"`
 	ConnectionID int64             `json:"ConnectionID"`
-}
-
-type oauthAttempt struct {
-	OAuthStartInput
-
-	Version  uint32 `json:"Version"`
-	Verifier string `json:"Verifier"`
+	Version      uint32            `json:"Version"`
+	Verifier     string            `json:"Verifier"`
 }
 
 type oauthAuthorization struct {
@@ -84,11 +90,12 @@ func (m *Module) StartOAuth(ctx context.Context, s *ent.Scoped, input OAuthStart
 	if s.Actor().Kind != ent.ActorUser || s.Actor().ID == "" {
 		return "", errOAuthCallback
 	}
-	previouslyGranted, err := m.prepareOAuthAccount(ctx, s, &input, manifest.GetOauth().GetSupportsIncrementalScopes())
+	previouslyGranted, err := m.prepareOAuthAccount(ctx, s, config, &input)
 	if err != nil {
 		return "", err
 	}
-	if err := config.ValidateAccount(input.Account, input.Settings); err != nil {
+	account, settings, err := config.SplitAuthorization(input.Authorization)
+	if err != nil {
 		return "", err
 	}
 	state := strconv.FormatInt(s.WorkspaceID(), 10) + "." + rand.Text()
@@ -98,12 +105,15 @@ func (m *Module) StartOAuth(ctx context.Context, s *ent.Scoped, input OAuthStart
 		slices.Sort(start.GetScopes())
 		start.Scopes = slices.Compact(start.GetScopes())
 	}
-	attempt := oauthAttempt{OAuthStartInput: input, Version: manifest.GetSettingsVersion()}
+	attempt := oauthAttempt{
+		ProviderID: input.ProviderID, Account: account, Settings: settings, Name: input.Name,
+		ConnectionID: input.ConnectionID, Version: manifest.GetSettingsVersion(),
+	}
 	if manifest.GetOauth().GetSupportsPkce() {
 		attempt.Verifier = rand.Text() + rand.Text()
 		start.CodeChallenge = oauth2.S256ChallengeFromVerifier(attempt.Verifier)
 	}
-	response, err := m.catalog.OAuth(ctx, oauthRequest(input.ProviderID, attempt.Version, input.Account, app, &v1.OAuthRequest{Settings: input.Settings, Operation: &v1.OAuthRequest_Begin{Begin: start}}))
+	response, err := m.catalog.OAuth(ctx, oauthRequest(input.ProviderID, attempt.Version, account, app, &v1.OAuthRequest{Settings: settings, Operation: &v1.OAuthRequest_Begin{Begin: start}}))
 	if err != nil {
 		return "", err
 	}
@@ -561,14 +571,22 @@ func mayRevoke(ctx context.Context, s *ent.Scoped, row *ent.Connection) (bool, e
 	return row.AuthorizationEncrypted != "", nil
 }
 
-func (m *Module) prepareOAuthAccount(ctx context.Context, s *ent.Scoped, input *OAuthStartInput, incremental bool) ([]string, error) {
+// prepareOAuthAccount completes input with what is stored of the Connection it authorizes again,
+// whose account it may not change, and returns the scopes to ask for once more.
+func (m *Module) prepareOAuthAccount(ctx context.Context, s *ent.Scoped, config providercatalog.OAuthSettings, input *OAuthStartInput) ([]string, error) {
+	identity := config.AccountProperty()
+	values := maps.Clone(input.Authorization)
+	if values == nil {
+		values = map[string]string{}
+	}
+	account := strings.TrimSpace(values[identity])
+	values[identity], input.Authorization = account, values
 	if input.ConnectionID == 0 {
 		name, err := validation.Name(input.Name)
 		if err != nil {
 			return nil, err
 		}
 		input.Name = name
-		input.Account = strings.TrimSpace(input.Account)
 		return nil, nil
 	}
 	row, err := readOAuthAccount(ctx, s, input.ConnectionID)
@@ -578,10 +596,10 @@ func (m *Module) prepareOAuthAccount(ctx context.Context, s *ent.Scoped, input *
 	if !row.CanChangeAuthorization {
 		return nil, errManagedAction
 	}
-	if row.ProviderID != input.ProviderID || (input.Account != "" && strings.TrimSpace(input.Account) != *row.ExternalAccount) {
+	if row.ProviderID != input.ProviderID || (account != "" && account != *row.ExternalAccount) {
 		return nil, errDifferentAccount
 	}
-	input.Account = *row.ExternalAccount
+	values[identity] = *row.ExternalAccount
 
 	if row.AuthorizationEncrypted == "" {
 		return nil, nil
@@ -590,11 +608,11 @@ func (m *Module) prepareOAuthAccount(ctx context.Context, s *ent.Scoped, input *
 	if err != nil {
 		return nil, err
 	}
-	settings := make(map[string]string, len(auth.Settings)+len(input.Settings))
-	maps.Copy(settings, auth.Settings)
-	maps.Copy(settings, input.Settings)
-	input.Settings = settings
-	if incremental {
+	merged := make(map[string]string, len(auth.Settings)+len(values))
+	maps.Copy(merged, auth.Settings)
+	maps.Copy(merged, values)
+	input.Authorization = merged
+	if config.Manifest.GetOauth().GetSupportsIncrementalScopes() {
 		return auth.GrantedScopes, nil
 	}
 	return nil, nil

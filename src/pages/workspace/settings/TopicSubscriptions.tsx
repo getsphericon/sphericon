@@ -20,7 +20,7 @@ import {
 } from '../../../generated/site-orval/site-connections/site-connections.ts'
 import { useConfirmation } from '../../../hooks/useConfirmation.tsx'
 import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
-import { useCheckIssueLabels } from './useCheckIssueLabels.ts'
+import { useCheckIssueLabels } from './connection/useCheckIssueLabels.ts'
 
 interface ConnectionPath {
   workspaceId: string

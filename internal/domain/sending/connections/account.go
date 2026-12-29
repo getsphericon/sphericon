@@ -7,19 +7,25 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connection"
+	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
+	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/accountcheck"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/connectionstatus"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
+	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
 // Account is a Connection as the APIs show it: its row with the provider state, the messages sent
 // through it over the last 24 hours, which count against its Provider limit, its one status
-// (ADR 0327), and where it takes a new sender.
+// (ADR 0327), where it takes a new sender, and whether the account can be checked.
 type Account struct {
 	Connection *ent.Connection
 	Sent24h    int
 	Status     connectionstatus.Status
 	NewSenders NewSenders
+	// CanCheck tells that the account takes an authorization: from a Member, or as settings they
+	// manage.
+	CanCheck bool
 }
 
 // Standing is what the provider last said about the account.
@@ -98,8 +104,14 @@ func (m *Module) accountsOf(ctx context.Context, s *ent.Scoped, rows []*ent.Conn
 	if err != nil {
 		return nil, err
 	}
+	oauth := lo.SliceToMap(catalog, func(entry providercatalog.Entry) (providers.ID, bool) {
+		return entry.ProviderID, entry.Setup == providercatalog.SetupOAuth
+	})
 	for i, row := range rows {
-		accounts[i] = Account{Connection: row, Sent24h: sent[row.ID], Status: statuses[row.ID], NewSenders: offered[i]}
+		accounts[i] = Account{
+			Connection: row, Sent24h: sent[row.ID], Status: statuses[row.ID], NewSenders: offered[i],
+			CanCheck: accountcheck.Checkable(oauth[row.ProviderID], row.ExternalAccount != nil, row.CanChangeAuthorization),
+		}
 	}
 	return accounts, nil
 }

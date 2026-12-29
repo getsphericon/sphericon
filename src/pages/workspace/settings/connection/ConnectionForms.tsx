@@ -2,19 +2,19 @@ import { Alert, Button, DataList, Group, Loader, Modal, Stack, Text } from '@man
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
-import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
-import { ConnectionForm } from '../../../components/sending-setup/ConnectionForm.tsx'
-import { usesConnectionSettings } from '../../../components/sending-setup/providerSetup.ts'
-import { BlockSkeleton } from '../../../components/Skeletons.tsx'
-import { ProviderSetup } from '../../../generated/site-orval/models.ts'
+import { QueryBoundary } from '../../../../components/QueryBoundary.tsx'
+import { ConnectionForm } from '../../../../components/sending-setup/ConnectionForm.tsx'
+import { usesConnectionSettings } from '../../../../components/sending-setup/providerSetup.ts'
+import { BlockSkeleton } from '../../../../components/Skeletons.tsx'
+import { ProviderSetup } from '../../../../generated/site-orval/models.ts'
 import type {
   ConnectionCheck,
   ConnectionResource,
   SiteIntegrationResource,
-} from '../../../generated/site-orval/models.ts'
-import { getSiteConnectionsCatalogSuspenseQueryOptions } from '../../../generated/site-orval/site-connections/site-connections.ts'
-import { useProviderEntry } from '../../../hooks/useProviderEntry.ts'
-import { catalogEntry } from '../../../utils/catalogEntry.ts'
+} from '../../../../generated/site-orval/models.ts'
+import { getSiteConnectionsCatalogSuspenseQueryOptions } from '../../../../generated/site-orval/site-connections/site-connections.ts'
+import { useProviderEntry } from '../../../../hooks/useProviderEntry.ts'
+import { catalogEntry } from '../../../../utils/catalogEntry.ts'
 import { ConnectionCheckReport } from './ConnectionCheckReport.tsx'
 import { useConnectionCheck } from './useAccountAccess.ts'
 

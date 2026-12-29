@@ -153,7 +153,8 @@ func (d *adDriver) authorize(client *siteapi.Client, workspace siteapi.EntityID,
 	d.t.Helper()
 	input := &siteapi.SiteStartConnectionOAuthInput{ProviderID: integrationstest.AdPlatformID, ConnectionID: connectionID}
 	if !connectionID.Set {
-		input.Name, input.Account = "Example ads", integrationstest.AdPlatformAccount
+		input.Name = "Example ads"
+		input.Authorization = siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{"login": integrationstest.AdPlatformAccount})
 	}
 	// test writes: connecting an Ad platform is what the callers check, and no fixture row authorizes one
 	start, err := client.SiteConnectionsCreateOAuthAttempt(d.t.Context(), input, siteapi.SiteConnectionsCreateOAuthAttemptParams{WorkspaceID: workspace})

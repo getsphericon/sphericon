@@ -109,9 +109,8 @@ function NewPlatformInput({
   }
 
   if (!entry?.canAddEventSourceInput) {
-    const setup = entry?.eventSourceSetup
-    return setup && setup !== 'guideOnly' ? (
-      <ProviderSetupNotice entry={entry} eventSource />
+    return entry ? (
+      <ProviderSetupNotice entry={entry} task="eventSource" />
     ) : (
       <Alert>{t(($) => $.settings.eventSources.platformNotFound)}</Alert>
     )

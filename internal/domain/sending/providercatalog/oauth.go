@@ -8,7 +8,7 @@ import (
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 
 	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
-	"github.com/getsphericon/sphericon/internal/kernel/i18n"
+	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
@@ -49,27 +49,24 @@ func (m *Module) OAuthSetup(ctx context.Context, provider providers.ID) (OAuthSe
 	return OAuthSettings{Manifest: observation.Manifest, App: app, account: reading.settings.Account}, nil
 }
 
-// ValidateAccount checks the identifier and the other settings under their request fields.
-func (s OAuthSettings) ValidateAccount(account string, settings map[string]string) error {
-	identity := oauthAccountField(s.account)
-	if _, provided := settings[identity]; provided {
-		return s.account.Refuse(identity, i18n.ErrorsProviderSettingNotOffered).Under("settings")
+// AccountProperty is the property of the account schema that identifies the account.
+func (s OAuthSettings) AccountProperty() string { return oauthAccountField(s.account) }
+
+// SplitAuthorization checks the values an authorization starts with, and parts the account's
+// identifier from the other settings, which go to the Provider apart from it. A refusal names its
+// fields under `authorization`, where the request holds them.
+func (s OAuthSettings) SplitAuthorization(authorization map[string]string) (account string, settings map[string]string, err error) {
+	err = s.account.Validate(authorization)
+	if form, ok := errors.AsType[*validation.FieldsError](err); ok {
+		return "", nil, form.Under(fieldname.Authorization)
 	}
-	values := make(map[string]string, len(settings)+1)
-	maps.Copy(values, settings)
-	values[identity] = account
-	err := s.account.Validate(values)
-	if fields, ok := errors.AsType[*validation.FieldsError](err); ok {
-		for i := range fields.Fields {
-			field := &fields.Fields[i]
-			if field.Name == identity {
-				field.Name = "account"
-			} else {
-				field.Name = validation.Nested("settings", field.Name)
-			}
-		}
+	if err != nil {
+		return "", nil, err
 	}
-	return err
+	identity := s.AccountProperty()
+	settings = maps.Clone(authorization)
+	delete(settings, identity)
+	return authorization[identity], settings, nil
 }
 
 func (m *Module) OAuth(ctx context.Context, request *v1.OAuthRequest) (*v1.OAuthResponse, error) {

@@ -2,48 +2,56 @@ import { Alert } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 
 import { useUnsupportedMessage } from '../../../components/sending-setup/UnsupportedMessage.tsx'
-import type { SiteProviderCatalogEntry } from '../../../generated/site-orval/models.ts'
+import type {
+  ProviderSetup,
+  SiteProviderCatalogEntry,
+} from '../../../generated/site-orval/models.ts'
+
+// What asks why a Provider cannot be set up: a store, an Event source input or an Ad platform.
+type SetupTask = 'store' | 'eventSource' | 'adPlatform'
 
 export function ProviderSetupNotice({
   entry,
-  eventSource = false,
-  adPlatform = false,
+  task,
 }: {
   entry: SiteProviderCatalogEntry | undefined
-  eventSource?: boolean
-  // An Ad platform is no store: what the store's notices say is said without one.
-  adPlatform?: boolean
+  task: SetupTask
 }) {
+  return <Alert>{useSetupAnswer(entry, task)}</Alert>
+}
+
+function useSetupAnswer(entry: SiteProviderCatalogEntry | undefined, task: SetupTask) {
   const { t } = useTranslation()
   const unsupported = useUnsupportedMessage()
-  const setup = eventSource ? entry?.eventSourceSetup : entry?.setup
+  const unavailable = {
+    store: t(($) => $.settings.store.setupUnavailable),
+    eventSource: t(($) => $.settings.eventSources.executorUnavailable),
+    adPlatform: t(($) => $.settings.adPlatforms.setupUnavailable),
+  }[task]
+  // A Provider that offers no Event source says nothing of one.
+  const noEventSource = t(($) => $.settings.eventSources.platformNotFound)
+  const forbidden = t(($) => $.settings.sendingProviders.connect.forbidden)
+  const forEventSource = task === 'eventSource'
 
-  if (setup === 'oauth' || setup === 'accountSchema') {
-    return <Alert>{t(($) => $.settings.sendingProviders.connect.forbidden)}</Alert>
+  const setup = forEventSource ? entry?.eventSourceSetup : entry?.setup
+  if (!setup) {
+    return forEventSource && entry ? noEventSource : unavailable
   }
-  if (setup === 'eventSource' || setup === 'guideOnly') {
-    return null
+  const answers: Record<ProviderSetup, string> = {
+    oauth: forbidden,
+    accountSchema: forbidden,
+    // An Event source that is set up and still refused is refused for the role.
+    eventSource: forEventSource ? forbidden : unavailable,
+    guideOnly: forEventSource ? noEventSource : unavailable,
+    unsupportedProvider: unsupported(entry?.unsupported, 'long'),
+    oauthNotConfigured: t(($) => $.settings.store.oauthNotConfigured),
+    upgradeRequired: t(($) => $.settings.providerCatalog.upgradeRequired),
+    executorUnavailable:
+      task === 'store' ? t(($) => $.settings.store.executorUnavailable) : unavailable,
+    unavailable,
+    executorUnconfigured: unavailable,
+    restricted: unavailable,
+    retired: unavailable,
   }
-  if (setup === 'unsupportedProvider') {
-    return <Alert>{unsupported(entry?.unsupported, 'long')}</Alert>
-  }
-  if (setup === 'oauthNotConfigured') {
-    return <Alert>{t(($) => $.settings.store.oauthNotConfigured)}</Alert>
-  }
-  if (setup === 'executorUnavailable' && !eventSource && !adPlatform) {
-    return <Alert>{t(($) => $.settings.store.executorUnavailable)}</Alert>
-  }
-  if (setup === 'upgradeRequired') {
-    return <Alert>{t(($) => $.settings.providerCatalog.upgradeRequired)}</Alert>
-  }
-  if (adPlatform) {
-    return <Alert>{t(($) => $.settings.adPlatforms.setupUnavailable)}</Alert>
-  }
-  return (
-    <Alert>
-      {eventSource
-        ? t(($) => $.settings.eventSources.executorUnavailable)
-        : t(($) => $.settings.store.setupUnavailable)}
-    </Alert>
-  )
+  return answers[setup]
 }

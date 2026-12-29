@@ -75,6 +75,7 @@ const store: ConnectionDetails = {
   canChangeAuthorization: true,
   canSetPause: true,
   canDelete: true,
+  canCheck: true,
   senderChannels: [],
   senderBlockedBy: null,
   revision: 1,
@@ -375,7 +376,7 @@ test('offers to reauthorize the same store when the connection check reports a m
   await dialog.getByRole('button', { name: 'Reauthorize' }).click()
   await expect
     .poll(() => requests)
-    .toEqual([{ providerId: 'shopify', connectionId: store.id, name: '', account: '' }])
+    .toEqual([{ providerId: 'shopify', connectionId: store.id, name: '' }])
 })
 
 test('a store the catalog declares by capabilities and setup gets the same screens under any provider id', async () => {

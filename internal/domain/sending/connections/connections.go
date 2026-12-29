@@ -204,8 +204,7 @@ func (m *Module) Get(ctx context.Context, s *ent.Scoped, id int64) (*ent.Connect
 	return readConnection(ctx, s, id, metadataFields)
 }
 
-var oauthMetadataFields = append(slices.Clone(metadataFields),
-	connection.FieldExternalAccount, connection.FieldAuthorizationEncrypted)
+var oauthMetadataFields = append(slices.Clone(metadataFields), connection.FieldAuthorizationEncrypted)
 
 func readDetails(ctx context.Context, s *ent.Scoped, id int64) (*ent.Connection, error) {
 	row, err := s.Connection().Query().Where(connection.ID(id)).Select(oauthMetadataFields...).WithSystemState().Only(ctx)
@@ -534,7 +533,7 @@ func checkProviderLimit(perSecond, perDay *int) error {
 var metadataFields = []string{
 	connection.FieldID, connection.FieldName, connection.FieldProviderID, connection.FieldSettingsVersion,
 	connection.FieldPaused, connection.FieldManaged, connection.FieldCanChangeAuthorization,
-	connection.FieldCanSetPause, connection.FieldCanDelete,
+	connection.FieldCanSetPause, connection.FieldCanDelete, connection.FieldExternalAccount,
 	connection.FieldMaxPerSecond, connection.FieldMaxPerDay,
 	connection.FieldCreatedAt, connection.FieldRevision,
 }

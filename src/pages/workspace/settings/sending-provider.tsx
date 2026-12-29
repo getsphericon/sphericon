@@ -45,8 +45,8 @@ import { Route as accountRoute } from '../../../routes/workspaces/$workspaceId/s
 import { Route as newAccountRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/new.tsx'
 import { catalogEntry } from '../../../utils/catalogEntry.ts'
 import { can } from '../../../utils/permissions.ts'
-import { ConnectionActions } from './ConnectionActions.tsx'
-import { ConnectionStatusIndicator } from './ConnectionStatusIndicator.tsx'
+import { ConnectionActions } from './connection/ConnectionActions.tsx'
+import { ConnectionStatusIndicator } from './connection/ConnectionStatusIndicator.tsx'
 import { SenderRowActions } from './SenderRowActions.tsx'
 import { SettingsFrame } from './SettingsFrame.tsx'
 

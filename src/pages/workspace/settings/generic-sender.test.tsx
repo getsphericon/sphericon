@@ -68,6 +68,7 @@ const account: ConnectionDetails = {
   canChangeAuthorization: true,
   canSetPause: true,
   canDelete: true,
+  canCheck: true,
   senderChannels: ['email', 'sms'],
   senderBlockedBy: null,
   revision: 1,

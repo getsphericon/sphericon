@@ -253,19 +253,23 @@ func TestSiteDataProviderCatalogDescribesIndependentSetupSections(t *testing.T) 
 			assert.False(t, refused.CanAddEventSourceInput.Or(false))
 
 			// test writes: start OAuth for a discovered account and reject an incompatible setup.
-			request := &siteapi.SiteStartConnectionOAuthInput{ProviderID: offered.ProviderID, Name: "Main", Account: "MainTenant"}
+			request := &siteapi.SiteStartConnectionOAuthInput{
+				ProviderID: offered.ProviderID, Name: "Main",
+				Authorization: siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{"tenant": "MainTenant"}),
+			}
 			oauthParams := siteapi.SiteConnectionsCreateOAuthAttemptParams{WorkspaceID: acme()}
 			_, err = owner.SiteConnectionsCreateOAuthAttempt(t.Context(), request, oauthParams)
-			testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-			request.Settings = siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{"zone": "north", "secret": "example-credential"})
+			problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+			assert.ElementsMatch(t, []string{"authorization.zone", "authorization.secret"}, webhookRefusalFields(problem.Fields))
+			request.Authorization.Value["zone"], request.Authorization.Value["secret"] = "north", "example-credential"
 			redirect, err := owner.SiteConnectionsCreateOAuthAttempt(t.Context(), request, oauthParams)
 			require.NoError(t, err)
 			assert.Equal(t, "https://example.com/authorize?account=MainTenant", redirect.AuthorizationURL)
-			request.Account = "not a tenant"
+			request.Authorization.Value["tenant"] = "not a tenant"
 			_, err = owner.SiteConnectionsCreateOAuthAttempt(t.Context(), request, oauthParams)
-			problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-			assert.Equal(t, []string{"account"}, webhookRefusalFields(problem.Fields))
-			request.Account = "main"
+			problem = testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+			assert.Equal(t, []string{"authorization.tenant"}, webhookRefusalFields(problem.Fields))
+			request.Authorization.Value["tenant"] = "main"
 			request.ProviderID = refused.ProviderID
 			_, err = owner.SiteConnectionsCreateOAuthAttempt(t.Context(), request, oauthParams)
 			testhelper.SiteRefusal(t, err, http.StatusServiceUnavailable)

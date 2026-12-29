@@ -31,8 +31,8 @@ import { dataSourceEntry } from '../../../utils/catalogEntry.ts'
 import { storeConnectionLink } from '../../../utils/dataSourceLink.ts'
 import { can } from '../../../utils/permissions.ts'
 import { workspaceOptions } from '../../../utils/workspace.ts'
-import { ConnectionStatusIndicator } from './ConnectionStatusIndicator.tsx'
-import { NewAccountConnection } from './NewAccountConnection.tsx'
+import { ConnectionStatusIndicator } from './connection/ConnectionStatusIndicator.tsx'
+import { NewAccountConnection } from './connection/NewAccountConnection.tsx'
 import { ProviderSetupNotice } from './ProviderSetupNotice.tsx'
 import { StoreConnectionDetails } from './StoreConnectionDetails.tsx'
 
@@ -75,7 +75,6 @@ function NewStoreConnection({
   platform: string
   onCancel: () => void
 }) {
-  const { t } = useTranslation()
   const navigate = newRoute.useNavigate()
   const { data: catalog } = useSuspenseQuery(
     getSiteConnectionsCatalogSuspenseQueryOptions(workspaceId),
@@ -83,12 +82,7 @@ function NewStoreConnection({
   const provider = dataSourceEntry(catalog, platform)
 
   if (!provider?.canAuthorizeAccount && !provider?.canCreateConnection) {
-    // Neither kind of setup has a notice of its own: it says nothing about a store.
-    return provider?.setup === 'eventSource' || provider?.setup === 'guideOnly' ? (
-      <Alert>{t(($) => $.settings.store.setupUnavailable)}</Alert>
-    ) : (
-      <ProviderSetupNotice entry={provider} />
-    )
+    return <ProviderSetupNotice entry={provider} task="store" />
   }
   return (
     <NewAccountConnection
@@ -267,7 +261,7 @@ function StoreConnectionTable({ workspace, provider }: StoreConnectionsProps) {
           },
         ]}
       />
-      {!canAdd && <ProviderSetupNotice entry={provider} />}
+      {!canAdd && <ProviderSetupNotice entry={provider} task="store" />}
     </Stack>
   )
 }

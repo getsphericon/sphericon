@@ -127,6 +127,7 @@ test('sets a sender up in another tab, keeps the unsaved step, and lists the new
     canChangeAuthorization: true,
     canSetPause: true,
     canDelete: true,
+    canCheck: true,
     senderChannels: [],
     senderBlockedBy: null,
     revision: 1,

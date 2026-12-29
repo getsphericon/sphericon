@@ -35941,6 +35941,7 @@
           "canChangeAuthorization",
           "canSetPause",
           "canDelete",
+          "canCheck",
           "maxPerSecond",
           "maxPerDay",
           "providerLimit",
@@ -35987,6 +35988,10 @@
           "canDelete": {
             "type": "boolean",
             "description": "Whether Workspace managers may remove it when it has no uses."
+          },
+          "canCheck": {
+            "type": "boolean",
+            "description": "Whether the console offers a check of its account: the Provider authorizes by OAuth, the account\nis authorized, or the Workspace may change its settings."
           },
           "maxPerSecond": {
             "anyOf": [
@@ -36202,6 +36207,7 @@
           "canChangeAuthorization",
           "canSetPause",
           "canDelete",
+          "canCheck",
           "maxPerSecond",
           "maxPerDay",
           "providerLimit",
@@ -36247,6 +36253,10 @@
           "canDelete": {
             "type": "boolean",
             "description": "Whether Workspace managers may remove it when it has no uses."
+          },
+          "canCheck": {
+            "type": "boolean",
+            "description": "Whether the console offers a check of its account: the Provider authorizes by OAuth, the account\nis authorized, or the Workspace may change its settings."
           },
           "maxPerSecond": {
             "anyOf": [
@@ -36319,6 +36329,7 @@
             "canChangeAuthorization": true,
             "canSetPause": true,
             "canDelete": true,
+            "canCheck": true,
             "revision": 1,
             "maxPerSecond": 10,
             "maxPerDay": null,
@@ -64749,7 +64760,7 @@
       },
       "SiteStartConnectionOAuthInput": {
         "type": "object",
-        "required": ["providerId", "name", "account"],
+        "required": ["providerId", "name"],
         "properties": {
           "providerId": {
             "type": "string"
@@ -64757,12 +64768,9 @@
           "name": {
             "type": "string"
           },
-          "account": {
-            "type": "string"
-          },
-          "settings": {
+          "authorization": {
             "$ref": "#/components/schemas/ConnectionSettings",
-            "description": "Other settings declared by the Provider for its OAuth flow."
+            "description": "The settings the Provider's OAuth flow starts from, under the names of its account schema, the one\nthat identifies the account among them. A Connection authorized again keeps what is left out."
           },
           "connectionId": {
             "$ref": "#/components/schemas/EntityId"
@@ -65870,6 +65878,9 @@
           },
           "canDelete": {
             "description": "The resource's `canDelete` as read: taken and ignored"
+          },
+          "canCheck": {
+            "description": "The resource's `canCheck` as read: taken and ignored"
           },
           "providerLimit": {
             "description": "The resource's `providerLimit` as read: taken and ignored"

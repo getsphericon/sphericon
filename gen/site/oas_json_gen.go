@@ -25741,6 +25741,10 @@ func (s *ConnectionDetails) encodeFields(e *jx.Encoder) {
 		e.Bool(s.CanDelete)
 	}
 	{
+		e.FieldStart("canCheck")
+		e.Bool(s.CanCheck)
+	}
+	{
 		e.FieldStart("maxPerSecond")
 		s.MaxPerSecond.Encode(e)
 	}
@@ -25788,7 +25792,7 @@ func (s *ConnectionDetails) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfConnectionDetails = [19]string{
+var jsonFieldsNameOfConnectionDetails = [20]string{
 	0:  "id",
 	1:  "name",
 	2:  "providerId",
@@ -25798,16 +25802,17 @@ var jsonFieldsNameOfConnectionDetails = [19]string{
 	6:  "canChangeAuthorization",
 	7:  "canSetPause",
 	8:  "canDelete",
-	9:  "maxPerSecond",
-	10: "maxPerDay",
-	11: "providerLimit",
-	12: "standing",
-	13: "status",
-	14: "senderChannels",
-	15: "senderBlockedBy",
-	16: "revision",
-	17: "oauthMetadata",
-	18: "waitingDeliveries",
+	9:  "canCheck",
+	10: "maxPerSecond",
+	11: "maxPerDay",
+	12: "providerLimit",
+	13: "standing",
+	14: "status",
+	15: "senderChannels",
+	16: "senderBlockedBy",
+	17: "revision",
+	18: "oauthMetadata",
+	19: "waitingDeliveries",
 }
 
 // Decode decodes ConnectionDetails from json.
@@ -25923,8 +25928,20 @@ func (s *ConnectionDetails) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"canDelete\"")
 			}
-		case "maxPerSecond":
+		case "canCheck":
 			requiredBitSet[1] |= 1 << 1
+			if err := func() error {
+				v, err := d.Bool()
+				s.CanCheck = bool(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"canCheck\"")
+			}
+		case "maxPerSecond":
+			requiredBitSet[1] |= 1 << 2
 			if err := func() error {
 				if err := s.MaxPerSecond.Decode(d); err != nil {
 					return err
@@ -25934,7 +25951,7 @@ func (s *ConnectionDetails) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"maxPerSecond\"")
 			}
 		case "maxPerDay":
-			requiredBitSet[1] |= 1 << 2
+			requiredBitSet[1] |= 1 << 3
 			if err := func() error {
 				if err := s.MaxPerDay.Decode(d); err != nil {
 					return err
@@ -25944,7 +25961,7 @@ func (s *ConnectionDetails) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"maxPerDay\"")
 			}
 		case "providerLimit":
-			requiredBitSet[1] |= 1 << 3
+			requiredBitSet[1] |= 1 << 4
 			if err := func() error {
 				if err := s.ProviderLimit.Decode(d); err != nil {
 					return err
@@ -25954,7 +25971,7 @@ func (s *ConnectionDetails) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"providerLimit\"")
 			}
 		case "standing":
-			requiredBitSet[1] |= 1 << 4
+			requiredBitSet[1] |= 1 << 5
 			if err := func() error {
 				if err := s.Standing.Decode(d); err != nil {
 					return err
@@ -25964,7 +25981,7 @@ func (s *ConnectionDetails) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"standing\"")
 			}
 		case "status":
-			requiredBitSet[1] |= 1 << 5
+			requiredBitSet[1] |= 1 << 6
 			if err := func() error {
 				if err := s.Status.Decode(d); err != nil {
 					return err
@@ -25974,7 +25991,7 @@ func (s *ConnectionDetails) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"status\"")
 			}
 		case "senderChannels":
-			requiredBitSet[1] |= 1 << 6
+			requiredBitSet[1] |= 1 << 7
 			if err := func() error {
 				s.SenderChannels = make([]IntegrationChannel, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -25992,7 +26009,7 @@ func (s *ConnectionDetails) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"senderChannels\"")
 			}
 		case "senderBlockedBy":
-			requiredBitSet[1] |= 1 << 7
+			requiredBitSet[2] |= 1 << 0
 			if err := func() error {
 				if err := s.SenderBlockedBy.Decode(d); err != nil {
 					return err
@@ -26002,7 +26019,7 @@ func (s *ConnectionDetails) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"senderBlockedBy\"")
 			}
 		case "revision":
-			requiredBitSet[2] |= 1 << 0
+			requiredBitSet[2] |= 1 << 1
 			if err := func() error {
 				if err := s.Revision.Decode(d); err != nil {
 					return err
@@ -26022,7 +26039,7 @@ func (s *ConnectionDetails) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"oauthMetadata\"")
 			}
 		case "waitingDeliveries":
-			requiredBitSet[2] |= 1 << 2
+			requiredBitSet[2] |= 1 << 3
 			if err := func() error {
 				v, err := d.Int64()
 				s.WaitingDeliveries = int64(v)
@@ -26045,7 +26062,7 @@ func (s *ConnectionDetails) Decode(d *jx.Decoder) error {
 	for i, mask := range [3]uint8{
 		0b11111111,
 		0b11111111,
-		0b00000101,
+		0b00001011,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -26973,6 +26990,10 @@ func (s *ConnectionResource) encodeFields(e *jx.Encoder) {
 		e.Bool(s.CanDelete)
 	}
 	{
+		e.FieldStart("canCheck")
+		e.Bool(s.CanCheck)
+	}
+	{
 		e.FieldStart("maxPerSecond")
 		s.MaxPerSecond.Encode(e)
 	}
@@ -27010,7 +27031,7 @@ func (s *ConnectionResource) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfConnectionResource = [17]string{
+var jsonFieldsNameOfConnectionResource = [18]string{
 	0:  "id",
 	1:  "name",
 	2:  "providerId",
@@ -27020,14 +27041,15 @@ var jsonFieldsNameOfConnectionResource = [17]string{
 	6:  "canChangeAuthorization",
 	7:  "canSetPause",
 	8:  "canDelete",
-	9:  "maxPerSecond",
-	10: "maxPerDay",
-	11: "providerLimit",
-	12: "standing",
-	13: "status",
-	14: "senderChannels",
-	15: "senderBlockedBy",
-	16: "revision",
+	9:  "canCheck",
+	10: "maxPerSecond",
+	11: "maxPerDay",
+	12: "providerLimit",
+	13: "standing",
+	14: "status",
+	15: "senderChannels",
+	16: "senderBlockedBy",
+	17: "revision",
 }
 
 // Decode decodes ConnectionResource from json.
@@ -27143,8 +27165,20 @@ func (s *ConnectionResource) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"canDelete\"")
 			}
-		case "maxPerSecond":
+		case "canCheck":
 			requiredBitSet[1] |= 1 << 1
+			if err := func() error {
+				v, err := d.Bool()
+				s.CanCheck = bool(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"canCheck\"")
+			}
+		case "maxPerSecond":
+			requiredBitSet[1] |= 1 << 2
 			if err := func() error {
 				if err := s.MaxPerSecond.Decode(d); err != nil {
 					return err
@@ -27154,7 +27188,7 @@ func (s *ConnectionResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"maxPerSecond\"")
 			}
 		case "maxPerDay":
-			requiredBitSet[1] |= 1 << 2
+			requiredBitSet[1] |= 1 << 3
 			if err := func() error {
 				if err := s.MaxPerDay.Decode(d); err != nil {
 					return err
@@ -27164,7 +27198,7 @@ func (s *ConnectionResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"maxPerDay\"")
 			}
 		case "providerLimit":
-			requiredBitSet[1] |= 1 << 3
+			requiredBitSet[1] |= 1 << 4
 			if err := func() error {
 				if err := s.ProviderLimit.Decode(d); err != nil {
 					return err
@@ -27174,7 +27208,7 @@ func (s *ConnectionResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"providerLimit\"")
 			}
 		case "standing":
-			requiredBitSet[1] |= 1 << 4
+			requiredBitSet[1] |= 1 << 5
 			if err := func() error {
 				if err := s.Standing.Decode(d); err != nil {
 					return err
@@ -27184,7 +27218,7 @@ func (s *ConnectionResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"standing\"")
 			}
 		case "status":
-			requiredBitSet[1] |= 1 << 5
+			requiredBitSet[1] |= 1 << 6
 			if err := func() error {
 				if err := s.Status.Decode(d); err != nil {
 					return err
@@ -27194,7 +27228,7 @@ func (s *ConnectionResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"status\"")
 			}
 		case "senderChannels":
-			requiredBitSet[1] |= 1 << 6
+			requiredBitSet[1] |= 1 << 7
 			if err := func() error {
 				s.SenderChannels = make([]IntegrationChannel, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -27212,7 +27246,7 @@ func (s *ConnectionResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"senderChannels\"")
 			}
 		case "senderBlockedBy":
-			requiredBitSet[1] |= 1 << 7
+			requiredBitSet[2] |= 1 << 0
 			if err := func() error {
 				if err := s.SenderBlockedBy.Decode(d); err != nil {
 					return err
@@ -27222,7 +27256,7 @@ func (s *ConnectionResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"senderBlockedBy\"")
 			}
 		case "revision":
-			requiredBitSet[2] |= 1 << 0
+			requiredBitSet[2] |= 1 << 1
 			if err := func() error {
 				if err := s.Revision.Decode(d); err != nil {
 					return err
@@ -27243,7 +27277,7 @@ func (s *ConnectionResource) Decode(d *jx.Decoder) error {
 	for i, mask := range [3]uint8{
 		0b11111111,
 		0b11111111,
-		0b00000001,
+		0b00000011,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -175124,13 +175158,9 @@ func (s *SiteStartConnectionOAuthInput) encodeFields(e *jx.Encoder) {
 		e.Str(s.Name)
 	}
 	{
-		e.FieldStart("account")
-		e.Str(s.Account)
-	}
-	{
-		if s.Settings.Set {
-			e.FieldStart("settings")
-			s.Settings.Encode(e)
+		if s.Authorization.Set {
+			e.FieldStart("authorization")
+			s.Authorization.Encode(e)
 		}
 	}
 	{
@@ -175141,12 +175171,11 @@ func (s *SiteStartConnectionOAuthInput) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSiteStartConnectionOAuthInput = [5]string{
+var jsonFieldsNameOfSiteStartConnectionOAuthInput = [4]string{
 	0: "providerId",
 	1: "name",
-	2: "account",
-	3: "settings",
-	4: "connectionId",
+	2: "authorization",
+	3: "connectionId",
 }
 
 // Decode decodes SiteStartConnectionOAuthInput from json.
@@ -175182,27 +175211,15 @@ func (s *SiteStartConnectionOAuthInput) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"name\"")
 			}
-		case "account":
-			requiredBitSet[0] |= 1 << 2
+		case "authorization":
 			if err := func() error {
-				v, err := d.Str()
-				s.Account = string(v)
-				if err != nil {
+				s.Authorization.Reset()
+				if err := s.Authorization.Decode(d); err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"account\"")
-			}
-		case "settings":
-			if err := func() error {
-				s.Settings.Reset()
-				if err := s.Settings.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"settings\"")
+				return errors.Wrap(err, "decode field \"authorization\"")
 			}
 		case "connectionId":
 			if err := func() error {
@@ -175224,7 +175241,7 @@ func (s *SiteStartConnectionOAuthInput) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00000111,
+		0b00000011,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -181197,6 +181214,12 @@ func (s *SiteUpdateConnectionInput) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
+		if len(s.CanCheck) != 0 {
+			e.FieldStart("canCheck")
+			e.Raw(s.CanCheck)
+		}
+	}
+	{
 		if len(s.ProviderLimit) != 0 {
 			e.FieldStart("providerLimit")
 			e.Raw(s.ProviderLimit)
@@ -181246,7 +181269,7 @@ func (s *SiteUpdateConnectionInput) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSiteUpdateConnectionInput = [20]string{
+var jsonFieldsNameOfSiteUpdateConnectionInput = [21]string{
 	0:  "name",
 	1:  "authorization",
 	2:  "maxPerSecond",
@@ -181259,14 +181282,15 @@ var jsonFieldsNameOfSiteUpdateConnectionInput = [20]string{
 	9:  "canChangeAuthorization",
 	10: "canSetPause",
 	11: "canDelete",
-	12: "providerLimit",
-	13: "standing",
-	14: "status",
-	15: "senderChannels",
-	16: "senderBlockedBy",
-	17: "revision",
-	18: "oauthMetadata",
-	19: "waitingDeliveries",
+	12: "canCheck",
+	13: "providerLimit",
+	14: "standing",
+	15: "status",
+	16: "senderChannels",
+	17: "senderBlockedBy",
+	18: "revision",
+	19: "oauthMetadata",
+	20: "waitingDeliveries",
 }
 
 // Decode decodes SiteUpdateConnectionInput from json.
@@ -181405,6 +181429,17 @@ func (s *SiteUpdateConnectionInput) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"canDelete\"")
+			}
+		case "canCheck":
+			if err := func() error {
+				v, err := d.RawAppend(nil)
+				s.CanCheck = jx.Raw(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"canCheck\"")
 			}
 		case "providerLimit":
 			if err := func() error {

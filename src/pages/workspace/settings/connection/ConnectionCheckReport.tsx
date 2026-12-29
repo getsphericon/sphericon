@@ -1,7 +1,7 @@
 import { Text } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 
-import { SettingItem } from '../../../components/Setting.tsx'
+import { SettingItem } from '../../../../components/Setting.tsx'
 import type {
   ConnectionCheck,
   ConnectionCheckState,
@@ -9,10 +9,10 @@ import type {
   ConnectionSenderCheck,
   ProviderCapability,
   SiteDataSourceDefinition,
-} from '../../../generated/site-orval/models.ts'
-import { useFormat } from '../../../hooks/useFormat.ts'
-import { numberFormat } from '../../../utils/intlFormats.ts'
-import { ACCOUNT_BALANCE_READ_PERMISSION } from '../../../utils/providerIds.ts'
+} from '../../../../generated/site-orval/models.ts'
+import { useFormat } from '../../../../hooks/useFormat.ts'
+import { numberFormat } from '../../../../utils/intlFormats.ts'
+import { ACCOUNT_BALANCE_READ_PERMISSION } from '../../../../utils/providerIds.ts'
 import { useCheckIssueLabels } from './useCheckIssueLabels.ts'
 
 // What the check found, as the rows of a DataList (docs/standards/ui.md, "Settings"), in a dialog and

@@ -3,16 +3,15 @@ import { useTranslation } from 'react-i18next'
 
 import type {
   ConnectionCheck,
-  ConnectionDetails,
   ConnectionResource,
   ProviderCapability,
   SiteIntegrationResource,
-} from '../../../generated/site-orval/models.ts'
+} from '../../../../generated/site-orval/models.ts'
 import {
   getSiteConnectionsCheckQueryKey,
   getSiteConnectionsCheckQueryOptions,
-} from '../../../generated/site-orval/site-connections/site-connections.ts'
-import { useNotify } from '../../../hooks/useNotify.ts'
+} from '../../../../generated/site-orval/site-connections/site-connections.ts'
+import { useNotify } from '../../../../hooks/useNotify.ts'
 
 export function capabilityUnavailable(
   report: ConnectionCheck | undefined,
@@ -33,14 +32,6 @@ export function importStreamUnavailable(report: ConnectionCheck | undefined, str
       ({ id, availability }) => id === streamId && availability === 'unavailable',
     ) === true
   )
-}
-
-// Whether there is an account for a check or an authorization to speak of.
-export function hasConnectionAccount(
-  connection: Pick<ConnectionDetails, 'oauthMetadata' | 'canChangeAuthorization'>,
-  oauth: boolean,
-) {
-  return oauth || Boolean(connection.oauthMetadata) || connection.canChangeAuthorization
 }
 
 function stateOf(value: ConnectionCheck | undefined) {
