@@ -18513,7 +18513,7 @@ export const SiteIntegrationsDeleteResponse = zod.void()
 
 
 /**
- * Save the integration's Connection and sender settings. A provider that refused a send holds the integration until its settings work again. The Connection must support the same kind of sender. A deleted integration answers 404. Owners and admins only.
+ * Save the integration's Connection and sender settings. A provider that refused a send holds the integration until its settings work again. The Connection must support the same kind of sender. Naming another Connection moves the sender there, which a paused Connection refuses with 409; a save that keeps the sender on its Connection is accepted, also while that Connection is paused. A deleted integration answers 404. Owners and admins only.
  */
 export const SiteIntegrationsSaveCredentialsParams = zod.object({
   "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),

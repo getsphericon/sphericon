@@ -65,6 +65,60 @@ func TestSiteConnectionSaysWhereItTakesASender(t *testing.T) {
 		refusedSender(t, owner, smtpSenderInput(smtp, "news@codebasics.dev"), http.StatusConflict, "paused")
 	})
 
+	t.Run("a paused account takes no moved sender and keeps the ones it has", func(t *testing.T) {
+		env := testhelper.Setup(t)
+		owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
+		ctx := t.Context()
+		relay := testhelper.EID[siteapi.EntityID](fixtures.ConnectionAcmeSmtpID)
+		other := siteEmailAccount(t, owner, workspace, "smtp", smtpAccountSettings("smtp", "smtp.example.com", "s3cret-pass"))
+		// test writes: a sender on the relay is what the saves below edit.
+		sender, err := owner.SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{Config: smtpSenderInput(relay, "news@codebasics.dev")},
+			siteapi.SiteIntegrationsCreateParams{WorkspaceID: workspace})
+		require.NoError(t, err)
+		pause := func(id siteapi.EntityID) {
+			// test writes: the pause is what the saves are answered by.
+			_, err := owner.SiteConnectionsPause(ctx, siteapi.SiteConnectionsPauseParams{WorkspaceID: workspace, ConnectionID: id})
+			require.NoError(t, err)
+		}
+		save := func(connection siteapi.EntityID, from string) (*siteapi.SiteIntegrationResource, error) {
+			return owner.SiteIntegrationsSaveCredentials(ctx,
+				&siteapi.SiteSaveIntegrationCredentialsInput{Config: saveSMTPSettings(connection, from)},
+				siteapi.SiteIntegrationsSaveCredentialsParams{WorkspaceID: workspace, IntegrationID: sender.ID})
+		}
+		connectionOf := func(row *siteapi.SiteIntegrationResource) siteapi.EntityID {
+			config, ok := row.Config.OneOf.GetSiteGenericConfig()
+			require.True(t, ok)
+			return config.ConnectionID.Or("")
+		}
+
+		pause(other)
+		_, err = save(other, "news@codebasics.dev")
+		problem := testhelper.SiteRefusal(t, err, http.StatusConflict)
+		assert.Contains(t, testhelper.SiteMessage(problem), "paused")
+		kept, err := owner.SiteIntegrationsGet(ctx, siteapi.SiteIntegrationsGetParams{WorkspaceID: workspace, IntegrationID: sender.ID})
+		require.NoError(t, err)
+		keptOn := connectionOf(kept)
+		assert.Equal(t, relay, keptOn)
+
+		pause(relay)
+		renamed, err := owner.SiteIntegrationsUpdate(ctx, &siteapi.SiteUpdateIntegrationInput{Name: siteapi.NewOptName("Renamed")},
+			siteapi.SiteIntegrationsUpdateParams{WorkspaceID: workspace, IntegrationID: sender.ID})
+		require.NoError(t, err)
+		assert.Equal(t, "Renamed", renamed.Name)
+		saved, err := save(relay, "letters@codebasics.dev")
+		require.NoError(t, err)
+		savedOn := connectionOf(saved)
+		assert.Equal(t, relay, savedOn)
+
+		// test writes: the move off the paused relay needs an account that takes it.
+		_, err = owner.SiteConnectionsResume(ctx, siteapi.SiteConnectionsResumeParams{WorkspaceID: workspace, ConnectionID: other})
+		require.NoError(t, err)
+		moved, err := save(other, "letters@codebasics.dev")
+		require.NoError(t, err)
+		movedOn := connectionOf(moved)
+		assert.Equal(t, other, movedOn)
+	})
+
 	t.Run("an account of a one-sender Provider that has its sender takes no other", func(t *testing.T) {
 		env := testhelper.Setup(t, testhelper.WithProviderExecutor(testhelper.FixtureSendingExecutor(t)))
 		owner := env.SiteActor(t, fixtures.OwnerJohnEmail)

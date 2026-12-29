@@ -1,5 +1,5 @@
 // Package newsender decides why an account takes no new sender. The read of a Connection reports the
-// answer and the creation of a sender refuses by it.
+// answer, and both the creation of a sender and a move of one to the account refuse by it.
 package newsender
 
 // Blocker is why an account takes no new sender; empty when it takes one.
