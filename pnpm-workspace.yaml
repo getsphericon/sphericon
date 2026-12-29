@@ -195,7 +195,7 @@ minimumReleaseAgeExclude:
   - oxlint@1.100.0
   - '@marsidev/react-turnstile@1.8.0'
 overrides:
-  # BlockNote 0.58.0 declares Mantine ^8.3.11 || ^9.0.2 as its peer, and the app is on Mantine 10
+  # BlockNote 0.59.0 declares Mantine ^8.3.11 || ^9.0.2 as its peer, and the app is on Mantine 10
   # (#2279): the Email blocks editor takes BlockNote's Mantine view on 10 all the same (`-0` takes
   # in 10's pre-releases). Drop these once BlockNote's range covers Mantine 10.
   '@blocknote/mantine>@mantine/core:peer': '^10.0.0-0'
@@ -227,7 +227,7 @@ patchedDependencies:
   # BlockNote's schema constraints exclude its own heading (exact optional properties) and
   # boolean styles (extensions can take undefined). Drop when both specs infer without the patch:
   # https://github.com/TypeCellOS/BlockNote/issues/3560
-  '@blocknote/core@0.58.0': patches/@blocknote__core@0.58.0.patch
+  '@blocknote/core@0.59.0': patches/@blocknote__core@0.59.0.patch
   # The ESM entry re-exports CommonJS declarations. Resolve Editor against the same Tiptap
   # class as useEditor until Mantine ships ESM declarations throughout:
   # https://github.com/mantinedev/mantine/issues/9666
