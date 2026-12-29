@@ -54,6 +54,7 @@ var enums = []Ref{
 	{Path: tier.Module + "internal/vocabulary/deliverystate", Name: "State"},
 	{Path: tier.Module + "internal/vocabulary/messagekind", Name: "Kind"},
 	{Path: tier.Module + "internal/domain/sending/outboundmessages", Name: "DeliveryState"},
+	{Path: tier.Module + "internal/server", Name: "Surface"},
 }
 
 // Analyzer reports a switch over a closed enum with a default clause or a member left out, and a

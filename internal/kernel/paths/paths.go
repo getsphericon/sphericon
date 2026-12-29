@@ -95,6 +95,12 @@ var (
 	EventSourceTestDelivery = applink.NewEndpoint(Sources + "{platform}/test")
 )
 
+// OAuth is the prefix of the authorization server's endpoints, for MCP connectors (ADR 0016).
+const OAuth = "/oauth/"
+
+// WellKnown is the prefix of the documents a client discovers by a fixed address (RFC 8615).
+const WellKnown = "/.well-known/"
+
 // MCP is where the MCP resource is served, and the path of its canonical URI (RFC 8707).
 const MCP = "/mcp"
 

@@ -3,7 +3,6 @@ package server
 import (
 	"context"
 	"net/http"
-	"strings"
 
 	"github.com/getsphericon/sphericon/internal/api/collect/collecterror"
 	"github.com/getsphericon/sphericon/internal/api/forms/formerror"
@@ -13,16 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/api/site/siteerror"
 	"github.com/getsphericon/sphericon/internal/api/staff/stafferror"
 	"github.com/getsphericon/sphericon/internal/infra/ratelimit"
-	"github.com/getsphericon/sphericon/internal/kernel/paths"
 )
-
-func siteRequest(r *http.Request) bool {
-	return strings.HasPrefix(r.URL.Path, paths.Site+"/")
-}
-
-func externalRequest(r *http.Request) bool {
-	return strings.HasPrefix(r.URL.Path, paths.API+"/")
-}
 
 // The internal listener mounts the Service renderer only when its surface is present.
 type requestFailures struct {
@@ -31,20 +21,25 @@ type requestFailures struct {
 
 // write renders failures from middleware that runs before the surface handler.
 func (failures requestFailures) write(ctx context.Context, w http.ResponseWriter, r *http.Request, f response.Failure) {
-	switch {
-	case failures.service != nil && strings.HasPrefix(r.URL.Path, paths.Service+"/"):
-		failures.service.WriteFailure(ctx, w, f)
-	case siteRequest(r):
+	switch SurfaceOf(r.URL.Path) {
+	case SurfaceService:
+		if failures.service != nil {
+			failures.service.WriteFailure(ctx, w, f)
+			return
+		}
+		problem.WriteFailure(ctx, w, f)
+	case SurfaceSite:
 		siteerror.Write(ctx, w, f)
-	case externalRequest(r):
+	case SurfaceExternal:
 		externalproblem.Write(ctx, w, f)
-	case strings.HasPrefix(r.URL.Path, paths.Collect+"/"):
+	case SurfaceCollect:
 		collecterror.Write(ctx, w, f)
-	case strings.HasPrefix(r.URL.Path, paths.Forms+"/"):
+	case SurfaceForms:
 		formerror.Write(ctx, w, f)
-	case strings.HasPrefix(r.URL.Path, paths.Staff+"/"):
+	case SurfaceStaff:
 		stafferror.Write(ctx, w, f)
-	default:
+	case SurfaceTracker, SurfaceLinks, SurfaceHooks, SurfaceSources, SurfaceMCP, SurfaceOAuth, SurfaceMedia,
+		SurfaceProbe, SurfaceTLSAsk, SurfaceApp:
 		problem.WriteFailure(ctx, w, f)
 	}
 }
