@@ -15,6 +15,7 @@ import (
 	"net"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"strings"
 	"testing"
 	"time"
@@ -29,7 +30,7 @@ import (
 // listening is a TCP listener on loopback that answers each connection with serve.
 func listening(t *testing.T, serve func(net.Conn)) string {
 	t.Helper()
-	l, err := net.Listen("tcp", "127.0.0.1:0") //nolint:noctx // a test's own loopback listener
+	l, err := (&net.ListenConfig{}).Listen(t.Context(), "tcp", "127.0.0.1:0")
 	require.NoError(t, err)
 	done := make(chan struct{})
 	go func() {
@@ -92,7 +93,7 @@ func discardLog() *log.Logger { return log.New(io.Discard, "", 0) }
 // closedPort is an address nothing listens on.
 func closedPort(t *testing.T) string {
 	t.Helper()
-	l, err := net.Listen("tcp", "127.0.0.1:0") //nolint:noctx // a test's own loopback listener
+	l, err := (&net.ListenConfig{}).Listen(t.Context(), "tcp", "127.0.0.1:0")
 	require.NoError(t, err)
 	require.NoError(t, l.Close())
 	return l.Addr().String()
@@ -101,13 +102,14 @@ func closedPort(t *testing.T) string {
 // send posts to target, whose host:port the allowlist permits, and returns the delivery error.
 func send(t *testing.T, target string) *webhook.DeliveryError {
 	t.Helper()
-	_, host, found := strings.Cut(target, "://")
-	require.True(t, found)
-	allow, err := webhook.ParseAllowlist(host)
+	u, err := url.Parse(target)
+	require.NoError(t, err)
+	allow, err := webhook.ParseAllowlist(u.Host)
 	require.NoError(t, err)
 	err = webhook.Post(t.Context(), webhook.NewClientAllowing(5*time.Second, allow), webhook.Call{URL: target, Body: []byte(`{}`), At: time.Now()})
-	require.Error(t, err) // weak assert: every case fails, and the caller checks the kind
-	return webhook.AsDeliveryError(err)
+	var failure *webhook.DeliveryError
+	require.ErrorAs(t, err, &failure)
+	return failure
 }
 
 func TestATransportFailureIsNamedByWhatFailed(t *testing.T) {
@@ -120,7 +122,7 @@ func TestATransportFailureIsNamedByWhatFailed(t *testing.T) {
 	}{
 		{name: "a port nothing listens on", target: "http://" + closedPort(t), want: webhookerror.ConnectionRefused},
 		{name: "a connection closed before the answer", target: "http://" + answering(t, ""), want: webhookerror.ConnectionReset},
-		{name: "a connection closed inside the answer's head", target: "http://" + answering(t, "HTTP/1.1 200 OK\r\nContent-"), want: webhookerror.ConnectionReset},
+		{name: "a connection closed inside the answer's head", target: "http://" + answering(t, "HTTP/1.1 200 OK\r\n"), want: webhookerror.ConnectionReset},
 		{name: "a self-signed certificate", target: "https://" + selfSigned(t), want: webhookerror.TLS},
 		{name: "HTTPS to a receiver that speaks plain HTTP", target: "https://" + plain.Listener.Addr().String(), want: webhookerror.TLS},
 		{name: "an answer that is not HTTP", target: "http://" + answering(t, "SSH-2.0-OpenSSH_9.6\r\n\r\n"), want: webhookerror.Protocol},
@@ -136,8 +138,8 @@ func TestATransportFailureIsNamedByWhatFailed(t *testing.T) {
 // .invalid resolves nowhere (RFC 6761).
 func TestAnUnknownHostIsADNSFailure(t *testing.T) {
 	err := webhook.Post(t.Context(), webhook.NewClient(5*time.Second), webhook.Call{URL: "http://receiver.invalid/hook", Body: []byte(`{}`), At: time.Now()})
-	require.Error(t, err) // weak assert: the kind below is the fact
-	got := webhook.AsDeliveryError(err)
+	var got *webhook.DeliveryError
+	require.ErrorAs(t, err, &got)
 	assert.Equal(t, webhookerror.DNS, got.Kind, got.Error())
 }
 

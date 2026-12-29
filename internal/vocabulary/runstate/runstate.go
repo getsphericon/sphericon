@@ -72,13 +72,12 @@ func (ExitReason) Values() []string { return exitReasonOrder.Values() }
 type FailureKind string
 
 const (
-	FailureKindExecution      FailureKind = "execution"
-	FailureKindInvalidBody    FailureKind = "invalid_body"
-	FailureKindTimeout        FailureKind = "timeout"
-	FailureKindBlockedAddress FailureKind = "blocked_address"
-	FailureKindHTTPStatus     FailureKind = "http_status"
-	FailureKindNetwork        FailureKind = "network"
-
+	FailureKindExecution         FailureKind = "execution"
+	FailureKindInvalidBody       FailureKind = "invalid_body"
+	FailureKindTimeout           FailureKind = "timeout"
+	FailureKindBlockedAddress    FailureKind = "blocked_address"
+	FailureKindHTTPStatus        FailureKind = "http_status"
+	FailureKindNetwork           FailureKind = "network"
 	FailureKindDNS               FailureKind = "dns"
 	FailureKindConnectionRefused FailureKind = "connection_refused"
 	FailureKindConnectionReset   FailureKind = "connection_reset"
@@ -88,13 +87,12 @@ const (
 
 // failureKindOrder is every failure kind, in the order its column lists them.
 var failureKindOrder = closedset.Order[FailureKind]{
-	FailureKindExecution:      0,
-	FailureKindInvalidBody:    1,
-	FailureKindTimeout:        2,
-	FailureKindBlockedAddress: 3,
-	FailureKindHTTPStatus:     4,
-	FailureKindNetwork:        5,
-
+	FailureKindExecution:         0,
+	FailureKindInvalidBody:       1,
+	FailureKindTimeout:           2,
+	FailureKindBlockedAddress:    3,
+	FailureKindHTTPStatus:        4,
+	FailureKindNetwork:           5,
 	FailureKindDNS:               6,
 	FailureKindConnectionRefused: 7,
 	FailureKindConnectionReset:   8,

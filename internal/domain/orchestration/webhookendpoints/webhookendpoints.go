@@ -265,10 +265,10 @@ func (m *Module) TestSend(ctx context.Context, s *ent.Scoped, id int64, in TestS
 		return TestResult{}, err
 	}
 	sendErr := err
-	var attempt int64
+	var attemptID int64
 	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
 		var err error
-		attempt, err = m.saveAttempt(ctx, ts, saved{endpoint: id, deliveryID: deliveryID, eventType: eventType, origin: webhookattemptorigin.Test, result: res})
+		attemptID, err = m.saveAttempt(ctx, ts, saved{endpoint: id, deliveryID: deliveryID, eventType: eventType, origin: webhookattemptorigin.Test, result: res})
 		if err != nil {
 			return err
 		}
@@ -277,7 +277,7 @@ func (m *Module) TestSend(ctx context.Context, s *ent.Scoped, id int64, in TestS
 	if err != nil {
 		return res, err
 	}
-	logFailure(ctx, sendErr, attempt, deliveryID)
+	logFailure(ctx, sendErr, attemptID, deliveryID)
 	return res, nil
 }
 
@@ -308,8 +308,8 @@ func (m *Module) saveAttempt(ctx context.Context, s *ent.Scoped, a saved) (int64
 }
 
 // logFailure logs why the recorded attempt of the id got no answer.
-func logFailure(ctx context.Context, sendErr error, attempt int64, deliveryID string) {
-	webhook.LogFailure(ctx, sendErr, slog.Int64("webhook_attempt_id", attempt), slog.String("delivery_id", deliveryID))
+func logFailure(ctx context.Context, sendErr error, attemptID int64, deliveryID string) {
+	webhook.LogFailure(ctx, sendErr, slog.Int64("webhook_attempt_id", attemptID), slog.String("delivery_id", deliveryID))
 }
 
 // send delivers body to the endpoint, naming the API version the endpoint pins in Sphericon-Version

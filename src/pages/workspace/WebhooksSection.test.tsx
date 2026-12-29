@@ -194,9 +194,7 @@ test('shows an endpoint turned off for failing with its last error', async () =>
     .element(screen.getByText('Turned off after failing for too long'))
     .toBeInTheDocument()
   await expect.element(screen.getByText(/Timed out: 3 deliveries failed/)).toBeInTheDocument()
-  await expect
-    .element(screen.getByText(/Check that the receiver answers quickly/))
-    .toBeInTheDocument()
+  await expect.element(screen.getByText(/Check that the receiver answers quickly/)).toBeVisible()
 })
 
 test('tells a member without the permission so at the address of a new endpoint', async () => {

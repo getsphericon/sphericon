@@ -48,15 +48,15 @@ func (m *Module) Deliver(ctx context.Context, s *ent.Scoped, id int64, in Delive
 	if interrupted, cause := jobrun.Interrupted(ctx, sent.err); interrupted {
 		return jobrun.Outcome{Err: cause}
 	}
-	var attempt int64
+	var attemptID int64
 	if err := m.recordDelivery(ctx, s, sent.endpoint, sent.err, func(ts *ent.Scoped) error {
 		var err error
-		attempt, err = m.saveAttempt(ctx, ts, saved{endpoint: id, deliveryID: sent.delivery.DeliveryID, eventType: sent.delivery.EventType, origin: webhookattemptorigin.Schedule, result: sent.result})
+		attemptID, err = m.saveAttempt(ctx, ts, saved{endpoint: id, deliveryID: sent.delivery.DeliveryID, eventType: sent.delivery.EventType, origin: webhookattemptorigin.Schedule, result: sent.result})
 		return err
 	}); err != nil {
 		return jobrun.Outcome{Err: err}
 	}
-	logFailure(ctx, sent.err, attempt, sent.delivery.DeliveryID)
+	logFailure(ctx, sent.err, attemptID, sent.delivery.DeliveryID)
 	if sent.err == nil {
 		return jobrun.Outcome{}
 	}

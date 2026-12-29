@@ -110,9 +110,7 @@ test('pages the endpoint’s attempts and filters them by outcome', async () => 
   await expect.element(screen.getByText('Timed out')).toBeVisible()
   await expectAccessible()
   await screen.getByRole('button', { name: 'Timed out' }).click()
-  await expect
-    .element(screen.getByText(/Check that the receiver answers quickly/))
-    .toBeInTheDocument()
+  await expect.element(screen.getByText(/Check that the receiver answers quickly/)).toBeVisible()
 
   await screen.getByRole('button', { name: 'Next page' }).click()
   await expect.poll(() => router.state.location.search).toEqual({ page: 2 })
