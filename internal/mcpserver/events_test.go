@@ -44,6 +44,29 @@ func TestMCPWarnsOfABackfilledEventWithoutAContact(t *testing.T) {
 	assert.Equal(t, []any{"contact_not_found"}, result["warnings"])
 }
 
+// The tool words the refusal of a repeated order fact as POST /events does.
+func TestMCPAdvisesNoOrderUpdatedForAnotherRefundAmount(t *testing.T) {
+	env := testhelper.Setup(t)
+	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeEventsWrite))
+	refund := func(total float64) map[string]any {
+		recorded := call(t, s, "events_record", map[string]any{"events": []any{map[string]any{
+			"subjectId": "user:" + fixtures.ContactAliceEmail, "action": "Order Refunded",
+			"properties": map[string]any{"order_id": "fixture-order-1", "refund_id": "mcp-back", "total": total},
+		}}})
+		require.False(t, recorded.IsError, recorded.Text)
+		return item(t, decode(t, recorded.Text), "results", 0)
+	}
+	require.Equal(t, "accepted", refund(5)["status"])
+
+	refused := refund(6)
+
+	require.Equal(t, "failed", refused["status"])
+	problem, ok := refused["error"].(map[string]any)
+	require.True(t, ok, "the failed result carries its error")
+	assert.Contains(t, problem["detail"], "an accepted refund does not change")
+	assert.NotContains(t, problem["detail"], "Order Updated")
+}
+
 // An agent reads the Events in the order of the console, by when they happened (ADR 0342).
 func TestMCPListsEventsByWhenTheyHappened(t *testing.T) {
 	env := testhelper.Setup(t)

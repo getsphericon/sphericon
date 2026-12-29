@@ -694,7 +694,9 @@ type Handler interface {
 	//
 	// A repeat of an accepted order fact (see `clientEventId`) that agrees with it records nothing. One
 	// that differs is refused, and the `detail` names what differs: a repeated `Order Completed` with
-	// another `occurredAt` is a conflict, not a duplicate. An order is corrected by a new `Order Updated`.
+	// another `occurredAt` is a conflict, not a duplicate. A new `Order Updated` corrects the purchase
+	// amount and the lines of an Order. It does not change its currency, the time of an accepted fact, an
+	// accepted refund or a cancellation.
 	//
 	// By default a Workspace runs one batch with `backfill: true` at a time, of this operation and of
 	// `POST /contacts/batch` together. A second one is answered `429` with the code `backfill_in_progress`

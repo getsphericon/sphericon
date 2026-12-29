@@ -21,16 +21,18 @@ import (
 
 // disagreement is how an Event disagrees with an accepted financial identity, which conflictReason
 // words. Of two, the greater one is named: an Event of another fact (conflictFact) differs in its
-// time or its lines as a matter of course.
+// time or its lines as a matter of course; other lines are named before another time, which no new
+// Order Updated corrects; and another currency before another fact, whose correction would be
+// refused in that currency too.
 type disagreement int
 
 const (
 	noConflict disagreement = iota
-	conflictLines
 	conflictTime
-	conflictCurrency
+	conflictLines
 	// conflictFact is another action, order, amount or refund: the fingerprint holds them together.
 	conflictFact
+	conflictCurrency
 )
 
 type financialInput struct {
@@ -133,15 +135,15 @@ func (input *financialInput) compare(binding *ent.OrderFactIdentity, fallback st
 
 func (input *financialInput) differs(binding *ent.OrderFactIdentity, fallback string) disagreement {
 	switch {
-	case binding.Fingerprint != input.fingerprint:
-		return conflictFact
 	case cmp.Or(binding.Currency, fallback) != input.currency:
 		return conflictCurrency
-	case input.occurred != "" && input.occurred != binding.OccurrenceTime:
-		return conflictTime
+	case binding.Fingerprint != input.fingerprint:
+		return conflictFact
 	// An Event that claims no lines, or an identity that holds none, agrees with any.
 	case input.claimedLinesDigest != "" && binding.LinesDigest != "" && input.claimedLinesDigest != binding.LinesDigest:
 		return conflictLines
+	case input.occurred != "" && input.occurred != binding.OccurrenceTime:
+		return conflictTime
 	default:
 		return noConflict
 	}

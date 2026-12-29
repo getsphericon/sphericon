@@ -64,7 +64,7 @@ func (m *Module) AcceptIn(ctx context.Context, s *ent.Scoped, ev *events.Collect
 		return true, nil
 	}
 	if input.conflict != noConflict {
-		return false, errors.Join(eventintake.Reject(conflictReason(input.conflict)), ErrConflictingFact)
+		return false, errors.Join(eventintake.Reject(conflictReason(ev.Action, input.conflict)), ErrConflictingFact)
 	}
 	first := len(input.seen) == 0
 	if ev.DedupID == "" && first {
@@ -125,9 +125,17 @@ func (m *Module) ordinary(ctx context.Context, s *ent.Scoped, ev *events.Collect
 	}))
 }
 
-// conflictReason words how an Event disagrees with an accepted financial identity: it names what
-// differs, never the accepted value.
-func conflictReason(conflict disagreement) i18n.Text {
+// conflictReason words how an Event disagrees with an accepted financial identity, never naming the
+// accepted value. It advises a new Order Updated only where one corrects the Order, which is its
+// purchase amount and lines (balance.apply, restate): an accepted refund and a cancellation are
+// final whatever differs, and neither a currency nor a time of an accepted fact changes.
+func conflictReason(action string, conflict disagreement) i18n.Text {
+	switch action {
+	case ActionRefunded:
+		return i18n.Msg(i18n.ErrorsOrderFactRefundConflict, nil)
+	case ActionCancelled:
+		return i18n.Msg(i18n.ErrorsOrderFactCancellationConflict, nil)
+	}
 	switch conflict {
 	case conflictLines:
 		return i18n.Msg(i18n.ErrorsOrderFactLinesConflict, nil)

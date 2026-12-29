@@ -2,6 +2,7 @@ package external_test
 
 import (
 	"net/http"
+	"strings"
 	"testing"
 	"time"
 
@@ -194,8 +195,8 @@ func TestAnAcceptedLivePurchaseCanBeRetriedAfterTheLiveWindow(t *testing.T) {
 	assert.Contains(t, refused.Detail.Or(""), "backfill")
 }
 
-// The refusal of a repeated order fact names what disagrees, never the accepted value, and says how an
-// order is corrected.
+// The refusal of a repeated order fact names what disagrees, never the accepted value, and advises a new
+// Order Updated only where one corrects the Order: its amount and its lines, not its currency or its time.
 func TestARepeatedOrderFactThatDiffersIsRefusedByTheFieldThatDiffers(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithClock(eventsClock))
 	c := env.ExternalScoped(t, apitokens.ScopeEventsWrite)
@@ -210,18 +211,63 @@ func TestARepeatedOrderFactThatDiffersIsRefusedByTheFieldThatDiffers(t *testing.
 	}
 	require.NoError(t, complete(accepted, `35`, `"USD"`, `"A"`))
 	require.NoError(t, complete(accepted, `35`, `"USD"`, `"A"`), "an identical repeat")
+	later := accepted.Add(time.Minute)
 
-	for field, refused := range map[string]error{
-		"its time differs":                            complete(accepted.Add(time.Minute), `35`, `"USD"`, `"A"`),
-		"its currency differs":                        complete(accepted, `35`, `"EUR"`, `"A"`),
-		"its lines differ":                            complete(accepted, `35`, `"USD"`, `"B"`),
-		"its action, order, amount or refund differs": complete(accepted, `36`, `"USD"`, `"A"`),
+	for name, tc := range map[string]struct {
+		refused error
+		differs string
+		advised bool
+	}{
+		"time":                {complete(later, `35`, `"USD"`, `"A"`), "its time differs", false},
+		"currency":            {complete(accepted, `35`, `"EUR"`, `"A"`), "an Order keeps the currency it was completed in", false},
+		"currency and amount": {complete(accepted, `36`, `"EUR"`, `"A"`), "its currency differs", false},
+		"lines":               {complete(accepted, `35`, `"USD"`, `"B"`), "its lines differ", true},
+		"lines and time":      {complete(later, `35`, `"USD"`, `"B"`), "its lines differ", true},
+		"amount":              {complete(accepted, `36`, `"USD"`, `"A"`), "its action, order, amount or refund differs", true},
 	} {
-		problem := testhelper.ExternalRefusal(t, refused, http.StatusBadRequest, field)
+		problem := testhelper.ExternalRefusal(t, tc.refused, http.StatusBadRequest, name)
 		detail := problem.Detail.Or("")
-		assert.Contains(t, detail, field)
-		assert.Contains(t, detail, "send a new Order Updated", field)
+		assert.Contains(t, detail, tc.differs, name)
+		assert.Equal(t, tc.advised, strings.Contains(detail, "send a new Order Updated"), "%s: %s", name, detail)
 	}
 	actions := lo.Map(queuedCollected(t, env), func(r collectedRow, _ int) string { return r.event.Action })
 	assert.Equal(t, []string{"Order Completed"}, actions, "only the first fact was recorded")
+}
+
+// A new Order Updated changes neither an accepted refund nor a cancellation, so their refusals do not
+// advise one, whatever differs.
+func TestARepeatedRefundOrCancellationThatDiffersIsRefusedAsFinal(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.WithClock(eventsClock))
+	c := env.ExternalScoped(t, apitokens.ScopeEventsWrite)
+	accepted := eventsNow.Add(-time.Hour)
+	send := func(action string, at time.Time, props map[string]string) error {
+		in := orderEvent(action, props)
+		in.OccurredAt = externalapi.NewOptNilTimestamp(externalapi.Timestamp(at))
+		in.ClientEventID = externalapi.NewOptNilClientEventID(externalapi.ClientEventID("final-" + action))
+		// test writes: the first of each action is accepted, a different repeat is refused
+		return testhelper.RecordEvents(t.Context(), c, &externalapi.RecordEventsInput{Events: []externalapi.EventInput{in}})
+	}
+	refund := func(total, currency string) map[string]string {
+		return map[string]string{"order_id": `"fixture-order-1"`, "refund_id": `"back-1"`, "total": total, "currency": currency}
+	}
+	cancel := func(orderID string) map[string]string { return map[string]string{"order_id": orderID} }
+	require.NoError(t, send("Order Refunded", accepted, refund(`5`, `"USD"`)))
+	require.NoError(t, send("Order Cancelled", accepted, cancel(`"fixture-order-1"`)))
+	later := accepted.Add(time.Minute)
+
+	for name, tc := range map[string]struct {
+		refused error
+		final   string
+	}{
+		"refund amount":      {send("Order Refunded", accepted, refund(`6`, `"USD"`)), "an accepted refund does not change"},
+		"refund currency":    {send("Order Refunded", accepted, refund(`5`, `"EUR"`)), "an accepted refund does not change"},
+		"refund time":        {send("Order Refunded", later, refund(`5`, `"USD"`)), "an accepted refund does not change"},
+		"cancellation time":  {send("Order Cancelled", later, cancel(`"fixture-order-1"`)), "an accepted cancellation does not change"},
+		"cancellation order": {send("Order Cancelled", accepted, cancel(`"other"`)), "an accepted cancellation does not change"},
+	} {
+		problem := testhelper.ExternalRefusal(t, tc.refused, http.StatusBadRequest, name)
+		detail := problem.Detail.Or("")
+		assert.Contains(t, detail, tc.final, name)
+		assert.NotContains(t, detail, "Order Updated", name)
+	}
 }
