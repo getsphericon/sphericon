@@ -87030,6 +87030,56 @@ func (s *SiteEventResource) SetCreatedAt(val Timestamp) {
 	s.CreatedAt = val
 }
 
+// Where an input is in its life. An archived input that was disabled is disabled again once restored.
+// Ref: #/components/schemas/SiteEventSourceInputState
+type SiteEventSourceInputState string
+
+const (
+	SiteEventSourceInputStateActive   SiteEventSourceInputState = "active"
+	SiteEventSourceInputStateDisabled SiteEventSourceInputState = "disabled"
+	SiteEventSourceInputStateArchived SiteEventSourceInputState = "archived"
+)
+
+// AllValues returns all SiteEventSourceInputState values.
+func (SiteEventSourceInputState) AllValues() []SiteEventSourceInputState {
+	return []SiteEventSourceInputState{
+		SiteEventSourceInputStateActive,
+		SiteEventSourceInputStateDisabled,
+		SiteEventSourceInputStateArchived,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SiteEventSourceInputState) MarshalText() ([]byte, error) {
+	switch s {
+	case SiteEventSourceInputStateActive:
+		return []byte(s), nil
+	case SiteEventSourceInputStateDisabled:
+		return []byte(s), nil
+	case SiteEventSourceInputStateArchived:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SiteEventSourceInputState) UnmarshalText(data []byte) error {
+	switch SiteEventSourceInputState(data) {
+	case SiteEventSourceInputStateActive:
+		*s = SiteEventSourceInputStateActive
+		return nil
+	case SiteEventSourceInputStateDisabled:
+		*s = SiteEventSourceInputStateDisabled
+		return nil
+	case SiteEventSourceInputStateArchived:
+		*s = SiteEventSourceInputStateArchived
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // One Key of an input: safe metadata only, never the secret.
 // Ref: #/components/schemas/SiteEventSourceKeyResource
 type SiteEventSourceKeyResource struct {
@@ -87217,10 +87267,8 @@ type SiteEventSourceResource struct {
 	// `traits` or `context.traits` (a `newEmail` trait is only a Custom field). An address another Contact
 	// holds is left out and the rest is written. Off by default, when an Identify is a claim.
 	ServerOnly bool `json:"serverOnly"`
-	// Whether intake is enabled on this input.
-	Enabled bool `json:"enabled"`
-	// When it was archived; null while it is active.
-	ArchivedAt NilTimestamp `json:"archivedAt"`
+	// Where the input is in its life.
+	State SiteEventSourceInputState `json:"state"`
 	// When it last delivered, to within a minute: had an Event or an Identify taken, a Backfill included;
 	// a refused or ignored call delivers nothing. Null while it never has.
 	LastDeliveredAt NilTimestamp `json:"lastDeliveredAt"`
@@ -87278,14 +87326,9 @@ func (s *SiteEventSourceResource) GetServerOnly() bool {
 	return s.ServerOnly
 }
 
-// GetEnabled returns the value of Enabled.
-func (s *SiteEventSourceResource) GetEnabled() bool {
-	return s.Enabled
-}
-
-// GetArchivedAt returns the value of ArchivedAt.
-func (s *SiteEventSourceResource) GetArchivedAt() NilTimestamp {
-	return s.ArchivedAt
+// GetState returns the value of State.
+func (s *SiteEventSourceResource) GetState() SiteEventSourceInputState {
+	return s.State
 }
 
 // GetLastDeliveredAt returns the value of LastDeliveredAt.
@@ -87348,14 +87391,9 @@ func (s *SiteEventSourceResource) SetServerOnly(val bool) {
 	s.ServerOnly = val
 }
 
-// SetEnabled sets the value of Enabled.
-func (s *SiteEventSourceResource) SetEnabled(val bool) {
-	s.Enabled = val
-}
-
-// SetArchivedAt sets the value of ArchivedAt.
-func (s *SiteEventSourceResource) SetArchivedAt(val NilTimestamp) {
-	s.ArchivedAt = val
+// SetState sets the value of State.
+func (s *SiteEventSourceResource) SetState(val SiteEventSourceInputState) {
+	s.State = val
 }
 
 // SetLastDeliveredAt sets the value of LastDeliveredAt.

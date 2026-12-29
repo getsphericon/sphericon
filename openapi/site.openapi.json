@@ -57689,6 +57689,11 @@
           }
         }
       },
+      "SiteEventSourceInputState": {
+        "type": "string",
+        "enum": ["active", "disabled", "archived"],
+        "description": "Where an input is in its life. An archived input that was disabled is disabled again once restored."
+      },
       "SiteEventSourceKeyResource": {
         "type": "object",
         "required": ["id", "prefix", "issuedAt", "expiresAt", "lastUsedAt"],
@@ -57801,8 +57806,7 @@
           "keyExpiresAt",
           "keyLastUsedAt",
           "serverOnly",
-          "enabled",
-          "archivedAt",
+          "state",
           "lastDeliveredAt",
           "createdAt"
         ],
@@ -57875,20 +57879,9 @@
             "type": "boolean",
             "description": "Whether the input is declared to receive only from server-side sources, which makes its Identify calls proven: they overwrite core attributes and replace the email and phone of the Contact their `userId` finds: to change an address, send the new `email` (or `phone`) beside the `userId`, in `traits` or `context.traits` (a `newEmail` trait is only a Custom field). An address another Contact holds is left out and the rest is written. Off by default, when an Identify is a claim"
           },
-          "enabled": {
-            "type": "boolean",
-            "description": "Whether intake is enabled on this input"
-          },
-          "archivedAt": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/Timestamp"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "When it was archived; null while it is active"
+          "state": {
+            "$ref": "#/components/schemas/SiteEventSourceInputState",
+            "description": "Where the input is in its life"
           },
           "lastDeliveredAt": {
             "anyOf": [

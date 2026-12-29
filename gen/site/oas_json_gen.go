@@ -138931,6 +138931,48 @@ func (s *SiteEventResource) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
+// Encode encodes SiteEventSourceInputState as json.
+func (s SiteEventSourceInputState) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes SiteEventSourceInputState from json.
+func (s *SiteEventSourceInputState) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode SiteEventSourceInputState to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch SiteEventSourceInputState(v) {
+	case SiteEventSourceInputStateActive:
+		*s = SiteEventSourceInputStateActive
+	case SiteEventSourceInputStateDisabled:
+		*s = SiteEventSourceInputStateDisabled
+	case SiteEventSourceInputStateArchived:
+		*s = SiteEventSourceInputStateArchived
+	default:
+		*s = SiteEventSourceInputState(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s SiteEventSourceInputState) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *SiteEventSourceInputState) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
 // Encode implements json.Marshaler.
 func (s *SiteEventSourceKeyResource) Encode(e *jx.Encoder) {
 	e.ObjStart()
@@ -139406,12 +139448,8 @@ func (s *SiteEventSourceResource) encodeFields(e *jx.Encoder) {
 		e.Bool(s.ServerOnly)
 	}
 	{
-		e.FieldStart("enabled")
-		e.Bool(s.Enabled)
-	}
-	{
-		e.FieldStart("archivedAt")
-		s.ArchivedAt.Encode(e)
+		e.FieldStart("state")
+		s.State.Encode(e)
 	}
 	{
 		e.FieldStart("lastDeliveredAt")
@@ -139423,7 +139461,7 @@ func (s *SiteEventSourceResource) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSiteEventSourceResource = [14]string{
+var jsonFieldsNameOfSiteEventSourceResource = [13]string{
 	0:  "id",
 	1:  "platform",
 	2:  "inputId",
@@ -139434,10 +139472,9 @@ var jsonFieldsNameOfSiteEventSourceResource = [14]string{
 	7:  "keyLastUsedAt",
 	8:  "previousKey",
 	9:  "serverOnly",
-	10: "enabled",
-	11: "archivedAt",
-	12: "lastDeliveredAt",
-	13: "createdAt",
+	10: "state",
+	11: "lastDeliveredAt",
+	12: "createdAt",
 }
 
 // Decode decodes SiteEventSourceResource from json.
@@ -139555,30 +139592,18 @@ func (s *SiteEventSourceResource) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"serverOnly\"")
 			}
-		case "enabled":
+		case "state":
 			requiredBitSet[1] |= 1 << 2
 			if err := func() error {
-				v, err := d.Bool()
-				s.Enabled = bool(v)
-				if err != nil {
+				if err := s.State.Decode(d); err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"enabled\"")
-			}
-		case "archivedAt":
-			requiredBitSet[1] |= 1 << 3
-			if err := func() error {
-				if err := s.ArchivedAt.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"archivedAt\"")
+				return errors.Wrap(err, "decode field \"state\"")
 			}
 		case "lastDeliveredAt":
-			requiredBitSet[1] |= 1 << 4
+			requiredBitSet[1] |= 1 << 3
 			if err := func() error {
 				if err := s.LastDeliveredAt.Decode(d); err != nil {
 					return err
@@ -139588,7 +139613,7 @@ func (s *SiteEventSourceResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"lastDeliveredAt\"")
 			}
 		case "createdAt":
-			requiredBitSet[1] |= 1 << 5
+			requiredBitSet[1] |= 1 << 4
 			if err := func() error {
 				if err := s.CreatedAt.Decode(d); err != nil {
 					return err
@@ -139608,7 +139633,7 @@ func (s *SiteEventSourceResource) Decode(d *jx.Decoder) error {
 	var failures []validate.FieldError
 	for i, mask := range [2]uint8{
 		0b11111111,
-		0b00111110,
+		0b00011110,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.

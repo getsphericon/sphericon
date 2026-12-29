@@ -37959,6 +37959,19 @@ func (s *SiteEventResource) Validate() error {
 	return nil
 }
 
+func (s SiteEventSourceInputState) Validate() error {
+	switch s {
+	case "active":
+		return nil
+	case "disabled":
+		return nil
+	case "archived":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
 func (s *SiteEventSourceKeyResource) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -38071,6 +38084,17 @@ func (s *SiteEventSourceResource) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "previousKey",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.State.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "state",
 			Error: err,
 		})
 	}

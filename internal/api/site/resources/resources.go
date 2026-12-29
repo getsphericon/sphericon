@@ -1640,6 +1640,8 @@ type Converter interface {
 	// goverter:map PreviousKey | optEventSourcePreviousKey
 	EventSourceToResource(source eventsources.InputView) siteapi.SiteEventSourceResource
 	EventSourcesToResources(source []eventsources.InputView) []siteapi.SiteEventSourceResource
+	// goverter:enum:transform value
+	EventSourceInputStateToResource(source eventsources.InputState) siteapi.SiteEventSourceInputState
 	EventSourcePreviousKeyToResource(source eventsources.PreviousKey) siteapi.SiteEventSourcePreviousKey
 	EventSourceKeysToResources(source []eventsources.KeyView) []siteapi.SiteEventSourceKeyResource
 	// goverter:map ExpiresAt | nilTimestamp

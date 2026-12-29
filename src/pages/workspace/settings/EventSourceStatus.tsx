@@ -16,8 +16,8 @@ export function EventSourceStatus({
   available: boolean
 }) {
   const { t } = useTranslation()
-  const archived = source !== undefined && source.archivedAt !== null
-  const disabled = source?.enabled === false
+  const archived = source?.state === 'archived'
+  const disabled = source?.state === 'disabled'
   const connected = source !== undefined && source.keyPrefix !== null
   const { data: quiet } = useQuery({
     ...getSiteAttentionGetQueryOptions(workspaceId),

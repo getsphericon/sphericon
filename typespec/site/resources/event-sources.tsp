@@ -40,17 +40,26 @@ model SiteEventSourceResource {
   /** Whether the input is declared to receive only from server-side sources, which makes its Identify calls proven: they overwrite core attributes and replace the email and phone of the Contact their `userId` finds: to change an address, send the new `email` (or `phone`) beside the `userId`, in `traits` or `context.traits` (a `newEmail` trait is only a Custom field). An address another Contact holds is left out and the rest is written. Off by default, when an Identify is a claim */
   serverOnly: boolean;
 
-  /** Whether intake is enabled on this input */
-  enabled: boolean;
-
-  /** When it was archived; null while it is active */
-  archivedAt: Timestamp | null;
+  /** Where the input is in its life */
+  state: SiteEventSourceInputState;
 
   /** When it last delivered, to within a minute: had an Event or an Identify taken, a Backfill included; a refused or ignored call delivers nothing. Null while it never has */
   lastDeliveredAt: Timestamp | null;
 
   /** Creation timestamp: the platform's first connect */
   createdAt: Timestamp;
+}
+
+/** Where an input is in its life. An archived input that was disabled is disabled again once restored. */
+enum SiteEventSourceInputState {
+  /** It takes deliveries */
+  active,
+
+  /** It refuses deliveries and keeps its Keys */
+  disabled,
+
+  /** Out of use with no Key until it is restored */
+  archived,
 }
 
 /** A name that distinguishes this feed on the platform page. */

@@ -4884,6 +4884,20 @@ func (c *ConverterImpl) EventReferenceToResource(source eventlog.Reference) site
 	siteapiSiteEventReference.Name = source.Name
 	return siteapiSiteEventReference
 }
+func (c *ConverterImpl) EventSourceInputStateToResource(source eventsources.InputState) site.SiteEventSourceInputState {
+	var siteapiSiteEventSourceInputState site.SiteEventSourceInputState
+	switch source {
+	case eventsources.InputActive:
+		siteapiSiteEventSourceInputState = site.SiteEventSourceInputStateActive
+	case eventsources.InputArchived:
+		siteapiSiteEventSourceInputState = site.SiteEventSourceInputStateArchived
+	case eventsources.InputDisabled:
+		siteapiSiteEventSourceInputState = site.SiteEventSourceInputStateDisabled
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiSiteEventSourceInputState
+}
 func (c *ConverterImpl) EventSourceIssuedToResource(source eventsources.Issued) site.SiteEventSourceKeyResponse {
 	var siteapiSiteEventSourceKeyResponse site.SiteEventSourceKeyResponse
 	siteapiSiteEventSourceKeyResponse.Key = source.Key
@@ -4928,8 +4942,7 @@ func (c *ConverterImpl) EventSourceToResource(source eventsources.InputView) sit
 	siteapiSiteEventSourceResource.KeyLastUsedAt = nilTimestamp(source.KeyLastUsedAt)
 	siteapiSiteEventSourceResource.PreviousKey = optEventSourcePreviousKey(c, source.PreviousKey)
 	siteapiSiteEventSourceResource.ServerOnly = source.ServerOnly
-	siteapiSiteEventSourceResource.Enabled = source.Enabled
-	siteapiSiteEventSourceResource.ArchivedAt = nilTimestamp(source.ArchivedAt)
+	siteapiSiteEventSourceResource.State = c.EventSourceInputStateToResource(source.State())
 	siteapiSiteEventSourceResource.LastDeliveredAt = nilTimestamp(source.LastDeliveredAt)
 	siteapiSiteEventSourceResource.CreatedAt = timestamp(source.CreatedAt)
 	return siteapiSiteEventSourceResource
