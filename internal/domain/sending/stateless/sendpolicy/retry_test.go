@@ -131,7 +131,7 @@ func TestADeferralForWantOfAPlaceComesBackSoonWhateverTheBacklog(t *testing.T) {
 }
 
 // Only want of a place has the shorter floor: whatever else a source waits for, it waits a second at least.
-func TestADeferralOfAnyOtherCauseWaitsASecondAtLeast(t *testing.T) {
+func TestADeferralNotForWantOfAPlaceWaitsASecondAtLeast(t *testing.T) {
 	for _, cause := range []deferralcause.Cause{
 		deferralcause.SendCap, deferralcause.ProviderLimit, deferralcause.SlowDown, deferralcause.NotAnswering,
 	} {

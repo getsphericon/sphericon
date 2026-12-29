@@ -60,8 +60,9 @@ claim locks that row, which deadlocks.
   once lowers the account's window by a fifth, at most once in two seconds, and each two windows of
   sends raise it by one job. A replica keeps this for itself, as it counts its calls for itself.
 - **A send that found no place among the calls at once comes back after 350 ms**, and up to a fifth more
-  at random. It is the longest wait that, with the half second the Broadcasts queue may take to look for
-  a due job, stays under a second. Every other Deferral waits a second at least, as before.
+  at random. With the 0.55 s the Broadcasts queue may take to look for a due job, that is 0.97 s at
+  most; with 400 ms it would be 1.03. Every other Deferral that waits for its source, not for its
+  recipient, waits a second at least, as before.
 - **Broadcast and Automation are equal at the bucket.** Transactional is never delayed and still
   counts. Nothing adapts to a provider's throttling. A Local-time schedule still gives each Recipient
   its due moment.
@@ -99,7 +100,8 @@ comes back after its Deferral. The row of 100 was measured again when that Defer
 
 An account answering in 200 ms carries 10 sends a second. A shorter floor has more of its jobs come back
 to find no place again. This ADR first measured 1.12 executions a message at a limit of 50 and 1.25 to
-1.27 at a limit of 100, and the floor was to take no more. Executions a message are the runs of the
+1.27 at a limit of 100, and the floor was to take no more. How many Recipients those runs had is not
+recorded, and the same code took less in the runs below, so compare the rows with each other. Executions a message are the runs of the
 Recipients' jobs over the messages sent, here with 1,001 Recipients at a load of 1 to 3:
 
 | Floor  | Limit of 50 a second                | Limit of 100 a second               |
@@ -180,5 +182,6 @@ send no faster (95 to 97 a second against 95 to 97), so the default pools are ke
   (0.49 s was measured).
 - **Known cost:** a send that finds no place comes back sooner, so a slow account's Broadcast runs its
   jobs 3 to 6 more times a hundred messages than with a floor of 1 second, and with a service that hangs
-  its 48 queued jobs asked for a place 62 times a second, not 30 (one run of 45 s each), until the breaker pauses the account.
+  its 48 queued jobs asked for a place 62 times a second, not 30 (2 runs of 45 s each), until the breaker
+  pauses the account.
 - **Known cost:** the number a Cancel answers may be short by the sends that were waiting.

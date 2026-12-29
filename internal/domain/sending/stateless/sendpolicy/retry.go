@@ -28,12 +28,12 @@ const HoldBackoff = 15 * time.Minute
 const TemplateRetry = time.Hour
 
 const (
-	// deferralFloor is the shortest a Deferral waits: a limit that frees capacity in
-	// milliseconds must not turn into a hot retry loop.
+	// deferralFloor is the shortest a per-source Deferral waits, one for want of a place aside: a limit
+	// that frees capacity in milliseconds must not turn into a hot retry loop.
 	deferralFloor = time.Second
-	// NoPlaceFloor is the shortest a Deferral for want of a place waits. With its jitter and the half
-	// second the Broadcasts queue may take to look for a due job it stays under a second, the longest a
-	// Broadcast is to pause before its last sends. A shorter one costs a slow account more tries (ADR 0409).
+	// NoPlaceFloor is the shortest a Deferral for want of a place waits. With its jitter and the poll of
+	// the Broadcasts queue (jobs.Queues, up to 0.55 s) it stays under a second, the longest a Broadcast
+	// is to pause before its last sends. A shorter one costs a slow account more tries (ADR 0409).
 	NoPlaceFloor = 350 * time.Millisecond
 	// deferralCeiling bounds the wait of a Deferral whose cause no setting of ours lifts.
 	deferralCeiling = time.Hour
@@ -103,7 +103,7 @@ func (d Deferral) together() bool {
 	return d.NoPlace || d.Cause == deferralcause.NotAnswering
 }
 
-// floor is the shortest the Deferral waits.
+// floor is the shortest a per-source Deferral waits.
 func (d Deferral) floor() time.Duration {
 	if d.NoPlace {
 		return NoPlaceFloor

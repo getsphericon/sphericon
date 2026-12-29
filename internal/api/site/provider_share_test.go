@@ -89,7 +89,7 @@ func TestAHangingProviderLeavesWorkersForABroadcastThroughAnother(t *testing.T) 
 	// Thirteen accounts, two calls at once each, ask for more than half of the fifty Broadcast workers,
 	// the share one Provider may hold. Their
 	// Segment is a small one, still several recipients for each worker: every send the full share turns
-	// away comes back about a second later, ahead of the healthy one, so the healthy Broadcast waits for
+	// away comes back in less than a second, ahead of the healthy one, so the healthy Broadcast waits for
 	// as long as the backlog takes to be tried, which is not what is under test (ADR 0351).
 	hanging := make([]siteapi.EntityID, 13)
 	for i := range hanging {
