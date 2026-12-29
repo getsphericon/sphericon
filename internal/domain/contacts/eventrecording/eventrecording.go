@@ -179,7 +179,8 @@ func (m *Module) Record(ctx context.Context, s *ent.Scoped, inputs []Input) erro
 	return m.record(ctx, s, recordings, 0)
 }
 
-// recording is an Event ready to be recorded in its transaction: what was read of it before.
+// recording is an Event ready to be recorded in its transaction: what was read of it before, and
+// what the recording found.
 type recording struct {
 	Input
 
@@ -187,7 +188,7 @@ type recording struct {
 	refusal error
 	// claim is the Contact the Event creates when its keys still name none, nil when it creates none.
 	claim *contacts.UpsertInput
-	// outcome is what the recording found beyond acceptance, set once its transaction has run.
+	// outcome is what the recording found beyond acceptance; it holds once the transaction commits.
 	outcome Outcome
 }
 
@@ -240,7 +241,8 @@ func (m *Module) record(ctx context.Context, s *ent.Scoped, inputs []*recording,
 				return err
 			}
 			trackingintake.Attribute(itemCtx, collected.ContactID)
-			// A repeat of a Backfill says it again, so a load sent twice reads the same.
+			// A repeat of a Backfill records nothing and is told what its keys name now, so a retry of
+			// an answer that was lost still learns of an unknown person.
 			in.outcome = Outcome{}
 			if in.Backfill && !ignored && collected.ContactID == 0 {
 				in.outcome.Warnings = []Warning{WarningContactNotFound}
@@ -366,8 +368,8 @@ func (m *Module) RecordFor(ctx context.Context, ts *ent.Scoped, contactID int64,
 
 // RecordEach records each Event in its own transaction, so an invalid or failing item
 // does not affect the others (Record, by contrast, is all-or-nothing). The outcomes are in the
-// order of inputs; an item without an error is an accepted Event, its Value what else to say of it. It stops before ctx's time is
-// up, the Events left batch.ErrNotProcessed. A Backfill without a ClientEventID is refused, since a
+// order of inputs; an item without an error is an accepted Event, its Value what else to say of it.
+// It stops before ctx's time is up, the Events left batch.ErrNotProcessed. A Backfill without a ClientEventID is refused, since a
 // load of history is repeated safely by its ids (ADR 0044). A batch of fewer or more Events than the
 // contract's EventBatch is refused whole.
 func (m *Module) RecordEach(ctx context.Context, s *ent.Scoped, inputs []Input) (batch.Result[Outcome], error) {

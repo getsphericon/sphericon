@@ -172,7 +172,7 @@ func TestRecordEachReadsTheDomainsOfABatchOnce(t *testing.T) {
 	})
 	require.NoError(t, err)
 
-	errs := lo.Map(recorded.Items, func(it batch.Item[struct{}], _ int) error { return it.Err })
+	errs := lo.Map(recorded.Items, func(it batch.Item[eventrecording.Outcome], _ int) error { return it.Err })
 	assert.Equal(t, []error{nil, nil, nil}, errs)
 	assert.Equal(t, []string{"mx.test"}, resolver.asked, "a known person's domain is not read")
 }

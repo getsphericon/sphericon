@@ -43,10 +43,10 @@ func (m *Module) LockIntake(ctx context.Context, s *ent.Scoped) error {
 // then publishes it: an identical retry, including a fresh client ID bound to an existing
 // completion or refund, is not published, and a conflicting fact is refused. Ordinary Events keep
 // the bus's usual deduplication. prepare runs once the Event is accepted and before it is
-// published, for what the intake completes it with; an error from it refuses the Event. An order
-// Event of a feed the Workspace does not take is ignored: it succeeds, and nothing records it, now or
-// before.
-func (m *Module) AcceptIn(ctx context.Context, s *ent.Scoped, ev *events.CollectedEvent, prepare func(context.Context) error) (ignored bool, err error) {
+// published, for what the intake completes it with; an error from it refuses the Event. It reports
+// whether the Event was ignored: an order Event of a feed the Workspace does not take succeeds, and
+// nothing records it, now or before.
+func (m *Module) AcceptIn(ctx context.Context, s *ent.Scoped, ev *events.CollectedEvent, prepare func(context.Context) error) (bool, error) {
 	if !Reports(ev) {
 		return false, m.ordinary(ctx, s, ev, prepare)
 	}
@@ -136,6 +136,7 @@ func conflictReason(conflict disagreement) i18n.Text {
 	case conflictCurrency:
 		return i18n.Msg(i18n.ErrorsOrderFactCurrencyConflict, nil)
 	case noConflict, conflictFact:
+		// The sentence below; AcceptIn asks for no words when there is no conflict.
 	}
 	return i18n.Msg(i18n.ErrorsOrderFactConflict, nil)
 }

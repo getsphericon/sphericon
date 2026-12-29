@@ -11,6 +11,7 @@ import (
 
 	"github.com/shopspring/decimal"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -48,7 +49,9 @@ func (s shop) backfill(in externalapi.EventInput) {
 	// test writes: callers assert what the backfilled Order Event does to the revenue, the Orders' lines or the Segments over them: its movement, update or refund
 	got, err := s.api.EventsCreate(s.t.Context(), &externalapi.RecordEventsInput{Backfill: externalapi.NewOptBool(true), Events: []externalapi.EventInput{in}}, externalapi.EventsCreateParams{})
 	require.NoError(s.t, err)
-	require.Equal(s.t, []externalapi.EventResult{{Index: 0, Status: externalapi.EventResultStatusAccepted, Error: externalapi.NilProblemDetails{Null: true}}}, got.Results)
+	// Not the whole result: it warns of an Event of someone the shop does not know.
+	statuses := lo.Map(got.Results, func(r externalapi.EventResult, _ int) externalapi.EventResultStatus { return r.Status })
+	require.Equal(s.t, []externalapi.EventResultStatus{externalapi.EventResultStatusAccepted}, statuses)
 }
 
 func orderProps(id, total string, extra ...string) map[string]string {

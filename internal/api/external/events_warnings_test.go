@@ -15,6 +15,14 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
+// knownEvent is an Event of Alice, named by her address: her fixture Contact holds no subject id.
+func knownEvent(clientEventID string) externalapi.EventInput {
+	in := personEvent("", clientEventID)
+	in.SubjectID = externalapi.OptNilString{}
+	in.Email = externalapi.NewOptNilEmailAddress(externalapi.EmailAddress(fixtures.ContactAliceEmail))
+	return in
+}
+
 // personEvent is an Event of subject that happened before eventsNow, with the client's id.
 func personEvent(subject, clientEventID string) externalapi.EventInput {
 	return externalapi.EventInput{
@@ -28,6 +36,7 @@ func personEvent(subject, clientEventID string) externalapi.EventInput {
 // warningsOf are the warnings of each Event of a request, in request order, every one accepted.
 func warningsOf(t *testing.T, c *externalapi.Client, backfill bool, events ...externalapi.EventInput) [][]externalapi.EventWarning {
 	t.Helper()
+	// test writes: the Events are the operation under test, and every caller checks the answer
 	answer, err := c.EventsCreate(t.Context(), &externalapi.RecordEventsInput{
 		Backfill: externalapi.NewOptBool(backfill), Events: events,
 	}, externalapi.EventsCreateParams{})
@@ -42,7 +51,7 @@ func TestABackfilledEventOfAnUnknownPersonIsAcceptedWithAWarning(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithClock(eventsClock))
 	c := env.ExternalScoped(t, apitokens.ScopeEventsWrite)
 	unknown := personEvent("nobody-1", "warned-unknown")
-	known := personEvent("user:"+fixtures.ContactAliceEmail, "warned-known")
+	known := knownEvent("warned-known")
 
 	got := warningsOf(t, c, true, unknown, known, personEvent("nobody-2", "warned-other"))
 	repeated := warningsOf(t, c, true, unknown, known)

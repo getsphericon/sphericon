@@ -65,7 +65,7 @@ func TestRecordEachIsolatesItems(t *testing.T) {
 	})
 	require.NoError(t, err)
 
-	failed := lo.Map(errs.Items, func(it batch.Item[struct{}], _ int) bool { return it.Err != nil })
+	failed := lo.Map(errs.Items, func(it batch.Item[eventrecording.Outcome], _ int) bool { return it.Err != nil })
 	require.Equal(t, []bool{false, true, true, true, false}, failed, "one result per item, in order")
 	require.NoError(t, errs.Items[0].Err)
 	require.ErrorIs(t, errs.Items[1].Err, events.ErrRejected, "blank subject id")
