@@ -27,7 +27,7 @@ export type FormObservation = Omit<OnsiteFormObservationInput, 'visitorId' | 'se
 
 export interface FormDisplayContext {
   granted: () => boolean
-  visitorId: () => string | undefined
+  getVisitorId: () => string | undefined
   /** Takes an observation to send, and answers false when Tracker consent does not allow it. */
   observe: (observation: FormObservation) => boolean
 }
@@ -172,7 +172,7 @@ export function createFormDisplay(origin: string, key: string, context: FormDisp
   const clicks = new Set<string>()
   const requests = new Set<string>()
   const desktop = matchMedia('(hover: hover) and (pointer: fine)')
-  const getVisitorId = context.visitorId
+  const { getVisitorId } = context
   const audience = createFormAudience(
     { origin, key },
     { granted: context.granted, getVisitorId },
