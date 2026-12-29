@@ -205,7 +205,8 @@ type UpsertInput struct {
 
 	// PhoneNotText says the assertion carried a phone that is no text, such as a JSON number, so
 	// Phone is nil. It is left out as a phone that cannot be read is, and the Result says
-	// PhoneLeftOut: no phone is guessed from it. Only a Business event's claim sets it.
+	// PhoneLeftOut: no phone is guessed from it. A Business event's claim and an Event source's
+	// Identify set it.
 	PhoneNotText bool
 }
 
