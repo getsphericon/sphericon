@@ -2,7 +2,7 @@
   "email.password_reset.subject": "Сброс пароля Sphericon",
   "email.password_reset.intro": "Перейдите по ссылке, чтобы задать новый пароль:",
   "email.email_verify.subject": "Подтвердите email для Sphericon",
-  "email.email_verify.intro": "Перейдите по ссылке, чтобы подтвердить email и задать пароль:",
+  "email.email_verify.intro": "Перейдите по ссылке, чтобы подтвердить email:",
   "email.email_change.subject": "Подтвердите новый email для Sphericon",
   "email.email_change.intro": "Перейдите по ссылке, чтобы подтвердить новый email:",
   "email.preference_link.subject": "Ваша новая ссылка на настройки",

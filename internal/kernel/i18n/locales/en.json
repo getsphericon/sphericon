@@ -2,7 +2,7 @@
   "email.password_reset.subject": "Reset your Sphericon password",
   "email.password_reset.intro": "Follow this link to set a new password:",
   "email.email_verify.subject": "Verify your Sphericon email",
-  "email.email_verify.intro": "Follow this link to confirm your email address and set your password:",
+  "email.email_verify.intro": "Follow this link to confirm your email address:",
   "email.email_change.subject": "Confirm your new Sphericon email",
   "email.email_change.intro": "Follow this link to confirm your new email address:",
   "email.preference_link.subject": "Your new preference link",
