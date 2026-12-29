@@ -16,7 +16,9 @@ import (
 func TestATableAFeedReadsWithoutTheWriteStampFailsTheGeneration(t *testing.T) {
 	config := entgen.Config()
 	config.Package = "example.com/generated"
-	config.Storage = gen.Drivers[0]
+	storage, err := gen.NewStorage("sql")
+	require.NoError(t, err)
+	config.Storage = storage
 	graph, err := gen.NewGraph(config, &load.Schema{
 		Name:        "Unstamped",
 		Annotations: map[string]any{schema.FeedRead{}.Name(): map[string]any{}},
