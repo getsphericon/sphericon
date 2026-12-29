@@ -58,6 +58,16 @@ func failureKindOf(k webhookerror.Kind) runstate.FailureKind {
 		return runstate.FailureKindBlockedAddress
 	case webhookerror.HTTPStatus:
 		return runstate.FailureKindHTTPStatus
+	case webhookerror.DNS:
+		return runstate.FailureKindDNS
+	case webhookerror.ConnectionRefused:
+		return runstate.FailureKindConnectionRefused
+	case webhookerror.ConnectionReset:
+		return runstate.FailureKindConnectionReset
+	case webhookerror.TLS:
+		return runstate.FailureKindTLS
+	case webhookerror.Protocol:
+		return runstate.FailureKindProtocol
 	case webhookerror.Network:
 		return runstate.FailureKindNetwork
 	}

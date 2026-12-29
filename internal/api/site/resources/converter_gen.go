@@ -4263,6 +4263,12 @@ func (c *ConverterImpl) EnrollmentFailureKindToResource(source runstate.FailureK
 	switch source {
 	case runstate.FailureKindBlockedAddress:
 		siteapiEnrollmentFailureKind = site.EnrollmentFailureKindBlockedAddress
+	case runstate.FailureKindConnectionRefused:
+		siteapiEnrollmentFailureKind = site.EnrollmentFailureKindConnectionRefused
+	case runstate.FailureKindConnectionReset:
+		siteapiEnrollmentFailureKind = site.EnrollmentFailureKindConnectionReset
+	case runstate.FailureKindDNS:
+		siteapiEnrollmentFailureKind = site.EnrollmentFailureKindDNS
 	case runstate.FailureKindExecution:
 		siteapiEnrollmentFailureKind = site.EnrollmentFailureKindExecution
 	case runstate.FailureKindHTTPStatus:
@@ -4271,6 +4277,10 @@ func (c *ConverterImpl) EnrollmentFailureKindToResource(source runstate.FailureK
 		siteapiEnrollmentFailureKind = site.EnrollmentFailureKindInvalidBody
 	case runstate.FailureKindNetwork:
 		siteapiEnrollmentFailureKind = site.EnrollmentFailureKindNetwork
+	case runstate.FailureKindProtocol:
+		siteapiEnrollmentFailureKind = site.EnrollmentFailureKindProtocol
+	case runstate.FailureKindTLS:
+		siteapiEnrollmentFailureKind = site.EnrollmentFailureKindTLS
 	case runstate.FailureKindTimeout:
 		siteapiEnrollmentFailureKind = site.EnrollmentFailureKindTimeout
 	default:
@@ -9911,10 +9921,20 @@ func (c *ConverterImpl) WebhookErrorKindToResource(source webhookerror.Kind) sit
 	switch source {
 	case webhookerror.BlockedAddress:
 		siteapiWebhookErrorKind = site.WebhookErrorKindBlockedAddress
+	case webhookerror.ConnectionRefused:
+		siteapiWebhookErrorKind = site.WebhookErrorKindConnectionRefused
+	case webhookerror.ConnectionReset:
+		siteapiWebhookErrorKind = site.WebhookErrorKindConnectionReset
+	case webhookerror.DNS:
+		siteapiWebhookErrorKind = site.WebhookErrorKindDNS
 	case webhookerror.HTTPStatus:
 		siteapiWebhookErrorKind = site.WebhookErrorKindHTTPStatus
 	case webhookerror.Network:
 		siteapiWebhookErrorKind = site.WebhookErrorKindNetwork
+	case webhookerror.Protocol:
+		siteapiWebhookErrorKind = site.WebhookErrorKindProtocol
+	case webhookerror.TLS:
+		siteapiWebhookErrorKind = site.WebhookErrorKindTLS
 	case webhookerror.Timeout:
 		siteapiWebhookErrorKind = site.WebhookErrorKindTimeout
 	default:

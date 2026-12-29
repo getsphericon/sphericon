@@ -1817,9 +1817,8 @@ export const AutomationFailedHistoryEventAction = {
 
 /**
  * Why an Enrollment failed. A closed set: `invalid_body` (an HTTP step's body did not render
- * to valid JSON), `timeout` (no answer in time), `blocked_address` (the URL names an address
- * this instance does not permit), `http_status` (a non-2xx answer, see `status`) and
- * `network` (any other transport failure) and `execution` (another Step execution failure).
+ * to valid JSON), `execution` (another Step execution failure) and the kinds of a failed call,
+ * as WebhookErrorKind names them (`status` goes with `http_status`).
  */
 export type EnrollmentFailureKind = typeof EnrollmentFailureKind[keyof typeof EnrollmentFailureKind];
 
@@ -1828,6 +1827,11 @@ export const EnrollmentFailureKind = {
   timeout: 'timeout',
   blocked_address: 'blocked_address',
   http_status: 'http_status',
+  dns: 'dns',
+  connection_refused: 'connection_refused',
+  connection_reset: 'connection_reset',
+  tls: 'tls',
+  protocol: 'protocol',
   network: 'network',
   execution: 'execution',
   invalid_body: 'invalid_body',
@@ -22371,8 +22375,11 @@ export const WebhookAttemptOrigin = {
 /**
  * Why a delivery to a webhook endpoint failed. A closed set: `timeout` (no answer in
  * time), `blocked_address` (the URL names an address this instance does not permit),
- * `http_status` (a non-2xx answer, see `status`) and `network` (any other transport
- * failure).
+ * `http_status` (a non-2xx answer, see `status`), `dns` (the host name did not resolve),
+ * `connection_refused` (nothing accepts connections on the port), `connection_reset` (the
+ * connection was reset or closed before an answer), `tls` (the handshake failed or the
+ * certificate was not accepted), `protocol` (the answer is not HTTP) and `network` (any
+ * other transport failure).
  */
 export type WebhookErrorKind = typeof WebhookErrorKind[keyof typeof WebhookErrorKind];
 
@@ -22381,6 +22388,11 @@ export const WebhookErrorKind = {
   timeout: 'timeout',
   blocked_address: 'blocked_address',
   http_status: 'http_status',
+  dns: 'dns',
+  connection_refused: 'connection_refused',
+  connection_reset: 'connection_reset',
+  tls: 'tls',
+  protocol: 'protocol',
   network: 'network',
 } as const;
 

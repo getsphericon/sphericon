@@ -95,6 +95,36 @@ func TestSiteWebhookTestSendReportsTheAnswerAndIsAudited(t *testing.T) {
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 }
 
+// A test send that reaches no listener names its kind; the text of the error goes to the log with the
+// attempt's id and into no answer (ADR 0039).
+func TestSiteWebhookTestSendNamesATransportFailureAndKeepsItsTextInTheLog(t *testing.T) {
+	ctx := t.Context()
+	rcv := httptest.NewServer(http.NotFoundHandler())
+	address := rcv.Listener.Addr().String()
+	rcv.Close()
+	env := testhelper.Setup(t, testhelper.WithWebhookReceiver(rcv.URL))
+	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteWebhooksTestParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), WebhookID: idStr(fixtures.WebhookCodebasicsID)}
+	logs := captureLogs(t)
+
+	got, err := owner.SiteWebhooksTest(ctx, &siteapi.TestWebhookInput{EventType: testhelper.SiteSystemWebhook(systemevent.EmailOpened)}, params)
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.WebhookErrorKindConnectionRefused, got.Kind.Value)
+	listed, err := owner.SiteWebhookAttemptsList(ctx, siteapi.SiteWebhookAttemptsListParams{WorkspaceID: params.WorkspaceID, WebhookID: params.WebhookID})
+	require.NoError(t, err)
+	require.NotEmpty(t, listed.Items)
+	attempt := listed.Items[0]
+	assert.Equal(t, got.Kind, attempt.ErrorKind)
+
+	answers, err := json.Marshal([]any{got, listed})
+	require.NoError(t, err)
+	assert.NotContains(t, string(answers), "127.0.0.1")
+	assert.NotContains(t, string(answers), "dial tcp")
+	logged := logs.String()
+	assert.Contains(t, logged, "dial tcp "+address+": connect: connection refused")
+	assert.Contains(t, logged, "webhook_attempt_id="+string(attempt.ID))
+}
+
 func TestSiteWebhookComplaintSampleIsSignedAndNeverPublished(t *testing.T) {
 	type delivery struct {
 		body   []byte

@@ -996,7 +996,7 @@ export const AutomationExitedHistoryEvent = zod.object({
 export type AutomationExitedHistoryEvent = zod.input<typeof AutomationExitedHistoryEvent>;
 export type AutomationExitedHistoryEventOutput = zod.output<typeof AutomationExitedHistoryEvent>;
 
-export const EnrollmentFailureKind = zod.enum(['timeout', 'blocked_address', 'http_status', 'network', 'execution', 'invalid_body']).describe('Why an Enrollment failed. A closed set: `invalid_body` (an HTTP step\'s body did not render\nto valid JSON), `timeout` (no answer in time), `blocked_address` (the URL names an address\nthis instance does not permit), `http_status` (a non-2xx answer, see `status`) and\n`network` (any other transport failure) and `execution` (another Step execution failure).');
+export const EnrollmentFailureKind = zod.enum(['timeout', 'blocked_address', 'http_status', 'dns', 'connection_refused', 'connection_reset', 'tls', 'protocol', 'network', 'execution', 'invalid_body']).describe('Why an Enrollment failed. A closed set: `invalid_body` (an HTTP step\'s body did not render\nto valid JSON), `execution` (another Step execution failure) and the kinds of a failed call,\nas WebhookErrorKind names them (`status` goes with `http_status`).');
 
 export type EnrollmentFailureKind = zod.input<typeof EnrollmentFailureKind>;
 export type EnrollmentFailureKindOutput = zod.output<typeof EnrollmentFailureKind>;
@@ -13752,7 +13752,7 @@ export const WebhookAttemptOrigin = zod.enum(['schedule', 'redelivery', 'test'])
 export type WebhookAttemptOrigin = zod.input<typeof WebhookAttemptOrigin>;
 export type WebhookAttemptOriginOutput = zod.output<typeof WebhookAttemptOrigin>;
 
-export const WebhookErrorKind = zod.enum(['timeout', 'blocked_address', 'http_status', 'network']).describe('Why a delivery to a webhook endpoint failed. A closed set: `timeout` (no answer in\ntime), `blocked_address` (the URL names an address this instance does not permit),\n`http_status` (a non-2xx answer, see `status`) and `network` (any other transport\nfailure).');
+export const WebhookErrorKind = zod.enum(['timeout', 'blocked_address', 'http_status', 'dns', 'connection_refused', 'connection_reset', 'tls', 'protocol', 'network']).describe('Why a delivery to a webhook endpoint failed. A closed set: `timeout` (no answer in\ntime), `blocked_address` (the URL names an address this instance does not permit),\n`http_status` (a non-2xx answer, see `status`), `dns` (the host name did not resolve),\n`connection_refused` (nothing accepts connections on the port), `connection_reset` (the\nconnection was reset or closed before an answer), `tls` (the handshake failed or the\ncertificate was not accepted), `protocol` (the answer is not HTTP) and `network` (any\nother transport failure).');
 
 export type WebhookErrorKind = zod.input<typeof WebhookErrorKind>;
 export type WebhookErrorKindOutput = zod.output<typeof WebhookErrorKind>;

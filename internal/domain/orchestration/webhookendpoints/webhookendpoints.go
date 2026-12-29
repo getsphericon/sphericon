@@ -14,6 +14,7 @@ import (
 	"crypto/rand"
 	"encoding/base64"
 	"errors"
+	"log/slog"
 	"net/url"
 	"slices"
 	"strconv"
@@ -263,13 +264,21 @@ func (m *Module) TestSend(ctx context.Context, s *ent.Scoped, id int64, in TestS
 	if err != nil && res.Kind == "" {
 		return TestResult{}, err
 	}
+	sendErr := err
+	var attemptID int64
 	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
-		if err := m.saveAttempt(ctx, ts, saved{endpoint: id, deliveryID: deliveryID, eventType: eventType, origin: webhookattemptorigin.Test, result: res}); err != nil {
+		var err error
+		attemptID, err = m.saveAttempt(ctx, ts, saved{endpoint: id, deliveryID: deliveryID, eventType: eventType, origin: webhookattemptorigin.Test, result: res})
+		if err != nil {
 			return err
 		}
 		return m.recordTest(ctx, ts, e, eventType, res)
 	})
-	return res, err
+	if err != nil {
+		return res, err
+	}
+	logFailure(ctx, sendErr, attemptID, deliveryID)
+	return res, nil
 }
 
 // saved is an attempt to record: the endpoint it was made to, the delivery it sent and that
@@ -281,7 +290,8 @@ type saved struct {
 	result                TestResult
 }
 
-func (m *Module) saveAttempt(ctx context.Context, s *ent.Scoped, a saved) error {
+// saveAttempt records the attempt and returns its id.
+func (m *Module) saveAttempt(ctx context.Context, s *ent.Scoped, a saved) (int64, error) {
 	create := s.WebhookAttempt().Create().SetWebhookEndpointID(a.endpoint).SetDeliveryID(a.deliveryID).
 		SetEventType(a.eventType).SetOrigin(a.origin).SetCreatedAt(m.now())
 	if a.result.Status != 0 {
@@ -290,7 +300,16 @@ func (m *Module) saveAttempt(ctx context.Context, s *ent.Scoped, a saved) error 
 	if a.result.Kind != "" {
 		create.SetErrorKind(a.result.Kind)
 	}
-	return create.Exec(ctx)
+	row, err := create.Save(ctx)
+	if err != nil {
+		return 0, err
+	}
+	return row.ID, nil
+}
+
+// logFailure logs why the recorded attempt of the id got no answer.
+func logFailure(ctx context.Context, sendErr error, attemptID int64, deliveryID string) {
+	webhook.LogFailure(ctx, sendErr, slog.Int64("webhook_attempt_id", attemptID), slog.String("delivery_id", deliveryID))
 }
 
 // send delivers body to the endpoint, naming the API version the endpoint pins in Sphericon-Version

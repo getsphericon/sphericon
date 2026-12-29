@@ -30905,19 +30905,23 @@ func (s *EnrollmentFailure) SetExcerpt(val OptString) {
 }
 
 // Why an Enrollment failed. A closed set: `invalid_body` (an HTTP step's body did not render to valid
-// JSON), `timeout` (no answer in time), `blocked_address` (the URL names an address this instance does
-// not permit), `http_status` (a non-2xx answer, see `status`) and `network` (any other transport
-// failure) and `execution` (another Step execution failure).
+// JSON), `execution` (another Step execution failure) and the kinds of a failed call, as
+// WebhookErrorKind names them (`status` goes with `http_status`).
 // Ref: #/components/schemas/EnrollmentFailureKind
 type EnrollmentFailureKind string
 
 const (
-	EnrollmentFailureKindTimeout        EnrollmentFailureKind = "timeout"
-	EnrollmentFailureKindBlockedAddress EnrollmentFailureKind = "blocked_address"
-	EnrollmentFailureKindHTTPStatus     EnrollmentFailureKind = "http_status"
-	EnrollmentFailureKindNetwork        EnrollmentFailureKind = "network"
-	EnrollmentFailureKindExecution      EnrollmentFailureKind = "execution"
-	EnrollmentFailureKindInvalidBody    EnrollmentFailureKind = "invalid_body"
+	EnrollmentFailureKindTimeout           EnrollmentFailureKind = "timeout"
+	EnrollmentFailureKindBlockedAddress    EnrollmentFailureKind = "blocked_address"
+	EnrollmentFailureKindHTTPStatus        EnrollmentFailureKind = "http_status"
+	EnrollmentFailureKindDNS               EnrollmentFailureKind = "dns"
+	EnrollmentFailureKindConnectionRefused EnrollmentFailureKind = "connection_refused"
+	EnrollmentFailureKindConnectionReset   EnrollmentFailureKind = "connection_reset"
+	EnrollmentFailureKindTLS               EnrollmentFailureKind = "tls"
+	EnrollmentFailureKindProtocol          EnrollmentFailureKind = "protocol"
+	EnrollmentFailureKindNetwork           EnrollmentFailureKind = "network"
+	EnrollmentFailureKindExecution         EnrollmentFailureKind = "execution"
+	EnrollmentFailureKindInvalidBody       EnrollmentFailureKind = "invalid_body"
 )
 
 // AllValues returns all EnrollmentFailureKind values.
@@ -30926,6 +30930,11 @@ func (EnrollmentFailureKind) AllValues() []EnrollmentFailureKind {
 		EnrollmentFailureKindTimeout,
 		EnrollmentFailureKindBlockedAddress,
 		EnrollmentFailureKindHTTPStatus,
+		EnrollmentFailureKindDNS,
+		EnrollmentFailureKindConnectionRefused,
+		EnrollmentFailureKindConnectionReset,
+		EnrollmentFailureKindTLS,
+		EnrollmentFailureKindProtocol,
 		EnrollmentFailureKindNetwork,
 		EnrollmentFailureKindExecution,
 		EnrollmentFailureKindInvalidBody,
@@ -30940,6 +30949,16 @@ func (s EnrollmentFailureKind) MarshalText() ([]byte, error) {
 	case EnrollmentFailureKindBlockedAddress:
 		return []byte(s), nil
 	case EnrollmentFailureKindHTTPStatus:
+		return []byte(s), nil
+	case EnrollmentFailureKindDNS:
+		return []byte(s), nil
+	case EnrollmentFailureKindConnectionRefused:
+		return []byte(s), nil
+	case EnrollmentFailureKindConnectionReset:
+		return []byte(s), nil
+	case EnrollmentFailureKindTLS:
+		return []byte(s), nil
+	case EnrollmentFailureKindProtocol:
 		return []byte(s), nil
 	case EnrollmentFailureKindNetwork:
 		return []byte(s), nil
@@ -30963,6 +30982,21 @@ func (s *EnrollmentFailureKind) UnmarshalText(data []byte) error {
 		return nil
 	case EnrollmentFailureKindHTTPStatus:
 		*s = EnrollmentFailureKindHTTPStatus
+		return nil
+	case EnrollmentFailureKindDNS:
+		*s = EnrollmentFailureKindDNS
+		return nil
+	case EnrollmentFailureKindConnectionRefused:
+		*s = EnrollmentFailureKindConnectionRefused
+		return nil
+	case EnrollmentFailureKindConnectionReset:
+		*s = EnrollmentFailureKindConnectionReset
+		return nil
+	case EnrollmentFailureKindTLS:
+		*s = EnrollmentFailureKindTLS
+		return nil
+	case EnrollmentFailureKindProtocol:
+		*s = EnrollmentFailureKindProtocol
 		return nil
 	case EnrollmentFailureKindNetwork:
 		*s = EnrollmentFailureKindNetwork
@@ -121050,15 +121084,23 @@ func (s *WebhookDisabledReason) UnmarshalText(data []byte) error {
 
 // Why a delivery to a webhook endpoint failed. A closed set: `timeout` (no answer in time),
 // `blocked_address` (the URL names an address this instance does not permit), `http_status` (a non-2xx
-// answer, see `status`) and `network` (any other transport failure).
+// answer, see `status`), `dns` (the host name did not resolve), `connection_refused` (nothing accepts
+// connections on the port), `connection_reset` (the connection was reset or closed before an answer),
+// `tls` (the handshake failed or the certificate was not accepted), `protocol` (the answer is not
+// HTTP) and `network` (any other transport failure).
 // Ref: #/components/schemas/WebhookErrorKind
 type WebhookErrorKind string
 
 const (
-	WebhookErrorKindTimeout        WebhookErrorKind = "timeout"
-	WebhookErrorKindBlockedAddress WebhookErrorKind = "blocked_address"
-	WebhookErrorKindHTTPStatus     WebhookErrorKind = "http_status"
-	WebhookErrorKindNetwork        WebhookErrorKind = "network"
+	WebhookErrorKindTimeout           WebhookErrorKind = "timeout"
+	WebhookErrorKindBlockedAddress    WebhookErrorKind = "blocked_address"
+	WebhookErrorKindHTTPStatus        WebhookErrorKind = "http_status"
+	WebhookErrorKindDNS               WebhookErrorKind = "dns"
+	WebhookErrorKindConnectionRefused WebhookErrorKind = "connection_refused"
+	WebhookErrorKindConnectionReset   WebhookErrorKind = "connection_reset"
+	WebhookErrorKindTLS               WebhookErrorKind = "tls"
+	WebhookErrorKindProtocol          WebhookErrorKind = "protocol"
+	WebhookErrorKindNetwork           WebhookErrorKind = "network"
 )
 
 // AllValues returns all WebhookErrorKind values.
@@ -121067,6 +121109,11 @@ func (WebhookErrorKind) AllValues() []WebhookErrorKind {
 		WebhookErrorKindTimeout,
 		WebhookErrorKindBlockedAddress,
 		WebhookErrorKindHTTPStatus,
+		WebhookErrorKindDNS,
+		WebhookErrorKindConnectionRefused,
+		WebhookErrorKindConnectionReset,
+		WebhookErrorKindTLS,
+		WebhookErrorKindProtocol,
 		WebhookErrorKindNetwork,
 	}
 }
@@ -121079,6 +121126,16 @@ func (s WebhookErrorKind) MarshalText() ([]byte, error) {
 	case WebhookErrorKindBlockedAddress:
 		return []byte(s), nil
 	case WebhookErrorKindHTTPStatus:
+		return []byte(s), nil
+	case WebhookErrorKindDNS:
+		return []byte(s), nil
+	case WebhookErrorKindConnectionRefused:
+		return []byte(s), nil
+	case WebhookErrorKindConnectionReset:
+		return []byte(s), nil
+	case WebhookErrorKindTLS:
+		return []byte(s), nil
+	case WebhookErrorKindProtocol:
 		return []byte(s), nil
 	case WebhookErrorKindNetwork:
 		return []byte(s), nil
@@ -121098,6 +121155,21 @@ func (s *WebhookErrorKind) UnmarshalText(data []byte) error {
 		return nil
 	case WebhookErrorKindHTTPStatus:
 		*s = WebhookErrorKindHTTPStatus
+		return nil
+	case WebhookErrorKindDNS:
+		*s = WebhookErrorKindDNS
+		return nil
+	case WebhookErrorKindConnectionRefused:
+		*s = WebhookErrorKindConnectionRefused
+		return nil
+	case WebhookErrorKindConnectionReset:
+		*s = WebhookErrorKindConnectionReset
+		return nil
+	case WebhookErrorKindTLS:
+		*s = WebhookErrorKindTLS
+		return nil
+	case WebhookErrorKindProtocol:
+		*s = WebhookErrorKindProtocol
 		return nil
 	case WebhookErrorKindNetwork:
 		*s = WebhookErrorKindNetwork

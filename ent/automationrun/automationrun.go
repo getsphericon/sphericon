@@ -229,7 +229,7 @@ func DeferralCauseValidator(dc deferralcause.Cause) error {
 // FailureKindValidator is a validator for the "failure_kind" field enum values. It is called by the builders before save.
 func FailureKindValidator(fk runstate.FailureKind) error {
 	switch fk {
-	case "execution", "invalid_body", "timeout", "blocked_address", "http_status", "network":
+	case "execution", "invalid_body", "timeout", "blocked_address", "http_status", "network", "dns", "connection_refused", "connection_reset", "tls", "protocol":
 		return nil
 	default:
 		return fmt.Errorf("automationrun: invalid enum value for failure_kind field: %q", fk)

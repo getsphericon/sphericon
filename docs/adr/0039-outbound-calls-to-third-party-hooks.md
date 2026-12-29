@@ -19,6 +19,11 @@ status: accepted
 > each value a `{{ }}` writes is escaped as the inside of a JSON string, after its filters, so a
 > value cannot change the structure; `safe` writes a value raw (a captured block, already escaped).
 
+> **Amended by #4162:** a call that got no HTTP status fails as `timeout`, `blocked_address`, `dns`,
+> `connection_refused`, `connection_reset`, `tls`, `protocol` or, for none of those, `network`. All but
+> `blocked_address` are retried. The text of the transport error may name an address of the Instance's
+> own network, so it goes to the log alone, never to an answer of the app.
+
 Sphericon calls other services' URLs from two places: a Webhook endpoint (domain events to a URL)
 and the HTTP step of an Automation. Both go through the one hardened client (`webhook.NewClient`);
 a second caller never builds its own, because the one prior-art project whose campaign action did

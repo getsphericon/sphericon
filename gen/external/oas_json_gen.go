@@ -56706,6 +56706,16 @@ func (s *EnrollmentFailureKind) Decode(d *jx.Decoder) error {
 		*s = EnrollmentFailureKindBlockedAddress
 	case EnrollmentFailureKindHTTPStatus:
 		*s = EnrollmentFailureKindHTTPStatus
+	case EnrollmentFailureKindDNS:
+		*s = EnrollmentFailureKindDNS
+	case EnrollmentFailureKindConnectionRefused:
+		*s = EnrollmentFailureKindConnectionRefused
+	case EnrollmentFailureKindConnectionReset:
+		*s = EnrollmentFailureKindConnectionReset
+	case EnrollmentFailureKindTLS:
+		*s = EnrollmentFailureKindTLS
+	case EnrollmentFailureKindProtocol:
+		*s = EnrollmentFailureKindProtocol
 	case EnrollmentFailureKindNetwork:
 		*s = EnrollmentFailureKindNetwork
 	case EnrollmentFailureKindExecution:
@@ -133494,6 +133504,16 @@ func (s *WebhookErrorKind) Decode(d *jx.Decoder) error {
 		*s = WebhookErrorKindBlockedAddress
 	case WebhookErrorKindHTTPStatus:
 		*s = WebhookErrorKindHTTPStatus
+	case WebhookErrorKindDNS:
+		*s = WebhookErrorKindDNS
+	case WebhookErrorKindConnectionRefused:
+		*s = WebhookErrorKindConnectionRefused
+	case WebhookErrorKindConnectionReset:
+		*s = WebhookErrorKindConnectionReset
+	case WebhookErrorKindTLS:
+		*s = WebhookErrorKindTLS
+	case WebhookErrorKindProtocol:
+		*s = WebhookErrorKindProtocol
 	case WebhookErrorKindNetwork:
 		*s = WebhookErrorKindNetwork
 	default:

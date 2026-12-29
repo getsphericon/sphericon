@@ -13,9 +13,8 @@ enum EnrollmentProgressState {
 
 /**
  * Why an Enrollment failed. A closed set: `invalid_body` (an HTTP step's body did not render
- * to valid JSON), `timeout` (no answer in time), `blocked_address` (the URL names an address
- * this instance does not permit), `http_status` (a non-2xx answer, see `status`) and
- * `network` (any other transport failure) and `execution` (another Step execution failure).
+ * to valid JSON), `execution` (another Step execution failure) and the kinds of a failed call,
+ * as WebhookErrorKind names them (`status` goes with `http_status`).
  */
 enum EnrollmentFailureKind {
   ...WebhookErrorKind,

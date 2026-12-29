@@ -85,13 +85,21 @@ model TestWebhookInput {
 /**
  * Why a delivery to a webhook endpoint failed. A closed set: `timeout` (no answer in
  * time), `blocked_address` (the URL names an address this instance does not permit),
- * `http_status` (a non-2xx answer, see `status`) and `network` (any other transport
- * failure).
+ * `http_status` (a non-2xx answer, see `status`), `dns` (the host name did not resolve),
+ * `connection_refused` (nothing accepts connections on the port), `connection_reset` (the
+ * connection was reset or closed before an answer), `tls` (the handshake failed or the
+ * certificate was not accepted), `protocol` (the answer is not HTTP) and `network` (any
+ * other transport failure).
  */
 enum WebhookErrorKind {
   timeout: "timeout",
   blocked_address: "blocked_address",
   http_status: "http_status",
+  dns: "dns",
+  connection_refused: "connection_refused",
+  connection_reset: "connection_reset",
+  tls: "tls",
+  protocol: "protocol",
   network: "network",
 }
 
