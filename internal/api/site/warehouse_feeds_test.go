@@ -2,6 +2,7 @@ package site_test
 
 import (
 	"context"
+	"encoding/json"
 	"net/http"
 	"testing"
 	"time"
@@ -16,6 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/analyticsremoval"
 	"github.com/getsphericon/sphericon/ent/event"
+	"github.com/getsphericon/sphericon/ent/warehousefeedtable"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/insights/warehousefeeds"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -25,6 +27,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
+	"github.com/getsphericon/sphericon/internal/vocabulary/warehousefeedstate"
 )
 
 // warehouse is the server of databases in memory, with a load a test stops in the middle.
@@ -35,7 +38,7 @@ type warehouse struct {
 	// whatever else happens while it runs.
 	stop      func()
 	stopAfter int
-	// loads counts the calls.
+	// loads counts the calls for the Events.
 	loads int
 }
 
@@ -46,7 +49,9 @@ func (w *warehouse) Provider() integrations.Provider {
 }
 
 func (w *warehouse) LoadWarehouseTable(ctx context.Context, target *v1.WarehouseTableTarget, removals integrations.WarehouseRemovalList, rows integrations.WarehouseRowList) (*v1.LoadWarehouseTableResponse, error) {
-	w.loads++
+	if target.GetTable().GetName() == string(warehousefeedstate.Events) {
+		w.loads++
+	}
 	return w.Warehouse.LoadWarehouseTable(ctx, target, removals, w.stopping(rows))
 }
 
@@ -211,9 +216,9 @@ func (d *feedDriver) assertInStep() {
 // record stores an Event of Initech.
 func (d *feedDriver) record(edit func(create *ent.EventScopedCreate)) *ent.Event {
 	d.t.Helper()
+	// test writes: an Event written while the feed runs is the subject
 	create := d.scope().Event().Create().SetAction("page.viewed")
 	edit(create)
-	// test writes: an Event written while the feed runs is the subject
 	e, err := create.Save(d.t.Context())
 	require.NoError(d.t, err)
 	return e
@@ -323,12 +328,15 @@ func TestSiteWarehouseFeedGoesOnAfterAProcessStoppedInTheMiddle(t *testing.T) {
 	connection := connectDatabase(t, d.owner, d.initech, feedDatabase)
 	_, err := turnOnFeed(t, d.owner, d.initech, connection)
 	require.NoError(t, err)
-	table, err := d.scope().WarehouseFeedTable().Query().Only(t.Context())
+	table, err := d.scope().WarehouseFeedTable().Query().
+		Where(warehousefeedtable.TableNameEQ(warehousefeedstate.Events)).Only(t.Context())
 	require.NoError(t, err)
 	d.env.DeleteJobs(t, warehousefeeds.LoadArgs{})
 
 	ctx, stop := context.WithCancel(t.Context())
+	defer stop()
 	d.warehouse.stop, d.warehouse.stopAfter = stop, 2
+	// test writes: a load whose process stops in the middle is the operation under test
 	out := testhelper.Module[*warehousefeeds.Module](d.env).Load(ctx, d.scope(), table.ID)
 	require.ErrorIs(t, out.Err, context.Canceled)
 	part := d.rows()
@@ -416,15 +424,19 @@ func TestSiteWarehouseFeedSendsNeitherCapturedMessagesNorAddresses(t *testing.T)
 	debugged := d.record(func(create *ent.EventScopedCreate) {
 		create.SetEmail("debug@example.com").SetPhone("+15550123").SetMachine(true).SetProperties(map[string]any{"plan": "gold"})
 	})
+	bare := d.record(plain)
 	d.settle()
 	d.started()
 
 	require.NotContains(t, d.rows(), captured.ID)
-	row, found := lo.Find(d.database().Rows("events"), func(row map[string]any) bool { return row["id"] == debugged.ID })
-	require.True(t, found)
+	rows := lo.KeyBy(d.database().Rows("events"), func(row map[string]any) any { return row["id"] })
+	require.Contains(t, rows, any(debugged.ID))
+	row := rows[debugged.ID]
 	assert.Equal(t, true, row["machine"])
-	properties, _ := row["properties"].(string)
-	assert.JSONEq(t, `{"plan":"gold"}`, properties)
+	properties, _ := row["properties"].(json.RawMessage)
+	assert.JSONEq(t, `{"plan":"gold"}`, string(properties))
+	none, _ := rows[bare.ID]["properties"].(json.RawMessage)
+	assert.JSONEq(t, `{}`, string(none))
 	assert.NotContains(t, row, "email")
 	assert.NotContains(t, row, "phone")
 	assert.NotContains(t, lo.Values(row), any("debug@example.com"))

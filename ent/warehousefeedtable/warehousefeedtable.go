@@ -121,7 +121,7 @@ var (
 // TableNameValidator is a validator for the "table_name" field enum values. It is called by the builders before save.
 func TableNameValidator(tn warehousefeedstate.Table) error {
 	switch tn {
-	case "events":
+	case "events", "orders", "order_movements":
 		return nil
 	default:
 		return fmt.Errorf("warehousefeedtable: invalid enum value for table_name field: %q", tn)

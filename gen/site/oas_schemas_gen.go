@@ -110041,13 +110041,17 @@ func (s *SiteWarehouseFeedTable) SetError(val NilSyncRunErrorCode) {
 type SiteWarehouseFeedTableName string
 
 const (
-	SiteWarehouseFeedTableNameEvents SiteWarehouseFeedTableName = "events"
+	SiteWarehouseFeedTableNameEvents         SiteWarehouseFeedTableName = "events"
+	SiteWarehouseFeedTableNameOrders         SiteWarehouseFeedTableName = "orders"
+	SiteWarehouseFeedTableNameOrderMovements SiteWarehouseFeedTableName = "order_movements"
 )
 
 // AllValues returns all SiteWarehouseFeedTableName values.
 func (SiteWarehouseFeedTableName) AllValues() []SiteWarehouseFeedTableName {
 	return []SiteWarehouseFeedTableName{
 		SiteWarehouseFeedTableNameEvents,
+		SiteWarehouseFeedTableNameOrders,
+		SiteWarehouseFeedTableNameOrderMovements,
 	}
 }
 
@@ -110055,6 +110059,10 @@ func (SiteWarehouseFeedTableName) AllValues() []SiteWarehouseFeedTableName {
 func (s SiteWarehouseFeedTableName) MarshalText() ([]byte, error) {
 	switch s {
 	case SiteWarehouseFeedTableNameEvents:
+		return []byte(s), nil
+	case SiteWarehouseFeedTableNameOrders:
+		return []byte(s), nil
+	case SiteWarehouseFeedTableNameOrderMovements:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -110066,6 +110074,12 @@ func (s *SiteWarehouseFeedTableName) UnmarshalText(data []byte) error {
 	switch SiteWarehouseFeedTableName(data) {
 	case SiteWarehouseFeedTableNameEvents:
 		*s = SiteWarehouseFeedTableNameEvents
+		return nil
+	case SiteWarehouseFeedTableNameOrders:
+		*s = SiteWarehouseFeedTableNameOrders
+		return nil
+	case SiteWarehouseFeedTableNameOrderMovements:
+		*s = SiteWarehouseFeedTableNameOrderMovements
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)

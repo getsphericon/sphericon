@@ -189102,6 +189102,10 @@ func (s *SiteWarehouseFeedTableName) Decode(d *jx.Decoder) error {
 	switch SiteWarehouseFeedTableName(v) {
 	case SiteWarehouseFeedTableNameEvents:
 		*s = SiteWarehouseFeedTableNameEvents
+	case SiteWarehouseFeedTableNameOrders:
+		*s = SiteWarehouseFeedTableNameOrders
+	case SiteWarehouseFeedTableNameOrderMovements:
+		*s = SiteWarehouseFeedTableNameOrderMovements
 	default:
 		*s = SiteWarehouseFeedTableName(v)
 	}

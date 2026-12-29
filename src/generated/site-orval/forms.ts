@@ -13851,7 +13851,7 @@ export const SiteWarehouseFeedState = zod.enum(['running', 'paused']).describe('
 export type SiteWarehouseFeedState = zod.input<typeof SiteWarehouseFeedState>;
 export type SiteWarehouseFeedStateOutput = zod.output<typeof SiteWarehouseFeedState>;
 
-export const SiteWarehouseFeedTableName = zod.enum(['events']).describe('A table of a Warehouse feed, by the name it has in the customer\'s database.');
+export const SiteWarehouseFeedTableName = zod.enum(['events', 'orders', 'order_movements']).describe('A table of a Warehouse feed, by the name it has in the customer\'s database.');
 
 export type SiteWarehouseFeedTableName = zod.input<typeof SiteWarehouseFeedTableName>;
 export type SiteWarehouseFeedTableNameOutput = zod.output<typeof SiteWarehouseFeedTableName>;

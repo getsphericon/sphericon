@@ -94,6 +94,7 @@ func (d *feedDriver) loadDuring(happen func()) jobrun.Outcome {
 		happened = true
 		happen()
 	}
+	// test writes: a load that something happens in the middle of is the operation under test
 	out := testhelper.Module[*warehousefeeds.Module](d.env).Load(d.t.Context(), d.scope(), table.ID)
 	require.True(d.t, happened, "the call wrote no row")
 	return out
@@ -239,7 +240,7 @@ func TestSiteWarehouseFeedTurnedOffLeavesTheTablesAndStartsOverInThem(t *testing
 	doomed := d.record(plain)
 	d.settle()
 	connection := d.started()
-	before := d.rows()
+	before, tables := d.rows(), d.database().Tables()
 
 	assert.True(t, d.do("turn off", connection).Null)
 	assert.True(t, d.feed(connection).Null)
@@ -248,7 +249,7 @@ func TestSiteWarehouseFeedTurnedOffLeavesTheTablesAndStartsOverInThem(t *testing
 	d.eraseContact()
 	d.nextLoad()
 	assert.Equal(t, before, d.rows())
-	assert.Equal(t, []string{"events"}, d.database().Tables())
+	assert.Equal(t, tables, d.database().Tables())
 	for _, change := range feedChanges(d.owner, d.initech, connection) {
 		assert.Contains(t, d.refused(change.name, connection), "not turned on", change.name)
 	}

@@ -10349,6 +10349,10 @@ func (c *ConverterImpl) WarehouseFeedTableNameToResource(source warehousefeedsta
 	switch source {
 	case warehousefeedstate.Events:
 		siteapiSiteWarehouseFeedTableName = site.SiteWarehouseFeedTableNameEvents
+	case warehousefeedstate.OrderMovements:
+		siteapiSiteWarehouseFeedTableName = site.SiteWarehouseFeedTableNameOrderMovements
+	case warehousefeedstate.Orders:
+		siteapiSiteWarehouseFeedTableName = site.SiteWarehouseFeedTableNameOrders
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}

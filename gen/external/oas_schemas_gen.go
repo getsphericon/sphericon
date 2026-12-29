@@ -81476,13 +81476,17 @@ func (s *WarehouseFeedTable) SetError(val NilSyncRunErrorCode) {
 type WarehouseFeedTableName string
 
 const (
-	WarehouseFeedTableNameEvents WarehouseFeedTableName = "events"
+	WarehouseFeedTableNameEvents         WarehouseFeedTableName = "events"
+	WarehouseFeedTableNameOrders         WarehouseFeedTableName = "orders"
+	WarehouseFeedTableNameOrderMovements WarehouseFeedTableName = "order_movements"
 )
 
 // AllValues returns all WarehouseFeedTableName values.
 func (WarehouseFeedTableName) AllValues() []WarehouseFeedTableName {
 	return []WarehouseFeedTableName{
 		WarehouseFeedTableNameEvents,
+		WarehouseFeedTableNameOrders,
+		WarehouseFeedTableNameOrderMovements,
 	}
 }
 
@@ -81490,6 +81494,10 @@ func (WarehouseFeedTableName) AllValues() []WarehouseFeedTableName {
 func (s WarehouseFeedTableName) MarshalText() ([]byte, error) {
 	switch s {
 	case WarehouseFeedTableNameEvents:
+		return []byte(s), nil
+	case WarehouseFeedTableNameOrders:
+		return []byte(s), nil
+	case WarehouseFeedTableNameOrderMovements:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -81501,6 +81509,12 @@ func (s *WarehouseFeedTableName) UnmarshalText(data []byte) error {
 	switch WarehouseFeedTableName(data) {
 	case WarehouseFeedTableNameEvents:
 		*s = WarehouseFeedTableNameEvents
+		return nil
+	case WarehouseFeedTableNameOrders:
+		*s = WarehouseFeedTableNameOrders
+		return nil
+	case WarehouseFeedTableNameOrderMovements:
+		*s = WarehouseFeedTableNameOrderMovements
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
