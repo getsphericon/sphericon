@@ -2,6 +2,7 @@ package connections
 
 import (
 	"context"
+	"errors"
 
 	"github.com/samber/lo"
 
@@ -25,8 +26,7 @@ type Account struct {
 	// Troubles is what is wrong with a Data source alone, paused or held or not.
 	Troubles   []connectionstatus.Trouble
 	NewSenders NewSenders
-	// CanCheck tells that the account takes an authorization: from a Member, or as settings they
-	// manage.
+	// CanCheck tells that a check of the account is not refused as unsupported.
 	CanCheck bool
 }
 
@@ -106,15 +106,14 @@ func (m *Module) accountsOf(ctx context.Context, s *ent.Scoped, rows []*ent.Conn
 	if err != nil {
 		return nil, err
 	}
-	oauth := lo.SliceToMap(catalog, func(entry providercatalog.Entry) (providers.ID, bool) {
-		return entry.ProviderID, entry.Setup == providercatalog.SetupOAuth
-	})
+	entries := lo.KeyBy(catalog, func(entry providercatalog.Entry) providers.ID { return entry.ProviderID })
 	for i, row := range rows {
 		rowFacts := facts[row.ID]
 		status, troubles := connectionstatus.Of(rowFacts), rowFacts.Troubles()
 		accounts[i] = Account{
 			Connection: row, Sent24h: sent[row.ID], Status: status, Troubles: troubles, NewSenders: offered[i],
-			CanCheck: accountcheck.Checkable(oauth[row.ProviderID], row.ExternalAccount != nil, row.CanChangeAuthorization),
+			CanCheck: accountcheck.Checkable(row.ExternalAccount != nil,
+				errors.Is(entries[row.ProviderID].RequireAccountCheck(), providercatalog.ErrSetupUnsupported)),
 		}
 	}
 	return accounts, nil

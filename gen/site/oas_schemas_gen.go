@@ -15679,8 +15679,10 @@ type ConnectionDetails struct {
 	CanSetPause bool `json:"canSetPause"`
 	// Whether Workspace managers may remove it when it has no uses.
 	CanDelete bool `json:"canDelete"`
-	// Whether the console offers a check of its account: the Provider authorizes by OAuth, the account is
-	// authorized, or the Workspace may change its settings.
+	// Whether a check of its account is not refused as unsupported: the console offers one only then. An
+	// account authorized by OAuth is checked, and so is one whose Provider takes account settings, whoever
+	// may change them. A Provider that asks nothing of an account, or whose manifest cannot be read, has
+	// no check.
 	CanCheck bool `json:"canCheck"`
 	// Provider limit set on the Connection: most messages per second, shared by every Integration through
 	// it (ADR 0327); null means none set.
@@ -16225,8 +16227,10 @@ type ConnectionResource struct {
 	CanSetPause bool `json:"canSetPause"`
 	// Whether Workspace managers may remove it when it has no uses.
 	CanDelete bool `json:"canDelete"`
-	// Whether the console offers a check of its account: the Provider authorizes by OAuth, the account is
-	// authorized, or the Workspace may change its settings.
+	// Whether a check of its account is not refused as unsupported: the console offers one only then. An
+	// account authorized by OAuth is checked, and so is one whose Provider takes account settings, whoever
+	// may change them. A Provider that asks nothing of an account, or whose manifest cannot be read, has
+	// no check.
 	CanCheck bool `json:"canCheck"`
 	// Provider limit set on the Connection: most messages per second, shared by every Integration through
 	// it (ADR 0327); null means none set.
