@@ -200,6 +200,18 @@ func TestAnUpdateChangesThePurchaseAmountAndKeepsEarlierRefunds(t *testing.T) {
 	assert.Equal(t, map[string]money.Amount{s.day(4): testhelper.USD("100.00"), s.day(3): testhelper.USD("-20.00"), s.day(2): testhelper.USD("30.00"), s.day(1): testhelper.USD("-40.00")}, days)
 }
 
+// The refusal of a repeated order fact advises no Order Updated for its time: an Update dated before
+// the Order Completed leaves the purchase on the completion's day.
+func TestAnUpdateDoesNotMoveTheTimeOfTheCompletion(t *testing.T) {
+	s := newSoukShop(t)
+
+	s.send(2, orders.ActionCompleted, usd("A-1", 100))
+	s.send(3, orders.ActionUpdated, usd("A-1", 100))
+
+	_, days := s.byDay()
+	assert.Equal(t, map[string]money.Amount{s.day(2): testhelper.USD("100.00")}, days)
+}
+
 func TestACancellationTakesBackWhatIsLeftOnItsDayAndLaterEventsAddNothingBelowZero(t *testing.T) {
 	s := newSoukShop(t)
 
