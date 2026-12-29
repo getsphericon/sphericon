@@ -26,6 +26,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
@@ -364,7 +365,7 @@ func TestAContactImportWritesItsRows(t *testing.T) {
 	fresh := contactByEmail(t, env, "new@example.com")
 	alice := contactByEmail(t, env, fixtures.ContactAliceEmail)
 	imports := lo.Filter(testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry), func(e *events.AuditEntry, _ int) bool {
-		return e.Action == events.ActionContactImport
+		return e.Action == auditaction.ContactImport
 	})
 
 	assert.Equal(t, siteapi.ContactImportProgressStateDone, done.ProgressState)
@@ -431,7 +432,7 @@ func TestAContactImportOfNewSignUpsPublishesLiveEvents(t *testing.T) {
 			require.NoError(t, err, "one contact.created of the signed-up Contact")
 			queued := lo.Map(env.QueuedEnvelopes(t, systemevent.ContactCreated), func(e events.Envelope, _ int) events.Cause { return e.Cause })
 			imports := lo.Filter(testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry), func(e *events.AuditEntry, _ int) bool {
-				return e.Action == events.ActionContactImport
+				return e.Action == auditaction.ContactImport
 			})
 
 			assert.Equal(t, tc.asNewSignUps, saved.Mapping.AsNewSignUps, "the import keeps the choice")

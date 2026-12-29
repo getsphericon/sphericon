@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 )
 
 // resultInput is a new Result that counts the customer action.
@@ -183,7 +184,7 @@ func TestExternalEachWriteOfAResultIsAuditedUnderTheToken(t *testing.T) {
 	require.NoError(t, c.WorkspaceResultsDelete(ctx, externalapi.WorkspaceResultsDeleteParams{ResultID: created.Response.ID}))
 
 	got := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
-	actions := lo.Map(got, func(e *events.AuditEntry, _ int) string { return e.Action })
-	assert.Equal(t, []string{"workspace_result.create", "workspace_result.update", "workspace_result.delete"}, actions)
+	actions := lo.Map(got, func(e *events.AuditEntry, _ int) auditaction.Action { return e.Action })
+	assert.Equal(t, []auditaction.Action{"workspace_result.create", "workspace_result.update", "workspace_result.delete"}, actions)
 	assert.Equal(t, events.ActorAPIToken, got[0].Actor.Kind)
 }

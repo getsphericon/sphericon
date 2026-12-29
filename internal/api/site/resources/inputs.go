@@ -74,6 +74,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/unsubscriberecording"
 	"github.com/getsphericon/sphericon/internal/usecase/userdeletion"
 	"github.com/getsphericon/sphericon/internal/usecase/workspaceview"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
@@ -548,6 +549,8 @@ type Inputs interface {
 	TopicsListFilter(source siteapi.SiteTopicsListParams) topics.ListFilter
 	SuppressionsListFilter(source siteapi.SiteSuppressionsListParams) suppressions.ListFilter
 	SendingDomainsListFilter(source siteapi.SiteSendingDomainsListParams) sendingdomains.ListFilter
+	// goverter:enum:transform value
+	AuditActionIn(source siteapi.AuditAction) auditaction.Action
 	// The Audit log's filter: an absent bound is unbounded and an absent filter matches every entry.
 	// goverter:map ActorKind | auditActorKindIn
 	// goverter:map Action | auditActionIn
@@ -560,19 +563,17 @@ type Inputs interface {
 	// goverter:map From | optTimestampIn
 	// goverter:map To | optTimestampIn
 	AuditExportFilter(source siteapi.SiteAuditExportParams) events.AuditFilter
-	// The Organization audit log holds no target, client address or request id.
+	// The Organization audit log has a filter and actions of its own.
 	// goverter:map ActorKind | auditActorKindIn
 	// goverter:map Action | organizationAuditActionIn
 	// goverter:map From | optTimestampIn
 	// goverter:map To | optTimestampIn
-	// goverter:ignore TargetType TargetID IP RequestID
-	OrganizationAuditFilter(source siteapi.SiteOrganizationAuditListParams) events.AuditFilter
+	OrganizationAuditFilter(source siteapi.SiteOrganizationAuditListParams) auditlog.OrganizationFilter
 	// goverter:map ActorKind | auditActorKindIn
 	// goverter:map Action | organizationAuditActionIn
 	// goverter:map From | optTimestampIn
 	// goverter:map To | optTimestampIn
-	// goverter:ignore TargetType TargetID IP RequestID
-	OrganizationAuditExportFilter(source siteapi.SiteOrganizationAuditExportParams) events.AuditFilter
+	OrganizationAuditExportFilter(source siteapi.SiteOrganizationAuditExportParams) auditlog.OrganizationFilter
 	// Who exports which log is the admitted caller's, which the handler assigns.
 	// goverter:map . Filter
 	// goverter:ignore OrganizationID Actor
@@ -1941,7 +1942,12 @@ func optTimestampIn(o siteapi.OptTimestamp) time.Time { return time.Time(o.Or(si
 
 func auditActorKindIn(o siteapi.OptAuditActorKind) string { return string(o.Or("")) }
 
-func auditActionIn(o siteapi.OptAuditAction) string { return string(o.Or("")) }
+func auditActionIn(c Inputs, o siteapi.OptAuditAction) auditaction.Action {
+	if !o.Set {
+		return ""
+	}
+	return c.AuditActionIn(o.Value)
+}
 
 func organizationAuditActionIn(o siteapi.OptOrganizationAuditAction) string { return string(o.Or("")) }
 

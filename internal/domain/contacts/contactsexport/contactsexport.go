@@ -29,6 +29,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 )
 
 // pageSize is how many Contacts one page of the file reads: the Channel-state read binds a few
@@ -180,7 +181,7 @@ func (m *Module) auditEntry(ctx context.Context, s *ent.Scoped, p payload) (*eve
 	entry := &events.AuditEntry{
 		WorkspaceID: s.WorkspaceID(),
 		Actor:       s.Actor(),
-		Action:      events.ActionContactExport,
+		Action:      auditaction.ContactExport,
 		TargetType:  contact.Label,
 	}
 	if p.SegmentID != nil {

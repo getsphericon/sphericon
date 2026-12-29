@@ -31,6 +31,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/teammembers"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 	role "github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
 	orgrole "github.com/getsphericon/sphericon/internal/vocabulary/organizationrole"
 )
@@ -118,7 +119,7 @@ func placesOf(t *testing.T, c *externalapi.Client, email string) []string {
 	})...)
 }
 
-func actorsOf(t *testing.T, env *testhelper.TestEnv, workspaceID int64, action string) []string {
+func actorsOf(t *testing.T, env *testhelper.TestEnv, workspaceID int64, action auditaction.Action) []string {
 	t.Helper()
 	return lo.Map(env.AuditEntries(t, workspaceID, action), func(e *events.AuditEntry, _ int) string {
 		return e.Actor.Kind + " " + e.Actor.Name
@@ -172,7 +173,7 @@ func TestATokenInvitesIntoTwoWorkspacesByOneEmail(t *testing.T) {
 	})
 	assert.Equal(t, []string{"Harbor Bakery already_member", "Harbor Cycles already_member"}, skipped)
 	for _, ws := range []int64{fixtures.HarborBakeryID, fixtures.HarborCyclesID} {
-		actors := actorsOf(t, env, ws, events.ActionInvitationCreate)
+		actors := actorsOf(t, env, ws, auditaction.InvitationCreate)
 		assert.Equal(t, []string{"organization_token joiners"}, actors)
 	}
 
@@ -206,7 +207,7 @@ func TestRevokingTheTokenEndsItsPendingInvitations(t *testing.T) {
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 	listed := lo.Map(people(t, reader), func(p externalapi.OrganizationPersonResource, _ int) string { return string(p.Email) })
 	assert.NotContains(t, listed, "ada@example.com")
-	revoked := env.AuditEntries(t, fixtures.HarborBakeryID, events.ActionInvitationRevoke)
+	revoked := env.AuditEntries(t, fixtures.HarborBakeryID, auditaction.InvitationRevoke)
 	assert.NotEmpty(t, revoked)
 }
 
@@ -242,7 +243,7 @@ func TestATokenChangesMemberToAdminAndBack(t *testing.T) {
 	require.NoError(t, err)
 
 	assert.Equal(t, externalapi.OrganizationPersonRoleMember, lowered.Role)
-	actors := actorsOf(t, env, fixtures.HarborBakeryID, events.ActionMembershipUpdate)
+	actors := actorsOf(t, env, fixtures.HarborBakeryID, auditaction.MembershipUpdate)
 	assert.Equal(t, []string{"organization_token joiners", "organization_token joiners"}, actors)
 }
 
@@ -291,7 +292,7 @@ func TestATokenDeactivatesAPersonEverywhere(t *testing.T) {
 	assert.Equal(t, []string{
 		"Harbor Bakery: member (deactivated)", "Harbor Cycles: admin (deactivated)", "Harbor Dental: owner (deactivated)",
 	}, places)
-	actors := actorsOf(t, env, fixtures.HarborDentalID, events.ActionMembershipDeactivate)
+	actors := actorsOf(t, env, fixtures.HarborDentalID, auditaction.MembershipDeactivate)
 	assert.Equal(t, []string{"organization_token joiners"}, actors)
 }
 
@@ -382,14 +383,14 @@ func TestARepeatedDeactivationSucceedsAndRecordsNothingMore(t *testing.T) {
 
 	err := deactivate(t, c, fixtures.HarborTessID, "leaver-1")
 	require.NoError(t, err)
-	recorded := env.AuditEntries(t, fixtures.HarborBakeryID, events.ActionMembershipDeactivate)
+	recorded := env.AuditEntries(t, fixtures.HarborBakeryID, auditaction.MembershipDeactivate)
 	require.NotEmpty(t, recorded)
 	err = deactivate(t, c, fixtures.HarborTessID, "leaver-1")
 	require.NoError(t, err)
 	err = deactivate(t, c, fixtures.HarborTessID)
 	require.NoError(t, err)
 
-	again := env.AuditEntries(t, fixtures.HarborBakeryID, events.ActionMembershipDeactivate)
+	again := env.AuditEntries(t, fixtures.HarborBakeryID, auditaction.MembershipDeactivate)
 	assert.Equal(t, recorded, again)
 }
 

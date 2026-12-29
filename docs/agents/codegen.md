@@ -29,6 +29,7 @@ openapi/staff (`x-required-permissions` per operation that takes the Staff cooki
 openapi/site (`x-grant-permissions` on each grantable scope enum, from `@grantable` and `@grantedWith`) ──tools/scopegen──▶ internal/domain/identity/memberships/grant_permissions_gen.go (`GrantPermissions`)
 openapi/site (`Permission` enum) ──tools/scopegen──▶ internal/domain/identity/memberships/permissions_gen.go (`Permission` and its `Perm…` constants)
 openapi/external (`Effect` enum) ──tools/scopegen──▶ internal/mcpserver/effect_gen.go (the effect of each MCP tool)
+tmp/core (`AuditAction` enum, typespec/core) ──tools/scopegen──▶ internal/vocabulary/auditaction/actions_gen.go (`Action`, its constants and the `Actions` list)
 openapi/external (`ApiTokenScope` enum) ──tools/scopegen──▶ internal/domain/identity/apitokens/scopes_gen.go (`Scope`, its constants and the `Scopes` vocabulary)
 openapi/site (`GrantableScope`, `SendScope`, `SetupScope`, `PersonalScope` enums) ──tools/scopegen──▶ internal/kernel/tokenscope/user_scopes_gen.go (each type, its constants and its list, so a core package never imports gen/site for them)
 openapi/* (the request fields: every request body's properties and every operation's parameters) ──tools/scopegen──▶ internal/kernel/fieldname/fieldnames_gen.go (a constant per json name, which a refusal of a field is reported under; ast-grep `refused-field-is-a-constant`)
@@ -78,8 +79,10 @@ Go interfaces (`mise run generate:mocks` task list)  ──moq──▶ <pkg>/mo
   database to catch it, for the create, updates and deletes of the registry). The verbs of an
   entity's writes are `entgen.Verbs`, by its kind: the wrappers and the Versioned definitions'
   store name a verb through the `verb` func, which fails the generation on one the entity has not
-  (`TestEachKindHasTheVerbsOfItsWrites`), and the registry's `AuditActions` lists them, which the
-  contract's `AuditAction` enum must match.
+  (`TestEachKindHasTheVerbsOfItsWrites`), and the registry's `AuditActions` lists them. With the
+  explicit ones (`events.ExplicitAuditActions`) they are the core's `AuditAction` enum
+  (`TestAuditActionsAreWhatTheServerRecords`), from which each surface's converter maps its own, so a
+  contract that lacks an action fails `generate`.
 - **The manifest of kinds** (`ent/kinds.go`, `ent.Kinds`): per entity, its table and whether it is
   Workspace-owned, archivable, discardable, Versioned, with a revision and a singleton. The
   migration generator reads the Workspace-owned tables from it (`internal/infra/devdb/tenantkeys.go`),

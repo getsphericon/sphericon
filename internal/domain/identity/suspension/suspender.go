@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/identityevents"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 )
 
 // Suspender suspends a Workspace (ADR 0007), the one operation the command line, the Staff console
@@ -57,7 +58,7 @@ func (s *Suspender) Suspend(ctx context.Context, workspaceID int64, in SuspendIn
 			return err
 		}
 		changed = true
-		if err := s.recordWorkspaceAudit(ctx, tx, ws, by, events.ActionWorkspaceSuspend,
+		if err := s.recordWorkspaceAudit(ctx, tx, ws, by, auditaction.WorkspaceSuspend,
 			map[string]any{diffSuspended: events.Change(false, true), workspace.FieldSuspensionReason: events.Became(reason)}); err != nil {
 			return err
 		}
@@ -89,7 +90,7 @@ func (s *Suspender) Unsuspend(ctx context.Context, workspaceID int64, by Actor) 
 			return err
 		}
 		changed = true
-		return s.recordWorkspaceAudit(ctx, tx, ws, by, events.ActionWorkspaceUnsuspend,
+		return s.recordWorkspaceAudit(ctx, tx, ws, by, auditaction.WorkspaceUnsuspend,
 			map[string]any{diffSuspended: events.Change(true, false)})
 	})
 	if err != nil {

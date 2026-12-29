@@ -11,8 +11,8 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 )
 
 // sendWithSession sends a JSON site request carrying the session cookie (none
@@ -189,7 +189,7 @@ func TestSignOutEverywhereEndsEverySessionIncludingTheActingOne(t *testing.T) {
 	assert.Negative(t, cleared.MaxAge)
 	assert.Empty(t, env.SystemMail.Messages())
 
-	got := env.AuditEntries(t, fixtures.AcmeID, events.ActionUserSignOutEverywhere)
+	got := env.AuditEntries(t, fixtures.AcmeID, auditaction.UserSignOutEverywhere)
 	targets := auditTargetIDs(got)
 	require.Equal(t, []string{testhelper.ID(fixtures.OwnerJohnID)}, targets)
 	assert.Equal(t, "John", got[0].Actor.Name)

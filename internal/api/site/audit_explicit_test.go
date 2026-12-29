@@ -22,6 +22,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
@@ -32,8 +33,8 @@ func auditTargetIDs(entries []*events.AuditEntry) []string {
 }
 
 // auditActions are the actions of entries.
-func auditActions(entries []*events.AuditEntry) []string {
-	return lo.Map(entries, func(e *events.AuditEntry, _ int) string { return e.Action })
+func auditActions(entries []*events.AuditEntry) []auditaction.Action {
+	return lo.Map(entries, func(e *events.AuditEntry, _ int) auditaction.Action { return e.Action })
 }
 
 // promoteMary makes Mary an admin of Acme as its owner.
@@ -58,7 +59,7 @@ func TestAuditInvitationCreateAndRevokeAreRecorded(t *testing.T) {
 	require.NoError(t, err)
 	created := res.Invitations[0]
 
-	got := env.AuditEntries(t, fixtures.AcmeID, events.ActionInvitationCreate)
+	got := env.AuditEntries(t, fixtures.AcmeID, auditaction.InvitationCreate)
 	gotTargets := auditTargetIDs(got)
 	require.Equal(t, []string{string(created.Resource.ID)}, gotTargets)
 	e := got[0]
@@ -75,7 +76,7 @@ func TestAuditInvitationCreateAndRevokeAreRecorded(t *testing.T) {
 	err = owner.SiteInvitationsDelete(ctx, siteapi.SiteInvitationsDeleteParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), InvitationID: created.Resource.ID})
 	require.NoError(t, err)
 
-	revoked := env.AuditEntries(t, fixtures.AcmeID, events.ActionInvitationRevoke)
+	revoked := env.AuditEntries(t, fixtures.AcmeID, auditaction.InvitationRevoke)
 	revokedTargets := auditTargetIDs(revoked)
 	require.Equal(t, []string{string(created.Resource.ID)}, revokedTargets)
 	assert.Empty(t, revoked[0].TargetName)
@@ -89,13 +90,13 @@ func TestAuditInvitationAcceptIsAttributedToTheNewMember(t *testing.T) {
 		siteapi.SitePublicInvitationsAcceptParams{Token: "inv_fixture_token_acme"})
 	require.NoError(t, err)
 
-	got := env.AuditEntries(t, fixtures.AcmeID, events.ActionInvitationAccept)
+	got := env.AuditEntries(t, fixtures.AcmeID, auditaction.InvitationAccept)
 	gotTargets := auditTargetIDs(got)
 	require.Equal(t, []string{testhelper.ID(fixtures.InvitationAcmePendingID)}, gotTargets)
 	assert.Equal(t, events.ActorUser, got[0].Actor.Kind)
 	assert.Equal(t, "Ivy", got[0].Actor.Name)
 	assert.Equal(t, "Ivy", got[0].TargetName, "named by the name the new member gave, not the address")
-	globex := env.AuditEntries(t, fixtures.GlobexID, events.ActionInvitationAccept)
+	globex := env.AuditEntries(t, fixtures.GlobexID, auditaction.InvitationAccept)
 	assert.Empty(t, globex, "only the inviting Workspace")
 }
 
@@ -108,8 +109,8 @@ func TestAuditLoginDuplicatesIntoEachOfTheUsersWorkspacesOnly(t *testing.T) {
 	failedLogin := loginStatus(t, env, fixtures.OwnerJohnEmail, "wrong")
 	require.Equal(t, 401, failedLogin, "a failed login is not recorded")
 
-	acme := env.AuditEntries(t, fixtures.AcmeID, events.ActionUserLogin)
-	globex := env.AuditEntries(t, fixtures.GlobexID, events.ActionUserLogin)
+	acme := env.AuditEntries(t, fixtures.AcmeID, auditaction.UserLogin)
+	globex := env.AuditEntries(t, fixtures.GlobexID, auditaction.UserLogin)
 	acmeTargets := auditTargetIDs(acme)
 	require.Equal(t, []string{testhelper.ID(fixtures.MemberMaryID)}, acmeTargets)
 	globexTargets := auditTargetIDs(globex)
@@ -123,10 +124,10 @@ func TestAuditLoginDuplicatesIntoEachOfTheUsersWorkspacesOnly(t *testing.T) {
 	signUpAndVerify(t, env, "Grace Hopper", "grace@example.com", "grace-password-1") // user.email_verify
 	johnLogin := loginStatus(t, env, fixtures.OwnerJohnEmail, fixtures.OwnerJohnPassword)
 	require.Equal(t, 200, johnLogin)
-	acmeAfter := env.AuditEntries(t, fixtures.AcmeID, events.ActionUserLogin)
+	acmeAfter := env.AuditEntries(t, fixtures.AcmeID, auditaction.UserLogin)
 	acmeAfterTargets := auditTargetIDs(acmeAfter)
 	assert.ElementsMatch(t, []string{testhelper.ID(fixtures.OwnerJohnID), testhelper.ID(fixtures.MemberMaryID)}, acmeAfterTargets)
-	globexAfter := env.AuditEntries(t, fixtures.GlobexID, events.ActionUserLogin)
+	globexAfter := env.AuditEntries(t, fixtures.GlobexID, auditaction.UserLogin)
 	assert.Equal(t, globex, globexAfter)
 }
 
@@ -141,8 +142,8 @@ func TestAuditPasswordChangeDuplicatesIntoEachOfTheUsersWorkspaces(t *testing.T)
 	})
 	require.NoError(t, err)
 
-	acme := env.AuditEntries(t, fixtures.AcmeID, events.ActionUserPasswordChange)
-	globex := env.AuditEntries(t, fixtures.GlobexID, events.ActionUserPasswordChange)
+	acme := env.AuditEntries(t, fixtures.AcmeID, auditaction.UserPasswordChange)
+	globex := env.AuditEntries(t, fixtures.GlobexID, auditaction.UserPasswordChange)
 	acmeTargets := auditTargetIDs(acme)
 	require.Equal(t, []string{testhelper.ID(fixtures.MemberMaryID)}, acmeTargets)
 	globexTargets := auditTargetIDs(globex)
@@ -155,7 +156,7 @@ func TestAuditPasswordChangeDuplicatesIntoEachOfTheUsersWorkspaces(t *testing.T)
 	// A name-only edit is not a password change.
 	_, err = mary.SiteUserUpdateMe(ctx, &siteapi.SiteUpdateMeInput{Name: siteapi.NewOptUserName("Maria")})
 	require.NoError(t, err)
-	afterRename := env.AuditEntries(t, fixtures.AcmeID, events.ActionUserPasswordChange)
+	afterRename := env.AuditEntries(t, fixtures.AcmeID, auditaction.UserPasswordChange)
 	assert.Equal(t, acme, afterRename)
 }
 
@@ -169,7 +170,7 @@ func TestAuditPasswordResetIsRecorded(t *testing.T) {
 	err = c.SiteAuthPasswordUpdate(ctx, &siteapi.SiteResetPasswordInput{Token: tokenFromEmail(t, body), Password: "reset-pass-123"}, siteapi.SiteAuthPasswordUpdateParams{})
 	require.NoError(t, err)
 
-	got := env.AuditEntries(t, fixtures.AcmeID, events.ActionUserPasswordChange)
+	got := env.AuditEntries(t, fixtures.AcmeID, auditaction.UserPasswordChange)
 	gotTargets := auditTargetIDs(got)
 	require.Equal(t, []string{testhelper.ID(fixtures.MemberMaryID)}, gotTargets)
 	assert.Equal(t, "Mary", got[0].Actor.Name)
@@ -186,7 +187,7 @@ func TestAuditSuspensionNoOpRecordsNothing(t *testing.T) {
 	require.NoError(t, err)
 	require.False(t, changed)
 
-	entries := env.AuditEntries(t, fixtures.AcmeID, events.ActionWorkspaceSuspend)
+	entries := env.AuditEntries(t, fixtures.AcmeID, auditaction.WorkspaceSuspend)
 	targets := auditTargetIDs(entries)
 	require.Equal(t, []string{testhelper.ID(fixtures.AcmeID)}, targets)
 	assert.Equal(t, events.ActorSystem, entries[0].Actor.Kind)
@@ -386,7 +387,7 @@ func TestExplicitAuditPathsAreAllListed(t *testing.T) {
 	// test writes: arming the fixture email Broadcast produces a Workspace arming Audit entry
 	scheduleConfirmingEmail(t, env, time.Now())
 
-	var seen []string
+	var seen []auditaction.Action
 	for _, ev := range testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry) {
 		seen = append(seen, ev.Action)
 	}
@@ -396,7 +397,7 @@ func TestExplicitAuditPathsAreAllListed(t *testing.T) {
 	// Scheduling the arming fixture also writes the ordinary auto-audited Broadcast update, and
 	// creating and editing the walked Connections the auto-audited entries of their rows.
 	// An Edition that stores the Audit log exports it, so it records audit_log.export.
-	want := append(lo.Without(events.ExplicitAuditActions, events.ActionAuditLogExport), "broadcast.update", "connection.create", "connection.update")
+	want := append(lo.Without(events.ExplicitAuditActions, auditaction.AuditLogExport), "broadcast.update", "connection.create", "connection.update")
 	slices.Sort(want)
 	assert.Equal(t, want, seen)
 }
@@ -427,7 +428,7 @@ func TestAuditBootstrapIsRecorded(t *testing.T) {
 		&externalapi.CreateAPITokenInput{Name: "first", Scopes: []externalapi.APITokenScope{externalapi.APITokenScopeTokensWrite}})
 	require.NoError(t, err)
 
-	got := env.AuditEntries(t, fixtures.AcmeID, events.ActionAPITokenBootstrap)
+	got := env.AuditEntries(t, fixtures.AcmeID, auditaction.APITokenBootstrap)
 	gotTargets := auditTargetIDs(got)
 	require.Equal(t, []string{string(created.Response.TokenInfo.ID)}, gotTargets)
 	e := got[0]

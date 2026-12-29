@@ -34,6 +34,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/kernel/origin"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 )
 
 type failStoreOrderEffects struct{ events.JobQueue }
@@ -124,12 +125,12 @@ func authorizeOrderSubscription(t *testing.T, owner *siteapi.Client, workspace s
 	return row
 }
 
-func exerciseStoreOrderRecovery(t *testing.T) []string {
+func exerciseStoreOrderRecovery(t *testing.T) []auditaction.Action {
 	t.Helper()
 	return exerciseStoreOrderRecoveryMode(t, "embedded")
 }
 
-func exerciseStoreOrderRecoveryMode(t *testing.T, mode string) []string {
+func exerciseStoreOrderRecoveryMode(t *testing.T, mode string) []auditaction.Action {
 	t.Helper()
 	webhooks := &shopifyWebhooks{}
 	interruptRegistration := true
@@ -282,10 +283,10 @@ func exerciseStoreOrderRecoveryMode(t *testing.T, mode string) []string {
 
 // assertStoreOrderRetryAudit asserts the Audit entries of the recovery of Business event deliveries, each
 // written once, and returns their actions for the test that lists every explicit Audit action.
-func assertStoreOrderRetryAudit(t *testing.T, env *testhelper.TestEnv) []string {
+func assertStoreOrderRetryAudit(t *testing.T, env *testhelper.TestEnv) []auditaction.Action {
 	t.Helper()
-	recovery := []string{events.ActionConnectionBusinessEventDeliveryAcknowledge, events.ActionConnectionBusinessEventDeliveryRetry, events.ActionConnectionBusinessEventDeliveryDiscard}
-	written := lo.Map(testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry), func(entry *events.AuditEntry, _ int) string { return entry.Action })
+	recovery := []auditaction.Action{auditaction.ConnectionBusinessEventDeliveryAcknowledge, auditaction.ConnectionBusinessEventDeliveryRetry, auditaction.ConnectionBusinessEventDeliveryDiscard}
+	written := lo.Map(testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry), func(entry *events.AuditEntry, _ int) auditaction.Action { return entry.Action })
 	actions := lo.Intersect(written, recovery)
 	assert.ElementsMatch(t, recovery, actions)
 	return actions
@@ -467,9 +468,9 @@ func discardFailedStoreOrder(t *testing.T, env *testhelper.TestEnv, owner, other
 	history, err = owner.SiteConnectionsListBusinessEventDeliveries(ctx, historyParams)
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.BusinessEventDeliveryOutcomeDiscarded, history.Items[0].Outcome)
-	actions := lo.Map(testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry), func(entry *events.AuditEntry, _ int) string { return entry.Action })
-	assert.Equal(t, 1, lo.Count(actions, events.ActionConnectionBusinessEventDeliveryAcknowledge), "the acknowledgement is audited once")
-	assert.Equal(t, 1, lo.Count(actions, events.ActionConnectionBusinessEventDeliveryDiscard), "the discard is audited once")
+	actions := lo.Map(testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry), func(entry *events.AuditEntry, _ int) auditaction.Action { return entry.Action })
+	assert.Equal(t, 1, lo.Count(actions, auditaction.ConnectionBusinessEventDeliveryAcknowledge), "the acknowledgement is audited once")
+	assert.Equal(t, 1, lo.Count(actions, auditaction.ConnectionBusinessEventDeliveryDiscard), "the discard is audited once")
 }
 
 func assertPendingSubscription(t *testing.T, owner *siteapi.Client, dependencyParams siteapi.SiteConnectionsDependenciesParams) {

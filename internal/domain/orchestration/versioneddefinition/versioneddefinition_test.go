@@ -20,6 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
 )
@@ -540,10 +541,10 @@ func TestTheMovesAreAudited(t *testing.T) {
 			entries := lo.Filter(testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry), func(e *events.AuditEntry, _ int) bool {
 				return e.TargetType == k.target && e.TargetID == testhelper.ID(k.live)
 			})
-			actions := lo.Map(entries, func(e *events.AuditEntry, _ int) string { return e.Action })
+			actions := lo.Map(entries, func(e *events.AuditEntry, _ int) auditaction.Action { return e.Action })
 
-			require.Equal(t, []string{
-				k.target + ".update", k.target + ".publish", k.target + ".update", k.target + ".revert",
+			require.Equal(t, []auditaction.Action{
+				auditaction.Action(k.target + ".update"), auditaction.Action(k.target + ".publish"), auditaction.Action(k.target + ".update"), auditaction.Action(k.target + ".revert"),
 			}, actions, "the draft made, published, made again and reverted")
 		})
 	}

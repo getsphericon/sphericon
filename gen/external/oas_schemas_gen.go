@@ -20150,6 +20150,9 @@ type ConnectionDependencies struct {
 	Senders []ConnectionSender `json:"senders"`
 	// Topic subscriptions must be released before the Connection can be removed.
 	TopicSubscriptions bool `json:"topicSubscriptions"`
+	// An Ad audience uses the Connection: it must be turned off or left before the Connection can be
+	// removed.
+	AdAudiences bool `json:"adAudiences"`
 }
 
 // GetSenders returns the value of Senders.
@@ -20162,6 +20165,11 @@ func (s *ConnectionDependencies) GetTopicSubscriptions() bool {
 	return s.TopicSubscriptions
 }
 
+// GetAdAudiences returns the value of AdAudiences.
+func (s *ConnectionDependencies) GetAdAudiences() bool {
+	return s.AdAudiences
+}
+
 // SetSenders sets the value of Senders.
 func (s *ConnectionDependencies) SetSenders(val []ConnectionSender) {
 	s.Senders = val
@@ -20170,6 +20178,11 @@ func (s *ConnectionDependencies) SetSenders(val []ConnectionSender) {
 // SetTopicSubscriptions sets the value of TopicSubscriptions.
 func (s *ConnectionDependencies) SetTopicSubscriptions(val bool) {
 	s.TopicSubscriptions = val
+}
+
+// SetAdAudiences sets the value of AdAudiences.
+func (s *ConnectionDependencies) SetAdAudiences(val bool) {
+	s.AdAudiences = val
 }
 
 // Ref: #/components/schemas/ConnectionFeatureCheck

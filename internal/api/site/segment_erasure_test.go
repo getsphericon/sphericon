@@ -23,6 +23,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
@@ -166,8 +167,8 @@ func TestSegmentErasureKeepsChangedAndLateContactsAndRecordsOneOutcome(t *testin
 	require.NoError(t, err)
 
 	audit := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
-	assert.NotContains(t, auditActions(audit), "contact.delete")
-	entries := lo.Filter(audit, func(entry *events.AuditEntry, _ int) bool { return entry.Action == events.ActionSegmentErasure })
+	assert.NotContains(t, auditActions(audit), auditaction.Action("contact.delete"))
+	entries := lo.Filter(audit, func(entry *events.AuditEntry, _ int) bool { return entry.Action == auditaction.SegmentErasure })
 	actors := lo.Map(entries, func(entry *events.AuditEntry, _ int) string { return entry.Actor.ID })
 	require.Equal(t, []string{testhelper.ID(fixtures.InitechOwnerOlgaID)}, actors)
 	assert.Equal(t, events.Became(float64(1)), entries[0].Diff["erased"])
@@ -251,7 +252,7 @@ func TestSegmentErasureStoppedBeforeFirstBatchKeepsEveryCandidate(t *testing.T) 
 	require.NoError(t, err)
 	assert.Equal(t, *stopped, *repeated)
 	audit := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
-	entries := lo.Filter(audit, func(entry *events.AuditEntry, _ int) bool { return entry.Action == events.ActionSegmentErasure })
+	entries := lo.Filter(audit, func(entry *events.AuditEntry, _ int) bool { return entry.Action == auditaction.SegmentErasure })
 	actors := lo.Map(entries, func(entry *events.AuditEntry, _ int) string { return entry.Actor.ID })
 	require.Equal(t, []string{testhelper.ID(fixtures.InitechOwnerOlgaID)}, actors)
 	assert.Equal(t, events.Became(float64(0)), entries[0].Diff["erased"])
@@ -319,7 +320,7 @@ func TestSegmentErasureStopRecoversADiscardedBatch(t *testing.T) {
 	assert.EqualValues(t, 25, stopped.Erased)
 	assert.Equal(t, int32(19), stopped.Kept)
 	audit := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
-	entries := lo.Filter(audit, func(entry *events.AuditEntry, _ int) bool { return entry.Action == events.ActionSegmentErasure })
+	entries := lo.Filter(audit, func(entry *events.AuditEntry, _ int) bool { return entry.Action == auditaction.SegmentErasure })
 	actors := lo.Map(entries, func(entry *events.AuditEntry, _ int) string { return entry.Actor.ID })
 	require.Equal(t, []string{testhelper.ID(fixtures.AdminAliceID)}, actors)
 	assert.Equal(t, events.Became(float64(25)), entries[0].Diff["erased"])

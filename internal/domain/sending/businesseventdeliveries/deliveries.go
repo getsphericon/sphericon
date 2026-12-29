@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/businesseventprocessing"
 )
 
@@ -100,7 +101,7 @@ func (m *Module) RetryDelivery(ctx context.Context, s *ent.Scoped, deliveryID in
 		if err := m.bus.EnqueueIn(ctx, l, ProcessBusinessEventDeliveryArgs{WorkspaceID: ts.WorkspaceID(), EventID: delivery.ID}, nil); err != nil {
 			return err
 		}
-		if err := m.auditSettled(ctx, ts, account, deliveryID, events.ActionConnectionBusinessEventDeliveryRetry); err != nil {
+		if err := m.auditSettled(ctx, ts, account, deliveryID, auditaction.ConnectionBusinessEventDeliveryRetry); err != nil {
 			return err
 		}
 		retried, err = m.ReadDelivery(ctx, ts, deliveryID)
@@ -121,7 +122,7 @@ func (m *Module) DiscardEvent(ctx context.Context, s *ent.Scoped, eventID int64)
 		if err := m.discardIn(ctx, ts, event); err != nil {
 			return err
 		}
-		return m.auditSettled(ctx, ts, account, eventID, events.ActionConnectionBusinessEventDeliveryDiscard)
+		return m.auditSettled(ctx, ts, account, eventID, auditaction.ConnectionBusinessEventDeliveryDiscard)
 	})
 }
 
@@ -145,7 +146,7 @@ func (m *Module) AcknowledgeConflict(ctx context.Context, s *ent.Scoped, eventID
 		if err != nil {
 			return err
 		}
-		return m.auditSettled(ctx, ts, account, eventID, events.ActionConnectionBusinessEventDeliveryAcknowledge)
+		return m.auditSettled(ctx, ts, account, eventID, auditaction.ConnectionBusinessEventDeliveryAcknowledge)
 	})
 }
 
@@ -224,7 +225,7 @@ func (m *Module) settleable(ctx context.Context, ts *ent.Scoped, eventID int64) 
 	return account, event, err
 }
 
-func (m *Module) auditSettled(ctx context.Context, ts *ent.Scoped, account *ent.Connection, eventID int64, action string) error {
+func (m *Module) auditSettled(ctx context.Context, ts *ent.Scoped, account *ent.Connection, eventID int64, action auditaction.Action) error {
 	return m.bus.RecordAuditIn(ctx, ts, &events.AuditEntry{
 		WorkspaceID: ts.WorkspaceID(), Actor: ts.Actor(), Action: action,
 		TargetType: connection.Label, TargetID: strconv.FormatInt(account.ID, 10), TargetName: account.Name,

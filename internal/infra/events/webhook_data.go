@@ -4,6 +4,7 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/visitornamespace"
 )
 
@@ -99,7 +100,7 @@ type auditTargetData struct {
 type auditEntryData struct {
 	Actor      auditActorData       `json:"actor"`
 	Credential *auditCredentialData `json:"credential"`
-	Action     string               `json:"action"`
+	Action     auditaction.Action   `json:"action"`
 	Target     auditTargetData      `json:"target"`
 	Diff       map[string]any       `json:"diff"`
 	RequestID  *string              `json:"requestId"`

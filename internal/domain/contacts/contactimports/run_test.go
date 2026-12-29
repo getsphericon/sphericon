@@ -30,6 +30,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/teammembers"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/csvimport"
@@ -368,7 +369,7 @@ func TestARunWhoseMemberLeftEndsCancelledWithItsAuditEntry(t *testing.T) {
 	ended, err := imports.Get(ctx, acme, id)
 	require.NoError(t, err)
 	entries := lo.Filter(testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry), func(e *events.AuditEntry, _ int) bool {
-		return e.Action == events.ActionContactImport
+		return e.Action == auditaction.ContactImport
 	})
 
 	assert.Equal(t, csvimport.ProgressStateCancelled, ended.Import.ProgressState)

@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 )
 
 // The ArchiveMixin (ADR 0100) as the templates generate it, seen on the Automation: archivable,
@@ -114,11 +115,11 @@ func TestArchiveAndUnarchiveAreAudited(t *testing.T) {
 	require.NoError(t, s.Automation().Unarchive(ctx, keptAutomation))
 
 	entries := auditEntries(t, env)
-	actions := lo.Map(entries, func(e *events.AuditEntry, _ int) string { return e.Action })
-	assert.Equal(t, []string{"automation.archive", "automation.unarchive"}, actions, "unarchiving a kept row records nothing")
+	actions := lo.Map(entries, func(e *events.AuditEntry, _ int) auditaction.Action { return e.Action })
+	assert.Equal(t, []auditaction.Action{"automation.archive", "automation.unarchive"}, actions, "unarchiving a kept row records nothing")
 	assert.Contains(t, entries[0].Diff, automation.FieldArchivedAt)
 
 	registered, ok := lo.Find(ent.ScopedEntities(), func(e *ent.ScopedEntity) bool { return e.Name == "Automation" })
 	require.True(t, ok)
-	assert.ElementsMatch(t, []string{"automation.create", "automation.update", "automation.delete", "automation.archive", "automation.unarchive", "automation.publish", "automation.revert", "automation.deactivate"}, registered.AuditActions)
+	assert.ElementsMatch(t, []auditaction.Action{"automation.create", "automation.update", "automation.delete", "automation.archive", "automation.unarchive", "automation.publish", "automation.revert", "automation.deactivate"}, registered.AuditActions)
 }

@@ -10,8 +10,8 @@ import (
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 )
 
 // inviteToAcme has Acme's Owner invite the address and returns the accept token.
@@ -91,7 +91,7 @@ func TestAcceptingAnInvitationThatVerifiesTheAddressIsAuditedAsEmailVerified(t *
 				siteapi.SitePublicInvitationsAcceptParams{Token: invited.token})
 			require.NoError(t, err)
 
-			got := env.AuditEntries(t, fixtures.AcmeID, events.ActionUserEmailVerify)
+			got := env.AuditEntries(t, fixtures.AcmeID, auditaction.UserEmailVerify)
 			invitee := userByEmail(t, env, invited.email)
 			targets := auditTargetIDs(got)
 			require.Equal(t, []string{testhelper.ID(invitee.ID)}, targets)

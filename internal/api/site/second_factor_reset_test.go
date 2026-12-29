@@ -12,8 +12,8 @@ import (
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/secondfactors"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 )
 
 func resetSecondFactor(t *testing.T, env *testhelper.TestEnv, email string, workspaceID siteapi.EntityID, membershipID int64) error {
@@ -43,7 +43,7 @@ func TestOwnerResetsAMembersSecondFactorAndEndsTheirSessions(t *testing.T) {
 	assert.Zero(t, st.RecoveryCodesRemaining)
 
 	for _, ws := range []siteapi.EntityID{testhelper.EID[siteapi.EntityID](fixtures.OllivandersID), testhelper.EID[siteapi.EntityID](fixtures.GringottsID)} {
-		got := env.AuditEntries(t, testhelper.Key(ws), events.ActionUserSecondFactorReset)
+		got := env.AuditEntries(t, testhelper.Key(ws), auditaction.UserSecondFactorReset)
 		targets := auditTargetIDs(got)
 		require.Equal(t, []string{testhelper.ID(fixtures.SecondFactorReeseID)}, targets, "recorded in every Workspace of the member")
 		assert.Equal(t, "Olga", got[0].Actor.Name)
@@ -138,7 +138,7 @@ func TestResetRemovesAMembersPasskeysAndKeepsItsAuditEntry(t *testing.T) {
 	assert.Empty(t, left)
 	patStatus := workspacesStatus(t, env, pat)
 	assert.Equal(t, http.StatusUnauthorized, patStatus, "the member's sessions end")
-	got := env.AuditEntries(t, fixtures.GlobexID, events.ActionUserSecondFactorReset)
+	got := env.AuditEntries(t, fixtures.GlobexID, auditaction.UserSecondFactorReset)
 	targets := auditTargetIDs(got)
 	require.Equal(t, []string{testhelper.ID(fixtures.PasskeyPatID)}, targets)
 	assert.Equal(t, "user", got[0].TargetType)

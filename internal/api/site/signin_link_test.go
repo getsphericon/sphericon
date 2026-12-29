@@ -14,8 +14,8 @@ import (
 	"github.com/getsphericon/sphericon/ent/workspace"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 )
 
@@ -368,7 +368,7 @@ func TestAuditASilentLinkAndItsNotMeUndoNameOnlyTheProvider(t *testing.T) {
 	env, fake := signinEnv(t)
 	signInWith(t, fake, env.NewRedirectBrowser(t), johnWithGoogle, "")
 
-	linked := env.AuditEntries(t, fixtures.AcmeID, events.ActionUserIdentityLink)
+	linked := env.AuditEntries(t, fixtures.AcmeID, auditaction.UserIdentityLink)
 
 	linkedTargets := auditTargetIDs(linked)
 	require.Equal(t, []string{testhelper.ID(fixtures.OwnerJohnID)}, linkedTargets)
@@ -380,7 +380,7 @@ func TestAuditASilentLinkAndItsNotMeUndoNameOnlyTheProvider(t *testing.T) {
 	err := env.SiteAnonymous(t).SiteAuthLinkedIdentityRevocationsCreate(t.Context(), &siteapi.SiteSigninNotMeInput{Token: token})
 	require.NoError(t, err)
 
-	unlinked := env.AuditEntries(t, fixtures.AcmeID, events.ActionUserIdentityUnlink)
+	unlinked := env.AuditEntries(t, fixtures.AcmeID, auditaction.UserIdentityUnlink)
 	unlinkedTargets := auditTargetIDs(unlinked)
 	require.Equal(t, []string{testhelper.ID(fixtures.OwnerJohnID)}, unlinkedTargets)
 	unlinkDiff := diffOf(t, unlinked[0])

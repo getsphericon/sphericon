@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 )
 
 var (
@@ -47,7 +48,7 @@ func TestContactErasureErasesTheChosenContactsAlone(t *testing.T) {
 	assert.True(t, bystander.ContactHeld)
 
 	audit := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
-	entries := lo.Filter(audit, func(e *events.AuditEntry, _ int) bool { return e.Action == events.ActionContactErasure })
+	entries := lo.Filter(audit, func(e *events.AuditEntry, _ int) bool { return e.Action == auditaction.ContactErasure })
 	actors := lo.Map(entries, func(e *events.AuditEntry, _ int) string { return e.Actor.ID })
 	require.Equal(t, []string{testhelper.ID(fixtures.InitechOwnerOlgaID)}, actors)
 	assert.Equal(t, "contact", entries[0].TargetType)

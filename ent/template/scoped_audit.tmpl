@@ -17,6 +17,7 @@ import (
 	"reflect"
 	"strconv"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/auditactor"
 	"github.com/getsphericon/sphericon/internal/vocabulary/auditcredential"
 )
@@ -92,7 +93,7 @@ func (c ActorCredential) TokenRowID() (int64, error) {
 // AuditChange is one change of an audited entity, as the scoped client reports it.
 type AuditChange struct {
 	Actor      Actor
-	Action     string // <entity>.<verb>
+	Action     auditaction.Action
 	TargetType string
 	TargetID   string
 	TargetName string
@@ -263,7 +264,7 @@ func auditChange{{ $N }}(verb string, before, after *{{ $N }}) (change AuditChan
 		target = after
 	}
 	change = AuditChange{
-		Action:     "{{ $A.Action }}." + verb,
+		Action:     auditaction.Action("{{ $A.Action }}." + verb),
 		TargetType: "{{ $A.Action }}",
 		TargetID:   strconv.FormatInt(target.ID, 10),
 		Diff:       AuditDiff(b, a, auditSensitive{{ $N }}),

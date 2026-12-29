@@ -16,9 +16,9 @@ import (
 	"github.com/getsphericon/sphericon/ent/recoverycode"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 )
 
 // secondFactorEnv is a test env on a clock the test moves, with John signed in.
@@ -317,11 +317,11 @@ func TestEnrollRegenerateAndDisableAreAuditedWithoutSecrets(t *testing.T) {
 	status, _ = s.disable(t, session, fixtures.OwnerJohnPassword, regenerated[0])
 	require.Equal(t, http.StatusNoContent, status)
 
-	for action, times := range map[string]int{
-		events.ActionUserSecondFactorEnroll:      1,
-		events.ActionUserRecoveryCodesRegenerate: 1,
-		events.ActionUserRecoveryCodeUse:         2, // one confirmed the regeneration, one the disabling
-		events.ActionUserSecondFactorDisable:     1,
+	for action, times := range map[auditaction.Action]int{
+		auditaction.UserSecondFactorEnroll:      1,
+		auditaction.UserRecoveryCodesRegenerate: 1,
+		auditaction.UserRecoveryCodeUse:         2, // one confirmed the regeneration, one the disabling
+		auditaction.UserSecondFactorDisable:     1,
 	} {
 		got := s.env.AuditEntries(t, fixtures.AcmeID, action)
 		targets := auditTargetIDs(got)

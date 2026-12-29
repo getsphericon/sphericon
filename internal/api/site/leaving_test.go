@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 )
 
 func workspaceIDs(t *testing.T, c *siteapi.Client) []siteapi.EntityID {
@@ -82,7 +83,7 @@ func TestLeavingIsAuditedWithTheUserAsActor(t *testing.T) {
 	err := env.SiteActor(t, fixtures.MemberMaryEmail).SiteWorkspacesDeleteMembership(t.Context(), siteapi.SiteWorkspacesDeleteMembershipParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 	require.NoError(t, err)
 
-	got := env.AuditEntries(t, fixtures.AcmeID, events.ActionMembershipDelete)
+	got := env.AuditEntries(t, fixtures.AcmeID, auditaction.MembershipDelete)
 	targets := auditTargetIDs(got)
 	require.Equal(t, []string{testhelper.ID(fixtures.AcmeMemberMembershipID)}, targets)
 	assert.Equal(t, events.ActorUser, got[0].Actor.Kind)

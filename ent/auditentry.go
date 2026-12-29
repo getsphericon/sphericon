@@ -12,6 +12,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/auditentry"
 	"github.com/getsphericon/sphericon/ent/workspace"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/auditactor"
 	"github.com/getsphericon/sphericon/internal/vocabulary/auditcredential"
 )
@@ -48,7 +49,7 @@ type AuditEntry struct {
 	// CredentialClientHost holds the value of the "credential_client_host" field.
 	CredentialClientHost *string `json:"credential_client_host,omitempty"`
 	// Action holds the value of the "action" field.
-	Action string `json:"action,omitempty"`
+	Action auditaction.Action `json:"action,omitempty"`
 	// TargetType holds the value of the "target_type" field.
 	TargetType string `json:"target_type,omitempty"`
 	// TargetID holds the value of the "target_id" field.
@@ -212,7 +213,7 @@ func (_m *AuditEntry) assignValues(columns []string, values []any) error {
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field action", values[i])
 			} else if value.Valid {
-				_m.Action = value.String
+				_m.Action = auditaction.Action(value.String)
 			}
 		case auditentry.FieldTargetType:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -358,7 +359,7 @@ func (_m *AuditEntry) String() string {
 	}
 	builder.WriteString(", ")
 	builder.WriteString("action=")
-	builder.WriteString(_m.Action)
+	builder.WriteString(fmt.Sprintf("%v", _m.Action))
 	builder.WriteString(", ")
 	builder.WriteString("target_type=")
 	builder.WriteString(_m.TargetType)

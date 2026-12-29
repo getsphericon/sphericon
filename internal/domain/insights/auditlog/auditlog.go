@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/identity/organizationaudit"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 )
 
 // View is an Audit entry as a customer sees it. A Staff member appears only as
@@ -31,7 +32,7 @@ type View struct {
 	// Credential is what the actor acted with (ADR 0132); nil for the system, a staff identity and
 	// work the server does for a User.
 	Credential *Credential
-	Action     string
+	Action     auditaction.Action
 	TargetType string
 	TargetID   *string
 	TargetName *string
@@ -105,22 +106,30 @@ func unchanged(v any) bool {
 	return hasFrom && hasTo && reflect.DeepEqual(from, to)
 }
 
-// OrganizationViewOf builds the view of a stored entry of the Organization audit log: the same as
-// ViewOf, with no target, credential or request, which that log does not hold. A field recorded
-// unchanged stays, since it says which object the entry is about.
-func OrganizationViewOf(e *ent.OrganizationAuditEntry) View {
-	v := View{
+// OrganizationView is an entry of the Organization audit log as a customer sees it, with no target,
+// credential or request, which that log does not hold. Its actions are that log's own
+// (organizationaudit.Actions), not those of a Workspace's.
+type OrganizationView struct {
+	ID         int64
+	OccurredAt time.Time
+	Actor      Actor
+	Action     string
+	Diff       map[string]jx.Raw
+}
+
+// OrganizationViewOf builds the view of a stored entry of the Organization audit log, its actor
+// masked as ViewOf masks one. A field recorded unchanged stays, since it says which object the
+// entry is about.
+func OrganizationViewOf(e *ent.OrganizationAuditEntry) OrganizationView {
+	v := OrganizationView{
 		ID:         e.ID,
 		OccurredAt: e.CreatedAt,
-		ActorKind:  string(e.ActorKind),
-		ActorID:    e.ActorID,
-		ActorName:  e.ActorName,
+		Actor:      Actor{Kind: string(e.ActorKind), ID: e.ActorID, Name: e.ActorName},
 		Action:     e.Action,
 		Diff:       rawDiff(organizationaudit.Changes(e)),
 	}
-	if events.IsStaff(v.ActorKind) {
-		label := events.StaffLabel
-		v.ActorKind, v.ActorID, v.ActorName = events.ActorStaff, nil, &label
+	if events.IsStaff(v.Actor.Kind) {
+		v.Actor = StaffActor()
 	}
 	return v
 }
@@ -147,13 +156,19 @@ type Actor struct {
 	Name *string
 }
 
-// Facets are the values that occur in a Workspace's Audit log, or in an Organization's, offered as
-// the choices of its filter: every actor, with its latest name snapshot, every action and, for a
-// Workspace's, every target type.
+// Facets are the values that occur in a Workspace's Audit log, offered as the choices of its
+// filter: every actor, with its latest name snapshot, every action and every target type.
 type Facets struct {
 	Actors      []Actor
-	Actions     []string
+	Actions     []auditaction.Action
 	TargetTypes []string
+}
+
+// OrganizationFacets are the choices of the filter of an Organization audit log: its actors and
+// actions.
+type OrganizationFacets struct {
+	Actors  []Actor
+	Actions []string
 }
 
 // StaffActor is the one id-less actor that stands for every platform staff identity.

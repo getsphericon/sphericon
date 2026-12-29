@@ -2,6 +2,7 @@
 import "@typespec/openapi";
 import "../lib/main.tsp";
 import "../lib/system-event-policies.tsp";
+import "./audit.tsp";
 import "./events.tsp";
 import "./refusals.tsp";
 

@@ -13,8 +13,8 @@ import (
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/suspension"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 )
 
 func TestSiteWorkspacesUpdateRenames(t *testing.T) {
@@ -223,7 +223,7 @@ func TestSiteWorkspacesCreateMakesTheCallerOwner(t *testing.T) {
 	ids := listedWorkspaceIDs(list)
 	assert.ElementsMatch(t, []siteapi.EntityID{testhelper.EID[siteapi.EntityID](fixtures.AcmeID), created.ID}, ids)
 
-	entries := env.AuditEntries(t, testhelper.Key(created.ID), events.ActionWorkspaceCreate)
+	entries := env.AuditEntries(t, testhelper.Key(created.ID), auditaction.WorkspaceCreate)
 	targets := auditTargetIDs(entries)
 	require.Equal(t, []string{string(created.ID)}, targets, "creation is an Audit entry of the new Workspace")
 	assert.Equal(t, "Second Brand", entries[0].TargetName)

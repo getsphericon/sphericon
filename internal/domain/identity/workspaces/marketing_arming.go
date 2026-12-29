@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 )
 
 // ErrSecondFactorRequirementLocked refuses lifting the requirement after the Workspace armed
@@ -76,7 +77,7 @@ func (m *Module) lockSecondFactorRequirementIn(ctx context.Context, l *ent.Works
 	if priorArming || actor.Kind == "" {
 		actor = events.Actor{Kind: events.ActorSystem}
 	}
-	if err := m.bus.RecordAuditIn(ctx, s, events.WorkspaceAudit(after, actor, events.ActionWorkspaceMarketingEmailArmed, diff)); err != nil {
+	if err := m.bus.RecordAuditIn(ctx, s, events.WorkspaceAudit(after, actor, auditaction.WorkspaceMarketingEmailArmed, diff)); err != nil {
 		return err
 	}
 	return m.bus.PublishIn(ctx, s, &identityevents.MarketingEmailArmed{

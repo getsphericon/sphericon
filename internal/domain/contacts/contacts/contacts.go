@@ -52,6 +52,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
@@ -452,7 +453,7 @@ func (m *Module) recordImport(ctx context.Context, s *ent.Scoped, sum importSumm
 		return m.bus.RecordAuditIn(ctx, ts, &events.AuditEntry{
 			WorkspaceID: ts.WorkspaceID(),
 			Actor:       s.Actor(),
-			Action:      events.ActionContactImport,
+			Action:      auditaction.ContactImport,
 			TargetType:  contact.Label,
 			Diff: map[string]any{
 				importDiffCreated: sum.Created,

@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 )
 
 // An edit of a Connection is conditional on its Revision (ADR 0119, 0222), and the row audit records
@@ -52,8 +53,8 @@ func TestExternalConnectionEditsNameTheRevisionAndAreAudited(t *testing.T) {
 		func(e *events.AuditEntry, _ int) bool {
 			return e.TargetType == "connection" && e.TargetID == string(id)
 		})
-	require.Equal(t, []string{"connection.create", "connection.update", "connection.update"},
-		lo.Map(entries, func(e *events.AuditEntry, _ int) string { return e.Action }))
+	require.Equal(t, []auditaction.Action{"connection.create", "connection.update", "connection.update"},
+		lo.Map(entries, func(e *events.AuditEntry, _ int) auditaction.Action { return e.Action }))
 	renamed, err := json.Marshal(entries[1].Diff)
 	require.NoError(t, err)
 	assert.JSONEq(t, `{"name":{"from":"`+name+`","to":"Renamed account"},"max_per_second":{"from":null,"to":5}}`, string(renamed))

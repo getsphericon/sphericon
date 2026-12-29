@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/frequencycap"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingwindow"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 )
 
 // The Diff keys of a `workspace.sending_rules_change` Audit entry: each list that changed, from
@@ -134,7 +135,7 @@ func (m *Module) Replace(ctx context.Context, s *ent.Scoped, in ReplaceInput) (R
 		if err := m.windows.ReplaceIn(ctx, ts, windows); err != nil {
 			return err
 		}
-		return m.bus.RecordAuditIn(ctx, ts, events.WorkspaceAudit(ws, ts.Actor(), events.ActionWorkspaceSendingRulesChange, diff))
+		return m.bus.RecordAuditIn(ctx, ts, events.WorkspaceAudit(ws, ts.Actor(), auditaction.WorkspaceSendingRulesChange, diff))
 	})
 	if err != nil {
 		return Rules{}, err

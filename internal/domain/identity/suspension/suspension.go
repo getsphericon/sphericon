@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/suspensionactor"
 )
 
@@ -89,9 +90,9 @@ func (s *Suspender) SetAbuseExempt(ctx context.Context, workspaceID int64, in Se
 	if err := by.validate(); err != nil {
 		return false, fmt.Errorf("set abuse exemption: %w", err)
 	}
-	action := events.ActionWorkspaceAbuseUnexempt
+	action := auditaction.WorkspaceAbuseUnexempt
 	if exempt {
-		action = events.ActionWorkspaceAbuseExempt
+		action = auditaction.WorkspaceAbuseExempt
 	}
 	changed := false
 	err := s.bus.WithinTx(ctx, func(tx *ent.Client) error {
@@ -147,7 +148,7 @@ func (s *Suspender) SetSendCap(ctx context.Context, workspaceID int64, in SetSen
 			return err
 		}
 		changed = true
-		return s.recordWorkspaceAudit(ctx, tx, w, by, events.ActionWorkspaceSendCapChange,
+		return s.recordWorkspaceAudit(ctx, tx, w, by, auditaction.WorkspaceSendCapChange,
 			map[string]any{workspace.FieldSendCap: diff})
 	})
 	if err != nil {
@@ -162,6 +163,6 @@ const diffSuspended = "suspended"
 
 // recordWorkspaceAudit publishes the Audit entry of a change to the sending standing of ws, the
 // Workspace as the change read it (its name is what the entry shows).
-func (s *Suspender) recordWorkspaceAudit(ctx context.Context, tx *ent.Client, ws *ent.Workspace, by Actor, action string, diff map[string]any) error {
+func (s *Suspender) recordWorkspaceAudit(ctx context.Context, tx *ent.Client, ws *ent.Workspace, by Actor, action auditaction.Action, diff map[string]any) error {
 	return s.bus.RecordAuditIn(ctx, tx, events.WorkspaceAudit(ws, by.auditActor(), action, diff))
 }

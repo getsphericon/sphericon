@@ -12,8 +12,8 @@ import (
 	"github.com/getsphericon/sphericon/config"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 )
 
 // colleague is a person whose provider vouches for an address on Acme's verified Join domain.
@@ -29,7 +29,7 @@ func requireDomainJoined(t *testing.T, env *testhelper.TestEnv, email string) {
 	joined := membershipFacts(acmeMembersNamed(members, email))
 	require.Equal(t, []memberFacts{domainJoiner(email)}, joined, "%s is a member of Acme", email)
 	joiner := userByEmail(t, env, email)
-	got := env.AuditEntries(t, fixtures.AcmeID, events.ActionMembershipDomainJoin)
+	got := env.AuditEntries(t, fixtures.AcmeID, auditaction.MembershipDomainJoin)
 	targets := auditTargetIDs(got)
 	require.Equal(t, []string{testhelper.ID(joiner.ID)}, targets)
 	assert.Equal(t, "system", got[0].Actor.Kind)
@@ -193,7 +193,7 @@ func TestAnInviterWhoAcceptsTheirOwnCopyLinkJoinsNoDomainWorkspace(t *testing.T)
 	acceptAnonymously(t, env, created.Invitations[0].InviteURL[strings.LastIndex(created.Invitations[0].InviteURL, "/")+1:])
 
 	requireNotInAcme(t, env, "someone@acme.com")
-	joins := env.AuditEntries(t, fixtures.AcmeID, events.ActionMembershipDomainJoin)
+	joins := env.AuditEntries(t, fixtures.AcmeID, auditaction.MembershipDomainJoin)
 	assert.Empty(t, joins)
 }
 
@@ -220,7 +220,7 @@ func TestAnAdminInvitationToTheDomainWorkspaceMakesAnAdminAndNoDomainJoin(t *tes
 	got := acmeMembersNamed(acmeMembers(t, env.SiteActor(t, fixtures.OwnerJohnEmail)), colleague.Email)
 	roles := lo.Map(got, func(m siteapi.SiteMembershipResource, _ int) siteapi.SiteMembershipRole { return m.Role })
 	require.Equal(t, []siteapi.SiteMembershipRole{siteapi.SiteMembershipRoleAdmin}, roles, "the domain rule never lowers an explicit Role")
-	joins := env.AuditEntries(t, fixtures.AcmeID, events.ActionMembershipDomainJoin)
+	joins := env.AuditEntries(t, fixtures.AcmeID, auditaction.MembershipDomainJoin)
 	assert.Empty(t, joins)
 }
 

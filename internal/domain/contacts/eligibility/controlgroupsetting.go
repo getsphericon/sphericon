@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 )
 
 // ControlGroups is the Workspace's Control group as a setting (ADR 0163): the periods of the group
@@ -160,7 +161,7 @@ func (m *ControlGroups) SetControlGroup(ctx context.Context, s *ent.Scoped, in S
 			}
 			diff[DiffControlGroupPeriod] = events.Became(now)
 		}
-		return m.bus.RecordAuditIn(ctx, ts, events.WorkspaceAudit(ws, ts.Actor(), events.ActionWorkspaceControlGroupChange, diff))
+		return m.bus.RecordAuditIn(ctx, ts, events.WorkspaceAudit(ws, ts.Actor(), auditaction.WorkspaceControlGroupChange, diff))
 	})
 	if err != nil {
 		return ControlGroup{}, err

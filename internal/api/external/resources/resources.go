@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/organizationpeople"
 	"github.com/getsphericon/sphericon/internal/usecase/organizationprovisioning"
 	"github.com/getsphericon/sphericon/internal/usecase/teammembers"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
 	orgrole "github.com/getsphericon/sphericon/internal/vocabulary/organizationrole"
 
@@ -1604,6 +1605,10 @@ type Converter interface {
 	// goverter:map . Footer | brandKitFooter
 	// goverter:map . DefaultFooter | brandKitDefaultFooter
 	BrandKitToResource(source brandkits.Kit) externalapi.BrandKitResource
+
+	// An action is mapped value by value: one the contract does not declare fails the generation.
+	// goverter:enum:transform value
+	AuditAction(source auditaction.Action) externalapi.AuditAction
 
 	// goverter:map . Actor
 	// goverter:map . Target

@@ -27,6 +27,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
@@ -290,14 +291,14 @@ func TestRuleChangesAreAudited(t *testing.T) {
 	entries := lo.Filter(testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry), func(e *events.AuditEntry, _ int) bool {
 		return e.TargetType == "rule" && e.TargetID == testhelper.ID(r.ID)
 	})
-	seen := lo.Map(entries, func(e *events.AuditEntry, _ int) string { return e.Action })
+	seen := lo.Map(entries, func(e *events.AuditEntry, _ int) auditaction.Action { return e.Action })
 	for _, e := range entries {
 		assert.Equal(t, actor, e.Actor)
 		assert.NotContains(t, fmt.Sprint(e.Diff), "secretish")
 	}
 	// Create inserts the Rule and moves it onto its draft; update, publish and deactivate each move
 	// it once more, each under its own action, and delete discards it.
-	assert.Equal(t, []string{"rule.create", "rule.update", "rule.update", "rule.publish", "rule.deactivate", "rule.discard"}, seen,
+	assert.Equal(t, []auditaction.Action{"rule.create", "rule.update", "rule.update", "rule.publish", "rule.deactivate", "rule.discard"}, seen,
 		"update, publish, deactivate and delete each wrote one")
 }
 

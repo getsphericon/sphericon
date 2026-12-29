@@ -41,6 +41,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 	"github.com/getsphericon/sphericon/internal/kernel/totp"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 )
 
 var (
@@ -254,7 +255,7 @@ func (m *SelfService) ConfirmEnrollment(ctx context.Context, u *ent.User, in Con
 		if err != nil {
 			return err
 		}
-		issued, err = m.factors.issueCodes(ctx, tx, before, c, events.ActionUserSecondFactorEnroll)
+		issued, err = m.factors.issueCodes(ctx, tx, before, c, auditaction.UserSecondFactorEnroll)
 		return err
 	})
 	return issued, err
@@ -275,7 +276,7 @@ func (m *SelfService) RegenerateRecoveryCodes(ctx context.Context, u *ent.User, 
 	var issued *CodesIssued
 	err := m.confirmed(ctx, u, in, factorRegenerate, func(tx *ent.Client, verified snapshot) error {
 		var err error
-		issued, err = m.factors.issueCodes(ctx, tx, verified, change{trigger: factorRegenerate}, events.ActionUserRecoveryCodesRegenerate)
+		issued, err = m.factors.issueCodes(ctx, tx, verified, change{trigger: factorRegenerate}, auditaction.UserRecoveryCodesRegenerate)
 		return err
 	})
 	return issued, err
@@ -308,7 +309,7 @@ func (m *SelfService) confirmed(ctx context.Context, u *ent.User, in CodeInput, 
 
 // issueCodes applies the change c, replaces the User's Recovery codes with a fresh set and records
 // action, all on tx.
-func (m *Module) issueCodes(ctx context.Context, tx *ent.Client, before snapshot, c change, action string) (*CodesIssued, error) {
+func (m *Module) issueCodes(ctx context.Context, tx *ent.Client, before snapshot, c change, action auditaction.Action) (*CodesIssued, error) {
 	moved, err := m.move(ctx, tx, before, c)
 	if err != nil {
 		return nil, err
@@ -334,7 +335,7 @@ func (m *SelfService) Disable(ctx context.Context, u *ent.User, in CodeInput) (*
 			return err
 		}
 		saved = removed.User
-		return m.factors.users.RecordUserAction(ctx, tx, users.UserAction{User: saved, Action: events.ActionUserSecondFactorDisable})
+		return m.factors.users.RecordUserAction(ctx, tx, users.UserAction{User: saved, Action: auditaction.UserSecondFactorDisable})
 	})
 	return saved, err
 }
@@ -452,7 +453,7 @@ func (m *Module) verify(ctx context.Context, tx *ent.Client, before snapshot, co
 	if !spent {
 		return "", snapshot{}, ErrInvalidCode
 	}
-	err = m.users.RecordUserAction(ctx, tx, users.UserAction{User: verified.User, Action: events.ActionUserRecoveryCodeUse})
+	err = m.users.RecordUserAction(ctx, tx, users.UserAction{User: verified.User, Action: auditaction.UserRecoveryCodeUse})
 	return MethodRecoveryCode, verified, err
 }
 

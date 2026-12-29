@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/workspaceview"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 )
 
 var deletedBy = events.Actor{Kind: events.ActorUser}
@@ -23,7 +24,7 @@ func TestDeletingTwiceKeepsTheFirstDeletionTime(t *testing.T) {
 
 	first, err := m.Delete(t.Context(), s, deletedBy)
 	require.NoError(t, err)
-	recorded := env.AuditEntries(t, fixtures.InitechID, events.ActionWorkspaceDelete)
+	recorded := env.AuditEntries(t, fixtures.InitechID, auditaction.WorkspaceDelete)
 	require.NotEmpty(t, recorded, "the first delete is recorded")
 	testClock.Advance(24 * time.Hour)
 	second, err := m.Delete(t.Context(), s, deletedBy)
@@ -32,6 +33,6 @@ func TestDeletingTwiceKeepsTheFirstDeletionTime(t *testing.T) {
 	require.NotNil(t, first.Workspace.DiscardedAt)
 	require.NotNil(t, second.Workspace.DiscardedAt)
 	assert.True(t, first.Workspace.DiscardedAt.Equal(*second.Workspace.DiscardedAt), "the window does not restart")
-	after := env.AuditEntries(t, fixtures.InitechID, events.ActionWorkspaceDelete)
+	after := env.AuditEntries(t, fixtures.InitechID, auditaction.WorkspaceDelete)
 	assert.Equal(t, recorded, after, "the second delete moves nothing, so it records nothing")
 }

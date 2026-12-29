@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 )
 
 func deleteWorkspace(t *testing.T, c *siteapi.Client, id int64) *siteapi.SiteDeletedWorkspaceResource {
@@ -217,7 +218,7 @@ func TestDeleteAndRestoreAreAuditEntries(t *testing.T) {
 	_, err := c.SiteWorkspaceDeletionsRestore(ctx, siteapi.SiteWorkspaceDeletionsRestoreParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 	require.NoError(t, err)
 
-	for _, action := range []string{events.ActionWorkspaceDelete, events.ActionWorkspaceRestore} {
+	for _, action := range []auditaction.Action{auditaction.WorkspaceDelete, auditaction.WorkspaceRestore} {
 		got := env.AuditEntries(t, fixtures.AcmeID, action)
 		targets := auditTargetIDs(got)
 		require.Equal(t, []string{testhelper.ID(fixtures.AcmeID)}, targets, action)

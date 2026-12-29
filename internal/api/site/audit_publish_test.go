@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
 )
 
@@ -21,7 +22,7 @@ import (
 func auditedStates(t *testing.T, env *testhelper.TestEnv, targetType string, id int64) []any {
 	t.Helper()
 	return lo.Map(auditedEntries(t, env, targetType, id), func(e *events.AuditEntry, _ int) any {
-		return []any{e.Action, e.Diff[automation.FieldActivityState]}
+		return []any{string(e.Action), e.Diff[automation.FieldActivityState]}
 	})
 }
 
@@ -71,8 +72,8 @@ func TestSiteAutomationPublishAndRevertAreAudited(t *testing.T) {
 	_, err = c.SiteAutomationsPublish(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.AutomationRevision(ctx, t, testhelper.Key(siteapi.SiteAutomationsPublishParams(params).AutomationID)))}, siteapi.SiteAutomationsPublishParams(params))
 	require.NoError(t, err)
 
-	got := lo.Map(auditedEntries(t, env, "automation", fixtures.AutomationWelcomeSeriesID), func(e *events.AuditEntry, _ int) string { return e.Action })
-	assert.Equal(t, []string{"automation.revert", "automation.update", "automation.publish"}, got, "Revert, the next draft, Publish")
+	got := lo.Map(auditedEntries(t, env, "automation", fixtures.AutomationWelcomeSeriesID), func(e *events.AuditEntry, _ int) auditaction.Action { return e.Action })
+	assert.Equal(t, []auditaction.Action{"automation.revert", "automation.update", "automation.publish"}, got, "Revert, the next draft, Publish")
 	newID := versionIDOf(t, env, fixtures.AutomationWelcomeSeriesID, int(draft.Number))
 	assert.Equal(t, definitionstate.PublicationStateLive, env.Unscoped.AutomationVersion.GetX(ctx, newID).PublicationState)
 	assert.Equal(t, definitionstate.PublicationStateSuperseded, env.Unscoped.AutomationVersion.GetX(ctx, fixtures.AutomationWelcomeSeriesVersionID).PublicationState)
@@ -90,7 +91,7 @@ func TestSiteAutomationDraftEditIsAudited(t *testing.T) {
 	_, err := c.SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{Trigger: siteapi.NewOptAutomationTriggerInput(testhelper.SiteTrigger("signup_edited"))}, params)
 	require.NoError(t, err)
 
-	got := lo.Map(auditedEntries(t, env, "automation", fixtures.AutomationWelcomeSeriesID), func(e *events.AuditEntry, _ int) any { return []any{e.Action, len(e.Diff)} })
+	got := lo.Map(auditedEntries(t, env, "automation", fixtures.AutomationWelcomeSeriesID), func(e *events.AuditEntry, _ int) any { return []any{string(e.Action), len(e.Diff)} })
 	assert.Equal(t, []any{[]any{"automation.update", 0}}, got)
 }
 

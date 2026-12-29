@@ -49691,7 +49691,7 @@
       },
       "ConnectionDependencies": {
         "type": "object",
-        "required": ["senders", "topicSubscriptions"],
+        "required": ["senders", "topicSubscriptions", "adAudiences"],
         "properties": {
           "senders": {
             "type": "array",
@@ -49702,6 +49702,10 @@
           "topicSubscriptions": {
             "type": "boolean",
             "description": "Topic subscriptions must be released before the Connection can be removed."
+          },
+          "adAudiences": {
+            "type": "boolean",
+            "description": "An Ad audience uses the Connection: it must be turned off or left before the Connection can be removed."
           }
         },
         "description": "Dependencies that prevent removal of the Connection.",
@@ -49713,7 +49717,8 @@
                 "name": "Support"
               }
             ],
-            "topicSubscriptions": false
+            "topicSubscriptions": false,
+            "adAudiences": false
           }
         ]
       },

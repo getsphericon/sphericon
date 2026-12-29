@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/vocabulary/adaudiencestate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 )
 
 // Statement is a Member's word that the people of one Segment version may be passed on to the
@@ -88,7 +89,7 @@ func (m *Module) TurnOn(ctx context.Context, s *ent.Scoped, in TurnOnInput) (Aud
 			return err
 		}
 		id = row.ID
-		if err := m.record(ctx, ts, events.ActionAdAudienceEnable, row, in.SegmentVersion); err != nil {
+		if err := m.record(ctx, ts, auditaction.AdAudienceEnable, row, in.SegmentVersion); err != nil {
 			return err
 		}
 		return m.enqueue(ctx, ts, row.ID)
@@ -124,7 +125,7 @@ func (m *Module) TakeVersion(ctx context.Context, s *ent.Scoped, key Key, statem
 	if !statement.Stated {
 		return Audience{}, ErrStatementRequired
 	}
-	return m.change(ctx, s, key, func(ctx context.Context, ts *ent.Scoped, row *ent.AdAudience) (string, error) {
+	return m.change(ctx, s, key, func(ctx context.Context, ts *ent.Scoped, row *ent.AdAudience) (auditaction.Action, error) {
 		if err := working(row); err != nil {
 			return "", err
 		}
@@ -136,7 +137,7 @@ func (m *Module) TakeVersion(ctx context.Context, s *ent.Scoped, key Key, statem
 			return "", err
 		}
 		now := m.now()
-		return events.ActionAdAudienceTakeVersion, ts.AdAudience().UpdateOneID(row.ID).
+		return auditaction.AdAudienceTakeVersion, ts.AdAudience().UpdateOneID(row.ID).
 			SetSegmentVersionID(version).ClearIssue().
 			SetStatedBy(statement.UserID).SetStatedAt(now).SetNextSyncAt(now).AddRevision(1).
 			Exec(ctx)
@@ -156,7 +157,7 @@ func working(row *ent.AdAudience) error {
 
 // SyncNow sends the list now, or tries the deletion of a turned-off audience now.
 func (m *Module) SyncNow(ctx context.Context, s *ent.Scoped, key Key) (Audience, error) {
-	return m.change(ctx, s, key, func(ctx context.Context, ts *ent.Scoped, row *ent.AdAudience) (string, error) {
+	return m.change(ctx, s, key, func(ctx context.Context, ts *ent.Scoped, row *ent.AdAudience) (auditaction.Action, error) {
 		if row.WantedState == adaudiencestate.WantedOn {
 			if err := working(row); err != nil {
 				return "", err
@@ -171,7 +172,7 @@ func (m *Module) SyncNow(ctx context.Context, s *ent.Scoped, key Key) (Audience,
 
 // change applies one Member's change under the Workspace lock, records the action it names and
 // queues the call it asks for.
-func (m *Module) change(ctx context.Context, s *ent.Scoped, key Key, apply func(context.Context, *ent.Scoped, *ent.AdAudience) (string, error)) (Audience, error) {
+func (m *Module) change(ctx context.Context, s *ent.Scoped, key Key, apply func(context.Context, *ent.Scoped, *ent.AdAudience) (auditaction.Action, error)) (Audience, error) {
 	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked) error {
 		ts := l.Scope()
 		row, err := readRow(ctx, ts, key)
@@ -211,7 +212,7 @@ func (m *Module) TurnOff(ctx context.Context, s *ent.Scoped, key Key) error {
 		if row.WantedState == adaudiencestate.WantedRemoved {
 			return nil
 		}
-		if err := m.record(ctx, ts, events.ActionAdAudienceTurnOff, row, row.Edges.SegmentVersion.Number); err != nil {
+		if err := m.record(ctx, ts, auditaction.AdAudienceTurnOff, row, row.Edges.SegmentVersion.Number); err != nil {
 			return err
 		}
 		if row.ExternalID == "" && row.CallState == adaudiencestate.CallAnswered {
@@ -237,7 +238,7 @@ func (m *Module) Leave(ctx context.Context, s *ent.Scoped, key Key) error {
 		if err != nil {
 			return err
 		}
-		if err := m.record(ctx, ts, events.ActionAdAudienceLeave, row, row.Edges.SegmentVersion.Number); err != nil {
+		if err := m.record(ctx, ts, auditaction.AdAudienceLeave, row, row.Edges.SegmentVersion.Number); err != nil {
 			return err
 		}
 		return ts.AdAudience().DeleteOneID(row.ID).Exec(ctx)
@@ -250,7 +251,7 @@ const (
 	diffSegmentVersion = "segment_version"
 )
 
-func (m *Module) record(ctx context.Context, s *ent.Scoped, action string, row *ent.AdAudience, version int64) error {
+func (m *Module) record(ctx context.Context, s *ent.Scoped, action auditaction.Action, row *ent.AdAudience, version int64) error {
 	diff := lo.MapValues(map[string]int64{diffConnection: row.ConnectionID, diffSegment: row.SegmentID, diffSegmentVersion: version},
 		func(v int64, _ string) any { return events.Became(v) })
 	return m.bus.RecordAuditIn(ctx, s, &events.AuditEntry{

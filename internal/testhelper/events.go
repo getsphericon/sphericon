@@ -19,6 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/webhookdelivery"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/jobs"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
@@ -83,7 +84,7 @@ func Queued[E events.DomainEvent](t *testing.T, env *TestEnv, names ...string) [
 // AuditEntries are the Audit entries the test's operations published about the Workspace, oldest
 // first; with actions, only those of these actions. The core publishes them and an Edition stores
 // them (ADR 0022), so a test of an operation reads what it published.
-func (env *TestEnv) AuditEntries(t *testing.T, workspaceID int64, actions ...string) []*events.AuditEntry {
+func (env *TestEnv) AuditEntries(t *testing.T, workspaceID int64, actions ...auditaction.Action) []*events.AuditEntry {
 	t.Helper()
 	return lo.Filter(Queued[*events.AuditEntry](t, env, events.NameAuditEntry), func(e *events.AuditEntry, _ int) bool {
 		return e.WorkspaceID == workspaceID && (len(actions) == 0 || slices.Contains(actions, e.Action))

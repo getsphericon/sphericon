@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 )
 
 func setTimezone(t *testing.T, c *siteapi.Client, workspaceID siteapi.EntityID, name string) *siteapi.SiteWorkspaceResource {
@@ -55,15 +56,15 @@ func TestAnOwnerSetsTheTimezoneAndItIsRecordedInTheAuditLog(t *testing.T) {
 	assert.Equal(t, siteapi.TimeZoneName("Europe/Berlin"), list[0].Timezone)
 
 	published := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
-	publishedActions := lo.Map(published, func(e *events.AuditEntry, _ int) string { return e.Action })
-	require.Equal(t, []string{events.ActionWorkspaceUpdate}, publishedActions)
+	publishedActions := lo.Map(published, func(e *events.AuditEntry, _ int) auditaction.Action { return e.Action })
+	require.Equal(t, []auditaction.Action{auditaction.WorkspaceUpdate}, publishedActions)
 	entry := published[0]
 	assert.Equal(t, testhelper.ID(fixtures.AcmeID), entry.TargetID)
 	diff, err := json.Marshal(entry.Diff)
 	require.NoError(t, err)
 	assert.JSONEq(t, `{"timezone":{"from":null,"to":"Europe/Berlin"}}`, string(diff))
 
-	recorded := env.AuditEntries(t, fixtures.AcmeID, events.ActionWorkspaceUpdate)
+	recorded := env.AuditEntries(t, fixtures.AcmeID, auditaction.WorkspaceUpdate)
 	recordedTargets := auditTargetIDs(recorded)
 	require.Equal(t, []string{testhelper.ID(fixtures.AcmeID)}, recordedTargets)
 	assert.Equal(t, fixtures.OwnerJohnName, recorded[0].Actor.Name)
@@ -77,8 +78,8 @@ func TestSettingTheSameTimezoneAgainRecordsNothing(t *testing.T) {
 	setTimezone(t, owner, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), "Asia/Tokyo")
 
 	published := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
-	publishedActions := lo.Map(published, func(e *events.AuditEntry, _ int) string { return e.Action })
-	assert.Equal(t, []string{events.ActionWorkspaceUpdate}, publishedActions)
+	publishedActions := lo.Map(published, func(e *events.AuditEntry, _ int) auditaction.Action { return e.Action })
+	assert.Equal(t, []auditaction.Action{auditaction.WorkspaceUpdate}, publishedActions)
 }
 
 func TestAMemberCannotSetTheTimezone(t *testing.T) {

@@ -10,6 +10,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 )
 
 // An automation's apply_tag step creating a new Tag is a change made by the `system`
@@ -22,8 +23,8 @@ func TestAutomationApplyTagIsAuditedUnderSystem(t *testing.T) {
 	require.True(t, stepped)
 
 	got := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
-	actions := lo.Map(got, func(e *events.AuditEntry, _ int) string { return e.Action })
-	require.Equal(t, []string{"tag.create"}, actions)
+	actions := lo.Map(got, func(e *events.AuditEntry, _ int) auditaction.Action { return e.Action })
+	require.Equal(t, []auditaction.Action{"tag.create"}, actions)
 	e := got[0]
 	assert.Equal(t, events.ActorSystem, e.Actor.Kind)
 	assert.Equal(t, "system-made", e.TargetName)

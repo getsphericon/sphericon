@@ -23,6 +23,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/consentdecision"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
@@ -175,7 +176,7 @@ func (a *InvitedAccounts) acceptInvitationIn(ctx context.Context, tx *ent.Client
 		return err
 	}
 	if byInvitation {
-		return recordActionOnUserIn(ctx, a.users.bus, tx, ActionOnUser{Actor: actor, User: u, Action: events.ActionUserEmailVerify}, joined...)
+		return recordActionOnUserIn(ctx, a.users.bus, tx, ActionOnUser{Actor: actor, User: u, Action: auditaction.UserEmailVerify}, joined...)
 	}
 	return nil
 }
@@ -224,7 +225,7 @@ func (a *InvitedAccounts) joinPlace(ctx context.Context, ts *ent.Scoped, actor e
 	return a.users.bus.RecordAuditIn(ctx, ts, &events.AuditEntry{
 		WorkspaceID: ts.WorkspaceID(),
 		Actor:       actor,
-		Action:      events.ActionInvitationAccept,
+		Action:      auditaction.InvitationAccept,
 		TargetType:  invitation.Label,
 		TargetID:    strconv.FormatInt(id, 10),
 		TargetName:  u.Name,

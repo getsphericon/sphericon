@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/stateless/signinjoin"
 	"github.com/getsphericon/sphericon/internal/domain/identity/suspension"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 )
 
 // Joining admits Users to Workspaces by verified domain or by link and checks whether a
@@ -83,7 +84,7 @@ func (a *Joining) ApplyDomainJoinIn(ctx context.Context, tx *ent.Client, u *ent.
 		membership.FieldRole:   events.Became(string(joined.Role)),
 	}
 	system := events.Actor{Kind: events.ActorSystem}
-	if err := recordActionOnUserIn(ctx, a.bus, tx, ActionOnUser{Actor: system, User: u, Action: events.ActionMembershipDomainJoin, Diff: diff}, ws.ID); err != nil {
+	if err := recordActionOnUserIn(ctx, a.bus, tx, ActionOnUser{Actor: system, User: u, Action: auditaction.MembershipDomainJoin, Diff: diff}, ws.ID); err != nil {
 		return nil, err
 	}
 	return ws, nil

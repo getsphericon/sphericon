@@ -129,6 +129,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/workspaceresult"
 	"github.com/getsphericon/sphericon/internal/vocabulary/adaudiencestate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/apiversion"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/auditactor"
 	"github.com/getsphericon/sphericon/internal/vocabulary/auditcredential"
 	"github.com/getsphericon/sphericon/internal/vocabulary/authorkind"
@@ -5215,7 +5216,7 @@ func (x *AuditEntryScopedCreate) SetNillableCredentialClientHost(v *string) *Aud
 const RoleOf_AuditEntryScopedCreate_SetNillableCredentialClientHost = RoleStep
 
 // SetAction sets the "action" field.
-func (x *AuditEntryScopedCreate) SetAction(v string) *AuditEntryScopedCreate {
+func (x *AuditEntryScopedCreate) SetAction(v auditaction.Action) *AuditEntryScopedCreate {
 	x.set = append(x.set, func(b *AuditEntryCreate) { b.SetAction(v) })
 	return x
 }

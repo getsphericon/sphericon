@@ -290,12 +290,16 @@ model ConnectionSender {
 @example(#{
   senders: #[#{ id: "int_01HZXC1D2E3F4G5H6J7K8M9N0P", name: "Support" }],
   topicSubscriptions: false,
+  adAudiences: false,
 })
 model ConnectionDependencies {
   senders: ConnectionSender[];
 
   /** Topic subscriptions must be released before the Connection can be removed. */
   topicSubscriptions: boolean;
+
+  /** An Ad audience uses the Connection: it must be turned off or left before the Connection can be removed. */
+  adAudiences: boolean;
 }
 
 /** Whether an account check found the account, a permission or a feature available. */

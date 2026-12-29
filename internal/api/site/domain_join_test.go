@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 )
 
 const joinerPassword = "joiner-password-1"
@@ -289,7 +290,7 @@ func TestAJoinIsAuditedWithTheSystemAsActorTheJoinerAsTargetAndTheDomain(t *test
 
 	signUp(t, env, "newbie@acme.com")
 
-	got := env.AuditEntries(t, fixtures.AcmeID, events.ActionMembershipDomainJoin)
+	got := env.AuditEntries(t, fixtures.AcmeID, auditaction.MembershipDomainJoin)
 	targetNames := lo.Map(got, func(e *events.AuditEntry, _ int) string { return e.TargetName })
 	require.Equal(t, []string{"New Colleague"}, targetNames)
 	assert.Equal(t, "system", got[0].Actor.Kind)
@@ -304,7 +305,7 @@ func TestSwitchingDomainJoinIsAuditedAsAWorkspaceUpdate(t *testing.T) {
 
 	enableAcmeJoin(t, env)
 
-	got := env.AuditEntries(t, fixtures.AcmeID, events.ActionWorkspaceUpdate)
+	got := env.AuditEntries(t, fixtures.AcmeID, auditaction.WorkspaceUpdate)
 	targets := auditTargetIDs(got)
 	require.Equal(t, []string{testhelper.ID(fixtures.AcmeID)}, targets)
 	diff, err := json.Marshal(got[0].Diff)
@@ -350,7 +351,7 @@ func TestSavingDomainJoinWhileOnKeepsTheMemberToldAndTurningItOnTakesOver(t *tes
 	require.NoError(t, err)
 	assert.True(t, saved.Enabled)
 	assert.True(t, saved.NotifyMe, "an Admin's save while it is on keeps the choice of the member told")
-	for _, entry := range env.AuditEntries(t, testhelper.Key(acmeWorkspace), events.ActionWorkspaceUpdate) {
+	for _, entry := range env.AuditEntries(t, testhelper.Key(acmeWorkspace), auditaction.WorkspaceUpdate) {
 		diff, err := json.Marshal(entry.Diff)
 		require.NoError(t, err)
 		assert.NotContains(t, string(diff), `"domain_join_notify": {"from": true`, "no save while it is on moves the choice")

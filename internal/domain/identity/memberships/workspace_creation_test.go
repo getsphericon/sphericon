@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
 	"github.com/getsphericon/sphericon/internal/vocabulary/membershipsource"
 )
@@ -43,7 +44,7 @@ func TestAWorkspaceIsCreatedWithItsOwnerTheSendCapItIsHandedAndItsAuditEntry(t *
 	assert.Equal(t, memberrole.Owner, member.Role)
 	assert.Equal(t, membershipsource.Creator, member.Source)
 
-	entries := env.AuditEntries(t, ws.ID, events.ActionWorkspaceCreate)
+	entries := env.AuditEntries(t, ws.ID, auditaction.WorkspaceCreate)
 	type names struct{ kind, actor, target string }
 	got := lo.Map(entries, func(e *events.AuditEntry, _ int) names { return names{e.Actor.Kind, e.Actor.Name, e.TargetName} })
 	assert.Equal(t, []names{{events.ActorUser, creator.Name, "Second Brand"}}, got)

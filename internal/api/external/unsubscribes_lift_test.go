@@ -27,6 +27,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/unsubscriberecording"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
@@ -160,7 +161,7 @@ func TestALiftIsAuditedWithoutTheAddress(t *testing.T) {
 		Diff       map[string]any
 	}
 	entries := lo.FilterMap(testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry), func(e *events.AuditEntry, _ int) (audited, bool) {
-		return audited{Actor: e.Actor.Kind, TargetType: e.TargetType, TargetID: e.TargetID, Diff: e.Diff}, e.Action == events.ActionUnsubscribeLift
+		return audited{Actor: e.Actor.Kind, TargetType: e.TargetType, TargetID: e.TargetID, Diff: e.Diff}, e.Action == auditaction.UnsubscribeLift
 	})
 	assert.Equal(t, []audited{{
 		Actor: events.ActorAPIToken, TargetType: unsubscribe.Label, TargetID: strconv.FormatInt(standing.ID, 10),

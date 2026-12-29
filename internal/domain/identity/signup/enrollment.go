@@ -10,6 +10,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/identityevents"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 )
 
 // Enrollment completes a verification, with the joins it earns.
@@ -58,7 +59,7 @@ func (m *Enrollment) verified(ctx context.Context, write func(tx *ent.Client) (u
 		if joined != nil {
 			landing = joined.Workspace
 		}
-		if err := m.users.RecordUserAction(ctx, tx, users.UserAction{User: usr, Action: events.ActionUserEmailVerify}); err != nil {
+		if err := m.users.RecordUserAction(ctx, tx, users.UserAction{User: usr, Action: auditaction.UserEmailVerify}); err != nil {
 			return err
 		}
 		if usr.EmailProvenAt != nil {

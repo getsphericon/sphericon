@@ -26,6 +26,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/jobrun"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/csvimport"
 )
@@ -361,7 +362,7 @@ func (m *Module) end(ctx context.Context, s *ent.Scoped, imp *ent.ContactImport,
 		return m.bus.RecordAuditIn(ctx, ts, &events.AuditEntry{
 			WorkspaceID: ts.WorkspaceID(),
 			Actor:       actor,
-			Action:      events.ActionContactImport,
+			Action:      auditaction.ContactImport,
 			TargetType:  contact.Label,
 			Diff: map[string]any{
 				auditMember:                      done.MemberName,

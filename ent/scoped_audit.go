@@ -10,6 +10,7 @@ import (
 	"reflect"
 	"strconv"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/auditactor"
 	"github.com/getsphericon/sphericon/internal/vocabulary/auditcredential"
 )
@@ -85,7 +86,7 @@ func (c ActorCredential) TokenRowID() (int64, error) {
 // AuditChange is one change of an audited entity, as the scoped client reports it.
 type AuditChange struct {
 	Actor      Actor
-	Action     string // <entity>.<verb>
+	Action     auditaction.Action
 	TargetType string
 	TargetID   string
 	TargetName string
@@ -251,7 +252,7 @@ func auditChangeAPIToken(verb string, before, after *APIToken) (change AuditChan
 		target = after
 	}
 	change = AuditChange{
-		Action:     "api_token." + verb,
+		Action:     auditaction.Action("api_token." + verb),
 		TargetType: "api_token",
 		TargetID:   strconv.FormatInt(target.ID, 10),
 		Diff:       AuditDiff(b, a, auditSensitiveAPIToken),
@@ -290,7 +291,7 @@ func auditChangeAutomation(verb string, before, after *Automation) (change Audit
 		target = after
 	}
 	change = AuditChange{
-		Action:     "automation." + verb,
+		Action:     auditaction.Action("automation." + verb),
 		TargetType: "automation",
 		TargetID:   strconv.FormatInt(target.ID, 10),
 		Diff:       AuditDiff(b, a, auditSensitiveAutomation),
@@ -333,7 +334,7 @@ func auditChangeBrandKit(verb string, before, after *BrandKit) (change AuditChan
 		target = after
 	}
 	change = AuditChange{
-		Action:     "brand_kit." + verb,
+		Action:     auditaction.Action("brand_kit." + verb),
 		TargetType: "brand_kit",
 		TargetID:   strconv.FormatInt(target.ID, 10),
 		Diff:       AuditDiff(b, a, auditSensitiveBrandKit),
@@ -390,7 +391,7 @@ func auditChangeBroadcast(verb string, before, after *Broadcast) (change AuditCh
 		target = after
 	}
 	change = AuditChange{
-		Action:     "broadcast." + verb,
+		Action:     auditaction.Action("broadcast." + verb),
 		TargetType: "broadcast",
 		TargetID:   strconv.FormatInt(target.ID, 10),
 		Diff:       AuditDiff(b, a, auditSensitiveBroadcast),
@@ -443,7 +444,7 @@ func auditChangeConnection(verb string, before, after *Connection) (change Audit
 		target = after
 	}
 	change = AuditChange{
-		Action:     "connection." + verb,
+		Action:     auditaction.Action("connection." + verb),
 		TargetType: "connection",
 		TargetID:   strconv.FormatInt(target.ID, 10),
 		Diff:       AuditDiff(b, a, auditSensitiveConnection),
@@ -505,7 +506,7 @@ func auditChangeContact(verb string, before, after *Contact) (change AuditChange
 		target = after
 	}
 	change = AuditChange{
-		Action:     "contact." + verb,
+		Action:     auditaction.Action("contact." + verb),
 		TargetType: "contact",
 		TargetID:   strconv.FormatInt(target.ID, 10),
 		Diff:       AuditDiff(b, a, auditSensitiveContact),
@@ -540,7 +541,7 @@ func auditChangeCustomField(verb string, before, after *CustomField) (change Aud
 		target = after
 	}
 	change = AuditChange{
-		Action:     "custom_field." + verb,
+		Action:     auditaction.Action("custom_field." + verb),
 		TargetType: "custom_field",
 		TargetID:   strconv.FormatInt(target.ID, 10),
 		Diff:       AuditDiff(b, a, auditSensitiveCustomField),
@@ -580,7 +581,7 @@ func auditChangeEmailTemplate(verb string, before, after *EmailTemplate) (change
 		target = after
 	}
 	change = AuditChange{
-		Action:     "template." + verb,
+		Action:     auditaction.Action("template." + verb),
 		TargetType: "template",
 		TargetID:   strconv.FormatInt(target.ID, 10),
 		Diff:       AuditDiff(b, a, auditSensitiveEmailTemplate),
@@ -614,7 +615,7 @@ func auditChangeEventSource(verb string, before, after *EventSource) (change Aud
 		target = after
 	}
 	change = AuditChange{
-		Action:     "event_source." + verb,
+		Action:     auditaction.Action("event_source." + verb),
 		TargetType: "event_source",
 		TargetID:   strconv.FormatInt(target.ID, 10),
 		Diff:       AuditDiff(b, a, auditSensitiveEventSource),
@@ -654,7 +655,7 @@ func auditChangeEventSourceInput(verb string, before, after *EventSourceInput) (
 		target = after
 	}
 	change = AuditChange{
-		Action:     "event_source_input." + verb,
+		Action:     auditaction.Action("event_source_input." + verb),
 		TargetType: "event_source_input",
 		TargetID:   strconv.FormatInt(target.ID, 10),
 		Diff:       AuditDiff(b, a, auditSensitiveEventSourceInput),
@@ -695,7 +696,7 @@ func auditChangeEventSourceKey(verb string, before, after *EventSourceKey) (chan
 		target = after
 	}
 	change = AuditChange{
-		Action:     "event_source_key." + verb,
+		Action:     auditaction.Action("event_source_key." + verb),
 		TargetType: "event_source_key",
 		TargetID:   strconv.FormatInt(target.ID, 10),
 		Diff:       AuditDiff(b, a, auditSensitiveEventSourceKey),
@@ -738,7 +739,7 @@ func auditChangeHold(verb string, before, after *Hold) (change AuditChange, chan
 		target = after
 	}
 	change = AuditChange{
-		Action:     "hold." + verb,
+		Action:     auditaction.Action("hold." + verb),
 		TargetType: "hold",
 		TargetID:   strconv.FormatInt(target.ID, 10),
 		Diff:       AuditDiff(b, a, auditSensitiveHold),
@@ -774,7 +775,7 @@ func auditChangeIdentitySecret(verb string, before, after *IdentitySecret) (chan
 		target = after
 	}
 	change = AuditChange{
-		Action:     "identity_secret." + verb,
+		Action:     auditaction.Action("identity_secret." + verb),
 		TargetType: "identity_secret",
 		TargetID:   strconv.FormatInt(target.ID, 10),
 		Diff:       AuditDiff(b, a, auditSensitiveIdentitySecret),
@@ -820,7 +821,7 @@ func auditChangeIntegration(verb string, before, after *Integration) (change Aud
 		target = after
 	}
 	change = AuditChange{
-		Action:     "integration." + verb,
+		Action:     auditaction.Action("integration." + verb),
 		TargetType: "integration",
 		TargetID:   strconv.FormatInt(target.ID, 10),
 		Diff:       AuditDiff(b, a, auditSensitiveIntegration),
@@ -859,7 +860,7 @@ func auditChangeIntegrationKeyRotation(verb string, before, after *IntegrationKe
 		target = after
 	}
 	change = AuditChange{
-		Action:     "integration_key_rotation." + verb,
+		Action:     auditaction.Action("integration_key_rotation." + verb),
 		TargetType: "integration_key_rotation",
 		TargetID:   strconv.FormatInt(target.ID, 10),
 		Diff:       AuditDiff(b, a, auditSensitiveIntegrationKeyRotation),
@@ -897,7 +898,7 @@ func auditChangeJoinDomain(verb string, before, after *JoinDomain) (change Audit
 		target = after
 	}
 	change = AuditChange{
-		Action:     "join_domain." + verb,
+		Action:     auditaction.Action("join_domain." + verb),
 		TargetType: "join_domain",
 		TargetID:   strconv.FormatInt(target.ID, 10),
 		Diff:       AuditDiff(b, a, auditSensitiveJoinDomain),
@@ -935,7 +936,7 @@ func auditChangeOnsiteForm(verb string, before, after *OnsiteForm) (change Audit
 		target = after
 	}
 	change = AuditChange{
-		Action:     "onsite_form." + verb,
+		Action:     auditaction.Action("onsite_form." + verb),
 		TargetType: "onsite_form",
 		TargetID:   strconv.FormatInt(target.ID, 10),
 		Diff:       AuditDiff(b, a, auditSensitiveOnsiteForm),
@@ -972,7 +973,7 @@ func auditChangeRule(verb string, before, after *Rule) (change AuditChange, chan
 		target = after
 	}
 	change = AuditChange{
-		Action:     "rule." + verb,
+		Action:     auditaction.Action("rule." + verb),
 		TargetType: "rule",
 		TargetID:   strconv.FormatInt(target.ID, 10),
 		Diff:       AuditDiff(b, a, auditSensitiveRule),
@@ -1009,7 +1010,7 @@ func auditChangeSegment(verb string, before, after *Segment) (change AuditChange
 		target = after
 	}
 	change = AuditChange{
-		Action:     "segment." + verb,
+		Action:     auditaction.Action("segment." + verb),
 		TargetType: "segment",
 		TargetID:   strconv.FormatInt(target.ID, 10),
 		Diff:       AuditDiff(b, a, auditSensitiveSegment),
@@ -1055,7 +1056,7 @@ func auditChangeSendingDomain(verb string, before, after *SendingDomain) (change
 		target = after
 	}
 	change = AuditChange{
-		Action:     "sending_domain." + verb,
+		Action:     auditaction.Action("sending_domain." + verb),
 		TargetType: "sending_domain",
 		TargetID:   strconv.FormatInt(target.ID, 10),
 		Diff:       AuditDiff(b, a, auditSensitiveSendingDomain),
@@ -1089,7 +1090,7 @@ func auditChangeTag(verb string, before, after *Tag) (change AuditChange, change
 		target = after
 	}
 	change = AuditChange{
-		Action:     "tag." + verb,
+		Action:     auditaction.Action("tag." + verb),
 		TargetType: "tag",
 		TargetID:   strconv.FormatInt(target.ID, 10),
 		Diff:       AuditDiff(b, a, auditSensitiveTag),
@@ -1124,7 +1125,7 @@ func auditChangeTopic(verb string, before, after *Topic) (change AuditChange, ch
 		target = after
 	}
 	change = AuditChange{
-		Action:     "topic." + verb,
+		Action:     auditaction.Action("topic." + verb),
 		TargetType: "topic",
 		TargetID:   strconv.FormatInt(target.ID, 10),
 		Diff:       AuditDiff(b, a, auditSensitiveTopic),
@@ -1165,7 +1166,7 @@ func auditChangeTrackingDomain(verb string, before, after *TrackingDomain) (chan
 		target = after
 	}
 	change = AuditChange{
-		Action:     "tracking_domain." + verb,
+		Action:     auditaction.Action("tracking_domain." + verb),
 		TargetType: "tracking_domain",
 		TargetID:   strconv.FormatInt(target.ID, 10),
 		Diff:       AuditDiff(b, a, auditSensitiveTrackingDomain),
@@ -1211,7 +1212,7 @@ func auditChangeWebhookEndpoint(verb string, before, after *WebhookEndpoint) (ch
 		target = after
 	}
 	change = AuditChange{
-		Action:     "webhook_endpoint." + verb,
+		Action:     auditaction.Action("webhook_endpoint." + verb),
 		TargetType: "webhook_endpoint",
 		TargetID:   strconv.FormatInt(target.ID, 10),
 		Diff:       AuditDiff(b, a, auditSensitiveWebhookEndpoint),
@@ -1247,7 +1248,7 @@ func auditChangeWorkspaceResult(verb string, before, after *WorkspaceResult) (ch
 		target = after
 	}
 	change = AuditChange{
-		Action:     "workspace_result." + verb,
+		Action:     auditaction.Action("workspace_result." + verb),
 		TargetType: "workspace_result",
 		TargetID:   strconv.FormatInt(target.ID, 10),
 		Diff:       AuditDiff(b, a, auditSensitiveWorkspaceResult),
@@ -1325,7 +1326,7 @@ func auditChangeWorkspace(verb string, before, after *Workspace) (change AuditCh
 		target = after
 	}
 	change = AuditChange{
-		Action:     "workspace." + verb,
+		Action:     auditaction.Action("workspace." + verb),
 		TargetType: "workspace",
 		TargetID:   strconv.FormatInt(target.ID, 10),
 		Diff:       AuditDiff(b, a, auditSensitiveWorkspace),

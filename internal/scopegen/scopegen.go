@@ -211,7 +211,7 @@ const (
 // contracts with Write.
 var Tables = []Table{
 	ExternalScopes, ExternalOrganizationScopes, ExternalPermissions, SitePermissions, GrantPermissions,
-	Permissions, StaffPermissions, TokenScopes, OrganizationTokenScopes, UserScopes, SystemEventActions, SystemEventCatalogue, ReservedActionPrefixes, InstanceActivityActions, WebhookOperationalActions, ProblemCodes, ProblemStatuses, CollectStatuses, APIVersions, ConditionCombinators, ConditionAttributes, ConditionLineKeys, ConditionOperators,
+	Permissions, StaffPermissions, TokenScopes, OrganizationTokenScopes, UserScopes, SystemEventActions, SystemEventCatalogue, ReservedActionPrefixes, InstanceActivityActions, WebhookOperationalActions, AuditActions, ProblemCodes, ProblemStatuses, CollectStatuses, APIVersions, ConditionCombinators, ConditionAttributes, ConditionLineKeys, ConditionOperators,
 	AutomationWarnings, FormObservations, OnsiteFormRules, TrackingOutcomes, AttentionReportKinds, AttentionWebhookKinds, ErasureKinds, OperationEffects, Weekdays, DateRecurrences, DateFieldKinds, WaitUntilForms, AwaitsKinds,
 	ConditionKinds, SiteRateLimits, ExternalDeprecations, ExternalIdempotent,
 	StaffRateLimits, StaffPermissionsMap, SiteLinks, APILinks,

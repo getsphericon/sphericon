@@ -35,6 +35,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/apiversion"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
@@ -536,12 +537,12 @@ func TestTestSendIsAuditedAsAWebhookEndpointTest(t *testing.T) {
 	assert.Equal(t, []string{fixtures.WebhookCodebasicsURL}, lo.Map(rcv.deliveries(), deliveryAimedAt), "aimed at the endpoint's URL")
 	all := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
 	entries := lo.Filter(all, func(a *events.AuditEntry, _ int) bool {
-		return a.WorkspaceID == fixtures.AcmeID && a.Action == events.ActionWebhookEndpointTest
+		return a.WorkspaceID == fixtures.AcmeID && a.Action == auditaction.WebhookEndpointTest
 	})
 	targets := lo.Map(entries, auditTarget)
 	require.Equal(t, []string{testhelper.ID(fixtures.WebhookCodebasicsID)}, targets)
 	e := entries[0]
-	assert.Equal(t, events.ActionWebhookEndpointTest, e.Action)
+	assert.Equal(t, auditaction.WebhookEndpointTest, e.Action)
 	assert.Equal(t, "webhook_endpoint", e.TargetType)
 	assert.Equal(t, "John", e.Actor.Name)
 	assert.Equal(t, systemevent.EmailOpened, e.Diff["eventType"])

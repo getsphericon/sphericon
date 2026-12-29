@@ -11,9 +11,9 @@ import (
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastvariant"
 	"github.com/getsphericon/sphericon/internal/infra/db"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 )
 
 // A Broadcast's content is its Variants (ADR 0152), one until the Split test lifts the contract's
@@ -99,7 +99,7 @@ func contentChange(b *ent.Broadcast, before, after *ent.BroadcastVariant) *ent.A
 		from = auditedContent(before)
 	}
 	return &ent.AuditChange{
-		Action:     events.ActionBroadcastUpdate,
+		Action:     auditaction.BroadcastUpdate,
 		TargetType: broadcast.Label,
 		TargetID:   strconv.FormatInt(b.ID, 10),
 		TargetName: b.Name,

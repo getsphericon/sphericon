@@ -20,6 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/ratelimit"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 )
 
 func setup(t *testing.T) (*testhelper.TestEnv, *testhelper.Clock) {
@@ -99,7 +100,7 @@ func TestVerifyAcceptsEachRecoveryCodeOnceAndRecordsItsUse(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, 0, st.RecoveryCodesRemaining)
 
-	entries := env.AuditEntries(t, fixtures.GlobexID, events.ActionUserRecoveryCodeUse)
+	entries := env.AuditEntries(t, fixtures.GlobexID, auditaction.UserRecoveryCodeUse)
 	targets := lo.Map(entries, func(e *events.AuditEntry, _ int) string { return e.TargetID })
 	assert.Equal(t, []string{testhelper.ID(fixtures.SecondFactorSamID)}, targets)
 }

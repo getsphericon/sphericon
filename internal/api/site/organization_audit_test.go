@@ -32,7 +32,7 @@ type storedOrganizationAudit struct {
 	app.EditionAudit
 
 	listedOf     int64
-	listedFilter events.AuditFilter
+	listedFilter auditlog.OrganizationFilter
 	exported     auditlog.OrganizationExportInput
 }
 
@@ -48,8 +48,8 @@ func (a *storedOrganizationAudit) OrganizationList(_ context.Context, in auditlo
 	return pagination.NewPage([]*ent.OrganizationAuditEntry{entry}, in.Page, 1), nil
 }
 
-func (*storedOrganizationAudit) OrganizationFacets(context.Context, int64) (auditlog.Facets, error) {
-	return auditlog.Facets{Actors: []auditlog.Actor{{Kind: events.ActorUser, ID: new("1"), Name: new("John")}}, Actions: []string{organizationaudit.ActionRename}}, nil
+func (*storedOrganizationAudit) OrganizationFacets(context.Context, int64) (auditlog.OrganizationFacets, error) {
+	return auditlog.OrganizationFacets{Actors: []auditlog.Actor{{Kind: events.ActorUser, ID: new("1"), Name: new("John")}}, Actions: []string{organizationaudit.ActionRename}}, nil
 }
 
 func (a *storedOrganizationAudit) OrganizationExport(_ context.Context, in auditlog.OrganizationExportInput) (iter.Seq2[[]byte, error], error) {
@@ -82,7 +82,7 @@ func TestAnOrganizationOwnerReadsTheOrganizationAuditLog(t *testing.T) {
 	require.NoError(t, err)
 
 	assert.Equal(t, int64(fixtures.AcmeOrganizationID), log.listedOf)
-	assert.Equal(t, events.AuditFilter{ActorKind: events.ActorOrganizationToken, ActorID: "9", Action: organizationaudit.ActionRename}, log.listedFilter)
+	assert.Equal(t, auditlog.OrganizationFilter{ActorKind: events.ActorOrganizationToken, ActorID: "9", Action: organizationaudit.ActionRename}, log.listedFilter)
 	actions := lo.Map(page.Items, func(e siteapi.SiteOrganizationAuditEntry, _ int) siteapi.OrganizationAuditAction { return e.Action })
 	kinds := lo.Map(page.Items, func(e siteapi.SiteOrganizationAuditEntry, _ int) siteapi.AuditActorKind { return e.Actor.Kind })
 	actors := lo.Map(facets.Actors, func(actor siteapi.AuditActor, _ int) string { return actor.Name.Value })
@@ -107,7 +107,7 @@ func TestTheOrganizationAuditLogIsExportedAsItsOwner(t *testing.T) {
 	assert.Equal(t, "action\n", string(content))
 	assert.Equal(t, int64(fixtures.AcmeOrganizationID), log.exported.OrganizationID)
 	assert.Equal(t, events.ActorUser, log.exported.Actor.Kind, "the Owner is the one the export is recorded by")
-	assert.Equal(t, events.AuditFilter{Action: organizationaudit.ActionRename}, log.exported.Filter)
+	assert.Equal(t, auditlog.OrganizationFilter{Action: organizationaudit.ActionRename}, log.exported.Filter)
 }
 
 // organizationAuditReads asks every read of the Organization audit log and answers their errors.

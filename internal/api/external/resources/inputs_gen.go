@@ -37,6 +37,7 @@ import (
 	teammembers "github.com/getsphericon/sphericon/internal/usecase/teammembers"
 	unsubscriberecording "github.com/getsphericon/sphericon/internal/usecase/unsubscriberecording"
 	workspaceview "github.com/getsphericon/sphericon/internal/usecase/workspaceview"
+	auditaction "github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 	automationstep "github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	channels "github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	conditiontree "github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
@@ -100,13 +101,325 @@ func (c *InputsImpl) ApplyTagStepIn(source external.ApplyTagStepInput) automatio
 	automationstepApplyTag.Tag = source.Tag
 	return automationstepApplyTag
 }
+func (c *InputsImpl) AuditActionIn(source external.AuditAction) auditaction.Action {
+	var auditactionAction auditaction.Action
+	switch source {
+	case external.AuditActionAPITokenBootstrap:
+		auditactionAction = auditaction.APITokenBootstrap
+	case external.AuditActionAPITokenCreate:
+		auditactionAction = auditaction.APITokenCreate
+	case external.AuditActionAPITokenDelete:
+		auditactionAction = auditaction.APITokenDelete
+	case external.AuditActionAPITokenUpdate:
+		auditactionAction = auditaction.APITokenUpdate
+	case external.AuditActionAdAudienceEnable:
+		auditactionAction = auditaction.AdAudienceEnable
+	case external.AuditActionAdAudienceLeave:
+		auditactionAction = auditaction.AdAudienceLeave
+	case external.AuditActionAdAudienceTakeVersion:
+		auditactionAction = auditaction.AdAudienceTakeVersion
+	case external.AuditActionAdAudienceTurnOff:
+		auditactionAction = auditaction.AdAudienceTurnOff
+	case external.AuditActionAuditLogExport:
+		auditactionAction = auditaction.AuditLogExport
+	case external.AuditActionAutomationArchive:
+		auditactionAction = auditaction.AutomationArchive
+	case external.AuditActionAutomationCreate:
+		auditactionAction = auditaction.AutomationCreate
+	case external.AuditActionAutomationDeactivate:
+		auditactionAction = auditaction.AutomationDeactivate
+	case external.AuditActionAutomationDelete:
+		auditactionAction = auditaction.AutomationDelete
+	case external.AuditActionAutomationPublish:
+		auditactionAction = auditaction.AutomationPublish
+	case external.AuditActionAutomationRevert:
+		auditactionAction = auditaction.AutomationRevert
+	case external.AuditActionAutomationUnarchive:
+		auditactionAction = auditaction.AutomationUnarchive
+	case external.AuditActionAutomationUpdate:
+		auditactionAction = auditaction.AutomationUpdate
+	case external.AuditActionBrandKitCreate:
+		auditactionAction = auditaction.BrandKitCreate
+	case external.AuditActionBrandKitDelete:
+		auditactionAction = auditaction.BrandKitDelete
+	case external.AuditActionBrandKitUpdate:
+		auditactionAction = auditaction.BrandKitUpdate
+	case external.AuditActionBroadcastArchive:
+		auditactionAction = auditaction.BroadcastArchive
+	case external.AuditActionBroadcastCreate:
+		auditactionAction = auditaction.BroadcastCreate
+	case external.AuditActionBroadcastDelete:
+		auditactionAction = auditaction.BroadcastDelete
+	case external.AuditActionBroadcastUnarchive:
+		auditactionAction = auditaction.BroadcastUnarchive
+	case external.AuditActionBroadcastUpdate:
+		auditactionAction = auditaction.BroadcastUpdate
+	case external.AuditActionConnectionBusinessEventDeliveryAcknowledge:
+		auditactionAction = auditaction.ConnectionBusinessEventDeliveryAcknowledge
+	case external.AuditActionConnectionBusinessEventDeliveryDiscard:
+		auditactionAction = auditaction.ConnectionBusinessEventDeliveryDiscard
+	case external.AuditActionConnectionBusinessEventDeliveryRetry:
+		auditactionAction = auditaction.ConnectionBusinessEventDeliveryRetry
+	case external.AuditActionConnectionConfigure:
+		auditactionAction = auditaction.ConnectionConfigure
+	case external.AuditActionConnectionCreate:
+		auditactionAction = auditaction.ConnectionCreate
+	case external.AuditActionConnectionDelete:
+		auditactionAction = auditaction.ConnectionDelete
+	case external.AuditActionConnectionDiscard:
+		auditactionAction = auditaction.ConnectionDiscard
+	case external.AuditActionConnectionSetupFailed:
+		auditactionAction = auditaction.ConnectionSetupFailed
+	case external.AuditActionConnectionUpdate:
+		auditactionAction = auditaction.ConnectionUpdate
+	case external.AuditActionContactCreate:
+		auditactionAction = auditaction.ContactCreate
+	case external.AuditActionContactDelete:
+		auditactionAction = auditaction.ContactDelete
+	case external.AuditActionContactErasure:
+		auditactionAction = auditaction.ContactErasure
+	case external.AuditActionContactExport:
+		auditactionAction = auditaction.ContactExport
+	case external.AuditActionContactImport:
+		auditactionAction = auditaction.ContactImport
+	case external.AuditActionContactUpdate:
+		auditactionAction = auditaction.ContactUpdate
+	case external.AuditActionCustomFieldCreate:
+		auditactionAction = auditaction.CustomFieldCreate
+	case external.AuditActionCustomFieldDelete:
+		auditactionAction = auditaction.CustomFieldDelete
+	case external.AuditActionCustomFieldUpdate:
+		auditactionAction = auditaction.CustomFieldUpdate
+	case external.AuditActionEventSourceCreate:
+		auditactionAction = auditaction.EventSourceCreate
+	case external.AuditActionEventSourceDelete:
+		auditactionAction = auditaction.EventSourceDelete
+	case external.AuditActionEventSourceInputArchive:
+		auditactionAction = auditaction.EventSourceInputArchive
+	case external.AuditActionEventSourceInputCreate:
+		auditactionAction = auditaction.EventSourceInputCreate
+	case external.AuditActionEventSourceInputDelete:
+		auditactionAction = auditaction.EventSourceInputDelete
+	case external.AuditActionEventSourceInputUnarchive:
+		auditactionAction = auditaction.EventSourceInputUnarchive
+	case external.AuditActionEventSourceInputUpdate:
+		auditactionAction = auditaction.EventSourceInputUpdate
+	case external.AuditActionEventSourceKeyCreate:
+		auditactionAction = auditaction.EventSourceKeyCreate
+	case external.AuditActionEventSourceKeyDelete:
+		auditactionAction = auditaction.EventSourceKeyDelete
+	case external.AuditActionEventSourceKeyUpdate:
+		auditactionAction = auditaction.EventSourceKeyUpdate
+	case external.AuditActionEventSourceUpdate:
+		auditactionAction = auditaction.EventSourceUpdate
+	case external.AuditActionHoldCreate:
+		auditactionAction = auditaction.HoldCreate
+	case external.AuditActionHoldDelete:
+		auditactionAction = auditaction.HoldDelete
+	case external.AuditActionHoldUpdate:
+		auditactionAction = auditaction.HoldUpdate
+	case external.AuditActionIdentitySecretCreate:
+		auditactionAction = auditaction.IdentitySecretCreate
+	case external.AuditActionIdentitySecretDelete:
+		auditactionAction = auditaction.IdentitySecretDelete
+	case external.AuditActionIdentitySecretUpdate:
+		auditactionAction = auditaction.IdentitySecretUpdate
+	case external.AuditActionIntegrationCreate:
+		auditactionAction = auditaction.IntegrationCreate
+	case external.AuditActionIntegrationDelete:
+		auditactionAction = auditaction.IntegrationDelete
+	case external.AuditActionIntegrationDiscard:
+		auditactionAction = auditaction.IntegrationDiscard
+	case external.AuditActionIntegrationKeyRotationCreate:
+		auditactionAction = auditaction.IntegrationKeyRotationCreate
+	case external.AuditActionIntegrationKeyRotationDelete:
+		auditactionAction = auditaction.IntegrationKeyRotationDelete
+	case external.AuditActionIntegrationKeyRotationUpdate:
+		auditactionAction = auditaction.IntegrationKeyRotationUpdate
+	case external.AuditActionIntegrationUpdate:
+		auditactionAction = auditaction.IntegrationUpdate
+	case external.AuditActionInvitationAccept:
+		auditactionAction = auditaction.InvitationAccept
+	case external.AuditActionInvitationCreate:
+		auditactionAction = auditaction.InvitationCreate
+	case external.AuditActionInvitationRevoke:
+		auditactionAction = auditaction.InvitationRevoke
+	case external.AuditActionJoinDomainCreate:
+		auditactionAction = auditaction.JoinDomainCreate
+	case external.AuditActionJoinDomainDelete:
+		auditactionAction = auditaction.JoinDomainDelete
+	case external.AuditActionJoinDomainUpdate:
+		auditactionAction = auditaction.JoinDomainUpdate
+	case external.AuditActionJoinLinkCreate:
+		auditactionAction = auditaction.JoinLinkCreate
+	case external.AuditActionJoinLinkRevoke:
+		auditactionAction = auditaction.JoinLinkRevoke
+	case external.AuditActionMembershipDeactivate:
+		auditactionAction = auditaction.MembershipDeactivate
+	case external.AuditActionMembershipDelete:
+		auditactionAction = auditaction.MembershipDelete
+	case external.AuditActionMembershipDomainJoin:
+		auditactionAction = auditaction.MembershipDomainJoin
+	case external.AuditActionMembershipLinkJoin:
+		auditactionAction = auditaction.MembershipLinkJoin
+	case external.AuditActionMembershipReactivate:
+		auditactionAction = auditaction.MembershipReactivate
+	case external.AuditActionMembershipTakeOwnership:
+		auditactionAction = auditaction.MembershipTakeOwnership
+	case external.AuditActionMembershipUpdate:
+		auditactionAction = auditaction.MembershipUpdate
+	case external.AuditActionOnsiteFormArchive:
+		auditactionAction = auditaction.OnsiteFormArchive
+	case external.AuditActionOnsiteFormCreate:
+		auditactionAction = auditaction.OnsiteFormCreate
+	case external.AuditActionOnsiteFormDeactivate:
+		auditactionAction = auditaction.OnsiteFormDeactivate
+	case external.AuditActionOnsiteFormDelete:
+		auditactionAction = auditaction.OnsiteFormDelete
+	case external.AuditActionOnsiteFormPublish:
+		auditactionAction = auditaction.OnsiteFormPublish
+	case external.AuditActionOnsiteFormRevert:
+		auditactionAction = auditaction.OnsiteFormRevert
+	case external.AuditActionOnsiteFormUnarchive:
+		auditactionAction = auditaction.OnsiteFormUnarchive
+	case external.AuditActionOnsiteFormUpdate:
+		auditactionAction = auditaction.OnsiteFormUpdate
+	case external.AuditActionRuleCreate:
+		auditactionAction = auditaction.RuleCreate
+	case external.AuditActionRuleDeactivate:
+		auditactionAction = auditaction.RuleDeactivate
+	case external.AuditActionRuleDelete:
+		auditactionAction = auditaction.RuleDelete
+	case external.AuditActionRuleDiscard:
+		auditactionAction = auditaction.RuleDiscard
+	case external.AuditActionRulePublish:
+		auditactionAction = auditaction.RulePublish
+	case external.AuditActionRuleRevert:
+		auditactionAction = auditaction.RuleRevert
+	case external.AuditActionRuleUpdate:
+		auditactionAction = auditaction.RuleUpdate
+	case external.AuditActionSegmentArchive:
+		auditactionAction = auditaction.SegmentArchive
+	case external.AuditActionSegmentCreate:
+		auditactionAction = auditaction.SegmentCreate
+	case external.AuditActionSegmentDelete:
+		auditactionAction = auditaction.SegmentDelete
+	case external.AuditActionSegmentErasure:
+		auditactionAction = auditaction.SegmentErasure
+	case external.AuditActionSegmentUnarchive:
+		auditactionAction = auditaction.SegmentUnarchive
+	case external.AuditActionSegmentUpdate:
+		auditactionAction = auditaction.SegmentUpdate
+	case external.AuditActionSendingDomainCreate:
+		auditactionAction = auditaction.SendingDomainCreate
+	case external.AuditActionSendingDomainDelete:
+		auditactionAction = auditaction.SendingDomainDelete
+	case external.AuditActionSendingDomainDiscard:
+		auditactionAction = auditaction.SendingDomainDiscard
+	case external.AuditActionSendingDomainUpdate:
+		auditactionAction = auditaction.SendingDomainUpdate
+	case external.AuditActionTagCreate:
+		auditactionAction = auditaction.TagCreate
+	case external.AuditActionTagDelete:
+		auditactionAction = auditaction.TagDelete
+	case external.AuditActionTagUpdate:
+		auditactionAction = auditaction.TagUpdate
+	case external.AuditActionTemplateCreate:
+		auditactionAction = auditaction.TemplateCreate
+	case external.AuditActionTemplateDelete:
+		auditactionAction = auditaction.TemplateDelete
+	case external.AuditActionTemplateUpdate:
+		auditactionAction = auditaction.TemplateUpdate
+	case external.AuditActionTopicArchive:
+		auditactionAction = auditaction.TopicArchive
+	case external.AuditActionTopicCreate:
+		auditactionAction = auditaction.TopicCreate
+	case external.AuditActionTopicDelete:
+		auditactionAction = auditaction.TopicDelete
+	case external.AuditActionTopicUnarchive:
+		auditactionAction = auditaction.TopicUnarchive
+	case external.AuditActionTopicUpdate:
+		auditactionAction = auditaction.TopicUpdate
+	case external.AuditActionTrackingDomainCreate:
+		auditactionAction = auditaction.TrackingDomainCreate
+	case external.AuditActionTrackingDomainDelete:
+		auditactionAction = auditaction.TrackingDomainDelete
+	case external.AuditActionTrackingDomainUpdate:
+		auditactionAction = auditaction.TrackingDomainUpdate
+	case external.AuditActionUnsubscribeLift:
+		auditactionAction = auditaction.UnsubscribeLift
+	case external.AuditActionUserEmailVerify:
+		auditactionAction = auditaction.UserEmailVerify
+	case external.AuditActionUserIdentityLink:
+		auditactionAction = auditaction.UserIdentityLink
+	case external.AuditActionUserIdentityUnlink:
+		auditactionAction = auditaction.UserIdentityUnlink
+	case external.AuditActionUserLogin:
+		auditactionAction = auditaction.UserLogin
+	case external.AuditActionUserPasswordChange:
+		auditactionAction = auditaction.UserPasswordChange
+	case external.AuditActionUserRecoveryCodeUse:
+		auditactionAction = auditaction.UserRecoveryCodeUse
+	case external.AuditActionUserRecoveryCodesRegenerate:
+		auditactionAction = auditaction.UserRecoveryCodesRegenerate
+	case external.AuditActionUserSecondFactorDisable:
+		auditactionAction = auditaction.UserSecondFactorDisable
+	case external.AuditActionUserSecondFactorEnroll:
+		auditactionAction = auditaction.UserSecondFactorEnroll
+	case external.AuditActionUserSecondFactorReset:
+		auditactionAction = auditaction.UserSecondFactorReset
+	case external.AuditActionUserSignOutEverywhere:
+		auditactionAction = auditaction.UserSignOutEverywhere
+	case external.AuditActionWebhookEndpointCreate:
+		auditactionAction = auditaction.WebhookEndpointCreate
+	case external.AuditActionWebhookEndpointDelete:
+		auditactionAction = auditaction.WebhookEndpointDelete
+	case external.AuditActionWebhookEndpointTest:
+		auditactionAction = auditaction.WebhookEndpointTest
+	case external.AuditActionWebhookEndpointUpdate:
+		auditactionAction = auditaction.WebhookEndpointUpdate
+	case external.AuditActionWorkspaceAbuseExempt:
+		auditactionAction = auditaction.WorkspaceAbuseExempt
+	case external.AuditActionWorkspaceAbuseUnexempt:
+		auditactionAction = auditaction.WorkspaceAbuseUnexempt
+	case external.AuditActionWorkspaceControlGroupChange:
+		auditactionAction = auditaction.WorkspaceControlGroupChange
+	case external.AuditActionWorkspaceCreate:
+		auditactionAction = auditaction.WorkspaceCreate
+	case external.AuditActionWorkspaceDelete:
+		auditactionAction = auditaction.WorkspaceDelete
+	case external.AuditActionWorkspaceMarketingEmailArmed:
+		auditactionAction = auditaction.WorkspaceMarketingEmailArmed
+	case external.AuditActionWorkspaceRestore:
+		auditactionAction = auditaction.WorkspaceRestore
+	case external.AuditActionWorkspaceResultCreate:
+		auditactionAction = auditaction.WorkspaceResultCreate
+	case external.AuditActionWorkspaceResultDelete:
+		auditactionAction = auditaction.WorkspaceResultDelete
+	case external.AuditActionWorkspaceResultUpdate:
+		auditactionAction = auditaction.WorkspaceResultUpdate
+	case external.AuditActionWorkspaceSendCapChange:
+		auditactionAction = auditaction.WorkspaceSendCapChange
+	case external.AuditActionWorkspaceSendingRulesChange:
+		auditactionAction = auditaction.WorkspaceSendingRulesChange
+	case external.AuditActionWorkspaceSuspend:
+		auditactionAction = auditaction.WorkspaceSuspend
+	case external.AuditActionWorkspaceUnsuspend:
+		auditactionAction = auditaction.WorkspaceUnsuspend
+	case external.AuditActionWorkspaceUpdate:
+		auditactionAction = auditaction.WorkspaceUpdate
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return auditactionAction
+}
 func (c *InputsImpl) AuditFilter(source external.AuditEntriesListParams) events.AuditFilter {
 	var eventsAuditFilter events.AuditFilter
 	eventsAuditFilter.From = optTimestampIn(source.From)
 	eventsAuditFilter.To = optTimestampIn(source.To)
 	eventsAuditFilter.ActorKind = auditActorKindIn(source.ActorKind)
 	eventsAuditFilter.ActorID = stringIn(source.ActorID)
-	eventsAuditFilter.Action = auditActionIn(source.Action)
+	eventsAuditFilter.Action = auditActionIn(c, source.Action)
 	eventsAuditFilter.TargetType = stringIn(source.TargetType)
 	eventsAuditFilter.TargetID = stringIn(source.TargetID)
 	eventsAuditFilter.IP = stringIn(source.IP)

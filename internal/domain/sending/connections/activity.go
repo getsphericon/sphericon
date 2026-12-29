@@ -7,6 +7,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 )
 
 const (
@@ -17,7 +18,7 @@ const (
 	diffImportSettings = "import_settings"
 )
 
-func (m *Module) recordConnectionActivity(ctx context.Context, s *ent.Scoped, id int64, action string, diff map[string]any) error {
+func (m *Module) recordConnectionActivity(ctx context.Context, s *ent.Scoped, id int64, action auditaction.Action, diff map[string]any) error {
 	name, err := s.Connection().Query().Where(connection.ID(id)).Select(connection.FieldName).String(ctx)
 	if err != nil {
 		return err
@@ -33,7 +34,7 @@ func (m *Module) recordConnectionSetupIssue(ctx context.Context, s *ent.Scoped, 
 		issue = IssueTemporarilyUnavailable
 	}
 	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
-		return m.recordConnectionActivity(ctx, ts, id, events.ActionConnectionSetupFailed,
+		return m.recordConnectionActivity(ctx, ts, id, auditaction.ConnectionSetupFailed,
 			map[string]any{diffOperation: events.Became(operation), diffIssue: events.Became(issue)})
 	})
 }

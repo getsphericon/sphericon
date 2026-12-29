@@ -19,6 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
@@ -110,7 +111,7 @@ func TestAnAdminSetsUpTheConfirmationEmailAndABlankTextGoesBackToItsDefault(t *t
 	assert.Empty(t, saved.Intro, "a blank intro is the default")
 	entries := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
 	entryActions := auditActions(entries)
-	assert.Equal(t, []string{events.ActionWorkspaceUpdate}, entryActions)
+	assert.Equal(t, []auditaction.Action{auditaction.WorkspaceUpdate}, entryActions)
 }
 
 func TestClearingTheButtonLabelAndClosingLineBringsTheirDefaultsBack(t *testing.T) {
@@ -286,7 +287,7 @@ func TestASwitchToTheStateTheWorkspaceIsInChangesNothingAndOffKeepsTheConfirmati
 	assert.ElementsMatch(t, confirmed, afterOff, "off keeps every Confirmation")
 
 	entries := lo.Filter(testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry),
-		func(e *events.AuditEntry, _ int) bool { return e.Action == events.ActionWorkspaceUpdate })
+		func(e *events.AuditEntry, _ int) bool { return e.Action == auditaction.WorkspaceUpdate })
 	switches := lo.Map(entries, func(e *events.AuditEntry, _ int) any { return e.Diff["require_confirmed_opt_in"] })
 	require.Equal(t, []any{map[string]any{"from": true, "to": false}}, switches,
 		"off alone: the repeat of on is not recorded")

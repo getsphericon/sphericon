@@ -25,6 +25,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/teammembers"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
 )
 
@@ -52,7 +53,7 @@ func resetReese(t *testing.T, env *testhelper.TestEnv, caller memberships.Caller
 func resetEntries(t *testing.T, env *testhelper.TestEnv) []*events.AuditEntry {
 	t.Helper()
 	got := lo.Filter(testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry), func(e *events.AuditEntry, _ int) bool {
-		return e.Action == events.ActionUserSecondFactorReset
+		return e.Action == auditaction.UserSecondFactorReset
 	})
 	slices.SortFunc(got, func(a, b *events.AuditEntry) int { return cmp.Compare(a.WorkspaceID, b.WorkspaceID) })
 	return got

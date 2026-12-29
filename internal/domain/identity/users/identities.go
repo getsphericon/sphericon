@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events/identityevents"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/signinreason"
 )
@@ -336,7 +337,7 @@ func (a *Module) LinkIdentity(ctx context.Context, in LinkIdentityInput) (Identi
 // identityLinkedIn records the link of the provider's identity identityID to u on the
 // transaction tx and publishes identityevents.IdentityLinked in it.
 func (a *Module) identityLinkedIn(ctx context.Context, tx *ent.Client, u *ent.User, provider string, identityID int64) error {
-	if err := a.RecordUserAction(ctx, tx, UserAction{User: u, Action: events.ActionUserIdentityLink, Diff: map[string]any{"provider": provider}}); err != nil {
+	if err := a.RecordUserAction(ctx, tx, UserAction{User: u, Action: auditaction.UserIdentityLink, Diff: map[string]any{"provider": provider}}); err != nil {
 		return err
 	}
 	return a.bus.PublishIn(ctx, tx, &identityevents.IdentityLinked{UserID: u.ID, Email: u.Email.String(), Provider: provider, IdentityID: identityID})
@@ -530,5 +531,5 @@ func (a *Module) unlinkIn(ctx context.Context, tx *ent.Client, identity *ent.Use
 	if err != nil {
 		return nil, err
 	}
-	return saved, a.RecordUserAction(ctx, tx, UserAction{User: saved, Action: events.ActionUserIdentityUnlink, Diff: map[string]any{"provider": identity.Provider}})
+	return saved, a.RecordUserAction(ctx, tx, UserAction{User: saved, Action: auditaction.UserIdentityUnlink, Diff: map[string]any{"provider": identity.Provider}})
 }

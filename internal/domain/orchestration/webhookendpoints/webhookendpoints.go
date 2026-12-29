@@ -44,6 +44,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/apiversion"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 )
 
 // Domain errors. Callers match with errors.Is.
@@ -323,7 +324,7 @@ func (m *Module) recordTest(ctx context.Context, s *ent.Scoped, e Endpoint, even
 	return m.bus.RecordAuditIn(ctx, s, &events.AuditEntry{
 		WorkspaceID: s.WorkspaceID(),
 		Actor:       s.Actor(),
-		Action:      events.ActionWebhookEndpointTest,
+		Action:      auditaction.WebhookEndpointTest,
 		TargetType:  webhookendpoint.Label,
 		TargetID:    strconv.FormatInt(e.WebhookEndpoint.ID, 10),
 		TargetName:  urlName(e.WebhookEndpoint.URL),

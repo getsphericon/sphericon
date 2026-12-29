@@ -14,13 +14,13 @@ import (
 	"github.com/getsphericon/sphericon/ent/connectiontopicsubscription"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerfeatures"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/origin"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/importstream"
 	"github.com/getsphericon/sphericon/internal/vocabulary/syncrun"
 	"github.com/getsphericon/sphericon/internal/vocabulary/topicstate"
@@ -141,7 +141,7 @@ func (m *Module) removeDroppedTopic(ctx context.Context, s *ent.Scoped, id int64
 		if err := ts.ConnectionTopicSubscription().DeleteOneID(row.ID).Exec(ctx); err != nil {
 			return err
 		}
-		return m.recordConnectionActivity(ctx, ts, id, events.ActionConnectionConfigure, nil)
+		return m.recordConnectionActivity(ctx, ts, id, auditaction.ConnectionConfigure, nil)
 	})
 }
 
@@ -374,7 +374,7 @@ func (m *Module) applyTopicSubscription(ctx context.Context, s *ent.Scoped, acco
 		if err != nil {
 			return err
 		}
-		return m.recordConnectionActivity(ctx, ts, id, events.ActionConnectionConfigure, nil)
+		return m.recordConnectionActivity(ctx, ts, id, auditaction.ConnectionConfigure, nil)
 	})
 	return state, err
 }

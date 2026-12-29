@@ -21,6 +21,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 )
 
 const (
@@ -299,7 +300,7 @@ func membershipIn(t *testing.T, owner *siteapi.Client, email string) siteapi.Sit
 // takingsOfAcme is who took ownership of Acme as whom, as its Audit log says.
 func takingsOfAcme(t *testing.T, env *testhelper.TestEnv) []string {
 	t.Helper()
-	entries := env.AuditEntries(t, fixtures.AcmeID, events.ActionMembershipTakeOwnership)
+	entries := env.AuditEntries(t, fixtures.AcmeID, auditaction.MembershipTakeOwnership)
 	return lo.Map(entries, func(e *events.AuditEntry, _ int) string { return e.Actor.Kind + " " + e.TargetName })
 }
 

@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/teammembers"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
 )
 
@@ -79,7 +80,7 @@ func TestChangeMembershipRoleAuditsInTheSameTransaction(t *testing.T) {
 
 	_, err := changeRole(t, env, s, memberships.Caller{Actor: actor, Membership: &ent.Membership{UserID: fixtures.InitechOwnerOlgaID, Role: memberrole.Owner}}, memberships.ChangeRoleInput{ID: fixtures.InitechCoOwnerMembershipID, Role: memberrole.Admin})
 	require.NoError(t, err)
-	committed := env.AuditEntries(t, fixtures.InitechID, events.ActionMembershipUpdate)
+	committed := env.AuditEntries(t, fixtures.InitechID, auditaction.MembershipUpdate)
 	targets := lo.Map(committed, func(e *events.AuditEntry, _ int) string { return e.TargetID })
 	require.Equal(t, []string{testhelper.ID(fixtures.InitechCoOwnerMembershipID)}, targets, "a committed change leaves its entry")
 	assert.Equal(t, membership.Label, committed[0].TargetType)
@@ -89,7 +90,7 @@ func TestChangeMembershipRoleAuditsInTheSameTransaction(t *testing.T) {
 	// Olga is now the last owner: the refused change rolls back and records nothing.
 	_, err = changeRole(t, env, s, memberships.Caller{Actor: actor, Membership: &ent.Membership{UserID: fixtures.InitechOwnerOlgaID, Role: memberrole.Owner}}, memberships.ChangeRoleInput{ID: fixtures.InitechOwnerMembershipID, Role: memberrole.Admin})
 	require.ErrorIs(t, err, memberships.ErrDemoteLastOwner)
-	entries := env.AuditEntries(t, fixtures.InitechID, events.ActionMembershipUpdate)
+	entries := env.AuditEntries(t, fixtures.InitechID, auditaction.MembershipUpdate)
 	assert.Equal(t, committed, entries, "a refused change leaves no entry")
 }
 
@@ -238,7 +239,7 @@ func TestLeaveAuditsTheUserAsActor(t *testing.T) {
 	err := leave(t, env, env.DB.Scoped(fixtures.InitechID), fixtures.InitechMemberMaxID)
 	require.NoError(t, err)
 
-	entries := env.AuditEntries(t, fixtures.InitechID, events.ActionMembershipDelete)
+	entries := env.AuditEntries(t, fixtures.InitechID, auditaction.MembershipDelete)
 	type names struct{ kind, actor, target string }
 	got := lo.Map(entries, func(e *events.AuditEntry, _ int) names { return names{e.Actor.Kind, e.Actor.Name, e.TargetName} })
 	assert.Equal(t, []names{{events.ActorUser, fixtures.InitechMemberMaxName, fixtures.InitechMemberMaxName}}, got)

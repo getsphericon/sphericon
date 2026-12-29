@@ -17,6 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 )
 
 var johnActor = events.Actor{Kind: events.ActorUser, ID: testhelper.ID(fixtures.OwnerJohnID), Name: "John"}
@@ -50,8 +51,8 @@ func TestAuditedTagWritesRecordActorActionAndDiff(t *testing.T) {
 	require.NoError(t, s.Tag().DeleteOneID(created.ID).Exec(ctx))
 
 	got := auditEntries(t, env)
-	actions := lo.Map(got, func(e *events.AuditEntry, _ int) string { return e.Action })
-	require.Equal(t, []string{"tag.create", "tag.update", "tag.delete"}, actions)
+	actions := lo.Map(got, func(e *events.AuditEntry, _ int) auditaction.Action { return e.Action })
+	require.Equal(t, []auditaction.Action{"tag.create", "tag.update", "tag.delete"}, actions)
 	for _, e := range got {
 		assert.Equal(t, johnActor, e.Actor)
 		assert.Equal(t, acme, e.WorkspaceID)
@@ -86,7 +87,7 @@ func TestAuditedBulkWritesRecordOneEntryPerRow(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, 2, n)
 
-	actions := lo.Map(auditEntries(t, env), func(e *events.AuditEntry, _ int) string { return e.Action + ":" + e.TargetName })
+	actions := lo.Map(auditEntries(t, env), func(e *events.AuditEntry, _ int) string { return string(e.Action) + ":" + e.TargetName })
 	assert.ElementsMatch(t, []string{
 		"tag.create:bulk-a", "tag.create:bulk-b", "tag.update:bulk-c", "tag.delete:bulk-c", "tag.delete:bulk-b",
 	}, actions)
@@ -126,7 +127,7 @@ func TestAuditedWriteRollsBackWithItsTransaction(t *testing.T) {
 		return ts.Tag().Create().SetName("kept").SetNameKey("kept").Exec(ctx)
 	}))
 	got := auditEntries(t, env)
-	targets := lo.Map(got, func(e *events.AuditEntry, _ int) string { return e.Action + ":" + e.TargetName })
+	targets := lo.Map(got, func(e *events.AuditEntry, _ int) string { return string(e.Action) + ":" + e.TargetName })
 	require.Equal(t, []string{"tag.create:kept"}, targets, "WithinScopedTx keeps the actor of the scope")
 	assert.Equal(t, johnActor, got[0].Actor)
 }
@@ -157,8 +158,8 @@ func TestAuditedWriteJoinsTheTransactionOfItsScope(t *testing.T) {
 	require.NoError(t, s.Tag().Create().SetName("joined").SetNameKey("joined").Exec(t.Context()))
 
 	assert.Zero(t, opener.calls)
-	actions := lo.Map(pub.changes, func(c ent.AuditChange, _ int) string { return c.Action })
-	require.Equal(t, []string{"tag.create"}, actions)
+	actions := lo.Map(pub.changes, func(c ent.AuditChange, _ int) auditaction.Action { return c.Action })
+	require.Equal(t, []auditaction.Action{"tag.create"}, actions)
 	assert.Equal(t, johnActor, pub.changes[0].Actor)
 }
 
@@ -185,7 +186,7 @@ func TestIngestAndAnonymousScopesAreNeverAudited(t *testing.T) {
 	require.NoError(t, env.Bus.Act(env.DB.Scoped(acme), events.Actor{Kind: events.ActorSystem}).Tag().Create().SetName("by-system").SetNameKey("by-system").Exec(ctx))
 
 	got := auditEntries(t, env)
-	targets := lo.Map(got, func(e *events.AuditEntry, _ int) string { return e.Action + ":" + e.TargetName })
+	targets := lo.Map(got, func(e *events.AuditEntry, _ int) string { return string(e.Action) + ":" + e.TargetName })
 	require.Equal(t, []string{"tag.create:by-system"}, targets)
 	assert.Equal(t, events.ActorSystem, got[0].Actor.Kind)
 }
@@ -205,7 +206,7 @@ func TestAuditedUpsertRecordsOnlyTheInsert(t *testing.T) {
 	require.ErrorContains(t, upsert("upserted"), "no rows")
 	require.ErrorContains(t, upsert("vip"), "no rows")
 	entries := auditEntries(t, env)
-	targets := lo.Map(entries, func(e *events.AuditEntry, _ int) string { return e.Action + ":" + e.TargetName })
+	targets := lo.Map(entries, func(e *events.AuditEntry, _ int) string { return string(e.Action) + ":" + e.TargetName })
 	assert.Equal(t, []string{"tag.create:upserted"}, targets)
 
 	// test writes: an audited upsert that updates on conflict is refused
@@ -273,11 +274,11 @@ func TestEveryAuditedEntityEmitsOnCreateAndDeleteButNotOnAnUnchangedUpdate(t *te
 		got := auditEntries(t, env)[before:]
 		plantedID := testhelper.ID(planted)
 		facts := lo.Map(got, func(entry *events.AuditEntry, _ int) string {
-			return entry.Action[strings.LastIndex(entry.Action, ".")+1:] + ":" + entry.TargetID
+			return string(entry.Action)[strings.LastIndex(string(entry.Action), ".")+1:] + ":" + entry.TargetID
 		})
 		require.Equal(t, []string{"create:" + plantedID, "delete:" + plantedID}, facts, e.Name)
 		for i, verb := range []string{"create", "delete"} {
-			assert.True(t, strings.HasSuffix(got[i].Action, "."+verb), "%s: %s", e.Name, got[i].Action)
+			assert.True(t, strings.HasSuffix(string(got[i].Action), "."+verb), "%s: %s", e.Name, got[i].Action)
 			assert.Equal(t, johnActor, got[i].Actor, e.Name)
 		}
 	}

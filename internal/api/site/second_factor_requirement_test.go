@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 )
 
 // Umbrella's requirement started 2026-03-01: Rita's Membership predates it (grace
@@ -107,8 +108,8 @@ func TestOwnerAndAdminSwitchTheRequirementAndAMemberCannot(t *testing.T) {
 		"the members there at the requirement's start have 7 days from it")
 
 	entries := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
-	actions := lo.Map(entries, func(e *events.AuditEntry, _ int) string { return e.Action })
-	require.Equal(t, []string{events.ActionWorkspaceUpdate}, actions)
+	actions := lo.Map(entries, func(e *events.AuditEntry, _ int) auditaction.Action { return e.Action })
+	require.Equal(t, []auditaction.Action{auditaction.WorkspaceUpdate}, actions)
 	e := entries[0]
 	assert.Equal(t, int64(fixtures.AcmeID), e.WorkspaceID)
 	assert.Contains(t, e.Diff, "second_factor_required_at")

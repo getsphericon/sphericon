@@ -112,6 +112,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/unsubscriberecording"
 	"github.com/getsphericon/sphericon/internal/usecase/workspaceview"
 	"github.com/getsphericon/sphericon/internal/vocabulary/adaudiencestate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/authorkind"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/businesseventprocessing"
@@ -1684,6 +1685,10 @@ type Converter interface {
 	PreferenceGrantToResource(source unsubscriberecording.Grant) siteapi.SitePreferenceGrant
 	MaskedDestinationToResource(source unsubscriberecording.MaskedDestination) siteapi.SiteMaskedDestination
 
+	// An action is mapped value by value: one the contract does not declare fails the generation.
+	// goverter:enum:transform value
+	AuditAction(source auditaction.Action) siteapi.AuditAction
+
 	// goverter:map . Actor
 	// goverter:map . Target
 	// goverter:map Diff Diff | auditDiff
@@ -1697,11 +1702,10 @@ type Converter interface {
 	AuditCredentialToResource(source auditlog.Credential) siteapi.AuditCredential
 
 	// An entry of the Organization audit log has an actor and no target.
-	// goverter:map . Actor
 	// goverter:map Diff Diff | auditDiff
-	OrganizationAuditEntryToResource(source auditlog.View) siteapi.SiteOrganizationAuditEntry
-	OrganizationAuditEntriesToResources(source []auditlog.View) []siteapi.SiteOrganizationAuditEntry
-	OrganizationAuditFacetsToResource(source auditlog.Facets) siteapi.SiteOrganizationAuditFacets
+	OrganizationAuditEntryToResource(source auditlog.OrganizationView) siteapi.SiteOrganizationAuditEntry
+	OrganizationAuditEntriesToResources(source []auditlog.OrganizationView) []siteapi.SiteOrganizationAuditEntry
+	OrganizationAuditFacetsToResource(source auditlog.OrganizationFacets) siteapi.SiteOrganizationAuditFacets
 
 	// The review of a Broadcast (ADR 0132): the revision it was read on, its unapproved authors, its
 	// Segment's last author and the hosts its message reaches.
@@ -1872,7 +1876,7 @@ type Converter interface {
 	ControlGroupReportPage(source pagination.Page[workspaceresults.ControlGroupPeriod]) *siteapi.ControlGroupReport
 	// A page of the Audit log by number (ADR 0342): the module's page of the customer's views.
 	AuditEntriesListPage(source pagination.Page[auditlog.View]) *siteapi.SiteAuditListOK
-	OrganizationAuditEntriesListPage(source pagination.Page[auditlog.View]) *siteapi.SiteOrganizationAuditListOK
+	OrganizationAuditEntriesListPage(source pagination.Page[auditlog.OrganizationView]) *siteapi.SiteOrganizationAuditListOK
 	ReceptionToResource(source connections.Reception) siteapi.SiteReception
 	// goverter:map Issue | optCheckIssue
 	TopicSubscriptionToResource(source connections.TopicSubscription) siteapi.SiteTopicSubscription

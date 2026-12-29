@@ -65,6 +65,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/origin"
 	"github.com/getsphericon/sphericon/internal/kernel/pagelinks"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
 	"github.com/getsphericon/sphericon/internal/vocabulary/suspensionactor"
@@ -370,8 +371,8 @@ type joinWay struct {
 	opener func(ws *ent.Workspace, e *events.AuditEntry) (predicate.Membership, bool)
 }
 
-var joinWays = map[string]joinWay{
-	events.ActionMembershipDomainJoin: {
+var joinWays = map[auditaction.Action]joinWay{
+	auditaction.MembershipDomainJoin: {
 		wording: i18n.EmailMemberJoinedWayDomain,
 		// Whoever last turned Domain join on, with the choice they made then.
 		opener: func(ws *ent.Workspace, _ *events.AuditEntry) (predicate.Membership, bool) {
@@ -381,7 +382,7 @@ var joinWays = map[string]joinWay{
 			return membership.ID(*ws.DomainJoinOpenerID), true
 		},
 	},
-	events.ActionMembershipLinkJoin: {
+	auditaction.MembershipLinkJoin: {
 		wording: i18n.EmailMemberJoinedWayLink,
 		// The creator of the link the person joined by, and their choice as of that link, are in the
 		// entry: the Workspace's current link may be another by now, or none.

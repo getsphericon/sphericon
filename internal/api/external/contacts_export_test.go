@@ -29,6 +29,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
@@ -295,7 +296,7 @@ func TestExternalContactsExportIsAudited(t *testing.T) {
 	_, err := c.ContactDataExportsCreate(t.Context(), externalapi.ContactDataExportsCreateParams{ContactID: entityIDString(fixtures.ContactExportSubjectID)})
 	require.NoError(t, err)
 	entries := lo.Filter(testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry), func(e *events.AuditEntry, _ int) bool {
-		return e.Action == events.ActionContactExport
+		return e.Action == auditaction.ContactExport
 	})
 
 	targets := lo.Map(entries, func(e *events.AuditEntry, _ int) string { return e.TargetID })

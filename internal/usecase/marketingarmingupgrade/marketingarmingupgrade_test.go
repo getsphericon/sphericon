@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/marketingarmingupgrade"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 )
 
 func TestMarketingEmailUpgradeLocksCompletedBroadcastWorkspaceOnce(t *testing.T) {
@@ -60,7 +61,7 @@ func assertUpgradeNoticeAndAudit(t *testing.T, env *testhelper.TestEnv) {
 
 	var reasons []any
 	for _, entry := range testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry) {
-		if entry.WorkspaceID == fixtures.SqWithdrawID && entry.Action == events.ActionWorkspaceMarketingEmailArmed {
+		if entry.WorkspaceID == fixtures.SqWithdrawID && entry.Action == auditaction.WorkspaceMarketingEmailArmed {
 			assert.Equal(t, events.ActorSystem, entry.Actor.Kind)
 			reasons = append(reasons, entry.Diff[workspaces.DiffPriorMarketingArming])
 		}

@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events/identityevents"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 )
 
@@ -93,7 +94,7 @@ func (m *Module) resetAndTellIn(ctx context.Context, tx *ent.Client, userID int6
 	if err != nil {
 		return err
 	}
-	if err := m.users.RecordActionOnUser(ctx, tx, users.ActionOnUser{Actor: actor, User: u, Action: events.ActionUserSecondFactorReset}); err != nil {
+	if err := m.users.RecordActionOnUser(ctx, tx, users.ActionOnUser{Actor: actor, User: u, Action: auditaction.UserSecondFactorReset}); err != nil {
 		return err
 	}
 	return m.bus.PublishIn(ctx, tx, &identityevents.SecondFactorReset{UserID: u.ID, Email: u.Email.String()})
