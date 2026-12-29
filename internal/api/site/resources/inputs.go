@@ -577,8 +577,8 @@ type Inputs interface {
 	// goverter:map . Filter
 	// goverter:ignore OrganizationID Actor
 	OrganizationAuditExport(source siteapi.SiteOrganizationAuditExportParams) auditlog.OrganizationExportInput
-	// goverter:map CreatedAfter | optTimestampIn
-	// goverter:map CreatedBefore | optTimestampIn
+	// goverter:map OccurredAfter | optTimestampIn
+	// goverter:map OccurredBefore | optTimestampIn
 	EventsLogFilter(source siteapi.SiteEventsListParams) eventlogpage.LogFilter
 	// goverter:map Source | trackingSourceIn
 	// goverter:map Call | trackingCallIn

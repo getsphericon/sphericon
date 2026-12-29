@@ -20,6 +20,12 @@ the wrong type never holds and says nothing (ADR 0133).
 
 - **`GET /events` is the console's Event log**: the same read, order and filters (action, Contact,
   Broadcast, Automation), and the same default, which leaves out the opens and clicks made by software.
+- **The period of the Event log is of when an Event happened** (#4247): `occurredAfter` and
+  `occurredBefore`, on the console, `/api` and so `/mcp`, the time the log is ordered by and shows
+  (ADR 0342). An Event loaded as history is found at the time it happened. The price: a client can no
+  longer ask the API which Events were recorded since its last read. Webhook endpoints cover live
+  Events, not history. A feed for that is designed from its own scenario, as
+  [[0261-export-streams-are-removed]] says of the Export streams.
 - **A row is a summary.** The properties, the addresses and the subject are in `GET /events/{eventId}`: an
   order's lines on each of 25 rows would fill an agent's context.
 - **`GET /events/properties` says what an action's properties hold**, from its last 50 Events: each
@@ -36,7 +42,9 @@ the wrong type never holds and says nothing (ADR 0133).
 ## Considered options
 
 - **Properties in every row.** One call fewer for one Event, and a much longer answer for a page of them.
-- **A filter by dates.** The console's log has none; it can come to both at once.
+- **A period by when an Event was recorded** (`createdAt`). "Last week" would list the history loaded in
+  it, and a month before the load would be empty. It also reads many more rows where it disagrees with
+  the order.
 - **Keys inside lists and objects.** One Event read whole shows them.
 - **The System events' properties from the contract** (ADR 0301), known before the first Event. The last
   Events answer for them as for any other action.

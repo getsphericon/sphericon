@@ -29,9 +29,9 @@ type LogFilter struct {
 	// IncludeMachine lists the opens and clicks made by software too (ADR 0053); by default
 	// they stay in the log and out of the page.
 	IncludeMachine bool
-	// CreatedAfter and CreatedBefore keep the Events recorded from the one moment up to, and not
-	// including, the other: a zero one is unbounded.
-	CreatedAfter, CreatedBefore time.Time
+	// OccurredAfter and OccurredBefore keep the Events that happened from the one moment up to, and
+	// not including, the other (occurred_at, the time of the list's order): a zero one is unbounded.
+	OccurredAfter, OccurredBefore time.Time
 }
 
 // ListLog returns one page of the Workspace's Events matching f, the newest first by when they
@@ -50,11 +50,11 @@ func ListLog(ctx context.Context, s *ent.Scoped, f LogFilter, p pagination.Param
 	if f.AutomationID != nil {
 		q = q.Where(event.AutomationID(*f.AutomationID))
 	}
-	if !f.CreatedAfter.IsZero() {
-		q = q.Where(event.CreatedAtGTE(f.CreatedAfter))
+	if !f.OccurredAfter.IsZero() {
+		q = q.Where(event.OccurredAtGTE(f.OccurredAfter))
 	}
-	if !f.CreatedBefore.IsZero() {
-		q = q.Where(event.CreatedAtLT(f.CreatedBefore))
+	if !f.OccurredBefore.IsZero() {
+		q = q.Where(event.OccurredAtLT(f.OccurredBefore))
 	}
 	if !f.IncludeMachine {
 		// The machine column is the projection's (Projection.Machine), set by an open or a click

@@ -25012,10 +25012,18 @@ export type SiteEventsListParams = {
   automationId?: EntityId;
   /** List the opens and clicks made by software (machine engagement) too; omitted, they are left out */
   includeMachine?: boolean;
-  /** Only the events recorded at or after this time (`createdAt`) */
-  createdAfter?: Timestamp;
-  /** Only the events recorded strictly before this time (`createdAt`) */
-  createdBefore?: Timestamp;
+  /**
+   * Only the events that happened at or after this time (`occurredAt`, not when they were
+   * recorded): an event loaded as history is found at the time it happened. To follow new events,
+   * use Webhook endpoints rather than this filter; history is not delivered to them.
+   */
+  occurredAfter?: Timestamp;
+  /**
+   * Only the events that happened strictly before this time (`occurredAt`, not when they were
+   * recorded): an event loaded as history is found at the time it happened. To follow new events,
+   * use Webhook endpoints rather than this filter; history is not delivered to them.
+   */
+  occurredBefore?: Timestamp;
 };
 
 /**

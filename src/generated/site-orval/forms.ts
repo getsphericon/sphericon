@@ -18309,8 +18309,8 @@ export const SiteEventsListQueryParams = zod.object({
   "broadcastId": EntityId.exactOptional().describe('Filter by the Broadcast whose message the event is about'),
   "automationId": EntityId.exactOptional().describe('Filter by the Automation the event is about (an Enrollment\'s, or the one whose message it\nis about)'),
   "includeMachine": zod.boolean().exactOptional().describe('List the opens and clicks made by software (machine engagement) too; omitted, they are left out'),
-  "createdAfter": Timestamp.exactOptional().describe('Only the events recorded at or after this time (`createdAt`)'),
-  "createdBefore": Timestamp.exactOptional().describe('Only the events recorded strictly before this time (`createdAt`)')
+  "occurredAfter": Timestamp.exactOptional().describe('Only the events that happened at or after this time (`occurredAt`, not when they were\nrecorded): an event loaded as history is found at the time it happened. To follow new events,\nuse Webhook endpoints rather than this filter; history is not delivered to them.'),
+  "occurredBefore": Timestamp.exactOptional().describe('Only the events that happened strictly before this time (`occurredAt`, not when they were\nrecorded): an event loaded as history is found at the time it happened. To follow new events,\nuse Webhook endpoints rather than this filter; history is not delivered to them.')
 })
 
 export const SiteEventsListResponse = zod.object({

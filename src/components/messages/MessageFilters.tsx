@@ -34,7 +34,11 @@ export function MessageFilters() {
           label: t(($) => $.messages.status[value]),
         }))}
       />
-      <GridPeriodFilter label={t(($) => $.messages.period)} />
+      <GridPeriodFilter
+        label={t(($) => $.messages.period)}
+        afterColumn="createdAfter"
+        beforeColumn="createdBefore"
+      />
     </>
   )
 }

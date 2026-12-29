@@ -11,6 +11,9 @@ build: [3503]
 
 > **Amended by #4163:** Events are ordered by when they happened, the other histories by id.
 
+> **Amended by #4247:** the period of the Event log goes by the time of its order, `occurredAt`
+> ([[0374-an-agent-reads-the-event-log-and-what-an-events-properties-hold]]).
+
 Lists had two ways to page. `/api` read every list by an opaque cursor, with no total. `/site` read
 most of its lists by page number, with an exact total, and a few by cursor. So the contract had
 two page models, the console had two tables (`PagedTable` and `CursorTable`), and one list could
@@ -31,7 +34,8 @@ along without trouble, and it shows the total to the person anyway.
   (`occurredAt`), the newest first, and by id among those of one moment; the other histories (Audit
   entries, Enrollments, store order events) newest first by id; catalogues (Templates, Segments,
   Tags…) by id ascending. The rule "every list is newest first" of ADR 0222 goes. An Event that
-  arrives late lands at its place in the list, and may move the rows after it by one. Live Events
+  arrives late lands at its place in the list, and may move the rows after it by one. The period of the
+  Event log goes by the time of its order, `occurredAt`. Live Events
   stays in the order of receipt (ADR 0199): it is where what has just arrived is seen.
 - **A bounded set stays one response**, as ADR 0222 already allowed: all `items`, no page and no
   total. The distinct actions of the Event log join it: they are few, and paging them by number

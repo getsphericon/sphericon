@@ -85,3 +85,19 @@ func TestMCPListsEventsByWhenTheyHappened(t *testing.T) {
 		testhelper.ID(fixtures.EventOrderNoonFirstID), testhelper.ID(fixtures.EventOrderOldestID),
 	}, ids)
 }
+
+// An agent narrows the list by when the Events happened, not by when they were recorded (ADR 0374).
+func TestMCPKeepsTheEventsOfAPeriodByWhenTheyHappened(t *testing.T) {
+	env := testhelper.Setup(t)
+	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeEventsRead))
+
+	listed := call(t, s, "events_list", map[string]any{
+		"action": fixtures.EventOrderNewestAction, "occurredAfter": "2026-01-03T00:00:00Z", "occurredBefore": "2026-01-04T00:00:00Z",
+	})
+
+	require.False(t, listed.IsError, listed.Text)
+	page := decode(t, listed.Text)
+	assert.EqualValues(t, 1, page["totalItems"])
+	first := item(t, page, "items", 0)
+	assert.Equal(t, testhelper.ID(fixtures.EventOrderNewestID), first["id"])
+}

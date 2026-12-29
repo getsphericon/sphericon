@@ -17955,13 +17955,13 @@ func (s *Server) handleEventsListRequest(args [0]string, argsEscaped bool, w htt
 					In:   "query",
 				}: params.IncludeMachine,
 				{
-					Name: "createdAfter",
+					Name: "occurredAfter",
 					In:   "query",
-				}: params.CreatedAfter,
+				}: params.OccurredAfter,
 				{
-					Name: "createdBefore",
+					Name: "occurredBefore",
 					In:   "query",
-				}: params.CreatedBefore,
+				}: params.OccurredBefore,
 			},
 			ParamsStruct: params,
 			Raw:          r,

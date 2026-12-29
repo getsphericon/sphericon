@@ -71,14 +71,22 @@ export function PeriodChip({
   )
 }
 
-// GridPeriodFilter is the period of a list's `createdAfter` and `createdBefore` filters, which are
-// instants: the first day's start in the User's time zone, and the start of the day after the last.
-// Each needs a column of its id with a `filterFn`.
-export function GridPeriodFilter({ label }: { label: string }) {
+// GridPeriodFilter is the period of a list's two date filters, `afterColumn` and `beforeColumn`, named
+// as the list's query names them. Their values are instants: the first day's start in the User's time
+// zone, and the start of the day after the last. Each needs a column of its id with a `filterFn`.
+export function GridPeriodFilter({
+  label,
+  afterColumn,
+  beforeColumn,
+}: {
+  label: string
+  afterColumn: string
+  beforeColumn: string
+}) {
   const { table } = useDataGridContext()
   const timeZone = useTimeZone()
-  const after = table.getColumn('createdAfter')?.getFilterValue()
-  const before = table.getColumn('createdBefore')?.getFilterValue()
+  const after = table.getColumn(afterColumn)?.getFilterValue()
+  const before = table.getColumn(beforeColumn)?.getFilterValue()
 
   return (
     <PeriodChip
@@ -87,12 +95,12 @@ export function GridPeriodFilter({ label }: { label: string }) {
       to={typeof before === 'string' ? lastDayBefore(before, timeZone) : null}
       onChange={(range) =>
         table.setColumnFilters((filters) => [
-          ...filters.filter(({ id }) => id !== 'createdAfter' && id !== 'createdBefore'),
+          ...filters.filter(({ id }) => id !== afterColumn && id !== beforeColumn),
           ...(range === null
             ? []
             : [
-                { id: 'createdAfter', value: startOfDay(range[0], timeZone) },
-                { id: 'createdBefore', value: startOfDay(nextDay(range[1]), timeZone) },
+                { id: afterColumn, value: startOfDay(range[0], timeZone) },
+                { id: beforeColumn, value: startOfDay(nextDay(range[1]), timeZone) },
               ]),
         ])
       }
