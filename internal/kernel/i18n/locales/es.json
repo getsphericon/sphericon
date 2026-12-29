@@ -149,6 +149,7 @@
   "errors.not_processed": "el servidor no llegó a tiempo a este elemento: envíalo de nuevo",
   "errors.backfill_in_progress": {
     "one": "se carga un lote de historial a la vez: envía los lotes uno tras otro",
+    "many": "se cargan {{.Count}} lotes de historial a la vez: envía el siguiente cuando se responda uno de ellos",
     "other": "se cargan {{.Count}} lotes de historial a la vez: envía el siguiente cuando se responda uno de ellos"
   },
   "errors.password_required": "la contraseña es obligatoria",

@@ -134,8 +134,8 @@ func sendEvents(t *testing.T, c *externalapi.Client, in *externalapi.RecordEvent
 		if err != nil {
 			return err
 		}
-		for _, r := range res.Results {
-			if r.Status != externalapi.EventResultStatusAccepted {
+		for i := range res.Results {
+			if r := &res.Results[i]; r.Status != externalapi.EventResultStatusAccepted {
 				return fmt.Errorf("event %d is %s: %s", r.Index, r.Status, r.Error.Value.Detail.Or(""))
 			}
 		}
@@ -152,8 +152,8 @@ func sendContacts(t *testing.T, c *externalapi.Client, in *externalapi.UpsertCon
 		if err != nil {
 			return err
 		}
-		for _, r := range res.Results {
-			if r.Status == externalapi.ContactBatchStatusFailed {
+		for i := range res.Results {
+			if r := &res.Results[i]; r.Status == externalapi.ContactBatchStatusFailed {
 				return fmt.Errorf("contact %d failed: %s", r.Index, r.Error.Value.Detail.Or(""))
 			}
 		}

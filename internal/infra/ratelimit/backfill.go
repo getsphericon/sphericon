@@ -47,7 +47,8 @@ func (c *concurrency) take(id int64) (release func(), ok bool) {
 	return func() {
 		c.mu.Lock()
 		defer c.mu.Unlock()
-		if c.running[id]--; c.running[id] == 0 {
+		c.running[id]--
+		if c.running[id] == 0 {
 			delete(c.running, id)
 		}
 	}, true
