@@ -61876,12 +61876,23 @@ func (s *EventResult) encodeFields(e *jx.Encoder) {
 		e.FieldStart("error")
 		s.Error.Encode(e)
 	}
+	{
+		if s.Warnings != nil {
+			e.FieldStart("warnings")
+			e.ArrStart()
+			for _, elem := range s.Warnings {
+				elem.Encode(e)
+			}
+			e.ArrEnd()
+		}
+	}
 }
 
-var jsonFieldsNameOfEventResult = [3]string{
+var jsonFieldsNameOfEventResult = [4]string{
 	0: "index",
 	1: "status",
 	2: "error",
+	3: "warnings",
 }
 
 // Decode decodes EventResult from json.
@@ -61924,6 +61935,23 @@ func (s *EventResult) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"error\"")
+			}
+		case "warnings":
+			if err := func() error {
+				s.Warnings = make([]EventWarning, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem EventWarning
+					if err := elem.Decode(d); err != nil {
+						return err
+					}
+					s.Warnings = append(s.Warnings, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"warnings\"")
 			}
 		default:
 			return d.Skip()
@@ -62663,6 +62691,44 @@ func (s EventTriggerKind) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *EventTriggerKind) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes EventWarning as json.
+func (s EventWarning) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes EventWarning from json.
+func (s *EventWarning) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode EventWarning to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch EventWarning(v) {
+	case EventWarningContactNotFound:
+		*s = EventWarningContactNotFound
+	default:
+		*s = EventWarning(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s EventWarning) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *EventWarning) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }

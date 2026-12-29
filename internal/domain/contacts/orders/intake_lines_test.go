@@ -37,7 +37,8 @@ func accept(t *testing.T, env *testhelper.TestEnv, action, orderID, dedupID stri
 	scoped := env.DB.Scoped(fixtures.AcmeID)
 	return env.Bus.WithinScopedTx(t.Context(), scoped, func(ts *ent.Scoped) error {
 		// test writes: the intake is the operation under test: every caller asserts that it accepts the repeat or refuses it
-		return m.AcceptIn(t.Context(), ts, ev, func(context.Context) error { return nil })
+		_, err := m.AcceptIn(t.Context(), ts, ev, func(context.Context) error { return nil })
+		return err
 	})
 }
 

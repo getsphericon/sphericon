@@ -238,7 +238,7 @@ func (c *collection) record(ctx context.Context, evt CollectEventInput) error {
 	}
 	who, known := c.resolved[ev.VisitorID]
 	if err := c.module.bus.WithinScopedTx(ctx, c.scoped, func(ts *ent.Scoped) error {
-		return c.module.orders.AcceptIn(ctx, ts, ev, func(context.Context) error {
+		_, err := c.module.orders.AcceptIn(ctx, ts, ev, func(context.Context) error {
 			if !known {
 				var err error
 				if who, err = resolveIdentity(ctx, ts, Ref{VisitorID: ev.VisitorID}, c.now); err != nil {
@@ -249,6 +249,7 @@ func (c *collection) record(ctx context.Context, evt CollectEventInput) error {
 			trackingintake.Attribute(ctx, who.ContactID)
 			return nil
 		})
+		return err
 	}); err != nil {
 		return err
 	}

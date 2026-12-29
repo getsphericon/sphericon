@@ -89,7 +89,7 @@ func (m *Module) recordSynced(ctx context.Context, ts *ent.Scoped, item SyncedEv
 	collected := m.collected(ts, in, in.Door.namespace())
 	collected.ContactID = person
 	recorded := false
-	err = m.accept(ctx, ts, in, collected, func() error {
+	_, err = m.accept(ctx, ts, in, collected, func() error {
 		recorded = true
 		if past || (person != 0 && len(traits) == 0) {
 			return nil

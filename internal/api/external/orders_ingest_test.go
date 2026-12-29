@@ -193,3 +193,35 @@ func TestAnAcceptedLivePurchaseCanBeRetriedAfterTheLiveWindow(t *testing.T) {
 	refused := testhelper.ExternalRefusal(t, submit(`"new-purchase"`), http.StatusBadRequest)
 	assert.Contains(t, refused.Detail.Or(""), "backfill")
 }
+
+// The refusal of a repeated order fact names what disagrees, never the accepted value, and says how an
+// order is corrected.
+func TestARepeatedOrderFactThatDiffersIsRefusedByTheFieldThatDiffers(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.WithClock(eventsClock))
+	c := env.ExternalScoped(t, apitokens.ScopeEventsWrite)
+	accepted := eventsNow.Add(-time.Hour)
+	complete := func(at time.Time, total, currency, sku string) error {
+		in := orderEvent("Order Completed", map[string]string{
+			"order_id": `"named-1"`, "total": total, "currency": currency, "products": `[{"sku":` + sku + `}]`,
+		})
+		in.OccurredAt = externalapi.NewOptNilTimestamp(externalapi.Timestamp(at))
+		// test writes: an identical repeat is accepted and records nothing, a different one is refused
+		return testhelper.RecordEvents(t.Context(), c, &externalapi.RecordEventsInput{Events: []externalapi.EventInput{in}})
+	}
+	require.NoError(t, complete(accepted, `35`, `"USD"`, `"A"`))
+	require.NoError(t, complete(accepted, `35`, `"USD"`, `"A"`), "an identical repeat")
+
+	for field, refused := range map[string]error{
+		"its time differs":                            complete(accepted.Add(time.Minute), `35`, `"USD"`, `"A"`),
+		"its currency differs":                        complete(accepted, `35`, `"EUR"`, `"A"`),
+		"its lines differ":                            complete(accepted, `35`, `"USD"`, `"B"`),
+		"its action, order, amount or refund differs": complete(accepted, `36`, `"USD"`, `"A"`),
+	} {
+		problem := testhelper.ExternalRefusal(t, refused, http.StatusBadRequest, field)
+		detail := problem.Detail.Or("")
+		assert.Contains(t, detail, field)
+		assert.Contains(t, detail, "send a new Order Updated", field)
+	}
+	actions := lo.Map(queuedCollected(t, env), func(r collectedRow, _ int) string { return r.event.Action })
+	assert.Equal(t, []string{"Order Completed"}, actions, "only the first fact was recorded")
+}

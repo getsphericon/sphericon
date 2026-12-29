@@ -1,0 +1,79 @@
+package external_test
+
+import (
+	"testing"
+	"time"
+
+	"github.com/go-faster/jx"
+	"github.com/samber/lo"
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+
+	externalapi "github.com/getsphericon/sphericon/gen/external"
+	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
+	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/testhelper"
+)
+
+// personEvent is an Event of subject that happened before eventsNow, with the client's id.
+func personEvent(subject, clientEventID string) externalapi.EventInput {
+	return externalapi.EventInput{
+		SubjectID:     externalapi.NewOptNilString(subject),
+		Action:        "warned",
+		ClientEventID: externalapi.NewOptNilClientEventID(externalapi.ClientEventID(clientEventID)),
+		OccurredAt:    externalapi.NewOptNilTimestamp(externalapi.Timestamp(eventsNow.Add(-time.Hour))),
+	}
+}
+
+// warningsOf are the warnings of each Event of a request, in request order, every one accepted.
+func warningsOf(t *testing.T, c *externalapi.Client, backfill bool, events ...externalapi.EventInput) [][]externalapi.EventWarning {
+	t.Helper()
+	answer, err := c.EventsCreate(t.Context(), &externalapi.RecordEventsInput{
+		Backfill: externalapi.NewOptBool(backfill), Events: events,
+	}, externalapi.EventsCreateParams{})
+	require.NoError(t, err)
+	statuses := lo.Map(answer.Results, func(r externalapi.EventResult, _ int) externalapi.EventResultStatus { return r.Status })
+	accepted := lo.RepeatBy(len(events), func(int) externalapi.EventResultStatus { return externalapi.EventResultStatusAccepted })
+	require.Equal(t, accepted, statuses)
+	return lo.Map(answer.Results, func(r externalapi.EventResult, _ int) []externalapi.EventWarning { return r.Warnings })
+}
+
+func TestABackfilledEventOfAnUnknownPersonIsAcceptedWithAWarning(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.WithClock(eventsClock))
+	c := env.ExternalScoped(t, apitokens.ScopeEventsWrite)
+	unknown := personEvent("nobody-1", "warned-unknown")
+	known := personEvent("user:"+fixtures.ContactAliceEmail, "warned-known")
+
+	got := warningsOf(t, c, true, unknown, known, personEvent("nobody-2", "warned-other"))
+	repeated := warningsOf(t, c, true, unknown, known)
+
+	notFound := []externalapi.EventWarning{externalapi.EventWarningContactNotFound}
+	assert.Equal(t, [][]externalapi.EventWarning{notFound, nil, notFound}, got)
+	assert.Equal(t, [][]externalapi.EventWarning{notFound, nil}, repeated, "a repeat of the load says the same")
+}
+
+func TestALiveEventOfAnUnknownPersonHasNoWarning(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.WithClock(eventsClock))
+	c := env.ExternalScoped(t, apitokens.ScopeEventsWrite)
+
+	got := warningsOf(t, c, false, personEvent("nobody-live", "warned-live"))
+
+	assert.Equal(t, [][]externalapi.EventWarning{nil}, got)
+}
+
+// Acme takes the orders of storefront/forwarded-only from a forwarded copy alone, so the API's own
+// report records nothing, and there is no Event to say a Contact is missing from.
+func TestAnOrderOfAnotherFeedRecordsNothingAndHasNoWarning(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.WithClock(eventsClock))
+	c := env.ExternalScoped(t, apitokens.ScopeEventsWrite)
+	order := personEvent("nobody-order", "warned-order")
+	order.Action = "Order Completed"
+	order.Properties = externalapi.NewOptNilJSONObject(externalapi.JSONObject{
+		"order_id": jx.Raw(`"W-1"`), "total": jx.Raw(`5`), "currency": jx.Raw(`"USD"`),
+		"order_system": jx.Raw(`"storefront"`), "order_store": jx.Raw(`"forwarded-only"`),
+	})
+
+	got := warningsOf(t, c, true, order)
+
+	assert.Equal(t, [][]externalapi.EventWarning{nil}, got)
+}

@@ -33154,8 +33154,9 @@ type EventInput struct {
 	// cancelled once: a further Order Cancelled of it is a repeat, whatever its time. A repeated financial
 	// identity must agree on the Order, action, amount, currency, any refund_id and, when both send a
 	// products list, the products (a repeat without products agrees with any). An explicit occurredAt must
-	// match the accepted time. Omitting it on a retry reuses that time. Conflicting financial input is
-	// refused. Other live Events without an ID are recorded individually. A backfilled Event
+	// match the accepted time: a repeated Order Completed with another occurredAt is a conflict, not a
+	// duplicate. Omitting it on a retry reuses that time. Conflicting financial input is refused, naming
+	// what differs. Other live Events without an ID are recorded individually. A backfilled Event
 	// (`backfill: true`) must have one.
 	ClientEventID OptNilClientEventID `json:"clientEventId"`
 }
@@ -34330,6 +34331,8 @@ type EventResult struct {
 	// with: its `code`, `status`, `detail` and `errors`, whose pointers are into the request
 	// (`/events/1/action`). Null when accepted.
 	Error NilProblemDetails `json:"error"`
+	// Traits of the Event worth a look; absent when there are none or the Event failed.
+	Warnings []EventWarning `json:"warnings"`
 }
 
 // GetIndex returns the value of Index.
@@ -34347,6 +34350,11 @@ func (s *EventResult) GetError() NilProblemDetails {
 	return s.Error
 }
 
+// GetWarnings returns the value of Warnings.
+func (s *EventResult) GetWarnings() []EventWarning {
+	return s.Warnings
+}
+
 // SetIndex sets the value of Index.
 func (s *EventResult) SetIndex(val int32) {
 	s.Index = val
@@ -34360,6 +34368,11 @@ func (s *EventResult) SetStatus(val EventResultStatus) {
 // SetError sets the value of Error.
 func (s *EventResult) SetError(val NilProblemDetails) {
 	s.Error = val
+}
+
+// SetWarnings sets the value of Warnings.
+func (s *EventResult) SetWarnings(val []EventWarning) {
+	s.Warnings = val
 }
 
 // Outcome of one Event of a request.
@@ -34756,6 +34769,44 @@ func (s *EventTriggerKind) UnmarshalText(data []byte) error {
 	switch EventTriggerKind(data) {
 	case EventTriggerKindEvent:
 		*s = EventTriggerKindEvent
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// A trait of an accepted Event worth the importer's attention. `contact_not_found`: the Event was
+// recorded without a Contact, because its keys name none, and it is not linked to one later. Only a
+// backfilled Event can have it: a live one creates the Contact.
+// Ref: #/components/schemas/EventWarning
+type EventWarning string
+
+const (
+	EventWarningContactNotFound EventWarning = "contact_not_found"
+)
+
+// AllValues returns all EventWarning values.
+func (EventWarning) AllValues() []EventWarning {
+	return []EventWarning{
+		EventWarningContactNotFound,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s EventWarning) MarshalText() ([]byte, error) {
+	switch s {
+	case EventWarningContactNotFound:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *EventWarning) UnmarshalText(data []byte) error {
+	switch EventWarning(data) {
+	case EventWarningContactNotFound:
+		*s = EventWarningContactNotFound
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)

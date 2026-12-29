@@ -17329,7 +17329,12 @@ func (s *Server) handleEventPropertiesListRequest(args [0]string, argsEscaped bo
 // the Contact with the keys the Event carries; it fails when its only key is an email address at a
 // domain that cannot receive mail or a phone that is no international number. Events with
 // `backfill: true` create no Contact: those of an unknown person are recorded without one and are not
-// linked later, so load the Contacts first, through `POST /contacts/batch`.
+// linked later, so load the Contacts first, through `POST /contacts/batch`. Such an Event is
+// `accepted` with the warning `contact_not_found`.
+//
+// A repeat of an accepted order fact (see `clientEventId`) that agrees with it records nothing. One
+// that differs is refused, and the `detail` names what differs: a repeated `Order Completed` with
+// another `occurredAt` is a conflict, not a duplicate. An order is corrected by a new `Order Updated`.
 //
 // By default a Workspace runs one batch with `backfill: true` at a time, of this operation and of
 // `POST /contacts/batch` together. A second one is answered `429` with the code `backfill_in_progress`

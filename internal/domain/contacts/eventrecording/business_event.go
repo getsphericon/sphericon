@@ -95,7 +95,7 @@ func namesBusinessPerson(keys contacts.AliasKeys) bool {
 // checks. A refusal rolls back the receipt and the Contact together.
 func (m *Module) acceptBusinessClaim(ctx context.Context, ts *ent.Scoped, in Input, collected *events.CollectedEvent, keys contacts.AliasKeys, consent *confirmations.Evidence) error {
 	return ts.Savepoint(ctx, func() error {
-		return m.accept(ctx, ts, in, collected, func() error {
+		_, err := m.accept(ctx, ts, in, collected, func() error {
 			if collected.ContactID == 0 {
 				var err error
 				collected.ContactID, err = m.claimBusinessContact(ctx, ts, keys, nil)
@@ -110,6 +110,7 @@ func (m *Module) acceptBusinessClaim(ctx context.Context, ts *ent.Scoped, in Inp
 			evidence.OccurredAt = in.OccurredAt
 			return m.contacts.ImportSourceEmailConsentIn(ctx, ts, collected.ContactID, contacts.SourceEmailConsent{Address: *in.Email, Evidence: evidence})
 		})
+		return err
 	})
 }
 

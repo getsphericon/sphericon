@@ -32,6 +32,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/eventrecording"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 	"github.com/getsphericon/sphericon/internal/domain/content/brandkits"
@@ -682,7 +683,10 @@ type Converter interface {
 	// would have been answered with, so the converter takes the request's context.
 	// goverter:context ctx
 	// goverter:map Items Results | eventResults
-	EventsRecordedToResult(source batch.Result[struct{}], ctx context.Context) externalapi.RecordEventsResult
+	EventsRecordedToResult(source batch.Result[eventrecording.Outcome], ctx context.Context) externalapi.RecordEventsResult
+	// goverter:enum:transform value
+	EventWarning(source eventrecording.Warning) externalapi.EventWarning
+	EventWarnings(source []eventrecording.Warning) []externalapi.EventWarning
 	// A batch of Contacts the module upserted each on its own, like the Events above.
 	// goverter:context ctx
 	// goverter:map Items Results | contactBatchResults
@@ -3267,13 +3271,17 @@ func optDryRunErrorKind(c Converter, kind httpcall.ErrorKind) externalapi.OptAut
 // goverter:context ctx
 //
 //nolint:revive // goverter passes a context argument after the source
-func eventResults(items []batch.Item[struct{}], ctx context.Context) []externalapi.EventResult {
+func eventResults(c Converter, items []batch.Item[eventrecording.Outcome], ctx context.Context) []externalapi.EventResult {
 	results := make([]externalapi.EventResult, len(items))
 	for i, o := range items {
 		results[i] = externalapi.EventResult{Index: narrow.Int32(i), Status: externalapi.EventResultStatusAccepted, Error: externalapi.NilProblemDetails{Null: true}}
 		if o.Err != nil {
 			results[i].Status = externalapi.EventResultStatusFailed
 			results[i].Error = externalapi.NewNilProblemDetails(externalproblem.Item(ctx, o.Err, "/events/"+strconv.Itoa(i)))
+			continue
+		}
+		if len(o.Value.Warnings) > 0 {
+			results[i].Warnings = c.EventWarnings(o.Value.Warnings)
 		}
 	}
 	return results
