@@ -98,7 +98,7 @@ external API, the batch upsert included (`api`), by a **CSV import** (`import`),
 tracker (`tracker`), by a **Form submit** (`onsite_form`), through an **Event source**
 (`event_source`), by a **Business event** of a connected service or an Event the external API records
 (`data_source`), or by the Instance as an **Internal Contact** (`instance`). An
-Integration's ingest hook never creates a Contact. Set once at creation and never changed, even when the same person later arrives through another door. A Contact that
+Sender's ingest hook never creates a Contact. Set once at creation and never changed, even when the same person later arrives through another door. A Contact that
 predates the field has no source. Not a **Sending source** (the unsubscribe scope).
 _Avoid_: Origin, channel, acquisition source
 
@@ -272,15 +272,16 @@ older than the live window is refused as history.
 _Avoid_: Event submission, track call
 
 **Data source**:
-A way for customer data to enter a Workspace, such as the HTTP API, website tracking, a form,
-a CSV import or a connected service. A store can report live **Business events** and supply
-historical records through **Data sync** using the same **Connection** for account access.
+A way of the customer's own for data to enter a Workspace: website or app tracking, their backend, the
+HTTP API, a form or a CSV import. A store, a CRM or another outside service that supplies data is an
+**Integration** (ADR 0422).
+_Avoid_: Integration (that is an outside service), source (alone)
 
 **Event source**:
-The **Data source** for Events and Identify calls forwarded by one customer data platform,
-such as Segment or RudderStack, in a Workspace. Its **Event source inputs** share Visitor
+The **Integration** with one customer data platform, such as Segment or RudderStack, which forwards
+Events and Identify calls to a Workspace. It is connected by Keys, not through a **Connection**. Its **Event source inputs** share Visitor
 identity and history, which survive a change of setup or disconnection.
-_Avoid_: CDP integration, connector, webhook (unqualified), Integration (that sends)
+_Avoid_: connector, webhook (unqualified), Data source (that is the customer's own)
 
 **Event source input**:
 A named feed into an **Event source** with its own Keys, trust setting, message IDs and activity.
@@ -564,7 +565,7 @@ Channels the app cannot yet send through. WhatsApp (`whatsapp`) has its own cons
 it shares a phone number with SMS. Web push (`web_push`) reaches a browser and mobile push
 (`mobile_push`) reaches an app. Site (`site`) reaches a known Contact on the customer's own
 website (ADR 0320).
-_Avoid_: Medium, transport, provider (that is what an Integration sends through), messenger (names
+_Avoid_: Medium, transport, provider (that is what a Sender sends through), messenger (names
 Telegram and WhatsApp together, which are two Channels)
 
 **Destination**:
@@ -583,22 +584,22 @@ with the number it was given for. A stop that carries only the id applies to the
 known. Nothing is sent to a person known only by it.
 _Avoid_: BSUID (Meta's abbreviation), Binding, WhatsApp username (a name the person shows, not the id)
 
-**Integration-bound Destination**:
-A Destination that only the Integration it was obtained through can reach: a Telegram chat (only
+**Sender-bound Destination**:
+A Destination that only the Sender it was obtained through can reach: a Telegram chat (only
 the bot the person wrote to), a web push subscription (signed for one key), a mobile push user (the
 Contact's subject_id in one app, reached through an external push service). A message to it goes
-through that Integration and no other. An email address, or a phone number on SMS or WhatsApp, is
-not bound: any Integration of its Channel reaches it.
-_Avoid_: Integration-scoped address, bot subscriber
+through that Sender and no other. An email address, or a phone number on SMS or WhatsApp, is
+not bound: any Sender of its Channel reaches it.
+_Avoid_: Integration-bound Destination, Sender-scoped address, bot subscriber
 
 **Binding**:
-The record that one Integration can reach one Destination, and whose it is: the Contact or the
+The record that one Sender can reach one Destination, and whose it is: the Contact or the
 Visitor a Telegram start token was issued to; on web push the Contact an **Identity token** proves
 when the browser reports its push subscription, or else the reporting Visitor. It is made only by
 what comes in from the channel (a `/start` carrying a token sphericon issued, a push subscription
 reported by the tracker), never asserted through the API, and the latest one wins: a chat bound
 again moves to its new owner. A web push report without a token never takes a Binding from a
-Contact; the site's sign-out (the tracker's `reset`) releases it to the browser's new Visitor. It is unique per (Integration, Destination); it keeps the chat id apart from the
+Contact; the site's sign-out (the tracker's `reset`) releases it to the browser's new Visitor. It is unique per (Sender, Destination); it keeps the chat id apart from the
 Destination (the Telegram user id) and when the current owner got it. A Contact is reached through its own
 Bindings only; a Visitor's reaches nobody until a proven **Identify** hands it to the Contact.
 Whatever gives a Binding to a Contact records `telegram.bound` or `web_push.bound` for it, and
@@ -611,7 +612,7 @@ _Avoid_: Subscription (a rejected concept), endpoint, device, channel identity
 **Site message**:
 An Outbound message on the `site` Channel: one message to a known Contact, shown on the customer's
 own website as a **Display**, an **Inbox item** or both, as its Message content says. Its
-Destination is the Contact itself, and it is sent through the Workspace's one `site` Integration,
+Destination is the Contact itself, and it is sent through the Workspace's one `site` Sender,
 a Built-in provider. Its rendered content is stored beside it until it has **Ended** (ADR 0366). It has
 no fields: collecting data is an On-site form's (ADR 0320).
 _Avoid_: On-site message, in-app message, web message, banner, notification
@@ -890,13 +891,13 @@ A send to an audience on one Channel, fixed when it is created, sent once (draft
 sending → sent / failed / cancelled): authored and scheduled by hand, or made as an issue of a **Broadcast
 series**, which it then cannot be edited apart from. Its content is one or more **Variants**, each a
 Message content of that Channel's shape (several make a **Split test**), and exactly that Channel's
-content is stored; its lifecycle, audience, Integration, Recipients and
-figures are the same on every Channel, and its Integration is one of its Channel (or that Channel's
+content is stored; its lifecycle, audience, Sender, Recipients and
+figures are the same on every Channel, and its Sender is one of its Channel (or that Channel's
 default). It is never converted to another Channel, nor copied into one. A new Broadcast asks for
-its Channel first, among the Channels the Workspace has an enabled Integration for, and the
+its Channel first, among the Channels the Workspace has an enabled Sender for, and the
 Broadcasts of every Channel share one list with a Channel column and filter. Its audience is a
 Segment or all Contacts, always chosen as such, never the absence of a choice, reached at the Channel's Destination: a Contact without one is never a
-Recipient. An SMS Broadcast needs an SMS Integration in the Workspace to be created at all. Scheduling pins the
+Recipient. An SMS Broadcast needs an SMS Sender in the Workspace to be created at all. Scheduling pins the
 **Segment version** that is latest then, so a later edit of the Segment does not change who the Broadcast reaches;
 the pinned version is resolved and **frozen into Recipients at send time**, then filtered per-recipient by
 Send-eligibility. Sends under the
@@ -916,7 +917,7 @@ _Avoid_: Abort, stop, pause, Unschedule (that returns a scheduled Broadcast to d
 
 **Variant**:
 One version of a Broadcast's content: a Message content of its Channel and, on email, its own sender
-name. A Broadcast has one Variant, or several in a Split test; its Channel, Integration, audience and
+name. A Broadcast has one Variant, or several in a Split test; its Channel, Sender, audience and
 send time never vary between them.
 _Avoid_: Version (that is an Automation's), A/B version, path (that is a Split's)
 
@@ -963,31 +964,31 @@ call, and the **Outcome** recorded as `message.sent`, `message.skipped`, `messag
 footer and List-Unsubscribe, the open pixel and DKIM signing, and the System sender is email's
 alone. Adding a Channel adds its renderer and adapter to the Outbound send and its
 providers to the catalogue, and touches no step of the pipeline. On a Channel of Bindings one Outbound send reaches every Binding the Contact has
-on the Integration, each passing Send-eligibility on its own; a Contact with no Destination on the
+on the Sender, each passing Send-eligibility on its own; a Contact with no Destination on the
 Channel is Skipped. Every surface goes through it; none re-implements any part.
 _Avoid_: Delivery pipeline, send path (unqualified), mailer
 
 **Send route**:
-The one answer to how a send on a Channel leaves through an Integration of that Channel: the one it
+The one answer to how a send on a Channel leaves through a Sender of that Channel: the one it
 names, else that Channel's default, never another Channel's, with the provider adapter built for
 it, whether that sender delivers outside, its Provider limit and why it cannot send, if it cannot.
-A named Integration that is disabled, deleted or of another Channel holds the route
+A named Sender that is disabled, deleted or of another Channel holds the route
 (`no_integration`), never the default in its place. Every send asks it (Outbound send, a Test send,
 the Broadcast planner's pace), and so do the moments that arm a send: an Automation's Publish (with
 an email step) and a Broadcast's Schedule are refused while the route cannot send. A draft may still
-name such an Integration, and one disabled after Publish holds the sends.
+name such a Sender, and one disabled after Publish holds the sends.
 _Avoid_: Provider resolution, sender lookup
 
 **Test send**:
 A Broadcast's author sending it to one address they name, to see the mail before it goes out. On
 SMS and WhatsApp the address is a phone number they type with its country code, sent through the
-Broadcast's Integration with sample merge data, no unsubscribe link and no delivery report asked
-for. On email it is the mail as the marketing send makes it (the footer, List-Unsubscribe, wrapped links and pixel), with every token inert: a click redirects and records nothing, the unsubscribe link records nothing and its page says it was a test. The editor's Preview renders the same way with sample data, and a Test send's result names the sender that made it (the System sender or the Integration). Telegram and push have no Test send. On `site` it goes to one Contact the author picks, with that Contact's own data, and is stored as a Site message that ends after an hour and counts nowhere (ADR 0371). It skips Send-eligibility and, on every other Channel, leaves no Outbound message; on none does it leave a
-`message.sent` Event, so it never shows in Activity or the rates. It goes through the Integration the Broadcast sends through (its own, else
+Broadcast's Sender with sample merge data, no unsubscribe link and no delivery report asked
+for. On email it is the mail as the marketing send makes it (the footer, List-Unsubscribe, wrapped links and pixel), with every token inert: a click redirects and records nothing, the unsubscribe link records nothing and its page says it was a test. The editor's Preview renders the same way with sample data, and a Test send's result names the sender that made it (the System sender or a Sender of the Workspace). Telegram and push have no Test send. On `site` it goes to one Contact the author picks, with that Contact's own data, and is stored as a Site message that ends after an hour and counts nowhere (ADR 0371). It skips Send-eligibility and, on every other Channel, leaves no Outbound message; on none does it leave a
+`message.sent` Event, so it never shows in Activity or the rates. It goes through the Sender the Broadcast sends through (its own, else
 the Workspace's default). While none of the Workspace's Sending domains is verified and that
-Integration delivers outside (or there is none to send through), it goes from the System sender, and
+Sender delivers outside (or there is none to send through), it goes from the System sender, and
 only to the address of the User who asks. Through a Test inbox, which delivers nowhere outside, it
-goes through that Integration and is captured, and the editor says it was not sent to that address.
+goes through that Sender and is captured, and the editor says it was not sent to that address.
 _Avoid_: Preview (that is rendering without sending), dry run
 
 **System sender**:
@@ -1040,9 +1041,9 @@ permanent failure of that one message
 (on Telegram, a message the Bot API refuses for its content; on SMS, a number the provider refuses,
 which fails that message alone and lets an Automation go on), or _Unconfirmed_ — or
 **per-source** and reversible: a **Hold** (Workspace suspension, Staff hold, an unverified
-Sending domain, no Integration, a provider that has stopped the customer's account, a provider that
-refuses the Integration's credentials or account (`provider_refused`), or
-a WhatsApp template Meta has paused or disabled) or a **Deferral** (the Integration's Provider
+Sending domain, no Sender, a provider that has stopped the customer's account, a provider that
+refuses the Sender's credentials or account (`provider_refused`), or
+a WhatsApp template Meta has paused or disabled) or a **Deferral** (the Sender's Provider
 limit or the Workspace's Send cap is spent, or the provider asks to slow down or does not answer; per recipient, a
 marketing SMS outside its Sending window or an Automation send over its Frequency cap), after which the
 same messages may still be sent.
@@ -1056,13 +1057,13 @@ _Avoid_: Unknown, lost, pending (a pending message has not been handed over)
 
 **Provider limit**:
 How fast a Connection may send, mirroring what the customer's own provider account allows: a
-maximum messages per second and a maximum messages per rolling 24 hours, shared by every Sending
-integration through the Connection (ADR 0327). The provider reports its own where it can (SES,
+maximum messages per second and a maximum messages per rolling 24 hours, shared by every
+Sender through the Connection (ADR 0327). The provider reports its own where it can (SES,
 WhatsApp), a known fixed limit is filled in when the Connection is authorized (30 a second for a
 Telegram bot), and a user may set one on the Connection; the lower of the two applies (the user's
-on a tie), and with neither the Connection is unlimited. An Integration whose provider limits the
+on a tie), and with neither the Connection is unlimited. A Sender whose provider limits the
 route itself (the throughput of a WhatsApp number) has that per-second limit under its Connection's (ADR
-0403). An Integration of a Built-in provider has none. It protects the customer's provider account, not the platform. Applies to Broadcast and Automation sends; Transactional sends are never
+0403). A Sender of a Built-in provider has none. It protects the customer's provider account, not the platform. Applies to Broadcast and Automation sends; Transactional sends are never
 delayed or deferred by it but still count against the 24-hour total. That total counts calls to the
 provider, one for each chat of a Telegram message and each address of an email; a call the provider
 refused does not count, and an unanswered one does (ADR 0406). Broadcasts leave the **Daily
@@ -1071,12 +1072,12 @@ _Avoid_: Send rate limit, send limit, throttle (as a noun for the limit), quota
 
 **SES-compatible service**:
 An email provider other than Amazon SES that takes the SES API at an endpoint of its own. An
-Integration connects to it or to Amazon SES, chosen when the Integration is created and never
+Sender connects to it or to Amazon SES, chosen when the Sender is created and never
 changed. It reports no limit of its own, so the customer gives its Provider limit.
 _Avoid_: Custom SES, SES endpoint (as the name of the service)
 
 **Send cap**:
-The most messages a Workspace may send per rolling 24 hours across all its Integrations and
+The most messages a Workspace may send per rolling 24 hours across all its Senders and
 Channels. Each message counts once, whatever its Channel and however many attempts it took; one that did
 not go out does not count, and an **Unconfirmed** one does (ADR 0406). It is set by
 a Staff member as a platform reputation-protection measure and not editable by the Workspace.
@@ -1131,7 +1132,7 @@ pauses with its remaining recipients pending, Automation Enrollments wait, a Tra
 is refused. Distinct from _Skipped_, which is final for one destination. The reasons are
 `workspace_suspended`, `workspace_pending_deletion`, `staff_hold`, `no_integration`,
 `unverified_domain`, `settings_unusable`, `provider_stopped`, `provider_refused`, `template_unavailable`,
-`high_bounces` and `content_refused`. `settings_unusable` holds every Integration of a Connection whose
+`high_bounces` and `content_refused`. `settings_unusable` holds every Sender of a Connection whose
 stored settings the app cannot use (they do not open, the adapter does not read their version or refuses
 them); a new authorization lifts it (ADR 0349). A topic or an Import stream the adapter no longer offers
 holds nothing: only that subscription or stream stops. `template_unavailable` holds a WhatsApp Broadcast or one send step whose Meta template is
@@ -1145,8 +1146,8 @@ Broadcast in the console. `unverified_domain` holds a send that
 had started from a verified Sending domain and no longer sends from one, since a send does not
 start without one.
 `provider_refused` is found at send time: the
-provider refused the Integration's credentials or account (Telegram's 401, a revoked bot token, a
-suspended Twilio account or a sender it cannot use), the Integration
+provider refused the Sender's credentials or account (Telegram's 401, a revoked bot token, a
+suspended Twilio account or a number it cannot send from), the Sender
 keeps that standing until it is saved again or its Connection gets credentials the provider accepts,
 and only the work that sends through it waits.
 _Avoid_: Block, failure, ban
@@ -1185,7 +1186,7 @@ _Avoid_: Workflow, flow, journey, drip, campaign
 
 **Automation version**:
 One copy of an Automation's definition: its Trigger, its exit and goal events, whether a reply ends
-an Enrollment (under **Reply handling**), and its Steps (each send step names its own Integration). The **live
+an Enrollment (under **Reply handling**), and its Steps (each send step names its own Sender). The **live
 version** is the one new Enrollments begin on; the **draft** is a newer version that edits are
 written into, rewritten in place until it is published. A live version is never rewritten, and an
 Enrollment stays on the version it began on. The name belongs to the Automation, not to a version.
@@ -1323,7 +1324,7 @@ _Avoid_: Dedup key, idempotency key, flow per order
 One node in an Automation's sequence, with an id it keeps in every version; an Enrollment points at
 exactly one current Step, whose **execution** does what the Step says for the enrolled Contact and moves the
 Enrollment on. Its kinds: **send** (a message on one Channel, the Channel fixed by the step,
-through the Integration the step names or that Channel's default; it holds its _own copy_ of
+through the Sender the step names or that Channel's default; it holds its _own copy_ of
 Message content, per the marketing copy-at-author-time rule, except on WhatsApp, where it references
 a WhatsApp template), **wait** (a delay before the next
 Step), **apply tag** / **remove tag** (change the enrolled Contact's Tags; they send
@@ -1536,7 +1537,7 @@ be archived.
 _Avoid_: Delete, Discard, soft delete, hide
 
 **Discard**:
-What Delete does to a row of a kind other rows may refer to (an Integration, a Sending domain, a
+What Delete does to a row of a kind other rows may refer to (a Sender, a Sending domain, a
 Rule, a Sign-up item, a Workspace): the row leaves every list and every new work for good, yet is
 kept, so what refers to it still shows its name and reports still count it. It is never restored,
 except a Workspace within its window. A row in **Live use** cannot be discarded. A kind nothing can
@@ -1561,10 +1562,10 @@ _Avoid_: Raw write, internal write, unsafe
 **Live use**:
 Work that will still send or act through a row: a scheduled or sending Broadcast, the live
 version of an active Automation, any version an unfinished Enrollment stands on, an active Rule, and
-an active Broadcast series. A Broadcast or step uses the Integration it sends through (its own, or its Channel's
+an active Broadcast series. A Broadcast or step uses the Sender it sends through (its own, or its Channel's
 default) and the Sending domain of the From address it actually sends from. A row in Live use
 cannot be archived or discarded, and, the other way round, a write that arms such work refuses when
-the Integration or the Sending domain it would use is already gone.
+the Sender or the Sending domain it would use is already gone.
 _Avoid_: Dependency, reference, in use
 
 **Definition use**:
@@ -1586,7 +1587,7 @@ A Provider can offer several Capabilities and appear in several Categories.
 
 **Built-in provider**:
 A Provider the app supplies itself, used with no Connection: nothing to authorize, no account to add.
-A Workspace sets up its Integrations directly. The Test inbox is one.
+A Workspace sets up its Senders directly. The Test inbox is one.
 _Avoid_: Accountless provider, system provider
 
 **Category**:
@@ -1596,8 +1597,15 @@ A catalog grouping that helps a Member find a Provider. Membership alone grants 
 One Workspace's named authorization to use a Provider account. A Workspace may have several
 Connections to a Provider. A Connection may have no active Capabilities. What the provider says
 about the account (that it stopped it, or refuses its credentials) is the Connection's, and holds
-every Sending integration through it (ADR 0327).
-_Avoid_: Integration (for an account)
+every Sender through it (ADR 0327).
+_Avoid_: Integration (that is the service, which may have several Connections), account (alone)
+
+**Integration**:
+An outside service a Workspace uses for anything but sending: a store, a CRM, an **Ad platform**, a
+customer data platform, a database. It supplies data, takes data, or both, as its **Capabilities** say,
+and is one Integration whichever it does. Most are used through a **Connection**, and one may have several.
+What sends messages is a **Sender** (ADR 0422).
+_Avoid_: Sender, Connection (that is the authorization), Data source (that is the customer's own), app, connector
 
 **Managed Connection**:
 A Connection provisioned by the operator. The operator controls which changes a Workspace can make.
@@ -1608,7 +1616,7 @@ Connection, the Workspace chooses which of the Capabilities available to the aut
 to activate.
 
 **Import stream**:
-A set of records a **Data source** offers for **Data sync**. A store can offer customers and
+A set of records an **Integration** offers for **Data sync**. A store can offer customers and
 orders as separate streams.
 
 **Data sync**:
@@ -1665,42 +1673,43 @@ ends ignored. What the callback alone said of the occurrence is kept sealed unti
 resolved, and an Erasure of the person it is about ends it.
 _Avoid_: Thin event, thin notification, pointer, Event reference
 
-**Sending integration** (Integration in the sending context):
+**Sender**:
 One configured route through a Connection for exactly one Channel, or a built-in Test inbox.
-A Connection may serve several Sending integrations even on the same Channel. There is at most one
-default per Workspace and Channel. A Broadcast and each Automation send step send _through_ an
-Integration (its Channel's default when unspecified), by its Send route. Sending is one half of a loop: bounces and complaints come
-back via the Integration's Ingest hook and land in Suppression.
-A **Telegram** Integration is the Workspace's own bot on the `telegram` Channel: its Connection holds
+A Connection may serve several Senders even on the same Channel. There is at most one
+default per Workspace and Channel. A Broadcast and each Automation send step send _through_ a
+Sender (its Channel's default when unspecified), by its Send route. Sending is one half of a loop: bounces and complaints come
+back via the Sender's Ingest hook and land in Suppression.
+A **Telegram** Sender is the Workspace's own bot on the `telegram` Channel: its Connection holds
 the bot token, and it keeps the bot's id and @username as Telegram reported them. Saving it
 connects the bot before the save commits: Telegram must accept the token, an edit may only give a
-new token of the same bot, and the bot's webhook is pointed at the Integration's Ingest hook with
+new token of the same bot, and the bot's webhook is pointed at the Sender's Ingest hook with
 a secret sphericon generates, read with the
-`telegram` adapter, which no other Integration takes. Its Provider limit is 30 a second, from
+`telegram` adapter, which no other Sender takes. Its Provider limit is 30 a second, from
 Telegram's side. While it is enabled and not deleted it holds the bot's webhook: regenerating
 its hook key moves the webhook, and disabling or deleting it removes the webhook.
-An **SMS** Integration is a sender on the `sms` Channel, used through a Connection to the Workspace's
-own account at an SMS Provider. The Provider's manifest says what a sender is (a number, a sender ID, a
-messaging service) and how its callbacks are verified; the Integration keeps only the sender. Saving it
-claims the sender, which no other SMS Integration of the Instance may hold, and runs its **Callback
-setup**. Its Provider limit is the user's alone. Registering the sender with carriers (10DLC,
+An **SMS** Sender is used through a Connection to the Workspace's own account at an SMS Provider. The
+Provider's manifest says what it sends from (a number, a sender ID, a messaging service) and how its
+callbacks are verified; the Sender keeps only what it sends from. Saving it claims that number or ID,
+which no other SMS Sender of the Instance may hold, and runs its **Callback
+setup**. Its Provider limit is the user's alone. Registering the number or ID with carriers (10DLC,
 toll-free verification, short codes) is the Workspace's.
-An **email** Integration has a From, the address its mail is sent from when the message names none.
-It need not be on a verified Sending domain when the Integration is saved, so a Workspace may
+An **email** Sender has a From, the address its mail is sent from when the message names none.
+It need not be on a verified Sending domain when the Sender is saved, so a Workspace may
 connect its provider first and verify its domain after; no send through it starts until it is.
-_Avoid_: Provider (alone), ESP, sender, connector
+The contracts and the code still call a Sender an integration, until they are renamed (ADR 0422).
+_Avoid_: Integration, Sending integration, Provider (alone), ESP, connector, sender (for a From address or a number)
 
 **Test inbox**:
 A Built-in provider that sends nothing outside: the messages of an Outbound send through it are
 kept as Captured messages and read in the app. It is chosen, set as default and rate-limited like any
-other Integration, and the send path has no case of its own for it. The way to see what a Workspace's
+other Sender, and the send path has no case of its own for it. The way to see what a Workspace's
 mail would look like and do before any real provider or DNS exists.
 _Avoid_: Sandbox (a provider's own test mode), Mailpit, fake provider, Inbox (a Contact's list of
 Site messages)
 
 **Captured message**:
 The kept copy of one message sent through a Test inbox: its headers, HTML and text parts and the links
-in it, owned by the Workspace and the Integration. Beside the content of a live **Site message**, it
+in it, owned by the Workspace and the Sender. Beside the content of a live **Site message**, it
 is the only rendered content stored (an Outbound message holds none). It expires with the Test inbox's retention and is never a record of a send. Its links work, and the consent
 they record counts only for sends that are captured too.
 _Avoid_: Inbox message, email log
@@ -1756,18 +1765,18 @@ _Avoid_: Hit, tracked click
 
 **Sending domain**:
 A workspace-scoped, DNS-verified domain that a Contact's mail may be sent _from_ — the
-authenticated **sending identity**, deliberately **independent of the Integration** (the
+authenticated **sending identity**, deliberately **independent of the Sender** (the
 transport). sphericon owns a per-domain DKIM keypair and **signs every outbound message itself**
 (native signing), so the same identity holds across SMTP, SES, and any future provider with no
 re-verification. A `from_email` is a verified Sending domain plus a local part — never a free
 string. A send **starts only from a verified Sending domain**: sending or scheduling a Broadcast,
 publishing a Broadcast series or an Automation, and a Transactional request are refused while the
-From they would send from (their own, else the Integration's) is on none. A send already started
+From they would send from (their own, else the Sender's) is on none. A send already started
 whose From then leaves the verified domains is held (`unverified_domain`). The Test inbox takes any
 From and marks it.
 `verified` is a **live** property: the gate is the published DKIM TXT matching our key (DMARC is
 generated, shown, and checked but does **not** block; the domain has no SPF record of its own, as
-SPF is checked on each email Integration's **Envelope**, ADR 0184). It is re-checked over time — if
+SPF is checked on each email Sender's **Envelope**, ADR 0184). It is re-checked over time — if
 the DKIM record disappears, the domain reverts to unverified, its sends are held, and the owner is
 notified. Distinct from a **Sending source** (that is the unsubscribe scope, not an identity).
 Beyond `verified` (the DKIM send-gate) the domain carries a separate **bulk-ready** signal: a
@@ -1778,10 +1787,10 @@ rejected (a bounce) or spam-foldered by bulk-sender policy.
 _Avoid_: From domain, verified domain, sender identity, SPF domain
 
 **Envelope**:
-The domain an email Integration's provider sends a Sending domain's mail with as its MAIL FROM
+The domain an email Sender's provider sends a Sending domain's mail with as its MAIL FROM
 (the `Return-Path`), where SPF is checked: the provider's own, or a custom MAIL FROM subdomain the
 sender sets at the provider (SES's custom MAIL FROM of the domain's identity). The domain's checks
-read it per Integration and keep it (ADR 0184); the app never sets it, and it never gates sending.
+read it per Sender and keep it (ADR 0184); the app never sets it, and it never gates sending.
 An SMTP relay's is set at a provider the app does not know, and the Test inbox has none.
 _Avoid_: Return-Path domain, bounce domain, SPF record
 
@@ -1956,14 +1965,14 @@ Organization Owner role.
 _Avoid_: Connection (too general a word to reserve), OAuth grant, authorized application, API token (that is the Workspace's)
 
 **Key** (collect key / ingest key / Event source key):
-A single-purpose credential without scopes for a Workspace's browser tracking, a Sending integration's
+A single-purpose credential without scopes for a Workspace's browser tracking, a Sender's
 **Ingest hook** or one **Event source input**. The collect key is public, while the ingest
 key and Event source key are secret and belong only to the hook or input they authorize.
 _Avoid_: Token (for these), API key
 
 **Key rotation**:
 Replacing a credential the app checks or signs with, an **Event source input**'s Key, an
-Integration's hook key or a **Webhook endpoint**'s signing secret, with a new one while the previous one
+Sender's hook key or a **Webhook endpoint**'s signing secret, with a new one while the previous one
 keeps working for a stated overlap, so the other side can switch over without a gap. A rotation records
 when it started and until when the previous credential still works, in a row of its own or on the
 credential's owner.
@@ -2098,27 +2107,27 @@ from the domain, in the person's name, with the person's address as its `Reply-T
 _Avoid_: Reply-To address (that is a **Default Reply-To** or a reply token's address), support inbox
 
 **Default Reply-To**:
-The optional `Reply-To` address of a Sending domain, carried by its emails when **Reply handling** is off and the message names none of its own. Under Reply handling the reply token's address comes first; with neither there is none. An Integration, being only the transport, carries none; the **System sender** sets its own from the Instance's configuration. Not the **Reply mailbox**, which is where replies are forwarded to.
+The optional `Reply-To` address of a Sending domain, carried by its emails when **Reply handling** is off and the message names none of its own. Under Reply handling the reply token's address comes first; with neither there is none. A Sender, being only the transport, carries none; the **System sender** sets its own from the Instance's configuration. Not the **Reply mailbox**, which is where replies are forwarded to.
 _Avoid_: Reply-To address (unqualified)
 
 **Ingest hook** (inbound provider webhook):
-The inbound endpoint of one Integration that **receives** its provider's callbacks (delivery
-results, Inbound messages, Reachability changes), addressed by the Integration's ingest key and
-decoded by the Integration's **Inbound adapter**. The opposite direction from a Webhook endpoint; it feeds
+The inbound endpoint of one Sender that **receives** its provider's callbacks (delivery
+results, Inbound messages, Reachability changes), addressed by the Sender's ingest key and
+decoded by the Sender's **Inbound adapter**. The opposite direction from a Webhook endpoint; it feeds
 Suppression, Unsubscribes, Bindings and System events, and never creates a Contact.
 _Avoid_: Webhook (unqualified), inbound webhook
 
 **Callback setup**:
-How the callbacks of an SMS or a WhatsApp sender come to reach its Integration's **Ingest hook**:
+How the callbacks of an SMS or a WhatsApp Sender come to reach its **Ingest hook**:
 `registered` when the app pointed them there through the Provider's API, `manual` when the app has not
 confirmed that it did, so the user pastes the hook URL at the Provider or has the app check it, `none`
-when the sender has no callback. The app registers only where the Provider's adapter
-declares it can, and never takes a sender whose callbacks something else holds. A callback the Provider
-sends only to the account's address reaches the Integration through its **Connection** (ADR 0309).
+when the Sender has no callback. The app registers only where the Provider's adapter
+declares it can, and never takes a number whose callbacks something else holds. A callback the Provider
+sends only to the account's address reaches the Sender through its **Connection** (ADR 0309).
 _Avoid_: Webhook registration, callbacks set
 
 **Callback interpretation**:
-What the core makes of the facts an **Inbound adapter** parsed from an Integration's callbacks: a delivery
+What the core makes of the facts an **Inbound adapter** parsed from a Sender's callbacks: a delivery
 result settles its **Outbound message** or adds a **Suppression** of the Destination, an **Inbound message** or a
 **Reachability change** is recorded, a stop is a **Channel stop**, all before the **Ingest hook**
 answers. The adapter parses; the core interprets.
@@ -2128,10 +2137,10 @@ _Avoid_: Webhook handling, callback processing
 The Go code of one provider that verifies its callbacks and turns their payload into the closed set
 of inbound facts: Delivery notices, Inbound messages and Reachability changes, each carrying the
 provider's event id. It sits next to the provider's outbound side and only parses what the provider
-says; what a fact means is read by the core, by the Channel of the Integration the callback came
+says; what a fact means is read by the core, by the Channel of the Sender the callback came
 to, the same for every provider (a `/start` token, a STOP keyword), never by the adapter. The operator
 chooses which adapters are available. SES accepts an SNS notification or the event posted as it is.
-A Sending integration may have no Inbound adapter and receive no reports.
+A Sender may have no Inbound adapter and receive no reports.
 _Avoid_: plugin, provider (alone)
 
 **Delivery notice**:
@@ -2209,7 +2218,7 @@ Who runs a recipient domain's mail, read from where its mail goes (Gmail and Goo
 Microsoft's consumer mail, Microsoft 365, the Yahoo family, Apple iCloud, other), whatever the
 domain's name. It decides whether a delivery or a complaint counts in the **Complaint rate**, and
 splits a Broadcast's report and the deliverability figures.
-_Avoid_: ISP, inbox provider, email provider (that is the Integration's provider)
+_Avoid_: ISP, inbox provider, email provider (that is the Sender's provider)
 
 **Machine engagement**:
 An open or click made by software rather than the recipient: a mail client's privacy proxy (Apple
@@ -2518,13 +2527,13 @@ _Avoid_: Insight, notification, task, suggestion, alert
 What in a Workspace needs a member's action now: a page of its own, whose entry in the Workspace
 navigation counts its rows, and says nothing while there is none. Its items are ordered by severity, then the oldest first, and the
 console shows severity by that order alone: blocked, some mail does not go out (a Sending domain that
-lost its DKIM record, an Integration whose provider stopped the account, a Broadcast held by a check
+lost its DKIM record, a Sender whose provider stopped the account, a Broadcast held by a check
 of its own, an active Automation whose email steps a send would hold now, a Workspace without a
 postal address); degraded, mail goes out later, in part or at risk (the **Abuse warning**,
 a `NEEDS_WORK` in **Postmaster data** or a lost Postmaster grant, a spent Send cap or Provider
 limit, a Broadcast scheduled within a day that the Send cap or its Connection's Provider limit will slow, a provider's probation or
 sandbox, a provider that has not answered an account for an hour while its mail waits, a Sending domain
-without DMARC, a Mailbox provider that rejects a Sending domain's mail (**Sender rejection**), an email Integration with no Inbound adapter, so no bounce or
+without DMARC, a Mailbox provider that rejects a Sending domain's mail (**Sender rejection**), an email Sender with no Inbound adapter, so no bounce or
 complaint of its mail comes back, or one whose **Ingest hook** went quiet, a **Quiet Event source input**, listing the Automations it left quiet, a live Automation whose Event Trigger went quiet for another cause); notice, sending is not hurt now (what failed without a
 retry this week, Automation runs or a Broadcast, a disabled Webhook endpoint, turned off by its
 deliveries or by a member, an enabled one with a **Webhook delivery** that has waited for its turn for more
@@ -2894,7 +2903,7 @@ _Avoid_: Clone, copy
 
 ## Channels & future surfaces
 
-**Contact**, **Visitor** and **Event** are shared across Channels. An Integration sends on one
+**Contact**, **Visitor** and **Event** are shared across Channels. A Sender sends on one
 Channel. Send-eligibility depends on the Channel and Destination. Each Channel has its own
 Message content.
 

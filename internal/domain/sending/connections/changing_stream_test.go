@@ -47,6 +47,8 @@ import (
 type changingFeed struct {
 	*integrationstest.ChangingFeed
 
+	// beforeImportPage, when set, runs before a page is read: a caller that leaves then cuts the read.
+	beforeImportPage func()
 	// afterImportPage, when set, runs once, after the next page of an import is read.
 	afterImportPage func()
 	// unreturned ends every read to the end with these records, which the adapter cannot return.
@@ -60,6 +62,10 @@ func (f *changingFeed) Provider() providerexec.Provider {
 }
 
 func (f *changingFeed) ReadImportPage(ctx context.Context, req *v1.ReadImportPageRequest) (*v1.ReadImportPageResponse, error) {
+	if f.beforeImportPage != nil {
+		f.beforeImportPage()
+		return nil, ctx.Err()
+	}
 	page, err := f.ChangingFeed.ReadImportPage(ctx, req)
 	if page.GetComplete() {
 		page.Operations = append(page.Operations, f.unreturned...)

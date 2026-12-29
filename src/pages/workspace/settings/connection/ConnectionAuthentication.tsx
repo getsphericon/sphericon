@@ -20,11 +20,12 @@ export function ConnectionAuthentication({
   oauthMethod?: string
 }) {
   const { t } = useTranslation()
-  if (!connection.canCheck) {
-    return null
-  }
   const metadata = connection.oauthMetadata
   const oauth = entry.setup === ProviderSetup.oauth || Boolean(metadata)
+  // An account no Member authorizes and whose settings the Workspace does not hold has nothing to say.
+  if (!oauth && !connection.canChangeAuthorization) {
+    return null
+  }
   return (
     <Stack gap="xs">
       <Title order={2}>{t(($) => $.settings.dataSources.authentication)}</Title>

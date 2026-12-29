@@ -17,6 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/rulefiring"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
 	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
@@ -77,6 +78,14 @@ type AutomationRun struct {
 	DeferredSince *time.Time `json:"deferred_since,omitempty"`
 	// DeferralCause holds the value of the "deferral_cause" field.
 	DeferralCause *deferralcause.Cause `json:"deferral_cause,omitempty"`
+	// QueueAt holds the value of the "queue_at" field.
+	QueueAt *time.Time `json:"queue_at,omitempty"`
+	// QueueChannel holds the value of the "queue_channel" field.
+	QueueChannel *channels.Channel `json:"queue_channel,omitempty"`
+	// QueueIntegrationID holds the value of the "queue_integration_id" field.
+	QueueIntegrationID *int64 `json:"queue_integration_id,omitempty"`
+	// QueueChain holds the value of the "queue_chain" field.
+	QueueChain json.RawMessage `json:"queue_chain,omitempty"`
 	// FailureKind holds the value of the "failure_kind" field.
 	FailureKind *runstate.FailureKind `json:"failure_kind,omitempty"`
 	// FailureStatus holds the value of the "failure_status" field.
@@ -190,13 +199,13 @@ func (*AutomationRun) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case automationrun.FieldEnrollingStepID, automationrun.FieldCurrentStepID:
 			values[i] = &sql.NullScanner{S: new(automationstep.ID)}
-		case automationrun.FieldEventProperties, automationrun.FieldChain:
+		case automationrun.FieldEventProperties, automationrun.FieldChain, automationrun.FieldQueueChain:
 			values[i] = new([]byte)
-		case automationrun.FieldID, automationrun.FieldWorkspaceID, automationrun.FieldAutomationID, automationrun.FieldContactID, automationrun.FieldVersionID, automationrun.FieldFiringID, automationrun.FieldOccurrence, automationrun.FieldEnrollingRunID, automationrun.FieldOrdinal, automationrun.FieldFailureStatus:
+		case automationrun.FieldID, automationrun.FieldWorkspaceID, automationrun.FieldAutomationID, automationrun.FieldContactID, automationrun.FieldVersionID, automationrun.FieldFiringID, automationrun.FieldOccurrence, automationrun.FieldEnrollingRunID, automationrun.FieldOrdinal, automationrun.FieldQueueIntegrationID, automationrun.FieldFailureStatus:
 			values[i] = new(sql.NullInt64)
-		case automationrun.FieldProgressState, automationrun.FieldExitReason, automationrun.FieldDecidingAction, automationrun.FieldEventAction, automationrun.FieldTriggerSourceID, automationrun.FieldKeyValue, automationrun.FieldDeferralCause, automationrun.FieldFailureKind, automationrun.FieldFailureExcerpt:
+		case automationrun.FieldProgressState, automationrun.FieldExitReason, automationrun.FieldDecidingAction, automationrun.FieldEventAction, automationrun.FieldTriggerSourceID, automationrun.FieldKeyValue, automationrun.FieldDeferralCause, automationrun.FieldQueueChannel, automationrun.FieldFailureKind, automationrun.FieldFailureExcerpt:
 			values[i] = new(sql.NullString)
-		case automationrun.FieldCreatedAt, automationrun.FieldUpdatedAt, automationrun.FieldBeganAt, automationrun.FieldEndedAt, automationrun.FieldResumeAt, automationrun.FieldDeferredSince:
+		case automationrun.FieldCreatedAt, automationrun.FieldUpdatedAt, automationrun.FieldBeganAt, automationrun.FieldEndedAt, automationrun.FieldResumeAt, automationrun.FieldDeferredSince, automationrun.FieldQueueAt:
 			values[i] = new(sql.NullTime)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -386,6 +395,35 @@ func (_m *AutomationRun) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.DeferralCause = new(deferralcause.Cause)
 				*_m.DeferralCause = deferralcause.Cause(value.String)
+			}
+		case automationrun.FieldQueueAt:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field queue_at", values[i])
+			} else if value.Valid {
+				_m.QueueAt = new(time.Time)
+				*_m.QueueAt = value.Time
+			}
+		case automationrun.FieldQueueChannel:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field queue_channel", values[i])
+			} else if value.Valid {
+				_m.QueueChannel = new(channels.Channel)
+				*_m.QueueChannel = channels.Channel(value.String)
+			}
+		case automationrun.FieldQueueIntegrationID:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field queue_integration_id", values[i])
+			} else if value.Valid {
+				_m.QueueIntegrationID = new(int64)
+				*_m.QueueIntegrationID = value.Int64
+			}
+		case automationrun.FieldQueueChain:
+			if value, ok := values[i].(*[]byte); !ok {
+				return fmt.Errorf("unexpected type %T for field queue_chain", values[i])
+			} else if value != nil && len(*value) > 0 {
+				if err := json.Unmarshal(*value, &_m.QueueChain); err != nil {
+					return fmt.Errorf("unmarshal field queue_chain: %w", err)
+				}
 			}
 		case automationrun.FieldFailureKind:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -581,6 +619,24 @@ func (_m *AutomationRun) String() string {
 		builder.WriteString("deferral_cause=")
 		builder.WriteString(fmt.Sprintf("%v", *v))
 	}
+	builder.WriteString(", ")
+	if v := _m.QueueAt; v != nil {
+		builder.WriteString("queue_at=")
+		builder.WriteString(v.Format(time.ANSIC))
+	}
+	builder.WriteString(", ")
+	if v := _m.QueueChannel; v != nil {
+		builder.WriteString("queue_channel=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
+	builder.WriteString(", ")
+	if v := _m.QueueIntegrationID; v != nil {
+		builder.WriteString("queue_integration_id=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
+	builder.WriteString(", ")
+	builder.WriteString("queue_chain=")
+	builder.WriteString(fmt.Sprintf("%v", _m.QueueChain))
 	builder.WriteString(", ")
 	if v := _m.FailureKind; v != nil {
 		builder.WriteString("failure_kind=")

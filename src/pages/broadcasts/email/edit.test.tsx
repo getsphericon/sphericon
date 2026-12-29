@@ -586,6 +586,7 @@ test('identical senders can be distinguished by account, including a paused acco
     canCheck: true,
     senderChannels: [],
     senderBlockedBy: null,
+    troubles: [],
     revision: 1,
 
     ...noProviderLimit(),

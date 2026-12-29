@@ -490,6 +490,7 @@ const (
 	Traits                                        = "traits"
 	Trigger                                       = "trigger"
 	TriggerEvents                                 = "triggerEvents"
+	Troubles                                      = "troubles"
 	Tuesday                                       = "tuesday"
 	TurnstileToken                                = "turnstileToken"
 	Type                                          = "type"

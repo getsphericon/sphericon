@@ -308,7 +308,11 @@ func (m *Module) checkOAuth(ctx context.Context, s *ent.Scoped, id int64) (Check
 	if refused, ok := errors.AsType[*issueError](err); ok {
 		return CheckReport{Access: CheckUnknown, Issue: refused.issue}, nil
 	}
-	if refusal, ok := errors.AsType[*validation.RefusalError](err); ok && refusal.Kind() == validation.KindUnavailable {
+	// A refresh of the grant needs the Provider's OAuth setup: without one, as below, the check says it
+	// could not ask. An authorized external account is never refused as unsupported
+	// (accountcheck.Checkable).
+	refusal, ok := errors.AsType[*validation.RefusalError](err)
+	if ok && refusal.Kind() == validation.KindUnavailable || errors.Is(err, providercatalog.ErrSetupUnsupported) {
 		return CheckReport{Access: CheckUnknown, Issue: IssueTemporarilyUnavailable}, ctx.Err()
 	}
 	if err != nil {

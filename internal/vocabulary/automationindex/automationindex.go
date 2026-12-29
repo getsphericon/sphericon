@@ -29,3 +29,10 @@ const (
 	OccurrenceSkipWhere       = "occurrence IS NOT NULL AND reason <> 'send_locked'"
 	OccurrenceSendLockedWhere = "occurrence IS NOT NULL AND reason = 'send_locked'"
 )
+
+// Backlog is the partial index of the Enrollments that wait for a job of a Step that sends (ADR 0419),
+// and BacklogWhere its predicate, which the reads of the backlog name word for word.
+const (
+	Backlog      = "automation_runs_backlog"
+	BacklogWhere = "queue_at IS NOT NULL AND progress_state = 'active'"
+)

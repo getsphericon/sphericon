@@ -1,6 +1,6 @@
 ---
 status: accepted
-build: [3371, 3372, 3373, 4062, 4092, 4203]
+build: [3371, 3372, 3373, 4062, 4092, 4203, 4307]
 ---
 
 # A Connection owns its account's standing and its Provider limit
@@ -56,6 +56,8 @@ Region, never per sender.
   instead), a delivery to settle, a topic subscription not confirmed,
   a topic or an Import stream no longer offered. A quota that could not be read and a spent Provider
   limit are not in it: mail goes on, or goes on later by itself. The status of a sender is its own.
+  The console's read names each of the Data source's troubles that holds, a paused or held Connection's too,
+  and the status says them in its details.
 - **A Built-in provider is a fact about the Provider**, from its manifest, never read from an
   Integration having no Connection: an Integration of any other Provider without one is a fault.
 - **The Owners are told when sending through a Connection stops**: at once, in one Notice for each stop,

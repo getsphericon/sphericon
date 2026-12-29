@@ -62,6 +62,14 @@ func queueStep(t *testing.T, env *testhelper.TestEnv, runID int64) {
 	env.EnqueueJob(t, automations.RunStepArgs{WorkspaceID: run.WorkspaceID, RunID: runID, StepID: lo.FromPtr(run.CurrentStepID)})
 }
 
+// topUpSteps gives the Enrollments due in the backlog the jobs their accounts have places for, as the
+// periodic job does.
+func topUpSteps(t *testing.T, env *testhelper.TestEnv, steps *automations.StepExecution) {
+	t.Helper()
+	// test writes: the top-up is the operation under test: every caller asserts what it queues or what that sends
+	require.NoError(t, steps.TopUp(t.Context(), env.Unscoped))
+}
+
 // stepOnce executes the step an Enrollment of Acme stands on, and returns what the step returned.
 func stepOnce(t *testing.T, env *testhelper.TestEnv, mod *automations.StepExecution, runID int64) error {
 	t.Helper()

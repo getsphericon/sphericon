@@ -9,6 +9,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/broadcast"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/sendingplaces"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/stateless/warnedlimit"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/dailylimit"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/volumejump"
@@ -131,12 +132,12 @@ func (m *Module) limitWarning(ctx context.Context, s *ent.Scoped, b *ent.Broadca
 	sendCap := m.out.SendCapOf(ws)
 	overCap := sendCap != nil && recipients > dailylimit.BroadcastPart(*sendCap)
 	toStart := b.HoldReason == nil && (b.SendState == sendstate.Draft || b.SendState == sendstate.Scheduled)
-	routes := accounts{}
-	account, err := routes.of(ctx, s, b)
+	routes := sendingplaces.NewAccounts()
+	account, err := routes.Of(ctx, s, routeOf(b))
 	if err != nil {
 		return nil, err
 	}
-	if !overCap && (!toStart || sendCap == nil && account.perDay == nil) {
+	if !overCap && (!toStart || sendCap == nil && account.PerDay == nil) {
 		return nil, nil
 	}
 	left, err := m.leftToSend(ctx, s, sendCap)
