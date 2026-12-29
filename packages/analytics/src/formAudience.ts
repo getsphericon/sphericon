@@ -13,6 +13,7 @@ export function createFormAudience(
 
   function invalidate(): void {
     request?.abort()
+    request = undefined
     fingerprint = undefined
     eligible.clear()
   }
@@ -24,6 +25,10 @@ export function createFormAudience(
         return true
       }
       return context.granted() ? eligible.has(form.id) : form.audience === 'anonymous'
+    },
+    // Whether the answer for a personal audience is on its way.
+    pending(form: PublicForm): boolean {
+      return form.audience !== 'everyone' && request !== undefined
     },
     update(forms: PublicForm[]): void {
       const visitorId = context.getVisitorId()
@@ -48,23 +53,31 @@ export function createFormAudience(
   }
 
   async function read(visitorId: string, versions: string[], signal: AbortSignal): Promise<void> {
+    let ids: unknown
     try {
       const response = await client.formAudienceGrantCreate(
         { key, visitorId, versions },
         { cache: 'no-store', signal },
       )
-      const ids = response.status === 200 ? response.data : null
-      if (
-        !signal.aborted &&
-        visitorId === context.getVisitorId() &&
-        Array.isArray(ids) &&
-        ids.every((id): id is string => typeof id === 'string')
-      ) {
-        eligible = new Set(ids)
-        reconsider()
-      }
+      ids = response.status === 200 ? response.data : null
     } catch {
-      // A failed request leaves personal audiences ineligible until the next refresh.
+      // Handled below, with an answer refused.
     }
+    if (signal.aborted) {
+      return
+    }
+    request = undefined
+    // Without an answer for this Visitor, personal audiences stay ineligible until the next refresh asks
+    // again: a refresh under way has no Visitor.
+    if (
+      visitorId === context.getVisitorId() &&
+      Array.isArray(ids) &&
+      ids.every((id): id is string => typeof id === 'string')
+    ) {
+      eligible = new Set(ids)
+    } else {
+      fingerprint = undefined
+    }
+    reconsider()
   }
 }

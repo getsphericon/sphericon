@@ -28,6 +28,8 @@ list. Check on return and on a route change if stale. Count cache age toward the
 This bounds ordinary discovery delay without a persistent connection. Offline or suspended
 tabs can take longer. With missing or expired configuration, suspend tracking and new displays,
 retry with backoff and keep an open form intact. A failed refresh is not a withdrawal.
+A click on a Teaser made meanwhile waits for the next configuration, and for a personal audience's answer
+under it. The form then opens if it is still live and the visitor still qualifies, and its Teaser goes if not.
 
 ## Tracker consent
 
