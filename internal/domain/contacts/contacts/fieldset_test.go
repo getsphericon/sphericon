@@ -135,3 +135,61 @@ func TestTheCatalogueCheckOfASetFieldRefusesAMissingFieldAndALiteralTheTypeDoesN
 	require.ErrorIs(t, contacts.CheckFieldWrite(fields["nope"], ruleaction.SetFieldMember{Field: "nope", Value: ruleaction.Value{Kind: ruleaction.Clear}}), contacts.ErrFieldWriteUnknown)
 	require.ErrorIs(t, contacts.CheckFieldWrite(fields["courses_completed"], ruleaction.SetFieldMember{Field: "courses_completed", Value: ruleaction.Value{Kind: ruleaction.Literal, Literal: "42"}}), contacts.ErrCustomFieldType)
 }
+
+// A Member's edit in the console (ADR 0415) changes the fields it names and no other: it writes and
+// clears by key, records each change once, and takes a value equal to the stored one unchecked.
+func TestAnEditOfCustomFieldsChangesTheNamedOnesAlone(t *testing.T) {
+	env := testhelper.Setup(t)
+	acme := env.DB.Scoped(fixtures.AcmeID)
+	m := testhelper.Module[*contacts.Module](env)
+	ctx := t.Context()
+	before, err := m.Get(ctx, acme, fixtures.ContactLiamID)
+	require.NoError(t, err)
+	require.Equal(t, "pro", before.CustomFields["plan"])
+	require.Equal(t, "youtube", before.CustomFields["signup_source"])
+
+	got, err := m.Update(ctx, acme, fixtures.ContactLiamID, contacts.UpdateInput{
+		Origin: contactsource.Manual,
+		CustomFieldEdits: map[string]any{
+			"plan": " team ", "signup_source": " ", "is_trial": nil,
+			"courses_completed": before.CustomFields["courses_completed"], "trial_ends_at": nil,
+		},
+	})
+	require.NoError(t, err)
+	changes := env.FieldChanges(t)
+
+	assert.Equal(t, map[string]any{"plan": "team", "courses_completed": before.CustomFields["courses_completed"]}, got.CustomFields)
+	assert.Equal(t, []map[string]any{
+		{"key": "is_trial", "value": nil}, {"key": "plan", "value": "team"}, {"key": "signup_source", "value": nil},
+	}, changes)
+}
+
+// An edit declares no field and coerces no value, and a refused one writes nothing.
+func TestAnEditOfCustomFieldsIsRefusedByTheCatalogue(t *testing.T) {
+	env := testhelper.Setup(t)
+	acme := env.DB.Scoped(fixtures.AcmeID)
+	m := testhelper.Module[*contacts.Module](env)
+	ctx := t.Context()
+	before, err := m.Get(ctx, acme, fixtures.ContactLiamID)
+	require.NoError(t, err)
+
+	for _, tc := range []struct {
+		name  string
+		edits map[string]any
+		want  error
+	}{
+		{"an unknown key", map[string]any{"plan": "team", "no_such_field": "x"}, contacts.ErrFieldWriteUnknown},
+		{"a core attribute", map[string]any{"email": "x@example.com"}, contacts.ErrFieldWriteUnknown},
+		{"a text for a number", map[string]any{"courses_completed": "42"}, contacts.ErrCustomFieldType},
+		{"no date", map[string]any{"trial_ends_at": "tomorrow"}, contacts.ErrCustomFieldType},
+	} {
+		_, err := m.Update(ctx, acme, fixtures.ContactLiamID, contacts.UpdateInput{Origin: contactsource.Manual, CustomFieldEdits: tc.edits})
+		require.ErrorIs(t, err, tc.want, tc.name)
+	}
+
+	after, err := m.Get(ctx, acme, fixtures.ContactLiamID)
+	require.NoError(t, err)
+	changes := env.FieldChanges(t)
+	assert.Equal(t, before.CustomFields, after.CustomFields)
+	assert.Empty(t, changes)
+}

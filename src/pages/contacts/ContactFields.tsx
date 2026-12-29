@@ -17,8 +17,8 @@ import { TagSuggestions } from './TagSuggestions.tsx'
 // The fields of a Contact, which its create modal and its edit page both render in a form of their
 // own. Identity is multi-key: subject_id / email / phone are alias keys, any of which may be absent
 // (ADR 0002). A text it has none of is '', an unchosen zone, country or birthday null (ADR 0203).
-// The subject id and the custom fields come from the tracker and the API, so they are not edited
-// here. The profile (zone, country, city, locale, birthday, photo) usually comes from the tracker
+// The subject id comes from the tracker and the API, so it is not edited; the edit page has the
+// custom fields below these (CustomFieldsEditor). The profile (zone, country, city, locale, birthday, photo) usually comes from the tracker
 // too: the create modal leaves it out (`profile={false}`), and the edit page shows it, in two columns where there is room. The edit
 // page sets `phoneNote` when saving would replace a number that has a Confirmation (ADR 0274).
 export const ContactFields = withForm({

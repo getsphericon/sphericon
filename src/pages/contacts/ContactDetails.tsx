@@ -11,7 +11,7 @@ import {
 } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { IconChevronDown, IconChevronUp } from '@tabler/icons-react'
-import { useSuspenseQuery } from '@tanstack/react-query'
+import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { ChannelIcon } from '../../components/ChannelIcon.tsx'
@@ -23,6 +23,7 @@ import { BlockSkeleton } from '../../components/Skeletons.tsx'
 import { StatusIndicator } from '../../components/StatusIndicator.tsx'
 import type { ChannelStateChannel, SiteContactResource } from '../../generated/site-orval/models.ts'
 import { getSiteContactConsentsGetSuspenseQueryOptions } from '../../generated/site-orval/site-consent/site-consent.ts'
+import { getSiteCustomFieldsListQueryOptions } from '../../generated/site-orval/site-custom-fields/site-custom-fields.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { Route as channelsRoute } from '../../routes/workspaces/$workspaceId/contacts_/$contactId/channels.tsx'
 import { countryName } from '../../utils/countries.ts'
@@ -60,7 +61,7 @@ export function ContactDetails({ workspaceId, contact }: Props) {
       ) : null}
       <SimpleGrid cols={{ base: 1, md: 2 }} spacing="xl">
         <CoreFields contact={contact} />
-        <CustomFields contact={contact} />
+        <CustomFields workspaceId={workspaceId} contact={contact} />
       </SimpleGrid>
     </Stack>
   )
@@ -166,14 +167,22 @@ function CoreFields({ contact }: { contact: SiteContactResource }) {
   )
 }
 
-// The Custom fields by key, under a divider that names them.
-function CustomFields({ contact }: { contact: SiteContactResource }) {
+// The Custom fields the Contact has a value of, by name, under a divider that names them. The names
+// are a help: a field reads by its key while the catalogue is not in, or could not be read.
+function CustomFields({ workspaceId, contact }: Props) {
   const { t } = useTranslation()
+  const { data: catalogue } = useQuery(getSiteCustomFieldsListQueryOptions(workspaceId))
+  const names = new Map(catalogue?.items.map(({ key, name }) => [key, name]))
+  const flags = {
+    true: t(($) => $.rules.setField.literalTrue),
+    false: t(($) => $.rules.setField.literalFalse),
+  }
   const rows = Object.entries(contact.customFields ?? {})
     .map(([key, value]) => ({
-      label: key,
-      // A custom field value is typed: a scalar shows as it is, anything richer as compact JSON.
-      value: displayValue(value) ?? '',
+      label: names.get(key) ?? key,
+      // A flag reads as the edit form's choice; another scalar shows as it is, anything richer as
+      // compact JSON.
+      value: typeof value === 'boolean' ? flags[`${value}`] : (displayValue(value) ?? ''),
     }))
     .toSorted((a, b) => a.label.localeCompare(b.label))
   if (rows.length === 0) {

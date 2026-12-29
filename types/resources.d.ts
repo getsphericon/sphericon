@@ -2362,6 +2362,8 @@ export default interface Resources {
       "confirmationRequestError": "Could not send the confirmation request",
       "confirmationRequestSent": "The confirmation email is on its way",
       "createdSinceFilter": "Created since",
+      "customFieldUnread": "Holds {{value}}, which is not of the field's type",
+      "customFieldsMayBeOverwritten": "The tracker and the API can change these values again after you save.",
       "detailsTitle": "Details",
       "didYouMean": "Did you mean {{suggestion}}?",
       "emailBrand": "Brand",

@@ -804,6 +804,7 @@ func (c *InputsImpl) ContactUpdate(source *site.SiteUpdateContactInput) contacts
 		contactsUpdateInput.Email = emptyClears((*source).Email)
 		contactsUpdateInput.Phone = emptyClears((*source).Phone)
 		// contactsUpdateInput.CustomFields: ignore
+		contactsUpdateInput.CustomFieldEdits = nilObjectIn((*source).CustomFields)
 		contactsUpdateInput.Tags = listSet((*source).Tags)
 	}
 	return contactsUpdateInput

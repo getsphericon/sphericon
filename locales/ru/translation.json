@@ -2564,6 +2564,8 @@
     "confirmationRequestError": "Не удалось отправить запрос подтверждения",
     "confirmationRequestSent": "Письмо подтверждения отправляется",
     "createdSinceFilter": "Созданы с",
+    "customFieldsMayBeOverwritten": "Трекер и API могут снова изменить эти значения после сохранения.",
+    "customFieldUnread": "Сейчас здесь {{value}}: значение не подходит к типу поля",
     "detailsTitle": "Сведения",
     "didYouMean": "Возможно, вы имели в виду {{suggestion}}?",
     "emailBrand": "Бренд",

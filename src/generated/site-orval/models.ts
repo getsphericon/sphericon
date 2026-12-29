@@ -15451,7 +15451,7 @@ export interface SiteContactListItem {
   avatar: string;
   /** The labels the contact carries, ordered by name: a write sets the complete set, a new tag created on first use */
   tags: string[];
-  /** Typed custom field values keyed by the field's machine key. The tracker and /api write them */
+  /** Typed custom field values keyed by the field's machine key. The tracker and /api write them, and an update the ones a Member changed */
   customFields: JsonObject | null;
   /** The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored (ADR 0205). Every write of the contact moves it: an update, an Identify or import that changes it, a tag applied or removed */
   revision: Revision;
@@ -15520,7 +15520,7 @@ export interface SiteContactResource {
   avatar: string;
   /** The labels the contact carries, ordered by name: a write sets the complete set, a new tag created on first use */
   tags: string[];
-  /** Typed custom field values keyed by the field's machine key. The tracker and /api write them */
+  /** Typed custom field values keyed by the field's machine key. The tracker and /api write them, and an update the ones a Member changed */
   customFields: JsonObject | null;
   /** The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored (ADR 0205). Every write of the contact moves it: an update, an Identify or import that changes it, a tag applied or removed */
   revision: Revision;
@@ -16378,7 +16378,7 @@ export interface SiteCreatedContact {
   avatar: string;
   /** The labels the contact carries, ordered by name: a write sets the complete set, a new tag created on first use */
   tags: string[];
-  /** Typed custom field values keyed by the field's machine key. The tracker and /api write them */
+  /** Typed custom field values keyed by the field's machine key. The tracker and /api write them, and an update the ones a Member changed */
   customFields: JsonObject | null;
   /** The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored (ADR 0205). Every write of the contact moves it: an update, an Identify or import that changes it, a tag applied or removed */
   revision: Revision;
@@ -21572,8 +21572,8 @@ export interface SiteUpdateConnectionInput {
 /**
  * Site request body for updating a contact: the fields the console edits, written whole (ADR 0203).
  * A `''` text clears it, a `null` time zone, country or birthday clears it, and the tags are the
- * complete set. The subject id and the custom fields are the tracker's and /api's: an update keeps
- * them. The read's other members are taken and ignored (ADR 0206).
+ * complete set. Of the custom fields it takes the changed ones alone (ADR 0415). The subject id is the
+ * tracker's and /api's: an update keeps it. The read's other members are taken and ignored (ADR 0206).
  */
 export interface SiteUpdateContactInput {
   /**
@@ -21619,12 +21619,17 @@ export interface SiteUpdateContactInput {
   avatar: string;
   /** The labels the contact carries, ordered by name: a write sets the complete set, a new tag created on first use */
   tags: string[];
+  /**
+     * The custom field values the Member changed, keyed by the field's machine key. A key left out
+     * keeps its value; a `null` or a blank text clears it. A value the field's type does not read is
+     * refused at `customFields.<key>`, and so is a key the workspace has no custom field of. A value
+     * sent as it is stored is kept as it is, whatever the field's type
+     */
+  customFields?: JsonObject | null;
   /** The resource's `id` as read: taken and ignored */
   id?: unknown;
   /** The resource's `subjectId` as read: taken and ignored */
   subjectId?: unknown;
-  /** The resource's `customFields` as read: taken and ignored */
-  customFields?: unknown;
   /** The resource's `revision` as read: taken and ignored */
   revision?: unknown;
   /** The resource's `createdAt` as read: taken and ignored */

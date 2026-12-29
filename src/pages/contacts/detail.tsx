@@ -36,6 +36,7 @@ import { formatPhone } from '../../utils/phone.ts'
 import { AttributeList } from './AttributeList.tsx'
 import { ContactActionItems } from './ContactActionItems.tsx'
 import { ContactDetails } from './ContactDetails.tsx'
+import { contactValues } from './contactSchema.ts'
 import { ContactTimeline } from './ContactTimeline.tsx'
 import { EmailSection } from './EmailSection.tsx'
 import { SmsSection } from './SmsSection.tsx'
@@ -189,7 +190,11 @@ function EmailTypoAlert({
         variant="default"
         loading={mutation.isPending}
         onClick={() =>
-          mutation.mutate({ workspaceId, contactId, data: { ...contact, email: suggestion } })
+          mutation.mutate({
+            workspaceId,
+            contactId,
+            data: { ...contactValues(contact), email: suggestion },
+          })
         }
       >
         {t(($) => $.contacts.emailTypo.fix)}

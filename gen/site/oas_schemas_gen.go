@@ -53014,6 +53014,97 @@ func (o OptNilEventMatcherInput) Ptr() *EventMatcherInput {
 	return &v
 }
 
+// NewOptNilJSONObject returns new OptNilJSONObject with value set to v.
+func NewOptNilJSONObject(v JSONObject) OptNilJSONObject {
+	return OptNilJSONObject{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptNilJSONObject is optional nullable JSONObject.
+type OptNilJSONObject struct {
+	Value JSONObject
+	Set   bool
+	Null  bool
+}
+
+// IsSet returns true if OptNilJSONObject was set.
+func (o OptNilJSONObject) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptNilJSONObject) Reset() {
+	var v JSONObject
+	o.Value = v
+	o.Set = false
+	o.Null = false
+}
+
+// SetTo sets value to v.
+func (o *OptNilJSONObject) SetTo(v JSONObject) {
+	o.Set = true
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o OptNilJSONObject) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *OptNilJSONObject) SetToNull() {
+	o.Set = true
+	o.Null = true
+	var v JSONObject
+	o.Value = v
+}
+
+// IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
+func (o OptNilJSONObject) IsEmpty() bool {
+	return !o.Set && !o.Null
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptNilJSONObject) Get() (v JSONObject, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptNilJSONObject) Or(d JSONObject) JSONObject {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptNilJSONObjectFromPtr returns new OptNilJSONObject with value set to *v.
+//
+// A nil v is an explicit null: the result is set and null. Use the zero
+// OptNilJSONObject for a value omitted from the payload.
+func NewOptNilJSONObjectFromPtr(v *JSONObject) OptNilJSONObject {
+	if v == nil {
+		return OptNilJSONObject{
+			Set:  true,
+			Null: true,
+		}
+	}
+	return NewOptNilJSONObject(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set or is null.
+func (o OptNilJSONObject) Ptr() *JSONObject {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptNilMaxPerDay returns new OptNilMaxPerDay with value set to v.
 func NewOptNilMaxPerDay(v MaxPerDay) OptNilMaxPerDay {
 	return OptNilMaxPerDay{
@@ -81650,7 +81741,8 @@ type SiteContactListItem struct {
 	// The labels the contact carries, ordered by name: a write sets the complete set, a new tag created on
 	// first use.
 	Tags []string `json:"tags"`
-	// Typed custom field values keyed by the field's machine key. The tracker and /api write them.
+	// Typed custom field values keyed by the field's machine key. The tracker and /api write them, and an
+	// update the ones a Member changed.
 	CustomFields NilJSONObject `json:"customFields"`
 	// The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored
 	// (ADR 0205). Every write of the contact moves it: an update, an Identify or import that changes it, a
@@ -81914,7 +82006,8 @@ type SiteContactResource struct {
 	// The labels the contact carries, ordered by name: a write sets the complete set, a new tag created on
 	// first use.
 	Tags []string `json:"tags"`
-	// Typed custom field values keyed by the field's machine key. The tracker and /api write them.
+	// Typed custom field values keyed by the field's machine key. The tracker and /api write them, and an
+	// update the ones a Member changed.
 	CustomFields NilJSONObject `json:"customFields"`
 	// The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored
 	// (ADR 0205). Every write of the contact moves it: an update, an Identify or import that changes it, a
@@ -83728,7 +83821,8 @@ type SiteCreatedContact struct {
 	// The labels the contact carries, ordered by name: a write sets the complete set, a new tag created on
 	// first use.
 	Tags []string `json:"tags"`
-	// Typed custom field values keyed by the field's machine key. The tracker and /api write them.
+	// Typed custom field values keyed by the field's machine key. The tracker and /api write them, and an
+	// update the ones a Member changed.
 	CustomFields NilJSONObject `json:"customFields"`
 	// The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored
 	// (ADR 0205). Every write of the contact moves it: an update, an Identify or import that changes it, a
@@ -105069,8 +105163,8 @@ func (s *SiteUpdateConnectionInput) SetWaitingDeliveries(val jx.Raw) {
 
 // Site request body for updating a contact: the fields the console edits, written whole (ADR 0203). A
 // `”` text clears it, a `null` time zone, country or birthday clears it, and the tags are the
-// complete set. The subject id and the custom fields are the tracker's and /api's: an update keeps
-// them. The read's other members are taken and ignored (ADR 0206).
+// complete set. Of the custom fields it takes the changed ones alone (ADR 0415). The subject id is the
+// tracker's and /api's: an update keeps it. The read's other members are taken and ignored (ADR 0206).
 // Ref: #/components/schemas/SiteUpdateContactInput
 type SiteUpdateContactInput struct {
 	// Email address, an alias key.
@@ -105097,12 +105191,15 @@ type SiteUpdateContactInput struct {
 	// The labels the contact carries, ordered by name: a write sets the complete set, a new tag created on
 	// first use.
 	Tags []string `json:"tags"`
+	// The custom field values the Member changed, keyed by the field's machine key. A key left out keeps
+	// its value; a `null` or a blank text clears it. A value the field's type does not read is refused at
+	// `customFields.<key>`, and so is a key the workspace has no custom field of. A value sent as it is
+	// stored is kept as it is, whatever the field's type.
+	CustomFields OptNilJSONObject `json:"customFields"`
 	// The resource's `id` as read: taken and ignored.
 	ID jx.Raw `json:"id"`
 	// The resource's `subjectId` as read: taken and ignored.
 	SubjectID jx.Raw `json:"subjectId"`
-	// The resource's `customFields` as read: taken and ignored.
-	CustomFields jx.Raw `json:"customFields"`
 	// The resource's `revision` as read: taken and ignored.
 	Revision jx.Raw `json:"revision"`
 	// The resource's `createdAt` as read: taken and ignored.
@@ -105166,6 +105263,11 @@ func (s *SiteUpdateContactInput) GetTags() []string {
 	return s.Tags
 }
 
+// GetCustomFields returns the value of CustomFields.
+func (s *SiteUpdateContactInput) GetCustomFields() OptNilJSONObject {
+	return s.CustomFields
+}
+
 // GetID returns the value of ID.
 func (s *SiteUpdateContactInput) GetID() jx.Raw {
 	return s.ID
@@ -105174,11 +105276,6 @@ func (s *SiteUpdateContactInput) GetID() jx.Raw {
 // GetSubjectID returns the value of SubjectID.
 func (s *SiteUpdateContactInput) GetSubjectID() jx.Raw {
 	return s.SubjectID
-}
-
-// GetCustomFields returns the value of CustomFields.
-func (s *SiteUpdateContactInput) GetCustomFields() jx.Raw {
-	return s.CustomFields
 }
 
 // GetRevision returns the value of Revision.
@@ -105251,6 +105348,11 @@ func (s *SiteUpdateContactInput) SetTags(val []string) {
 	s.Tags = val
 }
 
+// SetCustomFields sets the value of CustomFields.
+func (s *SiteUpdateContactInput) SetCustomFields(val OptNilJSONObject) {
+	s.CustomFields = val
+}
+
 // SetID sets the value of ID.
 func (s *SiteUpdateContactInput) SetID(val jx.Raw) {
 	s.ID = val
@@ -105259,11 +105361,6 @@ func (s *SiteUpdateContactInput) SetID(val jx.Raw) {
 // SetSubjectID sets the value of SubjectID.
 func (s *SiteUpdateContactInput) SetSubjectID(val jx.Raw) {
 	s.SubjectID = val
-}
-
-// SetCustomFields sets the value of CustomFields.
-func (s *SiteUpdateContactInput) SetCustomFields(val jx.Raw) {
-	s.CustomFields = val
 }
 
 // SetRevision sets the value of Revision.

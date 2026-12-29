@@ -5,6 +5,10 @@ import (
 	"errors"
 	"fmt"
 	"maps"
+	"slices"
+	"strings"
+
+	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/infra/db"
@@ -125,6 +129,40 @@ func (m *Module) writeField(ctx context.Context, s *ent.Scoped, contactID int64,
 	q := s.Contact().UpdateOneID(contactID).SetCustomFields(fields)
 	_, err = (contactWrite{module: m, origin: contactsource.Instance, record: true}).save(ctx, s, before, q.Save, Core{})
 	return err
+}
+
+// editedFields is stored, a Contact's Custom fields, with the values a Member changed in it (ADR
+// 0415). An edit declares no field and coerces no value: it refuses a key the Workspace's catalogue
+// has no field of (ErrFieldWriteUnknown) and a value the field's type does not read
+// (ErrCustomFieldType), each at its key. A text is trimmed, and nil or a blank one clears the value.
+// A value equal to the stored one is no edit and is kept unchecked, so a Contact sent back as it was
+// read is taken also when a retype left it a value its field no longer reads.
+func editedFields(ctx context.Context, s *ent.Scoped, stored, edits map[string]any) (map[string]any, error) {
+	changed := lo.OmitBy(edits, func(key string, value any) bool { return sameStored(stored[key], value) })
+	defined, err := fieldTypes(ctx, s, changed)
+	if err != nil {
+		return nil, err
+	}
+	fields := lo.Assign(stored)
+	for _, key := range slices.Sorted(maps.Keys(changed)) {
+		t, known := defined[key]
+		if !known {
+			return nil, ErrFieldWriteUnknown.Args(map[string]any{"Field": key}).On(validation.Nested(fieldname.CustomFields, key))
+		}
+		value := changed[key]
+		if text, ok := value.(string); ok {
+			value = lo.Ternary[any](strings.TrimSpace(text) == "", nil, strings.TrimSpace(text))
+		}
+		if value == nil {
+			delete(fields, key)
+			continue
+		}
+		if !TypeReads(t, value) {
+			return nil, refuseType(key, t)
+		}
+		fields[key] = value
+	}
+	return fields, nil
 }
 
 // GivePhone gives the Contact the number, in E.164, that a person showed is theirs by texting its

@@ -10,7 +10,7 @@ import { RemoteAvatar } from '../../components/RemoteAvatar.tsx'
 import { ViewLink } from '../../components/ResourceLinks.tsx'
 import { RoutedDialog } from '../../components/RoutedDialog.tsx'
 import { AnchorLink, ButtonLink } from '../../components/RouterLink.tsx'
-import { PageSkeleton } from '../../components/Skeletons.tsx'
+import { BlockSkeleton, PageSkeleton } from '../../components/Skeletons.tsx'
 import { FormActions } from '../../forms/FormActions.tsx'
 import { refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
@@ -31,8 +31,9 @@ import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/ro
 import { contactName } from '../../utils/contactName.ts'
 import { channelConsent } from './channelConsent.ts'
 import { ContactFields } from './ContactFields.tsx'
-import { blankContact } from './contactSchema.ts'
+import { blankContact, contactValues } from './contactSchema.ts'
 import type { ContactValues } from './contactSchema.ts'
+import { CustomFieldsEditor } from './CustomFieldsEditor.tsx'
 
 // The create form over the list, at an address of its own (ADR 0348): a success closes it, and the
 // list reads the new Contact again (src/queryClient.ts). A Contact whose address looks like a typo
@@ -137,8 +138,7 @@ function ContactEdit() {
   const { workspaceId, contactId } = contactsEditRoute.useParams()
 
   const { data } = useSuspenseQuery(getSiteContactsGetSuspenseQueryOptions(workspaceId, contactId))
-  // The read Contact is the form's values as it is; it is typed as the values its fields edit.
-  const contact: ContactValues = data
+  const contact = contactValues(data)
   const form = useAppForm({
     defaultValues: contact,
     validators: {
@@ -151,7 +151,7 @@ function ContactEdit() {
     mutation: {
       onSuccess: (updated) => {
         actionFeedback.success(t(($) => $.notifications.contactUpdated))
-        return form.reset(updated)
+        return form.reset(contactValues(updated))
       },
       onError: (error) =>
         actionFeedback.error(
@@ -197,6 +197,16 @@ function ContactEdit() {
       <SaveForm form={form} pending={mutation.isPending}>
         <Stack>
           <ContactFields form={form} profile phoneNote={phoneNote} />
+          <QueryBoundary
+            fallback={<BlockSkeleton />}
+            errorTitle={t(($) => $.alerts.customFieldLoadErrorTitle)}
+          >
+            <form.AppField name="customFields">
+              {() => (
+                <CustomFieldsEditor workspaceId={workspaceId} stored={data.customFields ?? {}} />
+              )}
+            </form.AppField>
+          </QueryBoundary>
           <Group justify="flex-end">
             <ButtonLink
               variant="default"

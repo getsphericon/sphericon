@@ -370,7 +370,7 @@ type Inputs interface {
 	// goverter:ignore Tags
 	ContactCreate(source *externalapi.CreateContactInput) contacts.CreateInput
 	ContactAttributes(source externalapi.CreateContactInput) contacts.Attributes
-	// goverter:ignore Tags Origin
+	// goverter:ignore Tags Origin CustomFieldEdits
 	// goverter:map Revision | ifMatchRevisionPtr
 	// goverter:map . Core
 	// goverter:context ifMatch

@@ -10,6 +10,9 @@ build: none
 > revision a console write carries, and the last write wins. `/api` and MCP keep the ADR as it is, and so does the revision a
 > review is computed on, which Send, Schedule and Publish name.
 
+> **Amended by [[0415-the-console-edits-a-contacts-custom-fields-as-changes]]:** a Contact's update
+> carries only the Custom fields a Member changed, by key.
+
 The console's forms run on `@mantine/form` under an engine of their own: `defineResource`,
 `defineEditForm` and `defineModalEditor` build the pages, and an editor session (`src/editing/`, an
 xstate machine) keeps three contents, a base revision, edits made during a Save, a changed-resource

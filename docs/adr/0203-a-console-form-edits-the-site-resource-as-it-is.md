@@ -19,6 +19,9 @@ build: [2083, 2084, 2085, 2086, 2087, 2088, 2089, 2090, 2091, 2092, 2093, 2094, 
 > `revision`, and a form validates on change, not on blur. **Extended by
 > [[0206-the-site-contract-takes-a-console-forms-values-as-they-are]]** to every console form.
 
+> **Amended by [[0415-the-console-edits-a-contacts-custom-fields-as-changes]]:** a Contact's update
+> carries only the Custom fields a Member changed, by key.
+
 `/site` is the surface made for the console, yet every console form translates it. A resource is
 read in one shape and edited in another, and the form writes a third:
 

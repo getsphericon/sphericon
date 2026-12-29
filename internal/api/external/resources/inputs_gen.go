@@ -454,6 +454,7 @@ func (c *InputsImpl) ContactUpdate(source *external.UpdateContactInput, context 
 		contactsUpdateInput.Email = nilEmailPatch((*source).Email)
 		contactsUpdateInput.Phone = nilStringPatch((*source).Phone)
 		contactsUpdateInput.CustomFields = nilObjectPatch((*source).CustomFields)
+		// contactsUpdateInput.CustomFieldEdits: ignore
 		// contactsUpdateInput.Tags: ignore
 	}
 	return contactsUpdateInput, nil
