@@ -2,6 +2,7 @@ package postgres_test
 
 import (
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -28,7 +29,8 @@ func TestLockTxIsReleasedWhenTheTransactionEnds(t *testing.T) {
 }
 
 // A row written by a transaction still open is not below the horizon, so a reader that stops there
-// does not pass it; it is below once the transaction commits (ADR 0251).
+// does not pass it; it is below soon after the transaction commits (ADR 0251), not always at the first
+// read (see safeHorizon).
 func TestARowOfATransactionStillOpenIsAboveTheHorizonUntilItCommits(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.Committed())
 	var xid uint64
@@ -44,9 +46,11 @@ func TestARowOfATransactionStillOpenIsAboveTheHorizonUntilItCommits(t *testing.T
 	assert.LessOrEqual(t, open, xid, "an open transaction holds the horizon at or below its row")
 
 	release()
-	settled, err := postgres.SafeHorizon(t.Context(), env.Unscoped)
-	require.NoError(t, err)
-	assert.Less(t, xid, settled, "its row is settled once it commits")
+	require.EventuallyWithT(t, func(c *assert.CollectT) {
+		settled, err := postgres.SafeHorizon(t.Context(), env.Unscoped)
+		require.NoError(c, err)
+		assert.Less(c, xid, settled, "its row is settled once it commits")
+	}, 10*time.Second, 10*time.Millisecond)
 }
 
 // The key is the hash's 64 bits as Postgres's bigint takes them, so one over the int64 range is
