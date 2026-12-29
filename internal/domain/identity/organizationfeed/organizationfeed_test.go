@@ -75,19 +75,19 @@ func TestEveryChangeToTheFeedTakesAPosition(t *testing.T) {
 	moves("an Owner made a Billing member", acme, func(tx *ent.Client) error {
 		// test writes: an Owner who stops being one is the subject
 		return tx.OrganizationRole.Update().
-			Where(organizationrole.OrganizationID(acme), organizationrole.UserID(outsider)).
+			Where(entorganizationrole.OrganizationID(acme), entorganizationrole.UserID(outsider)).
 			SetRole(orgrole.BillingMember).Exec(ctx)
 	})
 	moves("a Billing member made an Owner", acme, func(tx *ent.Client) error {
 		// test writes: an appointment of a Billing member is the subject
 		return tx.OrganizationRole.Update().
-			Where(organizationrole.OrganizationID(acme), organizationrole.UserID(outsider)).
+			Where(entorganizationrole.OrganizationID(acme), entorganizationrole.UserID(outsider)).
 			SetRole(orgrole.Owner).Exec(ctx)
 	})
 	moves("an Owner removed", acme, func(tx *ent.Client) error {
 		// test writes: the removal of an Owner is the subject
 		_, err := tx.OrganizationRole.Delete().
-			Where(organizationrole.OrganizationID(acme), organizationrole.UserID(outsider)).Exec(ctx)
+			Where(entorganizationrole.OrganizationID(acme), entorganizationrole.UserID(outsider)).Exec(ctx)
 		return err
 	})
 	moves("an Owner's User deleted", made, func(tx *ent.Client) error {
@@ -133,7 +133,7 @@ func TestWhatTheFeedDoesNotReportTakesNoPosition(t *testing.T) {
 	env.Feed(t, func(tx *ent.Client) error {
 		// test writes: a Billing member removed is the subject
 		_, err := tx.OrganizationRole.Delete().
-			Where(organizationrole.OrganizationID(acme), organizationrole.UserID(outsider)).Exec(ctx)
+			Where(entorganizationrole.OrganizationID(acme), entorganizationrole.UserID(outsider)).Exec(ctx)
 		return err
 	})
 	env.Feed(t, func(tx *ent.Client) error {
@@ -167,7 +167,7 @@ func TestPlainClientRefusesAChangeToTheOrganizationFeed(t *testing.T) {
 	require.ErrorIs(t, err, organizationfeed.ErrNeedsTransaction)
 
 	// test writes: the plain client's removal of a role is the write the hook refuses outside a transaction
-	_, err = client.OrganizationRole.Delete().Where(organizationrole.OrganizationID(fixtures.AcmeOrganizationID)).Exec(ctx)
+	_, err = client.OrganizationRole.Delete().Where(entorganizationrole.OrganizationID(fixtures.AcmeOrganizationID)).Exec(ctx)
 	require.ErrorIs(t, err, organizationfeed.ErrNeedsTransaction)
 }
 
