@@ -1,8 +1,8 @@
 diff --git a/dist/index.mjs b/dist/index.mjs
-index b036151eb6cb0d3699d59add55bfd560d442b4bd..534b8a5c8f04f65a413f903cc77de89705248f7e 100644
+index 51c8fc07dd77c984714bfc29aca77ed6247b4519..ede5183beb2a43b0ac2583fbf888cdce2d3e0fbb 100644
 --- a/dist/index.mjs
 +++ b/dist/index.mjs
-@@ -2200,7 +2200,7 @@ ${hookOptions}
+@@ -2308,7 +2308,7 @@ ${hookOptions}
  
        ${queryOptionsMutator ? `const customOptions = ${queryOptionsMutator.name}({ queryKey, ${queryFnProperty}, ${queryOptionsImp}}${queryOptionsMutator.hasSecondArg ? `, { ${queryProperties} }` : ""}${queryOptionsMutator.hasThirdArg ? `, { url: \`${route}\`, ${getOperationMetaLiteral(operationId, operationName)} }` : ""});` : ""}
  

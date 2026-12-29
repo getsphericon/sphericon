@@ -15,14 +15,14 @@ require (
 	github.com/coreos/go-oidc/v3 v3.22.0
 	github.com/descope/virtualwebauthn v1.0.5
 	github.com/doyensec/safeurl v0.2.6
-	github.com/emersion/go-msgauth v0.7.2
+	github.com/emersion/go-msgauth v0.7.3
 	github.com/emersion/go-smtp v0.26.0
 	github.com/exaring/otelpgx v0.14.0
 	github.com/foxcpp/go-mockdns v1.3.0
-	github.com/gaissmai/bart v0.31.4
+	github.com/gaissmai/bart v0.32.2
 	github.com/getkin/kin-openapi v0.154.0
 	github.com/getsphericon/integrations v0.3.1-0.20261228024849-b301ccefae71
-	github.com/getsphericon/sphericon/libs/whatsapp v0.0.0-20261227062047-b289e7ff8615
+	github.com/getsphericon/sphericon/libs/whatsapp v0.0.0-20261229020319-1d7053f76c4c
 	github.com/go-chi/chi/v5 v5.5.0
 	github.com/go-chi/httprate v0.16.1
 	github.com/go-crypt/crypt v0.14.15
@@ -36,7 +36,7 @@ require (
 	github.com/google/jsonschema-go v0.4.4
 	github.com/hbollon/go-edlib v1.9.0
 	github.com/jackc/pgerrcode v0.0.0-20250907135507-afb5586c32a6
-	github.com/jackc/pgx/v5 v5.13.0
+	github.com/jackc/pgx/v5 v5.14.1
 	github.com/jmattheis/goverter v1.11.1
 	github.com/jpillora/backoff v1.1.0
 	github.com/k3a/html2text v1.5.3
@@ -47,7 +47,7 @@ require (
 	github.com/mjl-/mox v0.0.18
 	github.com/modelcontextprotocol/go-sdk v1.9.1
 	github.com/mokevnin/dbcleaner/v2 v2.0.0
-	github.com/monperrus/crawler-user-agents v1.99.0
+	github.com/monperrus/crawler-user-agents v1.100.0
 	github.com/nicksnyder/go-i18n/v2 v2.7.0
 	github.com/nyaruka/phonenumbers/v2 v2.1.3
 	github.com/ogen-go/ogen v1.27.0
@@ -78,10 +78,10 @@ require (
 	github.com/tdewolff/parse/v2 v2.25.0
 	github.com/tidwall/sjson v1.2.12
 	github.com/tink-crypto/tink-go/v2 v2.9.0
-	github.com/urfave/cli/v3 v3.16.3
+	github.com/urfave/cli/v3 v3.17.1
 	github.com/veqryn/slog-context v0.9.0
 	github.com/wneessen/go-mail v0.8.2
-	github.com/yuin/goldmark v1.8.7
+	github.com/yuin/goldmark v1.8.8
 	go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc v0.73.0
 	go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp v0.73.0
 	go.opentelemetry.io/contrib/instrumentation/runtime v0.73.0

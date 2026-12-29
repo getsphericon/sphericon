@@ -59,7 +59,7 @@ minimumReleaseAgeExclude:
   - '@tanstack/query-devtools@5.108.2 || 5.108.6'
   - '@tanstack/react-query-devtools@5.108.2 || 5.108.6'
   - '@tanstack/react-query@5.108.2 || 5.108.6'
-  - i18next-cli@1.93.1
+  - i18next-cli@1.93.1 || 1.100.1
   - oxlint-tsgolint@7.0.2008 || 7.0.2009
   - '@types/node@26.6.11 || 26.6.12'
   - hono@4.13.23 || 5.0.1 || 5.0.4
@@ -91,10 +91,10 @@ minimumReleaseAgeExclude:
   - '@typespec/rest@0.89.0'
   - '@typespec/versioning@0.89.0'
   - flag-icons@7.7.0
-  - '@tabler/icons-react@3.57.0 || 3.58.0 || 3.60.0 || 3.61.0 || 3.62.0'
-  - '@tabler/icons@3.57.0 || 3.58.0 || 3.60.0 || 3.61.0 || 3.62.0'
-  - '@tanstack/react-virtual@3.14.34 || 3.15.2 || 3.15.4'
-  - '@tanstack/virtual-core@3.20.0 || 3.22.0 || 3.22.2'
+  - '@tabler/icons-react@3.57.0 || 3.58.0 || 3.60.0 || 3.61.0 || 3.62.0 || 3.63.0'
+  - '@tabler/icons@3.57.0 || 3.58.0 || 3.60.0 || 3.61.0 || 3.62.0 || 3.63.0'
+  - '@tanstack/react-virtual@3.14.34 || 3.15.2 || 3.15.4 || 3.15.5'
+  - '@tanstack/virtual-core@3.20.0 || 3.22.0 || 3.22.2 || 3.22.3'
   - '@xyflow/react@13.1.0'
   - '@xyflow/system@1.0.2'
   - '@typescript/typescript-aix-ppc64@7.1.2'
@@ -153,6 +153,46 @@ minimumReleaseAgeExclude:
   - orval@8.55.0
   - shiki@4.7.0 || 4.8.2
   - '@hono/node-server@2.2.0'
+  - '@oxfmt/binding-android-arm-eabi@0.85.0'
+  - '@oxfmt/binding-android-arm64@0.85.0'
+  - '@oxfmt/binding-darwin-arm64@0.85.0'
+  - '@oxfmt/binding-darwin-x64@0.85.0'
+  - '@oxfmt/binding-freebsd-x64@0.85.0'
+  - '@oxfmt/binding-linux-arm-gnueabihf@0.85.0'
+  - '@oxfmt/binding-linux-arm-musleabihf@0.85.0'
+  - '@oxfmt/binding-linux-arm64-gnu@0.85.0'
+  - '@oxfmt/binding-linux-arm64-musl@0.85.0'
+  - '@oxfmt/binding-linux-ppc64-gnu@0.85.0'
+  - '@oxfmt/binding-linux-riscv64-gnu@0.85.0'
+  - '@oxfmt/binding-linux-riscv64-musl@0.85.0'
+  - '@oxfmt/binding-linux-s390x-gnu@0.85.0'
+  - '@oxfmt/binding-linux-x64-gnu@0.85.0'
+  - '@oxfmt/binding-linux-x64-musl@0.85.0'
+  - '@oxfmt/binding-openharmony-arm64@0.85.0'
+  - '@oxfmt/binding-win32-arm64-msvc@0.85.0'
+  - '@oxfmt/binding-win32-ia32-msvc@0.85.0'
+  - '@oxfmt/binding-win32-x64-msvc@0.85.0'
+  - '@oxlint/binding-android-arm-eabi@1.100.0'
+  - '@oxlint/binding-android-arm64@1.100.0'
+  - '@oxlint/binding-darwin-arm64@1.100.0'
+  - '@oxlint/binding-darwin-x64@1.100.0'
+  - '@oxlint/binding-freebsd-x64@1.100.0'
+  - '@oxlint/binding-linux-arm-gnueabihf@1.100.0'
+  - '@oxlint/binding-linux-arm-musleabihf@1.100.0'
+  - '@oxlint/binding-linux-arm64-gnu@1.100.0'
+  - '@oxlint/binding-linux-arm64-musl@1.100.0'
+  - '@oxlint/binding-linux-ppc64-gnu@1.100.0'
+  - '@oxlint/binding-linux-riscv64-gnu@1.100.0'
+  - '@oxlint/binding-linux-riscv64-musl@1.100.0'
+  - '@oxlint/binding-linux-s390x-gnu@1.100.0'
+  - '@oxlint/binding-linux-x64-gnu@1.100.0'
+  - '@oxlint/binding-linux-x64-musl@1.100.0'
+  - '@oxlint/binding-openharmony-arm64@1.100.0'
+  - '@oxlint/binding-win32-arm64-msvc@1.100.0'
+  - '@oxlint/binding-win32-ia32-msvc@1.100.0'
+  - '@oxlint/binding-win32-x64-msvc@1.100.0'
+  - oxfmt@0.85.0
+  - oxlint@1.100.0
 overrides:
   # BlockNote 0.58.0 declares Mantine ^8.3.11 || ^9.0.2 as its peer, and the app is on Mantine 10
   # (#2279): the Email blocks editor takes BlockNote's Mantine view on 10 all the same (`-0` takes
@@ -194,7 +234,7 @@ patchedDependencies:
   # The suspense builder always supplies queryFn. Keep it required so useSuspenseQueries
   # can infer each result with exactOptionalPropertyTypes enabled. Drop it with the release that
   # carries https://github.com/orval-labs/orval/pull/5044.
-  '@orval/query@8.55.0': patches/@orval__query@8.55.0.patch
+  '@orval/query@8.57.0': patches/@orval__query@8.57.0.patch
   # TanStack Form sends its options, validators included, to the devtools bus, which serializes every
   # event and throws on a cycle: the Segment form's recursive schema made each of its renders an
   # unhandled error in development. The patch writes a cycle as "[Circular]" (MDN's replacer for
@@ -203,7 +243,7 @@ patchedDependencies:
   '@tanstack/devtools-event-bus@0.4.3': patches/@tanstack__devtools-event-bus@0.4.3.patch
   # Keep recursive Zod schemas typed across references. Drop it once Orval types the input of a
   # recursive schema itself: https://github.com/orval-labs/orval/issues/5045
-  orval@8.55.0: patches/orval@8.55.0.patch
+  orval@8.57.0: patches/orval@8.57.0.patch
   # A hidden Activity deleted while a child of it waits for data throws an unhandled rejection when the
   # data arrives (Mantine renders one for a closed `keepMounted` Popover or Transition); the patch is
   # React's own fix, merged after 19.3.1 (src/test/hiddenActivity.test.tsx). Drop it with the release
