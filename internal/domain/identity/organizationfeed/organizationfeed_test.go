@@ -9,7 +9,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/organization"
-	"github.com/getsphericon/sphericon/ent/organizationrole"
+	entorganizationrole "github.com/getsphericon/sphericon/ent/organizationrole"
 	"github.com/getsphericon/sphericon/ent/organizationstanding"
 	"github.com/getsphericon/sphericon/internal/domain/identity/organizationfeed"
 	"github.com/getsphericon/sphericon/internal/domain/identity/organizations"
@@ -235,6 +235,7 @@ func TestPositioningWithNothingMissingTakesNoLock(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.Committed())
 
 	err := env.RunBesideKey(t, workspacefeed.LockKey, func() error {
+		// test writes: the placing step is the operation under test
 		return testhelper.Module[*organizations.Module](env).PlaceWorkspaces(t.Context())
 	})
 

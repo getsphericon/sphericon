@@ -93,8 +93,8 @@ func ownersOfWorkspaceNamed(t *testing.T, env *testhelper.TestEnv, name string) 
 
 func stripOrganizationOwner(t *testing.T, env *testhelper.TestEnv, userID int64) {
 	t.Helper()
-	// test writes: the role as it stands after another Owner took it away
 	env.Feed(t, func(tx *ent.Client) error {
+		// test writes: the role as it stands after another Owner took it away
 		_, err := tx.OrganizationRole.Delete().
 			Where(entorganizationrole.OrganizationID(fixtures.AcmeOrganizationID), entorganizationrole.UserID(userID)).Exec(t.Context())
 		return err

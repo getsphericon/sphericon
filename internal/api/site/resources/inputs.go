@@ -40,6 +40,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/stateless/consentanswers"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
+	"github.com/getsphericon/sphericon/internal/domain/insights/auditlog"
 	"github.com/getsphericon/sphericon/internal/domain/insights/dataexport"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
@@ -572,6 +573,10 @@ type Inputs interface {
 	// goverter:map To | optTimestampIn
 	// goverter:ignore TargetType TargetID IP RequestID
 	OrganizationAuditExportFilter(source siteapi.SiteOrganizationAuditExportParams) events.AuditFilter
+	// Who exports which log is the admitted caller's, which the handler assigns.
+	// goverter:map . Filter
+	// goverter:ignore OrganizationID Actor
+	OrganizationAuditExport(source siteapi.SiteOrganizationAuditExportParams) auditlog.OrganizationExportInput
 	// goverter:map CreatedAfter | optTimestampIn
 	// goverter:map CreatedBefore | optTimestampIn
 	EventsLogFilter(source siteapi.SiteEventsListParams) eventlogpage.LogFilter
