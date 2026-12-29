@@ -34,7 +34,7 @@ func contactEntityIDs(ids ...int64) []siteapi.EntityID {
 var (
 	sortByCreation = siteapi.NewOptSiteContactsSort(siteapi.SiteContactsSortCreatedAt)
 	sortByEmail    = siteapi.NewOptSiteContactsSort(siteapi.SiteContactsSortEmail)
-	sortAscending = siteapi.NewOptSortDirection(siteapi.SortDirectionAsc)
+	sortAscending  = siteapi.NewOptSortDirection(siteapi.SortDirectionAsc)
 	sortDescending = siteapi.NewOptSortDirection(siteapi.SortDirectionDesc)
 )
 
