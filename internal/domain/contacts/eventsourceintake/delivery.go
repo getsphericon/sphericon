@@ -10,6 +10,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventsources"
 	"github.com/getsphericon/sphericon/internal/infra/eventintake"
 	"github.com/getsphericon/sphericon/internal/infra/trackingattempts"
+	"github.com/getsphericon/sphericon/internal/kernel/batch"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/trackingintake"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -33,24 +34,37 @@ type delivery struct {
 }
 
 // receiveDelivery settles each item in input order. A temporary failure stops
-// the delivery, leaving prior effects committed and available for replay.
+// the delivery, leaving prior effects committed and available for replay. A sender
+// waits for the answer, so the items are done in the request's time as a batch's are
+// (batch.Deadline): none is started once it ends, and one it cut off (batch.CutOff) ends the
+// delivery as batch.OutOfTime answers.
 func (u *Messages) receiveDelivery(ctx context.Context, s *ent.Scoped, d delivery) (Answer, error) {
 	var firstRefusal error
 	accepted := false
+	itemsCtx, cancel := batch.Deadline(ctx)
+	defer cancel()
 	for item, decodeErr := range d.Items {
-		in := Input{SourceInput: d.Input, Platform: d.Platform, KeyID: d.KeyID, Message: item.Message, Call: item.Call}
+		if itemsCtx.Err() != nil {
+			return Answer{}, batch.OutOfTime(ctx)
+		}
 		if decodeErr != nil || item.Message.Kind == Ignore || item.Message.Kind == Refusal {
-			if err := u.checkAdmission(ctx, s, in); err != nil {
+			if err := u.checkAdmission(itemsCtx, s, d.input(item)); err != nil {
+				if batch.CutOff(itemsCtx, err) {
+					return Answer{}, batch.OutOfTime(ctx)
+				}
 				return Answer{}, err
 			}
 		}
 		d.Attempt.Call = item.Call
-		err := u.receiveItem(ctx, s, in, &d.Attempt, item.Payload, decodeErr)
+		err := u.receiveItem(ctx, itemsCtx, s, &d, item, decodeErr)
 		if err == nil {
 			accepted = true
 			continue
 		}
 		if eventsources.IsAdmissionRefusal(err) || !validation.IsRefusal(err) {
+			if batch.CutOff(itemsCtx, err) {
+				return Answer{}, batch.OutOfTime(ctx)
+			}
 			return Answer{}, err
 		}
 		if refused, ok := errors.AsType[*validation.RefusalError](err); ok && refused.Kind() == validation.KindUnavailable {
@@ -66,16 +80,23 @@ func (u *Messages) receiveDelivery(ctx context.Context, s *ent.Scoped, d deliver
 	return Answer{Refusal: firstRefusal}, nil
 }
 
-func (u *Messages) receiveItem(ctx context.Context, s *ent.Scoped, in Input, attempt *trackingattempts.Request, payload map[string]any, decodeErr error) error {
-	rows, err := attempt.Begin(ctx, s, []map[string]any{payload}, trackingattempts.Result{Outcome: trackingattempts.OutcomePending})
+func (d *delivery) input(item Item) Input {
+	return Input{SourceInput: d.Input, Platform: d.Platform, KeyID: d.KeyID, Message: item.Message, Call: item.Call}
+}
+
+// receiveItem applies one item of d under itemsCtx and records it under ctx, the request's own,
+// which outlasts the time of the items.
+func (u *Messages) receiveItem(ctx, itemsCtx context.Context, s *ent.Scoped, d *delivery, item Item, decodeErr error) error {
+	in, attempt := d.input(item), &d.Attempt
+	rows, err := attempt.Begin(ctx, s, []map[string]any{item.Payload}, trackingattempts.Result{Outcome: trackingattempts.OutcomePending})
 	if err != nil {
 		slog.WarnContext(ctx, "could not store tracking attempts", "request_id", attempt.ID)
 	}
-	ctx, observation := trackingintake.Observe(ctx, 1)
+	intakeCtx, observation := trackingintake.Observe(itemsCtx, 1)
 	var result Result
 	err = decodeErr
 	if err == nil {
-		result, err = u.receive(trackingintake.At(ctx, 0), s, in)
+		result, err = u.receive(trackingintake.At(intakeCtx, 0), s, in)
 	}
 	observed := observation.Items[0]
 	settled := trackingattempts.Result{Outcome: trackingattempts.OutcomeAccepted, Verification: observation.Verification, ContactID: observed.ContactID}

@@ -9,6 +9,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/visitors"
 	"github.com/getsphericon/sphericon/internal/infra/eventintake"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/kernel/batch"
 	"github.com/getsphericon/sphericon/internal/kernel/trackingintake"
 	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/visitornamespace"
@@ -63,7 +64,9 @@ func (m *Module) RecordFromSource(ctx context.Context, s *ent.Scoped, delivery S
 func (m *Module) recordDelivered(ctx context.Context, s *ent.Scoped, delivery SourceDelivery, in Input,
 	complete func(context.Context, *ent.Scoped, *events.CollectedEvent) error,
 ) error {
-	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+	txCtx, cancel := batch.Commit(ctx)
+	defer cancel()
+	return m.bus.WithinScopedTx(txCtx, s, func(ts *ent.Scoped) error {
 		if err := delivery.Admit(ctx, ts); err != nil {
 			return err
 		}
