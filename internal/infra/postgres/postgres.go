@@ -158,7 +158,8 @@ func DestinationKey(kind string, workspaceID int64, channel, destination string)
 //   - c, the xids in the snapshot's running list that have committed since: their rows are invisible
 //     to this statement, and a session that committed between the snapshot and the activity read is in
 //     no a. The dependency on a makes c run after a is read. An xid still running is in a (or is of
-//     another database); one that has not committed leaves c empty.
+//     another database); one that has not committed leaves c empty. The running list covers the
+//     whole server, so a commit in another database during the read can lower that one read.
 //
 // pg_stat_activity shows backend_xid only for sessions of the connection's own role or of a member of
 // pg_read_all_stats, and the application connects as one role (SPHERICON_DATABASE_URL), so it sees
