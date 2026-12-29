@@ -89,9 +89,9 @@ before this change, measured in turn with it.
 At a limit of 100 the longest pause is before the last sends: a job that found no place among the
 account's two calls at once ([[0351-a-failing-provider-is-paused-and-never-takes-every-worker]])
 comes back after its Deferral. The row of 100 was measured again when that Deferral got its floor of
-350 ms (#4084), each run a Broadcast to 1,001 Recipients through an account that had answered no send for
-10 seconds, at a load of 1 to 4. A pause is the time between the starts of two calls. The floor was
-1 second before:
+350 ms (#4084), with the whole app in one process, at a load of 1 to 4. Each run is a Broadcast to 1,001
+Recipients through an account that had answered no send for 10 seconds, and a pause is the time between
+the starts of two calls. The floor was 1 second before:
 
 | Floor  | Longest pause of each run, s                                                                               | Over 1 s | Sends a second |
 | ------ | ---------------------------------------------------------------------------------------------------------- | -------- | -------------- |
@@ -99,10 +99,10 @@ comes back after its Deferral. The row of 100 was measured again when that Defer
 | 350 ms | 0.02 (3 runs), 0.03 (12 runs), 0.05, 0.32, 0.42 (2 runs), 0.49                                             | 0 of 20  | 94 to 99       |
 
 An account answering in 200 ms carries 10 sends a second. A shorter floor has more of its jobs come back
-to find no place again. This ADR first measured 1.12 executions a message at a limit of 50 and 1.25 to
-1.27 at a limit of 100, and the floor was to take no more. How many Recipients those runs had is not
-recorded, and the same code took less in the runs below, so compare the rows with each other. Executions a message are the runs of the
-Recipients' jobs over the messages sent, here with 1,001 Recipients at a load of 1 to 3:
+to find no place again. Executions a message are the runs of the Recipients' jobs over the messages sent.
+This ADR first measured 1.12 at a limit of 50 and 1.25 to 1.27 at a limit of 100, and the new floor was to
+take no more. How many Recipients those runs had is not recorded, and the same code took less in the runs
+below (1,001 Recipients, load 1 to 3), so compare the rows with each other:
 
 | Floor  | Limit of 50 a second                | Limit of 100 a second               |
 | ------ | ----------------------------------- | ----------------------------------- |
