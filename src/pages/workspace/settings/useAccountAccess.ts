@@ -43,14 +43,6 @@ export function hasConnectionAccount(
   return oauth || Boolean(connection.oauthMetadata) || connection.canChangeAuthorization
 }
 
-export function useConnectionCheck(workspaceId: string, connectionId: string) {
-  return useQuery(
-    getSiteConnectionsCheckQueryOptions(workspaceId, connectionId, {
-      query: { enabled: false, retry: false },
-    }),
-  )
-}
-
 function stateOf(value: ConnectionCheck | undefined) {
   const answered =
     value !== undefined && value.access !== 'unknown' && value.issue !== 'temporarilyUnavailable'
@@ -60,24 +52,25 @@ function stateOf(value: ConnectionCheck | undefined) {
   return value.access === 'available' ? 'working' : 'refused'
 }
 
-// What the connection check says of an account: `confirmed` when the Provider answered, `refused`
-// when it answered that access is not there, `unconfirmed` when the check failed or the Provider
-// could not say. The check is a manager of integrations' (its permission): the page runs it when it
-// opens and again on request, and another reader has no check, so `report` stays empty.
-export function useAccountAccess({
-  connection: { id: connectionId, settingsVersion },
-  workspaceId,
-  canCheck,
-  senders,
-}: {
-  connection: Pick<ConnectionResource, 'id' | 'settingsVersion'>
+interface CheckedAccount {
   workspaceId: string
-  canCheck: boolean
+  connection: Pick<ConnectionResource, 'id' | 'settingsVersion'>
   // The account's own senders.
-  senders: SiteIntegrationResource[]
-}) {
-  const { t } = useTranslation()
-  const notify = useNotify()
+  senders?: SiteIntegrationResource[] | undefined
+}
+
+// The one connection check of a Connection: a dialog, a page and a modal over the page read the same
+// answer. `runs` says when showing a screen runs it: a page `once`, while nothing has the answer yet,
+// and the dialog `always`, since opening it asks for a check. Without it the screen only reads the
+// last answer and keeps it for the cache's usual time, so that a dialog opened again still knows it;
+// an answer no such screen read goes with the screens that ran it, so a page opened later checks
+// again.
+export function useConnectionCheck({
+  workspaceId,
+  connection: { id: connectionId, settingsVersion },
+  senders = [],
+  runs,
+}: CheckedAccount & { runs?: 'once' | 'always' | undefined }) {
   const bot = senders.find((sender) => sender.channel === 'telegram' && sender.enabled)
   const check = useQuery(
     getSiteConnectionsCheckQueryOptions(workspaceId, connectionId, {
@@ -93,22 +86,50 @@ export function useAccountAccess({
           bot?.id,
           bot?.revision,
         ],
-        gcTime: 0,
-        enabled: canCheck,
-        staleTime: 'static',
+        ...(runs && { gcTime: 0 }),
+        enabled: runs !== undefined,
+        // A static answer is left alone by the refetch that follows every write.
+        staleTime: runs === 'always' ? Number.POSITIVE_INFINITY : 'static',
+        refetchOnMount: runs === 'always' ? 'always' : true,
         retry: false,
         refetchOnWindowFocus: false,
       },
     }),
   )
-  const report: ConnectionCheck | undefined = canCheck && !check.isError ? check.data : undefined
+  return {
+    report: check.data,
+    failed: check.isError,
+    checking: check.isFetching,
+    recheck: check.refetch,
+  }
+}
+
+// What the connection check says of an account: `confirmed` when the Provider answered, `refused`
+// when it answered that access is not there, `unconfirmed` when the check failed or the Provider
+// could not say. The check is a manager of integrations' (its permission): the page runs it when it
+// opens and again on request, and another reader has no check, so `report` stays empty.
+export function useAccountAccess({
+  connection,
+  workspaceId,
+  canCheck,
+  senders,
+}: CheckedAccount & { canCheck: boolean }) {
+  const { t } = useTranslation()
+  const notify = useNotify()
+  const check = useConnectionCheck({
+    workspaceId,
+    connection,
+    senders,
+    runs: canCheck ? 'once' : undefined,
+  })
+  const report: ConnectionCheck | undefined = canCheck && !check.failed ? check.report : undefined
   const state: 'working' | 'refused' | 'unconfirmed' | 'unchecked' = canCheck
     ? stateOf(report)
     : 'unchecked'
   // A check on request keeps the last report on screen while it runs and says its outcome in a toast
   // (docs/standards/ui.md, "Loading"); the check a page makes when it opens is silent.
   async function recheck() {
-    const result = await check.refetch()
+    const result = await check.recheck()
     const outcome = result.isError ? 'unconfirmed' : stateOf(result.data)
     const words = {
       working: {
@@ -126,7 +147,7 @@ export function useAccountAccess({
     } as const
     notify({ ...words[outcome], message: t(($) => $.settings.sendingProviders.account.checkDone) })
   }
-  return { state, report, checking: check.isFetching, recheck: () => void recheck() }
+  return { state, report, checking: check.checking, recheck: () => void recheck() }
 }
 
 export type AccountAccess = ReturnType<typeof useAccountAccess>

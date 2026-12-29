@@ -1,4 +1,4 @@
-import { Alert, Button, Group, Loader, Modal, Stack, Text } from '@mantine/core'
+import { Alert, Button, DataList, Group, Loader, Modal, Stack, Text } from '@mantine/core'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
@@ -7,11 +7,16 @@ import { ConnectionForm } from '../../../components/sending-setup/ConnectionForm
 import { usesConnectionSettings } from '../../../components/sending-setup/providerSetup.ts'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
 import { ProviderSetup } from '../../../generated/site-orval/models.ts'
-import type { ConnectionCheck, ConnectionResource } from '../../../generated/site-orval/models.ts'
+import type {
+  ConnectionCheck,
+  ConnectionResource,
+  SiteIntegrationResource,
+} from '../../../generated/site-orval/models.ts'
 import { getSiteConnectionsCatalogSuspenseQueryOptions } from '../../../generated/site-orval/site-connections/site-connections.ts'
 import { useProviderEntry } from '../../../hooks/useProviderEntry.ts'
 import { catalogEntry } from '../../../utils/catalogEntry.ts'
 import { ConnectionCheckReport } from './ConnectionCheckReport.tsx'
+import { useConnectionCheck } from './useAccountAccess.ts'
 
 function hasDeniedPermission(report: ConnectionCheck | undefined) {
   return (
@@ -24,26 +29,26 @@ function hasDeniedPermission(report: ConnectionCheck | undefined) {
 export function ConnectionCheckModal({
   workspaceId,
   record,
-  report,
-  pending,
-  failed,
+  senders,
   onClose,
-  onRetry,
   onEdit,
   onReauthorize,
 }: {
   workspaceId: string
   record: ConnectionResource
-  report: ConnectionCheck | undefined
-  pending: boolean
-  failed: boolean
+  senders: SiteIntegrationResource[] | undefined
   onClose: () => void
-  onRetry: () => void
   onEdit: () => void
   onReauthorize?: (() => void) | undefined
 }) {
   const { t } = useTranslation()
   const entry = useProviderEntry(workspaceId, record.providerId)
+  const {
+    report,
+    failed,
+    checking: pending,
+    recheck,
+  } = useConnectionCheck({ workspaceId, connection: record, senders, runs: 'always' })
   const permissionDenied = hasDeniedPermission(report)
   const invalidCredentials = report?.issue === 'invalidCredentials'
   let repair: (() => void) | undefined
@@ -62,7 +67,11 @@ export function ConnectionCheckModal({
             {t(($) => $.settings.connections.checkError)}
           </Alert>
         )}
-        {report && <ConnectionCheckReport report={report} source={entry?.dataSource} />}
+        {report && (
+          <DataList aria-live="polite">
+            <ConnectionCheckReport report={report} source={entry?.dataSource} />
+          </DataList>
+        )}
         {entry?.setup === ProviderSetup.oauth && permissionDenied && (
           <Text size="sm">
             {t(($) => $.settings.connectionOAuth.fixedScopes, { provider: entry.displayName })}
@@ -70,7 +79,7 @@ export function ConnectionCheckModal({
         )}
         {!pending && (
           <Group justify="end">
-            <Button variant="default" onClick={onRetry}>
+            <Button variant="default" onClick={() => void recheck()}>
               {t(($) => $.settings.connections.testAgain)}
             </Button>
             {record.canChangeAuthorization && repair && (

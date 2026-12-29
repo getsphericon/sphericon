@@ -300,6 +300,7 @@ function AccountsTable({
             <ConnectionActions
               workspaceId={workspaceId}
               connection={account.connection}
+              senders={account.senders}
               canManage={canManage}
             />
           ),

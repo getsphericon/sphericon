@@ -8,6 +8,7 @@ import {
   IconPlug,
   IconPlugOff,
 } from '@tabler/icons-react'
+import { useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -15,16 +16,20 @@ import { Icon } from '../../../components/Icon.tsx'
 import { ResourceActionsMenu } from '../../../components/ResourceActionsMenu.tsx'
 import { RowActionsMenu } from '../../../components/RowActionsMenu.tsx'
 import { ProviderSetup } from '../../../generated/site-orval/models.ts'
-import type { ConnectionResource } from '../../../generated/site-orval/models.ts'
+import type {
+  ConnectionResource,
+  SiteIntegrationResource,
+} from '../../../generated/site-orval/models.ts'
+import { getSiteConnectionsCheckQueryKey } from '../../../generated/site-orval/site-connections/site-connections.ts'
 import { useProviderEntry } from '../../../hooks/useProviderEntry.ts'
 import { ConnectionCheckModal, EditConnectionForm } from './ConnectionForms.tsx'
 import { ConnectionUsesDialog } from './ConnectionUsesDialog.tsx'
 import type { ConnectionUseAction } from './ConnectionUsesDialog.tsx'
-import { useConnectionCheck } from './useAccountAccess.ts'
 
 export function ConnectionActions({
   workspaceId,
   connection,
+  senders,
   canManage,
   menuLabel,
   accessOnPage = false,
@@ -34,6 +39,8 @@ export function ConnectionActions({
 }: {
   workspaceId: string
   connection: ConnectionResource
+  // The account's own senders, where the Connection sends.
+  senders?: SiteIntegrationResource[]
   canManage: boolean
   // The label of a page header's menu button (a ResourceActionsMenu); a row's menu has none.
   menuLabel?: string
@@ -47,8 +54,7 @@ export function ConnectionActions({
   const [editing, edit] = useDisclosure()
   const [checking, checkDialog] = useDisclosure()
   const entry = useProviderEntry(workspaceId, connection.providerId)
-  const check = useConnectionCheck(workspaceId, connection.id)
-  const runCheck = () => void check.refetch()
+  const queryClient = useQueryClient()
 
   const items = (
     <>
@@ -61,8 +67,12 @@ export function ConnectionActions({
             <Menu.Item
               leftSection={<Icon icon={IconPlug} />}
               onClick={() => {
+                // A check still running may have left before new credentials were saved: the
+                // dialog asks anew rather than wait for it.
+                void queryClient.cancelQueries({
+                  queryKey: getSiteConnectionsCheckQueryKey(workspaceId, connection.id),
+                })
                 checkDialog.open()
-                runCheck()
               }}
             >
               {t(($) => $.settings.connections.test)}
@@ -118,11 +128,8 @@ export function ConnectionActions({
         <ConnectionCheckModal
           workspaceId={workspaceId}
           record={connection}
-          pending={check.isFetching}
-          failed={check.isError}
-          report={check.data}
+          senders={senders}
           onClose={checkDialog.close}
-          onRetry={runCheck}
           onEdit={edit.open}
           onReauthorize={onReauthorize}
         />

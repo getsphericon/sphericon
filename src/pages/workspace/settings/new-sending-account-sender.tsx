@@ -1,4 +1,4 @@
-import { Alert, SegmentedControl, Stack, Modal } from '@mantine/core'
+import { Alert, DataList, SegmentedControl, Stack, Modal } from '@mantine/core'
 import { useSuspenseQueries } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -96,7 +96,9 @@ function NewSender({
     return (
       <Stack align="start">
         {advertised.length > 0 && channels.length === 0 && report ? (
-          <ConnectionCheckReport report={report} />
+          <DataList aria-live="polite">
+            <ConnectionCheckReport report={report} source={provider?.dataSource} />
+          </DataList>
         ) : (
           <Alert>
             {canManage
