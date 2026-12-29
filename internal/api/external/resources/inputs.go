@@ -358,6 +358,7 @@ type Inputs interface {
 	// goverter:map Revision | ifMatchRevisionPtr
 	// goverter:context ifMatch
 	// goverter:map EventTypes | webhookEventTypesPatch
+	// goverter:map ExcludedAPITokenIds ExcludedAPITokenIDs | entityIDsPatch
 	// goverter:ignore Authority Guard
 	WebhookUpdate(source *externalapi.UpdateWebhookInput, ifMatch string) (webhookendpoints.UpdateInput, error)
 
@@ -727,6 +728,12 @@ func emailAddressPtrIn(e externalapi.EmailAddress) *string {
 	address := string(e)
 	return &address
 }
+
+// entityIDsPatch is a list of ids an update may send: an absent one keeps, an empty one clears.
+func entityIDsPatch(ids []externalapi.EntityID) patch.Field[[]int64] {
+	return convert.ListPatch(convert.Keys(ids))
+}
+
 func entityIDPtrIn(o externalapi.OptEntityID) *int64              { return convert.KeyPtr[externalapi.EntityID](o) }
 func nilStringPtrIn(o externalapi.OptNilString) *string           { return o.Ptr() }
 func optEmailPtrIn(o externalapi.OptEmailAddress) *string         { return (*string)(o.Ptr()) }

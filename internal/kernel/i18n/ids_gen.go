@@ -906,6 +906,7 @@ var (
 	ErrorsWebhookDeliveryNotFound                         = ID{key: "errors.webhook_delivery_not_found"}
 	ErrorsWebhookEndpointDisabled                         = ID{key: "errors.webhook_endpoint_disabled"}
 	ErrorsWebhookEventTypeInvalid                         = ID{key: "errors.webhook_event_type_invalid"}
+	ErrorsWebhookExcludedTokenInvalid                     = ID{key: "errors.webhook_excluded_token_invalid"}
 	ErrorsWebhookNotFound                                 = ID{key: "errors.webhook_not_found"}
 	ErrorsWebhookRevisionChanged                          = ID{key: "errors.webhook_revision_changed"}
 	ErrorsWebhookSecretRotationInProgress                 = ID{key: "errors.webhook_secret_rotation_in_progress"}

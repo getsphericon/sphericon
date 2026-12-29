@@ -125,6 +125,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/webhookattempt"
 	"github.com/getsphericon/sphericon/ent/webhookdelivery"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
+	"github.com/getsphericon/sphericon/ent/webhookendpointexcludedtoken"
 	"github.com/getsphericon/sphericon/ent/webhookendpointhealth"
 	"github.com/getsphericon/sphericon/ent/whatsappuserkey"
 	"github.com/getsphericon/sphericon/ent/workspace"
@@ -253,6 +254,7 @@ type WorkspaceQuery struct {
 	withWebhookAttempts                *WebhookAttemptQuery
 	withWebhookDeliveries              *WebhookDeliveryQuery
 	withWebhookEndpointHealths         *WebhookEndpointHealthQuery
+	withWebhookEndpointExcludedTokens  *WebhookEndpointExcludedTokenQuery
 	withStanding                       *WorkspaceStandingQuery
 	withConsentStater                  *UserQuery
 	modifiers                          []func(*sql.Selector)
@@ -2800,6 +2802,28 @@ func (_q *WorkspaceQuery) QueryWebhookEndpointHealths() *WebhookEndpointHealthQu
 	return query
 }
 
+// QueryWebhookEndpointExcludedTokens chains the current query on the "webhook_endpoint_excluded_tokens" edge.
+func (_q *WorkspaceQuery) QueryWebhookEndpointExcludedTokens() *WebhookEndpointExcludedTokenQuery {
+	query := (&WebhookEndpointExcludedTokenClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, selector),
+			sqlgraph.To(webhookendpointexcludedtoken.Table, webhookendpointexcludedtoken.WorkspaceColumn),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.WebhookEndpointExcludedTokensTable, workspace.WebhookEndpointExcludedTokensColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
 // QueryStanding chains the current query on the "standing" edge.
 func (_q *WorkspaceQuery) QueryStanding() *WorkspaceStandingQuery {
 	query := (&WorkspaceStandingClient{config: _q.config}).Query()
@@ -3150,6 +3174,7 @@ func (_q *WorkspaceQuery) Clone() *WorkspaceQuery {
 		withWebhookAttempts:                _q.withWebhookAttempts.Clone(),
 		withWebhookDeliveries:              _q.withWebhookDeliveries.Clone(),
 		withWebhookEndpointHealths:         _q.withWebhookEndpointHealths.Clone(),
+		withWebhookEndpointExcludedTokens:  _q.withWebhookEndpointExcludedTokens.Clone(),
 		withStanding:                       _q.withStanding.Clone(),
 		withConsentStater:                  _q.withConsentStater.Clone(),
 		// clone intermediate query.
@@ -4413,6 +4438,17 @@ func (_q *WorkspaceQuery) WithWebhookEndpointHealths(opts ...func(*WebhookEndpoi
 	return _q
 }
 
+// WithWebhookEndpointExcludedTokens tells the query-builder to eager-load the nodes that are connected to
+// the "webhook_endpoint_excluded_tokens" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *WorkspaceQuery) WithWebhookEndpointExcludedTokens(opts ...func(*WebhookEndpointExcludedTokenQuery)) *WorkspaceQuery {
+	query := (&WebhookEndpointExcludedTokenClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withWebhookEndpointExcludedTokens = query
+	return _q
+}
+
 // WithStanding tells the query-builder to eager-load the nodes that are connected to
 // the "standing" edge. The optional arguments are used to configure the query builder of the edge.
 func (_q *WorkspaceQuery) WithStanding(opts ...func(*WorkspaceStandingQuery)) *WorkspaceQuery {
@@ -4513,7 +4549,7 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 	var (
 		nodes       = []*Workspace{}
 		_spec       = _q.querySpec()
-		loadedTypes = [116]bool{
+		loadedTypes = [117]bool{
 			_q.withOrganization != nil,
 			_q.withContacts != nil,
 			_q.withCustomFields != nil,
@@ -4628,6 +4664,7 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 			_q.withWebhookAttempts != nil,
 			_q.withWebhookDeliveries != nil,
 			_q.withWebhookEndpointHealths != nil,
+			_q.withWebhookEndpointExcludedTokens != nil,
 			_q.withStanding != nil,
 			_q.withConsentStater != nil,
 		}
@@ -5523,6 +5560,15 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 			func(n *Workspace) { n.Edges.WebhookEndpointHealths = []*WebhookEndpointHealth{} },
 			func(n *Workspace, e *WebhookEndpointHealth) {
 				n.Edges.WebhookEndpointHealths = append(n.Edges.WebhookEndpointHealths, e)
+			}); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withWebhookEndpointExcludedTokens; query != nil {
+		if err := _q.loadWebhookEndpointExcludedTokens(ctx, query, nodes,
+			func(n *Workspace) { n.Edges.WebhookEndpointExcludedTokens = []*WebhookEndpointExcludedToken{} },
+			func(n *Workspace, e *WebhookEndpointExcludedToken) {
+				n.Edges.WebhookEndpointExcludedTokens = append(n.Edges.WebhookEndpointExcludedTokens, e)
 			}); err != nil {
 			return nil, err
 		}
@@ -8964,6 +9010,36 @@ func (_q *WorkspaceQuery) loadWebhookEndpointHealths(ctx context.Context, query 
 		node, ok := nodeids[fk]
 		if !ok {
 			return fmt.Errorf(`unexpected referenced foreign-key "workspace_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *WorkspaceQuery) loadWebhookEndpointExcludedTokens(ctx context.Context, query *WebhookEndpointExcludedTokenQuery, nodes []*Workspace, init func(*Workspace), assign func(*Workspace, *WebhookEndpointExcludedToken)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[int64]*Workspace)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(webhookendpointexcludedtoken.FieldWorkspaceID)
+	}
+	query.Where(predicate.WebhookEndpointExcludedToken(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(workspace.WebhookEndpointExcludedTokensColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.WorkspaceID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "workspace_id" returned %v for node %v`, fk, n)
 		}
 		assign(node, n)
 	}

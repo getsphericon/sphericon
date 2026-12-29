@@ -337,6 +337,8 @@ const (
 	EdgeWebhookDeliveries = "webhook_deliveries"
 	// EdgeWebhookEndpointHealths holds the string denoting the webhook_endpoint_healths edge name in mutations.
 	EdgeWebhookEndpointHealths = "webhook_endpoint_healths"
+	// EdgeWebhookEndpointExcludedTokens holds the string denoting the webhook_endpoint_excluded_tokens edge name in mutations.
+	EdgeWebhookEndpointExcludedTokens = "webhook_endpoint_excluded_tokens"
 	// EdgeStanding holds the string denoting the standing edge name in mutations.
 	EdgeStanding = "standing"
 	// EdgeConsentStater holds the string denoting the consent_stater edge name in mutations.
@@ -1141,6 +1143,13 @@ const (
 	WebhookEndpointHealthsInverseTable = "webhook_endpoint_health"
 	// WebhookEndpointHealthsColumn is the table column denoting the webhook_endpoint_healths relation/edge.
 	WebhookEndpointHealthsColumn = "workspace_id"
+	// WebhookEndpointExcludedTokensTable is the table that holds the webhook_endpoint_excluded_tokens relation/edge.
+	WebhookEndpointExcludedTokensTable = "webhook_endpoint_excluded_tokens"
+	// WebhookEndpointExcludedTokensInverseTable is the table name for the WebhookEndpointExcludedToken entity.
+	// It exists in this package in order to avoid circular dependency with the "webhookendpointexcludedtoken" package.
+	WebhookEndpointExcludedTokensInverseTable = "webhook_endpoint_excluded_tokens"
+	// WebhookEndpointExcludedTokensColumn is the table column denoting the webhook_endpoint_excluded_tokens relation/edge.
+	WebhookEndpointExcludedTokensColumn = "workspace_id"
 	// StandingTable is the table that holds the standing relation/edge.
 	StandingTable = "workspace_standing"
 	// StandingInverseTable is the table name for the WorkspaceStanding entity.
@@ -3115,6 +3124,20 @@ func ByWebhookEndpointHealths(term sql.OrderTerm, terms ...sql.OrderTerm) OrderO
 	}
 }
 
+// ByWebhookEndpointExcludedTokensCount orders the results by webhook_endpoint_excluded_tokens count.
+func ByWebhookEndpointExcludedTokensCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newWebhookEndpointExcludedTokensStep(), opts...)
+	}
+}
+
+// ByWebhookEndpointExcludedTokens orders the results by webhook_endpoint_excluded_tokens terms.
+func ByWebhookEndpointExcludedTokens(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newWebhookEndpointExcludedTokensStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
 // ByStandingField orders the results by standing field.
 func ByStandingField(field string, opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -3926,6 +3949,13 @@ func newWebhookEndpointHealthsStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2M, false, WebhookEndpointHealthsTable, WebhookEndpointHealthsColumn),
 	)
 }
+func newWebhookEndpointExcludedTokensStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(WebhookEndpointExcludedTokensInverseTable, WebhookEndpointExcludedTokensColumn),
+		sqlgraph.Edge(sqlgraph.O2M, false, WebhookEndpointExcludedTokensTable, WebhookEndpointExcludedTokensColumn),
+	)
+}
 func newStandingStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -4398,6 +4428,10 @@ const (
 	ReadsOf_HasWebhookEndpointHealthsWith         = "WebhookEndpointHealth"
 	ReadsOf_ByWebhookEndpointHealthsCount         = "WebhookEndpointHealth"
 	ReadsOf_ByWebhookEndpointHealths              = "WebhookEndpointHealth"
+	ReadsOf_HasWebhookEndpointExcludedTokens      = "WebhookEndpointExcludedToken"
+	ReadsOf_HasWebhookEndpointExcludedTokensWith  = "WebhookEndpointExcludedToken"
+	ReadsOf_ByWebhookEndpointExcludedTokensCount  = "WebhookEndpointExcludedToken"
+	ReadsOf_ByWebhookEndpointExcludedTokens       = "WebhookEndpointExcludedToken"
 	ReadsOf_HasStanding                           = "WorkspaceStanding"
 	ReadsOf_HasStandingWith                       = "WorkspaceStanding"
 	ReadsOf_ByStandingField                       = "WorkspaceStanding"

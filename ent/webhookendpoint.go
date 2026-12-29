@@ -64,11 +64,15 @@ type WebhookEndpointEdges struct {
 	Attempts []*WebhookAttempt `json:"attempts,omitempty"`
 	// Deliveries holds the value of the deliveries edge.
 	Deliveries []*WebhookDelivery `json:"deliveries,omitempty"`
+	// ExcludedTokens holds the value of the excluded_tokens edge.
+	ExcludedTokens []*APIToken `json:"excluded_tokens,omitempty"`
 	// Health holds the value of the health edge.
 	Health *WebhookEndpointHealth `json:"health,omitempty"`
+	// TokenExclusions holds the value of the token_exclusions edge.
+	TokenExclusions []*WebhookEndpointExcludedToken `json:"token_exclusions,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [4]bool
+	loadedTypes [6]bool
 }
 
 // WorkspaceOrErr returns the Workspace value or an error if the edge
@@ -100,15 +104,33 @@ func (e WebhookEndpointEdges) DeliveriesOrErr() ([]*WebhookDelivery, error) {
 	return nil, &NotLoadedError{edge: "deliveries"}
 }
 
+// ExcludedTokensOrErr returns the ExcludedTokens value or an error if the edge
+// was not loaded in eager-loading.
+func (e WebhookEndpointEdges) ExcludedTokensOrErr() ([]*APIToken, error) {
+	if e.loadedTypes[3] {
+		return e.ExcludedTokens, nil
+	}
+	return nil, &NotLoadedError{edge: "excluded_tokens"}
+}
+
 // HealthOrErr returns the Health value or an error if the edge
 // was not loaded in eager-loading, or loaded but was not found.
 func (e WebhookEndpointEdges) HealthOrErr() (*WebhookEndpointHealth, error) {
 	if e.Health != nil {
 		return e.Health, nil
-	} else if e.loadedTypes[3] {
+	} else if e.loadedTypes[4] {
 		return nil, &NotFoundError{label: webhookendpointhealth.Label}
 	}
 	return nil, &NotLoadedError{edge: "health"}
+}
+
+// TokenExclusionsOrErr returns the TokenExclusions value or an error if the edge
+// was not loaded in eager-loading.
+func (e WebhookEndpointEdges) TokenExclusionsOrErr() ([]*WebhookEndpointExcludedToken, error) {
+	if e.loadedTypes[5] {
+		return e.TokenExclusions, nil
+	}
+	return nil, &NotLoadedError{edge: "token_exclusions"}
 }
 
 // scanValues returns the types for scanning values from sql.Rows.
@@ -265,9 +287,19 @@ func (_m *WebhookEndpoint) QueryDeliveries() *WebhookDeliveryQuery {
 	return NewWebhookEndpointClient(_m.config).QueryDeliveries(_m)
 }
 
+// QueryExcludedTokens queries the "excluded_tokens" edge of the WebhookEndpoint entity.
+func (_m *WebhookEndpoint) QueryExcludedTokens() *APITokenQuery {
+	return NewWebhookEndpointClient(_m.config).QueryExcludedTokens(_m)
+}
+
 // QueryHealth queries the "health" edge of the WebhookEndpoint entity.
 func (_m *WebhookEndpoint) QueryHealth() *WebhookEndpointHealthQuery {
 	return NewWebhookEndpointClient(_m.config).QueryHealth(_m)
+}
+
+// QueryTokenExclusions queries the "token_exclusions" edge of the WebhookEndpoint entity.
+func (_m *WebhookEndpoint) QueryTokenExclusions() *WebhookEndpointExcludedTokenQuery {
+	return NewWebhookEndpointClient(_m.config).QueryTokenExclusions(_m)
 }
 
 // Update returns a builder for updating this WebhookEndpoint.

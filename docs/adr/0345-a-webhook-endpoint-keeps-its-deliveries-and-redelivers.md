@@ -14,6 +14,9 @@ build: [3516]
 > for a disabled endpoint is sent once the endpoint is enabled, within 72 hours, and a Redelivery waits for
 > the end of a pause of the receiver.
 
+> **Amended by [[0420-a-webhook-endpoint-leaves-out-the-changes-of-the-api-tokens-it-names]]:** no delivery is
+> kept for an endpoint that names the API token the change was made with.
+
 A Webhook endpoint retries a delivery for 72 hours and disables itself on a `410` or after persistent
 failure (ADR 0039). What it cannot do is let its owner see what happened and fix it. Every request is
 recorded as a Webhook attempt, but only the console reads the latest hundred, and they are kept

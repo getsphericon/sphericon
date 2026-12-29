@@ -832,7 +832,8 @@
   attribution_window_days: 5
 # Halcyon: what a write through an Agent connection without mcp:send starts (ADR 0132). An Automation and
 # a Rule on each Event such a write publishes, an Enrollment its exit and goal Events end, and an
-# endpoint that receives every Event, kept off Acme so no other test's writes start them.
+# endpoint that receives every Event, kept off Acme so no other test's writes start them. The endpoint leaves
+# out the changes of one of its API tokens (ADR 0420).
 - id: 99 # fixture: Halcyon
   revision: 1
   name: Halcyon

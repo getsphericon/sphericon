@@ -118,7 +118,7 @@ record the Suppression synchronously.
 | orders        | `event_order`                    | a collected order Event but the tracker's (ADR 0355), loaded history included                  | records the Order and its Movements under the Workspace's lock (ADR 0064)                        |
 | automations   | `automation_evaluate_trigger`    | a live, person-made Event of a Contact (no history, no machine engagement, no Audit entry)     | evaluates the Event against the Automations                                                      |
 | rules         | `rule_evaluate_event`            | what automations wants, except an event a Rule's Action published (`CausedBy`)                 | evaluates the Event against the Rules; a Firing is unique on the source id                       |
-| webhooks      | `event_webhook`                  | every live Event and every Audit entry                                                         | queues one delivery per enabled endpoint whose filter matches (ADR 0039)                         |
+| webhooks      | `event_webhook`                  | every live Event and every Audit entry                                                         | queues one delivery per enabled endpoint whose filter matches (ADR 0039, ADR 0420)               |
 | notices       | `event_notice`                   | an event that calls for Notices: an account's, or a change a Workspace's people are told of    | queues one `send_notice` per Notice, unique on the event and the address (ADR 0105)              |
 | broadcasts    | `event_broadcast_unsubscribe`    | internal `message.unsubscribed` naming a received message                                      | attributes a link or button opt-out through the delivery row, including after Erasure (ADR 0115) |
 | messages      | `event_message_observation`      | human engagement or an email delivery measurement                                              | updates the anonymous message report stamps with the earliest observation (ADR 0113)             |
@@ -163,6 +163,11 @@ handling published it. An event consumer's job runs in the context of handling i
 (`events.JobChain`, a River middleware: correlation from the envelope, cause = the envelope's id), so
 an event it publishes, directly or through a job it queues, is caused by the handled one. A job
 inserted while handling an event keeps that chain in its metadata.
+
+An event also carries the API token of the request that published it (`changeSource`, stamped from the
+context the token's authentication marks, `events.WithChangeSource`), by which a Webhook endpoint leaves
+out the changes of the tokens it names (ADR 0420). Unlike the chain it is written to no job's metadata: an
+event a job publishes carries none.
 
 River's OpenTelemetry integration is a plugin with trace propagation: every job carries the trace
 context it was inserted in, and the span of its work links to the inserting span, so a trace leads

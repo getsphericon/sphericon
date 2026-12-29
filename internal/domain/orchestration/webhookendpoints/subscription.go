@@ -32,9 +32,11 @@ func NewSubscriptions(bus *events.Bus, now func() time.Time) *Subscriptions {
 }
 
 // Subscribed returns the Workspace's enabled endpoints that receive the delivery. A filter that
-// names no Event receives ordinary live Events. An operational event requires explicit selection.
+// names no Event receives ordinary live Events. An operational event requires explicit selection. An
+// endpoint that names the API token that made the change is not among them, whatever its filter (ADR 0420):
+// the choice is made here, before a delivery is kept, so what it leaves out counts and waits nowhere.
 func (*Subscriptions) Subscribed(ctx context.Context, s *ent.Scoped, delivery events.WebhookDelivery) ([]*ent.WebhookEndpoint, error) {
-	endpoints, err := s.WebhookEndpoint().Query().Where(webhookendpoint.DisabledAtIsNil()).All(ctx)
+	endpoints, err := hearing(s.WebhookEndpoint().Query().Where(webhookendpoint.DisabledAtIsNil()), delivery.ChangeSource).All(ctx)
 	if err != nil {
 		return nil, err
 	}

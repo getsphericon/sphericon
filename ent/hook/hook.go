@@ -1821,6 +1821,18 @@ func (f WebhookEndpointFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Va
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.WebhookEndpointMutation", m)
 }
 
+// The WebhookEndpointExcludedTokenFunc type is an adapter to allow the use of ordinary
+// function as WebhookEndpointExcludedToken mutator.
+type WebhookEndpointExcludedTokenFunc func(context.Context, *ent.WebhookEndpointExcludedTokenMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f WebhookEndpointExcludedTokenFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.WebhookEndpointExcludedTokenMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.WebhookEndpointExcludedTokenMutation", m)
+}
+
 // The WebhookEndpointHealthFunc type is an adapter to allow the use of ordinary
 // function as WebhookEndpointHealth mutator.
 type WebhookEndpointHealthFunc func(context.Context, *ent.WebhookEndpointHealthMutation) (ent.Value, error)

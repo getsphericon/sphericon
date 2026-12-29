@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/apitoken"
 	"github.com/getsphericon/sphericon/ent/idempotencykey"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 )
 
 // APITokenUpdate is the builder for updating APIToken entities.
@@ -152,6 +153,21 @@ func (_u *APITokenUpdate) AddIdempotencyKeys(v ...*IdempotencyKey) *APITokenUpda
 	return _u.AddIdempotencyKeyIDs(ids...)
 }
 
+// AddExcludingWebhookEndpointIDs adds the "excluding_webhook_endpoints" edge to the WebhookEndpoint entity by IDs.
+func (_u *APITokenUpdate) AddExcludingWebhookEndpointIDs(ids ...int64) *APITokenUpdate {
+	_u.mutation.AddExcludingWebhookEndpointIDs(ids...)
+	return _u
+}
+
+// AddExcludingWebhookEndpoints adds the "excluding_webhook_endpoints" edges to the WebhookEndpoint entity.
+func (_u *APITokenUpdate) AddExcludingWebhookEndpoints(v ...*WebhookEndpoint) *APITokenUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddExcludingWebhookEndpointIDs(ids...)
+}
+
 // Mutation returns the APITokenMutation object of the builder.
 func (_u *APITokenUpdate) Mutation() *APITokenMutation {
 	return _u.mutation
@@ -176,6 +192,27 @@ func (_u *APITokenUpdate) RemoveIdempotencyKeys(v ...*IdempotencyKey) *APITokenU
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveIdempotencyKeyIDs(ids...)
+}
+
+// ClearExcludingWebhookEndpoints clears all "excluding_webhook_endpoints" edges to the WebhookEndpoint entity.
+func (_u *APITokenUpdate) ClearExcludingWebhookEndpoints() *APITokenUpdate {
+	_u.mutation.ClearExcludingWebhookEndpoints()
+	return _u
+}
+
+// RemoveExcludingWebhookEndpointIDs removes the "excluding_webhook_endpoints" edge to WebhookEndpoint entities by IDs.
+func (_u *APITokenUpdate) RemoveExcludingWebhookEndpointIDs(ids ...int64) *APITokenUpdate {
+	_u.mutation.RemoveExcludingWebhookEndpointIDs(ids...)
+	return _u
+}
+
+// RemoveExcludingWebhookEndpoints removes "excluding_webhook_endpoints" edges to WebhookEndpoint entities.
+func (_u *APITokenUpdate) RemoveExcludingWebhookEndpoints(v ...*WebhookEndpoint) *APITokenUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveExcludingWebhookEndpointIDs(ids...)
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -330,6 +367,51 @@ func (_u *APITokenUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
+	if _u.mutation.ExcludingWebhookEndpointsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2M,
+			Inverse: true,
+			Table:   apitoken.ExcludingWebhookEndpointsTable,
+			Columns: apitoken.ExcludingWebhookEndpointsPrimaryKey,
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(webhookendpoint.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedExcludingWebhookEndpointsIDs(); len(nodes) > 0 && !_u.mutation.ExcludingWebhookEndpointsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2M,
+			Inverse: true,
+			Table:   apitoken.ExcludingWebhookEndpointsTable,
+			Columns: apitoken.ExcludingWebhookEndpointsPrimaryKey,
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(webhookendpoint.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.ExcludingWebhookEndpointsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2M,
+			Inverse: true,
+			Table:   apitoken.ExcludingWebhookEndpointsTable,
+			Columns: apitoken.ExcludingWebhookEndpointsPrimaryKey,
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(webhookendpoint.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
@@ -473,6 +555,21 @@ func (_u *APITokenUpdateOne) AddIdempotencyKeys(v ...*IdempotencyKey) *APITokenU
 	return _u.AddIdempotencyKeyIDs(ids...)
 }
 
+// AddExcludingWebhookEndpointIDs adds the "excluding_webhook_endpoints" edge to the WebhookEndpoint entity by IDs.
+func (_u *APITokenUpdateOne) AddExcludingWebhookEndpointIDs(ids ...int64) *APITokenUpdateOne {
+	_u.mutation.AddExcludingWebhookEndpointIDs(ids...)
+	return _u
+}
+
+// AddExcludingWebhookEndpoints adds the "excluding_webhook_endpoints" edges to the WebhookEndpoint entity.
+func (_u *APITokenUpdateOne) AddExcludingWebhookEndpoints(v ...*WebhookEndpoint) *APITokenUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddExcludingWebhookEndpointIDs(ids...)
+}
+
 // Mutation returns the APITokenMutation object of the builder.
 func (_u *APITokenUpdateOne) Mutation() *APITokenMutation {
 	return _u.mutation
@@ -497,6 +594,27 @@ func (_u *APITokenUpdateOne) RemoveIdempotencyKeys(v ...*IdempotencyKey) *APITok
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveIdempotencyKeyIDs(ids...)
+}
+
+// ClearExcludingWebhookEndpoints clears all "excluding_webhook_endpoints" edges to the WebhookEndpoint entity.
+func (_u *APITokenUpdateOne) ClearExcludingWebhookEndpoints() *APITokenUpdateOne {
+	_u.mutation.ClearExcludingWebhookEndpoints()
+	return _u
+}
+
+// RemoveExcludingWebhookEndpointIDs removes the "excluding_webhook_endpoints" edge to WebhookEndpoint entities by IDs.
+func (_u *APITokenUpdateOne) RemoveExcludingWebhookEndpointIDs(ids ...int64) *APITokenUpdateOne {
+	_u.mutation.RemoveExcludingWebhookEndpointIDs(ids...)
+	return _u
+}
+
+// RemoveExcludingWebhookEndpoints removes "excluding_webhook_endpoints" edges to WebhookEndpoint entities.
+func (_u *APITokenUpdateOne) RemoveExcludingWebhookEndpoints(v ...*WebhookEndpoint) *APITokenUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveExcludingWebhookEndpointIDs(ids...)
 }
 
 // Where appends a list predicates to the APITokenUpdate builder.
@@ -674,6 +792,51 @@ func (_u *APITokenUpdateOne) sqlSave(ctx context.Context) (_node *APIToken, err 
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(idempotencykey.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.ExcludingWebhookEndpointsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2M,
+			Inverse: true,
+			Table:   apitoken.ExcludingWebhookEndpointsTable,
+			Columns: apitoken.ExcludingWebhookEndpointsPrimaryKey,
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(webhookendpoint.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedExcludingWebhookEndpointsIDs(); len(nodes) > 0 && !_u.mutation.ExcludingWebhookEndpointsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2M,
+			Inverse: true,
+			Table:   apitoken.ExcludingWebhookEndpointsTable,
+			Columns: apitoken.ExcludingWebhookEndpointsPrimaryKey,
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(webhookendpoint.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.ExcludingWebhookEndpointsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2M,
+			Inverse: true,
+			Table:   apitoken.ExcludingWebhookEndpointsTable,
+			Columns: apitoken.ExcludingWebhookEndpointsPrimaryKey,
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(webhookendpoint.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

@@ -316,6 +316,8 @@ type Tx struct {
 	WebhookDelivery *WebhookDeliveryClient
 	// WebhookEndpoint is the client for interacting with the WebhookEndpoint builders.
 	WebhookEndpoint *WebhookEndpointClient
+	// WebhookEndpointExcludedToken is the client for interacting with the WebhookEndpointExcludedToken builders.
+	WebhookEndpointExcludedToken *WebhookEndpointExcludedTokenClient
 	// WebhookEndpointHealth is the client for interacting with the WebhookEndpointHealth builders.
 	WebhookEndpointHealth *WebhookEndpointHealthClient
 	// WhatsAppUserKey is the client for interacting with the WhatsAppUserKey builders.
@@ -620,6 +622,7 @@ func (tx *Tx) init() {
 	tx.WebhookAttempt = NewWebhookAttemptClient(tx.config)
 	tx.WebhookDelivery = NewWebhookDeliveryClient(tx.config)
 	tx.WebhookEndpoint = NewWebhookEndpointClient(tx.config)
+	tx.WebhookEndpointExcludedToken = NewWebhookEndpointExcludedTokenClient(tx.config)
 	tx.WebhookEndpointHealth = NewWebhookEndpointHealthClient(tx.config)
 	tx.WhatsAppUserKey = NewWhatsAppUserKeyClient(tx.config)
 	tx.Workspace = NewWorkspaceClient(tx.config)

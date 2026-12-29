@@ -95,6 +95,7 @@ import { isSystemEvent, permitsSystemEvent } from '../../utils/systemEvents.ts'
 import { workspaceOptions } from '../../utils/workspace.ts'
 import { HistoryMenuItem } from './AuditLogSection.tsx'
 import { useDeliveryErrorCheck, useDeliveryErrorText } from './useDeliveryErrorText.ts'
+import { ExcludedTokensField } from './WebhookExcludedTokens.tsx'
 
 function useWebhookOptions(workspaceId: string) {
   const auditOffered = useAuditLogOffered(workspaceId)
@@ -710,10 +711,13 @@ export function NewWebhookModal() {
   )
 }
 
-// The form always names its events (none is every customer event); a new endpoint starts enabled.
-const webhookCreate = zCreateWebhookInput.pick({ url: true, eventTypes: true }).required()
+// The form always names its events (none is every customer event) and the API tokens it leaves out; a
+// new endpoint starts enabled.
+const webhookCreate = zCreateWebhookInput
+  .pick({ url: true, eventTypes: true, excludedApiTokenIds: true })
+  .required()
 type WebhookValues = z.input<typeof webhookCreate>
-const blankWebhook: WebhookValues = { url: '', eventTypes: [] }
+const blankWebhook: WebhookValues = { url: '', eventTypes: [], excludedApiTokenIds: [] }
 
 // WebhookForm adds or edits an endpoint, its URL sent as typed: the server trims it (ADR 0206).
 function WebhookForm(props: Parameters<typeof LoadedWebhookForm>[0]) {
@@ -742,7 +746,13 @@ function LoadedWebhookForm({
   const { t } = useTranslation()
   const options = useWebhookOptions(workspaceId)
   const form = useAppForm({
-    defaultValues: record ? { url: record.url, eventTypes: record.eventTypes } : blankWebhook,
+    defaultValues: record
+      ? {
+          url: record.url,
+          eventTypes: record.eventTypes,
+          excludedApiTokenIds: record.excludedApiTokenIds,
+        }
+      : blankWebhook,
     validators: {
       onDynamic: webhookCreate,
       onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
@@ -798,6 +808,9 @@ function LoadedWebhookForm({
         </form.AppField>
         <form.AppField name="eventTypes">
           {() => <WebhookSelections options={options} />}
+        </form.AppField>
+        <form.AppField name="excludedApiTokenIds">
+          {() => <ExcludedTokensField workspaceId={workspaceId} />}
         </form.AppField>
         <Button type="submit" loading={pending}>
           {record ? t(($) => $.actions.save) : t(($) => $.settings.webhooks.create)}

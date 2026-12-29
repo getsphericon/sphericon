@@ -688,6 +688,7 @@ type Inputs interface {
 	// goverter:ignore Authority
 	WebhookTest(source *siteapi.TestWebhookInput) webhookendpoints.TestSendInput
 	// goverter:map EventTypes | webhookEventTypesPatch
+	// goverter:map ExcludedAPITokenIds ExcludedAPITokenIDs | entityIDsPatch
 	// goverter:ignore Authority Guard
 	WebhookUpdate(source *siteapi.SiteUpdateWebhookInput) webhookendpoints.UpdateInput
 
@@ -993,6 +994,12 @@ func entityKeyPtrIn(id siteapi.EntityID) *int64 {
 	key := convert.Key(id)
 	return &key
 }
+
+// entityIDsPatch is a list of ids an update may send: an absent one keeps, an empty one clears.
+func entityIDsPatch(ids []siteapi.EntityID) patch.Field[[]int64] {
+	return convert.ListPatch(convert.Keys(ids))
+}
+
 func entityIDPtrIn(o siteapi.OptEntityID) *int64                     { return convert.KeyPtr[siteapi.EntityID](o) }
 func nilStringPtrIn(o siteapi.OptNilString) *string                  { return o.Ptr() }
 func nilEmailPatch(o siteapi.OptNilEmailAddress) patch.Field[string] { return convert.StringPatch(o) }

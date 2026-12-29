@@ -798,6 +798,52 @@ func HasIdempotencyKeysWith(preds ...predicate.IdempotencyKey) predicate.APIToke
 	})
 }
 
+// HasExcludingWebhookEndpoints applies the HasEdge predicate on the "excluding_webhook_endpoints" edge.
+func HasExcludingWebhookEndpoints() predicate.APIToken {
+	return predicate.APIToken(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.M2M, true, ExcludingWebhookEndpointsTable, ExcludingWebhookEndpointsPrimaryKey...),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasExcludingWebhookEndpointsWith applies the HasEdge predicate on the "excluding_webhook_endpoints" edge with a given conditions (other predicates).
+func HasExcludingWebhookEndpointsWith(preds ...predicate.WebhookEndpoint) predicate.APIToken {
+	return predicate.APIToken(func(s *sql.Selector) {
+		step := newExcludingWebhookEndpointsStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasTokenExclusions applies the HasEdge predicate on the "token_exclusions" edge.
+func HasTokenExclusions() predicate.APIToken {
+	return predicate.APIToken(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, true, TokenExclusionsTable, TokenExclusionsColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasTokenExclusionsWith applies the HasEdge predicate on the "token_exclusions" edge with a given conditions (other predicates).
+func HasTokenExclusionsWith(preds ...predicate.WebhookEndpointExcludedToken) predicate.APIToken {
+	return predicate.APIToken(func(s *sql.Selector) {
+		step := newTokenExclusionsStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
 // And groups predicates with the AND operator between them.
 func And(predicates ...predicate.APIToken) predicate.APIToken {
 	return predicate.APIToken(sql.AndPredicates(predicates...))

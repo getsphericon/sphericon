@@ -10,6 +10,7 @@ import (
 
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
+	"github.com/getsphericon/sphericon/ent/apitoken"
 	"github.com/getsphericon/sphericon/ent/webhookattempt"
 	"github.com/getsphericon/sphericon/ent/webhookdelivery"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
@@ -221,6 +222,21 @@ func (_c *WebhookEndpointCreate) AddDeliveries(v ...*WebhookDelivery) *WebhookEn
 		ids[i] = v[i].ID
 	}
 	return _c.AddDeliveryIDs(ids...)
+}
+
+// AddExcludedTokenIDs adds the "excluded_tokens" edge to the APIToken entity by IDs.
+func (_c *WebhookEndpointCreate) AddExcludedTokenIDs(ids ...int64) *WebhookEndpointCreate {
+	_c.mutation.AddExcludedTokenIDs(ids...)
+	return _c
+}
+
+// AddExcludedTokens adds the "excluded_tokens" edges to the APIToken entity.
+func (_c *WebhookEndpointCreate) AddExcludedTokens(v ...*APIToken) *WebhookEndpointCreate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddExcludedTokenIDs(ids...)
 }
 
 // SetHealthID sets the "health" edge to the WebhookEndpointHealth entity by ID.
@@ -468,6 +484,22 @@ func (_c *WebhookEndpointCreate) createSpec() (*WebhookEndpoint, *sqlgraph.Creat
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(webhookdelivery.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.ExcludedTokensIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2M,
+			Inverse: false,
+			Table:   webhookendpoint.ExcludedTokensTable,
+			Columns: webhookendpoint.ExcludedTokensPrimaryKey,
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(apitoken.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

@@ -166,6 +166,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/webhookattempt"
 	"github.com/getsphericon/sphericon/ent/webhookdelivery"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
+	"github.com/getsphericon/sphericon/ent/webhookendpointexcludedtoken"
 	"github.com/getsphericon/sphericon/ent/webhookendpointhealth"
 	"github.com/getsphericon/sphericon/ent/whatsappuserkey"
 	"github.com/getsphericon/sphericon/ent/workspace"
@@ -482,6 +483,8 @@ type Client struct {
 	WebhookDelivery *WebhookDeliveryClient
 	// WebhookEndpoint is the client for interacting with the WebhookEndpoint builders.
 	WebhookEndpoint *WebhookEndpointClient
+	// WebhookEndpointExcludedToken is the client for interacting with the WebhookEndpointExcludedToken builders.
+	WebhookEndpointExcludedToken *WebhookEndpointExcludedTokenClient
 	// WebhookEndpointHealth is the client for interacting with the WebhookEndpointHealth builders.
 	WebhookEndpointHealth *WebhookEndpointHealthClient
 	// WhatsAppUserKey is the client for interacting with the WhatsAppUserKey builders.
@@ -654,6 +657,7 @@ func (c *Client) init() {
 	c.WebhookAttempt = NewWebhookAttemptClient(c.config)
 	c.WebhookDelivery = NewWebhookDeliveryClient(c.config)
 	c.WebhookEndpoint = NewWebhookEndpointClient(c.config)
+	c.WebhookEndpointExcludedToken = NewWebhookEndpointExcludedTokenClient(c.config)
 	c.WebhookEndpointHealth = NewWebhookEndpointHealthClient(c.config)
 	c.WhatsAppUserKey = NewWhatsAppUserKeyClient(c.config)
 	c.Workspace = NewWorkspaceClient(c.config)
@@ -902,6 +906,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		WebhookAttempt:                NewWebhookAttemptClient(cfg),
 		WebhookDelivery:               NewWebhookDeliveryClient(cfg),
 		WebhookEndpoint:               NewWebhookEndpointClient(cfg),
+		WebhookEndpointExcludedToken:  NewWebhookEndpointExcludedTokenClient(cfg),
 		WebhookEndpointHealth:         NewWebhookEndpointHealthClient(cfg),
 		WhatsAppUserKey:               NewWhatsAppUserKeyClient(cfg),
 		Workspace:                     NewWorkspaceClient(cfg),
@@ -1077,6 +1082,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		WebhookAttempt:                NewWebhookAttemptClient(cfg),
 		WebhookDelivery:               NewWebhookDeliveryClient(cfg),
 		WebhookEndpoint:               NewWebhookEndpointClient(cfg),
+		WebhookEndpointExcludedToken:  NewWebhookEndpointExcludedTokenClient(cfg),
 		WebhookEndpointHealth:         NewWebhookEndpointHealthClient(cfg),
 		WhatsAppUserKey:               NewWhatsAppUserKeyClient(cfg),
 		Workspace:                     NewWorkspaceClient(cfg),
@@ -1149,8 +1155,8 @@ func (c *Client) Use(hooks ...Hook) {
 		c.TestSendReceipt, c.Topic, c.TrackedLink, c.TrackingAttempt, c.TrackingDomain,
 		c.TrackingHostChange, c.Unsubscribe, c.Usage, c.User, c.UserIdentity,
 		c.UserTombstone, c.Visitor, c.WebhookAttempt, c.WebhookDelivery,
-		c.WebhookEndpoint, c.WebhookEndpointHealth, c.WhatsAppUserKey, c.Workspace,
-		c.WorkspaceResult, c.WorkspaceStanding,
+		c.WebhookEndpoint, c.WebhookEndpointExcludedToken, c.WebhookEndpointHealth,
+		c.WhatsAppUserKey, c.Workspace, c.WorkspaceResult, c.WorkspaceStanding,
 	} {
 		n.Use(hooks...)
 	}
@@ -1198,8 +1204,8 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 		c.TestSendReceipt, c.Topic, c.TrackedLink, c.TrackingAttempt, c.TrackingDomain,
 		c.TrackingHostChange, c.Unsubscribe, c.Usage, c.User, c.UserIdentity,
 		c.UserTombstone, c.Visitor, c.WebhookAttempt, c.WebhookDelivery,
-		c.WebhookEndpoint, c.WebhookEndpointHealth, c.WhatsAppUserKey, c.Workspace,
-		c.WorkspaceResult, c.WorkspaceStanding,
+		c.WebhookEndpoint, c.WebhookEndpointExcludedToken, c.WebhookEndpointHealth,
+		c.WhatsAppUserKey, c.Workspace, c.WorkspaceResult, c.WorkspaceStanding,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -1510,6 +1516,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.WebhookDelivery.mutate(ctx, m)
 	case *WebhookEndpointMutation:
 		return c.WebhookEndpoint.mutate(ctx, m)
+	case *WebhookEndpointExcludedTokenMutation:
+		return c.WebhookEndpointExcludedToken.mutate(ctx, m)
 	case *WebhookEndpointHealthMutation:
 		return c.WebhookEndpointHealth.mutate(ctx, m)
 	case *WhatsAppUserKeyMutation:
@@ -1690,6 +1698,38 @@ func (c *APITokenClient) QueryIdempotencyKeys(_m *APIToken) *IdempotencyKeyQuery
 			sqlgraph.From(apitoken.Table, apitoken.FieldID, id),
 			sqlgraph.To(idempotencykey.Table, idempotencykey.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, apitoken.IdempotencyKeysTable, apitoken.IdempotencyKeysColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryExcludingWebhookEndpoints queries the excluding_webhook_endpoints edge of a APIToken.
+func (c *APITokenClient) QueryExcludingWebhookEndpoints(_m *APIToken) *WebhookEndpointQuery {
+	query := (&WebhookEndpointClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(apitoken.Table, apitoken.FieldID, id),
+			sqlgraph.To(webhookendpoint.Table, webhookendpoint.FieldID),
+			sqlgraph.Edge(sqlgraph.M2M, true, apitoken.ExcludingWebhookEndpointsTable, apitoken.ExcludingWebhookEndpointsPrimaryKey...),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryTokenExclusions queries the token_exclusions edge of a APIToken.
+func (c *APITokenClient) QueryTokenExclusions(_m *APIToken) *WebhookEndpointExcludedTokenQuery {
+	query := (&WebhookEndpointExcludedTokenClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(apitoken.Table, apitoken.FieldID, id),
+			sqlgraph.To(webhookendpointexcludedtoken.Table, webhookendpointexcludedtoken.APITokenColumn),
+			sqlgraph.Edge(sqlgraph.O2M, true, apitoken.TokenExclusionsTable, apitoken.TokenExclusionsColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil
@@ -27909,6 +27949,22 @@ func (c *WebhookEndpointClient) QueryDeliveries(_m *WebhookEndpoint) *WebhookDel
 	return query
 }
 
+// QueryExcludedTokens queries the excluded_tokens edge of a WebhookEndpoint.
+func (c *WebhookEndpointClient) QueryExcludedTokens(_m *WebhookEndpoint) *APITokenQuery {
+	query := (&APITokenClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(webhookendpoint.Table, webhookendpoint.FieldID, id),
+			sqlgraph.To(apitoken.Table, apitoken.FieldID),
+			sqlgraph.Edge(sqlgraph.M2M, false, webhookendpoint.ExcludedTokensTable, webhookendpoint.ExcludedTokensPrimaryKey...),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // QueryHealth queries the health edge of a WebhookEndpoint.
 func (c *WebhookEndpointClient) QueryHealth(_m *WebhookEndpoint) *WebhookEndpointHealthQuery {
 	query := (&WebhookEndpointHealthClient{config: c.config}).Query()
@@ -27918,6 +27974,22 @@ func (c *WebhookEndpointClient) QueryHealth(_m *WebhookEndpoint) *WebhookEndpoin
 			sqlgraph.From(webhookendpoint.Table, webhookendpoint.FieldID, id),
 			sqlgraph.To(webhookendpointhealth.Table, webhookendpointhealth.FieldID),
 			sqlgraph.Edge(sqlgraph.O2O, false, webhookendpoint.HealthTable, webhookendpoint.HealthColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryTokenExclusions queries the token_exclusions edge of a WebhookEndpoint.
+func (c *WebhookEndpointClient) QueryTokenExclusions(_m *WebhookEndpoint) *WebhookEndpointExcludedTokenQuery {
+	query := (&WebhookEndpointExcludedTokenClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(webhookendpoint.Table, webhookendpoint.FieldID, id),
+			sqlgraph.To(webhookendpointexcludedtoken.Table, webhookendpointexcludedtoken.WebhookEndpointColumn),
+			sqlgraph.Edge(sqlgraph.O2M, true, webhookendpoint.TokenExclusionsTable, webhookendpoint.TokenExclusionsColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil
@@ -27947,6 +28019,129 @@ func (c *WebhookEndpointClient) mutate(ctx context.Context, m *WebhookEndpointMu
 		return (&WebhookEndpointDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown WebhookEndpoint mutation op: %q", m.Op())
+	}
+}
+
+// WebhookEndpointExcludedTokenClient is a client for the WebhookEndpointExcludedToken schema.
+type WebhookEndpointExcludedTokenClient struct {
+	config
+}
+
+// NewWebhookEndpointExcludedTokenClient returns a client for the WebhookEndpointExcludedToken from the given config.
+func NewWebhookEndpointExcludedTokenClient(c config) *WebhookEndpointExcludedTokenClient {
+	return &WebhookEndpointExcludedTokenClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `webhookendpointexcludedtoken.Hooks(f(g(h())))`.
+func (c *WebhookEndpointExcludedTokenClient) Use(hooks ...Hook) {
+	c.hooks.WebhookEndpointExcludedToken = append(c.hooks.WebhookEndpointExcludedToken, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `webhookendpointexcludedtoken.Intercept(f(g(h())))`.
+func (c *WebhookEndpointExcludedTokenClient) Intercept(interceptors ...Interceptor) {
+	c.inters.WebhookEndpointExcludedToken = append(c.inters.WebhookEndpointExcludedToken, interceptors...)
+}
+
+// Create returns a builder for creating a WebhookEndpointExcludedToken entity.
+func (c *WebhookEndpointExcludedTokenClient) Create() *WebhookEndpointExcludedTokenCreate {
+	mutation := newWebhookEndpointExcludedTokenMutation(c.config, OpCreate)
+	return &WebhookEndpointExcludedTokenCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of WebhookEndpointExcludedToken entities.
+func (c *WebhookEndpointExcludedTokenClient) CreateBulk(builders ...*WebhookEndpointExcludedTokenCreate) *WebhookEndpointExcludedTokenCreateBulk {
+	return &WebhookEndpointExcludedTokenCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *WebhookEndpointExcludedTokenClient) MapCreateBulk(slice any, setFunc func(*WebhookEndpointExcludedTokenCreate, int)) *WebhookEndpointExcludedTokenCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &WebhookEndpointExcludedTokenCreateBulk{err: fmt.Errorf("calling to WebhookEndpointExcludedTokenClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*WebhookEndpointExcludedTokenCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &WebhookEndpointExcludedTokenCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for WebhookEndpointExcludedToken.
+func (c *WebhookEndpointExcludedTokenClient) Update() *WebhookEndpointExcludedTokenUpdate {
+	mutation := newWebhookEndpointExcludedTokenMutation(c.config, OpUpdate)
+	return &WebhookEndpointExcludedTokenUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *WebhookEndpointExcludedTokenClient) UpdateOne(_m *WebhookEndpointExcludedToken) *WebhookEndpointExcludedTokenUpdateOne {
+	mutation := newWebhookEndpointExcludedTokenMutation(c.config, OpUpdateOne)
+	mutation.SetWebhookEndpointID(_m.WebhookEndpointID)
+	mutation.SetAPITokenID(_m.APITokenID)
+	return &WebhookEndpointExcludedTokenUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for WebhookEndpointExcludedToken.
+func (c *WebhookEndpointExcludedTokenClient) Delete() *WebhookEndpointExcludedTokenDelete {
+	mutation := newWebhookEndpointExcludedTokenMutation(c.config, OpDelete)
+	return &WebhookEndpointExcludedTokenDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Query returns a query builder for WebhookEndpointExcludedToken.
+func (c *WebhookEndpointExcludedTokenClient) Query() *WebhookEndpointExcludedTokenQuery {
+	return &WebhookEndpointExcludedTokenQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeWebhookEndpointExcludedToken},
+		inters: c.Interceptors(),
+	}
+}
+
+// QueryWorkspace queries the workspace edge of a WebhookEndpointExcludedToken.
+func (c *WebhookEndpointExcludedTokenClient) QueryWorkspace(_m *WebhookEndpointExcludedToken) *WorkspaceQuery {
+	return c.Query().
+		Where(webhookendpointexcludedtoken.WebhookEndpointID(_m.WebhookEndpointID), webhookendpointexcludedtoken.APITokenID(_m.APITokenID)).
+		QueryWorkspace()
+}
+
+// QueryWebhookEndpoint queries the webhook_endpoint edge of a WebhookEndpointExcludedToken.
+func (c *WebhookEndpointExcludedTokenClient) QueryWebhookEndpoint(_m *WebhookEndpointExcludedToken) *WebhookEndpointQuery {
+	return c.Query().
+		Where(webhookendpointexcludedtoken.WebhookEndpointID(_m.WebhookEndpointID), webhookendpointexcludedtoken.APITokenID(_m.APITokenID)).
+		QueryWebhookEndpoint()
+}
+
+// QueryAPIToken queries the api_token edge of a WebhookEndpointExcludedToken.
+func (c *WebhookEndpointExcludedTokenClient) QueryAPIToken(_m *WebhookEndpointExcludedToken) *APITokenQuery {
+	return c.Query().
+		Where(webhookendpointexcludedtoken.WebhookEndpointID(_m.WebhookEndpointID), webhookendpointexcludedtoken.APITokenID(_m.APITokenID)).
+		QueryAPIToken()
+}
+
+// Hooks returns the client hooks.
+func (c *WebhookEndpointExcludedTokenClient) Hooks() []Hook {
+	return c.hooks.WebhookEndpointExcludedToken
+}
+
+// Interceptors returns the client interceptors.
+func (c *WebhookEndpointExcludedTokenClient) Interceptors() []Interceptor {
+	return c.inters.WebhookEndpointExcludedToken
+}
+
+func (c *WebhookEndpointExcludedTokenClient) mutate(ctx context.Context, m *WebhookEndpointExcludedTokenMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&WebhookEndpointExcludedTokenCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&WebhookEndpointExcludedTokenUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&WebhookEndpointExcludedTokenUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&WebhookEndpointExcludedTokenDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown WebhookEndpointExcludedToken mutation op: %q", m.Op())
 	}
 }
 
@@ -30212,6 +30407,22 @@ func (c *WorkspaceClient) QueryWebhookEndpointHealths(_m *Workspace) *WebhookEnd
 	return query
 }
 
+// QueryWebhookEndpointExcludedTokens queries the webhook_endpoint_excluded_tokens edge of a Workspace.
+func (c *WorkspaceClient) QueryWebhookEndpointExcludedTokens(_m *Workspace) *WebhookEndpointExcludedTokenQuery {
+	query := (&WebhookEndpointExcludedTokenClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, id),
+			sqlgraph.To(webhookendpointexcludedtoken.Table, webhookendpointexcludedtoken.WorkspaceColumn),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.WebhookEndpointExcludedTokensTable, workspace.WebhookEndpointExcludedTokensColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // QueryStanding queries the standing edge of a Workspace.
 func (c *WorkspaceClient) QueryStanding(_m *Workspace) *WorkspaceStandingQuery {
 	query := (&WorkspaceStandingClient{config: c.config}).Query()
@@ -30637,8 +30848,8 @@ type (
 		TestSendReceipt, Topic, TrackedLink, TrackingAttempt, TrackingDomain,
 		TrackingHostChange, Unsubscribe, Usage, User, UserIdentity, UserTombstone,
 		Visitor, WebhookAttempt, WebhookDelivery, WebhookEndpoint,
-		WebhookEndpointHealth, WhatsAppUserKey, Workspace, WorkspaceResult,
-		WorkspaceStanding []ent.Hook
+		WebhookEndpointExcludedToken, WebhookEndpointHealth, WhatsAppUserKey,
+		Workspace, WorkspaceResult, WorkspaceStanding []ent.Hook
 	}
 	inters struct {
 		APIToken, AdAudience, AnalyticsRemoval, AttentionBaseline, AttentionItem,
@@ -30676,8 +30887,8 @@ type (
 		TestSendReceipt, Topic, TrackedLink, TrackingAttempt, TrackingDomain,
 		TrackingHostChange, Unsubscribe, Usage, User, UserIdentity, UserTombstone,
 		Visitor, WebhookAttempt, WebhookDelivery, WebhookEndpoint,
-		WebhookEndpointHealth, WhatsAppUserKey, Workspace, WorkspaceResult,
-		WorkspaceStanding []ent.Interceptor
+		WebhookEndpointExcludedToken, WebhookEndpointHealth, WhatsAppUserKey,
+		Workspace, WorkspaceResult, WorkspaceStanding []ent.Interceptor
 	}
 )
 

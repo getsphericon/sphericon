@@ -102,31 +102,37 @@ const (
 
 // The reads and the writes ent's methods for APIToken start.
 const (
-	RoleOf_APITokenClient_Create               = RoleStart
-	RoleOf_APITokenClient_CreateBulk           = RoleStart
-	RoleOf_APITokenClient_MapCreateBulk        = RoleStart
-	RoleOf_APITokenClient_Update               = RoleStart
-	RoleOf_APITokenClient_UpdateOne            = RoleStart
-	RoleOf_APITokenClient_Delete               = RoleStart
-	RoleOf_APITokenClient_Query                = RoleRead
-	RoleOf_APITokenClient_UpdateOneID          = RoleStart
-	RoleOf_APITokenClient_DeleteOne            = RoleStart
-	RoleOf_APITokenClient_DeleteOneID          = RoleStart
-	RoleOf_APITokenClient_Get                  = RoleRead
-	RoleOf_APITokenClient_GetX                 = RoleRead
-	RoleOf_APITokenClient_QueryWorkspace       = RoleRead
-	RoleOf_APIToken_QueryWorkspace             = RoleRead
-	RoleOf_APITokenQuery_QueryWorkspace        = RoleRead
-	RoleOf_APITokenClient_QueryMembership      = RoleRead
-	RoleOf_APIToken_QueryMembership            = RoleRead
-	RoleOf_APITokenQuery_QueryMembership       = RoleRead
-	RoleOf_APITokenClient_QueryOauthClient     = RoleRead
-	RoleOf_APIToken_QueryOauthClient           = RoleRead
-	RoleOf_APITokenQuery_QueryOauthClient      = RoleRead
-	RoleOf_APITokenClient_QueryIdempotencyKeys = RoleRead
-	RoleOf_APIToken_QueryIdempotencyKeys       = RoleRead
-	RoleOf_APITokenQuery_QueryIdempotencyKeys  = RoleRead
-	RoleOf_APIToken_Update                     = RoleStart
+	RoleOf_APITokenClient_Create                         = RoleStart
+	RoleOf_APITokenClient_CreateBulk                     = RoleStart
+	RoleOf_APITokenClient_MapCreateBulk                  = RoleStart
+	RoleOf_APITokenClient_Update                         = RoleStart
+	RoleOf_APITokenClient_UpdateOne                      = RoleStart
+	RoleOf_APITokenClient_Delete                         = RoleStart
+	RoleOf_APITokenClient_Query                          = RoleRead
+	RoleOf_APITokenClient_UpdateOneID                    = RoleStart
+	RoleOf_APITokenClient_DeleteOne                      = RoleStart
+	RoleOf_APITokenClient_DeleteOneID                    = RoleStart
+	RoleOf_APITokenClient_Get                            = RoleRead
+	RoleOf_APITokenClient_GetX                           = RoleRead
+	RoleOf_APITokenClient_QueryWorkspace                 = RoleRead
+	RoleOf_APIToken_QueryWorkspace                       = RoleRead
+	RoleOf_APITokenQuery_QueryWorkspace                  = RoleRead
+	RoleOf_APITokenClient_QueryMembership                = RoleRead
+	RoleOf_APIToken_QueryMembership                      = RoleRead
+	RoleOf_APITokenQuery_QueryMembership                 = RoleRead
+	RoleOf_APITokenClient_QueryOauthClient               = RoleRead
+	RoleOf_APIToken_QueryOauthClient                     = RoleRead
+	RoleOf_APITokenQuery_QueryOauthClient                = RoleRead
+	RoleOf_APITokenClient_QueryIdempotencyKeys           = RoleRead
+	RoleOf_APIToken_QueryIdempotencyKeys                 = RoleRead
+	RoleOf_APITokenQuery_QueryIdempotencyKeys            = RoleRead
+	RoleOf_APITokenClient_QueryExcludingWebhookEndpoints = RoleRead
+	RoleOf_APIToken_QueryExcludingWebhookEndpoints       = RoleRead
+	RoleOf_APITokenQuery_QueryExcludingWebhookEndpoints  = RoleRead
+	RoleOf_APITokenClient_QueryTokenExclusions           = RoleRead
+	RoleOf_APIToken_QueryTokenExclusions                 = RoleRead
+	RoleOf_APITokenQuery_QueryTokenExclusions            = RoleRead
+	RoleOf_APIToken_Update                               = RoleStart
 )
 
 // The types ent generates for AdAudience.
@@ -9249,31 +9255,90 @@ const (
 
 // The reads and the writes ent's methods for WebhookEndpoint start.
 const (
-	RoleOf_WebhookEndpointClient_Create          = RoleStart
-	RoleOf_WebhookEndpointClient_CreateBulk      = RoleStart
-	RoleOf_WebhookEndpointClient_MapCreateBulk   = RoleStart
-	RoleOf_WebhookEndpointClient_Update          = RoleStart
-	RoleOf_WebhookEndpointClient_UpdateOne       = RoleStart
-	RoleOf_WebhookEndpointClient_Delete          = RoleStart
-	RoleOf_WebhookEndpointClient_Query           = RoleRead
-	RoleOf_WebhookEndpointClient_UpdateOneID     = RoleStart
-	RoleOf_WebhookEndpointClient_DeleteOne       = RoleStart
-	RoleOf_WebhookEndpointClient_DeleteOneID     = RoleStart
-	RoleOf_WebhookEndpointClient_Get             = RoleRead
-	RoleOf_WebhookEndpointClient_GetX            = RoleRead
-	RoleOf_WebhookEndpointClient_QueryWorkspace  = RoleRead
-	RoleOf_WebhookEndpoint_QueryWorkspace        = RoleRead
-	RoleOf_WebhookEndpointQuery_QueryWorkspace   = RoleRead
-	RoleOf_WebhookEndpointClient_QueryAttempts   = RoleRead
-	RoleOf_WebhookEndpoint_QueryAttempts         = RoleRead
-	RoleOf_WebhookEndpointQuery_QueryAttempts    = RoleRead
-	RoleOf_WebhookEndpointClient_QueryDeliveries = RoleRead
-	RoleOf_WebhookEndpoint_QueryDeliveries       = RoleRead
-	RoleOf_WebhookEndpointQuery_QueryDeliveries  = RoleRead
-	RoleOf_WebhookEndpointClient_QueryHealth     = RoleRead
-	RoleOf_WebhookEndpoint_QueryHealth           = RoleRead
-	RoleOf_WebhookEndpointQuery_QueryHealth      = RoleRead
-	RoleOf_WebhookEndpoint_Update                = RoleStart
+	RoleOf_WebhookEndpointClient_Create               = RoleStart
+	RoleOf_WebhookEndpointClient_CreateBulk           = RoleStart
+	RoleOf_WebhookEndpointClient_MapCreateBulk        = RoleStart
+	RoleOf_WebhookEndpointClient_Update               = RoleStart
+	RoleOf_WebhookEndpointClient_UpdateOne            = RoleStart
+	RoleOf_WebhookEndpointClient_Delete               = RoleStart
+	RoleOf_WebhookEndpointClient_Query                = RoleRead
+	RoleOf_WebhookEndpointClient_UpdateOneID          = RoleStart
+	RoleOf_WebhookEndpointClient_DeleteOne            = RoleStart
+	RoleOf_WebhookEndpointClient_DeleteOneID          = RoleStart
+	RoleOf_WebhookEndpointClient_Get                  = RoleRead
+	RoleOf_WebhookEndpointClient_GetX                 = RoleRead
+	RoleOf_WebhookEndpointClient_QueryWorkspace       = RoleRead
+	RoleOf_WebhookEndpoint_QueryWorkspace             = RoleRead
+	RoleOf_WebhookEndpointQuery_QueryWorkspace        = RoleRead
+	RoleOf_WebhookEndpointClient_QueryAttempts        = RoleRead
+	RoleOf_WebhookEndpoint_QueryAttempts              = RoleRead
+	RoleOf_WebhookEndpointQuery_QueryAttempts         = RoleRead
+	RoleOf_WebhookEndpointClient_QueryDeliveries      = RoleRead
+	RoleOf_WebhookEndpoint_QueryDeliveries            = RoleRead
+	RoleOf_WebhookEndpointQuery_QueryDeliveries       = RoleRead
+	RoleOf_WebhookEndpointClient_QueryExcludedTokens  = RoleRead
+	RoleOf_WebhookEndpoint_QueryExcludedTokens        = RoleRead
+	RoleOf_WebhookEndpointQuery_QueryExcludedTokens   = RoleRead
+	RoleOf_WebhookEndpointClient_QueryHealth          = RoleRead
+	RoleOf_WebhookEndpoint_QueryHealth                = RoleRead
+	RoleOf_WebhookEndpointQuery_QueryHealth           = RoleRead
+	RoleOf_WebhookEndpointClient_QueryTokenExclusions = RoleRead
+	RoleOf_WebhookEndpoint_QueryTokenExclusions       = RoleRead
+	RoleOf_WebhookEndpointQuery_QueryTokenExclusions  = RoleRead
+	RoleOf_WebhookEndpoint_Update                     = RoleStart
+)
+
+// The types ent generates for WebhookEndpointExcludedToken.
+const (
+	TypeOf_WebhookEndpointExcludedToken             = TypeEntity
+	TypeOf_WebhookEndpointExcludedTokens            = TypeOther
+	TypeOf_WebhookEndpointExcludedTokenEdges        = TypeOther
+	EntityOf_WebhookEndpointExcludedTokenEdges      = "WebhookEndpointExcludedToken"
+	TypeOf_WebhookEndpointExcludedTokenMutation     = TypeOther
+	TypeOf_WebhookEndpointExcludedTokenClient       = TypeClient
+	TypeOf_WebhookEndpointExcludedTokenQuery        = TypeQuery
+	TypeOf_WebhookEndpointExcludedTokenSelect       = TypeQuery
+	TypeOf_WebhookEndpointExcludedTokenGroupBy      = TypeQuery
+	TypeOf_WebhookEndpointExcludedTokenCreate       = TypeCreate
+	TypeOf_WebhookEndpointExcludedTokenCreateBulk   = TypeCreate
+	TypeOf_WebhookEndpointExcludedTokenUpdate       = TypeUpdate
+	TypeOf_WebhookEndpointExcludedTokenUpdateOne    = TypeUpdate
+	TypeOf_WebhookEndpointExcludedTokenDelete       = TypeDelete
+	TypeOf_WebhookEndpointExcludedTokenDeleteOne    = TypeDelete
+	EntityOf_WebhookEndpointExcludedTokens          = "WebhookEndpointExcludedToken"
+	EntityOf_WebhookEndpointExcludedToken           = "WebhookEndpointExcludedToken"
+	EntityOf_WebhookEndpointExcludedTokenMutation   = "WebhookEndpointExcludedToken"
+	EntityOf_WebhookEndpointExcludedTokenClient     = "WebhookEndpointExcludedToken"
+	EntityOf_WebhookEndpointExcludedTokenQuery      = "WebhookEndpointExcludedToken"
+	EntityOf_WebhookEndpointExcludedTokenSelect     = "WebhookEndpointExcludedToken"
+	EntityOf_WebhookEndpointExcludedTokenGroupBy    = "WebhookEndpointExcludedToken"
+	EntityOf_WebhookEndpointExcludedTokenCreate     = "WebhookEndpointExcludedToken"
+	EntityOf_WebhookEndpointExcludedTokenCreateBulk = "WebhookEndpointExcludedToken"
+	EntityOf_WebhookEndpointExcludedTokenUpdate     = "WebhookEndpointExcludedToken"
+	EntityOf_WebhookEndpointExcludedTokenUpdateOne  = "WebhookEndpointExcludedToken"
+	EntityOf_WebhookEndpointExcludedTokenDelete     = "WebhookEndpointExcludedToken"
+	EntityOf_WebhookEndpointExcludedTokenDeleteOne  = "WebhookEndpointExcludedToken"
+)
+
+// The reads and the writes ent's methods for WebhookEndpointExcludedToken start.
+const (
+	RoleOf_WebhookEndpointExcludedTokenClient_Create               = RoleStart
+	RoleOf_WebhookEndpointExcludedTokenClient_CreateBulk           = RoleStart
+	RoleOf_WebhookEndpointExcludedTokenClient_MapCreateBulk        = RoleStart
+	RoleOf_WebhookEndpointExcludedTokenClient_Update               = RoleStart
+	RoleOf_WebhookEndpointExcludedTokenClient_UpdateOne            = RoleStart
+	RoleOf_WebhookEndpointExcludedTokenClient_Delete               = RoleStart
+	RoleOf_WebhookEndpointExcludedTokenClient_Query                = RoleRead
+	RoleOf_WebhookEndpointExcludedTokenClient_QueryWorkspace       = RoleRead
+	RoleOf_WebhookEndpointExcludedToken_QueryWorkspace             = RoleRead
+	RoleOf_WebhookEndpointExcludedTokenQuery_QueryWorkspace        = RoleRead
+	RoleOf_WebhookEndpointExcludedTokenClient_QueryWebhookEndpoint = RoleRead
+	RoleOf_WebhookEndpointExcludedToken_QueryWebhookEndpoint       = RoleRead
+	RoleOf_WebhookEndpointExcludedTokenQuery_QueryWebhookEndpoint  = RoleRead
+	RoleOf_WebhookEndpointExcludedTokenClient_QueryAPIToken        = RoleRead
+	RoleOf_WebhookEndpointExcludedToken_QueryAPIToken              = RoleRead
+	RoleOf_WebhookEndpointExcludedTokenQuery_QueryAPIToken         = RoleRead
+	RoleOf_WebhookEndpointExcludedToken_Update                     = RoleStart
 )
 
 // The types ent generates for WebhookEndpointHealth.
@@ -9784,6 +9849,9 @@ const (
 	RoleOf_WorkspaceClient_QueryWebhookEndpointHealths         = RoleRead
 	RoleOf_Workspace_QueryWebhookEndpointHealths               = RoleRead
 	RoleOf_WorkspaceQuery_QueryWebhookEndpointHealths          = RoleRead
+	RoleOf_WorkspaceClient_QueryWebhookEndpointExcludedTokens  = RoleRead
+	RoleOf_Workspace_QueryWebhookEndpointExcludedTokens        = RoleRead
+	RoleOf_WorkspaceQuery_QueryWebhookEndpointExcludedTokens   = RoleRead
 	RoleOf_WorkspaceClient_QueryStanding                       = RoleRead
 	RoleOf_Workspace_QueryStanding                             = RoleRead
 	RoleOf_WorkspaceQuery_QueryStanding                        = RoleRead

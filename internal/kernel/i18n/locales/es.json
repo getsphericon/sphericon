@@ -608,6 +608,7 @@
   "errors.webhook_attempt_not_found": "intento de webhook no encontrado",
   "errors.webhook_delivery_not_found": "entrega de webhook no encontrada, o ya no se conserva",
   "errors.webhook_endpoint_disabled": "Activa el endpoint de webhook antes de volver a enviarle una entrega.",
+  "errors.webhook_excluded_token_invalid": "elige tokens de API de este espacio de trabajo que no estén revocados: un token personal o una conexión de agente no se pueden excluir",
   "errors.webhook_not_found": "webhook no encontrado",
   "errors.webhook_revision_changed": "el webhook cambió desde que se abrió",
   "errors.webhook_secret_rotation_in_progress": "Espera a que el secreto anterior deje de firmar antes de volver a rotar el secreto.",

@@ -610,6 +610,7 @@
   "errors.webhook_attempt_not_found": "попытка доставки вебхука не найдена",
   "errors.webhook_delivery_not_found": "доставка вебхука не найдена или больше не хранится",
   "errors.webhook_endpoint_disabled": "Включите эндпоинт вебхука, прежде чем снова отправлять на него доставку.",
+  "errors.webhook_excluded_token_invalid": "выберите неотозванные API-токены этого рабочего пространства: личный токен или подключение агента исключить нельзя",
   "errors.webhook_not_found": "вебхук не найден",
   "errors.webhook_revision_changed": "вебхук изменился после того, как его открыли",
   "errors.webhook_secret_rotation_in_progress": "Дождитесь, пока прежний секрет перестанет использоваться для подписи, прежде чем менять секрет снова.",
