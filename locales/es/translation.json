@@ -3757,7 +3757,7 @@
     "requestFreshLink": "Envíame un enlace nuevo",
     "returnTo": "Volver a recibir: {{source}}",
     "startKeyword": "Envía START al número para volver a recibir mensajes.",
-    "stillArrives": "Los mensajes sobre tu cuenta y tus pedidos seguirán llegando.",
+    "stillArrives": "Los mensajes sobre tu cuenta y tus pedidos seguirán llegando",
     "stopSms": "Dejar de recibir SMS",
     "testAction": "Probar la baja",
     "testDone": "No se ha cambiado nada.",

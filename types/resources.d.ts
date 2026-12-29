@@ -3598,7 +3598,7 @@ export default interface Resources {
       "requestFreshLink": "Send me a new link",
       "returnTo": "Return to {{source}}",
       "startKeyword": "Text START to the number to receive messages again.",
-      "stillArrives": "Messages about your account and orders still arrive.",
+      "stillArrives": "Messages about your account and orders still arrive",
       "stopSms": "Stop text messages",
       "testAction": "Test unsubscribe",
       "testDone": "Nothing was changed.",

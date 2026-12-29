@@ -107,7 +107,7 @@ function Preferences({ token }: { token: string }) {
       automations: topic.automations.filter(({ source }) => sourceKey(source) !== firstKey),
     }))
   // Topics stand between the Broadcasts and the Automations on their own and the full opt-out, which
-  // stays last.
+  // stays the last of the sources.
   const beforeTopics = others.filter(({ source }) => source.kind !== 'everything')
   const fullOptOut = others.find(({ source }) => source.kind === 'everything')
   const choiceProps = {
@@ -257,12 +257,12 @@ function SourceChoice({
   const perform = useSitePublicPreferencesCreateOptOut()
   const returnToSource = useSitePublicPreferencesCreateReturn()
   const { source, state, publicName, covered } = choice
-  const fullOptOut = source.kind === 'everything'
-  const returnPath = fullOptOut ? choice.widening : widening
-  const smsStop = channelWideStop && fullOptOut
+  const isFullOptOut = source.kind === 'everything'
+  const returnPath = isFullOptOut ? choice.widening : widening
+  const smsStop = channelWideStop && isFullOptOut
   const { label, optOutLabel } = useSourceNames(source, publicName, marketing)
   const note =
-    fullOptOut && !channelWideStop ? (
+    isFullOptOut && !channelWideStop ? (
       <Text size="sm">{t(($) => $.preferences.stillArrives)}</Text>
     ) : null
   if (covered) {
