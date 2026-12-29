@@ -27,7 +27,7 @@ func TestSiteRemoteProviderInstallation(t *testing.T) {
 		require.Empty(t, proofEntries)
 	})
 	t.Run("configured deployment", func(t *testing.T) {
-		env := testhelper.Setup(t, configuredProviderExecution(t, installed.Provider()), testhelper.WorkspaceMailThroughExecutor())
+		env := testhelper.Setup(t, testhelper.ConfiguredProviderExecution(t, installed.Provider()), testhelper.WorkspaceMailThroughExecutor())
 		emailJourney(t, env, installed, "mailbox", "byline")
 	})
 }

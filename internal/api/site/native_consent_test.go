@@ -28,7 +28,7 @@ func TestNativeFormAnswerMakesADataSourceContactEligibleForABroadcast(t *testing
 		nativeConsentJourney(t, testhelper.Setup(t, testhelper.WithProviderExecutor(registry)))
 	})
 	t.Run("grpc", func(t *testing.T) {
-		nativeConsentJourney(t, testhelper.Setup(t, configuredProviderExecution(t, integrationstest.SupportDesk{}.Provider())))
+		nativeConsentJourney(t, testhelper.Setup(t, testhelper.ConfiguredProviderExecution(t, integrationstest.SupportDesk{}.Provider())))
 	})
 }
 

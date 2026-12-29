@@ -50,3 +50,18 @@ func ProviderExecutorServer(t *testing.T, provider providerexec.Provider, option
 
 	return config.RemoteExecutor{Address: listener.Addr().String(), CAFile: certFile, CertFile: certFile, KeyFile: keyFile}, server.Stop
 }
+
+// ConfiguredProviderExecution is the Instance configured to run adapter in a service of its own.
+func ConfiguredProviderExecution(t *testing.T, adapter providerexec.Provider, options ...grpc.ServerOption) Option {
+	t.Helper()
+	service, _ := ProviderExecutorServer(t, adapter, options...)
+	execution := config.ProviderExecution{
+		Services: map[string]config.RemoteExecutor{"fixture-service": service},
+		Routes:   map[string]string{adapter.Manifest.GetProviderId(): "fixture-service"},
+	}
+	cache := filepath.Join(t.TempDir(), "providers.json")
+	return WithConfig(func(cfg *config.Config) {
+		cfg.ProviderExecution = execution
+		cfg.ProviderCatalogCache = cache
+	})
+}

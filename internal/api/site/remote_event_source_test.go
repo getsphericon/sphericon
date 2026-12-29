@@ -25,7 +25,7 @@ import (
 const remoteFeedID = "fixture-event-feed"
 
 func TestRemoteEventSourceJourneyWithNamedInputs(t *testing.T) {
-	env := testhelper.Setup(t, configuredProviderExecution(t, integrationstest.EventFeed()))
+	env := testhelper.Setup(t, testhelper.ConfiguredProviderExecution(t, integrationstest.EventFeed()))
 	eventSourceJourney(t, env)
 }
 
@@ -125,7 +125,7 @@ func eventSourceJourney(t *testing.T, env *testhelper.TestEnv) {
 
 func TestRemoteOnlyEventSourceKeepsItsInputAndHistoryAfterAnOutage(t *testing.T) {
 	var offline atomic.Bool
-	env := testhelper.Setup(t, configuredProviderExecution(t, versionedEventFeed(), grpc.UnaryInterceptor(
+	env := testhelper.Setup(t, testhelper.ConfiguredProviderExecution(t, versionedEventFeed(), grpc.UnaryInterceptor(
 		func(ctx context.Context, req any, _ *grpc.UnaryServerInfo, next grpc.UnaryHandler) (any, error) {
 			if offline.Load() {
 				return nil, status.Error(codes.Unavailable, "executor offline")

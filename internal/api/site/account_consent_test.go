@@ -27,7 +27,7 @@ func TestAccountFormAnswerMakesADataSourceContactEligibleForABroadcast(t *testin
 	})
 	t.Run("grpc", func(t *testing.T) {
 		desk := &testhelper.AccountFormsDesk{}
-		accountConsentJourney(t, testhelper.Setup(t, configuredProviderExecution(t, desk.Provider())), desk)
+		accountConsentJourney(t, testhelper.Setup(t, testhelper.ConfiguredProviderExecution(t, desk.Provider())), desk)
 	})
 }
 

@@ -74,7 +74,7 @@ func setupKeyed(t *testing.T, mode string, keyed *integrationstest.KeyedFeed) *k
 	keyed.Interval = time.Hour
 	execution := testhelper.WithEmbeddedProvider(keyedFeed{keyed}.Provider())
 	if mode == "grpc" {
-		execution = configuredProviderExecution(t, keyedFeed{keyed}.Provider())
+		execution = testhelper.ConfiguredProviderExecution(t, keyedFeed{keyed}.Provider())
 	}
 	clock := testhelper.NewClock(time.Now())
 	env := testhelper.Setup(t, execution, testhelper.WithClock(clock.Now))
@@ -120,13 +120,13 @@ func TestAnAccountWithKeysReadsItsLeadsByOneToken(t *testing.T) {
 		f.clock.Advance(time.Minute)
 		f.lead("lead-1", "first-lead@example.com")
 		f.later(t, time.Hour)
-		f.contact(t, "first-lead@example.com")
+		f.assertContact(t, "first-lead@example.com")
 		assert.Equal(t, 1, f.keyed.Issued(), "the import, its checks and the reconciliation share the token of the connection")
 
 		f.clock.Advance(24 * time.Hour)
 		f.lead("lead-2", "second-lead@example.com")
 		f.later(t, time.Hour)
-		f.contact(t, "second-lead@example.com")
+		f.assertContact(t, "second-lead@example.com")
 		assert.Equal(t, 2, f.keyed.Issued(), "an expired token is refreshed, which the limit of one allows")
 	})
 }
@@ -150,7 +150,7 @@ func TestATokenThatCannotBeRefreshedIsReplacedByTheKeys(t *testing.T) {
 			f.clock.Advance(tc.wait)
 			f.lead("lead-1", "first-lead@example.com")
 			f.later(t, time.Hour)
-			f.contact(t, "first-lead@example.com")
+			f.assertContact(t, "first-lead@example.com")
 			report := f.check(t)
 			assert.Equal(t, siteapi.ConnectionCheckStateAvailable, report.Access)
 			assert.Equal(t, 2, f.keyed.Issued())

@@ -97,7 +97,7 @@ func TestSiteCustomerImportPreservesSuppressionAndUsesSavedFields(t *testing.T) 
 			require.NoError(t, err)
 			// test writes: this store obtains its own OAuth credentials and saves the customer import's mode and field selection.
 			account, err := owner.SiteConnectionsCreateOAuthAttemptCompletion(ctx, &siteapi.SiteCompleteConnectionOAuthInput{
-				CallbackQuery: shopifyCallback(t, shopifyFixtureShop, redirect.Query().Get("state")),
+				CallbackQuery: testhelper.ShopifyCallback(t, shopifyFixtureShop, redirect.Query().Get("state")),
 			}, siteapi.SiteConnectionsCreateOAuthAttemptCompletionParams{WorkspaceID: acme})
 			require.NoError(t, err)
 

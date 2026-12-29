@@ -10,7 +10,6 @@ import (
 	"net/http/httptest"
 	"net/mail"
 	"net/url"
-	"path/filepath"
 	"strings"
 	"testing"
 
@@ -25,7 +24,6 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
-	"github.com/getsphericon/sphericon/config"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
@@ -182,23 +180,9 @@ func dropJourneyAcknowledgement(ctx context.Context, req any, _ *grpc.UnaryServe
 func journeyExecution(t *testing.T, adapter *integrationstest.Email, mode string) testhelper.Option {
 	t.Helper()
 	if mode == "remote" {
-		return configuredProviderExecution(t, adapter.Provider(), grpc.UnaryInterceptor(dropJourneyAcknowledgement))
+		return testhelper.ConfiguredProviderExecution(t, adapter.Provider(), grpc.UnaryInterceptor(dropJourneyAcknowledgement))
 	}
 	return testhelper.WithEmbeddedProvider(adapter.Provider())
-}
-
-func configuredProviderExecution(t *testing.T, adapter providerexec.Provider, options ...grpc.ServerOption) testhelper.Option {
-	t.Helper()
-	service, _ := testhelper.ProviderExecutorServer(t, adapter, options...)
-	execution := config.ProviderExecution{
-		Services: map[string]config.RemoteExecutor{"fixture-service": service},
-		Routes:   map[string]string{adapter.Manifest.GetProviderId(): "fixture-service"},
-	}
-	cache := filepath.Join(t.TempDir(), "providers.json")
-	return testhelper.WithConfig(func(cfg *config.Config) {
-		cfg.ProviderExecution = execution
-		cfg.ProviderCatalogCache = cache
-	})
 }
 
 func journeyExecutor(t *testing.T, adapter providerexec.Provider, mode string) providerexec.Executor {

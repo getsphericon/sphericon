@@ -60,7 +60,7 @@ func (o standingOrder) node() string {
 type standingStore struct {
 	mu       sync.Mutex
 	orders   map[string]standingOrder
-	webhooks shopifyWebhooks
+	webhooks testhelper.ShopifyWebhooks
 	sent     int
 }
 
@@ -91,7 +91,7 @@ func (s *standingStore) reply(t *testing.T, req *http.Request) (*http.Response, 
 		nodes := lo.MapToSlice(s.orders, func(_ string, o standingOrder) string { return o.node() })
 		_, err = fmt.Fprintf(response, `{"data":{"orders":{"nodes":[%s],"pageInfo":{"hasNextPage":false}}}}`, strings.Join(nodes, ","))
 	default:
-		_, err = s.webhooks.reply(response, operation.Query, operation.Variables)
+		_, err = s.webhooks.Reply(response, operation.Query, operation.Variables)
 	}
 	return response.Result(), err
 }
@@ -130,7 +130,7 @@ func subscribeStore(t *testing.T) *subscribedStore {
 	_, err := owner.SiteConnectionsPutTopicSubscription(t.Context(), &siteapi.SiteTopicSubscriptionChange{Active: true, Parameters: siteapi.ConnectionSettings{}},
 		siteapi.SiteConnectionsPutTopicSubscriptionParams{WorkspaceID: workspace, ConnectionID: row.ID, TopicID: "orders"})
 	require.NoError(t, err)
-	callback, err := url.Parse(store.webhooks.uri)
+	callback, err := url.Parse(store.webhooks.URI)
 	require.NoError(t, err)
 	return &subscribedStore{
 		standingStore: store, env: env, owner: owner, workspace: workspace, clock: clock, callback: callback.Path,
@@ -300,7 +300,7 @@ func TestStoreOrderReportsRecordEachFactOnce(t *testing.T) {
 	store.orders["50"], store.orders["51"] = full, missed
 	store.mu.Unlock()
 	store.clock.Advance(time.Hour + time.Minute)
-	reconcileStreams(t, store.env, jobs.OrderEventArgs{}, jobs.EvaluateTriggerArgs{})
+	store.env.ReconcileStreams(t, jobs.OrderEventArgs{}, jobs.EvaluateTriggerArgs{})
 	assertStands("15.00", 3, "Order Refunded 51 6")
 }
 

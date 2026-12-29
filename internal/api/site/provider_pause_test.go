@@ -194,7 +194,7 @@ func TestAReconciliationWaitsOutAPauseWithoutBackingOff(t *testing.T) {
 	inBothStoreModes(t, func(t *testing.T, r *reconciledStore) {
 		t.Helper()
 		r.changed("a", 5*time.Minute)
-		r.store.down.Store(true)
+		r.store.Down.Store(true)
 		for range 5 {
 			_, err := r.owner.SiteConnectionsCheck(t.Context(), siteapi.SiteConnectionsCheckParams{WorkspaceID: r.workspace, ConnectionID: r.account})
 			require.NoError(t, err)
@@ -204,9 +204,9 @@ func TestAReconciliationWaitsOutAPauseWithoutBackingOff(t *testing.T) {
 			r.tick(t)
 			r.spread(t)
 		}
-		assert.Empty(t, r.store.taken(), "no page is asked for during the pause")
+		assert.Empty(t, r.store.Taken(), "no page is asked for during the pause")
 
-		r.store.down.Store(false)
+		r.store.Down.Store(false)
 		r.clock.Advance(30 * time.Second)
 		r.tick(t)
 		r.spread(t)

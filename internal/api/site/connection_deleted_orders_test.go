@@ -35,7 +35,7 @@ func TestSiteDeletingAStoreConnectionDiscardsTheOrdersItKept(t *testing.T) {
 
 func exerciseDeletedStoreConnection(t *testing.T, paused bool) {
 	t.Helper()
-	webhooks := &shopifyWebhooks{}
+	webhooks := &testhelper.ShopifyWebhooks{}
 	orderStub := &shopifyOrders{}
 	clock := testhelper.NewClock(time.Now())
 	registry := providerexec.NewRegistry()
@@ -60,7 +60,7 @@ func exerciseDeletedStoreConnection(t *testing.T, paused bool) {
 		case strings.Contains(operation.Query, "currentAppInstallation"):
 			return storeAccessScopeResponse(response)
 		default:
-			handled, replyErr := webhooks.reply(response, operation.Query, operation.Variables)
+			handled, replyErr := webhooks.Reply(response, operation.Query, operation.Variables)
 			assert.True(t, handled, "unexpected call %s", operation.Query)
 			assert.NoError(t, replyErr)
 		}
@@ -80,7 +80,7 @@ func exerciseDeletedStoreConnection(t *testing.T, paused bool) {
 	// test writes: the store's order subscription is what makes the Connection receive deliveries.
 	_, err := owner.SiteConnectionsPutTopicSubscription(ctx, &siteapi.SiteTopicSubscriptionChange{Active: true, Parameters: siteapi.ConnectionSettings{}}, subscription)
 	require.NoError(t, err)
-	callback, err := url.Parse(webhooks.uri)
+	callback, err := url.Parse(webhooks.URI)
 	require.NoError(t, err)
 	purchaseAt := clock.Now().UTC().Format(time.RFC3339)
 	if paused {

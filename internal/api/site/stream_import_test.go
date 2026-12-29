@@ -97,7 +97,7 @@ func setupImportOf(t *testing.T, mode string, wrap func(*hookedDesk) providerexe
 	adapter := wrap(desk)
 	execution := testhelper.WithEmbeddedProvider(adapter)
 	if mode == "grpc" {
-		execution = configuredProviderExecution(t, adapter)
+		execution = testhelper.ConfiguredProviderExecution(t, adapter)
 	}
 	clock := testhelper.NewClock(time.Now())
 	env := testhelper.Setup(t, execution, testhelper.WithClock(clock.Now), supportDeskJourneyFixtures())
@@ -344,7 +344,7 @@ func TestSiteStreamImportWaitsForAStoppedConnection(t *testing.T) {
 		require.NoError(t, err)
 		judge := func(cipher *secrets.Cipher) {
 			// test writes: the background job of an Instance, with the key the settings open for or another.
-			review(ctx, t, d.env, cipher, runningOnly(t, d.desk.Manifest()))
+			review(ctx, t, d.env, cipher, testhelper.RunningOnly(t, d.desk.Manifest()))
 		}
 		d.desk.betweenPages = func() error {
 			d.desk.betweenPages = nil
@@ -387,7 +387,7 @@ func testStreamImportStartsOnce(t *testing.T, mode string) {
 	desk := &integrationstest.LifecycleSupportDesk{PersonEmail: fixtures.ContactAliceEmail}
 	execution := testhelper.WithEmbeddedProvider(desk.Provider())
 	if mode == "grpc" {
-		execution = configuredProviderExecution(t, desk.Provider())
+		execution = testhelper.ConfiguredProviderExecution(t, desk.Provider())
 	}
 	env := testhelper.Setup(t, execution, testhelper.Committed())
 	ctx := t.Context()

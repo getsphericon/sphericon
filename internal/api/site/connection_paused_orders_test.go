@@ -35,7 +35,7 @@ func TestSitePausedStoreConnectionKeepsDeliveriesUntilResume(t *testing.T) {
 func exercisePausedStoreConnection(t *testing.T, mode string) {
 	t.Helper()
 	var purchaseAt string
-	webhooks := &shopifyWebhooks{}
+	webhooks := &testhelper.ShopifyWebhooks{}
 	fixtureOrders := &shopifyOrders{}
 	clock := testhelper.NewClock(time.Now())
 	registry := providerexec.NewRegistry()
@@ -66,7 +66,7 @@ func exercisePausedStoreConnection(t *testing.T, mode string) {
 				shopifyOrderNode("42", purchaseAt, purchaseAt, fixtures.ContactCappedDanEmail, "99.00"),
 				shopifyOrderNode("43", purchaseAt, purchaseAt, fixtures.ContactCappedEliEmail, "7.00"))
 		default:
-			handled, replyErr := webhooks.reply(response, operation.Query, operation.Variables)
+			handled, replyErr := webhooks.Reply(response, operation.Query, operation.Variables)
 			assert.True(t, handled, "unexpected call %s", operation.Query)
 			assert.NoError(t, replyErr)
 		}
@@ -90,7 +90,7 @@ func exercisePausedStoreConnection(t *testing.T, mode string) {
 	_, err := owner.SiteConnectionsPutTopicSubscription(ctx, &siteapi.SiteTopicSubscriptionChange{Active: true, Parameters: siteapi.ConnectionSettings{}},
 		siteapi.SiteConnectionsPutTopicSubscriptionParams{WorkspaceID: workspace, ConnectionID: store.ID, TopicID: "orders"})
 	require.NoError(t, err)
-	callback, err := url.Parse(webhooks.uri)
+	callback, err := url.Parse(webhooks.URI)
 	require.NoError(t, err)
 	purchaseAt = clock.Now().UTC().Format(time.RFC3339)
 	post := func(authentic bool) int {
@@ -146,7 +146,7 @@ func exercisePausedStoreConnection(t *testing.T, mode string) {
 
 	// test writes: the resumed reconciliation sees a conflicting amount and a missed live purchase.
 	clock.Advance(time.Hour + 6*time.Minute)
-	reconcileStreams(t, env, jobs.ProcessBusinessEventDeliveryArgs{}, jobs.OrderEventArgs{}, jobs.EvaluateTriggerArgs{})
+	env.ReconcileStreams(t, jobs.ProcessBusinessEventDeliveryArgs{}, jobs.OrderEventArgs{}, jobs.EvaluateTriggerArgs{})
 	reconciled := revenueOf(t, owner, workspace, siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d))
 	assert.EqualValues(t, 2, reconciled.Current.Orders)
 	assert.EqualValues(t, "26.00", reconciled.Current.Total)
