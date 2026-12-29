@@ -184,6 +184,7 @@ var owners = map[string]string{
 	"OrganizationAuditEntry":        "internal/domain/identity/organizationaudit",
 	"OrganizationIdempotencyKey":    "internal/domain/identity/idempotencykeys",
 	"OrganizationRole":              "internal/domain/identity/organizations",
+	"OrganizationStanding":          "internal/domain/identity/organizationfeed",
 	"OrganizationToken":             "internal/domain/identity/organizationtokens",
 	"OAuthClient":                   "internal/domain/identity/oauthclients",
 	"OAuthCode":                     "internal/domain/identity/oauthclients",

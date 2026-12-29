@@ -297,6 +297,9 @@ type OrganizationOAuthRefreshToken func(*sql.Selector)
 // OrganizationRole is the predicate function for entorganizationrole builders.
 type OrganizationRole func(*sql.Selector)
 
+// OrganizationStanding is the predicate function for organizationstanding builders.
+type OrganizationStanding func(*sql.Selector)
+
 // OrganizationToken is the predicate function for organizationtoken builders.
 type OrganizationToken func(*sql.Selector)
 

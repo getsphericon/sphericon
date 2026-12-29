@@ -21,6 +21,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/organizationhold"
 	"github.com/getsphericon/sphericon/ent/organizationoauthcode"
 	entorganizationrole "github.com/getsphericon/sphericon/ent/organizationrole"
+	"github.com/getsphericon/sphericon/ent/organizationstanding"
 	"github.com/getsphericon/sphericon/ent/organizationtoken"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/workspace"
@@ -42,6 +43,7 @@ type OrganizationQuery struct {
 	withHolds            *OrganizationHoldQuery
 	withDeletionBlocks   *OrganizationDeletionBlockQuery
 	withInvitedAddresses *InvitedAddressQuery
+	withStanding         *OrganizationStandingQuery
 	modifiers            []func(*sql.Selector)
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
@@ -277,6 +279,28 @@ func (_q *OrganizationQuery) QueryInvitedAddresses() *InvitedAddressQuery {
 	return query
 }
 
+// QueryStanding chains the current query on the "standing" edge.
+func (_q *OrganizationQuery) QueryStanding() *OrganizationStandingQuery {
+	query := (&OrganizationStandingClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(organization.Table, organization.FieldID, selector),
+			sqlgraph.To(organizationstanding.Table, organizationstanding.FieldID),
+			sqlgraph.Edge(sqlgraph.O2O, false, organization.StandingTable, organization.StandingColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
 // First returns the first Organization entity from the query.
 // Returns a *NotFoundError when no Organization was found.
 func (_q *OrganizationQuery) First(ctx context.Context) (*Organization, error) {
@@ -478,6 +502,7 @@ func (_q *OrganizationQuery) Clone() *OrganizationQuery {
 		withHolds:            _q.withHolds.Clone(),
 		withDeletionBlocks:   _q.withDeletionBlocks.Clone(),
 		withInvitedAddresses: _q.withInvitedAddresses.Clone(),
+		withStanding:         _q.withStanding.Clone(),
 		// clone intermediate query.
 		sql:       _q.sql.Clone(),
 		path:      _q.path,
@@ -584,6 +609,17 @@ func (_q *OrganizationQuery) WithInvitedAddresses(opts ...func(*InvitedAddressQu
 	return _q
 }
 
+// WithStanding tells the query-builder to eager-load the nodes that are connected to
+// the "standing" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *OrganizationQuery) WithStanding(opts ...func(*OrganizationStandingQuery)) *OrganizationQuery {
+	query := (&OrganizationStandingClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withStanding = query
+	return _q
+}
+
 // GroupBy is used to group vertices by one or more fields/columns.
 // It is often used with aggregate functions, like: count, max, mean, min, sum.
 //
@@ -662,7 +698,7 @@ func (_q *OrganizationQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]
 	var (
 		nodes       = []*Organization{}
 		_spec       = _q.querySpec()
-		loadedTypes = [9]bool{
+		loadedTypes = [10]bool{
 			_q.withWorkspaces != nil,
 			_q.withRoles != nil,
 			_q.withAuditEntries != nil,
@@ -672,6 +708,7 @@ func (_q *OrganizationQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]
 			_q.withHolds != nil,
 			_q.withDeletionBlocks != nil,
 			_q.withInvitedAddresses != nil,
+			_q.withStanding != nil,
 		}
 	)
 	_spec.ScanValues = func(columns []string) ([]any, error) {
@@ -761,6 +798,12 @@ func (_q *OrganizationQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]
 			func(n *Organization, e *InvitedAddress) {
 				n.Edges.InvitedAddresses = append(n.Edges.InvitedAddresses, e)
 			}); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withStanding; query != nil {
+		if err := _q.loadStanding(ctx, query, nodes, nil,
+			func(n *Organization, e *OrganizationStanding) { n.Edges.Standing = e }); err != nil {
 			return nil, err
 		}
 	}
@@ -1028,6 +1071,33 @@ func (_q *OrganizationQuery) loadInvitedAddresses(ctx context.Context, query *In
 	}
 	query.Where(predicate.InvitedAddress(func(s *sql.Selector) {
 		s.Where(sql.InValues(s.C(organization.InvitedAddressesColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.OrganizationID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "organization_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *OrganizationQuery) loadStanding(ctx context.Context, query *OrganizationStandingQuery, nodes []*Organization, init func(*Organization), assign func(*Organization, *OrganizationStanding)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[int64]*Organization)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(organizationstanding.FieldOrganizationID)
+	}
+	query.Where(predicate.OrganizationStanding(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(organization.StandingColumn), fks...))
 	}))
 	neighbors, err := query.All(ctx)
 	if err != nil {

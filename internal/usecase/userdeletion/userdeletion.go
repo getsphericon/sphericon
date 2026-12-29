@@ -161,12 +161,12 @@ func (uc *UseCase) proveCode(ctx context.Context, u *ent.User, code string) erro
 // decision rests on. It refuses with users.ErrSoleOwner (naming the Workspaces) while the User is
 // the only Owner of a Workspace that is not in its deletion window (ADR 0043); a sole-owned
 // Workspace in the window does not block and is erased on schedule. It refuses the last
-// Organization Owner of an Organization the same way, in the same answer (ADR 0411). The User's
-// Organization Owner roles then end, each recorded in the Organization audit log, and every
-// Membership goes
-// through its Workspace's scope with the User as actor of a `membership.delete` Audit entry, and
-// the User's Internal Contacts (ADR 0231) are erased in every Workspace that holds one, and the
-// deletion is applied, which publishes identityevents.UserDeleted.
+// Organization Owner of an Organization the same way, in the same answer (ADR 0411). Every
+// Membership then goes through its Workspace's scope with the User as actor of a
+// `membership.delete` Audit entry, the User's Organization Owner roles end, each recorded in the
+// Organization audit log, what the User sent Invitations and Join links by ends them, the User's
+// Internal Contacts (ADR 0231) are erased in every Workspace that holds one, and the deletion is
+// applied, which publishes identityevents.UserDeleted.
 func (uc *UseCase) Delete(ctx context.Context, userID int64, proof users.IdentityProof) error {
 	if err := proof.RequireFreshForDeletion(uc.now()); err != nil {
 		return err
@@ -261,14 +261,6 @@ func (uc *UseCase) deleteIn(ctx context.Context, tx *ent.Client, proven *ent.Use
 	if len(live) > 0 || len(organizationsOwned) > 0 {
 		return users.RefuseSoleOwner(live, organizationsOwned)
 	}
-	roles, connections, err := uc.leaveOrganizationsIn(ctx, tx, deletion.User())
-	if err != nil {
-		return err
-	}
-	// A Billing member's role goes with the User (ADR 0411), recorded as ended.
-	if err := uc.organizations.LeaveBillingIn(ctx, tx, deletion.User()); err != nil {
-		return err
-	}
 	for _, m := range owned.Held {
 		ts := tx.Scoped(m.WorkspaceID)
 		// Only a sole-owned Workspace still standing here is in its deletion window.
@@ -280,6 +272,16 @@ func (uc *UseCase) deleteIn(ctx context.Context, tx *ent.Client, proven *ent.Use
 		if err != nil {
 			return err
 		}
+	}
+	// The Organization roles end after the rows of the Workspaces: the end of an Organization
+	// Owner's takes the Service feed's lock, which is taken after the rows.
+	roles, connections, err := uc.leaveOrganizationsIn(ctx, tx, deletion.User())
+	if err != nil {
+		return err
+	}
+	// A Billing member's role goes with the User (ADR 0411), recorded as ended.
+	if err := uc.organizations.LeaveBillingIn(ctx, tx, deletion.User()); err != nil {
+		return err
 	}
 	// The Invitations and the Join links they made end with their Memberships (ADR 0354), in a
 	// Workspace in its deletion window too: it may be restored.

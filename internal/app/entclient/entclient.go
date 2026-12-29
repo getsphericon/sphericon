@@ -1,6 +1,6 @@
 // Package entclient builds the ent client of the application, with every hook it carries (ADR
-// 0107): the ones a write needs to move another module's log in its own transaction (the Workspace
-// and User feeds, the Tracking host log, and the Edition's Usage peak). Each such hook
+// 0107): the ones a write needs to move another module's log in its own transaction (the Workspace,
+// User and Organization feeds, the Tracking host log, and the Edition's Usage peak). Each such hook
 // records the change in the transaction the write runs in, and refuses it outside a transaction.
 // The client runs over the application's driver (db.Driver), so each of its transactions is the
 // application's. It is the wiring's, so the database package knows none of those modules, and the
@@ -15,6 +15,7 @@ import (
 	"slices"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/internal/domain/identity/organizationfeed"
 	"github.com/getsphericon/sphericon/internal/domain/identity/usertombstones"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspacefeed"
 	"github.com/getsphericon/sphericon/internal/domain/insights/analyticsstore"
@@ -31,9 +32,9 @@ type Clients struct {
 	logs []ent.Hook
 }
 
-// coreLogs are the hooks of the core's recorded logs: the Workspace and User feeds, the Tracking
+// coreLogs are the hooks of the core's recorded logs: the Workspace, User and Organization feeds, the Tracking
 // host log and the removals the Analytics store applies.
-var coreLogs = []ent.Hook{workspacefeed.Hook, usertombstones.Hook, trackinghostchanges.Hook, analyticsstore.Hook}
+var coreLogs = []ent.Hook{workspacefeed.Hook, usertombstones.Hook, organizationfeed.Hook, trackinghostchanges.Hook, analyticsstore.Hook}
 
 // Core is the clients of the core alone, without the Edition's hooks: for a test of a
 // core module, and a tool that changes nothing the Edition watches.
@@ -45,7 +46,7 @@ func WithEdition(hooks ...ent.Hook) Clients {
 	return Clients{logs: append(slices.Clone(coreLogs), hooks...)}
 }
 
-// New is the application's client over the pool. A change a hook records (a Workspace or User feed
+// New is the application's client over the pool. A change a hook records (a Workspace, User or Organization feed
 // change, a Tracking host change, a change of the Usage peak) is made only inside a transaction:
 // client.Tx, or a transaction of the bus (events.Bus.WithinTx).
 func (c Clients) New(sqlDB *sql.DB) *ent.Client {

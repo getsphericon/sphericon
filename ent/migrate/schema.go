@@ -4801,6 +4801,35 @@ var (
 			},
 		},
 	}
+	// OrganizationStandingColumns holds the columns for the "organization_standing" table.
+	OrganizationStandingColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "feed_position", Type: field.TypeInt64, Default: 0},
+		{Name: "organization_id", Type: field.TypeInt64, Unique: true},
+	}
+	// OrganizationStandingTable holds the schema information for the "organization_standing" table.
+	OrganizationStandingTable = &schema.Table{
+		Name:       "organization_standing",
+		Columns:    OrganizationStandingColumns,
+		PrimaryKey: []*schema.Column{OrganizationStandingColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "organization_standing_organizations_standing",
+				Columns:    []*schema.Column{OrganizationStandingColumns[4]},
+				RefColumns: []*schema.Column{OrganizationsColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "organizationstanding_feed_position_organization_id",
+				Unique:  false,
+				Columns: []*schema.Column{OrganizationStandingColumns[3], OrganizationStandingColumns[4]},
+			},
+		},
+	}
 	// OrganizationTokensColumns holds the columns for the "organization_tokens" table.
 	OrganizationTokensColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt64, Increment: true},
@@ -7558,6 +7587,7 @@ var (
 		OrganizationOauthCodesTable,
 		OrganizationOauthRefreshTokensTable,
 		OrganizationRolesTable,
+		OrganizationStandingTable,
 		OrganizationTokensTable,
 		OutboundMessagesTable,
 		PasskeysTable,
@@ -8091,6 +8121,10 @@ func init() {
 	OrganizationRolesTable.ForeignKeys[1].RefTable = UsersTable
 	OrganizationRolesTable.Annotation = &entsql.Annotation{
 		Table: "organization_roles",
+	}
+	OrganizationStandingTable.ForeignKeys[0].RefTable = OrganizationsTable
+	OrganizationStandingTable.Annotation = &entsql.Annotation{
+		Table: "organization_standing",
 	}
 	OrganizationTokensTable.ForeignKeys[0].RefTable = OauthClientsTable
 	OrganizationTokensTable.ForeignKeys[1].RefTable = OrganizationsTable

@@ -6,6 +6,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/workspacestanding"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspacefeed"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -48,4 +50,37 @@ func TestAChangeInAnyTransactionTakesAPosition(t *testing.T) {
 	after, err := feed.TopPosition(ctx, client)
 	require.NoError(t, err)
 	assert.Greater(t, after, before)
+}
+
+// A Workspace's entry names its Organization, so the Workspace takes a position when it is put in
+// one and when that one is renamed, and no other Workspace does.
+func TestAWorkspaceMovesWithItsOrganization(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	position := func(id int64) int64 {
+		return env.DB.WorkspaceStanding.Query().Where(workspacestanding.WorkspaceID(id)).OnlyX(ctx).FeedPosition
+	}
+	globex := position(fixtures.GlobexID)
+	acme := position(fixtures.AcmeID)
+
+	env.Feed(t, func(tx *ent.Client) error {
+		// test writes: the rename of an Organization is the subject
+		return tx.Organization.UpdateOneID(fixtures.AcmeOrganizationID).SetName("Acme Renamed").Exec(ctx)
+	})
+	renamed := position(fixtures.AcmeID)
+
+	assert.Greater(t, renamed, acme)
+	assert.Equal(t, globex, position(fixtures.GlobexID))
+
+	env.Feed(t, func(tx *ent.Client) error {
+		// test writes: a Workspace taken out of its Organization, as the release before this one leaves it
+		return tx.Workspace.UpdateOneID(fixtures.AcmeID).ClearOrganizationID().Exec(ctx)
+	})
+	cleared := position(fixtures.AcmeID)
+	env.Feed(t, func(tx *ent.Client) error {
+		// test writes: a Workspace put into an Organization is the subject
+		return tx.Workspace.UpdateOneID(fixtures.AcmeID).SetOrganizationID(fixtures.GlobexOrganizationID).Exec(ctx)
+	})
+
+	assert.Greater(t, position(fixtures.AcmeID), cleared)
 }

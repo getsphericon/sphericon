@@ -210,6 +210,8 @@ type Unscoped struct {
 	OrganizationOAuthRefreshToken *OrganizationOAuthRefreshTokenClient
 	// OrganizationRole is the client for interacting with the OrganizationRole builders.
 	OrganizationRole *OrganizationRoleClient
+	// OrganizationStanding is the client for interacting with the OrganizationStanding builders.
+	OrganizationStanding *OrganizationStandingClient
 	// OrganizationToken is the client for interacting with the OrganizationToken builders.
 	OrganizationToken *OrganizationTokenClient
 	// OutboundMessage is the client for interacting with the OutboundMessage builders.
@@ -430,6 +432,7 @@ func NewUnscoped(c *Client) *Unscoped {
 		OrganizationOAuthCode:         c.OrganizationOAuthCode,
 		OrganizationOAuthRefreshToken: c.OrganizationOAuthRefreshToken,
 		OrganizationRole:              c.OrganizationRole,
+		OrganizationStanding:          c.OrganizationStanding,
 		OrganizationToken:             c.OrganizationToken,
 		OutboundMessage:               c.OutboundMessage,
 		Passkey:                       c.Passkey,

@@ -20,6 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/idempotencykeys"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/domain/identity/organizationaudit"
+	"github.com/getsphericon/sphericon/internal/domain/identity/organizationfeed"
 	"github.com/getsphericon/sphericon/internal/domain/identity/stateless/organizationname"
 	"github.com/getsphericon/sphericon/internal/domain/identity/suspension"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
@@ -163,8 +164,13 @@ func (m *Module) namingDue(ctx context.Context, u *ent.Unscoped, userID int64) (
 // before there were Organizations, and those the release before this one makes while an Upgrade
 // rolls out (ADR 0368). A selfhosted Instance gets one Organization; on saas each oldest Owner gets
 // one. It runs on every start and on a schedule, each Workspace in a transaction of its own, under
-// the lock a creation takes, so a second run and a run of another instance change nothing.
+// the lock a creation takes, so a second run and a run of another instance change nothing. It also
+// puts into the Service feed every Organization not in it yet (organizationfeed.Feed.PositionMissing).
 func (m *Module) PlaceWorkspaces(ctx context.Context) error {
+	err := m.bus.WithinTx(ctx, func(tx *ent.Client) error { return organizationfeed.NewFeed().PositionMissing(ctx, tx) })
+	if err != nil {
+		return fmt.Errorf("position the Organizations in the feed: %w", err)
+	}
 	ids, err := m.unscoped.Workspace.Query().
 		Where(workspace.OrganizationIDIsNil(), workspace.ErasedAtIsNil()).
 		Order(ent.Asc(workspace.FieldCreatedAt, workspace.FieldID)).
@@ -310,9 +316,12 @@ func (m *Module) placeIn(ctx context.Context, tx *ent.Client, id int64) error {
 	if err := m.lockHomeIn(ctx, tx, owner); err != nil {
 		return err
 	}
-	// Read under the lock: a run beside this one may have placed it.
+	// Read under the lock: a run beside this one may have placed it. Its row is held from here: the
+	// Organization it goes to may be made next, which takes the Service feeds' lock, and no row
+	// another transaction can hold is waited for under that lock.
 	ws, err := tx.Workspace.Query().
 		Where(workspace.ID(id), workspace.OrganizationIDIsNil(), workspace.ErasedAtIsNil()).
+		ForUpdate(func(o *sql.LockOptions) { o.Strength = sql.LockNoKeyUpdate }).
 		Only(ctx)
 	if ent.IsNotFound(err) {
 		return nil
@@ -399,6 +408,15 @@ func (m *Module) FoundIn(ctx context.Context, tx *ent.Client, owner *ent.User, n
 	name, err := validation.Name(name)
 	if err != nil {
 		return nil, err
+	}
+	if owner != nil {
+		// The owner's row is held before the Organization takes the Service feed's lock: the role
+		// below refers to it, and a change of their address holds the row and then waits for that lock.
+		if _, err := tx.User.Query().Where(user.ID(owner.ID)).
+			ForShare(func(o *sql.LockOptions) { o.Strength = sql.LockKeyShare }).
+			Only(ctx); err != nil {
+			return nil, fmt.Errorf("hold the Organization's owner %d: %w", owner.ID, err)
+		}
 	}
 	created, err := tx.Organization.Create().SetName(name).Save(ctx)
 	if err != nil || owner == nil {

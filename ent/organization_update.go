@@ -19,6 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/organizationhold"
 	"github.com/getsphericon/sphericon/ent/organizationoauthcode"
 	entorganizationrole "github.com/getsphericon/sphericon/ent/organizationrole"
+	"github.com/getsphericon/sphericon/ent/organizationstanding"
 	"github.com/getsphericon/sphericon/ent/organizationtoken"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/workspace"
@@ -234,6 +235,25 @@ func (_u *OrganizationUpdate) AddInvitedAddresses(v ...*InvitedAddress) *Organiz
 	return _u.AddInvitedAddressIDs(ids...)
 }
 
+// SetStandingID sets the "standing" edge to the OrganizationStanding entity by ID.
+func (_u *OrganizationUpdate) SetStandingID(id int64) *OrganizationUpdate {
+	_u.mutation.SetStandingID(id)
+	return _u
+}
+
+// SetNillableStandingID sets the "standing" edge to the OrganizationStanding entity by ID if the given value is not nil.
+func (_u *OrganizationUpdate) SetNillableStandingID(id *int64) *OrganizationUpdate {
+	if id != nil {
+		_u = _u.SetStandingID(*id)
+	}
+	return _u
+}
+
+// SetStanding sets the "standing" edge to the OrganizationStanding entity.
+func (_u *OrganizationUpdate) SetStanding(v *OrganizationStanding) *OrganizationUpdate {
+	return _u.SetStandingID(v.ID)
+}
+
 // Mutation returns the OrganizationMutation object of the builder.
 func (_u *OrganizationUpdate) Mutation() *OrganizationMutation {
 	return _u.mutation
@@ -426,6 +446,12 @@ func (_u *OrganizationUpdate) RemoveInvitedAddresses(v ...*InvitedAddress) *Orga
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveInvitedAddressIDs(ids...)
+}
+
+// ClearStanding clears the "standing" edge to the OrganizationStanding entity.
+func (_u *OrganizationUpdate) ClearStanding() *OrganizationUpdate {
+	_u.mutation.ClearStanding()
+	return _u
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -915,6 +941,35 @@ func (_u *OrganizationUpdate) sqlSave(ctx context.Context) (_node int, err error
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
+	if _u.mutation.StandingCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   organization.StandingTable,
+			Columns: []string{organization.StandingColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(organizationstanding.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.StandingIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   organization.StandingTable,
+			Columns: []string{organization.StandingColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(organizationstanding.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
@@ -1133,6 +1188,25 @@ func (_u *OrganizationUpdateOne) AddInvitedAddresses(v ...*InvitedAddress) *Orga
 	return _u.AddInvitedAddressIDs(ids...)
 }
 
+// SetStandingID sets the "standing" edge to the OrganizationStanding entity by ID.
+func (_u *OrganizationUpdateOne) SetStandingID(id int64) *OrganizationUpdateOne {
+	_u.mutation.SetStandingID(id)
+	return _u
+}
+
+// SetNillableStandingID sets the "standing" edge to the OrganizationStanding entity by ID if the given value is not nil.
+func (_u *OrganizationUpdateOne) SetNillableStandingID(id *int64) *OrganizationUpdateOne {
+	if id != nil {
+		_u = _u.SetStandingID(*id)
+	}
+	return _u
+}
+
+// SetStanding sets the "standing" edge to the OrganizationStanding entity.
+func (_u *OrganizationUpdateOne) SetStanding(v *OrganizationStanding) *OrganizationUpdateOne {
+	return _u.SetStandingID(v.ID)
+}
+
 // Mutation returns the OrganizationMutation object of the builder.
 func (_u *OrganizationUpdateOne) Mutation() *OrganizationMutation {
 	return _u.mutation
@@ -1325,6 +1399,12 @@ func (_u *OrganizationUpdateOne) RemoveInvitedAddresses(v ...*InvitedAddress) *O
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveInvitedAddressIDs(ids...)
+}
+
+// ClearStanding clears the "standing" edge to the OrganizationStanding entity.
+func (_u *OrganizationUpdateOne) ClearStanding() *OrganizationUpdateOne {
+	_u.mutation.ClearStanding()
+	return _u
 }
 
 // Where appends a list predicates to the OrganizationUpdate builder.
@@ -1837,6 +1917,35 @@ func (_u *OrganizationUpdateOne) sqlSave(ctx context.Context) (_node *Organizati
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(invitedaddress.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.StandingCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   organization.StandingTable,
+			Columns: []string{organization.StandingColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(organizationstanding.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.StandingIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   organization.StandingTable,
+			Columns: []string{organization.StandingColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(organizationstanding.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

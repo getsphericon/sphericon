@@ -149,10 +149,10 @@ against the send lease comes from a fixture claim and the injected clock (Acme's
 
 **`env.DB` refuses a change a hook records outside a transaction, as production's client does.**
 It carries the Hooks of `internal/domain/identity/workspacefeed`,
-`internal/domain/identity/usertombstones`, `internal/domain/sending/trackinghostchanges` and those of
+`internal/domain/identity/organizationfeed`, `internal/domain/identity/usertombstones`, `internal/domain/sending/trackinghostchanges` and those of
 the Edition it is built with (`internal/app/entclient` builds the client, the
 harness's through the application's own `entclient.Clients`), which record a change only inside a
-transaction, so a module that writes a Workspace's deletion, an owner change, a User, a Consent
+transaction, so a module that writes a Workspace's deletion, an owner change, an Organization or its Owners, a User, a Consent
 record, the mailings mark, a Tracking host, or a Contact's creation with an email, its email or its
 removal outside a transaction fails its tests. A test's own write of such a row, when that
 write is what it checks (the write a test of a Hook makes), goes through `env.Feed(t, func(tx *ent.Client) error)`, which makes it as production

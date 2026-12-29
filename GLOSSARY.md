@@ -2594,7 +2594,8 @@ _Avoid_: API key, API token (that is a Workspace's), service account, Staff memb
 **Service feed**:
 The rows of one kind that changed, in the order of their changes, that a service reads page by page
 through the service endpoints with a **Service credential** to keep its own copy in step: the
-Workspaces with their Owners, the Users with their consent to mailings, and the hosts of the
+Workspaces with their Organization and their Owners, the Organizations with their Organization
+Owners, the Users with their consent to mailings, and the hosts of the
 Tracking domains, one **Tracking host change** per host a Tracking domain starts or stops serving. A
 deleted User stays in the Users' feed as a **User tombstone**, so the service learns of the
 removal.

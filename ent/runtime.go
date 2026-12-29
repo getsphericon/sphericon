@@ -101,6 +101,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/organizationoauthcode"
 	"github.com/getsphericon/sphericon/ent/organizationoauthrefreshtoken"
 	entorganizationrole "github.com/getsphericon/sphericon/ent/organizationrole"
+	"github.com/getsphericon/sphericon/ent/organizationstanding"
 	"github.com/getsphericon/sphericon/ent/organizationtoken"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/passkey"
@@ -2399,6 +2400,25 @@ func init() {
 	entorganizationrole.DefaultUpdatedAt = entorganizationroleDescUpdatedAt.Default.(func() time.Time)
 	// entorganizationrole.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	entorganizationrole.UpdateDefaultUpdatedAt = entorganizationroleDescUpdatedAt.UpdateDefault.(func() time.Time)
+	organizationstandingMixin := schema.OrganizationStanding{}.Mixin()
+	organizationstandingMixinFields0 := organizationstandingMixin[0].Fields()
+	_ = organizationstandingMixinFields0
+	organizationstandingFields := schema.OrganizationStanding{}.Fields()
+	_ = organizationstandingFields
+	// organizationstandingDescCreatedAt is the schema descriptor for created_at field.
+	organizationstandingDescCreatedAt := organizationstandingMixinFields0[0].Descriptor()
+	// organizationstanding.DefaultCreatedAt holds the default value on creation for the created_at field.
+	organizationstanding.DefaultCreatedAt = organizationstandingDescCreatedAt.Default.(func() time.Time)
+	// organizationstandingDescUpdatedAt is the schema descriptor for updated_at field.
+	organizationstandingDescUpdatedAt := organizationstandingMixinFields0[1].Descriptor()
+	// organizationstanding.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	organizationstanding.DefaultUpdatedAt = organizationstandingDescUpdatedAt.Default.(func() time.Time)
+	// organizationstanding.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	organizationstanding.UpdateDefaultUpdatedAt = organizationstandingDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// organizationstandingDescFeedPosition is the schema descriptor for feed_position field.
+	organizationstandingDescFeedPosition := organizationstandingFields[1].Descriptor()
+	// organizationstanding.DefaultFeedPosition holds the default value on creation for the feed_position field.
+	organizationstanding.DefaultFeedPosition = organizationstandingDescFeedPosition.Default.(int64)
 	organizationtokenMixin := schema.OrganizationToken{}.Mixin()
 	organizationtokenMixinFields0 := organizationtokenMixin[0].Fields()
 	_ = organizationtokenMixinFields0

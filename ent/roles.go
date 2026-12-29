@@ -5616,6 +5616,9 @@ const (
 	RoleOf_OrganizationClient_QueryInvitedAddresses = RoleRead
 	RoleOf_Organization_QueryInvitedAddresses       = RoleRead
 	RoleOf_OrganizationQuery_QueryInvitedAddresses  = RoleRead
+	RoleOf_OrganizationClient_QueryStanding         = RoleRead
+	RoleOf_Organization_QueryStanding               = RoleRead
+	RoleOf_OrganizationQuery_QueryStanding          = RoleRead
 	RoleOf_Organization_Update                      = RoleStart
 )
 
@@ -6020,6 +6023,68 @@ const (
 	RoleOf_OrganizationRoleCreate_OnConflictColumns     = RoleStart
 	RoleOf_OrganizationRoleCreateBulk_OnConflict        = RoleStart
 	RoleOf_OrganizationRoleCreateBulk_OnConflictColumns = RoleStart
+)
+
+// The types ent generates for OrganizationStanding.
+const (
+	TypeOf_OrganizationStanding             = TypeEntity
+	TypeOf_OrganizationStandings            = TypeOther
+	TypeOf_OrganizationStandingEdges        = TypeOther
+	EntityOf_OrganizationStandingEdges      = "OrganizationStanding"
+	TypeOf_OrganizationStandingMutation     = TypeOther
+	TypeOf_OrganizationStandingClient       = TypeClient
+	TypeOf_OrganizationStandingQuery        = TypeQuery
+	TypeOf_OrganizationStandingSelect       = TypeQuery
+	TypeOf_OrganizationStandingGroupBy      = TypeQuery
+	TypeOf_OrganizationStandingCreate       = TypeCreate
+	TypeOf_OrganizationStandingCreateBulk   = TypeCreate
+	TypeOf_OrganizationStandingUpdate       = TypeUpdate
+	TypeOf_OrganizationStandingUpdateOne    = TypeUpdate
+	TypeOf_OrganizationStandingDelete       = TypeDelete
+	TypeOf_OrganizationStandingDeleteOne    = TypeDelete
+	TypeOf_OrganizationStandingUpsert       = TypeUpsert
+	TypeOf_OrganizationStandingUpsertOne    = TypeUpsert
+	TypeOf_OrganizationStandingUpsertBulk   = TypeUpsert
+	EntityOf_OrganizationStandings          = "OrganizationStanding"
+	EntityOf_OrganizationStanding           = "OrganizationStanding"
+	EntityOf_OrganizationStandingMutation   = "OrganizationStanding"
+	EntityOf_OrganizationStandingClient     = "OrganizationStanding"
+	EntityOf_OrganizationStandingQuery      = "OrganizationStanding"
+	EntityOf_OrganizationStandingSelect     = "OrganizationStanding"
+	EntityOf_OrganizationStandingGroupBy    = "OrganizationStanding"
+	EntityOf_OrganizationStandingCreate     = "OrganizationStanding"
+	EntityOf_OrganizationStandingCreateBulk = "OrganizationStanding"
+	EntityOf_OrganizationStandingUpdate     = "OrganizationStanding"
+	EntityOf_OrganizationStandingUpdateOne  = "OrganizationStanding"
+	EntityOf_OrganizationStandingDelete     = "OrganizationStanding"
+	EntityOf_OrganizationStandingDeleteOne  = "OrganizationStanding"
+	EntityOf_OrganizationStandingUpsert     = "OrganizationStanding"
+	EntityOf_OrganizationStandingUpsertOne  = "OrganizationStanding"
+	EntityOf_OrganizationStandingUpsertBulk = "OrganizationStanding"
+)
+
+// The reads and the writes ent's methods for OrganizationStanding start.
+const (
+	RoleOf_OrganizationStandingClient_Create                = RoleStart
+	RoleOf_OrganizationStandingClient_CreateBulk            = RoleStart
+	RoleOf_OrganizationStandingClient_MapCreateBulk         = RoleStart
+	RoleOf_OrganizationStandingClient_Update                = RoleStart
+	RoleOf_OrganizationStandingClient_UpdateOne             = RoleStart
+	RoleOf_OrganizationStandingClient_Delete                = RoleStart
+	RoleOf_OrganizationStandingClient_Query                 = RoleRead
+	RoleOf_OrganizationStandingClient_UpdateOneID           = RoleStart
+	RoleOf_OrganizationStandingClient_DeleteOne             = RoleStart
+	RoleOf_OrganizationStandingClient_DeleteOneID           = RoleStart
+	RoleOf_OrganizationStandingClient_Get                   = RoleRead
+	RoleOf_OrganizationStandingClient_GetX                  = RoleRead
+	RoleOf_OrganizationStandingClient_QueryOrganization     = RoleRead
+	RoleOf_OrganizationStanding_QueryOrganization           = RoleRead
+	RoleOf_OrganizationStandingQuery_QueryOrganization      = RoleRead
+	RoleOf_OrganizationStanding_Update                      = RoleStart
+	RoleOf_OrganizationStandingCreate_OnConflict            = RoleStart
+	RoleOf_OrganizationStandingCreate_OnConflictColumns     = RoleStart
+	RoleOf_OrganizationStandingCreateBulk_OnConflict        = RoleStart
+	RoleOf_OrganizationStandingCreateBulk_OnConflictColumns = RoleStart
 )
 
 // The types ent generates for OrganizationToken.

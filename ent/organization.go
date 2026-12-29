@@ -10,6 +10,7 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/organization"
+	"github.com/getsphericon/sphericon/ent/organizationstanding"
 )
 
 // Organization is the model entity for the Organization schema.
@@ -53,9 +54,11 @@ type OrganizationEdges struct {
 	DeletionBlocks []*OrganizationDeletionBlock `json:"deletion_blocks,omitempty"`
 	// InvitedAddresses holds the value of the invited_addresses edge.
 	InvitedAddresses []*InvitedAddress `json:"invited_addresses,omitempty"`
+	// Standing holds the value of the standing edge.
+	Standing *OrganizationStanding `json:"standing,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [9]bool
+	loadedTypes [10]bool
 }
 
 // WorkspacesOrErr returns the Workspaces value or an error if the edge
@@ -137,6 +140,17 @@ func (e OrganizationEdges) InvitedAddressesOrErr() ([]*InvitedAddress, error) {
 		return e.InvitedAddresses, nil
 	}
 	return nil, &NotLoadedError{edge: "invited_addresses"}
+}
+
+// StandingOrErr returns the Standing value or an error if the edge
+// was not loaded in eager-loading, or loaded but was not found.
+func (e OrganizationEdges) StandingOrErr() (*OrganizationStanding, error) {
+	if e.Standing != nil {
+		return e.Standing, nil
+	} else if e.loadedTypes[9] {
+		return nil, &NotFoundError{label: organizationstanding.Label}
+	}
+	return nil, &NotLoadedError{edge: "standing"}
 }
 
 // scanValues returns the types for scanning values from sql.Rows.
@@ -258,6 +272,11 @@ func (_m *Organization) QueryDeletionBlocks() *OrganizationDeletionBlockQuery {
 // QueryInvitedAddresses queries the "invited_addresses" edge of the Organization entity.
 func (_m *Organization) QueryInvitedAddresses() *InvitedAddressQuery {
 	return NewOrganizationClient(_m.config).QueryInvitedAddresses(_m)
+}
+
+// QueryStanding queries the "standing" edge of the Organization entity.
+func (_m *Organization) QueryStanding() *OrganizationStandingQuery {
+	return NewOrganizationClient(_m.config).QueryStanding(_m)
 }
 
 // Update returns a builder for updating this Organization.

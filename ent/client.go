@@ -112,6 +112,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/organizationoauthcode"
 	"github.com/getsphericon/sphericon/ent/organizationoauthrefreshtoken"
 	entorganizationrole "github.com/getsphericon/sphericon/ent/organizationrole"
+	"github.com/getsphericon/sphericon/ent/organizationstanding"
 	"github.com/getsphericon/sphericon/ent/organizationtoken"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/passkey"
@@ -373,6 +374,8 @@ type Client struct {
 	OrganizationOAuthRefreshToken *OrganizationOAuthRefreshTokenClient
 	// OrganizationRole is the client for interacting with the OrganizationRole builders.
 	OrganizationRole *OrganizationRoleClient
+	// OrganizationStanding is the client for interacting with the OrganizationStanding builders.
+	OrganizationStanding *OrganizationStandingClient
 	// OrganizationToken is the client for interacting with the OrganizationToken builders.
 	OrganizationToken *OrganizationTokenClient
 	// OutboundMessage is the client for interacting with the OutboundMessage builders.
@@ -597,6 +600,7 @@ func (c *Client) init() {
 	c.OrganizationOAuthCode = NewOrganizationOAuthCodeClient(c.config)
 	c.OrganizationOAuthRefreshToken = NewOrganizationOAuthRefreshTokenClient(c.config)
 	c.OrganizationRole = NewOrganizationRoleClient(c.config)
+	c.OrganizationStanding = NewOrganizationStandingClient(c.config)
 	c.OrganizationToken = NewOrganizationTokenClient(c.config)
 	c.OutboundMessage = NewOutboundMessageClient(c.config)
 	c.Passkey = NewPasskeyClient(c.config)
@@ -844,6 +848,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		OrganizationOAuthCode:         NewOrganizationOAuthCodeClient(cfg),
 		OrganizationOAuthRefreshToken: NewOrganizationOAuthRefreshTokenClient(cfg),
 		OrganizationRole:              NewOrganizationRoleClient(cfg),
+		OrganizationStanding:          NewOrganizationStandingClient(cfg),
 		OrganizationToken:             NewOrganizationTokenClient(cfg),
 		OutboundMessage:               NewOutboundMessageClient(cfg),
 		Passkey:                       NewPasskeyClient(cfg),
@@ -1018,6 +1023,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		OrganizationOAuthCode:         NewOrganizationOAuthCodeClient(cfg),
 		OrganizationOAuthRefreshToken: NewOrganizationOAuthRefreshTokenClient(cfg),
 		OrganizationRole:              NewOrganizationRoleClient(cfg),
+		OrganizationStanding:          NewOrganizationStandingClient(cfg),
 		OrganizationToken:             NewOrganizationTokenClient(cfg),
 		OutboundMessage:               NewOutboundMessageClient(cfg),
 		Passkey:                       NewPasskeyClient(cfg),
@@ -1130,21 +1136,21 @@ func (c *Client) Use(hooks ...Hook) {
 		c.OrderFactIdentity, c.OrderMovement, c.OrderReport, c.Organization,
 		c.OrganizationAuditEntry, c.OrganizationDeletionBlock, c.OrganizationHold,
 		c.OrganizationIdempotencyKey, c.OrganizationOAuthCode,
-		c.OrganizationOAuthRefreshToken, c.OrganizationRole, c.OrganizationToken,
-		c.OutboundMessage, c.Passkey, c.PasskeyChallenge, c.PendingSignup,
-		c.PrivateRelayRange, c.ProviderOAuthAttempt, c.RecipientDomain, c.RecoveryCode,
-		c.ResultCredit, c.ResultRecount, c.Rule, c.RuleAuthor, c.RuleFiring,
-		c.RuleVersion, c.RuleVersionTrigger, c.SchemaState, c.SecondFactor, c.Segment,
-		c.SegmentAuthor, c.SegmentErasure, c.SegmentErasureCandidate, c.SegmentVersion,
-		c.SendCapLimiter, c.SendingDomain, c.SendingDomainEnvelope, c.SendingWindow,
-		c.ServiceCredential, c.SignUpSetting, c.SignupItem, c.SignupItemVersion,
-		c.SignupSurveyResponse, c.StaffInvitation, c.StaffMember, c.StartToken,
-		c.Suppression, c.Tag, c.TemplateHold, c.TestSendReceipt, c.Topic,
-		c.TrackedLink, c.TrackingAttempt, c.TrackingDomain, c.TrackingHostChange,
-		c.Unsubscribe, c.Usage, c.User, c.UserIdentity, c.UserTombstone, c.Visitor,
-		c.WebhookAttempt, c.WebhookDelivery, c.WebhookEndpoint,
-		c.WebhookEndpointHealth, c.WhatsAppUserKey, c.Workspace, c.WorkspaceResult,
-		c.WorkspaceStanding,
+		c.OrganizationOAuthRefreshToken, c.OrganizationRole, c.OrganizationStanding,
+		c.OrganizationToken, c.OutboundMessage, c.Passkey, c.PasskeyChallenge,
+		c.PendingSignup, c.PrivateRelayRange, c.ProviderOAuthAttempt,
+		c.RecipientDomain, c.RecoveryCode, c.ResultCredit, c.ResultRecount, c.Rule,
+		c.RuleAuthor, c.RuleFiring, c.RuleVersion, c.RuleVersionTrigger, c.SchemaState,
+		c.SecondFactor, c.Segment, c.SegmentAuthor, c.SegmentErasure,
+		c.SegmentErasureCandidate, c.SegmentVersion, c.SendCapLimiter, c.SendingDomain,
+		c.SendingDomainEnvelope, c.SendingWindow, c.ServiceCredential, c.SignUpSetting,
+		c.SignupItem, c.SignupItemVersion, c.SignupSurveyResponse, c.StaffInvitation,
+		c.StaffMember, c.StartToken, c.Suppression, c.Tag, c.TemplateHold,
+		c.TestSendReceipt, c.Topic, c.TrackedLink, c.TrackingAttempt, c.TrackingDomain,
+		c.TrackingHostChange, c.Unsubscribe, c.Usage, c.User, c.UserIdentity,
+		c.UserTombstone, c.Visitor, c.WebhookAttempt, c.WebhookDelivery,
+		c.WebhookEndpoint, c.WebhookEndpointHealth, c.WhatsAppUserKey, c.Workspace,
+		c.WorkspaceResult, c.WorkspaceStanding,
 	} {
 		n.Use(hooks...)
 	}
@@ -1179,21 +1185,21 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 		c.OrderFactIdentity, c.OrderMovement, c.OrderReport, c.Organization,
 		c.OrganizationAuditEntry, c.OrganizationDeletionBlock, c.OrganizationHold,
 		c.OrganizationIdempotencyKey, c.OrganizationOAuthCode,
-		c.OrganizationOAuthRefreshToken, c.OrganizationRole, c.OrganizationToken,
-		c.OutboundMessage, c.Passkey, c.PasskeyChallenge, c.PendingSignup,
-		c.PrivateRelayRange, c.ProviderOAuthAttempt, c.RecipientDomain, c.RecoveryCode,
-		c.ResultCredit, c.ResultRecount, c.Rule, c.RuleAuthor, c.RuleFiring,
-		c.RuleVersion, c.RuleVersionTrigger, c.SchemaState, c.SecondFactor, c.Segment,
-		c.SegmentAuthor, c.SegmentErasure, c.SegmentErasureCandidate, c.SegmentVersion,
-		c.SendCapLimiter, c.SendingDomain, c.SendingDomainEnvelope, c.SendingWindow,
-		c.ServiceCredential, c.SignUpSetting, c.SignupItem, c.SignupItemVersion,
-		c.SignupSurveyResponse, c.StaffInvitation, c.StaffMember, c.StartToken,
-		c.Suppression, c.Tag, c.TemplateHold, c.TestSendReceipt, c.Topic,
-		c.TrackedLink, c.TrackingAttempt, c.TrackingDomain, c.TrackingHostChange,
-		c.Unsubscribe, c.Usage, c.User, c.UserIdentity, c.UserTombstone, c.Visitor,
-		c.WebhookAttempt, c.WebhookDelivery, c.WebhookEndpoint,
-		c.WebhookEndpointHealth, c.WhatsAppUserKey, c.Workspace, c.WorkspaceResult,
-		c.WorkspaceStanding,
+		c.OrganizationOAuthRefreshToken, c.OrganizationRole, c.OrganizationStanding,
+		c.OrganizationToken, c.OutboundMessage, c.Passkey, c.PasskeyChallenge,
+		c.PendingSignup, c.PrivateRelayRange, c.ProviderOAuthAttempt,
+		c.RecipientDomain, c.RecoveryCode, c.ResultCredit, c.ResultRecount, c.Rule,
+		c.RuleAuthor, c.RuleFiring, c.RuleVersion, c.RuleVersionTrigger, c.SchemaState,
+		c.SecondFactor, c.Segment, c.SegmentAuthor, c.SegmentErasure,
+		c.SegmentErasureCandidate, c.SegmentVersion, c.SendCapLimiter, c.SendingDomain,
+		c.SendingDomainEnvelope, c.SendingWindow, c.ServiceCredential, c.SignUpSetting,
+		c.SignupItem, c.SignupItemVersion, c.SignupSurveyResponse, c.StaffInvitation,
+		c.StaffMember, c.StartToken, c.Suppression, c.Tag, c.TemplateHold,
+		c.TestSendReceipt, c.Topic, c.TrackedLink, c.TrackingAttempt, c.TrackingDomain,
+		c.TrackingHostChange, c.Unsubscribe, c.Usage, c.User, c.UserIdentity,
+		c.UserTombstone, c.Visitor, c.WebhookAttempt, c.WebhookDelivery,
+		c.WebhookEndpoint, c.WebhookEndpointHealth, c.WhatsAppUserKey, c.Workspace,
+		c.WorkspaceResult, c.WorkspaceStanding,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -1396,6 +1402,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.OrganizationOAuthRefreshToken.mutate(ctx, m)
 	case *OrganizationRoleMutation:
 		return c.OrganizationRole.mutate(ctx, m)
+	case *OrganizationStandingMutation:
+		return c.OrganizationStanding.mutate(ctx, m)
 	case *OrganizationTokenMutation:
 		return c.OrganizationToken.mutate(ctx, m)
 	case *OutboundMessageMutation:
@@ -17436,6 +17444,22 @@ func (c *OrganizationClient) QueryInvitedAddresses(_m *Organization) *InvitedAdd
 	return query
 }
 
+// QueryStanding queries the standing edge of a Organization.
+func (c *OrganizationClient) QueryStanding(_m *Organization) *OrganizationStandingQuery {
+	query := (&OrganizationStandingClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(organization.Table, organization.FieldID, id),
+			sqlgraph.To(organizationstanding.Table, organizationstanding.FieldID),
+			sqlgraph.Edge(sqlgraph.O2O, false, organization.StandingTable, organization.StandingColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // Hooks returns the client hooks.
 func (c *OrganizationClient) Hooks() []Hook {
 	return c.hooks.Organization
@@ -18549,6 +18573,155 @@ func (c *OrganizationRoleClient) mutate(ctx context.Context, m *OrganizationRole
 		return (&OrganizationRoleDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown OrganizationRole mutation op: %q", m.Op())
+	}
+}
+
+// OrganizationStandingClient is a client for the OrganizationStanding schema.
+type OrganizationStandingClient struct {
+	config
+}
+
+// NewOrganizationStandingClient returns a client for the OrganizationStanding from the given config.
+func NewOrganizationStandingClient(c config) *OrganizationStandingClient {
+	return &OrganizationStandingClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `organizationstanding.Hooks(f(g(h())))`.
+func (c *OrganizationStandingClient) Use(hooks ...Hook) {
+	c.hooks.OrganizationStanding = append(c.hooks.OrganizationStanding, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `organizationstanding.Intercept(f(g(h())))`.
+func (c *OrganizationStandingClient) Intercept(interceptors ...Interceptor) {
+	c.inters.OrganizationStanding = append(c.inters.OrganizationStanding, interceptors...)
+}
+
+// Create returns a builder for creating a OrganizationStanding entity.
+func (c *OrganizationStandingClient) Create() *OrganizationStandingCreate {
+	mutation := newOrganizationStandingMutation(c.config, OpCreate)
+	return &OrganizationStandingCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of OrganizationStanding entities.
+func (c *OrganizationStandingClient) CreateBulk(builders ...*OrganizationStandingCreate) *OrganizationStandingCreateBulk {
+	return &OrganizationStandingCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *OrganizationStandingClient) MapCreateBulk(slice any, setFunc func(*OrganizationStandingCreate, int)) *OrganizationStandingCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &OrganizationStandingCreateBulk{err: fmt.Errorf("calling to OrganizationStandingClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*OrganizationStandingCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &OrganizationStandingCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for OrganizationStanding.
+func (c *OrganizationStandingClient) Update() *OrganizationStandingUpdate {
+	mutation := newOrganizationStandingMutation(c.config, OpUpdate)
+	return &OrganizationStandingUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *OrganizationStandingClient) UpdateOne(_m *OrganizationStanding) *OrganizationStandingUpdateOne {
+	mutation := newOrganizationStandingMutation(c.config, OpUpdateOne, withOrganizationStanding(_m))
+	return &OrganizationStandingUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *OrganizationStandingClient) UpdateOneID(id int64) *OrganizationStandingUpdateOne {
+	mutation := newOrganizationStandingMutation(c.config, OpUpdateOne, withOrganizationStandingID(id))
+	return &OrganizationStandingUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for OrganizationStanding.
+func (c *OrganizationStandingClient) Delete() *OrganizationStandingDelete {
+	mutation := newOrganizationStandingMutation(c.config, OpDelete)
+	return &OrganizationStandingDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *OrganizationStandingClient) DeleteOne(_m *OrganizationStanding) *OrganizationStandingDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *OrganizationStandingClient) DeleteOneID(id int64) *OrganizationStandingDeleteOne {
+	builder := c.Delete().Where(organizationstanding.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.SetOp(OpDeleteOne)
+	return &OrganizationStandingDeleteOne{builder}
+}
+
+// Query returns a query builder for OrganizationStanding.
+func (c *OrganizationStandingClient) Query() *OrganizationStandingQuery {
+	return &OrganizationStandingQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeOrganizationStanding},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a OrganizationStanding entity by its id.
+func (c *OrganizationStandingClient) Get(ctx context.Context, id int64) (*OrganizationStanding, error) {
+	return c.Query().Where(organizationstanding.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *OrganizationStandingClient) GetX(ctx context.Context, id int64) *OrganizationStanding {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryOrganization queries the organization edge of a OrganizationStanding.
+func (c *OrganizationStandingClient) QueryOrganization(_m *OrganizationStanding) *OrganizationQuery {
+	query := (&OrganizationClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(organizationstanding.Table, organizationstanding.FieldID, id),
+			sqlgraph.To(organization.Table, organization.FieldID),
+			sqlgraph.Edge(sqlgraph.O2O, true, organizationstanding.OrganizationTable, organizationstanding.OrganizationColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *OrganizationStandingClient) Hooks() []Hook {
+	return c.hooks.OrganizationStanding
+}
+
+// Interceptors returns the client interceptors.
+func (c *OrganizationStandingClient) Interceptors() []Interceptor {
+	return c.inters.OrganizationStanding
+}
+
+func (c *OrganizationStandingClient) mutate(ctx context.Context, m *OrganizationStandingMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&OrganizationStandingCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&OrganizationStandingUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&OrganizationStandingUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&OrganizationStandingDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown OrganizationStanding mutation op: %q", m.Op())
 	}
 }
 
@@ -30452,19 +30625,20 @@ type (
 		OrderFactIdentity, OrderMovement, OrderReport, Organization,
 		OrganizationAuditEntry, OrganizationDeletionBlock, OrganizationHold,
 		OrganizationIdempotencyKey, OrganizationOAuthCode,
-		OrganizationOAuthRefreshToken, OrganizationRole, OrganizationToken,
-		OutboundMessage, Passkey, PasskeyChallenge, PendingSignup, PrivateRelayRange,
-		ProviderOAuthAttempt, RecipientDomain, RecoveryCode, ResultCredit,
-		ResultRecount, Rule, RuleAuthor, RuleFiring, RuleVersion, RuleVersionTrigger,
-		SchemaState, SecondFactor, Segment, SegmentAuthor, SegmentErasure,
-		SegmentErasureCandidate, SegmentVersion, SendCapLimiter, SendingDomain,
-		SendingDomainEnvelope, SendingWindow, ServiceCredential, SignUpSetting,
-		SignupItem, SignupItemVersion, SignupSurveyResponse, StaffInvitation,
-		StaffMember, StartToken, Suppression, Tag, TemplateHold, TestSendReceipt,
-		Topic, TrackedLink, TrackingAttempt, TrackingDomain, TrackingHostChange,
-		Unsubscribe, Usage, User, UserIdentity, UserTombstone, Visitor, WebhookAttempt,
-		WebhookDelivery, WebhookEndpoint, WebhookEndpointHealth, WhatsAppUserKey,
-		Workspace, WorkspaceResult, WorkspaceStanding []ent.Hook
+		OrganizationOAuthRefreshToken, OrganizationRole, OrganizationStanding,
+		OrganizationToken, OutboundMessage, Passkey, PasskeyChallenge, PendingSignup,
+		PrivateRelayRange, ProviderOAuthAttempt, RecipientDomain, RecoveryCode,
+		ResultCredit, ResultRecount, Rule, RuleAuthor, RuleFiring, RuleVersion,
+		RuleVersionTrigger, SchemaState, SecondFactor, Segment, SegmentAuthor,
+		SegmentErasure, SegmentErasureCandidate, SegmentVersion, SendCapLimiter,
+		SendingDomain, SendingDomainEnvelope, SendingWindow, ServiceCredential,
+		SignUpSetting, SignupItem, SignupItemVersion, SignupSurveyResponse,
+		StaffInvitation, StaffMember, StartToken, Suppression, Tag, TemplateHold,
+		TestSendReceipt, Topic, TrackedLink, TrackingAttempt, TrackingDomain,
+		TrackingHostChange, Unsubscribe, Usage, User, UserIdentity, UserTombstone,
+		Visitor, WebhookAttempt, WebhookDelivery, WebhookEndpoint,
+		WebhookEndpointHealth, WhatsAppUserKey, Workspace, WorkspaceResult,
+		WorkspaceStanding []ent.Hook
 	}
 	inters struct {
 		APIToken, AdAudience, AnalyticsRemoval, AttentionBaseline, AttentionItem,
@@ -30490,19 +30664,20 @@ type (
 		OrderFactIdentity, OrderMovement, OrderReport, Organization,
 		OrganizationAuditEntry, OrganizationDeletionBlock, OrganizationHold,
 		OrganizationIdempotencyKey, OrganizationOAuthCode,
-		OrganizationOAuthRefreshToken, OrganizationRole, OrganizationToken,
-		OutboundMessage, Passkey, PasskeyChallenge, PendingSignup, PrivateRelayRange,
-		ProviderOAuthAttempt, RecipientDomain, RecoveryCode, ResultCredit,
-		ResultRecount, Rule, RuleAuthor, RuleFiring, RuleVersion, RuleVersionTrigger,
-		SchemaState, SecondFactor, Segment, SegmentAuthor, SegmentErasure,
-		SegmentErasureCandidate, SegmentVersion, SendCapLimiter, SendingDomain,
-		SendingDomainEnvelope, SendingWindow, ServiceCredential, SignUpSetting,
-		SignupItem, SignupItemVersion, SignupSurveyResponse, StaffInvitation,
-		StaffMember, StartToken, Suppression, Tag, TemplateHold, TestSendReceipt,
-		Topic, TrackedLink, TrackingAttempt, TrackingDomain, TrackingHostChange,
-		Unsubscribe, Usage, User, UserIdentity, UserTombstone, Visitor, WebhookAttempt,
-		WebhookDelivery, WebhookEndpoint, WebhookEndpointHealth, WhatsAppUserKey,
-		Workspace, WorkspaceResult, WorkspaceStanding []ent.Interceptor
+		OrganizationOAuthRefreshToken, OrganizationRole, OrganizationStanding,
+		OrganizationToken, OutboundMessage, Passkey, PasskeyChallenge, PendingSignup,
+		PrivateRelayRange, ProviderOAuthAttempt, RecipientDomain, RecoveryCode,
+		ResultCredit, ResultRecount, Rule, RuleAuthor, RuleFiring, RuleVersion,
+		RuleVersionTrigger, SchemaState, SecondFactor, Segment, SegmentAuthor,
+		SegmentErasure, SegmentErasureCandidate, SegmentVersion, SendCapLimiter,
+		SendingDomain, SendingDomainEnvelope, SendingWindow, ServiceCredential,
+		SignUpSetting, SignupItem, SignupItemVersion, SignupSurveyResponse,
+		StaffInvitation, StaffMember, StartToken, Suppression, Tag, TemplateHold,
+		TestSendReceipt, Topic, TrackedLink, TrackingAttempt, TrackingDomain,
+		TrackingHostChange, Unsubscribe, Usage, User, UserIdentity, UserTombstone,
+		Visitor, WebhookAttempt, WebhookDelivery, WebhookEndpoint,
+		WebhookEndpointHealth, WhatsAppUserKey, Workspace, WorkspaceResult,
+		WorkspaceStanding []ent.Interceptor
 	}
 )
 
