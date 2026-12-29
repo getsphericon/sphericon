@@ -122,6 +122,20 @@ func (m *Module) ExchangeCode(ctx context.Context, in oauthclients.CodeClaim) (*
 	return out, nil
 }
 
+// NarrowScopes is the scopes of a grant that holds held after a refresh that asks for asked, the
+// scope parameter of the token request: the grant's while it asks for none. A scope parameter narrows
+// the grant for good (RFC 6749 section 6) and never widens it (ErrScopeExceedsGrant).
+func NarrowScopes(held []string, asked string) ([]string, error) {
+	want := lo.Uniq(strings.Fields(asked))
+	if len(want) == 0 {
+		return held, nil
+	}
+	if !lo.Every(held, want) {
+		return nil, ErrScopeExceedsGrant
+	}
+	return want, nil
+}
+
 // Refresh trades a refresh token for a new access token and the next refresh token. The
 // Agent connection keeps its row (and prefix); only its secret and expiry rotate.
 // A refresh token is single use: presenting a used one revokes the grant.
@@ -147,15 +161,10 @@ func (m *Module) Refresh(ctx context.Context, in RefreshInput) (*Issued, error) 
 	case token.RevokedAt != nil, !row.ExpiresAt.After(m.now()):
 		return nil, errUnknownRefreshToken
 	}
-	// A scope parameter narrows the grant for good (RFC 6749 section 6); it never widens it.
-	scopes := token.Scopes
-	if want := lo.Uniq(strings.Fields(in.Scope)); len(want) > 0 {
-		if !lo.Every(token.Scopes, want) {
-			return nil, ErrScopeExceedsGrant
-		}
-		scopes = want
+	scopes, err := NarrowScopes(token.Scopes, in.Scope)
+	if err != nil {
+		return nil, err
 	}
-
 	var access, next string
 	err = m.inTx(ctx, func(tx *ent.Unscoped) error {
 		now := m.now()

@@ -433,18 +433,22 @@ func TestEachChangeOfPeopleIsRefusedBeforeItIsDone(t *testing.T) {
 	_, err = invitationsOf.PreviewFromOrganization(t.Context(), caller, invitations.OrganizationInviteInput{Emails: []string{"ada@example.com", "grace@example.com"}, Workspaces: into})
 	require.ErrorIs(t, err, invitations.ErrInvitationLimit)
 
+	// test writes: the preview is the operation under test: it runs the change and rolls it back
 	change, err := team.PreviewRoleChangeInOrganization(t.Context(), caller, teammembers.OrganizationRoleChangeInput{
 		WorkspaceID: fixtures.HarborBakeryID, MembershipID: fixtures.HarborTessBakeryMembershipID, Role: role.Admin,
 	})
 	require.NoError(t, err)
 	assert.Equal(t, role.Member, change.Membership.Role)
+	// test writes: the preview is the operation under test: it runs the change and rolls it back
 	_, err = team.PreviewRoleChangeInOrganization(t.Context(), caller, teammembers.OrganizationRoleChangeInput{
 		WorkspaceID: fixtures.HarborDentalID, MembershipID: fixtures.HarborTessDentalMembershipID, Role: role.Member,
 	})
 	require.ErrorIs(t, err, memberships.ErrOwnersRoleByOrganization)
 
+	// test writes: the preview is the operation under test: it runs the change and rolls it back
 	_, err = team.PreviewEverywhere(t.Context(), caller, fixtures.HarborWorkspaceOwnerWesID)
 	require.ErrorIs(t, err, teammembers.ErrDeactivateOnlyOwner)
+	// test writes: the preview is the operation under test: it runs the change and rolls it back
 	lost, err := team.PreviewEverywhere(t.Context(), caller, fixtures.HarborTessID)
 	require.NoError(t, err)
 	loses := lo.Map(lost.Loses, func(w *ent.Workspace, _ int) int64 { return w.ID })

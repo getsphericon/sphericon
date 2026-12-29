@@ -3,7 +3,6 @@ package organizationtokens
 import (
 	"context"
 	"errors"
-	"strings"
 	"time"
 
 	"github.com/samber/lo"
@@ -53,10 +52,17 @@ func (m *Module) AgentConnections(ctx context.Context, c organizations.Caller) (
 		All(ctx)
 }
 
+// RevokeAgentConnectionInInput is the agent connection to end and who ends it.
+type RevokeAgentConnectionInInput struct {
+	Caller organizations.Caller
+	ID     int64
+}
+
 // RevokeAgentConnectionIn ends the agent connection id of the caller's Organization now, on tx,
 // whoever made it. Any other is apitokens.ErrAgentConnectionNotFound. The Invitations it sent are
 // the caller's to end in the same transaction.
-func (m *Module) RevokeAgentConnectionIn(ctx context.Context, tx events.InTx, c organizations.Caller, id int64) error {
+func (m *Module) RevokeAgentConnectionIn(ctx context.Context, tx events.InTx, in RevokeAgentConnectionInInput) error {
+	c, id := in.Caller, in.ID
 	if err := c.Require(orgrole.Owner); err != nil {
 		return err
 	}
@@ -65,7 +71,7 @@ func (m *Module) RevokeAgentConnectionIn(ctx context.Context, tx events.InTx, c 
 	}
 	ended, err := m.endIn(ctx, tx, c.Actor, organizationtoken.ID(id), organizationtoken.OrganizationID(c.OrganizationID))
 	if err == nil && len(ended) == 0 {
-		return apitokens.ErrAgentConnectionNotFound
+		return apitokens.AgentConnectionNotFound()
 	}
 	return err
 }
@@ -119,15 +125,19 @@ func (m *Module) endIn(ctx context.Context, tx events.InTx, actor events.Actor, 
 	}
 	var ended []int64
 	for _, id := range found {
-		n, err := u.OrganizationToken.Update().
-			Where(organizationtoken.ID(id), organizationtoken.RevokedAtIsNil()).
-			SetRevokedAt(m.now()).
-			Save(ctx)
+		err := lifecycle.Latch(ctx, func(ctx context.Context) (bool, error) {
+			n, err := u.OrganizationToken.Update().
+				Where(organizationtoken.ID(id), organizationtoken.RevokedAtIsNil()).
+				SetRevokedAt(m.now()).
+				Save(ctx)
+			return n > 0, err
+		})
+		// Revoked meanwhile: there is nothing left to end.
+		if errors.Is(err, lifecycle.ErrInvalidTransition) {
+			continue
+		}
 		if err != nil {
 			return nil, err
-		}
-		if n == 0 {
-			continue
 		}
 		ended = append(ended, id)
 		token, err := u.OrganizationToken.Get(ctx, id)
@@ -276,13 +286,9 @@ func (m *Module) Refresh(ctx context.Context, in apitokens.RefreshInput, revoked
 	case token.RevokedAt != nil, token.CreatedByID == nil, !row.ExpiresAt.After(m.now()):
 		return nil, unknown
 	}
-	// A scope parameter narrows the grant for good (RFC 6749 section 6); it never widens it.
-	scopes := token.Scopes
-	if want := lo.Uniq(strings.Fields(in.Scope)); len(want) > 0 {
-		if !lo.Every(token.Scopes, want) {
-			return nil, apitokens.ErrScopeExceedsGrant
-		}
-		scopes = want
+	scopes, err := apitokens.NarrowScopes(token.Scopes, in.Scope)
+	if err != nil {
+		return nil, err
 	}
 	var out *apitokens.Issued
 	err = m.bus.WithinTx(ctx, func(tx *ent.Client) error {

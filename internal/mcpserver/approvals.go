@@ -286,7 +286,7 @@ func (c *call) words(sent, done string) string {
 }
 
 // credential is who makes the call: the kind of its credential and its id among those of the kind.
-func credential(ctx context.Context) (auditcredential.Kind, int64) {
+func credential(ctx context.Context) (kind auditcredential.Kind, id int64) {
 	if auth := apiauth.GetOrganizationTokenAuth(ctx); auth != nil {
 		return auditcredential.OrganizationToken, auth.TokenID
 	}

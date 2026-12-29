@@ -42,12 +42,12 @@ func New(bus *events.Bus, m Modules) *UseCase {
 
 // RemoveOwner is organizations.Module.RemoveWith with what ends with the role.
 func (u *UseCase) RemoveOwner(ctx context.Context, c organizations.Caller, userID int64) error {
-	return u.orgs.RemoveWith(ctx, c, userID, u.endOfOwner(ctx))
+	return u.orgs.RemoveWith(ctx, c, organizations.RemoveWithInput{UserID: userID, Ended: u.endOfOwner(ctx)})
 }
 
 // HandOver is organizations.Module.HandOverWith with what ends with the caller's role.
 func (u *UseCase) HandOver(ctx context.Context, c organizations.Caller, userID int64) error {
-	return u.orgs.HandOverWith(ctx, c, userID, u.endOfOwner(ctx))
+	return u.orgs.HandOverWith(ctx, c, organizations.HandOverWithInput{UserID: userID, Ended: u.endOfOwner(ctx)})
 }
 
 // endOfOwner ends what stands only as long as the lost role, in the transaction that takes it.
@@ -67,7 +67,7 @@ func (u *UseCase) endOfOwner(ctx context.Context) organizations.OwnerEnded {
 // RevokeToken revokes an Organization token and ends the Invitations sent with it.
 func (u *UseCase) RevokeToken(ctx context.Context, c organizations.Caller, id int64) error {
 	return u.inTx(ctx, func(tx events.InTx) error {
-		if err := u.tokens.RevokeIn(ctx, tx, c, id); err != nil {
+		if err := u.tokens.RevokeIn(ctx, tx, organizationtokens.RevokeInInput{Caller: c, ID: id}); err != nil {
 			return err
 		}
 		return u.invitations.EndOfTokensIn(ctx, tx, id)
@@ -77,18 +77,10 @@ func (u *UseCase) RevokeToken(ctx context.Context, c organizations.Caller, id in
 // RevokeAgentConnection disconnects an agent and ends the Invitations it sent.
 func (u *UseCase) RevokeAgentConnection(ctx context.Context, c organizations.Caller, id int64) error {
 	return u.inTx(ctx, func(tx events.InTx) error {
-		if err := u.tokens.RevokeAgentConnectionIn(ctx, tx, c, id); err != nil {
+		if err := u.tokens.RevokeAgentConnectionIn(ctx, tx, organizationtokens.RevokeAgentConnectionInInput{Caller: c, ID: id}); err != nil {
 			return err
 		}
 		return u.invitations.EndOfTokensIn(ctx, tx, id)
-	})
-}
-
-// Refresh is organizationtokens.Module.Refresh: a connection it ends for a replayed refresh token
-// takes its Invitations with it.
-func (u *UseCase) Refresh(ctx context.Context, in apitokens.RefreshInput) (*apitokens.Issued, error) {
-	return u.tokens.Refresh(ctx, in, func(tx events.InTx, connections []int64) error {
-		return u.invitations.EndOfTokensIn(ctx, tx, connections...)
 	})
 }
 

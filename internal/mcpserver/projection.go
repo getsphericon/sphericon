@@ -51,17 +51,6 @@ var withholdings = map[string]withholding{
 	},
 }
 
-// withheldIn is the refusal of a call that gives an argument the tool does not take; "" for none.
-func (op *operation) withheldIn(args map[string]any) string {
-	for argument, refusal := range op.withheld {
-		if args[argument] != nil {
-			return refusal
-		}
-		delete(args, argument)
-	}
-	return ""
-}
-
 const (
 	jsonBody       = "application/json"
 	mergePatchBody = "application/merge-patch+json"
@@ -93,6 +82,17 @@ type operation struct {
 	// largeArguments is the input schema of the arguments the list only outlines (deferLarge); nil when
 	// the list gives every argument's.
 	largeArguments json.RawMessage
+}
+
+// withheldIn is the refusal of a call that gives an argument the tool does not take; "" for none.
+func (op *operation) withheldIn(args map[string]any) string {
+	for argument, refusal := range op.withheld {
+		if args[argument] != nil {
+			return refusal
+		}
+		delete(args, argument)
+	}
+	return ""
 }
 
 // Projection is the tool surface of an OpenAPI document: one tool per non-hidden operation, in a

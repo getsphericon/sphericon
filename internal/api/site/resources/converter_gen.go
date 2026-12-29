@@ -5582,7 +5582,7 @@ func (c *ConverterImpl) OAuthRequestToResource(source *oauthclients.Request) sit
 			siteapiSiteOAuthAuthorizationRequest.SetupScopes[k] = site.SetupScope((*source).SetupScopes[k])
 		}
 		siteapiSiteOAuthAuthorizationRequest.RequiredPermissions = c.RequiredPermissionsToResource((*source).RequiredPermissions)
-		// siteapiSiteOAuthAuthorizationRequest.OrganizationScopes: ignore
+		siteapiSiteOAuthAuthorizationRequest.OrganizationScopes = organizationScopes(source)
 	}
 	return siteapiSiteOAuthAuthorizationRequest
 }

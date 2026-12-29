@@ -141,8 +141,9 @@ const decisionSchema = zSiteOAuthConsentBody
   .pick({ allowSend: true, allowPersistentApproval: true, allowSetup: true })
   // A User with no password holds it blank, which the server reads as none.
   .extend({
-    // A workspace's id, or an organization's behind ORGANIZATION.
-    target: chosen(z.string()),
+    // A workspace's id, or an organization's behind ORGANIZATION. Named as the wire names a
+    // workspace, so that a refusal of it shows under the picker (ADR 0206).
+    workspaceId: chosen(z.string()),
     currentPassword: z.string(),
   })
 type DecisionValues = z.input<typeof decisionSchema>
@@ -185,7 +186,7 @@ function ConsentForm({ request }: { request: ConsentRequest }) {
   const { workspaceOptions, organizationOptions } = targetOptions(workspaces, me)
 
   const start: DecisionValues = {
-    target: workspaceOptions[0]?.value ?? organizationOptions[0]?.value ?? null,
+    workspaceId: workspaceOptions[0]?.value ?? organizationOptions[0]?.value ?? null,
     allowSend: false,
     allowPersistentApproval: false,
     allowSetup: false,
@@ -230,7 +231,7 @@ function ConsentForm({ request }: { request: ConsentRequest }) {
           { group: t(($) => $.oauthConsent.workspacesGroup), items: workspaceOptions },
           { group: t(($) => $.oauthConsent.organizationsGroup), items: organizationOptions },
         ]
-  const selected = useSelector(form.store, (state) => state.values.target)
+  const selected = useSelector(form.store, (state) => state.values.workspaceId)
   const ofOrganization = selected?.startsWith(ORGANIZATION) === true
   const sending = useSelector(form.store, (state) => state.values.allowSend === true)
   const workspace = workspaces.find((w) => w.id === selected)
@@ -238,14 +239,14 @@ function ConsentForm({ request }: { request: ConsentRequest }) {
   const offered = [...scopes, ...sendScopes, ...setupScopes]
 
   async function consentWith(value: DecisionValues) {
-    if (value.target === null) {
+    if (value.workspaceId === null) {
       return
     }
     await consent.mutateAsync({
       data: {
         ...request,
-        scope: value.target.startsWith(ORGANIZATION) ? request.scope : offered.join(' '),
-        ...chosenTarget(value.target),
+        scope: value.workspaceId.startsWith(ORGANIZATION) ? request.scope : offered.join(' '),
+        ...chosenTarget(value.workspaceId),
         allowSend: value.allowSend === true,
         allowPersistentApproval: value.allowPersistentApproval === true,
         allowSetup: value.allowSetup === true,
@@ -255,7 +256,7 @@ function ConsentForm({ request }: { request: ConsentRequest }) {
   }
 
   async function denyWith(value: DecisionValues) {
-    if (value.target === null) {
+    if (value.workspaceId === null) {
       return
     }
     await deny.mutateAsync({
@@ -263,7 +264,7 @@ function ConsentForm({ request }: { request: ConsentRequest }) {
         clientId: request.clientId,
         redirectUri: request.redirectUri,
         state: request.state,
-        ...chosenTarget(value.target),
+        ...chosenTarget(value.workspaceId),
       },
     })
   }
@@ -294,7 +295,7 @@ function ConsentForm({ request }: { request: ConsentRequest }) {
             </Alert>
           ) : null}
 
-          <form.AppField name="target">
+          <form.AppField name="workspaceId">
             {(f) => (
               <f.SelectField
                 label={

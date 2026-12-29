@@ -168,6 +168,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/datasources"
 	"github.com/getsphericon/sphericon/internal/usecase/deliverabilitywarning"
 	"github.com/getsphericon/sphericon/internal/usecase/eventlog"
+	"github.com/getsphericon/sphericon/internal/usecase/grantexchange"
 	"github.com/getsphericon/sphericon/internal/usecase/imageupload"
 	"github.com/getsphericon/sphericon/internal/usecase/instanceactivity"
 	"github.com/getsphericon/sphericon/internal/usecase/integrationdeletion"
@@ -753,6 +754,13 @@ var identityPackage = do.Package(
 	do.Lazy(func(i do.Injector) (*organizationprovisioning.UseCase, error) {
 		return organizationprovisioning.New(do.MustInvoke[*organizations.Module](i), do.MustInvoke[*apitokens.Module](i)), nil
 	}),
+	// The token endpoint's exchanges of a grant of a Workspace or an Organization (ADR 0412).
+	do.Lazy(func(i do.Injector) (*grantexchange.UseCase, error) {
+		return grantexchange.New(grantexchange.Modules{
+			APITokens: do.MustInvoke[*apitokens.Module](i), OrganizationTokens: do.MustInvoke[*organizationtokens.Module](i),
+			Invitations: do.MustInvoke[*invitations.Module](i),
+		}), nil
+	}),
 	// The ends of access to an Organization, with what stands only as long as it (ADR 0412).
 	do.Lazy(func(i do.Injector) (*organizationaccess.UseCase, error) {
 		return organizationaccess.New(do.MustInvoke[*events.Bus](i), organizationaccess.Modules{
@@ -819,8 +827,11 @@ var identityPackage = do.Package(
 		), nil
 	}),
 	do.Lazy(func(i do.Injector) (*signup.FirstProof, error) {
-		return signup.NewFirstProof(do.MustInvoke[*events.Bus](i), do.MustInvoke[*users.Module](i), do.MustInvoke[*memberships.Module](i),
-			do.MustInvoke[*apitokens.Module](i), do.MustInvoke[*secondfactors.Module](i), do.MustInvoke[*organizationtokens.Module](i), do.MustInvoke[*invitations.Module](i)), nil
+		return signup.NewFirstProof(do.MustInvoke[*events.Bus](i), signup.FirstProofModules{
+			Users: do.MustInvoke[*users.Module](i), Memberships: do.MustInvoke[*memberships.Module](i),
+			Tokens: do.MustInvoke[*apitokens.Module](i), Factors: do.MustInvoke[*secondfactors.Module](i),
+			Organizations: do.MustInvoke[*organizationtokens.Module](i), Invitations: do.MustInvoke[*invitations.Module](i),
+		}), nil
 	}),
 	do.Lazy(func(i do.Injector) (*signup.Verification, error) {
 		return signup.NewVerification(do.MustInvoke[*events.Bus](i), do.MustInvoke[*users.Module](i), do.MustInvoke[*users.Links](i),
@@ -1779,7 +1790,7 @@ var surfacesPackage = do.Package(
 	// The OAuth server's protocol endpoints (internal/api/oauth), which the router mounts.
 	do.Lazy(func(i do.Injector) (*oauth.Server, error) {
 		cfg := do.MustInvoke[*config.Config](i)
-		return oauth.New(do.MustInvoke[*apitokens.Module](i), do.MustInvoke[*organizationtokens.Module](i), do.MustInvoke[*organizationaccess.UseCase](i), do.MustInvoke[*oauthclients.Module](i), cfg.AppURL, cfg.MCPOrigin()), nil
+		return oauth.New(do.MustInvoke[*grantexchange.UseCase](i), do.MustInvoke[*oauthclients.Module](i), cfg.AppURL, cfg.MCPOrigin()), nil
 	}),
 	// The error page's button that runs the migrations: a development build only (ADR 0033), nil
 	// elsewhere.

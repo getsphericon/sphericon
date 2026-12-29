@@ -28,9 +28,21 @@ type FirstProof struct {
 	invitations *invitations.Module
 }
 
+// FirstProofModules are what the first-proof steps end credentials through: the Users and their
+// Memberships, the tokens and Second factor of a User, their agent connections to Organizations and
+// the Invitations such a connection sent.
+type FirstProofModules struct {
+	Users         *users.Module
+	Memberships   *memberships.Module
+	Tokens        *apitokens.Module
+	Factors       *secondfactors.Module
+	Organizations *organizationtokens.Module
+	Invitations   *invitations.Module
+}
+
 // NewFirstProof builds the first-proof steps of provider sign-in and password recovery.
-func NewFirstProof(bus *events.Bus, accounts *users.Module, members *memberships.Module, tokens *apitokens.Module, factors *secondfactors.Module, organizations *organizationtokens.Module, invites *invitations.Module) *FirstProof {
-	return &FirstProof{bus: bus, users: accounts, memberships: members, tokens: tokens, factors: factors, organizations: organizations, invitations: invites}
+func NewFirstProof(bus *events.Bus, m FirstProofModules) *FirstProof {
+	return &FirstProof{bus: bus, users: m.Users, memberships: m.Memberships, tokens: m.Tokens, factors: m.Factors, organizations: m.Organizations, invitations: m.Invitations}
 }
 
 // linkToHolder links the provider's identity to the Verified User holderID who holds its email

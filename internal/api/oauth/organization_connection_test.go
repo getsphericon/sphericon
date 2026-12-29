@@ -276,12 +276,15 @@ func TestACodeExchangedBesideTheLossOfTheRoleLeavesNoConnection(t *testing.T) {
 					return nil
 				}},
 				{Name: "hand over", Run: func() error {
+					// test writes: the handover is how the role is lost
 					return nadia.SiteOrganizationOwnersHandOver(t.Context(), siteapi.SiteOrganizationOwnersHandOverParams{
 						OrganizationID: harborID, UserID: testhelper.EID[siteapi.EntityID](fixtures.HarborWorkspaceOwnerWesID),
 					})
 				}},
 			}
-			order := lo.Ternary(exchangeFirst, writers, lo.Reverse(slices.Clone(writers)))
+			reversed := slices.Clone(writers)
+			slices.Reverse(reversed)
+			order := lo.Ternary(exchangeFirst, writers, reversed)
 
 			errs := env.QueueBehindKey(t, postgres.OrganizationOwnersKey(fixtures.HarborOrganizationID), order...)
 

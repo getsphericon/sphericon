@@ -140,10 +140,17 @@ func (m *Module) List(ctx context.Context, c organizations.Caller) ([]*ent.Organ
 		All(ctx)
 }
 
+// RevokeInInput is the Organization token to revoke and who revokes it.
+type RevokeInInput struct {
+	Caller organizations.Caller
+	ID     int64
+}
+
 // RevokeIn retires an active token of the caller's Organization now, on tx, and records it in the
 // Organization audit log. Any other token is ErrNotFound. What works only while the token does is
 // the caller's to end in the same transaction.
-func (m *Module) RevokeIn(ctx context.Context, tx events.InTx, c organizations.Caller, id int64) error {
+func (m *Module) RevokeIn(ctx context.Context, tx events.InTx, in RevokeInInput) error {
+	c, id := in.Caller, in.ID
 	if err := c.Require(orgrole.Owner); err != nil {
 		return err
 	}

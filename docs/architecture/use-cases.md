@@ -96,6 +96,8 @@ the ends of access to an Organization (`internal/usecase/organizationaccess`), w
 Organization Owner's role, or revoke an Organization token or an agent connection, and in the same
 transaction end what stood only as long as it: the Invitations sent with it and the agent
 connections of the lost Owner (ADR 0412),
+the OAuth token endpoint's exchange of a grant (`internal/usecase/grantexchange`), which finds whether
+a code or a refresh token is of a Workspace's Agent connection or of one to an Organization,
 and Organization deletion (`internal/usecase/organizationdeletion`), which under the Organization Owners' lock
 claims the Organization's row (`organizations.Module.ClaimIn`, the point a creation or a restore of its
 Workspaces holds shared), refuses a live Workspace or a deletion block, ends the deletion window of its

@@ -3,14 +3,11 @@ package site
 import (
 	"context"
 
-	"github.com/samber/lo"
-
 	"github.com/getsphericon/sphericon/internal/api/site/resources"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/api/auth"
 	"github.com/getsphericon/sphericon/internal/domain/identity/oauthclients"
-	"github.com/getsphericon/sphericon/internal/domain/identity/organizationtokens"
 )
 
 // SiteOAuthDescribe validates an OAuth authorization request for the consent
@@ -22,11 +19,7 @@ func (h *Handlers) SiteOAuthDescribe(ctx context.Context, params siteapi.SiteOAu
 	if err != nil {
 		return nil, err
 	}
-	res := mapper.OAuthRequestToResource(req)
-	res.OrganizationScopes = lo.Map(organizationtokens.Scopes, func(s organizationtokens.Scope, _ int) siteapi.OrganizationTokenScope {
-		return siteapi.OrganizationTokenScope(s)
-	})
-	return new(res), nil
+	return new(mapper.OAuthRequestToResource(req)), nil
 }
 
 // SiteOAuthConsent records the signed-in user's consent. For an Organization it creates an agent

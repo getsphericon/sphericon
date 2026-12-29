@@ -187,6 +187,8 @@ var owners = map[string]string{
 	"OrganizationToken":             "internal/domain/identity/organizationtokens",
 	"OAuthClient":                   "internal/domain/identity/oauthclients",
 	"OAuthCode":                     "internal/domain/identity/oauthclients",
+	"OrganizationOAuthCode":         "internal/domain/identity/oauthclients",
+	"OrganizationOAuthRefreshToken": "internal/domain/identity/organizationtokens",
 	"OAuthRefreshToken":             "internal/domain/identity/apitokens",
 	"OnsiteForm":                    onsiteFormsPath,
 	"OnsiteFormVersion":             onsiteFormsPath,

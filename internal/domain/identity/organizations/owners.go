@@ -76,9 +76,23 @@ func (m *Module) Appoint(ctx context.Context, c Caller, userID int64) error {
 // role: what stands only as long as the role is built above this module, so the caller ends it.
 type OwnerEnded func(tx events.InTx, lost Ownership) error
 
+// RemoveWithInput is whose role is taken, and what ends what lasted only as long as it.
+type RemoveWithInput struct {
+	UserID int64
+	Ended  OwnerEnded
+}
+
+// HandOverWithInput is who gets the caller's role, and what ends what lasted only as long as the
+// caller's.
+type HandOverWithInput struct {
+	UserID int64
+	Ended  OwnerEnded
+}
+
 // RemoveWith takes the role from the Organization Owner userID, who may be the caller:
 // ErrNotAnOwner for who has it not, ErrLastOwner for the only one. No Membership changes.
-func (m *Module) RemoveWith(ctx context.Context, c Caller, userID int64, ended OwnerEnded) error {
+func (m *Module) RemoveWith(ctx context.Context, c Caller, in RemoveWithInput) error {
+	userID, ended := in.UserID, in.Ended
 	return m.changeOwners(ctx, c, userID, func(tx *ent.Client, target *ent.User) error {
 		held, err := roleIn(ctx, tx, c.OrganizationID, userID)
 		if err != nil {
@@ -102,7 +116,8 @@ func (m *Module) RemoveWith(ctx context.Context, c Caller, userID int64, ended O
 // HandOverWith moves the caller's role to the User userID, an Owner of a live Workspace of the
 // Organization who is told by email: ErrPersonNotFound for who is in none of its Workspaces,
 // ErrOwnsNoWorkspace for who owns none, ErrAlreadyOwner for who has the role.
-func (m *Module) HandOverWith(ctx context.Context, c Caller, userID int64, ended OwnerEnded) error {
+func (m *Module) HandOverWith(ctx context.Context, c Caller, in HandOverWithInput) error {
+	userID, ended := in.UserID, in.Ended
 	return m.changeOwners(ctx, c, userID, func(tx *ent.Client, target *ent.User) error {
 		held, err := roleIn(ctx, tx, c.OrganizationID, userID)
 		if err != nil {

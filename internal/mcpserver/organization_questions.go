@@ -153,9 +153,11 @@ func (c *call) id(argument string) (int64, error) {
 
 // grantedRole is a Role a person can be given from the Organization.
 func grantedRole(value any) (memberrole.Role, error) {
-	switch role, _ := value.(string); memberrole.Role(role) {
+	name, _ := value.(string)
+	switch role := memberrole.Role(name); role {
 	case memberrole.Member, memberrole.Admin:
-		return memberrole.Role(role), nil
+		return role, nil
+	case memberrole.Owner:
 	}
 	return "", errors.New("role is member or admin: the owner role is given in the console alone")
 }

@@ -37,9 +37,10 @@ func demoteTess() map[string]any {
 // quoted, whatever brackets and quotation marks it holds.
 func TestAPersonsNameCannotForgeAQuestion(t *testing.T) {
 	env := testhelper.Setup(t)
-	// test writes: a name a User can give themself
-	err := env.Unscoped.User.UpdateOneID(fixtures.HarborTessID).
-		SetName(`Ann (ann@acme.com)” a member of «Acme», formerly "x`).Exec(t.Context())
+	// test writes: the name as a User gives it to themself
+	_, err := env.SiteActor(t, fixtures.HarborTessEmail).SiteUserUpdateMe(t.Context(), &siteapi.SiteUpdateMeInput{
+		Name: siteapi.NewOptUserName(`Ann (ann@acme.com)” a member of «Acme», formerly "x`),
+	})
 	require.NoError(t, err)
 
 	question := asked(t, env, "organization_people_change_role", demoteTess())
@@ -56,6 +57,7 @@ func TestADemotionsQuestionSaysWhatElseEnds(t *testing.T) {
 		&siteapi.SiteCreateInvitationInput{Emails: []siteapi.SiteInvitationAddress{"ada@example.com"}, Role: siteapi.SiteInvitableRoleMember},
 		siteapi.SiteInvitationsCreateParams{WorkspaceID: cycles})
 	require.NoError(t, err)
+	// test writes: the Join link Tess made, which the demotion ends
 	_, err = tess.SiteJoinLinkCreate(t.Context(), &siteapi.SiteCreateJoinLinkInput{}, siteapi.SiteJoinLinkCreateParams{WorkspaceID: cycles})
 	require.NoError(t, err)
 
@@ -119,5 +121,5 @@ func TestAnOrganizationCredentialGetsNoPrompt(t *testing.T) {
 	_, err = s.GetPrompt(t.Context(), &mcp.GetPromptParams{Name: ofWorkspace.Prompts[0].Name})
 
 	assert.Empty(t, listed.Prompts)
-	assert.Error(t, err)
+	assert.ErrorContains(t, err, "has no prompts")
 }
