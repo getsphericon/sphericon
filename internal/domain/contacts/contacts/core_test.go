@@ -12,7 +12,7 @@ import (
 )
 
 func TestATraitOfACoreAttributeWritesTheAttributeNotACustomField(t *testing.T) {
-	core, fields := contacts.FromTraits(map[string]any{
+	core, fields, _ := contacts.FromTraits(map[string]any{
 		fieldname.FirstName: " Ada ",
 		fieldname.LastName:  "Lovelace",
 		fieldname.TimeZone:  "Europe/London",
@@ -38,7 +38,7 @@ func TestATraitOfACoreAttributeWritesTheAttributeNotACustomField(t *testing.T) {
 }
 
 func TestANullTraitClearsItsAttribute(t *testing.T) {
-	core, fields := contacts.FromTraits(map[string]any{fieldname.Country: nil, fieldname.Birthday: nil})
+	core, fields, _ := contacts.FromTraits(map[string]any{fieldname.Country: nil, fieldname.Birthday: nil})
 
 	assert.True(t, core.Country.IsClear())
 	assert.True(t, core.Birthday.IsClear())
@@ -46,7 +46,7 @@ func TestANullTraitClearsItsAttribute(t *testing.T) {
 }
 
 func TestAnInvalidValueOfACoreAttributeIsDropped(t *testing.T) {
-	core, fields := contacts.FromTraits(map[string]any{
+	core, fields, dropped := contacts.FromTraits(map[string]any{
 		fieldname.TimeZone:  "Mars/Olympus",
 		fieldname.Country:   "USA",
 		fieldname.Locale:    "not a tag",
@@ -58,17 +58,25 @@ func TestAnInvalidValueOfACoreAttributeIsDropped(t *testing.T) {
 
 	assert.Equal(t, contacts.Core{}, core, "every attribute keeps its stored value")
 	assert.Empty(t, fields, "and none becomes a Custom field")
+	assert.Equal(t, []contacts.DroppedTrait{
+		{Name: fieldname.Avatar, Value: "http://example.com/ada.png"},
+		{Name: fieldname.Birthday, Value: "10/12/1815"},
+		{Name: fieldname.Country, Value: "USA"},
+		{Name: fieldname.FirstName, Value: 42.0},
+		{Name: fieldname.Locale, Value: "not a tag"},
+		{Name: fieldname.TimeZone, Value: "Mars/Olympus"},
+	}, dropped, "a blank text is no value, so the city is not told of")
 }
 
 func TestATraitOfAnAliasKeyIsDropped(t *testing.T) {
-	core, fields := contacts.FromTraits(map[string]any{fieldname.Email: "a@example.com", fieldname.Phone: "+1", fieldname.SubjectID: "u-1"})
+	core, fields, _ := contacts.FromTraits(map[string]any{fieldname.Email: "a@example.com", fieldname.Phone: "+1", fieldname.SubjectID: "u-1"})
 
 	assert.Equal(t, contacts.Core{}, core)
 	assert.Empty(t, fields, "Identify carries its alias keys itself")
 }
 
 func TestASnakeCaseTraitIsAnOrdinaryCustomField(t *testing.T) {
-	core, fields := contacts.FromTraits(map[string]any{"first_name": "Ada"})
+	core, fields, _ := contacts.FromTraits(map[string]any{"first_name": "Ada"})
 
 	assert.Equal(t, contacts.Core{}, core)
 	assert.Equal(t, map[string]any{"first_name": "Ada"}, fields)

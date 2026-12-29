@@ -79,9 +79,8 @@ func (u *Messages) identify(ctx context.Context, s *ent.Scoped, in Input) (Resul
 		if err != nil {
 			return err
 		}
-		if lo.Contains(res.Warnings, contacts.WarningPhoneConsentNotCarried) {
-			reason = i18n.T(i18n.WarningsLivePhoneConsent, nil)
-		}
+		// A phone that cannot be read refuses this Identify, so none is left out.
+		reason = res.LiveNote(false)
 		trackingintake.Attribute(trackingintake.At(ctx, 0), res.Contact.ID)
 		// Counted as stored once the transaction committed (ADR 0260).
 		intakemetrics.WrittenIn(ctx, ts)

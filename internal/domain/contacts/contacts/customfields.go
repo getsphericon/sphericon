@@ -128,16 +128,17 @@ func ensureFields(ctx context.Context, s *ent.Scoped, kv map[string]any, defined
 	return out, nil
 }
 
-// withTraits is in with its Traits split into Core and CustomFields.
-func withTraits(in UpsertInput) UpsertInput {
+// withTraits is in with its Traits split into Core and CustomFields, and the traits the split
+// dropped.
+func withTraits(in UpsertInput) (UpsertInput, []DroppedTrait) {
 	if in.Traits == nil {
-		return in
+		return in, nil
 	}
-	core, fields := FromTraits(in.Traits)
+	core, fields, dropped := FromTraits(in.Traits)
 	in.Traits = nil
 	in.Core = core
 	in.CustomFields = lo.Assign(in.CustomFields, fields)
-	return in
+	return in, dropped
 }
 
 // declaresByUse is whether a write from src may declare a Custom field the Workspace has not
