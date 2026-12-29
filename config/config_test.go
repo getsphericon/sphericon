@@ -293,7 +293,7 @@ func TestOwnHostsNamesTheHostOfEveryOriginSetting(t *testing.T) {
 
 // Origins that share a host, or are unset, name it once and add no empty host.
 func TestOwnHostsNamesASharedHostOnce(t *testing.T) {
-	cfg := &config.Config{Environment: config.Environment{AppURL: "https://app.example", LinkURL: "https://app.example:8443", MCPURL: "https://mcp.example"}}
+	cfg := &config.Config{AppURL: "https://app.example", LinkURL: "https://app.example:8443", MCPURL: "https://mcp.example"}
 
 	got := cfg.OwnHosts()
 
