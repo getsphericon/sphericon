@@ -171,6 +171,27 @@ func TestSystemSenderRejectsIncompatibleRemoteProtocol(t *testing.T) {
 	assert.Empty(t, embedded.Messages())
 }
 
+func TestSystemSenderSaysWhyItsProviderIsRefused(t *testing.T) {
+	experimental := new(testhelper.SystemMailFixture).Provider()
+	experimental.Manifest.Maturity = integrationv1.Maturity_MATURITY_EXPERIMENTAL
+	cases := map[string]struct {
+		execution config.ProviderExecution
+		reason    string
+	}{
+		"outside the catalog": {config.ProviderExecution{Allowed: []string{}}, "is outside the allowed catalog"},
+		"without the opt-in":  {config.ProviderExecution{}, "requires opt-in"},
+	}
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			cfg := &config.Config{ProviderExecution: tc.execution}
+			testhelper.ConfigureSystemMailFixture(cfg)
+			_, err := do.Invoke[app.SystemSender](systemSenderContainer(t, cfg, experimental))
+			require.ErrorIs(t, err, messaging.ErrSenderConfiguration)
+			assert.Contains(t, err.Error(), tc.reason)
+		})
+	}
+}
+
 func systemSenderContainer(t *testing.T, cfg *config.Config, fixture providerexec.Provider) *do.RootScope {
 	t.Helper()
 	injector := app.Container(cfg)
