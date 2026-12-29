@@ -103,6 +103,9 @@ tables and controls use the width their layout provides.
     Its size is Mantine's `sm`, or `compact-sm` where it stands in a line of text, a table's cell or
     over an editor. Another variant, size or a color on a button is an ast-grep finding
     (`button-has-one-of-three-looks`).
+    The one exception is a page a recipient opens in the sender's Brand kit: its other actions are
+    `variant="outline"` in the kit's text color (`PublicBrandButton`), as `variant="default"` follows the
+    color scheme and not the kit.
 - A header control is its label alone, with no icon: Cloudscape puts an icon beside a button's text
   only when the text is ambiguous. A standalone menu button shows its label followed by a chevron. A menu grouped with a visible
   primary action can use the chevron alone.
