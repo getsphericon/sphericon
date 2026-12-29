@@ -3,6 +3,7 @@ package response
 
 import (
 	"context"
+	"database/sql"
 	"errors"
 	"log/slog"
 	"net/http"
@@ -119,9 +120,8 @@ func Of(ctx context.Context, err error) Failure {
 	if ex != nil {
 		method, path = ex.r.Method, logging.RedactedPath(ex.r.URL.Path)
 	}
-	hungUp := errors.Is(ctx.Err(), context.Canceled) && errors.Is(err, context.Canceled)
 	switch {
-	case hungUp:
+	case hungUp(ctx, err):
 		slog.DebugContext(ctx, "request canceled by the client", "method", method, "path", path, "error", err)
 	case errors.Is(err, batch.ErrNotProcessed):
 		// One per item left of a batch, which InTime logs once.
@@ -132,6 +132,14 @@ func Of(ctx context.Context, err error) Failure {
 		slog.DebugContext(ctx, "request refused", "method", method, "path", path, "status", status, "detail", err.Error())
 	}
 	return body
+}
+
+// hungUp tells work that stopped with err because the client left from a fault that happened to come
+// after it did. The transaction of a cancelled request is rolled back at once, and its next
+// statement or its commit reports only that it is done.
+func hungUp(ctx context.Context, err error) bool {
+	return errors.Is(ctx.Err(), context.Canceled) &&
+		(errors.Is(err, context.Canceled) || errors.Is(err, sql.ErrTxDone))
 }
 
 func decide(ctx context.Context, ex *exchange, err error) Failure {
