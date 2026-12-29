@@ -163,6 +163,17 @@ type place struct {
 	admission *admission
 	key       accountKey
 	of        pool
+	// whole says the pool works for nothing but such calls, so that no share of it is kept for others.
+	whole bool
+}
+
+// full is whether the Provider's calls take all of the pool they may. a.mu is held.
+func (p *place) full() bool {
+	limit := p.admission.limit(p.of)
+	if p.whole && p.of != (pool{}) {
+		limit = p.of.workers
+	}
+	return p.admission.providers[providerPool{provider: p.key.provider, queue: p.of.queue}] >= limit
 }
 
 // take takes the place when the account has one free and the Provider's share has room. release
@@ -173,7 +184,7 @@ func (p *place) take() (release func(answered bool), ok bool) {
 	defer a.mu.Unlock()
 	c := a.account(p.key)
 	taken := providerPool{provider: p.key.provider, queue: p.of.queue}
-	if c.calls >= a.perAccount || a.providers[taken] >= a.limit(p.of) {
+	if c.calls >= a.perAccount || p.full() {
 		return nil, false
 	}
 	a.providers[taken]++
@@ -227,7 +238,7 @@ func (p *place) wait(done <-chan struct{}, expired <-chan time.Time) bool {
 	now := a.now()
 	if c.calls < a.perAccount {
 		// A call ended since take, or the share is what refused it.
-		full := a.providers[providerPool{provider: p.key.provider, queue: p.of.queue}] >= a.limit(p.of)
+		full := p.full()
 		a.mu.Unlock()
 		return !full
 	}
@@ -278,6 +289,11 @@ type call struct {
 	// long says the operation may run far longer than any other, so it is no breaker's test call: every
 	// other call of the Provider would wait for it.
 	long bool
+	// ownServer says each account of the Provider is a server of its customer's own, so that one that does
+	// not answer says nothing of the others.
+	ownServer bool
+	// ownQueue says the queue of the call's worker holds nothing but such calls.
+	ownQueue bool
 }
 
 // keyOf retains only the digest of an account, never logs it, and omits sender and message settings
@@ -366,7 +382,7 @@ func (g *guard) admit(ctx context.Context, c call) (pass, func(bool), error) {
 	if c.judge != nil {
 		workers, _ = ctx.Value(poolKey{}).(pool)
 	}
-	asked := &place{admission: &g.admission, key: key, of: workers}
+	asked := &place{admission: &g.admission, key: key, of: workers, whole: c.ownQueue}
 	var expired <-chan time.Time
 	for {
 		var admitted pass
@@ -374,7 +390,7 @@ func (g *guard) admit(ctx context.Context, c call) (pass, func(bool), error) {
 			if admitted, err = g.breakers.admit(ctx, identity, c.long); err != nil {
 				return pass{}, nil, err
 			}
-			admitted.check = c.check
+			admitted.check, admitted.ownServer = c.check, c.ownServer
 		}
 		if release, ok := asked.take(); ok {
 			return admitted, release, nil

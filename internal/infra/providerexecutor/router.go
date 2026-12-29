@@ -467,7 +467,15 @@ func ask[Request, Response any](
 	default:
 		return nil, ErrNotOffered
 	}
+	c.ownServer = r.onOwnServers(ctx, c.provider)
 	return execute(ctx, &r.guard, c, func(ctx context.Context, req *Request) (*Response, error) { return operation(executor, ctx, req) }, req)
+}
+
+// onOwnServers is whether an account of the Provider is a server its customer runs or rents, as the
+// databases a Warehouse feed writes into are (ADR 0417): there is no one service behind the Provider
+// whose silence its breaker could hear.
+func (r *Router) onOwnServers(ctx context.Context, provider string) bool {
+	return slices.Contains(r.snapshot(ctx)[provider].manifest.GetCapabilities(), integrationv1.Capability_CAPABILITY_WAREHOUSE_FEED)
 }
 
 func (r *Router) SendSMS(ctx context.Context, request *integrationv1.SendSMSRequest) (*integrationv1.SendSMSResponse, error) {
@@ -655,13 +663,15 @@ func (r *Router) ReplaceAdAudience(ctx context.Context, target *integrationv1.Ad
 
 // LoadWarehouseTable loads a table through the executor selected for the Provider. It reads its rows
 // while it runs, so it has the time of the longest call and is never the test call of a paused
-// Provider, as ReplaceAdAudience.
+// Provider, as ReplaceAdAudience. The feeds have a queue of their own, so the Provider's share of the
+// workers does not hold: with one database in use it would only leave half of them idle.
 func (r *Router) LoadWarehouseTable(ctx context.Context, target *integrationv1.WarehouseTableTarget, removals providerexec.WarehouseRemovalList, rows providerexec.WarehouseRowList) (*integrationv1.LoadWarehouseTableResponse, error) {
 	executor := r.executor(ctx, target.GetProviderId())
 	if executor == nil {
 		return nil, errUnavailable
 	}
 	account := asking(target.GetProviderId(), credentialsUnlessOAuth(target.GetCredentials(), target.GetOauth()))
+	account.ownServer, account.ownQueue = true, true
 	operation := account
 	operation.timeout, operation.long = providerexec.MaxCallDuration, true
 	response, err := execute(ctx, &r.guard, operation, func(ctx context.Context, target *integrationv1.WarehouseTableTarget) (*integrationv1.LoadWarehouseTableResponse, error) {
