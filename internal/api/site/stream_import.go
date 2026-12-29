@@ -3,8 +3,6 @@ package site
 import (
 	"context"
 
-	v1 "github.com/getsphericon/integrations/gen/integration/v1"
-
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/api/site/resources"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
@@ -24,19 +22,19 @@ func streamImportResource(run connections.StreamImport, err error) (*siteapi.Str
 	return new(mapper.StreamImportToResource(run)), nil
 }
 
-// importCommand refuses a change of an import of customers without Contact import: the contract's
-// Permission covers every kind of stream, this one only customers.
+// importCommand answers for a change of an import. The contract's Permission to manage
+// Integrations covers every kind of stream: Contacts take Contact import too, and Events, which have
+// no Permission of their own, take nothing more.
 func importCommand(ctx context.Context, connectionID siteapi.EntityID, streamID string) connections.StreamImportCommand {
-	return connections.StreamImportCommand{Target: streamTarget(connectionID, streamID), Allow: func(reader v1.ImportReader) error {
-		if reader != v1.ImportReader_IMPORT_READER_CUSTOMERS {
-			return nil
-		}
-		return memberships.Require(callerOf(ctx).Role(), memberships.PermContactsImport)
+	return connections.StreamImportCommand{Target: streamTarget(connectionID, streamID), Authority: connections.ImportAuthority{
+		Contacts: func() error { return memberships.Require(callerOf(ctx).Role(), memberships.PermContactsImport) },
+		Events:   func() error { return nil },
 	}}
 }
 
+// SiteStreamImportsGet is open to any member, as SiteStreamImportsListSyncRuns is.
 func (h *Handlers) SiteStreamImportsGet(ctx context.Context, params siteapi.SiteStreamImportsGetParams) (*siteapi.StreamImport, error) {
-	return streamImportResource(h.Connections.ReadStreamImport(ctx, workspaceScope(ctx), connections.StreamImportCommand{Target: streamTarget(params.ConnectionID, params.StreamID)}))
+	return streamImportResource(h.Connections.ReadStreamImportWithoutAuthority(ctx, workspaceScope(ctx), streamTarget(params.ConnectionID, params.StreamID)))
 }
 
 func (h *Handlers) SiteStreamImportsUpdate(ctx context.Context, req *siteapi.SetStreamImportInput, params siteapi.SiteStreamImportsUpdateParams) (*siteapi.StreamImport, error) {
@@ -60,7 +58,7 @@ func (h *Handlers) SiteStreamImportsResume(ctx context.Context, params siteapi.S
 }
 
 func (h *Handlers) SiteStreamImportsListSyncRuns(ctx context.Context, params siteapi.SiteStreamImportsListSyncRunsParams) (*siteapi.SiteStreamImportsListSyncRunsOK, error) {
-	runs, err := h.Connections.ListSyncRuns(ctx, workspaceScope(ctx), connections.StreamImportCommand{Target: streamTarget(params.ConnectionID, params.StreamID)}, pagination.ParamsOf(params.Page, params.PageSize))
+	runs, err := h.Connections.ListSyncRunsWithoutAuthority(ctx, workspaceScope(ctx), streamTarget(params.ConnectionID, params.StreamID), pagination.ParamsOf(params.Page, params.PageSize))
 	if err != nil {
 		return nil, err
 	}

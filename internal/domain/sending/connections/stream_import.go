@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerfeatures"
+	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/importrights"
 	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
@@ -32,6 +33,10 @@ var (
 	ErrImportNotPaused = validation.Conflict("connections: the import has nothing to resume", i18n.ErrorsStreamImportNotPaused)
 	// ErrImportConnectionPaused means a start or a resume of an import of a paused Connection.
 	ErrImportConnectionPaused = validation.Conflict("connections: the Connection is paused", i18n.ErrorsStreamImportConnectionPaused)
+
+	// errImportUnanswered refuses a caller whose surface gave no answer for what the stream brings.
+	errImportUnanswered = validation.Denied("connections: no authority for what the import brings", i18n.ErrorsPermissionUnknown).
+				Coded(validation.CodePermissionRequired)
 )
 
 const (
@@ -92,15 +97,18 @@ func streamImport(state importstream.State, held bool) StreamImport {
 	}
 }
 
-// ReadStreamImport reads what is kept of a stream's import. It calls no Provider. A command with no
-// Allow reads for whoever the surface admitted.
+// ReadStreamImport reads what is kept of a stream's import, for a caller who may take what it
+// brings. It calls no Provider.
 func (m *Module) ReadStreamImport(ctx context.Context, s *ent.Scoped, command StreamImportCommand) (StreamImport, error) {
-	if command.Allow != nil {
-		if err := m.allow(ctx, s, command); err != nil {
-			return StreamImport{}, err
-		}
+	if err := m.requireAuthority(ctx, s, command); err != nil {
+		return StreamImport{}, err
 	}
-	target := command.Target
+	return m.ReadStreamImportWithoutAuthority(ctx, s, command.Target)
+}
+
+// ReadStreamImportWithoutAuthority is ReadStreamImport for whoever the surface admitted: it asks
+// nothing about what the stream brings.
+func (m *Module) ReadStreamImportWithoutAuthority(ctx context.Context, s *ent.Scoped, target ImportTarget) (StreamImport, error) {
 	row, state, err := m.readImportStream(ctx, s, target.ConnectionID, target.StreamID)
 	if err != nil {
 		return StreamImport{}, err
@@ -117,16 +125,63 @@ func (m *Module) ReadStreamImport(ctx context.Context, s *ent.Scoped, command St
 	return streamImport(state, held || !offered), nil
 }
 
-// StreamImportCommand names a stream's import a caller reads or drives. Allow refuses the caller by
-// what the stream reads, which only its Provider declares.
+// StreamImportCommand names a stream's import a caller reads or drives, and what the caller may
+// take from it.
 type StreamImportCommand struct {
-	Target ImportTarget
-	Allow  func(v1.ImportReader) error
+	Target    ImportTarget
+	Authority ImportAuthority
 }
 
-// allow asks command.Allow about what the stream reads: UNSPECIFIED of a stream the Provider no
-// longer offers.
-func (m *Module) allow(ctx context.Context, s *ent.Scoped, command StreamImportCommand) error {
+// ImportAuthority is whether a caller may take what an import brings, beyond the operation their
+// surface admitted them to: each answer is asked for only when the stream needs it, and a nil one
+// refuses.
+type ImportAuthority struct {
+	// Contacts allows importing Contacts.
+	Contacts func() error
+	// Events allows writing Events.
+	Events func() error
+}
+
+// over is nil when the caller may take what a stream of reader's kind brings.
+func (a ImportAuthority) over(reader v1.ImportReader) error {
+	takes := importrights.Of(streamKind(reader))
+	if takes.Contacts {
+		if err := allowed(a.Contacts); err != nil {
+			return err
+		}
+	}
+	if takes.Events {
+		return allowed(a.Events)
+	}
+	return nil
+}
+
+// streamKind is what a stream of reader reads. A stream the Provider no longer offers reads
+// UNSPECIFIED.
+func streamKind(reader v1.ImportReader) importrights.Kind {
+	switch reader {
+	case v1.ImportReader_IMPORT_READER_CUSTOMERS:
+		return importrights.Customers
+	case v1.ImportReader_IMPORT_READER_EVENTS:
+		return importrights.Events
+	case v1.ImportReader_IMPORT_READER_ORDERS:
+		return importrights.Orders
+	case v1.ImportReader_IMPORT_READER_UNSPECIFIED:
+	}
+	return importrights.Unknown
+}
+
+// allowed runs the check, or refuses when the caller gave none.
+func allowed(check func() error) error {
+	if check == nil {
+		return errImportUnanswered
+	}
+	return check()
+}
+
+// requireAuthority asks command.Authority about what the stream brings, which only its Provider
+// declares.
+func (m *Module) requireAuthority(ctx context.Context, s *ent.Scoped, command StreamImportCommand) error {
 	row, err := m.readImportConnection(ctx, s, command.Target.ConnectionID)
 	if err != nil {
 		return err
@@ -139,7 +194,7 @@ func (m *Module) allow(ctx context.Context, s *ent.Scoped, command StreamImportC
 	if err != nil && !errors.Is(err, providercatalog.ErrSetupUnsupported) {
 		return err
 	}
-	return command.Allow(stream.GetReader())
+	return command.Authority.over(stream.GetReader())
 }
 
 // importSettings checks settings against what the stream declares and keeps what its reader takes.
@@ -160,7 +215,7 @@ func importSettings(access importAccess, settings importstream.Settings) (import
 
 // SaveStreamImport saves what a stream's import reads. Changed settings end its run.
 func (m *Module) SaveStreamImport(ctx context.Context, s *ent.Scoped, command StreamImportCommand, settings importstream.Settings) (StreamImport, error) {
-	if err := m.allow(ctx, s, command); err != nil {
+	if err := m.requireAuthority(ctx, s, command); err != nil {
 		return StreamImport{}, err
 	}
 	target := command.Target
@@ -175,7 +230,7 @@ func (m *Module) SaveStreamImport(ctx context.Context, s *ent.Scoped, command St
 	if err := m.saveImportSettings(ctx, s, target.ConnectionID, access.account, target.StreamID, next); err != nil {
 		return StreamImport{}, err
 	}
-	return m.ReadStreamImport(ctx, s, StreamImportCommand{Target: target})
+	return m.ReadStreamImportWithoutAuthority(ctx, s, target)
 }
 
 // StreamImportPatch is a change of a stream's saved import: a Mode or Fields left out keeps its value.
@@ -228,7 +283,7 @@ func (m *Module) ResumeStreamImport(ctx context.Context, s *ent.Scoped, command 
 // run sets a stream's import running from the position from gives, with its job, once the account
 // can read the stream with its saved settings.
 func (m *Module) run(ctx context.Context, s *ent.Scoped, command StreamImportCommand, from func(importstream.State) (importstream.State, error)) (StreamImport, error) {
-	if err := m.allow(ctx, s, command); err != nil {
+	if err := m.requireAuthority(ctx, s, command); err != nil {
 		return StreamImport{}, err
 	}
 	target := command.Target
@@ -285,13 +340,13 @@ func (m *Module) run(ctx context.Context, s *ent.Scoped, command StreamImportCom
 	if err != nil {
 		return StreamImport{}, err
 	}
-	return m.ReadStreamImport(ctx, s, StreamImportCommand{Target: target})
+	return m.ReadStreamImportWithoutAuthority(ctx, s, target)
 }
 
 // PauseStreamImport stops a run until it is resumed. A page being read is dropped. An import that
 // does not run is left as it is.
 func (m *Module) PauseStreamImport(ctx context.Context, s *ent.Scoped, command StreamImportCommand) (StreamImport, error) {
-	if err := m.allow(ctx, s, command); err != nil {
+	if err := m.requireAuthority(ctx, s, command); err != nil {
 		return StreamImport{}, err
 	}
 	target := command.Target
@@ -309,7 +364,7 @@ func (m *Module) PauseStreamImport(ctx context.Context, s *ent.Scoped, command S
 	if err != nil {
 		return StreamImport{}, err
 	}
-	return m.ReadStreamImport(ctx, s, StreamImportCommand{Target: target})
+	return m.ReadStreamImportWithoutAuthority(ctx, s, target)
 }
 
 // WorkStream reads and applies what is due of a stream page by page until nothing is, or it is until,

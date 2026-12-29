@@ -81,15 +81,20 @@ func syncErrorCode(cause error) syncrun.ErrorCode {
 	return syncrun.ServiceUnavailable
 }
 
-// ListSyncRuns reads a page of a stream's runs, newest first, for whoever may read its import.
+// ListSyncRuns reads a page of a stream's runs, newest first, for a caller who may take what its
+// import brings.
 func (m *Module) ListSyncRuns(ctx context.Context, s *ent.Scoped, command StreamImportCommand, p pagination.Params) (pagination.Page[SyncRun], error) {
-	var none pagination.Page[SyncRun]
-	if command.Allow != nil {
-		if err := m.allow(ctx, s, command); err != nil {
-			return none, err
-		}
+	if err := m.requireAuthority(ctx, s, command); err != nil {
+		return pagination.Page[SyncRun]{}, err
 	}
-	id, streamID := command.Target.ConnectionID, command.Target.StreamID
+	return m.ListSyncRunsWithoutAuthority(ctx, s, command.Target, p)
+}
+
+// ListSyncRunsWithoutAuthority is ListSyncRuns for whoever the surface admitted: it asks nothing
+// about what the stream brings.
+func (m *Module) ListSyncRunsWithoutAuthority(ctx context.Context, s *ent.Scoped, target ImportTarget, p pagination.Params) (pagination.Page[SyncRun], error) {
+	var none pagination.Page[SyncRun]
+	id, streamID := target.ConnectionID, target.StreamID
 	row, state, err := m.readImportStream(ctx, s, id, streamID)
 	if err != nil {
 		return none, err
@@ -98,7 +103,7 @@ func (m *Module) ListSyncRuns(ctx context.Context, s *ent.Scoped, command Stream
 	if err != nil {
 		return none, err
 	}
-	rows, err := pagination.List(ctx, p, streamRuns(s, command.Target).Order(ent.Desc(connectionsyncrun.FieldID)))
+	rows, err := pagination.List(ctx, p, streamRuns(s, target).Order(ent.Desc(connectionsyncrun.FieldID)))
 	if err != nil {
 		return none, err
 	}
