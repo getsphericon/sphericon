@@ -48,9 +48,22 @@ func Commit(ctx context.Context) (context.Context, context.CancelFunc) {
 	return context.WithDeadline(context.WithoutCancel(ctx), deadline)
 }
 
+// CutOff reports whether err of an item is what the end of ctx, the time of the items, made of it.
+// A refusal is not: the same item would be refused again.
+func CutOff(ctx context.Context, err error) bool {
+	return err != nil && ctx.Err() != nil && !validation.IsRefusal(err)
+}
+
+// OutOfTime is ErrNotProcessed for what stops at the first item the end of ctx, the time of the
+// items, left undone, where InTime goes on to answer each; it logs that the time ran out, as InTime
+// does.
+func OutOfTime(ctx context.Context) error {
+	slog.WarnContext(ctx, "batch ran out of time")
+	return ErrNotProcessed
+}
+
 // InTime is Each for the items that can be done while ctx lasts (Deadline): once it ends, no item
-// is started, and one it cut off is ErrNotProcessed, as each item left is. A refusal stands, since
-// the same item would be refused again.
+// is started, and one it cut off (CutOff) is ErrNotProcessed, as each item left is.
 func InTime[I, T any](ctx context.Context, items []I, do func(context.Context, I) (T, error)) Result[T] {
 	left := 0
 	result := Each(items, func(item I) (T, error) {
@@ -59,7 +72,7 @@ func InTime[I, T any](ctx context.Context, items []I, do func(context.Context, I
 		if err == nil {
 			value, err = do(ctx, item)
 		}
-		if err != nil && ctx.Err() != nil && !validation.IsRefusal(err) {
+		if CutOff(ctx, err) {
 			left++
 			var none T
 			return none, ErrNotProcessed
