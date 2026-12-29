@@ -194,6 +194,21 @@ func SafeHorizon(ctx context.Context, q Queryer) (uint64, error) {
 	return xid, nil
 }
 
+// NewTransactionID hands out a transaction's id, greater than every one handed out before it in this
+// server. In a transaction it is that transaction's own.
+func NewTransactionID(ctx context.Context, q Queryer) (uint64, error) {
+	// raw sql: ent has no form for the server's transaction functions.
+	text, err := queryOne[string](ctx, q, "SELECT pg_current_xact_id()::text", "a transaction id")
+	if err != nil {
+		return 0, err
+	}
+	xid, err := strconv.ParseUint(text, 10, 64)
+	if err != nil {
+		return 0, fmt.Errorf("read the transaction id %q: %w", text, err)
+	}
+	return xid, nil
+}
+
 // ServerMajor is the major version of the Postgres server (server_version_num is
 // major*10000+minor from version 10 on).
 func ServerMajor(ctx context.Context, q Queryer) (int, error) {

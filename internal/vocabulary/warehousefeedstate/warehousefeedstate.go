@@ -53,10 +53,16 @@ func (i Interval) Duration() time.Duration {
 // constant and its definition in internal/domain/insights/warehousefeeds, then following the lint errors.
 type Table string
 
-// Events is the Events of the Workspace.
-const Events Table = "events"
+const (
+	// Events is the Events of the Workspace.
+	Events Table = "events"
+	// Contacts is the people as they are now.
+	Contacts Table = "contacts"
+	// Tags is the names of the Tags, by the ids the rows of Contacts carry.
+	Tags Table = "tags"
+)
 
-var tables = closedset.Order[Table]{Events: 0}
+var tables = closedset.Order[Table]{Events: 0, Contacts: 1, Tags: 2}
 
 // Values is every Table, as an ent enum column takes them.
 func (Table) Values() []string { return tables.Values() }

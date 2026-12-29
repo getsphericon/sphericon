@@ -6,16 +6,76 @@ package warehouserows
 import (
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 	ent "github.com/getsphericon/sphericon/ent"
+	"time"
 )
 
 type ConverterImpl struct{}
 
+func (c *ConverterImpl) Contact(source *ent.Contact) (*v1.WarehouseContact, error) {
+	var pIntegrationv1WarehouseContact *v1.WarehouseContact
+	if source != nil {
+		var integrationv1WarehouseContact v1.WarehouseContact
+		integrationv1WarehouseContact.Id = (*source).ID
+		integrationv1WarehouseContact.Version = Version((*source).WrittenXid)
+		integrationv1WarehouseContact.CreatedAt = moment((*source).CreatedAt)
+		if (*source).SubjectID != nil {
+			xstring := *(*source).SubjectID
+			integrationv1WarehouseContact.SubjectId = &xstring
+		}
+		if (*source).Email != nil {
+			xstring2 := address(*(*source).Email)
+			integrationv1WarehouseContact.Email = &xstring2
+		}
+		if (*source).Phone != nil {
+			xstring3 := *(*source).Phone
+			integrationv1WarehouseContact.Phone = &xstring3
+		}
+		if (*source).FirstName != nil {
+			xstring4 := *(*source).FirstName
+			integrationv1WarehouseContact.FirstName = &xstring4
+		}
+		if (*source).LastName != nil {
+			xstring5 := *(*source).LastName
+			integrationv1WarehouseContact.LastName = &xstring5
+		}
+		if (*source).TimeZone != nil {
+			xstring6 := *(*source).TimeZone
+			integrationv1WarehouseContact.TimeZone = &xstring6
+		}
+		if (*source).Country != nil {
+			xstring7 := *(*source).Country
+			integrationv1WarehouseContact.Country = &xstring7
+		}
+		if (*source).Locale != nil {
+			xstring8 := *(*source).Locale
+			integrationv1WarehouseContact.Locale = &xstring8
+		}
+		integrationv1WarehouseContact.Birthday = c.pTimeTimeToPString((*source).Birthday)
+		if (*source).City != nil {
+			xstring9 := *(*source).City
+			integrationv1WarehouseContact.City = &xstring9
+		}
+		if (*source).Avatar != nil {
+			xstring10 := *(*source).Avatar
+			integrationv1WarehouseContact.Avatar = &xstring10
+		}
+		integrationv1WarehouseContact.Source = string((*source).Source)
+		xstring11, err := object((*source).CustomFields)
+		if err != nil {
+			return nil, err
+		}
+		integrationv1WarehouseContact.CustomFields = xstring11
+		integrationv1WarehouseContact.TagIds = tagIDs((*source).Edges.Tags)
+		pIntegrationv1WarehouseContact = &integrationv1WarehouseContact
+	}
+	return pIntegrationv1WarehouseContact, nil
+}
 func (c *ConverterImpl) Event(source *ent.Event) (*v1.WarehouseEvent, error) {
 	var pIntegrationv1WarehouseEvent *v1.WarehouseEvent
 	if source != nil {
 		var integrationv1WarehouseEvent v1.WarehouseEvent
 		integrationv1WarehouseEvent.Id = (*source).ID
-		integrationv1WarehouseEvent.Version = version((*source).WrittenXid)
+		integrationv1WarehouseEvent.Version = Version((*source).WrittenXid)
 		integrationv1WarehouseEvent.Action = (*source).Action
 		integrationv1WarehouseEvent.OccurredAt = moment((*source).OccurredAt)
 		if (*source).ContactID != nil {
@@ -40,4 +100,22 @@ func (c *ConverterImpl) Event(source *ent.Event) (*v1.WarehouseEvent, error) {
 		pIntegrationv1WarehouseEvent = &integrationv1WarehouseEvent
 	}
 	return pIntegrationv1WarehouseEvent, nil
+}
+func (c *ConverterImpl) Tag(source *ent.Tag) *v1.WarehouseTag {
+	var pIntegrationv1WarehouseTag *v1.WarehouseTag
+	if source != nil {
+		var integrationv1WarehouseTag v1.WarehouseTag
+		integrationv1WarehouseTag.Id = (*source).ID
+		integrationv1WarehouseTag.Name = (*source).Name
+		pIntegrationv1WarehouseTag = &integrationv1WarehouseTag
+	}
+	return pIntegrationv1WarehouseTag
+}
+func (c *ConverterImpl) pTimeTimeToPString(source *time.Time) *string {
+	var pString *string
+	if source != nil {
+		xstring := date((*source))
+		pString = &xstring
+	}
+	return pString
 }

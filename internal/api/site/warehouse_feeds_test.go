@@ -15,7 +15,9 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/analyticsremoval"
+	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/event"
+	"github.com/getsphericon/sphericon/ent/warehousefeedtable"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/insights/warehousefeeds"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -25,6 +27,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
+	"github.com/getsphericon/sphericon/internal/vocabulary/warehousefeedstate"
 )
 
 // warehouse is the server of databases in memory, with a load a test stops in the middle.
@@ -144,9 +147,11 @@ func (d *feedDriver) settle() {
 	d.t.Helper()
 	written, err := d.scope().Event().Query().Order(ent.Desc(event.FieldWrittenXid)).First(d.t.Context())
 	require.NoError(d.t, err)
+	person, err := d.scope().Contact().Query().Order(ent.Desc(contact.FieldWrittenXid)).First(d.t.Context())
+	require.NoError(d.t, err)
 	removals, err := d.env.Unscoped.AnalyticsRemoval.Query().Order(ent.Desc(analyticsremoval.FieldWrittenXid)).Limit(1).All(d.t.Context())
 	require.NoError(d.t, err)
-	newest := lo.Max(append(lo.Map(removals, func(r *ent.AnalyticsRemoval, _ int) uint64 { return r.WrittenXid }), written.WrittenXid))
+	newest := lo.Max(append(lo.Map(removals, func(r *ent.AnalyticsRemoval, _ int) uint64 { return r.WrittenXid }), written.WrittenXid, person.WrittenXid))
 	require.EventuallyWithT(d.t, func(c *assert.CollectT) {
 		horizon, err := postgres.SafeHorizon(d.t.Context(), d.env.Unscoped)
 		require.NoError(c, err)
@@ -172,10 +177,16 @@ func (d *feedDriver) nextLoad() {
 // table is the state of the feed's Events as the page shows it.
 func (d *feedDriver) table(connection siteapi.EntityID) siteapi.SiteWarehouseFeedTable {
 	d.t.Helper()
+	return d.tableNamed(connection, siteapi.SiteWarehouseFeedTableNameEvents)
+}
+
+// tableNamed is the state of one table of the feed as the page shows it.
+func (d *feedDriver) tableNamed(connection siteapi.EntityID, name siteapi.SiteWarehouseFeedTableName) siteapi.SiteWarehouseFeedTable {
+	d.t.Helper()
 	state, err := d.owner.SiteWarehouseFeedsGet(d.t.Context(), siteapi.SiteWarehouseFeedsGetParams{WorkspaceID: d.initech, ConnectionID: connection})
 	require.NoError(d.t, err)
 	table, found := lo.Find(state.Feed.Value.Tables, func(table siteapi.SiteWarehouseFeedTable) bool {
-		return table.Name == siteapi.SiteWarehouseFeedTableNameEvents
+		return table.Name == name
 	})
 	require.True(d.t, found)
 	return table
@@ -271,9 +282,15 @@ func TestSiteWarehouseFeedCarriesAnErasureThrough(t *testing.T) {
 	d := newFeedDriver(t)
 	d.started()
 	require.Contains(t, lo.Values(d.rows()), int64(fixtures.ContactErasableID))
+	erased, err := d.scope().Contact().Get(t.Context(), fixtures.ContactErasableID)
+	require.NoError(t, err)
+	// What names the person: none of it may be left in any table.
+	named := []string{string(*erased.Email), *erased.Phone, *erased.SubjectID}
+	before := d.contacts()[fixtures.ContactErasableID]
+	require.Equal(t, named, []string{before["email"].(string), before["phone"].(string), before["subject_id"].(string)})
 
 	// test writes: the Erasure whose reach is the subject
-	err := testhelper.Module[*contacterasure.UseCase](d.env).Erase(t.Context(), d.scope(),
+	err = testhelper.Module[*contacterasure.UseCase](d.env).Erase(t.Context(), d.scope(),
 		contacterasure.Identifier{ContactID: fixtures.ContactErasableID}, contacterasure.Requester{Kind: contactevents.RequestedByAPIToken, ID: 1})
 	require.NoError(t, err)
 	d.nextLoad()
@@ -282,6 +299,7 @@ func TestSiteWarehouseFeedCarriesAnErasureThrough(t *testing.T) {
 	assert.NotContains(t, lo.Values(d.rows()), int64(fixtures.ContactErasableID))
 	kept := d.rows()
 	assert.Contains(t, kept, int64(fixtures.EventErasableSentID), "what outlives the person is there, without them")
+	d.assertNobodyNamed(fixtures.ContactErasableID, named)
 }
 
 func TestSiteWarehouseFeedDoesNotMissAnEventCommittedLate(t *testing.T) {
@@ -314,7 +332,7 @@ func TestSiteWarehouseFeedGoesOnAfterAProcessStoppedInTheMiddle(t *testing.T) {
 	connection := connectDatabase(t, d.owner, d.initech, feedDatabase)
 	_, err := turnOnFeed(t, d.owner, d.initech, connection)
 	require.NoError(t, err)
-	table, err := d.scope().WarehouseFeedTable().Query().Only(t.Context())
+	table, err := d.scope().WarehouseFeedTable().Query().Where(warehousefeedtable.TableNameEQ(warehousefeedstate.Events)).Only(t.Context())
 	require.NoError(t, err)
 	d.env.DeleteJobs(t, warehousefeeds.LoadArgs{})
 

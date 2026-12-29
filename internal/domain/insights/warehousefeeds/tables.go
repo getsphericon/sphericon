@@ -18,15 +18,22 @@ import (
 
 // definition is a table of a feed: what of the app goes into it. Its name, its columns and their types are
 // the contract's (providerexec.WarehouseTables). A new table is a constant of warehousefeedstate.Table, a
-// method of warehouserows.Converter and a definition here.
+// method of warehouserows.Converter and a definition here, which sets one of rows and whole.
 type definition struct {
 	// removed is what the log of removals calls a deleted row of the table.
 	removed analyticsremovalkind.Kind
-	// rows reads the rows written within the span, in the order they were written.
+	// rows is of a table followed by the write stamp: it reads the rows written within the span, in the
+	// order they were written.
 	rows func(ctx context.Context, s *ent.Scoped, span analyticsstore.Span) ([]record, error)
+	// whole is of a table of names, few enough to be sent whole in each run, so that it has no write stamp:
+	// it reads the rows with an id above after, by id, limit of them at most. All take version, a
+	// transaction's id taken before the read (analyticsstore.Removals.Stamp), so that what a later run
+	// read wins, a rename included. A row that is gone is sent no more, and leaves the database by the
+	// removal its delete records.
+	whole func(ctx context.Context, s *ent.Scoped, after int64, limit int, version int64) ([]record, error)
 }
 
-// record is a row of a table and the place it has among those written.
+// record is a row of a table and its place: among those written, or by id in a table sent whole.
 type record struct {
 	at  analyticsstore.Mark
 	row *v1.WarehouseRow
@@ -36,6 +43,10 @@ var rowsOf = &warehouserows.ConverterImpl{}
 
 func definitionOf(table warehousefeedstate.Table) definition {
 	switch table {
+	case warehousefeedstate.Contacts:
+		return definition{removed: analyticsremovalkind.Contact, rows: contactRows}
+	case warehousefeedstate.Tags:
+		return definition{removed: analyticsremovalkind.Tag, whole: tagNames}
 	case warehousefeedstate.Events:
 	}
 	return definition{removed: analyticsremovalkind.Event, rows: eventRows}

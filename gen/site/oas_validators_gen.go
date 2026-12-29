@@ -51603,6 +51603,10 @@ func (s SiteWarehouseFeedTableName) Validate() error {
 	switch s {
 	case "events":
 		return nil
+	case "contacts":
+		return nil
+	case "tags":
+		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
 	}
