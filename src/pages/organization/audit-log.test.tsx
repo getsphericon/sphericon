@@ -2,6 +2,7 @@ import { http, HttpResponse } from 'msw'
 import { beforeEach, expect, test } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
+import type { OrganizationRole } from '../../generated/site-orval/models.ts'
 import {
   getSiteOrganizationAuditFacetsMockHandler,
   getSiteOrganizationAuditListMockHandler,
@@ -19,7 +20,7 @@ import { worker } from '../../test/worker.ts'
 
 const AUDIT_LOG = '/organizations/10/audit-log'
 
-const user = (role: 'owner' | 'billing_member') =>
+const user = (role: OrganizationRole) =>
   getSiteUserGetMeMockHandler(
     siteUser({
       organizations: [
@@ -45,13 +46,14 @@ const entry = {
 
 beforeEach(() => {
   worker.use(
-    ...appShell(),
     user('owner'),
     getSiteOrganizationAuditListMockHandler(page([entry])),
     getSiteOrganizationAuditFacetsMockHandler({
       actors: [{ kind: 'user', id: testId(1), name: 'John' }],
       actions: ['organization.owner_appoint'],
     }),
+    // Last: the first handler of a call wins, and the shell refuses the log.
+    ...appShell(),
   )
 })
 

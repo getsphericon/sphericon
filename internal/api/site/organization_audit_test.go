@@ -81,7 +81,7 @@ func TestAnOrganizationOwnerReadsTheOrganizationAuditLog(t *testing.T) {
 	facets, err := owner.SiteOrganizationAuditFacets(t.Context(), siteapi.SiteOrganizationAuditFacetsParams{OrganizationID: acme})
 	require.NoError(t, err)
 
-	assert.Equal(t, fixtures.AcmeOrganizationID, log.listedOf)
+	assert.Equal(t, int64(fixtures.AcmeOrganizationID), log.listedOf)
 	assert.Equal(t, events.AuditFilter{ActorKind: events.ActorOrganizationToken, ActorID: "9", Action: organizationaudit.ActionRename}, log.listedFilter)
 	actions := lo.Map(page.Items, func(e siteapi.SiteOrganizationAuditEntry, _ int) siteapi.OrganizationAuditAction { return e.Action })
 	kinds := lo.Map(page.Items, func(e siteapi.SiteOrganizationAuditEntry, _ int) siteapi.AuditActorKind { return e.Actor.Kind })
@@ -105,7 +105,7 @@ func TestTheOrganizationAuditLogIsExportedAsItsOwner(t *testing.T) {
 
 	assert.Contains(t, file.ContentDisposition, "organization-audit-log-")
 	assert.Equal(t, "action\n", string(content))
-	assert.Equal(t, fixtures.AcmeOrganizationID, log.exported.OrganizationID)
+	assert.Equal(t, int64(fixtures.AcmeOrganizationID), log.exported.OrganizationID)
 	assert.Equal(t, events.ActorUser, log.exported.Actor.Kind, "the Owner is the one the export is recorded by")
 	assert.Equal(t, events.AuditFilter{Action: organizationaudit.ActionRename}, log.exported.Filter)
 }
