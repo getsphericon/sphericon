@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/config"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -105,6 +106,23 @@ func TestSiteTrackingDomainsSetRefusesAnApexHost(t *testing.T) {
 
 	_, err := setTrackingDomain(t, env.SiteActor(t, fixtures.OwnerJohnEmail), testhelper.EID[siteapi.EntityID](fixtures.AcmeID), "acme.com")
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+}
+
+// The dedicated hosts of the Instance are its own as the app's is: none of them is a Workspace's
+// Tracking domain (ADR 0071).
+func TestSiteTrackingDomainsSetRefusesTheInstancesDedicatedHosts(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.WithConfig(func(c *config.Config) {
+		c.MCPURL, c.MediaURL = "https://mcp.sphericon.example", "https://media.sphericon.example"
+	}))
+	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	ws := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
+
+	for _, host := range []string{"mcp.sphericon.example", "media.sphericon.example"} {
+		_, err := setTrackingDomain(t, c, ws, host)
+
+		problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+		assert.Equalf(t, i18n.TIn(i18n.English, i18n.ErrorsTrackingDomainOwnHost, nil), problem.Fields["host"], "%s", host)
+	}
 }
 
 // Removing a current host that never served deletes it and the replacement takes its place;

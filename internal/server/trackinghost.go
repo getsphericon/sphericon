@@ -16,20 +16,18 @@ import (
 // trackingHostGate serves the browser SDK on the Form host and lets a verified Tracking host
 // serve link paths, the Collect API and images (ADRs 0038, 0059, 0071, 0078, 0296).
 // The host is the configured header when the peer is inside the edge
-// ranges, else the connection's Host. A host that is not a Tracking domain in dns_verified or
-// serving (in any role: a retired host still serves what was sent on it) goes to next
-// unchanged, so the Instance's own hosts serve everything as before; the one exception is a
-// header the edge set that names a host which is not verified: it answers 404 instead of
-// falling through to the SPA. The Instance's tracker host and a name that cannot be a Tracking
-// domain (an IP, a single label, an apex) are never looked up, so the tracker's traffic costs no
-// query. domains is the Instance-wide host index, link the link-path handler (/e/, /c/), which
-// learns the host's Workspace from auth.HostWorkspace. The well-known probe value is keyed by
-// cfg.JWTSecret. A link or ingest host apart from the app's serves its own paths only (ownHosts).
+// ranges, else the connection's Host. The Instance's own hosts (cfg.OwnHosts) go to next, a link or
+// ingest host apart from the app's with its own paths only (restrictedHosts). Another host that is not
+// a Tracking domain in dns_verified or serving (in any role: a retired host still serves what was sent
+// on it) goes to next unchanged; the one exception is a header the edge set that names such a host: it
+// answers 404 instead of falling through to the SPA. An own host and a name that cannot be a Tracking
+// domain (an IP, a single label, an apex) are never looked up, so their traffic costs no query.
+// domains is the Instance-wide host index, link the link-path handler (/e/, /c/), which learns the
+// host's Workspace from auth.HostWorkspace. The well-known probe value is keyed by cfg.JWTSecret.
 func trackingHostGate(cfg *config.Config, domains *trackingdomains.Module, next, link http.Handler) http.Handler {
-	appHost := cfg.AppURL.Host()
-	trackerHost := cfg.TrackerURL.Host()
 	formHost := cfg.FormOrigin().Host()
-	own := ownHosts(cfg)
+	restricted := restrictedHosts(cfg)
+	own := cfg.OwnHosts()
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		host, fromEdge := requestHost(cfg, r)
 		if isFormHostPath(r.URL.Path) {
@@ -40,17 +38,17 @@ func trackingHostGate(cfg *config.Config, domains *trackingdomains.Module, next,
 			next.ServeHTTP(w, r)
 			return
 		}
-		if host == appHost {
-			next.ServeHTTP(w, r)
+		if serves, ok := restricted[host]; ok {
+			serves.route(w, r, next)
 			return
 		}
-		if serves, ok := own[host]; ok {
-			serves.route(w, r, next)
+		if slices.Contains(own, host) {
+			next.ServeHTTP(w, r)
 			return
 		}
 		var ws int64
 		err := trackingdomains.ErrHostNotServed
-		if _, candidate := trackingdomains.CanonicalHost(host); candidate && host != trackerHost {
+		if _, candidate := trackingdomains.CanonicalHost(host); candidate {
 			ws, err = domains.HostWorkspace(r.Context(), host)
 		}
 		if err != nil {

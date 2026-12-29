@@ -674,6 +674,15 @@ func (c *Config) LinkOrigin() origin.Origin { return cmp.Or(c.LinkURL, c.AppURL)
 // deployment gives them a host of their own, otherwise AppURL.
 func (c *Config) IngestOrigin() origin.Origin { return cmp.Or(c.IngestURL, c.AppURL) }
 
+// OwnHosts are the Instance's own hosts, each named once: the host of every public origin, never a
+// Tracking domain (ADR 0071).
+func (c *Config) OwnHosts() []string {
+	origins := []origin.Origin{c.AppURL, c.APIURL, c.MCPURL, c.TrackerURL, c.FormURL, c.LinkURL, c.IngestURL, c.MediaURL}
+	hosts := lo.Map(origins, func(o origin.Origin, _ int) string { return o.Host() })
+	// An unset origin has no host.
+	return lo.Uniq(lo.Compact(hosts))
+}
+
 // UseListener points the public URL and the listener's port at a listener the caller opened, so
 // links built from AppURL reach that listener. The scheme stays the configured one: a caller that
 // serves TLS on the listener configures an https URL.

@@ -1166,7 +1166,7 @@ var sendingPackage = do.Package(
 		}
 		return trackingdomains.New(client, do.MustInvoke[*events.Bus](i), trackingdomains.Config{
 			Checker:  checker,
-			OwnHosts: []string{cfg.AppURL.Host(), cfg.APIURL.Host(), cfg.TrackerOrigin().Host(), cfg.FormOrigin().Host(), cfg.LinkOrigin().Host(), cfg.IngestOrigin().Host()},
+			OwnHosts: cfg.OwnHosts(),
 			Now:      do.MustInvoke[Clock](i),
 		}), nil
 	}),

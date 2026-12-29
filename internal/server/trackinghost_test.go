@@ -50,6 +50,38 @@ func TestTrackingHostGateLooksUpOnlyNamesThatCanBeATrackingDomain(t *testing.T) 
 	assert.Equal(t, 1, lookups, "a candidate host is looked up")
 }
 
+// Each of the Instance's own hosts reaches its handler with no query for a Tracking domain, named by
+// the connection or by the edge's header.
+func TestTrackingHostGateLooksUpNoOwnHost(t *testing.T) {
+	hosts := []string{
+		"app.sphericon.example", "api.sphericon.example", "mcp.sphericon.example", "t.sphericon.example",
+		"forms.sphericon.example", "links.sphericon.example", "ingest.sphericon.example", "media.sphericon.example",
+	}
+	env := testhelper.Setup(t, testhelper.WithConfig(func(c *config.Config) {
+		c.AppURL, c.APIURL = "https://app.sphericon.example", "https://api.sphericon.example"
+		c.MCPURL, c.TrackerURL = "https://mcp.sphericon.example", "https://t.sphericon.example"
+		c.FormURL, c.LinkURL = "https://forms.sphericon.example", "https://links.sphericon.example"
+		c.IngestURL, c.MediaURL = "https://ingest.sphericon.example", "https://media.sphericon.example"
+		c.TrackingHostHeader = edgeHeader
+	}))
+	lookups := 0
+	env.Unscoped.TrackingDomain.Intercept(ent.InterceptFunc(func(next ent.Querier) ent.Querier {
+		return ent.QuerierFunc(func(ctx context.Context, q ent.Query) (ent.Value, error) {
+			lookups++
+			return next.Query(ctx, q)
+		})
+	}))
+
+	for _, host := range hosts {
+		direct := hostReq(env, http.MethodGet, host, "/healthz")
+		throughEdge := viaPeer(env, "127.0.0.1:4444", host)
+
+		assert.Equalf(t, http.StatusOK, direct.Code, "%s", host)
+		assert.Equalf(t, http.StatusOK, throughEdge, "%s through the edge", host)
+	}
+	assert.Zero(t, lookups)
+}
+
 func hostReq(env *testhelper.TestEnv, method, host, path string) *httptest.ResponseRecorder {
 	req := httptest.NewRequestWithContext(context.Background(), method, path, nil)
 	if host != "" {
