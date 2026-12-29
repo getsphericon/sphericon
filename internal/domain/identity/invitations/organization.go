@@ -386,16 +386,23 @@ func (m *Module) RevokeForOrganization(ctx context.Context, c organizations.Call
 	})
 }
 
+// EndOfOrganizationOwnerInInput is the Organization Owner role that was lost, and the agent
+// connections of its holder that ended with it.
+type EndOfOrganizationOwnerInInput struct {
+	Lost        organizations.Ownership
+	Connections []int64
+}
+
 // EndOfOrganizationOwnerIn ends the pending Invitations the lost owner made from the Organization, and
 // those sent by the agent connections of theirs that ended with the role, on the
 // transaction tx, and records `invitation.revoke` in each Workspace with the system as the actor:
 // they work while their author is an Organization Owner (ADR 0411). The change that takes the role
 // away calls it in its transaction. An acceptance and the lookup of a link read the role too.
-func (m *Module) EndOfOrganizationOwnerIn(ctx context.Context, tx events.InTx, lost organizations.Ownership, connections ...int64) error {
+func (m *Module) EndOfOrganizationOwnerIn(ctx context.Context, tx events.InTx, in EndOfOrganizationOwnerInInput) error {
 	return m.endWholeIn(ctx, tx, invitation.Or(
-		invitation.And(invitation.OrganizationID(lost.OrganizationID), invitation.InvitedBy(lost.UserID),
+		invitation.And(invitation.OrganizationID(in.Lost.OrganizationID), invitation.InvitedBy(in.Lost.UserID),
 			invitation.SourceEQ(invitationsource.Organization)),
-		sentWithTokens(connections),
+		sentWithTokens(in.Connections),
 	))
 }
 
@@ -404,16 +411,22 @@ func sentWithTokens(ids []int64) predicate.Invitation {
 	return invitation.And(invitation.OrganizationTokenIDIn(ids...), invitation.SourceEQ(invitationsource.Token))
 }
 
-// LockSentIn locks, on the transaction tx, every pending Invitation that the User userID or one of
+// LockSentInInput is a User and the agent connections of theirs that sent Invitations.
+type LockSentInInput struct {
+	UserID      int64
+	Connections []int64
+}
+
+// LockSentIn locks, on the transaction tx, every pending Invitation that the User or one of
 // the agent connections sent, by ascending id. A User deletion calls it before it ends them one
 // Organization and one Workspace after another, which is not the order of their ids.
-func (m *Module) LockSentIn(ctx context.Context, tx events.InTx, userID int64, connections ...int64) error {
+func (m *Module) LockSentIn(ctx context.Context, tx events.InTx, in LockSentInInput) error {
 	u, err := m.bus.UnscopedIn(tx)
 	if err != nil {
 		return err
 	}
 	_, err = u.Invitation.Query().
-		Where(invitation.AcceptedAtIsNil(), invitation.Or(invitation.InvitedBy(userID), sentWithTokens(connections))).
+		Where(invitation.AcceptedAtIsNil(), invitation.Or(invitation.InvitedBy(in.UserID), sentWithTokens(in.Connections))).
 		Order(ent.Asc(invitation.FieldID)).
 		ForUpdate().
 		IDs(ctx)

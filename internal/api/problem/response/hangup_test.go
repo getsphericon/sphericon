@@ -17,19 +17,22 @@ import (
 // A console page left while a report loads was logged as a server fault: the commit of the rolled back
 // transaction said only that it was done.
 func TestOnlyAFaultOfTheServerIsLoggedAsOne(t *testing.T) {
-	live := t.Context()
-	left, leave := context.WithCancel(live)
-	leave()
+	stays := func(ctx context.Context) context.Context { return ctx }
+	leaves := func(ctx context.Context) context.Context {
+		ctx, leave := context.WithCancel(ctx)
+		leave()
+		return ctx
+	}
 
 	for name, tc := range map[string]struct {
-		ctx   context.Context
-		err   error
-		fault bool
+		client func(ctx context.Context) context.Context
+		err    error
+		fault  bool
 	}{
-		"the client left before the commit":         {left, fmt.Errorf("commit: %w", sql.ErrTxDone), false},
-		"the client left during a query":            {left, fmt.Errorf("query: %w", context.Canceled), false},
-		"a transaction used after its end":          {live, fmt.Errorf("commit: %w", sql.ErrTxDone), true},
-		"a fault of a request whose client is gone": {left, errors.New("broken"), true},
+		"the client left before the commit":         {leaves, fmt.Errorf("commit: %w", sql.ErrTxDone), false},
+		"the client left during a query":            {leaves, fmt.Errorf("query: %w", context.Canceled), false},
+		"a transaction used after its end":          {stays, fmt.Errorf("commit: %w", sql.ErrTxDone), true},
+		"a fault of a request whose client is gone": {leaves, errors.New("broken"), true},
 	} {
 		t.Run(name, func(t *testing.T) {
 			var logs bytes.Buffer
@@ -37,7 +40,9 @@ func TestOnlyAFaultOfTheServerIsLoggedAsOne(t *testing.T) {
 			slog.SetDefault(slog.New(slog.NewTextHandler(&logs, &slog.HandlerOptions{Level: slog.LevelError})))
 			t.Cleanup(func() { slog.SetDefault(previous) })
 
-			response.Of(tc.ctx, tc.err)
+			ctx := tc.client(t.Context())
+
+			response.Of(ctx, tc.err)
 
 			assert.Equal(t, tc.fault, logs.Len() > 0, logs.String())
 		})

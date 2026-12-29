@@ -57,7 +57,7 @@ func (u *UseCase) endOfOwner(ctx context.Context) organizations.OwnerEnded {
 		if err != nil {
 			return err
 		}
-		return u.invitations.EndOfOrganizationOwnerIn(ctx, tx, lost, connections...)
+		return u.invitations.EndOfOrganizationOwnerIn(ctx, tx, invitations.EndOfOrganizationOwnerInInput{Lost: lost, Connections: connections})
 	}
 }
 

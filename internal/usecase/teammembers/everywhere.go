@@ -95,7 +95,7 @@ func (u *UseCase) PreviewEverywhere(ctx context.Context, c organizations.Caller,
 // endingIn reads which ways in a Deactivation everywhere of p would end: what endAdmissionsIn ends
 // where they have access, and the Invitations to them elsewhere and to be a Billing member.
 func (u *UseCase) endingIn(ctx context.Context, tx events.InTx, c organizations.Caller, p person, places places) (Admissions, error) {
-	billing, err := u.invitations.HasBillingInvitationIn(ctx, tx, c.OrganizationID, p.email)
+	billing, err := u.invitations.HasBillingInvitationIn(ctx, tx, invitations.HasBillingInvitationInInput{OrganizationID: c.OrganizationID, Email: p.email})
 	if err != nil {
 		return Admissions{}, err
 	}

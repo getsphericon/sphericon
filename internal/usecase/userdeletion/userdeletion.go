@@ -211,11 +211,11 @@ type sent struct {
 // made. It comes after the roles and the Memberships have ended, the order of every change that ends
 // either, and holds all the Invitations first, in the one order of their ids.
 func (uc *UseCase) endSentIn(ctx context.Context, tx *ent.Client, by sent) error {
-	if err := uc.invitations.LockSentIn(ctx, tx, by.userID, by.connections...); err != nil {
+	if err := uc.invitations.LockSentIn(ctx, tx, invitations.LockSentInInput{UserID: by.userID, Connections: by.connections}); err != nil {
 		return err
 	}
 	for _, role := range by.roles {
-		if err := uc.invitations.EndOfOrganizationOwnerIn(ctx, tx, role); err != nil {
+		if err := uc.invitations.EndOfOrganizationOwnerIn(ctx, tx, invitations.EndOfOrganizationOwnerInInput{Lost: role}); err != nil {
 			return err
 		}
 	}
