@@ -109,6 +109,8 @@ import (
 	"github.com/getsphericon/sphericon/ent/organizationdeletionblock"
 	"github.com/getsphericon/sphericon/ent/organizationhold"
 	"github.com/getsphericon/sphericon/ent/organizationidempotencykey"
+	"github.com/getsphericon/sphericon/ent/organizationoauthcode"
+	"github.com/getsphericon/sphericon/ent/organizationoauthrefreshtoken"
 	entorganizationrole "github.com/getsphericon/sphericon/ent/organizationrole"
 	"github.com/getsphericon/sphericon/ent/organizationtoken"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
@@ -365,6 +367,10 @@ type Client struct {
 	OrganizationHold *OrganizationHoldClient
 	// OrganizationIdempotencyKey is the client for interacting with the OrganizationIdempotencyKey builders.
 	OrganizationIdempotencyKey *OrganizationIdempotencyKeyClient
+	// OrganizationOAuthCode is the client for interacting with the OrganizationOAuthCode builders.
+	OrganizationOAuthCode *OrganizationOAuthCodeClient
+	// OrganizationOAuthRefreshToken is the client for interacting with the OrganizationOAuthRefreshToken builders.
+	OrganizationOAuthRefreshToken *OrganizationOAuthRefreshTokenClient
 	// OrganizationRole is the client for interacting with the OrganizationRole builders.
 	OrganizationRole *OrganizationRoleClient
 	// OrganizationToken is the client for interacting with the OrganizationToken builders.
@@ -588,6 +594,8 @@ func (c *Client) init() {
 	c.OrganizationDeletionBlock = NewOrganizationDeletionBlockClient(c.config)
 	c.OrganizationHold = NewOrganizationHoldClient(c.config)
 	c.OrganizationIdempotencyKey = NewOrganizationIdempotencyKeyClient(c.config)
+	c.OrganizationOAuthCode = NewOrganizationOAuthCodeClient(c.config)
+	c.OrganizationOAuthRefreshToken = NewOrganizationOAuthRefreshTokenClient(c.config)
 	c.OrganizationRole = NewOrganizationRoleClient(c.config)
 	c.OrganizationToken = NewOrganizationTokenClient(c.config)
 	c.OutboundMessage = NewOutboundMessageClient(c.config)
@@ -833,6 +841,8 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		OrganizationDeletionBlock:     NewOrganizationDeletionBlockClient(cfg),
 		OrganizationHold:              NewOrganizationHoldClient(cfg),
 		OrganizationIdempotencyKey:    NewOrganizationIdempotencyKeyClient(cfg),
+		OrganizationOAuthCode:         NewOrganizationOAuthCodeClient(cfg),
+		OrganizationOAuthRefreshToken: NewOrganizationOAuthRefreshTokenClient(cfg),
 		OrganizationRole:              NewOrganizationRoleClient(cfg),
 		OrganizationToken:             NewOrganizationTokenClient(cfg),
 		OutboundMessage:               NewOutboundMessageClient(cfg),
@@ -1005,6 +1015,8 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		OrganizationDeletionBlock:     NewOrganizationDeletionBlockClient(cfg),
 		OrganizationHold:              NewOrganizationHoldClient(cfg),
 		OrganizationIdempotencyKey:    NewOrganizationIdempotencyKeyClient(cfg),
+		OrganizationOAuthCode:         NewOrganizationOAuthCodeClient(cfg),
+		OrganizationOAuthRefreshToken: NewOrganizationOAuthRefreshTokenClient(cfg),
 		OrganizationRole:              NewOrganizationRoleClient(cfg),
 		OrganizationToken:             NewOrganizationTokenClient(cfg),
 		OutboundMessage:               NewOutboundMessageClient(cfg),
@@ -1117,7 +1129,8 @@ func (c *Client) Use(hooks ...Hook) {
 		c.OnsiteFormDailyStepFigures, c.OnsiteFormVersion, c.Order, c.OrderFact,
 		c.OrderFactIdentity, c.OrderMovement, c.OrderReport, c.Organization,
 		c.OrganizationAuditEntry, c.OrganizationDeletionBlock, c.OrganizationHold,
-		c.OrganizationIdempotencyKey, c.OrganizationRole, c.OrganizationToken,
+		c.OrganizationIdempotencyKey, c.OrganizationOAuthCode,
+		c.OrganizationOAuthRefreshToken, c.OrganizationRole, c.OrganizationToken,
 		c.OutboundMessage, c.Passkey, c.PasskeyChallenge, c.PendingSignup,
 		c.PrivateRelayRange, c.ProviderOAuthAttempt, c.RecipientDomain, c.RecoveryCode,
 		c.ResultCredit, c.ResultRecount, c.Rule, c.RuleAuthor, c.RuleFiring,
@@ -1165,7 +1178,8 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 		c.OnsiteFormDailyStepFigures, c.OnsiteFormVersion, c.Order, c.OrderFact,
 		c.OrderFactIdentity, c.OrderMovement, c.OrderReport, c.Organization,
 		c.OrganizationAuditEntry, c.OrganizationDeletionBlock, c.OrganizationHold,
-		c.OrganizationIdempotencyKey, c.OrganizationRole, c.OrganizationToken,
+		c.OrganizationIdempotencyKey, c.OrganizationOAuthCode,
+		c.OrganizationOAuthRefreshToken, c.OrganizationRole, c.OrganizationToken,
 		c.OutboundMessage, c.Passkey, c.PasskeyChallenge, c.PendingSignup,
 		c.PrivateRelayRange, c.ProviderOAuthAttempt, c.RecipientDomain, c.RecoveryCode,
 		c.ResultCredit, c.ResultRecount, c.Rule, c.RuleAuthor, c.RuleFiring,
@@ -1376,6 +1390,10 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.OrganizationHold.mutate(ctx, m)
 	case *OrganizationIdempotencyKeyMutation:
 		return c.OrganizationIdempotencyKey.mutate(ctx, m)
+	case *OrganizationOAuthCodeMutation:
+		return c.OrganizationOAuthCode.mutate(ctx, m)
+	case *OrganizationOAuthRefreshTokenMutation:
+		return c.OrganizationOAuthRefreshToken.mutate(ctx, m)
 	case *OrganizationRoleMutation:
 		return c.OrganizationRole.mutate(ctx, m)
 	case *OrganizationTokenMutation:
@@ -15033,6 +15051,38 @@ func (c *OAuthClientClient) QueryAgentConnections(_m *OAuthClient) *APITokenQuer
 	return query
 }
 
+// QueryOrganizationCodes queries the organization_codes edge of a OAuthClient.
+func (c *OAuthClientClient) QueryOrganizationCodes(_m *OAuthClient) *OrganizationOAuthCodeQuery {
+	query := (&OrganizationOAuthCodeClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(oauthclient.Table, oauthclient.FieldID, id),
+			sqlgraph.To(organizationoauthcode.Table, organizationoauthcode.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, oauthclient.OrganizationCodesTable, oauthclient.OrganizationCodesColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryOrganizationConnections queries the organization_connections edge of a OAuthClient.
+func (c *OAuthClientClient) QueryOrganizationConnections(_m *OAuthClient) *OrganizationTokenQuery {
+	query := (&OrganizationTokenClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(oauthclient.Table, oauthclient.FieldID, id),
+			sqlgraph.To(organizationtoken.Table, organizationtoken.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, oauthclient.OrganizationConnectionsTable, oauthclient.OrganizationConnectionsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // Hooks returns the client hooks.
 func (c *OAuthClientClient) Hooks() []Hook {
 	return c.hooks.OAuthClient
@@ -17290,6 +17340,22 @@ func (c *OrganizationClient) QueryAuditEntries(_m *Organization) *OrganizationAu
 	return query
 }
 
+// QueryOauthCodes queries the oauth_codes edge of a Organization.
+func (c *OrganizationClient) QueryOauthCodes(_m *Organization) *OrganizationOAuthCodeQuery {
+	query := (&OrganizationOAuthCodeClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(organization.Table, organization.FieldID, id),
+			sqlgraph.To(organizationoauthcode.Table, organizationoauthcode.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, organization.OauthCodesTable, organization.OauthCodesColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // QueryTokens queries the tokens edge of a Organization.
 func (c *OrganizationClient) QueryTokens(_m *Organization) *OrganizationTokenQuery {
 	query := (&OrganizationTokenClient{config: c.config}).Query()
@@ -17991,6 +18057,336 @@ func (c *OrganizationIdempotencyKeyClient) mutate(ctx context.Context, m *Organi
 	}
 }
 
+// OrganizationOAuthCodeClient is a client for the OrganizationOAuthCode schema.
+type OrganizationOAuthCodeClient struct {
+	config
+}
+
+// NewOrganizationOAuthCodeClient returns a client for the OrganizationOAuthCode from the given config.
+func NewOrganizationOAuthCodeClient(c config) *OrganizationOAuthCodeClient {
+	return &OrganizationOAuthCodeClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `organizationoauthcode.Hooks(f(g(h())))`.
+func (c *OrganizationOAuthCodeClient) Use(hooks ...Hook) {
+	c.hooks.OrganizationOAuthCode = append(c.hooks.OrganizationOAuthCode, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `organizationoauthcode.Intercept(f(g(h())))`.
+func (c *OrganizationOAuthCodeClient) Intercept(interceptors ...Interceptor) {
+	c.inters.OrganizationOAuthCode = append(c.inters.OrganizationOAuthCode, interceptors...)
+}
+
+// Create returns a builder for creating a OrganizationOAuthCode entity.
+func (c *OrganizationOAuthCodeClient) Create() *OrganizationOAuthCodeCreate {
+	mutation := newOrganizationOAuthCodeMutation(c.config, OpCreate)
+	return &OrganizationOAuthCodeCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of OrganizationOAuthCode entities.
+func (c *OrganizationOAuthCodeClient) CreateBulk(builders ...*OrganizationOAuthCodeCreate) *OrganizationOAuthCodeCreateBulk {
+	return &OrganizationOAuthCodeCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *OrganizationOAuthCodeClient) MapCreateBulk(slice any, setFunc func(*OrganizationOAuthCodeCreate, int)) *OrganizationOAuthCodeCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &OrganizationOAuthCodeCreateBulk{err: fmt.Errorf("calling to OrganizationOAuthCodeClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*OrganizationOAuthCodeCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &OrganizationOAuthCodeCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for OrganizationOAuthCode.
+func (c *OrganizationOAuthCodeClient) Update() *OrganizationOAuthCodeUpdate {
+	mutation := newOrganizationOAuthCodeMutation(c.config, OpUpdate)
+	return &OrganizationOAuthCodeUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *OrganizationOAuthCodeClient) UpdateOne(_m *OrganizationOAuthCode) *OrganizationOAuthCodeUpdateOne {
+	mutation := newOrganizationOAuthCodeMutation(c.config, OpUpdateOne, withOrganizationOAuthCode(_m))
+	return &OrganizationOAuthCodeUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *OrganizationOAuthCodeClient) UpdateOneID(id int64) *OrganizationOAuthCodeUpdateOne {
+	mutation := newOrganizationOAuthCodeMutation(c.config, OpUpdateOne, withOrganizationOAuthCodeID(id))
+	return &OrganizationOAuthCodeUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for OrganizationOAuthCode.
+func (c *OrganizationOAuthCodeClient) Delete() *OrganizationOAuthCodeDelete {
+	mutation := newOrganizationOAuthCodeMutation(c.config, OpDelete)
+	return &OrganizationOAuthCodeDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *OrganizationOAuthCodeClient) DeleteOne(_m *OrganizationOAuthCode) *OrganizationOAuthCodeDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *OrganizationOAuthCodeClient) DeleteOneID(id int64) *OrganizationOAuthCodeDeleteOne {
+	builder := c.Delete().Where(organizationoauthcode.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.SetOp(OpDeleteOne)
+	return &OrganizationOAuthCodeDeleteOne{builder}
+}
+
+// Query returns a query builder for OrganizationOAuthCode.
+func (c *OrganizationOAuthCodeClient) Query() *OrganizationOAuthCodeQuery {
+	return &OrganizationOAuthCodeQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeOrganizationOAuthCode},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a OrganizationOAuthCode entity by its id.
+func (c *OrganizationOAuthCodeClient) Get(ctx context.Context, id int64) (*OrganizationOAuthCode, error) {
+	return c.Query().Where(organizationoauthcode.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *OrganizationOAuthCodeClient) GetX(ctx context.Context, id int64) *OrganizationOAuthCode {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryClient queries the client edge of a OrganizationOAuthCode.
+func (c *OrganizationOAuthCodeClient) QueryClient(_m *OrganizationOAuthCode) *OAuthClientQuery {
+	query := (&OAuthClientClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(organizationoauthcode.Table, organizationoauthcode.FieldID, id),
+			sqlgraph.To(oauthclient.Table, oauthclient.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, organizationoauthcode.ClientTable, organizationoauthcode.ClientColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryOrganization queries the organization edge of a OrganizationOAuthCode.
+func (c *OrganizationOAuthCodeClient) QueryOrganization(_m *OrganizationOAuthCode) *OrganizationQuery {
+	query := (&OrganizationClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(organizationoauthcode.Table, organizationoauthcode.FieldID, id),
+			sqlgraph.To(organization.Table, organization.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, organizationoauthcode.OrganizationTable, organizationoauthcode.OrganizationColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryUser queries the user edge of a OrganizationOAuthCode.
+func (c *OrganizationOAuthCodeClient) QueryUser(_m *OrganizationOAuthCode) *UserQuery {
+	query := (&UserClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(organizationoauthcode.Table, organizationoauthcode.FieldID, id),
+			sqlgraph.To(user.Table, user.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, organizationoauthcode.UserTable, organizationoauthcode.UserColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *OrganizationOAuthCodeClient) Hooks() []Hook {
+	return c.hooks.OrganizationOAuthCode
+}
+
+// Interceptors returns the client interceptors.
+func (c *OrganizationOAuthCodeClient) Interceptors() []Interceptor {
+	return c.inters.OrganizationOAuthCode
+}
+
+func (c *OrganizationOAuthCodeClient) mutate(ctx context.Context, m *OrganizationOAuthCodeMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&OrganizationOAuthCodeCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&OrganizationOAuthCodeUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&OrganizationOAuthCodeUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&OrganizationOAuthCodeDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown OrganizationOAuthCode mutation op: %q", m.Op())
+	}
+}
+
+// OrganizationOAuthRefreshTokenClient is a client for the OrganizationOAuthRefreshToken schema.
+type OrganizationOAuthRefreshTokenClient struct {
+	config
+}
+
+// NewOrganizationOAuthRefreshTokenClient returns a client for the OrganizationOAuthRefreshToken from the given config.
+func NewOrganizationOAuthRefreshTokenClient(c config) *OrganizationOAuthRefreshTokenClient {
+	return &OrganizationOAuthRefreshTokenClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `organizationoauthrefreshtoken.Hooks(f(g(h())))`.
+func (c *OrganizationOAuthRefreshTokenClient) Use(hooks ...Hook) {
+	c.hooks.OrganizationOAuthRefreshToken = append(c.hooks.OrganizationOAuthRefreshToken, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `organizationoauthrefreshtoken.Intercept(f(g(h())))`.
+func (c *OrganizationOAuthRefreshTokenClient) Intercept(interceptors ...Interceptor) {
+	c.inters.OrganizationOAuthRefreshToken = append(c.inters.OrganizationOAuthRefreshToken, interceptors...)
+}
+
+// Create returns a builder for creating a OrganizationOAuthRefreshToken entity.
+func (c *OrganizationOAuthRefreshTokenClient) Create() *OrganizationOAuthRefreshTokenCreate {
+	mutation := newOrganizationOAuthRefreshTokenMutation(c.config, OpCreate)
+	return &OrganizationOAuthRefreshTokenCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of OrganizationOAuthRefreshToken entities.
+func (c *OrganizationOAuthRefreshTokenClient) CreateBulk(builders ...*OrganizationOAuthRefreshTokenCreate) *OrganizationOAuthRefreshTokenCreateBulk {
+	return &OrganizationOAuthRefreshTokenCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *OrganizationOAuthRefreshTokenClient) MapCreateBulk(slice any, setFunc func(*OrganizationOAuthRefreshTokenCreate, int)) *OrganizationOAuthRefreshTokenCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &OrganizationOAuthRefreshTokenCreateBulk{err: fmt.Errorf("calling to OrganizationOAuthRefreshTokenClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*OrganizationOAuthRefreshTokenCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &OrganizationOAuthRefreshTokenCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for OrganizationOAuthRefreshToken.
+func (c *OrganizationOAuthRefreshTokenClient) Update() *OrganizationOAuthRefreshTokenUpdate {
+	mutation := newOrganizationOAuthRefreshTokenMutation(c.config, OpUpdate)
+	return &OrganizationOAuthRefreshTokenUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *OrganizationOAuthRefreshTokenClient) UpdateOne(_m *OrganizationOAuthRefreshToken) *OrganizationOAuthRefreshTokenUpdateOne {
+	mutation := newOrganizationOAuthRefreshTokenMutation(c.config, OpUpdateOne, withOrganizationOAuthRefreshToken(_m))
+	return &OrganizationOAuthRefreshTokenUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *OrganizationOAuthRefreshTokenClient) UpdateOneID(id int64) *OrganizationOAuthRefreshTokenUpdateOne {
+	mutation := newOrganizationOAuthRefreshTokenMutation(c.config, OpUpdateOne, withOrganizationOAuthRefreshTokenID(id))
+	return &OrganizationOAuthRefreshTokenUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for OrganizationOAuthRefreshToken.
+func (c *OrganizationOAuthRefreshTokenClient) Delete() *OrganizationOAuthRefreshTokenDelete {
+	mutation := newOrganizationOAuthRefreshTokenMutation(c.config, OpDelete)
+	return &OrganizationOAuthRefreshTokenDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *OrganizationOAuthRefreshTokenClient) DeleteOne(_m *OrganizationOAuthRefreshToken) *OrganizationOAuthRefreshTokenDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *OrganizationOAuthRefreshTokenClient) DeleteOneID(id int64) *OrganizationOAuthRefreshTokenDeleteOne {
+	builder := c.Delete().Where(organizationoauthrefreshtoken.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.SetOp(OpDeleteOne)
+	return &OrganizationOAuthRefreshTokenDeleteOne{builder}
+}
+
+// Query returns a query builder for OrganizationOAuthRefreshToken.
+func (c *OrganizationOAuthRefreshTokenClient) Query() *OrganizationOAuthRefreshTokenQuery {
+	return &OrganizationOAuthRefreshTokenQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeOrganizationOAuthRefreshToken},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a OrganizationOAuthRefreshToken entity by its id.
+func (c *OrganizationOAuthRefreshTokenClient) Get(ctx context.Context, id int64) (*OrganizationOAuthRefreshToken, error) {
+	return c.Query().Where(organizationoauthrefreshtoken.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *OrganizationOAuthRefreshTokenClient) GetX(ctx context.Context, id int64) *OrganizationOAuthRefreshToken {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryOrganizationToken queries the organization_token edge of a OrganizationOAuthRefreshToken.
+func (c *OrganizationOAuthRefreshTokenClient) QueryOrganizationToken(_m *OrganizationOAuthRefreshToken) *OrganizationTokenQuery {
+	query := (&OrganizationTokenClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(organizationoauthrefreshtoken.Table, organizationoauthrefreshtoken.FieldID, id),
+			sqlgraph.To(organizationtoken.Table, organizationtoken.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, organizationoauthrefreshtoken.OrganizationTokenTable, organizationoauthrefreshtoken.OrganizationTokenColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *OrganizationOAuthRefreshTokenClient) Hooks() []Hook {
+	return c.hooks.OrganizationOAuthRefreshToken
+}
+
+// Interceptors returns the client interceptors.
+func (c *OrganizationOAuthRefreshTokenClient) Interceptors() []Interceptor {
+	return c.inters.OrganizationOAuthRefreshToken
+}
+
+func (c *OrganizationOAuthRefreshTokenClient) mutate(ctx context.Context, m *OrganizationOAuthRefreshTokenMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&OrganizationOAuthRefreshTokenCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&OrganizationOAuthRefreshTokenUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&OrganizationOAuthRefreshTokenUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&OrganizationOAuthRefreshTokenDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown OrganizationOAuthRefreshToken mutation op: %q", m.Op())
+	}
+}
+
 // OrganizationRoleClient is a client for the OrganizationRole schema.
 type OrganizationRoleClient struct {
 	config
@@ -18289,6 +18685,38 @@ func (c *OrganizationTokenClient) QueryCreatedBy(_m *OrganizationToken) *UserQue
 			sqlgraph.From(organizationtoken.Table, organizationtoken.FieldID, id),
 			sqlgraph.To(user.Table, user.FieldID),
 			sqlgraph.Edge(sqlgraph.M2O, true, organizationtoken.CreatedByTable, organizationtoken.CreatedByColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryOauthClient queries the oauth_client edge of a OrganizationToken.
+func (c *OrganizationTokenClient) QueryOauthClient(_m *OrganizationToken) *OAuthClientQuery {
+	query := (&OAuthClientClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(organizationtoken.Table, organizationtoken.FieldID, id),
+			sqlgraph.To(oauthclient.Table, oauthclient.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, organizationtoken.OauthClientTable, organizationtoken.OauthClientColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryRefreshTokens queries the refresh_tokens edge of a OrganizationToken.
+func (c *OrganizationTokenClient) QueryRefreshTokens(_m *OrganizationToken) *OrganizationOAuthRefreshTokenQuery {
+	query := (&OrganizationOAuthRefreshTokenClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(organizationtoken.Table, organizationtoken.FieldID, id),
+			sqlgraph.To(organizationoauthrefreshtoken.Table, organizationoauthrefreshtoken.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, organizationtoken.RefreshTokensTable, organizationtoken.RefreshTokensColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil
@@ -26078,6 +26506,22 @@ func (c *UserClient) QueryOrganizationRoles(_m *User) *OrganizationRoleQuery {
 	return query
 }
 
+// QueryOrganizationOauthCodes queries the organization_oauth_codes edge of a User.
+func (c *UserClient) QueryOrganizationOauthCodes(_m *User) *OrganizationOAuthCodeQuery {
+	query := (&OrganizationOAuthCodeClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(user.Table, user.FieldID, id),
+			sqlgraph.To(organizationoauthcode.Table, organizationoauthcode.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, user.OrganizationOauthCodesTable, user.OrganizationOauthCodesColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // QueryOrganizationTokens queries the organization_tokens edge of a User.
 func (c *UserClient) QueryOrganizationTokens(_m *User) *OrganizationTokenQuery {
 	query := (&OrganizationTokenClient{config: c.config}).Query()
@@ -30007,7 +30451,8 @@ type (
 		OnsiteFormDailyStepFigures, OnsiteFormVersion, Order, OrderFact,
 		OrderFactIdentity, OrderMovement, OrderReport, Organization,
 		OrganizationAuditEntry, OrganizationDeletionBlock, OrganizationHold,
-		OrganizationIdempotencyKey, OrganizationRole, OrganizationToken,
+		OrganizationIdempotencyKey, OrganizationOAuthCode,
+		OrganizationOAuthRefreshToken, OrganizationRole, OrganizationToken,
 		OutboundMessage, Passkey, PasskeyChallenge, PendingSignup, PrivateRelayRange,
 		ProviderOAuthAttempt, RecipientDomain, RecoveryCode, ResultCredit,
 		ResultRecount, Rule, RuleAuthor, RuleFiring, RuleVersion, RuleVersionTrigger,
@@ -30044,7 +30489,8 @@ type (
 		OnsiteFormDailyStepFigures, OnsiteFormVersion, Order, OrderFact,
 		OrderFactIdentity, OrderMovement, OrderReport, Organization,
 		OrganizationAuditEntry, OrganizationDeletionBlock, OrganizationHold,
-		OrganizationIdempotencyKey, OrganizationRole, OrganizationToken,
+		OrganizationIdempotencyKey, OrganizationOAuthCode,
+		OrganizationOAuthRefreshToken, OrganizationRole, OrganizationToken,
 		OutboundMessage, Passkey, PasskeyChallenge, PendingSignup, PrivateRelayRange,
 		ProviderOAuthAttempt, RecipientDomain, RecoveryCode, ResultCredit,
 		ResultRecount, Rule, RuleAuthor, RuleFiring, RuleVersion, RuleVersionTrigger,

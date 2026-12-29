@@ -30,6 +30,8 @@ const (
 	EdgeRoles = "roles"
 	// EdgeAuditEntries holds the string denoting the audit_entries edge name in mutations.
 	EdgeAuditEntries = "audit_entries"
+	// EdgeOauthCodes holds the string denoting the oauth_codes edge name in mutations.
+	EdgeOauthCodes = "oauth_codes"
 	// EdgeTokens holds the string denoting the tokens edge name in mutations.
 	EdgeTokens = "tokens"
 	// EdgeInvitations holds the string denoting the invitations edge name in mutations.
@@ -63,6 +65,13 @@ const (
 	AuditEntriesInverseTable = "organization_audit_entries"
 	// AuditEntriesColumn is the table column denoting the audit_entries relation/edge.
 	AuditEntriesColumn = "organization_id"
+	// OauthCodesTable is the table that holds the oauth_codes relation/edge.
+	OauthCodesTable = "organization_oauth_codes"
+	// OauthCodesInverseTable is the table name for the OrganizationOAuthCode entity.
+	// It exists in this package in order to avoid circular dependency with the "organizationoauthcode" package.
+	OauthCodesInverseTable = "organization_oauth_codes"
+	// OauthCodesColumn is the table column denoting the oauth_codes relation/edge.
+	OauthCodesColumn = "organization_id"
 	// TokensTable is the table that holds the tokens relation/edge.
 	TokensTable = "organization_tokens"
 	// TokensInverseTable is the table name for the OrganizationToken entity.
@@ -208,6 +217,20 @@ func ByAuditEntries(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	}
 }
 
+// ByOauthCodesCount orders the results by oauth_codes count.
+func ByOauthCodesCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newOauthCodesStep(), opts...)
+	}
+}
+
+// ByOauthCodes orders the results by oauth_codes terms.
+func ByOauthCodes(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newOauthCodesStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
 // ByTokensCount orders the results by tokens count.
 func ByTokensCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -298,6 +321,13 @@ func newAuditEntriesStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2M, false, AuditEntriesTable, AuditEntriesColumn),
 	)
 }
+func newOauthCodesStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(OauthCodesInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, OauthCodesTable, OauthCodesColumn),
+	)
+}
 func newTokensStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -349,6 +379,10 @@ const (
 	ReadsOf_HasAuditEntriesWith     = "OrganizationAuditEntry"
 	ReadsOf_ByAuditEntriesCount     = "OrganizationAuditEntry"
 	ReadsOf_ByAuditEntries          = "OrganizationAuditEntry"
+	ReadsOf_HasOauthCodes           = "OrganizationOAuthCode"
+	ReadsOf_HasOauthCodesWith       = "OrganizationOAuthCode"
+	ReadsOf_ByOauthCodesCount       = "OrganizationOAuthCode"
+	ReadsOf_ByOauthCodes            = "OrganizationOAuthCode"
 	ReadsOf_HasTokens               = "OrganizationToken"
 	ReadsOf_HasTokensWith           = "OrganizationToken"
 	ReadsOf_ByTokensCount           = "OrganizationToken"

@@ -52,7 +52,7 @@ func consentInput(scope string, allowSend bool) siteapi.SiteOAuthConsentInput {
 		State:         siteapi.NewOptString("xyz"),
 		CodeChallenge: oauth2.S256ChallengeFromVerifier(verifier),
 		Scope:         siteapi.NewOptString(scope),
-		WorkspaceID:   testhelper.EID[siteapi.EntityID](fixtures.AcmeID),
+		WorkspaceID:   siteapi.NewOptEntityID(testhelper.EID[siteapi.EntityID](fixtures.AcmeID)),
 		AllowSend:     siteapi.NewOptBool(allowSend),
 		// Every fixture User who consents has this password: approving takes it (ADR 0382).
 		CurrentPassword: siteapi.NewOptString(fixtures.OwnerJohnPassword),
@@ -130,7 +130,7 @@ func TestDenyingConsentSendsAccessDeniedBack(t *testing.T) {
 func TestConsentToAWorkspaceTheUserDoesNotBelongToIsRefused(t *testing.T) {
 	env := testhelper.Setup(t)
 	in := consentInput("", false)
-	in.WorkspaceID = testhelper.EID[siteapi.EntityID](999999)
+	in.WorkspaceID = siteapi.NewOptEntityID(testhelper.EID[siteapi.EntityID](999999))
 
 	// test writes: the consent decision is the operation under test: the issued code or the refusal is asserted
 	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteOAuthConsent(t.Context(), &in)
@@ -428,7 +428,7 @@ func TestStandardMCPClientConnectsThroughOAuth(t *testing.T) {
 				State:         siteapi.NewOptString(q.Get("state")),
 				CodeChallenge: q.Get("code_challenge"),
 				Scope:         siteapi.NewOptString(q.Get("scope")),
-				WorkspaceID:   testhelper.EID[siteapi.EntityID](fixtures.AcmeID),
+				WorkspaceID:   siteapi.NewOptEntityID(testhelper.EID[siteapi.EntityID](fixtures.AcmeID)),
 
 				CurrentPassword: siteapi.NewOptString(fixtures.OwnerJohnPassword),
 			})

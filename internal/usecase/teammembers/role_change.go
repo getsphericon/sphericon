@@ -2,6 +2,7 @@ package teammembers
 
 import (
 	"context"
+	"errors"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
@@ -28,6 +29,8 @@ func (in OrganizationRoleChangeInput) change() memberships.ChangeRoleInput {
 type OrganizationRoleChange struct {
 	Membership *ent.Membership
 	Workspace  *ent.Workspace
+	// Ends is what a preview says ends with the change; the change itself leaves it empty.
+	Ends Admissions
 }
 
 // ChangeRoleInOrganization is ChangeRole from the Organization, with no Membership in the Workspace,
@@ -36,23 +39,51 @@ type OrganizationRoleChange struct {
 // is workspaces.ErrNotFound.
 func (u *UseCase) ChangeRoleInOrganization(ctx context.Context, c organizations.Caller, in OrganizationRoleChangeInput) (OrganizationRoleChange, error) {
 	return u.organizationRoleChange(ctx, c, in, func(ts *ent.Scoped) (*ent.Membership, error) {
-		m, err := u.memberships.ChangeRoleForOrganizationIn(ctx, ts, c.Owner(), in.change())
-		if err != nil {
-			return nil, err
-		}
-		if memberships.Allows(m.Role, memberships.PermMembersManage) {
-			return m, nil
-		}
-		return m, u.endAdmissionsIn(ctx, ts, m)
+		m, _, err := u.changeRoleIn(ctx, ts, c, in)
+		return m, err
 	})
 }
 
+// changeRoleIn is the change from the Organization on the Workspace ts, under its lock, with what
+// ends with it.
+func (u *UseCase) changeRoleIn(ctx context.Context, ts *ent.Scoped, c organizations.Caller, in OrganizationRoleChangeInput) (*ent.Membership, Admissions, error) {
+	m, err := u.memberships.ChangeRoleForOrganizationIn(ctx, ts, c.Owner(), in.change())
+	if err != nil {
+		return nil, Admissions{}, err
+	}
+	if memberships.Allows(m.Role, memberships.PermMembersManage) {
+		return m, Admissions{}, nil
+	}
+	ended, err := u.endAdmissionsIn(ctx, ts, m)
+	return m, ended, err
+}
+
+// errPreviewed rolls back the change a preview ran.
+var errPreviewed = errors.New("teammembers: previewed")
+
 // PreviewRoleChangeInOrganization is whose Role ChangeRoleInOrganization would change now, with the
-// Role they have, under the same refusals. It changes nothing.
+// Role they have and what would end with it, under the same refusals: it runs the change and rolls it
+// back.
 func (u *UseCase) PreviewRoleChangeInOrganization(ctx context.Context, c organizations.Caller, in OrganizationRoleChangeInput) (OrganizationRoleChange, error) {
-	return u.organizationRoleChange(ctx, c, in, func(ts *ent.Scoped) (*ent.Membership, error) {
-		return u.memberships.CheckRoleChangeForOrganizationIn(ctx, ts, c.Owner(), in.change())
+	var out OrganizationRoleChange
+	_, err := u.organizationRoleChange(ctx, c, in, func(ts *ent.Scoped) (*ent.Membership, error) {
+		current, err := u.memberships.CheckRoleChangeForOrganizationIn(ctx, ts, c.Owner(), in.change())
+		if err != nil {
+			return nil, err
+		}
+		out.Membership = current
+		if out.Workspace, err = ts.Workspace(ctx); err != nil {
+			return nil, err
+		}
+		if _, out.Ends, err = u.changeRoleIn(ctx, ts, c, in); err != nil {
+			return nil, err
+		}
+		return nil, errPreviewed
 	})
+	if !errors.Is(err, errPreviewed) {
+		return OrganizationRoleChange{}, err
+	}
+	return out, nil
 }
 
 // organizationRoleChange runs write on the Workspace of in, under its lock.

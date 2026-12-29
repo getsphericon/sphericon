@@ -5582,6 +5582,7 @@ func (c *ConverterImpl) OAuthRequestToResource(source *oauthclients.Request) sit
 			siteapiSiteOAuthAuthorizationRequest.SetupScopes[k] = site.SetupScope((*source).SetupScopes[k])
 		}
 		siteapiSiteOAuthAuthorizationRequest.RequiredPermissions = c.RequiredPermissionsToResource((*source).RequiredPermissions)
+		// siteapiSiteOAuthAuthorizationRequest.OrganizationScopes: ignore
 	}
 	return siteapiSiteOAuthAuthorizationRequest
 }
@@ -5886,6 +5887,44 @@ func (c *ConverterImpl) OrderFeedToResource(source orderorigin.Feed) site.OrderF
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return siteapiOrderFeed
+}
+func (c *ConverterImpl) OrganizationAgentConnectionToResource(source *ent.OrganizationToken) site.SiteOrganizationAgentConnectionResource {
+	var siteapiSiteOrganizationAgentConnectionResource site.SiteOrganizationAgentConnectionResource
+	if source != nil {
+		siteapiSiteOrganizationAgentConnectionResource.ID = EntityID((*source).ID)
+		siteapiSiteOrganizationAgentConnectionResource.Name = (*source).Name
+		var pInt64 *int64
+		if (*source).Edges.CreatedBy != nil {
+			pInt64 = &(*source).Edges.CreatedBy.ID
+		}
+		if pInt64 != nil {
+			siteapiSiteOrganizationAgentConnectionResource.UserID = EntityID(*pInt64)
+		}
+		var pString *string
+		if (*source).Edges.CreatedBy != nil {
+			pString = &(*source).Edges.CreatedBy.Name
+		}
+		if pString != nil {
+			siteapiSiteOrganizationAgentConnectionResource.UserName = *pString
+		}
+		var pEmailaddressAddress *emailaddress.Address
+		if (*source).Edges.CreatedBy != nil {
+			pEmailaddressAddress = &(*source).Edges.CreatedBy.Email
+		}
+		if pEmailaddressAddress != nil {
+			siteapiSiteOrganizationAgentConnectionResource.UserEmail = site.EmailAddress(*pEmailaddressAddress)
+		}
+		siteapiSiteOrganizationAgentConnectionResource.CreatedAt = timestamp((*source).CreatedAt)
+	}
+	return siteapiSiteOrganizationAgentConnectionResource
+}
+func (c *ConverterImpl) OrganizationAgentConnectionsToResources(source []*ent.OrganizationToken) []site.SiteOrganizationAgentConnectionResource {
+	var siteapiSiteOrganizationAgentConnectionResourceList []site.SiteOrganizationAgentConnectionResource
+	siteapiSiteOrganizationAgentConnectionResourceList = make([]site.SiteOrganizationAgentConnectionResource, len(source))
+	for i := 0; i < len(source); i++ {
+		siteapiSiteOrganizationAgentConnectionResourceList[i] = c.OrganizationAgentConnectionToResource(source[i])
+	}
+	return siteapiSiteOrganizationAgentConnectionResourceList
 }
 func (c *ConverterImpl) OrganizationBillingMemberInvitedToResponse(source OrganizationBillingMemberInvited) site.SiteCreateOrganizationBillingMemberResponse {
 	var siteapiSiteCreateOrganizationBillingMemberResponse site.SiteCreateOrganizationBillingMemberResponse

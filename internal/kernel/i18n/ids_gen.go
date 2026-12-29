@@ -204,6 +204,7 @@ var (
 	EmailNotifyAutomationSubject                          = ID{key: "email.notify_automation.subject"}
 	EmailNotifyRuleBody                                   = ID{key: "email.notify_rule.body"}
 	EmailNotifyRuleSubject                                = ID{key: "email.notify_rule.subject"}
+	EmailOrganizationAgentConnectionCreatedIntro          = ID{key: "email.organization_agent_connection_created.intro"}
 	EmailOrganizationHandedOverBody                       = ID{key: "email.organization_handed_over.body"}
 	EmailOrganizationHandedOverSubject                    = ID{key: "email.organization_handed_over.subject"}
 	EmailPasskeyAddedIntro                                = ID{key: "email.passkey_added.intro"}

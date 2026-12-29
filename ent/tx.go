@@ -202,6 +202,10 @@ type Tx struct {
 	OrganizationHold *OrganizationHoldClient
 	// OrganizationIdempotencyKey is the client for interacting with the OrganizationIdempotencyKey builders.
 	OrganizationIdempotencyKey *OrganizationIdempotencyKeyClient
+	// OrganizationOAuthCode is the client for interacting with the OrganizationOAuthCode builders.
+	OrganizationOAuthCode *OrganizationOAuthCodeClient
+	// OrganizationOAuthRefreshToken is the client for interacting with the OrganizationOAuthRefreshToken builders.
+	OrganizationOAuthRefreshToken *OrganizationOAuthRefreshTokenClient
 	// OrganizationRole is the client for interacting with the OrganizationRole builders.
 	OrganizationRole *OrganizationRoleClient
 	// OrganizationToken is the client for interacting with the OrganizationToken builders.
@@ -557,6 +561,8 @@ func (tx *Tx) init() {
 	tx.OrganizationDeletionBlock = NewOrganizationDeletionBlockClient(tx.config)
 	tx.OrganizationHold = NewOrganizationHoldClient(tx.config)
 	tx.OrganizationIdempotencyKey = NewOrganizationIdempotencyKeyClient(tx.config)
+	tx.OrganizationOAuthCode = NewOrganizationOAuthCodeClient(tx.config)
+	tx.OrganizationOAuthRefreshToken = NewOrganizationOAuthRefreshTokenClient(tx.config)
 	tx.OrganizationRole = NewOrganizationRoleClient(tx.config)
 	tx.OrganizationToken = NewOrganizationTokenClient(tx.config)
 	tx.OutboundMessage = NewOutboundMessageClient(tx.config)

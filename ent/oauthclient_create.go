@@ -14,6 +14,8 @@ import (
 	"github.com/getsphericon/sphericon/ent/apitoken"
 	"github.com/getsphericon/sphericon/ent/oauthclient"
 	"github.com/getsphericon/sphericon/ent/oauthcode"
+	"github.com/getsphericon/sphericon/ent/organizationoauthcode"
+	"github.com/getsphericon/sphericon/ent/organizationtoken"
 )
 
 // OAuthClientCreate is the builder for creating a OAuthClient entity.
@@ -118,6 +120,36 @@ func (_c *OAuthClientCreate) AddAgentConnections(v ...*APIToken) *OAuthClientCre
 		ids[i] = v[i].ID
 	}
 	return _c.AddAgentConnectionIDs(ids...)
+}
+
+// AddOrganizationCodeIDs adds the "organization_codes" edge to the OrganizationOAuthCode entity by IDs.
+func (_c *OAuthClientCreate) AddOrganizationCodeIDs(ids ...int64) *OAuthClientCreate {
+	_c.mutation.AddOrganizationCodeIDs(ids...)
+	return _c
+}
+
+// AddOrganizationCodes adds the "organization_codes" edges to the OrganizationOAuthCode entity.
+func (_c *OAuthClientCreate) AddOrganizationCodes(v ...*OrganizationOAuthCode) *OAuthClientCreate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddOrganizationCodeIDs(ids...)
+}
+
+// AddOrganizationConnectionIDs adds the "organization_connections" edge to the OrganizationToken entity by IDs.
+func (_c *OAuthClientCreate) AddOrganizationConnectionIDs(ids ...int64) *OAuthClientCreate {
+	_c.mutation.AddOrganizationConnectionIDs(ids...)
+	return _c
+}
+
+// AddOrganizationConnections adds the "organization_connections" edges to the OrganizationToken entity.
+func (_c *OAuthClientCreate) AddOrganizationConnections(v ...*OrganizationToken) *OAuthClientCreate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddOrganizationConnectionIDs(ids...)
 }
 
 // Mutation returns the OAuthClientMutation object of the builder.
@@ -274,6 +306,38 @@ func (_c *OAuthClientCreate) createSpec() (*OAuthClient, *sqlgraph.CreateSpec) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(apitoken.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.OrganizationCodesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   oauthclient.OrganizationCodesTable,
+			Columns: []string{oauthclient.OrganizationCodesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(organizationoauthcode.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.OrganizationConnectionsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   oauthclient.OrganizationConnectionsTable,
+			Columns: []string{oauthclient.OrganizationConnectionsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(organizationtoken.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

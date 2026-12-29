@@ -175,6 +175,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/messageobservation"
 	"github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
 	"github.com/getsphericon/sphericon/internal/usecase/orderrecording"
+	"github.com/getsphericon/sphericon/internal/usecase/organizationaccess"
 	"github.com/getsphericon/sphericon/internal/usecase/organizationdeletion"
 	"github.com/getsphericon/sphericon/internal/usecase/organizationprovisioning"
 	"github.com/getsphericon/sphericon/internal/usecase/profilechange"
@@ -746,27 +747,22 @@ var identityPackage = do.Package(
 			Keys:       do.MustInvoke[*idempotencykeys.Module](i),
 			Workspaces: do.MustInvoke[*workspaces.Module](i), Memberships: do.MustInvoke[*memberships.Module](i),
 			DefaultSendCap: do.MustInvoke[*suspension.DefaultSendCap](i),
-			// Resolved when it is called: invitations is built over organizations. From the root
-			// scope, for i keeps the chain this module was first built in, which may hold invitations,
-			// and would read the call as a cycle. The Invitations an Organization Owner sent from the
-			// Organization end with the role (ADR 0411).
-			OwnerLost: func(ctx context.Context, tx *ent.Client, lost organizations.Ownership) error {
-				return do.MustInvoke[*invitations.Module](i.RootScope()).EndOfOrganizationOwnerIn(ctx, tx, lost)
-			},
 		}), nil
 	}),
 	// The Workspace an Organization token creates, with its first API token.
 	do.Lazy(func(i do.Injector) (*organizationprovisioning.UseCase, error) {
 		return organizationprovisioning.New(do.MustInvoke[*organizations.Module](i), do.MustInvoke[*apitokens.Module](i)), nil
 	}),
+	// The ends of access to an Organization, with what stands only as long as it (ADR 0412).
+	do.Lazy(func(i do.Injector) (*organizationaccess.UseCase, error) {
+		return organizationaccess.New(do.MustInvoke[*events.Bus](i), organizationaccess.Modules{
+			Organizations: do.MustInvoke[*organizations.Module](i), Invitations: do.MustInvoke[*invitations.Module](i),
+			Tokens: do.MustInvoke[*organizationtokens.Module](i), APITokens: do.MustInvoke[*apitokens.Module](i),
+		}), nil
+	}),
 	// The Organization tokens (ADR 0412).
 	do.Lazy(func(i do.Injector) (*organizationtokens.Module, error) {
-		return organizationtokens.New(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[*organizations.Module](i), do.MustInvoke[Clock](i), organizationtokens.Modules{
-			// The Invitations made with a token end with its revocation (ADR 0412).
-			Revoked: func(ctx context.Context, tx *ent.Client, tokenID int64) error {
-				return do.MustInvoke[*invitations.Module](i.RootScope()).EndOfTokenIn(ctx, tx, tokenID)
-			},
-		}), nil
+		return organizationtokens.New(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[*organizations.Module](i), do.MustInvoke[*oauthclients.Module](i), do.MustInvoke[Clock](i)), nil
 	}),
 	// The Users (ADR 0102), over the raw client. A step that asks for the current password proves it
 	// through the login module's prove path, over the Users' Login throttle (ADR 0025).
@@ -824,7 +820,7 @@ var identityPackage = do.Package(
 	}),
 	do.Lazy(func(i do.Injector) (*signup.FirstProof, error) {
 		return signup.NewFirstProof(do.MustInvoke[*events.Bus](i), do.MustInvoke[*users.Module](i), do.MustInvoke[*memberships.Module](i),
-			do.MustInvoke[*apitokens.Module](i), do.MustInvoke[*secondfactors.Module](i)), nil
+			do.MustInvoke[*apitokens.Module](i), do.MustInvoke[*secondfactors.Module](i), do.MustInvoke[*organizationtokens.Module](i), do.MustInvoke[*invitations.Module](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*signup.Verification, error) {
 		return signup.NewVerification(do.MustInvoke[*events.Bus](i), do.MustInvoke[*users.Module](i), do.MustInvoke[*users.Links](i),
@@ -879,7 +875,8 @@ var identityPackage = do.Package(
 			Connections: noticeConnections{do.MustInvoke[*integrations.ConnectionNotices](i)},
 			Client:      do.MustInvoke[*ent.Client](i), Accounts: do.MustInvoke[*noticedelivery.AccountNotices](i),
 			Factors: do.MustInvoke[*secondfactors.Module](i), Tokens: do.MustInvoke[*apitokens.Module](i),
-			Workspaces: do.MustInvoke[*workspaces.Module](i), Owners: do.MustInvoke[*memberships.Module](i),
+			Organizations: do.MustInvoke[*organizationtokens.Module](i),
+			Workspaces:    do.MustInvoke[*workspaces.Module](i), Owners: do.MustInvoke[*memberships.Module](i),
 			Invitations: do.MustInvoke[*invitations.Module](i),
 			Config: noticedelivery.Config{
 				AppURL:         cfg.AppURL,
@@ -963,6 +960,7 @@ var identityPackage = do.Package(
 			Client: do.MustInvoke[*ent.Client](i), Bus: do.MustInvoke[*events.Bus](i), Fetcher: do.MustInvoke[OAuthFetcher](i).Doer,
 			Admit: do.MustInvoke[*admission.Module](i), Profile: do.MustInvoke[*users.Profile](i),
 			Issuer: do.MustInvoke[*config.Config](i).AppURL, Now: do.MustInvoke[Clock](i),
+			Organizations: do.MustInvoke[*organizations.Module](i),
 		}), nil
 	}),
 	// The tokens whose request names no Workspace yet: an Agent connection the token endpoint exchanges a
@@ -1586,15 +1584,16 @@ var usecasePackage = do.Package(
 	// User deletion (a use case, ADR 0050, ADR 0111): the proof feeds the Users' Login throttle.
 	do.Lazy(func(i do.Injector) (*userdeletion.UseCase, error) {
 		return userdeletion.New(do.MustInvoke[*events.Bus](i), userdeletion.DeletionOwners{
-			Organizations: do.MustInvoke[*organizations.Module](i),
-			Users:         do.MustInvoke[*users.Module](i),
-			Memberships:   do.MustInvoke[*memberships.Module](i),
-			Invitations:   do.MustInvoke[*invitations.Module](i),
-			JoinLinks:     do.MustInvoke[*joinlinks.Module](i),
-			Links:         do.MustInvoke[*users.Links](i),
-			SecondFactors: do.MustInvoke[*secondfactors.Module](i),
-			Workspaces:    do.MustInvoke[*workspaces.Module](i),
-			Erasure:       do.MustInvoke[*contacterasure.UseCase](i),
+			Organizations:      do.MustInvoke[*organizations.Module](i),
+			OrganizationTokens: do.MustInvoke[*organizationtokens.Module](i),
+			Users:              do.MustInvoke[*users.Module](i),
+			Memberships:        do.MustInvoke[*memberships.Module](i),
+			Invitations:        do.MustInvoke[*invitations.Module](i),
+			JoinLinks:          do.MustInvoke[*joinlinks.Module](i),
+			Links:              do.MustInvoke[*users.Links](i),
+			SecondFactors:      do.MustInvoke[*secondfactors.Module](i),
+			Workspaces:         do.MustInvoke[*workspaces.Module](i),
+			Erasure:            do.MustInvoke[*contacterasure.UseCase](i),
 		}, do.MustInvoke[*throttle.Attempts](i).For(throttle.KindLogin), do.MustInvoke[*credentials.Hasher](i), do.MustInvoke[Clock](i)), nil
 	}),
 	// The prune of Unverified Users (a use case, ADR 0030, ADR 0231): the daily job deletes them
@@ -1780,7 +1779,7 @@ var surfacesPackage = do.Package(
 	// The OAuth server's protocol endpoints (internal/api/oauth), which the router mounts.
 	do.Lazy(func(i do.Injector) (*oauth.Server, error) {
 		cfg := do.MustInvoke[*config.Config](i)
-		return oauth.New(do.MustInvoke[*apitokens.Module](i), do.MustInvoke[*oauthclients.Module](i), cfg.AppURL, cfg.MCPOrigin()), nil
+		return oauth.New(do.MustInvoke[*apitokens.Module](i), do.MustInvoke[*organizationtokens.Module](i), do.MustInvoke[*organizationaccess.UseCase](i), do.MustInvoke[*oauthclients.Module](i), cfg.AppURL, cfg.MCPOrigin()), nil
 	}),
 	// The error page's button that runs the migrations: a development build only (ADR 0033), nil
 	// elsewhere.
@@ -1892,7 +1891,10 @@ func mcpSurface(i do.Injector) (http.Handler, error) {
 	}
 	return mcpserver.New(tools, do.MustInvoke[*server.ExternalAPI](i), do.MustInvoke[*apiauth.ExternalSecurityHandler](i),
 		oauth.ResourceMetadataURL(cfg.MCPOrigin()),
-		mcpserver.Approvals{Sealer: do.MustInvoke[*secrets.Cipher](i), Hosts: do.MustInvoke[*knownhosts.Module](i), AppURL: cfg.AppURL, Now: do.MustInvoke[Clock](i)})
+		mcpserver.Approvals{Organization: mcpserver.Organization{
+			Organizations: do.MustInvoke[*organizations.Module](i), Invitations: do.MustInvoke[*invitations.Module](i),
+			Changes: organizationChanges{members: do.MustInvoke[*teammembers.UseCase](i), workspaces: do.MustInvoke[*workspaceview.UseCase](i)},
+		}, Sealer: do.MustInvoke[*secrets.Cipher](i), Hosts: do.MustInvoke[*knownhosts.Module](i), AppURL: cfg.AppURL, Now: do.MustInvoke[Clock](i)})
 }
 
 // staffSurface is the /ui-staff surface (ADR 0026, ADR 0063); nil while the Staff sign-in is off,
@@ -2075,6 +2077,7 @@ func siteDeps(i do.Injector) (*apisite.Deps, error) {
 		ControlGroups:        do.MustInvoke[*eligibility.ControlGroups](i),
 		TeamMembers:          do.MustInvoke[*teammembers.UseCase](i),
 		OrganizationDeletion: do.MustInvoke[*organizationdeletion.UseCase](i),
+		OrganizationAccess:   do.MustInvoke[*organizationaccess.UseCase](i),
 		OrganizationPeople:   do.MustInvoke[*organizationpeople.Module](i),
 		BrandKitSaving:       do.MustInvoke[*brandkitsaving.UseCase](i),
 		SenderAttention:      do.MustInvoke[*senderattention.UseCase](i),

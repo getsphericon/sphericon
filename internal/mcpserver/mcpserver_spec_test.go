@@ -103,7 +103,7 @@ func (s *stubAPI) seen() recorded {
 // fakeAuth accepts the token "good"; any other token is unauthorized, "boom" is an outage.
 type fakeAuth struct{}
 
-func (fakeAuth) Authenticate(ctx context.Context, token string) (context.Context, error) {
+func (fakeAuth) AuthenticateMCP(ctx context.Context, token string) (context.Context, error) {
 	switch token {
 	case "good":
 		return apiauth.WithTokenAuth(ctx, &apiauth.TokenAuth{Scopes: []string{"mcp:send"}}), nil

@@ -22,11 +22,13 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/identity/oauthclients"
+	"github.com/getsphericon/sphericon/internal/domain/identity/organizationtokens"
 	"github.com/getsphericon/sphericon/internal/kernel/applink"
 	"github.com/getsphericon/sphericon/internal/kernel/origin"
 	"github.com/getsphericon/sphericon/internal/kernel/pagelinks"
 	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/usecase/organizationaccess"
 )
 
 // The endpoints the Go binary serves, each registered and linked to from the one value. The
@@ -57,16 +59,20 @@ const grantRefreshToken = "refresh_token"
 // Server serves the OAuth protocol endpoints.
 type Server struct {
 	agentConnections *apitokens.Module
-	clients          *oauthclients.Module
-	issuer           origin.Origin
-	resource         string
+	// organizations exchanges the grants of connections to an Organization (ADR 0412).
+	organizations *organizationtokens.Module
+	// organizationAccess refreshes them: a replayed refresh token ends more than the connection.
+	organizationAccess *organizationaccess.UseCase
+	clients            *oauthclients.Module
+	issuer             origin.Origin
+	resource           string
 }
 
 // New builds the server over the API tokens module, which exchanges a grant for an Agent connection, and
 // the OAuth clients module; appURL is the public origin and the OAuth issuer, and mcpURL the origin
 // of the MCP resource (the same as appURL on a single host).
-func New(agentConnections *apitokens.Module, clients *oauthclients.Module, appURL, mcpURL origin.Origin) *Server {
-	return &Server{agentConnections: agentConnections, clients: clients, issuer: appURL, resource: ResourceURL(mcpURL)}
+func New(agentConnections *apitokens.Module, organizations *organizationtokens.Module, organizationAccess *organizationaccess.UseCase, clients *oauthclients.Module, appURL, mcpURL origin.Origin) *Server {
+	return &Server{agentConnections: agentConnections, organizations: organizations, organizationAccess: organizationAccess, clients: clients, issuer: appURL, resource: ResourceURL(mcpURL)}
 }
 
 // Mount registers discovery, registration, authorize and token endpoints.
@@ -203,12 +209,12 @@ func (s *Server) token(w http.ResponseWriter, r *http.Request) {
 	)
 	switch r.PostForm.Get("grant_type") {
 	case oauthclients.GrantAuthorizationCode:
-		out, err = s.agentConnections.ExchangeCode(r.Context(), oauthclients.CodeClaim{
+		out, err = s.exchangeCode(r.Context(), oauthclients.CodeClaim{
 			Code: r.PostForm.Get("code"), ClientID: r.PostForm.Get("client_id"),
 			RedirectURI: r.PostForm.Get("redirect_uri"), Verifier: r.PostForm.Get("code_verifier"),
 		})
 	case grantRefreshToken:
-		out, err = s.agentConnections.Refresh(r.Context(), apitokens.RefreshInput{
+		out, err = s.refresh(r.Context(), apitokens.RefreshInput{
 			RefreshToken: r.PostForm.Get("refresh_token"), ClientID: r.PostForm.Get("client_id"), Scope: r.PostForm.Get("scope"),
 		})
 	default:
@@ -231,6 +237,31 @@ func (s *Server) token(w http.ResponseWriter, r *http.Request) {
 		"refresh_token": out.RefreshToken,
 		"scope":         strings.Join(out.Scopes, " "),
 	})
+}
+
+// exchangeCode exchanges the code where it was stored: a consent to an Organization or to a
+// Workspace.
+func (s *Server) exchangeCode(ctx context.Context, in oauthclients.CodeClaim) (*apitokens.Issued, error) {
+	ofOrganization, err := s.organizations.HasCode(ctx, in.Code)
+	if err != nil {
+		return nil, err
+	}
+	if ofOrganization {
+		return s.organizations.ExchangeCode(ctx, in)
+	}
+	return s.agentConnections.ExchangeCode(ctx, in)
+}
+
+// refresh is exchangeCode for a refresh token.
+func (s *Server) refresh(ctx context.Context, in apitokens.RefreshInput) (*apitokens.Issued, error) {
+	ofOrganization, err := s.organizations.HasRefreshToken(ctx, in.RefreshToken)
+	if err != nil {
+		return nil, err
+	}
+	if ofOrganization {
+		return s.organizationAccess.Refresh(ctx, in)
+	}
+	return s.agentConnections.Refresh(ctx, in)
 }
 
 func writeJSON(ctx context.Context, w http.ResponseWriter, code int, body any) {

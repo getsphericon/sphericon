@@ -4784,29 +4784,35 @@ const (
 
 // The reads and the writes ent's methods for OAuthClient start.
 const (
-	RoleOf_OAuthClientClient_Create                = RoleStart
-	RoleOf_OAuthClientClient_CreateBulk            = RoleStart
-	RoleOf_OAuthClientClient_MapCreateBulk         = RoleStart
-	RoleOf_OAuthClientClient_Update                = RoleStart
-	RoleOf_OAuthClientClient_UpdateOne             = RoleStart
-	RoleOf_OAuthClientClient_Delete                = RoleStart
-	RoleOf_OAuthClientClient_Query                 = RoleRead
-	RoleOf_OAuthClientClient_UpdateOneID           = RoleStart
-	RoleOf_OAuthClientClient_DeleteOne             = RoleStart
-	RoleOf_OAuthClientClient_DeleteOneID           = RoleStart
-	RoleOf_OAuthClientClient_Get                   = RoleRead
-	RoleOf_OAuthClientClient_GetX                  = RoleRead
-	RoleOf_OAuthClientClient_QueryCodes            = RoleRead
-	RoleOf_OAuthClient_QueryCodes                  = RoleRead
-	RoleOf_OAuthClientQuery_QueryCodes             = RoleRead
-	RoleOf_OAuthClientClient_QueryAgentConnections = RoleRead
-	RoleOf_OAuthClient_QueryAgentConnections       = RoleRead
-	RoleOf_OAuthClientQuery_QueryAgentConnections  = RoleRead
-	RoleOf_OAuthClient_Update                      = RoleStart
-	RoleOf_OAuthClientCreate_OnConflict            = RoleStart
-	RoleOf_OAuthClientCreate_OnConflictColumns     = RoleStart
-	RoleOf_OAuthClientCreateBulk_OnConflict        = RoleStart
-	RoleOf_OAuthClientCreateBulk_OnConflictColumns = RoleStart
+	RoleOf_OAuthClientClient_Create                       = RoleStart
+	RoleOf_OAuthClientClient_CreateBulk                   = RoleStart
+	RoleOf_OAuthClientClient_MapCreateBulk                = RoleStart
+	RoleOf_OAuthClientClient_Update                       = RoleStart
+	RoleOf_OAuthClientClient_UpdateOne                    = RoleStart
+	RoleOf_OAuthClientClient_Delete                       = RoleStart
+	RoleOf_OAuthClientClient_Query                        = RoleRead
+	RoleOf_OAuthClientClient_UpdateOneID                  = RoleStart
+	RoleOf_OAuthClientClient_DeleteOne                    = RoleStart
+	RoleOf_OAuthClientClient_DeleteOneID                  = RoleStart
+	RoleOf_OAuthClientClient_Get                          = RoleRead
+	RoleOf_OAuthClientClient_GetX                         = RoleRead
+	RoleOf_OAuthClientClient_QueryCodes                   = RoleRead
+	RoleOf_OAuthClient_QueryCodes                         = RoleRead
+	RoleOf_OAuthClientQuery_QueryCodes                    = RoleRead
+	RoleOf_OAuthClientClient_QueryAgentConnections        = RoleRead
+	RoleOf_OAuthClient_QueryAgentConnections              = RoleRead
+	RoleOf_OAuthClientQuery_QueryAgentConnections         = RoleRead
+	RoleOf_OAuthClientClient_QueryOrganizationCodes       = RoleRead
+	RoleOf_OAuthClient_QueryOrganizationCodes             = RoleRead
+	RoleOf_OAuthClientQuery_QueryOrganizationCodes        = RoleRead
+	RoleOf_OAuthClientClient_QueryOrganizationConnections = RoleRead
+	RoleOf_OAuthClient_QueryOrganizationConnections       = RoleRead
+	RoleOf_OAuthClientQuery_QueryOrganizationConnections  = RoleRead
+	RoleOf_OAuthClient_Update                             = RoleStart
+	RoleOf_OAuthClientCreate_OnConflict                   = RoleStart
+	RoleOf_OAuthClientCreate_OnConflictColumns            = RoleStart
+	RoleOf_OAuthClientCreateBulk_OnConflict               = RoleStart
+	RoleOf_OAuthClientCreateBulk_OnConflictColumns        = RoleStart
 )
 
 // The types ent generates for OAuthCode.
@@ -5592,6 +5598,9 @@ const (
 	RoleOf_OrganizationClient_QueryAuditEntries     = RoleRead
 	RoleOf_Organization_QueryAuditEntries           = RoleRead
 	RoleOf_OrganizationQuery_QueryAuditEntries      = RoleRead
+	RoleOf_OrganizationClient_QueryOauthCodes       = RoleRead
+	RoleOf_Organization_QueryOauthCodes             = RoleRead
+	RoleOf_OrganizationQuery_QueryOauthCodes        = RoleRead
 	RoleOf_OrganizationClient_QueryTokens           = RoleRead
 	RoleOf_Organization_QueryTokens                 = RoleRead
 	RoleOf_OrganizationQuery_QueryTokens            = RoleRead
@@ -5838,6 +5847,116 @@ const (
 	RoleOf_OrganizationIdempotencyKeyCreateBulk_OnConflictColumns  = RoleStart
 )
 
+// The types ent generates for OrganizationOAuthCode.
+const (
+	TypeOf_OrganizationOAuthCode             = TypeEntity
+	TypeOf_OrganizationOAuthCodes            = TypeOther
+	TypeOf_OrganizationOAuthCodeEdges        = TypeOther
+	EntityOf_OrganizationOAuthCodeEdges      = "OrganizationOAuthCode"
+	TypeOf_OrganizationOAuthCodeMutation     = TypeOther
+	TypeOf_OrganizationOAuthCodeClient       = TypeClient
+	TypeOf_OrganizationOAuthCodeQuery        = TypeQuery
+	TypeOf_OrganizationOAuthCodeSelect       = TypeQuery
+	TypeOf_OrganizationOAuthCodeGroupBy      = TypeQuery
+	TypeOf_OrganizationOAuthCodeCreate       = TypeCreate
+	TypeOf_OrganizationOAuthCodeCreateBulk   = TypeCreate
+	TypeOf_OrganizationOAuthCodeUpdate       = TypeUpdate
+	TypeOf_OrganizationOAuthCodeUpdateOne    = TypeUpdate
+	TypeOf_OrganizationOAuthCodeDelete       = TypeDelete
+	TypeOf_OrganizationOAuthCodeDeleteOne    = TypeDelete
+	EntityOf_OrganizationOAuthCodes          = "OrganizationOAuthCode"
+	EntityOf_OrganizationOAuthCode           = "OrganizationOAuthCode"
+	EntityOf_OrganizationOAuthCodeMutation   = "OrganizationOAuthCode"
+	EntityOf_OrganizationOAuthCodeClient     = "OrganizationOAuthCode"
+	EntityOf_OrganizationOAuthCodeQuery      = "OrganizationOAuthCode"
+	EntityOf_OrganizationOAuthCodeSelect     = "OrganizationOAuthCode"
+	EntityOf_OrganizationOAuthCodeGroupBy    = "OrganizationOAuthCode"
+	EntityOf_OrganizationOAuthCodeCreate     = "OrganizationOAuthCode"
+	EntityOf_OrganizationOAuthCodeCreateBulk = "OrganizationOAuthCode"
+	EntityOf_OrganizationOAuthCodeUpdate     = "OrganizationOAuthCode"
+	EntityOf_OrganizationOAuthCodeUpdateOne  = "OrganizationOAuthCode"
+	EntityOf_OrganizationOAuthCodeDelete     = "OrganizationOAuthCode"
+	EntityOf_OrganizationOAuthCodeDeleteOne  = "OrganizationOAuthCode"
+)
+
+// The reads and the writes ent's methods for OrganizationOAuthCode start.
+const (
+	RoleOf_OrganizationOAuthCodeClient_Create            = RoleStart
+	RoleOf_OrganizationOAuthCodeClient_CreateBulk        = RoleStart
+	RoleOf_OrganizationOAuthCodeClient_MapCreateBulk     = RoleStart
+	RoleOf_OrganizationOAuthCodeClient_Update            = RoleStart
+	RoleOf_OrganizationOAuthCodeClient_UpdateOne         = RoleStart
+	RoleOf_OrganizationOAuthCodeClient_Delete            = RoleStart
+	RoleOf_OrganizationOAuthCodeClient_Query             = RoleRead
+	RoleOf_OrganizationOAuthCodeClient_UpdateOneID       = RoleStart
+	RoleOf_OrganizationOAuthCodeClient_DeleteOne         = RoleStart
+	RoleOf_OrganizationOAuthCodeClient_DeleteOneID       = RoleStart
+	RoleOf_OrganizationOAuthCodeClient_Get               = RoleRead
+	RoleOf_OrganizationOAuthCodeClient_GetX              = RoleRead
+	RoleOf_OrganizationOAuthCodeClient_QueryClient       = RoleRead
+	RoleOf_OrganizationOAuthCode_QueryClient             = RoleRead
+	RoleOf_OrganizationOAuthCodeQuery_QueryClient        = RoleRead
+	RoleOf_OrganizationOAuthCodeClient_QueryOrganization = RoleRead
+	RoleOf_OrganizationOAuthCode_QueryOrganization       = RoleRead
+	RoleOf_OrganizationOAuthCodeQuery_QueryOrganization  = RoleRead
+	RoleOf_OrganizationOAuthCodeClient_QueryUser         = RoleRead
+	RoleOf_OrganizationOAuthCode_QueryUser               = RoleRead
+	RoleOf_OrganizationOAuthCodeQuery_QueryUser          = RoleRead
+	RoleOf_OrganizationOAuthCode_Update                  = RoleStart
+)
+
+// The types ent generates for OrganizationOAuthRefreshToken.
+const (
+	TypeOf_OrganizationOAuthRefreshToken             = TypeEntity
+	TypeOf_OrganizationOAuthRefreshTokens            = TypeOther
+	TypeOf_OrganizationOAuthRefreshTokenEdges        = TypeOther
+	EntityOf_OrganizationOAuthRefreshTokenEdges      = "OrganizationOAuthRefreshToken"
+	TypeOf_OrganizationOAuthRefreshTokenMutation     = TypeOther
+	TypeOf_OrganizationOAuthRefreshTokenClient       = TypeClient
+	TypeOf_OrganizationOAuthRefreshTokenQuery        = TypeQuery
+	TypeOf_OrganizationOAuthRefreshTokenSelect       = TypeQuery
+	TypeOf_OrganizationOAuthRefreshTokenGroupBy      = TypeQuery
+	TypeOf_OrganizationOAuthRefreshTokenCreate       = TypeCreate
+	TypeOf_OrganizationOAuthRefreshTokenCreateBulk   = TypeCreate
+	TypeOf_OrganizationOAuthRefreshTokenUpdate       = TypeUpdate
+	TypeOf_OrganizationOAuthRefreshTokenUpdateOne    = TypeUpdate
+	TypeOf_OrganizationOAuthRefreshTokenDelete       = TypeDelete
+	TypeOf_OrganizationOAuthRefreshTokenDeleteOne    = TypeDelete
+	EntityOf_OrganizationOAuthRefreshTokens          = "OrganizationOAuthRefreshToken"
+	EntityOf_OrganizationOAuthRefreshToken           = "OrganizationOAuthRefreshToken"
+	EntityOf_OrganizationOAuthRefreshTokenMutation   = "OrganizationOAuthRefreshToken"
+	EntityOf_OrganizationOAuthRefreshTokenClient     = "OrganizationOAuthRefreshToken"
+	EntityOf_OrganizationOAuthRefreshTokenQuery      = "OrganizationOAuthRefreshToken"
+	EntityOf_OrganizationOAuthRefreshTokenSelect     = "OrganizationOAuthRefreshToken"
+	EntityOf_OrganizationOAuthRefreshTokenGroupBy    = "OrganizationOAuthRefreshToken"
+	EntityOf_OrganizationOAuthRefreshTokenCreate     = "OrganizationOAuthRefreshToken"
+	EntityOf_OrganizationOAuthRefreshTokenCreateBulk = "OrganizationOAuthRefreshToken"
+	EntityOf_OrganizationOAuthRefreshTokenUpdate     = "OrganizationOAuthRefreshToken"
+	EntityOf_OrganizationOAuthRefreshTokenUpdateOne  = "OrganizationOAuthRefreshToken"
+	EntityOf_OrganizationOAuthRefreshTokenDelete     = "OrganizationOAuthRefreshToken"
+	EntityOf_OrganizationOAuthRefreshTokenDeleteOne  = "OrganizationOAuthRefreshToken"
+)
+
+// The reads and the writes ent's methods for OrganizationOAuthRefreshToken start.
+const (
+	RoleOf_OrganizationOAuthRefreshTokenClient_Create                 = RoleStart
+	RoleOf_OrganizationOAuthRefreshTokenClient_CreateBulk             = RoleStart
+	RoleOf_OrganizationOAuthRefreshTokenClient_MapCreateBulk          = RoleStart
+	RoleOf_OrganizationOAuthRefreshTokenClient_Update                 = RoleStart
+	RoleOf_OrganizationOAuthRefreshTokenClient_UpdateOne              = RoleStart
+	RoleOf_OrganizationOAuthRefreshTokenClient_Delete                 = RoleStart
+	RoleOf_OrganizationOAuthRefreshTokenClient_Query                  = RoleRead
+	RoleOf_OrganizationOAuthRefreshTokenClient_UpdateOneID            = RoleStart
+	RoleOf_OrganizationOAuthRefreshTokenClient_DeleteOne              = RoleStart
+	RoleOf_OrganizationOAuthRefreshTokenClient_DeleteOneID            = RoleStart
+	RoleOf_OrganizationOAuthRefreshTokenClient_Get                    = RoleRead
+	RoleOf_OrganizationOAuthRefreshTokenClient_GetX                   = RoleRead
+	RoleOf_OrganizationOAuthRefreshTokenClient_QueryOrganizationToken = RoleRead
+	RoleOf_OrganizationOAuthRefreshToken_QueryOrganizationToken       = RoleRead
+	RoleOf_OrganizationOAuthRefreshTokenQuery_QueryOrganizationToken  = RoleRead
+	RoleOf_OrganizationOAuthRefreshToken_Update                       = RoleStart
+)
+
 // The types ent generates for OrganizationRole.
 const (
 	TypeOf_OrganizationRole             = TypeEntity
@@ -5955,6 +6074,12 @@ const (
 	RoleOf_OrganizationTokenClient_QueryCreatedBy       = RoleRead
 	RoleOf_OrganizationToken_QueryCreatedBy             = RoleRead
 	RoleOf_OrganizationTokenQuery_QueryCreatedBy        = RoleRead
+	RoleOf_OrganizationTokenClient_QueryOauthClient     = RoleRead
+	RoleOf_OrganizationToken_QueryOauthClient           = RoleRead
+	RoleOf_OrganizationTokenQuery_QueryOauthClient      = RoleRead
+	RoleOf_OrganizationTokenClient_QueryRefreshTokens   = RoleRead
+	RoleOf_OrganizationToken_QueryRefreshTokens         = RoleRead
+	RoleOf_OrganizationTokenQuery_QueryRefreshTokens    = RoleRead
 	RoleOf_OrganizationTokenClient_QueryInvitations     = RoleRead
 	RoleOf_OrganizationToken_QueryInvitations           = RoleRead
 	RoleOf_OrganizationTokenQuery_QueryInvitations      = RoleRead
@@ -8662,58 +8787,61 @@ const (
 
 // The reads and the writes ent's methods for User start.
 const (
-	RoleOf_UserClient_Create                     = RoleStart
-	RoleOf_UserClient_CreateBulk                 = RoleStart
-	RoleOf_UserClient_MapCreateBulk              = RoleStart
-	RoleOf_UserClient_Update                     = RoleStart
-	RoleOf_UserClient_UpdateOne                  = RoleStart
-	RoleOf_UserClient_Delete                     = RoleStart
-	RoleOf_UserClient_Query                      = RoleRead
-	RoleOf_UserClient_UpdateOneID                = RoleStart
-	RoleOf_UserClient_DeleteOne                  = RoleStart
-	RoleOf_UserClient_DeleteOneID                = RoleStart
-	RoleOf_UserClient_Get                        = RoleRead
-	RoleOf_UserClient_GetX                       = RoleRead
-	RoleOf_UserClient_QueryOrganizationRoles     = RoleRead
-	RoleOf_User_QueryOrganizationRoles           = RoleRead
-	RoleOf_UserQuery_QueryOrganizationRoles      = RoleRead
-	RoleOf_UserClient_QueryOrganizationTokens    = RoleRead
-	RoleOf_User_QueryOrganizationTokens          = RoleRead
-	RoleOf_UserQuery_QueryOrganizationTokens     = RoleRead
-	RoleOf_UserClient_QueryMemberships           = RoleRead
-	RoleOf_User_QueryMemberships                 = RoleRead
-	RoleOf_UserQuery_QueryMemberships            = RoleRead
-	RoleOf_UserClient_QueryInternalContacts      = RoleRead
-	RoleOf_User_QueryInternalContacts            = RoleRead
-	RoleOf_UserQuery_QueryInternalContacts       = RoleRead
-	RoleOf_UserClient_QuerySentInvitations       = RoleRead
-	RoleOf_User_QuerySentInvitations             = RoleRead
-	RoleOf_UserQuery_QuerySentInvitations        = RoleRead
-	RoleOf_UserClient_QueryCreatedJoinLinks      = RoleRead
-	RoleOf_User_QueryCreatedJoinLinks            = RoleRead
-	RoleOf_UserQuery_QueryCreatedJoinLinks       = RoleRead
-	RoleOf_UserClient_QuerySecondFactor          = RoleRead
-	RoleOf_User_QuerySecondFactor                = RoleRead
-	RoleOf_UserQuery_QuerySecondFactor           = RoleRead
-	RoleOf_UserClient_QueryEmailChangeRecoveries = RoleRead
-	RoleOf_User_QueryEmailChangeRecoveries       = RoleRead
-	RoleOf_UserQuery_QueryEmailChangeRecoveries  = RoleRead
-	RoleOf_UserClient_QueryRecoveryCodes         = RoleRead
-	RoleOf_User_QueryRecoveryCodes               = RoleRead
-	RoleOf_UserQuery_QueryRecoveryCodes          = RoleRead
-	RoleOf_UserClient_QueryPasskeys              = RoleRead
-	RoleOf_User_QueryPasskeys                    = RoleRead
-	RoleOf_UserQuery_QueryPasskeys               = RoleRead
-	RoleOf_UserClient_QueryIdentities            = RoleRead
-	RoleOf_User_QueryIdentities                  = RoleRead
-	RoleOf_UserQuery_QueryIdentities             = RoleRead
-	RoleOf_UserClient_QuerySignupSurveyResponse  = RoleRead
-	RoleOf_User_QuerySignupSurveyResponse        = RoleRead
-	RoleOf_UserQuery_QuerySignupSurveyResponse   = RoleRead
-	RoleOf_UserClient_QueryConsentRecords        = RoleRead
-	RoleOf_User_QueryConsentRecords              = RoleRead
-	RoleOf_UserQuery_QueryConsentRecords         = RoleRead
-	RoleOf_User_Update                           = RoleStart
+	RoleOf_UserClient_Create                      = RoleStart
+	RoleOf_UserClient_CreateBulk                  = RoleStart
+	RoleOf_UserClient_MapCreateBulk               = RoleStart
+	RoleOf_UserClient_Update                      = RoleStart
+	RoleOf_UserClient_UpdateOne                   = RoleStart
+	RoleOf_UserClient_Delete                      = RoleStart
+	RoleOf_UserClient_Query                       = RoleRead
+	RoleOf_UserClient_UpdateOneID                 = RoleStart
+	RoleOf_UserClient_DeleteOne                   = RoleStart
+	RoleOf_UserClient_DeleteOneID                 = RoleStart
+	RoleOf_UserClient_Get                         = RoleRead
+	RoleOf_UserClient_GetX                        = RoleRead
+	RoleOf_UserClient_QueryOrganizationRoles      = RoleRead
+	RoleOf_User_QueryOrganizationRoles            = RoleRead
+	RoleOf_UserQuery_QueryOrganizationRoles       = RoleRead
+	RoleOf_UserClient_QueryOrganizationOauthCodes = RoleRead
+	RoleOf_User_QueryOrganizationOauthCodes       = RoleRead
+	RoleOf_UserQuery_QueryOrganizationOauthCodes  = RoleRead
+	RoleOf_UserClient_QueryOrganizationTokens     = RoleRead
+	RoleOf_User_QueryOrganizationTokens           = RoleRead
+	RoleOf_UserQuery_QueryOrganizationTokens      = RoleRead
+	RoleOf_UserClient_QueryMemberships            = RoleRead
+	RoleOf_User_QueryMemberships                  = RoleRead
+	RoleOf_UserQuery_QueryMemberships             = RoleRead
+	RoleOf_UserClient_QueryInternalContacts       = RoleRead
+	RoleOf_User_QueryInternalContacts             = RoleRead
+	RoleOf_UserQuery_QueryInternalContacts        = RoleRead
+	RoleOf_UserClient_QuerySentInvitations        = RoleRead
+	RoleOf_User_QuerySentInvitations              = RoleRead
+	RoleOf_UserQuery_QuerySentInvitations         = RoleRead
+	RoleOf_UserClient_QueryCreatedJoinLinks       = RoleRead
+	RoleOf_User_QueryCreatedJoinLinks             = RoleRead
+	RoleOf_UserQuery_QueryCreatedJoinLinks        = RoleRead
+	RoleOf_UserClient_QuerySecondFactor           = RoleRead
+	RoleOf_User_QuerySecondFactor                 = RoleRead
+	RoleOf_UserQuery_QuerySecondFactor            = RoleRead
+	RoleOf_UserClient_QueryEmailChangeRecoveries  = RoleRead
+	RoleOf_User_QueryEmailChangeRecoveries        = RoleRead
+	RoleOf_UserQuery_QueryEmailChangeRecoveries   = RoleRead
+	RoleOf_UserClient_QueryRecoveryCodes          = RoleRead
+	RoleOf_User_QueryRecoveryCodes                = RoleRead
+	RoleOf_UserQuery_QueryRecoveryCodes           = RoleRead
+	RoleOf_UserClient_QueryPasskeys               = RoleRead
+	RoleOf_User_QueryPasskeys                     = RoleRead
+	RoleOf_UserQuery_QueryPasskeys                = RoleRead
+	RoleOf_UserClient_QueryIdentities             = RoleRead
+	RoleOf_User_QueryIdentities                   = RoleRead
+	RoleOf_UserQuery_QueryIdentities              = RoleRead
+	RoleOf_UserClient_QuerySignupSurveyResponse   = RoleRead
+	RoleOf_User_QuerySignupSurveyResponse         = RoleRead
+	RoleOf_UserQuery_QuerySignupSurveyResponse    = RoleRead
+	RoleOf_UserClient_QueryConsentRecords         = RoleRead
+	RoleOf_User_QueryConsentRecords               = RoleRead
+	RoleOf_UserQuery_QueryConsentRecords          = RoleRead
+	RoleOf_User_Update                            = RoleStart
 )
 
 // The types ent generates for UserIdentity.

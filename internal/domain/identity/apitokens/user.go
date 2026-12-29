@@ -18,32 +18,30 @@ func created(action string, u *ent.User, token *ent.APIToken) *identityevents.Cr
 	}
 }
 
-// RevokeAllOfUser ends every Personal token and Agent connection of the User u, in every Workspace,
-// and the authorization codes that would still become one, in one transaction (ADR 0382). It is the
-// User's own act, so each revocation is recorded as theirs, as a single one is, and it takes no
-// proof of identity: it only takes access away.
-func (m *Module) RevokeAllOfUser(ctx context.Context, u *ent.User) error {
+// RevokeAllOfUserIn ends every Personal token and Agent connection of the User u, in every
+// Workspace, and the authorization codes that would still become one, on the transaction tx
+// (ADR 0382). It is the User's own act, so each revocation is recorded as theirs, as a single one is,
+// and it takes no proof of identity: it only takes access away.
+func (m *Module) RevokeAllOfUserIn(ctx context.Context, tx events.InTx, u *ent.User) error {
 	actor := events.SessionActor(u.ID, u.Name)
-	return m.bus.WithinTx(ctx, func(tx *ent.Client) error {
-		unscoped, err := m.bus.UnscopedIn(tx)
+	unscoped, err := m.bus.UnscopedIn(tx)
+	if err != nil {
+		return err
+	}
+	held, err := unscoped.Membership.Query().Where(membership.UserID(u.ID)).Order(ent.Asc(membership.FieldWorkspaceID)).All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, ms := range held {
+		s, err := m.bus.JoinIn(tx, m.bus.Act(unscoped.Scoped(ms.WorkspaceID), actor))
 		if err != nil {
 			return err
 		}
-		held, err := unscoped.Membership.Query().Where(membership.UserID(u.ID)).Order(ent.Asc(membership.FieldWorkspaceID)).All(ctx)
-		if err != nil {
+		if err := m.RevokeOfUser(ctx, s, u.ID); err != nil {
 			return err
 		}
-		for _, ms := range held {
-			s, err := m.bus.JoinIn(tx, m.bus.Act(unscoped.Scoped(ms.WorkspaceID), actor))
-			if err != nil {
-				return err
-			}
-			if err := m.RevokeOfUser(ctx, s, u.ID); err != nil {
-				return err
-			}
-		}
-		return nil
-	})
+	}
+	return nil
 }
 
 // Held is what a User holds in one Workspace that signs requests in as them.

@@ -133,11 +133,15 @@ func NewExternalSecurityHandler(d ExternalSecurityDeps) *ExternalSecurityHandler
 // once the Workspace's Two-factor requirement withholds its User (ADR 0020); the Workspace's API
 // token does not meet it. /mcp authenticates its requests with it; each tool call it dispatches to
 // /api carries that context, is neither authenticated nor charged again, and meets the
-// operation's scopes in the external driver. An Organization token is no Workspace's: a valid one
-// is refused with ErrAPITokenRequired (ADR 0412).
+// operation's scopes in the external driver. An Organization token or an agent connection to an
+// Organization is no Workspace's: a valid one is refused with ErrAPITokenRequired (ADR 0412), and
+// /mcp takes it through AuthenticateMCP.
 func (h *ExternalSecurityHandler) Authenticate(ctx context.Context, raw string) (context.Context, error) {
 	if GetTokenAuth(ctx) != nil {
 		return ctx, nil
+	}
+	if GetOrganizationTokenAuth(ctx) != nil {
+		return ctx, ErrAPITokenRequired
 	}
 	if credentials.OrganizationToken.Parse(raw) != nil {
 		if _, err := h.organizationToken(ctx, raw); err != nil {
@@ -156,13 +160,27 @@ func (h *ExternalSecurityHandler) Authenticate(ctx context.Context, raw string) 
 	return authed, nil
 }
 
-// OrganizationTokenAuth is the authenticated Organization token of a request (ADR 0412). It is
+// AuthenticateMCP is Authenticate for /mcp, which takes a credential of either kind: an
+// Organization token or an agent connection to an Organization resolves to its
+// OrganizationTokenAuth (ADR 0412).
+func (h *ExternalSecurityHandler) AuthenticateMCP(ctx context.Context, raw string) (context.Context, error) {
+	if credentials.OrganizationToken.Parse(raw) != nil {
+		return h.organizationToken(ctx, raw)
+	}
+	return h.Authenticate(ctx, raw)
+}
+
+// OrganizationTokenAuth is the authenticated Organization token or agent connection of a request
+// (ADR 0412). It is
 // no TokenAuth: it has no Workspace, so what reads a Workspace's token finds none.
 type OrganizationTokenAuth struct {
 	TokenID int64
-	// Caller is the token as who acts in its Organization: no User, the token the actor.
+	// Caller is the credential as who acts in its Organization: an Organization token acts with no
+	// User and is the actor, an agent connection acts for its User.
 	Caller organizations.Caller
 	Scopes []string
+	// AgentConnection is true for an agent connection, which /mcp alone accepts.
+	AgentConnection bool
 	// MadeByID is the User who made the token, nil once they are deleted.
 	MadeByID   *int64
 	APIVersion apiversion.Version
@@ -178,7 +196,8 @@ func GetOrganizationTokenAuth(ctx context.Context) *OrganizationTokenAuth {
 
 // AuthenticateOrganization resolves the Bearer token of an operation of an Organization to its
 // OrganizationTokenAuth, under the rate limits Authenticate applies, charged to the Organization.
-// A valid token of a Workspace is refused with ErrOrganizationTokenRequired (403).
+// A valid token of a Workspace is refused with ErrOrganizationTokenRequired (403), and an agent
+// connection's token that a request brings from outside with ErrIssuedForMCP.
 func (h *ExternalSecurityHandler) AuthenticateOrganization(ctx context.Context, raw string) (context.Context, error) {
 	if GetOrganizationTokenAuth(ctx) != nil {
 		return ctx, nil
@@ -189,7 +208,14 @@ func (h *ExternalSecurityHandler) AuthenticateOrganization(ctx context.Context, 
 		}
 		return ctx, ErrOrganizationTokenRequired
 	}
-	return h.organizationToken(ctx, raw)
+	authed, err := h.organizationToken(ctx, raw)
+	if err != nil {
+		return ctx, err
+	}
+	if GetOrganizationTokenAuth(authed).AgentConnection {
+		return ctx, ErrIssuedForMCP
+	}
+	return authed, nil
 }
 
 // organizationToken is AuthenticateOrganization for a value shaped like an Organization token.
@@ -208,10 +234,11 @@ func (h *ExternalSecurityHandler) organizationToken(ctx context.Context, raw str
 				TokenID: token.ID,
 				// What an operation of an Organization may do is the token's scopes' to say: its caller
 				// stands where an Organization Owner does.
-				Caller:     organizations.Caller{OrganizationID: token.OrganizationID, TokenID: token.ID, Role: orgrole.Owner, Actor: got.Actor},
-				Scopes:     token.Scopes,
-				MadeByID:   token.CreatedByID,
-				APIVersion: token.APIVersion,
+				Caller:          organizations.Caller{OrganizationID: token.OrganizationID, UserID: got.UserID, TokenID: token.ID, Role: orgrole.Owner, Actor: got.Actor},
+				AgentConnection: got.UserID != 0,
+				Scopes:          token.Scopes,
+				MadeByID:        token.CreatedByID,
+				APIVersion:      token.APIVersion,
 			}), nil
 		},
 		func(limits *ratelimit.Exchange, authed context.Context) error {

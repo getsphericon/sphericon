@@ -262,7 +262,8 @@ func (m *Module) authorStands(ctx context.Context, u *ent.Unscoped, inv *ent.Inv
 			Where(
 				organizationtoken.ID(lo.FromPtr(inv.OrganizationTokenID)),
 				organizationtoken.RevokedAtIsNil(),
-				organizationtoken.Or(organizationtoken.ExpiresAtIsNil(), organizationtoken.ExpiresAtGTE(m.now())),
+				// An agent connection lives past the expiry of its access token.
+				organizationtoken.Or(organizationtoken.OauthClientIDNotNil(), organizationtoken.ExpiresAtIsNil(), organizationtoken.ExpiresAtGTE(m.now())),
 			).
 			Exist(ctx)
 	}
@@ -594,8 +595,20 @@ type issuance struct {
 	// the Invitation never outlives.
 	tokenID int64
 	until   *time.Time
+	// mailedAs is the User an agent connection acts for, whom the mail names as the inviter. The
+	// Invitation is the connection's: it has no author of its own and works while the connection does.
+	mailedAs int64
 	// role is the role in the Organization a new Invitation gives, nil for one to Workspaces.
 	role *orgrole.Role
+}
+
+// pendingOf is the pending Invitations of email that admit to one of the Workspaces ids, with
+// their Places: those an Invitation of the address into these Workspaces renews or withdraws.
+func pendingOf(u *ent.Unscoped, email emailaddress.Address, ids []int64) *ent.InvitationQuery {
+	return u.Invitation.Query().
+		Where(invitation.Email(email), invitation.AcceptedAtIsNil(), AdmitsTo(ids...)).
+		WithPlaces().
+		Order(ent.Asc(invitation.FieldID))
 }
 
 // issue writes the Invitation of one address into places, on the transaction tx, which holds the
@@ -610,12 +623,7 @@ func (i issuance) issue(ctx context.Context, tx events.InTx, email emailaddress.
 		return Issued{}, err
 	}
 	ids := lo.Map(places, func(p Place, _ int) int64 { return p.WorkspaceID })
-	held, err := u.Invitation.Query().
-		Where(invitation.Email(email), invitation.AcceptedAtIsNil(), AdmitsTo(ids...)).
-		WithPlaces().
-		Order(ent.Asc(invitation.FieldID)).
-		ForUpdate().
-		All(ctx)
+	held, err := pendingOf(u, email, ids).ForUpdate().All(ctx)
 	if err != nil {
 		return Issued{}, err
 	}
@@ -661,7 +669,7 @@ func (i issuance) issue(ctx context.Context, tx events.InTx, email emailaddress.
 	}
 	// One email, naming every Workspace; the event is of the first of them.
 	if err := i.module.bus.PublishIn(ctx, tx, &identityevents.InvitationCreated{
-		WorkspaceID: slices.Min(ids), InvitationID: inv.ID, Email: email.String(), Token: token, InvitedBy: i.invitedBy,
+		WorkspaceID: slices.Min(ids), InvitationID: inv.ID, Email: email.String(), Token: token, InvitedBy: cmp.Or(i.mailedAs, i.invitedBy),
 	}); err != nil {
 		return Issued{}, err
 	}
@@ -721,24 +729,23 @@ func (m *Module) RevokeInvitation(ctx context.Context, s *ent.Scoped, actor even
 	})
 }
 
-// EndOfInviterIn withdraws the Workspace from the pending Invitations userID sent from its team, on
+// EndOfInviterIn withdraws the Workspace from the pending Invitations userID sent from its team,
+// and answers how many there were, on
 // the transaction ts is bound to (ADR 0354): a member who may no longer invite admits no one by a
 // link they still hold. It records `invitation.revoke` for each with the system as the actor. The
 // change that takes the right away (the teammembers and userdeletion use cases) calls it in the same
 // transaction. One made from the Organization works while its author owns that (ADR 0411).
-func (m *Module) EndOfInviterIn(ctx context.Context, ts *ent.Scoped, userID int64) error {
-	_, err := m.endAllIn(ctx, ts, events.Actor{Kind: events.ActorSystem},
+func (m *Module) EndOfInviterIn(ctx context.Context, ts *ent.Scoped, userID int64) (int, error) {
+	return m.endAllIn(ctx, ts, events.Actor{Kind: events.ActorSystem},
 		invitation.InvitedBy(userID), invitation.SourceEQ(invitationsource.Workspace))
-	return err
 }
 
 // EndToIn withdraws the Workspace from the pending Invitations to email, on the transaction ts is
 // bound to (ADR 0354): the Role they give was decided before the change that lowers or takes away
-// the Membership of the User who holds the address. It records `invitation.revoke` with the system
+// the Membership of the User who holds the address. It answers how many there were. It records `invitation.revoke` with the system
 // as the actor. The teammembers use case calls it in the transaction of that change.
-func (m *Module) EndToIn(ctx context.Context, ts *ent.Scoped, email emailaddress.Address) error {
-	_, err := m.endAllIn(ctx, ts, events.Actor{Kind: events.ActorSystem}, invitation.Email(email))
-	return err
+func (m *Module) EndToIn(ctx context.Context, ts *ent.Scoped, email emailaddress.Address) (int, error) {
+	return m.endAllIn(ctx, ts, events.Actor{Kind: events.ActorSystem}, invitation.Email(email))
 }
 
 // endAllIn withdraws the Workspace of ts from the pending Invitations which match, and answers how

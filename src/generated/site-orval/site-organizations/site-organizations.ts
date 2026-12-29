@@ -34,6 +34,7 @@ import type {
   SiteCreateOrganizationTokenInput,
   SiteCreateOrganizationTokenResponse,
   SiteError,
+  SiteOrganizationAgentConnectionResource,
   SiteOrganizationDeletion,
   SiteOrganizationHold,
   SiteOrganizationResource,
@@ -532,6 +533,273 @@ export const useSiteOrganizationsCreateAccountLinkToken = <TError = globalThis.E
         TContext
       > => {
       return useMutation(getSiteOrganizationsCreateAccountLinkTokenMutationOptions(options), queryClient);
+    }
+    export const getSiteOrganizationAgentConnectionsListUrl = (organizationId: EntityId,) => {
+
+
+
+
+  return `/ui/organizations/${organizationId}/agent-connections`
+}
+
+/**
+ * List the agents connected to the Organization, the oldest first
+ */
+export const siteOrganizationAgentConnectionsList = async (organizationId: EntityId, options?: RequestInit): Promise<SiteOrganizationAgentConnectionResource[]> => {
+
+  const res = await fetch(getSiteOrganizationAgentConnectionsListUrl(organizationId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+  if (!res.ok) {
+
+    const err: globalThis.Error & {info?: SiteOrganizationAgentConnectionResource[], status?: number} = new globalThis.Error();
+    err.status = res.status;
+    try {
+      err.info = body ? JSON.parse(body) : {};
+    } catch (cause) {
+      Object.defineProperty(err, 'cause', { value: cause, configurable: true, writable: true });
+    }
+    throw err;
+  }
+  const data: SiteOrganizationAgentConnectionResource[] = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+
+
+export const getSiteOrganizationAgentConnectionsListQueryKey = (organizationId: EntityId,) => {
+    const queryKey = [
+    `/ui/organizations/${organizationId}/agent-connections`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteOrganizationAgentConnectionsList>>, globalThis.Error & { info?: SiteError; status?: number }>;
+    }
+
+
+export const getSiteOrganizationAgentConnectionsListQueryOptions = <TData = Awaited<ReturnType<typeof siteOrganizationAgentConnectionsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(organizationId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteOrganizationAgentConnectionsList>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteOrganizationAgentConnectionsListQueryKey(organizationId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteOrganizationAgentConnectionsList>>> = ({ signal }) => siteOrganizationAgentConnectionsList(organizationId, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: organizationId !== null && organizationId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof siteOrganizationAgentConnectionsList>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteOrganizationAgentConnectionsList>>, TError> }
+}
+
+export type SiteOrganizationAgentConnectionsListQueryResult = NonNullable<Awaited<ReturnType<typeof siteOrganizationAgentConnectionsList>>>
+export type SiteOrganizationAgentConnectionsListQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/** List the agents connected to the Organization, the oldest first */
+export function useSiteOrganizationAgentConnectionsList<TData = Awaited<ReturnType<typeof siteOrganizationAgentConnectionsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ organizationId: EntityId, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteOrganizationAgentConnectionsList>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof siteOrganizationAgentConnectionsList>>,
+          TError,
+          Awaited<ReturnType<typeof siteOrganizationAgentConnectionsList>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteOrganizationAgentConnectionsList>>, TError> }
+/** List the agents connected to the Organization, the oldest first */
+export function useSiteOrganizationAgentConnectionsList<TData = Awaited<ReturnType<typeof siteOrganizationAgentConnectionsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ organizationId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteOrganizationAgentConnectionsList>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof siteOrganizationAgentConnectionsList>>,
+          TError,
+          Awaited<ReturnType<typeof siteOrganizationAgentConnectionsList>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteOrganizationAgentConnectionsList>>, TError> }
+/** List the agents connected to the Organization, the oldest first */
+export function useSiteOrganizationAgentConnectionsList<TData = Awaited<ReturnType<typeof siteOrganizationAgentConnectionsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ organizationId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteOrganizationAgentConnectionsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteOrganizationAgentConnectionsList>>, TError> }
+/** List the agents connected to the Organization, the oldest first */
+export function useSiteOrganizationAgentConnectionsList<TData = Awaited<ReturnType<typeof siteOrganizationAgentConnectionsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ organizationId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteOrganizationAgentConnectionsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteOrganizationAgentConnectionsList>>, TError> } {
+
+  const queryOptions = getSiteOrganizationAgentConnectionsListQueryOptions(organizationId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteOrganizationAgentConnectionsList>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteOrganizationAgentConnectionsListSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteOrganizationAgentConnectionsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(organizationId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteOrganizationAgentConnectionsList>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteOrganizationAgentConnectionsListQueryKey(organizationId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteOrganizationAgentConnectionsList>>> = ({ signal }) => siteOrganizationAgentConnectionsList(organizationId, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteOrganizationAgentConnectionsList>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteOrganizationAgentConnectionsList>>, TError> } & { queryFn: typeof queryFn; throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteOrganizationAgentConnectionsListSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteOrganizationAgentConnectionsList>>>
+export type SiteOrganizationAgentConnectionsListSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/** List the agents connected to the Organization, the oldest first */
+export function useSiteOrganizationAgentConnectionsListSuspense<TData = Awaited<ReturnType<typeof siteOrganizationAgentConnectionsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ organizationId: EntityId, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteOrganizationAgentConnectionsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteOrganizationAgentConnectionsList>>, TError> }
+/** List the agents connected to the Organization, the oldest first */
+export function useSiteOrganizationAgentConnectionsListSuspense<TData = Awaited<ReturnType<typeof siteOrganizationAgentConnectionsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ organizationId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteOrganizationAgentConnectionsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteOrganizationAgentConnectionsList>>, TError> }
+/** List the agents connected to the Organization, the oldest first */
+export function useSiteOrganizationAgentConnectionsListSuspense<TData = Awaited<ReturnType<typeof siteOrganizationAgentConnectionsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ organizationId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteOrganizationAgentConnectionsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteOrganizationAgentConnectionsList>>, TError> }
+/** List the agents connected to the Organization, the oldest first */
+export function useSiteOrganizationAgentConnectionsListSuspense<TData = Awaited<ReturnType<typeof siteOrganizationAgentConnectionsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ organizationId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteOrganizationAgentConnectionsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteOrganizationAgentConnectionsList>>, TError> } {
+
+  const queryOptions = getSiteOrganizationAgentConnectionsListSuspenseQueryOptions(organizationId,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteOrganizationAgentConnectionsList>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteOrganizationAgentConnectionsRevokeUrl = (organizationId: EntityId,
+    agentConnectionId: EntityId,) => {
+
+
+
+
+  return `/ui/organizations/${organizationId}/agent-connections/${agentConnectionId}`
+}
+
+/**
+ * Disconnect an agent, whoever connected it. The Invitations it sent stop working. Recorded in
+ * the Organization audit log.
+ */
+export const siteOrganizationAgentConnectionsRevoke = async (organizationId: EntityId,
+    agentConnectionId: EntityId, options?: RequestInit): Promise<void> => {
+
+  const res = await fetch(getSiteOrganizationAgentConnectionsRevokeUrl(organizationId,agentConnectionId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+  if (!res.ok) {
+
+    const err: globalThis.Error & {info?: void, status?: number} = new globalThis.Error();
+    err.status = res.status;
+    try {
+      err.info = body ? JSON.parse(body) : {};
+    } catch (cause) {
+      Object.defineProperty(err, 'cause', { value: cause, configurable: true, writable: true });
+    }
+    throw err;
+  }
+  const data: void = body ? JSON.parse(body) : undefined
+  return data
+}
+
+
+
+
+
+export const getSiteOrganizationAgentConnectionsRevokeMutationKey = () => ['siteOrganizationAgentConnectionsRevoke'] as const;
+
+export const getSiteOrganizationAgentConnectionsRevokeMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteOrganizationAgentConnectionsRevoke>>, TError,SiteOrganizationAgentConnectionsRevokeMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof siteOrganizationAgentConnectionsRevoke>>, TError,SiteOrganizationAgentConnectionsRevokeMutationVariables, TContext> => {
+
+const mutationKey = getSiteOrganizationAgentConnectionsRevokeMutationKey();
+const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, fetch: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof siteOrganizationAgentConnectionsRevoke>>, SiteOrganizationAgentConnectionsRevokeMutationVariables> = (props) => {
+          const {organizationId,agentConnectionId} = props ?? {};
+
+          return  siteOrganizationAgentConnectionsRevoke(organizationId,agentConnectionId,fetchOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SiteOrganizationAgentConnectionsRevokeMutationResult = NonNullable<Awaited<ReturnType<typeof siteOrganizationAgentConnectionsRevoke>>>
+
+    export type SiteOrganizationAgentConnectionsRevokeMutationError = globalThis.Error & { info?: SiteError; status?: number }
+    export type SiteOrganizationAgentConnectionsRevokeMutationVariables = {organizationId: EntityId;agentConnectionId: EntityId}
+
+    /**
+ * Disconnect an agent, whoever connected it. The Invitations it sent stop working. Recorded in
+ * the Organization audit log.
+ */
+export const useSiteOrganizationAgentConnectionsRevoke = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteOrganizationAgentConnectionsRevoke>>, TError,SiteOrganizationAgentConnectionsRevokeMutationVariables, TContext>, fetch?: RequestInit}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof siteOrganizationAgentConnectionsRevoke>>,
+        TError,
+        SiteOrganizationAgentConnectionsRevokeMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSiteOrganizationAgentConnectionsRevokeMutationOptions(options), queryClient);
     }
     export const getSiteOrganizationsPreviewDeletionUrl = (organizationId: EntityId,) => {
 

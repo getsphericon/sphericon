@@ -472,6 +472,11 @@ func OptionalConsentsList() applink.Link {
 	return applink.NewEndpoint(paths.Site + "/me/optional-consents").Link()
 }
 
+// OrganizationAgentConnectionsList is the link of GET /ui/organizations/{organizationId}/agent-connections (SiteOrganizationAgentConnections_list).
+func OrganizationAgentConnectionsList(organizationId string) applink.Link {
+	return applink.NewEndpoint(paths.Site + "/organizations/{organizationId}/agent-connections").Link(organizationId)
+}
+
 // OrganizationPeopleList is the link of GET /ui/organizations/{organizationId}/people (SiteOrganizationPeople_list).
 func OrganizationPeopleList(organizationId string) applink.Link {
 	return applink.NewEndpoint(paths.Site + "/organizations/{organizationId}/people").Link(organizationId)

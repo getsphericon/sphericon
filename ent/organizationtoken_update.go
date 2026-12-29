@@ -14,6 +14,7 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/invitation"
 	"github.com/getsphericon/sphericon/ent/organizationidempotencykey"
+	"github.com/getsphericon/sphericon/ent/organizationoauthrefreshtoken"
 	"github.com/getsphericon/sphericon/ent/organizationtoken"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/user"
@@ -36,6 +37,20 @@ func (_u *OrganizationTokenUpdate) Where(ps ...predicate.OrganizationToken) *Org
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *OrganizationTokenUpdate) SetUpdatedAt(v time.Time) *OrganizationTokenUpdate {
 	_u.mutation.SetUpdatedAt(v)
+	return _u
+}
+
+// SetSecretHash sets the "secret_hash" field.
+func (_u *OrganizationTokenUpdate) SetSecretHash(v string) *OrganizationTokenUpdate {
+	_u.mutation.SetSecretHash(v)
+	return _u
+}
+
+// SetNillableSecretHash sets the "secret_hash" field if the given value is not nil.
+func (_u *OrganizationTokenUpdate) SetNillableSecretHash(v *string) *OrganizationTokenUpdate {
+	if v != nil {
+		_u.SetSecretHash(*v)
+	}
 	return _u
 }
 
@@ -136,6 +151,21 @@ func (_u *OrganizationTokenUpdate) SetCreatedBy(v *User) *OrganizationTokenUpdat
 	return _u.SetCreatedByID(v.ID)
 }
 
+// AddRefreshTokenIDs adds the "refresh_tokens" edge to the OrganizationOAuthRefreshToken entity by IDs.
+func (_u *OrganizationTokenUpdate) AddRefreshTokenIDs(ids ...int64) *OrganizationTokenUpdate {
+	_u.mutation.AddRefreshTokenIDs(ids...)
+	return _u
+}
+
+// AddRefreshTokens adds the "refresh_tokens" edges to the OrganizationOAuthRefreshToken entity.
+func (_u *OrganizationTokenUpdate) AddRefreshTokens(v ...*OrganizationOAuthRefreshToken) *OrganizationTokenUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddRefreshTokenIDs(ids...)
+}
+
 // AddInvitationIDs adds the "invitations" edge to the Invitation entity by IDs.
 func (_u *OrganizationTokenUpdate) AddInvitationIDs(ids ...int64) *OrganizationTokenUpdate {
 	_u.mutation.AddInvitationIDs(ids...)
@@ -175,6 +205,27 @@ func (_u *OrganizationTokenUpdate) Mutation() *OrganizationTokenMutation {
 func (_u *OrganizationTokenUpdate) ClearCreatedBy() *OrganizationTokenUpdate {
 	_u.mutation.ClearCreatedBy()
 	return _u
+}
+
+// ClearRefreshTokens clears all "refresh_tokens" edges to the OrganizationOAuthRefreshToken entity.
+func (_u *OrganizationTokenUpdate) ClearRefreshTokens() *OrganizationTokenUpdate {
+	_u.mutation.ClearRefreshTokens()
+	return _u
+}
+
+// RemoveRefreshTokenIDs removes the "refresh_tokens" edge to OrganizationOAuthRefreshToken entities by IDs.
+func (_u *OrganizationTokenUpdate) RemoveRefreshTokenIDs(ids ...int64) *OrganizationTokenUpdate {
+	_u.mutation.RemoveRefreshTokenIDs(ids...)
+	return _u
+}
+
+// RemoveRefreshTokens removes "refresh_tokens" edges to OrganizationOAuthRefreshToken entities.
+func (_u *OrganizationTokenUpdate) RemoveRefreshTokens(v ...*OrganizationOAuthRefreshToken) *OrganizationTokenUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveRefreshTokenIDs(ids...)
 }
 
 // ClearInvitations clears all "invitations" edges to the Invitation entity.
@@ -257,6 +308,11 @@ func (_u *OrganizationTokenUpdate) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *OrganizationTokenUpdate) check() error {
+	if v, ok := _u.mutation.SecretHash(); ok {
+		if err := organizationtoken.SecretHashValidator(v); err != nil {
+			return &ValidationError{Name: "secret_hash", err: fmt.Errorf(`ent: validator failed for field "OrganizationToken.secret_hash": %w`, err)}
+		}
+	}
 	if _u.mutation.OrganizationCleared() && len(_u.mutation.OrganizationIDs()) > 0 {
 		return errors.New(`ent: clearing a required unique edge "OrganizationToken.organization"`)
 	}
@@ -283,6 +339,9 @@ func (_u *OrganizationTokenUpdate) sqlSave(ctx context.Context) (_node int, err 
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(organizationtoken.FieldUpdatedAt, field.TypeTime, value)
+	}
+	if value, ok := _u.mutation.SecretHash(); ok {
+		_spec.SetField(organizationtoken.FieldSecretHash, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.Scopes(); ok {
 		_spec.SetField(organizationtoken.FieldScopes, field.TypeJSON, value)
@@ -332,6 +391,51 @@ func (_u *OrganizationTokenUpdate) sqlSave(ctx context.Context) (_node int, err 
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.RefreshTokensCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   organizationtoken.RefreshTokensTable,
+			Columns: []string{organizationtoken.RefreshTokensColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(organizationoauthrefreshtoken.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedRefreshTokensIDs(); len(nodes) > 0 && !_u.mutation.RefreshTokensCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   organizationtoken.RefreshTokensTable,
+			Columns: []string{organizationtoken.RefreshTokensColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(organizationoauthrefreshtoken.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RefreshTokensIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   organizationtoken.RefreshTokensTable,
+			Columns: []string{organizationtoken.RefreshTokensColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(organizationoauthrefreshtoken.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
@@ -457,6 +561,20 @@ func (_u *OrganizationTokenUpdateOne) SetUpdatedAt(v time.Time) *OrganizationTok
 	return _u
 }
 
+// SetSecretHash sets the "secret_hash" field.
+func (_u *OrganizationTokenUpdateOne) SetSecretHash(v string) *OrganizationTokenUpdateOne {
+	_u.mutation.SetSecretHash(v)
+	return _u
+}
+
+// SetNillableSecretHash sets the "secret_hash" field if the given value is not nil.
+func (_u *OrganizationTokenUpdateOne) SetNillableSecretHash(v *string) *OrganizationTokenUpdateOne {
+	if v != nil {
+		_u.SetSecretHash(*v)
+	}
+	return _u
+}
+
 // SetScopes sets the "scopes" field.
 func (_u *OrganizationTokenUpdateOne) SetScopes(v []string) *OrganizationTokenUpdateOne {
 	_u.mutation.SetScopes(v)
@@ -554,6 +672,21 @@ func (_u *OrganizationTokenUpdateOne) SetCreatedBy(v *User) *OrganizationTokenUp
 	return _u.SetCreatedByID(v.ID)
 }
 
+// AddRefreshTokenIDs adds the "refresh_tokens" edge to the OrganizationOAuthRefreshToken entity by IDs.
+func (_u *OrganizationTokenUpdateOne) AddRefreshTokenIDs(ids ...int64) *OrganizationTokenUpdateOne {
+	_u.mutation.AddRefreshTokenIDs(ids...)
+	return _u
+}
+
+// AddRefreshTokens adds the "refresh_tokens" edges to the OrganizationOAuthRefreshToken entity.
+func (_u *OrganizationTokenUpdateOne) AddRefreshTokens(v ...*OrganizationOAuthRefreshToken) *OrganizationTokenUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddRefreshTokenIDs(ids...)
+}
+
 // AddInvitationIDs adds the "invitations" edge to the Invitation entity by IDs.
 func (_u *OrganizationTokenUpdateOne) AddInvitationIDs(ids ...int64) *OrganizationTokenUpdateOne {
 	_u.mutation.AddInvitationIDs(ids...)
@@ -593,6 +726,27 @@ func (_u *OrganizationTokenUpdateOne) Mutation() *OrganizationTokenMutation {
 func (_u *OrganizationTokenUpdateOne) ClearCreatedBy() *OrganizationTokenUpdateOne {
 	_u.mutation.ClearCreatedBy()
 	return _u
+}
+
+// ClearRefreshTokens clears all "refresh_tokens" edges to the OrganizationOAuthRefreshToken entity.
+func (_u *OrganizationTokenUpdateOne) ClearRefreshTokens() *OrganizationTokenUpdateOne {
+	_u.mutation.ClearRefreshTokens()
+	return _u
+}
+
+// RemoveRefreshTokenIDs removes the "refresh_tokens" edge to OrganizationOAuthRefreshToken entities by IDs.
+func (_u *OrganizationTokenUpdateOne) RemoveRefreshTokenIDs(ids ...int64) *OrganizationTokenUpdateOne {
+	_u.mutation.RemoveRefreshTokenIDs(ids...)
+	return _u
+}
+
+// RemoveRefreshTokens removes "refresh_tokens" edges to OrganizationOAuthRefreshToken entities.
+func (_u *OrganizationTokenUpdateOne) RemoveRefreshTokens(v ...*OrganizationOAuthRefreshToken) *OrganizationTokenUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveRefreshTokenIDs(ids...)
 }
 
 // ClearInvitations clears all "invitations" edges to the Invitation entity.
@@ -688,6 +842,11 @@ func (_u *OrganizationTokenUpdateOne) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *OrganizationTokenUpdateOne) check() error {
+	if v, ok := _u.mutation.SecretHash(); ok {
+		if err := organizationtoken.SecretHashValidator(v); err != nil {
+			return &ValidationError{Name: "secret_hash", err: fmt.Errorf(`ent: validator failed for field "OrganizationToken.secret_hash": %w`, err)}
+		}
+	}
 	if _u.mutation.OrganizationCleared() && len(_u.mutation.OrganizationIDs()) > 0 {
 		return errors.New(`ent: clearing a required unique edge "OrganizationToken.organization"`)
 	}
@@ -731,6 +890,9 @@ func (_u *OrganizationTokenUpdateOne) sqlSave(ctx context.Context) (_node *Organ
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(organizationtoken.FieldUpdatedAt, field.TypeTime, value)
+	}
+	if value, ok := _u.mutation.SecretHash(); ok {
+		_spec.SetField(organizationtoken.FieldSecretHash, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.Scopes(); ok {
 		_spec.SetField(organizationtoken.FieldScopes, field.TypeJSON, value)
@@ -780,6 +942,51 @@ func (_u *OrganizationTokenUpdateOne) sqlSave(ctx context.Context) (_node *Organ
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.RefreshTokensCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   organizationtoken.RefreshTokensTable,
+			Columns: []string{organizationtoken.RefreshTokensColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(organizationoauthrefreshtoken.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedRefreshTokensIDs(); len(nodes) > 0 && !_u.mutation.RefreshTokensCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   organizationtoken.RefreshTokensTable,
+			Columns: []string{organizationtoken.RefreshTokensColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(organizationoauthrefreshtoken.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RefreshTokensIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   organizationtoken.RefreshTokensTable,
+			Columns: []string{organizationtoken.RefreshTokensColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(organizationoauthrefreshtoken.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

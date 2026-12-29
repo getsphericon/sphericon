@@ -77,7 +77,7 @@ func (m *Module) InviteBillingMember(ctx context.Context, c organizations.Caller
 		if err := m.organizations.RefuseBillingOfOwnerIn(ctx, u, organizations.RoleInInput{OrganizationID: c.OrganizationID, UserID: person.ID}); err != nil {
 			return err
 		}
-		if err := m.EndBillingInvitationsIn(ctx, u, EndBillingInput{OrganizationID: c.OrganizationID, Email: email, Actor: c.Actor}); err != nil {
+		if _, err := m.EndBillingInvitationsIn(ctx, u, EndBillingInput{OrganizationID: c.OrganizationID, Email: email, Actor: c.Actor}); err != nil {
 			return err
 		}
 		return m.organizations.GiveBillingMemberIn(ctx, u, organizations.BillingMember{
@@ -153,11 +153,12 @@ type EndBillingInput struct {
 }
 
 // EndBillingInvitationsIn ends, on the transaction tx, the pending Invitations of the address to be
-// a Billing member of the Organization, and records each in its audit log.
-func (m *Module) EndBillingInvitationsIn(ctx context.Context, tx events.InTx, in EndBillingInput) error {
+// a Billing member of the Organization, records each in its audit log and answers how many there
+// were.
+func (m *Module) EndBillingInvitationsIn(ctx context.Context, tx events.InTx, in EndBillingInput) (int, error) {
 	u, err := m.bus.UnscopedIn(tx)
 	if err != nil {
-		return err
+		return 0, err
 	}
 	invs, err := u.Invitation.Query().
 		Where(invitation.Email(in.Email), invitation.AcceptedAtIsNil(), BillingOf(in.OrganizationID)).
@@ -165,14 +166,14 @@ func (m *Module) EndBillingInvitationsIn(ctx context.Context, tx events.InTx, in
 		ForUpdate().
 		All(ctx)
 	if err != nil {
-		return err
+		return 0, err
 	}
 	for _, inv := range invs {
 		if err := m.withdrawIn(ctx, tx, in.Actor, inv); err != nil {
-			return err
+			return 0, err
 		}
 	}
-	return nil
+	return len(invs), nil
 }
 
 // LockBillingIn takes, on the transaction tx, the lock an acceptance of an Invitation to be a

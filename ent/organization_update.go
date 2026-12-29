@@ -17,6 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/organizationauditentry"
 	"github.com/getsphericon/sphericon/ent/organizationdeletionblock"
 	"github.com/getsphericon/sphericon/ent/organizationhold"
+	"github.com/getsphericon/sphericon/ent/organizationoauthcode"
 	entorganizationrole "github.com/getsphericon/sphericon/ent/organizationrole"
 	"github.com/getsphericon/sphericon/ent/organizationtoken"
 	"github.com/getsphericon/sphericon/ent/predicate"
@@ -141,6 +142,21 @@ func (_u *OrganizationUpdate) AddAuditEntries(v ...*OrganizationAuditEntry) *Org
 		ids[i] = v[i].ID
 	}
 	return _u.AddAuditEntryIDs(ids...)
+}
+
+// AddOauthCodeIDs adds the "oauth_codes" edge to the OrganizationOAuthCode entity by IDs.
+func (_u *OrganizationUpdate) AddOauthCodeIDs(ids ...int64) *OrganizationUpdate {
+	_u.mutation.AddOauthCodeIDs(ids...)
+	return _u
+}
+
+// AddOauthCodes adds the "oauth_codes" edges to the OrganizationOAuthCode entity.
+func (_u *OrganizationUpdate) AddOauthCodes(v ...*OrganizationOAuthCode) *OrganizationUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddOauthCodeIDs(ids...)
 }
 
 // AddTokenIDs adds the "tokens" edge to the OrganizationToken entity by IDs.
@@ -284,6 +300,27 @@ func (_u *OrganizationUpdate) RemoveAuditEntries(v ...*OrganizationAuditEntry) *
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveAuditEntryIDs(ids...)
+}
+
+// ClearOauthCodes clears all "oauth_codes" edges to the OrganizationOAuthCode entity.
+func (_u *OrganizationUpdate) ClearOauthCodes() *OrganizationUpdate {
+	_u.mutation.ClearOauthCodes()
+	return _u
+}
+
+// RemoveOauthCodeIDs removes the "oauth_codes" edge to OrganizationOAuthCode entities by IDs.
+func (_u *OrganizationUpdate) RemoveOauthCodeIDs(ids ...int64) *OrganizationUpdate {
+	_u.mutation.RemoveOauthCodeIDs(ids...)
+	return _u
+}
+
+// RemoveOauthCodes removes "oauth_codes" edges to OrganizationOAuthCode entities.
+func (_u *OrganizationUpdate) RemoveOauthCodes(v ...*OrganizationOAuthCode) *OrganizationUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveOauthCodeIDs(ids...)
 }
 
 // ClearTokens clears all "tokens" edges to the OrganizationToken entity.
@@ -601,6 +638,51 @@ func (_u *OrganizationUpdate) sqlSave(ctx context.Context) (_node int, err error
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(organizationauditentry.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.OauthCodesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   organization.OauthCodesTable,
+			Columns: []string{organization.OauthCodesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(organizationoauthcode.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedOauthCodesIDs(); len(nodes) > 0 && !_u.mutation.OauthCodesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   organization.OauthCodesTable,
+			Columns: []string{organization.OauthCodesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(organizationoauthcode.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.OauthCodesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   organization.OauthCodesTable,
+			Columns: []string{organization.OauthCodesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(organizationoauthcode.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
@@ -961,6 +1043,21 @@ func (_u *OrganizationUpdateOne) AddAuditEntries(v ...*OrganizationAuditEntry) *
 	return _u.AddAuditEntryIDs(ids...)
 }
 
+// AddOauthCodeIDs adds the "oauth_codes" edge to the OrganizationOAuthCode entity by IDs.
+func (_u *OrganizationUpdateOne) AddOauthCodeIDs(ids ...int64) *OrganizationUpdateOne {
+	_u.mutation.AddOauthCodeIDs(ids...)
+	return _u
+}
+
+// AddOauthCodes adds the "oauth_codes" edges to the OrganizationOAuthCode entity.
+func (_u *OrganizationUpdateOne) AddOauthCodes(v ...*OrganizationOAuthCode) *OrganizationUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddOauthCodeIDs(ids...)
+}
+
 // AddTokenIDs adds the "tokens" edge to the OrganizationToken entity by IDs.
 func (_u *OrganizationUpdateOne) AddTokenIDs(ids ...int64) *OrganizationUpdateOne {
 	_u.mutation.AddTokenIDs(ids...)
@@ -1102,6 +1199,27 @@ func (_u *OrganizationUpdateOne) RemoveAuditEntries(v ...*OrganizationAuditEntry
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveAuditEntryIDs(ids...)
+}
+
+// ClearOauthCodes clears all "oauth_codes" edges to the OrganizationOAuthCode entity.
+func (_u *OrganizationUpdateOne) ClearOauthCodes() *OrganizationUpdateOne {
+	_u.mutation.ClearOauthCodes()
+	return _u
+}
+
+// RemoveOauthCodeIDs removes the "oauth_codes" edge to OrganizationOAuthCode entities by IDs.
+func (_u *OrganizationUpdateOne) RemoveOauthCodeIDs(ids ...int64) *OrganizationUpdateOne {
+	_u.mutation.RemoveOauthCodeIDs(ids...)
+	return _u
+}
+
+// RemoveOauthCodes removes "oauth_codes" edges to OrganizationOAuthCode entities.
+func (_u *OrganizationUpdateOne) RemoveOauthCodes(v ...*OrganizationOAuthCode) *OrganizationUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveOauthCodeIDs(ids...)
 }
 
 // ClearTokens clears all "tokens" edges to the OrganizationToken entity.
@@ -1449,6 +1567,51 @@ func (_u *OrganizationUpdateOne) sqlSave(ctx context.Context) (_node *Organizati
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(organizationauditentry.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.OauthCodesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   organization.OauthCodesTable,
+			Columns: []string{organization.OauthCodesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(organizationoauthcode.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedOauthCodesIDs(); len(nodes) > 0 && !_u.mutation.OauthCodesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   organization.OauthCodesTable,
+			Columns: []string{organization.OauthCodesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(organizationoauthcode.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.OauthCodesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   organization.OauthCodesTable,
+			Columns: []string{organization.OauthCodesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(organizationoauthcode.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

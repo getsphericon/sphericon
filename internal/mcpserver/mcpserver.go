@@ -25,6 +25,7 @@ import (
 	"time"
 
 	"github.com/getkin/kin-openapi/openapi3"
+	"github.com/modelcontextprotocol/go-sdk/jsonrpc"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
 	apiauth "github.com/getsphericon/sphericon/internal/api/auth"
@@ -35,18 +36,19 @@ import (
 )
 
 const instructions = "Sphericon marketing automation. Tools mirror the Sphericon external API and act on " +
-	"the workspace of the Bearer API token used to connect; results and errors are the API's. " +
-	"A tool that sends asks the person at the client to approve it before it runs; when they do not, call it again only if they ask you to." +
+	"the workspace of the Bearer API token used to connect, or, when the connection is to an Organization, on that " +
+	"Organization's workspaces and people; results and errors are the API's. " +
+	"A tool that changes an Organization or sends asks the person at the client to approve it before it runs; when they do not, call it again only if they ask you to." +
 	untrustedInstructions
 
 // listTTL is how long a client may keep the lists of tools and prompts. They change with a release, and
 // the tools also with the token's scopes and its User's Role.
 const listTTL = time.Minute
 
-// Authenticator validates a Bearer API token whatever it is used for (the external API's security
-// handler). A tool call meets its operation's scopes when it is dispatched to /api.
+// Authenticator validates a Bearer credential, a Workspace's or an Organization's (the external
+// API's security handler). A tool call meets its operation's scopes when it is dispatched to /api.
 type Authenticator interface {
-	Authenticate(ctx context.Context, token string) (context.Context, error)
+	AuthenticateMCP(ctx context.Context, token string) (context.Context, error)
 }
 
 var _ Authenticator = (*apiauth.ExternalSecurityHandler)(nil)
@@ -118,6 +120,21 @@ func (p *Projection) access() mcp.Middleware {
 	return func(next mcp.MethodHandler) mcp.MethodHandler {
 		return func(ctx context.Context, method string, req mcp.Request) (mcp.Result, error) {
 			switch method {
+			case "prompts/list":
+				// The shipped prompts are about a Workspace's tools, which an Organization's credential has
+				// none of.
+				res, err := next(ctx, method, req)
+				list, ok := res.(*mcp.ListPromptsResult)
+				if err != nil || !ok || apiauth.GetOrganizationTokenAuth(ctx) == nil {
+					return res, err
+				}
+				kept := *list
+				kept.Prompts = []*mcp.Prompt{}
+				return &kept, nil
+			case "prompts/get":
+				if apiauth.GetOrganizationTokenAuth(ctx) != nil {
+					return nil, &jsonrpc.Error{Code: jsonrpc.CodeInvalidParams, Message: "an Organization's credential has no prompts: they are about a Workspace's tools"}
+				}
 			case "tools/list":
 				res, err := next(ctx, method, req)
 				list, ok := res.(*mcp.ListToolsResult)
@@ -142,15 +159,23 @@ func (p *Projection) access() mcp.Middleware {
 	}
 }
 
-// openTo reports whether the connecting token may call the operation.
+// openTo reports whether the connecting token may call the operation. An operation of an
+// Organization takes an Organization's credential, and every other one, whatever scopes it asks
+// for, a Workspace's (ADR 0412).
 func (op *operation) openTo(ctx context.Context) bool {
-	return !op.locked(ctx) && apiauth.RequireAccess(ctx, op.scopes, op.permissions) == nil
+	if op.organization {
+		return apiauth.GetOrganizationTokenAuth(ctx) != nil &&
+			apiauth.RequireOrganizationScopes(ctx, op.organizationScopes) == nil
+	}
+	return apiauth.GetTokenAuth(ctx) != nil && !op.locked(ctx) &&
+		apiauth.RequireAccess(ctx, op.scopes, op.permissions) == nil
 }
 
-// locked reports whether the operation is send-class and the connecting token lacks mcp:send. A name
-// that is no tool has no operation and is left to the SDK to refuse.
+// locked reports whether the operation is send-class and the connecting Workspace token lacks
+// mcp:send. A name that is no tool has no operation and is left to the SDK to refuse, and an
+// Organization's credential is refused by /api, which names the one the operation takes.
 func (op *operation) locked(ctx context.Context) bool {
-	return op != nil && op.effect == effectSend && !canSend(ctx)
+	return op != nil && op.effect == effectSend && apiauth.GetTokenAuth(ctx) != nil && !canSend(ctx)
 }
 
 // canSend reports whether the connecting token, which requireToken authenticated, carries mcp:send.
@@ -173,7 +198,7 @@ func requireToken(auth Authenticator, metadataURL string, next http.Handler) htt
 			problem.WriteDetail(r.Context(), w, http.StatusUnauthorized, "missing bearer token")
 			return
 		}
-		authed, err := auth.Authenticate(r.Context(), token)
+		authed, err := auth.AuthenticateMCP(r.Context(), token)
 		if err != nil {
 			if errors.Is(err, apiauth.ErrUnauthorized) {
 				challenge(w, `error="invalid_token"`)
@@ -233,6 +258,9 @@ func (op *operation) handler(api http.Handler, approvals Approvals) mcp.ToolHand
 				args = map[string]any{}
 			}
 		}
+		if refusal := op.withheldIn(args); refusal != "" {
+			return toolError(refusal), nil
+		}
 		c := &call{op: op, api: api, approvals: approvals, req: req, args: args}
 		return c.run(ctx), nil
 	}
@@ -241,6 +269,10 @@ func (op *operation) handler(api http.Handler, approvals Approvals) mcp.ToolHand
 // request builds the in-process /api request for the given tool arguments, which it consumes.
 func (op *operation) request(ctx context.Context, args map[string]any, extra *mcp.RequestExtra) (*http.Request, error) {
 	path := op.path
+	// The Organization is the credential's: no argument names it.
+	if organization := apiauth.GetOrganizationTokenAuth(ctx); op.organization && organization != nil {
+		path = strings.ReplaceAll(path, "{"+organizationParameter+"}", strconv.FormatInt(organization.Caller.OrganizationID, 10))
+	}
 	query := url.Values{}
 	headers := http.Header{}
 	for _, p := range op.params {
@@ -259,6 +291,10 @@ func (op *operation) request(ctx context.Context, args map[string]any, extra *mc
 		case openapi3.ParameterInHeader:
 			headers.Set(p.name, values[0])
 		}
+	}
+	// Only a call /api refuses for its credential's kind leaves the Organization unfilled.
+	if op.organization {
+		path = strings.ReplaceAll(path, "{"+organizationParameter+"}", "0")
 	}
 	if strings.Contains(path, "{") {
 		return nil, errors.New("missing required path argument for " + op.path)
@@ -345,6 +381,9 @@ func (op *operation) result(code int, raw []byte) *mcp.CallToolResult {
 	status := fmt.Sprintf("HTTP %d %s", code, http.StatusText(code))
 	body := bytes.TrimSpace(raw)
 	if code >= http.StatusBadRequest {
+		if op.organization {
+			body = untrustedRefusal(body)
+		}
 		return toolError(status + ": " + string(body))
 	}
 	if len(body) == 0 {

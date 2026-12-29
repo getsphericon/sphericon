@@ -23,6 +23,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/approval"
 	"github.com/getsphericon/sphericon/internal/kernel/contenthosts"
 	"github.com/getsphericon/sphericon/internal/kernel/origin"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditcredential"
 )
 
 // A person's Approval over MCP (ADR 0365). A call that sends answers `input_required` with a question
@@ -43,6 +44,9 @@ const (
 const (
 	declinedText = "not sent: the person did not approve it. Do not repeat the call or do it another way unless they ask you to."
 	staleText    = "this call sent nothing: this approval does not hold for this call (it expired, or what it was asked about changed). Call the tool again without it to ask the person again."
+	// A change of an Organization sends nothing by name, so it is refused in words of its own.
+	declinedChangeText = "not done: the person did not approve it. Do not repeat the call or do it another way unless they ask you to."
+	staleChangeText    = "this call did nothing: this approval does not hold for this call (it expired, or what it was asked about changed). Call the tool again without it to ask the person again."
 )
 
 // Sealer seals a question's state so that only this Instance can write one (secrets.Cipher).
@@ -58,8 +62,10 @@ type HostReviewer interface {
 
 // Approvals is what asking a person for an Approval needs.
 type Approvals struct {
-	Sealer Sealer
-	Hosts  HostReviewer
+	// Organization words the questions about an Organization and refuses what its domain would.
+	Organization Organization
+	Sealer       Sealer
+	Hosts        HostReviewer
 	// AppURL is the origin of the console, whose pages a question names.
 	AppURL origin.Origin
 	Now    func() time.Time
@@ -67,11 +73,13 @@ type Approvals struct {
 
 // approvalState is what a question was asked about, sealed in the `requestState` of its answer.
 type approvalState struct {
-	TokenID   int64     `json:"tokenId"`
-	Tool      string    `json:"tool"`
-	Arguments string    `json:"arguments"` // their digest
-	Shown     string    `json:"shown"`     // question.shown
-	ExpiresAt time.Time `json:"expiresAt"`
+	// Credential and TokenID name who asked: tokens of different kinds share their ids.
+	Credential auditcredential.Kind `json:"credential"`
+	TokenID    int64                `json:"tokenId"`
+	Tool       string               `json:"tool"`
+	Arguments  string               `json:"arguments"` // their digest
+	Shown      string               `json:"shown"`     // question.shown
+	ExpiresAt  time.Time            `json:"expiresAt"`
 	// Key makes the approved call single-use: it is its Idempotency-Key when the agent named none.
 	Key string `json:"key"`
 }
@@ -140,7 +148,7 @@ func (c *call) answered() bool {
 func (c *call) ask(ctx context.Context) *mcp.CallToolResult {
 	q, err := c.op.approval.question(ctx, c)
 	if err != nil {
-		return toolError("not sent: " + err.Error())
+		return toolError(c.words("not sent: ", "not done: ") + err.Error())
 	}
 	if !c.canAsk() {
 		return toolError(c.cannotAsk(q))
@@ -149,8 +157,9 @@ func (c *call) ask(ctx context.Context) *mcp.CallToolResult {
 	if err != nil {
 		return toolError(err.Error())
 	}
+	kind, id := credential(ctx)
 	state, err := json.Marshal(approvalState{
-		TokenID: tokenID(ctx), Tool: c.op.tool.Name, Arguments: arguments, Shown: q.shown,
+		Credential: kind, TokenID: id, Tool: c.op.tool.Name, Arguments: arguments, Shown: q.shown,
 		ExpiresAt: c.approvals.Now().Add(approvalTTL), Key: rand.Text(),
 	})
 	if err != nil {
@@ -174,23 +183,23 @@ func (c *call) ask(ctx context.Context) *mcp.CallToolResult {
 func (c *call) settle(ctx context.Context) *mcp.CallToolResult {
 	state, err := c.openState(ctx)
 	if err != nil {
-		return toolError(staleText)
+		return toolError(c.words(staleText, staleChangeText))
 	}
 	answer, ok := c.req.Params.InputResponses[approvalRequest].(*mcp.ElicitResult)
 	if !ok {
-		return toolError(staleText)
+		return toolError(c.words(staleText, staleChangeText))
 	}
 	if answer.Action != "accept" {
-		return toolError(declinedText)
+		return toolError(c.words(declinedText, declinedChangeText))
 	}
 	// A repeat of an approved call that has moved the revision ends here too, so the answer speaks of
 	// this call alone.
 	q, err := c.op.approval.question(ctx, c)
 	if err != nil {
-		return toolError("this call sent nothing: " + err.Error())
+		return toolError(c.words("this call sent nothing: ", "this call did nothing: ") + err.Error())
 	}
 	if q.shown != state.Shown {
-		return toolError(staleText)
+		return toolError(c.words(staleText, staleChangeText))
 	}
 	// Only a key that /api would keep counts as the agent's own: null or a blank would leave the call
 	// without one, and the Approval good for a second send.
@@ -214,7 +223,8 @@ func (c *call) openState(ctx context.Context) (approvalState, error) {
 	if err != nil {
 		return state, err
 	}
-	if state.TokenID != tokenID(ctx) || state.Tool != c.op.tool.Name || state.Arguments != arguments {
+	kind, id := credential(ctx)
+	if state.Credential != kind || state.TokenID != id || state.Tool != c.op.tool.Name || state.Arguments != arguments {
 		return state, errors.New("the state is of another call")
 	}
 	if !c.approvals.Now().Before(state.ExpiresAt) {
@@ -240,7 +250,7 @@ func (c *call) canAsk() bool {
 
 // cannotAsk tells the agent how the person does it themselves.
 func (c *call) cannotAsk(q question) string {
-	text := "not sent: a person has to approve this, and this client cannot show them the question."
+	text := c.words("not sent: ", "not done: ") + "a person has to approve this, and this client cannot show them the question."
 	if q.page != "" {
 		text += " Ask them to do it in Sphericon: " + q.page
 	}
@@ -266,11 +276,24 @@ func hasPersistentApproval(ctx context.Context) bool {
 	return apiauth.HasScope(apiauth.GetTokenAuth(ctx), apitokens.ScopeMcpPersistentApproval)
 }
 
-func tokenID(ctx context.Context) int64 {
-	if auth := apiauth.GetTokenAuth(ctx); auth != nil {
-		return auth.TokenID
+// words is how a refusal of this call reads: sent is for a call that sends, done for a change of an
+// Organization.
+func (c *call) words(sent, done string) string {
+	if c.op.organization {
+		return done
 	}
-	return 0
+	return sent
+}
+
+// credential is who makes the call: the kind of its credential and its id among those of the kind.
+func credential(ctx context.Context) (auditcredential.Kind, int64) {
+	if auth := apiauth.GetOrganizationTokenAuth(ctx); auth != nil {
+		return auditcredential.OrganizationToken, auth.TokenID
+	}
+	if auth := apiauth.GetTokenAuth(ctx); auth != nil {
+		return auditcredential.APIToken, auth.TokenID
+	}
+	return "", 0
 }
 
 // digest names the arguments of a call: equal for equal arguments, in whatever order they came.

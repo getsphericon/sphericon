@@ -1,12 +1,15 @@
 import { http, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
+import { OrganizationRole } from '../../../generated/site-orval/models.ts'
 import { getSiteAgentConnectionsListMockHandler } from '../../../generated/site-orval/site-agent-connections/site-agent-connections.msw.ts'
 import { getSiteAgentConnectionsDeleteUrl } from '../../../generated/site-orval/site-agent-connections/site-agent-connections.ts'
+import { getSiteOrganizationAgentConnectionsListMockHandler } from '../../../generated/site-orval/site-organizations/site-organizations.msw.ts'
+import { getSiteUserGetMeMockHandler } from '../../../generated/site-orval/site-user/site-user.msw.ts'
 import { getSiteWorkspacesListMockHandler } from '../../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { Route as aiAgentsRoute } from '../../../routes/workspaces/$workspaceId/settings/ai-agents.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
-import { testId, workspace as workspacePayload } from '../../../test/payloads.ts'
+import { siteUser, testId, workspace as workspacePayload } from '../../../test/payloads.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount } from '../../../test/routeMount.ts'
 import { worker } from '../../../test/worker.ts'
@@ -83,4 +86,37 @@ test('revoking an agent connection asks first, then removes it', async () => {
   await screen.getByRole('button', { name: 'Revoke', exact: true }).click()
 
   await expect.poll(() => revoked).toEqual([testId(7)])
+})
+
+test("lists the User's own agents connected to an organization they own", async () => {
+  worker.use(
+    getSiteWorkspacesListMockHandler([workspace]),
+    getSiteAgentConnectionsListMockHandler([]),
+    getSiteUserGetMeMockHandler(
+      siteUser({
+        id: testId(3),
+        organizations: [
+          {
+            id: '10',
+            name: 'Acme Group',
+            role: OrganizationRole.owner,
+            accountLinkAvailable: false,
+            deletionAvailable: false,
+          },
+        ],
+      }),
+    ),
+    getSiteOrganizationAgentConnectionsListMockHandler([
+      { ...agentConnection, id: testId(9), name: 'Assistant' },
+      { ...agentConnection, id: testId(10), name: 'Of another', userId: testId(4) },
+    ]),
+  )
+
+  const { screen } = await renderWithRouter(<AiAgentsPage />, AI_AGENTS_ROUTE)
+
+  await expect
+    .element(screen.getByRole('heading', { name: 'Agents you connected to Acme Group' }))
+    .toBeVisible()
+  await expect.element(screen.getByRole('cell', { name: 'Assistant' })).toBeVisible()
+  expect(screen.getByRole('cell', { name: 'Of another' }).elements()).toEqual([])
 })

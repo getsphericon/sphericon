@@ -27,8 +27,8 @@ import (
 const (
 	// AccessTokenTTL is how long an issued access token authenticates (MCP: short-lived).
 	AccessTokenTTL = time.Hour
-	// refreshTokenTTL is how long a refresh token can be exchanged; every rotation starts it anew.
-	refreshTokenTTL = 30 * 24 * time.Hour
+	// RefreshTokenTTL is how long a refresh token can be exchanged; every rotation starts it anew.
+	RefreshTokenTTL = 30 * 24 * time.Hour
 )
 
 // ErrScopeExceedsGrant is a refresh that asks for a scope the grant does not hold (RFC 6749
@@ -238,7 +238,7 @@ func newRefreshToken(ctx context.Context, tx *ent.Unscoped, apiTokenID int64, no
 	_, err := tx.OAuthRefreshToken.Create().
 		SetTokenHash(credentials.HashSecret(plain)).
 		SetAPITokenID(apiTokenID).
-		SetExpiresAt(now.Add(refreshTokenTTL)).
+		SetExpiresAt(now.Add(RefreshTokenTTL)).
 		Save(ctx)
 	return plain, err
 }

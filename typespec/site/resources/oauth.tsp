@@ -1,3 +1,5 @@
+import "../transport/scopes.tsp";
+
 using TypeSpec.Http;
 
 namespace Sphericon;
@@ -28,6 +30,9 @@ model SiteOAuthAuthorizationRequest {
 
   /** The Permission a User must hold in the chosen Workspace to grant a requested scope, keyed by the scope; a scope absent here is any member's to grant (ADR 0061). The consent screen offers only what the User may grant, and the server refuses the rest. */
   requiredPermissions: Record<Permission>;
+
+  /** The scopes of a connection to an Organization, which a consent that names one grants whole, whatever the client asked for (ADR 0412) */
+  organizationScopes: OrganizationTokenScope[];
 }
 
 /** The user's consent to an authorization request */
@@ -44,8 +49,11 @@ model SiteOAuthConsentInput {
   /** Space-delimited scopes from the authorization request */
   scope?: string;
 
-  /** Id of the Workspace the Agent connection will belong to (the signed-in User must be a member) */
-  workspaceId: EntityId;
+  /** Id of the Workspace the Agent connection will belong to (the signed-in User must be a member). A consent names it or `organizationId`, not both */
+  workspaceId?: EntityId;
+
+  /** Id of the Organization the agent connection will belong to, in place of a Workspace: the signed-in User must be an Organization Owner of it. The connection manages its Workspaces and people and reads none of their data; the send, setup and Persistent approval choices mean nothing for it (ADR 0412) */
+  organizationId?: EntityId;
 
   /** Opt in to the requested send-class scopes (default: not granted) */
   allowSend?: boolean;
@@ -67,8 +75,11 @@ model SiteOAuthDenialInput {
   /** Opaque client state, echoed back unchanged */
   state?: string;
 
-  /** Id of the Workspace the request was made for (the signed-in User must be a member) */
-  workspaceId: EntityId;
+  /** Id of the Workspace the request was made for (the signed-in User must be a member). A denial names it or `organizationId` */
+  workspaceId?: EntityId;
+
+  /** Id of the Organization the request was made for (the signed-in User must be an Organization Owner of it) */
+  organizationId?: EntityId;
 }
 
 /** Where to send the user's browser next (back to the client, with a code or an error) */

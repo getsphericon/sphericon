@@ -4672,6 +4672,94 @@ var (
 			},
 		},
 	}
+	// OrganizationOauthCodesColumns holds the columns for the "organization_oauth_codes" table.
+	OrganizationOauthCodesColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "code_hash", Type: field.TypeString, Unique: true},
+		{Name: "redirect_uri", Type: field.TypeString},
+		{Name: "code_challenge", Type: field.TypeString},
+		{Name: "expires_at", Type: field.TypeTime},
+		{Name: "used_at", Type: field.TypeTime, Nullable: true},
+		{Name: "client_id", Type: field.TypeInt64},
+		{Name: "organization_id", Type: field.TypeInt64},
+		{Name: "user_id", Type: field.TypeInt64},
+	}
+	// OrganizationOauthCodesTable holds the schema information for the "organization_oauth_codes" table.
+	OrganizationOauthCodesTable = &schema.Table{
+		Name:       "organization_oauth_codes",
+		Columns:    OrganizationOauthCodesColumns,
+		PrimaryKey: []*schema.Column{OrganizationOauthCodesColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "organization_oauth_codes_oauth_clients_organization_codes",
+				Columns:    []*schema.Column{OrganizationOauthCodesColumns[8]},
+				RefColumns: []*schema.Column{OauthClientsColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+			{
+				Symbol:     "organization_oauth_codes_organizations_oauth_codes",
+				Columns:    []*schema.Column{OrganizationOauthCodesColumns[9]},
+				RefColumns: []*schema.Column{OrganizationsColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+			{
+				Symbol:     "organization_oauth_codes_users_organization_oauth_codes",
+				Columns:    []*schema.Column{OrganizationOauthCodesColumns[10]},
+				RefColumns: []*schema.Column{UsersColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "organizationoauthcode_client_id",
+				Unique:  false,
+				Columns: []*schema.Column{OrganizationOauthCodesColumns[8]},
+			},
+			{
+				Name:    "organizationoauthcode_organization_id_user_id",
+				Unique:  false,
+				Columns: []*schema.Column{OrganizationOauthCodesColumns[9], OrganizationOauthCodesColumns[10]},
+			},
+			{
+				Name:    "organizationoauthcode_user_id",
+				Unique:  false,
+				Columns: []*schema.Column{OrganizationOauthCodesColumns[10]},
+			},
+		},
+	}
+	// OrganizationOauthRefreshTokensColumns holds the columns for the "organization_oauth_refresh_tokens" table.
+	OrganizationOauthRefreshTokensColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "token_hash", Type: field.TypeString, Unique: true},
+		{Name: "expires_at", Type: field.TypeTime},
+		{Name: "used_at", Type: field.TypeTime, Nullable: true},
+		{Name: "organization_token_id", Type: field.TypeInt64},
+	}
+	// OrganizationOauthRefreshTokensTable holds the schema information for the "organization_oauth_refresh_tokens" table.
+	OrganizationOauthRefreshTokensTable = &schema.Table{
+		Name:       "organization_oauth_refresh_tokens",
+		Columns:    OrganizationOauthRefreshTokensColumns,
+		PrimaryKey: []*schema.Column{OrganizationOauthRefreshTokensColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "organization_oauth_refresh_tokens_organization_tokens_refresh_tokens",
+				Columns:    []*schema.Column{OrganizationOauthRefreshTokensColumns[6]},
+				RefColumns: []*schema.Column{OrganizationTokensColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "organizationoauthrefreshtoken_organization_token_id",
+				Unique:  false,
+				Columns: []*schema.Column{OrganizationOauthRefreshTokensColumns[6]},
+			},
+		},
+	}
 	// OrganizationRolesColumns holds the columns for the "organization_roles" table.
 	OrganizationRolesColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt64, Increment: true},
@@ -4726,6 +4814,7 @@ var (
 		{Name: "expires_at", Type: field.TypeTime, Nullable: true},
 		{Name: "revoked_at", Type: field.TypeTime, Nullable: true},
 		{Name: "last_used_at", Type: field.TypeTime, Nullable: true},
+		{Name: "oauth_client_id", Type: field.TypeInt64, Nullable: true},
 		{Name: "organization_id", Type: field.TypeInt64},
 		{Name: "created_by_id", Type: field.TypeInt64, Nullable: true},
 	}
@@ -4736,14 +4825,20 @@ var (
 		PrimaryKey: []*schema.Column{OrganizationTokensColumns[0]},
 		ForeignKeys: []*schema.ForeignKey{
 			{
-				Symbol:     "organization_tokens_organizations_tokens",
+				Symbol:     "organization_tokens_oauth_clients_organization_connections",
 				Columns:    []*schema.Column{OrganizationTokensColumns[11]},
+				RefColumns: []*schema.Column{OauthClientsColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+			{
+				Symbol:     "organization_tokens_organizations_tokens",
+				Columns:    []*schema.Column{OrganizationTokensColumns[12]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
 			{
 				Symbol:     "organization_tokens_users_organization_tokens",
-				Columns:    []*schema.Column{OrganizationTokensColumns[12]},
+				Columns:    []*schema.Column{OrganizationTokensColumns[13]},
 				RefColumns: []*schema.Column{UsersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
@@ -4752,12 +4847,17 @@ var (
 			{
 				Name:    "organizationtoken_organization_id",
 				Unique:  false,
-				Columns: []*schema.Column{OrganizationTokensColumns[11]},
+				Columns: []*schema.Column{OrganizationTokensColumns[12]},
 			},
 			{
 				Name:    "organizationtoken_created_by_id",
 				Unique:  false,
-				Columns: []*schema.Column{OrganizationTokensColumns[12]},
+				Columns: []*schema.Column{OrganizationTokensColumns[13]},
+			},
+			{
+				Name:    "organizationtoken_oauth_client_id",
+				Unique:  false,
+				Columns: []*schema.Column{OrganizationTokensColumns[11]},
 			},
 		},
 	}
@@ -7454,6 +7554,8 @@ var (
 		OrganizationDeletionBlocksTable,
 		OrganizationHoldsTable,
 		OrganizationIdempotencyKeysTable,
+		OrganizationOauthCodesTable,
+		OrganizationOauthRefreshTokensTable,
 		OrganizationRolesTable,
 		OrganizationTokensTable,
 		OutboundMessagesTable,
@@ -7974,13 +8076,24 @@ func init() {
 	OrganizationIdempotencyKeysTable.Annotation = &entsql.Annotation{
 		Table: "organization_idempotency_keys",
 	}
+	OrganizationOauthCodesTable.ForeignKeys[0].RefTable = OauthClientsTable
+	OrganizationOauthCodesTable.ForeignKeys[1].RefTable = OrganizationsTable
+	OrganizationOauthCodesTable.ForeignKeys[2].RefTable = UsersTable
+	OrganizationOauthCodesTable.Annotation = &entsql.Annotation{
+		Table: "organization_oauth_codes",
+	}
+	OrganizationOauthRefreshTokensTable.ForeignKeys[0].RefTable = OrganizationTokensTable
+	OrganizationOauthRefreshTokensTable.Annotation = &entsql.Annotation{
+		Table: "organization_oauth_refresh_tokens",
+	}
 	OrganizationRolesTable.ForeignKeys[0].RefTable = OrganizationsTable
 	OrganizationRolesTable.ForeignKeys[1].RefTable = UsersTable
 	OrganizationRolesTable.Annotation = &entsql.Annotation{
 		Table: "organization_roles",
 	}
-	OrganizationTokensTable.ForeignKeys[0].RefTable = OrganizationsTable
-	OrganizationTokensTable.ForeignKeys[1].RefTable = UsersTable
+	OrganizationTokensTable.ForeignKeys[0].RefTable = OauthClientsTable
+	OrganizationTokensTable.ForeignKeys[1].RefTable = OrganizationsTable
+	OrganizationTokensTable.ForeignKeys[2].RefTable = UsersTable
 	OrganizationTokensTable.Annotation = &entsql.Annotation{
 		Table: "organization_tokens",
 	}

@@ -19,6 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/organizationauditentry"
 	"github.com/getsphericon/sphericon/ent/organizationdeletionblock"
 	"github.com/getsphericon/sphericon/ent/organizationhold"
+	"github.com/getsphericon/sphericon/ent/organizationoauthcode"
 	entorganizationrole "github.com/getsphericon/sphericon/ent/organizationrole"
 	"github.com/getsphericon/sphericon/ent/organizationtoken"
 	"github.com/getsphericon/sphericon/ent/predicate"
@@ -35,6 +36,7 @@ type OrganizationQuery struct {
 	withWorkspaces       *WorkspaceQuery
 	withRoles            *OrganizationRoleQuery
 	withAuditEntries     *OrganizationAuditEntryQuery
+	withOauthCodes       *OrganizationOAuthCodeQuery
 	withTokens           *OrganizationTokenQuery
 	withInvitations      *InvitationQuery
 	withHolds            *OrganizationHoldQuery
@@ -136,6 +138,28 @@ func (_q *OrganizationQuery) QueryAuditEntries() *OrganizationAuditEntryQuery {
 			sqlgraph.From(organization.Table, organization.FieldID, selector),
 			sqlgraph.To(organizationauditentry.Table, organizationauditentry.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, organization.AuditEntriesTable, organization.AuditEntriesColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryOauthCodes chains the current query on the "oauth_codes" edge.
+func (_q *OrganizationQuery) QueryOauthCodes() *OrganizationOAuthCodeQuery {
+	query := (&OrganizationOAuthCodeClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(organization.Table, organization.FieldID, selector),
+			sqlgraph.To(organizationoauthcode.Table, organizationoauthcode.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, organization.OauthCodesTable, organization.OauthCodesColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -448,6 +472,7 @@ func (_q *OrganizationQuery) Clone() *OrganizationQuery {
 		withWorkspaces:       _q.withWorkspaces.Clone(),
 		withRoles:            _q.withRoles.Clone(),
 		withAuditEntries:     _q.withAuditEntries.Clone(),
+		withOauthCodes:       _q.withOauthCodes.Clone(),
 		withTokens:           _q.withTokens.Clone(),
 		withInvitations:      _q.withInvitations.Clone(),
 		withHolds:            _q.withHolds.Clone(),
@@ -490,6 +515,17 @@ func (_q *OrganizationQuery) WithAuditEntries(opts ...func(*OrganizationAuditEnt
 		opt(query)
 	}
 	_q.withAuditEntries = query
+	return _q
+}
+
+// WithOauthCodes tells the query-builder to eager-load the nodes that are connected to
+// the "oauth_codes" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *OrganizationQuery) WithOauthCodes(opts ...func(*OrganizationOAuthCodeQuery)) *OrganizationQuery {
+	query := (&OrganizationOAuthCodeClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withOauthCodes = query
 	return _q
 }
 
@@ -626,10 +662,11 @@ func (_q *OrganizationQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]
 	var (
 		nodes       = []*Organization{}
 		_spec       = _q.querySpec()
-		loadedTypes = [8]bool{
+		loadedTypes = [9]bool{
 			_q.withWorkspaces != nil,
 			_q.withRoles != nil,
 			_q.withAuditEntries != nil,
+			_q.withOauthCodes != nil,
 			_q.withTokens != nil,
 			_q.withInvitations != nil,
 			_q.withHolds != nil,
@@ -678,6 +715,13 @@ func (_q *OrganizationQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]
 			func(n *Organization, e *OrganizationAuditEntry) {
 				n.Edges.AuditEntries = append(n.Edges.AuditEntries, e)
 			}); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withOauthCodes; query != nil {
+		if err := _q.loadOauthCodes(ctx, query, nodes,
+			func(n *Organization) { n.Edges.OauthCodes = []*OrganizationOAuthCode{} },
+			func(n *Organization, e *OrganizationOAuthCode) { n.Edges.OauthCodes = append(n.Edges.OauthCodes, e) }); err != nil {
 			return nil, err
 		}
 	}
@@ -801,6 +845,36 @@ func (_q *OrganizationQuery) loadAuditEntries(ctx context.Context, query *Organi
 	}
 	query.Where(predicate.OrganizationAuditEntry(func(s *sql.Selector) {
 		s.Where(sql.InValues(s.C(organization.AuditEntriesColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.OrganizationID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "organization_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *OrganizationQuery) loadOauthCodes(ctx context.Context, query *OrganizationOAuthCodeQuery, nodes []*Organization, init func(*Organization), assign func(*Organization, *OrganizationOAuthCode)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[int64]*Organization)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(organizationoauthcode.FieldOrganizationID)
+	}
+	query.Where(predicate.OrganizationOAuthCode(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(organization.OauthCodesColumn), fks...))
 	}))
 	neighbors, err := query.All(ctx)
 	if err != nil {

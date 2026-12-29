@@ -25,6 +25,7 @@ import type {
   SiteAccountLinkResource,
   SiteCreateOrganizationTokenInput,
   SiteCreateOrganizationTokenResponse,
+  SiteOrganizationAgentConnectionResource,
   SiteOrganizationDeletion,
   SiteOrganizationHold,
   SiteOrganizationResource,
@@ -39,6 +40,8 @@ export const getSiteOrganizationsGetResponseMock = (overrideResponse: Partial<Ex
 export const getSiteOrganizationsUpdateResponseMock = (overrideResponse: Partial<Extract<SiteOrganizationResource, object>> = {}): SiteOrganizationResource => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), name: faker.string.alpha({length: {min: 10, max: 20}}), revision: faker.number.int({min: 1}), ...overrideResponse})
 
 export const getSiteOrganizationsCreateAccountLinkTokenResponseMock = (overrideResponse: Partial<Extract<SiteAccountLinkResource, object>> = {}): SiteAccountLinkResource => ({url: faker.string.alpha({length: {min: 10, max: 20}}), token: faker.string.alpha({length: {min: 10, max: 20}}), expiresAt: faker.date.past().toISOString().slice(0, 19) + 'Z', ...overrideResponse})
+
+export const getSiteOrganizationAgentConnectionsListResponseMock = (overrideResponse?: SiteOrganizationAgentConnectionResource[]): SiteOrganizationAgentConnectionResource[] => (overrideResponse ?? Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), name: faker.string.alpha({length: {min: 10, max: 20}}), userId: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), userName: faker.string.alpha({length: {min: 10, max: 20}}), userEmail: faker.helpers.fromRegExp("^[^\\s@\"]{1,64}@[^\\s@]{1,255}$"), createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z'})))
 
 export const getSiteOrganizationsPreviewDeletionResponseMock = (overrideResponse: Partial<Extract<SiteOrganizationDeletion, object>> = {}): SiteOrganizationDeletion => ({liveWorkspaces: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), name: faker.string.alpha({length: {min: 10, max: 20}})})), deletedWorkspaces: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), name: faker.string.alpha({length: {min: 10, max: 20}})})), blocks: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({message: faker.string.alpha({length: {min: 10, max: 20}}), actionUrl: faker.helpers.arrayElement([faker.helpers.fromRegExp("^https://"),null,])})), ...overrideResponse})
 
@@ -93,6 +96,28 @@ export const getSiteOrganizationsCreateAccountLinkTokenMockHandler = (overrideRe
     ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
     : getSiteOrganizationsCreateAccountLinkTokenResponseMock(),
       { status: 200
+      })
+  }, options)
+}
+
+export const getSiteOrganizationAgentConnectionsListMockHandler = (overrideResponse?: SiteOrganizationAgentConnectionResource[] | ((info: Parameters<HttpResponseResolver<{ organizationId: string }>>[0]) => Promise<SiteOrganizationAgentConnectionResource[]> | SiteOrganizationAgentConnectionResource[]), options?: RequestHandlerOptions) => {
+  return http.get<{ organizationId: string }>('*/ui/organizations/:organizationId/agent-connections', async (info: Parameters<HttpResponseResolver<{ organizationId: string }>>[0]) => {
+
+
+    return HttpResponse.json(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getSiteOrganizationAgentConnectionsListResponseMock(),
+      { status: 200
+      })
+  }, options)
+}
+
+export const getSiteOrganizationAgentConnectionsRevokeMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver<{ organizationId: string; agentConnectionId: string }>>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
+  return http.delete<{ organizationId: string; agentConnectionId: string }>('*/ui/organizations/:organizationId/agent-connections/:agentConnectionId', async (info: Parameters<HttpResponseResolver<{ organizationId: string; agentConnectionId: string }>>[0]) => {
+  if (typeof overrideResponse === 'function') {await overrideResponse(info); }
+
+    return new HttpResponse(null,
+      { status: 204
       })
   }, options)
 }
@@ -181,6 +206,8 @@ export const getSiteOrganizationsMock = () => [
   getSiteOrganizationsUpdateMockHandler(),
   getSiteOrganizationsDeleteMockHandler(),
   getSiteOrganizationsCreateAccountLinkTokenMockHandler(),
+  getSiteOrganizationAgentConnectionsListMockHandler(),
+  getSiteOrganizationAgentConnectionsRevokeMockHandler(),
   getSiteOrganizationsPreviewDeletionMockHandler(),
   getSiteOrganizationsListHoldsMockHandler(),
   getSiteOrganizationTokensListMockHandler(),

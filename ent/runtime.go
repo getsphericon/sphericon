@@ -98,6 +98,8 @@ import (
 	"github.com/getsphericon/sphericon/ent/organizationdeletionblock"
 	"github.com/getsphericon/sphericon/ent/organizationhold"
 	"github.com/getsphericon/sphericon/ent/organizationidempotencykey"
+	"github.com/getsphericon/sphericon/ent/organizationoauthcode"
+	"github.com/getsphericon/sphericon/ent/organizationoauthrefreshtoken"
 	entorganizationrole "github.com/getsphericon/sphericon/ent/organizationrole"
 	"github.com/getsphericon/sphericon/ent/organizationtoken"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
@@ -2336,6 +2338,52 @@ func init() {
 	organizationidempotencykeyDescLeasedAt := organizationidempotencykeyFields[6].Descriptor()
 	// organizationidempotencykey.DefaultLeasedAt holds the default value on creation for the leased_at field.
 	organizationidempotencykey.DefaultLeasedAt = organizationidempotencykeyDescLeasedAt.Default.(func() time.Time)
+	organizationoauthcodeMixin := schema.OrganizationOAuthCode{}.Mixin()
+	organizationoauthcodeMixinFields0 := organizationoauthcodeMixin[0].Fields()
+	_ = organizationoauthcodeMixinFields0
+	organizationoauthcodeFields := schema.OrganizationOAuthCode{}.Fields()
+	_ = organizationoauthcodeFields
+	// organizationoauthcodeDescCreatedAt is the schema descriptor for created_at field.
+	organizationoauthcodeDescCreatedAt := organizationoauthcodeMixinFields0[0].Descriptor()
+	// organizationoauthcode.DefaultCreatedAt holds the default value on creation for the created_at field.
+	organizationoauthcode.DefaultCreatedAt = organizationoauthcodeDescCreatedAt.Default.(func() time.Time)
+	// organizationoauthcodeDescUpdatedAt is the schema descriptor for updated_at field.
+	organizationoauthcodeDescUpdatedAt := organizationoauthcodeMixinFields0[1].Descriptor()
+	// organizationoauthcode.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	organizationoauthcode.DefaultUpdatedAt = organizationoauthcodeDescUpdatedAt.Default.(func() time.Time)
+	// organizationoauthcode.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	organizationoauthcode.UpdateDefaultUpdatedAt = organizationoauthcodeDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// organizationoauthcodeDescCodeHash is the schema descriptor for code_hash field.
+	organizationoauthcodeDescCodeHash := organizationoauthcodeFields[0].Descriptor()
+	// organizationoauthcode.CodeHashValidator is a validator for the "code_hash" field. It is called by the builders before save.
+	organizationoauthcode.CodeHashValidator = organizationoauthcodeDescCodeHash.Validators[0].(func(string) error)
+	// organizationoauthcodeDescRedirectURI is the schema descriptor for redirect_uri field.
+	organizationoauthcodeDescRedirectURI := organizationoauthcodeFields[1].Descriptor()
+	// organizationoauthcode.RedirectURIValidator is a validator for the "redirect_uri" field. It is called by the builders before save.
+	organizationoauthcode.RedirectURIValidator = organizationoauthcodeDescRedirectURI.Validators[0].(func(string) error)
+	// organizationoauthcodeDescCodeChallenge is the schema descriptor for code_challenge field.
+	organizationoauthcodeDescCodeChallenge := organizationoauthcodeFields[2].Descriptor()
+	// organizationoauthcode.CodeChallengeValidator is a validator for the "code_challenge" field. It is called by the builders before save.
+	organizationoauthcode.CodeChallengeValidator = organizationoauthcodeDescCodeChallenge.Validators[0].(func(string) error)
+	organizationoauthrefreshtokenMixin := schema.OrganizationOAuthRefreshToken{}.Mixin()
+	organizationoauthrefreshtokenMixinFields0 := organizationoauthrefreshtokenMixin[0].Fields()
+	_ = organizationoauthrefreshtokenMixinFields0
+	organizationoauthrefreshtokenFields := schema.OrganizationOAuthRefreshToken{}.Fields()
+	_ = organizationoauthrefreshtokenFields
+	// organizationoauthrefreshtokenDescCreatedAt is the schema descriptor for created_at field.
+	organizationoauthrefreshtokenDescCreatedAt := organizationoauthrefreshtokenMixinFields0[0].Descriptor()
+	// organizationoauthrefreshtoken.DefaultCreatedAt holds the default value on creation for the created_at field.
+	organizationoauthrefreshtoken.DefaultCreatedAt = organizationoauthrefreshtokenDescCreatedAt.Default.(func() time.Time)
+	// organizationoauthrefreshtokenDescUpdatedAt is the schema descriptor for updated_at field.
+	organizationoauthrefreshtokenDescUpdatedAt := organizationoauthrefreshtokenMixinFields0[1].Descriptor()
+	// organizationoauthrefreshtoken.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	organizationoauthrefreshtoken.DefaultUpdatedAt = organizationoauthrefreshtokenDescUpdatedAt.Default.(func() time.Time)
+	// organizationoauthrefreshtoken.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	organizationoauthrefreshtoken.UpdateDefaultUpdatedAt = organizationoauthrefreshtokenDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// organizationoauthrefreshtokenDescTokenHash is the schema descriptor for token_hash field.
+	organizationoauthrefreshtokenDescTokenHash := organizationoauthrefreshtokenFields[0].Descriptor()
+	// organizationoauthrefreshtoken.TokenHashValidator is a validator for the "token_hash" field. It is called by the builders before save.
+	organizationoauthrefreshtoken.TokenHashValidator = organizationoauthrefreshtokenDescTokenHash.Validators[0].(func(string) error)
 	entorganizationroleMixin := schema.OrganizationRole{}.Mixin()
 	entorganizationroleMixinFields0 := entorganizationroleMixin[0].Fields()
 	_ = entorganizationroleMixinFields0

@@ -89,7 +89,8 @@ func (u *UseCase) ChangeRole(ctx context.Context, s *ent.Scoped, caller membersh
 		if memberships.Allows(m.Role, memberships.PermMembersManage) {
 			return nil
 		}
-		return u.endAdmissionsIn(ctx, ts, m)
+		_, err = u.endAdmissionsIn(ctx, ts, m)
+		return err
 	})
 	if err != nil {
 		return Member{}, err
@@ -160,7 +161,8 @@ func (u *UseCase) DeleteForGood(ctx context.Context, s *ent.Scoped, caller membe
 		if err != nil {
 			return err
 		}
-		return u.endAdmissionsIn(ctx, ts, target)
+		_, err = u.endAdmissionsIn(ctx, ts, target)
+		return err
 	})
 }
 
@@ -173,7 +175,8 @@ func (u *UseCase) Leave(ctx context.Context, s *ent.Scoped, userID int64) error 
 		if err != nil {
 			return err
 		}
-		return u.endAdmissionsIn(ctx, ts, left)
+		_, err = u.endAdmissionsIn(ctx, ts, left)
+		return err
 	})
 	return memberships.RefuseOnlyOwnerLeaving(err)
 }
@@ -191,20 +194,40 @@ func (u *UseCase) endAccessIn(ctx context.Context, ts *ent.Scoped, m *ent.Member
 	if err := u.tokens.RevokeOfUser(ctx, ts, m.UserID); err != nil {
 		return err
 	}
-	return u.endAdmissionsIn(ctx, ts, m)
+	_, err := u.endAdmissionsIn(ctx, ts, m)
+	return err
+}
+
+// Admissions is which of the ways in that a member had a part in end with a change of their
+// Membership (ADR 0354): a pending Invitation they sent, one to them, and their Join link.
+type Admissions struct {
+	Sent     bool
+	Received bool
+	JoinLink bool
+}
+
+// add is a with what ended in another Workspace.
+func (a Admissions) add(b Admissions) Admissions {
+	return Admissions{Sent: a.Sent || b.Sent, Received: a.Received || b.Received, JoinLink: a.JoinLink || b.JoinLink}
 }
 
 // endAdmissionsIn ends what the member of m, loaded with its User, who may no longer invite, had
 // handed out: their pending Invitations and their Join link. It ends a pending Invitation to them too,
-// which would give back a Role the change took away (ADR 0354).
-func (u *UseCase) endAdmissionsIn(ctx context.Context, ts *ent.Scoped, m *ent.Membership) error {
-	if err := u.invitations.EndOfInviterIn(ctx, ts, m.UserID); err != nil {
-		return err
+// which would give back a Role the change took away (ADR 0354). It answers what ended.
+func (u *UseCase) endAdmissionsIn(ctx context.Context, ts *ent.Scoped, m *ent.Membership) (Admissions, error) {
+	sent, err := u.invitations.EndOfInviterIn(ctx, ts, m.UserID)
+	if err != nil {
+		return Admissions{}, err
 	}
-	if err := u.invitations.EndToIn(ctx, ts, m.Edges.User.Email); err != nil {
-		return err
+	received, err := u.invitations.EndToIn(ctx, ts, m.Edges.User.Email)
+	if err != nil {
+		return Admissions{}, err
 	}
-	return u.joinLinks.EndOfCreatorIn(ctx, ts, m.UserID)
+	link, err := u.joinLinks.EndOfCreatorIn(ctx, ts, m.UserID)
+	if err != nil {
+		return Admissions{}, err
+	}
+	return Admissions{Sent: sent > 0, Received: received > 0, JoinLink: link}, nil
 }
 
 // member is m with whether its member made the standing Join link.

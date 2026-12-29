@@ -92,6 +92,10 @@ owns (`organizations.Module.SoleOwnedIn`), locks the Owner rows of its Workspace
 Owner of an Organization, ends the User's Organization Owner roles (`LeaveIn`), leaves each Workspace
 (`memberships.Module.LeaveIn`, or `membershipsunchecked.Module.LeaveDoomedWorkspaceIn` for one in its deletion
 window) and applies the deletion last (`ApplyDeletion`), which deletes the row and publishes `UserDeleted`;
+the ends of access to an Organization (`internal/usecase/organizationaccess`), which take an
+Organization Owner's role, or revoke an Organization token or an agent connection, and in the same
+transaction end what stood only as long as it: the Invitations sent with it and the agent
+connections of the lost Owner (ADR 0412),
 and Organization deletion (`internal/usecase/organizationdeletion`), which under the Organization Owners' lock
 claims the Organization's row (`organizations.Module.ClaimIn`, the point a creation or a restore of its
 Workspaces holds shared), refuses a live Workspace or a deletion block, ends the deletion window of its

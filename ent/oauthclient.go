@@ -42,9 +42,13 @@ type OAuthClientEdges struct {
 	Codes []*OAuthCode `json:"codes,omitempty"`
 	// AgentConnections holds the value of the agent_connections edge.
 	AgentConnections []*APIToken `json:"agent_connections,omitempty"`
+	// OrganizationCodes holds the value of the organization_codes edge.
+	OrganizationCodes []*OrganizationOAuthCode `json:"organization_codes,omitempty"`
+	// OrganizationConnections holds the value of the organization_connections edge.
+	OrganizationConnections []*OrganizationToken `json:"organization_connections,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [2]bool
+	loadedTypes [4]bool
 }
 
 // CodesOrErr returns the Codes value or an error if the edge
@@ -63,6 +67,24 @@ func (e OAuthClientEdges) AgentConnectionsOrErr() ([]*APIToken, error) {
 		return e.AgentConnections, nil
 	}
 	return nil, &NotLoadedError{edge: "agent_connections"}
+}
+
+// OrganizationCodesOrErr returns the OrganizationCodes value or an error if the edge
+// was not loaded in eager-loading.
+func (e OAuthClientEdges) OrganizationCodesOrErr() ([]*OrganizationOAuthCode, error) {
+	if e.loadedTypes[2] {
+		return e.OrganizationCodes, nil
+	}
+	return nil, &NotLoadedError{edge: "organization_codes"}
+}
+
+// OrganizationConnectionsOrErr returns the OrganizationConnections value or an error if the edge
+// was not loaded in eager-loading.
+func (e OAuthClientEdges) OrganizationConnectionsOrErr() ([]*OrganizationToken, error) {
+	if e.loadedTypes[3] {
+		return e.OrganizationConnections, nil
+	}
+	return nil, &NotLoadedError{edge: "organization_connections"}
 }
 
 // scanValues returns the types for scanning values from sql.Rows.
@@ -159,6 +181,16 @@ func (_m *OAuthClient) QueryCodes() *OAuthCodeQuery {
 // QueryAgentConnections queries the "agent_connections" edge of the OAuthClient entity.
 func (_m *OAuthClient) QueryAgentConnections() *APITokenQuery {
 	return NewOAuthClientClient(_m.config).QueryAgentConnections(_m)
+}
+
+// QueryOrganizationCodes queries the "organization_codes" edge of the OAuthClient entity.
+func (_m *OAuthClient) QueryOrganizationCodes() *OrganizationOAuthCodeQuery {
+	return NewOAuthClientClient(_m.config).QueryOrganizationCodes(_m)
+}
+
+// QueryOrganizationConnections queries the "organization_connections" edge of the OAuthClient entity.
+func (_m *OAuthClient) QueryOrganizationConnections() *OrganizationTokenQuery {
+	return NewOAuthClientClient(_m.config).QueryOrganizationConnections(_m)
 }
 
 // Update returns a builder for updating this OAuthClient.

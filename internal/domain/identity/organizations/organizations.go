@@ -80,7 +80,6 @@ type Module struct {
 	workspaces     *workspaces.Module
 	memberships    *memberships.Module
 	defaultSendCap *suspension.DefaultSendCap
-	ownerLost      func(ctx context.Context, tx *ent.Client, lost Ownership) error
 }
 
 // Modules are the modules the Workspaces of an Organization are read, made and changed through.
@@ -90,15 +89,12 @@ type Modules struct {
 	Workspaces     *workspaces.Module
 	Memberships    *memberships.Module
 	DefaultSendCap *suspension.DefaultSendCap
-	// OwnerLost ends, in the transaction of the change, what lasts only as long as a User's
-	// Organization Owner role in the Organization: what is built above this module (endOwnerIn).
-	OwnerLost func(ctx context.Context, tx *ent.Client, lost Ownership) error
 }
 
 // New builds the module with the Instance's Mode, which says how Workspaces are grouped.
 func New(mode config.Mode, unscoped *ent.Unscoped, bus *events.Bus, mods Modules) *Module {
 	return &Module{mode: mode, unscoped: unscoped, bus: bus, audit: organizationaudit.New(), keys: mods.Keys,
-		workspaces: mods.Workspaces, memberships: mods.Memberships, defaultSendCap: mods.DefaultSendCap, ownerLost: mods.OwnerLost}
+		workspaces: mods.Workspaces, memberships: mods.Memberships, defaultSendCap: mods.DefaultSendCap}
 }
 
 // LockHomeIn takes, until tx ends, the lock under which the Organization of creator's Workspaces is

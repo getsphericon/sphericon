@@ -1677,6 +1677,19 @@ type Handler interface {
 	//
 	// DELETE /me/optional-consents/{key}
 	SiteOptionalConsentsWithdraw(ctx context.Context, req *SiteOptionalConsentWithdrawal, params SiteOptionalConsentsWithdrawParams) (*SiteOptionalConsent, error)
+	// SiteOrganizationAgentConnectionsList implements SiteOrganizationAgentConnections_list operation.
+	//
+	// List the agents connected to the Organization, the oldest first.
+	//
+	// GET /organizations/{organizationId}/agent-connections
+	SiteOrganizationAgentConnectionsList(ctx context.Context, params SiteOrganizationAgentConnectionsListParams) ([]SiteOrganizationAgentConnectionResource, error)
+	// SiteOrganizationAgentConnectionsRevoke implements SiteOrganizationAgentConnections_revoke operation.
+	//
+	// Disconnect an agent, whoever connected it. The Invitations it sent stop working. Recorded in the
+	// Organization audit log.
+	//
+	// DELETE /organizations/{organizationId}/agent-connections/{agentConnectionId}
+	SiteOrganizationAgentConnectionsRevoke(ctx context.Context, params SiteOrganizationAgentConnectionsRevokeParams) error
 	// SiteOrganizationBillingMembersCreate implements SiteOrganizationBillingMembers_create operation.
 	//
 	// Make the holder of an address a Billing member (ADR 0411), who opens the Billing page and nothing

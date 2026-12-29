@@ -49,6 +49,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/invitations"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships/access"
+	"github.com/getsphericon/sphericon/internal/domain/identity/organizationtokens"
 	"github.com/getsphericon/sphericon/internal/domain/identity/secondfactors"
 	"github.com/getsphericon/sphericon/internal/domain/identity/sessions"
 	"github.com/getsphericon/sphericon/internal/domain/identity/signinprovider"
@@ -143,6 +144,7 @@ type Module struct {
 	accounts    *AccountNotices
 	factors     *secondfactors.Module
 	tokens      *apitokens.Module
+	connected   *organizationtokens.Module
 	workspaces  *workspaces.Module
 	owners      *memberships.Module
 	// invitations names what an Invitation admits to.
@@ -163,10 +165,12 @@ type Deps struct {
 	Accounts    *AccountNotices
 	Factors     *secondfactors.Module
 	Tokens      *apitokens.Module
-	Workspaces  *workspaces.Module
-	Owners      *memberships.Module
-	Invitations *invitations.Module
-	Config      Config
+	// Organizations reads the agent connections a User has to Organizations (ADR 0412).
+	Organizations *organizationtokens.Module
+	Workspaces    *workspaces.Module
+	Owners        *memberships.Module
+	Invitations   *invitations.Module
+	Config        Config
 	// Bus opens the transaction that queues the Notices of a change and records it as told.
 	Bus *events.Bus
 }
@@ -175,7 +179,7 @@ type Deps struct {
 func New(deps Deps) *Module {
 	return &Module{
 		sender: deps.Sender, contacts: deps.Contacts, connections: deps.Connections, now: deps.Now,
-		client: deps.Client, accounts: deps.Accounts, factors: deps.Factors, tokens: deps.Tokens,
+		client: deps.Client, accounts: deps.Accounts, factors: deps.Factors, tokens: deps.Tokens, connected: deps.Organizations,
 		workspaces: deps.Workspaces, owners: deps.Owners, invitations: deps.Invitations, cfg: deps.Config, bus: deps.Bus,
 	}
 }
@@ -450,8 +454,12 @@ func (u *Module) passwordChanged(ctx context.Context, e *identityevents.Password
 	if err != nil {
 		return nil, fmt.Errorf("notice: read the credentials of user %d: %w", e.UserID, err)
 	}
+	connected, err := u.connected.ConnectedOrganizations(ctx, e.UserID)
+	if err != nil {
+		return nil, fmt.Errorf("notice: read the agent connections of user %d: %w", e.UserID, err)
+	}
 	body := i18n.T(i18n.EmailPasswordChangedBody, nil)
-	if len(held) > 0 {
+	if len(held) > 0 || len(connected) > 0 {
 		var text strings.Builder
 		text.WriteString(body + "\n\n" + i18n.T(i18n.EmailPasswordChangedCredentialsStay, nil) + "\n")
 		for _, h := range held {
@@ -463,6 +471,10 @@ func (u *Module) passwordChanged(ctx context.Context, e *identityevents.Password
 			if h.AgentConnections {
 				text.WriteString(pagelinks.WorkspacesWorkspaceIdSettingsAiAgents(id).On(u.cfg.AppURL) + "\n")
 			}
+		}
+		for _, org := range connected {
+			text.WriteString("\n" + org.Name + "\n")
+			text.WriteString(pagelinks.OrganizationsOrganizationIdTokens(strconv.FormatInt(org.ID, 10)).On(u.cfg.AppURL) + "\n")
 		}
 		body = text.String()
 	}
@@ -496,16 +508,30 @@ func (u *Module) credentialCreated(ctx context.Context, e *identityevents.Creden
 	if err != nil || !found {
 		return nil, err
 	}
-	ws, err := u.workspace(ctx, e.WorkspaceID)
-	if err != nil {
-		return nil, err
-	}
 	data := map[string]any{
 		// An Agent connection is named by its client: kept to one line, so it writes none of the mail.
-		"Name":       strings.Join(strings.Fields(e.Name), " "),
-		workspaceKey: ws.Name,
-		"At":         mailTime(e.CreatedAt, usr.Timezone),
-		linkKey:      c.page(strconv.FormatInt(ws.ID, 10)).On(u.cfg.AppURL),
+		"Name": strings.Join(strings.Fields(e.Name), " "),
+		"At":   mailTime(e.CreatedAt, usr.Timezone),
+	}
+	if e.OrganizationID != 0 {
+		org, err := u.client.Organization.Get(ctx, e.OrganizationID)
+		if ent.IsNotFound(err) {
+			return nil, nil
+		}
+		if err != nil {
+			return nil, fmt.Errorf("notice: load organization %d: %w", e.OrganizationID, err)
+		}
+		c.intro = i18n.EmailOrganizationAgentConnectionCreatedIntro
+		// A person's own words: kept to one line, so they write none of the mail.
+		data["Organization"] = strings.Join(strings.Fields(org.Name), " ")
+		data[linkKey] = pagelinks.OrganizationsOrganizationIdTokens(strconv.FormatInt(org.ID, 10)).On(u.cfg.AppURL)
+	} else {
+		ws, err := u.workspace(ctx, e.WorkspaceID)
+		if err != nil {
+			return nil, err
+		}
+		data[workspaceKey] = ws.Name
+		data[linkKey] = c.page(strconv.FormatInt(ws.ID, 10)).On(u.cfg.AppURL)
 	}
 	body := fmt.Sprintf("%s\n\n%s\n%s\n\n%s\n", i18n.T(c.intro, data), i18n.T(i18n.EmailCredentialCreatedRevoke, data),
 		data[linkKey], i18n.T(i18n.EmailCredentialCreatedNotMe, data))

@@ -29,7 +29,7 @@ import (
 func connectAs(t *testing.T, env *testhelper.TestEnv, email string, workspaceID siteapi.EntityID, scope string) tokenResponse {
 	t.Helper()
 	in := consentInput(scope, false)
-	in.WorkspaceID = workspaceID
+	in.WorkspaceID = siteapi.NewOptEntityID(workspaceID)
 	back := consentAs(t, env, email, in)
 	rec := exchange(t, env, tokenForm(back.Query().Get("code")))
 	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())

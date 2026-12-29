@@ -18,14 +18,20 @@ import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import { useSubmitActions } from '../../forms/useSubmitActions.ts'
 import { SiteOAuthConsentBody as zSiteOAuthConsentBody } from '../../generated/site-orval/forms.ts'
-import { GrantableScope } from '../../generated/site-orval/models.ts'
-import type { SiteOAuthConsentInput } from '../../generated/site-orval/models.ts'
+import { GrantableScope, OrganizationRole } from '../../generated/site-orval/models.ts'
+import type {
+  SiteOAuthAuthorizationRequest,
+  SiteOAuthConsentInput,
+  SiteUserResource,
+  SiteWorkspaceResource,
+} from '../../generated/site-orval/models.ts'
 import {
   getSiteOAuthDescribeSuspenseQueryOptions,
   useSiteOAuthConsent,
   useSiteOAuthDenialsCreate,
 } from '../../generated/site-orval/site-oauth/site-oauth.ts'
 import { getSitePasskeysListSuspenseQueryOptions } from '../../generated/site-orval/site-passkeys/site-passkeys.ts'
+import { getSiteUserGetMeSuspenseQueryOptions } from '../../generated/site-orval/site-user/site-user.ts'
 import { getSiteWorkspacesListSuspenseQueryOptions } from '../../generated/site-orval/site-workspaces/site-workspaces.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { Route as oauthConsentRoute } from '../../routes/oauth/consent.tsx'
@@ -55,8 +61,12 @@ export function OAuthConsentPage() {
   )
 }
 
+// An Organization in the picker, told apart from a Workspace: their ids overlap.
+const ORGANIZATION = 'organization:'
+
 // OAuthConsent asks the signed-in user whether an MCP client (claude.ai
-// connector, ...) may act on one of their workspaces. Consenting makes the backend
+// connector, ...) may act on one of their workspaces, or, for an Organization Owner, on an
+// organization of theirs (ADR 0412). Consenting makes the backend
 // mint a one-time code; the browser is then sent back to the client. Any member may
 // consent, but only the scopes their Role may grant in the chosen workspace (ADR 0061):
 // the screen offers no other and sends only those, and the server refuses the rest.
@@ -90,17 +100,59 @@ function isRoleRefusal(error: unknown) {
   return isForbiddenError(error) && getSiteFieldErrors(error)?.currentPassword === undefined
 }
 
-// What the person decides (ADR 0203): the workspace, none while they have none, the
+// What the picker offers: the User's workspaces, and the organizations they own, since only an
+// Organization Owner may connect an agent to one.
+function targetOptions(workspaces: SiteWorkspaceResource[], me: SiteUserResource) {
+  return {
+    workspaceOptions: workspaces.map((w) => ({ value: w.id, label: w.name })),
+    organizationOptions: me.organizations
+      .filter(({ role }) => role === OrganizationRole.owner)
+      .map((o) => ({ value: ORGANIZATION + o.id, label: o.name })),
+  }
+}
+
+// The scopes the choice grants. A scope whose Permission the User's Role lacks in the chosen
+// workspace is not offered. A connection to an organization takes the organization's scopes,
+// whatever the app asked for, and has no opt-in.
+function grantedIn(
+  info: SiteOAuthAuthorizationRequest,
+  workspace: SiteWorkspaceResource | undefined,
+  ofOrganization: boolean,
+) {
+  if (ofOrganization) {
+    return { scopes: info.organizationScopes, sendScopes: [], setupScopes: [] }
+  }
+  const grantable = <S extends string>(scopes: S[]) =>
+    scopes.filter((scope) => {
+      const needed = info.requiredPermissions[scope]
+      return needed === undefined || can(workspace, needed)
+    })
+  return {
+    scopes: grantable(info.scopes),
+    sendScopes: grantable(info.sendScopes),
+    setupScopes: grantable(info.setupScopes),
+  }
+}
+
+// What the person decides (ADR 0203): the workspace or organization, none while they have none, the
 // opt-ins and the password that proves who approves (ADR 0382). The rest of the decision is the request as the client sent it, the scopes the chosen
 // workspace lets them grant, and the action, Allow or Deny.
 const decisionSchema = zSiteOAuthConsentBody
-  .pick({ workspaceId: true, allowSend: true, allowPersistentApproval: true, allowSetup: true })
+  .pick({ allowSend: true, allowPersistentApproval: true, allowSetup: true })
   // A User with no password holds it blank, which the server reads as none.
   .extend({
-    workspaceId: chosen(zSiteOAuthConsentBody.shape.workspaceId),
+    // A workspace's id, or an organization's behind ORGANIZATION.
+    target: chosen(z.string()),
     currentPassword: z.string(),
   })
 type DecisionValues = z.input<typeof decisionSchema>
+
+// The member of a decision that names what was chosen.
+function chosenTarget(target: string) {
+  return target.startsWith(ORGANIZATION)
+    ? { organizationId: target.slice(ORGANIZATION.length) }
+    : { workspaceId: target }
+}
 
 // The second write of the form: Deny. Allow is its plain submit.
 interface DecisionAction {
@@ -114,23 +166,26 @@ function ConsentForm({ request }: { request: ConsentRequest }) {
 
   // Where a provider sign-in lands back to: this screen with the request intact.
   const href = useLocation({ select: (location) => location.href })
-  const [{ data: info }, { data: workspaces }, { data: standing }] = useSuspenseQueries({
-    queries: [
-      {
-        ...getSiteOAuthDescribeSuspenseQueryOptions({
-          clientId: request.clientId,
-          redirectUri: request.redirectUri,
-          scope: request.scope,
-        }),
-        retry: false,
-      },
-      getSiteWorkspacesListSuspenseQueryOptions(),
-      getSitePasskeysListSuspenseQueryOptions(),
-    ],
-  })
+  const [{ data: info }, { data: workspaces }, { data: standing }, { data: me }] =
+    useSuspenseQueries({
+      queries: [
+        {
+          ...getSiteOAuthDescribeSuspenseQueryOptions({
+            clientId: request.clientId,
+            redirectUri: request.redirectUri,
+            scope: request.scope,
+          }),
+          retry: false,
+        },
+        getSiteWorkspacesListSuspenseQueryOptions(),
+        getSitePasskeysListSuspenseQueryOptions(),
+        getSiteUserGetMeSuspenseQueryOptions(),
+      ],
+    })
+  const { workspaceOptions, organizationOptions } = targetOptions(workspaces, me)
 
   const start: DecisionValues = {
-    workspaceId: workspaces[0]?.id ?? null,
+    target: workspaceOptions[0]?.value ?? organizationOptions[0]?.value ?? null,
     allowSend: false,
     allowPersistentApproval: false,
     allowSetup: false,
@@ -168,30 +223,29 @@ function ConsentForm({ request }: { request: ConsentRequest }) {
   const forbidden = isRoleRefusal(consent.error) || isRoleRefusal(deny.error)
   const unproven = proofDue(standing)
 
-  const options = workspaces.map((w) => ({ value: w.id, label: w.name }))
-  const selected = useSelector(form.store, (state) => state.values.workspaceId)
+  const options =
+    organizationOptions.length === 0
+      ? workspaceOptions
+      : [
+          { group: t(($) => $.oauthConsent.workspacesGroup), items: workspaceOptions },
+          { group: t(($) => $.oauthConsent.organizationsGroup), items: organizationOptions },
+        ]
+  const selected = useSelector(form.store, (state) => state.values.target)
+  const ofOrganization = selected?.startsWith(ORGANIZATION) === true
   const sending = useSelector(form.store, (state) => state.values.allowSend === true)
   const workspace = workspaces.find((w) => w.id === selected)
-  // A scope whose Permission the User's Role lacks in the chosen workspace is not offered.
-  const grantable = <S extends string>(scopes: S[]) =>
-    scopes.filter((scope) => {
-      const needed = info.requiredPermissions[scope]
-      return needed === undefined || can(workspace, needed)
-    })
-  const scopes = grantable(info.scopes)
-  const sendScopes = grantable(info.sendScopes)
-  const setupScopes = grantable(info.setupScopes)
+  const { scopes, sendScopes, setupScopes } = grantedIn(info, workspace, ofOrganization)
   const offered = [...scopes, ...sendScopes, ...setupScopes]
 
   async function consentWith(value: DecisionValues) {
-    if (value.workspaceId === null) {
+    if (value.target === null) {
       return
     }
     await consent.mutateAsync({
       data: {
         ...request,
-        scope: offered.join(' '),
-        workspaceId: value.workspaceId,
+        scope: value.target.startsWith(ORGANIZATION) ? request.scope : offered.join(' '),
+        ...chosenTarget(value.target),
         allowSend: value.allowSend === true,
         allowPersistentApproval: value.allowPersistentApproval === true,
         allowSetup: value.allowSetup === true,
@@ -201,7 +255,7 @@ function ConsentForm({ request }: { request: ConsentRequest }) {
   }
 
   async function denyWith(value: DecisionValues) {
-    if (value.workspaceId === null) {
+    if (value.target === null) {
       return
     }
     await deny.mutateAsync({
@@ -209,7 +263,7 @@ function ConsentForm({ request }: { request: ConsentRequest }) {
         clientId: request.clientId,
         redirectUri: request.redirectUri,
         state: request.state,
-        workspaceId: value.workspaceId,
+        ...chosenTarget(value.target),
       },
     })
   }
@@ -219,7 +273,11 @@ function ConsentForm({ request }: { request: ConsentRequest }) {
       <SaveForm form={form} pending={pending}>
         <Stack>
           <PageHeader title={t(($) => $.oauthConsent.title, { client: info.clientName })} />
-          <Text>{t(($) => $.oauthConsent.intro, { client: info.clientName })}</Text>
+          <Text>
+            {ofOrganization
+              ? t(($) => $.oauthConsent.organizationIntro, { client: info.clientName })
+              : t(($) => $.oauthConsent.intro, { client: info.clientName })}
+          </Text>
           {info.clientHost ? (
             <Text size="sm" c="dimmed">
               {t(($) => $.oauthConsent.clientHost, { host: info.clientHost })}
@@ -236,10 +294,14 @@ function ConsentForm({ request }: { request: ConsentRequest }) {
             </Alert>
           ) : null}
 
-          <form.AppField name="workspaceId">
+          <form.AppField name="target">
             {(f) => (
               <f.SelectField
-                label={t(($) => $.oauthConsent.workspaceLabel)}
+                label={
+                  organizationOptions.length === 0
+                    ? t(($) => $.oauthConsent.workspaceLabel)
+                    : t(($) => $.oauthConsent.targetLabel)
+                }
                 data={options}
                 allowDeselect={false}
               />
@@ -257,9 +319,12 @@ function ConsentForm({ request }: { request: ConsentRequest }) {
                 ))}
               </Group>
               {/* A Contact, a message sent to one and an Event of one hand personal data to the agent and its provider (ADR 0132). */}
-              {scopes.includes(GrantableScope['contacts:read']) ||
-              scopes.includes(GrantableScope['messages:read']) ||
-              scopes.includes(GrantableScope['events:read']) ? (
+              {scopes.some(
+                (scope) =>
+                  scope === GrantableScope['contacts:read'] ||
+                  scope === GrantableScope['messages:read'] ||
+                  scope === GrantableScope['events:read'],
+              ) ? (
                 <Group gap="xs" wrap="nowrap" align="flex-start">
                   <ThemeIcon variant="light" color="yellow" size="sm">
                     <Icon icon={IconAlertTriangle} />

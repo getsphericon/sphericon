@@ -14,8 +14,10 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/invitation"
+	"github.com/getsphericon/sphericon/ent/oauthclient"
 	"github.com/getsphericon/sphericon/ent/organization"
 	"github.com/getsphericon/sphericon/ent/organizationidempotencykey"
+	"github.com/getsphericon/sphericon/ent/organizationoauthrefreshtoken"
 	"github.com/getsphericon/sphericon/ent/organizationtoken"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/user"
@@ -30,6 +32,8 @@ type OrganizationTokenQuery struct {
 	predicates          []predicate.OrganizationToken
 	withOrganization    *OrganizationQuery
 	withCreatedBy       *UserQuery
+	withOauthClient     *OAuthClientQuery
+	withRefreshTokens   *OrganizationOAuthRefreshTokenQuery
 	withInvitations     *InvitationQuery
 	withIdempotencyKeys *OrganizationIdempotencyKeyQuery
 	modifiers           []func(*sql.Selector)
@@ -106,6 +110,50 @@ func (_q *OrganizationTokenQuery) QueryCreatedBy() *UserQuery {
 			sqlgraph.From(organizationtoken.Table, organizationtoken.FieldID, selector),
 			sqlgraph.To(user.Table, user.FieldID),
 			sqlgraph.Edge(sqlgraph.M2O, true, organizationtoken.CreatedByTable, organizationtoken.CreatedByColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryOauthClient chains the current query on the "oauth_client" edge.
+func (_q *OrganizationTokenQuery) QueryOauthClient() *OAuthClientQuery {
+	query := (&OAuthClientClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(organizationtoken.Table, organizationtoken.FieldID, selector),
+			sqlgraph.To(oauthclient.Table, oauthclient.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, organizationtoken.OauthClientTable, organizationtoken.OauthClientColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryRefreshTokens chains the current query on the "refresh_tokens" edge.
+func (_q *OrganizationTokenQuery) QueryRefreshTokens() *OrganizationOAuthRefreshTokenQuery {
+	query := (&OrganizationOAuthRefreshTokenClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(organizationtoken.Table, organizationtoken.FieldID, selector),
+			sqlgraph.To(organizationoauthrefreshtoken.Table, organizationoauthrefreshtoken.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, organizationtoken.RefreshTokensTable, organizationtoken.RefreshTokensColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -351,6 +399,8 @@ func (_q *OrganizationTokenQuery) Clone() *OrganizationTokenQuery {
 		predicates:          append([]predicate.OrganizationToken{}, _q.predicates...),
 		withOrganization:    _q.withOrganization.Clone(),
 		withCreatedBy:       _q.withCreatedBy.Clone(),
+		withOauthClient:     _q.withOauthClient.Clone(),
+		withRefreshTokens:   _q.withRefreshTokens.Clone(),
 		withInvitations:     _q.withInvitations.Clone(),
 		withIdempotencyKeys: _q.withIdempotencyKeys.Clone(),
 		// clone intermediate query.
@@ -379,6 +429,28 @@ func (_q *OrganizationTokenQuery) WithCreatedBy(opts ...func(*UserQuery)) *Organ
 		opt(query)
 	}
 	_q.withCreatedBy = query
+	return _q
+}
+
+// WithOauthClient tells the query-builder to eager-load the nodes that are connected to
+// the "oauth_client" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *OrganizationTokenQuery) WithOauthClient(opts ...func(*OAuthClientQuery)) *OrganizationTokenQuery {
+	query := (&OAuthClientClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withOauthClient = query
+	return _q
+}
+
+// WithRefreshTokens tells the query-builder to eager-load the nodes that are connected to
+// the "refresh_tokens" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *OrganizationTokenQuery) WithRefreshTokens(opts ...func(*OrganizationOAuthRefreshTokenQuery)) *OrganizationTokenQuery {
+	query := (&OrganizationOAuthRefreshTokenClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withRefreshTokens = query
 	return _q
 }
 
@@ -482,9 +554,11 @@ func (_q *OrganizationTokenQuery) sqlAll(ctx context.Context, hooks ...queryHook
 	var (
 		nodes       = []*OrganizationToken{}
 		_spec       = _q.querySpec()
-		loadedTypes = [4]bool{
+		loadedTypes = [6]bool{
 			_q.withOrganization != nil,
 			_q.withCreatedBy != nil,
+			_q.withOauthClient != nil,
+			_q.withRefreshTokens != nil,
 			_q.withInvitations != nil,
 			_q.withIdempotencyKeys != nil,
 		}
@@ -519,6 +593,21 @@ func (_q *OrganizationTokenQuery) sqlAll(ctx context.Context, hooks ...queryHook
 	if query := _q.withCreatedBy; query != nil {
 		if err := _q.loadCreatedBy(ctx, query, nodes, nil,
 			func(n *OrganizationToken, e *User) { n.Edges.CreatedBy = e }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withOauthClient; query != nil {
+		if err := _q.loadOauthClient(ctx, query, nodes, nil,
+			func(n *OrganizationToken, e *OAuthClient) { n.Edges.OauthClient = e }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withRefreshTokens; query != nil {
+		if err := _q.loadRefreshTokens(ctx, query, nodes,
+			func(n *OrganizationToken) { n.Edges.RefreshTokens = []*OrganizationOAuthRefreshToken{} },
+			func(n *OrganizationToken, e *OrganizationOAuthRefreshToken) {
+				n.Edges.RefreshTokens = append(n.Edges.RefreshTokens, e)
+			}); err != nil {
 			return nil, err
 		}
 	}
@@ -599,6 +688,68 @@ func (_q *OrganizationTokenQuery) loadCreatedBy(ctx context.Context, query *User
 		for i := range nodes {
 			assign(nodes[i], n)
 		}
+	}
+	return nil
+}
+func (_q *OrganizationTokenQuery) loadOauthClient(ctx context.Context, query *OAuthClientQuery, nodes []*OrganizationToken, init func(*OrganizationToken), assign func(*OrganizationToken, *OAuthClient)) error {
+	ids := make([]int64, 0, len(nodes))
+	nodeids := make(map[int64][]*OrganizationToken)
+	for i := range nodes {
+		if nodes[i].OauthClientID == nil {
+			continue
+		}
+		fk := *nodes[i].OauthClientID
+		if _, ok := nodeids[fk]; !ok {
+			ids = append(ids, fk)
+		}
+		nodeids[fk] = append(nodeids[fk], nodes[i])
+	}
+	if len(ids) == 0 {
+		return nil
+	}
+	query.Where(oauthclient.IDIn(ids...))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		nodes, ok := nodeids[n.ID]
+		if !ok {
+			return fmt.Errorf(`unexpected foreign-key "oauth_client_id" returned %v`, n.ID)
+		}
+		for i := range nodes {
+			assign(nodes[i], n)
+		}
+	}
+	return nil
+}
+func (_q *OrganizationTokenQuery) loadRefreshTokens(ctx context.Context, query *OrganizationOAuthRefreshTokenQuery, nodes []*OrganizationToken, init func(*OrganizationToken), assign func(*OrganizationToken, *OrganizationOAuthRefreshToken)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[int64]*OrganizationToken)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(organizationoauthrefreshtoken.FieldOrganizationTokenID)
+	}
+	query.Where(predicate.OrganizationOAuthRefreshToken(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(organizationtoken.RefreshTokensColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.OrganizationTokenID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "organization_token_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
 	}
 	return nil
 }
@@ -699,6 +850,9 @@ func (_q *OrganizationTokenQuery) querySpec() *sqlgraph.QuerySpec {
 		}
 		if _q.withCreatedBy != nil {
 			_spec.Node.AddColumnOnce(organizationtoken.FieldCreatedByID)
+		}
+		if _q.withOauthClient != nil {
+			_spec.Node.AddColumnOnce(organizationtoken.FieldOauthClientID)
 		}
 	}
 	if ps := _q.predicates; len(ps) > 0 {

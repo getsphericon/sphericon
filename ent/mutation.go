@@ -105,6 +105,8 @@ import (
 	"github.com/getsphericon/sphericon/ent/organizationdeletionblock"
 	"github.com/getsphericon/sphericon/ent/organizationhold"
 	"github.com/getsphericon/sphericon/ent/organizationidempotencykey"
+	"github.com/getsphericon/sphericon/ent/organizationoauthcode"
+	"github.com/getsphericon/sphericon/ent/organizationoauthrefreshtoken"
 	entorganizationrole "github.com/getsphericon/sphericon/ent/organizationrole"
 	"github.com/getsphericon/sphericon/ent/organizationtoken"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
@@ -344,6 +346,8 @@ const (
 	TypeOrganizationDeletionBlock     = "OrganizationDeletionBlock"
 	TypeOrganizationHold              = "OrganizationHold"
 	TypeOrganizationIdempotencyKey    = "OrganizationIdempotencyKey"
+	TypeOrganizationOAuthCode         = "OrganizationOAuthCode"
+	TypeOrganizationOAuthRefreshToken = "OrganizationOAuthRefreshToken"
 	TypeOrganizationRole              = "OrganizationRole"
 	TypeOrganizationToken             = "OrganizationToken"
 	TypeOutboundMessage               = "OutboundMessage"
@@ -30787,6 +30791,550 @@ func (m *OrganizationIdempotencyKeyMutation) OldField(ctx context.Context, name 
 	return nil, fmt.Errorf("unknown OrganizationIdempotencyKey field %s", name)
 }
 
+// OrganizationOAuthCodeMutation represents an operation that mutates the OrganizationOAuthCode nodes in the graph.
+type OrganizationOAuthCodeMutation struct {
+	organizationoauthcode.Mutation
+	config
+	id       *int64
+	done     bool
+	oldValue func(context.Context) (*OrganizationOAuthCode, error)
+}
+
+var _ ent.Mutation = (*OrganizationOAuthCodeMutation)(nil)
+
+// organizationoauthcodeOption allows management of the mutation configuration using functional options.
+type organizationoauthcodeOption func(*OrganizationOAuthCodeMutation)
+
+// newOrganizationOAuthCodeMutation creates new mutation for the OrganizationOAuthCode entity.
+func newOrganizationOAuthCodeMutation(c config, op Op, opts ...organizationoauthcodeOption) *OrganizationOAuthCodeMutation {
+	m := &OrganizationOAuthCodeMutation{
+		Mutation: *organizationoauthcode.NewMutation(op),
+		config:   c,
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of OrganizationOAuthCode entities.
+func (m *OrganizationOAuthCodeMutation) SetID(id int64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *OrganizationOAuthCodeMutation) ID() (id int64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// withOrganizationOAuthCodeID sets the ID field of the mutation.
+func withOrganizationOAuthCodeID(id int64) organizationoauthcodeOption {
+	return func(m *OrganizationOAuthCodeMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *OrganizationOAuthCode
+		)
+		m.oldValue = func(ctx context.Context) (*OrganizationOAuthCode, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().OrganizationOAuthCode.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withOrganizationOAuthCode sets the old OrganizationOAuthCode of the mutation.
+func withOrganizationOAuthCode(node *OrganizationOAuthCode) organizationoauthcodeOption {
+	return func(m *OrganizationOAuthCodeMutation) {
+		m.oldValue = func(context.Context) (*OrganizationOAuthCode, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m OrganizationOAuthCodeMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m OrganizationOAuthCodeMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *OrganizationOAuthCodeMutation) IDs(ctx context.Context) ([]int64, error) {
+	switch {
+	case m.Op().Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int64{id}, nil
+		}
+		fallthrough
+	case m.Op().Is(OpUpdate | OpDelete):
+		return m.Client().OrganizationOAuthCode.Query().Where(m.Predicates()...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.Op())
+	}
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the OrganizationOAuthCode entity.
+// If the OrganizationOAuthCode object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OrganizationOAuthCodeMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the OrganizationOAuthCode entity.
+// If the OrganizationOAuthCode object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OrganizationOAuthCodeMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// OldCodeHash returns the old "code_hash" field's value of the OrganizationOAuthCode entity.
+// If the OrganizationOAuthCode object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OrganizationOAuthCodeMutation) OldCodeHash(ctx context.Context) (v string, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldCodeHash is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldCodeHash requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCodeHash: %w", err)
+	}
+	return oldValue.CodeHash, nil
+}
+
+// OldRedirectURI returns the old "redirect_uri" field's value of the OrganizationOAuthCode entity.
+// If the OrganizationOAuthCode object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OrganizationOAuthCodeMutation) OldRedirectURI(ctx context.Context) (v string, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldRedirectURI is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldRedirectURI requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRedirectURI: %w", err)
+	}
+	return oldValue.RedirectURI, nil
+}
+
+// OldCodeChallenge returns the old "code_challenge" field's value of the OrganizationOAuthCode entity.
+// If the OrganizationOAuthCode object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OrganizationOAuthCodeMutation) OldCodeChallenge(ctx context.Context) (v string, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldCodeChallenge is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldCodeChallenge requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCodeChallenge: %w", err)
+	}
+	return oldValue.CodeChallenge, nil
+}
+
+// OldExpiresAt returns the old "expires_at" field's value of the OrganizationOAuthCode entity.
+// If the OrganizationOAuthCode object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OrganizationOAuthCodeMutation) OldExpiresAt(ctx context.Context) (v time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldExpiresAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldExpiresAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldExpiresAt: %w", err)
+	}
+	return oldValue.ExpiresAt, nil
+}
+
+// OldUsedAt returns the old "used_at" field's value of the OrganizationOAuthCode entity.
+// If the OrganizationOAuthCode object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OrganizationOAuthCodeMutation) OldUsedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldUsedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldUsedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUsedAt: %w", err)
+	}
+	return oldValue.UsedAt, nil
+}
+
+// OldClientID returns the old "client_id" field's value of the OrganizationOAuthCode entity.
+// If the OrganizationOAuthCode object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OrganizationOAuthCodeMutation) OldClientID(ctx context.Context) (v int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldClientID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldClientID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldClientID: %w", err)
+	}
+	return oldValue.ClientID, nil
+}
+
+// OldOrganizationID returns the old "organization_id" field's value of the OrganizationOAuthCode entity.
+// If the OrganizationOAuthCode object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OrganizationOAuthCodeMutation) OldOrganizationID(ctx context.Context) (v int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldOrganizationID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldOrganizationID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOrganizationID: %w", err)
+	}
+	return oldValue.OrganizationID, nil
+}
+
+// OldUserID returns the old "user_id" field's value of the OrganizationOAuthCode entity.
+// If the OrganizationOAuthCode object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OrganizationOAuthCodeMutation) OldUserID(ctx context.Context) (v int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldUserID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldUserID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUserID: %w", err)
+	}
+	return oldValue.UserID, nil
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *OrganizationOAuthCodeMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case organizationoauthcode.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case organizationoauthcode.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case organizationoauthcode.FieldCodeHash:
+		return m.OldCodeHash(ctx)
+	case organizationoauthcode.FieldRedirectURI:
+		return m.OldRedirectURI(ctx)
+	case organizationoauthcode.FieldCodeChallenge:
+		return m.OldCodeChallenge(ctx)
+	case organizationoauthcode.FieldExpiresAt:
+		return m.OldExpiresAt(ctx)
+	case organizationoauthcode.FieldUsedAt:
+		return m.OldUsedAt(ctx)
+	case organizationoauthcode.FieldClientID:
+		return m.OldClientID(ctx)
+	case organizationoauthcode.FieldOrganizationID:
+		return m.OldOrganizationID(ctx)
+	case organizationoauthcode.FieldUserID:
+		return m.OldUserID(ctx)
+	}
+	return nil, fmt.Errorf("unknown OrganizationOAuthCode field %s", name)
+}
+
+// OrganizationOAuthRefreshTokenMutation represents an operation that mutates the OrganizationOAuthRefreshToken nodes in the graph.
+type OrganizationOAuthRefreshTokenMutation struct {
+	organizationoauthrefreshtoken.Mutation
+	config
+	id       *int64
+	done     bool
+	oldValue func(context.Context) (*OrganizationOAuthRefreshToken, error)
+}
+
+var _ ent.Mutation = (*OrganizationOAuthRefreshTokenMutation)(nil)
+
+// organizationoauthrefreshtokenOption allows management of the mutation configuration using functional options.
+type organizationoauthrefreshtokenOption func(*OrganizationOAuthRefreshTokenMutation)
+
+// newOrganizationOAuthRefreshTokenMutation creates new mutation for the OrganizationOAuthRefreshToken entity.
+func newOrganizationOAuthRefreshTokenMutation(c config, op Op, opts ...organizationoauthrefreshtokenOption) *OrganizationOAuthRefreshTokenMutation {
+	m := &OrganizationOAuthRefreshTokenMutation{
+		Mutation: *organizationoauthrefreshtoken.NewMutation(op),
+		config:   c,
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of OrganizationOAuthRefreshToken entities.
+func (m *OrganizationOAuthRefreshTokenMutation) SetID(id int64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *OrganizationOAuthRefreshTokenMutation) ID() (id int64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// withOrganizationOAuthRefreshTokenID sets the ID field of the mutation.
+func withOrganizationOAuthRefreshTokenID(id int64) organizationoauthrefreshtokenOption {
+	return func(m *OrganizationOAuthRefreshTokenMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *OrganizationOAuthRefreshToken
+		)
+		m.oldValue = func(ctx context.Context) (*OrganizationOAuthRefreshToken, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().OrganizationOAuthRefreshToken.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withOrganizationOAuthRefreshToken sets the old OrganizationOAuthRefreshToken of the mutation.
+func withOrganizationOAuthRefreshToken(node *OrganizationOAuthRefreshToken) organizationoauthrefreshtokenOption {
+	return func(m *OrganizationOAuthRefreshTokenMutation) {
+		m.oldValue = func(context.Context) (*OrganizationOAuthRefreshToken, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m OrganizationOAuthRefreshTokenMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m OrganizationOAuthRefreshTokenMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *OrganizationOAuthRefreshTokenMutation) IDs(ctx context.Context) ([]int64, error) {
+	switch {
+	case m.Op().Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int64{id}, nil
+		}
+		fallthrough
+	case m.Op().Is(OpUpdate | OpDelete):
+		return m.Client().OrganizationOAuthRefreshToken.Query().Where(m.Predicates()...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.Op())
+	}
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the OrganizationOAuthRefreshToken entity.
+// If the OrganizationOAuthRefreshToken object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OrganizationOAuthRefreshTokenMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the OrganizationOAuthRefreshToken entity.
+// If the OrganizationOAuthRefreshToken object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OrganizationOAuthRefreshTokenMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// OldTokenHash returns the old "token_hash" field's value of the OrganizationOAuthRefreshToken entity.
+// If the OrganizationOAuthRefreshToken object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OrganizationOAuthRefreshTokenMutation) OldTokenHash(ctx context.Context) (v string, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldTokenHash is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldTokenHash requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTokenHash: %w", err)
+	}
+	return oldValue.TokenHash, nil
+}
+
+// OldExpiresAt returns the old "expires_at" field's value of the OrganizationOAuthRefreshToken entity.
+// If the OrganizationOAuthRefreshToken object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OrganizationOAuthRefreshTokenMutation) OldExpiresAt(ctx context.Context) (v time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldExpiresAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldExpiresAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldExpiresAt: %w", err)
+	}
+	return oldValue.ExpiresAt, nil
+}
+
+// OldUsedAt returns the old "used_at" field's value of the OrganizationOAuthRefreshToken entity.
+// If the OrganizationOAuthRefreshToken object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OrganizationOAuthRefreshTokenMutation) OldUsedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldUsedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldUsedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUsedAt: %w", err)
+	}
+	return oldValue.UsedAt, nil
+}
+
+// OldOrganizationTokenID returns the old "organization_token_id" field's value of the OrganizationOAuthRefreshToken entity.
+// If the OrganizationOAuthRefreshToken object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OrganizationOAuthRefreshTokenMutation) OldOrganizationTokenID(ctx context.Context) (v int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldOrganizationTokenID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldOrganizationTokenID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOrganizationTokenID: %w", err)
+	}
+	return oldValue.OrganizationTokenID, nil
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *OrganizationOAuthRefreshTokenMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case organizationoauthrefreshtoken.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case organizationoauthrefreshtoken.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case organizationoauthrefreshtoken.FieldTokenHash:
+		return m.OldTokenHash(ctx)
+	case organizationoauthrefreshtoken.FieldExpiresAt:
+		return m.OldExpiresAt(ctx)
+	case organizationoauthrefreshtoken.FieldUsedAt:
+		return m.OldUsedAt(ctx)
+	case organizationoauthrefreshtoken.FieldOrganizationTokenID:
+		return m.OldOrganizationTokenID(ctx)
+	}
+	return nil, fmt.Errorf("unknown OrganizationOAuthRefreshToken field %s", name)
+}
+
 // OrganizationRoleMutation represents an operation that mutates the OrganizationRole nodes in the graph.
 type OrganizationRoleMutation struct {
 	entorganizationrole.Mutation
@@ -31317,6 +31865,23 @@ func (m *OrganizationTokenMutation) OldCreatedByID(ctx context.Context) (v *int6
 	return oldValue.CreatedByID, nil
 }
 
+// OldOauthClientID returns the old "oauth_client_id" field's value of the OrganizationToken entity.
+// If the OrganizationToken object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OrganizationTokenMutation) OldOauthClientID(ctx context.Context) (v *int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldOauthClientID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldOauthClientID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOauthClientID: %w", err)
+	}
+	return oldValue.OauthClientID, nil
+}
+
 // OldField returns the old value of the field from the database. An error is
 // returned if the mutation operation is not UpdateOne, or the query to the
 // database failed.
@@ -31346,6 +31911,8 @@ func (m *OrganizationTokenMutation) OldField(ctx context.Context, name string) (
 		return m.OldLastUsedAt(ctx)
 	case organizationtoken.FieldCreatedByID:
 		return m.OldCreatedByID(ctx)
+	case organizationtoken.FieldOauthClientID:
+		return m.OldOauthClientID(ctx)
 	}
 	return nil, fmt.Errorf("unknown OrganizationToken field %s", name)
 }

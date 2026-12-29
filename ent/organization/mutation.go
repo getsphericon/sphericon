@@ -32,6 +32,9 @@ type Mutation struct {
 	audit_entries            map[int64]struct{}
 	removedaudit_entries     map[int64]struct{}
 	clearedaudit_entries     bool
+	oauth_codes              map[int64]struct{}
+	removedoauth_codes       map[int64]struct{}
+	clearedoauth_codes       bool
 	tokens                   map[int64]struct{}
 	removedtokens            map[int64]struct{}
 	clearedtokens            bool
@@ -352,6 +355,60 @@ func (m *Mutation) ResetAuditEntries() {
 	m.audit_entries = nil
 	m.clearedaudit_entries = false
 	m.removedaudit_entries = nil
+}
+
+// AddOauthCodeIDs adds the "oauth_codes" edge to the OrganizationOAuthCode entity by ids.
+func (m *Mutation) AddOauthCodeIDs(ids ...int64) {
+	if m.oauth_codes == nil {
+		m.oauth_codes = make(map[int64]struct{})
+	}
+	for i := range ids {
+		m.oauth_codes[ids[i]] = struct{}{}
+	}
+}
+
+// ClearOauthCodes clears the "oauth_codes" edge to the OrganizationOAuthCode entity.
+func (m *Mutation) ClearOauthCodes() {
+	m.clearedoauth_codes = true
+}
+
+// OauthCodesCleared reports if the "oauth_codes" edge to the OrganizationOAuthCode entity was cleared.
+func (m *Mutation) OauthCodesCleared() bool {
+	return m.clearedoauth_codes
+}
+
+// RemoveOauthCodeIDs removes the "oauth_codes" edge to the OrganizationOAuthCode entity by IDs.
+func (m *Mutation) RemoveOauthCodeIDs(ids ...int64) {
+	if m.removedoauth_codes == nil {
+		m.removedoauth_codes = make(map[int64]struct{})
+	}
+	for i := range ids {
+		delete(m.oauth_codes, ids[i])
+		m.removedoauth_codes[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedOauthCodes returns the removed IDs of the "oauth_codes" edge to the OrganizationOAuthCode entity.
+func (m *Mutation) RemovedOauthCodesIDs() (ids []int64) {
+	for id := range m.removedoauth_codes {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// OauthCodesIDs returns the "oauth_codes" edge IDs in the mutation.
+func (m *Mutation) OauthCodesIDs() (ids []int64) {
+	for id := range m.oauth_codes {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetOauthCodes resets all changes to the "oauth_codes" edge.
+func (m *Mutation) ResetOauthCodes() {
+	m.oauth_codes = nil
+	m.clearedoauth_codes = false
+	m.removedoauth_codes = nil
 }
 
 // AddTokenIDs adds the "tokens" edge to the OrganizationToken entity by ids.
@@ -837,7 +894,7 @@ func (m *Mutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *Mutation) AddedEdges() []string {
-	edges := make([]string, 0, 8)
+	edges := make([]string, 0, 9)
 	if m.workspaces != nil {
 		edges = append(edges, EdgeWorkspaces)
 	}
@@ -846,6 +903,9 @@ func (m *Mutation) AddedEdges() []string {
 	}
 	if m.audit_entries != nil {
 		edges = append(edges, EdgeAuditEntries)
+	}
+	if m.oauth_codes != nil {
+		edges = append(edges, EdgeOauthCodes)
 	}
 	if m.tokens != nil {
 		edges = append(edges, EdgeTokens)
@@ -887,6 +947,12 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case EdgeOauthCodes:
+		ids := make([]ent.Value, 0, len(m.oauth_codes))
+		for id := range m.oauth_codes {
+			ids = append(ids, id)
+		}
+		return ids
 	case EdgeTokens:
 		ids := make([]ent.Value, 0, len(m.tokens))
 		for id := range m.tokens {
@@ -923,7 +989,7 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *Mutation) RemovedEdges() []string {
-	edges := make([]string, 0, 8)
+	edges := make([]string, 0, 9)
 	if m.removedworkspaces != nil {
 		edges = append(edges, EdgeWorkspaces)
 	}
@@ -932,6 +998,9 @@ func (m *Mutation) RemovedEdges() []string {
 	}
 	if m.removedaudit_entries != nil {
 		edges = append(edges, EdgeAuditEntries)
+	}
+	if m.removedoauth_codes != nil {
+		edges = append(edges, EdgeOauthCodes)
 	}
 	if m.removedtokens != nil {
 		edges = append(edges, EdgeTokens)
@@ -973,6 +1042,12 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case EdgeOauthCodes:
+		ids := make([]ent.Value, 0, len(m.removedoauth_codes))
+		for id := range m.removedoauth_codes {
+			ids = append(ids, id)
+		}
+		return ids
 	case EdgeTokens:
 		ids := make([]ent.Value, 0, len(m.removedtokens))
 		for id := range m.removedtokens {
@@ -1009,7 +1084,7 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *Mutation) ClearedEdges() []string {
-	edges := make([]string, 0, 8)
+	edges := make([]string, 0, 9)
 	if m.clearedworkspaces {
 		edges = append(edges, EdgeWorkspaces)
 	}
@@ -1018,6 +1093,9 @@ func (m *Mutation) ClearedEdges() []string {
 	}
 	if m.clearedaudit_entries {
 		edges = append(edges, EdgeAuditEntries)
+	}
+	if m.clearedoauth_codes {
+		edges = append(edges, EdgeOauthCodes)
 	}
 	if m.clearedtokens {
 		edges = append(edges, EdgeTokens)
@@ -1047,6 +1125,8 @@ func (m *Mutation) EdgeCleared(name string) bool {
 		return m.clearedroles
 	case EdgeAuditEntries:
 		return m.clearedaudit_entries
+	case EdgeOauthCodes:
+		return m.clearedoauth_codes
 	case EdgeTokens:
 		return m.clearedtokens
 	case EdgeInvitations:
@@ -1081,6 +1161,9 @@ func (m *Mutation) ResetEdge(name string) error {
 		return nil
 	case EdgeAuditEntries:
 		m.ResetAuditEntries()
+		return nil
+	case EdgeOauthCodes:
+		m.ResetOauthCodes()
 		return nil
 	case EdgeTokens:
 		m.ResetTokens()

@@ -72,9 +72,13 @@ func (m *Module) Appoint(ctx context.Context, c Caller, userID int64) error {
 	})
 }
 
-// Remove takes the role from the Organization Owner userID, who may be the caller: ErrNotAnOwner
-// for who has it not, ErrLastOwner for the only one. No Membership changes.
-func (m *Module) Remove(ctx context.Context, c Caller, userID int64) error {
+// OwnerEnded runs, in the transaction of the change, after a User lost their Organization Owner
+// role: what stands only as long as the role is built above this module, so the caller ends it.
+type OwnerEnded func(tx events.InTx, lost Ownership) error
+
+// RemoveWith takes the role from the Organization Owner userID, who may be the caller:
+// ErrNotAnOwner for who has it not, ErrLastOwner for the only one. No Membership changes.
+func (m *Module) RemoveWith(ctx context.Context, c Caller, userID int64, ended OwnerEnded) error {
 	return m.changeOwners(ctx, c, userID, func(tx *ent.Client, target *ent.User) error {
 		held, err := roleIn(ctx, tx, c.OrganizationID, userID)
 		if err != nil {
@@ -86,16 +90,19 @@ func (m *Module) Remove(ctx context.Context, c Caller, userID int64) error {
 		if err := m.endOwnerIn(ctx, tx, c.OrganizationID, userID); err != nil {
 			return err
 		}
+		if err := ended(tx, Ownership{OrganizationID: c.OrganizationID, UserID: userID}); err != nil {
+			return err
+		}
 		return m.audit.Record(ctx, tx, organizationaudit.RecordInput{
 			OrganizationID: c.OrganizationID, Actor: c.Actor, Entry: organizationaudit.OwnerRemove(ownerEntry(target)),
 		})
 	})
 }
 
-// HandOver moves the caller's role to the User userID, an Owner of a live Workspace of the
+// HandOverWith moves the caller's role to the User userID, an Owner of a live Workspace of the
 // Organization who is told by email: ErrPersonNotFound for who is in none of its Workspaces,
 // ErrOwnsNoWorkspace for who owns none, ErrAlreadyOwner for who has the role.
-func (m *Module) HandOver(ctx context.Context, c Caller, userID int64) error {
+func (m *Module) HandOverWith(ctx context.Context, c Caller, userID int64, ended OwnerEnded) error {
 	return m.changeOwners(ctx, c, userID, func(tx *ent.Client, target *ent.User) error {
 		held, err := roleIn(ctx, tx, c.OrganizationID, userID)
 		if err != nil {
@@ -122,6 +129,9 @@ func (m *Module) HandOver(ctx context.Context, c Caller, userID int64) error {
 			return err
 		}
 		if err := m.endOwnerIn(ctx, tx, c.OrganizationID, c.UserID); err != nil {
+			return err
+		}
+		if err := ended(tx, Ownership{OrganizationID: c.OrganizationID, UserID: c.UserID}); err != nil {
 			return err
 		}
 		if err := m.audit.Record(ctx, tx, organizationaudit.RecordInput{
@@ -225,8 +235,8 @@ type Ownership struct {
 }
 
 // endOwnerIn takes the Organization Owner role from the User, under the lock of LockOwnersIn:
-// ErrLastOwner when nobody else has it. It is the one place the loss of the role is known: every
-// way of losing it ends here, and so does whatever lasts only as long as the role (Modules.OwnerLost).
+// ErrLastOwner when nobody else has it. Every way of losing it but the deletion of the Organization
+// ends here, and its caller then ends what lasts only as long as the role (OwnerEnded, LeaveIn).
 func (m *Module) endOwnerIn(ctx context.Context, tx *ent.Client, organizationID, userID int64) error {
 	others, err := otherOwnersIn(ctx, tx, organizationID, userID)
 	if err != nil {
@@ -238,10 +248,7 @@ func (m *Module) endOwnerIn(ctx context.Context, tx *ent.Client, organizationID,
 	_, err = tx.OrganizationRole.Delete().
 		Where(entorganizationrole.OrganizationID(organizationID), entorganizationrole.UserID(userID)).
 		Exec(ctx)
-	if err != nil {
-		return err
-	}
-	return m.ownerLost(ctx, tx, Ownership{OrganizationID: organizationID, UserID: userID})
+	return err
 }
 
 // otherOwnersIn reports whether someone besides the User is an Organization Owner.
@@ -289,24 +296,27 @@ func (m *Module) SoleOwnedIn(ctx context.Context, tx *ent.Client, userID int64) 
 }
 
 // LeaveIn ends the Organization Owner roles of the User who is deleting themself, under the locks
-// SoleOwnedIn took in tx, and records each in the Organization audit log.
-func (m *Module) LeaveIn(ctx context.Context, tx *ent.Client, leaving *ent.User) error {
+// SoleOwnedIn took in tx, records each in the Organization audit log and answers them, for the
+// caller to end what lasted as long as they did.
+func (m *Module) LeaveIn(ctx context.Context, tx *ent.Client, leaving *ent.User) ([]Ownership, error) {
 	owned, err := ownedIn(ctx, tx, leaving.ID)
 	if err != nil {
-		return err
+		return nil, err
 	}
+	var lost []Ownership
 	for _, o := range owned {
 		if err := m.endOwnerIn(ctx, tx, o.ID, leaving.ID); err != nil {
-			return err
+			return nil, err
 		}
+		lost = append(lost, Ownership{OrganizationID: o.ID, UserID: leaving.ID})
 		if err := m.audit.Record(ctx, tx, organizationaudit.RecordInput{
 			OrganizationID: o.ID, Actor: events.SessionActor(leaving.ID, leaving.Name),
 			Entry: organizationaudit.OwnerRemove(ownerEntry(leaving)),
 		}); err != nil {
-			return err
+			return nil, err
 		}
 	}
-	return nil
+	return lost, nil
 }
 
 func organizationID(o *ent.Organization, _ int) int64 { return o.ID }

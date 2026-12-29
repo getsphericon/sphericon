@@ -80,3 +80,49 @@ namespace SiteOrganizationTokens {
     | NoContentResponse
     | SiteErrorResponse;
 }
+
+/** An agent connected to the Organization by an Organization Owner's consent (ADR 0412). It does
+ * what an Organization token does, asks a person before every change, and ends with that person's
+ * Organization Owner role */
+model SiteOrganizationAgentConnectionResource {
+  /** The connection id */
+  id: EntityId;
+
+  /** The application's name, as it registered itself (untrusted: show as text) */
+  name: string;
+
+  /** The User who connected it */
+  userId: EntityId;
+
+  /** That User's display name */
+  userName: string;
+
+  /** That User's email */
+  userEmail: EmailAddress;
+
+  /** When the User consented to the application */
+  createdAt: Timestamp;
+}
+
+@route("/organizations/{organizationId}/agent-connections")
+@tag("Site Organizations")
+namespace SiteOrganizationAgentConnections {
+  /** List the agents connected to the Organization, the oldest first */
+  @get
+  @requiresOrganizationRole(OrganizationRole.owner)
+  op list(@path organizationId: EntityId):
+    | {
+        @statusCode statusCode: 200;
+        @body body: SiteOrganizationAgentConnectionResource[];
+      }
+    | SiteErrorResponse;
+
+  /** Disconnect an agent, whoever connected it. The Invitations it sent stop working. Recorded in
+   * the Organization audit log. */
+  @delete
+  @route("/{agentConnectionId}")
+  @requiresOrganizationRole(OrganizationRole.owner)
+  op revoke(@path organizationId: EntityId, @path agentConnectionId: EntityId):
+    | NoContentResponse
+    | SiteErrorResponse;
+}

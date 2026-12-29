@@ -21,6 +21,7 @@ package workspaceview
 
 import (
 	"context"
+	"errors"
 	"time"
 
 	"github.com/samber/lo"
@@ -250,12 +251,34 @@ type RenameOfOrganizationInput struct {
 // actor (ADR 0412). Nothing else of the Workspace changes. Any other Workspace is
 // organizations.ErrWorkspaceNotFound.
 func (u *UseCase) RenameOfOrganization(ctx context.Context, c organizations.Caller, in RenameOfOrganizationInput) (*ent.Workspace, error) {
+	var ws *ent.Workspace
+	err := u.renameOfOrganization(ctx, c, in, func(renamed *ent.Workspace) error {
+		ws = renamed
+		return nil
+	})
+	return ws, err
+}
+
+// errPreviewed rolls back the rename PreviewRenameOfOrganization ran.
+var errPreviewed = errors.New("workspaceview: previewed")
+
+// PreviewRenameOfOrganization is whether RenameOfOrganization would rename now: it runs the rename,
+// under the same refusals, and rolls it back.
+func (u *UseCase) PreviewRenameOfOrganization(ctx context.Context, c organizations.Caller, in RenameOfOrganizationInput) error {
+	err := u.renameOfOrganization(ctx, c, in, func(*ent.Workspace) error { return errPreviewed })
+	if errors.Is(err, errPreviewed) {
+		return nil
+	}
+	return err
+}
+
+// renameOfOrganization runs the rename and then done, in one transaction under the Workspace lock.
+func (u *UseCase) renameOfOrganization(ctx context.Context, c organizations.Caller, in RenameOfOrganizationInput, done func(*ent.Workspace) error) error {
 	s, err := u.organizations.ScopeOf(ctx, c, in.WorkspaceID)
 	if err != nil {
-		return nil, err
+		return err
 	}
-	var ws *ent.Workspace
-	err = u.bus.WithinWorkspaceLockTx(ctx, s, func(wl *ent.WorkspaceLocked) error {
+	return u.bus.WithinWorkspaceLockTx(ctx, s, func(wl *ent.WorkspaceLocked) error {
 		// The caller's right is read again, under the lock of the Owners.
 		if err := u.organizations.LockOwnersIn(ctx, wl, c.OrganizationID); err != nil {
 			return err
@@ -267,10 +290,12 @@ func (u *UseCase) RenameOfOrganization(ctx context.Context, c organizations.Call
 		if err != nil {
 			return err
 		}
-		ws, err = u.unchecked.ApplyEdit(ctx, wl, edit)
-		return err
+		ws, err := u.unchecked.ApplyEdit(ctx, wl, edit)
+		if err != nil {
+			return err
+		}
+		return done(ws)
 	})
-	return ws, err
 }
 
 // Update renames the Workspace of s and sets its postal address (workspacesunchecked.Module.EditIn) and

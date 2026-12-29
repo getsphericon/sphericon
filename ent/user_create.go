@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/invitation"
 	"github.com/getsphericon/sphericon/ent/joinlink"
 	"github.com/getsphericon/sphericon/ent/membership"
+	"github.com/getsphericon/sphericon/ent/organizationoauthcode"
 	entorganizationrole "github.com/getsphericon/sphericon/ent/organizationrole"
 	"github.com/getsphericon/sphericon/ent/organizationtoken"
 	"github.com/getsphericon/sphericon/ent/passkey"
@@ -219,6 +220,21 @@ func (_c *UserCreate) AddOrganizationRoles(v ...*OrganizationRole) *UserCreate {
 		ids[i] = v[i].ID
 	}
 	return _c.AddOrganizationRoleIDs(ids...)
+}
+
+// AddOrganizationOauthCodeIDs adds the "organization_oauth_codes" edge to the OrganizationOAuthCode entity by IDs.
+func (_c *UserCreate) AddOrganizationOauthCodeIDs(ids ...int64) *UserCreate {
+	_c.mutation.AddOrganizationOauthCodeIDs(ids...)
+	return _c
+}
+
+// AddOrganizationOauthCodes adds the "organization_oauth_codes" edges to the OrganizationOAuthCode entity.
+func (_c *UserCreate) AddOrganizationOauthCodes(v ...*OrganizationOAuthCode) *UserCreate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddOrganizationOauthCodeIDs(ids...)
 }
 
 // AddOrganizationTokenIDs adds the "organization_tokens" edge to the OrganizationToken entity by IDs.
@@ -595,6 +611,22 @@ func (_c *UserCreate) createSpec() (*User, *sqlgraph.CreateSpec) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(entorganizationrole.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.OrganizationOauthCodesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.OrganizationOauthCodesTable,
+			Columns: []string{user.OrganizationOauthCodesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(organizationoauthcode.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

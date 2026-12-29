@@ -41,6 +41,8 @@ type OrganizationEdges struct {
 	Roles []*OrganizationRole `json:"roles,omitempty"`
 	// AuditEntries holds the value of the audit_entries edge.
 	AuditEntries []*OrganizationAuditEntry `json:"audit_entries,omitempty"`
+	// OauthCodes holds the value of the oauth_codes edge.
+	OauthCodes []*OrganizationOAuthCode `json:"oauth_codes,omitempty"`
 	// Tokens holds the value of the tokens edge.
 	Tokens []*OrganizationToken `json:"tokens,omitempty"`
 	// Invitations holds the value of the invitations edge.
@@ -53,7 +55,7 @@ type OrganizationEdges struct {
 	InvitedAddresses []*InvitedAddress `json:"invited_addresses,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [8]bool
+	loadedTypes [9]bool
 }
 
 // WorkspacesOrErr returns the Workspaces value or an error if the edge
@@ -83,10 +85,19 @@ func (e OrganizationEdges) AuditEntriesOrErr() ([]*OrganizationAuditEntry, error
 	return nil, &NotLoadedError{edge: "audit_entries"}
 }
 
+// OauthCodesOrErr returns the OauthCodes value or an error if the edge
+// was not loaded in eager-loading.
+func (e OrganizationEdges) OauthCodesOrErr() ([]*OrganizationOAuthCode, error) {
+	if e.loadedTypes[3] {
+		return e.OauthCodes, nil
+	}
+	return nil, &NotLoadedError{edge: "oauth_codes"}
+}
+
 // TokensOrErr returns the Tokens value or an error if the edge
 // was not loaded in eager-loading.
 func (e OrganizationEdges) TokensOrErr() ([]*OrganizationToken, error) {
-	if e.loadedTypes[3] {
+	if e.loadedTypes[4] {
 		return e.Tokens, nil
 	}
 	return nil, &NotLoadedError{edge: "tokens"}
@@ -95,7 +106,7 @@ func (e OrganizationEdges) TokensOrErr() ([]*OrganizationToken, error) {
 // InvitationsOrErr returns the Invitations value or an error if the edge
 // was not loaded in eager-loading.
 func (e OrganizationEdges) InvitationsOrErr() ([]*Invitation, error) {
-	if e.loadedTypes[4] {
+	if e.loadedTypes[5] {
 		return e.Invitations, nil
 	}
 	return nil, &NotLoadedError{edge: "invitations"}
@@ -104,7 +115,7 @@ func (e OrganizationEdges) InvitationsOrErr() ([]*Invitation, error) {
 // HoldsOrErr returns the Holds value or an error if the edge
 // was not loaded in eager-loading.
 func (e OrganizationEdges) HoldsOrErr() ([]*OrganizationHold, error) {
-	if e.loadedTypes[5] {
+	if e.loadedTypes[6] {
 		return e.Holds, nil
 	}
 	return nil, &NotLoadedError{edge: "holds"}
@@ -113,7 +124,7 @@ func (e OrganizationEdges) HoldsOrErr() ([]*OrganizationHold, error) {
 // DeletionBlocksOrErr returns the DeletionBlocks value or an error if the edge
 // was not loaded in eager-loading.
 func (e OrganizationEdges) DeletionBlocksOrErr() ([]*OrganizationDeletionBlock, error) {
-	if e.loadedTypes[6] {
+	if e.loadedTypes[7] {
 		return e.DeletionBlocks, nil
 	}
 	return nil, &NotLoadedError{edge: "deletion_blocks"}
@@ -122,7 +133,7 @@ func (e OrganizationEdges) DeletionBlocksOrErr() ([]*OrganizationDeletionBlock, 
 // InvitedAddressesOrErr returns the InvitedAddresses value or an error if the edge
 // was not loaded in eager-loading.
 func (e OrganizationEdges) InvitedAddressesOrErr() ([]*InvitedAddress, error) {
-	if e.loadedTypes[7] {
+	if e.loadedTypes[8] {
 		return e.InvitedAddresses, nil
 	}
 	return nil, &NotLoadedError{edge: "invited_addresses"}
@@ -217,6 +228,11 @@ func (_m *Organization) QueryRoles() *OrganizationRoleQuery {
 // QueryAuditEntries queries the "audit_entries" edge of the Organization entity.
 func (_m *Organization) QueryAuditEntries() *OrganizationAuditEntryQuery {
 	return NewOrganizationClient(_m.config).QueryAuditEntries(_m)
+}
+
+// QueryOauthCodes queries the "oauth_codes" edge of the Organization entity.
+func (_m *Organization) QueryOauthCodes() *OrganizationOAuthCodeQuery {
+	return NewOrganizationClient(_m.config).QueryOauthCodes(_m)
 }
 
 // QueryTokens queries the "tokens" edge of the Organization entity.
