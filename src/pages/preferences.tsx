@@ -77,14 +77,30 @@ function sourceKey(source: SendingSource) {
 // What the Channel's marketing is called.
 type MarketingNoun = 'mail' | 'messages'
 
+// `transactional`: the Channel has Transactional messages, which the full opt-out does not stop.
 const channelDisplay: Record<
   SitePreferenceChannel,
-  { phoneSuffix: boolean; channelWideStop: boolean; marketing: MarketingNoun }
+  {
+    phoneSuffix: boolean
+    channelWideStop: boolean
+    transactional: boolean
+    marketing: MarketingNoun
+  }
 > = {
-  email: { phoneSuffix: false, channelWideStop: false, marketing: 'mail' },
-  sms: { phoneSuffix: true, channelWideStop: true, marketing: 'messages' },
-  telegram: { phoneSuffix: false, channelWideStop: false, marketing: 'messages' },
-  whatsapp: { phoneSuffix: true, channelWideStop: false, marketing: 'messages' },
+  email: { phoneSuffix: false, channelWideStop: false, transactional: true, marketing: 'mail' },
+  sms: { phoneSuffix: true, channelWideStop: true, transactional: false, marketing: 'messages' },
+  telegram: {
+    phoneSuffix: false,
+    channelWideStop: false,
+    transactional: false,
+    marketing: 'messages',
+  },
+  whatsapp: {
+    phoneSuffix: true,
+    channelWideStop: false,
+    transactional: false,
+    marketing: 'messages',
+  },
 }
 
 function Preferences({ token }: { token: string }) {
@@ -115,6 +131,7 @@ function Preferences({ token }: { token: string }) {
     token,
     marketing: display?.marketing ?? 'messages',
     channelWideStop: display?.channelWideStop ?? false,
+    transactional: display?.transactional ?? false,
     widening: page.widening,
   }
   return (
@@ -195,6 +212,7 @@ function TopicChoice({
   topic: SitePreferenceTopic
   marketing: MarketingNoun
   channelWideStop: boolean
+  transactional: boolean
   widening: SitePreferenceGrant
 }) {
   const { automations } = topic
@@ -244,6 +262,7 @@ function SourceChoice({
   choice,
   marketing,
   channelWideStop,
+  transactional,
   widening,
 }: {
   brand: SitePublicBrand
@@ -251,6 +270,7 @@ function SourceChoice({
   choice: SitePreferenceSource
   marketing: MarketingNoun
   channelWideStop: boolean
+  transactional: boolean
   widening: SitePreferenceGrant
 }) {
   const { t } = useTranslation()
@@ -262,7 +282,7 @@ function SourceChoice({
   const smsStop = channelWideStop && isFullOptOut
   const { label, optOutLabel } = useSourceNames(source, publicName, marketing)
   const note =
-    isFullOptOut && !channelWideStop ? (
+    isFullOptOut && transactional ? (
       <Text size="sm">{t(($) => $.preferences.stillArrives)}</Text>
     ) : null
   if (covered) {
