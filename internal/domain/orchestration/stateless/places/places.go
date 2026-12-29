@@ -1,4 +1,6 @@
-// Package places is the rule of the recipient jobs a sending account holds in the queue (ADR 0398):
+// Package places is the rule of the jobs a sending account holds in the queue (ADR 0398), told in the
+// words of a Broadcast's recipients; the Steps of Automations that send hold theirs by it too, each
+// Enrollment as a recipient (ADR 0419):
 // which job holds a place, how many places are free, whose turn it is and how many an account
 // queues at its Provider limit.
 package places

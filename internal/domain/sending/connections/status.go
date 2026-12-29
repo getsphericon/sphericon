@@ -15,10 +15,10 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/topicstate"
 )
 
-// statuses is the one status of each Connection of rows (connectionstatus.Of), by its id. rows are
-// read with their provider state; catalog says which are Data sources. The facts that cost a query
-// are read once for all of them, so a list of 20 costs what a list of 1 does.
-func (m *Module) statuses(ctx context.Context, s *ent.Scoped, catalog []providercatalog.Entry, rows []*ent.Connection) (map[int64]connectionstatus.Status, error) {
+// statusFacts is what the status of each Connection of rows is decided from, and its troubles, by its
+// id. rows are read with their provider state; catalog says which are Data sources. The facts that
+// cost a query are read once for all of them, so a list of 20 costs what a list of 1 does.
+func (m *Module) statusFacts(ctx context.Context, s *ent.Scoped, catalog []providercatalog.Entry, rows []*ent.Connection) (map[int64]connectionstatus.Facts, error) {
 	ids := lo.Map(rows, func(row *ent.Connection, _ int) int64 { return row.ID })
 	// The sealed values are read apart: a read of an account selects its metadata only.
 	sealed, err := s.Connection().Query().Where(connection.IDIn(ids...)).
@@ -42,14 +42,15 @@ func (m *Module) statuses(ctx context.Context, s *ent.Scoped, catalog []provider
 		return nil, err
 	}
 	unconfirmedIDs := lo.Keyify(unconfirmed)
-	notOffered, err := m.NotOffered(ctx, s, ids...)
+	// A paused Connection lists its troubles too, so it is judged here, unlike in Needs attention.
+	notOffered, err := m.notOfferedAmong(ctx, s, connection.IDIn(ids...))
 	if err != nil {
 		return nil, err
 	}
 	notOfferedIDs := lo.SliceToMap(notOffered, func(n NotOffered) (int64, struct{}) { return n.Connection.ID, struct{}{} })
 
 	stores := storesOf(catalog)
-	statuses := make(map[int64]connectionstatus.Status, len(rows))
+	factsByID := make(map[int64]connectionstatus.Facts, len(rows))
 	for _, row := range rows {
 		standing := providerlimit.StandingOf(row)
 		facts := connectionstatus.Facts{
@@ -66,7 +67,7 @@ func (m *Module) statuses(ctx context.Context, s *ent.Scoped, catalog []provider
 			values, found := sealedByID[row.ID]
 			facts.Unauthorized = found && storeOf(store, values).Unauthorized()
 		}
-		statuses[row.ID] = connectionstatus.Of(facts)
+		factsByID[row.ID] = facts
 	}
-	return statuses, nil
+	return factsByID, nil
 }

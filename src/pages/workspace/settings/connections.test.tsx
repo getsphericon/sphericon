@@ -420,6 +420,7 @@ test('shows operator management and only permits the controls granted to the wor
     canCheck: false,
     senderChannels: [],
     senderBlockedBy: null,
+    troubles: [],
     revision: 1,
   })
   worker.use(
@@ -443,6 +444,9 @@ test('shows operator management and only permits the controls granted to the wor
   await actions.click()
   await expect
     .element(screen.getByRole('menuitem', { name: 'Pause all uses' }))
+    .not.toBeInTheDocument()
+  await expect
+    .element(screen.getByRole('menuitem', { name: 'Test connection' }))
     .not.toBeInTheDocument()
   await screen.getByRole('menuitem', { name: 'Review uses' }).click()
   const review = screen.getByRole('dialog', { name: 'Review uses' })

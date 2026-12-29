@@ -6,18 +6,19 @@ import type {
   ConnectionResource,
   ConnectionStandingWarning,
   ConnectionStatus,
+  DataSourceTrouble,
   HoldReason,
 } from '../../../../generated/site-orval/models.ts'
 
 // The one status of a Connection, as the server decides it (ADR 0327): the same words and looks
 // wherever it shows, with why in its details (docs/standards/ui.md, "Status and its details").
 export function ConnectionStatusIndicator({
-  connection: { status, standing },
+  connection: { status, standing, troubles },
 }: {
-  connection: Pick<ConnectionResource, 'status' | 'standing'>
+  connection: Pick<ConnectionResource, 'status' | 'standing' | 'troubles'>
 }) {
   const { t } = useTranslation()
-  // What the provider says that needs a look; a Data source's own trouble is not in `standing`.
+  // What the provider says that needs a look; a Data source's own trouble is in `troubles`.
   const warnings: Record<ConnectionStandingWarning, string | undefined> = {
     providerQuotaUnavailable: undefined,
     providerStopped: undefined,
@@ -26,6 +27,12 @@ export function ConnectionStatusIndicator({
     providerSilent: t(($) => $.settings.connections.statusDetails.silent),
   }
   const reasons = standing.warnings.map((warning) => warnings[warning]).filter(Boolean)
+  const troubleWords: Record<DataSourceTrouble, string> = {
+    unauthorized: t(($) => $.settings.connections.statusDetails.unauthorized),
+    unsettledDelivery: t(($) => $.settings.connections.statusDetails.unsettledDelivery),
+    unconfirmedTopic: t(($) => $.settings.connections.statusDetails.unconfirmedTopic),
+    notOffered: t(($) => $.settings.connections.statusDetails.notOffered),
+  }
   const statuses: Record<
     ConnectionStatus,
     { type: StatusType; label: string; details: (string | undefined)[] }
@@ -53,10 +60,7 @@ export function ConnectionStatusIndicator({
     needs_attention: {
       type: 'warning',
       label: t(($) => $.settings.connections.status.needsAttention),
-      details:
-        reasons.length > 0
-          ? reasons
-          : [t(($) => $.settings.connections.statusDetails.needsAttention)],
+      details: reasons,
     },
     working: {
       type: 'success',
@@ -87,6 +91,7 @@ export function ConnectionStatusIndicator({
       type={type}
       details={[
         ...details,
+        ...troubles.map((trouble) => troubleWords[trouble]),
         status === 'paused' && held !== undefined
           ? t(($) => $.settings.connections.statusDetails.alsoHeld, { reason: held })
           : undefined,

@@ -4,6 +4,7 @@ package automationrun
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"time"
 
@@ -11,6 +12,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
 	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
@@ -44,6 +46,12 @@ type Mutation struct {
 	resume_at                *time.Time
 	deferred_since           *time.Time
 	deferral_cause           *deferralcause.Cause
+	queue_at                 *time.Time
+	queue_channel            *channels.Channel
+	queue_integration_id     *int64
+	addqueue_integration_id  *int64
+	queue_chain              *json.RawMessage
+	appendqueue_chain        json.RawMessage
 	failure_kind             *runstate.FailureKind
 	failure_status           *int
 	addfailure_status        *int
@@ -829,6 +837,171 @@ func (m *Mutation) ResetDeferralCause() {
 	delete(m.clearedFields, FieldDeferralCause)
 }
 
+// SetQueueAt sets the "queue_at" field.
+func (m *Mutation) SetQueueAt(t time.Time) {
+	m.queue_at = &t
+}
+
+// QueueAt returns the value of the "queue_at" field in the mutation.
+func (m *Mutation) QueueAt() (r time.Time, exists bool) {
+	v := m.queue_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearQueueAt clears the value of the "queue_at" field.
+func (m *Mutation) ClearQueueAt() {
+	m.queue_at = nil
+	m.clearedFields[FieldQueueAt] = struct{}{}
+}
+
+// QueueAtCleared returns if the "queue_at" field was cleared in this mutation.
+func (m *Mutation) QueueAtCleared() bool {
+	_, ok := m.clearedFields[FieldQueueAt]
+	return ok
+}
+
+// ResetQueueAt resets all changes to the "queue_at" field.
+func (m *Mutation) ResetQueueAt() {
+	m.queue_at = nil
+	delete(m.clearedFields, FieldQueueAt)
+}
+
+// SetQueueChannel sets the "queue_channel" field.
+func (m *Mutation) SetQueueChannel(c channels.Channel) {
+	m.queue_channel = &c
+}
+
+// QueueChannel returns the value of the "queue_channel" field in the mutation.
+func (m *Mutation) QueueChannel() (r channels.Channel, exists bool) {
+	v := m.queue_channel
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearQueueChannel clears the value of the "queue_channel" field.
+func (m *Mutation) ClearQueueChannel() {
+	m.queue_channel = nil
+	m.clearedFields[FieldQueueChannel] = struct{}{}
+}
+
+// QueueChannelCleared returns if the "queue_channel" field was cleared in this mutation.
+func (m *Mutation) QueueChannelCleared() bool {
+	_, ok := m.clearedFields[FieldQueueChannel]
+	return ok
+}
+
+// ResetQueueChannel resets all changes to the "queue_channel" field.
+func (m *Mutation) ResetQueueChannel() {
+	m.queue_channel = nil
+	delete(m.clearedFields, FieldQueueChannel)
+}
+
+// SetQueueIntegrationID sets the "queue_integration_id" field.
+func (m *Mutation) SetQueueIntegrationID(i int64) {
+	m.queue_integration_id = &i
+	m.addqueue_integration_id = nil
+}
+
+// QueueIntegrationID returns the value of the "queue_integration_id" field in the mutation.
+func (m *Mutation) QueueIntegrationID() (r int64, exists bool) {
+	v := m.queue_integration_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// AddQueueIntegrationID adds i to the "queue_integration_id" field.
+func (m *Mutation) AddQueueIntegrationID(i int64) {
+	if m.addqueue_integration_id != nil {
+		*m.addqueue_integration_id += i
+	} else {
+		m.addqueue_integration_id = &i
+	}
+}
+
+// AddedQueueIntegrationID returns the value that was added to the "queue_integration_id" field in this mutation.
+func (m *Mutation) AddedQueueIntegrationID() (r int64, exists bool) {
+	v := m.addqueue_integration_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearQueueIntegrationID clears the value of the "queue_integration_id" field.
+func (m *Mutation) ClearQueueIntegrationID() {
+	m.queue_integration_id = nil
+	m.addqueue_integration_id = nil
+	m.clearedFields[FieldQueueIntegrationID] = struct{}{}
+}
+
+// QueueIntegrationIDCleared returns if the "queue_integration_id" field was cleared in this mutation.
+func (m *Mutation) QueueIntegrationIDCleared() bool {
+	_, ok := m.clearedFields[FieldQueueIntegrationID]
+	return ok
+}
+
+// ResetQueueIntegrationID resets all changes to the "queue_integration_id" field.
+func (m *Mutation) ResetQueueIntegrationID() {
+	m.queue_integration_id = nil
+	m.addqueue_integration_id = nil
+	delete(m.clearedFields, FieldQueueIntegrationID)
+}
+
+// SetQueueChain sets the "queue_chain" field.
+func (m *Mutation) SetQueueChain(jm json.RawMessage) {
+	m.queue_chain = &jm
+	m.appendqueue_chain = nil
+}
+
+// QueueChain returns the value of the "queue_chain" field in the mutation.
+func (m *Mutation) QueueChain() (r json.RawMessage, exists bool) {
+	v := m.queue_chain
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// AppendQueueChain adds jm to the "queue_chain" field.
+func (m *Mutation) AppendQueueChain(jm json.RawMessage) {
+	m.appendqueue_chain = append(m.appendqueue_chain, jm...)
+}
+
+// AppendedQueueChain returns the list of values that were appended to the "queue_chain" field in this mutation.
+func (m *Mutation) AppendedQueueChain() (json.RawMessage, bool) {
+	if len(m.appendqueue_chain) == 0 {
+		return nil, false
+	}
+	return m.appendqueue_chain, true
+}
+
+// ClearQueueChain clears the value of the "queue_chain" field.
+func (m *Mutation) ClearQueueChain() {
+	m.queue_chain = nil
+	m.appendqueue_chain = nil
+	m.clearedFields[FieldQueueChain] = struct{}{}
+}
+
+// QueueChainCleared returns if the "queue_chain" field was cleared in this mutation.
+func (m *Mutation) QueueChainCleared() bool {
+	_, ok := m.clearedFields[FieldQueueChain]
+	return ok
+}
+
+// ResetQueueChain resets all changes to the "queue_chain" field.
+func (m *Mutation) ResetQueueChain() {
+	m.queue_chain = nil
+	m.appendqueue_chain = nil
+	delete(m.clearedFields, FieldQueueChain)
+}
+
 // SetFailureKind sets the "failure_kind" field.
 func (m *Mutation) SetFailureKind(rk runstate.FailureKind) {
 	m.failure_kind = &rk
@@ -1223,7 +1396,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 28)
+	fields := make([]string, 0, 32)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -1299,6 +1472,18 @@ func (m *Mutation) Fields() []string {
 	if m.deferral_cause != nil {
 		fields = append(fields, FieldDeferralCause)
 	}
+	if m.queue_at != nil {
+		fields = append(fields, FieldQueueAt)
+	}
+	if m.queue_channel != nil {
+		fields = append(fields, FieldQueueChannel)
+	}
+	if m.queue_integration_id != nil {
+		fields = append(fields, FieldQueueIntegrationID)
+	}
+	if m.queue_chain != nil {
+		fields = append(fields, FieldQueueChain)
+	}
 	if m.failure_kind != nil {
 		fields = append(fields, FieldFailureKind)
 	}
@@ -1366,6 +1551,14 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.DeferredSince()
 	case FieldDeferralCause:
 		return m.DeferralCause()
+	case FieldQueueAt:
+		return m.QueueAt()
+	case FieldQueueChannel:
+		return m.QueueChannel()
+	case FieldQueueIntegrationID:
+		return m.QueueIntegrationID()
+	case FieldQueueChain:
+		return m.QueueChain()
 	case FieldFailureKind:
 		return m.FailureKind()
 	case FieldFailureStatus:
@@ -1563,6 +1756,34 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetDeferralCause(v)
 		return nil
+	case FieldQueueAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetQueueAt(v)
+		return nil
+	case FieldQueueChannel:
+		v, ok := value.(channels.Channel)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetQueueChannel(v)
+		return nil
+	case FieldQueueIntegrationID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetQueueIntegrationID(v)
+		return nil
+	case FieldQueueChain:
+		v, ok := value.(json.RawMessage)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetQueueChain(v)
+		return nil
 	case FieldFailureKind:
 		v, ok := value.(runstate.FailureKind)
 		if !ok {
@@ -1601,6 +1822,9 @@ func (m *Mutation) AddedFields() []string {
 	if m.addordinal != nil {
 		fields = append(fields, FieldOrdinal)
 	}
+	if m.addqueue_integration_id != nil {
+		fields = append(fields, FieldQueueIntegrationID)
+	}
 	if m.addfailure_status != nil {
 		fields = append(fields, FieldFailureStatus)
 	}
@@ -1618,6 +1842,8 @@ func (m *Mutation) AddedField(name string) (ent.Value, bool) {
 		return m.AddedEnrollingRunID()
 	case FieldOrdinal:
 		return m.AddedOrdinal()
+	case FieldQueueIntegrationID:
+		return m.AddedQueueIntegrationID()
 	case FieldFailureStatus:
 		return m.AddedFailureStatus()
 	}
@@ -1649,6 +1875,13 @@ func (m *Mutation) AddField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddOrdinal(v)
+		return nil
+	case FieldQueueIntegrationID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddQueueIntegrationID(v)
 		return nil
 	case FieldFailureStatus:
 		v, ok := value.(int)
@@ -1709,6 +1942,18 @@ func (m *Mutation) ClearedFields() []string {
 	}
 	if m.FieldCleared(FieldDeferralCause) {
 		fields = append(fields, FieldDeferralCause)
+	}
+	if m.FieldCleared(FieldQueueAt) {
+		fields = append(fields, FieldQueueAt)
+	}
+	if m.FieldCleared(FieldQueueChannel) {
+		fields = append(fields, FieldQueueChannel)
+	}
+	if m.FieldCleared(FieldQueueIntegrationID) {
+		fields = append(fields, FieldQueueIntegrationID)
+	}
+	if m.FieldCleared(FieldQueueChain) {
+		fields = append(fields, FieldQueueChain)
 	}
 	if m.FieldCleared(FieldFailureKind) {
 		fields = append(fields, FieldFailureKind)
@@ -1777,6 +2022,18 @@ func (m *Mutation) ClearField(name string) error {
 		return nil
 	case FieldDeferralCause:
 		m.ClearDeferralCause()
+		return nil
+	case FieldQueueAt:
+		m.ClearQueueAt()
+		return nil
+	case FieldQueueChannel:
+		m.ClearQueueChannel()
+		return nil
+	case FieldQueueIntegrationID:
+		m.ClearQueueIntegrationID()
+		return nil
+	case FieldQueueChain:
+		m.ClearQueueChain()
 		return nil
 	case FieldFailureKind:
 		m.ClearFailureKind()
@@ -1869,6 +2126,18 @@ func (m *Mutation) ResetField(name string) error {
 		return nil
 	case FieldDeferralCause:
 		m.ResetDeferralCause()
+		return nil
+	case FieldQueueAt:
+		m.ResetQueueAt()
+		return nil
+	case FieldQueueChannel:
+		m.ResetQueueChannel()
+		return nil
+	case FieldQueueIntegrationID:
+		m.ResetQueueIntegrationID()
+		return nil
+	case FieldQueueChain:
+		m.ResetQueueChain()
 		return nil
 	case FieldFailureKind:
 		m.ResetFailureKind()

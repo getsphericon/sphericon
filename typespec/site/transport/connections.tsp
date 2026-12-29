@@ -35,8 +35,10 @@ model ConnectionResource {
   canDelete: boolean;
 
   /**
-   * Whether the console offers a check of its account: the Provider authorizes by OAuth, the account
-   * is authorized, or the Workspace may change its settings.
+   * Whether a check of its account is not refused as unsupported: the console offers one only then.
+   * An account authorized by OAuth is checked, and so is one whose Provider takes account settings,
+   * whoever may change them. A Provider that asks nothing of an account, or whose manifest cannot be
+   * read, has no check.
    */
   canCheck: boolean;
 
@@ -54,6 +56,9 @@ model ConnectionResource {
 
   /** The one status of the Connection (ADR 0327): the first of its values that holds, in their order. `standing` says why the account is held or warned. */
   status: ConnectionStatus;
+
+  /** What is wrong with a Data source alone, each that holds now, in the order of the values, paused or held or not; empty when nothing is. */
+  troubles: DataSourceTrouble[];
 
   /** The Channels a sender can be added on now; none when `senderBlockedBy` says why. What a check of the account finds is not counted. */
   senderChannels: IntegrationChannel[];
@@ -149,6 +154,21 @@ enum ConnectionStatus {
 
   /** None of the above. */
   working,
+}
+
+/** Something wrong with a Data source alone that a Member should settle. */
+enum DataSourceTrouble {
+  /** It has no authorization the app can use. */
+  unauthorized,
+
+  /** A Business event delivery failed, or is a conflict nobody acknowledged. */
+  unsettledDelivery,
+
+  /** The provider has not confirmed a topic subscription. */
+  unconfirmedTopic,
+
+  /** Its adapter no longer offers a topic or an Import stream. */
+  notOffered,
 }
 
 /** A reason to look at a Connection's account. */
@@ -836,6 +856,7 @@ const exampleConnection: ConnectionResource = #{
     warnings: #[],
   },
   status: ConnectionStatus.working,
+  troubles: #[],
   senderChannels: #[IntegrationChannel.sms],
   senderBlockedBy: null,
 };

@@ -132,7 +132,7 @@ func TestSiteManagedConnectionEnforcesMemberControls(t *testing.T) {
 	assert.False(t, account.CanChangeAuthorization)
 	assert.False(t, account.CanSetPause)
 	assert.False(t, account.CanDelete)
-	assert.False(t, account.CanCheck)
+	assert.True(t, account.CanCheck)
 
 	sender, err := owner.SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{
 		Config: siteapi.SiteCreateIntegrationConfigInput{OneOf: siteapi.NewSiteGenericConfigInputSiteCreateIntegrationConfigInputSum(

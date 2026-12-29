@@ -2509,6 +2509,8 @@ const (
 	AutomationRunRespondedMailID = 933533
 	// AutomationRunRespondedWaitID is from fixtures/automation_runs.
 	AutomationRunRespondedWaitID = 933536
+	// AutomationRunSurgeLeftBehindID is from fixtures/automation_runs.
+	AutomationRunSurgeLeftBehindID = 903800
 	// AutomationRunTagOnEngagementAliceID is from fixtures/automation_runs.
 	AutomationRunTagOnEngagementAliceID = 1100
 	// AutomationRunTcSingleEmailTessID is from fixtures/automation_runs.
@@ -2663,6 +2665,24 @@ const (
 	AutomationStepRecordHoldingHalID = 974111
 	// AutomationStepRecordUnheldMonaID is from fixtures/automation_step_records.
 	AutomationStepRecordUnheldMonaID = 3374000
+	// AutomationSurgeFastID is from fixtures/automations.
+	AutomationSurgeFastID = 903802
+	// AutomationSurgeFastName is from fixtures/automations.
+	AutomationSurgeFastName = "Surge fast"
+	// AutomationSurgeFastVersionID is from fixtures/automation_versions.
+	AutomationSurgeFastVersionID = 903802
+	// AutomationSurgeHelloID is from fixtures/automations.
+	AutomationSurgeHelloID = 903800
+	// AutomationSurgeHelloName is from fixtures/automations.
+	AutomationSurgeHelloName = "Surge hello"
+	// AutomationSurgeHelloVersionID is from fixtures/automation_versions.
+	AutomationSurgeHelloVersionID = 903800
+	// AutomationSurgeNamedID is from fixtures/automations.
+	AutomationSurgeNamedID = 903801
+	// AutomationSurgeNamedName is from fixtures/automations.
+	AutomationSurgeNamedName = "Surge named"
+	// AutomationSurgeNamedVersionID is from fixtures/automation_versions.
+	AutomationSurgeNamedVersionID = 903801
 	// AutomationTagOnEngagementID is from fixtures/automations.
 	AutomationTagOnEngagementID = 104
 	// AutomationTagOnEngagementName is from fixtures/automations.

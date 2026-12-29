@@ -36095,6 +36095,7 @@
           "providerLimit",
           "standing",
           "status",
+          "troubles",
           "senderChannels",
           "senderBlockedBy",
           "revision",
@@ -36139,7 +36140,7 @@
           },
           "canCheck": {
             "type": "boolean",
-            "description": "Whether the console offers a check of its account: the Provider authorizes by OAuth, the account\nis authorized, or the Workspace may change its settings."
+            "description": "Whether a check of its account is not refused as unsupported: the console offers one only then.\nAn account authorized by OAuth is checked, and so is one whose Provider takes account settings,\nwhoever may change them. A Provider that asks nothing of an account, or whose manifest cannot be\nread, has no check."
           },
           "maxPerSecond": {
             "anyOf": [
@@ -36176,6 +36177,13 @@
           "status": {
             "$ref": "#/components/schemas/ConnectionStatus",
             "description": "The one status of the Connection (ADR 0327): the first of its values that holds, in their order. `standing` says why the account is held or warned."
+          },
+          "troubles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DataSourceTrouble"
+            },
+            "description": "What is wrong with a Data source alone, each that holds now, in the order of the values, paused or held or not; empty when nothing is."
           },
           "senderChannels": {
             "type": "array",
@@ -36368,6 +36376,7 @@
           "providerLimit",
           "standing",
           "status",
+          "troubles",
           "senderChannels",
           "senderBlockedBy",
           "revision"
@@ -36411,7 +36420,7 @@
           },
           "canCheck": {
             "type": "boolean",
-            "description": "Whether the console offers a check of its account: the Provider authorizes by OAuth, the account\nis authorized, or the Workspace may change its settings."
+            "description": "Whether a check of its account is not refused as unsupported: the console offers one only then.\nAn account authorized by OAuth is checked, and so is one whose Provider takes account settings,\nwhoever may change them. A Provider that asks nothing of an account, or whose manifest cannot be\nread, has no check."
           },
           "maxPerSecond": {
             "anyOf": [
@@ -36448,6 +36457,13 @@
           "status": {
             "$ref": "#/components/schemas/ConnectionStatus",
             "description": "The one status of the Connection (ADR 0327): the first of its values that holds, in their order. `standing` says why the account is held or warned."
+          },
+          "troubles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DataSourceTrouble"
+            },
+            "description": "What is wrong with a Data source alone, each that holds now, in the order of the values, paused or held or not; empty when nothing is."
           },
           "senderChannels": {
             "type": "array",
@@ -36515,6 +36531,7 @@
               "warnings": []
             },
             "status": "working",
+            "troubles": [],
             "senderChannels": ["sms"],
             "senderBlockedBy": null
           }
@@ -40909,6 +40926,11 @@
         },
         "description": "A customer action in a customer-owned namespace.",
         "additionalProperties": false
+      },
+      "DataSourceTrouble": {
+        "type": "string",
+        "enum": ["unauthorized", "unsettledDelivery", "unconfirmedTopic", "notOffered"],
+        "description": "Something wrong with a Data source alone that a Member should settle."
       },
       "DateField": {
         "type": "object",
@@ -66056,6 +66078,9 @@
           },
           "status": {
             "description": "The resource's `status` as read: taken and ignored"
+          },
+          "troubles": {
+            "description": "The resource's `troubles` as read: taken and ignored"
           },
           "senderChannels": {
             "description": "The resource's `senderChannels` as read: taken and ignored"

@@ -273,7 +273,8 @@ the log of removals, which belongs to no Workspace, for the feed of the Workspac
 `connections.Module.SilencesToSettle` lists the silences of providers that are due to be told or have
 lapsed, which their sweep queues a job for (ADR 0327).
 `broadcasts.Delivery.TopUp` lists the sending Broadcasts of every Workspace and scopes
-over each to queue its Recipients' jobs (ADR 0398). `workspaceresults.Module.Unfinished` lists the runs
+over each to queue its Recipients' jobs (ADR 0398). `automations.StepExecution.TopUp` does the same for the
+Enrollments waiting to send (ADR 0419). `workspaceresults.Module.Unfinished` lists the runs
 over the past of every Workspace that have not ended, for the sweep that queues them again (ADR 0404). A job of a
 Workspace takes one to build the scope of the Workspace its args name (`internal/jobs`). A
 function that knows its Workspace takes the `*ent.Scoped`.

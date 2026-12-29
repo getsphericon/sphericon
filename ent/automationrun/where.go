@@ -9,6 +9,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
 	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
@@ -158,6 +159,16 @@ func ResumeAt(v time.Time) predicate.AutomationRun {
 // DeferredSince applies equality check predicate on the "deferred_since" field. It's identical to DeferredSinceEQ.
 func DeferredSince(v time.Time) predicate.AutomationRun {
 	return predicate.AutomationRun(sql.FieldEQ(FieldDeferredSince, v))
+}
+
+// QueueAt applies equality check predicate on the "queue_at" field. It's identical to QueueAtEQ.
+func QueueAt(v time.Time) predicate.AutomationRun {
+	return predicate.AutomationRun(sql.FieldEQ(FieldQueueAt, v))
+}
+
+// QueueIntegrationID applies equality check predicate on the "queue_integration_id" field. It's identical to QueueIntegrationIDEQ.
+func QueueIntegrationID(v int64) predicate.AutomationRun {
+	return predicate.AutomationRun(sql.FieldEQ(FieldQueueIntegrationID, v))
 }
 
 // FailureStatus applies equality check predicate on the "failure_status" field. It's identical to FailureStatusEQ.
@@ -1222,6 +1233,156 @@ func DeferralCauseIsNil() predicate.AutomationRun {
 // DeferralCauseNotNil applies the NotNil predicate on the "deferral_cause" field.
 func DeferralCauseNotNil() predicate.AutomationRun {
 	return predicate.AutomationRun(sql.FieldNotNull(FieldDeferralCause))
+}
+
+// QueueAtEQ applies the EQ predicate on the "queue_at" field.
+func QueueAtEQ(v time.Time) predicate.AutomationRun {
+	return predicate.AutomationRun(sql.FieldEQ(FieldQueueAt, v))
+}
+
+// QueueAtNEQ applies the NEQ predicate on the "queue_at" field.
+func QueueAtNEQ(v time.Time) predicate.AutomationRun {
+	return predicate.AutomationRun(sql.FieldNEQ(FieldQueueAt, v))
+}
+
+// QueueAtIn applies the In predicate on the "queue_at" field.
+func QueueAtIn(vs ...time.Time) predicate.AutomationRun {
+	return predicate.AutomationRun(sql.FieldIn(FieldQueueAt, vs...))
+}
+
+// QueueAtNotIn applies the NotIn predicate on the "queue_at" field.
+func QueueAtNotIn(vs ...time.Time) predicate.AutomationRun {
+	return predicate.AutomationRun(sql.FieldNotIn(FieldQueueAt, vs...))
+}
+
+// QueueAtGT applies the GT predicate on the "queue_at" field.
+func QueueAtGT(v time.Time) predicate.AutomationRun {
+	return predicate.AutomationRun(sql.FieldGT(FieldQueueAt, v))
+}
+
+// QueueAtGTE applies the GTE predicate on the "queue_at" field.
+func QueueAtGTE(v time.Time) predicate.AutomationRun {
+	return predicate.AutomationRun(sql.FieldGTE(FieldQueueAt, v))
+}
+
+// QueueAtLT applies the LT predicate on the "queue_at" field.
+func QueueAtLT(v time.Time) predicate.AutomationRun {
+	return predicate.AutomationRun(sql.FieldLT(FieldQueueAt, v))
+}
+
+// QueueAtLTE applies the LTE predicate on the "queue_at" field.
+func QueueAtLTE(v time.Time) predicate.AutomationRun {
+	return predicate.AutomationRun(sql.FieldLTE(FieldQueueAt, v))
+}
+
+// QueueAtIsNil applies the IsNil predicate on the "queue_at" field.
+func QueueAtIsNil() predicate.AutomationRun {
+	return predicate.AutomationRun(sql.FieldIsNull(FieldQueueAt))
+}
+
+// QueueAtNotNil applies the NotNil predicate on the "queue_at" field.
+func QueueAtNotNil() predicate.AutomationRun {
+	return predicate.AutomationRun(sql.FieldNotNull(FieldQueueAt))
+}
+
+// QueueChannelEQ applies the EQ predicate on the "queue_channel" field.
+func QueueChannelEQ(v channels.Channel) predicate.AutomationRun {
+	vc := v
+	return predicate.AutomationRun(sql.FieldEQ(FieldQueueChannel, vc))
+}
+
+// QueueChannelNEQ applies the NEQ predicate on the "queue_channel" field.
+func QueueChannelNEQ(v channels.Channel) predicate.AutomationRun {
+	vc := v
+	return predicate.AutomationRun(sql.FieldNEQ(FieldQueueChannel, vc))
+}
+
+// QueueChannelIn applies the In predicate on the "queue_channel" field.
+func QueueChannelIn(vs ...channels.Channel) predicate.AutomationRun {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.AutomationRun(sql.FieldIn(FieldQueueChannel, v...))
+}
+
+// QueueChannelNotIn applies the NotIn predicate on the "queue_channel" field.
+func QueueChannelNotIn(vs ...channels.Channel) predicate.AutomationRun {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.AutomationRun(sql.FieldNotIn(FieldQueueChannel, v...))
+}
+
+// QueueChannelIsNil applies the IsNil predicate on the "queue_channel" field.
+func QueueChannelIsNil() predicate.AutomationRun {
+	return predicate.AutomationRun(sql.FieldIsNull(FieldQueueChannel))
+}
+
+// QueueChannelNotNil applies the NotNil predicate on the "queue_channel" field.
+func QueueChannelNotNil() predicate.AutomationRun {
+	return predicate.AutomationRun(sql.FieldNotNull(FieldQueueChannel))
+}
+
+// QueueIntegrationIDEQ applies the EQ predicate on the "queue_integration_id" field.
+func QueueIntegrationIDEQ(v int64) predicate.AutomationRun {
+	return predicate.AutomationRun(sql.FieldEQ(FieldQueueIntegrationID, v))
+}
+
+// QueueIntegrationIDNEQ applies the NEQ predicate on the "queue_integration_id" field.
+func QueueIntegrationIDNEQ(v int64) predicate.AutomationRun {
+	return predicate.AutomationRun(sql.FieldNEQ(FieldQueueIntegrationID, v))
+}
+
+// QueueIntegrationIDIn applies the In predicate on the "queue_integration_id" field.
+func QueueIntegrationIDIn(vs ...int64) predicate.AutomationRun {
+	return predicate.AutomationRun(sql.FieldIn(FieldQueueIntegrationID, vs...))
+}
+
+// QueueIntegrationIDNotIn applies the NotIn predicate on the "queue_integration_id" field.
+func QueueIntegrationIDNotIn(vs ...int64) predicate.AutomationRun {
+	return predicate.AutomationRun(sql.FieldNotIn(FieldQueueIntegrationID, vs...))
+}
+
+// QueueIntegrationIDGT applies the GT predicate on the "queue_integration_id" field.
+func QueueIntegrationIDGT(v int64) predicate.AutomationRun {
+	return predicate.AutomationRun(sql.FieldGT(FieldQueueIntegrationID, v))
+}
+
+// QueueIntegrationIDGTE applies the GTE predicate on the "queue_integration_id" field.
+func QueueIntegrationIDGTE(v int64) predicate.AutomationRun {
+	return predicate.AutomationRun(sql.FieldGTE(FieldQueueIntegrationID, v))
+}
+
+// QueueIntegrationIDLT applies the LT predicate on the "queue_integration_id" field.
+func QueueIntegrationIDLT(v int64) predicate.AutomationRun {
+	return predicate.AutomationRun(sql.FieldLT(FieldQueueIntegrationID, v))
+}
+
+// QueueIntegrationIDLTE applies the LTE predicate on the "queue_integration_id" field.
+func QueueIntegrationIDLTE(v int64) predicate.AutomationRun {
+	return predicate.AutomationRun(sql.FieldLTE(FieldQueueIntegrationID, v))
+}
+
+// QueueIntegrationIDIsNil applies the IsNil predicate on the "queue_integration_id" field.
+func QueueIntegrationIDIsNil() predicate.AutomationRun {
+	return predicate.AutomationRun(sql.FieldIsNull(FieldQueueIntegrationID))
+}
+
+// QueueIntegrationIDNotNil applies the NotNil predicate on the "queue_integration_id" field.
+func QueueIntegrationIDNotNil() predicate.AutomationRun {
+	return predicate.AutomationRun(sql.FieldNotNull(FieldQueueIntegrationID))
+}
+
+// QueueChainIsNil applies the IsNil predicate on the "queue_chain" field.
+func QueueChainIsNil() predicate.AutomationRun {
+	return predicate.AutomationRun(sql.FieldIsNull(FieldQueueChain))
+}
+
+// QueueChainNotNil applies the NotNil predicate on the "queue_chain" field.
+func QueueChainNotNil() predicate.AutomationRun {
+	return predicate.AutomationRun(sql.FieldNotNull(FieldQueueChain))
 }
 
 // FailureKindEQ applies the EQ predicate on the "failure_kind" field.

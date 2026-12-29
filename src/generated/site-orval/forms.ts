@@ -4213,6 +4213,11 @@ export const ConnectionStatus = zod.enum(['paused', 'settings_unusable', 'provid
 export type ConnectionStatus = zod.input<typeof ConnectionStatus>;
 export type ConnectionStatusOutput = zod.output<typeof ConnectionStatus>;
 
+export const DataSourceTrouble = zod.enum(['unauthorized', 'unsettledDelivery', 'unconfirmedTopic', 'notOffered']).describe('Something wrong with a Data source alone that a Member should settle.');
+
+export type DataSourceTrouble = zod.input<typeof DataSourceTrouble>;
+export type DataSourceTroubleOutput = zod.output<typeof DataSourceTrouble>;
+
 export const IntegrationChannel = zod.enum(['email', 'telegram', 'sms', 'whatsapp']).describe('Delivery channel an integration belongs to');
 
 export type IntegrationChannel = zod.input<typeof IntegrationChannel>;
@@ -4246,12 +4251,13 @@ export const ConnectionDetails = zod.object({
   "canChangeAuthorization": zod.boolean().describe('Whether Workspace managers may replace its credentials.'),
   "canSetPause": zod.boolean().describe('Whether Workspace managers may pause or resume it.'),
   "canDelete": zod.boolean().describe('Whether Workspace managers may remove it when it has no uses.'),
-  "canCheck": zod.boolean().describe('Whether the console offers a check of its account: the Provider authorizes by OAuth, the account\nis authorized, or the Workspace may change its settings.'),
+  "canCheck": zod.boolean().describe('Whether a check of its account is not refused as unsupported: the console offers one only then.\nAn account authorized by OAuth is checked, and so is one whose Provider takes account settings,\nwhoever may change them. A Provider that asks nothing of an account, or whose manifest cannot be\nread, has no check.'),
   "maxPerSecond": zod.union([zod.int(),zod.null()]).describe('Provider limit set on the Connection: most messages per second, shared by every Integration through it (ADR 0327); null means none set'),
   "maxPerDay": zod.union([zod.int(),zod.null()]).describe('Provider limit set on the Connection: most messages per rolling 24 hours, shared by every Integration through it; null means none set'),
   "providerLimit": ProviderLimitStatus.describe('The Provider limit as enforced: the lower of the one set and the quota the provider reports, the one set on a tie'),
   "standing": ConnectionStanding.describe('What the provider says about this Connection\'s account (ADR 0327): read once for every Integration through it, never per Integration.'),
   "status": ConnectionStatus.describe('The one status of the Connection (ADR 0327): the first of its values that holds, in their order. `standing` says why the account is held or warned.'),
+  "troubles": zod.array(DataSourceTrouble).describe('What is wrong with a Data source alone, each that holds now, in the order of the values, paused or held or not; empty when nothing is.'),
   "senderChannels": zod.array(IntegrationChannel).describe('The Channels a sender can be added on now; none when `senderBlockedBy` says why. What a check of the account finds is not counted.'),
   "senderBlockedBy": zod.union([ConnectionSenderBlocker,zod.null()]).describe('Why no sender can be added now; null when one can.'),
   "revision": Revision.describe('The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored (ADR 0205). What the provider says of the account does not move it, nor does a token refresh or a store synchronization'),
@@ -4309,12 +4315,13 @@ export const ConnectionResource = zod.object({
   "canChangeAuthorization": zod.boolean().describe('Whether Workspace managers may replace its credentials.'),
   "canSetPause": zod.boolean().describe('Whether Workspace managers may pause or resume it.'),
   "canDelete": zod.boolean().describe('Whether Workspace managers may remove it when it has no uses.'),
-  "canCheck": zod.boolean().describe('Whether the console offers a check of its account: the Provider authorizes by OAuth, the account\nis authorized, or the Workspace may change its settings.'),
+  "canCheck": zod.boolean().describe('Whether a check of its account is not refused as unsupported: the console offers one only then.\nAn account authorized by OAuth is checked, and so is one whose Provider takes account settings,\nwhoever may change them. A Provider that asks nothing of an account, or whose manifest cannot be\nread, has no check.'),
   "maxPerSecond": zod.union([zod.int(),zod.null()]).describe('Provider limit set on the Connection: most messages per second, shared by every Integration through it (ADR 0327); null means none set'),
   "maxPerDay": zod.union([zod.int(),zod.null()]).describe('Provider limit set on the Connection: most messages per rolling 24 hours, shared by every Integration through it; null means none set'),
   "providerLimit": ProviderLimitStatus.describe('The Provider limit as enforced: the lower of the one set and the quota the provider reports, the one set on a tie'),
   "standing": ConnectionStanding.describe('What the provider says about this Connection\'s account (ADR 0327): read once for every Integration through it, never per Integration.'),
   "status": ConnectionStatus.describe('The one status of the Connection (ADR 0327): the first of its values that holds, in their order. `standing` says why the account is held or warned.'),
+  "troubles": zod.array(DataSourceTrouble).describe('What is wrong with a Data source alone, each that holds now, in the order of the values, paused or held or not; empty when nothing is.'),
   "senderChannels": zod.array(IntegrationChannel).describe('The Channels a sender can be added on now; none when `senderBlockedBy` says why. What a check of the account finds is not counted.'),
   "senderBlockedBy": zod.union([ConnectionSenderBlocker,zod.null()]).describe('Why no sender can be added now; null when one can.'),
   "revision": Revision.describe('The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored (ADR 0205). What the provider says of the account does not move it, nor does a token refresh or a store synchronization')
@@ -13347,6 +13354,7 @@ export const SiteUpdateConnectionInput = zod.object({
   "providerLimit": zod.unknown().exactOptional().describe('The resource\'s `providerLimit` as read: taken and ignored'),
   "standing": zod.unknown().exactOptional().describe('The resource\'s `standing` as read: taken and ignored'),
   "status": zod.unknown().exactOptional().describe('The resource\'s `status` as read: taken and ignored'),
+  "troubles": zod.unknown().exactOptional().describe('The resource\'s `troubles` as read: taken and ignored'),
   "senderChannels": zod.unknown().exactOptional().describe('The resource\'s `senderChannels` as read: taken and ignored'),
   "senderBlockedBy": zod.unknown().exactOptional().describe('The resource\'s `senderBlockedBy` as read: taken and ignored'),
   "revision": zod.unknown().exactOptional().describe('The resource\'s `revision` as read: taken and ignored'),
