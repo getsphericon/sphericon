@@ -92,7 +92,7 @@ func (p *progress) trace(ctx context.Context) context.Context {
 // The order matters: a connection that timed out, was refused or dropped is named for that, in the
 // handshake or inside the answer too.
 func transportError(err error, seen *progress) *DeliveryError {
-	return &DeliveryError{Kind: transportKind(err, seen), cause: err}
+	return &DeliveryError{Kind: transportKind(err, seen), cause: WithoutURL(err)}
 }
 
 func transportKind(err error, seen *progress) webhookerror.Kind {
