@@ -112,7 +112,7 @@ test('shows the contact, its custom fields and its events', async () => {
 
   const { screen } = await renderWithRouter(<ContactDetailPage />, DETAIL_ROUTE)
 
-  await expect.element(screen.getByRole('heading', { name: 'ada@example.com' })).toBeInTheDocument()
+  await expect.element(screen.getByRole('heading', { name: 'Ada Lovelace' })).toBeInTheDocument()
   await expectAccessible()
   await expect.element(screen.getByText('plan', { exact: true })).toBeInTheDocument()
   await expect.element(screen.getByText('pro', { exact: true })).toBeInTheDocument()
@@ -122,6 +122,23 @@ test('shows the contact, its custom fields and its events', async () => {
   await screen.getByRole('tab', { name: 'Events' }).click()
   await expect.element(screen.getByRole('tab', { name: 'Events', selected: true })).toBeVisible()
   await expect.element(screen.getByText('No events yet')).toBeInTheDocument()
+})
+
+test('the custom fields stand by key in a list of their own, under the core attributes', async () => {
+  worker.use(
+    getSiteContactsGetMockHandler({ ...ADA, customFields: { plan: 'pro', courses: 3 } }),
+    NO_EVENTS,
+  )
+
+  const { screen } = await renderWithRouter(<ContactDetailPage />, DETAIL_ROUTE)
+
+  await expect
+    .element(screen.getByRole('separator').getByText('Custom fields', { exact: true }))
+    .toBeVisible()
+  const labels = screen.getByRole('term')
+  await expect.element(labels.nth(-3)).toHaveTextContent('Updated at')
+  await expect.element(labels.nth(-2)).toHaveTextContent('courses')
+  await expect.element(labels.nth(-1)).toHaveTextContent('plan')
 })
 
 test('the timeline shows daily counts even when the selected log page is empty', async () => {
@@ -264,7 +281,7 @@ test('asks for the photo only after a click, so opening the contact tells its se
 test('moving to another contact resets the events page to the first', async () => {
   const contacts = new Map([
     [ADA.id, ADA],
-    [testId(10), { ...ADA, id: testId(10), email: 'grace@example.com' }],
+    [testId(10), { ...ADA, id: testId(10), firstName: 'Grace', lastName: 'Hopper' }],
   ])
   const eventRequests: { contactId: string | null; page: string | null }[] = []
   worker.use(
@@ -290,7 +307,7 @@ test('moving to another contact resets the events page to the first', async () =
   // The same page instance sees its contactId param change.
   const { screen, router } = await renderWithRouter(<ContactDetailPage />, DETAIL_ROUTE)
 
-  await expect.element(screen.getByRole('heading', { name: 'ada@example.com' })).toBeInTheDocument()
+  await expect.element(screen.getByRole('heading', { name: 'Ada Lovelace' })).toBeInTheDocument()
   await screen.getByRole('tab', { name: 'Events' }).click()
   await screen.getByRole('button', { name: 'Next page' }).click()
   await expect.poll(() => eventRequests.at(-1)).toEqual({ contactId: testId(9), page: '2' })
@@ -300,9 +317,7 @@ test('moving to another contact resets the events page to the first', async () =
     params: { workspaceId: '101', contactId: testId(10) },
   })
 
-  await expect
-    .element(screen.getByRole('heading', { name: 'grace@example.com' }))
-    .toBeInTheDocument()
+  await expect.element(screen.getByRole('heading', { name: 'Grace Hopper' })).toBeInTheDocument()
   await screen.getByRole('tab', { name: 'Events' }).click()
   await expect.poll(() => eventRequests.at(-1)).toEqual({ contactId: testId(10), page: '1' })
 })
@@ -411,8 +426,13 @@ async function heading(contact: SiteContactResource) {
   return screen
 }
 
-test('falls back from the email to the subject id, the phone and a dash in the heading', async () => {
+test('falls back from the name to the email, the subject id, the phone and a dash in the heading', async () => {
   const base = { ...ADA, email: '', firstName: '', lastName: '', customFields: null }
+
+  const byEmail = await heading({ ...base, email: 'ada@example.com' })
+  await expect
+    .element(byEmail.getByRole('heading', { name: 'ada@example.com' }))
+    .toBeInTheDocument()
 
   const bySubject = await heading({ ...base, subjectId: 'user-77' })
   await expect.element(bySubject.getByRole('heading', { name: 'user-77' })).toBeInTheDocument()

@@ -1,4 +1,15 @@
-import { Alert, Button, Badge, Group, Stack, Switch, Tabs, Title } from '@mantine/core'
+import {
+  Alert,
+  Button,
+  Badge,
+  Divider,
+  Group,
+  Stack,
+  Switch,
+  Tabs,
+  Text,
+  Title,
+} from '@mantine/core'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { Link, useLocation, useNavigate } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
@@ -30,7 +41,7 @@ import { Route as contactsEditRoute } from '../../routes/workspaces/$workspaceId
 import { Route as eventsRoute } from '../../routes/workspaces/$workspaceId/contacts_/$contactId/events.tsx'
 import { Route as contactsDetailRoute } from '../../routes/workspaces/$workspaceId/contacts_/$contactId/index.tsx'
 import { withPage } from '../../searchSchemas.ts'
-import { contactIdentifier, contactName } from '../../utils/contactName.ts'
+import { contactFullName, contactIdentifier, contactName } from '../../utils/contactName.ts'
 import { countryName } from '../../utils/countries.ts'
 import { displayValue } from '../../utils/displayValue.ts'
 import { contactEventsListParams } from '../../utils/listParams.ts'
@@ -187,41 +198,53 @@ function EmailTypoAlert({
   )
 }
 
-// Everything known about the Contact in one list: its core attributes, then its custom fields,
-// then when it was created and last changed.
+// Everything known about the Contact: its core attributes with when it was created and last changed,
+// then, under a divider, its custom fields by key.
 function ContactDetails({ contact }: { contact: SiteContactResource }) {
   const { formatDateTime, formatLongDate } = useFormat()
   const { t } = useTranslation()
-  const customFields = Object.entries(contact.customFields ?? {}).map(([key, value]) => ({
-    label: key,
-    // A custom field value is typed: a scalar shows as it is, anything richer as compact JSON.
-    value: displayValue(value) ?? '',
-  }))
+  const customFields = Object.entries(contact.customFields ?? {})
+    .map(([key, value]) => ({
+      label: key,
+      // A custom field value is typed: a scalar shows as it is, anything richer as compact JSON.
+      value: displayValue(value) ?? '',
+    }))
+    .toSorted((a, b) => a.label.localeCompare(b.label))
   return (
-    <AttributeList
-      rows={[
-        { label: t(($) => $.table.email), value: contact.email },
-        { label: t(($) => $.table.subjectId), value: contact.subjectId ?? '' },
-        { label: t(($) => $.table.phone), value: contact.phone ? formatPhone(contact.phone) : '' },
-        { label: t(($) => $.table.firstName), value: contact.firstName },
-        { label: t(($) => $.table.lastName), value: contact.lastName },
-        {
-          label: t(($) => $.table.birthday),
-          value: contact.birthday ? formatLongDate(contact.birthday) : '',
-        },
-        {
-          label: t(($) => $.table.country),
-          value: contact.country ? countryName(contact.country) : '',
-          icon: contact.country ? <CountryFlag code={contact.country} /> : null,
-        },
-        { label: t(($) => $.table.city), value: contact.city },
-        { label: t(($) => $.table.timeZone), value: contact.timeZone ?? '' },
-        { label: t(($) => $.table.locale), value: contact.locale },
-        ...customFields,
-        { label: t(($) => $.activity.createdAt), value: formatDateTime(contact.createdAt) },
-        { label: t(($) => $.contacts.updatedAt), value: formatDateTime(contact.updatedAt) },
-      ]}
-    />
+    <>
+      <AttributeList
+        rows={[
+          { label: t(($) => $.table.email), value: contact.email },
+          { label: t(($) => $.table.subjectId), value: contact.subjectId ?? '' },
+          {
+            label: t(($) => $.table.phone),
+            value: contact.phone ? formatPhone(contact.phone) : '',
+          },
+          { label: t(($) => $.table.firstName), value: contact.firstName },
+          { label: t(($) => $.table.lastName), value: contact.lastName },
+          {
+            label: t(($) => $.table.birthday),
+            value: contact.birthday ? formatLongDate(contact.birthday) : '',
+          },
+          {
+            label: t(($) => $.table.country),
+            value: contact.country ? countryName(contact.country) : '',
+            icon: contact.country ? <CountryFlag code={contact.country} /> : null,
+          },
+          { label: t(($) => $.table.city), value: contact.city },
+          { label: t(($) => $.table.timeZone), value: contact.timeZone ?? '' },
+          { label: t(($) => $.table.locale), value: contact.locale },
+          { label: t(($) => $.activity.createdAt), value: formatDateTime(contact.createdAt) },
+          { label: t(($) => $.contacts.updatedAt), value: formatDateTime(contact.updatedAt) },
+        ]}
+      />
+      {customFields.length > 0 ? (
+        <>
+          <Divider label={t(($) => $.nav.customFields)} labelPosition="left" />
+          <AttributeList rows={customFields} />
+        </>
+      ) : null}
+    </>
   )
 }
 
@@ -320,11 +343,12 @@ function ContactDetail({ workspaceId, contactId, activeTab, children }: ContactF
   const { data: contact } = useSuspenseQuery(
     getSiteContactsGetSuspenseQueryOptions(workspaceId, contactId),
   )
+  const identifier = contactIdentifier(contact)
 
   return (
     <Stack>
       <PageHeader
-        title={contactIdentifier(contact) ?? '-'}
+        title={contactName(contact) || '-'}
         description="contacts"
         trail={
           <AnchorLink to={contactsRoute.to} params={{ workspaceId }}>
@@ -332,11 +356,20 @@ function ContactDetail({ workspaceId, contactId, activeTab, children }: ContactF
           </AnchorLink>
         }
         leftSection={<RemoteAvatar size="md" name={contactName(contact)} url={contact.avatar} />}
+        // Two people can share a name, so its identifier stands beside it, where the line has room
+        // for both; the Details tab has it at every width.
+        rightSection={
+          contactFullName(contact) && identifier ? (
+            <Text c="dimmed" visibleFrom="md">
+              {identifier}
+            </Text>
+          ) : null
+        }
       >
         <ContactActions
           workspaceId={workspaceId}
           contactId={contactId}
-          name={contactIdentifier(contact) ?? contactId}
+          name={identifier ?? contactId}
         />
       </PageHeader>
 
