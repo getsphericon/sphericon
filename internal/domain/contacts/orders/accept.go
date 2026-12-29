@@ -19,6 +19,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/trackingintake"
 )
 
+const argDiffers = "Differs"
+
 // ErrConflictingFact marks an order refusal caused by an already accepted financial fact.
 var ErrConflictingFact = errors.New("order fact conflicts with an accepted financial fact")
 
@@ -125,16 +127,17 @@ func (m *Module) ordinary(ctx context.Context, s *ent.Scoped, ev *events.Collect
 	}))
 }
 
-// conflictReason words how an Event disagrees with an accepted financial identity, never naming the
-// accepted value. It advises a new Order Updated only where one corrects the Order, which is its
-// purchase amount and lines (balance.apply, restate): an accepted refund and a cancellation are
-// final whatever differs, and neither a currency nor a time of an accepted fact changes.
+// conflictReason words how an Event disagrees with an accepted financial identity: it names what
+// differs, never the accepted value. It advises a new Order Updated only where one corrects the
+// Order, which is its purchase amount and lines (balance.apply, restate): an accepted refund and a
+// cancellation are final whatever differs, and neither a currency nor the time of an accepted fact is
+// corrected by one.
 func conflictReason(action string, conflict disagreement) i18n.Text {
 	switch action {
 	case ActionRefunded:
-		return i18n.Msg(i18n.ErrorsOrderFactRefundConflict, nil)
+		return i18n.Msg(i18n.ErrorsOrderFactRefundConflict, map[string]any{argDiffers: differing(conflict)})
 	case ActionCancelled:
-		return i18n.Msg(i18n.ErrorsOrderFactCancellationConflict, nil)
+		return i18n.Msg(i18n.ErrorsOrderFactCancellationConflict, map[string]any{argDiffers: differing(conflict)})
 	}
 	switch conflict {
 	case conflictLines:
@@ -147,4 +150,19 @@ func conflictReason(action string, conflict disagreement) i18n.Text {
 		// The sentence below; AcceptIn asks for no words when there is no conflict.
 	}
 	return i18n.Msg(i18n.ErrorsOrderFactConflict, nil)
+}
+
+// differing names what differs, for the refusal of a fact that nothing corrects.
+func differing(conflict disagreement) i18n.Text {
+	switch conflict {
+	case conflictLines:
+		return i18n.Msg(i18n.ErrorsOrderFactDiffersLines, nil)
+	case conflictTime:
+		return i18n.Msg(i18n.ErrorsOrderFactDiffersTime, nil)
+	case conflictCurrency:
+		return i18n.Msg(i18n.ErrorsOrderFactDiffersCurrency, nil)
+	case noConflict, conflictFact:
+		// The sentence below, as in conflictReason.
+	}
+	return i18n.Msg(i18n.ErrorsOrderFactDiffersFact, nil)
 }

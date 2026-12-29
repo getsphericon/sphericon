@@ -134,8 +134,11 @@ func (input *financialInput) compare(binding *ent.OrderFactIdentity, fallback st
 }
 
 func (input *financialInput) differs(binding *ent.OrderFactIdentity, fallback string) disagreement {
+	otherCurrency := cmp.Or(binding.Currency, fallback) != input.currency
 	switch {
-	case cmp.Or(binding.Currency, fallback) != input.currency:
+	// Named before another fact only when the Event is in a currency: one that names none and whose
+	// Order is unknown is told what else differs.
+	case otherCurrency && input.currency != "":
 		return conflictCurrency
 	case binding.Fingerprint != input.fingerprint:
 		return conflictFact
@@ -144,6 +147,8 @@ func (input *financialInput) differs(binding *ent.OrderFactIdentity, fallback st
 		return conflictLines
 	case input.occurred != "" && input.occurred != binding.OccurrenceTime:
 		return conflictTime
+	case otherCurrency:
+		return conflictCurrency
 	default:
 		return noConflict
 	}

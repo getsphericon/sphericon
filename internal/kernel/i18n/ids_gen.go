@@ -628,6 +628,10 @@ var (
 	ErrorsOrderFactCancellationConflict                   = ID{key: "errors.order_fact_cancellation_conflict"}
 	ErrorsOrderFactConflict                               = ID{key: "errors.order_fact_conflict"}
 	ErrorsOrderFactCurrencyConflict                       = ID{key: "errors.order_fact_currency_conflict"}
+	ErrorsOrderFactDiffersCurrency                        = ID{key: "errors.order_fact_differs_currency"}
+	ErrorsOrderFactDiffersFact                            = ID{key: "errors.order_fact_differs_fact"}
+	ErrorsOrderFactDiffersLines                           = ID{key: "errors.order_fact_differs_lines"}
+	ErrorsOrderFactDiffersTime                            = ID{key: "errors.order_fact_differs_time"}
 	ErrorsOrderFactEventConflict                          = ID{key: "errors.order_fact_event_conflict"}
 	ErrorsOrderFactLinesConflict                          = ID{key: "errors.order_fact_lines_conflict"}
 	ErrorsOrderFactRefundConflict                         = ID{key: "errors.order_fact_refund_conflict"}
