@@ -19,10 +19,12 @@ type HTTPStepExecution struct {
 	steps  *StepExecution
 	cipher *secrets.Cipher
 	client webhook.Doer
+	// receivers holds a call back while its receiver is paused (ADR 0416).
+	receivers *httpcall.Receivers
 }
 
-func NewHTTPStepExecution(steps *StepExecution, cipher *secrets.Cipher, client webhook.Doer) *HTTPStepExecution {
-	return &HTTPStepExecution{steps: steps, cipher: cipher, client: client}
+func NewHTTPStepExecution(steps *StepExecution, cipher *secrets.Cipher, client webhook.Doer, receivers *httpcall.Receivers) *HTTPStepExecution {
+	return &HTTPStepExecution{steps: steps, cipher: cipher, client: client, receivers: receivers}
 }
 
 // ExecuteHTTPInput is one attempt at the call of an HTTP step: the Enrollment, the id of the Step
@@ -86,16 +88,19 @@ func (m *HTTPStepExecution) attempt(ctx context.Context, s *ent.Scoped, in Execu
 	}
 	// An exit committed before this fence prevents the call; an exit during it waits until
 	// the call returns. Release it before the lifecycle move, which takes the row's write lock.
+	// A call held back takes no fence, which is a database connection.
 	var answer webhook.Answer
-	sendErr := m.steps.fence(ctx, s, run.ID, func(ctx context.Context, _ outboundmessages.Pause) error {
-		var err error
-		answer, err = webhook.Exchange(ctx, m.client, webhook.Call{
-			URL: opened.URL, Secret: opened.Secret, Headers: opened.Headers, Body: []byte(body), At: m.steps.now(),
-			// The run and the id of the Step the Enrollment stands on, which every version keeps
-			// (ADR 0122).
-			ID: fmt.Sprintf("automation_%d_%s", run.ID, step),
+	sendErr := m.receivers.Call(ctx, httpcall.Receiver{WorkspaceID: s.WorkspaceID(), URL: opened.URL}, func(ctx context.Context) error {
+		return m.steps.fence(ctx, s, run.ID, func(ctx context.Context, _ outboundmessages.Pause) error {
+			var err error
+			answer, err = webhook.Exchange(ctx, m.client, webhook.Call{
+				URL: opened.URL, Secret: opened.Secret, Headers: opened.Headers, Body: []byte(body), At: m.steps.now(),
+				// The run and the id of the Step the Enrollment stands on, which every version keeps
+				// (ADR 0122).
+				ID: fmt.Sprintf("automation_%d_%s", run.ID, step),
+			})
+			return err
 		})
-		return err
 	})
 	if stale(sendErr) {
 		return jobrun.Outcome{}, nil

@@ -81,7 +81,7 @@ func (m *Module) keptDelivery(ctx context.Context, s *ent.Scoped, id int64, deli
 // an unusable secret) is returned, so the job is retried. An endpoint deleted or disabled, or a
 // delivery gone, since the request sends nothing.
 func (m *Module) Redeliver(ctx context.Context, s *ent.Scoped, id int64, deliveryID string) error {
-	sent, ok, err := m.sendKept(ctx, s, id, deliveryID)
+	sent, ok, err := m.sendKept(ctx, s, id, deliveryID, callAtOnce)
 	if err != nil || !ok {
 		return err
 	}

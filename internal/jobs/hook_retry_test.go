@@ -21,6 +21,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/httpcall"
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -33,7 +34,7 @@ func lowestDraw() float64 { return 0 }
 // deliverWebhookWorker is the delivery worker over a webhooks module of the test's own, which
 // sends through doer on the clock now and holds no license; its retries draw lowestDraw.
 func deliverWebhookWorker(env *testhelper.TestEnv, doer webhook.Doer, now func() time.Time) *jobs.DeliverWebhookWorker {
-	endpoints := webhookendpoints.New(env.Bus, env.Cipher, nil, doer, now)
+	endpoints := webhookendpoints.New(env.Bus, env.Cipher, nil, doer, httpcall.NewReceivers(now), now)
 	return jobs.NewDeliverWebhookWorker(env.Unscoped, endpoints, lowestDraw)
 }
 

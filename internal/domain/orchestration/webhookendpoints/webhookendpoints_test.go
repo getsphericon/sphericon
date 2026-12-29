@@ -13,6 +13,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/infra/httpcall"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookdisabled"
 
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
@@ -44,7 +45,7 @@ type license bool
 func (l license) Licensed() bool { return bool(l) }
 
 func module(env *testhelper.TestEnv, lic webhookendpoints.Licensing) *webhookendpoints.Module {
-	return webhookendpoints.New(env.Bus, env.Cipher, lic, webhook.NewClient(2*time.Second), time.Now)
+	return webhookendpoints.New(env.Bus, env.Cipher, lic, webhook.NewClient(2*time.Second), httpcall.NewReceivers(time.Now), time.Now)
 }
 
 // aimedAtHeader is the header on which redirecting names the URL the delivery was aimed at, which the
@@ -72,7 +73,7 @@ func moduleAllowing(t *testing.T, env *testhelper.TestEnv, rcv *receiver) *webho
 	t.Helper()
 	u, err := url.Parse(rcv.srv.URL)
 	require.NoError(t, err)
-	return webhookendpoints.New(env.Bus, env.Cipher, nil, redirecting{to: u}, time.Now)
+	return webhookendpoints.New(env.Bus, env.Cipher, nil, redirecting{to: u}, httpcall.NewReceivers(time.Now), time.Now)
 }
 
 // Fixtures (workspace 1): endpoint 100 (codebasics, filtered, secret whsec_Mf...)
@@ -323,7 +324,7 @@ func moduleAllowingAt(t *testing.T, env *testhelper.TestEnv, rcv *receiver, now 
 	t.Helper()
 	u, err := url.Parse(rcv.srv.URL)
 	require.NoError(t, err)
-	return webhookendpoints.New(env.Bus, env.Cipher, nil, redirecting{to: u}, now)
+	return webhookendpoints.New(env.Bus, env.Cipher, nil, redirecting{to: u}, httpcall.NewReceivers(now), now)
 }
 
 const codebasicsSecret = "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw"
@@ -409,7 +410,7 @@ func TestRotateSecretIsRefusedDuringAnOverlap(t *testing.T) {
 }
 
 func moduleAt(env *testhelper.TestEnv, now func() time.Time) *webhookendpoints.Module {
-	return webhookendpoints.New(env.Bus, env.Cipher, nil, webhook.NewClient(2*time.Second), now)
+	return webhookendpoints.New(env.Bus, env.Cipher, nil, webhook.NewClient(2*time.Second), httpcall.NewReceivers(now), now)
 }
 
 func TestTestSendNamesTheVersionTheEndpointPins(t *testing.T) {
@@ -596,7 +597,7 @@ func newRecordingOf(t *testing.T, workspace, endpointID int64) *recording {
 	t.Helper()
 	env := testhelper.Setup(t)
 	r := &recording{t: t, env: env, workspace: workspace, endpointID: endpointID, now: env.FixturesNow()}
-	r.mod = webhookendpoints.New(env.Bus, env.Cipher, nil, webhook.NewClient(2*time.Second), func() time.Time { return r.now })
+	r.mod = webhookendpoints.New(env.Bus, env.Cipher, nil, webhook.NewClient(2*time.Second), httpcall.NewReceivers(func() time.Time { return r.now }), func() time.Time { return r.now })
 	return r
 }
 
@@ -705,7 +706,7 @@ func TestRecordDeliveryDisablesWhenTheRunReachedTheCountAndTheWindow(t *testing.
 // Without a System sender the endpoint still disables.
 func TestRecordDeliveryDisablesWithoutASystemSender(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithoutSystemSender())
-	mod := webhookendpoints.New(env.Bus, env.Cipher, nil, webhook.NewClient(2*time.Second), time.Now)
+	mod := webhookendpoints.New(env.Bus, env.Cipher, nil, webhook.NewClient(2*time.Second), httpcall.NewReceivers(time.Now), time.Now)
 	acme := env.DB.Scoped(fixtures.AcmeID)
 	e, err := acme.WebhookEndpoint().Query().Where(webhookendpoint.ID(fixtures.WebhookCodebasicsID)).WithHealth().Only(t.Context())
 	require.NoError(t, err)

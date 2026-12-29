@@ -370,8 +370,11 @@ func Queues() map[string]river.QueueConfig {
 		// own statements (one that waits for its slot holds none); an HTTP Step holds one for its fence
 		// alone. The fences of 8 sends and 5 HTTP calls leave 2 of the default pool's 15 for those second
 		// ones: with more workers the fences could take the whole pool, and the sends wait for each other.
-		automations.QueueSends:   {MaxWorkers: 8},
-		jobkind.QueueWebhooks:    {MaxWorkers: 5},
+		automations.QueueSends: {MaxWorkers: 8},
+		// One receiver takes half of these (ADR 0416). A delivery holds no connection while the receiver
+		// answers, so their number is not bound by the pool. A delivery held for want of a worker comes
+		// back within seconds, which no notification tells of: hence the poll.
+		jobkind.QueueWebhooks:    {MaxWorkers: 20, FetchPollInterval: 500 * time.Millisecond},
 		jobkind.QueueHTTPCalls:   {MaxWorkers: 5},
 		jobkind.QueueStreamReads: {MaxWorkers: 5},
 		jobkind.QueueAdAudiences: {MaxWorkers: 2},

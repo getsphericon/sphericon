@@ -136,6 +136,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/blobstore"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/httpcall"
 	"github.com/getsphericon/sphericon/internal/infra/httptelemetry"
 	"github.com/getsphericon/sphericon/internal/infra/jobqueue"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
@@ -1372,6 +1373,11 @@ var orchestrationPackage = do.Package(
 	do.Lazy(func(i do.Injector) (*attentionobservation.Module, error) {
 		return attentionobservation.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[Clock](i)), nil
 	}),
+	// One gate for the jobs that call a customer's receiver, so that a refusal heard by one of them
+	// holds back the others (ADR 0416).
+	do.Lazy(func(i do.Injector) (*httpcall.Receivers, error) {
+		return httpcall.NewReceivers(do.MustInvoke[Clock](i)), nil
+	}),
 	// Webhooks, the one module of the test sends and of the delivery worker: the audit.entry rule
 	// asks the Edition whether the license is active.
 	// The creation and the edit of an endpoint, which drop the Needs attention observation of a Workspace
@@ -1380,7 +1386,8 @@ var orchestrationPackage = do.Package(
 		return webhookendpointediting.New(do.MustInvoke[*webhookendpoints.Module](i), do.MustInvoke[*attentionobservation.Module](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*webhookendpoints.Module, error) {
-		return webhookendpoints.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[EditionParts](i).Audit, do.MustInvoke[DeliveryClient](i).Doer, do.MustInvoke[Clock](i)), nil
+		return webhookendpoints.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[EditionParts](i).Audit, do.MustInvoke[DeliveryClient](i).Doer,
+			do.MustInvoke[*httpcall.Receivers](i), do.MustInvoke[Clock](i)), nil
 	}),
 	// The Known hosts (ADR 0132): every Workspace knows the Instance's host, the host of its links and
 	// pictures, and the media host, when the operator set one.
@@ -1439,7 +1446,7 @@ var orchestrationPackage = do.Package(
 			do.MustInvoke[*knownhosts.Module](i), do.MustInvoke[*notifies.Module](i), do.MustInvoke[Clock](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*rules.HTTPExecution, error) {
-		return rules.NewHTTPExecution(do.MustInvoke[*rules.Module](i), do.MustInvoke[DeliveryClient](i).Doer), nil
+		return rules.NewHTTPExecution(do.MustInvoke[*rules.Module](i), do.MustInvoke[DeliveryClient](i).Doer, do.MustInvoke[*httpcall.Receivers](i)), nil
 	}),
 	// The steps of the Enrollments (the run_step and http_step jobs): a send is fenced against an
 	// exit of its Enrollment on the Unscoped.
@@ -1452,7 +1459,8 @@ var orchestrationPackage = do.Package(
 			jobs.RuleOptOuter(do.MustInvoke[*unsubscriberecording.Hand](i))), nil
 	}),
 	do.Lazy(func(i do.Injector) (*automations.HTTPStepExecution, error) {
-		return automations.NewHTTPStepExecution(do.MustInvoke[*automations.StepExecution](i), do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[DeliveryClient](i).Doer), nil
+		return automations.NewHTTPStepExecution(do.MustInvoke[*automations.StepExecution](i), do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[DeliveryClient](i).Doer,
+			do.MustInvoke[*httpcall.Receivers](i)), nil
 	}),
 	// The broadcasts module claims a Broadcast and queues its send job on the bus's transaction;
 	// Schedule and the progress estimate ask the Send route of Outbound send.

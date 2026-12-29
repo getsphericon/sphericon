@@ -40,13 +40,17 @@ type DeliverInput struct {
 // the Subscription policy. A disabled endpoint receives nothing. A receiver that never lets up
 // cancels the delivery; the last attempt's failure is left to end the job as exhausted.
 func (m *Module) Deliver(ctx context.Context, s *ent.Scoped, id int64, in DeliverInput) jobrun.Outcome {
-	sent, ok, err := m.sendKept(ctx, s, id, in.DeliveryID)
+	sent, ok, err := m.sendKept(ctx, s, id, in.DeliveryID, m.receivers.Call)
 	if err != nil || !ok {
 		return jobrun.Outcome{Err: err}
 	}
 	// An interrupted send says nothing of the endpoint.
 	if interrupted, cause := jobrun.Interrupted(ctx, sent.err); interrupted {
 		return jobrun.Outcome{Err: cause}
+	}
+	// A delivery held back was not sent: there is no attempt to record.
+	if _, held := errors.AsType[*httpcall.HeldError](sent.err); held {
+		return httpcall.Subscription.Decide(sent.err, in.Attempt, m.now()).JobOutcome(sent.err)
 	}
 	if err := m.recordDelivery(ctx, s, sent.endpoint, sent.err, func(ts *ent.Scoped) error {
 		return m.saveAttempt(ctx, ts, saved{endpoint: id, deliveryID: sent.delivery.DeliveryID, eventType: sent.delivery.EventType, origin: webhookattemptorigin.Schedule, result: sent.result})
@@ -68,13 +72,22 @@ type sentDelivery struct {
 	err      error
 }
 
-// sendKept sends the kept delivery of the id to the endpoint of id, read in s, and reports false
+// caller makes the call send to a receiver: httpcall.Receivers.Call, which may hold it back, or
+// callAtOnce.
+type caller func(ctx context.Context, to httpcall.Receiver, send func(context.Context) error) error
+
+// callAtOnce makes the call whatever the receiver asked of the queued deliveries.
+func callAtOnce(ctx context.Context, _ httpcall.Receiver, send func(context.Context) error) error {
+	return send(ctx)
+}
+
+// sendKept sends the kept delivery of the id by call to the endpoint of id, read in s, and reports false
 // when nothing goes out: the endpoint was deleted or disabled since the delivery was queued, the
 // delivery is gone (erased with its Contact or aged out), or it is a Suppression change or an Audit
 // entry the endpoint's filter no longer selects (an endpoint can change its filter and its URL after
 // fan-out, and Authority judges only the filter it is left with, so the explicit subscription is
 // checked again before a kept one goes to the endpoint's current URL).
-func (m *Module) sendKept(ctx context.Context, s *ent.Scoped, id int64, deliveryID string) (sentDelivery, bool, error) {
+func (m *Module) sendKept(ctx context.Context, s *ent.Scoped, id int64, deliveryID string, call caller) (sentDelivery, bool, error) {
 	e, err := s.WebhookEndpoint().Query().Where(webhookendpoint.ID(id)).Only(ctx)
 	if ent.IsNotFound(err) {
 		return sentDelivery{}, false, nil
@@ -100,7 +113,12 @@ func (m *Module) sendKept(ctx context.Context, s *ent.Scoped, id int64, delivery
 	if err != nil {
 		return sentDelivery{}, false, err
 	}
-	res, sendErr := m.send(ctx, e, secret, previous, kept.DeliveryID, kept.Body)
+	var res TestResult
+	sendErr := call(ctx, httpcall.Receiver{WorkspaceID: s.WorkspaceID(), URL: e.URL}, func(ctx context.Context) error {
+		var err error
+		res, err = m.send(ctx, e, secret, previous, kept.DeliveryID, kept.Body)
+		return err
+	})
 	return sentDelivery{endpoint: e, delivery: kept, result: res, err: sendErr}, true, nil
 }
 

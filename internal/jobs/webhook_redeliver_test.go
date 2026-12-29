@@ -14,6 +14,7 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/httpcall"
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -26,7 +27,7 @@ func workRedelivery(t *testing.T, endpointID int64, status int) (*rivertest.Work
 	t.Helper()
 	env := newRiverEnv(t)
 	receiverURL, allow := newRetryReceiver(t, status, "")
-	endpoints := webhookendpoints.New(env.Bus, env.Cipher, nil, toReceiver(receiverURL, webhook.NewClientAllowing(2*time.Second, allow)), time.Now)
+	endpoints := webhookendpoints.New(env.Bus, env.Cipher, nil, toReceiver(receiverURL, webhook.NewClientAllowing(2*time.Second, allow)), httpcall.NewReceivers(time.Now), time.Now)
 	// river's rows live in a database of their own, as in the delivery job's retry tests.
 	queueDB := testhelper.RealDB(t)
 	worker := rivertest.NewWorker(t, riverdatabasesql.New(queueDB), &river.Config{}, river.Worker[webhookendpoints.RedeliverArgs](jobs.NewRedeliverWebhookWorker(env.Unscoped, endpoints)))

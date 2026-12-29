@@ -8,6 +8,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/infra/httpcall"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
 
 	"github.com/riverqueue/river"
@@ -71,7 +72,7 @@ func (h *httpRuleHarness) reload() *ent.RuleFiring {
 }
 
 func (h *httpRuleHarness) worker(client webhook.Doer) *jobs.RunRuleHTTPWorker {
-	return jobs.NewRunRuleHTTPWorker(h.env.Unscoped, rules.NewHTTPExecution(rules.New(h.env.Cipher, h.env.Bus, testhelper.Module[*contacts.Module](h.env), testhelper.Module[*knownhosts.Module](h.env), testhelper.Module[*notifies.Module](h.env), func() time.Time { return h.clock }), client), lowestDraw)
+	return jobs.NewRunRuleHTTPWorker(h.env.Unscoped, rules.NewHTTPExecution(rules.New(h.env.Cipher, h.env.Bus, testhelper.Module[*contacts.Module](h.env), testhelper.Module[*knownhosts.Module](h.env), testhelper.Module[*notifies.Module](h.env), func() time.Time { return h.clock }), client, httpcall.NewReceivers(func() time.Time { return h.clock })), lowestDraw)
 }
 
 func (h *httpRuleHarness) allowing() *jobs.RunRuleHTTPWorker {

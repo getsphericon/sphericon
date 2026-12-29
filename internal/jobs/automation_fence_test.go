@@ -30,6 +30,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/httpcall"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
 	"github.com/getsphericon/sphericon/internal/jobs"
@@ -208,7 +209,7 @@ func TestExitDuringAnHTTPStepWaitsForTheCall(t *testing.T) {
 	}
 	bus := e.bus(t)
 	runID := int64(fixtures.AutomationRunFenceHttpWaitAliceID)
-	w := jobs.NewRunHTTPStepWorker(testhelper.UnscopedOf(e.client), automations.NewHTTPStepExecution(automations.NewStepExecution(bus, nil, nil, e.fence, time.Now), cipher, rcv.routed(webhook.NewClientAllowing(2*time.Second, rcv.allow))), lowestDraw)
+	w := jobs.NewRunHTTPStepWorker(testhelper.UnscopedOf(e.client), automations.NewHTTPStepExecution(automations.NewStepExecution(bus, nil, nil, e.fence, time.Now), cipher, rcv.routed(webhook.NewClientAllowing(2*time.Second, rcv.allow)), httpcall.NewReceivers(time.Now)), lowestDraw)
 
 	call := e.env.StepIDAt(t, runID, 0)
 	workDone := make(chan error, 1)
