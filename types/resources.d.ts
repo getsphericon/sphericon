@@ -418,7 +418,7 @@ export default interface Resources {
           "title": "Your provider has put the account of {{name}} under review" | "Your providers have put the accounts of {{count, number}} connections under review"
         },
         "connectionProviderRefused": {
-          "detail": "Nothing sends through its senders until it is saved again with working credentials" | "Nothing sends through their senders until each connection is saved again with working credentials",
+          "detail": "Nothing sends through its senders until the connection is saved again with working credentials" | "Nothing sends through their senders until each connection is saved again with working credentials",
           "title": "The credentials or account of {{name}} were refused by its provider" | "The credentials of {{count, number}} connections were refused by their providers"
         },
         "connectionProviderSandbox": {
@@ -434,7 +434,7 @@ export default interface Resources {
           "title": "Your provider has stopped the account of {{name}}" | "Your providers have stopped the accounts of {{count, number}} connections"
         },
         "connectionSettingsUnusable": {
-          "detail": "Nothing sends through its senders until it gets a new authorization" | "Nothing sends through their senders until each connection gets a new authorization",
+          "detail": "Nothing sends through its senders until the connection gets a new authorization" | "Nothing sends through their senders until each connection gets a new authorization",
           "title": "The settings of {{name}} cannot be used" | "The settings of {{count, number}} connections cannot be used"
         },
         "connectionTopicNotOffered": {
@@ -4640,7 +4640,7 @@ export default interface Resources {
           },
           "register": "Register callback",
           "release": "Release callback",
-          "releaseBody": "The provider will stop sending callbacks to this sender until the endpoint is registered again.",
+          "releaseBody": "The provider will stop sending callbacks to this sender until the endpoint is registered again",
           "releaseTitle": "Release callback endpoint",
           "updateError": "Could not update the callback endpoint"
         },
@@ -4893,7 +4893,7 @@ export default interface Resources {
           "pattern": "{{field}} has characters or a form it may not have. Copy it again from the provider.",
           "required": "{{field}} is required. Fill it in."
         },
-        "forbidden": "Ask someone who can manage integrations in this workspace to connect this provider.",
+        "forbidden": "Ask someone who can manage integrations in this workspace to connect this provider",
         "loadError": "Could not load installed providers",
         "problems": {
           "doesNotCompile": "its settings description is not valid, so Sphericon cannot read it",
@@ -5018,7 +5018,7 @@ export default interface Resources {
         "envelopeUnknownPermission": "The provider’s MAIL FROM configuration is unknown. Check that its credentials have {{permission}} and that this domain is configured at the provider.",
         "envelopes": "SPF",
         "envelopesHint": "SPF is checked on the envelope (MAIL FROM) domain each email sender uses, not on this domain, so it needs no SPF record of its own. It never holds a send.",
-        "envelopesNone": "No email sender sends this domain's mail yet",
+        "envelopesNone": "No email sender is used for this domain's mail yet",
         "loadError": "Failed to load sending domains",
         "lost": "Verification lost",
         "mailFromFailed": "Failed",
@@ -5089,7 +5089,7 @@ export default interface Resources {
               "title": "Quota unread"
             },
             "refused": {
-              "body": "The provider refused the saved credentials or the account, for example a revoked token or key or a suspended account. What goes through it is on hold. To resume, replace the credentials, or, for an account that sends, save the same ones again once the account works.",
+              "body": "The provider refused the saved credentials or the account, for example a revoked token or key or a suspended account. What goes through it is on hold. To resume, replace the credentials, or, for an account that sends, enter the same ones again once the account works.",
               "title": "Credentials refused"
             },
             "sandbox": {
@@ -5130,7 +5130,7 @@ export default interface Resources {
         "connect": {
           "accountName": "Account name",
           "accountNameHint": "How this account is listed. It starts as the Provider's name.",
-          "forbidden": "Ask someone who can manage senders in this workspace to connect this provider.",
+          "forbidden": "Ask someone who can manage senders in this workspace to connect this provider",
           "submit": "Connect"
         },
         "connected": "Connected",

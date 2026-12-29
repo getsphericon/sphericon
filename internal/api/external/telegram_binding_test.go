@@ -221,6 +221,6 @@ func TestStartLinkRefusals(t *testing.T) {
 	noContact := issueOn(999999, nil)
 
 	testhelper.ExternalRefusal(t, noBot, http.StatusBadRequest, "no default Telegram sender")
-	testhelper.ExternalRefusal(t, notABot, http.StatusBadRequest, "an email integration is no bot")
+	testhelper.ExternalRefusal(t, notABot, http.StatusBadRequest, "an email sender is no bot")
 	testhelper.ExternalRefusal(t, noContact, http.StatusNotFound)
 }

@@ -512,7 +512,7 @@
         "detail_many": "Mantén activada la libreta de contactos de cada portfolio comercial en Meta Business Suite: sin ella, los webhooks pierden los números de personas que ya conoces",
         "detail_other": "Mantén activada la libreta de contactos de cada portfolio comercial en Meta Business Suite: sin ella, los webhooks pierden los números de personas que ya conoces",
         "title_one": "{{name}} recibe mensajes sin el número",
-        "title_many": "{{count, number}} remitentes reciben mensajes sin el número",
+        "title_many": "{{count, number}} de remitentes reciben mensajes sin el número",
         "title_other": "{{count, number}} remitentes reciben mensajes sin el número"
       },
       "integrationProviderRefused": {
@@ -520,7 +520,7 @@
         "detail_many": "No se envía nada por estos remitentes hasta que se vuelva a guardar cada uno",
         "detail_other": "No se envía nada por estos remitentes hasta que se vuelva a guardar cada uno",
         "title_one": "El proveedor rechazó {{name}}",
-        "title_many": "Los proveedores rechazaron {{count, number}} remitentes",
+        "title_many": "Los proveedores rechazaron {{count, number}} de remitentes",
         "title_other": "Los proveedores rechazaron {{count, number}} remitentes"
       },
       "integrationSilentIngestHook": {
@@ -3318,7 +3318,7 @@
     "sendDescription": "Apruebas cada envío en la aplicación que conectas o aquí, en Sphericon.",
     "sendTitle": "El envío requiere tu autorización",
     "setupCheckbox": "Permitir también cambiar la configuración de envío ({{scopes, list}})",
-    "setupDescription": "Esta aplicación también ha pedido añadir y cambiar dominios de envío, remitentes e integraciones, incluidas sus credenciales del proveedor, y endpoints de webhook, que envían los eventos del espacio de trabajo a una dirección externa. Está desactivado salvo que lo permitas aquí.",
+    "setupDescription": "Esta aplicación también ha pedido añadir y cambiar dominios de envío, remitentes e integraciones, incluidas las credenciales de sus proveedores, y endpoints de webhook, que envían los eventos del espacio de trabajo a una dirección externa. Está desactivado salvo que lo permitas aquí.",
     "setupTitle": "Cambiar la configuración de envío requiere tu autorización",
     "targetLabel": "Espacio de trabajo u organización",
     "title": "Conectar {{client}} con Sphericon",
@@ -4856,7 +4856,7 @@
         },
         "register": "Registrar callback",
         "release": "Liberar callback",
-        "releaseBody": "El proveedor dejará de enviar callbacks a este remitente hasta que el endpoint se registre de nuevo.",
+        "releaseBody": "El proveedor dejará de enviar callbacks a este remitente hasta que el endpoint se registre de nuevo",
         "releaseTitle": "Liberar endpoint de callback",
         "updateError": "No se pudo actualizar el endpoint de callback"
       },
@@ -5117,7 +5117,7 @@
         "pattern": "{{field}} tiene caracteres o un formato no permitidos. Cópialo de nuevo desde el proveedor.",
         "required": "{{field}} es obligatorio. Rellénalo."
       },
-      "forbidden": "Pide a quien pueda gestionar las integraciones en este espacio de trabajo que conecte este proveedor.",
+      "forbidden": "Pide a quien pueda gestionar las integraciones en este espacio de trabajo que conecte este proveedor",
       "loadError": "No se pudieron cargar los proveedores instalados",
       "problems": {
         "doesNotCompile": "la descripción de sus ajustes no es válida, así que Sphericon no puede leerla",
@@ -5317,7 +5317,7 @@
             "title": "Cuota sin leer"
           },
           "refused": {
-            "body": "El proveedor rechazó las credenciales guardadas o la cuenta, por ejemplo, un token o una clave revocados o una cuenta suspendida. Lo que pasa por ella está retenido. Para reanudar, reemplaza las credenciales o, en una cuenta que envía, guarda las mismas de nuevo cuando la cuenta funcione.",
+            "body": "El proveedor rechazó las credenciales guardadas o la cuenta, por ejemplo, un token o una clave revocados o una cuenta suspendida. Lo que pasa por ella está retenido. Para reanudar, reemplaza las credenciales o, en una cuenta que envía, introduce de nuevo las mismas cuando la cuenta funcione.",
             "title": "Credenciales rechazadas"
           },
           "sandbox": {
@@ -5358,7 +5358,7 @@
       "connect": {
         "accountName": "Nombre de la cuenta",
         "accountNameHint": "Cómo aparece esta cuenta en la lista. Al principio es el nombre del proveedor.",
-        "forbidden": "Pide a quien pueda gestionar los remitentes en este espacio de trabajo que conecte este proveedor.",
+        "forbidden": "Pide a quien pueda gestionar los remitentes en este espacio de trabajo que conecte este proveedor",
         "submit": "Conectar"
       },
       "connected": "Conectado",
