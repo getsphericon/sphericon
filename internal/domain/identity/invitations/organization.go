@@ -133,6 +133,16 @@ type OrganizationPlan struct {
 	Invites    []PlannedInvite
 	Skipped    []OrganizationSkipped
 	Workspaces []*ent.Workspace
+	// Replaces is what the pending Invitations of the invited addresses lose to the new ones: their
+	// links stop working.
+	Replaces []ReplacedInvitation
+}
+
+// ReplacedInvitation is the Workspaces, with their Roles, that a pending Invitation of an address
+// offers and the new one takes over.
+type ReplacedInvitation struct {
+	Email  emailaddress.Address
+	Places []Place
 }
 
 // PreviewFromOrganization is what InviteFromOrganization would do now, under the same refusals, the
@@ -222,15 +232,36 @@ func (m *Module) planIn(ctx context.Context, tx events.InTx, c organizations.Cal
 			}
 			invite.Places = append(invite.Places, p)
 		}
-		if len(invite.Places) > 0 {
-			out.Invites = append(out.Invites, invite)
+		if len(invite.Places) == 0 {
+			continue
 		}
+		out.Invites = append(out.Invites, invite)
+		replaced, err := m.replacedBy(ctx, u, invite)
+		if err != nil {
+			return OrganizationPlan{}, err
+		}
+		out.Replaces = append(out.Replaces, replaced...)
 	}
 	return out, nil
 }
 
+// replacedBy is what issuing invite takes from the pending Invitations of its address whose links
+// still work.
+func (m *Module) replacedBy(ctx context.Context, u *ent.Unscoped, invite PlannedInvite) ([]ReplacedInvitation, error) {
+	ids := lo.Map(invite.Places, func(p Place, _ int) int64 { return p.WorkspaceID })
+	held, err := pendingOf(u, invite.Email, ids).Where(invitation.ExpiresAtGT(m.now())).All(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return lo.Map(held, func(inv *ent.Invitation, _ int) ReplacedInvitation {
+		places := lo.Filter(toPlaces(PlacesOf(inv)), func(p Place, _ int) bool { return slices.Contains(ids, p.WorkspaceID) })
+		return ReplacedInvitation{Email: invite.Email, Places: places}
+	}), nil
+}
+
 // organizationIssuance is how c invites from the Organization: a person by their role, a token by
-// itself, for no longer than it lasts.
+// itself, for no longer than it lasts. An agent connection invites as a token does: its expiry is
+// that of an access token, which a refresh moves, so it bounds nothing (ADR 0412).
 func (m *Module) organizationIssuance(ctx context.Context, u *ent.Unscoped, c organizations.Caller) (issuance, error) {
 	out := issuance{module: m, actor: c.Actor, source: invitationsource.Organization, organizationID: c.OrganizationID, invitedBy: c.UserID}
 	if c.TokenID == 0 {
@@ -240,7 +271,12 @@ func (m *Module) organizationIssuance(ctx context.Context, u *ent.Unscoped, c or
 	if err != nil {
 		return issuance{}, err
 	}
-	out.source, out.tokenID, out.until = invitationsource.Token, c.TokenID, token.ExpiresAt
+	out.source, out.tokenID = invitationsource.Token, c.TokenID
+	if token.OauthClientID != nil {
+		out.invitedBy, out.mailedAs = 0, c.UserID
+		return out, nil
+	}
+	out.until = token.ExpiresAt
 	return out, nil
 }
 
@@ -356,10 +392,14 @@ func (m *Module) EndOfOrganizationOwnerIn(ctx context.Context, tx events.InTx, l
 		invitation.SourceEQ(invitationsource.Organization))
 }
 
-// EndOfTokenIn is EndOfOrganizationOwnerIn for the pending Invitations made with the Organization
-// token tokenID, which work while it does (ADR 0412). Its revocation calls it.
-func (m *Module) EndOfTokenIn(ctx context.Context, tx events.InTx, tokenID int64) error {
-	return m.endWholeIn(ctx, tx, invitation.OrganizationTokenID(tokenID), invitation.SourceEQ(invitationsource.Token))
+// EndOfTokensIn is EndOfOrganizationOwnerIn for the pending Invitations made with the Organization
+// tokens and agent connections tokenIDs, which work while they do (ADR 0412). Their revocation
+// calls it.
+func (m *Module) EndOfTokensIn(ctx context.Context, tx events.InTx, tokenIDs ...int64) error {
+	if len(tokenIDs) == 0 {
+		return nil
+	}
+	return m.endWholeIn(ctx, tx, invitation.OrganizationTokenIDIn(tokenIDs...), invitation.SourceEQ(invitationsource.Token))
 }
 
 // endWholeIn ends the pending Invitations which match, on the transaction tx, by the system.

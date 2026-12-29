@@ -175,33 +175,37 @@ func RequireOrganizationRole(held, needs orgrole.Role) error {
 }
 
 // RequireOrganizationOwnerIn is the one rule of who may still act as an Organization Owner, read on
-// the transaction tx: the token they act with is not revoked, and a User still has the role
-// (ErrOrganizationOwnerRequired). Their rows are held against a removal and a revocation until tx
-// ends, so whichever of the two commits first wins.
+// the transaction tx: a User still has the role, and the token they act with is not revoked
+// (ErrOrganizationOwnerRequired). A token acts on its own, with no User. Their rows are held against
+// a removal and a revocation until tx ends, so whichever of the two commits first wins. The role is
+// held before the token, the order in which the loss of the role takes them, so that the two do not
+// deadlock over an agent connection, which has both.
 func (ms *Module) RequireOrganizationOwnerIn(ctx context.Context, tx events.InTx, by OrganizationOwner) error {
 	u, err := ms.bus.UnscopedIn(tx)
 	if err != nil {
 		return err
 	}
-	if by.TokenID != 0 {
-		_, err = u.OrganizationToken.Query().
+	if by.TokenID == 0 || by.UserID != 0 {
+		_, err = u.OrganizationRole.Query().
 			Where(
-				organizationtoken.ID(by.TokenID),
-				organizationtoken.OrganizationID(by.OrganizationID),
-				organizationtoken.RevokedAtIsNil(),
+				entorganizationrole.OrganizationID(by.OrganizationID),
+				entorganizationrole.UserID(by.UserID),
+				entorganizationrole.RoleEQ(orgrole.Owner),
 			).
 			ForShare().
 			Only(ctx)
-		// A token acts on its own, with no User.
-		if err != nil || by.UserID == 0 {
+		if err != nil {
 			return db.NotFoundAs(err, ErrOrganizationOwnerRequired)
 		}
 	}
-	_, err = u.OrganizationRole.Query().
+	if by.TokenID == 0 {
+		return nil
+	}
+	_, err = u.OrganizationToken.Query().
 		Where(
-			entorganizationrole.OrganizationID(by.OrganizationID),
-			entorganizationrole.UserID(by.UserID),
-			entorganizationrole.RoleEQ(orgrole.Owner),
+			organizationtoken.ID(by.TokenID),
+			organizationtoken.OrganizationID(by.OrganizationID),
+			organizationtoken.RevokedAtIsNil(),
 		).
 		ForShare().
 		Only(ctx)

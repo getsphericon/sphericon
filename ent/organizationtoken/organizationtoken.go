@@ -38,10 +38,16 @@ const (
 	FieldLastUsedAt = "last_used_at"
 	// FieldCreatedByID holds the string denoting the created_by_id field in the database.
 	FieldCreatedByID = "created_by_id"
+	// FieldOauthClientID holds the string denoting the oauth_client_id field in the database.
+	FieldOauthClientID = "oauth_client_id"
 	// EdgeOrganization holds the string denoting the organization edge name in mutations.
 	EdgeOrganization = "organization"
 	// EdgeCreatedBy holds the string denoting the created_by edge name in mutations.
 	EdgeCreatedBy = "created_by"
+	// EdgeOauthClient holds the string denoting the oauth_client edge name in mutations.
+	EdgeOauthClient = "oauth_client"
+	// EdgeRefreshTokens holds the string denoting the refresh_tokens edge name in mutations.
+	EdgeRefreshTokens = "refresh_tokens"
 	// EdgeInvitations holds the string denoting the invitations edge name in mutations.
 	EdgeInvitations = "invitations"
 	// EdgeIdempotencyKeys holds the string denoting the idempotency_keys edge name in mutations.
@@ -62,6 +68,20 @@ const (
 	CreatedByInverseTable = "users"
 	// CreatedByColumn is the table column denoting the created_by relation/edge.
 	CreatedByColumn = "created_by_id"
+	// OauthClientTable is the table that holds the oauth_client relation/edge.
+	OauthClientTable = "organization_tokens"
+	// OauthClientInverseTable is the table name for the OAuthClient entity.
+	// It exists in this package in order to avoid circular dependency with the "oauthclient" package.
+	OauthClientInverseTable = "oauth_clients"
+	// OauthClientColumn is the table column denoting the oauth_client relation/edge.
+	OauthClientColumn = "oauth_client_id"
+	// RefreshTokensTable is the table that holds the refresh_tokens relation/edge.
+	RefreshTokensTable = "organization_oauth_refresh_tokens"
+	// RefreshTokensInverseTable is the table name for the OrganizationOAuthRefreshToken entity.
+	// It exists in this package in order to avoid circular dependency with the "organizationoauthrefreshtoken" package.
+	RefreshTokensInverseTable = "organization_oauth_refresh_tokens"
+	// RefreshTokensColumn is the table column denoting the refresh_tokens relation/edge.
+	RefreshTokensColumn = "organization_token_id"
 	// InvitationsTable is the table that holds the invitations relation/edge.
 	InvitationsTable = "invitations"
 	// InvitationsInverseTable is the table name for the Invitation entity.
@@ -93,6 +113,7 @@ var Columns = []string{
 	FieldRevokedAt,
 	FieldLastUsedAt,
 	FieldCreatedByID,
+	FieldOauthClientID,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -187,6 +208,11 @@ func ByCreatedByID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldCreatedByID, opts...).ToFunc()
 }
 
+// ByOauthClientID orders the results by the oauth_client_id field.
+func ByOauthClientID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldOauthClientID, opts...).ToFunc()
+}
+
 // ByOrganizationField orders the results by organization field.
 func ByOrganizationField(field string, opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -198,6 +224,27 @@ func ByOrganizationField(field string, opts ...sql.OrderTermOption) OrderOption 
 func ByCreatedByField(field string, opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
 		sqlgraph.OrderByNeighborTerms(s, newCreatedByStep(), sql.OrderByField(field, opts...))
+	}
+}
+
+// ByOauthClientField orders the results by oauth_client field.
+func ByOauthClientField(field string, opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newOauthClientStep(), sql.OrderByField(field, opts...))
+	}
+}
+
+// ByRefreshTokensCount orders the results by refresh_tokens count.
+func ByRefreshTokensCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newRefreshTokensStep(), opts...)
+	}
+}
+
+// ByRefreshTokens orders the results by refresh_tokens terms.
+func ByRefreshTokens(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newRefreshTokensStep(), append([]sql.OrderTerm{term}, terms...)...)
 	}
 }
 
@@ -242,6 +289,20 @@ func newCreatedByStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.M2O, true, CreatedByTable, CreatedByColumn),
 	)
 }
+func newOauthClientStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(OauthClientInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.M2O, true, OauthClientTable, OauthClientColumn),
+	)
+}
+func newRefreshTokensStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(RefreshTokensInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, RefreshTokensTable, RefreshTokensColumn),
+	)
+}
 func newInvitationsStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -266,6 +327,13 @@ const (
 	ReadsOf_HasCreatedBy           = ""
 	ReadsOf_HasCreatedByWith       = "User"
 	ReadsOf_ByCreatedByField       = "User"
+	ReadsOf_HasOauthClient         = ""
+	ReadsOf_HasOauthClientWith     = "OAuthClient"
+	ReadsOf_ByOauthClientField     = "OAuthClient"
+	ReadsOf_HasRefreshTokens       = "OrganizationOAuthRefreshToken"
+	ReadsOf_HasRefreshTokensWith   = "OrganizationOAuthRefreshToken"
+	ReadsOf_ByRefreshTokensCount   = "OrganizationOAuthRefreshToken"
+	ReadsOf_ByRefreshTokens        = "OrganizationOAuthRefreshToken"
 	ReadsOf_HasInvitations         = "Invitation"
 	ReadsOf_HasInvitationsWith     = "Invitation"
 	ReadsOf_ByInvitationsCount     = "Invitation"

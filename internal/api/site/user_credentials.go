@@ -7,7 +7,7 @@ import (
 )
 
 // SiteUserCredentialsDelete ends every Personal token and Agent connection of the session User, in
-// every Workspace (apitokens.Module.RevokeAllOfUser).
+// every Workspace and Organization (organizationaccess.UseCase.RevokeAllOfUser).
 func (h *Handlers) SiteUserCredentialsDelete(ctx context.Context) error {
-	return h.APITokens.RevokeAllOfUser(ctx, auth.GetSiteAuth(ctx).User)
+	return h.OrganizationAccess.RevokeAllOfUser(ctx, auth.GetSiteAuth(ctx).User)
 }

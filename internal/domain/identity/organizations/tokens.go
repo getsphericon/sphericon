@@ -93,6 +93,32 @@ func (m *Module) CreateWorkspaceByToken(ctx context.Context, c Caller, in TokenW
 	return created, err
 }
 
+// errPreviewed rolls back the creation PreviewWorkspaceByToken ran.
+var errPreviewed = errors.New("organizations: previewed")
+
+// PreviewWorkspaceByToken is who would own the Workspace CreateWorkspaceByToken would create now,
+// under the same refusals: it runs the creation and rolls it back. in.Also is not called.
+func (m *Module) PreviewWorkspaceByToken(ctx context.Context, c Caller, in TokenWorkspaceInput) (*ent.User, error) {
+	var owner *ent.User
+	err := m.bus.WithinTx(ctx, func(tx *ent.Client) error {
+		var err error
+		owner, err = m.ownerForIn(ctx, tx, c, in)
+		if err != nil {
+			return err
+		}
+		if _, err := m.CreateWorkspaceIn(ctx, tx, CreateWorkspaceInput{
+			Creator: owner, Name: in.Name, OrganizationID: &c.OrganizationID, By: &c.Actor,
+		}); err != nil {
+			return err
+		}
+		return errPreviewed
+	})
+	if !errors.Is(err, errPreviewed) {
+		return nil, err
+	}
+	return owner, nil
+}
+
 // ownerForIn is the Organization Owner who is to own the Workspace in describes, and takes the
 // locks of the creation in the one order: the Owners' rows, the Owners' lock, the home lock
 // (LockHomeIn) and then, by RequireOwnerIn, the Organization's row and the caller's token. A change

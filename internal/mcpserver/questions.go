@@ -58,6 +58,12 @@ var approvalRules = map[string]*approvalRule{
 	"EmailBroadcasts_testSend":    {question: testSendQuestion("email", "/email-broadcasts/", "email", pagelinks.WorkspacesWorkspaceIdEmailBroadcastsBroadcastIdEdit), oneAddress: true, free: toOwnAddress},
 	"SmsBroadcasts_testSend":      {question: testSendQuestion("SMS", "/sms-broadcasts/", "phone", pagelinks.WorkspacesWorkspaceIdSmsBroadcastsBroadcastIdEdit), oneAddress: true},
 	"Templates_update":            {question: templateQuestion, oneAddress: true, whenHeld: true},
+	// A change of an Organization asks each time: no Persistent approval covers it (ADR 0412).
+	"OrganizationWorkspaces_create": {question: createWorkspaceQuestion},
+	"OrganizationWorkspaces_update": {question: renameWorkspaceQuestion},
+	"OrganizationPeople_invite":     {question: inviteQuestion},
+	"OrganizationPeople_changeRole": {question: changeRoleQuestion},
+	"OrganizationPeople_deactivate": {question: deactivateQuestion},
 }
 
 // withdrawals are the send-class operations that only stop mail: they ask nobody.
@@ -604,5 +610,10 @@ func quoted(value string) string {
 }
 
 func inQuotes(value string, shown func(string) string) string {
-	return "“" + shown(strings.NewReplacer("“", `"`, "”", `"`).Replace(value)) + "”"
+	return "“" + shown(strings.Map(func(r rune) rune {
+		if unicode.Is(unicode.Quotation_Mark, r) && r != '\'' && r != '’' && r != '‘' {
+			return '"'
+		}
+		return r
+	}, value)) + "”"
 }

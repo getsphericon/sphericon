@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/organizationauditentry"
 	"github.com/getsphericon/sphericon/ent/organizationdeletionblock"
 	"github.com/getsphericon/sphericon/ent/organizationhold"
+	"github.com/getsphericon/sphericon/ent/organizationoauthcode"
 	entorganizationrole "github.com/getsphericon/sphericon/ent/organizationrole"
 	"github.com/getsphericon/sphericon/ent/organizationtoken"
 	"github.com/getsphericon/sphericon/ent/workspace"
@@ -139,6 +140,21 @@ func (_c *OrganizationCreate) AddAuditEntries(v ...*OrganizationAuditEntry) *Org
 		ids[i] = v[i].ID
 	}
 	return _c.AddAuditEntryIDs(ids...)
+}
+
+// AddOauthCodeIDs adds the "oauth_codes" edge to the OrganizationOAuthCode entity by IDs.
+func (_c *OrganizationCreate) AddOauthCodeIDs(ids ...int64) *OrganizationCreate {
+	_c.mutation.AddOauthCodeIDs(ids...)
+	return _c
+}
+
+// AddOauthCodes adds the "oauth_codes" edges to the OrganizationOAuthCode entity.
+func (_c *OrganizationCreate) AddOauthCodes(v ...*OrganizationOAuthCode) *OrganizationCreate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddOauthCodeIDs(ids...)
 }
 
 // AddTokenIDs adds the "tokens" edge to the OrganizationToken entity by IDs.
@@ -377,6 +393,22 @@ func (_c *OrganizationCreate) createSpec() (*Organization, *sqlgraph.CreateSpec)
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(organizationauditentry.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.OauthCodesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   organization.OauthCodesTable,
+			Columns: []string{organization.OauthCodesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(organizationoauthcode.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

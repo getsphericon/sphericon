@@ -10,6 +10,7 @@ import { CopyField } from '../../components/CopyField.tsx'
 import { DataTable } from '../../components/DataTable.tsx'
 import { Icon } from '../../components/Icon.tsx'
 import { OneTimeSecret } from '../../components/OneTimeSecret.tsx'
+import { AgentConnections } from '../../components/OrganizationAgentConnections.tsx'
 import { AddButtonLink, EmptyAddLink, PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { RoutedDialog } from '../../components/RoutedDialog.tsx'
@@ -164,6 +165,7 @@ export function OrganizationTokensPage() {
       >
         <TokensTable organizationId={organizationId} />
       </QueryBoundary>
+      <AgentConnections organizationId={organizationId} />
       <Outlet />
     </Stack>
   )

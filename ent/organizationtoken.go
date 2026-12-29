@@ -10,6 +10,7 @@ import (
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
+	"github.com/getsphericon/sphericon/ent/oauthclient"
 	"github.com/getsphericon/sphericon/ent/organization"
 	"github.com/getsphericon/sphericon/ent/organizationtoken"
 	"github.com/getsphericon/sphericon/ent/user"
@@ -45,6 +46,8 @@ type OrganizationToken struct {
 	LastUsedAt *time.Time `json:"last_used_at,omitempty"`
 	// CreatedByID holds the value of the "created_by_id" field.
 	CreatedByID *int64 `json:"created_by_id,omitempty"`
+	// OauthClientID holds the value of the "oauth_client_id" field.
+	OauthClientID *int64 `json:"oauth_client_id,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the OrganizationTokenQuery when eager-loading is set.
 	Edges        OrganizationTokenEdges `json:"edges"`
@@ -57,13 +60,17 @@ type OrganizationTokenEdges struct {
 	Organization *Organization `json:"organization,omitempty"`
 	// CreatedBy holds the value of the created_by edge.
 	CreatedBy *User `json:"created_by,omitempty"`
+	// OauthClient holds the value of the oauth_client edge.
+	OauthClient *OAuthClient `json:"oauth_client,omitempty"`
+	// RefreshTokens holds the value of the refresh_tokens edge.
+	RefreshTokens []*OrganizationOAuthRefreshToken `json:"refresh_tokens,omitempty"`
 	// Invitations holds the value of the invitations edge.
 	Invitations []*Invitation `json:"invitations,omitempty"`
 	// IdempotencyKeys holds the value of the idempotency_keys edge.
 	IdempotencyKeys []*OrganizationIdempotencyKey `json:"idempotency_keys,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [4]bool
+	loadedTypes [6]bool
 }
 
 // OrganizationOrErr returns the Organization value or an error if the edge
@@ -88,10 +95,30 @@ func (e OrganizationTokenEdges) CreatedByOrErr() (*User, error) {
 	return nil, &NotLoadedError{edge: "created_by"}
 }
 
+// OauthClientOrErr returns the OauthClient value or an error if the edge
+// was not loaded in eager-loading, or loaded but was not found.
+func (e OrganizationTokenEdges) OauthClientOrErr() (*OAuthClient, error) {
+	if e.OauthClient != nil {
+		return e.OauthClient, nil
+	} else if e.loadedTypes[2] {
+		return nil, &NotFoundError{label: oauthclient.Label}
+	}
+	return nil, &NotLoadedError{edge: "oauth_client"}
+}
+
+// RefreshTokensOrErr returns the RefreshTokens value or an error if the edge
+// was not loaded in eager-loading.
+func (e OrganizationTokenEdges) RefreshTokensOrErr() ([]*OrganizationOAuthRefreshToken, error) {
+	if e.loadedTypes[3] {
+		return e.RefreshTokens, nil
+	}
+	return nil, &NotLoadedError{edge: "refresh_tokens"}
+}
+
 // InvitationsOrErr returns the Invitations value or an error if the edge
 // was not loaded in eager-loading.
 func (e OrganizationTokenEdges) InvitationsOrErr() ([]*Invitation, error) {
-	if e.loadedTypes[2] {
+	if e.loadedTypes[4] {
 		return e.Invitations, nil
 	}
 	return nil, &NotLoadedError{edge: "invitations"}
@@ -100,7 +127,7 @@ func (e OrganizationTokenEdges) InvitationsOrErr() ([]*Invitation, error) {
 // IdempotencyKeysOrErr returns the IdempotencyKeys value or an error if the edge
 // was not loaded in eager-loading.
 func (e OrganizationTokenEdges) IdempotencyKeysOrErr() ([]*OrganizationIdempotencyKey, error) {
-	if e.loadedTypes[3] {
+	if e.loadedTypes[5] {
 		return e.IdempotencyKeys, nil
 	}
 	return nil, &NotLoadedError{edge: "idempotency_keys"}
@@ -113,7 +140,7 @@ func (*OrganizationToken) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case organizationtoken.FieldScopes:
 			values[i] = new([]byte)
-		case organizationtoken.FieldID, organizationtoken.FieldOrganizationID, organizationtoken.FieldCreatedByID:
+		case organizationtoken.FieldID, organizationtoken.FieldOrganizationID, organizationtoken.FieldCreatedByID, organizationtoken.FieldOauthClientID:
 			values[i] = new(sql.NullInt64)
 		case organizationtoken.FieldName, organizationtoken.FieldPrefix, organizationtoken.FieldSecretHash, organizationtoken.FieldAPIVersion:
 			values[i] = new(sql.NullString)
@@ -218,6 +245,13 @@ func (_m *OrganizationToken) assignValues(columns []string, values []any) error 
 				_m.CreatedByID = new(int64)
 				*_m.CreatedByID = value.Int64
 			}
+		case organizationtoken.FieldOauthClientID:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field oauth_client_id", values[i])
+			} else if value.Valid {
+				_m.OauthClientID = new(int64)
+				*_m.OauthClientID = value.Int64
+			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
 		}
@@ -239,6 +273,16 @@ func (_m *OrganizationToken) QueryOrganization() *OrganizationQuery {
 // QueryCreatedBy queries the "created_by" edge of the OrganizationToken entity.
 func (_m *OrganizationToken) QueryCreatedBy() *UserQuery {
 	return NewOrganizationTokenClient(_m.config).QueryCreatedBy(_m)
+}
+
+// QueryOauthClient queries the "oauth_client" edge of the OrganizationToken entity.
+func (_m *OrganizationToken) QueryOauthClient() *OAuthClientQuery {
+	return NewOrganizationTokenClient(_m.config).QueryOauthClient(_m)
+}
+
+// QueryRefreshTokens queries the "refresh_tokens" edge of the OrganizationToken entity.
+func (_m *OrganizationToken) QueryRefreshTokens() *OrganizationOAuthRefreshTokenQuery {
+	return NewOrganizationTokenClient(_m.config).QueryRefreshTokens(_m)
 }
 
 // QueryInvitations queries the "invitations" edge of the OrganizationToken entity.
@@ -314,6 +358,11 @@ func (_m *OrganizationToken) String() string {
 	builder.WriteString(", ")
 	if v := _m.CreatedByID; v != nil {
 		builder.WriteString("created_by_id=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
+	builder.WriteString(", ")
+	if v := _m.OauthClientID; v != nil {
+		builder.WriteString("oauth_client_id=")
 		builder.WriteString(fmt.Sprintf("%v", *v))
 	}
 	builder.WriteByte(')')

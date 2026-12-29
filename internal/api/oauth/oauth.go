@@ -27,6 +27,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/pagelinks"
 	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/usecase/grantexchange"
 )
 
 // The endpoints the Go binary serves, each registered and linked to from the one value. The
@@ -56,20 +57,18 @@ const grantRefreshToken = "refresh_token"
 
 // Server serves the OAuth protocol endpoints.
 type Server struct {
-	agentConnections *apitokens.Module
-	clients          *oauthclients.Module
-	issuer           origin.Origin
-	resource         string
+	// grants exchanges a code or a refresh token for an Agent connection, of a Workspace or an
+	// Organization.
+	grants   *grantexchange.UseCase
+	clients  *oauthclients.Module
+	issuer   origin.Origin
+	resource string
 }
 
-// New builds the server over the API tokens module, which exchanges a grant for an Agent connection, and
-// the OAuth clients module; appURL is the public origin and the OAuth issuer, and mcpURL the origin
-// of the MCP resource (the same as appURL on a single host).
-func New(agentConnections *apitokens.Module, clients *oauthclients.Module, appURL, mcpURL origin.Origin) *Server {
-	return &Server{agentConnections: agentConnections, clients: clients, issuer: appURL, resource: ResourceURL(mcpURL)}
+func New(grants *grantexchange.UseCase, clients *oauthclients.Module, appURL, mcpURL origin.Origin) *Server {
+	return &Server{grants: grants, clients: clients, issuer: appURL, resource: ResourceURL(mcpURL)}
 }
 
-// Mount registers discovery, registration, authorize and token endpoints.
 func (s *Server) Mount(mux *http.ServeMux) {
 	prm := auth.ProtectedResourceMetadataHandler(&oauthex.ProtectedResourceMetadata{
 		Resource:               s.resource,
@@ -203,12 +202,12 @@ func (s *Server) token(w http.ResponseWriter, r *http.Request) {
 	)
 	switch r.PostForm.Get("grant_type") {
 	case oauthclients.GrantAuthorizationCode:
-		out, err = s.agentConnections.ExchangeCode(r.Context(), oauthclients.CodeClaim{
+		out, err = s.grants.ExchangeCode(r.Context(), oauthclients.CodeClaim{
 			Code: r.PostForm.Get("code"), ClientID: r.PostForm.Get("client_id"),
 			RedirectURI: r.PostForm.Get("redirect_uri"), Verifier: r.PostForm.Get("code_verifier"),
 		})
 	case grantRefreshToken:
-		out, err = s.agentConnections.Refresh(r.Context(), apitokens.RefreshInput{
+		out, err = s.grants.Refresh(r.Context(), apitokens.RefreshInput{
 			RefreshToken: r.PostForm.Get("refresh_token"), ClientID: r.PostForm.Get("client_id"), Scope: r.PostForm.Get("scope"),
 		})
 	default:

@@ -33,6 +33,11 @@ type Mutation struct {
 	clearedorganization     bool
 	created_by              *int64
 	clearedcreated_by       bool
+	oauth_client            *int64
+	clearedoauth_client     bool
+	refresh_tokens          map[int64]struct{}
+	removedrefresh_tokens   map[int64]struct{}
+	clearedrefresh_tokens   bool
 	invitations             map[int64]struct{}
 	removedinvitations      map[int64]struct{}
 	clearedinvitations      bool
@@ -351,6 +356,38 @@ func (m *Mutation) ResetCreatedByID() {
 	delete(m.clearedFields, FieldCreatedByID)
 }
 
+// SetOauthClientID sets the "oauth_client_id" field.
+func (m *Mutation) SetOauthClientID(i int64) {
+	m.oauth_client = &i
+}
+
+// OauthClientID returns the value of the "oauth_client_id" field in the mutation.
+func (m *Mutation) OauthClientID() (r int64, exists bool) {
+	v := m.oauth_client
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearOauthClientID clears the value of the "oauth_client_id" field.
+func (m *Mutation) ClearOauthClientID() {
+	m.oauth_client = nil
+	m.clearedFields[FieldOauthClientID] = struct{}{}
+}
+
+// OauthClientIDCleared returns if the "oauth_client_id" field was cleared in this mutation.
+func (m *Mutation) OauthClientIDCleared() bool {
+	_, ok := m.clearedFields[FieldOauthClientID]
+	return ok
+}
+
+// ResetOauthClientID resets all changes to the "oauth_client_id" field.
+func (m *Mutation) ResetOauthClientID() {
+	m.oauth_client = nil
+	delete(m.clearedFields, FieldOauthClientID)
+}
+
 // ClearOrganization clears the "organization" edge to the Organization entity.
 func (m *Mutation) ClearOrganization() {
 	m.clearedorganization = true
@@ -403,6 +440,87 @@ func (m *Mutation) CreatedByIDs() (ids []int64) {
 func (m *Mutation) ResetCreatedBy() {
 	m.created_by = nil
 	m.clearedcreated_by = false
+}
+
+// ClearOauthClient clears the "oauth_client" edge to the OAuthClient entity.
+func (m *Mutation) ClearOauthClient() {
+	m.clearedoauth_client = true
+	m.clearedFields[FieldOauthClientID] = struct{}{}
+}
+
+// OauthClientCleared reports if the "oauth_client" edge to the OAuthClient entity was cleared.
+func (m *Mutation) OauthClientCleared() bool {
+	return m.OauthClientIDCleared() || m.clearedoauth_client
+}
+
+// OauthClientIDs returns the "oauth_client" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// OauthClientID instead. It exists only for internal usage by the builders.
+func (m *Mutation) OauthClientIDs() (ids []int64) {
+	if id := m.oauth_client; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetOauthClient resets all changes to the "oauth_client" edge.
+func (m *Mutation) ResetOauthClient() {
+	m.oauth_client = nil
+	m.clearedoauth_client = false
+}
+
+// AddRefreshTokenIDs adds the "refresh_tokens" edge to the OrganizationOAuthRefreshToken entity by ids.
+func (m *Mutation) AddRefreshTokenIDs(ids ...int64) {
+	if m.refresh_tokens == nil {
+		m.refresh_tokens = make(map[int64]struct{})
+	}
+	for i := range ids {
+		m.refresh_tokens[ids[i]] = struct{}{}
+	}
+}
+
+// ClearRefreshTokens clears the "refresh_tokens" edge to the OrganizationOAuthRefreshToken entity.
+func (m *Mutation) ClearRefreshTokens() {
+	m.clearedrefresh_tokens = true
+}
+
+// RefreshTokensCleared reports if the "refresh_tokens" edge to the OrganizationOAuthRefreshToken entity was cleared.
+func (m *Mutation) RefreshTokensCleared() bool {
+	return m.clearedrefresh_tokens
+}
+
+// RemoveRefreshTokenIDs removes the "refresh_tokens" edge to the OrganizationOAuthRefreshToken entity by IDs.
+func (m *Mutation) RemoveRefreshTokenIDs(ids ...int64) {
+	if m.removedrefresh_tokens == nil {
+		m.removedrefresh_tokens = make(map[int64]struct{})
+	}
+	for i := range ids {
+		delete(m.refresh_tokens, ids[i])
+		m.removedrefresh_tokens[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedRefreshTokens returns the removed IDs of the "refresh_tokens" edge to the OrganizationOAuthRefreshToken entity.
+func (m *Mutation) RemovedRefreshTokensIDs() (ids []int64) {
+	for id := range m.removedrefresh_tokens {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// RefreshTokensIDs returns the "refresh_tokens" edge IDs in the mutation.
+func (m *Mutation) RefreshTokensIDs() (ids []int64) {
+	for id := range m.refresh_tokens {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetRefreshTokens resets all changes to the "refresh_tokens" edge.
+func (m *Mutation) ResetRefreshTokens() {
+	m.refresh_tokens = nil
+	m.clearedrefresh_tokens = false
+	m.removedrefresh_tokens = nil
 }
 
 // AddInvitationIDs adds the "invitations" edge to the Invitation entity by ids.
@@ -547,7 +665,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 12)
+	fields := make([]string, 0, 13)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -584,6 +702,9 @@ func (m *Mutation) Fields() []string {
 	if m.created_by != nil {
 		fields = append(fields, FieldCreatedByID)
 	}
+	if m.oauth_client != nil {
+		fields = append(fields, FieldOauthClientID)
+	}
 	return fields
 }
 
@@ -616,6 +737,8 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.LastUsedAt()
 	case FieldCreatedByID:
 		return m.CreatedByID()
+	case FieldOauthClientID:
+		return m.OauthClientID()
 	}
 	return nil, false
 }
@@ -716,6 +839,13 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetCreatedByID(v)
 		return nil
+	case FieldOauthClientID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetOauthClientID(v)
+		return nil
 	}
 	return fmt.Errorf("unknown OrganizationToken field %s", name)
 }
@@ -761,6 +891,9 @@ func (m *Mutation) ClearedFields() []string {
 	if m.FieldCleared(FieldCreatedByID) {
 		fields = append(fields, FieldCreatedByID)
 	}
+	if m.FieldCleared(FieldOauthClientID) {
+		fields = append(fields, FieldOauthClientID)
+	}
 	return fields
 }
 
@@ -786,6 +919,9 @@ func (m *Mutation) ClearField(name string) error {
 		return nil
 	case FieldCreatedByID:
 		m.ClearCreatedByID()
+		return nil
+	case FieldOauthClientID:
+		m.ClearOauthClientID()
 		return nil
 	}
 	return fmt.Errorf("unknown OrganizationToken nullable field %s", name)
@@ -831,18 +967,27 @@ func (m *Mutation) ResetField(name string) error {
 	case FieldCreatedByID:
 		m.ResetCreatedByID()
 		return nil
+	case FieldOauthClientID:
+		m.ResetOauthClientID()
+		return nil
 	}
 	return fmt.Errorf("unknown OrganizationToken field %s", name)
 }
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *Mutation) AddedEdges() []string {
-	edges := make([]string, 0, 4)
+	edges := make([]string, 0, 6)
 	if m.organization != nil {
 		edges = append(edges, EdgeOrganization)
 	}
 	if m.created_by != nil {
 		edges = append(edges, EdgeCreatedBy)
+	}
+	if m.oauth_client != nil {
+		edges = append(edges, EdgeOauthClient)
+	}
+	if m.refresh_tokens != nil {
+		edges = append(edges, EdgeRefreshTokens)
 	}
 	if m.invitations != nil {
 		edges = append(edges, EdgeInvitations)
@@ -865,6 +1010,16 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 		if id := m.created_by; id != nil {
 			return []ent.Value{*id}
 		}
+	case EdgeOauthClient:
+		if id := m.oauth_client; id != nil {
+			return []ent.Value{*id}
+		}
+	case EdgeRefreshTokens:
+		ids := make([]ent.Value, 0, len(m.refresh_tokens))
+		for id := range m.refresh_tokens {
+			ids = append(ids, id)
+		}
+		return ids
 	case EdgeInvitations:
 		ids := make([]ent.Value, 0, len(m.invitations))
 		for id := range m.invitations {
@@ -883,7 +1038,10 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *Mutation) RemovedEdges() []string {
-	edges := make([]string, 0, 4)
+	edges := make([]string, 0, 6)
+	if m.removedrefresh_tokens != nil {
+		edges = append(edges, EdgeRefreshTokens)
+	}
 	if m.removedinvitations != nil {
 		edges = append(edges, EdgeInvitations)
 	}
@@ -897,6 +1055,12 @@ func (m *Mutation) RemovedEdges() []string {
 // the given name in this mutation.
 func (m *Mutation) RemovedIDs(name string) []ent.Value {
 	switch name {
+	case EdgeRefreshTokens:
+		ids := make([]ent.Value, 0, len(m.removedrefresh_tokens))
+		for id := range m.removedrefresh_tokens {
+			ids = append(ids, id)
+		}
+		return ids
 	case EdgeInvitations:
 		ids := make([]ent.Value, 0, len(m.removedinvitations))
 		for id := range m.removedinvitations {
@@ -915,12 +1079,18 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *Mutation) ClearedEdges() []string {
-	edges := make([]string, 0, 4)
+	edges := make([]string, 0, 6)
 	if m.clearedorganization {
 		edges = append(edges, EdgeOrganization)
 	}
 	if m.clearedcreated_by {
 		edges = append(edges, EdgeCreatedBy)
+	}
+	if m.clearedoauth_client {
+		edges = append(edges, EdgeOauthClient)
+	}
+	if m.clearedrefresh_tokens {
+		edges = append(edges, EdgeRefreshTokens)
 	}
 	if m.clearedinvitations {
 		edges = append(edges, EdgeInvitations)
@@ -939,6 +1109,10 @@ func (m *Mutation) EdgeCleared(name string) bool {
 		return m.clearedorganization
 	case EdgeCreatedBy:
 		return m.clearedcreated_by
+	case EdgeOauthClient:
+		return m.clearedoauth_client
+	case EdgeRefreshTokens:
+		return m.clearedrefresh_tokens
 	case EdgeInvitations:
 		return m.clearedinvitations
 	case EdgeIdempotencyKeys:
@@ -957,6 +1131,9 @@ func (m *Mutation) ClearEdge(name string) error {
 	case EdgeCreatedBy:
 		m.ClearCreatedBy()
 		return nil
+	case EdgeOauthClient:
+		m.ClearOauthClient()
+		return nil
 	}
 	return fmt.Errorf("unknown OrganizationToken unique edge %s", name)
 }
@@ -970,6 +1147,12 @@ func (m *Mutation) ResetEdge(name string) error {
 		return nil
 	case EdgeCreatedBy:
 		m.ResetCreatedBy()
+		return nil
+	case EdgeOauthClient:
+		m.ResetOauthClient()
+		return nil
+	case EdgeRefreshTokens:
+		m.ResetRefreshTokens()
 		return nil
 	case EdgeInvitations:
 		m.ResetInvitations()

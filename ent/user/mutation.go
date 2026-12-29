@@ -15,63 +15,66 @@ import (
 
 // Mutation represents an operation that mutates the User nodes in the graph.
 type Mutation struct {
-	op                             ent.Op
-	typ                            string
-	created_at                     *time.Time
-	updated_at                     *time.Time
-	name                           *string
-	email                          *emailaddress.Address
-	password_hash                  *string
-	email_verified_at              *time.Time
-	email_proven_at                *time.Time
-	session_epoch                  *int64
-	addsession_epoch               *int64
-	signup_survey_due_at           *time.Time
-	timezone                       *string
-	regional_format                *string
-	feed_position                  *int64
-	addfeed_position               *int64
-	pending_join_link_id           *int64
-	addpending_join_link_id        *int64
-	clearedFields                  map[string]struct{}
-	organization_roles             map[int64]struct{}
-	removedorganization_roles      map[int64]struct{}
-	clearedorganization_roles      bool
-	organization_tokens            map[int64]struct{}
-	removedorganization_tokens     map[int64]struct{}
-	clearedorganization_tokens     bool
-	memberships                    map[int64]struct{}
-	removedmemberships             map[int64]struct{}
-	clearedmemberships             bool
-	internal_contacts              map[int64]struct{}
-	removedinternal_contacts       map[int64]struct{}
-	clearedinternal_contacts       bool
-	sent_invitations               map[int64]struct{}
-	removedsent_invitations        map[int64]struct{}
-	clearedsent_invitations        bool
-	created_join_links             map[int64]struct{}
-	removedcreated_join_links      map[int64]struct{}
-	clearedcreated_join_links      bool
-	second_factor                  *int64
-	clearedsecond_factor           bool
-	email_change_recoveries        map[int64]struct{}
-	removedemail_change_recoveries map[int64]struct{}
-	clearedemail_change_recoveries bool
-	recovery_codes                 map[int64]struct{}
-	removedrecovery_codes          map[int64]struct{}
-	clearedrecovery_codes          bool
-	passkeys                       map[int64]struct{}
-	removedpasskeys                map[int64]struct{}
-	clearedpasskeys                bool
-	identities                     map[int64]struct{}
-	removedidentities              map[int64]struct{}
-	clearedidentities              bool
-	signup_survey_response         *int64
-	clearedsignup_survey_response  bool
-	consent_records                map[int64]struct{}
-	removedconsent_records         map[int64]struct{}
-	clearedconsent_records         bool
-	predicates                     []predicate.User
+	op                              ent.Op
+	typ                             string
+	created_at                      *time.Time
+	updated_at                      *time.Time
+	name                            *string
+	email                           *emailaddress.Address
+	password_hash                   *string
+	email_verified_at               *time.Time
+	email_proven_at                 *time.Time
+	session_epoch                   *int64
+	addsession_epoch                *int64
+	signup_survey_due_at            *time.Time
+	timezone                        *string
+	regional_format                 *string
+	feed_position                   *int64
+	addfeed_position                *int64
+	pending_join_link_id            *int64
+	addpending_join_link_id         *int64
+	clearedFields                   map[string]struct{}
+	organization_roles              map[int64]struct{}
+	removedorganization_roles       map[int64]struct{}
+	clearedorganization_roles       bool
+	organization_oauth_codes        map[int64]struct{}
+	removedorganization_oauth_codes map[int64]struct{}
+	clearedorganization_oauth_codes bool
+	organization_tokens             map[int64]struct{}
+	removedorganization_tokens      map[int64]struct{}
+	clearedorganization_tokens      bool
+	memberships                     map[int64]struct{}
+	removedmemberships              map[int64]struct{}
+	clearedmemberships              bool
+	internal_contacts               map[int64]struct{}
+	removedinternal_contacts        map[int64]struct{}
+	clearedinternal_contacts        bool
+	sent_invitations                map[int64]struct{}
+	removedsent_invitations         map[int64]struct{}
+	clearedsent_invitations         bool
+	created_join_links              map[int64]struct{}
+	removedcreated_join_links       map[int64]struct{}
+	clearedcreated_join_links       bool
+	second_factor                   *int64
+	clearedsecond_factor            bool
+	email_change_recoveries         map[int64]struct{}
+	removedemail_change_recoveries  map[int64]struct{}
+	clearedemail_change_recoveries  bool
+	recovery_codes                  map[int64]struct{}
+	removedrecovery_codes           map[int64]struct{}
+	clearedrecovery_codes           bool
+	passkeys                        map[int64]struct{}
+	removedpasskeys                 map[int64]struct{}
+	clearedpasskeys                 bool
+	identities                      map[int64]struct{}
+	removedidentities               map[int64]struct{}
+	clearedidentities               bool
+	signup_survey_response          *int64
+	clearedsignup_survey_response   bool
+	consent_records                 map[int64]struct{}
+	removedconsent_records          map[int64]struct{}
+	clearedconsent_records          bool
+	predicates                      []predicate.User
 }
 
 // NewMutation creates a new Mutation for the User entity.
@@ -539,6 +542,60 @@ func (m *Mutation) ResetOrganizationRoles() {
 	m.organization_roles = nil
 	m.clearedorganization_roles = false
 	m.removedorganization_roles = nil
+}
+
+// AddOrganizationOauthCodeIDs adds the "organization_oauth_codes" edge to the OrganizationOAuthCode entity by ids.
+func (m *Mutation) AddOrganizationOauthCodeIDs(ids ...int64) {
+	if m.organization_oauth_codes == nil {
+		m.organization_oauth_codes = make(map[int64]struct{})
+	}
+	for i := range ids {
+		m.organization_oauth_codes[ids[i]] = struct{}{}
+	}
+}
+
+// ClearOrganizationOauthCodes clears the "organization_oauth_codes" edge to the OrganizationOAuthCode entity.
+func (m *Mutation) ClearOrganizationOauthCodes() {
+	m.clearedorganization_oauth_codes = true
+}
+
+// OrganizationOauthCodesCleared reports if the "organization_oauth_codes" edge to the OrganizationOAuthCode entity was cleared.
+func (m *Mutation) OrganizationOauthCodesCleared() bool {
+	return m.clearedorganization_oauth_codes
+}
+
+// RemoveOrganizationOauthCodeIDs removes the "organization_oauth_codes" edge to the OrganizationOAuthCode entity by IDs.
+func (m *Mutation) RemoveOrganizationOauthCodeIDs(ids ...int64) {
+	if m.removedorganization_oauth_codes == nil {
+		m.removedorganization_oauth_codes = make(map[int64]struct{})
+	}
+	for i := range ids {
+		delete(m.organization_oauth_codes, ids[i])
+		m.removedorganization_oauth_codes[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedOrganizationOauthCodes returns the removed IDs of the "organization_oauth_codes" edge to the OrganizationOAuthCode entity.
+func (m *Mutation) RemovedOrganizationOauthCodesIDs() (ids []int64) {
+	for id := range m.removedorganization_oauth_codes {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// OrganizationOauthCodesIDs returns the "organization_oauth_codes" edge IDs in the mutation.
+func (m *Mutation) OrganizationOauthCodesIDs() (ids []int64) {
+	for id := range m.organization_oauth_codes {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetOrganizationOauthCodes resets all changes to the "organization_oauth_codes" edge.
+func (m *Mutation) ResetOrganizationOauthCodes() {
+	m.organization_oauth_codes = nil
+	m.clearedorganization_oauth_codes = false
+	m.removedorganization_oauth_codes = nil
 }
 
 // AddOrganizationTokenIDs adds the "organization_tokens" edge to the OrganizationToken entity by ids.
@@ -1552,9 +1609,12 @@ func (m *Mutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *Mutation) AddedEdges() []string {
-	edges := make([]string, 0, 13)
+	edges := make([]string, 0, 14)
 	if m.organization_roles != nil {
 		edges = append(edges, EdgeOrganizationRoles)
+	}
+	if m.organization_oauth_codes != nil {
+		edges = append(edges, EdgeOrganizationOauthCodes)
 	}
 	if m.organization_tokens != nil {
 		edges = append(edges, EdgeOrganizationTokens)
@@ -1602,6 +1662,12 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 	case EdgeOrganizationRoles:
 		ids := make([]ent.Value, 0, len(m.organization_roles))
 		for id := range m.organization_roles {
+			ids = append(ids, id)
+		}
+		return ids
+	case EdgeOrganizationOauthCodes:
+		ids := make([]ent.Value, 0, len(m.organization_oauth_codes))
+		for id := range m.organization_oauth_codes {
 			ids = append(ids, id)
 		}
 		return ids
@@ -1679,9 +1745,12 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *Mutation) RemovedEdges() []string {
-	edges := make([]string, 0, 13)
+	edges := make([]string, 0, 14)
 	if m.removedorganization_roles != nil {
 		edges = append(edges, EdgeOrganizationRoles)
+	}
+	if m.removedorganization_oauth_codes != nil {
+		edges = append(edges, EdgeOrganizationOauthCodes)
 	}
 	if m.removedorganization_tokens != nil {
 		edges = append(edges, EdgeOrganizationTokens)
@@ -1723,6 +1792,12 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 	case EdgeOrganizationRoles:
 		ids := make([]ent.Value, 0, len(m.removedorganization_roles))
 		for id := range m.removedorganization_roles {
+			ids = append(ids, id)
+		}
+		return ids
+	case EdgeOrganizationOauthCodes:
+		ids := make([]ent.Value, 0, len(m.removedorganization_oauth_codes))
+		for id := range m.removedorganization_oauth_codes {
 			ids = append(ids, id)
 		}
 		return ids
@@ -1792,9 +1867,12 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *Mutation) ClearedEdges() []string {
-	edges := make([]string, 0, 13)
+	edges := make([]string, 0, 14)
 	if m.clearedorganization_roles {
 		edges = append(edges, EdgeOrganizationRoles)
+	}
+	if m.clearedorganization_oauth_codes {
+		edges = append(edges, EdgeOrganizationOauthCodes)
 	}
 	if m.clearedorganization_tokens {
 		edges = append(edges, EdgeOrganizationTokens)
@@ -1841,6 +1919,8 @@ func (m *Mutation) EdgeCleared(name string) bool {
 	switch name {
 	case EdgeOrganizationRoles:
 		return m.clearedorganization_roles
+	case EdgeOrganizationOauthCodes:
+		return m.clearedorganization_oauth_codes
 	case EdgeOrganizationTokens:
 		return m.clearedorganization_tokens
 	case EdgeMemberships:
@@ -1889,6 +1969,9 @@ func (m *Mutation) ResetEdge(name string) error {
 	switch name {
 	case EdgeOrganizationRoles:
 		m.ResetOrganizationRoles()
+		return nil
+	case EdgeOrganizationOauthCodes:
+		m.ResetOrganizationOauthCodes()
 		return nil
 	case EdgeOrganizationTokens:
 		m.ResetOrganizationTokens()

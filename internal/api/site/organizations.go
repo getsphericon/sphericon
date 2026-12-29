@@ -76,12 +76,12 @@ func (h *Handlers) SiteOrganizationOwnersAppoint(ctx context.Context, params sit
 
 // SiteOrganizationOwnersRemove takes the role from an Organization Owner, the caller among them.
 func (h *Handlers) SiteOrganizationOwnersRemove(ctx context.Context, params siteapi.SiteOrganizationOwnersRemoveParams) error {
-	return h.Organizations.Remove(ctx, organizationCaller(ctx), resources.EntityKey(params.UserID))
+	return h.OrganizationAccess.RemoveOwner(ctx, organizationCaller(ctx), resources.EntityKey(params.UserID))
 }
 
 // SiteOrganizationOwnersHandOver hands the caller's Organization over to another person.
 func (h *Handlers) SiteOrganizationOwnersHandOver(ctx context.Context, params siteapi.SiteOrganizationOwnersHandOverParams) error {
-	return h.Organizations.HandOver(ctx, organizationCaller(ctx), resources.EntityKey(params.UserID))
+	return h.OrganizationAccess.HandOver(ctx, organizationCaller(ctx), resources.EntityKey(params.UserID))
 }
 
 // SiteNewWorkspaceGet answers what the creation of a Workspace asks the signed-in User.

@@ -56,6 +56,8 @@ type User struct {
 type UserEdges struct {
 	// OrganizationRoles holds the value of the organization_roles edge.
 	OrganizationRoles []*OrganizationRole `json:"organization_roles,omitempty"`
+	// OrganizationOauthCodes holds the value of the organization_oauth_codes edge.
+	OrganizationOauthCodes []*OrganizationOAuthCode `json:"organization_oauth_codes,omitempty"`
 	// OrganizationTokens holds the value of the organization_tokens edge.
 	OrganizationTokens []*OrganizationToken `json:"organization_tokens,omitempty"`
 	// Memberships holds the value of the memberships edge.
@@ -82,7 +84,7 @@ type UserEdges struct {
 	ConsentRecords []*ConsentRecord `json:"consent_records,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [13]bool
+	loadedTypes [14]bool
 }
 
 // OrganizationRolesOrErr returns the OrganizationRoles value or an error if the edge
@@ -94,10 +96,19 @@ func (e UserEdges) OrganizationRolesOrErr() ([]*OrganizationRole, error) {
 	return nil, &NotLoadedError{edge: "organization_roles"}
 }
 
+// OrganizationOauthCodesOrErr returns the OrganizationOauthCodes value or an error if the edge
+// was not loaded in eager-loading.
+func (e UserEdges) OrganizationOauthCodesOrErr() ([]*OrganizationOAuthCode, error) {
+	if e.loadedTypes[1] {
+		return e.OrganizationOauthCodes, nil
+	}
+	return nil, &NotLoadedError{edge: "organization_oauth_codes"}
+}
+
 // OrganizationTokensOrErr returns the OrganizationTokens value or an error if the edge
 // was not loaded in eager-loading.
 func (e UserEdges) OrganizationTokensOrErr() ([]*OrganizationToken, error) {
-	if e.loadedTypes[1] {
+	if e.loadedTypes[2] {
 		return e.OrganizationTokens, nil
 	}
 	return nil, &NotLoadedError{edge: "organization_tokens"}
@@ -106,7 +117,7 @@ func (e UserEdges) OrganizationTokensOrErr() ([]*OrganizationToken, error) {
 // MembershipsOrErr returns the Memberships value or an error if the edge
 // was not loaded in eager-loading.
 func (e UserEdges) MembershipsOrErr() ([]*Membership, error) {
-	if e.loadedTypes[2] {
+	if e.loadedTypes[3] {
 		return e.Memberships, nil
 	}
 	return nil, &NotLoadedError{edge: "memberships"}
@@ -115,7 +126,7 @@ func (e UserEdges) MembershipsOrErr() ([]*Membership, error) {
 // InternalContactsOrErr returns the InternalContacts value or an error if the edge
 // was not loaded in eager-loading.
 func (e UserEdges) InternalContactsOrErr() ([]*Contact, error) {
-	if e.loadedTypes[3] {
+	if e.loadedTypes[4] {
 		return e.InternalContacts, nil
 	}
 	return nil, &NotLoadedError{edge: "internal_contacts"}
@@ -124,7 +135,7 @@ func (e UserEdges) InternalContactsOrErr() ([]*Contact, error) {
 // SentInvitationsOrErr returns the SentInvitations value or an error if the edge
 // was not loaded in eager-loading.
 func (e UserEdges) SentInvitationsOrErr() ([]*Invitation, error) {
-	if e.loadedTypes[4] {
+	if e.loadedTypes[5] {
 		return e.SentInvitations, nil
 	}
 	return nil, &NotLoadedError{edge: "sent_invitations"}
@@ -133,7 +144,7 @@ func (e UserEdges) SentInvitationsOrErr() ([]*Invitation, error) {
 // CreatedJoinLinksOrErr returns the CreatedJoinLinks value or an error if the edge
 // was not loaded in eager-loading.
 func (e UserEdges) CreatedJoinLinksOrErr() ([]*JoinLink, error) {
-	if e.loadedTypes[5] {
+	if e.loadedTypes[6] {
 		return e.CreatedJoinLinks, nil
 	}
 	return nil, &NotLoadedError{edge: "created_join_links"}
@@ -144,7 +155,7 @@ func (e UserEdges) CreatedJoinLinksOrErr() ([]*JoinLink, error) {
 func (e UserEdges) SecondFactorOrErr() (*SecondFactor, error) {
 	if e.SecondFactor != nil {
 		return e.SecondFactor, nil
-	} else if e.loadedTypes[6] {
+	} else if e.loadedTypes[7] {
 		return nil, &NotFoundError{label: secondfactor.Label}
 	}
 	return nil, &NotLoadedError{edge: "second_factor"}
@@ -153,7 +164,7 @@ func (e UserEdges) SecondFactorOrErr() (*SecondFactor, error) {
 // EmailChangeRecoveriesOrErr returns the EmailChangeRecoveries value or an error if the edge
 // was not loaded in eager-loading.
 func (e UserEdges) EmailChangeRecoveriesOrErr() ([]*EmailChangeRecovery, error) {
-	if e.loadedTypes[7] {
+	if e.loadedTypes[8] {
 		return e.EmailChangeRecoveries, nil
 	}
 	return nil, &NotLoadedError{edge: "email_change_recoveries"}
@@ -162,7 +173,7 @@ func (e UserEdges) EmailChangeRecoveriesOrErr() ([]*EmailChangeRecovery, error) 
 // RecoveryCodesOrErr returns the RecoveryCodes value or an error if the edge
 // was not loaded in eager-loading.
 func (e UserEdges) RecoveryCodesOrErr() ([]*RecoveryCode, error) {
-	if e.loadedTypes[8] {
+	if e.loadedTypes[9] {
 		return e.RecoveryCodes, nil
 	}
 	return nil, &NotLoadedError{edge: "recovery_codes"}
@@ -171,7 +182,7 @@ func (e UserEdges) RecoveryCodesOrErr() ([]*RecoveryCode, error) {
 // PasskeysOrErr returns the Passkeys value or an error if the edge
 // was not loaded in eager-loading.
 func (e UserEdges) PasskeysOrErr() ([]*Passkey, error) {
-	if e.loadedTypes[9] {
+	if e.loadedTypes[10] {
 		return e.Passkeys, nil
 	}
 	return nil, &NotLoadedError{edge: "passkeys"}
@@ -180,7 +191,7 @@ func (e UserEdges) PasskeysOrErr() ([]*Passkey, error) {
 // IdentitiesOrErr returns the Identities value or an error if the edge
 // was not loaded in eager-loading.
 func (e UserEdges) IdentitiesOrErr() ([]*UserIdentity, error) {
-	if e.loadedTypes[10] {
+	if e.loadedTypes[11] {
 		return e.Identities, nil
 	}
 	return nil, &NotLoadedError{edge: "identities"}
@@ -191,7 +202,7 @@ func (e UserEdges) IdentitiesOrErr() ([]*UserIdentity, error) {
 func (e UserEdges) SignupSurveyResponseOrErr() (*SignupSurveyResponse, error) {
 	if e.SignupSurveyResponse != nil {
 		return e.SignupSurveyResponse, nil
-	} else if e.loadedTypes[11] {
+	} else if e.loadedTypes[12] {
 		return nil, &NotFoundError{label: signupsurveyresponse.Label}
 	}
 	return nil, &NotLoadedError{edge: "signup_survey_response"}
@@ -200,7 +211,7 @@ func (e UserEdges) SignupSurveyResponseOrErr() (*SignupSurveyResponse, error) {
 // ConsentRecordsOrErr returns the ConsentRecords value or an error if the edge
 // was not loaded in eager-loading.
 func (e UserEdges) ConsentRecordsOrErr() ([]*ConsentRecord, error) {
-	if e.loadedTypes[12] {
+	if e.loadedTypes[13] {
 		return e.ConsentRecords, nil
 	}
 	return nil, &NotLoadedError{edge: "consent_records"}
@@ -338,6 +349,11 @@ func (_m *User) Value(name string) (ent.Value, error) {
 // QueryOrganizationRoles queries the "organization_roles" edge of the User entity.
 func (_m *User) QueryOrganizationRoles() *OrganizationRoleQuery {
 	return NewUserClient(_m.config).QueryOrganizationRoles(_m)
+}
+
+// QueryOrganizationOauthCodes queries the "organization_oauth_codes" edge of the User entity.
+func (_m *User) QueryOrganizationOauthCodes() *OrganizationOAuthCodeQuery {
+	return NewUserClient(_m.config).QueryOrganizationOauthCodes(_m)
 }
 
 // QueryOrganizationTokens queries the "organization_tokens" edge of the User entity.

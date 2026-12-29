@@ -239,6 +239,8 @@ var operationAccess = map[siteapi.OperationName]access{
 	siteapi.SiteOptionalConsentsAcceptOperation:                           {},
 	siteapi.SiteOptionalConsentsListOperation:                             {},
 	siteapi.SiteOptionalConsentsWithdrawOperation:                         {},
+	siteapi.SiteOrganizationAgentConnectionsListOperation:                 {organization: organizationrole.Owner},
+	siteapi.SiteOrganizationAgentConnectionsRevokeOperation:               {organization: organizationrole.Owner},
 	siteapi.SiteOrganizationBillingMembersCreateOperation:                 {organization: organizationrole.Owner},
 	siteapi.SiteOrganizationBillingMembersDeleteOperation:                 {organization: organizationrole.Owner},
 	siteapi.SiteOrganizationInvitationsCreateOperation:                    {organization: organizationrole.Owner},

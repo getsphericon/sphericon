@@ -11,9 +11,11 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/apiversion"
 )
 
-// OrganizationToken is an Organization's bearer credential of /api (ADR 0412): it lists, creates
-// and renames the Organization's Workspaces and reads none of their data. It belongs to the
-// Organization and outlives the User who made it. It is not Workspace-owned.
+// OrganizationToken is an Organization's bearer credential (ADR 0412): it manages the
+// Organization's Workspaces and people and reads none of their data. It is not Workspace-owned.
+// Without an OAuth client it is an Organization token of /api, which belongs to the Organization and
+// outlives the User who made it. With one it is an Organization Owner's agent connection, for /mcp
+// alone: created_by_id is that User, and it ends with their Organization Owner role.
 type OrganizationToken struct {
 	ent.Schema
 }
@@ -37,10 +39,10 @@ func (OrganizationToken) Fields() []ent.Field {
 			NotEmpty().
 			Unique().
 			Immutable(),
+		// A refresh rotates the secret of an agent connection; an Organization token keeps its own.
 		field.String("secret_hash").
 			NotEmpty().
-			Sensitive().
-			Immutable(),
+			Sensitive(),
 		field.JSON("scopes", []string{}).
 			Default([]string{}),
 		// The version of the external API the credential pins (ADR 0222), as an API token's.
@@ -65,6 +67,11 @@ func (OrganizationToken) Fields() []ent.Field {
 		field.Int64("created_by_id").
 			Optional().
 			Nillable(),
+		// The OAuth client the User approved, for an agent connection; null for an Organization token.
+		field.Int64("oauth_client_id").
+			Optional().
+			Nillable().
+			Immutable(),
 	}
 }
 
@@ -80,6 +87,15 @@ func (OrganizationToken) Edges() []ent.Edge {
 			Ref("organization_tokens").
 			Field("created_by_id").
 			Unique(),
+		// An agent connection ends with the client it was approved for.
+		edge.From("oauth_client", OAuthClient.Type).
+			Ref("organization_connections").
+			Field("oauth_client_id").
+			Unique().
+			Immutable(),
+		// The refresh tokens of an agent connection end with it.
+		edge.To("refresh_tokens", OrganizationOAuthRefreshToken.Type).
+			Annotations(entsql.OnDelete(entsql.Cascade)),
 		// A token's row is revoked, not deleted; the Invitations made with a deleted one admit nobody.
 		edge.To("invitations", Invitation.Type).
 			Annotations(entsql.OnDelete(entsql.SetNull)),
@@ -93,5 +109,6 @@ func (OrganizationToken) Indexes() []ent.Index {
 	return []ent.Index{
 		index.Fields("organization_id"),
 		index.Fields("created_by_id"),
+		index.Fields("oauth_client_id"),
 	}
 }

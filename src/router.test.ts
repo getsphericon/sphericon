@@ -472,6 +472,30 @@ test('navigation is checked against the route tree', () => {
   expect(unchecked).toBeTypeOf('function')
 })
 
+test('the index route sends an Organization Owner without workspaces to its Workspaces', async () => {
+  const router = newRouter()
+  serveWorkspaces([])
+  worker.use(
+    getSiteUserGetMeMockHandler({
+      ...user(false),
+      organizations: [
+        {
+          id: '10',
+          name: 'Acme',
+          role: 'owner',
+          accountLinkAvailable: true,
+          deletionAvailable: false,
+        },
+      ],
+    }),
+    getSiteFirstOrganizationGetMockHandler({ due: false, name: '' }),
+  )
+
+  await router.navigate({ to: indexRoute.to })
+
+  expect(router.state.location.pathname).toBe('/organizations/10/workspaces')
+})
+
 test('the index route sends a Billing member without workspaces to Billing', async () => {
   const router = newRouter()
   serveWorkspaces([])

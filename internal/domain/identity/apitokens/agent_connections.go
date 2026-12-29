@@ -15,6 +15,10 @@ import (
 // is another User's while the caller may not see it.
 var ErrAgentConnectionNotFound = validation.NotFound("apitokens: agent connection not found", i18n.ErrorsAgentConnectionNotFound)
 
+// AgentConnectionNotFound is ErrAgentConnectionNotFound, for the module that holds the agent
+// connections of Organizations (ADR 0412), which refuses an unknown one as this one does.
+func AgentConnectionNotFound() error { return ErrAgentConnectionNotFound }
+
 // AgentConnections lists the active Agent connections of the Workspace s that caller (the User's Membership
 // of it) may see, oldest first, each with its Membership and that Membership's User: the User's
 // own, or every member's when the Role holds members:manage (ADR 0061). That rule is the Policy of

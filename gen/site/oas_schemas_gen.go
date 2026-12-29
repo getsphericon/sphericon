@@ -89854,6 +89854,9 @@ type SiteOAuthAuthorizationRequest struct {
 	// scope; a scope absent here is any member's to grant (ADR 0061). The consent screen offers only what
 	// the User may grant, and the server refuses the rest.
 	RequiredPermissions SiteOAuthAuthorizationRequestRequiredPermissions `json:"requiredPermissions"`
+	// The scopes of a connection to an Organization, which a consent that names one grants whole, whatever
+	// the client asked for (ADR 0412).
+	OrganizationScopes []OrganizationTokenScope `json:"organizationScopes"`
 }
 
 // GetClientName returns the value of ClientName.
@@ -89896,6 +89899,11 @@ func (s *SiteOAuthAuthorizationRequest) GetRequiredPermissions() SiteOAuthAuthor
 	return s.RequiredPermissions
 }
 
+// GetOrganizationScopes returns the value of OrganizationScopes.
+func (s *SiteOAuthAuthorizationRequest) GetOrganizationScopes() []OrganizationTokenScope {
+	return s.OrganizationScopes
+}
+
 // SetClientName sets the value of ClientName.
 func (s *SiteOAuthAuthorizationRequest) SetClientName(val string) {
 	s.ClientName = val
@@ -89936,6 +89944,11 @@ func (s *SiteOAuthAuthorizationRequest) SetRequiredPermissions(val SiteOAuthAuth
 	s.RequiredPermissions = val
 }
 
+// SetOrganizationScopes sets the value of OrganizationScopes.
+func (s *SiteOAuthAuthorizationRequest) SetOrganizationScopes(val []OrganizationTokenScope) {
+	s.OrganizationScopes = val
+}
+
 // The Permission a User must hold in the chosen Workspace to grant a requested scope, keyed by the
 // scope; a scope absent here is any member's to grant (ADR 0061). The consent screen offers only what
 // the User may grant, and the server refuses the rest.
@@ -89961,8 +89974,13 @@ type SiteOAuthConsentInput struct {
 	CodeChallenge string `json:"codeChallenge"`
 	// Space-delimited scopes from the authorization request.
 	Scope OptString `json:"scope"`
-	// Id of the Workspace the Agent connection will belong to (the signed-in User must be a member).
-	WorkspaceID EntityID `json:"workspaceId"`
+	// Id of the Workspace the Agent connection will belong to (the signed-in User must be a member). A
+	// consent names it or `organizationId`, not both.
+	WorkspaceID OptEntityID `json:"workspaceId"`
+	// Id of the Organization the agent connection will belong to, in place of a Workspace: the signed-in
+	// User must be an Organization Owner of it. The connection manages its Workspaces and people and reads
+	// none of their data; the send, setup and Persistent approval choices mean nothing for it (ADR 0412).
+	OrganizationID OptEntityID `json:"organizationId"`
 	// Opt in to the requested send-class scopes (default: not granted).
 	AllowSend OptBool `json:"allowSend"`
 	// Give the Agent connection a Persistent approval (default: not given): a message to one address goes
@@ -90001,8 +90019,13 @@ func (s *SiteOAuthConsentInput) GetScope() OptString {
 }
 
 // GetWorkspaceID returns the value of WorkspaceID.
-func (s *SiteOAuthConsentInput) GetWorkspaceID() EntityID {
+func (s *SiteOAuthConsentInput) GetWorkspaceID() OptEntityID {
 	return s.WorkspaceID
+}
+
+// GetOrganizationID returns the value of OrganizationID.
+func (s *SiteOAuthConsentInput) GetOrganizationID() OptEntityID {
+	return s.OrganizationID
 }
 
 // GetAllowSend returns the value of AllowSend.
@@ -90051,8 +90074,13 @@ func (s *SiteOAuthConsentInput) SetScope(val OptString) {
 }
 
 // SetWorkspaceID sets the value of WorkspaceID.
-func (s *SiteOAuthConsentInput) SetWorkspaceID(val EntityID) {
+func (s *SiteOAuthConsentInput) SetWorkspaceID(val OptEntityID) {
 	s.WorkspaceID = val
+}
+
+// SetOrganizationID sets the value of OrganizationID.
+func (s *SiteOAuthConsentInput) SetOrganizationID(val OptEntityID) {
+	s.OrganizationID = val
 }
 
 // SetAllowSend sets the value of AllowSend.
@@ -90098,8 +90126,12 @@ type SiteOAuthDenialInput struct {
 	RedirectURI string `json:"redirectUri"`
 	// Opaque client state, echoed back unchanged.
 	State OptString `json:"state"`
-	// Id of the Workspace the request was made for (the signed-in User must be a member).
-	WorkspaceID EntityID `json:"workspaceId"`
+	// Id of the Workspace the request was made for (the signed-in User must be a member). A denial names
+	// it or `organizationId`.
+	WorkspaceID OptEntityID `json:"workspaceId"`
+	// Id of the Organization the request was made for (the signed-in User must be an Organization Owner of
+	// it).
+	OrganizationID OptEntityID `json:"organizationId"`
 }
 
 // GetClientID returns the value of ClientID.
@@ -90118,8 +90150,13 @@ func (s *SiteOAuthDenialInput) GetState() OptString {
 }
 
 // GetWorkspaceID returns the value of WorkspaceID.
-func (s *SiteOAuthDenialInput) GetWorkspaceID() EntityID {
+func (s *SiteOAuthDenialInput) GetWorkspaceID() OptEntityID {
 	return s.WorkspaceID
+}
+
+// GetOrganizationID returns the value of OrganizationID.
+func (s *SiteOAuthDenialInput) GetOrganizationID() OptEntityID {
+	return s.OrganizationID
 }
 
 // SetClientID sets the value of ClientID.
@@ -90138,8 +90175,13 @@ func (s *SiteOAuthDenialInput) SetState(val OptString) {
 }
 
 // SetWorkspaceID sets the value of WorkspaceID.
-func (s *SiteOAuthDenialInput) SetWorkspaceID(val EntityID) {
+func (s *SiteOAuthDenialInput) SetWorkspaceID(val OptEntityID) {
 	s.WorkspaceID = val
+}
+
+// SetOrganizationID sets the value of OrganizationID.
+func (s *SiteOAuthDenialInput) SetOrganizationID(val OptEntityID) {
+	s.OrganizationID = val
 }
 
 // Whether an On-site form can be displayed.
@@ -92041,6 +92083,88 @@ func (s *SiteOrdersInCurrency) SetCurrency(val CurrencyCode) {
 func (s *SiteOrdersInCurrency) SetOrders(val int32) {
 	s.Orders = val
 }
+
+// An agent connected to the Organization by an Organization Owner's consent (ADR 0412). It does what
+// an Organization token does, asks a person before every change, and ends with that person's
+// Organization Owner role.
+// Ref: #/components/schemas/SiteOrganizationAgentConnectionResource
+type SiteOrganizationAgentConnectionResource struct {
+	// The connection id.
+	ID EntityID `json:"id"`
+	// The application's name, as it registered itself (untrusted: show as text).
+	Name string `json:"name"`
+	// The User who connected it.
+	UserID EntityID `json:"userId"`
+	// That User's display name.
+	UserName string `json:"userName"`
+	// That User's email.
+	UserEmail EmailAddress `json:"userEmail"`
+	// When the User consented to the application.
+	CreatedAt Timestamp `json:"createdAt"`
+}
+
+// GetID returns the value of ID.
+func (s *SiteOrganizationAgentConnectionResource) GetID() EntityID {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *SiteOrganizationAgentConnectionResource) GetName() string {
+	return s.Name
+}
+
+// GetUserID returns the value of UserID.
+func (s *SiteOrganizationAgentConnectionResource) GetUserID() EntityID {
+	return s.UserID
+}
+
+// GetUserName returns the value of UserName.
+func (s *SiteOrganizationAgentConnectionResource) GetUserName() string {
+	return s.UserName
+}
+
+// GetUserEmail returns the value of UserEmail.
+func (s *SiteOrganizationAgentConnectionResource) GetUserEmail() EmailAddress {
+	return s.UserEmail
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *SiteOrganizationAgentConnectionResource) GetCreatedAt() Timestamp {
+	return s.CreatedAt
+}
+
+// SetID sets the value of ID.
+func (s *SiteOrganizationAgentConnectionResource) SetID(val EntityID) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *SiteOrganizationAgentConnectionResource) SetName(val string) {
+	s.Name = val
+}
+
+// SetUserID sets the value of UserID.
+func (s *SiteOrganizationAgentConnectionResource) SetUserID(val EntityID) {
+	s.UserID = val
+}
+
+// SetUserName sets the value of UserName.
+func (s *SiteOrganizationAgentConnectionResource) SetUserName(val string) {
+	s.UserName = val
+}
+
+// SetUserEmail sets the value of UserEmail.
+func (s *SiteOrganizationAgentConnectionResource) SetUserEmail(val EmailAddress) {
+	s.UserEmail = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *SiteOrganizationAgentConnectionResource) SetCreatedAt(val Timestamp) {
+	s.CreatedAt = val
+}
+
+// SiteOrganizationAgentConnectionsRevokeNoContent is response for SiteOrganizationAgentConnectionsRevoke operation.
+type SiteOrganizationAgentConnectionsRevokeNoContent struct{}
 
 // SiteOrganizationBillingMembersDeleteNoContent is response for SiteOrganizationBillingMembersDelete operation.
 type SiteOrganizationBillingMembersDeleteNoContent struct{}

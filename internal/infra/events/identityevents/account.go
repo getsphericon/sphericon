@@ -163,14 +163,17 @@ func (e *PasskeyChange) EventName() string { return e.Action }
 func (*PasskeyChange) EventVersion() int   { return 1 }
 
 // CredentialCreated is a Personal token or an Agent connection named Name made at CreatedAt, by
-// Action, in the Workspace for the User at Email.
+// Action, in the Workspace for the User at Email, or, for an agent connected to an Organization, in
+// the Organization (ADR 0412): one of WorkspaceID and OrganizationID is set.
 type CredentialCreated struct {
-	Action      string    `json:"action"`
-	UserID      int64     `json:"userId"`
-	Email       string    `json:"email"`
-	Name        string    `json:"name"`
-	WorkspaceID int64     `json:"workspaceId"`
-	CreatedAt   time.Time `json:"createdAt"`
+	Action      string `json:"action"`
+	UserID      int64  `json:"userId"`
+	Email       string `json:"email"`
+	Name        string `json:"name"`
+	WorkspaceID int64  `json:"workspaceId"`
+	// OrganizationID is the Organization of an agent connection made to one, 0 otherwise.
+	OrganizationID int64     `json:"organizationId,omitempty"`
+	CreatedAt      time.Time `json:"createdAt"`
 }
 
 func (e *CredentialCreated) EventName() string { return e.Action }

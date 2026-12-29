@@ -21,6 +21,7 @@ import type {
 
 import {
   GrantableScope,
+  OrganizationTokenScope,
   Permission,
   SendScope,
   SetupScope
@@ -35,7 +36,7 @@ import type {
 
 export const getSiteOAuthDescribeResponseMock = (overrideResponse: Partial<Extract<SiteOAuthAuthorizationRequest, object>> = {}): SiteOAuthAuthorizationRequest => ({clientName: faker.string.alpha({length: {min: 10, max: 20}}), ...(faker.datatype.boolean() ? {clientHost: faker.string.alpha({length: {min: 10, max: 20}})} : {}), redirectUri: faker.string.alpha({length: {min: 10, max: 20}}), localRedirect: faker.datatype.boolean(), scopes: faker.helpers.arrayElements(Object.values(GrantableScope)), sendScopes: faker.helpers.arrayElements(Object.values(SendScope)), setupScopes: faker.helpers.arrayElements(Object.values(SetupScope)), requiredPermissions: {
         [faker.string.alphanumeric(5)]: faker.helpers.arrayElement(Object.values(Permission))
-      }, ...overrideResponse})
+      }, organizationScopes: faker.helpers.arrayElements(Object.values(OrganizationTokenScope)), ...overrideResponse})
 
 export const getSiteOAuthConsentResponseMock = (overrideResponse: Partial<Extract<SiteOAuthDecisionResult, object>> = {}): SiteOAuthDecisionResult => ({redirectUrl: faker.string.alpha({length: {min: 10, max: 20}}), ...overrideResponse})
 

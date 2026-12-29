@@ -2104,6 +2104,13 @@ type Converter interface {
 	// goverter:map Value Token
 	// goverter:map Token Resource
 	OrganizationTokenMintedToResource(source organizationtokens.Minted) siteapi.SiteCreateOrganizationTokenResponse
+	// An agent connection to an Organization, read with the User who made it
+	// (organizationtokens.Module.AgentConnections).
+	// goverter:map Edges.CreatedBy.ID UserID
+	// goverter:map Edges.CreatedBy.Name UserName
+	// goverter:map Edges.CreatedBy.Email UserEmail
+	OrganizationAgentConnectionToResource(source *ent.OrganizationToken) siteapi.SiteOrganizationAgentConnectionResource
+	OrganizationAgentConnectionsToResources(source []*ent.OrganizationToken) []siteapi.SiteOrganizationAgentConnectionResource
 	// An Event source with the key shown once.
 	// goverter:map Source Resource
 	EventSourceIssuedToResource(source eventsources.Issued) siteapi.SiteEventSourceKeyResponse
@@ -2123,6 +2130,7 @@ type Converter interface {
 	SigninProvidersToResources(source []signinprovider.Info) []siteapi.SiteSigninProvider
 	// An OAuth authorization request as the consent screen reads it.
 	// goverter:map ClientHost | optNonEmpty
+	// goverter:map . OrganizationScopes | organizationScopes
 	OAuthRequestToResource(source *oauthclients.Request) siteapi.SiteOAuthAuthorizationRequest
 }
 
@@ -4379,4 +4387,12 @@ func resultCounting(r *ent.WorkspaceResult) siteapi.NilFloat32 {
 // VerifyEmailLanding is the Workspace a User who proved their address lands in, nil for none.
 type VerifyEmailLanding struct {
 	WorkspaceID *int64
+}
+
+// organizationScopes is every scope of an Organization, which a connection to one takes whole,
+// whatever the client asked for (ADR 0412).
+func organizationScopes(*oauthclients.Request) []siteapi.OrganizationTokenScope {
+	return lo.Map(organizationtokens.Scopes, func(s organizationtokens.Scope, _ int) siteapi.OrganizationTokenScope {
+		return siteapi.OrganizationTokenScope(s)
+	})
 }

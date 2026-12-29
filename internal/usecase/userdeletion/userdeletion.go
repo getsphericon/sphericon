@@ -23,6 +23,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships/membershipsunchecked"
 	"github.com/getsphericon/sphericon/internal/domain/identity/organizations"
+	"github.com/getsphericon/sphericon/internal/domain/identity/organizationtokens"
 	"github.com/getsphericon/sphericon/internal/domain/identity/secondfactors"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users/usersunchecked"
@@ -45,6 +46,7 @@ type UseCase struct {
 	factors       *secondfactors.Module
 	workspaces    *workspaces.Module
 	organizations *organizations.Module
+	tokens        *organizationtokens.Module
 	login         *login.Module[*ent.User]
 	erasure       *contacterasure.UseCase
 	now           func() time.Time
@@ -60,7 +62,9 @@ type DeletionOwners struct {
 	SecondFactors *secondfactors.Module
 	Workspaces    *workspaces.Module
 	Organizations *organizations.Module
-	Erasure       *contacterasure.UseCase
+	// OrganizationTokens holds the agent connections that end with an Organization Owner's role.
+	OrganizationTokens *organizationtokens.Module
+	Erasure            *contacterasure.UseCase
 }
 
 // New builds the use case over the bus whose transaction it opens and the owners it coordinates.
@@ -69,6 +73,7 @@ type DeletionOwners struct {
 func New(bus *events.Bus, owners DeletionOwners, budget login.Throttle, passwords *credentials.Hasher, now func() time.Time) *UseCase {
 	return &UseCase{
 		organizations: owners.Organizations,
+		tokens:        owners.OrganizationTokens,
 		bus:           bus,
 		users:         owners.Users,
 		removal:       usersunchecked.New(owners.Users, bus),
@@ -175,6 +180,28 @@ func (uc *UseCase) Delete(ctx context.Context, userID int64, proof users.Identit
 	})
 }
 
+// leaveOrganizationsIn ends the User's Organization Owner roles and what lasted as long as each:
+// the Invitations they sent from the Organization and their agent connections to it (ADR 0412).
+func (uc *UseCase) leaveOrganizationsIn(ctx context.Context, tx *ent.Client, leaving *ent.User) error {
+	lost, err := uc.organizations.LeaveIn(ctx, tx, leaving)
+	if err != nil {
+		return err
+	}
+	for _, role := range lost {
+		if err := uc.invitations.EndOfOrganizationOwnerIn(ctx, tx, role); err != nil {
+			return err
+		}
+		connections, err := uc.tokens.EndOfOwnerIn(ctx, tx, role)
+		if err != nil {
+			return err
+		}
+		if err := uc.invitations.EndOfTokensIn(ctx, tx, connections...); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
 // deleteIn is the deletion's transaction tx, for the User as read.
 func (uc *UseCase) deleteIn(ctx context.Context, tx *ent.Client, proven *ent.User) error {
 	userID := proven.ID
@@ -202,7 +229,7 @@ func (uc *UseCase) deleteIn(ctx context.Context, tx *ent.Client, proven *ent.Use
 	if len(live) > 0 || len(organizationsOwned) > 0 {
 		return users.RefuseSoleOwner(live, organizationsOwned)
 	}
-	if err := uc.organizations.LeaveIn(ctx, tx, deletion.User()); err != nil {
+	if err := uc.leaveOrganizationsIn(ctx, tx, deletion.User()); err != nil {
 		return err
 	}
 	// A Billing member's role goes with the User (ADR 0411), recorded as ended.
@@ -222,10 +249,10 @@ func (uc *UseCase) deleteIn(ctx context.Context, tx *ent.Client, proven *ent.Use
 		}
 		// The Invitations and the Join link they made end with their Membership (ADR 0354), in a
 		// Workspace in its deletion window too: it may be restored.
-		if err := uc.invitations.EndOfInviterIn(ctx, ts, userID); err != nil {
+		if _, err := uc.invitations.EndOfInviterIn(ctx, ts, userID); err != nil {
 			return err
 		}
-		if err := uc.joinLinks.EndOfCreatorIn(ctx, ts, userID); err != nil {
+		if _, err := uc.joinLinks.EndOfCreatorIn(ctx, ts, userID); err != nil {
 			return err
 		}
 	}

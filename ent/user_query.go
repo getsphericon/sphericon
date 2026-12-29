@@ -19,6 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/invitation"
 	"github.com/getsphericon/sphericon/ent/joinlink"
 	"github.com/getsphericon/sphericon/ent/membership"
+	"github.com/getsphericon/sphericon/ent/organizationoauthcode"
 	entorganizationrole "github.com/getsphericon/sphericon/ent/organizationrole"
 	"github.com/getsphericon/sphericon/ent/organizationtoken"
 	"github.com/getsphericon/sphericon/ent/passkey"
@@ -33,24 +34,25 @@ import (
 // UserQuery is the builder for querying User entities.
 type UserQuery struct {
 	config
-	ctx                       *QueryContext
-	order                     []user.OrderOption
-	inters                    []Interceptor
-	predicates                []predicate.User
-	withOrganizationRoles     *OrganizationRoleQuery
-	withOrganizationTokens    *OrganizationTokenQuery
-	withMemberships           *MembershipQuery
-	withInternalContacts      *ContactQuery
-	withSentInvitations       *InvitationQuery
-	withCreatedJoinLinks      *JoinLinkQuery
-	withSecondFactor          *SecondFactorQuery
-	withEmailChangeRecoveries *EmailChangeRecoveryQuery
-	withRecoveryCodes         *RecoveryCodeQuery
-	withPasskeys              *PasskeyQuery
-	withIdentities            *UserIdentityQuery
-	withSignupSurveyResponse  *SignupSurveyResponseQuery
-	withConsentRecords        *ConsentRecordQuery
-	modifiers                 []func(*sql.Selector)
+	ctx                        *QueryContext
+	order                      []user.OrderOption
+	inters                     []Interceptor
+	predicates                 []predicate.User
+	withOrganizationRoles      *OrganizationRoleQuery
+	withOrganizationOauthCodes *OrganizationOAuthCodeQuery
+	withOrganizationTokens     *OrganizationTokenQuery
+	withMemberships            *MembershipQuery
+	withInternalContacts       *ContactQuery
+	withSentInvitations        *InvitationQuery
+	withCreatedJoinLinks       *JoinLinkQuery
+	withSecondFactor           *SecondFactorQuery
+	withEmailChangeRecoveries  *EmailChangeRecoveryQuery
+	withRecoveryCodes          *RecoveryCodeQuery
+	withPasskeys               *PasskeyQuery
+	withIdentities             *UserIdentityQuery
+	withSignupSurveyResponse   *SignupSurveyResponseQuery
+	withConsentRecords         *ConsentRecordQuery
+	modifiers                  []func(*sql.Selector)
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
 	path func(context.Context) (*sql.Selector, error)
@@ -102,6 +104,28 @@ func (_q *UserQuery) QueryOrganizationRoles() *OrganizationRoleQuery {
 			sqlgraph.From(user.Table, user.FieldID, selector),
 			sqlgraph.To(entorganizationrole.Table, entorganizationrole.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, user.OrganizationRolesTable, user.OrganizationRolesColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryOrganizationOauthCodes chains the current query on the "organization_oauth_codes" edge.
+func (_q *UserQuery) QueryOrganizationOauthCodes() *OrganizationOAuthCodeQuery {
+	query := (&OrganizationOAuthCodeClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(user.Table, user.FieldID, selector),
+			sqlgraph.To(organizationoauthcode.Table, organizationoauthcode.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, user.OrganizationOauthCodesTable, user.OrganizationOauthCodesColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -560,24 +584,25 @@ func (_q *UserQuery) Clone() *UserQuery {
 		return nil
 	}
 	return &UserQuery{
-		config:                    _q.config,
-		ctx:                       _q.ctx.Clone(),
-		order:                     append([]user.OrderOption{}, _q.order...),
-		inters:                    append([]Interceptor{}, _q.inters...),
-		predicates:                append([]predicate.User{}, _q.predicates...),
-		withOrganizationRoles:     _q.withOrganizationRoles.Clone(),
-		withOrganizationTokens:    _q.withOrganizationTokens.Clone(),
-		withMemberships:           _q.withMemberships.Clone(),
-		withInternalContacts:      _q.withInternalContacts.Clone(),
-		withSentInvitations:       _q.withSentInvitations.Clone(),
-		withCreatedJoinLinks:      _q.withCreatedJoinLinks.Clone(),
-		withSecondFactor:          _q.withSecondFactor.Clone(),
-		withEmailChangeRecoveries: _q.withEmailChangeRecoveries.Clone(),
-		withRecoveryCodes:         _q.withRecoveryCodes.Clone(),
-		withPasskeys:              _q.withPasskeys.Clone(),
-		withIdentities:            _q.withIdentities.Clone(),
-		withSignupSurveyResponse:  _q.withSignupSurveyResponse.Clone(),
-		withConsentRecords:        _q.withConsentRecords.Clone(),
+		config:                     _q.config,
+		ctx:                        _q.ctx.Clone(),
+		order:                      append([]user.OrderOption{}, _q.order...),
+		inters:                     append([]Interceptor{}, _q.inters...),
+		predicates:                 append([]predicate.User{}, _q.predicates...),
+		withOrganizationRoles:      _q.withOrganizationRoles.Clone(),
+		withOrganizationOauthCodes: _q.withOrganizationOauthCodes.Clone(),
+		withOrganizationTokens:     _q.withOrganizationTokens.Clone(),
+		withMemberships:            _q.withMemberships.Clone(),
+		withInternalContacts:       _q.withInternalContacts.Clone(),
+		withSentInvitations:        _q.withSentInvitations.Clone(),
+		withCreatedJoinLinks:       _q.withCreatedJoinLinks.Clone(),
+		withSecondFactor:           _q.withSecondFactor.Clone(),
+		withEmailChangeRecoveries:  _q.withEmailChangeRecoveries.Clone(),
+		withRecoveryCodes:          _q.withRecoveryCodes.Clone(),
+		withPasskeys:               _q.withPasskeys.Clone(),
+		withIdentities:             _q.withIdentities.Clone(),
+		withSignupSurveyResponse:   _q.withSignupSurveyResponse.Clone(),
+		withConsentRecords:         _q.withConsentRecords.Clone(),
 		// clone intermediate query.
 		sql:       _q.sql.Clone(),
 		path:      _q.path,
@@ -593,6 +618,17 @@ func (_q *UserQuery) WithOrganizationRoles(opts ...func(*OrganizationRoleQuery))
 		opt(query)
 	}
 	_q.withOrganizationRoles = query
+	return _q
+}
+
+// WithOrganizationOauthCodes tells the query-builder to eager-load the nodes that are connected to
+// the "organization_oauth_codes" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *UserQuery) WithOrganizationOauthCodes(opts ...func(*OrganizationOAuthCodeQuery)) *UserQuery {
+	query := (&OrganizationOAuthCodeClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withOrganizationOauthCodes = query
 	return _q
 }
 
@@ -806,8 +842,9 @@ func (_q *UserQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*User, e
 	var (
 		nodes       = []*User{}
 		_spec       = _q.querySpec()
-		loadedTypes = [13]bool{
+		loadedTypes = [14]bool{
 			_q.withOrganizationRoles != nil,
+			_q.withOrganizationOauthCodes != nil,
 			_q.withOrganizationTokens != nil,
 			_q.withMemberships != nil,
 			_q.withInternalContacts != nil,
@@ -847,6 +884,15 @@ func (_q *UserQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*User, e
 		if err := _q.loadOrganizationRoles(ctx, query, nodes,
 			func(n *User) { n.Edges.OrganizationRoles = []*OrganizationRole{} },
 			func(n *User, e *OrganizationRole) { n.Edges.OrganizationRoles = append(n.Edges.OrganizationRoles, e) }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withOrganizationOauthCodes; query != nil {
+		if err := _q.loadOrganizationOauthCodes(ctx, query, nodes,
+			func(n *User) { n.Edges.OrganizationOauthCodes = []*OrganizationOAuthCode{} },
+			func(n *User, e *OrganizationOAuthCode) {
+				n.Edges.OrganizationOauthCodes = append(n.Edges.OrganizationOauthCodes, e)
+			}); err != nil {
 			return nil, err
 		}
 	}
@@ -954,6 +1000,36 @@ func (_q *UserQuery) loadOrganizationRoles(ctx context.Context, query *Organizat
 	}
 	query.Where(predicate.OrganizationRole(func(s *sql.Selector) {
 		s.Where(sql.InValues(s.C(user.OrganizationRolesColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.UserID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "user_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *UserQuery) loadOrganizationOauthCodes(ctx context.Context, query *OrganizationOAuthCodeQuery, nodes []*User, init func(*User), assign func(*User, *OrganizationOAuthCode)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[int64]*User)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(organizationoauthcode.FieldUserID)
+	}
+	query.Where(predicate.OrganizationOAuthCode(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(user.OrganizationOauthCodesColumn), fks...))
 	}))
 	neighbors, err := query.All(ctx)
 	if err != nil {

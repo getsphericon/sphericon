@@ -11,8 +11,10 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/invitation"
+	"github.com/getsphericon/sphericon/ent/oauthclient"
 	"github.com/getsphericon/sphericon/ent/organization"
 	"github.com/getsphericon/sphericon/ent/organizationidempotencykey"
+	"github.com/getsphericon/sphericon/ent/organizationoauthrefreshtoken"
 	"github.com/getsphericon/sphericon/ent/organizationtoken"
 	"github.com/getsphericon/sphericon/ent/user"
 	"github.com/getsphericon/sphericon/internal/vocabulary/apiversion"
@@ -145,6 +147,20 @@ func (_c *OrganizationTokenCreate) SetNillableCreatedByID(v *int64) *Organizatio
 	return _c
 }
 
+// SetOauthClientID sets the "oauth_client_id" field.
+func (_c *OrganizationTokenCreate) SetOauthClientID(v int64) *OrganizationTokenCreate {
+	_c.mutation.SetOauthClientID(v)
+	return _c
+}
+
+// SetNillableOauthClientID sets the "oauth_client_id" field if the given value is not nil.
+func (_c *OrganizationTokenCreate) SetNillableOauthClientID(v *int64) *OrganizationTokenCreate {
+	if v != nil {
+		_c.SetOauthClientID(*v)
+	}
+	return _c
+}
+
 // SetID sets the "id" field.
 func (_c *OrganizationTokenCreate) SetID(v int64) *OrganizationTokenCreate {
 	_c.mutation.SetID(v)
@@ -159,6 +175,26 @@ func (_c *OrganizationTokenCreate) SetOrganization(v *Organization) *Organizatio
 // SetCreatedBy sets the "created_by" edge to the User entity.
 func (_c *OrganizationTokenCreate) SetCreatedBy(v *User) *OrganizationTokenCreate {
 	return _c.SetCreatedByID(v.ID)
+}
+
+// SetOauthClient sets the "oauth_client" edge to the OAuthClient entity.
+func (_c *OrganizationTokenCreate) SetOauthClient(v *OAuthClient) *OrganizationTokenCreate {
+	return _c.SetOauthClientID(v.ID)
+}
+
+// AddRefreshTokenIDs adds the "refresh_tokens" edge to the OrganizationOAuthRefreshToken entity by IDs.
+func (_c *OrganizationTokenCreate) AddRefreshTokenIDs(ids ...int64) *OrganizationTokenCreate {
+	_c.mutation.AddRefreshTokenIDs(ids...)
+	return _c
+}
+
+// AddRefreshTokens adds the "refresh_tokens" edges to the OrganizationOAuthRefreshToken entity.
+func (_c *OrganizationTokenCreate) AddRefreshTokens(v ...*OrganizationOAuthRefreshToken) *OrganizationTokenCreate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddRefreshTokenIDs(ids...)
 }
 
 // AddInvitationIDs adds the "invitations" edge to the Invitation entity by IDs.
@@ -393,6 +429,39 @@ func (_c *OrganizationTokenCreate) createSpec() (*OrganizationToken, *sqlgraph.C
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
 		_node.CreatedByID = &nodes[0]
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.OauthClientIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   organizationtoken.OauthClientTable,
+			Columns: []string{organizationtoken.OauthClientColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(oauthclient.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_node.OauthClientID = &nodes[0]
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.RefreshTokensIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   organizationtoken.RefreshTokensTable,
+			Columns: []string{organizationtoken.RefreshTokensColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(organizationoauthrefreshtoken.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	if nodes := _c.mutation.InvitationsIDs(); len(nodes) > 0 {

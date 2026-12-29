@@ -27,6 +27,7 @@
   "email.personal_token_created.intro": "{{.At}} в рабочем пространстве «{{.Workspace}}» создан личный токен «{{.Name}}».",
   "email.agent_connection_created.subject": "К вашему аккаунту Sphericon подключён агент",
   "email.agent_connection_created.intro": "{{.At}} к рабочему пространству «{{.Workspace}}» подключён агент «{{.Name}}».",
+  "email.organization_agent_connection_created.intro": "{{.At}} к организации «{{.Organization}}» подключён агент «{{.Name}}».",
   "email.credential_created.revoke": "Отозвать доступ можно здесь:",
   "email.credential_created.not_me": "Если это сделали не вы, кто-то получил доступ к вашему аккаунту. Отзовите этот доступ, сбросьте пароль и свяжитесь с администратором вашей инсталляции Sphericon.",
   "email.second_factor_reset.subject": "Двухфакторная аутентификация вашего аккаунта Sphericon сброшена",

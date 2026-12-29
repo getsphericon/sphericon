@@ -21,7 +21,7 @@ import { Route as generalRoute } from '../routes/organizations/$organizationId/g
 import { Route as peopleRoute } from '../routes/organizations/$organizationId/people.tsx'
 import { Route as tokensRoute } from '../routes/organizations/$organizationId/tokens.tsx'
 import { Route as workspacesRoute } from '../routes/organizations/$organizationId/workspaces.tsx'
-import { billingOnly } from '../utils/billingOnly.ts'
+import { organizationHome } from '../utils/organizationHome.ts'
 
 // OrganizationNavbar is the sidebar of an Organization's pages: a way back to the Workspaces, then
 // a link per page the User's role opens: a Billing member has Billing alone (ADR 0411).
@@ -30,8 +30,9 @@ export function OrganizationNavbar({ organizationId }: { organizationId: string 
   const me = useQuery(getSiteUserGetMeQueryOptions()).data
   const organization = me?.organizations.find(({ id }) => id === organizationId)
   const workspaces = useQuery(getSiteWorkspacesListQueryOptions()).data
-  // A Billing member in no Workspace has no dashboard to go back to (ADR 0411).
-  const nowhereBack = workspaces?.length === 0 && me !== undefined && billingOnly(me) !== undefined
+  // A User in no Workspace starts here and has no dashboard to go back to (ADR 0411).
+  const nowhereBack =
+    workspaces?.length === 0 && me !== undefined && organizationHome(me) !== undefined
 
   return (
     <Stack gap={0}>

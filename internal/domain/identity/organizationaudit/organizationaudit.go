@@ -69,6 +69,13 @@ const (
 	ActionTokenRevoke = "organization_token.revoke"
 )
 
+// ActionAgentConnect and ActionAgentDisconnect record an agent connected to the Organization and
+// such a connection ended: by an Organization Owner, or by the loss of its User's role (ADR 0412).
+const (
+	ActionAgentConnect    = "organization_agent_connection.create"
+	ActionAgentDisconnect = "organization_agent_connection.revoke"
+)
+
 // Entry is what one change records: its action and, under each changed field, the old and the new
 // value (events.Change).
 type Entry struct {
@@ -117,6 +124,22 @@ func TokenCreate(t *ent.OrganizationToken) Entry {
 // TokenRevoke is the Organization token revoked, named so that the entry says which.
 func TokenRevoke(t *ent.OrganizationToken) Entry {
 	return Entry{action: ActionTokenRevoke, diff: map[string]any{
+		organizationtoken.FieldName:      events.Change(t.Name, t.Name),
+		organizationtoken.FieldRevokedAt: events.Became(t.RevokedAt),
+	}}
+}
+
+// AgentConnect is the agent connection made, named after the application.
+func AgentConnect(t *ent.OrganizationToken) Entry {
+	return Entry{action: ActionAgentConnect, diff: map[string]any{
+		organizationtoken.FieldName:   events.Became(t.Name),
+		organizationtoken.FieldScopes: events.Became(t.Scopes),
+	}}
+}
+
+// AgentDisconnect is the agent connection ended.
+func AgentDisconnect(t *ent.OrganizationToken) Entry {
+	return Entry{action: ActionAgentDisconnect, diff: map[string]any{
 		organizationtoken.FieldName:      events.Change(t.Name, t.Name),
 		organizationtoken.FieldRevokedAt: events.Became(t.RevokedAt),
 	}}

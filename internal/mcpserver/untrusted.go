@@ -1,6 +1,7 @@
 package mcpserver
 
 import (
+	"encoding/json"
 	"maps"
 	"slices"
 	"strings"
@@ -34,4 +35,24 @@ func responseSchema(raw *openapi3.Operation) *openapi3.SchemaRef {
 		}
 	}
 	return nil
+}
+
+// untrustedRefusal is the problem document body of a refused change of an Organization with its
+// words marked: they name Workspaces and people as they wrote themselves (ADR 0412). A body that is
+// no problem document is marked whole.
+func untrustedRefusal(body []byte) []byte {
+	var problem map[string]any
+	if err := json.Unmarshal(body, &problem); err != nil {
+		problem = map[string]any{"detail": string(body)}
+	}
+	for _, member := range []string{"detail", "errors"} {
+		if words, ok := problem[member]; ok {
+			problem[member] = map[string]any{untrusted.Key: words}
+		}
+	}
+	marked, err := json.Marshal(problem)
+	if err != nil {
+		return nil
+	}
+	return marked
 }
