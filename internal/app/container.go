@@ -1903,11 +1903,11 @@ func staffSurface(i do.Injector) (http.Handler, error) {
 	members := do.MustInvoke[*staffmembers.Module](i)
 	core := apistaff.NewSurface(members, do.MustInvoke[*signupitems.Module](i), do.MustInvoke[*instancestates.Settings](i),
 		do.MustInvoke[*instancestates.Telemetry](i), do.MustInvoke[*instancestates.Activity](i), jobqueue.New(do.MustInvoke[*river.Client[*sql.Tx]](i)))
-	var jobs http.Handler
+	var jobsUI http.Handler
 	if core != nil {
-		jobs = do.MustInvoke[*JobsUI](i)
+		jobsUI = do.MustInvoke[*JobsUI](i)
 	}
-	return server.NewStaffAPI(core, members.Sessions(), do.MustInvoke[EditionParts](i).StaffSections, jobs)
+	return server.NewStaffAPI(core, members.Sessions(), do.MustInvoke[EditionParts](i).StaffSections, jobsUI)
 }
 
 // linksSurface serves the tracked links of the messages sent (`/e/`, `/c/`, internal/api/tracking).
