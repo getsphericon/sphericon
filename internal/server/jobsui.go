@@ -116,7 +116,8 @@ func (h *JobsUI) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if r.Method == http.MethodHead {
 		return
 	}
-	if err := json.NewEncoder(w).Encode(summary); err != nil {
+	// A client that left fails the write, which cancels its request: no fault of the application.
+	if err := json.NewEncoder(w).Encode(summary); err != nil && r.Context().Err() == nil {
 		slog.ErrorContext(r.Context(), "write Staff job queue summary", "error", err)
 	}
 }
