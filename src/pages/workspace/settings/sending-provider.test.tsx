@@ -66,11 +66,17 @@ async function renderProvider(
 test('shows the accounts of a made-up Provider by its noun, each with its senders', async () => {
   const main = connection(10, 'fixture-sender', {
     name: 'Main workspace',
+    status: 'provider_refused',
     standing: refusedStanding,
   })
-  const paused = connection(11, 'fixture-sender', { name: 'Old workspace', paused: true })
+  const paused = connection(11, 'fixture-sender', {
+    name: 'Old workspace',
+    paused: true,
+    status: 'paused',
+  })
   const stopped = connection(13, 'fixture-sender', {
     name: 'Halted workspace',
+    status: 'provider_stopped',
     standing: {
       ...refusedStanding,
       refusedAt: null,
@@ -147,7 +153,10 @@ test('a sender that needs a look says so beside its address, and its account sta
 })
 
 test('an account the server flags says so in its status', async () => {
-  const main = connection(10, 'fixture-sender', { name: 'Main workspace', needsAttention: true })
+  const main = connection(10, 'fixture-sender', {
+    name: 'Main workspace',
+    status: 'needs_attention',
+  })
   const { screen } = await renderProvider('fixture-sender', { connections: [main] })
 
   const row = screen.getByRole('row', { name: /Main workspace/ })

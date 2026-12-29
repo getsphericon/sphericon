@@ -184,7 +184,8 @@ function DataSourcesTable({ workspaceId }: { workspaceId: string }) {
 
 function ServiceStatus({ summary }: { summary: SiteDataSourceSummary }) {
   const { t } = useTranslation()
-  if (summary.disabled) {
+  // A source that is off can still ask for a Member: a held store, or one whose reception is not set up.
+  if (summary.disabled && summary.attentionCount === 0) {
     return (
       <StatusIndicator type="stopped">{t(($) => $.settings.eventSources.disabled)}</StatusIndicator>
     )

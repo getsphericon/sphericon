@@ -133,7 +133,7 @@ test('sets a sender up in another tab, keeps the unsaved step, and lists the new
 
     ...noProviderLimit(),
     standing: standing(),
-    needsAttention: false,
+    status: 'working',
   }
   const sender = emailIntegration(testId(30), 'Newsletter', {
     isDefault: true,

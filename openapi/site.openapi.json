@@ -35945,7 +35945,7 @@
           "maxPerDay",
           "providerLimit",
           "standing",
-          "needsAttention",
+          "status",
           "senderChannels",
           "senderBlockedBy",
           "revision",
@@ -36020,9 +36020,9 @@
             "$ref": "#/components/schemas/ConnectionStanding",
             "description": "What the provider says about this Connection's account (ADR 0327): read once for every Integration through it, never per Integration."
           },
-          "needsAttention": {
-            "type": "boolean",
-            "description": "Whether this account needs a look (ADR 0305), as the server decides it from `standing`: it holds its Integrations, or its provider has put it on probation or in its sandbox. What one Integration through it needs is not counted, nor is a quota that could not be read."
+          "status": {
+            "$ref": "#/components/schemas/ConnectionStatus",
+            "description": "The one status of the Connection (ADR 0327): the first of its values that holds, in their order. `standing` says why the account is held or warned."
           },
           "senderChannels": {
             "type": "array",
@@ -36206,7 +36206,7 @@
           "maxPerDay",
           "providerLimit",
           "standing",
-          "needsAttention",
+          "status",
           "senderChannels",
           "senderBlockedBy",
           "revision"
@@ -36280,9 +36280,9 @@
             "$ref": "#/components/schemas/ConnectionStanding",
             "description": "What the provider says about this Connection's account (ADR 0327): read once for every Integration through it, never per Integration."
           },
-          "needsAttention": {
-            "type": "boolean",
-            "description": "Whether this account needs a look (ADR 0305), as the server decides it from `standing`: it holds its Integrations, or its provider has put it on probation or in its sandbox. What one Integration through it needs is not counted, nor is a quota that could not be read."
+          "status": {
+            "$ref": "#/components/schemas/ConnectionStatus",
+            "description": "The one status of the Connection (ADR 0327): the first of its values that holds, in their order. `standing` says why the account is held or warned."
           },
           "senderChannels": {
             "type": "array",
@@ -36348,7 +36348,7 @@
               "hold": null,
               "warnings": []
             },
-            "needsAttention": false,
+            "status": "working",
             "senderChannels": ["sms"],
             "senderBlockedBy": null
           }
@@ -36588,9 +36588,22 @@
           "providerQuotaUnavailable",
           "providerStopped",
           "providerProbation",
-          "providerSandbox"
+          "providerSandbox",
+          "providerSilent"
         ],
         "description": "A reason to look at a Connection's account."
+      },
+      "ConnectionStatus": {
+        "type": "string",
+        "enum": [
+          "paused",
+          "settings_unusable",
+          "provider_stopped",
+          "provider_refused",
+          "needs_attention",
+          "working"
+        ],
+        "description": "The one status of a Connection, in the order it is decided: the first that holds (ADR 0327)."
       },
       "ConsentAutomation": {
         "type": "object",
@@ -65864,8 +65877,8 @@
           "standing": {
             "description": "The resource's `standing` as read: taken and ignored"
           },
-          "needsAttention": {
-            "description": "The resource's `needsAttention` as read: taken and ignored"
+          "status": {
+            "description": "The resource's `status` as read: taken and ignored"
           },
           "senderChannels": {
             "description": "The resource's `senderChannels` as read: taken and ignored"

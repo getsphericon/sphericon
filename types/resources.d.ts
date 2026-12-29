@@ -4248,6 +4248,25 @@ export default interface Resources {
         "save": "Save changes",
         "saved": "Connection saved",
         "setupGuide": "How to connect {{provider}}",
+        "status": {
+          "needsAttention": "Needs attention",
+          "paused": "Paused",
+          "providerRefused": "Access refused",
+          "providerStopped": "Stopped by the provider",
+          "settingsUnusable": "Settings cannot be used",
+          "working": "OK"
+        },
+        "statusDetails": {
+          "alsoHeld": "It is also held: {{reason}}.",
+          "needsAttention": "Its authorization, event deliveries, subscriptions or imports need a look.",
+          "paused": "Nothing is sent, received or synced through this account while it is paused.",
+          "probation": "The provider has put the account under review.",
+          "providerRefused": "The Provider refused the saved credentials.",
+          "providerStopped": "The provider has stopped this account.",
+          "sandbox": "The provider keeps the account in its sandbox.",
+          "settingsUnusable": "The app cannot use the stored settings. Enter the authorization again.",
+          "silent": "The provider has not answered this account for over an hour."
+        },
         "test": "Test connection",
         "testAgain": "Test again",
         "unused": "Nothing uses this connection",
@@ -4376,7 +4395,6 @@ export default interface Resources {
         "sdkInstallInstructions": "The SDKs are not in package registries yet: their documentation says how to add one to your project.",
         "sdkSendEvent": "Send an event",
         "sdkSendEventInstructions": "Use your Workspace API token in place of the placeholder or environment variable and run this from your server.",
-        "storePaused": "Paused",
         "title": "Data sources",
         "waitingForActivity": "Waiting for activity",
         "webDirect": "Direct installation",
@@ -5028,8 +5046,6 @@ export default interface Resources {
           "accessConfigured": "Credentials are saved. Ask someone who manages integrations to check access.",
           "accessHeading": "Access",
           "accessRefused": "Access refused",
-          "accessRefusedStored": "The Provider refused the saved credentials.",
-          "accessStopped": "Stopped by the provider",
           "accessUnconfirmed": "Access could not be confirmed",
           "accessUnconfirmedHint": "The Provider did not answer the check. The account is saved. Check again later.",
           "accessWorks": "Access works",
@@ -5040,10 +5056,7 @@ export default interface Resources {
           "credentials": "Credentials",
           "editName": "Edit account name",
           "masked": "••••••••",
-          "needsAttention": "Needs attention",
-          "needsAttentionDetails": "The provider has limited or stopped this account. The notice on this page says what to do.",
           "noSenders": "This account has no senders yet.",
-          "pausedDetails": "Nothing sends through this account while it is paused.",
           "senderBlocked": {
             "hasSender": "This account already has its one sender, so no other can be added",
             "paused": "This account is paused. Resume it to add a sender.",
@@ -5062,7 +5075,7 @@ export default interface Resources {
               "title": "Quota unread"
             },
             "refused": {
-              "body": "The provider refused the integration's credentials or account, for example a revoked bot token or API key, a suspended account or a sender the account cannot use. Replace the credentials in its connection, or save the integration again once the account works, to resume.",
+              "body": "The provider refused the saved credentials or the account, for example a revoked token or key or a suspended account. What goes through it is on hold. To resume, replace the credentials, or, for a sending integration, save it again once the account works.",
               "title": "Credentials refused"
             },
             "sandbox": {
@@ -5071,10 +5084,14 @@ export default interface Resources {
             },
             "settings": {
               "invalid": "The stored settings no longer match what the provider accepts.",
-              "remedy": "Sending through its integrations is on hold and nothing is lost. Enter the authorization again to resume.",
+              "remedy": "What goes through this account is on hold and nothing is lost. Enter the authorization again to resume.",
               "title": "Settings cannot be used",
               "unreadable": "The stored settings cannot be opened.",
               "unsupportedVersion": "The stored settings are of a version the provider no longer reads."
+            },
+            "silent": {
+              "body": "The provider has not answered sends from this account for over an hour. They wait and go out once it answers.",
+              "title": "Not answering"
             },
             "stopped": {
               "body": "The provider has paused sending from this account, so mail through all its integrations is on hold and nothing is lost. Resolve the issue with the provider: sending resumes on its own once it reinstates the account, as the account is checked hourly.",
@@ -5089,7 +5106,6 @@ export default interface Resources {
         "addProvider": "Add provider",
         "addSender": "Add sender",
         "authorizationConfigured": "Configured",
-        "authorizationRefused": "Authorization refused",
         "builtIn": "Built-in",
         "channel": "Channel",
         "channels": "Channels",

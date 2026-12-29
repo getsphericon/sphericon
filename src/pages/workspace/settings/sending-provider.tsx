@@ -46,6 +46,7 @@ import { Route as newAccountRoute } from '../../../routes/workspaces/$workspaceI
 import { catalogEntry } from '../../../utils/catalogEntry.ts'
 import { can } from '../../../utils/permissions.ts'
 import { ConnectionActions } from './ConnectionActions.tsx'
+import { ConnectionStatusIndicator } from './ConnectionStatusIndicator.tsx'
 import { SenderRowActions } from './SenderRowActions.tsx'
 import { SettingsFrame } from './SettingsFrame.tsx'
 
@@ -290,7 +291,9 @@ function AccountsTable({
         {
           id: 'status',
           header: t(($) => $.settings.sendingProviders.columns.status),
-          cell: ({ row: { original: account } }) => <AccountStatus account={account} />,
+          cell: ({ row: { original: account } }) => (
+            <ConnectionStatusIndicator connection={account.connection} />
+          ),
         },
         {
           id: 'actions',
@@ -307,42 +310,6 @@ function AccountsTable({
         },
       ]}
     />
-  )
-}
-
-// The account's one status: what needs the Member first wins (docs/standards/ui.md, "Status and
-// its details"): the hold of its provider, then paused, then what the server flags on the account. A
-// sender that needs a look says so beside its own address.
-function AccountStatus({ account }: { account: ProviderAccount }) {
-  const { t } = useTranslation()
-  const { hold } = account.connection.standing
-  // A Connection holds its senders for two causes only (ADR 0327): the provider stopped the account
-  // or refused its credentials; the status names which.
-  if (hold !== null) {
-    return (
-      <StatusIndicator type="error">
-        {hold === 'provider_stopped'
-          ? t(($) => $.settings.sendingProviders.account.accessStopped)
-          : t(($) => $.settings.sendingProviders.account.accessRefused)}
-      </StatusIndicator>
-    )
-  }
-  if (account.connection.paused) {
-    return (
-      <StatusIndicator type="stopped">{t(($) => $.settings.connections.paused)}</StatusIndicator>
-    )
-  }
-  if (account.connection.needsAttention) {
-    return (
-      <StatusIndicator type="warning">
-        {t(($) => $.settings.sendingProviders.status.needsAttention)}
-      </StatusIndicator>
-    )
-  }
-  return (
-    <StatusIndicator type="success">
-      {t(($) => $.settings.sendingProviders.status.ok)}
-    </StatusIndicator>
   )
 }
 

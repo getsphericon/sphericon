@@ -92,7 +92,7 @@ export function connection(
 
     ...noProviderLimit(),
     standing: standing(),
-    needsAttention: false,
+    status: 'working',
     waitingDeliveries: 0,
     ...extra,
   }

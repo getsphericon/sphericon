@@ -763,3 +763,18 @@ test('Refresh reads every query the rows are drawn from', async () => {
   await screen.getByRole('button', { name: 'Refresh' }).click()
   await expect.element(screen.getByRole('link', { name: 'Segment' })).toBeVisible()
 })
+
+test('a source with nothing on still says how many of its stores ask for a Member', async () => {
+  worker.use(
+    getSiteWorkspacesListMockHandler([workspace({ permissions: [] })]),
+    getSiteLiveEventsListMockHandler(page([])),
+    getSiteConnectionsCatalogMockHandler([SHOPIFY_SETUP_PROVIDER]),
+    getSiteDataSourcesListMockHandler([
+      summary({ providerId: 'shopify', enabledCount: 0, attentionCount: 1, disabled: true }),
+    ]),
+  )
+  const { screen } = await renderWithRouter(<DataSourcesPage />, DATA_SOURCES)
+
+  const stores = screen.getByRole('row', { name: /Shopify/ })
+  await expect.element(stores.getByText('1 needs attention')).toBeVisible()
+})

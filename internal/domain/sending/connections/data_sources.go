@@ -11,11 +11,10 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connection"
-	"github.com/getsphericon/sphericon/ent/connectiontopicsubscription"
 	"github.com/getsphericon/sphericon/internal/domain/sending/datasourcehealth"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
+	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/connectionstatus"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
-	"github.com/getsphericon/sphericon/internal/vocabulary/topicstate"
 )
 
 type ConnectionActivity struct {
@@ -26,34 +25,48 @@ type ConnectionActivity struct {
 	LastActivityAt *time.Time
 }
 
-// DataSourceActivity reads safe activity and health facts for the current store accounts.
-func (m *Module) DataSourceActivity(ctx context.Context, s *ent.Scoped, catalog []providercatalog.Entry) ([]ConnectionActivity, error) {
-	type facts struct {
-		authorizationAvailable, accountFree, manualReception bool
-	}
-	sources := make(map[providers.ID]facts)
+// storeOf is what row has saved, added to what the manifest says of its Data source.
+func storeOf(manifest connectionstatus.Store, row *ent.Connection) connectionstatus.Store {
+	manifest.Authorized = row.AuthorizationEncrypted != ""
+	manifest.ReceptionVerified = row.ReceptionVerificationEncrypted != ""
+	return manifest
+}
+
+// storesOf is what the manifest of each Data source of the catalog says of its authorization.
+func storesOf(catalog []providercatalog.Entry) map[providers.ID]connectionstatus.Store {
+	stores := make(map[providers.ID]connectionstatus.Store)
 	for i := range catalog {
 		entry := &catalog[i]
 		if entry.DataSource == nil {
 			continue
 		}
 		reception := entry.DataSource.GetReceiveEvents()
-		sources[entry.ProviderID] = facts{
-			authorizationAvailable: entry.Setup == providercatalog.SetupOAuth || entry.Setup == providercatalog.SetupAccountSchema,
-			accountFree:            entry.Setup == providercatalog.SetupAccountSchema && entry.AccountSchema == "",
+		stores[entry.ProviderID] = connectionstatus.Store{
+			AuthorizationAvailable: entry.Setup == providercatalog.SetupOAuth || entry.Setup == providercatalog.SetupAccountSchema,
+			AccountFree:            entry.Setup == providercatalog.SetupAccountSchema && entry.AccountSchema == "",
 			// A Provider with topics that asks the person for no setting needs no saved form.
-			manualReception: reception.GetMode() == v1.EventReceptionMode_EVENT_RECEPTION_MODE_DIRECT &&
+			ManualReception: reception.GetMode() == v1.EventReceptionMode_EVENT_RECEPTION_MODE_DIRECT &&
 				(providercatalog.ValidateReceptionSettings(reception, nil) != nil || len(entry.DataSource.GetSubscriptionTopics()) == 0),
 		}
 	}
-	if len(sources) == 0 {
+	return stores
+}
+
+// DataSourceActivity reads safe activity and health facts for the current store accounts.
+func (m *Module) DataSourceActivity(ctx context.Context, s *ent.Scoped, catalog []providercatalog.Entry) ([]ConnectionActivity, error) {
+	stores := storesOf(catalog)
+	if len(stores) == 0 {
 		return nil, nil
 	}
-	rows, err := s.Connection().Query().Where(connection.ProviderIDIn(slices.Sorted(maps.Keys(sources))...)).
+	rows, err := s.Connection().Query().Where(connection.ProviderIDIn(slices.Sorted(maps.Keys(stores))...)).
 		Order(ent.Asc(connection.FieldID)).
 		Select(connection.FieldID, connection.FieldProviderID, connection.FieldPaused, connection.FieldAuthorizationEncrypted,
-			connection.FieldReceptionVerificationEncrypted).WithSystemState().All(ctx)
+			connection.FieldReceptionVerificationEncrypted).WithSystemState().WithProviderState().All(ctx)
 	if err != nil || len(rows) == 0 {
+		return nil, err
+	}
+	statuses, err := m.statuses(ctx, s, catalog, rows)
+	if err != nil {
 		return nil, err
 	}
 	connectionIDs := lo.Map(rows, func(row *ent.Connection, _ int) int64 { return row.ID })
@@ -61,36 +74,15 @@ func (m *Module) DataSourceActivity(ctx context.Context, s *ent.Scoped, catalog 
 	if err != nil {
 		return nil, err
 	}
-	unsettled, err := m.deliveries.Unsettled(ctx, s, connectionIDs)
-	if err != nil {
-		return nil, err
-	}
-	unsettledIDs := lo.Keyify(unsettled)
-
-	// A subscription the Provider has not confirmed, or has refused since, needs the Member. A re-apply
-	// leaves the state as it is while it asks.
-	var unconfirmed []int64
-	err = s.ConnectionTopicSubscription().Query().Where(
-		connectiontopicsubscription.ConnectionIDIn(connectionIDs...), connectiontopicsubscription.SubscriptionStateNEQ(topicstate.Active),
-	).GroupBy(connectiontopicsubscription.FieldConnectionID).Scan(ctx, &unconfirmed)
-	if err != nil {
-		return nil, err
-	}
-	unconfirmedIDs := lo.Keyify(unconfirmed)
 
 	result := make([]ConnectionActivity, 0, len(rows))
 	for _, row := range rows {
-		source := sources[row.ProviderID]
-		ready := source.authorizationAvailable && (source.accountFree || row.AuthorizationEncrypted != "")
-		if source.manualReception {
-			ready = source.authorizationAvailable && row.ReceptionVerificationEncrypted != ""
-		}
+		store := stores[row.ProviderID]
 		result = append(result, ConnectionActivity{
-			ConnectionID: row.ID,
-			ProviderID:   row.ProviderID,
-			Enabled:      !row.Paused && (!source.manualReception || ready),
-			NeedsAttention: datasourcehealth.StoreNeedsAttention(ready,
-				lo.HasKey(unsettledIDs, row.ID)) || lo.HasKey(unconfirmedIDs, row.ID),
+			ConnectionID:   row.ID,
+			ProviderID:     row.ProviderID,
+			Enabled:        !row.Paused && (!store.ManualReception || storeOf(store, row).Ready()),
+			NeedsAttention: statuses[row.ID].AsksForAMember(),
 			LastActivityAt: datasourcehealth.LastActivity(lastStoreSync(row), deliveries[row.ID]),
 		})
 	}

@@ -74,7 +74,7 @@ const account: ConnectionDetails = {
 
   ...noProviderLimit(),
   standing: standing(),
-  needsAttention: false,
+  status: 'working',
   waitingDeliveries: 0,
 }
 

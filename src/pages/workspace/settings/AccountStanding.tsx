@@ -33,6 +33,11 @@ export function AccountStanding({
       title: t(($) => $.settings.sendingProviders.account.standing.sandbox.title),
       body: t(($) => $.settings.sendingProviders.account.standing.sandbox.body),
     },
+    providerSilent: {
+      color: 'yellow',
+      title: t(($) => $.settings.sendingProviders.account.standing.silent.title),
+      body: t(($) => $.settings.sendingProviders.account.standing.silent.body),
+    },
     providerQuotaUnavailable: {
       color: 'yellow',
       title: t(($) => $.settings.sendingProviders.account.standing.quotaUnavailable.title),

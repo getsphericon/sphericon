@@ -5,12 +5,6 @@ import (
 	"time"
 )
 
-// StoreNeedsAttention reports whether this store has an authorization problem, or a delivery
-// left to settle: a failed one or a Conflict no Member acknowledged (ADR 0324).
-func StoreNeedsAttention(authorizationAvailable, hasUnsettledDelivery bool) bool {
-	return !authorizationAvailable || hasUnsettledDelivery
-}
-
 // LastActivity is the latest known sync or callback delivery.
 func LastActivity(sync, delivery *time.Time) *time.Time {
 	if delivery == nil || (sync != nil && sync.After(*delivery)) {
@@ -19,7 +13,7 @@ func LastActivity(sync, delivery *time.Time) *time.Time {
 	return delivery
 }
 
-// Totals keeps enablement and health separate. Only a connection that is on can need attention.
+// Totals keeps enablement and health separate: what is off may still ask for a Member.
 type Totals struct {
 	ConnectionCount int32
 	EnabledCount    int32
@@ -32,9 +26,9 @@ func (s *Totals) Add(enabled, needsAttention bool, activity *time.Time) {
 	s.ConnectionCount++
 	if enabled {
 		s.EnabledCount++
-		if needsAttention {
-			s.AttentionCount++
-		}
+	}
+	if needsAttention {
+		s.AttentionCount++
 	}
 	s.Disabled = s.EnabledCount == 0
 	s.LastActivityAt = LastActivity(s.LastActivityAt, activity)

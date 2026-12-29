@@ -10605,6 +10605,17 @@ func (s *ConnectionResource) Validate() error {
 		})
 	}
 	if err := func() error {
+		if err := s.Status.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "status",
+			Error: err,
+		})
+	}
+	if err := func() error {
 		if err := s.Revision.Validate(); err != nil {
 			return err
 		}
@@ -10846,6 +10857,27 @@ func (s ConnectionStandingWarning) Validate() error {
 	case "providerProbation":
 		return nil
 	case "providerSandbox":
+		return nil
+	case "providerSilent":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s ConnectionStatus) Validate() error {
+	switch s {
+	case "paused":
+		return nil
+	case "settings_unusable":
+		return nil
+	case "provider_stopped":
+		return nil
+	case "provider_refused":
+		return nil
+	case "needs_attention":
+		return nil
+	case "working":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)

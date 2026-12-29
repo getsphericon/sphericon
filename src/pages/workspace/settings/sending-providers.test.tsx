@@ -69,8 +69,16 @@ async function renderList(workspace: SiteWorkspaceResource, initialPath = LIST) 
 }
 
 test('lists one row per Provider, a made-up one and a Built-in one', async () => {
-  const relay = connection(10, 'fixture-sender', { name: 'Main relay', standing: refusedStanding })
-  const backup = connection(11, 'fixture-sender', { name: 'Backup relay', paused: true })
+  const relay = connection(10, 'fixture-sender', {
+    name: 'Main relay',
+    status: 'provider_refused',
+    standing: refusedStanding,
+  })
+  const backup = connection(11, 'fixture-sender', {
+    name: 'Backup relay',
+    paused: true,
+    status: 'paused',
+  })
   serve(manager, {
     catalog: [madeUpProvider, madeUpBuiltInProvider, SHOPIFY_SETUP_PROVIDER],
     connections: [relay, backup, connection(12, 'shopify', { name: 'Store' })],

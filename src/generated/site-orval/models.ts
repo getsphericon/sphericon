@@ -7177,6 +7177,7 @@ export const ConnectionStandingWarning = {
   providerStopped: 'providerStopped',
   providerProbation: 'providerProbation',
   providerSandbox: 'providerSandbox',
+  providerSilent: 'providerSilent',
 } as const;
 
 /**
@@ -7208,6 +7209,21 @@ export interface ConnectionStanding {
   /** What is worth flagging about the account; empty when nothing is. */
   warnings: ConnectionStandingWarning[];
 }
+
+/**
+ * The one status of a Connection, in the order it is decided: the first that holds (ADR 0327).
+ */
+export type ConnectionStatus = typeof ConnectionStatus[keyof typeof ConnectionStatus];
+
+
+export const ConnectionStatus = {
+  paused: 'paused',
+  settings_unusable: 'settings_unusable',
+  provider_stopped: 'provider_stopped',
+  provider_refused: 'provider_refused',
+  needs_attention: 'needs_attention',
+  working: 'working',
+} as const;
 
 /**
  * Delivery channel an integration belongs to
@@ -7270,8 +7286,8 @@ export interface ConnectionDetails {
   providerLimit: ProviderLimitStatus;
   /** What the provider says about this Connection's account (ADR 0327): read once for every Integration through it, never per Integration. */
   standing: ConnectionStanding;
-  /** Whether this account needs a look (ADR 0305), as the server decides it from `standing`: it holds its Integrations, or its provider has put it on probation or in its sandbox. What one Integration through it needs is not counted, nor is a quota that could not be read. */
-  needsAttention: boolean;
+  /** The one status of the Connection (ADR 0327): the first of its values that holds, in their order. `standing` says why the account is held or warned. */
+  status: ConnectionStatus;
   /** The Channels a sender can be added on now; none when `senderBlockedBy` says why. What a check of the account finds is not counted. */
   senderChannels: IntegrationChannel[];
   /** Why no sender can be added now; null when one can. */
@@ -7337,8 +7353,8 @@ export interface ConnectionResource {
   providerLimit: ProviderLimitStatus;
   /** What the provider says about this Connection's account (ADR 0327): read once for every Integration through it, never per Integration. */
   standing: ConnectionStanding;
-  /** Whether this account needs a look (ADR 0305), as the server decides it from `standing`: it holds its Integrations, or its provider has put it on probation or in its sandbox. What one Integration through it needs is not counted, nor is a quota that could not be read. */
-  needsAttention: boolean;
+  /** The one status of the Connection (ADR 0327): the first of its values that holds, in their order. `standing` says why the account is held or warned. */
+  status: ConnectionStatus;
   /** The Channels a sender can be added on now; none when `senderBlockedBy` says why. What a check of the account finds is not counted. */
   senderChannels: IntegrationChannel[];
   /** Why no sender can be added now; null when one can. */
@@ -21637,8 +21653,8 @@ export interface SiteUpdateConnectionInput {
   providerLimit?: unknown;
   /** The resource's `standing` as read: taken and ignored */
   standing?: unknown;
-  /** The resource's `needsAttention` as read: taken and ignored */
-  needsAttention?: unknown;
+  /** The resource's `status` as read: taken and ignored */
+  status?: unknown;
   /** The resource's `senderChannels` as read: taken and ignored */
   senderChannels?: unknown;
   /** The resource's `senderBlockedBy` as read: taken and ignored */
