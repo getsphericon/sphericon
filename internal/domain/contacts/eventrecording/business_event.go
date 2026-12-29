@@ -179,6 +179,8 @@ func claimOf(keys contacts.AliasKeys, traits map[string]any) contacts.UpsertInpu
 		SubjectID: keys.SubjectID, Email: keys.Email, Phone: keys.Phone, Traits: traits, Claimed: true,
 		// A person types a national number without a country code: it does not cost them the rest.
 		LeavesOutBadPhone: true,
+		// The keys hold a phone when the Event carries one of its own: the trait then says nothing.
+		PhoneNotText: businessfacts.PhoneNotText(keys.Phone, traits["phone"]),
 	}
 }
 

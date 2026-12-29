@@ -38,3 +38,11 @@ func NamesPerson(subject, email, number string) bool {
 	_, err := phone.Normalize(number, "")
 	return err == nil
 }
+
+// PhoneNotText reports whether a phone trait is left out as no text: it is there, not null and no
+// string, and the operation has no phone of its own, which would be used instead. A number is not
+// read as a phone, since without a "+" and a country code it names nobody for certain.
+func PhoneNotText(own *string, trait any) bool {
+	_, text := trait.(string)
+	return own == nil && trait != nil && !text
+}
