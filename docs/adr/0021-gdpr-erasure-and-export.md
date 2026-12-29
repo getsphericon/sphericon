@@ -5,7 +5,7 @@ build: [3540]
 
 # GDPR erasure and subject-access export: delete is erasure, Events are the one append-only exception
 
-> **Amended by [[0417-a-warehouse-feed-writes-a-workspaces-data-into-the-customers-clickhouse]]:** Erasure
+> **Amended by [[0417-a-warehouse-feed-writes-a-workspaces-data-into-the-customers-own-database]]:** Erasure
 > reaches a Warehouse feed at its next pass.
 
 > **Amended by [[0366-a-site-messages-content-is-deleted-when-it-ends]]:** the Data export holds the content of

@@ -4,7 +4,7 @@ status: superseded by ADR 0261 (Export streams are removed)
 
 # Export streams: a pull API with a time cursor, in Enterprise
 
-> **See also [[0417-a-warehouse-feed-writes-a-workspaces-data-into-the-customers-clickhouse]]:** a feed
+> **See also [[0417-a-warehouse-feed-writes-a-workspaces-data-into-the-customers-own-database]]:** a feed
 > the app pushes, which reverses "pull, not push" below.
 
 > **Superseded by [[0261-export-streams-are-removed]]:** the Export streams, and with them the Erasures and Removals
