@@ -112,7 +112,7 @@ func (u *Messages) receiveItem(ctx context.Context, s *ent.Scoped, in Input, att
 		finished[i] = trackingattempts.Settlement{Row: row, Result: settled}
 	}
 	if finishErr := attempt.Finish(ctx, s, finished); finishErr != nil {
-		slog.WarnContext(ctx, "could not finish tracking attempt", "request_id", attempt.ID)
+		slog.WarnContext(ctx, "could not finish tracking attempt", "request_id", attempt.ID, "attempts", len(finished), "error", finishErr)
 	}
 	return err
 }

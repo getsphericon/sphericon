@@ -1,6 +1,7 @@
 package sources_test
 
 import (
+	"context"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
@@ -54,7 +55,12 @@ type delivery struct{ path, key, ip, body string }
 // Key as a bearer.
 func deliver(t *testing.T, env *testhelper.TestEnv, d delivery) *httptest.ResponseRecorder {
 	t.Helper()
-	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, d.path, strings.NewReader(d.body))
+	return deliverUnder(t.Context(), env, d)
+}
+
+// deliverUnder is deliver with ctx as the context of the request.
+func deliverUnder(ctx context.Context, env *testhelper.TestEnv, d delivery) *httptest.ResponseRecorder {
+	req := httptest.NewRequestWithContext(ctx, http.MethodPost, d.path, strings.NewReader(d.body))
 	req.Header.Set("Content-Type", "application/json")
 	if d.key != "" {
 		req.Header.Set("Authorization", "Bearer "+d.key)

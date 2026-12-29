@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/trackingattempt"
 	"github.com/getsphericon/sphericon/internal/infra/db"
+	"github.com/getsphericon/sphericon/internal/kernel/batch"
 	"github.com/getsphericon/sphericon/internal/kernel/drain"
 	"github.com/getsphericon/sphericon/internal/kernel/phone"
 	"github.com/getsphericon/sphericon/internal/kernel/trackingintake"
@@ -26,9 +27,9 @@ const Retention = 24 * time.Hour
 
 // Prune deletes the attempts past their Retention, batchSize rows at a time.
 func Prune(ctx context.Context, unscoped *ent.Unscoped, now time.Time, batchSize int) error {
-	batch := db.BatchBy(batchSize, trackingattempt.FieldCreatedAt, trackingattempt.CreatedAtLT(now.Add(-Retention)))
+	expired := db.BatchBy(batchSize, trackingattempt.FieldCreatedAt, trackingattempt.CreatedAtLT(now.Add(-Retention)))
 	_, err := drain.Batches(batchSize, func() (int, error) {
-		return unscoped.TrackingAttempt.Delete().Where(batch).Exec(ctx)
+		return unscoped.TrackingAttempt.Delete().Where(expired).Exec(ctx)
 	})
 	if err != nil {
 		return fmt.Errorf("delete tracking attempts batch: %w", err)
@@ -97,11 +98,15 @@ type Settlement struct {
 	Result Result
 }
 
-// Finish settles the attempts of a request in one statement, however many they are.
+// Finish settles the attempts of a request in one statement, however many they are. It settles
+// them whatever became of ctx, within batch.RecordTimeout: a sender that hung up or a request out
+// of time would otherwise leave them pending.
 func (r *Request) Finish(ctx context.Context, s *ent.Scoped, settled []Settlement) error {
 	if len(settled) == 0 {
 		return nil
 	}
+	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), batch.RecordTimeout)
+	defer cancel()
 	ids := make([]int64, len(settled))
 	for i, d := range settled {
 		ids[i] = d.Row.ID
