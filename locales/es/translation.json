@@ -3506,7 +3506,7 @@
       "titleOf": "Agentes que conectaste a {{name}}"
     },
     "auditLog": {
-      "description": "Cambios en la propia organización. Lo que ocurre en un espacio de trabajo está en el registro de auditoría de ese espacio."
+      "description": "Cambios en la organización; cada espacio de trabajo tiene su propio registro"
     },
     "billing": "Facturación",
     "billingErrorTitle": "No se pudo abrir la página de facturación",
@@ -3604,7 +3604,7 @@
     "tokens": {
       "add": "Añadir token",
       "createError": "No se pudo crear el token",
-      "description": "Un token de la organización gestiona sus espacios de trabajo y su gente a través de la API. No lee los datos de ningún espacio de trabajo.",
+      "description": "Un token gestiona espacios y personas por la API, sin leer datos de espacios",
       "empty": "Todavía no hay tokens",
       "expiresOn": "Caduca el",
       "expiresOnDescription": "El último día en que funciona el token. Déjalo vacío para un token que no caduca.",
@@ -3715,28 +3715,28 @@
     }
   },
   "pageConcepts": {
-    "adPlatforms": "Una plataforma publicitaria es donde tu espacio de trabajo publica anuncios y guarda listas de personas a quienes mostrarlos o no",
-    "automations": "Una automatización es una secuencia que inicia un evento o una fecha, como una serie de bienvenida",
-    "brandKit": "El logotipo, los colores, las fuentes y el pie con los que empieza un correo nuevo",
-    "broadcasts": "Una campaña es un mensaje que se envía una vez a una audiencia, como el lanzamiento de un producto",
-    "capturedMessages": "Un mensaje capturado es un correo que un buzón de prueba guardó en lugar de entregarlo",
-    "contacts": "Un contacto es una persona que tu espacio de trabajo conoce, como un suscriptor o un visitante del sitio",
+    "adPlatforms": "Una plataforma publicitaria muestra anuncios y guarda listas de quién los ve",
+    "automations": "Una automatización es una secuencia por evento o fecha, como una bienvenida",
+    "brandKit": "El logotipo, los colores, las fuentes y el pie de cada correo nuevo",
+    "broadcasts": "Una campaña es un envío único a una audiencia, como un lanzamiento",
+    "capturedMessages": "Un mensaje capturado es un correo que se quedó en un buzón de prueba",
+    "contacts": "Un contacto es una persona que conoces, como un suscriptor o un visitante",
     "customFields": "Un campo personalizado es un dato de un contacto que tú defines, como «Plan»",
-    "dataSources": "Una fuente de datos trae datos de clientes, por ejemplo de tu sitio web, una tienda, un CRM o tus anuncios de captación",
+    "dataSources": "Una fuente de datos trae datos de clientes, como tu web, una tienda o un CRM",
     "domains": "Un dominio de envío es el dominio desde el que llega tu correo, como example.com",
-    "enrollments": "Una inscripción es el recorrido de un contacto por una automatización, paso a paso",
-    "liveEvents": "Lo que envían tus fuentes de datos, a medida que llega, como una visita a una página o un pedido",
+    "enrollments": "Una inscripción es el recorrido de un contacto por una automatización",
+    "liveEvents": "Lo que envían tus fuentes de datos a medida que llega, como un pedido",
     "messages": "Un mensaje es un correo, un SMS o un mensaje de Telegram, enviado u omitido",
-    "onsiteForms": "Un formulario del sitio se muestra en tu web, como una ventana emergente que recoge correos",
-    "rules": "Una regla actúa en cuanto se registra un evento, por ejemplo etiquetando a quien vio los precios",
-    "segments": "Los segmentos son condiciones guardadas que seleccionan contactos, como «Compró este mes»",
-    "sendingProviders": "Un proveedor de envío es el servicio que entrega tus mensajes, como un relay de correo",
-    "skippedEntries": "Una entrada omitida es un contacto que la automatización no inscribió, con el motivo",
+    "onsiteForms": "Un formulario del sitio se muestra en tu web, como una ventana emergente",
+    "rules": "Una regla actúa al registrarse un evento, como etiquetar a quien vio precios",
+    "segments": "Los segmentos son condiciones que eligen contactos, como «Compró este mes»",
+    "sendingProviders": "Un proveedor de envío entrega tus mensajes, como un relay de correo",
+    "skippedEntries": "Una entrada omitida es un contacto que no se inscribió, con el motivo",
     "suppressions": "Las direcciones de esta lista no reciben mensajes, como una que denunció spam",
     "tags": "Una etiqueta es una marca en un contacto, como «VIP»",
-    "templates": "Una plantilla es un correo del que parten los mensajes nuevos, como el diseño de un boletín",
-    "topics": "Un tema es un asunto del que una persona puede darse de baja en bloque, como «Promociones»",
-    "webhooks": "Un webhook envía eventos a tu servidor a medida que ocurren, como un mensaje entregado"
+    "templates": "Una plantilla es la base de los mensajes nuevos, como el diseño de un boletín",
+    "topics": "Un tema es un tipo de mensajes del que darse de baja, como «Promociones»",
+    "webhooks": "Un webhook envía eventos a tu servidor al momento, como una entrega"
   },
   "pageTitles": {
     "automationReport": "Informe de la automatización",
@@ -4286,7 +4286,7 @@
     "aiAgents": {
       "addressLabel": "Dirección del conector",
       "connectNote": "Cualquier miembro puede conectar un agente. Actúa en tu nombre, no puede hacer más de lo que permite tu rol y termina cuando sales del espacio de trabajo. Puedes revocarlo en Conexiones de agente.",
-      "description": "MCP permite que un agente de IA trabaje por ti en este espacio de trabajo: leer contactos, redactar campañas, crear segmentos y crear automatizaciones. Añade esta dirección como conector en cualquier cliente de IA compatible con MCP.",
+      "description": "Añade esta dirección a un cliente de IA con MCP y trabajará aquí por ti",
       "guideLink": "Otras formas de conectar"
     },
     "auditLog": {

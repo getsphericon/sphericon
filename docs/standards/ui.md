@@ -78,7 +78,7 @@ tables and controls use the width their layout provides.
   domains) or carries a mark beside its name takes the same header at `order={2}`, with a gap of
   `sm`.
 - A page about a concept of the product (its list, a resource's page, its edit and create pages) says
-  in one line under the name what the concept is, with an example, about 80 characters, then links to
+  in one line under the name what the concept is, with an example, at most 80 characters in every language, then links to
   the guide that says more, which opens in a new tab: `PageHeader`'s `description`, one of
   `src/components/pageConcepts.ts`, so every page about a concept says the same. It stays when the
   list has records, which the empty state does not. A page about one provider or one data source

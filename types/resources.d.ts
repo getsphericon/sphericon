@@ -3346,7 +3346,7 @@ export default interface Resources {
         "titleOf": "Agents you connected to {{name}}"
       },
       "auditLog": {
-        "description": "Changes to the Organization itself. What happens in a Workspace is in that Workspace's audit log."
+        "description": "Changes to the Organization itself; each Workspace has its own audit log"
       },
       "billing": "Billing",
       "billingErrorTitle": "Could not open the billing page",
@@ -3444,7 +3444,7 @@ export default interface Resources {
       "tokens": {
         "add": "Add token",
         "createError": "The token could not be created",
-        "description": "A token of the organization manages its workspaces and people through the API. It reads no workspace's data.",
+        "description": "A token manages workspaces and people through the API, not workspace data",
         "empty": "No tokens yet",
         "expiresOn": "Expires on",
         "expiresOnDescription": "The last day the token works. Leave empty for a token that does not expire.",
@@ -3547,28 +3547,28 @@ export default interface Resources {
       }
     },
     "pageConcepts": {
-      "adPlatforms": "An ad platform is where your workspace runs ads and keeps lists of people to show them to or keep them from",
-      "automations": "An automation is a sequence started by an event or a date, such as a welcome series",
+      "adPlatforms": "An ad platform is where you run ads and keep lists of who should see them",
+      "automations": "An automation is a sequence an event or a date starts, such as a welcome series",
       "brandKit": "The logo, colors, fonts and footer that a new email starts with",
       "broadcasts": "A broadcast is a message sent once to an audience, such as a product launch",
       "capturedMessages": "A captured message is an email that a test inbox kept instead of delivering it",
-      "contacts": "A contact is a person your workspace knows, such as a subscriber or a site visitor",
+      "contacts": "A contact is a person your workspace knows, such as a subscriber or a visitor",
       "customFields": "A custom field is a detail of a contact that you define, such as \"Plan\"",
-      "dataSources": "A data source brings customer data in, such as your website, a store, a CRM or your lead ads",
+      "dataSources": "A data source brings customer data in, such as your website, a store or a CRM",
       "domains": "A sending domain is the domain your email comes from, such as example.com",
       "enrollments": "An enrollment is one contact's way through an automation, step by step",
       "liveEvents": "What your data sources send, as it arrives, such as a page view or an order",
       "messages": "A message is an email, text or Telegram message the workspace sent or skipped",
       "onsiteForms": "An on-site form is shown on your website, such as a popup that collects emails",
-      "rules": "A rule acts at once when an event is recorded, such as tagging who viewed pricing",
+      "rules": "A rule acts at once on an event, such as tagging who viewed pricing",
       "segments": "A segment is saved conditions that select contacts, such as \"Bought this month\"",
-      "sendingProviders": "A sending provider is the service that delivers your messages, such as an email relay",
+      "sendingProviders": "A sending provider delivers your messages, such as an email relay",
       "skippedEntries": "A skipped entry is a contact the automation did not enroll, with the reason",
       "suppressions": "An address on this list gets no messages, such as one that reported spam",
       "tags": "A tag is a label on a contact, such as \"VIP\"",
       "templates": "A template is an email that new messages start from, such as a newsletter layout",
       "topics": "A topic is a subject a person can leave as a whole, such as \"Promotions\"",
-      "webhooks": "A webhook sends events to your server as they happen, such as a delivered message"
+      "webhooks": "A webhook sends events to your server as they happen, such as a delivery"
     },
     "pageTitles": {
       "automationReport": "Automation report",
@@ -4082,7 +4082,7 @@ export default interface Resources {
       "aiAgents": {
         "addressLabel": "Connector address",
         "connectNote": "Any member can connect an agent. It acts as you, can do no more than your role allows, and ends when you leave the workspace. You can revoke it in Agent connections.",
-        "description": "MCP lets an AI agent work in this workspace for you: read contacts, draft broadcasts, build segments and author automations. Add this address as a connector in any AI client that speaks MCP.",
+        "description": "Add this address to an AI client that speaks MCP, and it works here for you",
         "guideLink": "Other ways to connect"
       },
       "auditLog": {
