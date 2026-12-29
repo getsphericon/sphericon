@@ -153,7 +153,7 @@ func callbackSetupOf(t *testing.T, row *siteapi.SiteIntegrationResource) siteapi
 }
 
 // A refusal is the account's own matter, so the log of the application holds only a missing answer.
-func TestOnlyACallbackSetupTheProviderDidNotAnswerIsLogged(t *testing.T) {
+func TestOnlyACallbackChangeTheProviderDidNotAnswerIsLogged(t *testing.T) {
 	for name, tc := range map[string]struct {
 		issue  integrationv1.IssueKind
 		logged bool
@@ -163,16 +163,20 @@ func TestOnlyACallbackSetupTheProviderDidNotAnswerIsLogged(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			capable := newCallbackSMSProvider(capableProvider)
-			capable.answer("SENDER1", &integrationv1.ConfigureHookResponse{Issue: &integrationv1.Issue{Kind: tc.issue}})
 			registry := providerexec.NewRegistry()
 			require.NoError(t, registry.Register(capable.Provider()))
 			env := testhelper.Setup(t, testhelper.WithProviderExecutor(registry))
 			f := callbackSetupFixture{owner: env.SiteActor(t, fixtures.OwnerJohnEmail), workspace: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)}
+			sender, err := f.sender(capableAccount, "SENDER1")
+			require.NoError(t, err)
+			capable.answer("SENDER1", &integrationv1.ConfigureHookResponse{Issue: &integrationv1.Issue{Kind: tc.issue}})
 			logs := captureLogs(t)
 
-			_, err := f.sender(capableAccount, "SENDER1")
+			_, err = f.owner.SiteIntegrationsConfigureHook(t.Context(), &siteapi.HookActionInput{Action: siteapi.HookActionInputActionRelease},
+				siteapi.SiteIntegrationsConfigureHookParams{WorkspaceID: f.workspace, IntegrationID: sender.ID})
 
 			require.NoError(t, err)
+			assert.NotEmpty(t, capable.held("SENDER1"), "the Provider changed nothing")
 			assert.Equal(t, tc.logged, strings.Contains(logs.String(), "level=WARN"), logs.String())
 		})
 	}
