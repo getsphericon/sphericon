@@ -196,8 +196,8 @@ arg "<shards>" help="how many shards"
 run = 'heavy -- node mise/scripts/go-test-shard.ts "$usage_shard" "$usage_shards"'
 
 ["test:fuzz"]
-# Go native fuzzing of the parsers that take outside input: every Fuzz target of cmd/, tools/,
-# internal/ and libs/ (test:fuzz:targets), or the ones passed after `--` as <dir>:<Fuzz func>
+# Go native fuzzing of the parsers that take outside input: every Fuzz target
+# test:fuzz:targets lists, or the ones passed after `--` as <dir>:<Fuzz func>
 # (SPHERICON_FUZZTIME per target, default 30s); a crash lands in the package's testdata/fuzz as a
 # regression
 description = "Go native fuzzing of every Fuzz target, or of those after `--` as <dir>:<Fuzz func>; SPHERICON_FUZZTIME per target (default 30s)"
@@ -217,10 +217,13 @@ done
 '''
 
 ["test:fuzz:targets"]
-description = "Every Fuzz target of cmd/, tools/, internal/ and libs/ as <dir>:<Fuzz func>, one per line: what test:fuzz runs and the nightly fans out, one job each"
+description = "Every Fuzz target of the repository's Go tests as <dir>:<Fuzz func>, one per line: what test:fuzz runs and the nightly fans out, one job each"
 # The targets are found by name, not listed: a new `func Fuzz...` is fuzzed without a change here
-# or in the nightly.
-run = '''grep -rEo --include='*_test.go' '^func Fuzz[A-Za-z0-9_]+' cmd tools internal libs | sed -E 's|/[^/]+_test\.go:func |:|' | sort -u'''
+# or in the nightly, in whatever directory it is. git grep reads the files git tracks and the new ones
+# it does not ignore, so no other checkout (.worktrees/) and no dependency (node_modules/); testdata
+# is left out, as go leaves it out. A file at the root is in the directory `.`. The --no- flags keep a
+# personal git config out of the format.
+run = '''git grep --untracked --no-line-number --no-column --no-color --no-recurse-submodules -oE '^func Fuzz[A-Za-z0-9_]+' -- '*_test.go' ':(exclude,glob)**/testdata/**' | sed -E 's|/[^/]+_test\.go:func |:|; s|^[^/:]+_test\.go:func |.:|' | sort -u'''
 
 ["test:race:shard"]
 # One shard of the Go tests under the race detector, shuffled and with coverage over cmd/, tools/,
