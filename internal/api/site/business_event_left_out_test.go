@@ -23,6 +23,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/jobs"
+	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/businesseventprocessing"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
@@ -119,15 +120,16 @@ func (d typedDeliveries) contact(t *testing.T, email string) *ent.Contact {
 // invalidTraits is every core attribute with a value that is none of it.
 func invalidTraits() map[string]any {
 	return map[string]any{
-		"avatar": "http://plain.example.com/left-out.png", "birthday": "13 May left out", "city": strings.Repeat("left out city ", 40),
-		"country": "Left Out Land", "firstName": strings.Repeat("left out first ", 40), "lastName": strings.Repeat("left out last ", 40),
-		"locale": "left out locale", "timeZone": "Left/Out",
+		fieldname.Avatar: "http://plain.example.com/left-out.png", fieldname.Birthday: "13 May left out",
+		fieldname.City: strings.Repeat("left out city ", 40), fieldname.Country: "Left Out Land",
+		fieldname.FirstName: strings.Repeat("left out first ", 40), fieldname.LastName: strings.Repeat("left out last ", 40),
+		fieldname.Locale: "left out locale", fieldname.TimeZone: "Left/Out",
 	}
 }
 
 func TestABusinessEventDeliveryNamesWhatItsClaimsLeftOut(t *testing.T) {
 	traits := invalidTraits()
-	traits["email"], traits["phone"] = "left-out@example.com", "call me left out"
+	traits[fieldname.Email], traits[fieldname.Phone] = "left-out@example.com", "call me left out"
 	d := newTypedDeliveries(t, map[string][]typedOperation{"left-out": {{traits: traits}}})
 
 	delivery := d.process(t, "left-out")
@@ -180,7 +182,9 @@ func TestABusinessEventDeliveryNamesWhatItsClaimsLeftOut(t *testing.T) {
 // An unreadable phone does not cost the person the rest (ADR 0356).
 func TestAnIdentifyKeepsThePersonWhosePhoneCannotBeRead(t *testing.T) {
 	d := newTypedDeliveries(t, map[string][]typedOperation{"typed": {
-		{traits: map[string]any{"email": "typed-phone@example.com", "firstName": "Ada", "lastName": "Byron", "phone": "call me"}},
+		{traits: map[string]any{
+			fieldname.Email: "typed-phone@example.com", fieldname.FirstName: "Ada", fieldname.LastName: "Byron", fieldname.Phone: "call me",
+		}},
 	}})
 
 	delivery := d.process(t, "typed")
@@ -210,7 +214,9 @@ func TestATrackNamesThePhoneItsContactWasCreatedWithout(t *testing.T) {
 
 func TestABusinessEventThatLeftNothingOutNamesNothing(t *testing.T) {
 	d := newTypedDeliveries(t, map[string][]typedOperation{"clean": {
-		{traits: map[string]any{"email": "clean@example.com", "phone": "+14155550134", "country": "DE", "city": nil, "firstName": ""}},
+		{traits: map[string]any{
+			fieldname.Email: "clean@example.com", fieldname.Phone: "+14155550134", fieldname.Country: "DE", fieldname.City: nil, fieldname.FirstName: "",
+		}},
 	}})
 
 	delivery := d.process(t, "clean")
@@ -224,7 +230,9 @@ func TestABusinessEventThatLeftNothingOutNamesNothing(t *testing.T) {
 // keeps them, once. The Contact has a first name already, and the trait is named all the same.
 func TestTheNamesLeftOutSurviveARetryOfTheDelivery(t *testing.T) {
 	d := newTypedDeliveries(t, map[string][]typedOperation{"retried": {
-		{traits: map[string]any{"email": "alice@example.com", "firstName": strings.Repeat("x", 300), "birthday": "13 May"}},
+		{traits: map[string]any{
+			fieldname.Email: "alice@example.com", fieldname.FirstName: strings.Repeat("x", 300), fieldname.Birthday: "13 May",
+		}},
 		{email: "alice@example.com"},
 	}})
 	named := []siteapi.BusinessOperationLeftOut{siteapi.BusinessOperationLeftOutBirthday, siteapi.BusinessOperationLeftOutFirstName}

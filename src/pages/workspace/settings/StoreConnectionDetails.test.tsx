@@ -2,6 +2,7 @@ import { http, HttpResponse } from 'msw'
 import { beforeEach, expect, test } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
+import { BusinessOperationLeftOut } from '../../../generated/site-orval/models.ts'
 import type {
   ConnectionDetails,
   SiteStartConnectionOAuthInput,
@@ -470,7 +471,15 @@ test('a Member who manages Connections inspects operation outcomes and recovers 
           kind: 'order.paid',
           outcome: 'failed',
           operations: [
-            { kind: 'identify', outcome: 'accepted', leftOut: ['phone', 'birthday', 'firstName'] },
+            {
+              kind: 'identify',
+              outcome: 'accepted',
+              leftOut: [
+                BusinessOperationLeftOut.phone,
+                BusinessOperationLeftOut.birthday,
+                BusinessOperationLeftOut.firstName,
+              ],
+            },
             { kind: 'other', outcome: 'ignored' },
             { kind: 'track', outcome: 'refused' },
             { kind: 'track', outcome: 'failed' },
