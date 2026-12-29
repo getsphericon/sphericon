@@ -582,7 +582,7 @@ func (m *Module) upsertIn(ctx context.Context, s *ent.Scoped, src contactsource.
 		return Result{}, err
 	}
 	in.Phone = phone
-	phoneLeftOut = phoneLeftOut || in.PhoneNotText
+	phoneLeftOut = phoneLeftOut || (in.PhoneNotText && phone == nil)
 	defined, err := fieldTypes(ctx, s, in.CustomFields)
 	if err != nil {
 		return Result{}, err

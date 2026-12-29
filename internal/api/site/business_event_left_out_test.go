@@ -21,6 +21,8 @@ import (
 	"github.com/getsphericon/sphericon/ent/contact"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	externalresources "github.com/getsphericon/sphericon/internal/api/external/resources"
+	siteresources "github.com/getsphericon/sphericon/internal/api/site/resources"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -246,9 +248,10 @@ func TestAnEventsOwnPhoneIsUsedOverAPhoneTraitThatIsNotText(t *testing.T) {
 	assert.Equal(t, new("+14155550166"), person.Phone)
 }
 
-// A dropped trait's name is what both contracts say was left out, so every core attribute has to be
-// one of their values.
+// A dropped trait's name is cast to a LeftOut, which each contract's converter maps and panics on a
+// value it does not know: so every core attribute has to be one.
 func TestEveryCoreAttributeCanBeNamedAsLeftOut(t *testing.T) {
+	siteConverter, externalConverter := &siteresources.ConverterImpl{}, &externalresources.ConverterImpl{}
 	for _, attribute := range reflect.VisibleFields(reflect.TypeFor[contacts.Core]()) {
 		name := strings.ToLower(attribute.Name[:1]) + attribute.Name[1:]
 
@@ -256,8 +259,10 @@ func TestEveryCoreAttributeCanBeNamedAsLeftOut(t *testing.T) {
 		_, _, dropped := contacts.FromTraits(map[string]any{name: false})
 
 		assert.Equal(t, []contacts.DroppedTrait{{Name: name, Value: false}}, dropped)
-		assert.Contains(t, siteapi.BusinessOperationLeftOut("").AllValues(), siteapi.BusinessOperationLeftOut(name))
-		assert.Contains(t, externalapi.BusinessOperationLeftOut("").AllValues(), externalapi.BusinessOperationLeftOut(name))
+		onSite := siteConverter.BusinessOperationLeftOutToResource(businesseventprocessing.LeftOut(name))
+		onExternal := externalConverter.BusinessOperationLeftOutToResource(businesseventprocessing.LeftOut(name))
+		assert.Equal(t, siteapi.BusinessOperationLeftOut(name), onSite)
+		assert.Equal(t, externalapi.BusinessOperationLeftOut(name), onExternal)
 	}
 }
 

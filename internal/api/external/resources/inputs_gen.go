@@ -786,6 +786,7 @@ func (c *InputsImpl) ContactUpsert(source external.UpsertContactInput) contacts.
 	// contactsUpsertInput.Claimed: ignore
 	contactsUpsertInput.VouchedKeys = theAPIVouches(source)
 	// contactsUpsertInput.LeavesOutBadPhone: ignore
+	// contactsUpsertInput.PhoneNotText: ignore
 	return contactsUpsertInput
 }
 func (c *InputsImpl) ContactsListFilter(source external.ContactsListParams) contacts.Filter {

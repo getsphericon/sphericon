@@ -175,14 +175,12 @@ func (m *Module) claimBusinessContact(ctx context.Context, ts *ent.Scoped, keys 
 
 // claimOf is what a service says of a person: a claim, never proven (ADR 0339, ADR 0396).
 func claimOf(keys contacts.AliasKeys, traits map[string]any) contacts.UpsertInput {
-	trait := traits["phone"]
-	_, text := trait.(string)
 	return contacts.UpsertInput{
 		SubjectID: keys.SubjectID, Email: keys.Email, Phone: keys.Phone, Traits: traits, Claimed: true,
 		// A person types a national number without a country code: it does not cost them the rest.
 		LeavesOutBadPhone: true,
 		// The keys hold a phone when the Event carries one of its own: the trait then says nothing.
-		PhoneNotText: keys.Phone == nil && trait != nil && !text,
+		PhoneNotText: businessfacts.PhoneNotText(keys.Phone, traits["phone"]),
 	}
 }
 
