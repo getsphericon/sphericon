@@ -3348,6 +3348,7 @@
           "payload_too_large",
           "input_required",
           "rate_limited",
+          "backfill_in_progress",
           "internal_error",
           "unavailable",
           "not_processed",
@@ -3450,6 +3451,10 @@
             "code": "rate_limited",
             "status": 429,
             "generic": true
+          },
+          {
+            "code": "backfill_in_progress",
+            "status": 429
           },
           {
             "code": "internal_error",

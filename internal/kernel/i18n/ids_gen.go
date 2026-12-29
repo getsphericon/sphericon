@@ -302,6 +302,7 @@ var (
 	ErrorsAutomationTopicUnknown                          = ID{key: "errors.automation_topic_unknown"}
 	ErrorsAutomationTriggerInvalid                        = ID{key: "errors.automation_trigger_invalid"}
 	ErrorsAutomationVersionNotFound                       = ID{key: "errors.automation_version_not_found"}
+	ErrorsBackfillInProgress                              = ID{key: "errors.backfill_in_progress"}
 	ErrorsBootstrapTokenInvalid                           = ID{key: "errors.bootstrap_token_invalid"}
 	ErrorsBootstrapTokenSpent                             = ID{key: "errors.bootstrap_token_spent"}
 	ErrorsBotCheckFailed                                  = ID{key: "errors.bot_check_failed"}

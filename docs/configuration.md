@@ -293,6 +293,9 @@ redirect or pixel is still served and the event is not recorded.
    - `SPHERICON_RATE_LIMIT_COLLECT_IP_PER_MINUTE` (default: `300`) - Requests per minute per client IP on `/collect`.
    - `SPHERICON_RATE_LIMIT_EVENT_SOURCE_PER_MINUTE` (default: `600`) - Requests per minute per Workspace on the Event sources (`/sources/`), a budget of its own
 apart from `/api`, `/mcp` and `/collect`.
+   - `SPHERICON_RATE_LIMIT_BACKFILL_BATCHES` (default: `1`) - Batches of history (`backfill: true` on `POST /events` and `POST /contacts/batch`) of a
+Workspace that run at once; one more is answered `429` with `Retry-After`. Each process counts
+its own.
  - The Postgres connection pools of one replica.
    - `SPHERICON_DB_MAX_OPEN_CONNS` (default: `15`) - The most open connections of one replica's `database/sql` pool (ent, the event bus, job
 workers); one idle for a minute is closed. The defaults fit two replicas under Postgres'

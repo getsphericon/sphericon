@@ -24,6 +24,7 @@ const (
 	CodePayloadTooLarge                  Code = "payload_too_large"
 	CodeInputRequired                    Code = "input_required"
 	CodeRateLimited                      Code = "rate_limited"
+	CodeBackfillInProgress               Code = "backfill_in_progress"
 	CodeInternalError                    Code = "internal_error"
 	CodeUnavailable                      Code = "unavailable"
 	CodeNotProcessed                     Code = "not_processed"
@@ -76,6 +77,7 @@ var Codes = []Code{
 	CodePayloadTooLarge,
 	CodeInputRequired,
 	CodeRateLimited,
+	CodeBackfillInProgress,
 	CodeInternalError,
 	CodeUnavailable,
 	CodeNotProcessed,

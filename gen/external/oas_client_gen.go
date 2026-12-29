@@ -440,6 +440,10 @@ type Invoker interface {
 	// does not exist, has no mail exchanger or publishes a null MX. A domain DNS does not answer for is
 	// accepted. With `backfill: true` the contacts are brought as history and start nothing.
 	//
+	// By default a Workspace runs one batch with `backfill: true` at a time, of this operation and of
+	// `POST /events` together. A second one is answered `429` with the code `backfill_in_progress` and
+	// `Retry-After`, and nothing of it is written: send batches of history one after another.
+	//
 	// The time of a request is limited, so a batch may answer before every item is done: an item left is
 	// `failed` with the code `not_processed`, and the response has `Retry-After`. Send those items again.
 	// A batch you gave up on may still have been written, so send it again in full: an upsert finds what
@@ -766,6 +770,10 @@ type Invoker interface {
 	// domain that cannot receive mail or a phone that is no international number. Events with
 	// `backfill: true` create no Contact: those of an unknown person are recorded without one and are not
 	// linked later, so load the Contacts first, through `POST /contacts/batch`.
+	//
+	// By default a Workspace runs one batch with `backfill: true` at a time, of this operation and of
+	// `POST /contacts/batch` together. A second one is answered `429` with the code `backfill_in_progress`
+	// and `Retry-After`, and nothing of it is recorded: send batches of history one after another.
 	//
 	// The time of a request is limited, so the answer may come before every Event is done: an Event left
 	// is `failed` with the code `not_processed`, and the response has `Retry-After`. Send those Events
@@ -9836,6 +9844,10 @@ func (c *Client) sendContactLookupsCreate(ctx context.Context, request *LookupCo
 // does not exist, has no mail exchanger or publishes a null MX. A domain DNS does not answer for is
 // accepted. With `backfill: true` the contacts are brought as history and start nothing.
 //
+// By default a Workspace runs one batch with `backfill: true` at a time, of this operation and of
+// `POST /events` together. A second one is answered `429` with the code `backfill_in_progress` and
+// `Retry-After`, and nothing of it is written: send batches of history one after another.
+//
 // The time of a request is limited, so a batch may answer before every item is done: an item left is
 // `failed` with the code `not_processed`, and the response has `Retry-After`. Send those items again.
 // A batch you gave up on may still have been written, so send it again in full: an upsert finds what
@@ -16213,6 +16225,10 @@ func (c *Client) sendEventPropertiesList(ctx context.Context, params EventProper
 // domain that cannot receive mail or a phone that is no international number. Events with
 // `backfill: true` create no Contact: those of an unknown person are recorded without one and are not
 // linked later, so load the Contacts first, through `POST /contacts/batch`.
+//
+// By default a Workspace runs one batch with `backfill: true` at a time, of this operation and of
+// `POST /contacts/batch` together. A second one is answered `429` with the code `backfill_in_progress`
+// and `Retry-After`, and nothing of it is recorded: send batches of history one after another.
 //
 // The time of a request is limited, so the answer may come before every Event is done: an Event left
 // is `failed` with the code `not_processed`, and the response has `Retry-After`. Send those Events

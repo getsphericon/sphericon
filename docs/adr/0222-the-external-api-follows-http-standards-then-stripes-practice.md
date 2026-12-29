@@ -5,6 +5,9 @@ build: [2323]
 
 # The external API follows HTTP's standards, then Stripe's practice
 
+> **Amended by [[0414-a-workspace-runs-one-batch-of-history-at-a-time]]:** the `429` of a batch of
+> history that waits for its turn has `Retry-After` and no `RateLimit` item.
+
 > **Amended by [[0344-the-external-api-finishes-resource-routing]]:** every operation declares `429`
 > with its headers, and `412` and `428` where it takes `If-Match`; a Broadcast's read and actions are per
 > Channel, with a read-only list across Channels at `GET /broadcasts`.

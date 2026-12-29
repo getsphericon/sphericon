@@ -58531,6 +58531,7 @@ const (
 	ProblemCodePayloadTooLarge                  ProblemCode = "payload_too_large"
 	ProblemCodeInputRequired                    ProblemCode = "input_required"
 	ProblemCodeRateLimited                      ProblemCode = "rate_limited"
+	ProblemCodeBackfillInProgress               ProblemCode = "backfill_in_progress"
 	ProblemCodeInternalError                    ProblemCode = "internal_error"
 	ProblemCodeUnavailable                      ProblemCode = "unavailable"
 	ProblemCodeNotProcessed                     ProblemCode = "not_processed"
@@ -58584,6 +58585,7 @@ func (ProblemCode) AllValues() []ProblemCode {
 		ProblemCodePayloadTooLarge,
 		ProblemCodeInputRequired,
 		ProblemCodeRateLimited,
+		ProblemCodeBackfillInProgress,
 		ProblemCodeInternalError,
 		ProblemCodeUnavailable,
 		ProblemCodeNotProcessed,
@@ -58653,6 +58655,8 @@ func (s ProblemCode) MarshalText() ([]byte, error) {
 	case ProblemCodeInputRequired:
 		return []byte(s), nil
 	case ProblemCodeRateLimited:
+		return []byte(s), nil
+	case ProblemCodeBackfillInProgress:
 		return []byte(s), nil
 	case ProblemCodeInternalError:
 		return []byte(s), nil
@@ -58773,6 +58777,9 @@ func (s *ProblemCode) UnmarshalText(data []byte) error {
 		return nil
 	case ProblemCodeRateLimited:
 		*s = ProblemCodeRateLimited
+		return nil
+	case ProblemCodeBackfillInProgress:
+		*s = ProblemCodeBackfillInProgress
 		return nil
 	case ProblemCodeInternalError:
 		*s = ProblemCodeInternalError
@@ -60214,7 +60221,8 @@ type RecordEventsInput struct {
 	// Load history: the events are only recorded, so segments see them but no Automation enrolls on them
 	// and no webhook endpoint receives them. Use it to bring the events of an earlier system into a new
 	// setup. Each backfilled Event needs a `clientEventId`, which makes a repeated load record nothing
-	// twice. Defaults to false.
+	// twice. Send batches of history one after another, each when the last one is answered: by default one
+	// runs at a time in a Workspace. Defaults to false.
 	Backfill OptBool `json:"backfill"`
 	// Events to record, at most 1000.
 	Events []EventInput `json:"events"`
@@ -77982,7 +77990,8 @@ type UpsertContactsInput struct {
 	// Load history: the contacts, their tags and their consent are written as in any other call, but the
 	// events this records are history, so segments see them and no Automation, Rule or webhook endpoint
 	// reacts to them. Use it to bring the contacts of an earlier system into a new setup, then their
-	// events with `backfill` on `POST /events`. Defaults to false.
+	// events with `backfill` on `POST /events`. Send batches of history one after another, each when the
+	// last one is answered: by default one runs at a time in a Workspace. Defaults to false.
 	Backfill OptBool `json:"backfill"`
 	// Contacts to upsert, at most 1000.
 	Contacts []UpsertContactInput `json:"contacts"`

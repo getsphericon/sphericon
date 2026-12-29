@@ -23,6 +23,8 @@ func (c *ConverterImpl) Code(source validation.Code) staff.ProblemCode {
 		staffapiProblemCode = staff.ProblemCodeAlreadyExists
 	case validation.CodeArchived:
 		staffapiProblemCode = staff.ProblemCodeArchived
+	case validation.CodeBackfillInProgress:
+		staffapiProblemCode = staff.ProblemCodeBackfillInProgress
 	case validation.CodeBootstrapTokenSpent:
 		staffapiProblemCode = staff.ProblemCodeBootstrapTokenSpent
 	case validation.CodeBotCheckFailed:

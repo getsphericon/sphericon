@@ -162,6 +162,10 @@ func decide(ctx context.Context, ex *exchange, err error) Failure {
 		}
 		return p
 	}
+	// A batch of history sent while another one runs (ADR 0414): no window, so only Retry-After.
+	if busy, ok := errors.AsType[*ratelimit.BackfillBusyError](err); ok {
+		return backfillBusy(ctx, ex, busy)
+	}
 	// A handler error that knows its own problem (a page outside the contract) is answered as it says.
 	if known, ok := errors.AsType[*Error](err); ok {
 		return Body(known.Status, known.Detail)
@@ -300,6 +304,18 @@ func RateLimited(ctx context.Context, headers http.Header) Failure {
 	if secs, err := strconv.Atoi(headers.Get("Retry-After")); err == nil {
 		p.RetryAfter = new(narrow.Int32(secs))
 	}
+	return p
+}
+
+// backfillBusy is the 429 of a batch of history that waits for its turn.
+func backfillBusy(ctx context.Context, ex *exchange, busy *ratelimit.BackfillBusyError) Failure {
+	wait := int(busy.Wait / time.Second)
+	if ex != nil {
+		ex.w.Header().Set("Retry-After", strconv.Itoa(wait))
+	}
+	p := Body(http.StatusTooManyRequests, i18n.TIn(i18n.Of(ctx), i18n.ErrorsBackfillInProgress, map[string]any{"Count": busy.Limit}))
+	p.Code = validation.CodeBackfillInProgress
+	p.RetryAfter = new(narrow.Int32(wait))
 	return p
 }
 
