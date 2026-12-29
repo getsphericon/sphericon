@@ -68,7 +68,7 @@ func TestWhatAPersonSendsIsTheContactsOwn(t *testing.T) {
 			t.Helper()
 			id := testhelper.EID[siteapi.EntityID](fixtures.OnsiteFormSqConfirmerSignupID)
 			version := displayedFormVersion(t, env, fixtures.SqConfirmerCollectKey, id)
-			res := submitFormAnswers(t, env, id, version, fixtures.SqConfirmerCollectKey, "source-filling",
+			res := submitFormAnswers(t, env, id, version, fixtures.SqConfirmerCollectKey, "change-source-filling",
 				map[string]any{"email": "source@example.com", "visitorId": "source-device", "permission": true}, false)
 			require.Equal(t, http.StatusOK, res.Code, res.Body.String())
 		},

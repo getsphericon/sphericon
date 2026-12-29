@@ -54,6 +54,9 @@ func (e Enum) Decls(doc Document) (string, error) {
 	return b.String(), nil
 }
 
+// kindType is the Go type of the enums that say what kind of thing their package is about.
+const kindType = "Kind"
+
 // FormObservations keeps the form document and report vocabulary aligned with Collect.
 var FormObservations = Table{
 	Spec: "openapi/collect.openapi.json", Out: "internal/vocabulary/onsiteformdef/observations_gen.go", Package: "onsiteformdef",
@@ -87,7 +90,7 @@ var AutomationWarnings = Table{
 // AttentionReportKinds and AttentionWebhookKinds keep the report and events tied to their public contract.
 var AttentionReportKinds = Table{
 	Spec: externalSpec, Out: "internal/usecase/needsattentionreport/kinds_gen.go", Package: "needsattentionreport",
-	Decls: Enum{Schema: "AttentionKind", Type: "Kind", Prefix: "Kind", Doc: []string{"Kind is what a report item is about."}}.Decls,
+	Decls: Enum{Schema: "AttentionKind", Type: kindType, Prefix: "Kind", Doc: []string{"Kind is what a report item is about."}}.Decls,
 }
 
 var AttentionWebhookKinds = Table{
@@ -105,7 +108,7 @@ var ChangeSourceKinds = Table{
 	Decls: Enum{
 		Schema: "WebhookChangeSourceKind",
 		Doc:    []string{"Kind is what made a change."},
-		Type:   "Kind",
+		Type:   kindType,
 	}.Decls,
 }
 
@@ -443,7 +446,7 @@ var ConditionKinds = Table{
 	Decls: joined(
 		Discriminators{
 			Doc:    []string{"Kind is the kind of an entry of a Condition's group: a nested group or a leaf."},
-			Type:   "Kind",
+			Type:   kindType,
 			Prefix: "Kind",
 			Unions: []Union{
 				{Schema: "SegmentConditionNode", List: "SegmentKinds", Doc: []string{"SegmentKinds is every Kind a Segment's Condition admits."}},
