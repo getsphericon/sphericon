@@ -64,9 +64,7 @@ func TestSiteWarehouseFeedCarriesContactsAndTags(t *testing.T) {
 	d := newFeedDriver(t)
 	connection := d.started()
 
-	for _, name := range []siteapi.SiteWarehouseFeedTableName{
-		siteapi.SiteWarehouseFeedTableNameContacts, siteapi.SiteWarehouseFeedTableNameTags,
-	} {
+	for _, name := range siteapi.SiteWarehouseFeedTableName("").AllValues() {
 		table := d.tableNamed(connection, name)
 		assert.Equal(t, siteapi.SiteWarehouseFeedLoadStateFollowing, table.State, name)
 		assert.False(t, table.LastLoadedAt.Null, name)
