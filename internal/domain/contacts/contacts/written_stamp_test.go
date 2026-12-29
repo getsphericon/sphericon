@@ -52,10 +52,10 @@ func removeTag(name string) write {
 // stamp of the fixtures' load, which the write's own transaction comes after.
 func TestAChangeOfWhatAFeedCopiesOfAContactStampsIt(t *testing.T) {
 	for name, change := range map[string]write{
-		"core":   update(contacts.UpdateInput{LastName: patch.Set("Okafor")}),
-		"custom": update(contacts.UpdateInput{CustomFieldEdits: map[string]any{fixtures.CustomFieldAcmePlanKey: "enterprise"}}),
-		"tagged": applyTag(fixtures.TagUnusedName),
-		"untag":  removeTag(fixtures.TagVipName),
+		"corefield":   update(contacts.UpdateInput{LastName: patch.Set("Okafor")}),
+		"customfield": update(contacts.UpdateInput{CustomFieldEdits: map[string]any{fixtures.CustomFieldAcmePlanKey: "enterprise"}}),
+		"tagged":      applyTag(fixtures.TagUnusedName),
+		"untag":       removeTag(fixtures.TagVipName),
 		"tagall": func(ctx context.Context, env *testhelper.TestEnv, id int64) error {
 			return testhelper.Module[*contacts.Module](env).ApplyTagToAll(ctx, env.DB.Scoped(fixtures.AcmeID), []int64{id}, fixtures.TagUnusedName)
 		},
@@ -78,11 +78,11 @@ func TestAChangeOfWhatAFeedCopiesOfAContactStampsIt(t *testing.T) {
 
 func TestASaveThatChangesNothingKeepsTheStampOfAContact(t *testing.T) {
 	for name, save := range map[string]write{
-		"core":   update(contacts.UpdateInput{LastName: patch.Set("Smith")}),
-		"tags":   update(contacts.UpdateInput{Tags: patch.Set([]string{"VIP", fixtures.TagNewsletterName})}),
-		"empty":  update(contacts.UpdateInput{}),
-		"tagged": applyTag(fixtures.TagVipName),
-		"untag":  removeTag(fixtures.TagUnusedName),
+		"corefield": update(contacts.UpdateInput{LastName: patch.Set("Smith")}),
+		"tags":      update(contacts.UpdateInput{Tags: patch.Set([]string{"VIP", fixtures.TagNewsletterName})}),
+		"empty":     update(contacts.UpdateInput{}),
+		"tagged":    applyTag(fixtures.TagVipName),
+		"untag":     removeTag(fixtures.TagUnusedName),
 	} {
 		t.Run(name, func(t *testing.T) {
 			env := testhelper.Setup(t)
