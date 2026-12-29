@@ -4,6 +4,7 @@ import { http, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
 import { IntegrationChannel as zIntegrationChannel } from './generated/site-orval/forms.ts'
+import { getSiteOrganizationWorkspacesListMockHandler } from './generated/site-orval/site-organizations/site-organizations.msw.ts'
 import {
   getSiteFirstOrganizationGetMockHandler,
   getSiteNewWorkspaceGetMockHandler,
@@ -489,6 +490,7 @@ test('the index route sends an Organization Owner without workspaces to its Work
       ],
     }),
     getSiteFirstOrganizationGetMockHandler({ due: false, name: '' }),
+    getSiteOrganizationWorkspacesListMockHandler([]),
   )
 
   await router.navigate({ to: indexRoute.to })
