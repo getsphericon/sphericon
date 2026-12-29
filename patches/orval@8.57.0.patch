@@ -1,5 +1,5 @@
 diff --git a/dist/write-zod-specs-7eda1719.mjs b/dist/write-zod-specs-7eda1719.mjs
-index 51dc948b61742ce87aca26f62973e37b16d117e0..4baf691756b1c24dd6652a3a20d56fadca25f3e4 100644
+index c0bb518706c1abdd49acdff89229ba56018522c0..7b0837ba100e5030e6581d60ef9d276f0f1cbd00 100644
 --- a/dist/write-zod-specs-7eda1719.mjs
 +++ b/dist/write-zod-specs-7eda1719.mjs
 @@ -426,7 +426,7 @@ function generateZodSchemaFileContent(header, schemas, zodVariant, includeZodImp
