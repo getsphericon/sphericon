@@ -746,7 +746,7 @@ test.each([
   { change: 'another page', search: { page: 2 } },
   { change: 'a filter', search: { country: ['FR'] } },
   { change: 'the text search', search: { search: 'bob' } },
-  { change: 'the order', search: { sort: 'email' } },
+  { change: 'the order', search: { sort: 'email' as const } },
 ])('$change clears the selection', async ({ search }) => {
   worker.use(getSiteContactsListMockHandler(page([ALICE, BOB])))
   const { screen, router } = await renderWithRouter(<ContactsListPage />, LIST_ROUTE)
