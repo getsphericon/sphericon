@@ -134,7 +134,7 @@ func segmentExecutorConfig(t *testing.T) *config.Config {
 	cfg, err := config.Load(config.EnvTest)
 	require.NoError(t, err)
 	cfg.DatabaseURL = testhelper.RealDBURL(t)
-	cfg.ProviderExecution = ""
+	cfg.ProviderExecution = config.ProviderExecution{}
 	cfg.ProviderCatalogCache = filepath.Join(t.TempDir(), "providers.json")
 	return cfg
 }
@@ -142,12 +142,10 @@ func segmentExecutorConfig(t *testing.T) *config.Config {
 func segmentRemoteConfig(t *testing.T, embedded *config.Config, service config.RemoteExecutor) *config.Config {
 	t.Helper()
 	remote := *embedded
-	execution, err := json.Marshal(map[string]any{
-		"services": map[string]config.RemoteExecutor{"cdp": service},
-		"routes":   map[string]string{segment.ID: "cdp"},
-	})
-	require.NoError(t, err)
-	remote.ProviderExecution = string(execution)
+	remote.ProviderExecution = config.ProviderExecution{
+		Services: map[string]config.RemoteExecutor{"cdp": service},
+		Routes:   map[string]string{segment.ID: "cdp"},
+	}
 	return &remote
 }
 

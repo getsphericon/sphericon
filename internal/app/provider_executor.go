@@ -3,14 +3,12 @@ package app
 import (
 	"crypto/tls"
 	"crypto/x509"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
 	"net"
 	"os"
 	"strconv"
-	"strings"
 
 	providerexec "github.com/getsphericon/integrations"
 	"github.com/getsphericon/integrations/catalog"
@@ -36,13 +34,6 @@ func (r remoteProviderExecutor) Close() error {
 	return r.conn.Close()
 }
 
-type providerExecutionConfig struct {
-	Services     map[string]config.RemoteExecutor `json:"services"`
-	Routes       map[string]string                `json:"routes"`
-	Allowed      []string                         `json:"allowed"`
-	Experimental []string                         `json:"experimental"`
-}
-
 func newProviderExecutor(cfg *config.Config, check providerexecutor.CompatibilityCheck, embeddedProviders EmbeddedProviders, now Clock) (*providerexecutor.Router, error) {
 	embedded, err := newEmbeddedCatalog(cfg)
 	if err != nil {
@@ -51,16 +42,13 @@ func newProviderExecutor(cfg *config.Config, check providerexecutor.Compatibilit
 	if err := embedded.Register(inbox.Adapter()); err != nil {
 		return nil, err
 	}
-	policy, err := readProviderExecution(cfg)
-	if err != nil {
-		return nil, err
-	}
-	if len(policy.Services) != 0 && cfg.ProviderCatalogCache == "" {
+	execution := cfg.ProviderExecution
+	if len(execution.Services) != 0 && cfg.ProviderCatalogCache == "" {
 		return nil, errors.New("remote Provider services require SPHERICON_PROVIDER_CATALOG_CACHE")
 	}
 
-	remote := make(map[string]providerexec.Executor, len(policy.Services))
-	for name, service := range policy.Services {
+	remote := make(map[string]providerexec.Executor, len(execution.Services))
+	for name, service := range execution.Services {
 		if !providerexecutor.ValidName(name) {
 			return nil, errors.Join(errors.New("invalid remote Provider executor name"), closeExecutors(remote))
 		}
@@ -71,7 +59,7 @@ func newProviderExecutor(cfg *config.Config, check providerexecutor.Compatibilit
 		remote[name] = executor
 	}
 	router, err := providerexecutor.New(embeddedProviders(embedded), remote, providerexecutor.Policy{
-		Routes: policy.Routes, Allowed: policy.Allowed, Experimental: policy.Experimental, CachePath: cfg.ProviderCatalogCache, CheckCompatibility: check, Now: now, SharePercent: cfg.ProviderWorkerSharePercent,
+		Routes: execution.Routes, Allowed: execution.Allowed, Experimental: execution.Experimental, CachePath: cfg.ProviderCatalogCache, CheckCompatibility: check, Now: now, SharePercent: cfg.ProviderWorkerSharePercent,
 	})
 	if err != nil {
 		return nil, errors.Join(err, closeExecutors(remote))
@@ -89,18 +77,6 @@ func newEmbeddedCatalog(cfg *config.Config) (*providerexec.Registry, error) {
 		return nil, fmt.Errorf("SPHERICON_PROVIDER_OPTIONS: %w", err)
 	}
 	return embedded, nil
-}
-
-func readProviderExecution(cfg *config.Config) (providerExecutionConfig, error) {
-	var policy providerExecutionConfig
-	if cfg.ProviderExecution != "" {
-		decoder := json.NewDecoder(strings.NewReader(cfg.ProviderExecution))
-		decoder.DisallowUnknownFields()
-		if err := decoder.Decode(&policy); err != nil || decoder.Decode(new(any)) != io.EOF {
-			return providerExecutionConfig{}, errors.New("SPHERICON_PROVIDER_EXECUTION must be a valid Provider execution object")
-		}
-	}
-	return policy, nil
 }
 
 func closeExecutors(executors map[string]providerexec.Executor) error {

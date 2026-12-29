@@ -301,7 +301,7 @@ type Environment struct {
 	// "address", "caFile", "certFile" and "keyFile". The "routes" map selects a service name
 	// or "embedded" per Provider ID. The optional "allowed" and "experimental" arrays list
 	// Provider IDs. Omit "allowed" to allow all Providers, or use [] to allow none.
-	ProviderExecution string `env:"SPHERICON_PROVIDER_EXECUTION"`
+	ProviderExecution ProviderExecution `env:"SPHERICON_PROVIDER_EXECUTION"`
 	// The percent of the workers that call Providers which one Provider's calls may take at once, so
 	// that a service that hangs leaves room for the others: of the workers of each job queue (Broadcast
 	// sends, other jobs, imports and reconciliations) on each replica, rounded down and at least one.

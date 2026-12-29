@@ -464,3 +464,39 @@ func TestConfigLoadRefusesAShareOfWorkersOutOfRange(t *testing.T) {
 		})
 	}
 }
+
+func TestConfigLoadReadsTheProviderExecutionObject(t *testing.T) {
+	t.Setenv("SPHERICON_PROVIDER_EXECUTION", `{"services":{"sms":{"address":"executor.example.com:8443","caFile":"ca.pem","certFile":"cert.pem","keyFile":"key.pem"}},"routes":{"vonage":"sms"},"allowed":[],"experimental":["plivo"]}`)
+	cfg, err := config.Load(config.EnvTest)
+	require.NoError(t, err)
+	want := config.ProviderExecution{
+		Services:     map[string]config.RemoteExecutor{"sms": {Address: "executor.example.com:8443", CAFile: "ca.pem", CertFile: "cert.pem", KeyFile: "key.pem"}},
+		Routes:       map[string]string{"vonage": "sms"},
+		Allowed:      []string{},
+		Experimental: []string{"plivo"},
+	}
+	require.Equal(t, want, cfg.ProviderExecution)
+}
+
+func TestConfigLoadReadsAnEmptyProviderExecutionAsNoSetting(t *testing.T) {
+	t.Setenv("SPHERICON_PROVIDER_EXECUTION", "")
+	cfg, err := config.Load(config.EnvTest)
+	require.NoError(t, err)
+	require.Equal(t, config.ProviderExecution{}, cfg.ProviderExecution)
+}
+
+func TestConfigLoadRefusesAnInvalidProviderExecutionWithoutRepeatingIt(t *testing.T) {
+	cases := map[string]string{
+		"not an object": `private-value`,
+		"unknown field": `{"private-value":true}`,
+		"trailing data": `{"allowed":["private-value"]} {}`,
+	}
+	for name, value := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Setenv("SPHERICON_PROVIDER_EXECUTION", value)
+			_, err := config.Load(config.EnvTest)
+			require.ErrorContains(t, err, "SPHERICON_PROVIDER_EXECUTION must be a valid Provider execution object")
+			require.NotContains(t, err.Error(), "private-value")
+		})
+	}
+}

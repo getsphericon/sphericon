@@ -57,15 +57,12 @@ func newSystemSender(ctx context.Context, cfg *config.Config, embedded EmbeddedP
 		}
 		return SystemSender{}, nil
 	}
-	policy, err := readProviderExecution(cfg)
-	if err != nil {
-		return SystemSender{}, err
-	}
+	policy := providerexecutor.Policy{Allowed: cfg.ProviderExecution.Allowed, Experimental: cfg.ProviderExecution.Experimental}
 	id := string(cfg.SystemEmailProvider)
-	if policy.Allowed != nil && !slices.Contains(policy.Allowed, id) {
+	if !policy.Allows(id) {
 		return SystemSender{}, fmt.Errorf("%w: System sender Provider %q is outside the allowed catalog", messaging.ErrSenderConfiguration, id)
 	}
-	executor, err := systemProviderExecutor(cfg, policy, embedded)
+	executor, err := systemProviderExecutor(cfg, embedded)
 	if err != nil {
 		return SystemSender{}, err
 	}
@@ -77,7 +74,7 @@ func newSystemSender(ctx context.Context, cfg *config.Config, embedded EmbeddedP
 	return SystemSender{EmailSender: sender, connection: closer, probe: sender.Probe}, nil
 }
 
-func systemProviderExecutor(cfg *config.Config, policy providerExecutionConfig, embedded EmbeddedProviders) (providerexec.Executor, error) {
+func systemProviderExecutor(cfg *config.Config, embedded EmbeddedProviders) (providerexec.Executor, error) {
 	name := cmp.Or(cfg.SystemEmailExecutor, providerexecutor.Embedded)
 	if name == providerexecutor.Embedded {
 		registry, err := newEmbeddedCatalog(cfg)
@@ -86,7 +83,7 @@ func systemProviderExecutor(cfg *config.Config, policy providerExecutionConfig, 
 		}
 		return embedded(registry), nil
 	}
-	service, ok := policy.Services[name]
+	service, ok := cfg.ProviderExecution.Services[name]
 	if !ok || !providerexecutor.ValidName(name) {
 		return nil, fmt.Errorf("%w: SPHERICON_SYSTEM_EMAIL_EXECUTOR names an unknown service %q", messaging.ErrSenderConfiguration, name)
 	}
@@ -97,7 +94,7 @@ func systemProviderExecutor(cfg *config.Config, policy providerExecutionConfig, 
 	return executor, nil
 }
 
-func buildSystemSender(ctx context.Context, cfg *config.Config, executor providerexec.Executor, policy providerExecutionConfig, now Clock) (systemEmailSender, error) {
+func buildSystemSender(ctx context.Context, cfg *config.Config, executor providerexec.Executor, policy providerexecutor.Policy, now Clock) (systemEmailSender, error) {
 	from, err := emailaddress.Parse(cfg.SystemEmailFrom)
 	if err != nil {
 		return systemEmailSender{}, fmt.Errorf("%w: SPHERICON_SYSTEM_EMAIL_FROM must be one bare address", messaging.ErrSenderConfiguration)
@@ -137,7 +134,7 @@ func buildSystemSender(ctx context.Context, cfg *config.Config, executor provide
 		return systemEmailSender{}, fmt.Errorf("%w: unknown System sender Provider %q at executor %q", messaging.ErrSenderConfiguration, id, source)
 	}
 	manifest := manifests[index]
-	if manifest.GetMaturity() == integrationv1.Maturity_MATURITY_EXPERIMENTAL && !slices.Contains(policy.Experimental, id) {
+	if !policy.OptedIn(manifest) {
 		return systemEmailSender{}, fmt.Errorf("%w: the experimental System sender Provider %q requires opt-in", messaging.ErrSenderConfiguration, id)
 	}
 	name := cmp.Or(cfg.SystemEmailFromName, "sphericon")

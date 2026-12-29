@@ -2,7 +2,6 @@ package app_test
 
 import (
 	"context"
-	"encoding/json"
 	"path/filepath"
 	"testing"
 
@@ -46,11 +45,9 @@ func TestRemoteProviderExecutorForwardsSenderOptions(t *testing.T) {
 	cfg, err := config.Load(config.EnvTest)
 	require.NoError(t, err)
 	cfg.DatabaseURL = testhelper.RealDBURL(t)
-	execution, err := json.Marshal(map[string]any{
-		"services": map[string]config.RemoteExecutor{"sms": transport}, "routes": map[string]string{"vonage": "sms"},
-	})
-	require.NoError(t, err)
-	cfg.ProviderExecution = string(execution)
+	cfg.ProviderExecution = config.ProviderExecution{
+		Services: map[string]config.RemoteExecutor{"sms": transport}, Routes: map[string]string{"vonage": "sms"},
+	}
 	cfg.ProviderCatalogCache = filepath.Join(t.TempDir(), "providers.json")
 	injector := app.Container(cfg)
 	t.Cleanup(func() { app.ReportShutdown(injector.ShutdownWithContext(context.WithoutCancel(t.Context()))) })
