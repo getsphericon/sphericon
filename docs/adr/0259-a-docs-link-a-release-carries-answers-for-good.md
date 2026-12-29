@@ -5,6 +5,9 @@ build: done
 
 # A Docs link a release carries answers for good
 
+> **Amended by [[0422-every-outside-service-that-does-not-send-is-an-integration]]:** the guide of a Provider comes from its manifest, not
+> from the registry, and the integrations module checks that it answers.
+
 > **Amended by #4097:** the help menu links straight to the project's own GitHub Discussions, the one
 > address of another host the check lets through. It is ours, not a vendor's: nobody else moves it, and
 > GitHub redirects a repository that is renamed. The running version links to its release notes in the same
