@@ -8,9 +8,11 @@ import (
 	"time"
 
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
+	"github.com/shopspring/decimal"
 	"google.golang.org/protobuf/types/known/timestamppb"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
@@ -23,6 +25,7 @@ import (
 // goverter:ignoreUnexported
 // goverter:extend version
 // goverter:extend moment
+// goverter:extend decimalText
 type Converter interface {
 	// Event leaves out what an Event keeps of an address and a phone for debugging: the contract has no
 	// column for them.
@@ -31,12 +34,55 @@ type Converter interface {
 	// goverter:map . Channel | eventChannel
 	// goverter:map Properties | object
 	Event(source *ent.Event) (*v1.WarehouseEvent, error)
+	// Order has no amount: revenue is the sum of the movements. A credit that a refusal of tracking
+	// cleared leaves its columns empty.
+	//
+	// goverter:map WrittenXid Version
+	// goverter:map OrderID ExternalId
+	// goverter:map Lines | objects
+	// goverter:map CreditedChannel | channelName
+	// goverter:map CreditedClickAt | momentOf
+	Order(source *ent.Order) (*v1.WarehouseOrder, error)
+	// goverter:map WrittenXid Version
+	// goverter:map Change Amount
+	OrderMovement(source *ent.OrderMovement) *v1.WarehouseOrderMovement
 }
 
 // version is a transaction's id, which stays far below the bound for as long as a Postgres server lives.
 func version(xid uint64) int64 { return int64(min(xid, math.MaxInt64)) } //nolint:gosec // bounded in the same line
 
 func moment(at time.Time) *timestamppb.Timestamp { return timestamppb.New(at) }
+
+// decimalText is an amount as exact as the column that holds it.
+func decimalText(amount decimal.Decimal) string { return amount.String() }
+
+func momentOf(at *time.Time) *timestamppb.Timestamp {
+	if at == nil {
+		return nil
+	}
+	return moment(*at)
+}
+
+func channelName(channel *channels.Channel) *string {
+	if channel == nil {
+		return nil
+	}
+	name := string(*channel)
+	return &name
+}
+
+// objects is each line of an Order as JSON text.
+func objects(lines []map[string]any) ([]string, error) {
+	out := make([]string, len(lines))
+	for i, line := range lines {
+		text, err := object(line)
+		if err != nil {
+			return nil, err
+		}
+		out[i] = text
+	}
+	return out, nil
+}
 
 // eventChannel is the Channel the catalogue or the Event itself names, nil for none.
 func eventChannel(source *ent.Event) *string {

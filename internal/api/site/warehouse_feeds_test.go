@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/analyticsremoval"
 	"github.com/getsphericon/sphericon/ent/event"
+	"github.com/getsphericon/sphericon/ent/warehousefeedtable"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/insights/warehousefeeds"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -25,6 +26,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
+	"github.com/getsphericon/sphericon/internal/vocabulary/warehousefeedstate"
 )
 
 // warehouse is the server of databases in memory, with a load a test stops in the middle.
@@ -314,7 +316,8 @@ func TestSiteWarehouseFeedGoesOnAfterAProcessStoppedInTheMiddle(t *testing.T) {
 	connection := connectDatabase(t, d.owner, d.initech, feedDatabase)
 	_, err := turnOnFeed(t, d.owner, d.initech, connection)
 	require.NoError(t, err)
-	table, err := d.scope().WarehouseFeedTable().Query().Only(t.Context())
+	table, err := d.scope().WarehouseFeedTable().Query().
+		Where(warehousefeedtable.TableNameEQ(warehousefeedstate.Events)).Only(t.Context())
 	require.NoError(t, err)
 	d.env.DeleteJobs(t, warehousefeeds.LoadArgs{})
 
