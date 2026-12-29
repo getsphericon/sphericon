@@ -1,5 +1,38 @@
 # Changelog
 
+## [0.29.1](https://github.com/getsphericon/sphericon/compare/v0.29.0...v0.29.1) (2026-12-29)
+
+
+### Features
+
+* **api:** let an Organization token invite people, change Roles and Deactivate everywhere ([#4199](https://github.com/getsphericon/sphericon/issues/4199)) ([2d3be12](https://github.com/getsphericon/sphericon/commit/2d3be1282c2e54b77cfe1ca23c278ac81bff955c))
+* **api:** run one Backfill batch of a Workspace at a time ([#4211](https://github.com/getsphericon/sphericon/issues/4211)) ([f81cd3f](https://github.com/getsphericon/sphericon/commit/f81cd3f39522559be0f736f9cad575a8616204b0))
+* **api:** warn of a backfilled Event without a Contact and name what a repeated order fact differs in ([#4233](https://github.com/getsphericon/sphericon/issues/4233)) ([568c10d](https://github.com/getsphericon/sphericon/commit/568c10d7fca793328d1e61aec5b405948fe0dbc9))
+* **compose:** keep the running app until the new release has migrated ([#4216](https://github.com/getsphericon/sphericon/issues/4216)) ([8a4bbd7](https://github.com/getsphericon/sphericon/commit/8a4bbd7fdfc7193415160be2d3e00575f4cc521a))
+* **console:** give every table's search one width and make its date filters chips ([#4218](https://github.com/getsphericon/sphericon/issues/4218)) ([ee01e6d](https://github.com/getsphericon/sphericon/commit/ee01e6df55907f7216d15ebd107781370f96a750))
+* **console:** make the filters of the audit logs and of recent activity chips ([#4222](https://github.com/getsphericon/sphericon/issues/4222)) ([63a1fb7](https://github.com/getsphericon/sphericon/commit/63a1fb74471fc6895a42a679085d69602ac89c3b))
+* **console:** put the color scheme switch back in the header ([#4214](https://github.com/getsphericon/sphericon/issues/4214)) ([947e45a](https://github.com/getsphericon/sphericon/commit/947e45aed427793b550d7d54329136f1a4b5f784))
+* **console:** sort the Contacts list and open it with the newest ([#4219](https://github.com/getsphericon/sphericon/issues/4219)) ([ca3a903](https://github.com/getsphericon/sphericon/commit/ca3a90338b9e6dd1c21a489b3ed8272155e7dae1))
+* **contacts:** title a contact by its name and set its custom fields apart ([#4226](https://github.com/getsphericon/sphericon/issues/4226)) ([2a6f5e0](https://github.com/getsphericon/sphericon/commit/2a6f5e01f781f4b0091eafbd14076ca3c7e92fa6))
+* **mcp:** connect an agent to an Organization that asks before every change ([#4201](https://github.com/getsphericon/sphericon/issues/4201)) ([1d7053f](https://github.com/getsphericon/sphericon/commit/1d7053f76c4cee491a578ef3b1078d386c7bb152))
+* **organizations:** delete an Organization with no live Workspace by typing its name ([#4191](https://github.com/getsphericon/sphericon/issues/4191)) ([bf57390](https://github.com/getsphericon/sphericon/commit/bf5739039fded548821786ca46a0fb5facfe92d8)), refs [#4140](https://github.com/getsphericon/sphericon/issues/4140)
+* **organizations:** keep the change position of Organizations for a Service feed ([#4224](https://github.com/getsphericon/sphericon/issues/4224)) ([68ca11b](https://github.com/getsphericon/sphericon/commit/68ca11bd160e4d02ddec681c336b55cd98f67fbf))
+* **organizations:** read and export the Organization audit log ([#4225](https://github.com/getsphericon/sphericon/issues/4225)) ([ed71979](https://github.com/getsphericon/sphericon/commit/ed7197963d79c3e01fee88475b36bda893ad99d4))
+* **preferences:** name the full opt-out by what it stops ([#4208](https://github.com/getsphericon/sphericon/issues/4208)) ([fa411f6](https://github.com/getsphericon/sphericon/commit/fa411f6c233ed5fe3e935ffe012623ddf0acbb8f))
+* **webhooks:** say what failed in the connection of a delivery ([#4213](https://github.com/getsphericon/sphericon/issues/4213)) ([3f358bc](https://github.com/getsphericon/sphericon/commit/3f358bc1c5edabb4c30432ab7ddab4f650e660d0))
+
+
+### Bug Fixes
+
+* **api:** log a report left while it loads as a hang-up, not a server fault ([#4212](https://github.com/getsphericon/sphericon/issues/4212)) ([d0c4dea](https://github.com/getsphericon/sphericon/commit/d0c4dea774c6e60a719c380889fccb98dda191bc))
+* **compose:** migrate before the running app is replaced ([#4125](https://github.com/getsphericon/sphericon/issues/4125)) ([ebcc3fb](https://github.com/getsphericon/sphericon/commit/ebcc3fbbb2f3d4304c62bdeeb8d0c73b4ef094af))
+* **db:** refuse a release older than the schema's floor ([#4126](https://github.com/getsphericon/sphericon/issues/4126)) ([82bcdf0](https://github.com/getsphericon/sphericon/commit/82bcdf091b2aba1859584d7ff6e3b4432d135cb4))
+* **organizations:** lock the same Invitations and Memberships in one order ([#4215](https://github.com/getsphericon/sphericon/issues/4215)) ([003e5b0](https://github.com/getsphericon/sphericon/commit/003e5b08dd3edf6a6a5c26183fc5c1826562ff01))
+* **organizations:** name a placed Organization by the Workspace put into it on saas ([dd5b824](https://github.com/getsphericon/sphericon/commit/dd5b82419e8d43a1ce15c0baf4b6eb3c3a269daf))
+* **sending:** keep an account its provider refuses out of the log ([#4223](https://github.com/getsphericon/sphericon/issues/4223)) ([7708aeb](https://github.com/getsphericon/sphericon/commit/7708aeb41ca5a74980dbb32aa79d519185757f43))
+* settle the Live Events attempt of an Event source delivery that breaks off ([#4230](https://github.com/getsphericon/sphericon/issues/4230)) ([1bc9e12](https://github.com/getsphericon/sphericon/commit/1bc9e12b20718501f9ed9a5118d2436ba2d184ec)), refs [#4176](https://github.com/getsphericon/sphericon/issues/4176)
+* **tracking:** list the Instance's own hosts once, none a Tracking domain ([#4209](https://github.com/getsphericon/sphericon/issues/4209)) ([a055029](https://github.com/getsphericon/sphericon/commit/a05502966c6fd78b4161712ff099bcb92a694a47))
+
 ## [0.29.0](https://github.com/getsphericon/sphericon/compare/v0.28.0...v0.29.0) (2026-12-28)
 
 
