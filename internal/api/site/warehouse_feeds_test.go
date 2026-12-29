@@ -332,7 +332,8 @@ func TestSiteWarehouseFeedGoesOnAfterAProcessStoppedInTheMiddle(t *testing.T) {
 	connection := connectDatabase(t, d.owner, d.initech, feedDatabase)
 	_, err := turnOnFeed(t, d.owner, d.initech, connection)
 	require.NoError(t, err)
-	table, err := d.scope().WarehouseFeedTable().Query().Where(warehousefeedtable.TableNameEQ(warehousefeedstate.Events)).Only(t.Context())
+	table, err := d.scope().WarehouseFeedTable().Query().
+		Where(warehousefeedtable.TableNameEQ(warehousefeedstate.Events)).Only(t.Context())
 	require.NoError(t, err)
 	d.env.DeleteJobs(t, warehousefeeds.LoadArgs{})
 

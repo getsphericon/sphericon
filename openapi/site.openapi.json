@@ -67531,7 +67531,7 @@
       },
       "SiteWarehouseFeedTableName": {
         "type": "string",
-        "enum": ["events", "contacts", "tags"],
+        "enum": ["events", "contacts", "tags", "orders", "order_movements"],
         "description": "A table of a Warehouse feed, by the name it has in the customer's database."
       },
       "SiteWebhookAttempt": {

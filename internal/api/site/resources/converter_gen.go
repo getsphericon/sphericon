@@ -10342,6 +10342,10 @@ func (c *ConverterImpl) WarehouseFeedTableNameToResource(source warehousefeedsta
 		siteapiSiteWarehouseFeedTableName = site.SiteWarehouseFeedTableNameContacts
 	case warehousefeedstate.Events:
 		siteapiSiteWarehouseFeedTableName = site.SiteWarehouseFeedTableNameEvents
+	case warehousefeedstate.OrderMovements:
+		siteapiSiteWarehouseFeedTableName = site.SiteWarehouseFeedTableNameOrderMovements
+	case warehousefeedstate.Orders:
+		siteapiSiteWarehouseFeedTableName = site.SiteWarehouseFeedTableNameOrders
 	case warehousefeedstate.Tags:
 		siteapiSiteWarehouseFeedTableName = site.SiteWarehouseFeedTableNameTags
 	default:

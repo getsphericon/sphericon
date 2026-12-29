@@ -109930,9 +109930,11 @@ func (s *SiteWarehouseFeedTable) SetError(val NilSyncRunErrorCode) {
 type SiteWarehouseFeedTableName string
 
 const (
-	SiteWarehouseFeedTableNameEvents   SiteWarehouseFeedTableName = "events"
-	SiteWarehouseFeedTableNameContacts SiteWarehouseFeedTableName = "contacts"
-	SiteWarehouseFeedTableNameTags     SiteWarehouseFeedTableName = "tags"
+	SiteWarehouseFeedTableNameEvents         SiteWarehouseFeedTableName = "events"
+	SiteWarehouseFeedTableNameContacts       SiteWarehouseFeedTableName = "contacts"
+	SiteWarehouseFeedTableNameTags           SiteWarehouseFeedTableName = "tags"
+	SiteWarehouseFeedTableNameOrders         SiteWarehouseFeedTableName = "orders"
+	SiteWarehouseFeedTableNameOrderMovements SiteWarehouseFeedTableName = "order_movements"
 )
 
 // AllValues returns all SiteWarehouseFeedTableName values.
@@ -109941,6 +109943,8 @@ func (SiteWarehouseFeedTableName) AllValues() []SiteWarehouseFeedTableName {
 		SiteWarehouseFeedTableNameEvents,
 		SiteWarehouseFeedTableNameContacts,
 		SiteWarehouseFeedTableNameTags,
+		SiteWarehouseFeedTableNameOrders,
+		SiteWarehouseFeedTableNameOrderMovements,
 	}
 }
 
@@ -109952,6 +109956,10 @@ func (s SiteWarehouseFeedTableName) MarshalText() ([]byte, error) {
 	case SiteWarehouseFeedTableNameContacts:
 		return []byte(s), nil
 	case SiteWarehouseFeedTableNameTags:
+		return []byte(s), nil
+	case SiteWarehouseFeedTableNameOrders:
+		return []byte(s), nil
+	case SiteWarehouseFeedTableNameOrderMovements:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -109969,6 +109977,12 @@ func (s *SiteWarehouseFeedTableName) UnmarshalText(data []byte) error {
 		return nil
 	case SiteWarehouseFeedTableNameTags:
 		*s = SiteWarehouseFeedTableNameTags
+		return nil
+	case SiteWarehouseFeedTableNameOrders:
+		*s = SiteWarehouseFeedTableNameOrders
+		return nil
+	case SiteWarehouseFeedTableNameOrderMovements:
+		*s = SiteWarehouseFeedTableNameOrderMovements
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)

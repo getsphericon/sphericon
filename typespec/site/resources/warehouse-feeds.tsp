@@ -19,6 +19,8 @@ enum SiteWarehouseFeedTableName {
   events,
   contacts,
   tags,
+  orders,
+  order_movements,
 }
 
 /** How far a table has come: `first` until the whole history is in it, then `following`. */

@@ -101,6 +101,52 @@ func (c *ConverterImpl) Event(source *ent.Event) (*v1.WarehouseEvent, error) {
 	}
 	return pIntegrationv1WarehouseEvent, nil
 }
+func (c *ConverterImpl) Order(source *ent.Order) (*v1.WarehouseOrder, error) {
+	var pIntegrationv1WarehouseOrder *v1.WarehouseOrder
+	if source != nil {
+		var integrationv1WarehouseOrder v1.WarehouseOrder
+		integrationv1WarehouseOrder.Id = (*source).ID
+		integrationv1WarehouseOrder.Version = Version((*source).WrittenXid)
+		integrationv1WarehouseOrder.ExternalId = (*source).OrderID
+		if (*source).ContactID != nil {
+			xint64 := *(*source).ContactID
+			integrationv1WarehouseOrder.ContactId = &xint64
+		}
+		integrationv1WarehouseOrder.Currency = (*source).Currency
+		stringList, err := objects((*source).Lines)
+		if err != nil {
+			return nil, err
+		}
+		integrationv1WarehouseOrder.Lines = stringList
+		if (*source).BroadcastID != nil {
+			xint642 := *(*source).BroadcastID
+			integrationv1WarehouseOrder.BroadcastId = &xint642
+		}
+		if (*source).AutomationID != nil {
+			xint643 := *(*source).AutomationID
+			integrationv1WarehouseOrder.AutomationId = &xint643
+		}
+		integrationv1WarehouseOrder.CreditedChannel = channelName((*source).CreditedChannel)
+		integrationv1WarehouseOrder.CreditedClickAt = momentOf((*source).CreditedClickAt)
+		pIntegrationv1WarehouseOrder = &integrationv1WarehouseOrder
+	}
+	return pIntegrationv1WarehouseOrder, nil
+}
+func (c *ConverterImpl) OrderMovement(source *ent.OrderMovement) *v1.WarehouseOrderMovement {
+	var pIntegrationv1WarehouseOrderMovement *v1.WarehouseOrderMovement
+	if source != nil {
+		var integrationv1WarehouseOrderMovement v1.WarehouseOrderMovement
+		integrationv1WarehouseOrderMovement.Id = (*source).ID
+		integrationv1WarehouseOrderMovement.Version = Version((*source).WrittenXid)
+		integrationv1WarehouseOrderMovement.OrderId = (*source).OrderID
+		integrationv1WarehouseOrderMovement.Kind = string((*source).Kind)
+		integrationv1WarehouseOrderMovement.Currency = (*source).Currency
+		integrationv1WarehouseOrderMovement.Amount = decimalText((*source).Change)
+		integrationv1WarehouseOrderMovement.OccurredAt = moment((*source).OccurredAt)
+		pIntegrationv1WarehouseOrderMovement = &integrationv1WarehouseOrderMovement
+	}
+	return pIntegrationv1WarehouseOrderMovement
+}
 func (c *ConverterImpl) Tag(source *ent.Tag) *v1.WarehouseTag {
 	var pIntegrationv1WarehouseTag *v1.WarehouseTag
 	if source != nil {
