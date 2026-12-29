@@ -152,15 +152,22 @@ type EndBillingInput struct {
 	Actor          events.Actor
 }
 
+// HasBillingInvitationInInput is an address and the Organization it may be invited to as a Billing
+// member.
+type HasBillingInvitationInInput struct {
+	OrganizationID int64
+	Email          emailaddress.Address
+}
+
 // HasBillingInvitationIn reports whether EndBillingInvitationsIn would end an Invitation of the
 // address now. It locks nothing.
-func (m *Module) HasBillingInvitationIn(ctx context.Context, tx events.InTx, organizationID int64, email emailaddress.Address) (bool, error) {
+func (m *Module) HasBillingInvitationIn(ctx context.Context, tx events.InTx, in HasBillingInvitationInInput) (bool, error) {
 	u, err := m.bus.UnscopedIn(tx)
 	if err != nil {
 		return false, err
 	}
 	return u.Invitation.Query().
-		Where(invitation.Email(email), invitation.AcceptedAtIsNil(), BillingOf(organizationID)).
+		Where(invitation.Email(in.Email), invitation.AcceptedAtIsNil(), BillingOf(in.OrganizationID)).
 		Exist(ctx)
 }
 
