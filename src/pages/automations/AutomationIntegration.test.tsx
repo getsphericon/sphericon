@@ -130,6 +130,7 @@ test('sets a sender up in another tab, keeps the unsaved step, and lists the new
     canCheck: true,
     senderChannels: [],
     senderBlockedBy: null,
+    troubles: [],
     revision: 1,
 
     ...noProviderLimit(),

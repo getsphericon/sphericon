@@ -10,6 +10,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/connectionimportstream"
 	"github.com/getsphericon/sphericon/ent/connectiontopicsubscription"
+	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerfeatures"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -39,15 +40,16 @@ type NotOffered struct {
 }
 
 // NotOffered lists, for the Workspace's kept Connections that are not paused, the streams they have
-// configured or run and the topics they want that their adapter no longer offers. With ids it
-// judges those alone, at a cost that does not depend on what they have.
-func (m *Module) NotOffered(ctx context.Context, s *ent.Scoped, ids ...int64) ([]NotOffered, error) {
-	judged := connection.Or(connection.HasImportStreams(), connection.HasTopicSubscriptions())
-	if len(ids) > 0 {
-		judged = connection.IDIn(ids...)
-	}
+// configured or run and the topics they want that their adapter no longer offers.
+func (m *Module) NotOffered(ctx context.Context, s *ent.Scoped) ([]NotOffered, error) {
+	return m.notOfferedAmong(ctx, s, connection.Paused(false),
+		connection.Or(connection.HasImportStreams(), connection.HasTopicSubscriptions()))
+}
+
+// notOfferedAmong is what NotOffered says of the kept Connections that match where.
+func (m *Module) notOfferedAmong(ctx context.Context, s *ent.Scoped, where ...predicate.Connection) ([]NotOffered, error) {
 	rows, err := s.Connection().Query().
-		Where(connection.Paused(false), connection.DiscardedAtIsNil(), judged).
+		Where(append(where, connection.DiscardedAtIsNil())...).
 		Order(ent.Asc(connection.FieldID)).
 		WithImportStreams(func(q *ent.ConnectionImportStreamQuery) { q.Order(ent.Asc(connectionimportstream.FieldStreamID)) }).
 		WithTopicSubscriptions(func(q *ent.ConnectionTopicSubscriptionQuery) {

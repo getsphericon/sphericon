@@ -420,6 +420,7 @@ test('shows operator management and only permits the controls granted to the wor
     canCheck: false,
     senderChannels: [],
     senderBlockedBy: null,
+    troubles: [],
     revision: 1,
   })
   worker.use(

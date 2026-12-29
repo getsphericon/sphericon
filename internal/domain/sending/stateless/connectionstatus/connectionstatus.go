@@ -22,6 +22,20 @@ const (
 	Working Status = "working"
 )
 
+// Trouble is one thing wrong with a Data source alone that a Member should settle, as /ui carries it.
+type Trouble string
+
+const (
+	// TroubleUnauthorized: the store has no authorization it can use.
+	TroubleUnauthorized Trouble = "unauthorized"
+	// TroubleUnsettledDelivery: a delivery failed, or is a Conflict nobody acknowledged.
+	TroubleUnsettledDelivery Trouble = "unsettledDelivery"
+	// TroubleUnconfirmedTopic: the provider has not confirmed a topic subscription.
+	TroubleUnconfirmedTopic Trouble = "unconfirmedTopic"
+	// TroubleNotOffered: the adapter no longer offers a topic or an Import stream.
+	TroubleNotOffered Trouble = "notOffered"
+)
+
 // Facts is what the status of a Connection is decided from. A quota that could not be read and a
 // spent Provider limit are no part of it: sending goes on, or goes on later by itself.
 type Facts struct {
@@ -32,10 +46,27 @@ type Facts struct {
 	// Probation and Sandbox are what the provider says of the account, Silent that it has not
 	// answered it for long enough to be told.
 	Probation, Sandbox, Silent bool
-	// What can be wrong with a Data source alone: no authorization it can use, a delivery that
-	// failed or is a Conflict nobody acknowledged, a topic subscription the provider has not
-	// confirmed, and a topic or an Import stream its adapter no longer offers.
+	// What can be wrong with a Data source alone, one for each Trouble.
 	Unauthorized, UnsettledDelivery, UnconfirmedTopic, NotOffered bool
+}
+
+// Troubles is what is wrong with a Data source alone, in the order of the constants; empty when
+// nothing is. A pause or a hold hides none of them.
+func (f Facts) Troubles() []Trouble {
+	troubles := []Trouble{}
+	if f.Unauthorized {
+		troubles = append(troubles, TroubleUnauthorized)
+	}
+	if f.UnsettledDelivery {
+		troubles = append(troubles, TroubleUnsettledDelivery)
+	}
+	if f.UnconfirmedTopic {
+		troubles = append(troubles, TroubleUnconfirmedTopic)
+	}
+	if f.NotOffered {
+		troubles = append(troubles, TroubleNotOffered)
+	}
+	return troubles
 }
 
 // Of is the status the facts give: the first of the order of the constants that holds.
@@ -56,8 +87,7 @@ func Of(f Facts) Status {
 		holdreason.NoIntegration, holdreason.NoConnection, holdreason.UnverifiedDomain,
 		holdreason.TemplateUnavailable, holdreason.HighBounces, holdreason.ContentRefused:
 	}
-	if f.Probation || f.Sandbox || f.Silent ||
-		f.Unauthorized || f.UnsettledDelivery || f.UnconfirmedTopic || f.NotOffered {
+	if f.Probation || f.Sandbox || f.Silent || len(f.Troubles()) > 0 {
 		return NeedsAttention
 	}
 	return Working

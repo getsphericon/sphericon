@@ -4482,14 +4482,17 @@
       },
       "statusDetails": {
         "alsoHeld": "Además está retenida: {{reason}}.",
-        "needsAttention": "Revisa su autorización, las entregas de eventos, las suscripciones y las importaciones.",
+        "notOffered": "Un tema o un flujo de importación ya no se ofrece.",
         "paused": "Mientras está en pausa, nada se envía, se recibe ni se sincroniza a través de esta cuenta.",
         "probation": "El proveedor ha puesto la cuenta en revisión.",
         "providerRefused": "El proveedor rechazó las credenciales guardadas.",
         "providerStopped": "El proveedor ha detenido esta cuenta.",
         "sandbox": "El proveedor mantiene la cuenta en su entorno de pruebas (sandbox).",
         "settingsUnusable": "La aplicación no puede usar los ajustes guardados. Vuelve a introducir la autorización.",
-        "silent": "El proveedor lleva más de una hora sin responder a esta cuenta."
+        "silent": "El proveedor lleva más de una hora sin responder a esta cuenta.",
+        "unauthorized": "No tiene ninguna autorización que la aplicación pueda usar.",
+        "unconfirmedTopic": "El proveedor no ha confirmado una suscripción a un tema.",
+        "unsettledDelivery": "Hay una entrega de evento fallida o en conflicto que debes resolver."
       },
       "test": "Probar conexión",
       "testAgain": "Probar de nuevo",

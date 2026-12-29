@@ -78,6 +78,7 @@ const store: ConnectionDetails = {
   canCheck: true,
   senderChannels: [],
   senderBlockedBy: null,
+  troubles: [],
   revision: 1,
 
   ...noProviderLimit(),
@@ -166,6 +167,31 @@ async function openStoreActions(screen: Awaited<ReturnType<typeof openStore>>['s
     .getByRole('button', { name: 'More actions' })
     .click()
 }
+
+test("a store that needs attention names each of its troubles in the status's details", async () => {
+  const troubled: ConnectionDetails = {
+    ...store,
+    status: 'needs_attention',
+    troubles: ['unsettledDelivery', 'notOffered'],
+  }
+  worker.use(
+    getSiteConnectionsCatalogMockHandler([SHOPIFY_SETUP_PROVIDER]),
+    getSiteConnectionsListTopicSubscriptionsMockHandler([activeOrderTopic]),
+    getSiteWorkspacesListMockHandler([workspace({ role: 'member' })]),
+    getSiteConnectionsListMockHandler([troubled]),
+    getSiteConnectionsGetMockHandler(troubled),
+  )
+
+  const { screen } = await openStore()
+  const dialog = screen.getByRole('dialog', { name: 'Test store' })
+  await dialog.getByRole('button', { name: 'Needs attention' }).click()
+  await expect
+    .element(screen.getByText('An event delivery failed or is in conflict and has to be settled.'))
+    .toBeVisible()
+  await expect
+    .element(screen.getByText('A topic or an import stream is no longer offered.'))
+    .toBeVisible()
+})
 
 test('a Member can read store authorization and callback verification rules', async () => {
   worker.use(

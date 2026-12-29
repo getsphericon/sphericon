@@ -7245,6 +7245,19 @@ export const ConnectionStatus = {
 } as const;
 
 /**
+ * Something wrong with a Data source alone that a Member should settle.
+ */
+export type DataSourceTrouble = typeof DataSourceTrouble[keyof typeof DataSourceTrouble];
+
+
+export const DataSourceTrouble = {
+  unauthorized: 'unauthorized',
+  unsettledDelivery: 'unsettledDelivery',
+  unconfirmedTopic: 'unconfirmedTopic',
+  notOffered: 'notOffered',
+} as const;
+
+/**
  * Delivery channel an integration belongs to
  */
 export type IntegrationChannel = typeof IntegrationChannel[keyof typeof IntegrationChannel];
@@ -7312,6 +7325,8 @@ export interface ConnectionDetails {
   standing: ConnectionStanding;
   /** The one status of the Connection (ADR 0327): the first of its values that holds, in their order. `standing` says why the account is held or warned. */
   status: ConnectionStatus;
+  /** What is wrong with a Data source alone, each that holds now, in the order of the values, paused or held or not; empty when nothing is. */
+  troubles: DataSourceTrouble[];
   /** The Channels a sender can be added on now; none when `senderBlockedBy` says why. What a check of the account finds is not counted. */
   senderChannels: IntegrationChannel[];
   /** Why no sender can be added now; null when one can. */
@@ -7384,6 +7399,8 @@ export interface ConnectionResource {
   standing: ConnectionStanding;
   /** The one status of the Connection (ADR 0327): the first of its values that holds, in their order. `standing` says why the account is held or warned. */
   status: ConnectionStatus;
+  /** What is wrong with a Data source alone, each that holds now, in the order of the values, paused or held or not; empty when nothing is. */
+  troubles: DataSourceTrouble[];
   /** The Channels a sender can be added on now; none when `senderBlockedBy` says why. What a check of the account finds is not counted. */
   senderChannels: IntegrationChannel[];
   /** Why no sender can be added now; null when one can. */
@@ -21688,6 +21705,8 @@ export interface SiteUpdateConnectionInput {
   standing?: unknown;
   /** The resource's `status` as read: taken and ignored */
   status?: unknown;
+  /** The resource's `troubles` as read: taken and ignored */
+  troubles?: unknown;
   /** The resource's `senderChannels` as read: taken and ignored */
   senderChannels?: unknown;
   /** The resource's `senderBlockedBy` as read: taken and ignored */
