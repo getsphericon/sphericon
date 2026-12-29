@@ -7,7 +7,7 @@ build: done
 
 Amends [[0409-the-connections-bucket-alone-sets-the-pace-of-a-send]] (its known cost for Automation sends),
 [[0398-the-queue-holds-a-few-recipient-jobs-of-each-sending-account]] (places, for one more queue) and
-[[0178-a-frequency-cap-counts-each-destination-a-message-is-claimed-for-after-send-eligibility]] (when a wait
+[[0178-a-frequency-cap-counts-each-destination-a-message-is-claimed-for-after-eligibility]] (when a wait
 is recorded).
 
 ## Context
