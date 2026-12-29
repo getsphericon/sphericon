@@ -10,21 +10,21 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/paths"
 )
 
-// ownHost is a host of the Instance's own that serves only what it is for, never the app's sign-in
-// (ADR 0362). Every host answers the health probes.
-type ownHost struct {
+// restrictedHost is a host of the Instance's own that serves only what it is for, never the app's
+// sign-in (ADR 0362). Every host answers the health probes.
+type restrictedHost struct {
 	paths []string
 	// root answers the bare address; nil is a 404.
 	root http.Handler
 }
 
-// ownHosts are the link and the ingest host by name, when they are apart from the app's. A host given
-// to several of the origin settings serves the paths of each.
-func ownHosts(cfg *config.Config) map[string]ownHost {
-	hosts := map[string]ownHost{}
+// restrictedHosts are the link and the ingest host by name, when they are apart from the app's. A host
+// given to several of the origin settings serves the paths of each.
+func restrictedHosts(cfg *config.Config) map[string]restrictedHost {
+	hosts := map[string]restrictedHost{}
 	app := cfg.AppURL.Host()
 	if host := cfg.LinkOrigin().Host(); host != app {
-		hosts[host] = ownHost{paths: append(slices.Clone(paths.LinkPrefixes), paths.Media), root: linkHostRoot(cfg.SupportEmail)}
+		hosts[host] = restrictedHost{paths: append(slices.Clone(paths.LinkPrefixes), paths.Media), root: linkHostRoot(cfg.SupportEmail)}
 	}
 	if host := cfg.IngestOrigin().Host(); host != app {
 		h := hosts[host]
@@ -47,7 +47,7 @@ func ownHosts(cfg *config.Config) map[string]ownHost {
 	return hosts
 }
 
-func (h ownHost) route(w http.ResponseWriter, r *http.Request, next http.Handler) {
+func (h restrictedHost) route(w http.ResponseWriter, r *http.Request, next http.Handler) {
 	path := r.URL.Path
 	switch {
 	case path == paths.Healthz, path == paths.Readyz,

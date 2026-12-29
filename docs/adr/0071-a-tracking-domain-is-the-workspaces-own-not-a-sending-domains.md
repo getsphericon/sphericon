@@ -16,9 +16,9 @@ mail (Segment, Mixpanel, PostHog), and a few keep one link domain per account (K
 
 - **A Tracking domain belongs to the Workspace.** It is a hostname the Owner chooses
   (`t.example.com`), set on the Tracking settings page, tied to no Sending domain. The host is any
-  name below a registrable domain, never the apex (a CNAME cannot sit there) nor one of the Instance's
-  own hosts (the app, the tracker, the CNAME target), stored lower case with IDN as punycode, and
-  immutable: another host is another Tracking domain.
+  name below a registrable domain, never the apex (a CNAME cannot sit there), one of the Instance's
+  own hosts (the host of each of its public origins) or the CNAME target, stored lower case with IDN as
+  punycode, and immutable: another host is another Tracking domain.
 - **One host is used at a time.** While the Workspace's current Tracking domain is `serving`, the
   links of every tracked message (whatever its From domain or Integration) and the snippet are built on
   it; otherwise on the Instance's hosts. A Workspace is one brand here, so a host per Sending domain

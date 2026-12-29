@@ -4,9 +4,12 @@ import (
 	"net"
 	"os"
 	"path/filepath"
+	"reflect"
 	"strconv"
+	"strings"
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/config"
@@ -268,6 +271,33 @@ func TestConfigLoadReadsTheOriginsAsOrigins(t *testing.T) {
 	require.Equal(t, origin.Origin("https://mcp.example"), cfg.MCPOrigin())
 	require.Equal(t, origin.Origin("https://links.example"), cfg.LinkOrigin())
 	require.Equal(t, origin.Origin("https://ingest.example"), cfg.IngestOrigin())
+}
+
+// Every setting that is an origin names a host of the Instance's own: a new one that OwnHosts leaves
+// out could be taken as a Tracking domain.
+func TestOwnHostsNamesTheHostOfEveryOriginSetting(t *testing.T) {
+	cfg := &config.Config{}
+	fields := lo.Filter(reflect.VisibleFields(reflect.TypeFor[config.Config]()), func(f reflect.StructField, _ int) bool {
+		return f.Type == reflect.TypeFor[origin.Origin]()
+	})
+	want := lo.Map(fields, func(f reflect.StructField, _ int) string { return strings.ToLower(f.Name) + ".example" })
+	for i, f := range fields {
+		reflect.ValueOf(cfg).Elem().FieldByIndex(f.Index).Set(reflect.ValueOf(origin.HTTPS(want[i])))
+	}
+
+	got := cfg.OwnHosts()
+
+	require.NotEmpty(t, want)
+	require.ElementsMatch(t, want, got)
+}
+
+// Origins that share a host, or are unset, name it once and add no empty host.
+func TestOwnHostsNamesASharedHostOnce(t *testing.T) {
+	cfg := &config.Config{AppURL: "https://app.example", LinkURL: "https://app.example:8443", MCPURL: "https://mcp.example"}
+
+	got := cfg.OwnHosts()
+
+	require.ElementsMatch(t, []string{"app.example", "mcp.example"}, got)
 }
 
 func TestSecretValuesRedactOnlyTheSecretVariables(t *testing.T) {
