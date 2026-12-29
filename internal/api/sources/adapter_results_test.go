@@ -137,6 +137,7 @@ func TestADeliveryItsSenderDidNotWaitForSaysSo(t *testing.T) {
 	input, err := workspace.EventSourceInput().Get(t.Context(), fixtures.EventSourceStarkSegmentDefaultID)
 	require.NoError(t, err)
 
+	// test writes: the delivery under test, which its sender leaves during normalization.
 	_, err = testhelper.Module[*eventsourceintake.Module](env).Receive(ctx, workspace, eventsourceintake.Request{
 		Source: source, Input: input, Body: strings.NewReader("{}"),
 	})
