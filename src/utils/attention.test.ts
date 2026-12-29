@@ -91,15 +91,14 @@ test.each<Row>([
     names: ['Main SES'],
     title: 'Your provider has stopped the account of Main SES',
     detail:
-      'Nothing sends through its integrations until the provider reinstates the account. Resolve it with the provider.',
+      'Nothing sends through its senders until the provider reinstates the account. Resolve it with the provider.',
   },
   {
     kind: 'connectionProviderRefused',
     severity: 'blocked',
     names: ['Twilio'],
     title: 'The credentials or account of Twilio were refused by its provider',
-    detail:
-      'Nothing sends through its integrations until it is saved again with working credentials',
+    detail: 'Nothing sends through its senders until it is saved again with working credentials',
   },
   {
     kind: 'broadcastHeld',
@@ -213,7 +212,7 @@ test.each<Row>([
     names: ['Review SES'],
     title: 'Your provider has put the account of Review SES under review',
     detail:
-      'Its integrations still send, but if the bounce or complaint rate stays high, the provider may stop the account. Keep bounces and complaints low.',
+      'Its senders still send, but if the bounce or complaint rate stays high, the provider may stop the account. Keep bounces and complaints low.',
   },
   {
     kind: 'connectionProviderSandbox',
@@ -221,7 +220,7 @@ test.each<Row>([
     names: ['Staging SES'],
     title: "Staging SES is in its provider's sandbox",
     detail:
-      'Its integrations send only to addresses verified with the provider. Request production access from the provider to send to your contacts.',
+      'Its senders send only to addresses verified with the provider. Request production access from the provider to send to your contacts.',
   },
   {
     kind: 'integrationNoInboundAdapter',
@@ -229,7 +228,7 @@ test.each<Row>([
     names: ['Custom SES'],
     title: 'Custom SES has no inbound adapter',
     detail:
-      'No bounces or complaints come back from this integration, so they are not suppressed. Set its inbound adapter to receive them.',
+      'No bounces or complaints come back from this sender, so they are not suppressed. Set its inbound adapter to receive them.',
   },
   {
     kind: 'sendingDomainNotBulkReady',
@@ -306,7 +305,7 @@ test.each<Row>([
     names: ['Main SES', 'Backup SES'],
     title: 'Your providers have stopped the accounts of 2 connections',
     detail:
-      'Nothing sends through their integrations until the providers reinstate the accounts. Resolve it with each provider.',
+      'Nothing sends through their senders until the providers reinstate the accounts. Resolve it with each provider.',
   },
   {
     kind: 'connectionProviderRefused',
@@ -314,7 +313,7 @@ test.each<Row>([
     names: ['Twilio', 'News bot'],
     title: 'The credentials of 2 connections were refused by their providers',
     detail:
-      'Nothing sends through their integrations until each is saved again with working credentials',
+      'Nothing sends through their senders until each connection is saved again with working credentials',
   },
   {
     kind: 'broadcastHeld',
@@ -323,7 +322,7 @@ test.each<Row>([
     holdReason: 'no_integration',
     title: '2 broadcasts are on hold',
     detail:
-      'No email integration can send it: the one it uses is disabled or archived, or the workspace has no default. Choose an integration that sends, or set a default, to resume.',
+      'No email sender can send it: the one it uses is disabled or archived, or the workspace has no default. Choose a sender that is enabled, or set a default, to resume.',
   },
   {
     kind: 'broadcastHeld',
@@ -354,7 +353,7 @@ test.each<Row>([
     names: ['Main SES', 'Backup SES'],
     title: 'Your providers have put the accounts of 2 connections under review',
     detail:
-      'Their integrations still send, but if the bounce or complaint rate of one stays high, the provider may stop it. Keep bounces and complaints low.',
+      'Their senders still send, but if the bounce or complaint rate of one account stays high, the provider may stop it. Keep bounces and complaints low.',
   },
   {
     kind: 'connectionProviderSandbox',
@@ -362,15 +361,15 @@ test.each<Row>([
     names: ['Main SES', 'Backup SES'],
     title: "2 connections are in their provider's sandbox",
     detail:
-      'Their integrations send only to addresses verified with the provider. Request production access from the provider to send to your contacts.',
+      'Their senders send only to addresses verified with the provider. Request production access from the provider to send to your contacts.',
   },
   {
     kind: 'integrationNoInboundAdapter',
     severity: 'degraded',
     names: ['Custom SES', 'Main SES'],
-    title: '2 integrations have no inbound adapter',
+    title: '2 senders have no inbound adapter',
     detail:
-      'No bounces or complaints come back from these integrations, so they are not suppressed. Set their inbound adapters to receive them.',
+      'No bounces or complaints come back from these senders, so they are not suppressed. Set their inbound adapters to receive them.',
   },
   {
     kind: 'broadcastFailed',

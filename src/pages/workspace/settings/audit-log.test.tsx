@@ -101,7 +101,7 @@ test("pages the log by the route's search, and a filter change returns to the fi
   // The filter's chip opens its select.
   await screen.getByRole('button', { name: /^Action/ }).click()
   await screen.getByRole('combobox', { name: 'Action' }).click()
-  await screen.getByRole('option', { name: /Changed an integration/ }).click()
+  await screen.getByRole('option', { name: /Changed a sender/ }).click()
 
   await expect.poll(() => asked).toContainEqual(['1', '25', 'integration.update'])
   expect(router.state.location.search).toEqual({ action: 'integration.update' })

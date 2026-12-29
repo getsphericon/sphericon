@@ -400,7 +400,7 @@ test('shows the hold alert when the broadcast is on hold', async () => {
   const { screen } = await renderWithRouter(<EmailBroadcastReportPage />, REPORT_ROUTE)
 
   await expect.element(screen.getByText('Sending is on hold')).toBeInTheDocument()
-  await expect.element(screen.getByText(/No email integration can send it/)).toBeInTheDocument()
+  await expect.element(screen.getByText(/No email sender can send it/)).toBeInTheDocument()
 })
 
 // Cancel cannot be undone (ADR 0150): the confirmation names how many have not been sent yet and

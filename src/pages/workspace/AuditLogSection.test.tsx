@@ -216,7 +216,7 @@ test('choosing an actor or an action among those of the log applies it at once',
   })
 
   await openChip(screen, 'Action')
-  await screen.getByRole('option', { name: /Changed an integration/ }).click()
+  await screen.getByRole('option', { name: /Changed a sender/ }).click()
   expect(onFilterChange).toHaveBeenLastCalledWith({ ip: '10.0.0.1', action: 'integration.update' })
 })
 
@@ -457,13 +457,13 @@ test('the action filter finds an action by its words or by its code, and filters
     .element(screen.getByRole('option', { name: /Changed a member's role/ }))
     .toBeVisible()
   await expect
-    .element(screen.getByRole('option', { name: /Changed an integration/ }))
+    .element(screen.getByRole('option', { name: /Changed a sender/ }))
     .not.toBeInTheDocument()
 
   await action.fill('integration.up')
   await expect
     .element(screen.getByRole('option', { name: /Changed a member's role/ }))
     .not.toBeInTheDocument()
-  await screen.getByRole('option', { name: /Changed an integration/ }).click()
+  await screen.getByRole('option', { name: /Changed a sender/ }).click()
   expect(onFilterChange).toHaveBeenLastCalledWith({ action: 'integration.update' })
 })

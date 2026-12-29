@@ -58,7 +58,7 @@ test("a WhatsApp step takes a template of the default number's and saves its val
 
   await nodeButton(screen, 'Send WhatsApp message').click()
   await expect
-    .element(screen.getByRole('combobox', { name: 'Integration' }))
+    .element(screen.getByRole('combobox', { name: 'Sender' }))
     .toHaveValue('Workspace default')
   await screen.getByRole('combobox', { name: 'Template' }).click()
   await screen.getByRole('option', { name: 'spring_sale (en_US)' }).click()
@@ -97,7 +97,7 @@ test('a WhatsApp step with no template chosen is saved with none', async () => {
   const { screen, bodies } = await editing()
 
   await nodeButton(screen, 'Send WhatsApp message').click()
-  await screen.getByRole('combobox', { name: 'Integration' }).click()
+  await screen.getByRole('combobox', { name: 'Sender' }).click()
   await screen.getByRole('option', { name: 'Acme shop' }).click()
   await save(screen)
 

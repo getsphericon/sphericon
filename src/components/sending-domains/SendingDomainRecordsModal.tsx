@@ -276,7 +276,7 @@ function agentPrompt(record: SendingDomainResource): string {
     ...[record.dkimRecord, record.dmarcRecord].map((r) => recordLine(r)),
     ...envelopes,
     '',
-    'The DKIM record is required; DMARC is recommended. Publish no SPF record for the domain: SPF is checked on the envelope of each email integration, which sending_domains_list returns as envelopes.',
+    'The DKIM record is required; DMARC is recommended. Publish no SPF record for the domain: SPF is checked on the envelope of each sender set up for email in the workspace, which sending_domains_list returns as envelopes.',
     `Then call sending_domains_verify for id ${record.id}, wait a minute, and read the domain again with sending_domains_list: it is done when "verified" is true. DNS can take a while to propagate: if it is not, say what is still missing.`,
   ].join('\n')
 }

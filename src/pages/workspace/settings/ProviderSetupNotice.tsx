@@ -30,7 +30,7 @@ function useSetupAnswer(entry: SiteProviderCatalogEntry | undefined, task: Setup
   }[task]
   // A Provider that offers no Event source says nothing of one.
   const noEventSource = t(($) => $.settings.eventSources.platformNotFound)
-  const forbidden = t(($) => $.settings.sendingProviders.connect.forbidden)
+  const forbidden = t(($) => $.settings.providerCatalog.forbidden)
   const forEventSource = task === 'eventSource'
 
   const setup = forEventSource ? entry?.eventSourceSetup : entry?.setup

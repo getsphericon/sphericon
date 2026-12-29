@@ -171,7 +171,7 @@ func TestSiteSMSBroadcastIsRefusedWithoutAnSMSIntegration(t *testing.T) {
 		siteapi.SiteSMSBroadcastsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.GlobexID)})
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, testhelper.SiteMessage(refused), "no integration of this channel")
+	assert.Contains(t, testhelper.SiteMessage(refused), "no sender of this channel")
 }
 
 // Lacuna's draft "Hi {{ first_name }}, stop: {{ unsubscribe_url }}".
