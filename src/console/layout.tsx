@@ -13,7 +13,6 @@ import { useTranslation } from 'react-i18next'
 
 import { consoleSection } from '#edition/console.ts'
 
-import { ColorSchemeMenuItem } from '../components/ColorSchemeMenuItem.tsx'
 import { Icon } from '../components/Icon.tsx'
 import { IdentityButton } from '../components/IdentityButton.tsx'
 import { MenuItemLink, NavLinkLink } from '../components/RouterLink.tsx'
@@ -138,8 +137,6 @@ function StaffMenu() {
         <MenuItemLink to={consoleAccountRoute.to} leftSection={<Icon icon={IconSettings} />}>
           {t(($) => $.console.account.title)}
         </MenuItemLink>
-        <Menu.Divider />
-        <ColorSchemeMenuItem />
         <Menu.Item leftSection={<Icon icon={IconLogout} />} onClick={() => logoutMutation.mutate()}>
           {t(($) => $.console.menu.logout)}
         </Menu.Item>

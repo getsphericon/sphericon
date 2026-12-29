@@ -8,15 +8,14 @@ import { getSiteUserGetMeQueryOptions } from '../generated/site-orval/site-user/
 import { useLogout } from '../hooks/useLogout.ts'
 import { Route as profileRoute } from '../routes/account/index.tsx'
 import { Route as securityRoute } from '../routes/account/security.tsx'
-import { ColorSchemeMenuItem } from './ColorSchemeMenuItem.tsx'
 import { Icon } from './Icon.tsx'
 import { IdentityButton } from './IdentityButton.tsx'
 import { MenuItemLink } from './RouterLink.tsx'
 
 // UserMenu is the signed-in User's menu, at the foot of the sidebar: what is theirs whatever the
-// Workspace (the profile, the security of their sign-in, the color scheme), logout. What belongs to
-// a Workspace is in WorkspaceMenu. `children` sit above the color scheme: the create page, which has
-// no WorkspaceMenu, puts the deleted Workspaces there. Logout is useLogout.
+// Workspace (the profile, the security of their sign-in), logout. What belongs to a Workspace is in
+// WorkspaceMenu. `children` sit above logout: the create page, which has no WorkspaceMenu, puts the
+// deleted Workspaces there. Logout is useLogout.
 export function UserMenu({ children }: { children?: ReactNode }) {
   const { t } = useTranslation()
   const me = useQuery(getSiteUserGetMeQueryOptions()).data
@@ -40,7 +39,6 @@ export function UserMenu({ children }: { children?: ReactNode }) {
         </MenuItemLink>
         {children}
         <Menu.Divider />
-        <ColorSchemeMenuItem />
         <Menu.Item leftSection={<Icon icon={IconLogout} />} onClick={() => logoutMutation.mutate()}>
           {t(($) => $.userMenu.logout)}
         </Menu.Item>
