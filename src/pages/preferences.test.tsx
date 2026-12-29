@@ -481,8 +481,9 @@ const stillArrives = 'Messages about your account and orders still arrive'
 test('the full opt-out of an email page stands last, with what still arrives', async () => {
   worker.use(getSitePublicPreferencesReadMockHandler(page))
   const { screen } = await renderWithRouter(<PreferencesPage />, mount)
-  const optOut = screen.getByRole('button', { name: 'Unsubscribe from all marketing email' })
-  await expect.element(screen.getByRole('button').last()).toBe(optOut.element())
+  await expect
+    .element(screen.getByRole('button').last())
+    .toHaveAccessibleName('Unsubscribe from all marketing email')
   await expect.element(screen.getByText(stillArrives)).toBeVisible()
   await expectAccessible()
 })
