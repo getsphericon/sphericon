@@ -221,8 +221,9 @@ description = "Every Fuzz target of the repository's Go tests as <dir>:<Fuzz fun
 # The targets are found by name, not listed: a new `func Fuzz...` is fuzzed without a change here
 # or in the nightly, in whatever directory it is. git grep reads the files git tracks and the new ones
 # it does not ignore, so no other checkout (.worktrees/) and no dependency (node_modules/); testdata
-# is left out, as go leaves it out. A file at the root is in the directory `.`.
-run = '''git grep --untracked -oE '^func Fuzz[A-Za-z0-9_]+' -- '*_test.go' ':(exclude,glob)**/testdata/**' | sed -E 's|/[^/]+_test\.go:func |:|; s|^[^/:]+_test\.go:func |.:|' | sort -u'''
+# is left out, as go leaves it out. A file at the root is in the directory `.`. The --no- flags keep a
+# personal git config out of the format.
+run = '''git grep --untracked --no-line-number --no-column --no-color --no-recurse-submodules -oE '^func Fuzz[A-Za-z0-9_]+' -- '*_test.go' ':(exclude,glob)**/testdata/**' | sed -E 's|/[^/]+_test\.go:func |:|; s|^[^/:]+_test\.go:func |.:|' | sort -u'''
 
 ["test:race:shard"]
 # One shard of the Go tests under the race detector, shuffled and with coverage over cmd/, tools/,
