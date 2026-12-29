@@ -1442,6 +1442,7 @@
       "lookupFailed": "No se pudo cargar el segmento elegido",
       "more": "Cargar más segmentos",
       "noChoices": "No se encontraron segmentos",
+      "notChosen": "Audiencia sin elegir",
       "placeholder": "Elige un segmento",
       "retryLookup": "Volver a cargar el segmento elegido",
       "search": "Buscar segmentos",

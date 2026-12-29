@@ -109,8 +109,16 @@ export function BroadcastsListPage() {
           {
             accessorKey: 'name',
             header: t(($) => $.broadcasts.nameLabel),
-            cell: ({ row }) => (
-              <RowLink link={broadcastReport(row.original)}>{row.original.name}</RowLink>
+            // Whom it goes to is under the name: Broadcasts of similar names differ by it.
+            cell: ({ row: { original: record } }) => (
+              <Stack gap={0}>
+                <RowLink link={broadcastReport(record)}>{record.name}</RowLink>
+                <Text size="xs" c="dimmed">
+                  {record.segment
+                    ? t(($) => $.broadcasts.audience.chosen, { name: record.segment.name })
+                    : t(($) => $.broadcasts.audience.notChosen)}
+                </Text>
+              </Stack>
             ),
           },
           {
