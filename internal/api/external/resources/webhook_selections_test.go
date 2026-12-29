@@ -9,11 +9,12 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/external/resources"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
-func endpointOf(eventTypes ...string) *ent.WebhookEndpoint {
-	return &ent.WebhookEndpoint{EventTypes: eventTypes, Edges: ent.WebhookEndpointEdges{Health: &ent.WebhookEndpointHealth{}}}
+func endpointOf(eventTypes ...string) webhookendpoints.Endpoint {
+	return webhookendpoints.Endpoint{WebhookEndpoint: &ent.WebhookEndpoint{EventTypes: eventTypes, Edges: ent.WebhookEndpointEdges{Health: &ent.WebhookEndpointHealth{}}}}
 }
 
 func TestAStoredSelectionIsReadBackAsItsKind(t *testing.T) {

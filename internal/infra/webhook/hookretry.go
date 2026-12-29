@@ -11,7 +11,7 @@ import (
 // event: retries run for HookRetryHorizon, not river's default of about four hours. The wait
 // doubles from HookRetryFirstDelay up to HookRetryMaxDelay, and each is spread by ±10%
 // (HookRetryWait). Whether a failed call is retried at all is httpcall.Policy.Decide, built on
-// these values, Retryable and RateLimited.
+// these values, Retryable, RateLimited and PauseAsked.
 const (
 	HookRetryHorizon    = 72 * time.Hour
 	HookRetryFirstDelay = 30 * time.Second
@@ -19,11 +19,16 @@ const (
 )
 
 // A 429 snoozes the job for the receiver's Retry-After, never an attempt: HookSnoozeDefault
-// when the header is absent or unreadable, at most HookSnoozeMax.
+// when the header is absent or unreadable, at most HookSnoozeMax. The pause of the receiver, which a
+// 503 with a Retry-After asks for too (PauseAsked), has the same bounds.
 const (
 	HookSnoozeDefault = time.Minute
 	HookSnoozeMax     = 6 * time.Hour
 )
+
+// PastHorizon reports whether a call kept or first queued at since is given up at now: HookRetryHorizon has
+// passed.
+func PastHorizon(since, now time.Time) bool { return now.Sub(since) >= HookRetryHorizon }
 
 // HookRetryDelay is the delay computed for the attempt-th failed attempt (1-based), before the
 // jitter HookRetryWait spreads it by. The library's own jitter is off: it draws from [Min, d],
@@ -74,8 +79,8 @@ func HookNextRetry(attemptedAt time.Time, attempt int, jitter HookJitter) time.T
 	return attemptedAt.Add(wait)
 }
 
-// HookSnooze is how long to snooze a job whose receiver answered 429 with the given
-// Retry-After value.
+// HookSnooze is how long to leave alone a receiver that asked for a pause (PauseAsked) with the given
+// Retry-After value: the snooze of a job answered 429.
 func HookSnooze(retryAfter string, now time.Time) time.Duration {
 	wait, ok := ParseRetryAfter(retryAfter, now)
 	if !ok || wait <= 0 {

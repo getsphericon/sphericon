@@ -63,7 +63,9 @@ healthy, failing and disabled are derived from its disable moment and from the f
 lives beside the endpoint in `webhook_endpoint_health` (ADR 0168), so a delivery leaves the
 endpoint's row and its revision alone. Another
 failure in the same run is an internal transition. An explicit owner enable starts a new durable
-`health_generation` and clears the run, even when the endpoint was already enabled. A delivery
+`health_generation` and clears the run, even when the endpoint was already enabled. A new URL starts
+one too, and so does an enable for the Workspace's other endpoints with the same URL: their run stays,
+and the pause of the receiver ends (ADR 0418). A delivery
 carries the generation loaded before its HTTP request; a result from an earlier generation, or
 for a disabled/deleted endpoint, changes nothing. Current-generation results reload the position
 inside the transaction and retry a lost conditional write without repeating the HTTP request.

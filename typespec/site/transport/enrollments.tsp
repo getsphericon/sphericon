@@ -17,7 +17,7 @@ enum EnrollmentProgressState {
  * as WebhookErrorKind names them (`status` goes with `http_status`).
  */
 enum EnrollmentFailureKind {
-  ...WebhookErrorKind,
+  ...CallFailureKind,
   execution,
   invalid_body: "invalid_body",
 }

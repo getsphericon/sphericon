@@ -151,10 +151,28 @@ func Retryable(sendErr error) bool {
 		return true
 	case webhookerror.HTTPStatus:
 		return d.Status >= http.StatusInternalServerError || d.Status == http.StatusRequestTimeout || d.Status == http.StatusTooManyRequests
-	case webhookerror.BlockedAddress:
+	case webhookerror.BlockedAddress, webhookerror.Expired:
 		return false
 	}
 	return false
+}
+
+// PauseAsked returns the answer by which the receiver asks to be left alone for a while, or nil for any
+// other outcome: a 429, or a 503 with a Retry-After that can be read (ADR 0418). The 503 is a failure all
+// the same.
+func PauseAsked(sendErr error) *DeliveryError {
+	if limited := RateLimited(sendErr); limited != nil {
+		return limited
+	}
+	d, ok := errors.AsType[*DeliveryError](sendErr)
+	if !ok || d.Kind != webhookerror.HTTPStatus || d.Status != http.StatusServiceUnavailable {
+		return nil
+	}
+	// Whether the value can be read does not depend on the time it is read at.
+	if _, readable := ParseRetryAfter(d.RetryAfter, time.Time{}); !readable {
+		return nil
+	}
+	return d
 }
 
 // RateLimited returns the receiver's 429 answer, or nil for any other outcome. A 429 is

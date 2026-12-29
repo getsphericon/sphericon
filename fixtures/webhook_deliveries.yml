@@ -110,3 +110,32 @@
   body: '{"type":"audit.entry"}'
   webhook_endpoint_id: 301
   workspace_id: 3
+# Noticing's disabled endpoint keeps three deliveries that wait for it, their ids against the order they were kept in; the
+# first of them has waited for longer than the 72 hours a delivery may.
+- id: 980062 # fixture: WebhookDeliveryNoticingStale
+  created_at: '{{hoursAgo 80}}'
+  updated_at: '{{hoursAgo 80}}'
+  delivery_id: 'msg_stale'
+  event_type: 'email.opened'
+  body: '{"type":"stale"}'
+  wait_state: parked
+  webhook_endpoint_id: 980060
+  workspace_id: 980060
+- id: 980061 # fixture: WebhookDeliveryNoticingFirst
+  created_at: '{{hoursAgo 71}}'
+  updated_at: '{{hoursAgo 71}}'
+  delivery_id: 'msg_first'
+  event_type: 'email.opened'
+  body: '{"type":"first"}'
+  wait_state: parked
+  webhook_endpoint_id: 980060
+  workspace_id: 980060
+- id: 980060 # fixture: WebhookDeliveryNoticingSecond
+  created_at: '{{hoursAgo 70}}'
+  updated_at: '{{hoursAgo 70}}'
+  delivery_id: 'msg_second'
+  event_type: 'email.opened'
+  body: '{"type":"second"}'
+  wait_state: parked
+  webhook_endpoint_id: 980060
+  workspace_id: 980060

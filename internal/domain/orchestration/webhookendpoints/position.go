@@ -5,6 +5,9 @@ import (
 	"errors"
 	"fmt"
 
+	"entgo.io/ent/dialect/sql"
+	"github.com/samber/lo"
+
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
@@ -61,6 +64,19 @@ func HealthOf(e *ent.WebhookEndpoint) *ent.WebhookEndpointHealth {
 // withHealth reads the endpoint id with its health, the position a change is judged from.
 func withHealth(ctx context.Context, ts *ent.Scoped, id int64) (*ent.WebhookEndpoint, error) {
 	return ts.WebhookEndpoint().Query().Where(webhookendpoint.ID(id)).WithHealth().Only(ctx)
+}
+
+// withSharing reads the endpoint id with its health, and all the endpoints of the Workspace that have its
+// URL, itself among them. e is nil when it is gone. The rows are read by one statement and their health
+// after it, so that a pause is never read beside the generations that were raised when it ended.
+func withSharing(ctx context.Context, ts *ent.Scoped, id int64) (e *ent.WebhookEndpoint, sharing []*ent.WebhookEndpoint, err error) {
+	sameURL := func(s *sql.Selector) {
+		own := sql.Table(webhookendpoint.Table).As("own")
+		s.Where(sql.In(s.C(webhookendpoint.FieldURL), sql.Select(own.C(webhookendpoint.FieldURL)).From(own).Where(sql.EQ(own.C(webhookendpoint.FieldID), id))))
+	}
+	sharing, err = ts.WebhookEndpoint().Query().Where(sameURL).WithHealth().All(ctx)
+	e, _ = lo.Find(sharing, func(o *ent.WebhookEndpoint) bool { return o.ID == id })
+	return e, sharing, err
 }
 
 // atRun is the compare-and-swap of the health of e (ADR 0109): the update of its row only while it

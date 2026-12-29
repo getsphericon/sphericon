@@ -206,7 +206,7 @@ func TestAKeptAuditEntryIsNotRedeliveredOnceTheFilterDropsIt(t *testing.T) {
 	rcv := newReceiver(t, "whsec_aW5pdGVjaC1hdWRpdC10ZXN0LXNpZ25pbmcta2V5", http.StatusOK)
 	m := moduleAllowing(t, env, rcv)
 	redeliver := func() error {
-		return m.Redeliver(ctx, initech, fixtures.WebhookInitechAuditID, "msg_audit")
+		return m.Redeliver(ctx, initech, fixtures.WebhookInitechAuditID, webhookendpoints.DeliverInput{DeliveryID: "msg_audit"}).Err
 	}
 	aimedAt := func(d delivery, _ int) string { return d.aimedAt }
 
@@ -701,6 +701,18 @@ func TestRecordDeliveryDisablesWhenTheRunReachedTheCountAndTheWindow(t *testing.
 	assert.Equal(t, orchestrationevents.WebhookDisabledPersistentFailure, published[0].Reason)
 	assert.Equal(t, webhookendpoints.DisableFailures, published[0].Failures, "the run that disables, as it was then")
 	assert.Equal(t, webhookendpoints.DisableWindow, published[0].Window)
+}
+
+// A 503 that names its Retry-After pauses the receiver and is a failure all the same: an endpoint that
+// never recovers is still disabled (ADR 0418).
+func TestRecordDeliveryDisablesOnA503WithRetryAfterAsOnAnyFailure(t *testing.T) {
+	r := newRecordingOf(t, fixtures.OrWebhooksID, fixtures.WebhookOrWebhooksAtTheWindowID)
+
+	r.record(&webhook.DeliveryError{Kind: webhookerror.HTTPStatus, Status: http.StatusServiceUnavailable, RetryAfter: "120"})
+
+	e := r.endpoint()
+	require.NotNil(t, e.DisabledReason)
+	assert.Equal(t, webhookdisabled.ReasonPersistentFailure, *e.DisabledReason)
 }
 
 // Without a System sender the endpoint still disables.

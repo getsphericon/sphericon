@@ -1095,7 +1095,7 @@ export const getSiteWebhookRedeliveriesCreateUrl = (workspaceId: string,
 }
 
 /**
- * Send a kept delivery again, delivered or given up, with the same body and `webhook-id`. One attempt, with no retry schedule: it appears in the attempt list once made. A disabled endpoint answers 409 (`webhook_endpoint_disabled`); a delivery no longer kept answers 404. Owners and admins only.
+ * Send a kept delivery again, delivered or given up, with the same body and `webhook-id`. One attempt, with no retry schedule: it appears in the attempt list once made. A paused receiver (the endpoint's `pausedUntil`) delays it: it is sent when the pause ends, before the deliveries that wait, and one still held 72 hours after the request is given up, with the refusal as its attempt. A disabled endpoint answers 409 (`webhook_endpoint_disabled`); a delivery no longer kept answers 404. Owners and admins only.
  * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  * @param webhookId Unique identifier
@@ -1175,7 +1175,7 @@ workspaceId: string;
 /** Unique identifier */
 webhookId: string;data: SiteRedeliverWebhookInput}
 
-    /** Send a kept delivery again, delivered or given up, with the same body and `webhook-id`. One attempt, with no retry schedule: it appears in the attempt list once made. A disabled endpoint answers 409 (`webhook_endpoint_disabled`); a delivery no longer kept answers 404. Owners and admins only. */
+    /** Send a kept delivery again, delivered or given up, with the same body and `webhook-id`. One attempt, with no retry schedule: it appears in the attempt list once made. A paused receiver (the endpoint's `pausedUntil`) delays it: it is sent when the pause ends, before the deliveries that wait, and one still held 72 hours after the request is given up, with the refusal as its attempt. A disabled endpoint answers 409 (`webhook_endpoint_disabled`); a delivery no longer kept answers 404. Owners and admins only. */
 export const useSiteWebhookRedeliveriesCreate = <TError = globalThis.Error & { info?: SiteError; status?: number },
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteWebhookRedeliveriesCreate>>, TError,SiteWebhookRedeliveriesCreateMutationVariables, TContext>, fetch?: RequestInit}
  , queryClient?: QueryClient): UseMutationResult<

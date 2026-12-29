@@ -150,6 +150,53 @@ func (_u *WebhookEndpointHealthUpdate) ClearLastFailureAt() *WebhookEndpointHeal
 	return _u
 }
 
+// SetPausedUntil sets the "paused_until" field.
+func (_u *WebhookEndpointHealthUpdate) SetPausedUntil(v time.Time) *WebhookEndpointHealthUpdate {
+	_u.mutation.SetPausedUntil(v)
+	return _u
+}
+
+// SetNillablePausedUntil sets the "paused_until" field if the given value is not nil.
+func (_u *WebhookEndpointHealthUpdate) SetNillablePausedUntil(v *time.Time) *WebhookEndpointHealthUpdate {
+	if v != nil {
+		_u.SetPausedUntil(*v)
+	}
+	return _u
+}
+
+// ClearPausedUntil clears the value of the "paused_until" field.
+func (_u *WebhookEndpointHealthUpdate) ClearPausedUntil() *WebhookEndpointHealthUpdate {
+	_u.mutation.ClearPausedUntil()
+	return _u
+}
+
+// SetPausedStatus sets the "paused_status" field.
+func (_u *WebhookEndpointHealthUpdate) SetPausedStatus(v int) *WebhookEndpointHealthUpdate {
+	_u.mutation.ResetPausedStatus()
+	_u.mutation.SetPausedStatus(v)
+	return _u
+}
+
+// SetNillablePausedStatus sets the "paused_status" field if the given value is not nil.
+func (_u *WebhookEndpointHealthUpdate) SetNillablePausedStatus(v *int) *WebhookEndpointHealthUpdate {
+	if v != nil {
+		_u.SetPausedStatus(*v)
+	}
+	return _u
+}
+
+// AddPausedStatus adds value to the "paused_status" field.
+func (_u *WebhookEndpointHealthUpdate) AddPausedStatus(v int) *WebhookEndpointHealthUpdate {
+	_u.mutation.AddPausedStatus(v)
+	return _u
+}
+
+// ClearPausedStatus clears the value of the "paused_status" field.
+func (_u *WebhookEndpointHealthUpdate) ClearPausedStatus() *WebhookEndpointHealthUpdate {
+	_u.mutation.ClearPausedStatus()
+	return _u
+}
+
 // Mutation returns the WebhookEndpointHealthMutation object of the builder.
 func (_u *WebhookEndpointHealthUpdate) Mutation() *WebhookEndpointHealthMutation {
 	return _u.mutation
@@ -263,6 +310,21 @@ func (_u *WebhookEndpointHealthUpdate) sqlSave(ctx context.Context) (_node int, 
 	}
 	if _u.mutation.LastFailureAtCleared() {
 		_spec.ClearField(webhookendpointhealth.FieldLastFailureAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.PausedUntil(); ok {
+		_spec.SetField(webhookendpointhealth.FieldPausedUntil, field.TypeTime, value)
+	}
+	if _u.mutation.PausedUntilCleared() {
+		_spec.ClearField(webhookendpointhealth.FieldPausedUntil, field.TypeTime)
+	}
+	if value, ok := _u.mutation.PausedStatus(); ok {
+		_spec.SetField(webhookendpointhealth.FieldPausedStatus, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.AddedPausedStatus(); ok {
+		_spec.AddField(webhookendpointhealth.FieldPausedStatus, field.TypeInt, value)
+	}
+	if _u.mutation.PausedStatusCleared() {
+		_spec.ClearField(webhookendpointhealth.FieldPausedStatus, field.TypeInt)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
@@ -403,6 +465,53 @@ func (_u *WebhookEndpointHealthUpdateOne) SetNillableLastFailureAt(v *time.Time)
 // ClearLastFailureAt clears the value of the "last_failure_at" field.
 func (_u *WebhookEndpointHealthUpdateOne) ClearLastFailureAt() *WebhookEndpointHealthUpdateOne {
 	_u.mutation.ClearLastFailureAt()
+	return _u
+}
+
+// SetPausedUntil sets the "paused_until" field.
+func (_u *WebhookEndpointHealthUpdateOne) SetPausedUntil(v time.Time) *WebhookEndpointHealthUpdateOne {
+	_u.mutation.SetPausedUntil(v)
+	return _u
+}
+
+// SetNillablePausedUntil sets the "paused_until" field if the given value is not nil.
+func (_u *WebhookEndpointHealthUpdateOne) SetNillablePausedUntil(v *time.Time) *WebhookEndpointHealthUpdateOne {
+	if v != nil {
+		_u.SetPausedUntil(*v)
+	}
+	return _u
+}
+
+// ClearPausedUntil clears the value of the "paused_until" field.
+func (_u *WebhookEndpointHealthUpdateOne) ClearPausedUntil() *WebhookEndpointHealthUpdateOne {
+	_u.mutation.ClearPausedUntil()
+	return _u
+}
+
+// SetPausedStatus sets the "paused_status" field.
+func (_u *WebhookEndpointHealthUpdateOne) SetPausedStatus(v int) *WebhookEndpointHealthUpdateOne {
+	_u.mutation.ResetPausedStatus()
+	_u.mutation.SetPausedStatus(v)
+	return _u
+}
+
+// SetNillablePausedStatus sets the "paused_status" field if the given value is not nil.
+func (_u *WebhookEndpointHealthUpdateOne) SetNillablePausedStatus(v *int) *WebhookEndpointHealthUpdateOne {
+	if v != nil {
+		_u.SetPausedStatus(*v)
+	}
+	return _u
+}
+
+// AddPausedStatus adds value to the "paused_status" field.
+func (_u *WebhookEndpointHealthUpdateOne) AddPausedStatus(v int) *WebhookEndpointHealthUpdateOne {
+	_u.mutation.AddPausedStatus(v)
+	return _u
+}
+
+// ClearPausedStatus clears the value of the "paused_status" field.
+func (_u *WebhookEndpointHealthUpdateOne) ClearPausedStatus() *WebhookEndpointHealthUpdateOne {
+	_u.mutation.ClearPausedStatus()
 	return _u
 }
 
@@ -549,6 +658,21 @@ func (_u *WebhookEndpointHealthUpdateOne) sqlSave(ctx context.Context) (_node *W
 	}
 	if _u.mutation.LastFailureAtCleared() {
 		_spec.ClearField(webhookendpointhealth.FieldLastFailureAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.PausedUntil(); ok {
+		_spec.SetField(webhookendpointhealth.FieldPausedUntil, field.TypeTime, value)
+	}
+	if _u.mutation.PausedUntilCleared() {
+		_spec.ClearField(webhookendpointhealth.FieldPausedUntil, field.TypeTime)
+	}
+	if value, ok := _u.mutation.PausedStatus(); ok {
+		_spec.SetField(webhookendpointhealth.FieldPausedStatus, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.AddedPausedStatus(); ok {
+		_spec.AddField(webhookendpointhealth.FieldPausedStatus, field.TypeInt, value)
+	}
+	if _u.mutation.PausedStatusCleared() {
+		_spec.ClearField(webhookendpointhealth.FieldPausedStatus, field.TypeInt)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &WebhookEndpointHealth{config: _u.config}

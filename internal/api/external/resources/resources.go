@@ -1567,10 +1567,12 @@ type Converter interface {
 
 	// The signing secret is deliberately never part of an /api response; the failure state
 	// is derived from the failure columns and a nil event filter renders as an empty list.
-	// goverter:map . Failure | webhookFailure
-	// goverter:map . Enabled | github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints:IsEnabled
-	// goverter:map EventTypes EventTypes | webhookSelections
-	WebhookToResource(source *ent.WebhookEndpoint) (externalapi.WebhookResource, error)
+	// goverter:autoMap WebhookEndpoint
+	// goverter:map WebhookEndpoint Failure | webhookFailure
+	// goverter:map WebhookEndpoint Enabled | github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints:IsEnabled
+	// goverter:map WebhookEndpoint EventTypes | webhookSelections
+	// goverter:map WaitingDeliveries WaitingDeliveries | optInt32
+	WebhookToResource(source webhookendpoints.Endpoint) (externalapi.WebhookResource, error)
 
 	// The View carries the row, the DNS records its owner publishes and the envelopes its checks
 	// read. The private key is never exposed.

@@ -50,15 +50,30 @@ function AttemptResult({ attempt }: { attempt: SiteWebhookAttempt }) {
 
 // The endpoint's attempts, newest first, paged by number with the outcome filter in the route's
 // search. A row's menu sends its delivery again.
-function Attempts({ workspaceId, webhookId }: { workspaceId: string; webhookId: string }) {
+function Attempts({
+  workspaceId,
+  webhookId,
+  pausedUntil,
+}: {
+  workspaceId: string
+  webhookId: string
+  pausedUntil: string | null
+}) {
   const { t } = useTranslation()
-  const { formatDateTime } = useFormat()
+  const { formatDateTime, formatZonedDateTime } = useFormat()
   const actionFeedback = useMutationFeedback()
   const search = Route.useSearch()
   const navigate = Route.useNavigate()
   const redeliver = useSiteWebhookRedeliveriesCreate({
     mutation: {
-      onSuccess: () => actionFeedback.success(t(($) => $.settings.webhooks.redeliveryQueued)),
+      onSuccess: () =>
+        actionFeedback.success(
+          pausedUntil
+            ? t(($) => $.settings.webhooks.redeliveryQueuedPaused, {
+                time: formatZonedDateTime(pausedUntil),
+              })
+            : t(($) => $.settings.webhooks.redeliveryQueued),
+        ),
       onError: (error) =>
         actionFeedback.error(
           error,
@@ -161,6 +176,7 @@ function WebhookDetail() {
 
   const navigate = Route.useNavigate()
   const historyOffered = useAuditLogOffered(workspaceId)
+  const { formatNumber } = useFormat()
 
   return (
     <Stack>
@@ -189,6 +205,11 @@ function WebhookDetail() {
         <SettingItem label={t(($) => $.settings.webhooks.eventsLabel)}>
           <WebhookEvents eventTypes={data.eventTypes} />
         </SettingItem>
+        {data.waitingDeliveries ? (
+          <SettingItem label={t(($) => $.settings.webhooks.waitingDeliveries)}>
+            {formatNumber(data.waitingDeliveries)}
+          </SettingItem>
+        ) : null}
         <SettingItem label={t(($) => $.settings.webhooks.secret)}>
           <CopyTextButton
             value={data.secret}
@@ -197,7 +218,7 @@ function WebhookDetail() {
           />
         </SettingItem>
       </DataList>
-      <Attempts workspaceId={workspaceId} webhookId={webhookId} />
+      <Attempts workspaceId={workspaceId} webhookId={webhookId} pausedUntil={data.pausedUntil} />
     </Stack>
   )
 }

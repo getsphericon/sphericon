@@ -20,6 +20,7 @@ import (
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/kernel/phone"
@@ -193,7 +194,7 @@ func TestExternalWhatsAppAChangedNumberMovesTheKeyAndKeepsConsent(t *testing.T) 
 	require.NoError(t, err)
 
 	code := env.deliver(t, numberChangedWebhook("wamid.changed"))
-	env.TryPerformEnqueuedJobs(t, jobs.WebhookEventArgs{}, jobs.DeliverWebhookArgs{})
+	env.TryPerformEnqueuedJobs(t, jobs.WebhookEventArgs{}, webhookendpoints.DeliverArgs{})
 
 	assert.Equal(t, http.StatusOK, code)
 	_, previous := env.keyOf(t, whatsAppUserID)

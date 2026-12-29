@@ -24,16 +24,24 @@ The Instance marks its own mail unsigned and uses the embedded adapter for SMTP 
 **Retries of an outbound call**: whether a failed call to a third party waits, retries or gives up
 is decided once, by `httpcall.Policy.Decide` (ADR 0039), from the send error, the attempt
 (`jobrun.Attempt`) and the clock. A 429 waits for its `Retry-After` without spending an
-attempt until the retry horizon has passed. An HTTP step and a Rule's HTTP Action are one-off
+attempt until the retry horizon has passed. A 503 spends its attempt as any failure, whatever its `Retry-After` says. An HTTP step and a Rule's HTTP Action are one-off
 calls (`httpcall.OneOff`): they retry only what another attempt can fix. A Webhook delivery is a
 subscription (`httpcall.Subscription`): it retries any failure until its attempts run out. Each
 caller keeps only its own side effects: the failure it records, and the snooze, cancellation or
 retry its job turns the decision into.
 
 A job makes such a call through `httpcall.Receivers.Call` (ADR 0416), the one gate of a replica. It holds
-back the calls to a receiver that answered 429, and those beyond half of the queue's workers, and returns
+back the calls to a receiver that asked for a pause, with a 429 or a 503 with `Retry-After`
+(`webhook.PauseAsked`, ADR 0418), and those beyond half of the queue's workers, and returns
 an `httpcall.HeldError` for a call it did not make, which `Policy.Decide` turns into a wait. A caller
 records nothing for it, unless the call is given up at the retry horizon: then it records the refusal.
+
+A Webhook delivery's wait is a state of its row (`wait_state`, ADR 0418), moved by the one table in
+`webhookendpoints/waiting.go`: `waiting` from `Subscriptions.Keep`, which queues its job in the same transaction,
+`parked` when its job finds the endpoint disabled, and null once it had its turn or was given up. What
+ends a pause, an enable or a new URL, queues `webhookendpoints.RequeueArgs`: its job takes the sleeping jobs back from
+the queue, parks their deliveries and gives all that is parked a job again, the oldest first (`requeue.go`). The retry
+horizon of a delivery runs from when it was kept, not from when its job was queued.
 
 ## Automation HTTP Steps
 

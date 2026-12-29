@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -312,4 +313,36 @@ func TestHTTPExecutionHoldsACallBackWhileItsReceiverIsPaused(t *testing.T) {
 	run, err := s.AutomationRun().Get(t.Context(), fixtures.AutomationRunHTTPPendingID)
 	require.NoError(t, err)
 	assert.Equal(t, runstate.ProgressStateActive, run.ProgressState)
+}
+
+// recorded is a receiver that keeps the webhook id of each call.
+type recorded struct {
+	webhook.Doer
+
+	ids []string
+}
+
+func (r *recorded) Do(req *http.Request) (*http.Response, error) {
+	r.ids = append(r.ids, req.Header.Get("Webhook-Id"))
+	return r.Doer.Do(req)
+}
+
+// A 503 with a Retry-After pauses the receiver as a 429 does: the call that got it is a failure and
+// spends its attempt, and the next one is not made until the pause is over (ADR 0418).
+func TestHTTPExecutionHoldsACallBackAfterA503WithRetryAfter(t *testing.T) {
+	env := testhelper.Setup(t)
+	s := env.DB.Scoped(fixtures.AcmeID)
+	receiver := &recorded{Doer: httpResponse{status: http.StatusServiceUnavailable, retryAfter: "120"}}
+	exec := httpExecution(env, env.Cipher, executionNow, receiver)
+	in := automations.ExecuteHTTPInput{RunID: fixtures.AutomationRunHTTPPendingID, StepID: env.StepIDAt(t, fixtures.AutomationRunHTTPPendingID, 0), Attempt: executionAttempt()}
+	failed := exec.ExecuteHTTP(t.Context(), s, in)
+	require.ErrorContains(t, failed.Err, "status 503")
+	require.Zero(t, failed.Wait, "it spends its attempt")
+	sent := slices.Clone(receiver.ids)
+
+	held := exec.ExecuteHTTP(t.Context(), s, in)
+
+	require.NotEmpty(t, sent)
+	assert.Equal(t, sent, receiver.ids)
+	assert.Greater(t, held.Wait, 2*time.Minute)
 }

@@ -3,10 +3,12 @@ package httpcall
 import (
 	"context"
 	"errors"
+	"maps"
 	"sync"
 	"time"
 
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
+	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
 )
 
 const (
@@ -33,12 +35,30 @@ type Receiver struct {
 	URL         string
 }
 
+// Endpoint is the Webhook endpoint a delivery is called for, as read before the call (ADR 0418). The
+// zero Endpoint is a call made for none: an HTTP step's and a Rule's HTTP Action's.
+type Endpoint struct {
+	// Generations is the health generation of each endpoint of the Workspace with the receiver's URL, by its
+	// id, read at one moment: an enable and a new URL raise it. All of them come with each call, since a
+	// pause is the receiver's, and an enable of one ends it for all.
+	Generations map[int64]int64
+	// PausedUntil and PausedStatus are the pause stored with the endpoint, and the status of the
+	// answer that asked for it; zero when none is stored.
+	PausedUntil  time.Time
+	PausedStatus int
+	// Ahead is a call a person asked for, a Redelivery. Held for a pause, it does not stand in line and
+	// comes back when the pause ends, before the calls that do. Held for want of a worker, it stands in a
+	// line of its own.
+	Ahead bool
+}
+
 // HeldError is a call that was not made: its receiver is paused, or has all the workers it may take. The
 // job comes back after Wait with no attempt spent.
 type HeldError struct {
 	Wait time.Duration
-	// Refusal is the status and the Retry-After of the 429 that paused the receiver, without its text,
-	// which answered another call. It is nil for a call held for want of a worker.
+	// Refusal is the status and the Retry-After of the answer that paused the receiver, without its text,
+	// which answered another call; a pause learned from a stored one has the status alone. It is nil for a
+	// call held for want of a worker.
 	Refusal *webhook.DeliveryError
 }
 
@@ -57,11 +77,13 @@ func (e *HeldError) Unwrap() error {
 	return e.Refusal
 }
 
-// Receivers holds back the calls of jobs to the receivers that ask for it (ADR 0416). A 429 pauses the
-// receiver and not the one call, and one receiver takes at most half of a queue's workers. A Webhook
-// delivery, an HTTP step and a Rule's HTTP Action are called through it. A test delivery and a Redelivery,
-// which a person asked for, are not: they are neither held nor counted. The state is in the memory of
-// the replica, as a Provider's breaker is (ADR 0351).
+// Receivers holds back the calls of jobs to the receivers that ask for it (ADR 0416). A 429, or a 503
+// with a Retry-After (webhook.PauseAsked, ADR 0418), pauses the receiver and not the one call, and one
+// receiver takes at most half of a queue's workers. A Webhook delivery, its Redelivery, an HTTP step
+// and a Rule's HTTP Action are called through it. A test delivery, which a person waits for, is not: it
+// is neither held nor counted. The state is in the memory of
+// the replica, as a Provider's breaker is (ADR 0351); a delivery brings the pause stored with its
+// endpoint, so that the replica that heard no refusal holds it too (ADR 0418).
 type Receivers struct {
 	now func() time.Time
 
@@ -78,13 +100,18 @@ func NewReceivers(now func() time.Time) *Receivers {
 type receiver struct {
 	// calls counts the calls under way by the queue whose workers make them.
 	calls map[string]int
-	// pausedUntil is when the pause of the last 429 ends, and refusal that answer.
+	// pausedUntil is when the pause ends, and refusal the last answer that asked for one.
 	pausedUntil time.Time
 	refusal     *webhook.DeliveryError
 	// paused is the line of the calls held for the pause, busy of those held for want of a worker: they
-	// do not stand behind a backlog that a pause left. In both, step is the time between two calls.
-	paused, busy line
-	step         time.Duration
+	// do not stand behind a backlog that a pause left. ahead is that of the calls ahead among the busy ones,
+	// which do not stand behind the others. In each, step is the time between two calls.
+	paused, busy, ahead line
+	step                time.Duration
+	// generations is the newest health generation seen of each endpoint called here. A newer one ends
+	// the pause: its owner started anew. ended counts the times one did.
+	generations map[int64]int64
+	ended       int
 	// taken counts the calls the receiver took since measuredAt, from which step is worked out.
 	taken      int
 	measuredAt time.Time
@@ -116,51 +143,100 @@ func (l *line) join(from time.Time, step time.Duration) time.Time {
 // Call makes one call of a job to the receiver, or returns a *HeldError and leaves send alone. It
 // returns the error of send as it is, and learns from it.
 func (r *Receivers) Call(ctx context.Context, to Receiver, send func(context.Context) error) error {
+	return r.CallFor(ctx, to, Endpoint{}, send)
+}
+
+// CallFor is Call for a delivery to a Webhook endpoint: it first learns of the pause stored with it,
+// and forgets the pause when the endpoint was enabled or given a new URL since.
+func (r *Receivers) CallFor(ctx context.Context, to Receiver, endpoint Endpoint, send func(context.Context) error) error {
 	of := poolOf(ctx)
-	if held := r.admit(to, of); held != nil {
+	ended, held := r.admit(to, of, endpoint)
+	if held != nil {
 		return held
 	}
 	var err error
-	defer func() { r.done(to, of, err) }()
+	defer func() { r.done(to, of, ended, err) }()
 	err = send(ctx)
 	return err
 }
 
-// admit takes a place for the call, or says when the call held instead comes back.
-func (r *Receivers) admit(to Receiver, of pool) *HeldError {
+// admit takes a place for the call, and says how many times the receiver's pause was ended by then, or
+// says when the call held instead comes back.
+func (r *Receivers) admit(to Receiver, of pool, endpoint Endpoint) (ended int, held *HeldError) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	now := r.now()
 	r.sweep(now)
 	c := r.known[to]
 	if c == nil || c.idle(now) {
-		c = &receiver{calls: make(map[string]int), step: minStep, measuredAt: now}
+		// The generations outlive an idle time: an HTTP step brings none, and an enable during its call is
+		// told by those seen before.
+		seen := make(map[int64]int64)
+		if c != nil {
+			seen = c.generations
+		}
+		c = &receiver{calls: make(map[string]int), generations: seen, step: minStep, measuredAt: now}
 		r.known[to] = c
 	}
+	c.learn(endpoint, now)
 	if now.Before(c.pausedUntil) {
-		return &HeldError{Wait: c.paused.join(c.pausedUntil, c.step).Sub(now), Refusal: c.refusal}
+		back := c.pausedUntil
+		if !endpoint.Ahead {
+			back = c.paused.join(c.pausedUntil, c.step)
+		}
+		return 0, &HeldError{Wait: back.Sub(now), Refusal: c.refusal}
 	}
 	if of.workers > 0 && c.calls[of.queue] >= share(of.workers) {
-		return &HeldError{Wait: c.busy.join(now, c.step).Sub(now)}
+		busy := &c.busy
+		if endpoint.Ahead {
+			busy = &c.ahead
+		}
+		return 0, &HeldError{Wait: busy.join(now, c.step).Sub(now)}
 	}
 	c.calls[of.queue]++
-	return nil
+	return c.ended, nil
 }
 
-// done gives the place back and reads how the call ended.
-func (r *Receivers) done(to Receiver, of pool, err error) {
+// learn takes in what the endpoint of a call says: a newer generation ends the pause, and the pause
+// stored with it stands here too. An endpoint read before the newest generation seen says nothing.
+func (c *receiver) learn(endpoint Endpoint, now time.Time) {
+	anew := false
+	for id, generation := range endpoint.Generations {
+		seen, ok := c.generations[id]
+		if generation < seen {
+			return
+		}
+		anew = anew || ok && generation > seen
+	}
+	maps.Copy(c.generations, endpoint.Generations)
+	if anew {
+		c.pausedUntil, c.refusal, c.paused = time.Time{}, nil, line{}
+		c.ended++
+	}
+	if endpoint.PausedUntil.After(now) && endpoint.PausedUntil.After(c.pausedUntil) {
+		c.pausedUntil = endpoint.PausedUntil
+		c.refusal = &webhook.DeliveryError{Kind: webhookerror.HTTPStatus, Status: endpoint.PausedStatus}
+	}
+}
+
+// done gives the place back and reads how the call ended, which began when the pause had been ended
+// that many times.
+func (r *Receivers) done(to Receiver, of pool, ended int, err error) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	now := r.now()
 	c := r.known[to]
 	c.calls[of.queue]--
-	if limited := webhook.RateLimited(err); limited != nil {
+	if asked := webhook.PauseAsked(err); asked != nil {
+		if c.ended != ended {
+			return // the refusal of a call made before the pause was ended, whoever made it
+		}
 		// The calls already under way are refused with the first: they are one pause.
 		if !now.Before(c.pausedUntil) {
 			c.measure(now)
 		}
-		c.refusal = &webhook.DeliveryError{Kind: limited.Kind, Status: limited.Status, RetryAfter: limited.RetryAfter}
-		if until := now.Add(webhook.HookSnooze(limited.RetryAfter, now)); until.After(c.pausedUntil) {
+		c.refusal = &webhook.DeliveryError{Kind: asked.Kind, Status: asked.Status, RetryAfter: asked.RetryAfter}
+		if until := now.Add(webhook.HookSnooze(asked.RetryAfter, now)); until.After(c.pausedUntil) {
 			c.pausedUntil = until
 		}
 		return
@@ -194,7 +270,7 @@ func (c *receiver) idle(now time.Time) bool {
 			return false
 		}
 	}
-	return !now.Before(c.pausedUntil) && !now.Before(c.paused.last) && !now.Before(c.busy.last)
+	return !now.Before(c.pausedUntil) && !now.Before(c.paused.last) && !now.Before(c.busy.last) && !now.Before(c.ahead.last)
 }
 
 // measure works the step out from the calls taken since the last measure, a pause between them

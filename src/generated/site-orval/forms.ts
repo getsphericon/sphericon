@@ -144,7 +144,7 @@ export const AttentionContentRefusals = zod.object({
 export type AttentionContentRefusals = zod.input<typeof AttentionContentRefusals>;
 export type AttentionContentRefusalsOutput = zod.output<typeof AttentionContentRefusals>;
 
-export const AttentionKind = zod.enum(['sendingDomainVerificationLost', 'sendingDomainEnvelopeBroken', 'connectionProviderStopped', 'connectionProviderRefused', 'integrationProviderRefused', 'connectionSettingsUnusable', 'connectionImportStreamNotOffered', 'connectionTopicNotOffered', 'broadcastHeld', 'automationCannotSend', 'deliverabilityWarning', 'sendCapSpent', 'providerLimitSpent', 'scheduledBroadcastOverSendCap', 'scheduledBroadcastOverProviderLimit', 'connectionProviderProbation', 'connectionProviderSandbox', 'connectionProviderSilent', 'enrollmentsFailed', 'broadcastFailed', 'webhookDisabled', 'sendingDomainNotBulkReady', 'integrationNoInboundAdapter', 'integrationSilentIngestHook', 'integrationNumberlessMessages', 'postalAddressMissing', 'consentStatementMissing', 'notifyCapReached', 'mailboxProviderRejectsSendingDomain', 'eventSourceQuiet', 'automationTriggerQuiet']).describe('What a Needs attention item is about');
+export const AttentionKind = zod.enum(['sendingDomainVerificationLost', 'sendingDomainEnvelopeBroken', 'connectionProviderStopped', 'connectionProviderRefused', 'integrationProviderRefused', 'connectionSettingsUnusable', 'connectionImportStreamNotOffered', 'connectionTopicNotOffered', 'broadcastHeld', 'automationCannotSend', 'deliverabilityWarning', 'sendCapSpent', 'providerLimitSpent', 'scheduledBroadcastOverSendCap', 'scheduledBroadcastOverProviderLimit', 'connectionProviderProbation', 'connectionProviderSandbox', 'connectionProviderSilent', 'enrollmentsFailed', 'broadcastFailed', 'webhookDisabled', 'webhookDeliveriesLate', 'sendingDomainNotBulkReady', 'integrationNoInboundAdapter', 'integrationSilentIngestHook', 'integrationNumberlessMessages', 'postalAddressMissing', 'consentStatementMissing', 'notifyCapReached', 'mailboxProviderRejectsSendingDomain', 'eventSourceQuiet', 'automationTriggerQuiet']).describe('What a Needs attention item is about');
 
 export type AttentionKind = zod.input<typeof AttentionKind>;
 export type AttentionKindOutput = zod.output<typeof AttentionKind>;
@@ -3801,6 +3801,11 @@ export const BusinessEventDelivery = zod.object({
 
 export type BusinessEventDelivery = zod.input<typeof BusinessEventDelivery>;
 export type BusinessEventDeliveryOutput = zod.output<typeof BusinessEventDelivery>;
+
+export const CallFailureKind = zod.enum(['timeout', 'blocked_address', 'http_status', 'dns', 'connection_refused', 'connection_reset', 'tls', 'protocol', 'network']).describe('Why a request to a third party failed, whatever it was made for.');
+
+export type CallFailureKind = zod.input<typeof CallFailureKind>;
+export type CallFailureKindOutput = zod.output<typeof CallFailureKind>;
 
 export const CallbackSetup = zod.enum(['registered', 'manual', 'none']).describe('How the callbacks of an SMS or a WhatsApp sender reach the Integration\'s hook (ADR 0308).');
 
@@ -13673,15 +13678,17 @@ export type SiteUpdateTopicInputOutput = zod.output<typeof SiteUpdateTopicInput>
 export const SiteUpdateWebhookInput = zod.object({
   "url": zod.string().exactOptional().describe('Destination URL (absolute http or https)'),
   "eventTypes": zod.array(WebhookEventSelectionInput).exactOptional().describe('Event selections. An empty filter receives all ordinary live Workspace Events. Operational Events always require explicit selection.'),
-  "enabled": zod.boolean().exactOptional().describe('Whether the endpoint receives deliveries'),
+  "enabled": zod.boolean().exactOptional().describe('Whether the endpoint receives deliveries. Those queued before it is turned off wait, and go out once it is turned on, the oldest first, unless they are more than 72 hours old. Events that happen while it is off are not sent later.'),
   "id": zod.unknown().exactOptional().describe('The resource\'s `id` as read: taken and ignored'),
   "secret": zod.unknown().exactOptional().describe('The resource\'s `secret` as read: taken and ignored'),
   "disabledAt": zod.unknown().exactOptional().describe('The resource\'s `disabledAt` as read: taken and ignored'),
   "disabledReason": zod.unknown().exactOptional().describe('The resource\'s `disabledReason` as read: taken and ignored'),
   "failure": zod.unknown().exactOptional().describe('The resource\'s `failure` as read: taken and ignored'),
+  "pausedUntil": zod.unknown().exactOptional().describe('The resource\'s `pausedUntil` as read: taken and ignored'),
   "revision": zod.unknown().exactOptional().describe('The resource\'s `revision` as read: taken and ignored'),
   "createdAt": zod.unknown().exactOptional().describe('The resource\'s `createdAt` as read: taken and ignored'),
-  "updatedAt": zod.unknown().exactOptional().describe('The resource\'s `updatedAt` as read: taken and ignored')
+  "updatedAt": zod.unknown().exactOptional().describe('The resource\'s `updatedAt` as read: taken and ignored'),
+  "waitingDeliveries": zod.unknown().exactOptional().describe('The resource\'s `waitingDeliveries` as read: taken and ignored')
 }).describe('Request body for updating a webhook from the console: the /api body without its `revision`, which a console write never names (ADR 0205)');
 
 export type SiteUpdateWebhookInput = zod.input<typeof SiteUpdateWebhookInput>;
@@ -13829,7 +13836,7 @@ export const WebhookAttemptOrigin = zod.enum(['schedule', 'redelivery', 'test'])
 export type WebhookAttemptOrigin = zod.input<typeof WebhookAttemptOrigin>;
 export type WebhookAttemptOriginOutput = zod.output<typeof WebhookAttemptOrigin>;
 
-export const WebhookErrorKind = zod.enum(['timeout', 'blocked_address', 'http_status', 'dns', 'connection_refused', 'connection_reset', 'tls', 'protocol', 'network']).describe('Why a delivery to a webhook endpoint failed. A closed set: `timeout` (no answer in\ntime), `blocked_address` (the URL names an address this instance does not permit),\n`http_status` (a non-2xx answer, see `status`), `dns` (the host name did not resolve),\n`connection_refused` (nothing accepts connections on the port), `connection_reset` (the\nconnection was reset or closed before an answer), `tls` (the handshake failed or the\ncertificate was not accepted), `protocol` (the answer is not HTTP) and `network` (any\nother transport failure).');
+export const WebhookErrorKind = zod.enum(['timeout', 'blocked_address', 'http_status', 'dns', 'connection_refused', 'connection_reset', 'tls', 'protocol', 'network', 'expired']).describe('Why a delivery to a webhook endpoint failed. A closed set: `timeout` (no answer in\ntime), `blocked_address` (the URL names an address this instance does not permit),\n`http_status` (a non-2xx answer, see `status`), `dns` (the host name did not resolve),\n`connection_refused` (nothing accepts connections on the port), `connection_reset` (the\nconnection was reset or closed before an answer), `tls` (the handshake failed or the\ncertificate was not accepted), `protocol` (the answer is not HTTP), `network` (any\nother transport failure) and `expired` (no request was made: the delivery had waited for\n72 hours, for example while its endpoint was disabled, and was given up; it can be\nredelivered).');
 
 export type WebhookErrorKind = zod.input<typeof WebhookErrorKind>;
 export type WebhookErrorKindOutput = zod.output<typeof WebhookErrorKind>;
@@ -13878,9 +13885,11 @@ export const SiteWebhookEndpointResource = zod.object({
   "disabledAt": Timestamp.exactOptional().describe('When the endpoint was turned off; absent while it is enabled'),
   "disabledReason": WebhookDisabledReason.exactOptional().describe('Why the endpoint is off; present exactly when `disabledAt` is'),
   "failure": WebhookFailure.exactOptional().describe('Present while deliveries are failing; cleared by the next 2xx'),
+  "pausedUntil": zod.union([Timestamp,zod.null()]).describe('Until when the receiver is paused: it answered a delivery with `429`, or `503` with `Retry-After`, so queued deliveries wait until then. `null` with no pause, or once the time has passed. Disabling and enabling the endpoint, or changing its URL, ends the pause'),
   "revision": Revision.describe('The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored (ADR 0205)'),
   "createdAt": Timestamp.describe('Creation timestamp'),
-  "updatedAt": Timestamp.describe('Last update timestamp')
+  "updatedAt": Timestamp.describe('Last update timestamp'),
+  "waitingDeliveries": zod.int().exactOptional().describe('How many deliveries wait: those that have not had their turn, and those a disabled endpoint\nkeeps. A retry after a failure is not counted. Set where the endpoint is answered on its own,\nabsent in a list (ADR 0418)')
 }).describe('Webhook endpoint resource used by the site UI');
 
 export type SiteWebhookEndpointResource = zod.input<typeof SiteWebhookEndpointResource>;
@@ -14476,7 +14485,7 @@ export type UpdateTemplateInputOutput = zod.output<typeof UpdateTemplateInput>;
 export const UpdateWebhookInput = zod.object({
   "url": zod.string().exactOptional().describe('Destination URL (absolute http or https)'),
   "eventTypes": zod.array(WebhookEventSelectionInput).exactOptional().describe('Event selections. An empty filter receives all ordinary live Workspace Events. Operational Events always require explicit selection.'),
-  "enabled": zod.boolean().exactOptional().describe('Whether the endpoint receives deliveries')
+  "enabled": zod.boolean().exactOptional().describe('Whether the endpoint receives deliveries. Those queued before it is turned off wait, and go out once it is turned on, the oldest first, unless they are more than 72 hours old. Events that happen while it is off are not sent later.')
 }).describe('Request body for updating a webhook endpoint');
 
 export type UpdateWebhookInput = zod.input<typeof UpdateWebhookInput>;
@@ -20593,7 +20602,7 @@ export const SiteWebhookAttemptsListResponse = zod.object({
 
 
 /**
- * Send a kept delivery again, delivered or given up, with the same body and `webhook-id`. One attempt, with no retry schedule: it appears in the attempt list once made. A disabled endpoint answers 409 (`webhook_endpoint_disabled`); a delivery no longer kept answers 404. Owners and admins only.
+ * Send a kept delivery again, delivered or given up, with the same body and `webhook-id`. One attempt, with no retry schedule: it appears in the attempt list once made. A paused receiver (the endpoint's `pausedUntil`) delays it: it is sent when the pause ends, before the deliveries that wait, and one still held 72 hours after the request is given up, with the refusal as its attempt. A disabled endpoint answers 409 (`webhook_endpoint_disabled`); a delivery no longer kept answers 404. Owners and admins only.
  */
 export const SiteWebhookRedeliveriesCreateParams = zod.object({
   "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),

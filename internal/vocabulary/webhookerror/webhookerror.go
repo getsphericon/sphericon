@@ -32,11 +32,14 @@ const (
 	Protocol Kind = "protocol"
 	// Network: any transport failure that is none of the other kinds.
 	Network Kind = "network"
+	// Expired: no request was made. The delivery had waited for the whole retry horizon, and was given up
+	// (ADR 0418).
+	Expired Kind = "expired"
 )
 
 // order is every kind, in the order of the closed list.
 var order = closedset.Order[Kind]{
-	Timeout: 0, BlockedAddress: 1, HTTPStatus: 2, DNS: 3, ConnectionRefused: 4, ConnectionReset: 5, TLS: 6, Protocol: 7, Network: 8,
+	Timeout: 0, BlockedAddress: 1, HTTPStatus: 2, DNS: 3, ConnectionRefused: 4, ConnectionReset: 5, TLS: 6, Protocol: 7, Network: 8, Expired: 9,
 }
 
 // Values is every kind, as an ent enum column takes them.

@@ -515,6 +515,10 @@ export default interface Resources {
           "detail": "Mail from it is held until the domain verifies again. Publish its DKIM record, then verify the domain." | "Mail from them is held until they verify again. Publish their DKIM records, then verify the domains.",
           "title": "The DKIM record of {{name}} is gone" | "The DKIM records of {{count, number}} sending domains are gone"
         },
+        "webhookDeliveriesLate": {
+          "detail": "A delivery that is still waiting 72 hours after its event is given up. Check how fast your receiver accepts requests. The endpoint’s page shows how many wait." | "A delivery that is still waiting 72 hours after its event is given up. Check how fast your receivers accept requests. The page of each endpoint shows how many wait.",
+          "title": "The deliveries to {{name}} have waited for more than a day" | "{{count, number}} webhook endpoints have deliveries that have waited for more than a day"
+        },
         "webhookDisabled": {
           "detail": "It receives no events until it is enabled again. Its status in the list of webhook endpoints says why." | "They receive no events until they are enabled again. The status of each in the list of webhook endpoints says why.",
           "title": "The webhook endpoint {{name}} is disabled" | "{{count, number}} webhook endpoints are disabled"
@@ -5439,6 +5443,7 @@ export default interface Resources {
         "checkConnectionRefused": "Check the port in the URL and that the server is running",
         "checkConnectionReset": "Check the server’s logs and any proxy or firewall in front of it",
         "checkDns": "Check the spelling of the host name in the URL and its DNS records",
+        "checkExpired": "Redeliver it if the receiver still needs it",
         "checkNetwork": "Check that this instance can reach the receiver",
         "checkProtocol": "Check that the URL and port lead to an HTTP server",
         "checkTimeout": "Check that the receiver answers quickly and does its work afterwards",
@@ -5464,6 +5469,7 @@ export default interface Resources {
         "errorConnectionRefused": "Connection refused",
         "errorConnectionReset": "Connection closed",
         "errorDns": "Host name not found",
+        "errorExpired": "Not sent: waited too long",
         "errorHttpStatus": "HTTP {{status}}",
         "errorNetwork": "Network error",
         "errorProtocol": "Invalid answer",
@@ -5484,10 +5490,13 @@ export default interface Resources {
         "outcomeColumn": "Outcome",
         "outcomeDelivered": "Delivered",
         "outcomeFailed": "Failed",
+        "pauseDetail": "The receiver asked for fewer requests: deliveries wait until {{time}}. Disable and enable the endpoint to end the pause.",
+        "paused": "Paused",
         "recentDeliveries": "Recent deliveries",
         "redeliver": "Redeliver",
         "redeliveryError": "Failed to redeliver",
         "redeliveryQueued": "Redelivery queued: its attempt appears in the list once it is made",
+        "redeliveryQueuedPaused": "Redelivery queued: the receiver is paused, so it is sent after the pause ends at {{time}}",
         "requestTime": "Last attempt",
         "rotate": "Rotate secret",
         "rotateConfirmBody": "The new secret signs at once. The current one signs beside it for 24 hours, so your receiver verifies with either while you update it.",
@@ -5508,7 +5517,8 @@ export default interface Resources {
         "testEventLabel": "Event type",
         "testFailed": "Not delivered: {{reason}}",
         "urlColumn": "URL",
-        "urlLabel": "Endpoint URL"
+        "urlLabel": "Endpoint URL",
+        "waitingDeliveries": "Waiting deliveries"
       }
     },
     "setupChecklist": {

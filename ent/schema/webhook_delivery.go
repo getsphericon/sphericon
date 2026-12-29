@@ -7,6 +7,8 @@ import (
 	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
+
+	"github.com/getsphericon/sphericon/internal/vocabulary/webhookwait"
 )
 
 // WebhookDelivery is one event sent to one Webhook endpoint, kept with its signed body for 30 days
@@ -39,6 +41,14 @@ func (WebhookDelivery) Fields() []ent.Field {
 		field.String("event_type").Immutable(),
 		// The signed JSON payload, byte for byte.
 		field.Bytes("body").Immutable(),
+		// What the delivery waits for (ADR 0418): waiting while its job has not had its turn, parked
+		// while it has no job because its endpoint is disabled, null once it had its turn or was given up.
+		// It is waiting from the moment it is kept.
+		field.Enum("wait_state").
+			GoType(webhookwait.State("")).
+			Annotations(Machine()).
+			Optional().
+			Nillable(),
 	}
 }
 
@@ -66,5 +76,10 @@ func (WebhookDelivery) Indexes() []ent.Index {
 		index.Fields("workspace_id", "contact_id"),
 		// Serves the pruning by age.
 		index.Fields("created_at"),
+		// What waits for an endpoint, the oldest first: how many, since when, and what an enable queues
+		// again. Partial, since nearly every kept delivery had its turn.
+		index.Fields("workspace_id", "webhook_endpoint_id", "wait_state", "created_at", "id").
+			StorageKey("webhook_deliveries_waiting").
+			Annotations(entsql.IndexWhere("wait_state IS NOT NULL")),
 	}
 }

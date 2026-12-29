@@ -173,7 +173,7 @@ func severitiesOf(kind Kind) []Severity {
 		KindMailboxProviderRejectsSendingDomain, KindEventSourceQuiet, KindAutomationTriggerQuiet, KindIntegrationSilentIngestHook,
 		KindIntegrationNumberlessMessages:
 		return []Severity{SeverityDegraded}
-	case KindEnrollmentsFailed, KindBroadcastFailed, KindWebhookDisabled, KindConnectionImportStreamNotOffered,
+	case KindEnrollmentsFailed, KindBroadcastFailed, KindWebhookDisabled, KindWebhookDeliveriesLate, KindConnectionImportStreamNotOffered,
 		KindConnectionTopicNotOffered:
 		return []Severity{SeverityNotice}
 	}
@@ -295,6 +295,7 @@ func (m *UseCase) readers() []reader {
 		{m.failedRuns, []Kind{KindEnrollmentsFailed}},
 		{m.failedBroadcasts, []Kind{KindBroadcastFailed}},
 		{m.disabledWebhooks, []Kind{KindWebhookDisabled}},
+		{m.lateWebhookDeliveries, []Kind{KindWebhookDeliveriesLate}},
 		{m.domainsNotBulkReady, []Kind{KindSendingDomainNotBulkReady}},
 		{m.postalAddressMissing, []Kind{KindPostalAddressMissing}},
 		{m.consentStatementMissing, []Kind{KindConsentStatementMissing}},
@@ -697,6 +698,24 @@ func (m *UseCase) disabledWebhooks(ctx context.Context, s *ent.Scoped, _ at) ([]
 		return Item{
 			Kind: KindWebhookDisabled, Count: 1,
 			Subject: &Subject{Type: ObjectWebhookEndpoint, ID: h.ID, Name: h.URL}, Since: h.DisabledAt,
+		}
+	}), nil
+}
+
+// lateAfter is how long a Webhook delivery waits for its turn before its endpoint is an item, which
+// leaves its owner two days before it is given up (ADR 0418).
+const lateAfter = 24 * time.Hour
+
+// lateWebhookDeliveries reads the enabled Webhook endpoints whose deliveries wait too long.
+func (m *UseCase) lateWebhookDeliveries(ctx context.Context, s *ent.Scoped, report at) ([]Item, error) {
+	late, err := m.endpoints.Late(ctx, s, report.now.Add(-lateAfter))
+	if err != nil {
+		return nil, err
+	}
+	return lo.Map(late, func(l webhookendpoints.Late, _ int) Item {
+		return Item{
+			Kind: KindWebhookDeliveriesLate, Count: 1,
+			Subject: &Subject{Type: ObjectWebhookEndpoint, ID: l.Endpoint.ID, Name: l.Endpoint.URL}, Since: &l.Since,
 		}
 	}), nil
 }

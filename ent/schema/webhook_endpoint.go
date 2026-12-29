@@ -74,14 +74,15 @@ func (WebhookEndpoint) Fields() []ent.Field {
 			Annotations(Machine()).
 			Optional().
 			Nillable(),
-		// An explicit owner enable starts a new health generation. A delivery loaded before
-		// that reset can finish its HTTP request, but its result cannot change this run.
-		// Null is the initial generation, before any enable.
+		// An explicit owner enable starts a new health generation, and so do a new URL and an enable of
+		// another endpoint of the Workspace with this URL, which end the pause of the receiver (ADR 0418).
+		// A delivery loaded before that reset can finish its HTTP request, but its result cannot change
+		// this run. Null is the initial generation, before any of them.
 		field.Int64("health_generation").
 			Optional().
 			Nillable().
 			NonNegative().
-			// Moved by the enable it follows from, which the entry records.
+			// Moved by the enable or the new URL it follows from, which the entry records.
 			Annotations(Derived{}),
 		// Why the endpoint is off (ADR 0039): an owner turned it off, the receiver answered 410,
 		// or deliveries failed for longer than the window. Set exactly when disabled_at is.

@@ -16,6 +16,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/jobs"
@@ -177,7 +178,7 @@ func TestSiteWebhookComplaintSampleIsSignedAndNeverPublished(t *testing.T) {
 	assert.Contains(t, payload.ID, "evt_test_")
 	published := testhelper.Queued[events.DomainEvent](t, env, systemevent.EmailComplained)
 	assert.Empty(t, published)
-	env.PerformEnqueuedJobs(t, jobs.WebhookEventArgs{}, jobs.DeliverWebhookArgs{})
+	env.PerformEnqueuedJobs(t, jobs.WebhookEventArgs{}, webhookendpoints.DeliverArgs{})
 	assert.Empty(t, received, "the synthetic complaint is delivered only to the selected endpoint")
 
 	after, err := owner.SiteEventsList(t.Context(), complaints)
