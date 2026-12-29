@@ -10,10 +10,10 @@ build: done
 
 > **Amended by [[0353-the-path-to-a-page-is-in-the-header]]:** the header also shows the path to the page.
 
-> **Amended by #4097:** the documentation moves from the person's menu to a help menu in the header, and
-> the color scheme from the header to the person's menu. The header is where help is looked for, and it
-> now holds the community and the running version too, none of them the person's; the color scheme is a
-> personal preference. See "The help menu" below.
+> **Amended by #4097:** the documentation moves from the person's menu to a help menu in the header. The
+> header is where help is looked for, and it now holds the community and the running version too, none of
+> them the person's. See "The help menu" below. The color scheme moved to the person's menu with it and is
+> back in the header, where it is one click away.
 
 > Amends [[0219-needs-attention-sits-at-the-foot-of-the-navigation]] (the place of Needs attention and
 > of the settings) and [[0275-one-alert-above-the-page-and-attention-in-the-navigation]] (the burger on
@@ -36,9 +36,9 @@ The sidebar is as high as the window, and its order says what belongs to what:
 - **Then the Workspace's navigation**: its sections, and at their end Needs attention with its
   yellow count, then the settings. Both are the Workspace's, so they scroll with its sections. In the
   settings their own sidebar takes the navigation's place, as before.
-- **At the foot, the person's menu**: the profile, the security of their sign-in, the color
-  scheme, logout. Nothing in it depends on the Workspace.
-- **The header is 48px high** and keeps the help menu. On a wide screen the sidebar is always
+- **At the foot, the person's menu**: the profile, the security of their sign-in, logout.
+  Nothing in it depends on the Workspace.
+- **The header is 48px high** and keeps the help menu and, at its right end, the color scheme. On a wide screen the sidebar is always
   shown, with no button to hide it; on a narrow one the header holds the burger that opens it, with the
   yellow dot of ADR 0275.
 - **The sidebar is set apart by its surface** (Mantine's sunken one), with no lines around it or in it.

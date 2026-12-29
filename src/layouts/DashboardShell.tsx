@@ -18,6 +18,7 @@ import { useTranslation } from 'react-i18next'
 
 import { HelpMenu } from '../components/HelpMenu.tsx'
 import { PageTrailContext } from '../components/pageTrailContext.ts'
+import { ThemeToggle } from '../components/ThemeToggle.tsx'
 
 const HEADER_HEIGHT = 48
 const NAVBAR_WIDTH = 260
@@ -52,8 +53,8 @@ function SidebarToggle({
 // reads from the top: what its pages are of (`context`, the Workspace's menu; the app's name where
 // there is none), their navigation, which scrolls, and at the foot the person (`person`, their
 // menu). It is set apart by its surface, with no lines. The header, beside it, keeps the path from
-// `home` to the page (PageHeader's `trail`, ADR 0395) and the help menu, both muted: they serve
-// the page and never compete with it. On a narrow viewport the sidebar covers the page behind a burger in the
+// `home` to the page (PageHeader's `trail`, ADR 0395), the help menu and the color scheme, all muted:
+// they serve the page and never compete with it. On a narrow viewport the sidebar covers the page behind a burger in the
 // header, so it holds one of its own to close it (Mantine's alt layout); it also closes whenever the
 // route changes. On a wider one it is always shown, and its edge drags to another width (Mantine's
 // resizable AppShell), which stays in the browser's storage from visit to visit, as Mantine documents.
@@ -138,7 +139,10 @@ export function DashboardShell({
             <SidebarToggle opened={opened} onClick={toggle} attentionCount={attentionCount} />
           </Box>
           <Box ref={setTrailSlot} flex={1} miw={0} />
-          <HelpMenu>{version}</HelpMenu>
+          <Group gap="xs" wrap="nowrap">
+            <HelpMenu>{version}</HelpMenu>
+            <ThemeToggle />
+          </Group>
         </Group>
       </AppShell.Header>
 

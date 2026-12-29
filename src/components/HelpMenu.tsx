@@ -1,4 +1,4 @@
-import { ActionIcon, Menu, VisuallyHidden } from '@mantine/core'
+import { ActionIcon, Group, Menu, VisuallyHidden } from '@mantine/core'
 import { IconBook, IconHelp, IconMessages, IconVersions } from '@tabler/icons-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -45,7 +45,12 @@ export function RunningVersion() {
           {label}
         </ExternalItem>
       ) : (
-        <Menu.Label>{label}</Menu.Label>
+        <Menu.Label>
+          <Group gap="xs" wrap="nowrap">
+            <Icon icon={IconVersions} />
+            {label}
+          </Group>
+        </Menu.Label>
       )}
     </>
   )

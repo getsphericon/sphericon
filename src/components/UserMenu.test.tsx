@@ -49,20 +49,3 @@ test('leads to the profile and the security of the account', async () => {
     .toHaveAttribute('href', securityRoute.to)
   await expectAccessible()
 })
-
-const scheme = () => document.documentElement.dataset['mantineColorScheme']
-
-test('the color scheme switches to the other one and back', async () => {
-  const { screen } = await renderWithRouter(<UserMenu />)
-  const toggle = async () => {
-    await screen.getByRole('button', { name: /^Account menu/ }).click()
-    await screen.getByRole('menuitem', { name: 'Toggle color scheme' }).click()
-  }
-  await expect.poll(scheme).toBe('light')
-
-  await toggle()
-  await expect.poll(scheme).toBe('dark')
-
-  await toggle()
-  await expect.poll(scheme).toBe('light')
-})

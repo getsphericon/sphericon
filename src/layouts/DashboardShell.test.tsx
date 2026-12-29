@@ -165,3 +165,19 @@ test('on a narrow viewport the path keeps the page itself and puts what does not
 
   await expect.element(screen.getByRole('menuitem', { name: HOME })).toBeVisible()
 })
+
+const scheme = () => document.documentElement.dataset['mantineColorScheme']
+
+test('the header switches the color scheme to the other one and back', async () => {
+  await page.viewport(DESKTOP_WIDTH, DESKTOP_HEIGHT)
+  const screen = await mountShell()
+  const toggle = screen.getByRole('banner').getByRole('button', { name: 'Toggle color scheme' })
+  await expect.poll(scheme).toBe('light')
+
+  await toggle.click()
+  await expect.poll(scheme).toBe('dark')
+  await expectAccessible()
+
+  await toggle.click()
+  await expect.poll(scheme).toBe('light')
+})
