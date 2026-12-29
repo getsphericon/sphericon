@@ -176,14 +176,14 @@ var (
 		PrimaryKey: []*schema.Column{AnalyticsRemovalsColumns[0]},
 		Indexes: []*schema.Index{
 			{
-				Name:    "analyticsremoval_written_xid_id",
-				Unique:  false,
-				Columns: []*schema.Column{AnalyticsRemovalsColumns[3], AnalyticsRemovalsColumns[0]},
-			},
-			{
 				Name:    "analyticsremoval_workspace_id_written_xid_id",
 				Unique:  false,
 				Columns: []*schema.Column{AnalyticsRemovalsColumns[4], AnalyticsRemovalsColumns[3], AnalyticsRemovalsColumns[0]},
+			},
+			{
+				Name:    "analyticsremoval_written_xid_id",
+				Unique:  false,
+				Columns: []*schema.Column{AnalyticsRemovalsColumns[3], AnalyticsRemovalsColumns[0]},
 			},
 			{
 				Name:    "analyticsremoval_created_at",
@@ -1974,11 +1974,6 @@ var (
 		},
 		Indexes: []*schema.Index{
 			{
-				Name:    "contact_written_xid_id",
-				Unique:  false,
-				Columns: []*schema.Column{ContactsColumns[3], ContactsColumns[0]},
-			},
-			{
 				Name:    "contact_workspace_id_written_xid_id",
 				Unique:  false,
 				Columns: []*schema.Column{ContactsColumns[19], ContactsColumns[3], ContactsColumns[0]},
@@ -2686,11 +2681,6 @@ var (
 		},
 		Indexes: []*schema.Index{
 			{
-				Name:    "event_written_xid_id",
-				Unique:  false,
-				Columns: []*schema.Column{EventsColumns[3], EventsColumns[0]},
-			},
-			{
 				Name:    "event_workspace_id_written_xid_id",
 				Unique:  false,
 				Columns: []*schema.Column{EventsColumns[30], EventsColumns[3], EventsColumns[0]},
@@ -2707,6 +2697,11 @@ var (
 				Annotation: &entsql.IndexAnnotation{
 					Where: "contact_id IS NOT NULL",
 				},
+			},
+			{
+				Name:    "event_written_xid_id",
+				Unique:  false,
+				Columns: []*schema.Column{EventsColumns[3], EventsColumns[0]},
 			},
 			{
 				Name:    "event_workspace_id_source_id",
@@ -4344,11 +4339,6 @@ var (
 		},
 		Indexes: []*schema.Index{
 			{
-				Name:    "order_written_xid_id",
-				Unique:  false,
-				Columns: []*schema.Column{OrdersColumns[3], OrdersColumns[0]},
-			},
-			{
 				Name:    "order_workspace_id_written_xid_id",
 				Unique:  false,
 				Columns: []*schema.Column{OrdersColumns[17], OrdersColumns[3], OrdersColumns[0]},
@@ -4357,6 +4347,11 @@ var (
 				Name:    "order_workspace_id_origin_key_order_id",
 				Unique:  true,
 				Columns: []*schema.Column{OrdersColumns[17], OrdersColumns[5], OrdersColumns[4]},
+			},
+			{
+				Name:    "order_written_xid_id",
+				Unique:  false,
+				Columns: []*schema.Column{OrdersColumns[3], OrdersColumns[0]},
 			},
 			{
 				Name:    "order_workspace_id_contact_id",
@@ -4511,14 +4506,14 @@ var (
 		},
 		Indexes: []*schema.Index{
 			{
-				Name:    "ordermovement_written_xid_id",
-				Unique:  false,
-				Columns: []*schema.Column{OrderMovementsColumns[3], OrderMovementsColumns[0]},
-			},
-			{
 				Name:    "ordermovement_workspace_id_written_xid_id",
 				Unique:  false,
 				Columns: []*schema.Column{OrderMovementsColumns[9], OrderMovementsColumns[3], OrderMovementsColumns[0]},
+			},
+			{
+				Name:    "ordermovement_written_xid_id",
+				Unique:  false,
+				Columns: []*schema.Column{OrderMovementsColumns[3], OrderMovementsColumns[0]},
 			},
 			{
 				Name:    "ordermovement_workspace_id_occurred_at",

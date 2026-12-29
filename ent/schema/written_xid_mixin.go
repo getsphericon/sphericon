@@ -34,16 +34,12 @@ func (WrittenXIDMixin) Fields() []ent.Field {
 	}
 }
 
-// Indexes give each reader its own: a table that takes the mixin has a workspace_id column.
+// Indexes back a Warehouse feed (ADR 0417): the rows of one Workspace written between two
+// transactions, without reading the other Workspaces' writes. A table that takes the mixin has a
+// workspace_id column. A table the Analytics store loads declares an index of its own beside it, of
+// the stamp first.
 func (WrittenXIDMixin) Indexes() []ent.Index {
-	return []ent.Index{
-		// Backs the Analytics store's loader (ADR 0347): the rows written between two transactions,
-		// of every Workspace it keeps, in the order they were written.
-		index.Fields(WrittenXIDColumn, "id"),
-		// Backs a Warehouse feed (ADR 0417): the rows of one Workspace written between two
-		// transactions, without reading the other Workspaces' writes.
-		index.Fields(WorkspaceColumn, WrittenXIDColumn, "id"),
-	}
+	return []ent.Index{index.Fields(WorkspaceColumn, WrittenXIDColumn, "id")}
 }
 
 // Annotations declare the kind the mixin gives: a table whose changes are followed.

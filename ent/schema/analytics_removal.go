@@ -51,6 +51,9 @@ func (AnalyticsRemoval) Fields() []ent.Field {
 
 func (AnalyticsRemoval) Indexes() []ent.Index {
 	return []ent.Index{
+		// Backs the store's loader: the removals written between two transactions, of every
+		// Workspace it keeps, in the order they were written.
+		index.Fields("written_xid", "id"),
 		// Backs the prune by age.
 		index.Fields("created_at"),
 	}

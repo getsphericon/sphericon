@@ -8,9 +8,6 @@ CREATE INDEX CONCURRENTLY "analyticsremoval_workspace_id_written_xid_id" ON "ana
 -- create index "contact_workspace_id_written_xid_id" to table: "contacts"
 DROP INDEX CONCURRENTLY IF EXISTS "contact_workspace_id_written_xid_id";
 CREATE INDEX CONCURRENTLY "contact_workspace_id_written_xid_id" ON "contacts" ("workspace_id", "written_xid", "id");
--- create index "contact_written_xid_id" to table: "contacts"
-DROP INDEX CONCURRENTLY IF EXISTS "contact_written_xid_id";
-CREATE INDEX CONCURRENTLY "contact_written_xid_id" ON "contacts" ("written_xid", "id");
 -- create index "event_workspace_id_written_xid_id" to table: "events"
 DROP INDEX CONCURRENTLY IF EXISTS "event_workspace_id_written_xid_id";
 CREATE INDEX CONCURRENTLY "event_workspace_id_written_xid_id" ON "events" ("workspace_id", "written_xid", "id");
@@ -28,8 +25,6 @@ DROP INDEX CONCURRENTLY IF EXISTS "order_workspace_id_written_xid_id";
 DROP INDEX CONCURRENTLY IF EXISTS "ordermovement_workspace_id_written_xid_id";
 -- reverse: create index "event_workspace_id_written_xid_id" to table: "events"
 DROP INDEX CONCURRENTLY IF EXISTS "event_workspace_id_written_xid_id";
--- reverse: create index "contact_written_xid_id" to table: "contacts"
-DROP INDEX CONCURRENTLY IF EXISTS "contact_written_xid_id";
 -- reverse: create index "contact_workspace_id_written_xid_id" to table: "contacts"
 DROP INDEX CONCURRENTLY IF EXISTS "contact_workspace_id_written_xid_id";
 -- reverse: create index "analyticsremoval_workspace_id_written_xid_id" to table: "analytics_removals"
