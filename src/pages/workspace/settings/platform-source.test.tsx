@@ -750,22 +750,26 @@ test.each(
     await issueFrom(screen, place)
     const secret = screen.getByRole('textbox', { name: /^Copy this Key now/ })
     await expect.element(secret).toHaveValue('omes_klmnopqrst34_secret')
-    // In the page's state alone.
-    const kept = JSON.stringify([
-      queryClient
-        .getQueryCache()
-        .getAll()
-        .map((query) => query.state.data),
-      queryClient
-        .getMutationCache()
-        .getAll()
-        .map((mutation) => mutation.state.data),
-      router.state.location.href,
-      router.history.location.state,
-      localStorage,
-      sessionStorage,
-    ])
-    expect(kept).not.toContain('_secret')
+    // In the page's state alone, once the client has dropped the answered mutation: it does so a tick
+    // after the menu that sent it is gone.
+    await expect
+      .poll(() =>
+        JSON.stringify([
+          queryClient
+            .getQueryCache()
+            .getAll()
+            .map((query) => query.state.data),
+          queryClient
+            .getMutationCache()
+            .getAll()
+            .map((mutation) => mutation.state.data),
+          router.state.location.href,
+          router.history.location.state,
+          localStorage,
+          sessionStorage,
+        ]),
+      )
+      .not.toContain('_secret')
 
     listed = { ...listed, ...change, keyPrefix: null, keyIssuedAt: null }
     await queryClient.invalidateQueries()
