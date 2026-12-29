@@ -8,6 +8,7 @@ import (
 	"log/slog"
 	"net/http"
 	"strconv"
+	"syscall"
 	"time"
 
 	"github.com/ogen-go/ogen/ogenerrors"
@@ -136,10 +137,12 @@ func Of(ctx context.Context, err error) Failure {
 
 // hungUp tells work that stopped with err because the client left from a fault that happened to come
 // after it did. The transaction of a cancelled request is rolled back at once, and its next
-// statement or its commit reports only that it is done.
+// statement or its commit reports only that it is done. A client that leaves while the answer is
+// written fails the write, which cancels the request.
 func hungUp(ctx context.Context, err error) bool {
 	return errors.Is(ctx.Err(), context.Canceled) &&
-		(errors.Is(err, context.Canceled) || errors.Is(err, sql.ErrTxDone))
+		(errors.Is(err, context.Canceled) || errors.Is(err, sql.ErrTxDone) ||
+			errors.Is(err, syscall.EPIPE) || errors.Is(err, syscall.ECONNRESET))
 }
 
 func decide(ctx context.Context, ex *exchange, err error) Failure {
@@ -340,7 +343,7 @@ func WriteJSON(ctx context.Context, w http.ResponseWriter, f Failure, mediaType 
 	}
 	w.Header().Set("Content-Type", mediaType)
 	w.WriteHeader(f.Status)
-	if _, err := w.Write(data); err != nil {
+	if _, err := w.Write(data); err != nil && !hungUp(ctx, err) {
 		slog.WarnContext(ctx, "write json response", "error", err)
 	}
 }

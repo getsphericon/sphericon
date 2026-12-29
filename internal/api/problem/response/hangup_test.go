@@ -4,14 +4,21 @@ import (
 	"bytes"
 	"context"
 	"database/sql"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"log/slog"
+	"net"
+	"net/http"
+	"net/http/httptest"
+	"syscall"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/internal/api/problem/response"
+	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
 // A console page left while a report loads was logged as a server fault: the commit of the rolled back
@@ -31,6 +38,8 @@ func TestOnlyAFaultOfTheServerIsLoggedAsOne(t *testing.T) {
 	}{
 		"the client left before the commit":         {leaves, fmt.Errorf("commit: %w", sql.ErrTxDone), false},
 		"the client left during a query":            {leaves, fmt.Errorf("query: %w", context.Canceled), false},
+		"the client left during the answer":         {leaves, fmt.Errorf("write: %w", syscall.EPIPE), false},
+		"a service that dropped the connection":     {stays, fmt.Errorf("call: %w", syscall.EPIPE), true},
 		"a transaction used after its end":          {stays, fmt.Errorf("commit: %w", sql.ErrTxDone), true},
 		"a fault of a request whose client is gone": {leaves, errors.New("broken"), true},
 	} {
@@ -47,4 +56,36 @@ func TestOnlyAFaultOfTheServerIsLoggedAsOne(t *testing.T) {
 			assert.Equal(t, tc.fault, logs.Len() > 0, logs.String())
 		})
 	}
+}
+
+// A console page left while a large answer was on its way logged two lines: the failed write as a
+// server fault, and the failed write of the problem that followed it.
+func TestAnAnswerItsClientDidNotWaitForIsNotLogged(t *testing.T) {
+	var logs bytes.Buffer
+	previous := slog.Default()
+	slog.SetDefault(slog.New(slog.NewTextHandler(&logs, &slog.HandlerOptions{Level: slog.LevelWarn})))
+	t.Cleanup(func() { slog.SetDefault(previous) })
+
+	failed := make(chan error, 1)
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		<-r.Context().Done()
+		var err error
+		for err == nil {
+			_, err = w.Write(make([]byte, 1<<16))
+		}
+		response.Write(r.Context(), w, response.Of(r.Context(), fmt.Errorf("write: %w", err)), json.RawMessage(`{}`))
+		failed <- err
+	}))
+	t.Cleanup(server.Close)
+
+	client, err := new(net.Dialer).DialContext(t.Context(), "tcp", server.Listener.Addr().String())
+	require.NoError(t, err)
+	_, err = client.Write([]byte("GET / HTTP/1.1\r\nHost: example.com\r\n\r\n"))
+	require.NoError(t, err)
+	require.NoError(t, client.Close())
+
+	writeErr := testhelper.Receive(t, failed, "the answer's write did not fail")
+	var connErr *net.OpError
+	require.ErrorAs(t, writeErr, &connErr)
+	assert.Empty(t, logs.String())
 }

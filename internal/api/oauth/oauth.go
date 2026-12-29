@@ -236,7 +236,8 @@ func writeJSON(ctx context.Context, w http.ResponseWriter, code int, body any) {
 	w.Header().Set("Content-Type", "application/json")
 	w.Header().Set("Cache-Control", "no-store")
 	w.WriteHeader(code)
-	if err := json.NewEncoder(w).Encode(body); err != nil {
+	// A client that left fails the write, which cancels its request: no fault of the application.
+	if err := json.NewEncoder(w).Encode(body); err != nil && ctx.Err() == nil {
 		slog.WarnContext(ctx, "write json response", "error", err)
 	}
 }
