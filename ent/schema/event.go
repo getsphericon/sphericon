@@ -221,9 +221,6 @@ func (Event) Indexes() []ent.Index {
 		index.Fields("workspace_id", "occurred_at", "id"),
 		index.Fields("workspace_id", "contact_id", "occurred_at", "id").
 			Annotations(entsql.IndexWhere("contact_id IS NOT NULL")),
-		// Backs the Analytics store's loader (ADR 0347): the Events written between two transactions,
-		// of every Workspace it keeps, in the order they were written.
-		index.Fields("written_xid", "id"),
 		// An upstream identifier belongs to its Workspace, not to another customer's source.
 		index.Fields("workspace_id", "source_id").Unique(),
 		// Backs event-based segment conditions: the correlated EXISTS joins the

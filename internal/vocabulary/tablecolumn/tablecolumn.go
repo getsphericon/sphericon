@@ -9,7 +9,8 @@ const (
 	Workspace = "workspace_id"
 	// Revision is RevisionMixin's revision.
 	Revision = "revision"
-	// WrittenXID is WrittenXIDMixin's column, the transaction that wrote the row (ADR 0347).
+	// WrittenXID is WrittenXIDMixin's column, the transaction that wrote the row last, by which the
+	// Analytics store (ADR 0347) and a Warehouse feed (ADR 0417) find what changed.
 	WrittenXID = "written_xid"
 )
 

@@ -1,5 +1,5 @@
-// Package analyticsremovalkind names what a removal the Analytics store applies to its copy removes
-// (ADR 0347). It is a leaf, so the ent schema can type a column with it.
+// Package analyticsremovalkind names what a removal the Analytics store (ADR 0347) and a Warehouse
+// feed (ADR 0417) apply to their copies removes. It is a leaf, so the ent schema can type a column with it.
 package analyticsremovalkind
 
 import "github.com/getsphericon/sphericon/internal/vocabulary/closedset"

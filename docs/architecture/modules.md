@@ -226,7 +226,8 @@ Telemetry report are `instancestates`' own operations (ADR 0112). An
 orchestration module imports no insights or instance package, and an insights package no
 instance module.
 The Analytics store (ADR 0347) is an Edition's: it fills the Condition compiler's Event set port. The core
-keeps the log of removals it reads (`internal/domain/insights/analyticsstore`).
+keeps the log of removals it reads (`internal/domain/insights/analyticsstore`). A Warehouse feed (ADR 0417)
+reads the same log and the same write stamp (`ent/schema.WrittenXIDMixin`).
 Besides the tiers, `internal/` holds the drivers, the wiring (with `internal/healthcheck`, the
 image's HEALTHCHECK command), the packages of the repository's own commands (component `tools`:
 `contractcopy`, `upgradecheck`, `scopegen`, `goverterenum`, `entgen` (the rules of

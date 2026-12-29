@@ -2815,6 +2815,7 @@ func ScopedEntities() []*ScopedEntity {
 					return 0, err
 				}
 				b := s.Contact().Create()
+				b.SetWrittenXid(src.WrittenXid)
 				b.SetRevision(src.Revision)
 				if src.SubjectID != nil {
 					b.SetSubjectID(*src.SubjectID)

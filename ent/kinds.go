@@ -56,7 +56,7 @@ var Kinds = map[string]Kind{
 	"ConnectionTopicSubscription":   {Table: "connection_topic_subscriptions", Kind: schema.Kind{WorkspaceOwned: true}},
 	"ConsentRecord":                 {Table: "signup_consent_records", Kind: schema.Kind{}},
 	"ConsentStamp":                  {Table: "consent_stamps", Kind: schema.Kind{WorkspaceOwned: true}},
-	"Contact":                       {Table: "contacts", Kind: schema.Kind{WorkspaceOwned: true, Revised: true}},
+	"Contact":                       {Table: "contacts", Kind: schema.Kind{WorkspaceOwned: true, Revised: true, Streamed: true}},
 	"ContactDate":                   {Table: "contact_dates", Kind: schema.Kind{WorkspaceOwned: true}},
 	"ContactImport":                 {Table: "contact_imports", Kind: schema.Kind{WorkspaceOwned: true}},
 	"ContactImportChunk":            {Table: "contact_import_chunks", Kind: schema.Kind{WorkspaceOwned: true}},

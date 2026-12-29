@@ -39703,6 +39703,14 @@ func (x *ContactScopedCreate) SetNillableUpdatedAt(v *time.Time) *ContactScopedC
 
 const RoleOf_ContactScopedCreate_SetNillableUpdatedAt = RoleStep
 
+// SetWrittenXid sets the "written_xid" field.
+func (x *ContactScopedCreate) SetWrittenXid(v uint64) *ContactScopedCreate {
+	x.set = append(x.set, func(b *ContactCreate) { b.SetWrittenXid(v) })
+	return x
+}
+
+const RoleOf_ContactScopedCreate_SetWrittenXid = RoleStep
+
 // SetRevision sets the "revision" field.
 func (x *ContactScopedCreate) SetRevision(v int64) *ContactScopedCreate {
 	x.set = append(x.set, func(b *ContactCreate) { b.SetRevision(v) })
@@ -40285,6 +40293,32 @@ func (x *ContactScopedUpdateOne) SetUpdatedAt(v time.Time) *ContactScopedUpdateO
 }
 
 const RoleOf_ContactScopedUpdateOne_SetUpdatedAt = RoleStep
+
+// SetWrittenXid sets the "written_xid" field.
+func (x *ContactScopedUpdateOne) SetWrittenXid(v uint64) *ContactScopedUpdateOne {
+	x.set = append(x.set, func(b *ContactUpdateOne) { b.SetWrittenXid(v) })
+	return x
+}
+
+const RoleOf_ContactScopedUpdateOne_SetWrittenXid = RoleStep
+
+// SetNillableWrittenXid sets the "written_xid" field if the given value is not nil.
+func (x *ContactScopedUpdateOne) SetNillableWrittenXid(v *uint64) *ContactScopedUpdateOne {
+	if v != nil {
+		x.SetWrittenXid(*v)
+	}
+	return x
+}
+
+const RoleOf_ContactScopedUpdateOne_SetNillableWrittenXid = RoleStep
+
+// AddWrittenXid adds value to the "written_xid" field.
+func (x *ContactScopedUpdateOne) AddWrittenXid(v int64) *ContactScopedUpdateOne {
+	x.set = append(x.set, func(b *ContactUpdateOne) { b.AddWrittenXid(v) })
+	return x
+}
+
+const RoleOf_ContactScopedUpdateOne_AddWrittenXid = RoleStep
 
 // SetSubjectID sets the "subject_id" field.
 func (x *ContactScopedUpdateOne) SetSubjectID(v string) *ContactScopedUpdateOne {
@@ -40926,6 +40960,32 @@ func (x *ContactScopedUpdate) SetUpdatedAt(v time.Time) *ContactScopedUpdate {
 }
 
 const RoleOf_ContactScopedUpdate_SetUpdatedAt = RoleStep
+
+// SetWrittenXid sets the "written_xid" field.
+func (x *ContactScopedUpdate) SetWrittenXid(v uint64) *ContactScopedUpdate {
+	x.set = append(x.set, func(b *ContactUpdate) { b.SetWrittenXid(v) })
+	return x
+}
+
+const RoleOf_ContactScopedUpdate_SetWrittenXid = RoleStep
+
+// SetNillableWrittenXid sets the "written_xid" field if the given value is not nil.
+func (x *ContactScopedUpdate) SetNillableWrittenXid(v *uint64) *ContactScopedUpdate {
+	if v != nil {
+		x.SetWrittenXid(*v)
+	}
+	return x
+}
+
+const RoleOf_ContactScopedUpdate_SetNillableWrittenXid = RoleStep
+
+// AddWrittenXid adds value to the "written_xid" field.
+func (x *ContactScopedUpdate) AddWrittenXid(v int64) *ContactScopedUpdate {
+	x.set = append(x.set, func(b *ContactUpdate) { b.AddWrittenXid(v) })
+	return x
+}
+
+const RoleOf_ContactScopedUpdate_AddWrittenXid = RoleStep
 
 // SetSubjectID sets the "subject_id" field.
 func (x *ContactScopedUpdate) SetSubjectID(v string) *ContactScopedUpdate {

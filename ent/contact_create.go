@@ -59,6 +59,12 @@ func (_c *ContactCreate) SetNillableUpdatedAt(v *time.Time) *ContactCreate {
 	return _c
 }
 
+// SetWrittenXid sets the "written_xid" field.
+func (_c *ContactCreate) SetWrittenXid(v uint64) *ContactCreate {
+	_c.mutation.SetWrittenXid(v)
+	return _c
+}
+
 // SetWorkspaceID sets the "workspace_id" field.
 func (_c *ContactCreate) SetWorkspaceID(v int64) *ContactCreate {
 	_c.mutation.SetWorkspaceID(v)
@@ -498,6 +504,10 @@ func (_c *ContactCreate) createSpec() (*Contact, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.UpdatedAt(); ok {
 		_spec.SetField(contact.FieldUpdatedAt, field.TypeTime, value)
 		_node.UpdatedAt = value
+	}
+	if value, ok := _c.mutation.WrittenXid(); ok {
+		_spec.SetField(contact.FieldWrittenXid, field.TypeUint64, value)
+		_node.WrittenXid = value
 	}
 	if value, ok := _c.mutation.Revision(); ok {
 		_spec.SetField(contact.FieldRevision, field.TypeInt64, value)

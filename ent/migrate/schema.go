@@ -181,6 +181,11 @@ var (
 				Columns: []*schema.Column{AnalyticsRemovalsColumns[3], AnalyticsRemovalsColumns[0]},
 			},
 			{
+				Name:    "analyticsremoval_workspace_id_written_xid_id",
+				Unique:  false,
+				Columns: []*schema.Column{AnalyticsRemovalsColumns[4], AnalyticsRemovalsColumns[3], AnalyticsRemovalsColumns[0]},
+			},
+			{
 				Name:    "analyticsremoval_created_at",
 				Unique:  false,
 				Columns: []*schema.Column{AnalyticsRemovalsColumns[1]},
@@ -1930,6 +1935,7 @@ var (
 		{Name: "id", Type: field.TypeInt64, Increment: true},
 		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "written_xid", Type: field.TypeUint64, Default: schema.Expr("pg_current_xact_id()"), SchemaType: map[string]string{"postgres": "xid8"}},
 		{Name: "revision", Type: field.TypeInt64},
 		{Name: "subject_id", Type: field.TypeString, Nullable: true},
 		{Name: "email", Type: field.TypeString, Nullable: true},
@@ -1955,55 +1961,65 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "contacts_users_internal_contacts",
-				Columns:    []*schema.Column{ContactsColumns[17]},
+				Columns:    []*schema.Column{ContactsColumns[18]},
 				RefColumns: []*schema.Column{UsersColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
 			{
 				Symbol:     "contacts_workspaces_contacts",
-				Columns:    []*schema.Column{ContactsColumns[18]},
+				Columns:    []*schema.Column{ContactsColumns[19]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
 		},
 		Indexes: []*schema.Index{
 			{
+				Name:    "contact_written_xid_id",
+				Unique:  false,
+				Columns: []*schema.Column{ContactsColumns[3], ContactsColumns[0]},
+			},
+			{
+				Name:    "contact_workspace_id_written_xid_id",
+				Unique:  false,
+				Columns: []*schema.Column{ContactsColumns[19], ContactsColumns[3], ContactsColumns[0]},
+			},
+			{
 				Name:    "contacts_email_workspace_id",
 				Unique:  true,
-				Columns: []*schema.Column{ContactsColumns[5], ContactsColumns[18]},
+				Columns: []*schema.Column{ContactsColumns[6], ContactsColumns[19]},
 			},
 			{
 				Name:    "contacts_subject_id_workspace_id",
 				Unique:  true,
-				Columns: []*schema.Column{ContactsColumns[4], ContactsColumns[18]},
+				Columns: []*schema.Column{ContactsColumns[5], ContactsColumns[19]},
 			},
 			{
 				Name:    "contacts_phone_workspace_id",
 				Unique:  true,
-				Columns: []*schema.Column{ContactsColumns[6], ContactsColumns[18]},
+				Columns: []*schema.Column{ContactsColumns[7], ContactsColumns[19]},
 			},
 			{
 				Name:    "contacts_user_id_workspace_id",
 				Unique:  true,
-				Columns: []*schema.Column{ContactsColumns[17], ContactsColumns[18]},
+				Columns: []*schema.Column{ContactsColumns[18], ContactsColumns[19]},
 			},
 			{
 				Name:    "contact_workspace_id_created_at_id",
 				Unique:  false,
-				Columns: []*schema.Column{ContactsColumns[18], ContactsColumns[1], ContactsColumns[0]},
+				Columns: []*schema.Column{ContactsColumns[19], ContactsColumns[1], ContactsColumns[0]},
 			},
 			{
 				Name:    "contact_workspace_id_email_id",
 				Unique:  false,
-				Columns: []*schema.Column{ContactsColumns[18], ContactsColumns[5], ContactsColumns[0]},
+				Columns: []*schema.Column{ContactsColumns[19], ContactsColumns[6], ContactsColumns[0]},
 			},
 			{
 				Name:    "contacts_workspace_id_email_descending",
 				Unique:  false,
-				Columns: []*schema.Column{ContactsColumns[18], ContactsColumns[5], ContactsColumns[0]},
+				Columns: []*schema.Column{ContactsColumns[19], ContactsColumns[6], ContactsColumns[0]},
 				Annotation: &entsql.IndexAnnotation{
 					DescColumns: map[string]bool{
-						ContactsColumns[5].Name: true,
+						ContactsColumns[6].Name: true,
 
 						ContactsColumns[0].Name: true,
 					},
@@ -2012,7 +2028,7 @@ var (
 			{
 				Name:    "contacts_workspace_id_identified",
 				Unique:  false,
-				Columns: []*schema.Column{ContactsColumns[18]},
+				Columns: []*schema.Column{ContactsColumns[19]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "email IS NOT NULL AND email <> ''",
 				},
@@ -2670,6 +2686,16 @@ var (
 		},
 		Indexes: []*schema.Index{
 			{
+				Name:    "event_written_xid_id",
+				Unique:  false,
+				Columns: []*schema.Column{EventsColumns[3], EventsColumns[0]},
+			},
+			{
+				Name:    "event_workspace_id_written_xid_id",
+				Unique:  false,
+				Columns: []*schema.Column{EventsColumns[30], EventsColumns[3], EventsColumns[0]},
+			},
+			{
 				Name:    "event_workspace_id_occurred_at_id",
 				Unique:  false,
 				Columns: []*schema.Column{EventsColumns[30], EventsColumns[11], EventsColumns[0]},
@@ -2681,11 +2707,6 @@ var (
 				Annotation: &entsql.IndexAnnotation{
 					Where: "contact_id IS NOT NULL",
 				},
-			},
-			{
-				Name:    "event_written_xid_id",
-				Unique:  false,
-				Columns: []*schema.Column{EventsColumns[3], EventsColumns[0]},
 			},
 			{
 				Name:    "event_workspace_id_source_id",
@@ -4323,14 +4344,19 @@ var (
 		},
 		Indexes: []*schema.Index{
 			{
-				Name:    "order_workspace_id_origin_key_order_id",
-				Unique:  true,
-				Columns: []*schema.Column{OrdersColumns[17], OrdersColumns[5], OrdersColumns[4]},
-			},
-			{
 				Name:    "order_written_xid_id",
 				Unique:  false,
 				Columns: []*schema.Column{OrdersColumns[3], OrdersColumns[0]},
+			},
+			{
+				Name:    "order_workspace_id_written_xid_id",
+				Unique:  false,
+				Columns: []*schema.Column{OrdersColumns[17], OrdersColumns[3], OrdersColumns[0]},
+			},
+			{
+				Name:    "order_workspace_id_origin_key_order_id",
+				Unique:  true,
+				Columns: []*schema.Column{OrdersColumns[17], OrdersColumns[5], OrdersColumns[4]},
 			},
 			{
 				Name:    "order_workspace_id_contact_id",
@@ -4488,6 +4514,11 @@ var (
 				Name:    "ordermovement_written_xid_id",
 				Unique:  false,
 				Columns: []*schema.Column{OrderMovementsColumns[3], OrderMovementsColumns[0]},
+			},
+			{
+				Name:    "ordermovement_workspace_id_written_xid_id",
+				Unique:  false,
+				Columns: []*schema.Column{OrderMovementsColumns[9], OrderMovementsColumns[3], OrderMovementsColumns[0]},
 			},
 			{
 				Name:    "ordermovement_workspace_id_occurred_at",

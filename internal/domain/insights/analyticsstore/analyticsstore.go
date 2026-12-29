@@ -2,7 +2,8 @@
 // Erasure of a Contact and a Workspace's final erasure leave for the store's copy, and the pruning of
 // those removals. The Events, Orders and Order movements it loads carry written_xid
 // (ent/schema.WrittenXIDMixin), and a hard delete of one records its removal in the delete's
-// transaction (Hook).
+// transaction (Hook). The stamp and the log of removals are a Warehouse feed's too (ADR 0417), which
+// also follows the Contacts.
 //
 // Core code: the store itself is an Edition's and reads these tables over its own connection.
 package analyticsstore

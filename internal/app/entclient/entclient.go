@@ -90,8 +90,8 @@ func Revision(next ent.Mutator) ent.Mutator {
 }
 
 // WrittenXID is the hook that stamps the id of the transaction on every create and update of a type
-// the Analytics store reads (ent.Kinds: Streamed, ADR 0347), bulk ones included, on every client of the
-// application, so no writer can forget it. The transaction reads its id once. The stamp overrides any
+// whose changes the Analytics store (ADR 0347) and a Warehouse feed (ADR 0417) follow (ent.Kinds:
+// Streamed), bulk ones included, on every client of the application, so no writer can forget it. The transaction reads its id once. The stamp overrides any
 // value the write set. A write outside a transaction commits by itself, and the row must take the id
 // of the transaction that wrote it, or a page could pass it:
 //   - a create sets nothing: it is one INSERT statement (a bulk one too, whose builders run this
