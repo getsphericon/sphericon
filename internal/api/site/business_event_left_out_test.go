@@ -3,6 +3,7 @@ package site_test
 import (
 	"context"
 	"encoding/json"
+	"reflect"
 	"strings"
 	"testing"
 	"time"
@@ -20,6 +21,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/contact"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/jobs"
@@ -36,8 +38,8 @@ type typedDesk struct {
 	typed map[string][]typedOperation
 }
 
-// typedOperation is one operation a reference resolves to: an Identify of traits, or a Track of the
-// person of email and phone.
+// typedOperation is one operation a reference resolves to: an Identify of traits, with a phone of its
+// own when phone is set, or a Track of the person of email and phone.
 type typedOperation struct {
 	traits       map[string]any
 	email, phone string
@@ -67,6 +69,7 @@ func (d typedDesk) ResolveNotification(ctx context.Context, req *v1.ResolveNotif
 		}
 		item := proto.CloneOf(identify)
 		item.UserId = id
+		item.Phone = operation.phone
 		traits, err := json.Marshal(operation.traits)
 		if err != nil {
 			return nil, err
@@ -197,6 +200,65 @@ func TestAnIdentifyKeepsThePersonWhosePhoneCannotBeRead(t *testing.T) {
 	assert.Equal(t, new("Ada"), person.FirstName)
 	assert.Equal(t, new("Byron"), person.LastName)
 	assert.Nil(t, person.Phone)
+}
+
+// A number is not guessed into a phone: without a "+" and a country code it names nobody for certain.
+func TestAnIdentifyNamesAPhoneThatIsNotText(t *testing.T) {
+	d := newTypedDeliveries(t, map[string][]typedOperation{"numbered": {
+		{traits: map[string]any{fieldname.Email: "numbered-phone@example.com", fieldname.Phone: 14155550100}},
+	}})
+
+	delivery := d.process(t, "numbered")
+
+	assert.Equal(t, []siteapi.BusinessOperation{{
+		Kind: siteapi.BusinessOperationKindIdentify, Outcome: siteapi.BusinessOperationOutcomeAccepted,
+		LeftOut: []siteapi.BusinessOperationLeftOut{siteapi.BusinessOperationLeftOutPhone},
+	}}, delivery.Operations)
+	person := d.contact(t, "numbered-phone@example.com")
+	assert.Nil(t, person.Phone)
+}
+
+func TestANullPhoneTraitNamesNothing(t *testing.T) {
+	d := newTypedDeliveries(t, map[string][]typedOperation{"null": {
+		{traits: map[string]any{fieldname.Email: "null-phone@example.com", fieldname.Phone: nil}},
+	}})
+
+	delivery := d.process(t, "null")
+
+	assert.Equal(t, []siteapi.BusinessOperation{
+		{Kind: siteapi.BusinessOperationKindIdentify, Outcome: siteapi.BusinessOperationOutcomeAccepted},
+	}, delivery.Operations)
+	person := d.contact(t, "null-phone@example.com")
+	assert.Nil(t, person.Phone)
+}
+
+func TestAnEventsOwnPhoneIsUsedOverAPhoneTraitThatIsNotText(t *testing.T) {
+	d := newTypedDeliveries(t, map[string][]typedOperation{"own": {
+		{traits: map[string]any{fieldname.Email: "own-phone@example.com", fieldname.Phone: 14155550100}, phone: "+14155550188"},
+	}})
+
+	delivery := d.process(t, "own")
+
+	assert.Equal(t, []siteapi.BusinessOperation{
+		{Kind: siteapi.BusinessOperationKindIdentify, Outcome: siteapi.BusinessOperationOutcomeAccepted},
+	}, delivery.Operations)
+	person := d.contact(t, "own-phone@example.com")
+	assert.Equal(t, new("+14155550188"), person.Phone)
+}
+
+// A dropped trait's name is what both contracts say was left out, so every core attribute has to be
+// one of their values.
+func TestEveryCoreAttributeCanBeNamedAsLeftOut(t *testing.T) {
+	for _, attribute := range reflect.VisibleFields(reflect.TypeFor[contacts.Core]()) {
+		name := strings.ToLower(attribute.Name[:1]) + attribute.Name[1:]
+
+		// false is a value of no core attribute, so the trait of this name is dropped.
+		_, _, dropped := contacts.FromTraits(map[string]any{name: false})
+
+		assert.Equal(t, []contacts.DroppedTrait{{Name: name, Value: false}}, dropped)
+		assert.Contains(t, siteapi.BusinessOperationLeftOut("").AllValues(), siteapi.BusinessOperationLeftOut(name))
+		assert.Contains(t, externalapi.BusinessOperationLeftOut("").AllValues(), externalapi.BusinessOperationLeftOut(name))
+	}
 }
 
 func TestATrackNamesThePhoneItsContactWasCreatedWithout(t *testing.T) {

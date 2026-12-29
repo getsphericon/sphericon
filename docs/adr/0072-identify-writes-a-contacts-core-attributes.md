@@ -42,7 +42,9 @@ attribute only when the Contact had none.
   one on the accepted attempt, with the value sent and what was expected.
 - **A Business event delivery names what was left out.** Its claim of a person, an Identify's or the
   one a Track or an order creates a Contact by, drops the same values, and so a phone that cannot be
-  read when another alias key names the person (ADR 0356). The accepted operation carries their names,
+  read when another alias key names the person (ADR 0356). A `phone` trait that is not text, such as a
+  number, is left out the same way: without a `+` and a country code it names nobody for certain.
+  The accepted operation carries their names,
   `phone` among them, and never their values: a settled delivery holds none of what arrived, and the
   names are a closed set, so no text of the sender gets into them.
 - **A Sync run does not name it.** A run keeps counts and its last skipped record, and an Event whose

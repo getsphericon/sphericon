@@ -202,6 +202,11 @@ type UpsertInput struct {
 	// is what a person typed.
 	// The Result then says PhoneLeftOut. A phone that is the only key is refused as it is elsewhere.
 	LeavesOutBadPhone bool
+
+	// PhoneNotText says the assertion carried a phone that is no text, such as a JSON number, so
+	// Phone is nil. It is left out as a phone that cannot be read is, and the Result says
+	// PhoneLeftOut: no phone is guessed from it. Only a Business event's claim sets it.
+	PhoneNotText bool
 }
 
 // Proven sets how the write stands: a proven one is vouched for by the customer's server (a proven
@@ -222,7 +227,7 @@ type Result struct {
 	// already: an upsert fills an alias key, never overwrites it.
 	Phone *string
 	// PhoneLeftOut is true when the upsert asserted a phone that cannot be read and wrote the rest
-	// without it (UpsertInput.LeavesOutBadPhone).
+	// without it (UpsertInput.LeavesOutBadPhone, UpsertInput.PhoneNotText).
 	PhoneLeftOut bool
 	// Warnings are what of a Contact intake row the importer should see (ADR 0117, ADR 0138): a
 	// disposable address, a role's, a likely typo, a consent time dropped. The Contact intake sets these;
@@ -577,6 +582,7 @@ func (m *Module) upsertIn(ctx context.Context, s *ent.Scoped, src contactsource.
 		return Result{}, err
 	}
 	in.Phone = phone
+	phoneLeftOut = phoneLeftOut || in.PhoneNotText
 	defined, err := fieldTypes(ctx, s, in.CustomFields)
 	if err != nil {
 		return Result{}, err
