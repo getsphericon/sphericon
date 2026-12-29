@@ -146,8 +146,16 @@ call `setTrackerConsent('pending')` before `initTracking`.
 - `denied` clears the Visitor cookie, queued Events and identity tokens on the browser. A later
   grant starts a fresh Visitor and server history is preserved.
 
-Track and Identify calls made while consent is pending or denied are discarded. Read the current
-permission with `getTrackerConsent()` and subscribe to changes with
+Track and Identify calls made before a grant, or after a refusal, are discarded.
+
+The tracker refreshes the workspace's consent setting about once a minute while the page is visible.
+Calls made under a grant while it waits for the answer, or in a hidden tab, are held in page
+memory, at most 100 with the oldest Events dropped first. They are sent, each Event with the time of
+its call, once the refreshed setting still permits tracking. A withdrawal drops them, and so does
+leaving the page.
+`getTrackerConsent()` reads `pending` after a refresh that failed, until one succeeds.
+
+Read the current permission with `getTrackerConsent()` and subscribe to changes with
 `onTrackerConsentChange(callback)`. Call the returned function to unsubscribe.
 
 ## What it stores and sends after consent

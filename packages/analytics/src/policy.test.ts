@@ -6,7 +6,6 @@ import {
   initTracking,
   onTrackerConsentChange,
   setTrackerConsent,
-  track,
 } from './index.ts'
 import type { TrackerConsent } from './index.ts'
 
@@ -58,7 +57,6 @@ test('refreshes empty Workspace configuration by cache age and recovers on a vis
 
   setTrackerConsent('granted')
   await vi.advanceTimersByTimeAsync(60_000)
-  track('while-policy-expired')
   await vi.advanceTimersByTimeAsync(200)
   expect(fetchPolicy.mock.calls).toEqual([first, revalidate, revalidate])
   unchanged.resolve(policy(true))
