@@ -640,26 +640,48 @@ func (r *Router) ReplaceAdAudience(ctx context.Context, target *integrationv1.Ad
 		return executor.ReplaceAdAudience(ctx, target, members)
 	}, target)
 	if _, paused := errors.AsType[*PausedError](err); paused {
-		r.checkAccount(ctx, executor, target)
+		request := &integrationv1.CheckConnectionRequest{
+			ProviderId: target.GetProviderId(), SettingsVersion: target.GetSettingsVersion(),
+			Credentials: target.GetCredentials(), Oauth: target.GetOauth(),
+		}
+		// A grant names its account itself.
+		if request.GetOauth() == nil {
+			request.AccountId = target.GetAccountId()
+		}
+		r.checkAccount(ctx, executor, namedCall(target), request)
 	}
 	return response, err
 }
 
-// checkAccount checks the account of target as the breakers' test call. What it answers is heard by
-// the breakers alone.
-func (r *Router) checkAccount(ctx context.Context, executor providerexec.ConnectionChecker, target *integrationv1.AdAudienceTarget) {
-	request := &integrationv1.CheckConnectionRequest{
-		ProviderId: target.GetProviderId(), SettingsVersion: target.GetSettingsVersion(),
-		Credentials: target.GetCredentials(), Oauth: target.GetOauth(),
+// LoadWarehouseTable loads a table through the executor selected for the Provider. It reads its rows
+// while it runs, so it has the time of the longest call and is never the test call of a paused
+// Provider, as ReplaceAdAudience.
+func (r *Router) LoadWarehouseTable(ctx context.Context, target *integrationv1.WarehouseTableTarget, removals providerexec.WarehouseRemovalList, rows providerexec.WarehouseRowList) (*integrationv1.LoadWarehouseTableResponse, error) {
+	executor := r.executor(ctx, target.GetProviderId())
+	if executor == nil {
+		return nil, errUnavailable
 	}
-	// A grant names its account itself.
-	if request.GetOauth() == nil {
-		request.AccountId = target.GetAccountId()
+	account := asking(target.GetProviderId(), credentialsUnlessOAuth(target.GetCredentials(), target.GetOauth()))
+	operation := account
+	operation.timeout, operation.long = providerexec.MaxCallDuration, true
+	response, err := execute(ctx, &r.guard, operation, func(ctx context.Context, target *integrationv1.WarehouseTableTarget) (*integrationv1.LoadWarehouseTableResponse, error) {
+		return executor.LoadWarehouseTable(ctx, target, removals, rows)
+	}, target)
+	if _, paused := errors.AsType[*PausedError](err); paused {
+		r.checkAccount(ctx, executor, account, &integrationv1.CheckConnectionRequest{
+			ProviderId: target.GetProviderId(), SettingsVersion: target.GetSettingsVersion(),
+			Credentials: target.GetCredentials(), Oauth: target.GetOauth(),
+		})
 	}
-	operation := namedCall(target)
+	return response, err
+}
+
+// checkAccount checks the account of a call held back by a pause, as the breakers' test call. What it
+// answers is heard by the breakers alone.
+func (r *Router) checkAccount(ctx context.Context, executor providerexec.ConnectionChecker, operation call, request *integrationv1.CheckConnectionRequest) {
 	operation.check = true
 	if _, err := execute(ctx, &r.guard, operation, executor.CheckConnection, request); err != nil {
-		slog.DebugContext(ctx, "the check of a paused account said nothing", "provider", target.GetProviderId(), "error", err)
+		slog.DebugContext(ctx, "the check of a paused account said nothing", "provider", request.GetProviderId(), "error", err)
 	}
 }
 
