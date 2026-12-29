@@ -29,6 +29,7 @@ import { Route as platformRoute } from '../../../routes/workspaces/$workspaceId/
 import { Route as connectionRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources_/platforms/$platform/connections/$connectionId.tsx'
 import { Route as newRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources_/platforms/$platform/connections/new.tsx'
 import { dataSourceEntry } from '../../../utils/catalogEntry.ts'
+import { storeConnectionLink } from '../../../utils/dataSourceLink.ts'
 import { can } from '../../../utils/permissions.ts'
 import { workspaceOptions } from '../../../utils/workspace.ts'
 import { NewAccountConnection } from './NewAccountConnection.tsx'
@@ -96,8 +97,7 @@ function NewStoreConnection({
       onCancel={onCancel}
       onSaved={(id) =>
         void navigate({
-          to: connectionRoute.to,
-          params: { workspaceId, platform, connectionId: id },
+          ...storeConnectionLink(workspaceId, platform, id),
           replace: true,
           resetScroll: false,
           ignoreBlocker: true,
@@ -189,8 +189,7 @@ function StoreConnectionTable({ workspace, provider }: StoreConnectionsProps) {
   const stores = data.filter(({ providerId }) => providerId === provider.providerId)
   const link = (store: ConnectionResource) =>
     linkOptions({
-      to: connectionRoute.to,
-      params: { workspaceId: workspace.id, platform: provider.providerId, connectionId: store.id },
+      ...storeConnectionLink(workspace.id, provider.providerId, store.id),
       resetScroll: false,
     })
   const canAdd = provider.canAuthorizeAccount || provider.canCreateConnection

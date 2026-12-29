@@ -10,8 +10,7 @@ import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { useProviderEntry } from '../../hooks/useProviderEntry.ts'
 import { Route as adPlatformsRoute } from '../../routes/workspaces/$workspaceId/settings/ad-platforms.tsx'
 import { Route as dataSourcesRoute } from '../../routes/workspaces/$workspaceId/settings/data-sources.tsx'
-import { Route as connectionRoute } from '../../routes/workspaces/$workspaceId/settings/data-sources_/platforms/$platform/connections/$connectionId.tsx'
-import { dataSourceLink } from '../../utils/dataSourceLink.ts'
+import { dataSourceLink, storeConnectionLink } from '../../utils/dataSourceLink.ts'
 import { clearStoreOAuth, readStoreOAuth } from '../../utils/storeOAuth.ts'
 import type { AccountPage } from '../../utils/storeOAuth.ts'
 
@@ -81,12 +80,7 @@ export function ProviderOAuthPage() {
     if (finish.data) {
       return (
         <ButtonLink
-          to={connectionRoute.to}
-          params={{
-            workspaceId: id,
-            platform: finish.data.providerId,
-            connectionId: finish.data.id,
-          }}
+          {...storeConnectionLink(id, finish.data.providerId, finish.data.id)}
           variant="default"
         >
           {t(($) => $.settings.store.open)}

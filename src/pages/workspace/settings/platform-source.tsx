@@ -94,7 +94,7 @@ interface PlatformAddress {
   platform: string
 }
 
-type PlatformProps = Pick<PlatformAddress, 'workspaceId' | 'platform'> & {
+type PlatformProps = PlatformAddress & {
   entry: SiteProviderCatalogEntry | undefined
   inputs: SiteEventSourceResource[]
   canManage: boolean
@@ -196,8 +196,8 @@ function PlatformStores({
 }: Pick<PlatformProps, 'entry'> & { workspace: SiteWorkspaceResource; hasInputs: boolean }) {
   const { t } = useTranslation()
   // The table stays under the dialog of a Connection, so closing finds its row.
-  const opened = useMatch({ from: connectionRoute.id, shouldThrow: false }) !== undefined
-  if (!entry || !hasAccounts(entry, hasInputs, opened)) {
+  const connectionOpen = useMatch({ from: connectionRoute.id, shouldThrow: false }) !== undefined
+  if (!entry || !hasAccounts(entry, hasInputs, connectionOpen)) {
     return null
   }
   return (
@@ -208,7 +208,7 @@ function PlatformStores({
   )
 }
 
-function hasAccounts(entry: SiteProviderCatalogEntry, hasInputs: boolean, opened: boolean) {
+function hasAccounts(entry: SiteProviderCatalogEntry, hasInputs: boolean, connectionOpen: boolean) {
   if (dataSourceKind(entry) === 'guide') {
     return false
   }
@@ -218,7 +218,7 @@ function hasAccounts(entry: SiteProviderCatalogEntry, hasInputs: boolean, opened
     reception?.mode === 'direct' ||
     entry.dataSource?.importStreams.length ||
     entry.dataSource?.subscriptionTopics.length ||
-    opened,
+    connectionOpen,
   )
 }
 
@@ -328,10 +328,7 @@ function PlatformInputs({
   )
 }
 
-function AddInputLink({
-  workspaceId,
-  platform,
-}: Pick<PlatformAddress, 'workspaceId' | 'platform'>) {
+function AddInputLink({ workspaceId, platform }: PlatformAddress) {
   const { t } = useTranslation()
   return (
     <AddButtonLink

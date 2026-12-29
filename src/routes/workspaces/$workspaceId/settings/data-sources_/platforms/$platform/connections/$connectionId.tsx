@@ -26,6 +26,6 @@ export const Route = createFileRoute(
   head: (context) =>
     workspacePageHead(
       context,
-      i18n.t(($) => $.settings.eventSources.pageTitle),
+      i18n.t(($) => $.settings.store.connections),
     ),
 })

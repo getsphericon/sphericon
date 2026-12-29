@@ -39,7 +39,7 @@ const provider: SiteProviderCatalogEntry = siteProvider({
   eventSourceSetup: 'eventSource',
 })
 
-// A second platform, whose records the first one's addresses must not open.
+// A second platform, whose Connection the first one's address must not open.
 const other: SiteProviderCatalogEntry = {
   ...provider,
   providerId: 'fixture-desk',
@@ -91,10 +91,7 @@ beforeEach(() => {
       ),
     }),
     getSiteConnectionsCatalogMockHandler([provider, other]),
-    getSiteEventSourcesListMockHandler([
-      input,
-      { ...input, platform: other.providerId, inputId: testId(71), inputName: 'Desk input' },
-    ]),
+    getSiteEventSourcesListMockHandler([input]),
     getSiteConnectionsListMockHandler([store, elsewhere]),
     getSiteConnectionsGetMockHandler(store),
     getSiteConnectionsGetReceptionMockHandler({
@@ -123,12 +120,12 @@ test.each([
     const dialog = screen.getByRole('dialog', { name })
     await expect.element(dialog).toBeVisible()
     await expect.poll(() => dialog.element().contains(document.activeElement)).toBe(true)
-    expect(router.state.location.pathname).toBe(path)
+    await expect.poll(() => router.state.location.pathname).toBe(path)
 
     await userEvent.keyboard('{Escape}')
 
     await expect.element(dialog).not.toBeInTheDocument()
-    expect(router.state.location.pathname).toBe(PLATFORM)
+    await expect.poll(() => router.state.location.pathname).toBe(PLATFORM)
     await expect.element(row).toHaveFocus()
   },
 )
@@ -145,7 +142,7 @@ test.each([
   await dialog.getByRole('button', { name: 'Close' }).click()
 
   await expect.element(dialog).not.toBeInTheDocument()
-  expect(router.state.location.href).toBe(PLATFORM)
+  await expect.poll(() => router.state.location.href).toBe(PLATFORM)
   await expect.element(screen.getByRole('link', { name, exact: true })).toHaveFocus()
 })
 
@@ -158,21 +155,17 @@ test.each([
   await screen.getByRole('link', { name: link }).click()
 
   await expect.element(screen.getByRole('dialog', { name })).toBeVisible()
-  expect(router.state.location.pathname).toBe(path)
+  await expect.poll(() => router.state.location.pathname).toBe(path)
 })
 
-test.each([
-  { address: `inputs/${testId(99)}`, notice: 'This Event source is unavailable.' },
-  { address: `inputs/${testId(71)}`, notice: 'This Event source is unavailable.' },
-  { address: 'inputs/abc', notice: 'This Event source is unavailable.' },
-  { address: `connections/${testId(99)}`, notice: 'This connection is unavailable' },
-  { address: `connections/${elsewhere.id}`, notice: 'This connection is unavailable' },
-  { address: 'connections/abc', notice: 'This connection is unavailable' },
-])('$address is not found on this platform', async ({ address, notice }) => {
-  const { screen } = await renderApp(`${PLATFORM}/${address}`)
+// An input's own cases are its page's tests (platform-source.test.tsx).
+test.each([testId(99), elsewhere.id, 'abc'])(
+  'the Connection %s is not found on this platform',
+  async (connectionId) => {
+    const { screen } = await renderApp(`${PLATFORM}/connections/${connectionId}`)
 
-  const dialog = screen.getByRole('dialog', { name: 'Connection settings' })
-  await expect.element(dialog.getByText(notice)).toBeVisible()
-  await expect.element(screen.getByRole('dialog', { name: 'Desk input' })).not.toBeInTheDocument()
-  await expect.element(screen.getByRole('dialog', { name: 'Help desk' })).not.toBeInTheDocument()
-})
+    const dialog = screen.getByRole('dialog', { name: 'Connection settings' })
+    await expect.element(dialog.getByText('This connection is unavailable')).toBeVisible()
+    await expect.element(screen.getByRole('dialog', { name: 'Help desk' })).not.toBeInTheDocument()
+  },
+)
