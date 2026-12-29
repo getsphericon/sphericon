@@ -34,7 +34,8 @@ type LogFilter struct {
 	CreatedAfter, CreatedBefore time.Time
 }
 
-// ListLog returns one page of the Workspace's Events matching f, newest first by id (ADR 0342).
+// ListLog returns one page of the Workspace's Events matching f, the newest first by when they
+// happened (occurred_at), and by id among those of one moment (ADR 0342).
 func ListLog(ctx context.Context, s *ent.Scoped, f LogFilter, p pagination.Params) (pagination.Page[*ent.Event], error) {
 	q := s.Event().Query()
 	if f.Action != "" {
@@ -60,7 +61,7 @@ func ListLog(ctx context.Context, s *ent.Scoped, f LogFilter, p pagination.Param
 		// alone: a customer's property of that name never reaches it.
 		q = q.Where(events.HumanOnly())
 	}
-	return pagination.List(ctx, p, q.Order(ent.Desc(event.FieldID)))
+	return pagination.List(ctx, p, q.Order(ent.Desc(event.FieldOccurredAt), ent.Desc(event.FieldID)))
 }
 
 // ErrEventNotFound is the refusal of an Event the Workspace does not have; an Event of another Workspace reads the same.

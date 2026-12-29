@@ -33518,8 +33518,8 @@ func (s *EventMatcherInput) SetFilter(val OptEventFilterInput) {
 	s.Filter = val
 }
 
-// A page of the Workspace's Events, the last recorded first, with the exact totals of the list (ADR
-// 0342).
+// A page of the Workspace's Events, the newest first by `occurredAt`, with the exact totals of the
+// list (ADR 0342).
 // Ref: #/components/schemas/EventPage
 type EventPage struct {
 	// The items of the page, in the order of the list.

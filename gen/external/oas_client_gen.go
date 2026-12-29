@@ -801,9 +801,9 @@ type Invoker interface {
 	EventsGet(ctx context.Context, params EventsGetParams, options ...RequestOption) (*EventResource, error)
 	// EventsList invokes Events_list operation.
 	//
-	// List the Workspace's Events, the last recorded first: a customer's own and the System events, such
-	// as a message opened or a Contact created. A row says what happened, to which Contact and when; read
-	// the Event for its properties.
+	// List the Workspace's Events, the newest first by `occurredAt` (and by id among those of one moment):
+	// a customer's own and the System events, such as a message opened or a Contact created. A row says
+	// what happened, to which Contact and when; read the Event for its properties.
 	//
 	// GET /events
 	EventsList(ctx context.Context, params EventsListParams, options ...RequestOption) (*EventPage, error)
@@ -16568,9 +16568,9 @@ func (c *Client) sendEventsGet(ctx context.Context, params EventsGetParams, requ
 
 // EventsList invokes Events_list operation.
 //
-// List the Workspace's Events, the last recorded first: a customer's own and the System events, such
-// as a message opened or a Contact created. A row says what happened, to which Contact and when; read
-// the Event for its properties.
+// List the Workspace's Events, the newest first by `occurredAt` (and by id among those of one moment):
+// a customer's own and the System events, such as a message opened or a Contact created. A row says
+// what happened, to which Contact and when; read the Event for its properties.
 //
 // GET /events
 func (c *Client) EventsList(ctx context.Context, params EventsListParams, options ...RequestOption) (*EventPage, error) {

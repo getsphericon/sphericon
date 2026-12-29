@@ -156,23 +156,6 @@ func testSystemHistoryKeepsChannelLessFactsAndUncorrelatedObservations(t *testin
 	assert.JSONEq(t, `{"action":"email.bounced","channel":"email","properties":{"bounceKind":"hard","providerMessageId":"unmatched-provider-message"}}`, typed[systemevent.EmailBounced])
 }
 
-func TestSiteEventsListNewestFirstByID(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-
-	ok, err := c.SiteEventsList(t.Context(), siteapi.SiteEventsListParams{
-		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID),
-		Action:      siteapi.NewOptString(fixtures.EventLogSortFirstAction),
-	})
-	require.NoError(t, err)
-
-	// The higher id has the earlier createdAt: the id decides the order (ADR 0342).
-	listed := lo.Map(ok.Items, func(item siteapi.SiteEventResource, _ int) siteapi.EntityID { return item.ID })
-	higher := testhelper.EID[siteapi.EntityID](fixtures.EventLogSortSecondID)
-	lower := testhelper.EID[siteapi.EntityID](fixtures.EventLogSortFirstID)
-	assert.Equal(t, []siteapi.EntityID{higher, lower}, listed)
-}
-
 func TestSiteEventsListFilterByAction(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)

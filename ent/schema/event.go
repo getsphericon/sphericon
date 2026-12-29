@@ -215,9 +215,12 @@ func (Event) Edges() []ent.Edge {
 
 func (Event) Indexes() []ent.Index {
 	return []ent.Index{
-		// Backs the Event log's order, newest first by id (ADR 0342), and a count of all of a
-		// Workspace's Events; the list's own count also filters on machine and reads the rows.
-		index.Fields("workspace_id", "id"),
+		// Back the Event log's order, the newest first by when the Events happened, then by id
+		// (ADR 0342): of a Workspace, and of a Contact's activity. The first also serves a count of
+		// all of a Workspace's Events; the list's own count also filters on machine and reads the rows.
+		index.Fields("workspace_id", "occurred_at", "id"),
+		index.Fields("workspace_id", "contact_id", "occurred_at", "id").
+			Annotations(entsql.IndexWhere("contact_id IS NOT NULL")),
 		// Backs the Analytics store's loader (ADR 0347): the Events written between two transactions,
 		// of every Workspace it keeps, in the order they were written.
 		index.Fields("written_xid", "id"),

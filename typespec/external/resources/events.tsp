@@ -89,7 +89,7 @@ const ExampleEventSummary: EventSummary = #{
   createdAt: "2026-03-14T09:30:01Z",
 };
 
-/** A page of the Workspace's Events, the last recorded first, with the exact totals of the list (ADR 0342) */
+/** A page of the Workspace's Events, the newest first by `occurredAt`, with the exact totals of the list (ADR 0342) */
 @example(#{ items: #[ExampleEventSummary], totalItems: 1, totalPages: 1 })
 model EventPage is NumberedPage<EventSummary>;
 
@@ -240,7 +240,7 @@ model EventActionResource {
 @tag("Events")
 interface Events {
   /**
-   * List the Workspace's Events, the last recorded first: a customer's own and the System events,
+   * List the Workspace's Events, the newest first by `occurredAt` (and by id among those of one moment): a customer's own and the System events,
    * such as a message opened or a Contact created. A row says what happened, to which Contact and
    * when; read the Event for its properties.
    */

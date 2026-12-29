@@ -12,7 +12,7 @@ import { eventActions, page, siteEvent, testId } from '../../test/payloads.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
-import { formatDay, startOfDay } from '../../utils/datetime.ts'
+import { formatDateTime, formatDay, startOfDay } from '../../utils/datetime.ts'
 import { ActivityPage } from './page.tsx'
 
 const mount = routeMount(activityRoute, { workspaceId: '101' })
@@ -48,6 +48,33 @@ test('renders the event feed with a live toggle and action filter', async () => 
   await expect.element(screen.getByLabelText('Live')).toBeChecked()
   await screen.getByRole('button', { name: 'Action', exact: true }).click()
   await expect.element(screen.getByRole('textbox', { name: 'Search' })).toBeInTheDocument()
+})
+
+test('shows when each event happened, and in the expanded row when it was recorded', async () => {
+  worker.use(
+    noActions(),
+    getSiteEventsListMockHandler(
+      page([
+        siteEvent({
+          action: 'purchase',
+          occurredAt: '2026-01-02T12:00:00Z',
+          createdAt: '2026-03-04T12:00:00Z',
+        }),
+      ]),
+    ),
+  )
+
+  const { screen } = await renderWithRouter(<ActivityPage />, mount)
+
+  const time = screen.getByRole('row', { name: /purchase/ }).getByRole('time')
+  await expect.element(time).toHaveAttribute('datetime', '2026-01-02T12:00:00Z')
+  await screen.getByText('purchase').click()
+  await expect
+    .poll(() => screen.getByText('Occurred at').element().parentElement?.textContent)
+    .toContain(formatDateTime('2026-01-02T12:00:00Z', 'en'))
+  await expect
+    .poll(() => screen.getByText('Recorded at').element().parentElement?.textContent)
+    .toContain(formatDateTime('2026-03-04T12:00:00Z', 'en'))
 })
 
 test('expands a row to reveal the full event properties', async () => {

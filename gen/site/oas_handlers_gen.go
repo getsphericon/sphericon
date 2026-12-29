@@ -34689,7 +34689,8 @@ func (s *Server) handleSiteEventsActionsRequest(args [1]string, argsEscaped bool
 
 // handleSiteEventsListRequest handles SiteEvents_list operation.
 //
-// List events for the site UI, newest first by id (ADR 0342).
+// List events for the site UI, the newest first by `occurredAt`, and by id among those of one moment
+// (ADR 0342).
 //
 // GET /workspaces/{workspaceId}/events
 func (s *Server) handleSiteEventsListRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {

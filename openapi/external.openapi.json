@@ -14845,7 +14845,7 @@
       "get": {
         "operationId": "Events_list",
         "summary": "List Events",
-        "description": "List the Workspace's Events, the last recorded first: a customer's own and the System events,\nsuch as a message opened or a Contact created. A row says what happened, to which Contact and\nwhen; read the Event for its properties.",
+        "description": "List the Workspace's Events, the newest first by `occurredAt` (and by id among those of one moment): a customer's own and the System events,\nsuch as a message opened or a Contact created. A row says what happened, to which Contact and\nwhen; read the Event for its properties.",
         "parameters": [
           {
             "name": "page",
@@ -59926,7 +59926,7 @@
             "description": "How many pages the list holds at this `pageSize`; 0 for an empty list"
           }
         },
-        "description": "A page of the Workspace's Events, the last recorded first, with the exact totals of the list (ADR 0342)",
+        "description": "A page of the Workspace's Events, the newest first by `occurredAt`, with the exact totals of the list (ADR 0342)",
         "examples": [
           {
             "items": [
