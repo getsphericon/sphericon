@@ -1483,8 +1483,10 @@ type Invoker interface {
 	// SiteIntegrationsSaveCredentials invokes SiteIntegrations_saveCredentials operation.
 	//
 	// Save the integration's Connection and sender settings. A provider that refused a send holds the
-	// integration until its settings work again. The Connection must support the same kind of sender. A
-	// deleted integration answers 404. Owners and admins only.
+	// integration until its settings work again. The Connection must support the same kind of sender.
+	// Naming another Connection moves the sender there, which a paused Connection refuses with 409; a save
+	// that keeps the sender on its Connection is accepted, also while that Connection is paused. A deleted
+	// integration answers 404. Owners and admins only.
 	//
 	// PUT /workspaces/{workspaceId}/integrations/{integrationId}/credentials
 	SiteIntegrationsSaveCredentials(ctx context.Context, request *SiteSaveIntegrationCredentialsInput, params SiteIntegrationsSaveCredentialsParams, options ...RequestOption) (*SiteIntegrationResource, error)
@@ -38421,8 +38423,10 @@ func (c *Client) sendSiteIntegrationsListWhatsAppTemplates(ctx context.Context, 
 // SiteIntegrationsSaveCredentials invokes SiteIntegrations_saveCredentials operation.
 //
 // Save the integration's Connection and sender settings. A provider that refused a send holds the
-// integration until its settings work again. The Connection must support the same kind of sender. A
-// deleted integration answers 404. Owners and admins only.
+// integration until its settings work again. The Connection must support the same kind of sender.
+// Naming another Connection moves the sender there, which a paused Connection refuses with 409; a save
+// that keeps the sender on its Connection is accepted, also while that Connection is paused. A deleted
+// integration answers 404. Owners and admins only.
 //
 // PUT /workspaces/{workspaceId}/integrations/{integrationId}/credentials
 func (c *Client) SiteIntegrationsSaveCredentials(ctx context.Context, request *SiteSaveIntegrationCredentialsInput, params SiteIntegrationsSaveCredentialsParams, options ...RequestOption) (*SiteIntegrationResource, error) {

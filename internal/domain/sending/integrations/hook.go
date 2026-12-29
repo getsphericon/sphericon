@@ -358,7 +358,7 @@ func (h hooked) previousHookKey(ctx context.Context, s *ent.Scoped, accountID in
 // hook after the edit, and was just enabled or moved to another account.
 func (h hooked) connects(row *ent.Integration, in UpdateInput) (connectionID *int64, moved, connects bool) {
 	connectionID = cmp.Or(senderConnection(in.Config.Ptr()), row.ConnectionID)
-	moved = connectionID != nil && (row.ConnectionID == nil || *connectionID != *row.ConnectionID)
+	moved = movesTo(row, connectionID)
 	return connectionID, moved, holdsAfter(row, in) && (!holdsHook(row) || moved)
 }
 

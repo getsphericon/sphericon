@@ -910,7 +910,9 @@ type Invoker interface {
 	IntegrationsList(ctx context.Context, params IntegrationsListParams, options ...RequestOption) (*IntegrationPage, error)
 	// IntegrationsUpdate invokes Integrations_update operation.
 	//
-	// Update an integration; a deleted one is read-only and answers 404.
+	// Update an integration; a deleted one is read-only and answers 404. A `config` that names another
+	// Connection moves the sender there, which a paused Connection refuses with 409; one that keeps the
+	// sender on its Connection is saved, also while that Connection is paused.
 	//
 	// PATCH /integrations/{integrationId}
 	IntegrationsUpdate(ctx context.Context, request *UpdateIntegrationInput, params IntegrationsUpdateParams, options ...RequestOption) (*IntegrationsGetOKHeaders, error)
@@ -19026,7 +19028,9 @@ func (c *Client) sendIntegrationsList(ctx context.Context, params IntegrationsLi
 
 // IntegrationsUpdate invokes Integrations_update operation.
 //
-// Update an integration; a deleted one is read-only and answers 404.
+// Update an integration; a deleted one is read-only and answers 404. A `config` that names another
+// Connection moves the sender there, which a paused Connection refuses with 409; one that keeps the
+// sender on its Connection is saved, also while that Connection is paused.
 //
 // PATCH /integrations/{integrationId}
 func (c *Client) IntegrationsUpdate(ctx context.Context, request *UpdateIntegrationInput, params IntegrationsUpdateParams, options ...RequestOption) (*IntegrationsGetOKHeaders, error) {

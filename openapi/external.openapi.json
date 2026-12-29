@@ -16832,7 +16832,7 @@
       "patch": {
         "operationId": "Integrations_update",
         "summary": "Update an Integration",
-        "description": "Update an integration; a deleted one is read-only and answers 404",
+        "description": "Update an integration; a deleted one is read-only and answers 404. A `config` that names another Connection moves the sender there, which a paused Connection refuses with 409; one that keeps the sender on its Connection is saved, also while that Connection is paused",
         "parameters": [
           {
             "$ref": "#/components/parameters/IntegrationResourceKey"
