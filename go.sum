@@ -118,8 +118,6 @@ github.com/aws/aws-sdk-go-v2/service/sts v1.57.3 h1:UdcVvkuymC9/dJ7SWjhrx6Ytv8AZ
 github.com/aws/aws-sdk-go-v2/service/sts v1.57.3/go.mod h1:/Fhg1Xp5vdlhhp52VrB2yiT1oUynp+srxMAw4KGl8G0=
 github.com/aws/smithy-go v1.32.0 h1:5NA31XJg0zfhyeKUWhP+oaLjXOI+B1VbDdej8dVGiFw=
 github.com/aws/smithy-go v1.32.0/go.mod h1:ETKfyR6YQKD5kMM7NCLBFaL1TuQ+X9hLTHdy8IM7JTg=
-github.com/aws/smithy-go/metrics/smithyotelmetrics v1.0.49 h1:AdDHgZfX0QnlWk+zan++o+QXC7qdOKpuptB4LoNCeNY=
-github.com/aws/smithy-go/metrics/smithyotelmetrics v1.0.49/go.mod h1:H0/b5Yo0I/tSeeM6Q38xEnNzghhtsNwVGBmXOTbzEv4=
 github.com/beorn7/perks v1.0.1 h1:VlbKKnNfV8bJzeqoa4cOKqO6bYr3WgKZxO8Z16+hsOM=
 github.com/beorn7/perks v1.0.1/go.mod h1:G2ZrVWU2WbWT9wwq4/hrbKbnv/1ERSJQ0ibhJ6rlkpw=
 github.com/bmatcuk/doublestar v1.3.4 h1:gPypJ5xD31uhX6Tf54sDPUOBXTqKH4c9aPY66CyQrS0=
@@ -203,8 +201,8 @@ github.com/getkin/kin-openapi v0.154.0 h1:hO4Dp5xrMktSYxqHuXNcG0DDiRvYD/yjDa7v4v
 github.com/getkin/kin-openapi v0.154.0/go.mod h1:gsgcqzr7KS9yu2SGRe3RAN/GILJGckDIpqZ8LZsCOzY=
 github.com/getsphericon/ent v0.14.7-0.20261227223130-ab1b9d0ec6f9 h1:n7z208WOgcK/an86oToJvS3hf47fx4ITXJrE0jVTYns=
 github.com/getsphericon/ent v0.14.7-0.20261227223130-ab1b9d0ec6f9/go.mod h1:xe3q6rFAL/v9KX8WaS5zKwKn359eokoI3qtGMzVJzWI=
-github.com/getsphericon/integrations v0.3.1-0.20261228024849-b301ccefae71 h1:+sbKndPETheuxnwRkH/NUWEufuP+7h0glkhbH5JxQ4s=
-github.com/getsphericon/integrations v0.3.1-0.20261228024849-b301ccefae71/go.mod h1:dCPNsnbgg/6dJJxT96ewU1T9264F5uNJAj4Vgu0eHRE=
+github.com/getsphericon/integrations v0.3.1-0.20261229040321-21f0a018a355 h1:oVcnnLlqZxtyf5/ncm6y06HPFiNOrCSrR4GRoQBTbsY=
+github.com/getsphericon/integrations v0.3.1-0.20261229040321-21f0a018a355/go.mod h1:a4ROslXrd5zPEb18u1DfB1lenIRdvXQSy5nUNHweVAE=
 github.com/getsphericon/sphericon/libs/whatsapp v0.0.0-20261229020319-1d7053f76c4c h1:ORIC34I8CdCrYfCjt3k75oqi8TxfsMNgfdMKebyrjrE=
 github.com/getsphericon/sphericon/libs/whatsapp v0.0.0-20261229020319-1d7053f76c4c/go.mod h1:cQCWLAUHItjVOG+02/sgartHtP7PocZtysw8USJ5SZ8=
 github.com/ghodss/yaml v1.0.0 h1:wQHKEahhL6wmXdzwWG11gIVCkOv05bNOh+Rxn0yngAk=
