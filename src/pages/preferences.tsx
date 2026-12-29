@@ -1,6 +1,5 @@
-import { Card, Loader, Stack, Text } from '@mantine/core'
+import { Card, Divider, Loader, Stack, Text } from '@mantine/core'
 import { useSuspenseQuery } from '@tanstack/react-query'
-import { dropWhile, takeWhile } from 'es-toolkit'
 import { useTranslation } from 'react-i18next'
 
 import { ApiErrorAlert } from '../components/ApiErrorAlert.tsx'
@@ -75,14 +74,17 @@ function sourceKey(source: SendingSource) {
   return source.automationId ?? (source.topicId ? `topic:${source.topicId}` : source.kind)
 }
 
+// What the Channel's marketing is called.
+type MarketingNoun = 'mail' | 'messages'
+
 const channelDisplay: Record<
   SitePreferenceChannel,
-  { phoneSuffix: boolean; channelWideStop: boolean }
+  { phoneSuffix: boolean; channelWideStop: boolean; marketing: MarketingNoun }
 > = {
-  email: { phoneSuffix: false, channelWideStop: false },
-  sms: { phoneSuffix: true, channelWideStop: true },
-  telegram: { phoneSuffix: false, channelWideStop: false },
-  whatsapp: { phoneSuffix: true, channelWideStop: false },
+  email: { phoneSuffix: false, channelWideStop: false, marketing: 'mail' },
+  sms: { phoneSuffix: true, channelWideStop: true, marketing: 'messages' },
+  telegram: { phoneSuffix: false, channelWideStop: false, marketing: 'messages' },
+  whatsapp: { phoneSuffix: true, channelWideStop: false, marketing: 'messages' },
 }
 
 function Preferences({ token }: { token: string }) {
@@ -104,11 +106,17 @@ function Preferences({ token }: { token: string }) {
       ...topic,
       automations: topic.automations.filter(({ source }) => sourceKey(source) !== firstKey),
     }))
-  // Topics stand between the Broadcasts and the Automations on their own and Everything, which stays last.
-  const beforeTopics = takeWhile(others, beforeEverything)
-  const afterTopics = dropWhile(others, beforeEverything)
-  const channelWideStop = display?.channelWideStop ?? false
-  const choiceProps = { brand: page.brand, token, channelWideStop, widening: page.widening }
+  // Topics stand between the Broadcasts and the Automations on their own and the full opt-out, which
+  // stays the last of the sources.
+  const beforeTopics = others.filter(({ source }) => source.kind !== 'everything')
+  const fullOptOut = others.find(({ source }) => source.kind === 'everything')
+  const choiceProps = {
+    brand: page.brand,
+    token,
+    marketing: display?.marketing ?? 'messages',
+    channelWideStop: display?.channelWideStop ?? false,
+    widening: page.widening,
+  }
   return (
     <PublicBrand brand={page.brand}>
       <PageHeader title={t(($) => $.preferences.title)} />
@@ -135,9 +143,12 @@ function Preferences({ token }: { token: string }) {
           {topics.map((topic) => (
             <TopicChoice key={sourceKey(topic.source.source)} {...choiceProps} topic={topic} />
           ))}
-          {afterTopics.map((choice) => (
-            <SourceChoice key={sourceKey(choice.source)} {...choiceProps} choice={choice} />
-          ))}
+          {fullOptOut ? (
+            <>
+              <Divider />
+              <SourceChoice {...choiceProps} choice={fullOptOut} />
+            </>
+          ) : null}
           {page.tracking ? (
             <TrackingChoice
               brand={page.brand}
@@ -150,10 +161,6 @@ function Preferences({ token }: { token: string }) {
       )}
     </PublicBrand>
   )
-}
-
-function beforeEverything({ source }: SitePreferenceSource) {
-  return source.kind !== 'everything'
 }
 
 function WideningReason({ reason }: { reason: string | undefined }) {
@@ -186,6 +193,7 @@ function TopicChoice({
   brand: SitePublicBrand
   token: string
   topic: SitePreferenceTopic
+  marketing: MarketingNoun
   channelWideStop: boolean
   widening: SitePreferenceGrant
 }) {
@@ -204,16 +212,44 @@ function TopicChoice({
   )
 }
 
+// What the page calls a source in a row's states, and its opt-out button. The full opt-out stops
+// marketing only, so it is named by that, in the Channel's word for it.
+function useSourceNames(
+  source: SendingSource,
+  publicName: string | undefined,
+  marketing: MarketingNoun,
+) {
+  const { t } = useTranslation()
+  if (source.kind === 'everything') {
+    return marketing === 'mail'
+      ? {
+          label: t(($) => $.preferences.allMarketingEmail),
+          optOutLabel: t(($) => $.preferences.optOutMarketingEmail),
+        }
+      : {
+          label: t(($) => $.preferences.allMarketingMessages),
+          optOutLabel: t(($) => $.preferences.optOutMarketingMessages),
+        }
+  }
+  const label =
+    source.kind === 'broadcasts'
+      ? t(($) => $.preferences.allBroadcasts)
+      : (publicName ?? t(($) => $.preferences.automation))
+  return { label, optOutLabel: t(($) => $.preferences.optOut, { source: label }) }
+}
+
 function SourceChoice({
   brand,
   token,
   choice,
+  marketing,
   channelWideStop,
   widening,
 }: {
   brand: SitePublicBrand
   token: string
   choice: SitePreferenceSource
+  marketing: MarketingNoun
   channelWideStop: boolean
   widening: SitePreferenceGrant
 }) {
@@ -221,14 +257,14 @@ function SourceChoice({
   const perform = useSitePublicPreferencesCreateOptOut()
   const returnToSource = useSitePublicPreferencesCreateReturn()
   const { source, state, publicName, covered } = choice
-  const returnPath = source.kind === 'everything' ? choice.widening : widening
-  const smsStop = channelWideStop && source.kind === 'everything'
-  let label = publicName ?? t(($) => $.preferences.automation)
-  if (source.kind === 'everything') {
-    label = t(($) => $.preferences.everything)
-  } else if (source.kind === 'broadcasts') {
-    label = t(($) => $.preferences.allBroadcasts)
-  }
+  const isFullOptOut = source.kind === 'everything'
+  const returnPath = isFullOptOut ? choice.widening : widening
+  const smsStop = channelWideStop && isFullOptOut
+  const { label, optOutLabel } = useSourceNames(source, publicName, marketing)
+  const note =
+    isFullOptOut && !channelWideStop ? (
+      <Text size="sm">{t(($) => $.preferences.stillArrives)}</Text>
+    ) : null
   if (covered) {
     return <Text component="output">{t(($) => $.preferences.covered, { source: label })}</Text>
   }
@@ -252,6 +288,7 @@ function SourceChoice({
           <RequestConfirmationButton brand={brand} token={token} />
         ) : null}
         {returnToSource.isError ? <OptOutError error={returnToSource.error} /> : null}
+        {note}
       </Stack>
     )
   }
@@ -265,11 +302,10 @@ function SourceChoice({
         loading={perform.isPending}
         onClick={() => perform.mutate({ token, data: { source } })}
       >
-        {smsStop
-          ? t(($) => $.preferences.stopSms)
-          : t(($) => $.preferences.optOut, { source: label })}
+        {smsStop ? t(($) => $.preferences.stopSms) : optOutLabel}
       </PublicBrandButton>
       {perform.isError ? <OptOutError error={perform.error} /> : null}
+      {note}
     </Stack>
   )
 }

@@ -297,34 +297,37 @@ test('a refused token shows the invalid link page', async () => {
     .toBeVisible()
 })
 
-test('the email everything choice can return directly using fresh proof', async () => {
-  const stoppedChoice = {
-    source: everything,
-    state: 'opted_out',
-    covered: false,
-    widening: 'direct',
-  } as const
-  let choice: SitePreferencePage['sources'][number] = stoppedChoice
+test('the full opt-out keeps its name from the opt-out through a direct return', async () => {
+  const receiving = { source: everything, state: 'receiving', covered: false } as const
+  let choice: SitePreferencePage['sources'][number] = receiving
   const selections: unknown[] = []
   worker.use(
     getSitePublicPreferencesReadMockHandler(() => ({ ...page, sources: [choice] })),
+    http.post<{ token: string }, SitePreferenceOptOutInput>(
+      getSitePublicPreferencesCreateOptOutUrl(':token'),
+      recording(selections, () => {
+        choice = { source: everything, state: 'opted_out', covered: false, widening: 'direct' }
+        return HttpResponse.json({ test: false })
+      }),
+    ),
     http.post<{ token: string }>(
       getSitePublicPreferencesCreateReturnUrl(':token'),
       recording(selections, () => {
-        choice = { source: everything, state: 'receiving', covered: false }
+        choice = receiving
         return HttpResponse.json({ test: false })
       }),
     ),
   )
   const { screen } = await renderWithRouter(<PreferencesPage />, mount)
-  await screen.getByRole('button', { name: 'Return to Everything' }).click()
-  await expect
-    .element(screen.getByRole('button', { name: 'Unsubscribe from Everything' }))
-    .toBeVisible()
-  expect(selections).toEqual([{ source: everything }])
+  const optOut = screen.getByRole('button', { name: 'Unsubscribe from all marketing email' })
+  await optOut.click()
+  await expect.element(screen.getByText('All marketing email · Opted out')).toBeVisible()
+  await screen.getByRole('button', { name: 'Return to All marketing email' }).click()
+  await expect.element(optOut).toBeVisible()
+  expect(selections).toEqual([{ source: everything }, { source: everything }])
 })
 
-test('an older email link offers confirmation to return from everything', async () => {
+test('an older email link offers confirmation to return from the full opt-out', async () => {
   const requested: string[] = []
   worker.use(
     getSitePublicPreferencesReadMockHandler({
@@ -471,4 +474,61 @@ test('a link naming an Automation that joined a Topic since still puts it first'
   await expect
     .element(screen.getByRole('button', { name: 'Unsubscribe from Weekly tips' }))
     .toBeVisible()
+})
+
+const stillArrives = 'Messages about your account and orders still arrive'
+
+test('the full opt-out of an email page stands last, with what still arrives', async () => {
+  worker.use(getSitePublicPreferencesReadMockHandler(page))
+  const { screen } = await renderWithRouter(<PreferencesPage />, mount)
+  await expect
+    .element(screen.getByRole('button').last())
+    .toHaveAccessibleName('Unsubscribe from all marketing email')
+  await expect.element(screen.getByText(stillArrives)).toBeVisible()
+  await expectAccessible()
+})
+
+test('a Telegram page names the full opt-out by messages', async () => {
+  worker.use(getSitePublicPreferencesReadMockHandler({ ...page, channel: 'telegram' }))
+  const { screen } = await renderWithRouter(<PreferencesPage />, mount)
+  await expect
+    .element(screen.getByRole('button', { name: 'Unsubscribe from all marketing messages' }))
+    .toBeVisible()
+  await expect.element(screen.getByText(stillArrives)).toBeVisible()
+  await expect
+    .element(screen.getByRole('button', { name: 'Unsubscribe from all marketing email' }))
+    .not.toBeInTheDocument()
+})
+
+test('a link of the full opt-out shows it first', async () => {
+  worker.use(getSitePublicPreferencesReadMockHandler({ ...page, firstAction: everything }))
+  const { screen } = await renderWithRouter(<PreferencesPage />, mount)
+  await expect
+    .element(screen.getByRole('button').first())
+    .toHaveAccessibleName('Unsubscribe from all marketing email')
+  await expect.element(screen.getByText(stillArrives)).toBeVisible()
+})
+
+const smsPage: SitePreferencePage = { ...page, channel: 'sms', firstAction: everything }
+
+test('an SMS page keeps its Channel-wide stop, with no line', async () => {
+  worker.use(getSitePublicPreferencesReadMockHandler(smsPage))
+  const { screen } = await renderWithRouter(<PreferencesPage />, mount)
+  await expect
+    .element(screen.getByRole('button').first())
+    .toHaveAccessibleName('Stop text messages')
+  await expect.element(screen.getByText(stillArrives)).not.toBeInTheDocument()
+})
+
+test('a stopped SMS page names the stop by all marketing messages', async () => {
+  worker.use(
+    getSitePublicPreferencesReadMockHandler({
+      ...smsPage,
+      channelStop: 'start_keyword',
+      sources: [{ source: everything, state: 'opted_out', covered: false }],
+    }),
+  )
+  const { screen } = await renderWithRouter(<PreferencesPage />, mount)
+  await expect.element(screen.getByText('All marketing messages · Opted out')).toBeVisible()
+  await expect.element(screen.getByText(stillArrives)).not.toBeInTheDocument()
 })
