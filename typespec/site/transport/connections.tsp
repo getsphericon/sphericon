@@ -715,14 +715,7 @@ enum BusinessEventDeliveryOutcome {
 /** What the claim of a person was written without: a core attribute whose trait was no valid value of it, or a phone that cannot be read */
 enum BusinessOperationLeftOut {
   phone,
-  avatar,
-  birthday,
-  city,
-  country,
-  firstName,
-  lastName,
-  locale,
-  timeZone,
+  ...ContactCoreField,
 }
 
 enum BusinessOperationKind {

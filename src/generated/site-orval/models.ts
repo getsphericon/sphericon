@@ -6504,14 +6504,14 @@ export type BusinessOperationLeftOut = typeof BusinessOperationLeftOut[keyof typ
 
 export const BusinessOperationLeftOut = {
   phone: 'phone',
-  avatar: 'avatar',
-  birthday: 'birthday',
-  city: 'city',
-  country: 'country',
   firstName: 'firstName',
   lastName: 'lastName',
-  locale: 'locale',
   timeZone: 'timeZone',
+  country: 'country',
+  locale: 'locale',
+  birthday: 'birthday',
+  city: 'city',
+  avatar: 'avatar',
 } as const;
 
 /**

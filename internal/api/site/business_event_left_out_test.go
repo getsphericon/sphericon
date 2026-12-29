@@ -161,12 +161,31 @@ func TestABusinessEventDeliveryNamesWhatItsClaimsLeftOut(t *testing.T) {
 		Where(businesseventdelivery.ID(testhelper.Key(delivery.ID))).Only(t.Context())
 	require.NoError(t, err)
 	assert.Nil(t, row.NormalizedDelivery)
-	assert.Nil(t, row.NotificationFactsEncrypted)
+	assert.Empty(t, row.NotificationFactsEncrypted)
+	assert.Empty(t, row.PersonDigests)
 	stored, err := json.Marshal(row)
 	require.NoError(t, err)
 	for _, value := range []string{"call me", "left out", "Left Out", "Left/Out", "left-out.png", "13 May"} {
 		assert.NotContains(t, string(stored), value)
 	}
+}
+
+// An unreadable phone does not cost the person the rest (ADR 0356).
+func TestAnIdentifyKeepsThePersonWhosePhoneCannotBeRead(t *testing.T) {
+	d := newTypedDeliveries(t, map[string][]typedOperation{"typed": {
+		{traits: map[string]any{"email": "typed-phone@example.com", "firstName": "Ada", "lastName": "Byron", "phone": "call me"}},
+	}})
+
+	delivery := d.process(t, "typed")
+
+	assert.Equal(t, []siteapi.BusinessOperation{{
+		Kind: siteapi.BusinessOperationKindIdentify, Outcome: siteapi.BusinessOperationOutcomeAccepted,
+		LeftOut: []siteapi.BusinessOperationLeftOut{siteapi.BusinessOperationLeftOutPhone},
+	}}, delivery.Operations)
+	person := d.contact(t, "typed-phone@example.com")
+	assert.Equal(t, new("Ada"), person.FirstName)
+	assert.Equal(t, new("Byron"), person.LastName)
+	assert.Nil(t, person.Phone)
 }
 
 func TestATrackNamesThePhoneItsContactWasCreatedWithout(t *testing.T) {

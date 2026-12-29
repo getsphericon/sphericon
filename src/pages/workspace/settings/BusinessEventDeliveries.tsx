@@ -125,7 +125,7 @@ export function BusinessEventDeliveries({
                         {leftOut && (
                           <Text size="xs">
                             {t(($) => $.settings.eventDeliveries.leftOut, {
-                              names: leftOut.map((name) => t(($) => $.table[name])).join(', '),
+                              names: leftOut.map((name) => t(($) => $.table[name])),
                             })}
                           </Text>
                         )}

@@ -528,7 +528,7 @@ test('a Member who manages Connections inspects operation outcomes and recovers 
   // A discard asks first: cancelling keeps the delivery, confirming drops it.
   const failed = screen.getByRole('row', { name: /Processing retries exhausted/ })
   await expect.element(failed.getByText('Identify · Accepted')).toBeVisible()
-  await expect.element(failed.getByText('Left out: Phone, Birthday, First name')).toBeVisible()
+  await expect.element(failed.getByText('Left out: Phone, Birthday, and First name')).toBeVisible()
   await expect.element(failed.getByText('Other operation · Ignored')).toBeVisible()
   await expect.element(failed.getByText('Track · Refused')).toBeVisible()
   await expect.element(failed.getByText('Track · Failed')).toBeVisible()

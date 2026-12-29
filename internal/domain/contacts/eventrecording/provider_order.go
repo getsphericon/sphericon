@@ -35,7 +35,7 @@ type ProviderOrder struct {
 
 // RecordProviderOrderIn compares a report with what is known of the order and records what is new as
 // the order Events of the external API (ADR 0386): its completion, a change of the purchase, each
-// refund and the cancellation, once each. It reports false when nothing of the order is taken: a past
+// refund and the cancellation, once each. Its record is not Taken when nothing of the order is: a past
 // order of someone the Workspace does not know. A report refused leaves nothing behind. One that
 // disagrees with an accepted fact returns orders.ErrConflictingFact beside what it added all the same.
 func (m *Module) RecordProviderOrderIn(ctx context.Context, ts *ent.Scoped, fact ProviderOrder) (BusinessRecord, error) {

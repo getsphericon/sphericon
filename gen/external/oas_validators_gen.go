@@ -9053,21 +9053,21 @@ func (s BusinessOperationLeftOut) Validate() error {
 	switch s {
 	case "phone":
 		return nil
-	case "avatar":
+	case "firstName":
+		return nil
+	case "lastName":
+		return nil
+	case "timeZone":
+		return nil
+	case "country":
+		return nil
+	case "locale":
 		return nil
 	case "birthday":
 		return nil
 	case "city":
 		return nil
-	case "country":
-		return nil
-	case "firstName":
-		return nil
-	case "lastName":
-		return nil
-	case "locale":
-		return nil
-	case "timeZone":
+	case "avatar":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)

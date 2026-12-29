@@ -30966,22 +30966,22 @@ func (s *BusinessOperationLeftOut) Decode(d *jx.Decoder) error {
 	switch BusinessOperationLeftOut(v) {
 	case BusinessOperationLeftOutPhone:
 		*s = BusinessOperationLeftOutPhone
-	case BusinessOperationLeftOutAvatar:
-		*s = BusinessOperationLeftOutAvatar
-	case BusinessOperationLeftOutBirthday:
-		*s = BusinessOperationLeftOutBirthday
-	case BusinessOperationLeftOutCity:
-		*s = BusinessOperationLeftOutCity
-	case BusinessOperationLeftOutCountry:
-		*s = BusinessOperationLeftOutCountry
 	case BusinessOperationLeftOutFirstName:
 		*s = BusinessOperationLeftOutFirstName
 	case BusinessOperationLeftOutLastName:
 		*s = BusinessOperationLeftOutLastName
-	case BusinessOperationLeftOutLocale:
-		*s = BusinessOperationLeftOutLocale
 	case BusinessOperationLeftOutTimeZone:
 		*s = BusinessOperationLeftOutTimeZone
+	case BusinessOperationLeftOutCountry:
+		*s = BusinessOperationLeftOutCountry
+	case BusinessOperationLeftOutLocale:
+		*s = BusinessOperationLeftOutLocale
+	case BusinessOperationLeftOutBirthday:
+		*s = BusinessOperationLeftOutBirthday
+	case BusinessOperationLeftOutCity:
+		*s = BusinessOperationLeftOutCity
+	case BusinessOperationLeftOutAvatar:
+		*s = BusinessOperationLeftOutAvatar
 	default:
 		*s = BusinessOperationLeftOut(v)
 	}

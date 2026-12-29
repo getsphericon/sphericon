@@ -234,8 +234,8 @@ func (m *Module) record(ctx context.Context, s *ent.Scoped, inputs []*recording,
 				if collected.ContactID != 0 || in.claim == nil {
 					return nil
 				}
-				claimed, err := m.claimContact(itemCtx, ts, in.keys(), *in.claim)
-				collected.ContactID = claimed.contactID
+				person, err := m.claimContact(itemCtx, ts, in.keys(), *in.claim)
+				collected.ContactID = person.ContactID
 				return err
 			})
 			if err != nil {
@@ -299,25 +299,18 @@ func (m *Module) recordings(ctx context.Context, s *ent.Scoped, inputs []Input) 
 	return out, nil
 }
 
-// claimed is what a claim came to.
-type claimed struct {
-	contactID int64
-	// leftOut names what the Contact was written without.
-	leftOut []businesseventprocessing.LeftOut
-}
-
 // claimContact creates the Contact of claim. A request that created the same person first wins the
 // key, and the Event is that Contact's, with nothing of the claim written or named as left out.
-func (m *Module) claimContact(ctx context.Context, ts *ent.Scoped, keys contacts.AliasKeys, claim contacts.UpsertInput) (claimed, error) {
+func (m *Module) claimContact(ctx context.Context, ts *ent.Scoped, keys contacts.AliasKeys, claim contacts.UpsertInput) (BusinessPerson, error) {
 	result, err := m.contacts.UpsertIn(ctx, ts, contactsource.DataSource, claim)
 	switch {
 	case err == nil:
-		return claimed{contactID: result.Contact.ID, leftOut: leftOutOf(result)}, nil
+		return BusinessPerson{ContactID: result.Contact.ID, LeftOut: leftOutOf(result)}, nil
 	case errors.Is(err, contacts.ErrSubjectIDTaken), errors.Is(err, contacts.ErrEmailTaken), errors.Is(err, contacts.ErrPhoneTaken):
 		id, err := m.contacts.ResolveID(ctx, ts, keys)
-		return claimed{contactID: id}, err
+		return BusinessPerson{ContactID: id}, err
 	default:
-		return claimed{}, err
+		return BusinessPerson{}, err
 	}
 }
 

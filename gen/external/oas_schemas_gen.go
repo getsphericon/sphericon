@@ -18185,28 +18185,28 @@ type BusinessOperationLeftOut string
 
 const (
 	BusinessOperationLeftOutPhone     BusinessOperationLeftOut = "phone"
-	BusinessOperationLeftOutAvatar    BusinessOperationLeftOut = "avatar"
-	BusinessOperationLeftOutBirthday  BusinessOperationLeftOut = "birthday"
-	BusinessOperationLeftOutCity      BusinessOperationLeftOut = "city"
-	BusinessOperationLeftOutCountry   BusinessOperationLeftOut = "country"
 	BusinessOperationLeftOutFirstName BusinessOperationLeftOut = "firstName"
 	BusinessOperationLeftOutLastName  BusinessOperationLeftOut = "lastName"
-	BusinessOperationLeftOutLocale    BusinessOperationLeftOut = "locale"
 	BusinessOperationLeftOutTimeZone  BusinessOperationLeftOut = "timeZone"
+	BusinessOperationLeftOutCountry   BusinessOperationLeftOut = "country"
+	BusinessOperationLeftOutLocale    BusinessOperationLeftOut = "locale"
+	BusinessOperationLeftOutBirthday  BusinessOperationLeftOut = "birthday"
+	BusinessOperationLeftOutCity      BusinessOperationLeftOut = "city"
+	BusinessOperationLeftOutAvatar    BusinessOperationLeftOut = "avatar"
 )
 
 // AllValues returns all BusinessOperationLeftOut values.
 func (BusinessOperationLeftOut) AllValues() []BusinessOperationLeftOut {
 	return []BusinessOperationLeftOut{
 		BusinessOperationLeftOutPhone,
-		BusinessOperationLeftOutAvatar,
-		BusinessOperationLeftOutBirthday,
-		BusinessOperationLeftOutCity,
-		BusinessOperationLeftOutCountry,
 		BusinessOperationLeftOutFirstName,
 		BusinessOperationLeftOutLastName,
-		BusinessOperationLeftOutLocale,
 		BusinessOperationLeftOutTimeZone,
+		BusinessOperationLeftOutCountry,
+		BusinessOperationLeftOutLocale,
+		BusinessOperationLeftOutBirthday,
+		BusinessOperationLeftOutCity,
+		BusinessOperationLeftOutAvatar,
 	}
 }
 
@@ -18215,21 +18215,21 @@ func (s BusinessOperationLeftOut) MarshalText() ([]byte, error) {
 	switch s {
 	case BusinessOperationLeftOutPhone:
 		return []byte(s), nil
-	case BusinessOperationLeftOutAvatar:
+	case BusinessOperationLeftOutFirstName:
+		return []byte(s), nil
+	case BusinessOperationLeftOutLastName:
+		return []byte(s), nil
+	case BusinessOperationLeftOutTimeZone:
+		return []byte(s), nil
+	case BusinessOperationLeftOutCountry:
+		return []byte(s), nil
+	case BusinessOperationLeftOutLocale:
 		return []byte(s), nil
 	case BusinessOperationLeftOutBirthday:
 		return []byte(s), nil
 	case BusinessOperationLeftOutCity:
 		return []byte(s), nil
-	case BusinessOperationLeftOutCountry:
-		return []byte(s), nil
-	case BusinessOperationLeftOutFirstName:
-		return []byte(s), nil
-	case BusinessOperationLeftOutLastName:
-		return []byte(s), nil
-	case BusinessOperationLeftOutLocale:
-		return []byte(s), nil
-	case BusinessOperationLeftOutTimeZone:
+	case BusinessOperationLeftOutAvatar:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -18242,8 +18242,20 @@ func (s *BusinessOperationLeftOut) UnmarshalText(data []byte) error {
 	case BusinessOperationLeftOutPhone:
 		*s = BusinessOperationLeftOutPhone
 		return nil
-	case BusinessOperationLeftOutAvatar:
-		*s = BusinessOperationLeftOutAvatar
+	case BusinessOperationLeftOutFirstName:
+		*s = BusinessOperationLeftOutFirstName
+		return nil
+	case BusinessOperationLeftOutLastName:
+		*s = BusinessOperationLeftOutLastName
+		return nil
+	case BusinessOperationLeftOutTimeZone:
+		*s = BusinessOperationLeftOutTimeZone
+		return nil
+	case BusinessOperationLeftOutCountry:
+		*s = BusinessOperationLeftOutCountry
+		return nil
+	case BusinessOperationLeftOutLocale:
+		*s = BusinessOperationLeftOutLocale
 		return nil
 	case BusinessOperationLeftOutBirthday:
 		*s = BusinessOperationLeftOutBirthday
@@ -18251,20 +18263,8 @@ func (s *BusinessOperationLeftOut) UnmarshalText(data []byte) error {
 	case BusinessOperationLeftOutCity:
 		*s = BusinessOperationLeftOutCity
 		return nil
-	case BusinessOperationLeftOutCountry:
-		*s = BusinessOperationLeftOutCountry
-		return nil
-	case BusinessOperationLeftOutFirstName:
-		*s = BusinessOperationLeftOutFirstName
-		return nil
-	case BusinessOperationLeftOutLastName:
-		*s = BusinessOperationLeftOutLastName
-		return nil
-	case BusinessOperationLeftOutLocale:
-		*s = BusinessOperationLeftOutLocale
-		return nil
-	case BusinessOperationLeftOutTimeZone:
-		*s = BusinessOperationLeftOutTimeZone
+	case BusinessOperationLeftOutAvatar:
+		*s = BusinessOperationLeftOutAvatar
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)

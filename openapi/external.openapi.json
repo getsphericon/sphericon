@@ -48731,14 +48731,14 @@
         "type": "string",
         "enum": [
           "phone",
-          "avatar",
-          "birthday",
-          "city",
-          "country",
           "firstName",
           "lastName",
+          "timeZone",
+          "country",
           "locale",
-          "timeZone"
+          "birthday",
+          "city",
+          "avatar"
         ],
         "description": "What the claim of a person was written without: a core attribute whose trait was no valid value of it, or a phone that cannot be read"
       },

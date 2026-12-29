@@ -3773,7 +3773,7 @@ export const BusinessOperationOutcome = zod.enum(['pending', 'accepted', 'ignore
 export type BusinessOperationOutcome = zod.input<typeof BusinessOperationOutcome>;
 export type BusinessOperationOutcomeOutput = zod.output<typeof BusinessOperationOutcome>;
 
-export const BusinessOperationLeftOut = zod.enum(['phone', 'avatar', 'birthday', 'city', 'country', 'firstName', 'lastName', 'locale', 'timeZone']).describe('What the claim of a person was written without: a core attribute whose trait was no valid value of it, or a phone that cannot be read');
+export const BusinessOperationLeftOut = zod.enum(['phone', 'firstName', 'lastName', 'timeZone', 'country', 'locale', 'birthday', 'city', 'avatar']).describe('What the claim of a person was written without: a core attribute whose trait was no valid value of it, or a phone that cannot be read');
 
 export type BusinessOperationLeftOut = zod.input<typeof BusinessOperationLeftOut>;
 export type BusinessOperationLeftOutOutput = zod.output<typeof BusinessOperationLeftOut>;

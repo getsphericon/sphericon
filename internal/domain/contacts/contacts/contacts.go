@@ -572,8 +572,8 @@ func (m *Module) upsertIn(ctx context.Context, s *ent.Scoped, src contactsource.
 		return Result{}, err
 	}
 	phone, err := upsertedPhone(ctx, s, in)
-	leftOut := in.LeavesOutBadPhone && validation.IsRefusal(err) && (lo.FromPtr(in.SubjectID) != "" || in.Email != nil)
-	if err != nil && !leftOut {
+	phoneLeftOut := in.LeavesOutBadPhone && validation.IsRefusal(err) && (lo.FromPtr(in.SubjectID) != "" || in.Email != nil)
+	if err != nil && !phoneLeftOut {
 		return Result{}, err
 	}
 	in.Phone = phone
@@ -599,7 +599,7 @@ func (m *Module) upsertIn(ctx context.Context, s *ent.Scoped, src contactsource.
 		return Result{}, err
 	}
 	if existing != nil && ch == importNewOnly {
-		return Result{Contact: existing, Phone: in.Phone, PhoneLeftOut: leftOut, Kept: true}, nil
+		return Result{Contact: existing, Phone: in.Phone, PhoneLeftOut: phoneLeftOut, Kept: true}, nil
 	}
 	write := contactWrite{module: m, origin: src, record: ch == recordChanges}
 	if existing != nil {
@@ -607,7 +607,7 @@ func (m *Module) upsertIn(ctx context.Context, s *ent.Scoped, src contactsource.
 		if err != nil {
 			return Result{}, err
 		}
-		res := Result{Contact: c, Phone: in.Phone, PhoneLeftOut: leftOut, leftOut: left}
+		res := Result{Contact: c, Phone: in.Phone, PhoneLeftOut: phoneLeftOut, leftOut: left}
 		if existing.Phone != nil && c.Phone != nil && *existing.Phone != *c.Phone {
 			res.replacedPhone = *existing.Phone
 		}
@@ -630,7 +630,7 @@ func (m *Module) upsertIn(ctx context.Context, s *ent.Scoped, src contactsource.
 	if err != nil {
 		return Result{}, err
 	}
-	return Result{Contact: c, Created: true, Phone: in.Phone, PhoneLeftOut: leftOut}, nil
+	return Result{Contact: c, Created: true, Phone: in.Phone, PhoneLeftOut: phoneLeftOut}, nil
 }
 
 // contactWrite holds the origin and event policy of a Contact write, including any retries.

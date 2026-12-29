@@ -42,7 +42,7 @@ type BusinessRecord struct {
 	LeftOut []businesseventprocessing.LeftOut
 }
 
-// BusinessPerson is whom a Business event's Identify resolved.
+// BusinessPerson is whom a claim or a Business event's Identify came to.
 type BusinessPerson struct {
 	// ContactID is 0 when it resolved no Contact.
 	ContactID int64
@@ -170,8 +170,7 @@ func (m *Module) claimBusinessContact(ctx context.Context, ts *ent.Scoped, keys 
 	if err != nil {
 		return BusinessPerson{}, err
 	}
-	person, err := m.claimContact(ctx, ts, keys, claim)
-	return BusinessPerson{ContactID: person.contactID, LeftOut: person.leftOut}, err
+	return m.claimContact(ctx, ts, keys, claim)
 }
 
 // claimOf is what a service says of a person: a claim, never proven (ADR 0339, ADR 0396).
