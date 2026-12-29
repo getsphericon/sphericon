@@ -19,7 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
-// AccountBinding identifies the stable origin and opens the credentials of a Connection that does not send.
+// AccountBinding identifies the stable origin and opens the credentials of a Connection, for what is not sending.
 // Credentials belong to the selected executor and must never be returned by an API or logged.
 type AccountBinding struct {
 	ProviderID  providers.ID

@@ -285,10 +285,10 @@ func (e Entry) TakesAdAudiences() bool {
 	return e.AdAudiences != nil && (e.Setup == SetupOAuth || e.Setup == SetupAccountSchema)
 }
 
-// ConnectsAccount reports a Provider whose account a Member can connect and check on this Instance:
-// the app takes its setup, and it is one that connectsAccount names.
-func (e Entry) ConnectsAccount() bool {
-	return (e.Setup == SetupOAuth || e.Setup == SetupAccountSchema) && e.settings.ConnectsAccount
+// CanConnectAccount reports a Provider whose account a Member can connect on this Instance: one that
+// is authorized by OAuth, or whose account schema connectsAccount takes.
+func (e Entry) CanConnectAccount() bool {
+	return e.Setup == SetupOAuth || e.Setup == SetupAccountSchema && e.settings.ConnectsAccount
 }
 
 // EventSourceAvailable reports whether this app can accept the source's forwarded events.
@@ -309,7 +309,7 @@ func (m *Module) SetupEntries(ctx context.Context, role memberrole.Role) ([]Entr
 	for i := range entries {
 		entry := &entries[i]
 		entry.CanAddEventSourceInput = canAddInput && entry.EventSourceAvailable()
-		entry.CanAuthorizeAccount = canAuthorize && entry.ConnectsAccount()
+		entry.CanAuthorizeAccount = canAuthorize && entry.CanConnectAccount()
 		entry.CanCreateConnection = canAuthorize && entry.Setup == SetupAccountSchema && entry.settings.AccountFree
 		if entry.settings.Account == nil || entry.AccountSchema == "" {
 			continue
@@ -789,7 +789,7 @@ func oauthSetup(manifest *integrationv1.ProviderManifest) SetupStatus {
 		return SetupOAuth
 	case !keyedAccount(manifest):
 		return SetupUpgradeRequired
-	case !connectsAccount(manifest) ||
+	case sends(manifest) || !connectsAccount(manifest) ||
 		len(manifest.GetDataSource().GetSubscriptionTopics()) != 0 || manifest.GetDataSource().GetReceiveEvents() != nil:
 		return SetupUnsupportedProvider
 	default:
@@ -808,9 +808,11 @@ func connectionDataSource(manifest *integrationv1.ProviderManifest) bool {
 
 // connectsAccount is the one rule that says whether an account of the Provider is connected and
 // checked (ADR 0422): the Provider authorizes by OAuth or has an account schema, and does not send.
-// What else it does with the account is not asked.
+// One that sends and also gives data or takes Ad audiences is connected and checked for those too.
 func connectsAccount(manifest *integrationv1.ProviderManifest) bool {
-	return (manifest.GetOauth() != nil || manifest.GetAccountSchemaJson() != "") && !sends(manifest)
+	authorizes := manifest.GetOauth() != nil || manifest.GetAccountSchemaJson() != ""
+	onlySends := sends(manifest) && manifest.GetDataSource() == nil && manifest.GetAdAudiences() == nil
+	return authorizes && !onlySends
 }
 
 // sends is whether the Provider offers a sending Capability: what it sends is its Capabilities', not its id's.

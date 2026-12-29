@@ -1,12 +1,14 @@
 package site_test
 
 import (
+	"context"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
 	"testing"
 
 	providerexec "github.com/getsphericon/integrations"
+	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/getsphericon/integrations/integrationstest"
 	"github.com/getsphericon/integrations/providers/vonage"
 	"github.com/samber/lo"
@@ -21,12 +23,12 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
-// accountDatabase is a Provider of a database that only takes data: an account schema and no role at
-// all. It stands for one whose only Capability is of a kind the app does not know yet.
+// accountDatabase is a Data source that relisted turns into a database that only takes data.
 func accountDatabase() providerexec.Provider {
 	feed := integrationstest.AccountFeed{}
 	manifest := feed.Manifest()
-	manifest.ProviderId, manifest.DisplayName, manifest.DataSource = "fixture-database", "Example Database", nil
+	manifest.ProviderId, manifest.DisplayName = "fixture-database", "Example Database"
+	manifest.DataSource = &integrationv1.DataSourceDefinition{}
 	return providerexec.Provider{Manifest: manifest, Connection: feed, Options: feed}
 }
 
@@ -34,8 +36,35 @@ func accountDatabase() providerexec.Provider {
 func oauthDatabase() providerexec.Provider {
 	platform := &integrationstest.AdPlatform{}
 	manifest := platform.Manifest()
-	manifest.ProviderId, manifest.DisplayName, manifest.AdAudiences = "fixture-oauth-database", "Example OAuth Database", nil
+	manifest.ProviderId, manifest.DisplayName = "fixture-oauth-database", "Example OAuth Database"
+	manifest.AdAudiences, manifest.DataSource = nil, &integrationv1.DataSourceDefinition{}
 	return providerexec.Provider{Manifest: manifest, Connection: platform, OAuth: platform}
+}
+
+// sendingFeed is a Data source that relisted lets send email too.
+func sendingFeed() providerexec.Provider {
+	feed := integrationstest.AccountFeed{}
+	provider := feed.Provider()
+	provider.Manifest.ProviderId, provider.Manifest.DisplayName = "fixture-sending-feed", "Example Sending Feed"
+	return provider
+}
+
+// relisted lists what a Registry does not register: a Provider with an account schema or OAuth and
+// no role at all, which stands for one whose only Capability is of a kind the app does not know yet,
+// and a Data source that sends, without the adapters of a sender.
+type relisted struct{ *providerexec.Registry }
+
+func (r relisted) ListProviders(ctx context.Context) ([]*integrationv1.ProviderManifest, error) {
+	manifests, err := r.Registry.ListProviders(ctx)
+	for _, manifest := range manifests {
+		switch manifest.GetProviderId() {
+		case "fixture-database", "fixture-oauth-database":
+			manifest.DataSource = nil
+		case "fixture-sending-feed":
+			manifest.Capabilities = []integrationv1.Capability{integrationv1.Capability_CAPABILITY_EMAIL_SEND}
+		}
+	}
+	return manifests, err
 }
 
 // An account is connected and checked by what its Provider's manifest says of the account, whatever
@@ -47,13 +76,14 @@ func TestSiteConnectsAndChecksEveryKindOfAccount(t *testing.T) {
 	require.NoError(t, registry.Register((&integrationstest.AdPlatform{}).Provider()))
 	require.NoError(t, registry.Register(accountDatabase()))
 	require.NoError(t, registry.Register(oauthDatabase()))
+	require.NoError(t, registry.Register(sendingFeed()))
 	require.NoError(t, registry.Register(vonage.New(&http.Client{Transport: connectionCheckTransport(func(*http.Request) (*http.Response, error) {
 		response := httptest.NewRecorder()
 		response.WriteHeader(http.StatusUnauthorized)
 		return response.Result(), nil
 	})}, "")))
-	app := config.ProviderOAuthApp{ClientID: "fixture-app", ClientSecret: "fixture-app-secret"}
-	env := testhelper.Setup(t, testhelper.WithProviderExecutor(registry), testhelper.WithConfig(func(cfg *config.Config) {
+	oauthApp := config.ProviderOAuthApp{ClientID: "fixture-app", ClientSecret: "fixture-app-secret"}
+	env := testhelper.Setup(t, testhelper.WithProviderExecutor(relisted{registry}), testhelper.WithConfig(func(cfg *config.Config) {
 		cfg.ProviderOAuthApps = config.ProviderOAuthApps{providers.ID(integrationstest.AdPlatformID): oauthApp, "fixture-oauth-database": oauthApp}
 	}))
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
@@ -66,7 +96,7 @@ func TestSiteConnectsAndChecksEveryKindOfAccount(t *testing.T) {
 		t.Helper()
 		// test writes: connecting an account is what the test checks
 		row, err := owner.SiteConnectionsCreate(t.Context(), &siteapi.SiteCreateConnectionInput{
-			ProviderID: provider, Name: provider, Authorization: authorization,
+			ProviderID: provider, Name: siteapi.Name(provider), Authorization: authorization,
 		}, siteapi.SiteConnectionsCreateParams{WorkspaceID: workspace})
 		require.NoError(t, err)
 		return row.ID
@@ -76,7 +106,7 @@ func TestSiteConnectsAndChecksEveryKindOfAccount(t *testing.T) {
 			t.Helper()
 			// The account is checked as it is connected: a key the Provider rejects saves nothing.
 			_, err := owner.SiteConnectionsCreate(t.Context(), &siteapi.SiteCreateConnectionInput{
-				ProviderID: provider, Name: provider,
+				ProviderID: provider, Name: siteapi.Name(provider),
 				Authorization: siteapi.ConnectionSettings{"team": "example-team", "apiKey": "wrong-key"},
 			}, siteapi.SiteConnectionsCreateParams{WorkspaceID: workspace})
 			testhelper.SiteRefusal(t, err, http.StatusBadRequest)
@@ -137,6 +167,7 @@ func TestSiteConnectsAndChecksEveryKindOfAccount(t *testing.T) {
 			t.Helper()
 			return create(t, "fixture-manual-feed", siteapi.ConnectionSettings{})
 		}, false, "", unsupported},
+		{"a Data source that sends", "fixture-sending-feed", true, false, keys("fixture-sending-feed"), true, available, ""},
 		// A sending account is set up with its first sender, so the catalog offers neither. The stub of
 		// Vonage rejects every key, which is an answer of the check all the same.
 		{"a Provider that sends", "vonage", false, false, func(*testing.T) siteapi.EntityID {
@@ -144,7 +175,8 @@ func TestSiteConnectsAndChecksEveryKindOfAccount(t *testing.T) {
 		}, true, siteapi.ConnectionCheckStateUnavailable, ""},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
-			entry := entries[tt.provider]
+			entry, listed := entries[tt.provider]
+			require.True(t, listed)
 			assert.Equal(t, tt.authorizes, entry.CanAuthorizeAccount.Or(false))
 			assert.Equal(t, tt.creates, entry.CanCreateConnection.Or(false))
 

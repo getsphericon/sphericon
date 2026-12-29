@@ -137,7 +137,7 @@ func (m *Module) PreviewAccountOptions(ctx context.Context, in PreviewSenderOpti
 	if err != nil {
 		return providercatalog.OptionsPage{}, err
 	}
-	if err := setup.RequireConnectedAccount(); err != nil {
+	if err := setup.RequireConnectableAccount(); err != nil {
 		return providercatalog.OptionsPage{}, err
 	}
 	source, dependencies, err := optionSource(setup.Account, in.Lookup.Field, in.Lookup.Dependencies)

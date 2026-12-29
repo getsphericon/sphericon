@@ -169,9 +169,9 @@ func (s Setup) RequireAccountOrigin() error {
 	return nil
 }
 
-// RequireConnectedAccount refuses to list the options of a setting of an account that the Member does
+// RequireConnectableAccount refuses to list the options of a setting of an account that the Member does
 // not connect (connectsAccount).
-func (s Setup) RequireConnectedAccount() error {
+func (s Setup) RequireConnectableAccount() error {
 	if !s.ConnectsAccount || s.Account == nil {
 		return ErrSetupUnsupported
 	}
