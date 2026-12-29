@@ -1,5 +1,34 @@
 id: no-deferred-lookup-in-a-provider
 snapshots:
+  "func edition(i do.Injector) {\n\tdo.Override(i, func(i do.Injector) (EditionParts, error) {\n\t\treturn New(func() Clock { return do.MustInvoke[Clock](i) }), nil\n\t})\n}\n":
+    labels:
+      - source: do.MustInvoke
+        style: primary
+        start: 125
+        end: 138
+      - source: do.Injector
+        style: secondary
+        start: 53
+        end: 64
+      - source: i do.Injector
+        style: secondary
+        start: 51
+        end: 64
+      - source: i do.Injector
+        style: secondary
+        start: 51
+        end: 64
+      - source: |-
+          func(i do.Injector) (EditionParts, error) {
+          		return New(func() Clock { return do.MustInvoke[Clock](i) }), nil
+          	}
+        style: secondary
+        start: 46
+        end: 159
+      - source: func() Clock { return do.MustInvoke[Clock](i) }
+        style: secondary
+        start: 103
+        end: 150
   "func newModule(i do.Injector) (*Module, error) {\n\treturn New(Ports{Revoke: func() {\n\t\tgo func() { use(do.MustInvoke[Clock](i)) }()\n\t}}), nil\n}\n":
     labels:
       - source: do.MustInvoke

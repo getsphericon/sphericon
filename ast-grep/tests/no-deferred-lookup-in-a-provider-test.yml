@@ -10,7 +10,7 @@ valid:
     	grant, err := do.Invoke[EditionGrant](i)
     	return New(grant), err
     }))
-  # A named provider, and a helper it is built with.
+  # A named provider.
   - |
     func newModule(i do.Injector) (*Module, error) {
     	return New(do.MustInvoke[*ent.Client](i), do.MustInvoke[Clock](i)), nil
@@ -29,7 +29,21 @@ valid:
     	clock := do.MustInvoke[Clock](i)
     	return New(func() time.Time { return clock() }), nil
     }
+  # A provider registered inside a function that takes the injector, as an Edition does.
+  - |
+    func edition(i do.Injector) {
+    	do.Override(i, func(i do.Injector) (EditionParts, error) {
+    		return New(do.MustInvoke[Clock](i)), nil
+    	})
+    }
 invalid:
+  # A function that a provider registered that way passes on.
+  - |
+    func edition(i do.Injector) {
+    	do.Override(i, func(i do.Injector) (EditionParts, error) {
+    		return New(func() Clock { return do.MustInvoke[Clock](i) }), nil
+    	})
+    }
   - |
     var p = do.Package(do.Lazy(func(i do.Injector) (*Module, error) {
     	return New(func(ctx context.Context) error {
@@ -52,7 +66,7 @@ invalid:
     	root := i.RootScope()
     	return New(func() Clock { return do.MustInvoke[Clock](root) }), nil
     }
-  # Deeper, and without a type argument to read.
+  # Deeper, in a literal inside a literal.
   - |
     func newModule(i do.Injector) (*Module, error) {
     	return New(Ports{Revoke: func() {

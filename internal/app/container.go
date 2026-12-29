@@ -1905,11 +1905,7 @@ func staffSurface(i do.Injector) (http.Handler, error) {
 		do.MustInvoke[*instancestates.Telemetry](i), do.MustInvoke[*instancestates.Activity](i), jobqueue.New(do.MustInvoke[*river.Client[*sql.Tx]](i)))
 	var jobs http.Handler
 	if core != nil {
-		ui, err := do.Invoke[*JobsUI](i)
-		if err != nil {
-			return nil, err
-		}
-		jobs = ui
+		jobs = do.MustInvoke[*JobsUI](i)
 	}
 	return server.NewStaffAPI(core, members.Sessions(), do.MustInvoke[EditionParts](i).StaffSections, jobs)
 }
