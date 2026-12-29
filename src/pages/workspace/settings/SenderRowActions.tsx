@@ -5,13 +5,10 @@ import { useTranslation } from 'react-i18next'
 import { Icon } from '../../../components/Icon.tsx'
 import { RowActionsMenu } from '../../../components/RowActionsMenu.tsx'
 import { hasTestSend } from '../../../components/sending-setup/senderSetup.ts'
+import { useTestSend } from '../../../components/sending-setup/useTestSend.ts'
 import type { SiteIntegrationResource } from '../../../generated/site-orval/models.ts'
-import {
-  useSiteIntegrationsUpdate,
-  useSiteIntegrationsTestSend,
-} from '../../../generated/site-orval/site-integrations/site-integrations.ts'
+import { useSiteIntegrationsUpdate } from '../../../generated/site-orval/site-integrations/site-integrations.ts'
 import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
-import { useNotify } from '../../../hooks/useNotify.ts'
 import { AUDIT_TARGET_INTEGRATION } from '../../../utils/auditFilter.ts'
 import { HistoryMenuItem } from '../AuditLogSection.tsx'
 import { useSenderActions } from '../useSenderActions.ts'
@@ -36,7 +33,6 @@ export function SenderRowActions({
   const actionFeedback = useMutationFeedback()
 
   const { t } = useTranslation()
-  const notify = useNotify()
   const { makeDefault, deleteIntegration } = useSenderActions(workspaceId)
   const toggle = useSiteIntegrationsUpdate({
     mutation: {
@@ -47,26 +43,7 @@ export function SenderRowActions({
         ),
     },
   })
-  const testSend = useSiteIntegrationsTestSend({
-    mutation: {
-      meta: { invalidates: false },
-      onSuccess: ({ from, sender: sentBy }) => {
-        notify({
-          outcome: sentBy === 'system' ? 'warning' : 'success',
-          title: t(($) => $.settings.sendingProviders.emailSetupDetails.testSender),
-          message:
-            sentBy === 'system'
-              ? t(($) => $.settings.sendingProviders.emailSetupDetails.testSentSystem, { from })
-              : t(($) => $.settings.sendingProviders.emailSetupDetails.testSent, { from }),
-        })
-      },
-      onError: (error) =>
-        actionFeedback.error(
-          error,
-          t(($) => $.settings.sendingProviders.emailSetupDetails.testError),
-        ),
-    },
-  })
+  const testSend = useTestSend(workspaceId)
   if (!canManage && !historyOffered) {
     return null
   }
@@ -87,7 +64,7 @@ export function SenderRowActions({
       {canManage && hasTestSend(sender) ? (
         <Menu.Item
           leftSection={<Icon icon={IconMailCheck} />}
-          onClick={() => testSend.mutate({ workspaceId, integrationId: sender.id })}
+          onClick={() => testSend.send(sender.id)}
         >
           {t(($) => $.settings.sendingProviders.emailSetupDetails.testSender)}
         </Menu.Item>

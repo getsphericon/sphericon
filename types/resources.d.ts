@@ -5043,6 +5043,11 @@ export default interface Resources {
           "needsAttentionDetails": "The provider has limited or stopped this account. The notice on this page says what to do.",
           "noSenders": "This account has no senders yet.",
           "pausedDetails": "Nothing sends through this account while it is paused.",
+          "senderBlocked": {
+            "hasSender": "This account already has its one sender, so no other can be added",
+            "paused": "This account is paused. Resume it to add a sender.",
+            "providerUnavailable": "This provider is not available, so no sender can be added"
+          },
           "sendersHeading": "Senders",
           "standing": {
             "heading": "What the provider says",

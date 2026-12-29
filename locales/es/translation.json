@@ -5267,6 +5267,11 @@
         "needsAttentionDetails": "El proveedor ha limitado o detenido esta cuenta. El aviso de esta página indica qué hacer.",
         "noSenders": "Esta cuenta aún no tiene remitentes.",
         "pausedDetails": "Nada se envía a través de esta cuenta mientras está en pausa.",
+        "senderBlocked": {
+          "hasSender": "Esta cuenta ya tiene su remitente y admite solo uno",
+          "paused": "Esta cuenta está en pausa. Reanúdala para añadir un remitente.",
+          "providerUnavailable": "Este proveedor no está disponible, así que no se puede añadir un remitente"
+        },
         "sendersHeading": "Remitentes",
         "standing": {
           "heading": "Lo que dice el proveedor",

@@ -64,6 +64,7 @@ import (
 	sendingwindow "github.com/getsphericon/sphericon/internal/domain/sending/sendingwindow"
 	accountcheck "github.com/getsphericon/sphericon/internal/domain/sending/stateless/accountcheck"
 	hookownership "github.com/getsphericon/sphericon/internal/domain/sending/stateless/hookownership"
+	newsender "github.com/getsphericon/sphericon/internal/domain/sending/stateless/newsender"
 	syncedrecords "github.com/getsphericon/sphericon/internal/domain/sending/syncedrecords"
 	trackingdomains "github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
 	httpcall "github.com/getsphericon/sphericon/internal/infra/httpcall"
@@ -2781,6 +2782,11 @@ func (c *ConverterImpl) ConnectionDetailsToResource(source connections.Details) 
 	siteapiConnectionDetails.ProviderLimit = connectionProviderLimit(c, source.Account)
 	siteapiConnectionDetails.Standing = connectionStanding(c, source.Account)
 	siteapiConnectionDetails.NeedsAttention = connectionNeedsAttention(source.Account)
+	siteapiConnectionDetails.SenderChannels = make([]site.IntegrationChannel, len(source.Account.NewSenders.Channels))
+	for i := 0; i < len(source.Account.NewSenders.Channels); i++ {
+		siteapiConnectionDetails.SenderChannels[i] = c.IntegrationChannelToResource(source.Account.NewSenders.Channels[i])
+	}
+	siteapiConnectionDetails.SenderBlockedBy = connectionSenderBlocker(c, source.Account.NewSenders.Blocker)
 	var pInt642 *int64
 	if source.Account.Connection != nil {
 		pInt642 = &source.Account.Connection.Revision
@@ -2832,6 +2838,22 @@ func (c *ConverterImpl) ConnectionResourceAccessToResource(source connections.Re
 	siteapiConnectionResourceAccess.Availability = c.ConnectionCheckStateToResource(source.Availability)
 	siteapiConnectionResourceAccess.Issue = optCheckIssue(c, source.Issue)
 	return siteapiConnectionResourceAccess
+}
+func (c *ConverterImpl) ConnectionSenderBlockerToResource(source newsender.Blocker) site.ConnectionSenderBlocker {
+	var siteapiConnectionSenderBlocker site.ConnectionSenderBlocker
+	switch source {
+	case newsender.HasSender:
+		siteapiConnectionSenderBlocker = site.ConnectionSenderBlockerHasSender
+	case newsender.None:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	case newsender.Paused:
+		siteapiConnectionSenderBlocker = site.ConnectionSenderBlockerPaused
+	case newsender.ProviderUnavailable:
+		siteapiConnectionSenderBlocker = site.ConnectionSenderBlockerProviderUnavailable
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiConnectionSenderBlocker
 }
 func (c *ConverterImpl) ConnectionSenderCheckToResource(source connections.SenderCheck) site.ConnectionSenderCheck {
 	var siteapiConnectionSenderCheck site.ConnectionSenderCheck
@@ -2945,6 +2967,11 @@ func (c *ConverterImpl) ConnectionToResource(source connections.Account) site.Co
 	siteapiConnectionResource.ProviderLimit = connectionProviderLimit(c, source)
 	siteapiConnectionResource.Standing = connectionStanding(c, source)
 	siteapiConnectionResource.NeedsAttention = connectionNeedsAttention(source)
+	siteapiConnectionResource.SenderChannels = make([]site.IntegrationChannel, len(source.NewSenders.Channels))
+	for i := 0; i < len(source.NewSenders.Channels); i++ {
+		siteapiConnectionResource.SenderChannels[i] = c.IntegrationChannelToResource(source.NewSenders.Channels[i])
+	}
+	siteapiConnectionResource.SenderBlockedBy = connectionSenderBlocker(c, source.NewSenders.Blocker)
 	var pInt642 *int64
 	if source.Connection != nil {
 		pInt642 = &source.Connection.Revision

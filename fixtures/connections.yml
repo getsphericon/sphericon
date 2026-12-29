@@ -340,7 +340,7 @@
   authorization_encrypted: '{{ encrypt "{\"accountSid\":\"AC00000000000000000000000000000001\",\"authToken\":\"fixtureacmetwilioauthtoken000001\"}" }}'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
-- id: 7720
+- id: 7720 # fixture: ConnectionKrusty
   workspace_id: 95
   name: Krusty Twilio account
   managed: false
@@ -1152,7 +1152,7 @@
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
 # The accounts the provider reports a send rate for: what an Integration through one of them is paced by.
-- id: 31000502
+- id: 31000502 # fixture: ConnectionBcRelayReportsFour
   workspace_id: 920000
   name: BcRelay account reporting 4 per second
   managed: false
@@ -1165,7 +1165,7 @@
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
-- id: 31000503
+- id: 31000503 # fixture: ConnectionBcRelayReportsOne
   workspace_id: 920000
   name: BcRelay account reporting 1 per second
   managed: false

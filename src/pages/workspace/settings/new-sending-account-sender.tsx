@@ -9,7 +9,10 @@ import { ButtonLink } from '../../../components/RouterLink.tsx'
 import { GenericSenderForm } from '../../../components/sending-setup/GenericSenderForm.tsx'
 import { useSenderChannelTitles } from '../../../components/sending-setup/useChannelLabels.ts'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
-import type { IntegrationChannel } from '../../../generated/site-orval/models.ts'
+import type {
+  ConnectionSenderBlocker,
+  IntegrationChannel,
+} from '../../../generated/site-orval/models.ts'
 import {
   getSiteConnectionsGetSuspenseQueryOptions,
   getSiteConnectionsCatalogSuspenseQueryOptions,
@@ -21,7 +24,7 @@ import { hasErrorStatus } from '../../../utils/apiErrors.ts'
 import { catalogEntry } from '../../../utils/catalogEntry.ts'
 import { can } from '../../../utils/permissions.ts'
 import { workspaceOptions } from '../../../utils/workspace.ts'
-import { accountSenders, addableChannels } from './accountSenders.ts'
+import { accountSenders, offeredSenderChannels } from './accountSenders.ts'
 import { ConnectionCheckReport } from './ConnectionCheckReport.tsx'
 import { useAccountAccess } from './useAccountAccess.ts'
 
@@ -85,24 +88,34 @@ function NewSender({
     canCheck: canManage,
     senders: rows,
   })
-  const advertised = provider ? addableChannels(provider, rows) : []
-  const channels = provider ? addableChannels(provider, rows, report) : []
+  const channels = offeredSenderChannels(connection, report)
+  const blockedWords: Record<ConnectionSenderBlocker, string> = {
+    paused: t(($) => $.settings.sendingProviders.account.senderBlocked.paused),
+    hasSender: t(($) => $.settings.sendingProviders.account.senderBlocked.hasSender),
+    providerUnavailable: t(
+      ($) => $.settings.sendingProviders.account.senderBlocked.providerUnavailable,
+    ),
+  }
   const [picked, setPicked] = useState<IntegrationChannel | undefined>(undefined)
   const channel = channels.find((item) => item === picked) ?? channels[0]
-  if (checking && !report) {
+  // A reason of the server's is known without waiting for the check.
+  const blockedBy = connection.senderBlockedBy
+  if (canManage && blockedBy === null && checking && !report) {
     return <BlockSkeleton />
   }
-  if (!canManage || channel === undefined || provider === undefined || connection.paused) {
+  if (!canManage || channel === undefined || provider === undefined) {
+    // The server offers Channels and the check took each one away: its findings are the reason.
+    const takenByCheck = connection.senderChannels.length > 0 && channels.length === 0
     return (
       <Stack align="start">
-        {advertised.length > 0 && channels.length === 0 && report ? (
+        {canManage && takenByCheck && report ? (
           <DataList aria-live="polite">
             <ConnectionCheckReport report={report} source={provider?.dataSource} />
           </DataList>
         ) : (
           <Alert>
             {canManage
-              ? t(($) => $.settings.providerCatalog.setupUnavailable)
+              ? blockedWords[blockedBy ?? 'providerUnavailable']
               : t(($) => $.settings.sendingProviders.connect.forbidden)}
           </Alert>
         )}

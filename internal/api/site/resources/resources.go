@@ -78,6 +78,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingrules"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingwindow"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/hookownership"
+	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/newsender"
 	"github.com/getsphericon/sphericon/internal/domain/sending/syncedrecords"
 	"github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
 	"github.com/getsphericon/sphericon/internal/infra/httpcall"
@@ -1065,7 +1066,12 @@ type Converter interface {
 	// goverter:map . Standing | connectionStanding
 	// goverter:map . NeedsAttention | connectionNeedsAttention
 	// goverter:map . ProviderLimit | connectionProviderLimit
+	// goverter:map NewSenders.Channels SenderChannels
+	// goverter:map NewSenders.Blocker SenderBlockedBy | connectionSenderBlocker
 	ConnectionToResource(source connections.Account) siteapi.ConnectionResource
+	// goverter:enum:transform value
+	// goverter:enum:map None @panic
+	ConnectionSenderBlockerToResource(source newsender.Blocker) siteapi.ConnectionSenderBlocker
 
 	// goverter:autoMap Account.Connection
 	// goverter:map Account.Connection.ProviderID ProviderID
@@ -1073,6 +1079,8 @@ type Converter interface {
 	// goverter:map Account Standing | connectionStanding
 	// goverter:map Account NeedsAttention | connectionNeedsAttention
 	// goverter:map Account ProviderLimit | connectionProviderLimit
+	// goverter:map Account.NewSenders.Channels SenderChannels
+	// goverter:map Account.NewSenders.Blocker SenderBlockedBy | connectionSenderBlocker
 	ConnectionDetailsToResource(source connections.Details) siteapi.ConnectionDetails
 	ConnectionOAuthMetadataToResource(source *connections.OAuthMetadata) siteapi.ConnectionOAuthMetadata
 	// goverter:map AccountBalance | connectionAccountBalance
@@ -4283,6 +4291,10 @@ func enrollmentTargetReason(c Converter, reason enrollmenttarget.Reason) siteapi
 
 // providerIDOut is an adapter id as the contract carries it, a plain string.
 func providerIDOut(v providers.ID) string { return string(v) }
+
+func connectionSenderBlocker(c Converter, source newsender.Blocker) siteapi.NilConnectionSenderBlocker {
+	return convert.NilVia[siteapi.NilConnectionSenderBlocker](lo.EmptyableToPtr(source), c.ConnectionSenderBlockerToResource)
+}
 
 func connectionDeleteBlocker(c Converter, source connections.DeleteBlocker) siteapi.NilConnectionDeleteBlocker {
 	return convert.NilVia[siteapi.NilConnectionDeleteBlocker](lo.EmptyableToPtr(source), c.ConnectionDeleteBlockerToResource)

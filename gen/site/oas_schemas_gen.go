@@ -15582,6 +15582,11 @@ type ConnectionDetails struct {
 	// Integrations, or its provider has put it on probation or in its sandbox. What one Integration
 	// through it needs is not counted, nor is a quota that could not be read.
 	NeedsAttention bool `json:"needsAttention"`
+	// The Channels a sender can be added on now; none when `senderBlockedBy` says why. What a check of the
+	// account finds is not counted.
+	SenderChannels []IntegrationChannel `json:"senderChannels"`
+	// Why no sender can be added now; null when one can.
+	SenderBlockedBy NilConnectionSenderBlocker `json:"senderBlockedBy"`
 	// The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored
 	// (ADR 0205). What the provider says of the account does not move it, nor does a token refresh or a
 	// store synchronization.
@@ -15661,6 +15666,16 @@ func (s *ConnectionDetails) GetStanding() ConnectionStanding {
 // GetNeedsAttention returns the value of NeedsAttention.
 func (s *ConnectionDetails) GetNeedsAttention() bool {
 	return s.NeedsAttention
+}
+
+// GetSenderChannels returns the value of SenderChannels.
+func (s *ConnectionDetails) GetSenderChannels() []IntegrationChannel {
+	return s.SenderChannels
+}
+
+// GetSenderBlockedBy returns the value of SenderBlockedBy.
+func (s *ConnectionDetails) GetSenderBlockedBy() NilConnectionSenderBlocker {
+	return s.SenderBlockedBy
 }
 
 // GetRevision returns the value of Revision.
@@ -15746,6 +15761,16 @@ func (s *ConnectionDetails) SetStanding(val ConnectionStanding) {
 // SetNeedsAttention sets the value of NeedsAttention.
 func (s *ConnectionDetails) SetNeedsAttention(val bool) {
 	s.NeedsAttention = val
+}
+
+// SetSenderChannels sets the value of SenderChannels.
+func (s *ConnectionDetails) SetSenderChannels(val []IntegrationChannel) {
+	s.SenderChannels = val
+}
+
+// SetSenderBlockedBy sets the value of SenderBlockedBy.
+func (s *ConnectionDetails) SetSenderBlockedBy(val NilConnectionSenderBlocker) {
+	s.SenderBlockedBy = val
 }
 
 // SetRevision sets the value of Revision.
@@ -16078,6 +16103,11 @@ type ConnectionResource struct {
 	// Integrations, or its provider has put it on probation or in its sandbox. What one Integration
 	// through it needs is not counted, nor is a quota that could not be read.
 	NeedsAttention bool `json:"needsAttention"`
+	// The Channels a sender can be added on now; none when `senderBlockedBy` says why. What a check of the
+	// account finds is not counted.
+	SenderChannels []IntegrationChannel `json:"senderChannels"`
+	// Why no sender can be added now; null when one can.
+	SenderBlockedBy NilConnectionSenderBlocker `json:"senderBlockedBy"`
 	// The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored
 	// (ADR 0205). What the provider says of the account does not move it, nor does a token refresh or a
 	// store synchronization.
@@ -16152,6 +16182,16 @@ func (s *ConnectionResource) GetStanding() ConnectionStanding {
 // GetNeedsAttention returns the value of NeedsAttention.
 func (s *ConnectionResource) GetNeedsAttention() bool {
 	return s.NeedsAttention
+}
+
+// GetSenderChannels returns the value of SenderChannels.
+func (s *ConnectionResource) GetSenderChannels() []IntegrationChannel {
+	return s.SenderChannels
+}
+
+// GetSenderBlockedBy returns the value of SenderBlockedBy.
+func (s *ConnectionResource) GetSenderBlockedBy() NilConnectionSenderBlocker {
+	return s.SenderBlockedBy
 }
 
 // GetRevision returns the value of Revision.
@@ -16229,6 +16269,16 @@ func (s *ConnectionResource) SetNeedsAttention(val bool) {
 	s.NeedsAttention = val
 }
 
+// SetSenderChannels sets the value of SenderChannels.
+func (s *ConnectionResource) SetSenderChannels(val []IntegrationChannel) {
+	s.SenderChannels = val
+}
+
+// SetSenderBlockedBy sets the value of SenderBlockedBy.
+func (s *ConnectionResource) SetSenderBlockedBy(val NilConnectionSenderBlocker) {
+	s.SenderBlockedBy = val
+}
+
 // SetRevision sets the value of Revision.
 func (s *ConnectionResource) SetRevision(val Revision) {
 	s.Revision = val
@@ -16296,6 +16346,56 @@ func (s *ConnectionSender) SetID(val EntityID) {
 // SetName sets the value of Name.
 func (s *ConnectionSender) SetName(val Name) {
 	s.Name = val
+}
+
+// Why a Connection takes no new sender.
+// Ref: #/components/schemas/ConnectionSenderBlocker
+type ConnectionSenderBlocker string
+
+const (
+	ConnectionSenderBlockerPaused              ConnectionSenderBlocker = "paused"
+	ConnectionSenderBlockerHasSender           ConnectionSenderBlocker = "hasSender"
+	ConnectionSenderBlockerProviderUnavailable ConnectionSenderBlocker = "providerUnavailable"
+)
+
+// AllValues returns all ConnectionSenderBlocker values.
+func (ConnectionSenderBlocker) AllValues() []ConnectionSenderBlocker {
+	return []ConnectionSenderBlocker{
+		ConnectionSenderBlockerPaused,
+		ConnectionSenderBlockerHasSender,
+		ConnectionSenderBlockerProviderUnavailable,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ConnectionSenderBlocker) MarshalText() ([]byte, error) {
+	switch s {
+	case ConnectionSenderBlockerPaused:
+		return []byte(s), nil
+	case ConnectionSenderBlockerHasSender:
+		return []byte(s), nil
+	case ConnectionSenderBlockerProviderUnavailable:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ConnectionSenderBlocker) UnmarshalText(data []byte) error {
+	switch ConnectionSenderBlocker(data) {
+	case ConnectionSenderBlockerPaused:
+		*s = ConnectionSenderBlockerPaused
+		return nil
+	case ConnectionSenderBlockerHasSender:
+		*s = ConnectionSenderBlockerHasSender
+		return nil
+	case ConnectionSenderBlockerProviderUnavailable:
+		*s = ConnectionSenderBlockerProviderUnavailable
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
 }
 
 // What a check found of one sender of the account.
@@ -40687,6 +40787,72 @@ func NewNilConnectionDeleteBlockerFromPtr(v *ConnectionDeleteBlocker) NilConnect
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is null.
 func (o NilConnectionDeleteBlocker) Ptr() *ConnectionDeleteBlocker {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewNilConnectionSenderBlocker returns new NilConnectionSenderBlocker with value set to v.
+func NewNilConnectionSenderBlocker(v ConnectionSenderBlocker) NilConnectionSenderBlocker {
+	return NilConnectionSenderBlocker{
+		Value: v,
+	}
+}
+
+// NilConnectionSenderBlocker is nullable ConnectionSenderBlocker.
+type NilConnectionSenderBlocker struct {
+	Value ConnectionSenderBlocker
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilConnectionSenderBlocker) SetTo(v ConnectionSenderBlocker) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilConnectionSenderBlocker) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilConnectionSenderBlocker) SetToNull() {
+	o.Null = true
+	var v ConnectionSenderBlocker
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilConnectionSenderBlocker) Get() (v ConnectionSenderBlocker, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilConnectionSenderBlocker) Or(d ConnectionSenderBlocker) ConnectionSenderBlocker {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilConnectionSenderBlockerFromPtr returns new NilConnectionSenderBlocker with value set to *v.
+//
+// A nil v is null.
+func NewNilConnectionSenderBlockerFromPtr(v *ConnectionSenderBlocker) NilConnectionSenderBlocker {
+	if v == nil {
+		return NilConnectionSenderBlocker{
+			Null: true,
+		}
+	}
+	return NewNilConnectionSenderBlocker(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilConnectionSenderBlocker) Ptr() *ConnectionSenderBlocker {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -105207,6 +105373,10 @@ type SiteUpdateConnectionInput struct {
 	Standing jx.Raw `json:"standing"`
 	// The resource's `needsAttention` as read: taken and ignored.
 	NeedsAttention jx.Raw `json:"needsAttention"`
+	// The resource's `senderChannels` as read: taken and ignored.
+	SenderChannels jx.Raw `json:"senderChannels"`
+	// The resource's `senderBlockedBy` as read: taken and ignored.
+	SenderBlockedBy jx.Raw `json:"senderBlockedBy"`
 	// The resource's `revision` as read: taken and ignored.
 	Revision jx.Raw `json:"revision"`
 	// The resource's `oauthMetadata` as read: taken and ignored.
@@ -105288,6 +105458,16 @@ func (s *SiteUpdateConnectionInput) GetStanding() jx.Raw {
 // GetNeedsAttention returns the value of NeedsAttention.
 func (s *SiteUpdateConnectionInput) GetNeedsAttention() jx.Raw {
 	return s.NeedsAttention
+}
+
+// GetSenderChannels returns the value of SenderChannels.
+func (s *SiteUpdateConnectionInput) GetSenderChannels() jx.Raw {
+	return s.SenderChannels
+}
+
+// GetSenderBlockedBy returns the value of SenderBlockedBy.
+func (s *SiteUpdateConnectionInput) GetSenderBlockedBy() jx.Raw {
+	return s.SenderBlockedBy
 }
 
 // GetRevision returns the value of Revision.
@@ -105378,6 +105558,16 @@ func (s *SiteUpdateConnectionInput) SetStanding(val jx.Raw) {
 // SetNeedsAttention sets the value of NeedsAttention.
 func (s *SiteUpdateConnectionInput) SetNeedsAttention(val jx.Raw) {
 	s.NeedsAttention = val
+}
+
+// SetSenderChannels sets the value of SenderChannels.
+func (s *SiteUpdateConnectionInput) SetSenderChannels(val jx.Raw) {
+	s.SenderChannels = val
+}
+
+// SetSenderBlockedBy sets the value of SenderBlockedBy.
+func (s *SiteUpdateConnectionInput) SetSenderBlockedBy(val jx.Raw) {
+	s.SenderBlockedBy = val
 }
 
 // SetRevision sets the value of Revision.
