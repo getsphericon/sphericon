@@ -101,10 +101,10 @@ export function createFormHistory(
     )
   }
 
-  function record(id: string, submitted: boolean, visitStartedAt: () => number): void {
+  function record(id: string, submitted: boolean, visitOfClose: () => Visit | undefined): void {
     const closedAt = Date.now()
     const keepNow = () =>
-      keep(id, submitted ? { submitted } : { closedAt, visitStartedAt: visitStartedAt() })
+      keep(id, submitted ? { submitted } : { closedAt, visitStartedAt: visitOfClose()?.[0] ?? 0 })
     if (granted() && keepNow()) {
       return
     }

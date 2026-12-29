@@ -1,12 +1,12 @@
 import { http, HttpResponse } from 'msw'
 import { afterEach, expect, onTestFinished, test, vi } from 'vitest'
-import { page, userEvent } from 'vitest/browser'
+import { userEvent } from 'vitest/browser'
 
 import { recording } from '../../../src/test/recording.ts'
 import { requestGate } from '../../../src/test/requestGate.ts'
+import { fillOffer, offer, signupHandlers, submitOffer } from '../../../src/test/signupOffer.ts'
 import { formHost } from '../../../src/test/trackerForms.ts'
 import { worker } from '../../../src/test/worker.ts'
-import { formChallenge, formTestDocument, signupFields } from './formTestDocument.ts'
 import type { OnsiteFormObservationInput } from './generated/collect/models.ts'
 import { getTrackerConsent, initTracking, setTrackerConsent } from './index.ts'
 
@@ -23,22 +23,17 @@ function openNewTab(name: string) {
   history.pushState(history.state, '', `?history-refresh-test=${name}`)
 }
 
-function offer(id: string) {
-  return page.getByRole('dialog', { name: `Offer ${id}` })
-}
-
-test('a form closed or submitted during a refresh of the configuration stays so in a new tab', async () => {
+test('a form closed or accepted during a refresh of the configuration stays so in a new tab', async () => {
   const refresh = requestGate()
+  const submission = requestGate()
   const observations: OnsiteFormObservationInput[] = []
   const observed = () => observations.map(({ formId, kind }) => `${formId} ${kind}`)
   worker.use(
-    http.get('/forms/content', ({ request }) => {
-      const id = new URL(request.url).searchParams.get('id')
-      const content = formTestDocument(`Offer ${id}`, signupFields)
-      return HttpResponse.json({ id, version: id, content })
+    ...signupHandlers,
+    http.post('/forms/submissions', async () => {
+      await submission.hold()
+      return HttpResponse.json({ outcome: 'accepted' })
     }),
-    http.get('/forms/challenge', formChallenge),
-    http.post('/forms/submissions', () => HttpResponse.json({ outcome: 'accepted' })),
     ...formHost(
       [
         {
@@ -81,10 +76,13 @@ test('a form closed or submitted during a refresh of the configuration stays so 
 
   openNewTab('closed')
   await expect.element(offer('82')).toBeVisible()
-  await offer('82').getByLabelText('Email').fill('dana@example.com')
+  await fillOffer('82')
+  await submitOffer('82')
+  await submission.received
   await vi.advanceTimersByTimeAsync(CONFIG_LIFETIME_MS)
   await expect.poll(getTrackerConsent).toBe('pending')
-  await offer('82').getByRole('button', { name: 'Submit' }).click()
+  // The submit is accepted while no configuration is live.
+  submission.release()
   await expect.element(offer('82').getByText('Thank you.')).toBeVisible()
   await userEvent.keyboard('{Escape}')
   await vi.advanceTimersByTimeAsync(1000)
