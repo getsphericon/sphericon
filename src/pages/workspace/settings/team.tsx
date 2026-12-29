@@ -121,7 +121,8 @@ export function TeamInvitations() {
   )
 }
 
-// The tab's dialog of a new Join domain is its child route.
+// The tab's dialog of a new Join domain is its child route: the domains' section mounts it, and the
+// tab does for who sees no such section, whom the dialog tells why.
 export function TeamAccess() {
   const { t } = useTranslation()
   const { workspaceId } = accessRoute.useParams()
@@ -141,7 +142,7 @@ export function TeamAccess() {
       ) : (
         <MissingPermission message={t(($) => $.settings.members.accessMissing)} />
       )}
-      <Outlet />
+      {can(workspace, 'join_domains:manage') ? null : <Outlet />}
     </>
   )
 }
