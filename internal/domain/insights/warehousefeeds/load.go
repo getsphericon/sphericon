@@ -61,7 +61,7 @@ func (LoadArgs) InsertOpts() river.InsertOpts {
 }
 
 func loadArgs(workspaceID, tableID int64) LoadArgs {
-	return LoadArgs{Workspace: jobkind.Workspace{WorkspaceID: workspaceID}, TableID: tableID}
+	return LoadArgs{WorkspaceID: workspaceID, TableID: tableID}
 }
 
 func (m *Module) enqueue(ctx context.Context, s *ent.Scoped, tableID int64) error {
@@ -96,8 +96,8 @@ type answer struct {
 }
 
 // Load makes the call due for the table, if one is, and yields while more is to be loaded. A call that
-// reached no executor leaves the table due. One that was never answered keeps the table held until nothing
-// of it can still run.
+// reached no executor leaves the table due, once a pause of its Provider or its account is over. One that was
+// never answered keeps the table held until nothing of it can still run.
 func (m *Module) Load(ctx context.Context, s *ent.Scoped, tableID int64) jobrun.Outcome {
 	c, err := m.claim(ctx, s, tableID)
 	if err != nil || c == nil {
@@ -119,14 +119,15 @@ func (m *Module) Load(ctx context.Context, s *ent.Scoped, tableID int64) jobrun.
 		return jobrun.Outcome{Err: err, Yield: more && err == nil}
 	case stopped != nil:
 		if !c.handed {
-			callErr = errors.Join(callErr, m.release(ctx, s, c))
+			callErr = errors.Join(callErr, m.release(ctx, s, c, 0))
 		}
 		return jobrun.Outcome{Err: errors.Join(stopped, callErr)}
 	case !c.handed:
-		if err := m.release(ctx, s, c); err != nil {
+		wait, held := providerexecutor.Postponed(callErr)
+		if err := m.release(ctx, s, c, wait); err != nil {
 			return jobrun.Outcome{Err: errors.Join(callErr, err)}
 		}
-		if _, held := providerexecutor.Postponed(callErr); !held && providerexecutor.NotHandedOver(callErr) {
+		if !held && providerexecutor.NotHandedOver(callErr) {
 			slog.WarnContext(ctx, "warehouse feed: the load reached no executor", "table", tableID, "error", callErr)
 			return jobrun.Outcome{}
 		}
@@ -361,9 +362,9 @@ func (m *Module) advance(ctx context.Context, s *ent.Scoped, c *claim, l *load) 
 	return more, err
 }
 
-// release gives the table back as it was, still due.
-func (m *Module) release(ctx context.Context, s *ent.Scoped, c *claim) error {
-	return claimed(s, c).ClearLeaseEndsAt().ClearOperation().Exec(ctx)
+// release gives the table back as it was, due after wait.
+func (m *Module) release(ctx context.Context, s *ent.Scoped, c *claim, wait time.Duration) error {
+	return claimed(s, c).SetNextLoadAt(m.now().Add(wait)).ClearLeaseEndsAt().ClearOperation().Exec(ctx)
 }
 
 type trigger string

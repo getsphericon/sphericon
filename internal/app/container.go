@@ -1813,11 +1813,11 @@ var surfacesPackage = do.Package(
 	// The Bearer-token handler of /api and of /mcp, which rides the same token auth: one, so
 	// both meet the same Two-factor requirement and the same clock.
 	do.Lazy(func(i do.Injector) (*apiauth.ExternalSecurityHandler, error) {
-		return server.ExternalSecurity(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[apiexternal.Deps](i)), nil
+		return server.ExternalSecurity(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[*apiexternal.Deps](i)), nil
 	}),
 	// The external (/api) ogen server; the MCP surface dispatches through it.
 	do.Lazy(func(i do.Injector) (*server.ExternalAPI, error) {
-		return server.NewExternalAPI(do.MustInvoke[apiexternal.Deps](i), do.MustInvoke[*apiauth.ExternalSecurityHandler](i))
+		return server.NewExternalAPI(do.MustInvoke[*apiexternal.Deps](i), do.MustInvoke[*apiauth.ExternalSecurityHandler](i))
 	}),
 	// The job queue's UI (River UI) for the Staff console, running its background queries until
 	// shutdown.
@@ -2003,8 +2003,8 @@ func sharedDeps(i do.Injector) (apisurface.Shared, error) {
 }
 
 // externalDeps is what the /api handlers are built from.
-func externalDeps(i do.Injector) (apiexternal.Deps, error) {
-	return apiexternal.Deps{
+func externalDeps(i do.Injector) (*apiexternal.Deps, error) {
+	return &apiexternal.Deps{
 		ContactIntake: do.MustInvoke[*contacts.Intake](i),
 		OfOrganization: &apiexternal.OrganizationModules{
 			People:        do.MustInvoke[*organizationpeople.Module](i),

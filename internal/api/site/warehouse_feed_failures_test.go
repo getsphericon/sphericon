@@ -11,15 +11,27 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/warehousefeedtable"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/suspension"
 	"github.com/getsphericon/sphericon/internal/domain/insights/warehousefeeds"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
 func issueOf(kind v1.IssueKind) *v1.Issue { return &v1.Issue{Kind: kind} }
+
+// away makes the database give no answer to the loads of the Events. Those of every table would soon have the
+// executor pause the account's calls, which is not the feed's to test.
+func (d *feedDriver) away() {
+	d.database().Fail("events", issueOf(v1.IssueKind_ISSUE_KIND_TEMPORARILY_UNAVAILABLE))
+}
+
+// back ends away.
+func (d *feedDriver) back() { d.database().Fail("events", nil) }
 
 // refuse makes the server answer every call with the kind of issue.
 func (d *feedDriver) refuse(kind v1.IssueKind) { d.warehouse.Refuse(issueOf(kind)) }
@@ -83,13 +95,13 @@ func TestSiteWarehouseFeedTriesAServerThatIsAwayLessAndLessOften(t *testing.T) {
 	connection := d.started()
 	missed := d.record(plain)
 	d.settle()
-	d.refuse(v1.IssueKind_ISSUE_KIND_TEMPORARILY_UNAVAILABLE)
+	d.away()
 
 	d.fails(connection, feedInterval, siteapi.SyncRunErrorCodeServiceUnavailable, 5*time.Minute)
 	d.fails(connection, 5*time.Minute, siteapi.SyncRunErrorCodeServiceUnavailable, 10*time.Minute)
 	d.fails(connection, 10*time.Minute, siteapi.SyncRunErrorCodeServiceUnavailable, 20*time.Minute)
 
-	d.warehouse.Refuse(nil)
+	d.back()
 	later := d.record(plain)
 	d.settle()
 	d.sweep(10 * time.Minute)
@@ -103,8 +115,30 @@ func TestSiteWarehouseFeedTriesAServerThatIsAwayLessAndLessOften(t *testing.T) {
 	assert.WithinDuration(t, d.clock.Now().Add(feedInterval), time.Time(loaded.NextLoadAt.Value), time.Second)
 
 	// The failures that are over lengthen no later pause.
-	d.refuse(v1.IssueKind_ISSUE_KIND_TEMPORARILY_UNAVAILABLE)
+	d.away()
 	d.fails(connection, feedInterval, siteapi.SyncRunErrorCodeServiceUnavailable, 5*time.Minute)
+}
+
+// Five failures in a row pause the calls of an account: the loads that follow are put off, and count as no failure.
+func TestSiteWarehouseFeedPutsOffTheLoadsOfAPausedAccount(t *testing.T) {
+	d := newFeedDriver(t)
+	connection := d.started()
+	d.refuse(v1.IssueKind_ISSUE_KIND_TEMPORARILY_UNAVAILABLE)
+	d.nextLoad()
+	d.clock.Advance(5 * time.Minute)
+	tables, err := d.scope().WarehouseFeedTable().Query().Order(ent.Asc(warehousefeedtable.FieldID)).All(t.Context())
+	require.NoError(t, err)
+	var last error
+	for _, table := range tables {
+		// test writes: the loads of a server that is away are the operation under test
+		last = testhelper.Module[*warehousefeeds.Module](d.env).Load(t.Context(), d.scope(), table.ID).Err
+	}
+
+	wait, held := providerexecutor.Postponed(last)
+	require.True(t, held)
+	movements := d.tableNamed(connection, siteapi.SiteWarehouseFeedTableNameOrderMovements)
+	assert.WithinDuration(t, d.clock.Now().Add(wait), time.Time(movements.NextLoadAt.Value), time.Second)
+	assert.Equal(t, siteapi.SyncRunErrorCodeServiceUnavailable, movements.Error.Value)
 }
 
 func TestSiteWarehouseFeedBringsNothingBackAfterALostAnswer(t *testing.T) {
@@ -177,6 +211,26 @@ func TestSiteWarehouseFeedStopsAtWhatOnlyAPersonMends(t *testing.T) {
 	}
 }
 
+func TestSiteWarehouseFeedLoadsTheOtherTablesWhenOneFails(t *testing.T) {
+	d := newFeedDriver(t)
+	connection := d.started()
+	d.database().Fail("orders", issueOf(v1.IssueKind_ISSUE_KIND_PERMISSION_DENIED))
+	added := d.record(plain)
+	d.nextLoad()
+
+	assert.Contains(t, d.rows(), added.ID)
+	d.assertInStep()
+	assert.True(t, d.table(connection).Error.Null)
+	orders := d.tableNamed(connection, siteapi.SiteWarehouseFeedTableNameOrders)
+	assert.Equal(t, siteapi.SyncRunErrorCodePermissionDenied, orders.Error.Value)
+	assert.False(t, orders.StoppedAt.Null)
+
+	// What stopped one table holds no other back later either.
+	later := d.record(plain)
+	d.nextLoad()
+	assert.Contains(t, d.rows(), later.ID)
+}
+
 func TestSiteWarehouseFeedForgetsARefusalOfTheOldAuthorization(t *testing.T) {
 	d := newFeedDriver(t)
 	connection := d.started()
@@ -209,7 +263,7 @@ func TestSiteWarehouseFeedShowsItsLoads(t *testing.T) {
 	assert.False(t, first.Error.Set)
 
 	d.record(plain)
-	d.refuse(v1.IssueKind_ISSUE_KIND_TEMPORARILY_UNAVAILABLE)
+	d.away()
 	before := d.runs(d.owner, connection)
 	d.nextLoad()
 	began := d.clock.Now()
@@ -223,7 +277,7 @@ func TestSiteWarehouseFeedShowsItsLoads(t *testing.T) {
 	assert.WithinDuration(t, d.clock.Now(), time.Time(runs[0].FinishedAt.Value), time.Second)
 	assert.Equal(t, siteapi.SyncRunError{Code: siteapi.SyncRunErrorCodeServiceUnavailable, Action: siteapi.SyncRunActionWait}, runs[0].Error.Value)
 
-	d.warehouse.Refuse(nil)
+	d.back()
 	d.sweep(10 * time.Minute)
 	runs = d.runs(d.owner, connection)
 	assert.Equal(t, before, runs[2:])
@@ -250,7 +304,7 @@ func TestSiteAttentionTellsOfAWarehouseFeedThatKeepsFailing(t *testing.T) {
 	d := newFeedDriver(t)
 	connection := d.started()
 	d.record(plain)
-	d.refuse(v1.IssueKind_ISSUE_KIND_TEMPORARILY_UNAVAILABLE)
+	d.away()
 	d.nextLoad()
 	failedAt := d.clock.Now()
 	d.sweep(5 * time.Minute)
@@ -263,7 +317,7 @@ func TestSiteAttentionTellsOfAWarehouseFeedThatKeepsFailing(t *testing.T) {
 	assert.Equal(t, siteapi.AttentionSeverityNotice, item.Severity)
 	assert.WithinDuration(t, failedAt, time.Time(item.Since.Value), time.Second)
 
-	d.warehouse.Refuse(nil)
+	d.back()
 	d.sweep(feedInterval)
 	assert.Empty(t, d.attention())
 }

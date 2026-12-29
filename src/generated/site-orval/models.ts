@@ -22584,6 +22584,8 @@ export type SiteWarehouseFeedTableName = typeof SiteWarehouseFeedTableName[keyof
 
 export const SiteWarehouseFeedTableName = {
   events: 'events',
+  orders: 'orders',
+  order_movements: 'order_movements',
 } as const;
 
 /**

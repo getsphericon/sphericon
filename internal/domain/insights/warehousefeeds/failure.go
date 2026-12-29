@@ -32,7 +32,7 @@ func (m *Module) fail(ctx context.Context, s *ent.Scoped, c *claim, code syncrun
 			if c.handed {
 				return nil
 			}
-			return m.release(ctx, ts, c)
+			return m.release(ctx, ts, c, 0)
 		}
 		call := connections.FeedCall{StartedAt: c.startedAt, Failure: code}
 		if err := m.connections.RecordFeedCall(ctx, ts, c.table(), call); err != nil {

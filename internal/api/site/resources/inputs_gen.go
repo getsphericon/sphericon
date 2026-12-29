@@ -3216,6 +3216,10 @@ func (c *InputsImpl) WarehouseFeedTable(source site.SiteWarehouseFeedTableName) 
 	switch source {
 	case site.SiteWarehouseFeedTableNameEvents:
 		warehousefeedstateTable = warehousefeedstate.Events
+	case site.SiteWarehouseFeedTableNameOrderMovements:
+		warehousefeedstateTable = warehousefeedstate.OrderMovements
+	case site.SiteWarehouseFeedTableNameOrders:
+		warehousefeedstateTable = warehousefeedstate.Orders
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}

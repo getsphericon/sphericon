@@ -37,6 +37,10 @@ var rowsOf = &warehouserows.ConverterImpl{}
 func definitionOf(table warehousefeedstate.Table) definition {
 	switch table {
 	case warehousefeedstate.Events:
+	case warehousefeedstate.Orders:
+		return definition{removed: analyticsremovalkind.Order, rows: orderRows}
+	case warehousefeedstate.OrderMovements:
+		return definition{removed: analyticsremovalkind.OrderMovement, rows: movementRows}
 	}
 	return definition{removed: analyticsremovalkind.Event, rows: eventRows}
 }
