@@ -26886,6 +26886,8 @@ func (s ProblemCode) Validate() error {
 		return nil
 	case "rate_limited":
 		return nil
+	case "backfill_in_progress":
+		return nil
 	case "internal_error":
 		return nil
 	case "unavailable":

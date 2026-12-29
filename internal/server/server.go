@@ -272,7 +272,7 @@ func NewExternalAPI(deps apiexternal.Deps, tokens *apiauth.ExternalSecurityHandl
 		externalErrors{Handler: apiexternal.NewHandlers(deps), observer: observer},
 		security,
 		externalapi.WithPathPrefix(paths.API),
-		externalapi.WithMiddleware(observer.observeTracking, apiexternal.OrganizationAccess),
+		externalapi.WithMiddleware(apiexternal.BackfillPlace, observer.observeTracking, apiexternal.OrganizationAccess),
 		externalapi.WithErrorHandler(externalproblem.ErrorHandler),
 	)
 	if err != nil {

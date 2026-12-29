@@ -1085,6 +1085,8 @@ func (s *ProblemCode) Decode(d *jx.Decoder) error {
 		*s = ProblemCodeInputRequired
 	case ProblemCodeRateLimited:
 		*s = ProblemCodeRateLimited
+	case ProblemCodeBackfillInProgress:
+		*s = ProblemCodeBackfillInProgress
 	case ProblemCodeInternalError:
 		*s = ProblemCodeInternalError
 	case ProblemCodeUnavailable:

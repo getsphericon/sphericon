@@ -99,6 +99,12 @@ enum ProblemCode {
   @generic
   rateLimited: "rate_limited",
 
+  /** A batch of history (`backfill: true`) of the Workspace is still running, and one runs at a time:
+   * nothing of the request was recorded. Send it again after `Retry-After`, and send batches of
+   * history one after another */
+  @status(429)
+  backfillInProgress: "backfill_in_progress",
+
   /** The server failed on a request that was right; the log has the cause, the answer none */
   @status(500)
   @generic

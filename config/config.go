@@ -483,6 +483,10 @@ type TrafficLimits struct {
 	// Requests per minute per Workspace on the Event sources (`/sources/`), a budget of its own
 	// apart from `/api`, `/mcp` and `/collect`.
 	EventSource int `env:"SPHERICON_RATE_LIMIT_EVENT_SOURCE_PER_MINUTE" envDefault:"600"`
+	// Batches of history (`backfill: true` on `POST /events` and `POST /contacts/batch`) of a
+	// Workspace that run at once; one more is answered `429` with `Retry-After`. Each process counts
+	// its own.
+	Backfills int `env:"SPHERICON_RATE_LIMIT_BACKFILL_BATCHES" envDefault:"1"`
 }
 
 // RateLimits are the per-policy request budgets (ADR 0025); 0 disables one. Load takes those of
@@ -490,7 +494,7 @@ type TrafficLimits struct {
 // variable (ADR 0392). They are core, never gated by the EE licence.
 type RateLimits struct {
 	// The budgets of TrafficLimits, each described there.
-	APIBurst, APIPerMinute, Tracking, Collect, CollectIP, EventSource int
+	APIBurst, APIPerMinute, Tracking, Collect, CollectIP, EventSource, Backfills int
 
 	// Human is requests per minute per client IP and endpoint on the public human-facing endpoints
 	// (password reset, Invitation lookup and accept, consent confirm); over it 429 with Retry-After.
@@ -529,6 +533,7 @@ func (e *Environment) rateLimits() RateLimits {
 		Collect:      e.Traffic.Collect,
 		CollectIP:    e.Traffic.CollectIP,
 		EventSource:  e.Traffic.EventSource,
+		Backfills:    e.Traffic.Backfills,
 
 		Human:            60,
 		FailedAuth:       30,

@@ -61,6 +61,7 @@ export const ProblemCode = {
   payload_too_large: 'payload_too_large',
   input_required: 'input_required',
   rate_limited: 'rate_limited',
+  backfill_in_progress: 'backfill_in_progress',
   internal_error: 'internal_error',
   unavailable: 'unavailable',
   not_processed: 'not_processed',

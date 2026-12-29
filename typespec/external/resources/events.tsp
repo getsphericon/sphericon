@@ -176,7 +176,8 @@ model RecordEventsInput {
    * Load history: the events are only recorded, so segments see them but no Automation
    * enrolls on them and no webhook endpoint receives them. Use it to bring the events of
    * an earlier system into a new setup. Each backfilled Event needs a `clientEventId`, which
-   * makes a repeated load record nothing twice. Defaults to false.
+   * makes a repeated load record nothing twice. Send batches of history one after another, each
+   * when the last one is answered: one runs at a time in a Workspace. Defaults to false.
    */
   backfill?: boolean;
 
@@ -264,6 +265,11 @@ interface Events {
    * address at a domain that cannot receive mail or a phone that is no international number. Events with `backfill: true` create no
    * Contact: those of an unknown person are recorded without one and are not linked later, so load
    * the Contacts first, through `POST /contacts/batch`.
+   *
+   * A Workspace runs one batch with `backfill: true` at a time, of this operation and of
+   * `POST /contacts/batch` together. A second one is answered `429` with the code
+   * `backfill_in_progress` and `Retry-After`, and nothing of it is recorded: send batches of history
+   * one after another.
    *
    * The time of a request is limited, so the answer may come before every Event is done: an Event left
    * is `failed` with the code `not_processed`, and the response has `Retry-After`. Send those Events

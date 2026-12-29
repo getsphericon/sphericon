@@ -147,6 +147,10 @@
   "errors.name_required": "el nombre es obligatorio",
   "errors.email_required": "el correo electrónico es obligatorio",
   "errors.not_processed": "el servidor no llegó a tiempo a este elemento: envíalo de nuevo",
+  "errors.backfill_in_progress": {
+    "one": "se carga un lote de historial a la vez: envía los lotes uno tras otro",
+    "other": "se cargan {{.Count}} lotes de historial a la vez: envía el siguiente cuando se responda uno de ellos"
+  },
   "errors.password_required": "la contraseña es obligatoria",
   "list.last": "{{.Head}} y {{.Last}}",
   "errors.check_fields": "revisa {{.Fields}}",

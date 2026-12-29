@@ -369,6 +369,7 @@ func TestTheLimitsWithAVariableFollowIt(t *testing.T) {
 		"SPHERICON_RATE_LIMIT_COLLECT_PER_MINUTE":      func(c *config.Config) int64 { return int64(c.RateLimits.Collect) },
 		"SPHERICON_RATE_LIMIT_COLLECT_IP_PER_MINUTE":   func(c *config.Config) int64 { return int64(c.RateLimits.CollectIP) },
 		"SPHERICON_RATE_LIMIT_EVENT_SOURCE_PER_MINUTE": func(c *config.Config) int64 { return int64(c.RateLimits.EventSource) },
+		"SPHERICON_RATE_LIMIT_BACKFILL_BATCHES":        func(c *config.Config) int64 { return int64(c.RateLimits.Backfills) },
 	}
 	want := map[string]int64{}
 	for name := range limits {
@@ -390,6 +391,7 @@ func TestOneVariableTurnsEveryRateLimitOff(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, 5, cfg.RateLimits.SignupIP)
 	require.Equal(t, 5, cfg.RateLimits.LoginFailures)
+	require.Equal(t, 1, cfg.RateLimits.Backfills)
 
 	t.Setenv("SPHERICON_RATE_LIMITS", "false")
 	cfg, err = config.Load(config.EnvTest)

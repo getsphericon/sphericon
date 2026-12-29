@@ -55,6 +55,9 @@ enum ProblemCode {
   @generic
   rateLimited: "rate_limited",
 
+  @status(429)
+  backfillInProgress: "backfill_in_progress",
+
   @status(500)
   @generic
   internalError: "internal_error",

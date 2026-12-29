@@ -146,6 +146,10 @@
   "errors.name_required": "name is required",
   "errors.email_required": "email is required",
   "errors.not_processed": "the server did not get to this item in time: send it again",
+  "errors.backfill_in_progress": {
+    "one": "one batch of history runs at a time: send batches one after another",
+    "other": "{{.Count}} batches of history run at a time: send the next one when one of them is answered"
+  },
   "errors.password_required": "password is required",
   "list.last": "{{.Head}} and {{.Last}}",
   "errors.check_fields": "check the {{.Fields}}",

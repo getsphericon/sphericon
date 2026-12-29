@@ -1270,6 +1270,7 @@ const (
 	ProblemCodePayloadTooLarge                  ProblemCode = "payload_too_large"
 	ProblemCodeInputRequired                    ProblemCode = "input_required"
 	ProblemCodeRateLimited                      ProblemCode = "rate_limited"
+	ProblemCodeBackfillInProgress               ProblemCode = "backfill_in_progress"
 	ProblemCodeInternalError                    ProblemCode = "internal_error"
 	ProblemCodeUnavailable                      ProblemCode = "unavailable"
 	ProblemCodeNotProcessed                     ProblemCode = "not_processed"
@@ -1323,6 +1324,7 @@ func (ProblemCode) AllValues() []ProblemCode {
 		ProblemCodePayloadTooLarge,
 		ProblemCodeInputRequired,
 		ProblemCodeRateLimited,
+		ProblemCodeBackfillInProgress,
 		ProblemCodeInternalError,
 		ProblemCodeUnavailable,
 		ProblemCodeNotProcessed,
@@ -1390,6 +1392,8 @@ func (s ProblemCode) MarshalText() ([]byte, error) {
 	case ProblemCodeInputRequired:
 		return []byte(s), nil
 	case ProblemCodeRateLimited:
+		return []byte(s), nil
+	case ProblemCodeBackfillInProgress:
 		return []byte(s), nil
 	case ProblemCodeInternalError:
 		return []byte(s), nil
@@ -1508,6 +1512,9 @@ func (s *ProblemCode) UnmarshalText(data []byte) error {
 		return nil
 	case ProblemCodeRateLimited:
 		*s = ProblemCodeRateLimited
+		return nil
+	case ProblemCodeBackfillInProgress:
+		*s = ProblemCodeBackfillInProgress
 		return nil
 	case ProblemCodeInternalError:
 		*s = ProblemCodeInternalError

@@ -1,5 +1,6 @@
 // Package ratelimit is the in-binary request limiter (ADR 0025). Flood limits are
-// in-memory sliding windows (go-chi/httprate); a limit of 0 disables its policy.
+// in-memory sliding windows (go-chi/httprate); batches of history are counted as they run (ADR
+// 0413); a limit of 0 disables its policy.
 //
 // Seams for the other slices:
 //   - Limiter.Middleware limits a request by its route; the layer that owns the Problem
@@ -252,6 +253,7 @@ type Limiter struct {
 	service     *Policy
 	forgotIP    *Policy
 	signupIP    *Policy
+	backfills   *concurrency
 }
 
 // New builds the policies from limits.
@@ -269,6 +271,7 @@ func New(limits config.RateLimits) *Limiter {
 		service:     newPolicy(PolicyService, limits.ServicePerMinute, window),
 		forgotIP:    newPolicy(PolicyForgotIP, limits.ForgotIP, time.Hour),
 		signupIP:    newPolicy(PolicySignup, limits.SignupIP, time.Hour),
+		backfills:   &concurrency{limit: limits.Backfills, running: map[int64]int{}},
 	}
 }
 
