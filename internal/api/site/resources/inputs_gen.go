@@ -766,6 +766,33 @@ func (c *InputsImpl) ContactOptOut(source *site.ContactOptOutInput) (unsubscribe
 	}
 	return unsubscriberecordingContactOptOutInput, nil
 }
+func (c *InputsImpl) ContactTagCountsFilter(source site.SiteContactTagCountsListParams) contacts.Filter {
+	var contactsFilter contacts.Filter
+	contactsFilter.Search = stringIn(source.Search)
+	if source.Tags != nil {
+		contactsFilter.Tags = make([]string, len(source.Tags))
+		for i := 0; i < len(source.Tags); i++ {
+			contactsFilter.Tags[i] = source.Tags[i]
+		}
+	}
+	if source.Country != nil {
+		contactsFilter.Countries = make([]string, len(source.Country))
+		for j := 0; j < len(source.Country); j++ {
+			contactsFilter.Countries[j] = string(source.Country[j])
+		}
+	}
+	contactsFilter.Channel = anyChannelIn(c, source.Channel)
+	if source.ChannelState != nil {
+		contactsFilter.States = make([]eligibility.State, len(source.ChannelState))
+		for k := 0; k < len(source.ChannelState); k++ {
+			contactsFilter.States[k] = c.ChannelStateIn(source.ChannelState[k])
+		}
+	}
+	contactsFilter.LeftTopicIDs = leftTopicsIn(source.LeftTopic)
+	contactsFilter.CreatedAfter = optTimestampIn(source.CreatedAfter)
+	contactsFilter.UpdatedAfter = optTimestampIn(source.UpdatedAfter)
+	return contactsFilter
+}
 func (c *InputsImpl) ContactUpdate(source *site.SiteUpdateContactInput) contacts.UpdateInput {
 	var contactsUpdateInput contacts.UpdateInput
 	if source != nil {
@@ -807,6 +834,12 @@ func (c *InputsImpl) ContactsListFilter(source site.SiteContactsListParams) cont
 	contactsFilter.UpdatedAfter = optTimestampIn(source.UpdatedAfter)
 	return contactsFilter
 }
+func (c *InputsImpl) ContactsListOrder(source site.SiteContactsListParams) contacts.ListOrder {
+	var contactsListOrder contacts.ListOrder
+	contactsListOrder.Sort = contactsSortIn(c, source.Sort)
+	contactsListOrder.Direction = sortDirectionIn(c, source.Direction)
+	return contactsListOrder
+}
 func (c *InputsImpl) ContactsSelectionFilter(source site.SiteContactErasuresCreateParams) contacts.Filter {
 	var contactsFilter contacts.Filter
 	contactsFilter.Search = stringIn(source.Search)
@@ -833,6 +866,18 @@ func (c *InputsImpl) ContactsSelectionFilter(source site.SiteContactErasuresCrea
 	contactsFilter.CreatedAfter = optTimestampIn(source.CreatedAfter)
 	contactsFilter.UpdatedAfter = optTimestampIn(source.UpdatedAfter)
 	return contactsFilter
+}
+func (c *InputsImpl) ContactsSort(source site.SiteContactsSort) contacts.Sort {
+	var contactsSort contacts.Sort
+	switch source {
+	case site.SiteContactsSortCreatedAt:
+		contactsSort = contacts.SortCreatedAt
+	case site.SiteContactsSortEmail:
+		contactsSort = contacts.SortEmail
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return contactsSort
 }
 func (c *InputsImpl) ControlGroupSet(source *site.SiteUpdateControlGroupInput) eligibility.SetControlGroupInput {
 	var eligibilitySetControlGroupInput eligibility.SetControlGroupInput

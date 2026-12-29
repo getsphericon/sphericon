@@ -31,10 +31,12 @@ import {
   ChannelState as zChannelState,
   ChannelStateChannel as zChannelStateChannel,
 } from '../../generated/site-orval/forms.ts'
+import { SiteContactsSort } from '../../generated/site-orval/models.ts'
 import type {
   ChannelState,
   ChannelStateChannel,
   SiteContactListItem,
+  SortDirection,
 } from '../../generated/site-orval/models.ts'
 import { getSiteContactsListQueryOptions } from '../../generated/site-orval/site-contacts/site-contacts.ts'
 import { getSiteTagsListQueryOptions } from '../../generated/site-orval/site-tags/site-tags.ts'
@@ -253,6 +255,11 @@ function ChannelStates({ record }: { record: SiteContactListItem }) {
   )
 }
 
+// The direction a column sorts in until the person turns it: by email A to Z, by when the Contact
+// was added the newest first.
+const defaultDirection = (column: SiteContactsSort) =>
+  column === SiteContactsSort.email ? 'asc' : 'desc'
+
 export function ContactsListPage() {
   const navigate = contactsRoute.useNavigate()
   const { t } = useTranslation()
@@ -262,6 +269,25 @@ export function ContactsListPage() {
   const { data: workspace } = useQuery(workspaceOptions(workspaceId))
   const contactActions = useContactActions(workspaceId)
   const [watchedErasureId, setWatchedErasureId] = useState<string>()
+  const { sort, direction } = search
+
+  // A column picked anew starts in its own direction; the column already sorted by turns round. The
+  // default order is the absent params, so the plain URL is the list, and a new order starts again
+  // from the first page.
+  const changeSort = (nextColumn: string, nextDirection: SortDirection) => {
+    const nextSort =
+      nextColumn === SiteContactsSort.email ? SiteContactsSort.email : SiteContactsSort.createdAt
+    const turned = nextSort === sort ? nextDirection : defaultDirection(nextSort)
+    void navigate({
+      search: (prev) => ({
+        ...prev,
+        sort: nextSort === SiteContactsSort.createdAt ? undefined : nextSort,
+        direction: turned === defaultDirection(nextSort) ? undefined : turned,
+        page: 1,
+      }),
+      replace: true,
+    })
+  }
 
   return (
     // The space under the table keeps its last row and the pages clear of the bar of the selection.
@@ -337,6 +363,11 @@ export function ContactsListPage() {
           createdAfter: false,
           updatedAfter: false,
         }}
+        sort={{
+          column: sort,
+          direction: direction ?? defaultDirection(sort),
+          onChange: changeSort,
+        }}
         rowClick={{ link: (record) => contactProfile(workspaceId, record.id) }}
         selection={{
           rowId: (record) => record.id,
@@ -351,8 +382,9 @@ export function ContactsListPage() {
         }}
         columns={[
           {
-            accessorKey: 'email',
+            accessorKey: SiteContactsSort.email,
             header: t(($) => $.table.contact),
+            enableSorting: true,
             cell: ({ row: { original: record } }) => (
               <ContactCell workspaceId={workspaceId} contact={record} />
             ),
@@ -407,8 +439,9 @@ export function ContactsListPage() {
             cell: ({ row: { original: record } }) => <ChannelStates record={record} />,
           },
           {
-            accessorKey: 'createdAt',
+            accessorKey: SiteContactsSort.createdAt,
             header: t(($) => $.table.added),
+            enableSorting: true,
             cell: ({ row: { original: record } }) => <RelativeTime value={record.createdAt} />,
           },
           {

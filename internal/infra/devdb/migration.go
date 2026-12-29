@@ -96,7 +96,7 @@ func GenerateMigration(ctx context.Context, dir, diffURL, name string) (err erro
 // the schema as ent writes it differs from the same schema read back, and every such difference
 // would land in the migration.
 //
-// It also applies tenantKeys to the ent schema, and puts back the column a composite SET NULL key
+// It also applies nullsLast and tenantKeys to the ent schema, and puts back the column a composite SET NULL key
 // clears on both sides, which Atlas reads as a bare SET NULL: on the database's from stored, on the
 // ent schema's from tenantKeys.
 func normalized(ctx context.Context, n atlas.Normalizer, stored map[string]atlas.ReferenceOption) schema.DiffHook {
@@ -105,6 +105,9 @@ func normalized(ctx context.Context, n atlas.Normalizer, stored map[string]atlas
 			actions, err := tenantKeys(desired, ent.OwnerKeys)
 			if err != nil {
 				return nil, fmt.Errorf("write the keys of the ent schema: %w", err)
+			}
+			if err := nullsLast(desired); err != nil {
+				return nil, fmt.Errorf("write the indexes of the ent schema: %w", err)
 			}
 			normal, err := n.NormalizeSchema(ctx, desired)
 			if err != nil {

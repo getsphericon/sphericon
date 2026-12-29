@@ -955,3 +955,46 @@ test('an erasure that ended before the page opened is not shown', async () => {
   await idle()
   await expect.element(screen.getByText(/^Erasure complete/)).not.toBeInTheDocument()
 })
+
+test('a sortable header orders the list; the newest first is the plain URL', async () => {
+  worker.use(getSiteContactsListMockHandler(page([ALICE])))
+
+  const { screen, router } = await renderWithRouter(<ContactsListPage />, LIST_ROUTE)
+  const email = screen.getByRole('columnheader', { name: /^Contact/ }).getByRole('button')
+  await email.click()
+  await expect.poll(() => router.state.location.search).toEqual({ sort: 'email' })
+  await email.click()
+  await expect
+    .poll(() => router.state.location.search)
+    .toEqual({ sort: 'email', direction: 'desc' })
+
+  // Back to the newest first, the default order, is the plain URL; turned round, the oldest.
+  const added = screen.getByRole('columnheader', { name: /^Added/ }).getByRole('button')
+  await added.click()
+  await expect.poll(() => router.state.location.search).toEqual({})
+  await added.click()
+  await expect.poll(() => router.state.location.search).toEqual({ direction: 'asc' })
+})
+
+test('the list asks for the newest first, or for the order the URL names', async () => {
+  const orders: (string | null)[][] = []
+  worker.use(
+    http.get<{ workspaceId: string }>(getSiteContactsListUrl(':workspaceId'), ({ request }) => {
+      const query = new URL(request.url).searchParams
+      orders.push([query.get('sort'), query.get('direction')])
+      return HttpResponse.json(page([ALICE]))
+    }),
+  )
+
+  const plain = await renderWithRouter(<ContactsListPage />, LIST_ROUTE)
+  await expect.element(plain.screen.getByText('alice@example.com')).toBeVisible()
+  expect(orders).toEqual([['createdAt', null]])
+  await plain.screen.unmount()
+
+  const sorted = await renderWithRouter(
+    <ContactsListPage />,
+    withSearch(LIST_ROUTE, { sort: 'email', direction: 'desc' }),
+  )
+  await expect.element(sorted.screen.getByText('alice@example.com')).toBeVisible()
+  expect(orders.at(-1)).toEqual(['email', 'desc'])
+})

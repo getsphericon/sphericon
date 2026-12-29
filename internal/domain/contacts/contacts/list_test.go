@@ -7,7 +7,6 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
@@ -19,16 +18,16 @@ func TestListPagesTheWorkspaceContactsAscendingByID(t *testing.T) {
 	m := testhelper.Module[*contacts.Module](env)
 	s := env.DB.Scoped(fixtures.AcmeID)
 
-	all, err := m.List(t.Context(), s, pagination.Params{Page: 1, PageSize: 100}, contacts.Filter{})
+	all, err := m.ListWithStates(t.Context(), s, pagination.Params{Page: 1, PageSize: 100}, contacts.ListInput{})
 	require.NoError(t, err)
-	contactID := func(c *ent.Contact, _ int) int64 { return c.ID }
+	contactID := func(c contacts.Listed, _ int) int64 { return c.Contact.ID }
 	firstTwo := lo.Slice(lo.Map(all.Items, contactID), 0, 2)
 	require.Equal(t, []int64{fixtures.ContactAliceID, fixtures.ContactBobID}, firstTwo)
 	for i := 1; i < len(all.Items); i++ {
-		assert.Less(t, all.Items[i-1].ID, all.Items[i].ID)
+		assert.Less(t, all.Items[i-1].Contact.ID, all.Items[i].Contact.ID)
 	}
 
-	second, err := m.List(t.Context(), s, pagination.Params{Page: 2, PageSize: 1}, contacts.Filter{})
+	second, err := m.ListWithStates(t.Context(), s, pagination.Params{Page: 2, PageSize: 1}, contacts.ListInput{})
 	require.NoError(t, err)
 	secondIDs := lo.Map(second.Items, contactID)
 	assert.Equal(t, []int64{fixtures.ContactBobID}, secondIDs)

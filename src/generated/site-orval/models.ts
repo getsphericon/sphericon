@@ -15555,6 +15555,17 @@ export interface SiteContactTimeline {
 }
 
 /**
+ * What the Contacts list is ordered by
+ */
+export type SiteContactsSort = typeof SiteContactsSort[keyof typeof SiteContactsSort];
+
+
+export const SiteContactsSort = {
+  createdAt: 'createdAt',
+  email: 'email',
+} as const;
+
+/**
  * Request body for giving one tag to several contacts, or taking it off them
  */
 export interface SiteContactsTagInput {
@@ -23900,6 +23911,10 @@ export type SiteContactsListFilterTagsParameter = string[];
 
 export type SiteContactsListFilterUpdatedAfterParameter = Timestamp;
 
+export type SiteContactsListQueryDirectionParameter = SortDirection;
+
+export type SiteContactsListQuerySortParameter = SiteContactsSort;
+
 /**
  * Text contained in the name or identifying text of a record
  */
@@ -24792,6 +24807,13 @@ export type SiteContactsListParams = {
   createdAfter?: SiteContactsListFilterCreatedAfterParameter;
   /** Keeps the contacts last changed at this time or later */
   updatedAfter?: SiteContactsListFilterUpdatedAfterParameter;
+  /** What the Contacts list is ordered by */
+  sort?: SiteContactsListQuerySortParameter;
+  /**
+   * Direction of a list's order. Only the surfaces with a sortable list import this file, so the
+   * others do not carry an unused schema.
+   */
+  direction?: SiteContactsListQueryDirectionParameter;
 };
 
 /**

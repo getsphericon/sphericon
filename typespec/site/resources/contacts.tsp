@@ -275,6 +275,23 @@ model SiteCreatedContact {
   suggestedEmail: EmailAddress | null;
 }
 
+/** What the Contacts list is ordered by */
+enum SiteContactsSort {
+  createdAt,
+  email,
+}
+
+/** Filter and order of the Contacts list. The order is the list's alone: an action on everything the list matches takes the filter only */
+model SiteContactsListQuery {
+  ...SiteContactsListFilter;
+
+  /** What the list is ordered by; the default is the id, ascending (ADR 0342). Contacts equal in it are ordered by id, and by email a Contact without one comes last, in both directions */
+  @query sort?: SiteContactsSort;
+
+  /** The direction of the order; the default is asc by id or by email, desc, the newest first, by a time */
+  @query direction?: SortDirection;
+}
+
 @tag("Site Contacts")
 interface SiteContacts
   extends WorkspaceCrud<
@@ -284,7 +301,7 @@ interface SiteContacts
       #[],
       #[],
       #[Permission.contactsErase],
-      SiteContactsListFilter,
+      SiteContactsListQuery,
       SiteContactListItem,
       SiteCreatedContact
     > {}

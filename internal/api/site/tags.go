@@ -62,7 +62,7 @@ func (h *Handlers) SiteTagRemovalsCreate(ctx context.Context, req *siteapi.SiteC
 
 // SiteContactTagCountsList counts the Tags of the Contacts the list's filter matches.
 func (h *Handlers) SiteContactTagCountsList(ctx context.Context, params siteapi.SiteContactTagCountsListParams) (*siteapi.SiteContactTagCountsListOK, error) {
-	page, err := h.Contacts.TagCounts(ctx, workspaceScope(ctx), pagination.ParamsOf(params.Page, params.PageSize), inputs.ContactsListFilter(siteapi.SiteContactsListParams(params)))
+	page, err := h.Contacts.TagCounts(ctx, workspaceScope(ctx), pagination.ParamsOf(params.Page, params.PageSize), inputs.ContactTagCountsFilter(params))
 	if err != nil {
 		return nil, err
 	}

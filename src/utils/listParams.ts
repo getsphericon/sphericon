@@ -119,9 +119,13 @@ export const capturedMessagesListParams = (search: TextSearch): SiteCapturedMess
   ...searched(search),
 })
 
-export const contactsListParams = (search: Paged & ContactsSearch): SiteContactsListParams => ({
+export const contactsListParams = (
+  search: Paged & ContactsSearch & Filters<Pick<SiteContactsListParams, 'sort' | 'direction'>>,
+): SiteContactsListParams => ({
   ...paging(search),
   ...contactsFilterQuery(search),
+  ...(search.sort && { sort: search.sort }),
+  ...(search.direction && { direction: search.direction }),
 })
 
 export const enrollmentsListParams = (search: TextSearch): SiteEnrollmentsListParams => ({

@@ -1993,6 +1993,23 @@ var (
 				Columns: []*schema.Column{ContactsColumns[18], ContactsColumns[1], ContactsColumns[0]},
 			},
 			{
+				Name:    "contact_workspace_id_email_id",
+				Unique:  false,
+				Columns: []*schema.Column{ContactsColumns[18], ContactsColumns[5], ContactsColumns[0]},
+			},
+			{
+				Name:    "contacts_workspace_id_email_descending",
+				Unique:  false,
+				Columns: []*schema.Column{ContactsColumns[18], ContactsColumns[5], ContactsColumns[0]},
+				Annotation: &entsql.IndexAnnotation{
+					DescColumns: map[string]bool{
+						ContactsColumns[5].Name: true,
+
+						ContactsColumns[0].Name: true,
+					},
+				},
+			},
+			{
 				Name:    "contacts_workspace_id_identified",
 				Unique:  false,
 				Columns: []*schema.Column{ContactsColumns[18]},
