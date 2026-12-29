@@ -1690,6 +1690,26 @@ type Handler interface {
 	//
 	// DELETE /organizations/{organizationId}/agent-connections/{agentConnectionId}
 	SiteOrganizationAgentConnectionsRevoke(ctx context.Context, params SiteOrganizationAgentConnectionsRevokeParams) error
+	// SiteOrganizationAuditExport implements SiteOrganizationAudit_export operation.
+	//
+	// Export the Organization audit log as CSV, newest first, narrowed by the same filter as the list;
+	// recorded in the log (Enterprise; Organization Owners only).
+	//
+	// GET /organizations/{organizationId}/audit-entries/export
+	SiteOrganizationAuditExport(ctx context.Context, params SiteOrganizationAuditExportParams) (*SiteOrganizationAuditExportOKHeaders, error)
+	// SiteOrganizationAuditFacets implements SiteOrganizationAudit_facets operation.
+	//
+	// The actors and actions that occur in the Organization audit log, for its filter (Enterprise;
+	// Organization Owners only).
+	//
+	// GET /organizations/{organizationId}/audit-entries/facets
+	SiteOrganizationAuditFacets(ctx context.Context, params SiteOrganizationAuditFacetsParams) (*SiteOrganizationAuditFacets, error)
+	// SiteOrganizationAuditList implements SiteOrganizationAudit_list operation.
+	//
+	// List the Organization audit log, newest first (Enterprise; Organization Owners only).
+	//
+	// GET /organizations/{organizationId}/audit-entries
+	SiteOrganizationAuditList(ctx context.Context, params SiteOrganizationAuditListParams) (*SiteOrganizationAuditListOK, error)
 	// SiteOrganizationBillingMembersCreate implements SiteOrganizationBillingMembers_create operation.
 	//
 	// Make the holder of an address a Billing member (ADR 0411), who opens the Billing page and nothing

@@ -178,6 +178,9 @@
       "name": "Site Audit"
     },
     {
+      "name": "Site Organization Audit"
+    },
+    {
       "name": "Site Instance"
     },
     {
@@ -3375,6 +3378,264 @@
           }
         },
         "tags": ["Site Organizations"],
+        "x-required-organization-role": "owner"
+      }
+    },
+    "/organizations/{organizationId}/audit-entries": {
+      "get": {
+        "operationId": "SiteOrganizationAudit_list",
+        "description": "List the Organization audit log, newest first (Enterprise; Organization Owners only)",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/OrganizationAuditFilter.from"
+          },
+          {
+            "$ref": "#/components/parameters/OrganizationAuditFilter.to"
+          },
+          {
+            "$ref": "#/components/parameters/OrganizationAuditFilter.actorKind"
+          },
+          {
+            "$ref": "#/components/parameters/OrganizationAuditFilter.actorId"
+          },
+          {
+            "$ref": "#/components/parameters/OrganizationAuditFilter.action"
+          },
+          {
+            "$ref": "#/components/parameters/PageQuery.page"
+          },
+          {
+            "$ref": "#/components/parameters/PageQuery.pageSize"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["items", "page", "pageSize", "totalItems", "totalPages"],
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/SiteOrganizationAuditEntry"
+                      },
+                      "description": "List of items"
+                    },
+                    "page": {
+                      "type": "integer",
+                      "format": "int32",
+                      "description": "Page number (1-based)"
+                    },
+                    "pageSize": {
+                      "type": "integer",
+                      "format": "int32",
+                      "description": "Page size"
+                    },
+                    "totalItems": {
+                      "type": "integer",
+                      "format": "int32",
+                      "description": "Total number of elements"
+                    },
+                    "totalPages": {
+                      "type": "integer",
+                      "format": "int32",
+                      "description": "Total number of pages"
+                    }
+                  },
+                  "description": "Paginated response"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Organization Audit"],
+        "x-required-organization-role": "owner"
+      }
+    },
+    "/organizations/{organizationId}/audit-entries/export": {
+      "get": {
+        "operationId": "SiteOrganizationAudit_export",
+        "description": "Export the Organization audit log as CSV, newest first, narrowed by the same filter as the list; recorded in the log (Enterprise; Organization Owners only)",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/OrganizationAuditFilter.from"
+          },
+          {
+            "$ref": "#/components/parameters/OrganizationAuditFilter.to"
+          },
+          {
+            "$ref": "#/components/parameters/OrganizationAuditFilter.actorKind"
+          },
+          {
+            "$ref": "#/components/parameters/OrganizationAuditFilter.actorId"
+          },
+          {
+            "$ref": "#/components/parameters/OrganizationAuditFilter.action"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "headers": {
+              "content-disposition": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Organization Audit"],
+        "x-required-organization-role": "owner"
+      }
+    },
+    "/organizations/{organizationId}/audit-entries/facets": {
+      "get": {
+        "operationId": "SiteOrganizationAudit_facets",
+        "description": "The actors and actions that occur in the Organization audit log, for its filter (Enterprise; Organization Owners only)",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteOrganizationAuditFacets"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Organization Audit"],
         "x-required-organization-role": "owner"
       }
     },
@@ -29013,6 +29274,56 @@
           "$ref": "#/components/schemas/EntityId"
         }
       },
+      "OrganizationAuditFilter.action": {
+        "name": "action",
+        "in": "query",
+        "required": false,
+        "description": "Only entries with exactly this action",
+        "schema": {
+          "$ref": "#/components/schemas/OrganizationAuditAction"
+        },
+        "explode": false
+      },
+      "OrganizationAuditFilter.actorId": {
+        "name": "actorId",
+        "in": "query",
+        "required": false,
+        "description": "Only entries by the actor with this id (a User id or an Organization token id)",
+        "schema": {
+          "type": "string"
+        },
+        "explode": false
+      },
+      "OrganizationAuditFilter.actorKind": {
+        "name": "actorKind",
+        "in": "query",
+        "required": false,
+        "description": "Only entries by this kind of actor",
+        "schema": {
+          "$ref": "#/components/schemas/AuditActorKind"
+        },
+        "explode": false
+      },
+      "OrganizationAuditFilter.from": {
+        "name": "from",
+        "in": "query",
+        "required": false,
+        "description": "Only entries at or after this time",
+        "schema": {
+          "$ref": "#/components/schemas/Timestamp"
+        },
+        "explode": false
+      },
+      "OrganizationAuditFilter.to": {
+        "name": "to",
+        "in": "query",
+        "required": false,
+        "description": "Only entries strictly before this time",
+        "schema": {
+          "$ref": "#/components/schemas/Timestamp"
+        },
+        "explode": false
+      },
       "PageQuery.page": {
         "name": "page",
         "in": "query",
@@ -46390,6 +46701,26 @@
         },
         "description": "What an `order` test measures, by `measure`"
       },
+      "OrganizationAuditAction": {
+        "type": "string",
+        "enum": [
+          "organization.rename",
+          "organization.owner_appoint",
+          "organization.owner_remove",
+          "organization.hand_over",
+          "organization.delete",
+          "organization.billing_member_invite",
+          "organization.billing_member_invite_revoke",
+          "organization.billing_member_add",
+          "organization.billing_member_remove",
+          "organization_token.create",
+          "organization_token.revoke",
+          "organization_agent_connection.create",
+          "organization_agent_connection.revoke",
+          "organization_audit.export"
+        ],
+        "description": "What an entry of the Organization audit log (ADR 0411) says was done"
+      },
       "OrganizationRole": {
         "type": "string",
         "enum": ["owner", "billing_member"],
@@ -59545,6 +59876,61 @@
           }
         },
         "description": "An agent connected to the Organization by an Organization Owner's consent (ADR 0412). It does\nwhat an Organization token does, asks a person before every change, and ends with that person's\nOrganization Owner role"
+      },
+      "SiteOrganizationAuditEntry": {
+        "type": "object",
+        "required": ["id", "occurredAt", "actor", "action", "diff"],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "Unique identifier"
+          },
+          "occurredAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "When the change happened"
+          },
+          "actor": {
+            "$ref": "#/components/schemas/AuditActor",
+            "description": "Who did it: a User, an Organization token or the system"
+          },
+          "action": {
+            "$ref": "#/components/schemas/OrganizationAuditAction",
+            "description": "What was done"
+          },
+          "diff": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/JsonObject"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Before/after of the changed fields; a person is named, and a field that says which object the\nentry is about may be the same on both sides"
+          }
+        },
+        "description": "One immutable entry of the Organization audit log (Enterprise)"
+      },
+      "SiteOrganizationAuditFacets": {
+        "type": "object",
+        "required": ["actors", "actions"],
+        "properties": {
+          "actors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AuditActor"
+            },
+            "description": "Every actor with an entry in the log, by kind, then name, then id, each with its latest name snapshot"
+          },
+          "actions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrganizationAuditAction"
+            },
+            "description": "Every action with an entry in the log, sorted"
+          }
+        },
+        "description": "The values that occur in the Organization audit log, offered as the choices of its filter"
       },
       "SiteOrganizationDeactivationPreview": {
         "type": "object",

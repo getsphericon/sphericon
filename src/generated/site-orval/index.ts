@@ -37,6 +37,7 @@ export * from './site-memberships/site-memberships.ts';
 export * from './site-messages/site-messages.ts';
 export * from './site-oauth/site-oauth.ts';
 export * from './site-on-site-forms/site-on-site-forms.ts';
+export * from './site-organization-audit/site-organization-audit.ts';
 export * from './site-organization-billing-members/site-organization-billing-members.ts';
 export * from './site-organization-invitations/site-organization-invitations.ts';
 export * from './site-organization-owners/site-organization-owners.ts';

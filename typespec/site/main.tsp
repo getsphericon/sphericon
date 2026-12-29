@@ -137,6 +137,7 @@ import "./resources/messages.tsp";
 import "./resources/captured-messages.tsp";
 import "./resources/oauth.tsp";
 import "./resources/audit.tsp";
+import "./resources/organization-audit.tsp";
 import "./resources/instance.tsp";
 import "./resources/schema.tsp";
 import "./resources/signup-items.tsp";

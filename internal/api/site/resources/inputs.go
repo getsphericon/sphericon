@@ -558,6 +558,19 @@ type Inputs interface {
 	// goverter:map From | optTimestampIn
 	// goverter:map To | optTimestampIn
 	AuditExportFilter(source siteapi.SiteAuditExportParams) events.AuditFilter
+	// The Organization audit log holds no target, client address or request id.
+	// goverter:map ActorKind | auditActorKindIn
+	// goverter:map Action | organizationAuditActionIn
+	// goverter:map From | optTimestampIn
+	// goverter:map To | optTimestampIn
+	// goverter:ignore TargetType TargetID IP RequestID
+	OrganizationAuditFilter(source siteapi.SiteOrganizationAuditListParams) events.AuditFilter
+	// goverter:map ActorKind | auditActorKindIn
+	// goverter:map Action | organizationAuditActionIn
+	// goverter:map From | optTimestampIn
+	// goverter:map To | optTimestampIn
+	// goverter:ignore TargetType TargetID IP RequestID
+	OrganizationAuditExportFilter(source siteapi.SiteOrganizationAuditExportParams) events.AuditFilter
 	// goverter:map CreatedAfter | optTimestampIn
 	// goverter:map CreatedBefore | optTimestampIn
 	EventsLogFilter(source siteapi.SiteEventsListParams) eventlogpage.LogFilter
@@ -1896,6 +1909,8 @@ func optTimestampIn(o siteapi.OptTimestamp) time.Time { return time.Time(o.Or(si
 func auditActorKindIn(o siteapi.OptAuditActorKind) string { return string(o.Or("")) }
 
 func auditActionIn(o siteapi.OptAuditAction) string { return string(o.Or("")) }
+
+func organizationAuditActionIn(o siteapi.OptOrganizationAuditAction) string { return string(o.Or("")) }
 
 func trackingSourceIn(o siteapi.OptString) string { return o.Or("") }
 

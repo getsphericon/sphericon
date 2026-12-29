@@ -2,6 +2,7 @@ import { Stack } from '@mantine/core'
 import {
   IconArrowLeft,
   IconCreditCard,
+  IconHistory,
   IconKey,
   IconSettings,
   IconStack2,
@@ -15,7 +16,9 @@ import { NavLinkLink } from '../components/RouterLink.tsx'
 import { OrganizationRole } from '../generated/site-orval/models.ts'
 import { getSiteUserGetMeQueryOptions } from '../generated/site-orval/site-user/site-user.ts'
 import { getSiteWorkspacesListQueryOptions } from '../generated/site-orval/site-workspaces/site-workspaces.ts'
+import { useOrganizationAuditLogOffered } from '../hooks/useOrganizationAuditLogOffered.ts'
 import { Route as indexRoute } from '../routes/index.tsx'
+import { Route as auditLogRoute } from '../routes/organizations/$organizationId/audit-log.tsx'
 import { Route as billingRoute } from '../routes/organizations/$organizationId/billing.tsx'
 import { Route as generalRoute } from '../routes/organizations/$organizationId/general.tsx'
 import { Route as peopleRoute } from '../routes/organizations/$organizationId/people.tsx'
@@ -30,6 +33,10 @@ export function OrganizationNavbar({ organizationId }: { organizationId: string 
   const me = useQuery(getSiteUserGetMeQueryOptions()).data
   const organization = me?.organizations.find(({ id }) => id === organizationId)
   const workspaces = useQuery(getSiteWorkspacesListQueryOptions()).data
+  const auditOffered = useOrganizationAuditLogOffered(
+    organizationId,
+    organization?.role === OrganizationRole.owner,
+  )
   // A User in no Workspace starts here and has no dashboard to go back to (ADR 0411).
   const nowhereBack =
     workspaces?.length === 0 && me !== undefined && organizationHome(me) !== undefined
@@ -70,6 +77,14 @@ export function OrganizationNavbar({ organizationId }: { organizationId: string 
             label={t(($) => $.organization.tokens.title)}
             leftSection={<Icon icon={IconKey} />}
           />
+          {auditOffered ? (
+            <NavLinkLink
+              to={auditLogRoute.to}
+              params={{ organizationId }}
+              label={t(($) => $.settings.nav.auditLog)}
+              leftSection={<Icon icon={IconHistory} />}
+            />
+          ) : null}
         </>
       ) : null}
       {organization?.accountLinkAvailable ? (

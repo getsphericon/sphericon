@@ -5936,6 +5936,44 @@ func (c *ConverterImpl) OrganizationAgentConnectionsToResources(source []*ent.Or
 	}
 	return siteapiSiteOrganizationAgentConnectionResourceList
 }
+func (c *ConverterImpl) OrganizationAuditEntriesListPage(source pagination.Page[auditlog.View]) *site.SiteOrganizationAuditListOK {
+	var siteapiSiteOrganizationAuditListOK site.SiteOrganizationAuditListOK
+	siteapiSiteOrganizationAuditListOK.Items = c.OrganizationAuditEntriesToResources(source.Items)
+	siteapiSiteOrganizationAuditListOK.Page = count(source.Page)
+	siteapiSiteOrganizationAuditListOK.PageSize = count(source.PageSize)
+	siteapiSiteOrganizationAuditListOK.TotalItems = count(source.TotalItems)
+	siteapiSiteOrganizationAuditListOK.TotalPages = count(source.TotalPages)
+	return &siteapiSiteOrganizationAuditListOK
+}
+func (c *ConverterImpl) OrganizationAuditEntriesToResources(source []auditlog.View) []site.SiteOrganizationAuditEntry {
+	var siteapiSiteOrganizationAuditEntryList []site.SiteOrganizationAuditEntry
+	siteapiSiteOrganizationAuditEntryList = make([]site.SiteOrganizationAuditEntry, len(source))
+	for i := 0; i < len(source); i++ {
+		siteapiSiteOrganizationAuditEntryList[i] = c.OrganizationAuditEntryToResource(source[i])
+	}
+	return siteapiSiteOrganizationAuditEntryList
+}
+func (c *ConverterImpl) OrganizationAuditEntryToResource(source auditlog.View) site.SiteOrganizationAuditEntry {
+	var siteapiSiteOrganizationAuditEntry site.SiteOrganizationAuditEntry
+	siteapiSiteOrganizationAuditEntry.ID = EntityID(source.ID)
+	siteapiSiteOrganizationAuditEntry.OccurredAt = timestamp(source.OccurredAt)
+	siteapiSiteOrganizationAuditEntry.Actor = c.AuditActorToResource(source)
+	siteapiSiteOrganizationAuditEntry.Action = site.OrganizationAuditAction(source.Action)
+	siteapiSiteOrganizationAuditEntry.Diff = auditDiff(source.Diff)
+	return siteapiSiteOrganizationAuditEntry
+}
+func (c *ConverterImpl) OrganizationAuditFacetsToResource(source auditlog.Facets) site.SiteOrganizationAuditFacets {
+	var siteapiSiteOrganizationAuditFacets site.SiteOrganizationAuditFacets
+	siteapiSiteOrganizationAuditFacets.Actors = make([]site.AuditActor, len(source.Actors))
+	for i := 0; i < len(source.Actors); i++ {
+		siteapiSiteOrganizationAuditFacets.Actors[i] = c.AuditFacetActorToResource(source.Actors[i])
+	}
+	siteapiSiteOrganizationAuditFacets.Actions = make([]site.OrganizationAuditAction, len(source.Actions))
+	for j := 0; j < len(source.Actions); j++ {
+		siteapiSiteOrganizationAuditFacets.Actions[j] = site.OrganizationAuditAction(source.Actions[j])
+	}
+	return siteapiSiteOrganizationAuditFacets
+}
 func (c *ConverterImpl) OrganizationBillingMemberInvitedToResponse(source OrganizationBillingMemberInvited) site.SiteCreateOrganizationBillingMemberResponse {
 	var siteapiSiteCreateOrganizationBillingMemberResponse site.SiteCreateOrganizationBillingMemberResponse
 	siteapiSiteCreateOrganizationBillingMemberResponse.Invitation = nilOrganizationInvitationIssued(source.Invitation)

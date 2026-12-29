@@ -54106,6 +54106,71 @@ func (o OptNilWhatsAppContent) Ptr() *WhatsAppContent {
 	return &v
 }
 
+// NewOptOrganizationAuditAction returns new OptOrganizationAuditAction with value set to v.
+func NewOptOrganizationAuditAction(v OrganizationAuditAction) OptOrganizationAuditAction {
+	return OptOrganizationAuditAction{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptOrganizationAuditAction is optional OrganizationAuditAction.
+type OptOrganizationAuditAction struct {
+	Value OrganizationAuditAction
+	Set   bool
+}
+
+// IsSet returns true if OptOrganizationAuditAction was set.
+func (o OptOrganizationAuditAction) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptOrganizationAuditAction) Reset() {
+	var v OrganizationAuditAction
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptOrganizationAuditAction) SetTo(v OrganizationAuditAction) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptOrganizationAuditAction) Get() (v OrganizationAuditAction, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptOrganizationAuditAction) Or(d OrganizationAuditAction) OrganizationAuditAction {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptOrganizationAuditActionFromPtr returns new OptOrganizationAuditAction with value set to *v.
+//
+// A nil v is not set.
+func NewOptOrganizationAuditActionFromPtr(v *OrganizationAuditAction) OptOrganizationAuditAction {
+	if v == nil {
+		return OptOrganizationAuditAction{}
+	}
+	return NewOptOrganizationAuditAction(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptOrganizationAuditAction) Ptr() *OrganizationAuditAction {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // The message an opt-out answered, by its Broadcast or its Automation.
 // Ref: #/components/schemas/OptOutMessage
 type OptOutMessage struct {
@@ -61117,6 +61182,133 @@ func NewOrderLastTestOrderTestSum(v OrderLastTest) OrderTestSum {
 	var s OrderTestSum
 	s.SetOrderLastTest(v)
 	return s
+}
+
+// What an entry of the Organization audit log (ADR 0411) says was done.
+// Ref: #/components/schemas/OrganizationAuditAction
+type OrganizationAuditAction string
+
+const (
+	OrganizationAuditActionOrganizationRename                    OrganizationAuditAction = "organization.rename"
+	OrganizationAuditActionOrganizationOwnerAppoint              OrganizationAuditAction = "organization.owner_appoint"
+	OrganizationAuditActionOrganizationOwnerRemove               OrganizationAuditAction = "organization.owner_remove"
+	OrganizationAuditActionOrganizationHandOver                  OrganizationAuditAction = "organization.hand_over"
+	OrganizationAuditActionOrganizationDelete                    OrganizationAuditAction = "organization.delete"
+	OrganizationAuditActionOrganizationBillingMemberInvite       OrganizationAuditAction = "organization.billing_member_invite"
+	OrganizationAuditActionOrganizationBillingMemberInviteRevoke OrganizationAuditAction = "organization.billing_member_invite_revoke"
+	OrganizationAuditActionOrganizationBillingMemberAdd          OrganizationAuditAction = "organization.billing_member_add"
+	OrganizationAuditActionOrganizationBillingMemberRemove       OrganizationAuditAction = "organization.billing_member_remove"
+	OrganizationAuditActionOrganizationTokenCreate               OrganizationAuditAction = "organization_token.create"
+	OrganizationAuditActionOrganizationTokenRevoke               OrganizationAuditAction = "organization_token.revoke"
+	OrganizationAuditActionOrganizationAgentConnectionCreate     OrganizationAuditAction = "organization_agent_connection.create"
+	OrganizationAuditActionOrganizationAgentConnectionRevoke     OrganizationAuditAction = "organization_agent_connection.revoke"
+	OrganizationAuditActionOrganizationAuditExport               OrganizationAuditAction = "organization_audit.export"
+)
+
+// AllValues returns all OrganizationAuditAction values.
+func (OrganizationAuditAction) AllValues() []OrganizationAuditAction {
+	return []OrganizationAuditAction{
+		OrganizationAuditActionOrganizationRename,
+		OrganizationAuditActionOrganizationOwnerAppoint,
+		OrganizationAuditActionOrganizationOwnerRemove,
+		OrganizationAuditActionOrganizationHandOver,
+		OrganizationAuditActionOrganizationDelete,
+		OrganizationAuditActionOrganizationBillingMemberInvite,
+		OrganizationAuditActionOrganizationBillingMemberInviteRevoke,
+		OrganizationAuditActionOrganizationBillingMemberAdd,
+		OrganizationAuditActionOrganizationBillingMemberRemove,
+		OrganizationAuditActionOrganizationTokenCreate,
+		OrganizationAuditActionOrganizationTokenRevoke,
+		OrganizationAuditActionOrganizationAgentConnectionCreate,
+		OrganizationAuditActionOrganizationAgentConnectionRevoke,
+		OrganizationAuditActionOrganizationAuditExport,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s OrganizationAuditAction) MarshalText() ([]byte, error) {
+	switch s {
+	case OrganizationAuditActionOrganizationRename:
+		return []byte(s), nil
+	case OrganizationAuditActionOrganizationOwnerAppoint:
+		return []byte(s), nil
+	case OrganizationAuditActionOrganizationOwnerRemove:
+		return []byte(s), nil
+	case OrganizationAuditActionOrganizationHandOver:
+		return []byte(s), nil
+	case OrganizationAuditActionOrganizationDelete:
+		return []byte(s), nil
+	case OrganizationAuditActionOrganizationBillingMemberInvite:
+		return []byte(s), nil
+	case OrganizationAuditActionOrganizationBillingMemberInviteRevoke:
+		return []byte(s), nil
+	case OrganizationAuditActionOrganizationBillingMemberAdd:
+		return []byte(s), nil
+	case OrganizationAuditActionOrganizationBillingMemberRemove:
+		return []byte(s), nil
+	case OrganizationAuditActionOrganizationTokenCreate:
+		return []byte(s), nil
+	case OrganizationAuditActionOrganizationTokenRevoke:
+		return []byte(s), nil
+	case OrganizationAuditActionOrganizationAgentConnectionCreate:
+		return []byte(s), nil
+	case OrganizationAuditActionOrganizationAgentConnectionRevoke:
+		return []byte(s), nil
+	case OrganizationAuditActionOrganizationAuditExport:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *OrganizationAuditAction) UnmarshalText(data []byte) error {
+	switch OrganizationAuditAction(data) {
+	case OrganizationAuditActionOrganizationRename:
+		*s = OrganizationAuditActionOrganizationRename
+		return nil
+	case OrganizationAuditActionOrganizationOwnerAppoint:
+		*s = OrganizationAuditActionOrganizationOwnerAppoint
+		return nil
+	case OrganizationAuditActionOrganizationOwnerRemove:
+		*s = OrganizationAuditActionOrganizationOwnerRemove
+		return nil
+	case OrganizationAuditActionOrganizationHandOver:
+		*s = OrganizationAuditActionOrganizationHandOver
+		return nil
+	case OrganizationAuditActionOrganizationDelete:
+		*s = OrganizationAuditActionOrganizationDelete
+		return nil
+	case OrganizationAuditActionOrganizationBillingMemberInvite:
+		*s = OrganizationAuditActionOrganizationBillingMemberInvite
+		return nil
+	case OrganizationAuditActionOrganizationBillingMemberInviteRevoke:
+		*s = OrganizationAuditActionOrganizationBillingMemberInviteRevoke
+		return nil
+	case OrganizationAuditActionOrganizationBillingMemberAdd:
+		*s = OrganizationAuditActionOrganizationBillingMemberAdd
+		return nil
+	case OrganizationAuditActionOrganizationBillingMemberRemove:
+		*s = OrganizationAuditActionOrganizationBillingMemberRemove
+		return nil
+	case OrganizationAuditActionOrganizationTokenCreate:
+		*s = OrganizationAuditActionOrganizationTokenCreate
+		return nil
+	case OrganizationAuditActionOrganizationTokenRevoke:
+		*s = OrganizationAuditActionOrganizationTokenRevoke
+		return nil
+	case OrganizationAuditActionOrganizationAgentConnectionCreate:
+		*s = OrganizationAuditActionOrganizationAgentConnectionCreate
+		return nil
+	case OrganizationAuditActionOrganizationAgentConnectionRevoke:
+		*s = OrganizationAuditActionOrganizationAgentConnectionRevoke
+		return nil
+	case OrganizationAuditActionOrganizationAuditExport:
+		*s = OrganizationAuditActionOrganizationAuditExport
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
 }
 
 // A role a User may have in an Organization (ADR 0411); most have neither. An Organization Owner may
@@ -92199,6 +92391,206 @@ func (s *SiteOrganizationAgentConnectionResource) SetCreatedAt(val Timestamp) {
 
 // SiteOrganizationAgentConnectionsRevokeNoContent is response for SiteOrganizationAgentConnectionsRevoke operation.
 type SiteOrganizationAgentConnectionsRevokeNoContent struct{}
+
+// One immutable entry of the Organization audit log (Enterprise).
+// Ref: #/components/schemas/SiteOrganizationAuditEntry
+type SiteOrganizationAuditEntry struct {
+	// Unique identifier.
+	ID EntityID `json:"id"`
+	// When the change happened.
+	OccurredAt Timestamp `json:"occurredAt"`
+	// Who did it: a User, an Organization token or the system.
+	Actor AuditActor `json:"actor"`
+	// What was done.
+	Action OrganizationAuditAction `json:"action"`
+	// Before/after of the changed fields; a person is named, and a field that says which object the entry
+	// is about may be the same on both sides.
+	Diff NilJSONObject `json:"diff"`
+}
+
+// GetID returns the value of ID.
+func (s *SiteOrganizationAuditEntry) GetID() EntityID {
+	return s.ID
+}
+
+// GetOccurredAt returns the value of OccurredAt.
+func (s *SiteOrganizationAuditEntry) GetOccurredAt() Timestamp {
+	return s.OccurredAt
+}
+
+// GetActor returns the value of Actor.
+func (s *SiteOrganizationAuditEntry) GetActor() AuditActor {
+	return s.Actor
+}
+
+// GetAction returns the value of Action.
+func (s *SiteOrganizationAuditEntry) GetAction() OrganizationAuditAction {
+	return s.Action
+}
+
+// GetDiff returns the value of Diff.
+func (s *SiteOrganizationAuditEntry) GetDiff() NilJSONObject {
+	return s.Diff
+}
+
+// SetID sets the value of ID.
+func (s *SiteOrganizationAuditEntry) SetID(val EntityID) {
+	s.ID = val
+}
+
+// SetOccurredAt sets the value of OccurredAt.
+func (s *SiteOrganizationAuditEntry) SetOccurredAt(val Timestamp) {
+	s.OccurredAt = val
+}
+
+// SetActor sets the value of Actor.
+func (s *SiteOrganizationAuditEntry) SetActor(val AuditActor) {
+	s.Actor = val
+}
+
+// SetAction sets the value of Action.
+func (s *SiteOrganizationAuditEntry) SetAction(val OrganizationAuditAction) {
+	s.Action = val
+}
+
+// SetDiff sets the value of Diff.
+func (s *SiteOrganizationAuditEntry) SetDiff(val NilJSONObject) {
+	s.Diff = val
+}
+
+type SiteOrganizationAuditExportOK struct {
+	Data io.Reader
+}
+
+// Read reads data from the Data reader.
+//
+// Kept to satisfy the io.Reader interface.
+func (s SiteOrganizationAuditExportOK) Read(p []byte) (n int, err error) {
+	if s.Data == nil {
+		return 0, io.EOF
+	}
+	return s.Data.Read(p)
+}
+
+// SiteOrganizationAuditExportOKHeaders wraps SiteOrganizationAuditExportOK with response headers.
+type SiteOrganizationAuditExportOKHeaders struct {
+	ContentDisposition string
+	Response           SiteOrganizationAuditExportOK
+}
+
+// GetContentDisposition returns the value of ContentDisposition.
+func (s *SiteOrganizationAuditExportOKHeaders) GetContentDisposition() string {
+	return s.ContentDisposition
+}
+
+// GetResponse returns the value of Response.
+func (s *SiteOrganizationAuditExportOKHeaders) GetResponse() SiteOrganizationAuditExportOK {
+	return s.Response
+}
+
+// SetContentDisposition sets the value of ContentDisposition.
+func (s *SiteOrganizationAuditExportOKHeaders) SetContentDisposition(val string) {
+	s.ContentDisposition = val
+}
+
+// SetResponse sets the value of Response.
+func (s *SiteOrganizationAuditExportOKHeaders) SetResponse(val SiteOrganizationAuditExportOK) {
+	s.Response = val
+}
+
+// The values that occur in the Organization audit log, offered as the choices of its filter.
+// Ref: #/components/schemas/SiteOrganizationAuditFacets
+type SiteOrganizationAuditFacets struct {
+	// Every actor with an entry in the log, by kind, then name, then id, each with its latest name
+	// snapshot.
+	Actors []AuditActor `json:"actors"`
+	// Every action with an entry in the log, sorted.
+	Actions []OrganizationAuditAction `json:"actions"`
+}
+
+// GetActors returns the value of Actors.
+func (s *SiteOrganizationAuditFacets) GetActors() []AuditActor {
+	return s.Actors
+}
+
+// GetActions returns the value of Actions.
+func (s *SiteOrganizationAuditFacets) GetActions() []OrganizationAuditAction {
+	return s.Actions
+}
+
+// SetActors sets the value of Actors.
+func (s *SiteOrganizationAuditFacets) SetActors(val []AuditActor) {
+	s.Actors = val
+}
+
+// SetActions sets the value of Actions.
+func (s *SiteOrganizationAuditFacets) SetActions(val []OrganizationAuditAction) {
+	s.Actions = val
+}
+
+// Paginated response.
+type SiteOrganizationAuditListOK struct {
+	// List of items.
+	Items []SiteOrganizationAuditEntry `json:"items"`
+	// Page number (1-based).
+	Page int32 `json:"page"`
+	// Page size.
+	PageSize int32 `json:"pageSize"`
+	// Total number of elements.
+	TotalItems int32 `json:"totalItems"`
+	// Total number of pages.
+	TotalPages int32 `json:"totalPages"`
+}
+
+// GetItems returns the value of Items.
+func (s *SiteOrganizationAuditListOK) GetItems() []SiteOrganizationAuditEntry {
+	return s.Items
+}
+
+// GetPage returns the value of Page.
+func (s *SiteOrganizationAuditListOK) GetPage() int32 {
+	return s.Page
+}
+
+// GetPageSize returns the value of PageSize.
+func (s *SiteOrganizationAuditListOK) GetPageSize() int32 {
+	return s.PageSize
+}
+
+// GetTotalItems returns the value of TotalItems.
+func (s *SiteOrganizationAuditListOK) GetTotalItems() int32 {
+	return s.TotalItems
+}
+
+// GetTotalPages returns the value of TotalPages.
+func (s *SiteOrganizationAuditListOK) GetTotalPages() int32 {
+	return s.TotalPages
+}
+
+// SetItems sets the value of Items.
+func (s *SiteOrganizationAuditListOK) SetItems(val []SiteOrganizationAuditEntry) {
+	s.Items = val
+}
+
+// SetPage sets the value of Page.
+func (s *SiteOrganizationAuditListOK) SetPage(val int32) {
+	s.Page = val
+}
+
+// SetPageSize sets the value of PageSize.
+func (s *SiteOrganizationAuditListOK) SetPageSize(val int32) {
+	s.PageSize = val
+}
+
+// SetTotalItems sets the value of TotalItems.
+func (s *SiteOrganizationAuditListOK) SetTotalItems(val int32) {
+	s.TotalItems = val
+}
+
+// SetTotalPages sets the value of TotalPages.
+func (s *SiteOrganizationAuditListOK) SetTotalPages(val int32) {
+	s.TotalPages = val
+}
 
 // SiteOrganizationBillingMembersDeleteNoContent is response for SiteOrganizationBillingMembersDelete operation.
 type SiteOrganizationBillingMembersDeleteNoContent struct{}

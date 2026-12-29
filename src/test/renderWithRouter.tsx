@@ -7,14 +7,17 @@ import {
   RouterProvider,
 } from '@tanstack/react-router'
 import type { AnyRoute, RouterHistory } from '@tanstack/react-router'
+import { http } from 'msw'
 import type { ReactElement } from 'react'
 
 import { getSiteInstanceGetReleaseMockHandler } from '../generated/site-orval/site-instance/site-instance.msw.ts'
+import { getSiteOrganizationAuditListUrl } from '../generated/site-orval/site-organization-audit/site-organization-audit.ts'
 import { getSiteOrganizationsListHoldsMockHandler } from '../generated/site-orval/site-organizations/site-organizations.msw.ts'
 import { getSiteWorkspacesListMockHandler } from '../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { createAppRouter } from '../router.ts'
 import { workspace } from './payloads.ts'
 import { makeQueryClient, renderWithProviders } from './renderWithProviders.tsx'
+import { siteRefusal } from './siteRefusal.ts'
 
 interface PageMount {
   route: AnyRoute
@@ -149,5 +152,7 @@ export function appShell() {
     getSiteWorkspacesListMockHandler([workspace()]),
     getSiteInstanceGetReleaseMockHandler({}),
     getSiteOrganizationsListHoldsMockHandler([]),
+    // The probe of the Organization audit log an Owner's sidebar asks: refused, so no link.
+    http.get(getSiteOrganizationAuditListUrl(':organizationId'), () => siteRefusal(402)),
   ]
 }

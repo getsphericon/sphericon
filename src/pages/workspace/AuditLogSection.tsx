@@ -1,48 +1,30 @@
-import {
-  Anchor,
-  Badge,
-  Button,
-  Code,
-  DownloadTrigger,
-  Group,
-  Stack,
-  Text,
-  useModalCloseGuard,
-} from '@mantine/core'
+import { Button, Group, Stack, Text, useModalCloseGuard } from '@mantine/core'
 import { IconHistory } from '@tabler/icons-react'
 import { useQuery, useQueryClient, useSuspenseQuery } from '@tanstack/react-query'
-import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type * as z from 'zod'
 
-import { ActionOption } from '../../components/ActionName.tsx'
-import { AuditActionName } from '../../components/AuditActionName.tsx'
-import { CredentialNote } from '../../components/CredentialNote.tsx'
-import { PeriodChip } from '../../components/DateFilters.tsx'
+import {
+  AuditExportAction,
+  AuditFilterBar,
+  AuditLogTable,
+  FilterValue,
+} from '../../components/AuditLogTable.tsx'
 import { SelectChip } from '../../components/FilterInputs.tsx'
 import { Icon } from '../../components/Icon.tsx'
-import { PagedTable } from '../../components/PagedTable.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { MenuItemLink } from '../../components/RouterLink.tsx'
 import { TableSkeleton } from '../../components/Skeletons.tsx'
-import { ActiveTableFilters } from '../../components/TableFilters.tsx'
-import { TableToolbarAction } from '../../components/TableRefresh.tsx'
 import { refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
-  AuditActorKind as zAuditActorKind,
+  AuditAction as zAuditAction,
   RetentionDays as zRetentionDays,
   SiteAuditRetentionInput as zSiteAuditRetentionInput,
 } from '../../generated/site-orval/forms.ts'
-import type {
-  AuditActor,
-  AuditActorKind,
-  AuditEntryResource,
-  SiteAuditFacets,
-  SiteAuditRetention,
-} from '../../generated/site-orval/models.ts'
+import type { AuditEntryResource, SiteAuditRetention } from '../../generated/site-orval/models.ts'
 import {
   getSiteAuditFacetsSuspenseQueryOptions,
   getSiteAuditExportSuspenseQueryOptions,
@@ -51,27 +33,14 @@ import {
   useSiteAuditSetRetention,
 } from '../../generated/site-orval/site-audit/site-audit.ts'
 import { useActionModal } from '../../hooks/useActionModal.tsx'
-import { useAuditActionLabel } from '../../hooks/useAuditActionLabel.ts'
 import { useAuditLogOffered } from '../../hooks/useAuditLogOffered.ts'
-import { useFormat, useTimeZone } from '../../hooks/useFormat.ts'
+import { useTimeZone } from '../../hooks/useFormat.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
-import { useNotify } from '../../hooks/useNotify.ts'
 import { Route as auditLogRoute } from '../../routes/workspaces/$workspaceId/settings/audit-log.tsx'
-import { labelledActionFilter } from '../../utils/actionFilter.ts'
 import { hasErrorStatus } from '../../utils/apiErrors.ts'
-import {
-  actorValue,
-  auditQuery,
-  filterActorValue,
-  filterChips,
-  withAction,
-  withActor,
-  withPeriod,
-  withValue,
-} from '../../utils/auditFilter.ts'
-import type { AuditChipField, AuditFilter } from '../../utils/auditFilter.ts'
+import { auditQuery, withAction, withCurrent, withValue } from '../../utils/auditFilter.ts'
+import type { AuditFilter } from '../../utils/auditFilter.ts'
 import { boundsOf } from '../../utils/bounds.ts'
-import { displayValue } from '../../utils/displayValue.ts'
 import { auditListParams } from '../../utils/listParams.ts'
 
 const RETENTION_DAYS = boundsOf(zRetentionDays)
@@ -81,24 +50,6 @@ const HIDDEN_STATUSES = [402, 403]
 
 function isHidden(error: unknown) {
   return hasErrorStatus(error, HIDDEN_STATUSES)
-}
-
-// useActorLabel names an actor: the system as such, an API token by its name or its id,
-// anyone else by the name snapshot of the entry.
-function useActorLabel() {
-  const { t } = useTranslation()
-  return ({ kind, name, id }: AuditActor) => {
-    if (kind === 'system') {
-      return t(($) => $.settings.auditLog.actorSystem)
-    }
-    if (kind === 'api_token') {
-      return name ?? t(($) => $.settings.auditLog.actorToken, { id: id ?? '' })
-    }
-    if (kind === 'organization_token') {
-      return name ?? t(($) => $.settings.auditLog.actorOrganizationToken, { id: id ?? '' })
-    }
-    return name ?? id ?? ''
-  }
 }
 
 interface FilterProps {
@@ -113,23 +64,6 @@ interface PageProps extends FilterProps {
   onPageChange: (page: number) => void
 }
 
-// FilterValue is a value of an entry that narrows the log to the entries sharing it.
-function FilterValue({
-  next,
-  onFilterChange,
-  children,
-}: {
-  next: AuditFilter
-  onFilterChange: (filter: AuditFilter) => void
-  children: ReactNode
-}) {
-  return (
-    <Anchor component="button" type="button" size="sm" onClick={() => onFilterChange(next)}>
-      {children}
-    </Anchor>
-  )
-}
-
 function TargetLabel({ entry }: { entry: AuditEntryResource }) {
   const { type, name, id } = entry.target
   return (
@@ -140,115 +74,50 @@ function TargetLabel({ entry }: { entry: AuditEntryResource }) {
   )
 }
 
-// DiffValue shows one side of a changed field.
-function DiffValue({ value }: { value: unknown }) {
-  const { t } = useTranslation()
-  const shown = displayValue(value)
-  if (shown === undefined) {
-    return (
-      <Text span c="dimmed" size="sm">
-        {t(($) => $.settings.auditLog.emptyValue)}
-      </Text>
-    )
-  }
-  return <Code>{shown}</Code>
-}
-
-function isChange(value: unknown): value is { from?: unknown; to?: unknown } {
-  return typeof value === 'object' && value !== null && ('from' in value || 'to' in value)
-}
-
-// DiffView lists the changed fields. A field the schema marks sensitive is the bare string
-// "changed": the log never holds its value, so only a marker is shown.
-function DiffView({ diff }: { diff: Record<string, unknown> }) {
-  const { t } = useTranslation()
-  return (
-    <Stack gap={4}>
-      {Object.entries(diff).map(([field, value]) => (
-        <Group key={field} gap="xs">
-          <Text variant="strong" size="sm">
-            {field}
-          </Text>
-          {isChange(value) ? (
-            <>
-              <DiffValue value={value.from} />
-              <Text span c="dimmed" size="sm">
-                {'→'}
-              </Text>
-              <DiffValue value={value.to} />
-            </>
-          ) : (
-            <Badge variant="light" color="yellow">
-              {t(($) => $.settings.auditLog.changedMarker)}
-            </Badge>
-          )}
-        </Group>
-      ))}
-    </Stack>
-  )
-}
-
-// EntryDetails is what an expanded entry shows beneath it: the changed fields, and the request
-// and client address it came from, each a value that narrows the log to its entries.
-function EntryDetails({
-  entry,
-  filter,
-  onFilterChange,
-}: FilterProps & { entry: AuditEntryResource }) {
-  const { t } = useTranslation()
-  const diff = entryDiff(entry)
-  return (
-    <Stack gap="xs">
-      {diff ? <DiffView diff={diff} /> : null}
-      <Group gap="lg">
-        {entry.requestId ? (
-          <Group gap={4}>
-            <Text span c="dimmed" size="sm">
-              {t(($) => $.settings.auditLog.requestId)}
-            </Text>
-            <FilterValue
-              next={withValue(filter, 'requestId', entry.requestId)}
-              onFilterChange={onFilterChange}
-            >
-              {entry.requestId}
-            </FilterValue>
-          </Group>
-        ) : null}
-        {entry.ip ? (
-          <Group gap={4}>
-            <Text span c="dimmed" size="sm">
-              {t(($) => $.settings.auditLog.ip)}
-            </Text>
-            <FilterValue next={withValue(filter, 'ip', entry.ip)} onFilterChange={onFilterChange}>
-              {entry.ip}
-            </FilterValue>
-          </Group>
-        ) : null}
-      </Group>
-    </Stack>
-  )
-}
-
 // The filter that narrows the log to an entry's target: its type, and its id when it has one.
 function targetFilter(filter: AuditFilter, { type, id }: AuditEntryResource['target']) {
   return withValue(withValue(filter, 'targetType', type), 'targetId', id)
 }
 
-// entryDiff is the before/after of an entry's fields, null when it changed none.
-function entryDiff(entry: AuditEntryResource) {
-  return entry.diff && Object.keys(entry.diff).length > 0 ? entry.diff : null
+// What an entry of the Workspace's log shows under its changed fields: the request and client
+// address it came from, each a value that narrows the log to its entries.
+function EntryOrigin({
+  entry,
+  filter,
+  onFilterChange,
+}: FilterProps & { entry: AuditEntryResource }) {
+  const { t } = useTranslation()
+  return (
+    <Group gap="lg">
+      {entry.requestId ? (
+        <Group gap={4}>
+          <Text span c="dimmed" size="sm">
+            {t(($) => $.settings.auditLog.requestId)}
+          </Text>
+          <FilterValue
+            next={withValue(filter, 'requestId', entry.requestId)}
+            onFilterChange={onFilterChange}
+          >
+            {entry.requestId}
+          </FilterValue>
+        </Group>
+      ) : null}
+      {entry.ip ? (
+        <Group gap={4}>
+          <Text span c="dimmed" size="sm">
+            {t(($) => $.settings.auditLog.ip)}
+          </Text>
+          <FilterValue next={withValue(filter, 'ip', entry.ip)} onFilterChange={onFilterChange}>
+            {entry.ip}
+          </FilterValue>
+        </Group>
+      ) : null}
+    </Group>
+  )
 }
 
-// hasDetails is whether an entry has details to open under its row: a diff, a request, a client
-// address.
-function hasDetails(entry: AuditEntryResource) {
-  return Boolean(entryDiff(entry) ?? entry.requestId ?? entry.ip)
-}
-
-// AuditEntries is the log narrowed by the filter: a numbered table with the filters in its toolbar,
-// under a boundary that holds the facets' first load. A filter or a page is a navigation, so the
-// rows shown stay until the next ones are in. A refusal of the log (no license, no permission)
-// shows nothing.
+// AuditEntries is the Workspace's log, under a boundary that holds the facets' first load. A refusal
+// of the log (no license, no permission) shows nothing.
 function AuditEntries(props: PageProps & { workspaceId: string }) {
   const { t } = useTranslation()
   return (
@@ -272,62 +141,51 @@ function AuditTable({
   const { t } = useTranslation()
   const timeZone = useTimeZone()
   const facets = useSuspenseQuery(getSiteAuditFacetsSuspenseQueryOptions(workspaceId))
-  const { formatDateTime } = useFormat()
-  const actorLabel = useActorLabel()
+  const offered = useAuditLogOffered(workspaceId)
+  const queryClient = useQueryClient()
 
   return (
-    <PagedTable
+    <AuditLogTable
       options={getSiteAuditListQueryOptions(workspaceId, auditListParams(filter, page, timeZone))}
+      filter={filter}
+      onFilterChange={onFilterChange}
       onPageChange={onPageChange}
-      collection={t(($) => $.settings.nav.auditLog)}
-      showToolbarTitle={false}
-      loadErrorTitle={t(($) => $.settings.auditLog.loadError)}
-      // An entry with details opens them under its row, by a click on the row or its chevron, so
-      // the list stays scannable. Its actor and target narrow the log to their entries.
-      rowClick={{
-        expand: {
-          canExpand: hasDetails,
-          content: (entry) => (
-            <EntryDetails entry={entry} filter={filter} onFilterChange={onFilterChange} />
-          ),
-        },
-      }}
-      empty={{
-        title:
-          Object.keys(auditQuery(filter)).length > 0
-            ? t(($) => $.settings.auditLog.noMatches)
-            : t(($) => $.settings.auditLog.empty),
-      }}
-      searchField={
-        <FilterBar facets={facets.data} filter={filter} onFilterChange={onFilterChange} />
+      filterBar={
+        <AuditFilterBar
+          facets={facets.data}
+          filter={filter}
+          onFilterChange={onFilterChange}
+          withAction={(value) => withAction(filter, value, zAuditAction)}
+        >
+          <SelectChip
+            label={t(($) => $.settings.auditLog.targetType)}
+            shown={filter.targetType ?? null}
+            placeholder={t(($) => $.settings.auditLog.anyTarget)}
+            data={withCurrent(facets.data.targetTypes, filter.targetType)}
+            value={filter.targetType ?? null}
+            onChange={(value) => onFilterChange(withValue(filter, 'targetType', value))}
+          />
+        </AuditFilterBar>
       }
-      tableActions={<AuditExportAction workspaceId={workspaceId} filter={filter} />}
+      tableActions={
+        offered ? (
+          <AuditExportAction
+            // Export the same filtered entries shown in the grid.
+            load={async () =>
+              queryClient.query({
+                ...getSiteAuditExportSuspenseQueryOptions(
+                  workspaceId,
+                  auditQuery(filter, timeZone),
+                ),
+                staleTime: 0,
+                gcTime: 0,
+              })
+            }
+            fileName={`audit-log-${workspaceId}.csv`}
+          />
+        ) : null
+      }
       columns={[
-        {
-          accessorKey: 'occurredAt',
-          header: t(($) => $.settings.auditLog.time),
-          cell: ({ row: { original: entry } }) => formatDateTime(entry.occurredAt),
-        },
-        {
-          accessorKey: 'actor',
-          header: t(($) => $.settings.auditLog.actor),
-          cell: ({ row: { original: entry } }) => (
-            <>
-              <FilterValue
-                next={withActor(filter, actorValue(entry.actor))}
-                onFilterChange={onFilterChange}
-              >
-                {actorLabel(entry.actor)}
-              </FilterValue>
-              {entry.credential ? <CredentialNote credential={entry.credential} /> : null}
-            </>
-          ),
-        },
-        {
-          accessorKey: 'action',
-          header: t(($) => $.settings.auditLog.action),
-          cell: ({ row: { original: entry } }) => <AuditActionName action={entry.action} />,
-        },
         {
           accessorKey: 'target',
           header: t(($) => $.settings.auditLog.target),
@@ -338,45 +196,13 @@ function AuditTable({
           ),
         },
       ]}
-    />
-  )
-}
-
-// Export the same filtered entries shown in the grid.
-function AuditExportAction({ workspaceId, filter }: { workspaceId: string; filter: AuditFilter }) {
-  const { t } = useTranslation()
-  const offered = useAuditLogOffered(workspaceId)
-  const notify = useNotify()
-  const queryClient = useQueryClient()
-  const timeZone = useTimeZone()
-  if (!offered) {
-    return null
-  }
-
-  // A read, not a write: the CSV is fetched on the click and saved, and nothing stored changes.
-  return (
-    <DownloadTrigger
-      data={async () =>
-        queryClient.query({
-          ...getSiteAuditExportSuspenseQueryOptions(workspaceId, auditQuery(filter, timeZone)),
-          staleTime: 0,
-          gcTime: 0,
-        })
-      }
-      fileName={`audit-log-${workspaceId}.csv`}
-      mimeType="text/csv"
-      onError={() => {
-        notify({ outcome: 'error', message: t(($) => $.settings.auditLog.exportError) })
+      details={{
+        has: (entry) => Boolean(entry.requestId ?? entry.ip),
+        content: (entry) => (
+          <EntryOrigin entry={entry} filter={filter} onFilterChange={onFilterChange} />
+        ),
       }}
-    >
-      {({ download, loading }) => (
-        <TableToolbarAction
-          label={t(($) => $.settings.auditLog.exportCsv)}
-          loading={loading}
-          onClick={download}
-        />
-      )}
-    </DownloadTrigger>
+    />
   )
 }
 
@@ -493,111 +319,6 @@ function RetentionControl({ workspaceId }: { workspaceId: string }) {
       </Button>
       {modal}
     </Group>
-  )
-}
-
-// withCurrent offers the values of the log, and the filter's own value even when the log no
-// longer holds it, so a chip never hides a filter that is applied.
-function withCurrent<T extends string>(values: T[], current: T | undefined) {
-  return current && !values.includes(current) ? [current, ...values] : values
-}
-
-// FilterChips shows the single-value filters no select offers (set by a link or by clicking a
-// value in an entry), each removable.
-function FilterChips({ filter, onFilterChange }: FilterProps) {
-  const { t } = useTranslation()
-  const chips = filterChips(filter)
-  const labels: Record<AuditChipField, (value: string) => string> = {
-    actorId: (value) => t(($) => $.settings.auditLog.chipActor, { value }),
-    targetId: (value) => t(($) => $.settings.auditLog.chipTarget, { value }),
-    ip: (value) => t(($) => $.settings.auditLog.chipIp, { value }),
-    requestId: (value) => t(($) => $.settings.auditLog.chipRequest, { value }),
-  }
-
-  return (
-    <ActiveTableFilters
-      filters={chips.map(({ field, value }) => ({
-        key: field,
-        label: labels[field](value),
-        onRemove: () => onFilterChange(withValue(filter, field, null)),
-      }))}
-    />
-  )
-}
-
-// FilterBar is the chips of the grid's toolbar: it narrows the log by period, actor, action and target type,
-// choosing among the values that occur in the log (`facets`); every change applies at once through
-// the route's search, the single owner of the filter.
-function FilterBar({ facets, filter, onFilterChange }: FilterProps & { facets: SiteAuditFacets }) {
-  const { t } = useTranslation()
-  const actorLabel = useActorLabel()
-  const actionLabel = useAuditActionLabel()
-  const kindLabels: Record<AuditActorKind, string> = {
-    user: t(($) => $.settings.auditLog.kindUser),
-    api_token: t(($) => $.settings.auditLog.kindApiToken),
-    organization_token: t(($) => $.settings.auditLog.kindOrganizationToken),
-    staff: t(($) => $.settings.auditLog.kindStaff),
-    system: t(($) => $.settings.auditLog.kindSystem),
-  }
-  const current = filterActorValue(filter)
-  const actors =
-    current && filter.actorKind && !facets.actors.some((actor) => actorValue(actor) === current)
-      ? [...facets.actors, { kind: filter.actorKind, id: filter.actorId ?? null, name: null }]
-      : facets.actors
-  const actorName = (actor: AuditActor) => actorLabel(actor) || kindLabels[actor.kind]
-  const actorGroups = zAuditActorKind.options.flatMap((kind) => {
-    const items = actors
-      .filter((actor) => actor.kind === kind)
-      .map((actor) => ({ value: actorValue(actor), label: actorName(actor) }))
-    return items.length > 0 ? [{ group: kindLabels[kind], items }] : []
-  })
-  const picked = actors.find((actor) => actorValue(actor) === current)
-
-  return (
-    <>
-      <PeriodChip
-        label={t(($) => $.settings.auditLog.period)}
-        from={filter.from ?? null}
-        to={filter.to ?? null}
-        onChange={(range) => onFilterChange(withPeriod(filter, range))}
-      />
-      <SelectChip
-        label={t(($) => $.settings.auditLog.actor)}
-        shown={picked ? actorName(picked) : null}
-        placeholder={t(($) => $.settings.auditLog.anyActor)}
-        data={actorGroups}
-        value={current}
-        onChange={(value) => onFilterChange(withActor(filter, value))}
-      />
-      <SelectChip
-        label={t(($) => $.settings.auditLog.action)}
-        shown={filter.action ? actionLabel(filter.action) : null}
-        placeholder={t(($) => $.settings.auditLog.anyAction)}
-        data={withCurrent(facets.actions, filter.action).map((value) => ({
-          value,
-          label: actionLabel(value),
-        }))}
-        filter={labelledActionFilter}
-        renderOption={({ option }) => <ActionOption action={option.value} label={option.label} />}
-        value={filter.action ?? null}
-        onChange={(value) => onFilterChange(withAction(filter, value))}
-      />
-      <SelectChip
-        label={t(($) => $.settings.auditLog.targetType)}
-        shown={filter.targetType ?? null}
-        placeholder={t(($) => $.settings.auditLog.anyTarget)}
-        data={withCurrent(facets.targetTypes, filter.targetType)}
-        value={filter.targetType ?? null}
-        onChange={(value) => onFilterChange(withValue(filter, 'targetType', value))}
-      />
-      <FilterChips filter={filter} onFilterChange={onFilterChange} />
-      {Object.keys(auditQuery(filter)).length > 0 ? (
-        <TableToolbarAction
-          label={t(($) => $.table.clearFilters)}
-          onClick={() => onFilterChange({})}
-        />
-      ) : null}
-    </>
   )
 }
 

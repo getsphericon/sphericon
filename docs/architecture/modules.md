@@ -136,7 +136,8 @@ one, and the step that places the Workspaces with none, run before the server se
 Workspace-owned. An operation of an Organization has `organizationId` in its path and declares the role it needs
 (`@requiresOrganizationRole`); `Access` admits it by `organizations.Admit`, and the handler hands the `Caller` on. A
 change of the Organization is recorded with `organizationaudit.Record` on its own transaction, by a typed `Entry` that
-package constructs (ADR 0411). `workspaces` owns the Workspace's own columns
+package constructs (ADR 0411). The log is read as a Workspace's Audit log is: the contract, the handlers and the page
+are the core's, the reads an Edition's behind `auditlog.Reader`, and only an Organization Owner reaches them. `workspaces` owns the Workspace's own columns
 and its creation defaults: the revenue settings, the engagement tracking default, the consent statement, the
 confirmed opt-in and arming settings. It owns no rule of another context: the Frequency caps are
 `frequencycap`'s and the Sending windows `sendingwindow`'s (their rows, checks and defaults, `Default`: a new Workspace

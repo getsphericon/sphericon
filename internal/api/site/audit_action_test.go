@@ -9,6 +9,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/domain/identity/organizationaudit"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 )
 
@@ -24,4 +25,11 @@ func TestTheContractDeclaresEveryActionTheAuditLogRecords(t *testing.T) {
 	declared := lo.Map(siteapi.AuditAction("").AllValues(), func(a siteapi.AuditAction, _ int) string { return string(a) })
 
 	assert.ElementsMatch(t, recorded, declared)
+}
+
+// The contract's OrganizationAuditAction is exactly what the Organization audit log records.
+func TestTheContractDeclaresEveryActionTheOrganizationAuditLogRecords(t *testing.T) {
+	declared := lo.Map(siteapi.OrganizationAuditAction("").AllValues(), func(a siteapi.OrganizationAuditAction, _ int) string { return string(a) })
+
+	assert.ElementsMatch(t, organizationaudit.Actions, declared)
 }

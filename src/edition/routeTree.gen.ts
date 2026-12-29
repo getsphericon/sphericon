@@ -50,6 +50,7 @@ import { Route as ConsoleAuthedInvitationsRouteImport } from './../routes/consol
 import { Route as ConsoleAuthedJobsRouteImport } from './../routes/console/_authed/jobs.tsx'
 import { Route as ConsoleAuthedMembersRouteImport } from './../routes/console/_authed/members.tsx'
 import { Route as ConsoleAuthedSignUpItemsRouteImport } from './../routes/console/_authed/sign-up-items.tsx'
+import { Route as OrganizationsOrganizationIdAuditLogRouteImport } from './../routes/organizations/$organizationId/audit-log.tsx'
 import { Route as OrganizationsOrganizationIdBillingRouteImport } from './../routes/organizations/$organizationId/billing.tsx'
 import { Route as OrganizationsOrganizationIdGeneralRouteImport } from './../routes/organizations/$organizationId/general.tsx'
 import { Route as OrganizationsOrganizationIdPeopleRouteImport } from './../routes/organizations/$organizationId/people.tsx'
@@ -467,6 +468,16 @@ const ConsoleAuthedSignUpItemsRoute =
     getParentRoute: () => ConsoleAuthedRouteRoute,
   } as any).lazy(() =>
     import('./../routes/console/_authed/sign-up-items.lazy.tsx').then(
+      (d) => d.Route,
+    ),
+  )
+const OrganizationsOrganizationIdAuditLogRoute =
+  OrganizationsOrganizationIdAuditLogRouteImport.update({
+    id: '/audit-log',
+    path: '/audit-log',
+    getParentRoute: () => OrganizationsOrganizationIdRouteRoute,
+  } as any).lazy(() =>
+    import('./../routes/organizations/$organizationId/audit-log.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -1756,6 +1767,7 @@ export interface FileRoutesByFullPath {
   '/console/jobs': typeof ConsoleAuthedJobsRoute
   '/console/members': typeof ConsoleAuthedMembersRoute
   '/console/sign-up-items': typeof ConsoleAuthedSignUpItemsRouteWithChildren
+  '/organizations/$organizationId/audit-log': typeof OrganizationsOrganizationIdAuditLogRoute
   '/organizations/$organizationId/billing': typeof OrganizationsOrganizationIdBillingRoute
   '/organizations/$organizationId/general': typeof OrganizationsOrganizationIdGeneralRoute
   '/organizations/$organizationId/people': typeof OrganizationsOrganizationIdPeopleRouteWithChildren
@@ -1917,6 +1929,7 @@ export interface FileRoutesByTo {
   '/console/jobs': typeof ConsoleAuthedJobsRoute
   '/console/members': typeof ConsoleAuthedMembersRoute
   '/console/sign-up-items': typeof ConsoleAuthedSignUpItemsRouteWithChildren
+  '/organizations/$organizationId/audit-log': typeof OrganizationsOrganizationIdAuditLogRoute
   '/organizations/$organizationId/billing': typeof OrganizationsOrganizationIdBillingRoute
   '/organizations/$organizationId/general': typeof OrganizationsOrganizationIdGeneralRoute
   '/organizations/$organizationId/people': typeof OrganizationsOrganizationIdPeopleRouteWithChildren
@@ -2080,6 +2093,7 @@ export interface FileRoutesById {
   '/console/_authed/jobs': typeof ConsoleAuthedJobsRoute
   '/console/_authed/members': typeof ConsoleAuthedMembersRoute
   '/console/_authed/sign-up-items': typeof ConsoleAuthedSignUpItemsRouteWithChildren
+  '/organizations/$organizationId/audit-log': typeof OrganizationsOrganizationIdAuditLogRoute
   '/organizations/$organizationId/billing': typeof OrganizationsOrganizationIdBillingRoute
   '/organizations/$organizationId/general': typeof OrganizationsOrganizationIdGeneralRoute
   '/organizations/$organizationId/people': typeof OrganizationsOrganizationIdPeopleRouteWithChildren
@@ -2248,6 +2262,7 @@ export interface FileRouteTypes {
     | '/console/jobs'
     | '/console/members'
     | '/console/sign-up-items'
+    | '/organizations/$organizationId/audit-log'
     | '/organizations/$organizationId/billing'
     | '/organizations/$organizationId/general'
     | '/organizations/$organizationId/people'
@@ -2409,6 +2424,7 @@ export interface FileRouteTypes {
     | '/console/jobs'
     | '/console/members'
     | '/console/sign-up-items'
+    | '/organizations/$organizationId/audit-log'
     | '/organizations/$organizationId/billing'
     | '/organizations/$organizationId/general'
     | '/organizations/$organizationId/people'
@@ -2571,6 +2587,7 @@ export interface FileRouteTypes {
     | '/console/_authed/jobs'
     | '/console/_authed/members'
     | '/console/_authed/sign-up-items'
+    | '/organizations/$organizationId/audit-log'
     | '/organizations/$organizationId/billing'
     | '/organizations/$organizationId/general'
     | '/organizations/$organizationId/people'
@@ -3013,6 +3030,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/console/sign-up-items'
       preLoaderRoute: typeof ConsoleAuthedSignUpItemsRouteImport
       parentRoute: typeof ConsoleAuthedRouteRoute
+    }
+    '/organizations/$organizationId/audit-log': {
+      id: '/organizations/$organizationId/audit-log'
+      path: '/audit-log'
+      fullPath: '/organizations/$organizationId/audit-log'
+      preLoaderRoute: typeof OrganizationsOrganizationIdAuditLogRouteImport
+      parentRoute: typeof OrganizationsOrganizationIdRouteRoute
     }
     '/organizations/$organizationId/billing': {
       id: '/organizations/$organizationId/billing'
@@ -4017,6 +4041,7 @@ const OrganizationsOrganizationIdTokensRouteWithChildren =
   )
 
 interface OrganizationsOrganizationIdRouteRouteChildren {
+  OrganizationsOrganizationIdAuditLogRoute: typeof OrganizationsOrganizationIdAuditLogRoute
   OrganizationsOrganizationIdBillingRoute: typeof OrganizationsOrganizationIdBillingRoute
   OrganizationsOrganizationIdGeneralRoute: typeof OrganizationsOrganizationIdGeneralRoute
   OrganizationsOrganizationIdPeopleRoute: typeof OrganizationsOrganizationIdPeopleRouteWithChildren
@@ -4026,6 +4051,8 @@ interface OrganizationsOrganizationIdRouteRouteChildren {
 
 const OrganizationsOrganizationIdRouteRouteChildren: OrganizationsOrganizationIdRouteRouteChildren =
   {
+    OrganizationsOrganizationIdAuditLogRoute:
+      OrganizationsOrganizationIdAuditLogRoute,
     OrganizationsOrganizationIdBillingRoute:
       OrganizationsOrganizationIdBillingRoute,
     OrganizationsOrganizationIdGeneralRoute:

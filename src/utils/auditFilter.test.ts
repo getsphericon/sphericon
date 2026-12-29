@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest'
 
+import { AuditAction } from '../generated/site-orval/forms.ts'
 import {
   actorValue,
   auditFilterSchema,
@@ -65,9 +66,12 @@ test('parses a route search, coercing ids and dropping invalid values', () => {
 
 test('an action value narrows to its action; a cleared or unknown one narrows to none', () => {
   const before = { action: 'tag.create' as const, ip: '10.0.0.1' }
-  expect(withAction(before, 'tag.delete')).toEqual({ action: 'tag.delete', ip: '10.0.0.1' })
-  expect(withAction(before, null)).toEqual({ ip: '10.0.0.1' })
-  expect(withAction(before, 'tag.rename')).toEqual({ ip: '10.0.0.1' })
+  expect(withAction(before, 'tag.delete', AuditAction)).toEqual({
+    action: 'tag.delete',
+    ip: '10.0.0.1',
+  })
+  expect(withAction(before, null, AuditAction)).toEqual({ ip: '10.0.0.1' })
+  expect(withAction(before, 'tag.rename', AuditAction)).toEqual({ ip: '10.0.0.1' })
 })
 
 test('an actor value carries its id only when it has one', () => {

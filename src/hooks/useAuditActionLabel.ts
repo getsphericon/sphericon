@@ -2,17 +2,18 @@ import { camelCase } from 'es-toolkit'
 import { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { AuditAction } from '../generated/site-orval/models.ts'
+import { AuditAction, OrganizationAuditAction } from '../generated/site-orval/models.ts'
 import { InstanceAuditAction } from '../generated/staff-orval/models.ts'
 import type { CodeKey } from '../utils/codeKey.ts'
 
-// An action of a Workspace's Audit log or of the Instance audit log, as the contract declares it.
-type AnyAuditAction = AuditAction | InstanceAuditAction
+// An action of a Workspace's Audit log, of an Organization's or of the Instance audit log, as the
+// contract declares it.
+type AnyAuditAction = AuditAction | OrganizationAuditAction | InstanceAuditAction
 
 type AuditActionKey = CodeKey<AnyAuditAction>
 
 const declaredKeys = new Set<string>(
-  [AuditAction, InstanceAuditAction].flatMap((actions) =>
+  [AuditAction, OrganizationAuditAction, InstanceAuditAction].flatMap((actions) =>
     Object.values(actions).map((action) => camelCase(action)),
   ),
 )
