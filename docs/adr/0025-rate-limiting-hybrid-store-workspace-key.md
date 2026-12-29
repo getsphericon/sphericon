@@ -8,7 +8,7 @@ status: accepted
 > carry the IETF `RateLimit` and `RateLimit-Policy` headers (one item per policy that counted the
 > request) and no `X-RateLimit-*`; the store and the keys stay.
 
-> **Amended by [[0413-a-workspace-runs-one-batch-of-history-at-a-time]]:** a batch of history
+> **Amended by [[0414-a-workspace-runs-one-batch-of-history-at-a-time]]:** a batch of history
 > (`backfill: true`) is also limited by how many of a Workspace run at once.
 
 > **Amended by [[0356-a-collect-batch-answers-each-event-and-reads-its-time-as-an-age]]:** an Event

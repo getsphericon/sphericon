@@ -162,7 +162,7 @@ func decide(ctx context.Context, ex *exchange, err error) Failure {
 		}
 		return p
 	}
-	// A batch of history sent while another one runs (ADR 0413): no window, so only Retry-After.
+	// A batch of history sent while another one runs (ADR 0414): no window, so only Retry-After.
 	if busy, ok := errors.AsType[*ratelimit.BackfillBusyError](err); ok {
 		return backfillBusy(ctx, ex, busy)
 	}

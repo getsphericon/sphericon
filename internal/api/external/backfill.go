@@ -8,7 +8,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/ratelimit"
 )
 
-// BackfillPlace runs a batch of history in one of its Workspace's places (ADR 0413), and refuses it
+// BackfillPlace runs a batch of history in one of its Workspace's places (ADR 0414), and refuses it
 // while every place is taken. It runs before anything is kept of the request, the attempts of Live
 // events too, so a refused batch can be sent again as it is.
 func BackfillPlace(req middleware.Request, next middleware.Next) (middleware.Response, error) {

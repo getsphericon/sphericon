@@ -6,7 +6,7 @@ import (
 	"time"
 )
 
-// PolicyBackfill is the cap on the batches of history a Workspace runs at once (ADR 0413).
+// PolicyBackfill is the cap on the batches of history a Workspace runs at once (ADR 0414).
 const PolicyBackfill = "backfill"
 
 // backfillWait is the Retry-After of a batch refused because another one runs. Nothing tells when

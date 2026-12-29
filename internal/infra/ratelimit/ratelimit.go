@@ -1,6 +1,6 @@
 // Package ratelimit is the in-binary request limiter (ADR 0025). Flood limits are
 // in-memory sliding windows (go-chi/httprate); batches of history are counted as they run (ADR
-// 0413); a limit of 0 disables its policy.
+// 0414); a limit of 0 disables its policy.
 //
 // Seams for the other slices:
 //   - Limiter.Middleware limits a request by its route; the layer that owns the Problem

@@ -5,7 +5,7 @@ build: [2323]
 
 # The external API follows HTTP's standards, then Stripe's practice
 
-> **Amended by [[0413-a-workspace-runs-one-batch-of-history-at-a-time]]:** the `429` of a batch of
+> **Amended by [[0414-a-workspace-runs-one-batch-of-history-at-a-time]]:** the `429` of a batch of
 > history that waits for its turn has `Retry-After` and no `RateLimit` item.
 
 > **Amended by [[0344-the-external-api-finishes-resource-routing]]:** every operation declares `429`
