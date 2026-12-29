@@ -51,3 +51,36 @@ namespace SiteSkippedEntries {
     @query contactId?: EntityId,
   ): Page<SkippedEntryResource> | SiteErrorResponse;
 }
+
+/** An Enrollment as its Contact's page lists it: the Automation and where the Contact is in it */
+model SiteContactEnrollment {
+  /** Unique identifier */
+  id: EntityId;
+
+  /** The Automation the Contact was enrolled in, archived or not */
+  automationId: EntityId;
+
+  /** The name of the Automation */
+  automationName: string;
+
+  /** Where the Enrollment is */
+  progressState: EnrollmentProgressState;
+
+  /** When the Contact was enrolled */
+  createdAt: Timestamp;
+
+  /** When the Enrollment completed, failed, exited or reached its goal; null while it runs */
+  endedAt: Timestamp | null;
+}
+
+@tag("Site Contacts")
+namespace SiteContactEnrollments {
+  /** List a Contact's Enrollments in every Automation, newest first */
+  @get
+  @requiresPermissions(#[])
+  @action("enrollments")
+  @autoRoute
+  op list(...ResourceParameters<SiteContactResource>, ...PageQuery):
+    | Page<SiteContactEnrollment>
+    | SiteErrorResponse;
+}

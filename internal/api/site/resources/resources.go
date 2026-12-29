@@ -1543,6 +1543,10 @@ type Converter interface {
 	// The store names the triggering Event's source id; the contract says whose it is.
 	// goverter:map SourceID EventSourceID
 	SkippedEntryToResource(source *ent.AutomationSkippedEntry) siteapi.SkippedEntryResource
+	// The Enrollment is read with its Automation loaded (`WithAutomation`).
+	// goverter:map Edges.Automation.Name AutomationName
+	ContactEnrollmentToResource(source *ent.AutomationRun) siteapi.SiteContactEnrollment
+	ContactSegmentToResource(source *ent.Segment) siteapi.SiteContactSegment
 	EnrollmentsToResources(source []*ent.AutomationRun) []siteapi.EnrollmentResource
 
 	// The deletion window: the date the Workspace's data will be erased, and whether the caller is
@@ -1829,6 +1833,8 @@ type Converter interface {
 	MessagesListPage(source pagination.Page[*ent.OutboundMessage]) *siteapi.SiteMessagesListOK
 	CapturedMessagesListPage(source pagination.Page[*ent.CapturedMessage]) *siteapi.SiteCapturedMessagesListOK
 	SkippedEntriesListPage(source pagination.Page[*ent.AutomationSkippedEntry]) *siteapi.SiteSkippedEntriesListOK
+	ContactEnrollmentsListPage(source pagination.Page[*ent.AutomationRun]) *siteapi.SiteContactEnrollmentsListOK
+	ContactSegmentsListPage(source pagination.Page[*ent.Segment]) *siteapi.SiteContactSegmentsListOK
 	EnrollmentsListPage(source pagination.Page[*ent.AutomationRun]) *siteapi.SiteEnrollmentsListOK
 	RulesListPage(source pagination.Page[rules.Listed]) (*siteapi.SiteRulesListOK, error)
 	RuleFiringsListPage(source pagination.Page[*ent.RuleFiring]) *siteapi.SiteRuleFiringsListOK

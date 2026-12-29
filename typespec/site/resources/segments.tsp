@@ -161,6 +161,31 @@ namespace SiteSegmentContacts {
   ): Page<SiteContactResource> | SiteErrorResponse;
 }
 
+/** A Segment a Contact is in */
+model SiteContactSegment {
+  /** Unique identifier of the Segment */
+  id: EntityId;
+
+  /** Segment name */
+  name: string;
+}
+
+@tag("Site Contacts")
+namespace SiteContactSegments {
+  /**
+   * List the kept Segments a Contact matches right now, evaluated live, by name, all on one page. A
+   * Segment whose stored condition no longer fits the contact schema is left out, and so is one that
+   * leaves the Contact out because its engagement is unknown.
+   */
+  @get
+  @requiresPermissions(#[])
+  @action("segments")
+  @autoRoute
+  op list(...ResourceParameters<SiteContactResource>):
+    | Page<SiteContactSegment>
+    | SiteErrorResponse;
+}
+
 /** The current Segment count and its latest Erasure, if any. */
 model SiteSegmentErasure {
   /** Full count at the latest read or confirmation, when the Condition can be evaluated. */

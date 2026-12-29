@@ -4,6 +4,7 @@ import { compact } from 'es-toolkit'
 import { useTranslation } from 'react-i18next'
 
 import { ContactProfileLink } from '../../components/ContactProfileLink.tsx'
+import { EnrollmentStatus } from '../../components/EnrollmentStatus.tsx'
 import { EventActionName } from '../../components/EventActionName.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
@@ -18,7 +19,6 @@ import { Route as automationsRoute } from '../../routes/workspaces/$workspaceId/
 import { Route as enrollmentRoute } from '../../routes/workspaces/$workspaceId/automations_/$automationId/enrollments/$enrollmentId.tsx'
 import { Route as reportRoute } from '../../routes/workspaces/$workspaceId/automations_/$automationId/report.tsx'
 import { stepSkipReason } from './effectFigures.ts'
-import { EnrollmentStatus } from './EnrollmentStatus.tsx'
 import { PathSteps } from './PathSteps.tsx'
 import { StepEffects } from './StepEffects.tsx'
 

@@ -20,8 +20,10 @@ import type {
 import { getSiteContactConsentsGetMockHandler } from '../../generated/site-orval/site-consent/site-consent.msw.ts'
 import { getSiteContactConsentsGetUrl } from '../../generated/site-orval/site-consent/site-consent.ts'
 import {
+  getSiteContactEnrollmentsListMockHandler,
   getSiteContactsCreateMockHandler,
   getSiteContactsGetMockHandler,
+  getSiteContactSegmentsListMockHandler,
 } from '../../generated/site-orval/site-contacts/site-contacts.msw.ts'
 import {
   getSiteContactsCreateUrl,
@@ -59,11 +61,14 @@ import { worker } from '../../test/worker.ts'
 import { ContactDetailPage } from './detail.tsx'
 import { ContactEditPage, NewContactModal } from './resource.tsx'
 
-// The form's tags field suggests the workspace's existing tags.
+// The form's tags field suggests the workspace's existing tags; the Contact's page, which a typo is
+// asked about on, names its Segments and Automations.
 beforeEach(() => {
   worker.use(
     getSiteTagsListMockHandler(page([{ id: testId(1), name: 'vip', ...TIMESTAMPS }])),
     getSiteCustomFieldsListMockHandler(page([])),
+    getSiteContactSegmentsListMockHandler(page([])),
+    getSiteContactEnrollmentsListMockHandler(page([])),
   )
 })
 

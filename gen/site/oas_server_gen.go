@@ -891,6 +891,12 @@ type Handler interface {
 	//
 	// POST /workspaces/{workspaceId}/contacts/{contactId}/data-exports
 	SiteContactDataExportsCreate(ctx context.Context, params SiteContactDataExportsCreateParams) (SiteContactDataExportsCreateRes, error)
+	// SiteContactEnrollmentsList implements SiteContactEnrollments_list operation.
+	//
+	// List a Contact's Enrollments in every Automation, newest first.
+	//
+	// GET /workspaces/{workspaceId}/contacts/{contactId}/enrollments
+	SiteContactEnrollmentsList(ctx context.Context, params SiteContactEnrollmentsListParams) (*SiteContactEnrollmentsListOK, error)
 	// SiteContactErasuresCreate implements SiteContactErasures_create operation.
 	//
 	// Erase the contacts selected in the Contacts list, chosen ones or all that the query's filter
@@ -994,6 +1000,14 @@ type Handler interface {
 	//
 	// POST /workspaces/{workspaceId}/contacts/{contactId}/opt-outs
 	SiteContactOptOutsCreate(ctx context.Context, req *ContactOptOutInput, params SiteContactOptOutsCreateParams) error
+	// SiteContactSegmentsList implements SiteContactSegments_list operation.
+	//
+	// List the kept Segments a Contact matches right now, evaluated live, by name, all on one page. A
+	// Segment whose stored condition no longer fits the contact schema is left out, and so is one that
+	// leaves the Contact out because its engagement is unknown.
+	//
+	// GET /workspaces/{workspaceId}/contacts/{contactId}/segments
+	SiteContactSegmentsList(ctx context.Context, params SiteContactSegmentsListParams) (*SiteContactSegmentsListOK, error)
 	// SiteContactTagCountsList implements SiteContactTagCounts_list operation.
 	//
 	// List the tags of the contacts the query matches, each with how many of them have it, the most

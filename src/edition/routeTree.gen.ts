@@ -126,6 +126,7 @@ import { Route as WorkspacesWorkspaceIdContactsContactIdIndexRouteImport } from 
 import { Route as WorkspacesWorkspaceIdContactsContactIdChannelsRouteImport } from './../routes/workspaces/$workspaceId/contacts_/$contactId/channels.tsx'
 import { Route as WorkspacesWorkspaceIdContactsContactIdEditRouteImport } from './../routes/workspaces/$workspaceId/contacts_/$contactId/edit.tsx'
 import { Route as WorkspacesWorkspaceIdContactsContactIdEventsRouteImport } from './../routes/workspaces/$workspaceId/contacts_/$contactId/events.tsx'
+import { Route as WorkspacesWorkspaceIdContactsContactIdMessagesRouteImport } from './../routes/workspaces/$workspaceId/contacts_/$contactId/messages.tsx'
 import { Route as WorkspacesWorkspaceIdContactsImportsImportIdRouteImport } from './../routes/workspaces/$workspaceId/contacts_/imports/$importId.tsx'
 import { Route as WorkspacesWorkspaceIdEmailBroadcastsBroadcastIdEditRouteImport } from './../routes/workspaces/$workspaceId/email-broadcasts/$broadcastId/edit.tsx'
 import { Route as WorkspacesWorkspaceIdEmailBroadcastsBroadcastIdReportRouteImport } from './../routes/workspaces/$workspaceId/email-broadcasts/$broadcastId/report.tsx'
@@ -1218,6 +1219,16 @@ const WorkspacesWorkspaceIdContactsContactIdEventsRoute =
       (d) => d.Route,
     ),
   )
+const WorkspacesWorkspaceIdContactsContactIdMessagesRoute =
+  WorkspacesWorkspaceIdContactsContactIdMessagesRouteImport.update({
+    id: '/messages',
+    path: '/messages',
+    getParentRoute: () => WorkspacesWorkspaceIdContactsContactIdRouteRoute,
+  } as any).lazy(() =>
+    import('./../routes/workspaces/$workspaceId/contacts_/$contactId/messages.lazy.tsx').then(
+      (d) => d.Route,
+    ),
+  )
 const WorkspacesWorkspaceIdContactsImportsImportIdRoute =
   WorkspacesWorkspaceIdContactsImportsImportIdRouteImport.update({
     id: '/contacts_/imports/$importId',
@@ -1838,6 +1849,7 @@ export interface FileRoutesByFullPath {
   '/workspaces/$workspaceId/contacts/$contactId/channels': typeof WorkspacesWorkspaceIdContactsContactIdChannelsRoute
   '/workspaces/$workspaceId/contacts/$contactId/edit': typeof WorkspacesWorkspaceIdContactsContactIdEditRoute
   '/workspaces/$workspaceId/contacts/$contactId/events': typeof WorkspacesWorkspaceIdContactsContactIdEventsRoute
+  '/workspaces/$workspaceId/contacts/$contactId/messages': typeof WorkspacesWorkspaceIdContactsContactIdMessagesRoute
   '/workspaces/$workspaceId/contacts/imports/$importId': typeof WorkspacesWorkspaceIdContactsImportsImportIdRoute
   '/workspaces/$workspaceId/email-broadcasts/$broadcastId/edit': typeof WorkspacesWorkspaceIdEmailBroadcastsBroadcastIdEditRoute
   '/workspaces/$workspaceId/email-broadcasts/$broadcastId/report': typeof WorkspacesWorkspaceIdEmailBroadcastsBroadcastIdReportRoute
@@ -1997,6 +2009,7 @@ export interface FileRoutesByTo {
   '/workspaces/$workspaceId/contacts/$contactId/channels': typeof WorkspacesWorkspaceIdContactsContactIdChannelsRoute
   '/workspaces/$workspaceId/contacts/$contactId/edit': typeof WorkspacesWorkspaceIdContactsContactIdEditRoute
   '/workspaces/$workspaceId/contacts/$contactId/events': typeof WorkspacesWorkspaceIdContactsContactIdEventsRoute
+  '/workspaces/$workspaceId/contacts/$contactId/messages': typeof WorkspacesWorkspaceIdContactsContactIdMessagesRoute
   '/workspaces/$workspaceId/contacts/imports/$importId': typeof WorkspacesWorkspaceIdContactsImportsImportIdRoute
   '/workspaces/$workspaceId/email-broadcasts/$broadcastId/edit': typeof WorkspacesWorkspaceIdEmailBroadcastsBroadcastIdEditRoute
   '/workspaces/$workspaceId/email-broadcasts/$broadcastId/report': typeof WorkspacesWorkspaceIdEmailBroadcastsBroadcastIdReportRoute
@@ -2165,6 +2178,7 @@ export interface FileRoutesById {
   '/workspaces/$workspaceId/contacts_/$contactId/channels': typeof WorkspacesWorkspaceIdContactsContactIdChannelsRoute
   '/workspaces/$workspaceId/contacts_/$contactId/edit': typeof WorkspacesWorkspaceIdContactsContactIdEditRoute
   '/workspaces/$workspaceId/contacts_/$contactId/events': typeof WorkspacesWorkspaceIdContactsContactIdEventsRoute
+  '/workspaces/$workspaceId/contacts_/$contactId/messages': typeof WorkspacesWorkspaceIdContactsContactIdMessagesRoute
   '/workspaces/$workspaceId/contacts_/imports/$importId': typeof WorkspacesWorkspaceIdContactsImportsImportIdRoute
   '/workspaces/$workspaceId/email-broadcasts/$broadcastId/edit': typeof WorkspacesWorkspaceIdEmailBroadcastsBroadcastIdEditRoute
   '/workspaces/$workspaceId/email-broadcasts/$broadcastId/report': typeof WorkspacesWorkspaceIdEmailBroadcastsBroadcastIdReportRoute
@@ -2333,6 +2347,7 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/contacts/$contactId/channels'
     | '/workspaces/$workspaceId/contacts/$contactId/edit'
     | '/workspaces/$workspaceId/contacts/$contactId/events'
+    | '/workspaces/$workspaceId/contacts/$contactId/messages'
     | '/workspaces/$workspaceId/contacts/imports/$importId'
     | '/workspaces/$workspaceId/email-broadcasts/$broadcastId/edit'
     | '/workspaces/$workspaceId/email-broadcasts/$broadcastId/report'
@@ -2492,6 +2507,7 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/contacts/$contactId/channels'
     | '/workspaces/$workspaceId/contacts/$contactId/edit'
     | '/workspaces/$workspaceId/contacts/$contactId/events'
+    | '/workspaces/$workspaceId/contacts/$contactId/messages'
     | '/workspaces/$workspaceId/contacts/imports/$importId'
     | '/workspaces/$workspaceId/email-broadcasts/$broadcastId/edit'
     | '/workspaces/$workspaceId/email-broadcasts/$broadcastId/report'
@@ -2659,6 +2675,7 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/contacts_/$contactId/channels'
     | '/workspaces/$workspaceId/contacts_/$contactId/edit'
     | '/workspaces/$workspaceId/contacts_/$contactId/events'
+    | '/workspaces/$workspaceId/contacts_/$contactId/messages'
     | '/workspaces/$workspaceId/contacts_/imports/$importId'
     | '/workspaces/$workspaceId/email-broadcasts/$broadcastId/edit'
     | '/workspaces/$workspaceId/email-broadcasts/$broadcastId/report'
@@ -3561,6 +3578,13 @@ declare module '@tanstack/react-router' {
       path: '/events'
       fullPath: '/workspaces/$workspaceId/contacts/$contactId/events'
       preLoaderRoute: typeof WorkspacesWorkspaceIdContactsContactIdEventsRouteImport
+      parentRoute: typeof WorkspacesWorkspaceIdContactsContactIdRouteRoute
+    }
+    '/workspaces/$workspaceId/contacts_/$contactId/messages': {
+      id: '/workspaces/$workspaceId/contacts_/$contactId/messages'
+      path: '/messages'
+      fullPath: '/workspaces/$workspaceId/contacts/$contactId/messages'
+      preLoaderRoute: typeof WorkspacesWorkspaceIdContactsContactIdMessagesRouteImport
       parentRoute: typeof WorkspacesWorkspaceIdContactsContactIdRouteRoute
     }
     '/workspaces/$workspaceId/contacts_/imports/$importId': {
@@ -4502,6 +4526,7 @@ interface WorkspacesWorkspaceIdContactsContactIdRouteRouteChildren {
   WorkspacesWorkspaceIdContactsContactIdChannelsRoute: typeof WorkspacesWorkspaceIdContactsContactIdChannelsRoute
   WorkspacesWorkspaceIdContactsContactIdEditRoute: typeof WorkspacesWorkspaceIdContactsContactIdEditRoute
   WorkspacesWorkspaceIdContactsContactIdEventsRoute: typeof WorkspacesWorkspaceIdContactsContactIdEventsRoute
+  WorkspacesWorkspaceIdContactsContactIdMessagesRoute: typeof WorkspacesWorkspaceIdContactsContactIdMessagesRoute
   WorkspacesWorkspaceIdContactsContactIdIndexRoute: typeof WorkspacesWorkspaceIdContactsContactIdIndexRoute
 }
 
@@ -4513,6 +4538,8 @@ const WorkspacesWorkspaceIdContactsContactIdRouteRouteChildren: WorkspacesWorksp
       WorkspacesWorkspaceIdContactsContactIdEditRoute,
     WorkspacesWorkspaceIdContactsContactIdEventsRoute:
       WorkspacesWorkspaceIdContactsContactIdEventsRoute,
+    WorkspacesWorkspaceIdContactsContactIdMessagesRoute:
+      WorkspacesWorkspaceIdContactsContactIdMessagesRoute,
     WorkspacesWorkspaceIdContactsContactIdIndexRoute:
       WorkspacesWorkspaceIdContactsContactIdIndexRoute,
   }

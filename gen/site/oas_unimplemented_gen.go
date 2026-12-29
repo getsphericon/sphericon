@@ -1241,6 +1241,15 @@ func (UnimplementedHandler) SiteContactDataExportsCreate(ctx context.Context, pa
 	return r, ht.ErrNotImplemented
 }
 
+// SiteContactEnrollmentsList implements SiteContactEnrollments_list operation.
+//
+// List a Contact's Enrollments in every Automation, newest first.
+//
+// GET /workspaces/{workspaceId}/contacts/{contactId}/enrollments
+func (UnimplementedHandler) SiteContactEnrollmentsList(ctx context.Context, params SiteContactEnrollmentsListParams) (r *SiteContactEnrollmentsListOK, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // SiteContactErasuresCreate implements SiteContactErasures_create operation.
 //
 // Erase the contacts selected in the Contacts list, chosen ones or all that the query's filter
@@ -1381,6 +1390,17 @@ func (UnimplementedHandler) SiteContactImportsSaveMapping(ctx context.Context, r
 // POST /workspaces/{workspaceId}/contacts/{contactId}/opt-outs
 func (UnimplementedHandler) SiteContactOptOutsCreate(ctx context.Context, req *ContactOptOutInput, params SiteContactOptOutsCreateParams) error {
 	return ht.ErrNotImplemented
+}
+
+// SiteContactSegmentsList implements SiteContactSegments_list operation.
+//
+// List the kept Segments a Contact matches right now, evaluated live, by name, all on one page. A
+// Segment whose stored condition no longer fits the contact schema is left out, and so is one that
+// leaves the Contact out because its engagement is unknown.
+//
+// GET /workspaces/{workspaceId}/contacts/{contactId}/segments
+func (UnimplementedHandler) SiteContactSegmentsList(ctx context.Context, params SiteContactSegmentsListParams) (r *SiteContactSegmentsListOK, _ error) {
+	return r, ht.ErrNotImplemented
 }
 
 // SiteContactTagCountsList implements SiteContactTagCounts_list operation.

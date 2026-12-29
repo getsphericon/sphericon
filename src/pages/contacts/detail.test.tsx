@@ -7,6 +7,7 @@ import type {
   Permission,
   SiteContactResource,
   SiteIntegrationResource,
+  SiteMessageResource,
   IssueTelegramStartLinkInput,
   IssueWhatsAppStartLinkInput,
   ContactOptOutInput,
@@ -18,7 +19,11 @@ import {
   getSiteContactOptOutsCreateUrl,
   getSiteContactConsentsGetUrl,
 } from '../../generated/site-orval/site-consent/site-consent.ts'
-import { getSiteContactsGetMockHandler } from '../../generated/site-orval/site-contacts/site-contacts.msw.ts'
+import {
+  getSiteContactEnrollmentsListMockHandler,
+  getSiteContactsGetMockHandler,
+  getSiteContactSegmentsListMockHandler,
+} from '../../generated/site-orval/site-contacts/site-contacts.msw.ts'
 import {
   getSiteContactsGetUrl,
   getSiteContactsDeleteUrl,
@@ -39,6 +44,7 @@ import {
   getSiteEventsListUrl,
 } from '../../generated/site-orval/site-events/site-events.ts'
 import { getSiteIntegrationsListMockHandler } from '../../generated/site-orval/site-integrations/site-integrations.msw.ts'
+import { getSiteMessagesListUrl } from '../../generated/site-orval/site-messages/site-messages.ts'
 import { getSiteSmsConsentsCreateConfirmationUrl } from '../../generated/site-orval/site-sms-consent/site-sms-consent.ts'
 import { getSiteTelegramListBindingsMockHandler } from '../../generated/site-orval/site-telegram/site-telegram.msw.ts'
 import { getSiteTelegramCreateStartLinkUrl } from '../../generated/site-orval/site-telegram/site-telegram.ts'
@@ -48,6 +54,7 @@ import { Route as contactsRoute } from '../../routes/workspaces/$workspaceId/con
 import { Route as channelsRoute } from '../../routes/workspaces/$workspaceId/contacts_/$contactId/channels.tsx'
 import { Route as eventsRoute } from '../../routes/workspaces/$workspaceId/contacts_/$contactId/events.tsx'
 import { Route as contactsDetailRoute } from '../../routes/workspaces/$workspaceId/contacts_/$contactId/index.tsx'
+import { Route as messagesRoute } from '../../routes/workspaces/$workspaceId/contacts_/$contactId/messages.tsx'
 import { ADA as SHARED_ADA } from '../../test/contactChannels.tsx'
 import { recordDownloads } from '../../test/downloads.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
@@ -72,7 +79,12 @@ import { settingOf } from '../../test/settings.ts'
 import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 import { formatDateTime } from '../../utils/datetime.ts'
-import { ContactDetailPage, ContactEventsPage, ContactChannelsPage } from './detail.tsx'
+import {
+  ContactDetailPage,
+  ContactEventsPage,
+  ContactChannelsPage,
+  ContactMessagesPage,
+} from './detail.tsx'
 
 const mount = routeMount(contactsDetailRoute, {
   workspaceId: '101',
@@ -82,10 +94,12 @@ const DETAIL_ROUTE = {
   ...mount,
   destinations: [
     { route: eventsRoute, ui: <ContactEventsPage /> },
+    { route: messagesRoute, ui: <ContactMessagesPage /> },
     { route: channelsRoute, ui: <ContactChannelsPage /> },
   ],
 }
 const EVENTS_ROUTE = routeMount(eventsRoute, { workspaceId: '101', contactId: testId(9) })
+const MESSAGES_ROUTE = routeMount(messagesRoute, { workspaceId: '101', contactId: testId(9) })
 const NOW = TIMESTAMPS.createdAt
 
 const ADA: SiteContactResource = {
@@ -103,6 +117,8 @@ beforeEach(() => {
     getSiteEventsActionsMockHandler(eventActions(['lesson_completed'])),
     getSiteIntegrationsListMockHandler([]),
     getSiteCustomFieldsListMockHandler(page([])),
+    getSiteContactSegmentsListMockHandler(page([])),
+    getSiteContactEnrollmentsListMockHandler(page([])),
   )
 })
 
@@ -212,6 +228,88 @@ test('the core fields the contact has none of are folded behind their count', as
   await toggle.click()
 
   await expect.element(screen.getByText('Birthday')).toBeVisible()
+})
+
+test('the Details tab names the Segments the contact is in and the Automations it went through', async () => {
+  worker.use(
+    getSiteContactsGetMockHandler(ADA),
+    getSiteContactSegmentsListMockHandler(page([{ id: testId(21), name: 'Pro plan' }])),
+    getSiteContactEnrollmentsListMockHandler(
+      page([
+        {
+          id: testId(31),
+          automationId: testId(41),
+          automationName: 'Welcome series',
+          progressState: 'completed',
+          createdAt: '2026-03-04T12:00:00Z',
+          endedAt: '2026-03-06T12:00:00Z',
+        },
+      ]),
+    ),
+  )
+
+  const { screen } = await renderWithRouter(<ContactDetailPage />, DETAIL_ROUTE)
+
+  await expect
+    .element(screen.getByRole('link', { name: 'Pro plan' }))
+    .toHaveAttribute('href', `/workspaces/101/segments/${testId(21)}`)
+  await expect
+    .element(screen.getByRole('link', { name: 'Welcome series' }))
+    .toHaveAttribute('href', `/workspaces/101/automations/${testId(41)}/enrollments/${testId(31)}`)
+  await expect
+    .element(screen.getByText(formatDateTime('2026-03-06T12:00:00Z', 'en')))
+    .toBeInTheDocument()
+  await expectAccessible()
+})
+
+test('a contact in no Segment and no Automation is told so', async () => {
+  worker.use(getSiteContactsGetMockHandler(ADA))
+
+  const { screen } = await renderWithRouter(<ContactDetailPage />, DETAIL_ROUTE)
+
+  await expect.element(screen.getByText('In no segment now')).toBeVisible()
+  await expect.element(screen.getByText('In no automation yet')).toBeVisible()
+})
+
+test('the Messages tab lists the messages of this contact alone, narrowed by the filters of the URL', async () => {
+  const requested: (string | null)[][] = []
+  const message: SiteMessageResource = {
+    id: testId(51),
+    contactId: testId(9),
+    kind: 'broadcast',
+    channel: 'email',
+    broadcastId: testId(61),
+    automationId: null,
+    destination: 'ada@example.com',
+    subject: 'Spring sale',
+    templateId: null,
+    deliveryState: 'failed',
+    error: 'mailbox full',
+    skippedReason: null,
+    captured: false,
+    createdAt: '2026-03-04T12:00:00Z',
+  }
+  worker.use(
+    getSiteContactsGetMockHandler(ADA),
+    http.get<{ workspaceId: string }>(getSiteMessagesListUrl(':workspaceId'), ({ request }) => {
+      const query = new URL(request.url).searchParams
+      requested.push([query.get('contactId'), query.get('deliveryState')])
+      return HttpResponse.json(page([message]))
+    }),
+  )
+
+  const { screen } = await renderWithRouter(
+    <ContactMessagesPage />,
+    withSearch(MESSAGES_ROUTE, { deliveryState: JSON.stringify(['failed']) }),
+  )
+
+  await expect.element(screen.getByRole('tab', { name: 'Messages', selected: true })).toBeVisible()
+  await expect.element(screen.getByText('Spring sale')).toBeInTheDocument()
+  await expect
+    .element(screen.getByRole('link', { name: 'Broadcast', exact: true }))
+    .toHaveAttribute('href', `/workspaces/101/email-broadcasts/${testId(61)}/report`)
+  await expect.poll(() => requested.at(-1)).toEqual([testId(9), 'failed'])
+  await expectAccessible()
 })
 
 test('an action picked over the events narrows the events and the timeline, and stays in the URL', async () => {

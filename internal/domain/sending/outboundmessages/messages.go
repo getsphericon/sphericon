@@ -46,6 +46,8 @@ func (m *Messages) ForContact(ctx context.Context, s *ent.Scoped, contactID int6
 type ListFilter struct {
 	// Search keeps the messages whose destination contains it, ignoring case.
 	Search string
+	// ContactID keeps the messages for the one Contact.
+	ContactID *int64
 	// BroadcastID and AutomationID keep the messages of the one Broadcast or Automation.
 	BroadcastID, AutomationID *int64
 	// Kinds keeps the messages of these kinds, Channels the ones on these Channels and
@@ -64,6 +66,9 @@ func (f ListFilter) where() []predicate.OutboundMessage {
 	var out []predicate.OutboundMessage
 	if f.Search != "" {
 		out = append(out, outboundmessage.DestinationContainsFold(f.Search))
+	}
+	if f.ContactID != nil {
+		out = append(out, outboundmessage.ContactID(*f.ContactID))
 	}
 	if f.BroadcastID != nil {
 		out = append(out, outboundmessage.BroadcastID(*f.BroadcastID))

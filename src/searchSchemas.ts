@@ -1,6 +1,11 @@
 import { z } from 'zod'
 
-import { SiteSigninError as zSiteSigninError } from './generated/site-orval/forms.ts'
+import {
+  ChannelStateChannel as zChannelStateChannel,
+  MessageDeliveryState as zMessageDeliveryState,
+  MessageKind as zMessageKind,
+  SiteSigninError as zSiteSigninError,
+} from './generated/site-orval/forms.ts'
 
 // The token of a mailed link the page sends on. An absent or unreadable one stays out of the URL;
 // the page sends it as empty, which the server refuses as it does a spent link.
@@ -32,6 +37,15 @@ export const toggleFilterParam = z.literal(true).optional().catch(undefined)
 // An instant a list's date filter holds (`createdAfter`), as the list's query takes it; anything
 // else is dropped.
 export const instantParam = z.iso.datetime().optional().catch(undefined)
+
+// The page and the filters of a list of messages: the Messages page's and a Contact's.
+export const messagesSearch = pagedSearch.extend({
+  kind: z.array(zMessageKind).optional().catch(undefined),
+  channel: z.array(zChannelStateChannel).optional().catch(undefined),
+  deliveryState: z.array(zMessageDeliveryState).optional().catch(undefined),
+  createdAfter: instantParam,
+  createdBefore: instantParam,
+})
 
 // The search of a list of archivable resources: `archived` is the filter of its hidden column
 // `archived`, whose chip lists the archived rows instead of the kept ones.

@@ -294,7 +294,7 @@ type Inputs interface {
 	ContactsListFilter(source externalapi.ContactsListParams) contacts.Filter
 	// goverter:map Kind Kinds | messageKindsIn
 	// goverter:map DeliveryState DeliveryStates | messageDeliveryStatesIn
-	// goverter:ignore Search Channels
+	// goverter:ignore Search Channels ContactID
 	// goverter:map CreatedAfter | optTimestampIn
 	// goverter:map CreatedBefore | optTimestampIn
 	MessagesListFilter(source externalapi.MessagesListParams) outboundmessages.ListFilter

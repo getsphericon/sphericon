@@ -945,6 +945,7 @@ func (c *InputsImpl) MessageStyleIn(source external.MessageStyleInput) emailbloc
 func (c *InputsImpl) MessagesListFilter(source external.MessagesListParams) outboundmessages.ListFilter {
 	var outboundmessagesListFilter outboundmessages.ListFilter
 	// outboundmessagesListFilter.Search: ignore
+	// outboundmessagesListFilter.ContactID: ignore
 	outboundmessagesListFilter.BroadcastID = entityIDPtrIn(source.BroadcastID)
 	outboundmessagesListFilter.AutomationID = entityIDPtrIn(source.AutomationID)
 	outboundmessagesListFilter.Kinds = messageKindsIn(c, source.Kind)

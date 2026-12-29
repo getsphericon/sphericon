@@ -34,6 +34,8 @@ import type {
   SiteContactCsvExportInput,
   SiteContactCsvExportLink,
   SiteContactCsvExportsCreateParams,
+  SiteContactEnrollmentsList200,
+  SiteContactEnrollmentsListParams,
   SiteContactErasure,
   SiteContactErasureStart,
   SiteContactErasuresCreateParams,
@@ -41,6 +43,7 @@ import type {
   SiteContactErasuresListParams,
   SiteContactHoldings,
   SiteContactResource,
+  SiteContactSegmentsList200,
   SiteContactsList200,
   SiteContactsListParams,
   SiteCreateContactInput,
@@ -1601,7 +1604,503 @@ export const useSiteContactDataExportsCreate = <TError = globalThis.Error & { in
       > => {
       return useMutation(getSiteContactDataExportsCreateMutationOptions(options), queryClient);
     }
-    export const getSiteContactCsvExportsCreateUrl = (workspaceId: string,
+    export const getSiteContactEnrollmentsListUrl = (workspaceId: string,
+    contactId: string,
+    params?: SiteContactEnrollmentsListParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/ui/workspaces/${workspaceId}/contacts/${contactId}/enrollments?${stringifiedParams}` : `/ui/workspaces/${workspaceId}/contacts/${contactId}/enrollments`
+}
+
+/**
+ * List a Contact's Enrollments in every Automation, newest first
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param contactId Unique identifier
+ */
+export const siteContactEnrollmentsList = async (workspaceId: string,
+    contactId: string,
+    params?: SiteContactEnrollmentsListParams, options?: RequestInit): Promise<SiteContactEnrollmentsList200> => {
+
+  const res = await fetch(getSiteContactEnrollmentsListUrl(workspaceId,contactId,params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+  if (!res.ok) {
+
+    const err: globalThis.Error & {info?: SiteContactEnrollmentsList200, status?: number} = new globalThis.Error();
+    err.status = res.status;
+    try {
+      err.info = body ? JSON.parse(body) : {};
+    } catch (cause) {
+      Object.defineProperty(err, 'cause', { value: cause, configurable: true, writable: true });
+    }
+    throw err;
+  }
+  const data: SiteContactEnrollmentsList200 = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+
+
+export const getSiteContactEnrollmentsListQueryKey = (workspaceId: string,
+    contactId: string,
+    params?: SiteContactEnrollmentsListParams,) => {
+    const queryKey = [
+    `/ui/workspaces/${workspaceId}/contacts/${contactId}/enrollments`, ...(params ? [params] : [])
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteContactEnrollmentsList>>, globalThis.Error & { info?: SiteError; status?: number }>;
+    }
+
+
+export const getSiteContactEnrollmentsListQueryOptions = <TData = Awaited<ReturnType<typeof siteContactEnrollmentsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
+    contactId: string,
+    params?: SiteContactEnrollmentsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteContactEnrollmentsList>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteContactEnrollmentsListQueryKey(workspaceId,contactId,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteContactEnrollmentsList>>> = ({ signal }) => siteContactEnrollmentsList(workspaceId,contactId,params, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: workspaceId !== null && workspaceId !== undefined && contactId !== null && contactId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof siteContactEnrollmentsList>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactEnrollmentsList>>, TError> }
+}
+
+export type SiteContactEnrollmentsListQueryResult = NonNullable<Awaited<ReturnType<typeof siteContactEnrollmentsList>>>
+export type SiteContactEnrollmentsListQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/**
+ * List a Contact's Enrollments in every Automation, newest first
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param contactId Unique identifier
+ */
+export function useSiteContactEnrollmentsList<TData = Awaited<ReturnType<typeof siteContactEnrollmentsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    contactId: string,
+    params: undefined |  SiteContactEnrollmentsListParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteContactEnrollmentsList>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof siteContactEnrollmentsList>>,
+          TError,
+          Awaited<ReturnType<typeof siteContactEnrollmentsList>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactEnrollmentsList>>, TError> }
+/**
+ * List a Contact's Enrollments in every Automation, newest first
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param contactId Unique identifier
+ */
+export function useSiteContactEnrollmentsList<TData = Awaited<ReturnType<typeof siteContactEnrollmentsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    contactId: string,
+    params?: SiteContactEnrollmentsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteContactEnrollmentsList>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof siteContactEnrollmentsList>>,
+          TError,
+          Awaited<ReturnType<typeof siteContactEnrollmentsList>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactEnrollmentsList>>, TError> }
+/**
+ * List a Contact's Enrollments in every Automation, newest first
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param contactId Unique identifier
+ */
+export function useSiteContactEnrollmentsList<TData = Awaited<ReturnType<typeof siteContactEnrollmentsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    contactId: string,
+    params?: SiteContactEnrollmentsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteContactEnrollmentsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactEnrollmentsList>>, TError> }
+/**
+ * List a Contact's Enrollments in every Automation, newest first
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param contactId Unique identifier
+ */
+export function useSiteContactEnrollmentsList<TData = Awaited<ReturnType<typeof siteContactEnrollmentsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    contactId: string,
+    params?: SiteContactEnrollmentsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteContactEnrollmentsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactEnrollmentsList>>, TError> } {
+
+  const queryOptions = getSiteContactEnrollmentsListQueryOptions(workspaceId,contactId,params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactEnrollmentsList>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteContactEnrollmentsListSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteContactEnrollmentsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
+    contactId: string,
+    params?: SiteContactEnrollmentsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteContactEnrollmentsList>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteContactEnrollmentsListQueryKey(workspaceId,contactId,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteContactEnrollmentsList>>> = ({ signal }) => siteContactEnrollmentsList(workspaceId,contactId,params, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteContactEnrollmentsList>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactEnrollmentsList>>, TError> } & { queryFn: typeof queryFn; throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteContactEnrollmentsListSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteContactEnrollmentsList>>>
+export type SiteContactEnrollmentsListSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/**
+ * List a Contact's Enrollments in every Automation, newest first
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param contactId Unique identifier
+ */
+export function useSiteContactEnrollmentsListSuspense<TData = Awaited<ReturnType<typeof siteContactEnrollmentsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    contactId: string,
+    params: undefined |  SiteContactEnrollmentsListParams, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteContactEnrollmentsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactEnrollmentsList>>, TError> }
+/**
+ * List a Contact's Enrollments in every Automation, newest first
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param contactId Unique identifier
+ */
+export function useSiteContactEnrollmentsListSuspense<TData = Awaited<ReturnType<typeof siteContactEnrollmentsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    contactId: string,
+    params?: SiteContactEnrollmentsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteContactEnrollmentsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactEnrollmentsList>>, TError> }
+/**
+ * List a Contact's Enrollments in every Automation, newest first
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param contactId Unique identifier
+ */
+export function useSiteContactEnrollmentsListSuspense<TData = Awaited<ReturnType<typeof siteContactEnrollmentsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    contactId: string,
+    params?: SiteContactEnrollmentsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteContactEnrollmentsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactEnrollmentsList>>, TError> }
+/**
+ * List a Contact's Enrollments in every Automation, newest first
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param contactId Unique identifier
+ */
+export function useSiteContactEnrollmentsListSuspense<TData = Awaited<ReturnType<typeof siteContactEnrollmentsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    contactId: string,
+    params?: SiteContactEnrollmentsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteContactEnrollmentsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactEnrollmentsList>>, TError> } {
+
+  const queryOptions = getSiteContactEnrollmentsListSuspenseQueryOptions(workspaceId,contactId,params,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactEnrollmentsList>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteContactSegmentsListUrl = (workspaceId: string,
+    contactId: string,) => {
+
+
+
+
+  return `/ui/workspaces/${workspaceId}/contacts/${contactId}/segments`
+}
+
+/**
+ * List the kept Segments a Contact matches right now, evaluated live, by name, all on one page. A
+ * Segment whose stored condition no longer fits the contact schema is left out, and so is one that
+ * leaves the Contact out because its engagement is unknown.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param contactId Unique identifier
+ */
+export const siteContactSegmentsList = async (workspaceId: string,
+    contactId: string, options?: RequestInit): Promise<SiteContactSegmentsList200> => {
+
+  const res = await fetch(getSiteContactSegmentsListUrl(workspaceId,contactId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+  if (!res.ok) {
+
+    const err: globalThis.Error & {info?: SiteContactSegmentsList200, status?: number} = new globalThis.Error();
+    err.status = res.status;
+    try {
+      err.info = body ? JSON.parse(body) : {};
+    } catch (cause) {
+      Object.defineProperty(err, 'cause', { value: cause, configurable: true, writable: true });
+    }
+    throw err;
+  }
+  const data: SiteContactSegmentsList200 = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+
+
+export const getSiteContactSegmentsListQueryKey = (workspaceId: string,
+    contactId: string,) => {
+    const queryKey = [
+    `/ui/workspaces/${workspaceId}/contacts/${contactId}/segments`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteContactSegmentsList>>, globalThis.Error & { info?: SiteError; status?: number }>;
+    }
+
+
+export const getSiteContactSegmentsListQueryOptions = <TData = Awaited<ReturnType<typeof siteContactSegmentsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
+    contactId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteContactSegmentsList>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteContactSegmentsListQueryKey(workspaceId,contactId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteContactSegmentsList>>> = ({ signal }) => siteContactSegmentsList(workspaceId,contactId, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: workspaceId !== null && workspaceId !== undefined && contactId !== null && contactId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof siteContactSegmentsList>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactSegmentsList>>, TError> }
+}
+
+export type SiteContactSegmentsListQueryResult = NonNullable<Awaited<ReturnType<typeof siteContactSegmentsList>>>
+export type SiteContactSegmentsListQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/**
+ * List the kept Segments a Contact matches right now, evaluated live, by name, all on one page. A
+ * Segment whose stored condition no longer fits the contact schema is left out, and so is one that
+ * leaves the Contact out because its engagement is unknown.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param contactId Unique identifier
+ */
+export function useSiteContactSegmentsList<TData = Awaited<ReturnType<typeof siteContactSegmentsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    contactId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteContactSegmentsList>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof siteContactSegmentsList>>,
+          TError,
+          Awaited<ReturnType<typeof siteContactSegmentsList>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactSegmentsList>>, TError> }
+/**
+ * List the kept Segments a Contact matches right now, evaluated live, by name, all on one page. A
+ * Segment whose stored condition no longer fits the contact schema is left out, and so is one that
+ * leaves the Contact out because its engagement is unknown.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param contactId Unique identifier
+ */
+export function useSiteContactSegmentsList<TData = Awaited<ReturnType<typeof siteContactSegmentsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    contactId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteContactSegmentsList>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof siteContactSegmentsList>>,
+          TError,
+          Awaited<ReturnType<typeof siteContactSegmentsList>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactSegmentsList>>, TError> }
+/**
+ * List the kept Segments a Contact matches right now, evaluated live, by name, all on one page. A
+ * Segment whose stored condition no longer fits the contact schema is left out, and so is one that
+ * leaves the Contact out because its engagement is unknown.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param contactId Unique identifier
+ */
+export function useSiteContactSegmentsList<TData = Awaited<ReturnType<typeof siteContactSegmentsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    contactId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteContactSegmentsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactSegmentsList>>, TError> }
+/**
+ * List the kept Segments a Contact matches right now, evaluated live, by name, all on one page. A
+ * Segment whose stored condition no longer fits the contact schema is left out, and so is one that
+ * leaves the Contact out because its engagement is unknown.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param contactId Unique identifier
+ */
+export function useSiteContactSegmentsList<TData = Awaited<ReturnType<typeof siteContactSegmentsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    contactId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteContactSegmentsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactSegmentsList>>, TError> } {
+
+  const queryOptions = getSiteContactSegmentsListQueryOptions(workspaceId,contactId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactSegmentsList>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteContactSegmentsListSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteContactSegmentsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
+    contactId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteContactSegmentsList>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteContactSegmentsListQueryKey(workspaceId,contactId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteContactSegmentsList>>> = ({ signal }) => siteContactSegmentsList(workspaceId,contactId, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteContactSegmentsList>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactSegmentsList>>, TError> } & { queryFn: typeof queryFn; throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteContactSegmentsListSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteContactSegmentsList>>>
+export type SiteContactSegmentsListSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/**
+ * List the kept Segments a Contact matches right now, evaluated live, by name, all on one page. A
+ * Segment whose stored condition no longer fits the contact schema is left out, and so is one that
+ * leaves the Contact out because its engagement is unknown.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param contactId Unique identifier
+ */
+export function useSiteContactSegmentsListSuspense<TData = Awaited<ReturnType<typeof siteContactSegmentsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    contactId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteContactSegmentsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactSegmentsList>>, TError> }
+/**
+ * List the kept Segments a Contact matches right now, evaluated live, by name, all on one page. A
+ * Segment whose stored condition no longer fits the contact schema is left out, and so is one that
+ * leaves the Contact out because its engagement is unknown.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param contactId Unique identifier
+ */
+export function useSiteContactSegmentsListSuspense<TData = Awaited<ReturnType<typeof siteContactSegmentsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    contactId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteContactSegmentsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactSegmentsList>>, TError> }
+/**
+ * List the kept Segments a Contact matches right now, evaluated live, by name, all on one page. A
+ * Segment whose stored condition no longer fits the contact schema is left out, and so is one that
+ * leaves the Contact out because its engagement is unknown.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param contactId Unique identifier
+ */
+export function useSiteContactSegmentsListSuspense<TData = Awaited<ReturnType<typeof siteContactSegmentsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    contactId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteContactSegmentsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactSegmentsList>>, TError> }
+/**
+ * List the kept Segments a Contact matches right now, evaluated live, by name, all on one page. A
+ * Segment whose stored condition no longer fits the contact schema is left out, and so is one that
+ * leaves the Contact out because its engagement is unknown.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param contactId Unique identifier
+ */
+export function useSiteContactSegmentsListSuspense<TData = Awaited<ReturnType<typeof siteContactSegmentsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    contactId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteContactSegmentsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactSegmentsList>>, TError> } {
+
+  const queryOptions = getSiteContactSegmentsListSuspenseQueryOptions(workspaceId,contactId,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactSegmentsList>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteContactCsvExportsCreateUrl = (workspaceId: string,
     params?: SiteContactCsvExportsCreateParams,) => {
   const normalizedParams = new URLSearchParams();
 

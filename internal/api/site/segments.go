@@ -119,6 +119,16 @@ func (h *Handlers) SiteSegmentContactsList(ctx context.Context, params siteapi.S
 	return mapper.SegmentContactsListPage(page), nil
 }
 
+// SiteContactSegmentsList returns the kept Segments a Contact is in right now, all on one page: a
+// Workspace's Segments are made by hand, and each is judged whatever the page.
+func (h *Handlers) SiteContactSegmentsList(ctx context.Context, params siteapi.SiteContactSegmentsListParams) (*siteapi.SiteContactSegmentsListOK, error) {
+	found, err := h.ContactMemberships.Segments(ctx, workspaceScope(ctx), resources.EntityKey(params.ContactID))
+	if err != nil {
+		return nil, err
+	}
+	return mapper.ContactSegmentsListPage(pagination.Whole(found)), nil
+}
+
 // SiteSegmentVersionsList lists a Segment's versions a page at a time, newest first (ADR 0316).
 func (h *Handlers) SiteSegmentVersionsList(ctx context.Context, params siteapi.SiteSegmentVersionsListParams) (*siteapi.SiteSegmentVersionsListOK, error) {
 	page, err := h.Segments.Versions(ctx, workspaceScope(ctx), resources.EntityKey(params.SegmentID), pagination.ParamsOf(params.Page, params.PageSize))
