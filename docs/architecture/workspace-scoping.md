@@ -191,8 +191,8 @@ They take a `*ent.Scoped` (modules: an explicit `s *ent.Scoped` parameter) and n
    through the scope of the Workspace the code names (`tx.Scoped(grant.WorkspaceID)`), or reads its
    own refresh token, and scopes the Agent connection's writes to the Workspace that row names;
 7. the Instance operator: `sphericon providers provision-account` builds a System scope in the
-   command app and checks that the named Workspace is live before provisioning its Managed Connection
-   and sender (ADR 0292);
+   command app (`App.SystemScope`), and `integrations.Module.ProvisionManaged` refuses a deleted
+   Workspace before provisioning its Managed Connection and sender (ADR 0292);
 8. the deliverability warning's pass (ADR 0273, `internal/usecase/deliverabilitywarning`, which takes an
    `*ent.Unscoped` to list the Workspaces) scopes over the Workspace it judges, after its row is loaded, to
    read its rates (`reputation.Module.Warnings`); the marketing email arming upgrade (ADR 0281,

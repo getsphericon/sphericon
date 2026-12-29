@@ -64,7 +64,15 @@ func managedAccountCommand(p Program) *cli.Command {
 			if len(raw) > maxAuthorizationSize || json.Unmarshal(raw, &authorization) != nil || authorization == nil {
 				return errors.New("expected an authorization JSON object on stdin of at most 64 KiB")
 			}
-			sender, err := a.ProvisionManaged(ctx, cmd.Int64Arg(flagWorkspaceID), integrations.ManagedInput{
+			module, err := a.Integrations()
+			if err != nil {
+				return err
+			}
+			scope, err := a.SystemScope(cmd.Int64Arg(flagWorkspaceID))
+			if err != nil {
+				return err
+			}
+			sender, err := module.ProvisionManaged(ctx, scope, integrations.ManagedInput{
 				Channel:   channels.Channel(cmd.String(flagChannel)),
 				Sender:    cmd.StringMap(flagSenderSetting),
 				IsDefault: cmd.Bool(flagDefault),

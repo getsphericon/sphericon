@@ -509,29 +509,23 @@ func (a *App) ConnectionWithdrawal() (*connections.Withdrawal, error) {
 	return do.Invoke[*connections.Withdrawal](a.injector)
 }
 
-// ProvisionManaged is the operator entry point for creating a managed account and its first sender.
-func (a *App) ProvisionManaged(ctx context.Context, workspaceID int64, in integrations.ManagedInput) (integrations.View, error) {
+// SystemScope is the scope of a Workspace with the system as the actor, for an operator's command
+// that names the Workspace by its id.
+func (a *App) SystemScope(workspaceID int64) (*ent.Scoped, error) {
 	client, err := do.Invoke[*ent.Unscoped](a.injector)
 	if err != nil {
-		return integrations.View{}, err
+		return nil, err
 	}
 	bus, err := a.Bus()
 	if err != nil {
-		return integrations.View{}, err
+		return nil, err
 	}
-	scope := bus.Act(client.Scoped(workspaceID), events.Actor{Kind: events.ActorSystem})
-	w, err := scope.Workspace(ctx)
-	if err != nil {
-		return integrations.View{}, err
-	}
-	if w.DiscardedAt != nil {
-		return integrations.View{}, workspaces.ErrNotFound
-	}
-	module, err := do.Invoke[*integrations.Module](a.injector)
-	if err != nil {
-		return integrations.View{}, err
-	}
-	return module.ProvisionManaged(ctx, scope, in)
+	return bus.Act(client.Scoped(workspaceID), events.Actor{Kind: events.ActorSystem}), nil
+}
+
+// Integrations is the Integrations module from the DI container.
+func (a *App) Integrations() (*integrations.Module, error) {
+	return do.Invoke[*integrations.Module](a.injector)
 }
 
 // Suspender is the Workspace suspension from the DI container.

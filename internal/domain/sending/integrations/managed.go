@@ -4,6 +4,7 @@ import (
 	"context"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 )
@@ -20,8 +21,15 @@ type ManagedInput struct {
 
 // ProvisionManaged creates an operator-managed account and its first sender in one write. The
 // Provider is the account's own: the Channel's use schema in its manifest decides what the sender
-// takes.
+// takes. A deleted Workspace is workspaces.ErrNotFound: the operator names one by its id.
 func (m *Module) ProvisionManaged(ctx context.Context, s *ent.Scoped, in ManagedInput) (View, error) {
+	workspace, err := s.Workspace(ctx)
+	if err != nil {
+		return View{}, err
+	}
+	if workspace.DiscardedAt != nil {
+		return View{}, workspaces.ErrNotFound
+	}
 	account, err := m.connections.PrepareManaged(ctx, in.Account)
 	if err != nil {
 		return View{}, err

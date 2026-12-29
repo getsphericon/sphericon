@@ -4,7 +4,6 @@ import (
 	"context"
 	"database/sql"
 	"errors"
-	"fmt"
 	"log/slog"
 	"net"
 	"net/http"
@@ -463,22 +462,7 @@ var infraPackage = do.Package(
 	do.Lazy(func(i do.Injector) (*messaging.Resolver, error) {
 		captured := do.MustInvoke[*capturedmessages.Module](i)
 		accounts := do.MustInvoke[*connections.Module](i)
-		authorize := func(ctx context.Context, s *ent.Scoped, id int64) (messaging.AccountAuthorization, error) {
-			auth, err := accounts.AuthorizeToSend(ctx, s, id)
-			if errors.Is(err, connections.ErrSettingsUnopened) {
-				return messaging.AccountAuthorization{}, fmt.Errorf("%w: %w", messaging.ErrSettingsUnusable, err)
-			}
-			// A Provider the executor does not know has no sender to be built: the same answer as an account
-			// that is gone, not a failure of whatever lists the senders.
-			if errors.Is(err, connections.ErrNotFound) || errors.Is(err, providercatalog.ErrSetupUnsupported) {
-				return messaging.AccountAuthorization{}, messaging.ErrNoProvider
-			}
-			if err != nil {
-				return messaging.AccountAuthorization{}, err
-			}
-			return integrations.AuthorizationOf(auth), nil
-		}
-		return messaging.NewResolver(do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[providerexecutor.Providers](i), authorize,
+		return messaging.NewResolver(do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[providerexecutor.Providers](i), integrations.SendAuthorization(accounts.AuthorizeToSend),
 			messaging.WithBuiltIn(func(s *ent.Scoped, id int64, config messaging.GenericSenderConfig) (messaging.EmailSender, error) {
 				return inbox.NewSender(config, captured.Capturer(s, id))
 			}),
