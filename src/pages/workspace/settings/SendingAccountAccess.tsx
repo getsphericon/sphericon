@@ -3,7 +3,8 @@ import { useTranslation } from 'react-i18next'
 
 import { ConnectionForm } from '../../../components/sending-setup/ConnectionForm.tsx'
 import { usesConnectionSettings } from '../../../components/sending-setup/providerSetup.ts'
-import { Setting } from '../../../components/Setting.tsx'
+import { Setting, SettingItem } from '../../../components/Setting.tsx'
+import { StatusIndicator } from '../../../components/StatusIndicator.tsx'
 import { ConnectionCheckReport } from './ConnectionCheckReport.tsx'
 import type { SendingAccountSectionProps } from './SendingAccountSection.tsx'
 import { SendingAccountSection } from './SendingAccountSection.tsx'
@@ -12,7 +13,8 @@ import type { AccountAccess } from './useAccountAccess.ts'
 // The account's access: its name and credentials, each behind a pencil, then what the connection
 // check found as rows of the same list (docs/standards/ui.md, "Settings"). Check again is in the
 // section's header for a manager of integrations; the last report stays on screen while it runs and
-// its outcome is a toast. The state itself is said by the page's status.
+// its outcome is a toast. What the check found is said here only: the page's
+// status is the server's.
 export function SendingAccountAccess({
   access,
   canManage,
@@ -78,6 +80,28 @@ export function SendingAccountAccess({
           />
         )}
         {report && <ConnectionCheckReport report={report} source={provider?.dataSource} />}
+        {/* A check that did not answer, or that this Member may not run, has no report to say so. */}
+        {!report &&
+          !checking &&
+          (access.state === 'unconfirmed' || connection.standing.refusedAt === null) && (
+            <SettingItem label={t(($) => $.settings.connectionCheck.access)}>
+              {access.state === 'unconfirmed' ? (
+                <StatusIndicator
+                  type="warning"
+                  details={[t(($) => $.settings.sendingProviders.account.accessUnconfirmedHint)]}
+                >
+                  {t(($) => $.settings.sendingProviders.account.accessUnconfirmed)}
+                </StatusIndicator>
+              ) : (
+                <StatusIndicator
+                  type="info"
+                  details={[t(($) => $.settings.sendingProviders.account.accessConfigured)]}
+                >
+                  {t(($) => $.settings.sendingProviders.authorizationConfigured)}
+                </StatusIndicator>
+              )}
+            </SettingItem>
+          )}
       </DataList>
       {checking && !report && (
         <Group gap="xs" aria-live="polite">

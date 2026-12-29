@@ -22,7 +22,9 @@ import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
 import { can } from '../../../utils/permissions.ts'
 import { rememberStoreOAuth } from '../../../utils/storeOAuth.ts'
 import type { AccountPage } from '../../../utils/storeOAuth.ts'
+import { AccountStanding } from './AccountStanding.tsx'
 import { ConnectionActions } from './ConnectionActions.tsx'
+import { ConnectionStatusIndicator } from './ConnectionStatusIndicator.tsx'
 import { DirectReception } from './DirectReception.tsx'
 import { OAuthConnectionForm } from './OAuthConnectionForm.tsx'
 import { StreamImport } from './StreamImport.tsx'
@@ -74,6 +76,11 @@ function StoreDetails({
   const importStreams = provider.dataSource?.importStreams ?? []
   return (
     <Stack gap="xl">
+      <ConnectionStatusIndicator connection={store} />
+      <AccountStanding
+        standing={store.standing}
+        sendQuotaPermission={provider.sendQuotaPermission}
+      />
       {hasAccount && (
         <ConnectionAuthentication
           store={store}

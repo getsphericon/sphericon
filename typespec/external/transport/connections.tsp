@@ -47,8 +47,8 @@ model ConnectionResource {
   /** What the provider says about this Connection's account (ADR 0327): read once for every Integration through it, never per Integration. */
   standing: ConnectionStanding;
 
-  /** Whether this account needs a look (ADR 0305), as the server decides it from `standing`: it holds its Integrations, or its provider has put it on probation or in its sandbox. What one Integration through it needs is not counted, nor is a quota that could not be read. */
-  needsAttention: boolean;
+  /** The one status of the Connection (ADR 0327): the first of its values that holds, in their order. `standing` says why the account is held or warned. */
+  status: ConnectionStatus;
 
   /** The revision of the state this answer shows (ADR 0119, 0222), which is also the answer's `ETag`: an update names it in `If-Match`. What the provider says of the account does not move it, nor does a token refresh or a store synchronization */
   revision: Revision;
@@ -107,6 +107,27 @@ enum ProviderEnforcement {
   shutdown,
 }
 
+/** The one status of a Connection, in the order it is decided: the first that holds (ADR 0327). */
+enum ConnectionStatus {
+  /** A Member paused it: nothing is used through it until it is resumed. It may be held too, as `standing.hold` says. */
+  paused,
+
+  /** The app cannot use the stored settings: everything through the Connection is held until a new authorization. */
+  settings_unusable,
+
+  /** The provider has stopped the account: every Integration through the Connection is held until it sends again. */
+  provider_stopped,
+
+  /** The provider refuses the credentials: every Integration through the Connection is held until they are replaced. */
+  provider_refused,
+
+  /** Nothing holds it, and a Member should look: the provider has put the account on probation or in its sandbox or does not answer it, or a Data source lacks an authorization, has a delivery to settle, a topic subscription not confirmed, or a topic or Import stream no longer offered. What one Integration through it needs is not counted, nor is a quota that could not be read or a spent Provider limit. */
+  needs_attention,
+
+  /** None of the above. */
+  working,
+}
+
 /** A reason to look at a Connection's account. */
 enum ConnectionStandingWarning {
   /** The provider's send quota could not be read (no permission, or a compatible service without the call), so only the Provider limit set applies. */
@@ -120,6 +141,9 @@ enum ConnectionStandingWarning {
 
   /** The account is in the provider's sandbox (SES without production access): it delivers only to verified addresses. */
   providerSandbox,
+
+  /** The provider has not answered the account's sends for an hour: they are put off until it does. */
+  providerSilent,
 }
 
 /** Why the app cannot use a Connection's stored settings (ADR 0349). */
@@ -586,7 +610,7 @@ const exampleConnection: ConnectionResource = #{
     hold: null,
     warnings: #[],
   },
-  needsAttention: false,
+  status: ConnectionStatus.working,
 };
 
 /** Where a stream's import stands. */

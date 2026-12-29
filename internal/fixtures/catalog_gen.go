@@ -5331,10 +5331,30 @@ const (
 	ConnectionInitechFormerStoreID = 985950
 	// ConnectionInitechFormerStoreName is from fixtures/connections.
 	ConnectionInitechFormerStoreName = "Initech former store"
+	// ConnectionInitechPausedRefusedStoreID is from fixtures/connections.
+	ConnectionInitechPausedRefusedStoreID = 4203004
+	// ConnectionInitechPausedRefusedStoreName is from fixtures/connections.
+	ConnectionInitechPausedRefusedStoreName = "Initech paused refused store"
+	// ConnectionInitechRefusedStoreID is from fixtures/connections.
+	ConnectionInitechRefusedStoreID = 4203001
+	// ConnectionInitechRefusedStoreName is from fixtures/connections.
+	ConnectionInitechRefusedStoreName = "Initech refused store"
 	// ConnectionInitechStoreID is from fixtures/connections.
 	ConnectionInitechStoreID = 985009
 	// ConnectionInitechStoreName is from fixtures/connections.
 	ConnectionInitechStoreName = "Initech store"
+	// ConnectionInitechUnauthorizedStoreID is from fixtures/connections.
+	ConnectionInitechUnauthorizedStoreID = 4203003
+	// ConnectionInitechUnauthorizedStoreName is from fixtures/connections.
+	ConnectionInitechUnauthorizedStoreName = "Initech unauthorized store"
+	// ConnectionInitechUnreadableStoreID is from fixtures/connections.
+	ConnectionInitechUnreadableStoreID = 4203002
+	// ConnectionInitechUnreadableStoreName is from fixtures/connections.
+	ConnectionInitechUnreadableStoreName = "Initech unreadable store"
+	// ConnectionInitechWorkingStoreID is from fixtures/connections.
+	ConnectionInitechWorkingStoreID = 4203000
+	// ConnectionInitechWorkingStoreName is from fixtures/connections.
+	ConnectionInitechWorkingStoreName = "Initech working store"
 	// ConnectionJcSmsTwilioKeyID is from fixtures/connections.
 	ConnectionJcSmsTwilioKeyID = 928022
 	// ConnectionJcSmsTwilioKeyName is from fixtures/connections.

@@ -12,7 +12,6 @@ import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { RoutedDialog } from '../../../components/RoutedDialog.tsx'
 import { RowLink } from '../../../components/RowLink.tsx'
 import { BlockSkeleton, TableSkeleton } from '../../../components/Skeletons.tsx'
-import { StatusIndicator } from '../../../components/StatusIndicator.tsx'
 import type { SiteWorkspaceResource } from '../../../generated/site-orval/models.ts'
 import {
   getSiteConnectionsCatalogSuspenseQueryOptions,
@@ -25,6 +24,7 @@ import { Route as connectionRoute } from '../../../routes/workspaces/$workspaceI
 import { catalogEntry } from '../../../utils/catalogEntry.ts'
 import { can } from '../../../utils/permissions.ts'
 import { workspaceOptions } from '../../../utils/workspace.ts'
+import { ConnectionStatusIndicator } from './ConnectionStatusIndicator.tsx'
 import { NewAccountConnection } from './NewAccountConnection.tsx'
 import { ProviderSetupNotice } from './ProviderSetupNotice.tsx'
 import { SettingsFrame } from './SettingsFrame.tsx'
@@ -131,14 +131,9 @@ function ConnectionsTable({ workspace }: { workspace: SiteWorkspaceResource }) {
         {
           id: 'status',
           header: t(($) => $.settings.dataSources.columns.status),
-          cell: ({ row: { original } }) =>
-            original.connection.paused ? (
-              <StatusIndicator type="stopped">
-                {t(($) => $.settings.dataSources.storePaused)}
-              </StatusIndicator>
-            ) : (
-              '-'
-            ),
+          cell: ({ row: { original } }) => (
+            <ConnectionStatusIndicator connection={original.connection} />
+          ),
         },
       ]}
     />

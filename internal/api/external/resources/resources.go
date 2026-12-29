@@ -60,6 +60,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingrules"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingwindow"
+	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/connectionstatus"
 	"github.com/getsphericon/sphericon/internal/domain/sending/syncedrecords"
 	"github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
 	"github.com/getsphericon/sphericon/internal/infra/events/eventlogpage"
@@ -542,7 +543,6 @@ type Converter interface {
 	// goverter:autoMap Connection
 	// goverter:map Connection.ProviderID ProviderID
 	// goverter:map . Standing | connectionStanding
-	// goverter:map . NeedsAttention | connectionNeedsAttention
 	// goverter:map . ProviderLimit | connectionProviderLimit
 	ConnectionToResource(source connections.Account) externalapi.ConnectionResource
 	// goverter:map AccountBalance | connectionAccountBalance
@@ -1851,6 +1851,8 @@ type Converter interface {
 	// goverter:enum:transform value
 	ProviderLimitWarningToResource(source providerlimit.Warning) externalapi.ProviderLimitWarning
 	// goverter:enum:transform value
+	ConnectionStatusToResource(source connectionstatus.Status) externalapi.ConnectionStatus
+	// goverter:enum:transform value
 	ConnectionStandingWarningToResource(source providerlimit.StandingWarning) externalapi.ConnectionStandingWarning
 	// goverter:enum:transform value
 	RuleActionStatusToResource(source ruleaction.Outcome) externalapi.RuleActionStatus
@@ -1974,9 +1976,6 @@ func durationSeconds(d *time.Duration) externalapi.NilInt64 {
 func connectionProviderLimit(c Converter, v connections.Account) externalapi.ProviderLimitStatus {
 	return c.ProviderLimitToStatus(providerlimit.StatusOf(v.Connection, v.Sent24h))
 }
-
-// connectionNeedsAttention says a Member should look at the account (ADR 0305).
-func connectionNeedsAttention(v connections.Account) bool { return v.Standing().NeedsAttention() }
 
 // connectionStanding is what the provider says about a Connection's account (ADR 0327).
 func connectionStanding(c Converter, v connections.Account) externalapi.ConnectionStanding {

@@ -162,6 +162,7 @@ test('pauses an account and shows senders that block deletion', async () => {
       getSiteConnectionsPauseUrl(':workspaceId', ':connectionId'),
       () => {
         connection.paused = true
+        connection.status = 'paused'
         return HttpResponse.json(connection)
       },
     ),

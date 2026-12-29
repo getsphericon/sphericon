@@ -4179,7 +4179,7 @@ export const HoldReason = zod.enum(['workspace_suspended', 'workspace_pending_de
 export type HoldReason = zod.input<typeof HoldReason>;
 export type HoldReasonOutput = zod.output<typeof HoldReason>;
 
-export const ConnectionStandingWarning = zod.enum(['providerQuotaUnavailable', 'providerStopped', 'providerProbation', 'providerSandbox']).describe('A reason to look at a Connection\'s account.');
+export const ConnectionStandingWarning = zod.enum(['providerQuotaUnavailable', 'providerStopped', 'providerProbation', 'providerSandbox', 'providerSilent']).describe('A reason to look at a Connection\'s account.');
 
 export type ConnectionStandingWarning = zod.input<typeof ConnectionStandingWarning>;
 export type ConnectionStandingWarningOutput = zod.output<typeof ConnectionStandingWarning>;
@@ -4201,6 +4201,11 @@ export const ConnectionStanding = zod.object({
 
 export type ConnectionStanding = zod.input<typeof ConnectionStanding>;
 export type ConnectionStandingOutput = zod.output<typeof ConnectionStanding>;
+
+export const ConnectionStatus = zod.enum(['paused', 'settings_unusable', 'provider_stopped', 'provider_refused', 'needs_attention', 'working']).describe('The one status of a Connection, in the order it is decided: the first that holds (ADR 0327).');
+
+export type ConnectionStatus = zod.input<typeof ConnectionStatus>;
+export type ConnectionStatusOutput = zod.output<typeof ConnectionStatus>;
 
 export const IntegrationChannel = zod.enum(['email', 'telegram', 'sms', 'whatsapp']).describe('Delivery channel an integration belongs to');
 
@@ -4239,7 +4244,7 @@ export const ConnectionDetails = zod.object({
   "maxPerDay": zod.union([zod.int(),zod.null()]).describe('Provider limit set on the Connection: most messages per rolling 24 hours, shared by every Integration through it; null means none set'),
   "providerLimit": ProviderLimitStatus.describe('The Provider limit as enforced: the lower of the one set and the quota the provider reports, the one set on a tie'),
   "standing": ConnectionStanding.describe('What the provider says about this Connection\'s account (ADR 0327): read once for every Integration through it, never per Integration.'),
-  "needsAttention": zod.boolean().describe('Whether this account needs a look (ADR 0305), as the server decides it from `standing`: it holds its Integrations, or its provider has put it on probation or in its sandbox. What one Integration through it needs is not counted, nor is a quota that could not be read.'),
+  "status": ConnectionStatus.describe('The one status of the Connection (ADR 0327): the first of its values that holds, in their order. `standing` says why the account is held or warned.'),
   "senderChannels": zod.array(IntegrationChannel).describe('The Channels a sender can be added on now; none when `senderBlockedBy` says why. What a check of the account finds is not counted.'),
   "senderBlockedBy": zod.union([ConnectionSenderBlocker,zod.null()]).describe('Why no sender can be added now; null when one can.'),
   "revision": Revision.describe('The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored (ADR 0205). What the provider says of the account does not move it, nor does a token refresh or a store synchronization'),
@@ -4301,7 +4306,7 @@ export const ConnectionResource = zod.object({
   "maxPerDay": zod.union([zod.int(),zod.null()]).describe('Provider limit set on the Connection: most messages per rolling 24 hours, shared by every Integration through it; null means none set'),
   "providerLimit": ProviderLimitStatus.describe('The Provider limit as enforced: the lower of the one set and the quota the provider reports, the one set on a tie'),
   "standing": ConnectionStanding.describe('What the provider says about this Connection\'s account (ADR 0327): read once for every Integration through it, never per Integration.'),
-  "needsAttention": zod.boolean().describe('Whether this account needs a look (ADR 0305), as the server decides it from `standing`: it holds its Integrations, or its provider has put it on probation or in its sandbox. What one Integration through it needs is not counted, nor is a quota that could not be read.'),
+  "status": ConnectionStatus.describe('The one status of the Connection (ADR 0327): the first of its values that holds, in their order. `standing` says why the account is held or warned.'),
   "senderChannels": zod.array(IntegrationChannel).describe('The Channels a sender can be added on now; none when `senderBlockedBy` says why. What a check of the account finds is not counted.'),
   "senderBlockedBy": zod.union([ConnectionSenderBlocker,zod.null()]).describe('Why no sender can be added now; null when one can.'),
   "revision": Revision.describe('The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored (ADR 0205). What the provider says of the account does not move it, nor does a token refresh or a store synchronization')
@@ -13321,7 +13326,7 @@ export const SiteUpdateConnectionInput = zod.object({
   "canDelete": zod.unknown().exactOptional().describe('The resource\'s `canDelete` as read: taken and ignored'),
   "providerLimit": zod.unknown().exactOptional().describe('The resource\'s `providerLimit` as read: taken and ignored'),
   "standing": zod.unknown().exactOptional().describe('The resource\'s `standing` as read: taken and ignored'),
-  "needsAttention": zod.unknown().exactOptional().describe('The resource\'s `needsAttention` as read: taken and ignored'),
+  "status": zod.unknown().exactOptional().describe('The resource\'s `status` as read: taken and ignored'),
   "senderChannels": zod.unknown().exactOptional().describe('The resource\'s `senderChannels` as read: taken and ignored'),
   "senderBlockedBy": zod.unknown().exactOptional().describe('The resource\'s `senderBlockedBy` as read: taken and ignored'),
   "revision": zod.unknown().exactOptional().describe('The resource\'s `revision` as read: taken and ignored'),

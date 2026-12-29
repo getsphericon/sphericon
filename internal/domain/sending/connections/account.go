@@ -8,15 +8,17 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
+	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/connectionstatus"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
 
 // Account is a Connection as the APIs show it: its row with the provider state, the messages sent
-// through it over the last 24 hours, which count against its Provider limit (ADR 0327), and where it
-// takes a new sender.
+// through it over the last 24 hours, which count against its Provider limit, its one status
+// (ADR 0327), and where it takes a new sender.
 type Account struct {
 	Connection *ent.Connection
 	Sent24h    int
+	Status     connectionstatus.Status
 	NewSenders NewSenders
 }
 
@@ -88,8 +90,16 @@ func (m *Module) accountsOf(ctx context.Context, s *ent.Scoped, rows []*ent.Conn
 	if err != nil {
 		return nil, err
 	}
+	catalog, err := m.catalog.ObservedEntries(ctx)
+	if err != nil {
+		return nil, err
+	}
+	statuses, err := m.statuses(ctx, s, catalog, rows)
+	if err != nil {
+		return nil, err
+	}
 	for i, row := range rows {
-		accounts[i] = Account{Connection: row, Sent24h: sent[row.ID], NewSenders: offered[i]}
+		accounts[i] = Account{Connection: row, Sent24h: sent[row.ID], Status: statuses[row.ID], NewSenders: offered[i]}
 	}
 	return accounts, nil
 }

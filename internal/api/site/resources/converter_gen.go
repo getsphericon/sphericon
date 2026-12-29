@@ -63,6 +63,7 @@ import (
 	sendingrules "github.com/getsphericon/sphericon/internal/domain/sending/sendingrules"
 	sendingwindow "github.com/getsphericon/sphericon/internal/domain/sending/sendingwindow"
 	accountcheck "github.com/getsphericon/sphericon/internal/domain/sending/stateless/accountcheck"
+	connectionstatus "github.com/getsphericon/sphericon/internal/domain/sending/stateless/connectionstatus"
 	hookownership "github.com/getsphericon/sphericon/internal/domain/sending/stateless/hookownership"
 	newsender "github.com/getsphericon/sphericon/internal/domain/sending/stateless/newsender"
 	syncedrecords "github.com/getsphericon/sphericon/internal/domain/sending/syncedrecords"
@@ -2813,7 +2814,7 @@ func (c *ConverterImpl) ConnectionDetailsToResource(source connections.Details) 
 	siteapiConnectionDetails.MaxPerDay = nilInt32(pInt2)
 	siteapiConnectionDetails.ProviderLimit = connectionProviderLimit(c, source.Account)
 	siteapiConnectionDetails.Standing = connectionStanding(c, source.Account)
-	siteapiConnectionDetails.NeedsAttention = connectionNeedsAttention(source.Account)
+	siteapiConnectionDetails.Status = c.ConnectionStatusToResource(source.Account.Status)
 	siteapiConnectionDetails.SenderChannels = make([]site.IntegrationChannel, len(source.Account.NewSenders.Channels))
 	for i := 0; i < len(source.Account.NewSenders.Channels); i++ {
 		siteapiConnectionDetails.SenderChannels[i] = c.IntegrationChannelToResource(source.Account.NewSenders.Channels[i])
@@ -2914,12 +2915,34 @@ func (c *ConverterImpl) ConnectionStandingWarningToResource(source providerlimit
 		siteapiConnectionStandingWarning = site.ConnectionStandingWarningProviderQuotaUnavailable
 	case providerlimit.WarningProviderSandbox:
 		siteapiConnectionStandingWarning = site.ConnectionStandingWarningProviderSandbox
+	case providerlimit.WarningProviderSilent:
+		siteapiConnectionStandingWarning = site.ConnectionStandingWarningProviderSilent
 	case providerlimit.WarningProviderStopped:
 		siteapiConnectionStandingWarning = site.ConnectionStandingWarningProviderStopped
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return siteapiConnectionStandingWarning
+}
+func (c *ConverterImpl) ConnectionStatusToResource(source connectionstatus.Status) site.ConnectionStatus {
+	var siteapiConnectionStatus site.ConnectionStatus
+	switch source {
+	case connectionstatus.NeedsAttention:
+		siteapiConnectionStatus = site.ConnectionStatusNeedsAttention
+	case connectionstatus.Paused:
+		siteapiConnectionStatus = site.ConnectionStatusPaused
+	case connectionstatus.ProviderRefused:
+		siteapiConnectionStatus = site.ConnectionStatusProviderRefused
+	case connectionstatus.ProviderStopped:
+		siteapiConnectionStatus = site.ConnectionStatusProviderStopped
+	case connectionstatus.SettingsUnusable:
+		siteapiConnectionStatus = site.ConnectionStatusSettingsUnusable
+	case connectionstatus.Working:
+		siteapiConnectionStatus = site.ConnectionStatusWorking
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiConnectionStatus
 }
 func (c *ConverterImpl) ConnectionToResource(source connections.Account) site.ConnectionResource {
 	var siteapiConnectionResource site.ConnectionResource
@@ -2998,7 +3021,7 @@ func (c *ConverterImpl) ConnectionToResource(source connections.Account) site.Co
 	siteapiConnectionResource.MaxPerDay = nilInt32(pInt2)
 	siteapiConnectionResource.ProviderLimit = connectionProviderLimit(c, source)
 	siteapiConnectionResource.Standing = connectionStanding(c, source)
-	siteapiConnectionResource.NeedsAttention = connectionNeedsAttention(source)
+	siteapiConnectionResource.Status = c.ConnectionStatusToResource(source.Status)
 	siteapiConnectionResource.SenderChannels = make([]site.IntegrationChannel, len(source.NewSenders.Channels))
 	for i := 0; i < len(source.NewSenders.Channels); i++ {
 		siteapiConnectionResource.SenderChannels[i] = c.IntegrationChannelToResource(source.NewSenders.Channels[i])

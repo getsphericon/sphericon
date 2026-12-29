@@ -82,7 +82,7 @@ const store: ConnectionDetails = {
   ...noProviderLimit(),
   standing: standing(),
   waitingDeliveries: 0,
-  needsAttention: false,
+  status: 'working',
   oauthMetadata: {
     account: 'example-store.myshopify.com',
     hasAuthorization: true,

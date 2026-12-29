@@ -14,7 +14,6 @@ import { ButtonLink, MenuItemLink } from '../../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../../components/RowActionsMenu.tsx'
 import { RowLink } from '../../../components/RowLink.tsx'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
-import { StatusIndicator } from '../../../components/StatusIndicator.tsx'
 import type {
   ConnectionResource,
   SiteProviderCatalogEntry,
@@ -32,6 +31,7 @@ import { dataSourceEntry } from '../../../utils/catalogEntry.ts'
 import { storeConnectionLink } from '../../../utils/dataSourceLink.ts'
 import { can } from '../../../utils/permissions.ts'
 import { workspaceOptions } from '../../../utils/workspace.ts'
+import { ConnectionStatusIndicator } from './ConnectionStatusIndicator.tsx'
 import { NewAccountConnection } from './NewAccountConnection.tsx'
 import { ProviderSetupNotice } from './ProviderSetupNotice.tsx'
 import { StoreConnectionDetails } from './StoreConnectionDetails.tsx'
@@ -249,16 +249,9 @@ function StoreConnectionTable({ workspace, provider }: StoreConnectionsProps) {
           {
             id: 'status',
             header: t(($) => $.settings.dataSources.columns.status),
-            cell: ({ row: { original: store } }) => {
-              if (store.paused) {
-                return (
-                  <StatusIndicator type="stopped">
-                    {t(($) => $.settings.dataSources.storePaused)}
-                  </StatusIndicator>
-                )
-              }
-              return '-'
-            },
+            cell: ({ row: { original: store } }) => (
+              <ConnectionStatusIndicator connection={store} />
+            ),
           },
           {
             id: 'actions',

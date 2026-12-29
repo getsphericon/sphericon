@@ -44,6 +44,7 @@ import (
 	sendingrules "github.com/getsphericon/sphericon/internal/domain/sending/sendingrules"
 	sendingwindow "github.com/getsphericon/sphericon/internal/domain/sending/sendingwindow"
 	accountcheck "github.com/getsphericon/sphericon/internal/domain/sending/stateless/accountcheck"
+	connectionstatus "github.com/getsphericon/sphericon/internal/domain/sending/stateless/connectionstatus"
 	syncedrecords "github.com/getsphericon/sphericon/internal/domain/sending/syncedrecords"
 	trackingdomains "github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
 	eventlogpage "github.com/getsphericon/sphericon/internal/infra/events/eventlogpage"
@@ -2462,12 +2463,34 @@ func (c *ConverterImpl) ConnectionStandingWarningToResource(source providerlimit
 		externalapiConnectionStandingWarning = external.ConnectionStandingWarningProviderQuotaUnavailable
 	case providerlimit.WarningProviderSandbox:
 		externalapiConnectionStandingWarning = external.ConnectionStandingWarningProviderSandbox
+	case providerlimit.WarningProviderSilent:
+		externalapiConnectionStandingWarning = external.ConnectionStandingWarningProviderSilent
 	case providerlimit.WarningProviderStopped:
 		externalapiConnectionStandingWarning = external.ConnectionStandingWarningProviderStopped
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return externalapiConnectionStandingWarning
+}
+func (c *ConverterImpl) ConnectionStatusToResource(source connectionstatus.Status) external.ConnectionStatus {
+	var externalapiConnectionStatus external.ConnectionStatus
+	switch source {
+	case connectionstatus.NeedsAttention:
+		externalapiConnectionStatus = external.ConnectionStatusNeedsAttention
+	case connectionstatus.Paused:
+		externalapiConnectionStatus = external.ConnectionStatusPaused
+	case connectionstatus.ProviderRefused:
+		externalapiConnectionStatus = external.ConnectionStatusProviderRefused
+	case connectionstatus.ProviderStopped:
+		externalapiConnectionStatus = external.ConnectionStatusProviderStopped
+	case connectionstatus.SettingsUnusable:
+		externalapiConnectionStatus = external.ConnectionStatusSettingsUnusable
+	case connectionstatus.Working:
+		externalapiConnectionStatus = external.ConnectionStatusWorking
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return externalapiConnectionStatus
 }
 func (c *ConverterImpl) ConnectionToResource(source connections.Account) external.ConnectionResource {
 	var externalapiConnectionResource external.ConnectionResource
@@ -2546,7 +2569,7 @@ func (c *ConverterImpl) ConnectionToResource(source connections.Account) externa
 	externalapiConnectionResource.MaxPerDay = nilInt32(pInt2)
 	externalapiConnectionResource.ProviderLimit = connectionProviderLimit(c, source)
 	externalapiConnectionResource.Standing = connectionStanding(c, source)
-	externalapiConnectionResource.NeedsAttention = connectionNeedsAttention(source)
+	externalapiConnectionResource.Status = c.ConnectionStatusToResource(source.Status)
 	var pInt642 *int64
 	if source.Connection != nil {
 		pInt642 = &source.Connection.Revision

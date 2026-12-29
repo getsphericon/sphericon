@@ -20605,10 +20605,9 @@ type ConnectionResource struct {
 	// What the provider says about this Connection's account (ADR 0327): read once for every Integration
 	// through it, never per Integration.
 	Standing ConnectionStanding `json:"standing"`
-	// Whether this account needs a look (ADR 0305), as the server decides it from `standing`: it holds its
-	// Integrations, or its provider has put it on probation or in its sandbox. What one Integration
-	// through it needs is not counted, nor is a quota that could not be read.
-	NeedsAttention bool `json:"needsAttention"`
+	// The one status of the Connection (ADR 0327): the first of its values that holds, in their order.
+	// `standing` says why the account is held or warned.
+	Status ConnectionStatus `json:"status"`
 	// The revision of the state this answer shows (ADR 0119, 0222), which is also the answer's `ETag`: an
 	// update names it in `If-Match`. What the provider says of the account does not move it, nor does a
 	// token refresh or a store synchronization.
@@ -20680,9 +20679,9 @@ func (s *ConnectionResource) GetStanding() ConnectionStanding {
 	return s.Standing
 }
 
-// GetNeedsAttention returns the value of NeedsAttention.
-func (s *ConnectionResource) GetNeedsAttention() bool {
-	return s.NeedsAttention
+// GetStatus returns the value of Status.
+func (s *ConnectionResource) GetStatus() ConnectionStatus {
+	return s.Status
 }
 
 // GetRevision returns the value of Revision.
@@ -20755,9 +20754,9 @@ func (s *ConnectionResource) SetStanding(val ConnectionStanding) {
 	s.Standing = val
 }
 
-// SetNeedsAttention sets the value of NeedsAttention.
-func (s *ConnectionResource) SetNeedsAttention(val bool) {
-	s.NeedsAttention = val
+// SetStatus sets the value of Status.
+func (s *ConnectionResource) SetStatus(val ConnectionStatus) {
+	s.Status = val
 }
 
 // SetRevision sets the value of Revision.
@@ -21135,6 +21134,7 @@ const (
 	ConnectionStandingWarningProviderStopped          ConnectionStandingWarning = "providerStopped"
 	ConnectionStandingWarningProviderProbation        ConnectionStandingWarning = "providerProbation"
 	ConnectionStandingWarningProviderSandbox          ConnectionStandingWarning = "providerSandbox"
+	ConnectionStandingWarningProviderSilent           ConnectionStandingWarning = "providerSilent"
 )
 
 // AllValues returns all ConnectionStandingWarning values.
@@ -21144,6 +21144,7 @@ func (ConnectionStandingWarning) AllValues() []ConnectionStandingWarning {
 		ConnectionStandingWarningProviderStopped,
 		ConnectionStandingWarningProviderProbation,
 		ConnectionStandingWarningProviderSandbox,
+		ConnectionStandingWarningProviderSilent,
 	}
 }
 
@@ -21157,6 +21158,8 @@ func (s ConnectionStandingWarning) MarshalText() ([]byte, error) {
 	case ConnectionStandingWarningProviderProbation:
 		return []byte(s), nil
 	case ConnectionStandingWarningProviderSandbox:
+		return []byte(s), nil
+	case ConnectionStandingWarningProviderSilent:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -21177,6 +21180,80 @@ func (s *ConnectionStandingWarning) UnmarshalText(data []byte) error {
 		return nil
 	case ConnectionStandingWarningProviderSandbox:
 		*s = ConnectionStandingWarningProviderSandbox
+		return nil
+	case ConnectionStandingWarningProviderSilent:
+		*s = ConnectionStandingWarningProviderSilent
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// The one status of a Connection, in the order it is decided: the first that holds (ADR 0327).
+// Ref: #/components/schemas/ConnectionStatus
+type ConnectionStatus string
+
+const (
+	ConnectionStatusPaused           ConnectionStatus = "paused"
+	ConnectionStatusSettingsUnusable ConnectionStatus = "settings_unusable"
+	ConnectionStatusProviderStopped  ConnectionStatus = "provider_stopped"
+	ConnectionStatusProviderRefused  ConnectionStatus = "provider_refused"
+	ConnectionStatusNeedsAttention   ConnectionStatus = "needs_attention"
+	ConnectionStatusWorking          ConnectionStatus = "working"
+)
+
+// AllValues returns all ConnectionStatus values.
+func (ConnectionStatus) AllValues() []ConnectionStatus {
+	return []ConnectionStatus{
+		ConnectionStatusPaused,
+		ConnectionStatusSettingsUnusable,
+		ConnectionStatusProviderStopped,
+		ConnectionStatusProviderRefused,
+		ConnectionStatusNeedsAttention,
+		ConnectionStatusWorking,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ConnectionStatus) MarshalText() ([]byte, error) {
+	switch s {
+	case ConnectionStatusPaused:
+		return []byte(s), nil
+	case ConnectionStatusSettingsUnusable:
+		return []byte(s), nil
+	case ConnectionStatusProviderStopped:
+		return []byte(s), nil
+	case ConnectionStatusProviderRefused:
+		return []byte(s), nil
+	case ConnectionStatusNeedsAttention:
+		return []byte(s), nil
+	case ConnectionStatusWorking:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ConnectionStatus) UnmarshalText(data []byte) error {
+	switch ConnectionStatus(data) {
+	case ConnectionStatusPaused:
+		*s = ConnectionStatusPaused
+		return nil
+	case ConnectionStatusSettingsUnusable:
+		*s = ConnectionStatusSettingsUnusable
+		return nil
+	case ConnectionStatusProviderStopped:
+		*s = ConnectionStatusProviderStopped
+		return nil
+	case ConnectionStatusProviderRefused:
+		*s = ConnectionStatusProviderRefused
+		return nil
+	case ConnectionStatusNeedsAttention:
+		*s = ConnectionStatusNeedsAttention
+		return nil
+	case ConnectionStatusWorking:
+		*s = ConnectionStatusWorking
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)

@@ -77,6 +77,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingrules"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingwindow"
+	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/connectionstatus"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/hookownership"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/newsender"
 	"github.com/getsphericon/sphericon/internal/domain/sending/syncedrecords"
@@ -1064,7 +1065,6 @@ type Converter interface {
 	// goverter:autoMap Connection
 	// goverter:map Connection.ProviderID ProviderID
 	// goverter:map . Standing | connectionStanding
-	// goverter:map . NeedsAttention | connectionNeedsAttention
 	// goverter:map . ProviderLimit | connectionProviderLimit
 	// goverter:map NewSenders.Channels SenderChannels
 	// goverter:map NewSenders.Blocker SenderBlockedBy | connectionSenderBlocker
@@ -1074,10 +1074,10 @@ type Converter interface {
 	ConnectionSenderBlockerToResource(source newsender.Blocker) siteapi.ConnectionSenderBlocker
 
 	// goverter:autoMap Account.Connection
+	// goverter:map Account.Status Status
 	// goverter:map Account.Connection.ProviderID ProviderID
 	// goverter:map OAuthMetadata OAuthMetadata | optConnectionOAuthMetadata
 	// goverter:map Account Standing | connectionStanding
-	// goverter:map Account NeedsAttention | connectionNeedsAttention
 	// goverter:map Account ProviderLimit | connectionProviderLimit
 	// goverter:map Account.NewSenders.Channels SenderChannels
 	// goverter:map Account.NewSenders.Blocker SenderBlockedBy | connectionSenderBlocker
@@ -2009,6 +2009,8 @@ type Converter interface {
 	// goverter:enum:transform value
 	ProviderLimitWarningToResource(source providerlimit.Warning) siteapi.ProviderLimitWarning
 	// goverter:enum:transform value
+	ConnectionStatusToResource(source connectionstatus.Status) siteapi.ConnectionStatus
+	// goverter:enum:transform value
 	ConnectionStandingWarningToResource(source providerlimit.StandingWarning) siteapi.ConnectionStandingWarning
 	// goverter:enum:transform value
 	RuleActionStatusToResource(source ruleaction.Outcome) siteapi.RuleActionStatus
@@ -2310,9 +2312,6 @@ func nilInt32(v *int) siteapi.NilInt32 {
 func connectionProviderLimit(c Converter, v connections.Account) siteapi.ProviderLimitStatus {
 	return c.ProviderLimitToStatus(providerlimit.StatusOf(v.Connection, v.Sent24h))
 }
-
-// connectionNeedsAttention says a Member should look at the account (ADR 0305).
-func connectionNeedsAttention(v connections.Account) bool { return v.Standing().NeedsAttention() }
 
 // connectionStanding is what the provider says about a Connection's account (ADR 0327).
 func connectionStanding(c Converter, v connections.Account) siteapi.ConnectionStanding {

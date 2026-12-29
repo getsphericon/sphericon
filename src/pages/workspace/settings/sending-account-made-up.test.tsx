@@ -39,7 +39,7 @@ import { Route as senderRoute } from '../../../routes/workspaces/$workspaceId/se
 import { Route as newSenderRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/$accountId/senders/new.tsx'
 import { inTurn } from '../../../test/answers.ts'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
-import { testId, workspace as workspacePayload } from '../../../test/payloads.ts'
+import { standing, testId, workspace as workspacePayload } from '../../../test/payloads.ts'
 import { recording } from '../../../test/recording.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { requestGate } from '../../../test/requestGate.ts'
@@ -49,6 +49,7 @@ import {
   genericSender,
   madeUpBotProvider,
   madeUpProvider,
+  refusedStanding,
 } from '../../../test/sendingProviders.ts'
 import { siteRefusal } from '../../../test/siteRefusal.ts'
 import { worker } from '../../../test/worker.ts'
@@ -148,6 +149,11 @@ test('draws the account of a made-up Provider: status with its popover, findings
   const sent: string[] = []
   serve([news], () => HttpResponse.json(refused))
   worker.use(
+    getSiteConnectionsGetMockHandler({
+      ...account,
+      status: 'provider_refused',
+      standing: refusedStanding,
+    }),
     http.post<{ workspaceId: string; integrationId: string }>(
       getSiteIntegrationsTestSendUrl(':workspaceId', ':integrationId'),
       ({ params: { integrationId } }) => {
@@ -424,20 +430,24 @@ test('a sender row of the table opens its modal, and its menu sets the default',
   await expect.element(screen.getByRole('dialog', { name: 'Second' })).toBeVisible()
 })
 
-test('an account the server says needs attention shows it in place of a working access', async () => {
+test('the header says the server’s status, and the Access section what the check found', async () => {
   serve([news], () => HttpResponse.json(available))
-  worker.use(getSiteConnectionsGetMockHandler({ ...account, needsAttention: true }))
+  worker.use(
+    getSiteConnectionsGetMockHandler({
+      ...account,
+      status: 'needs_attention',
+      standing: standing({ warnings: ['providerSilent'] }),
+    }),
+  )
   const { screen } = await renderAccount()
 
   await screen.getByRole('button', { name: 'Needs attention' }).click()
   await expect
-    .element(
-      screen.getByText(
-        'The provider has limited or stopped this account. The notice on this page says what to do.',
-      ),
-    )
+    .element(screen.getByText('The provider has not answered this account for over an hour.'))
     .toBeVisible()
-  await expect.element(screen.getByText('Access works')).not.toBeInTheDocument()
+  await expect.element(screen.getByRole('alert').filter({ hasText: 'Not answering' })).toBeVisible()
+  const access = screen.getByRole('region', { name: 'Access' })
+  await expect.element(access.getByText('Available')).toBeVisible()
 })
 
 test('an account of a Provider that takes one sender offers no second sender once it has one', async () => {

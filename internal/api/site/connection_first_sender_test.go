@@ -192,11 +192,11 @@ func TestSiteSenderReportsWhatNeedsAttentionAndItsAccountDoesNot(t *testing.T) {
 	assert.True(t, attention(siteapi.IntegrationChannelEmail), "an email sender with no Inbound adapter and an unverified sending domain")
 	assert.False(t, attention(siteapi.IntegrationChannelTelegram), "a sender with nothing left to set up")
 
-	details := func(id siteapi.EntityID) bool {
+	status := func(id siteapi.EntityID) siteapi.ConnectionStatus {
 		got, err := owner.SiteConnectionsGet(ctx, siteapi.SiteConnectionsGetParams{WorkspaceID: workspace, ConnectionID: id})
 		require.NoError(t, err)
-		return got.NeedsAttention
+		return got.Status
 	}
-	assert.False(t, details(unfinished), "what one sender lacks is not the account's")
-	assert.False(t, details(healthy))
+	assert.Equal(t, siteapi.ConnectionStatusWorking, status(unfinished), "what one sender lacks is not the account's")
+	assert.Equal(t, siteapi.ConnectionStatusWorking, status(healthy))
 }

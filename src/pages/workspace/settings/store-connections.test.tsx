@@ -37,7 +37,7 @@ import {
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { requestGate } from '../../../test/requestGate.ts'
 import { routeMount } from '../../../test/routeMount.ts'
-import { connection } from '../../../test/sendingProviders.ts'
+import { connection, unreadableStanding } from '../../../test/sendingProviders.ts'
 import { worker } from '../../../test/worker.ts'
 import { clearStoreOAuth, rememberStoreOAuth } from '../../../utils/storeOAuth.ts'
 import { PlatformSourcePage } from './platform-source.tsx'
@@ -151,6 +151,7 @@ test('opens only the chosen account and keeps the guide beneath both stores', as
     id: testId(9),
     name: 'South store',
     paused: true,
+    status: 'paused',
     oauthMetadata: { account: 'south.example.com', hasAuthorization: true, grantedScopes: [] },
   }
   worker.use(
@@ -408,4 +409,28 @@ test('a platform that takes no store says so in the dialog', async () => {
   const dialog = screen.getByRole('dialog', { name: 'Add store connection' })
   await expect.element(dialog.getByText('Store authorization is unavailable.')).toBeVisible()
   await expect.element(dialog.getByRole('textbox')).not.toBeInTheDocument()
+})
+
+test('a held store names why in the list and in its dialog', async () => {
+  const held = connection(8, provider.providerId, {
+    name: 'North store',
+    status: 'settings_unusable',
+    standing: unreadableStanding,
+  })
+  worker.use(
+    getSiteWorkspacesListMockHandler([workspace({ permissions: [] })]),
+    getSiteConnectionsCatalogMockHandler([provider]),
+    getSiteDataSourcesListMockHandler([]),
+    getSiteConnectionsListMockHandler([held]),
+    getSiteConnectionsGetMockHandler(held),
+  )
+  const { screen } = await renderStore()
+  const row = screen.getByRole('row', { name: /North store/ })
+  await expect.element(row.getByText('Settings cannot be used')).toBeVisible()
+
+  await screen.getByRole('link', { name: 'North store' }).click()
+  const dialog = screen.getByRole('dialog', { name: 'North store' })
+  await expect
+    .element(dialog.getByRole('alert').filter({ hasText: 'cannot be opened' }))
+    .toBeVisible()
 })

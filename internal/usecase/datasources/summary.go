@@ -59,7 +59,8 @@ func (u *UseCase) List(ctx context.Context, s *ent.Scoped) ([]Summary, error) {
 		summary := grouped[id]
 		summary.ProviderID = id
 		summary.CanViewLiveEvents = true
-		summary.Add(input.Enabled, !available[id] || input.KeyPrefix == nil || stalledIDs[input.InputID], input.LastDeliveredAt)
+		// Only an input that is on can need attention.
+		summary.Add(input.Enabled, input.Enabled && (!available[id] || input.KeyPrefix == nil || stalledIDs[input.InputID]), input.LastDeliveredAt)
 		grouped[id] = summary
 	}
 

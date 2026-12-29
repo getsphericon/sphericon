@@ -3,7 +3,7 @@ import { expect, test } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
 import { SiteUpdateEmailBroadcastInput as zSiteUpdateEmailBroadcastInput } from '../../../generated/site-orval/forms.ts'
-import { HostUse } from '../../../generated/site-orval/models.ts'
+import { ConnectionStatus, HostUse } from '../../../generated/site-orval/models.ts'
 import type {
   Author,
   SiteBroadcastReview,
@@ -589,7 +589,7 @@ test('identical senders can be distinguished by account, including a paused acco
 
     ...noProviderLimit(),
     standing: standing(),
-    needsAttention: false,
+    status: ConnectionStatus.working,
   }
   const paused = { ...account, id: testId(72), name: 'Announcements', paused: true }
   const newsletters = emailIntegration(testId(61), 'Acme', {

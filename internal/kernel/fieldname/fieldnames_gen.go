@@ -438,6 +438,7 @@ const (
 	States                                        = "states"
 	StatesConsent                                 = "statesConsent"
 	Stats                                         = "stats"
+	Status                                        = "status"
 	Step                                          = "step"
 	Steps                                         = "steps"
 	Store                                         = "store"

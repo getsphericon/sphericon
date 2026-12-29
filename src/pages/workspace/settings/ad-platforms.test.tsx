@@ -17,7 +17,7 @@ import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { SHOPIFY_SETUP_PROVIDER, testId, workspace } from '../../../test/payloads.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount } from '../../../test/routeMount.ts'
-import { connection } from '../../../test/sendingProviders.ts'
+import { connection, refusedStanding } from '../../../test/sendingProviders.ts'
 import { worker } from '../../../test/worker.ts'
 import { clearStoreOAuth, readStoreOAuth } from '../../../utils/storeOAuth.ts'
 import { AdPlatformConnectionPage } from './ad-platform-connection.tsx'
@@ -110,7 +110,11 @@ test('a platform the operator has not set up says so instead of a form', async (
 })
 
 test('a paused Connection says that people who left stay in the lists', async () => {
-  const paused = connection(1, platform.providerId, { name: 'Brand account', paused: true })
+  const paused = connection(1, platform.providerId, {
+    name: 'Brand account',
+    paused: true,
+    status: 'paused',
+  })
   worker.use(
     getSiteConnectionsCatalogMockHandler([platform]),
     getSiteConnectionsGetMockHandler(paused),
@@ -152,5 +156,33 @@ test('revoking says what ends, in words true of an ad platform', async () => {
   await expect.element(dialog.getByText('Nothing uses this connection')).toBeVisible()
   await expect
     .element(dialog.getByText(/stops using this account until you authorize it again/))
+    .toBeVisible()
+})
+
+test('a held Connection to an Ad platform names why in the list and on its page', async () => {
+  const held = connection(1, platform.providerId, {
+    name: 'Brand account',
+    status: 'provider_refused',
+    standing: refusedStanding,
+  })
+  worker.use(
+    getSiteConnectionsCatalogMockHandler([platform]),
+    getSiteConnectionsListMockHandler([held]),
+    getSiteConnectionsGetMockHandler(held),
+  )
+  const list = await renderWithRouter(
+    <AdPlatformsPage />,
+    routeMount(listRoute, { workspaceId: '101' }),
+  )
+  await expect.element(list.screen.getByText('Access refused')).toBeVisible()
+  await list.screen.unmount()
+
+  const { screen } = await renderWithRouter(
+    <AdPlatformConnectionPage />,
+    routeMount(connectionRoute, { workspaceId: '101', connectionId: testId(1) }),
+  )
+  await expect.element(screen.getByText('Access refused')).toBeVisible()
+  await expect
+    .element(screen.getByRole('alert').filter({ hasText: 'Credentials refused' }))
     .toBeVisible()
 })

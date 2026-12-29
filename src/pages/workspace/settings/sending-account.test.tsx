@@ -202,7 +202,9 @@ test('shows the Provider, the working access and the senders of the account', as
   await expect.element(trail.getByText('Marketing relay')).toHaveAttribute('aria-current', 'page')
   await expect.element(screen.getByText('Send through any SMTP server.')).toBeVisible()
   await expect.element(screen.getByText('Beta')).toBeVisible()
-  await expect.element(screen.getByText('Access works')).toBeVisible()
+  await expect
+    .element(screen.getByRole('region', { name: 'Access' }).getByText('Available'))
+    .toBeVisible()
   const senders = screen.getByRole('region', { name: 'Senders' })
   const row = senders.getByRole('row', { name: /Newsletter/ })
   await expect.element(row.getByText('news@example.com')).toBeVisible()
@@ -276,7 +278,9 @@ test('replaces the token of the selected bot and checks its access again', async
     { record: bot },
   )
   await expect.element(screen.getByText('study_bot')).toBeVisible()
-  await expect.element(screen.getByText('Access refused').first()).toBeVisible()
+  await expect
+    .element(screen.getByRole('region', { name: 'Access' }).getByText('Unavailable'))
+    .toBeVisible()
   await screen.getByRole('button', { name: 'Replace credentials' }).click()
   const dialog = screen.getByRole('dialog')
   await dialog.getByLabelText(/^Bot token/).fill('7:replacement')
@@ -287,9 +291,11 @@ test('replaces the token of the selected bot and checks its access again', async
   await expect.element(dialog.getByLabelText(/^Bot token/)).toHaveValue('')
   await dialog.getByLabelText(/^Bot token/).fill('7:replacement')
   await dialog.getByRole('button', { name: 'Save changes' }).click()
-  // The check again says its outcome in a toast and in the status.
+  // The check again says its outcome in a toast and in the Access section.
   await expect.element(screen.getByText('The access check finished.')).toBeVisible()
-  await expect.element(screen.getByText('Access works').first()).toBeVisible()
+  await expect
+    .element(screen.getByRole('region', { name: 'Access' }).getByText('Available'))
+    .toBeVisible()
   await expectAccessible()
 })
 
@@ -424,9 +430,11 @@ test('says when access could not be confirmed and checks again on request', asyn
     ],
   )
   const access = screen.getByRole('region', { name: 'Access' })
-  await expect.element(screen.getByText('Access could not be confirmed')).toBeVisible()
+  await expect.element(access.getByText('Unverified')).toBeVisible()
   await access.getByRole('button', { name: 'Check again' }).click()
-  await expect.element(screen.getByText('Access works')).toBeVisible()
+  await expect
+    .element(screen.getByRole('region', { name: 'Access' }).getByText('Available'))
+    .toBeVisible()
   await expectAccessible()
 })
 
@@ -513,7 +521,9 @@ test("opening an account checks it anew after a row's Test connection", async ()
   await userEvent.keyboard('{Escape}')
   await expect.element(dialog).not.toBeInTheDocument()
   await screen.getByRole('link', { name: account.name }).click()
-  await expect.element(screen.getByText('Access works').first()).toBeVisible()
+  await expect
+    .element(screen.getByRole('region', { name: 'Access' }).getByText('Available'))
+    .toBeVisible()
 })
 
 test('does not check again for the Add sender dialog over the page', async () => {
@@ -586,7 +596,7 @@ test('says that an account without senders has none and adds a sender on the acc
 
 test('says why the stored settings cannot be used and asks for a new authorization', async () => {
   const { screen } = await mount([], [getSiteIntegrationsListMockHandler([])], {
-    record: { ...account, standing: unreadableStanding },
+    record: { ...account, status: 'settings_unusable', standing: unreadableStanding },
   })
   const alert = screen.getByRole('alert').filter({ hasText: 'Settings cannot be used' })
   await expect.element(alert).toBeVisible()
@@ -603,10 +613,10 @@ test('a Member without the permission to manage integrations reads the page and 
         { ...sender(1, 'Newsletter', 'news@example.com'), connectionHold: 'provider_refused' },
       ]),
     ],
-    { record: { ...account, standing: refusedStanding } },
+    { record: { ...account, status: 'provider_refused', standing: refusedStanding } },
   )
   // Why the account is in its state is the status's popover, read by anyone.
-  await screen.getByRole('button', { name: 'Authorization refused' }).first().click()
+  await screen.getByRole('button', { name: 'Access refused' }).click()
   await expect
     .element(screen.getByText('The Provider refused the saved credentials.'))
     .toBeVisible()

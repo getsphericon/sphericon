@@ -4458,6 +4458,25 @@
       "save": "Guardar cambios",
       "saved": "Conexión guardada",
       "setupGuide": "Cómo conectar {{provider}}",
+      "status": {
+        "needsAttention": "Requiere atención",
+        "paused": "En pausa",
+        "providerRefused": "Acceso rechazado",
+        "providerStopped": "Detenida por el proveedor",
+        "settingsUnusable": "No se pueden usar los ajustes",
+        "working": "OK"
+      },
+      "statusDetails": {
+        "alsoHeld": "Además está retenida: {{reason}}.",
+        "needsAttention": "Revisa su autorización, las entregas de eventos, las suscripciones y las importaciones.",
+        "paused": "Mientras está en pausa, nada se envía, se recibe ni se sincroniza a través de esta cuenta.",
+        "probation": "El proveedor ha puesto la cuenta en revisión.",
+        "providerRefused": "El proveedor rechazó las credenciales guardadas.",
+        "providerStopped": "El proveedor ha detenido esta cuenta.",
+        "sandbox": "El proveedor mantiene la cuenta en su entorno de pruebas (sandbox).",
+        "settingsUnusable": "La aplicación no puede usar los ajustes guardados. Vuelve a introducir la autorización.",
+        "silent": "El proveedor lleva más de una hora sin responder a esta cuenta."
+      },
       "test": "Probar conexión",
       "testAgain": "Probar de nuevo",
       "unused": "Nada usa esta conexión",
@@ -4588,7 +4607,6 @@
       "sdkInstallInstructions": "Los SDK aún no están en los registros de paquetes: su documentación explica cómo añadirlos a tu proyecto.",
       "sdkSendEvent": "Enviar un evento",
       "sdkSendEventInstructions": "Usa tu token de API del espacio de trabajo en lugar del marcador o la variable de entorno y ejecútalo desde tu servidor.",
-      "storePaused": "En pausa",
       "title": "Fuentes de datos",
       "waitingForActivity": "Esperando actividad",
       "webDirect": "Instalación directa",
@@ -5252,8 +5270,6 @@
         "accessConfigured": "Las credenciales están guardadas. Pide a quien gestione las integraciones que compruebe el acceso.",
         "accessHeading": "Acceso",
         "accessRefused": "Acceso rechazado",
-        "accessRefusedStored": "El proveedor rechazó las credenciales guardadas.",
-        "accessStopped": "Detenido por el proveedor",
         "accessUnconfirmed": "No se pudo confirmar el acceso",
         "accessUnconfirmedHint": "El proveedor no respondió a la comprobación. La cuenta está guardada. Vuelve a comprobarlo más tarde.",
         "accessWorks": "El acceso funciona",
@@ -5264,10 +5280,7 @@
         "credentials": "Credenciales",
         "editName": "Editar el nombre de la cuenta",
         "masked": "••••••••",
-        "needsAttention": "Requiere atención",
-        "needsAttentionDetails": "El proveedor ha limitado o detenido esta cuenta. El aviso de esta página indica qué hacer.",
         "noSenders": "Esta cuenta aún no tiene remitentes.",
-        "pausedDetails": "Nada se envía a través de esta cuenta mientras está en pausa.",
         "senderBlocked": {
           "hasSender": "Esta cuenta ya tiene su remitente y admite solo uno",
           "paused": "Esta cuenta está en pausa. Reanúdala para añadir un remitente.",
@@ -5286,7 +5299,7 @@
             "title": "Cuota sin leer"
           },
           "refused": {
-            "body": "El proveedor rechazó las credenciales o la cuenta de la integración, por ejemplo, un token de bot o una clave de API revocados, una cuenta suspendida o un remitente que la cuenta no puede usar. Para reanudar, reemplaza las credenciales en su conexión o guarda de nuevo la integración cuando la cuenta funcione.",
+            "body": "El proveedor rechazó las credenciales guardadas o la cuenta, por ejemplo, un token o una clave revocados o una cuenta suspendida. Lo que pasa por ella está retenido. Para reanudar, reemplaza las credenciales o, en una integración de envío, guárdala de nuevo cuando la cuenta funcione.",
             "title": "Credenciales rechazadas"
           },
           "sandbox": {
@@ -5295,10 +5308,14 @@
           },
           "settings": {
             "invalid": "Los ajustes guardados ya no coinciden con lo que acepta el proveedor.",
-            "remedy": "El envío a través de sus integraciones está retenido y no se pierde nada. Vuelve a introducir la autorización para reanudar.",
+            "remedy": "Lo que pasa por esta cuenta está retenido y no se pierde nada. Vuelve a introducir la autorización para reanudar.",
             "title": "No se pueden usar los ajustes",
             "unreadable": "No se pueden abrir los ajustes guardados.",
             "unsupportedVersion": "Los ajustes guardados son de una versión que el proveedor ya no lee."
+          },
+          "silent": {
+            "body": "El proveedor lleva más de una hora sin responder a los envíos de esta cuenta. Esperan y salen cuando responda.",
+            "title": "No responde"
           },
           "stopped": {
             "body": "El proveedor ha pausado el envío desde esta cuenta, así que el correo de todas sus integraciones está retenido y no se pierde nada. Resuelve el problema con el proveedor: el envío se reanuda solo cuando rehabilite la cuenta, ya que se comprueba cada hora.",
@@ -5313,7 +5330,6 @@
       "addProvider": "Añadir proveedor",
       "addSender": "Añadir remitente",
       "authorizationConfigured": "Configurada",
-      "authorizationRefused": "Autorización rechazada",
       "builtIn": "Integrado",
       "channel": "Canal",
       "channels": "Canales",

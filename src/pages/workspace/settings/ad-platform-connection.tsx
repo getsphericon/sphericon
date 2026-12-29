@@ -8,7 +8,6 @@ import { ProviderLogo } from '../../../components/ProviderLogo.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { AnchorLink } from '../../../components/RouterLink.tsx'
 import { PageSkeleton } from '../../../components/Skeletons.tsx'
-import { StatusIndicator } from '../../../components/StatusIndicator.tsx'
 import { ProviderSetup } from '../../../generated/site-orval/models.ts'
 import {
   getSiteConnectionsCatalogSuspenseQueryOptions,
@@ -18,6 +17,8 @@ import { Route as listRoute } from '../../../routes/workspaces/$workspaceId/sett
 import { Route as connectionRoute } from '../../../routes/workspaces/$workspaceId/settings/ad-platforms_/$connectionId.tsx'
 import { catalogEntry } from '../../../utils/catalogEntry.ts'
 import { can } from '../../../utils/permissions.ts'
+import { AccountStanding } from './AccountStanding.tsx'
+import { ConnectionStatusIndicator } from './ConnectionStatusIndicator.tsx'
 import { SettingsFrame } from './SettingsFrame.tsx'
 import { ConnectionAuthentication, StoreSettings } from './StoreConnectionDetails.tsx'
 import { hasConnectionAccount } from './useAccountAccess.ts'
@@ -61,13 +62,7 @@ function ConnectionPage() {
       logo={
         <ProviderLogo entry={provider} workspaceId={workspaceId} fallbackIcon={IconSpeakerphone} />
       }
-      renderStatus={() =>
-        connection.paused && (
-          <StatusIndicator type="stopped">
-            {t(($) => $.settings.dataSources.storePaused)}
-          </StatusIndicator>
-        )
-      }
+      renderStatus={() => <ConnectionStatusIndicator connection={connection} />}
     >
       {(workspace) => {
         if (!provider?.adAudiences) {
@@ -79,6 +74,10 @@ function ConnectionPage() {
           <Stack gap="xl">
             <Text>{provider.displayName}</Text>
             {connection.paused && <Alert>{t(($) => $.settings.adPlatforms.paused)}</Alert>}
+            <AccountStanding
+              standing={connection.standing}
+              sendQuotaPermission={provider.sendQuotaPermission}
+            />
             {hasAccount && (
               <ConnectionAuthentication
                 store={connection}

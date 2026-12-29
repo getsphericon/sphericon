@@ -12,8 +12,6 @@ import {
 } from '../../../components/sending-setup/ProviderHeader.tsx'
 import { SenderSetupSections } from '../../../components/sending-setup/SenderSetupSections.tsx'
 import { TableSkeleton } from '../../../components/Skeletons.tsx'
-import { StatusIndicator } from '../../../components/StatusIndicator.tsx'
-import type { StatusType } from '../../../components/StatusIndicator.tsx'
 import type {
   ConnectionDetails,
   SiteIntegrationResource,
@@ -33,98 +31,16 @@ import { accountSenders } from './accountSenders.ts'
 import { AccountStanding } from './AccountStanding.tsx'
 import { ConnectionActions } from './ConnectionActions.tsx'
 import { ConnectionLimit } from './ConnectionLimit.tsx'
+import { ConnectionStatusIndicator } from './ConnectionStatusIndicator.tsx'
 import { SendingAccountAccess } from './SendingAccountAccess.tsx'
 import type { SendingAccountSectionProps } from './SendingAccountSection.tsx'
 import { SendingAccountSenders } from './SendingAccountSenders.tsx'
 import { SettingsFrame } from './SettingsFrame.tsx'
 import { useAccountAccess } from './useAccountAccess.ts'
-import type { AccountAccess } from './useAccountAccess.ts'
 
 type AccountPage = Pick<SendingAccountSectionProps, 'workspace'> & {
   connection: ConnectionDetails
   senders: SiteIntegrationResource[]
-}
-
-// The page's access check. The header's status and the sections under it both read it: one query, so
-// one check.
-function usePageAccess({ workspace, connection, senders }: AccountPage) {
-  return useAccountAccess({
-    connection,
-    workspaceId: workspace.id,
-    canCheck: can(workspace, 'integrations:manage'),
-    senders,
-  })
-}
-
-// The account's one status, with why in a popover (docs/standards/ui.md, "Status and its details"):
-// paused wins, since nothing sends through it then, and otherwise what the access check says.
-function AccountStatus(page: AccountPage) {
-  const { t } = useTranslation()
-  const access = usePageAccess(page)
-  const { state, checking } = access
-  const { paused, needsAttention, standing } = page.connection
-  const refused = standing.refusedAt !== null
-  if (paused) {
-    return (
-      <StatusIndicator
-        type="stopped"
-        details={[t(($) => $.settings.sendingProviders.account.pausedDetails)]}
-      >
-        {t(($) => $.settings.connections.paused)}
-      </StatusIndicator>
-    )
-  }
-  if (checking && access.report === undefined) {
-    return (
-      <StatusIndicator type="inProgress">
-        {t(($) => $.settings.sendingProviders.account.checking)}
-      </StatusIndicator>
-    )
-  }
-  const statuses: Record<
-    AccountAccess['state'],
-    { type: StatusType; label: string; details: string | undefined }
-  > = {
-    // The server decides what needs attention (ADR 0305): a working access is green only without it.
-    working: needsAttention
-      ? {
-          type: 'warning',
-          label: t(($) => $.settings.sendingProviders.account.needsAttention),
-          details: t(($) => $.settings.sendingProviders.account.needsAttentionDetails),
-        }
-      : {
-          type: 'success',
-          label: t(($) => $.settings.sendingProviders.account.accessWorks),
-          details: undefined,
-        },
-    refused: {
-      type: 'error',
-      label: t(($) => $.settings.sendingProviders.account.accessRefused),
-      details: t(($) => $.settings.sendingProviders.account.accessRefusedStored),
-    },
-    unconfirmed: {
-      type: 'warning',
-      label: t(($) => $.settings.sendingProviders.account.accessUnconfirmed),
-      details: t(($) => $.settings.sendingProviders.account.accessUnconfirmedHint),
-    },
-    unchecked: refused
-      ? {
-          type: 'error',
-          label: t(($) => $.settings.sendingProviders.authorizationRefused),
-          details: t(($) => $.settings.sendingProviders.account.accessRefusedStored),
-        }
-      : {
-          type: 'info',
-          label: t(($) => $.settings.sendingProviders.authorizationConfigured),
-          details: t(($) => $.settings.sendingProviders.account.accessConfigured),
-        },
-  }
-  const status = statuses[state]
-  return (
-    <StatusIndicator type={status.type} details={[status.details]}>
-      {status.label}
-    </StatusIndicator>
-  )
 }
 
 // An account's page, edited in place, with its senders as modals over it (ADR 0319).
@@ -155,9 +71,9 @@ function SendingAccount() {
           </AnchorLink>,
         ]}
         logo={provider && <SendingProviderLogo provider={provider} workspaceId={workspaceId} />}
-        renderStatus={(workspace) => (
+        renderStatus={() => (
           <>
-            <AccountStatus workspace={workspace} connection={connection} senders={ownSenders} />
+            <ConnectionStatusIndicator connection={connection} />
             {connection.managed && (
               <Badge variant="light">{t(($) => $.settings.connections.managed)}</Badge>
             )}
@@ -202,7 +118,12 @@ function AccountSections({
   const { t } = useTranslation()
   const canManage = can(workspace, 'integrations:manage')
   const section = { workspace, connection, provider, canManage }
-  const access = usePageAccess({ workspace, connection, senders })
+  const access = useAccountAccess({
+    connection,
+    workspaceId: workspace.id,
+    canCheck: canManage,
+    senders,
+  })
   return (
     <Stack gap="lg">
       <AccountStanding

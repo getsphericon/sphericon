@@ -35320,8 +35320,8 @@ func (s *ConnectionResource) encodeFields(e *jx.Encoder) {
 		s.Standing.Encode(e)
 	}
 	{
-		e.FieldStart("needsAttention")
-		e.Bool(s.NeedsAttention)
+		e.FieldStart("status")
+		s.Status.Encode(e)
 	}
 	{
 		e.FieldStart("revision")
@@ -35343,7 +35343,7 @@ var jsonFieldsNameOfConnectionResource = [15]string{
 	10: "maxPerDay",
 	11: "providerLimit",
 	12: "standing",
-	13: "needsAttention",
+	13: "status",
 	14: "revision",
 }
 
@@ -35500,17 +35500,15 @@ func (s *ConnectionResource) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"standing\"")
 			}
-		case "needsAttention":
+		case "status":
 			requiredBitSet[1] |= 1 << 5
 			if err := func() error {
-				v, err := d.Bool()
-				s.NeedsAttention = bool(v)
-				if err != nil {
+				if err := s.Status.Decode(d); err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"needsAttention\"")
+				return errors.Wrap(err, "decode field \"status\"")
 			}
 		case "revision":
 			requiredBitSet[1] |= 1 << 6
@@ -36259,6 +36257,8 @@ func (s *ConnectionStandingWarning) Decode(d *jx.Decoder) error {
 		*s = ConnectionStandingWarningProviderProbation
 	case ConnectionStandingWarningProviderSandbox:
 		*s = ConnectionStandingWarningProviderSandbox
+	case ConnectionStandingWarningProviderSilent:
+		*s = ConnectionStandingWarningProviderSilent
 	default:
 		*s = ConnectionStandingWarning(v)
 	}
@@ -36275,6 +36275,54 @@ func (s ConnectionStandingWarning) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *ConnectionStandingWarning) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes ConnectionStatus as json.
+func (s ConnectionStatus) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes ConnectionStatus from json.
+func (s *ConnectionStatus) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode ConnectionStatus to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch ConnectionStatus(v) {
+	case ConnectionStatusPaused:
+		*s = ConnectionStatusPaused
+	case ConnectionStatusSettingsUnusable:
+		*s = ConnectionStatusSettingsUnusable
+	case ConnectionStatusProviderStopped:
+		*s = ConnectionStatusProviderStopped
+	case ConnectionStatusProviderRefused:
+		*s = ConnectionStatusProviderRefused
+	case ConnectionStatusNeedsAttention:
+		*s = ConnectionStatusNeedsAttention
+	case ConnectionStatusWorking:
+		*s = ConnectionStatusWorking
+	default:
+		*s = ConnectionStatus(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s ConnectionStatus) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *ConnectionStatus) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }

@@ -267,6 +267,12 @@ func (m *Module) Entries(ctx context.Context) ([]Entry, error) {
 	return m.entries(ctx, true)
 }
 
+// ObservedEntries is Entries as the executor last showed them, asking it nothing: what a read of
+// Connections judges them by.
+func (m *Module) ObservedEntries(ctx context.Context) ([]Entry, error) {
+	return m.entries(ctx, false)
+}
+
 // TakesAdAudiences reports an Ad platform whose accounts the app can set up (ADR 0402).
 func (e Entry) TakesAdAudiences() bool {
 	return e.AdAudiences != nil && (e.Setup == SetupOAuth || e.Setup == SetupAccountSchema)
