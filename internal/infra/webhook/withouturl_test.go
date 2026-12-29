@@ -21,18 +21,21 @@ const secretTarget = "/hooks/path-secret?token=query-secret"
 // The text of a failed call says what failed and never holds the URL, which is a secret: not where the
 // client names it, and not where an answer that is not HTTP repeats it.
 func TestATransportFailureSaysWhatFailedWithoutTheURL(t *testing.T) {
-	canceled, cancel := context.WithCancel(t.Context())
+	canceledCtx, cancel := context.WithCancel(t.Context())
 	cancel()
-	expired, cancelExpired := context.WithDeadline(t.Context(), time.Now().Add(-time.Minute))
+	expiredCtx, cancelExpired := context.WithDeadline(t.Context(), time.Now().Add(-time.Minute))
 	t.Cleanup(cancelExpired)
-	live, refusing := t.Context(), closedPort(t)
+	live := t.Context
+	canceled := func() context.Context { return canceledCtx }
+	expired := func() context.Context { return expiredCtx }
+	refusing := closedPort(t)
 	closing, untrusted := answering(t, ""), selfSigned(t)
 	echo := answering(t, "POST "+secretTarget+" HTTP/1.1\r\n\r\n")
 	echoInHeader := answering(t, "HTTP/1.1 200 OK\r\n"+secretTarget+"\r\n\r\n")
 	brokenRedirect := answering(t, "HTTP/1.1 302 Found\r\nLocation: http://[::1"+secretTarget+"\r\nContent-Length: 0\r\n\r\n")
 	for _, tc := range []struct {
 		name string
-		ctx  context.Context
+		ctx  func() context.Context
 		// origin is where the call goes, and allowed the host:port the allowlist permits.
 		origin, allowed string
 		kind            webhookerror.Kind
@@ -54,7 +57,7 @@ func TestATransportFailureSaysWhatFailedWithoutTheURL(t *testing.T) {
 			allow, err := webhook.ParseAllowlist(tc.allowed)
 			require.NoError(t, err)
 
-			err = webhook.Post(tc.ctx, webhook.NewClientAllowing(5*time.Second, allow), webhook.Call{URL: tc.origin + secretTarget, Body: []byte(`{}`), At: time.Now()})
+			err = webhook.Post(tc.ctx(), webhook.NewClientAllowing(5*time.Second, allow), webhook.Call{URL: tc.origin + secretTarget, Body: []byte(`{}`), At: time.Now()})
 
 			var failure *webhook.DeliveryError
 			require.ErrorAs(t, err, &failure)
