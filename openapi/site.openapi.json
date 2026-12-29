@@ -15196,6 +15196,102 @@
         "x-required-permissions": []
       }
     },
+    "/workspaces/{workspaceId}/contacts/{contactId}/enrollments": {
+      "get": {
+        "operationId": "SiteContactEnrollments_list",
+        "description": "List a Contact's Enrollments in every Automation, newest first",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SiteContactResourceKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/SiteContactResourceKey.contactId"
+          },
+          {
+            "$ref": "#/components/parameters/PageQuery.page"
+          },
+          {
+            "$ref": "#/components/parameters/PageQuery.pageSize"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["items", "page", "pageSize", "totalItems", "totalPages"],
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/SiteContactEnrollment"
+                      },
+                      "description": "List of items"
+                    },
+                    "page": {
+                      "type": "integer",
+                      "format": "int32",
+                      "description": "Page number (1-based)"
+                    },
+                    "pageSize": {
+                      "type": "integer",
+                      "format": "int32",
+                      "description": "Page size"
+                    },
+                    "totalItems": {
+                      "type": "integer",
+                      "format": "int32",
+                      "description": "Total number of elements"
+                    },
+                    "totalPages": {
+                      "type": "integer",
+                      "format": "int32",
+                      "description": "Total number of pages"
+                    }
+                  },
+                  "description": "Paginated response"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Contacts"],
+        "x-required-permissions": []
+      }
+    },
     "/workspaces/{workspaceId}/contacts/{contactId}/opt-outs": {
       "post": {
         "operationId": "SiteContactOptOuts_create",
@@ -15255,6 +15351,96 @@
             }
           }
         },
+        "x-required-permissions": []
+      }
+    },
+    "/workspaces/{workspaceId}/contacts/{contactId}/segments": {
+      "get": {
+        "operationId": "SiteContactSegments_list",
+        "description": "List the kept Segments a Contact matches right now, evaluated live, by name, all on one page. A\nSegment whose stored condition no longer fits the contact schema is left out, and so is one that\nleaves the Contact out because its engagement is unknown.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SiteContactResourceKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/SiteContactResourceKey.contactId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["items", "page", "pageSize", "totalItems", "totalPages"],
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/SiteContactSegment"
+                      },
+                      "description": "List of items"
+                    },
+                    "page": {
+                      "type": "integer",
+                      "format": "int32",
+                      "description": "Page number (1-based)"
+                    },
+                    "pageSize": {
+                      "type": "integer",
+                      "format": "int32",
+                      "description": "Page size"
+                    },
+                    "totalItems": {
+                      "type": "integer",
+                      "format": "int32",
+                      "description": "Total number of elements"
+                    },
+                    "totalPages": {
+                      "type": "integer",
+                      "format": "int32",
+                      "description": "Total number of pages"
+                    }
+                  },
+                  "description": "Paginated response"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Contacts"],
         "x-required-permissions": []
       }
     },
@@ -20484,6 +20670,9 @@
           },
           {
             "$ref": "#/components/parameters/SiteMessagesListFilter.search"
+          },
+          {
+            "$ref": "#/components/parameters/SiteMessagesListFilter.contactId"
           },
           {
             "$ref": "#/components/parameters/SiteMessagesListFilter.kind"
@@ -30141,6 +30330,16 @@
             "$ref": "#/components/schemas/ChannelStateChannel"
           }
         }
+      },
+      "SiteMessagesListFilter.contactId": {
+        "name": "contactId",
+        "in": "query",
+        "required": false,
+        "description": "Only the messages for this Contact; every message when absent. A Contact the Workspace does not have has none",
+        "schema": {
+          "$ref": "#/components/schemas/EntityId"
+        },
+        "explode": false
       },
       "SiteMessagesListFilter.createdAfter": {
         "name": "createdAfter",
@@ -54274,6 +54473,51 @@
         },
         "description": "A one-time link to the file: it works once, for the session that asked for it, within a minute"
       },
+      "SiteContactEnrollment": {
+        "type": "object",
+        "required": [
+          "id",
+          "automationId",
+          "automationName",
+          "progressState",
+          "createdAt",
+          "endedAt"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "Unique identifier"
+          },
+          "automationId": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "The Automation the Contact was enrolled in, archived or not"
+          },
+          "automationName": {
+            "type": "string",
+            "description": "The name of the Automation"
+          },
+          "progressState": {
+            "$ref": "#/components/schemas/EnrollmentProgressState",
+            "description": "Where the Enrollment is"
+          },
+          "createdAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "When the Contact was enrolled"
+          },
+          "endedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the Enrollment completed, failed, exited or reached its goal; null while it runs"
+          }
+        },
+        "description": "An Enrollment as its Contact's page lists it: the Automation and where the Contact is in it"
+      },
       "SiteContactErasure": {
         "type": "object",
         "required": ["id", "progressState", "total", "erased", "kept"],
@@ -55082,6 +55326,21 @@
           }
         },
         "description": "Contact resource used by the site UI"
+      },
+      "SiteContactSegment": {
+        "type": "object",
+        "required": ["id", "name"],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "Unique identifier of the Segment"
+          },
+          "name": {
+            "type": "string",
+            "description": "Segment name"
+          }
+        },
+        "description": "A Segment a Contact is in"
       },
       "SiteContactTagCount": {
         "type": "object",

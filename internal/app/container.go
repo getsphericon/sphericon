@@ -163,6 +163,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/connectioncallback"
 	"github.com/getsphericon/sphericon/internal/usecase/consentview"
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
+	"github.com/getsphericon/sphericon/internal/usecase/contactmemberships"
 	"github.com/getsphericon/sphericon/internal/usecase/customfieldretyping"
 	"github.com/getsphericon/sphericon/internal/usecase/datasources"
 	"github.com/getsphericon/sphericon/internal/usecase/deliverabilitywarning"
@@ -1637,6 +1638,9 @@ var usecasePackage = do.Package(
 			Users: do.MustInvoke[*users.Module](i), Executor: do.MustInvoke[providerexecutor.Providers](i),
 		}), nil
 	}),
+	do.Lazy(func(i do.Injector) (*contactmemberships.UseCase, error) {
+		return contactmemberships.New(do.MustInvoke[*contacts.Module](i), do.MustInvoke[*segments.Module](i), do.MustInvoke[*automations.Module](i)), nil
+	}),
 	do.Lazy(func(i do.Injector) (*segmentuses.UseCase, error) {
 		return segmentuses.New(do.MustInvoke[*segments.Module](i)), nil
 	}),
@@ -2044,6 +2048,7 @@ func siteDeps(i do.Injector) (*apisite.Deps, error) {
 		ContactsExport:       do.MustInvoke[*contactsexport.Module](i),
 		Exports:              dataexport.New(siteresources.ExportMapper{Converter: &siteresources.ConverterImpl{}}, bus),
 		BulkErasure:          do.MustInvoke[*bulkerasure.Module](i),
+		ContactMemberships:   do.MustInvoke[*contactmemberships.UseCase](i),
 		ContactImports:       do.MustInvoke[*contactimports.Module](i),
 		ContactImportReports: do.MustInvoke[*contactimports.Reports](i),
 		TemplateViews:        do.MustInvoke[*emailtemplates.Views](i),

@@ -9075,6 +9075,18 @@ export const SiteContactCsvExportLink = zod.object({
 export type SiteContactCsvExportLink = zod.input<typeof SiteContactCsvExportLink>;
 export type SiteContactCsvExportLinkOutput = zod.output<typeof SiteContactCsvExportLink>;
 
+export const SiteContactEnrollment = zod.object({
+  "id": EntityId.describe('Unique identifier'),
+  "automationId": EntityId.describe('The Automation the Contact was enrolled in, archived or not'),
+  "automationName": zod.string().describe('The name of the Automation'),
+  "progressState": EnrollmentProgressState.describe('Where the Enrollment is'),
+  "createdAt": Timestamp.describe('When the Contact was enrolled'),
+  "endedAt": zod.union([Timestamp,zod.null()]).describe('When the Enrollment completed, failed, exited or reached its goal; null while it runs')
+}).describe('An Enrollment as its Contact\'s page lists it: the Automation and where the Contact is in it');
+
+export type SiteContactEnrollment = zod.input<typeof SiteContactEnrollment>;
+export type SiteContactEnrollmentOutput = zod.output<typeof SiteContactEnrollment>;
+
 export const SiteContactErasureState = zod.enum(['running', 'stopping', 'stopped', 'completed']);
 
 export type SiteContactErasureState = zod.input<typeof SiteContactErasureState>;
@@ -9342,6 +9354,14 @@ export const SiteContactResource = zod.object({
 
 export type SiteContactResource = zod.input<typeof SiteContactResource>;
 export type SiteContactResourceOutput = zod.output<typeof SiteContactResource>;
+
+export const SiteContactSegment = zod.object({
+  "id": EntityId.describe('Unique identifier of the Segment'),
+  "name": zod.string().describe('Segment name')
+}).describe('A Segment a Contact is in');
+
+export type SiteContactSegment = zod.input<typeof SiteContactSegment>;
+export type SiteContactSegmentOutput = zod.output<typeof SiteContactSegment>;
 
 export const SiteContactTagCount = zod.object({
   "name": zod.string().describe('The label'),
@@ -17669,6 +17689,37 @@ export const SiteEngagementTrackingRefusalsCreateResponse = EngagementTrackingOb
 
 
 /**
+ * List a Contact's Enrollments in every Automation, newest first
+ */
+export const SiteContactEnrollmentsListParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
+  "contactId": EntityId.describe('Unique identifier')
+})
+
+export const siteContactEnrollmentsListQueryPageDefault = 1;
+export const siteContactEnrollmentsListQueryPageMin = 1;
+
+export const siteContactEnrollmentsListQueryPageSizeDefault = 25;
+export const siteContactEnrollmentsListQueryPageSizeMin = 1;
+export const siteContactEnrollmentsListQueryPageSizeMax = 100;
+
+
+
+export const SiteContactEnrollmentsListQueryParams = zod.object({
+  "page": zod.int().min(siteContactEnrollmentsListQueryPageMin).default(siteContactEnrollmentsListQueryPageDefault).describe('Page number (1-based)'),
+  "pageSize": zod.int().min(siteContactEnrollmentsListQueryPageSizeMin).max(siteContactEnrollmentsListQueryPageSizeMax).default(siteContactEnrollmentsListQueryPageSizeDefault).describe('Page size')
+})
+
+export const SiteContactEnrollmentsListResponse = zod.object({
+  "items": zod.array(SiteContactEnrollment).describe('List of items'),
+  "page": zod.int().describe('Page number (1-based)'),
+  "pageSize": zod.int().describe('Page size'),
+  "totalItems": zod.int().describe('Total number of elements'),
+  "totalPages": zod.int().describe('Total number of pages')
+}).describe('Paginated response')
+
+
+/**
  * Record an opt-out the contact made by another route (a call, a reply) of its Destination on a
  * Channel, by hand (`manual`), as the API's unsubscribe does: on `email` its address, on `sms` its
  * phone, and on `telegram` the Telegram user of each of its chats. An email opt-out blocks the
@@ -17686,6 +17737,25 @@ export const SiteContactOptOutsCreateParams = zod.object({
 export const SiteContactOptOutsCreateBody = ContactOptOutInput
 
 export const SiteContactOptOutsCreateResponse = zod.void()
+
+
+/**
+ * List the kept Segments a Contact matches right now, evaluated live, by name, all on one page. A
+ * Segment whose stored condition no longer fits the contact schema is left out, and so is one that
+ * leaves the Contact out because its engagement is unknown.
+ */
+export const SiteContactSegmentsListParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
+  "contactId": EntityId.describe('Unique identifier')
+})
+
+export const SiteContactSegmentsListResponse = zod.object({
+  "items": zod.array(SiteContactSegment).describe('List of items'),
+  "page": zod.int().describe('Page number (1-based)'),
+  "pageSize": zod.int().describe('Page size'),
+  "totalItems": zod.int().describe('Total number of elements'),
+  "totalPages": zod.int().describe('Total number of pages')
+}).describe('Paginated response')
 
 
 /**
@@ -18802,6 +18872,7 @@ export const SiteMessagesListQueryParams = zod.object({
   "page": zod.int().min(siteMessagesListQueryPageMin).default(siteMessagesListQueryPageDefault).describe('Page number (1-based)'),
   "pageSize": zod.int().min(siteMessagesListQueryPageSizeMin).max(siteMessagesListQueryPageSizeMax).default(siteMessagesListQueryPageSizeDefault).describe('Page size'),
   "search": zod.string().exactOptional().describe('Only the messages whose destination contains this text, ignoring case'),
+  "contactId": EntityId.exactOptional().describe('Only the messages for this Contact; every message when absent. A Contact the Workspace does not have has none'),
   "kind": zod.array(MessageKind).exactOptional().describe('Only the messages of these kinds; every kind when absent'),
   "channel": zod.array(ChannelStateChannel).exactOptional().describe('Only the messages on these Channels; every Channel when absent'),
   "deliveryState": zod.array(MessageDeliveryState).exactOptional().describe('Only the messages in these delivery states now; every state when absent'),

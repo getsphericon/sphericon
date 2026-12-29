@@ -81020,6 +81020,147 @@ func (s *SiteContactDataExportsCreateOKHeaders) SetResponse(val SiteContactDataE
 
 func (*SiteContactDataExportsCreateOKHeaders) siteContactDataExportsCreateRes() {}
 
+// An Enrollment as its Contact's page lists it: the Automation and where the Contact is in it.
+// Ref: #/components/schemas/SiteContactEnrollment
+type SiteContactEnrollment struct {
+	// Unique identifier.
+	ID EntityID `json:"id"`
+	// The Automation the Contact was enrolled in, archived or not.
+	AutomationID EntityID `json:"automationId"`
+	// The name of the Automation.
+	AutomationName string `json:"automationName"`
+	// Where the Enrollment is.
+	ProgressState EnrollmentProgressState `json:"progressState"`
+	// When the Contact was enrolled.
+	CreatedAt Timestamp `json:"createdAt"`
+	// When the Enrollment completed, failed, exited or reached its goal; null while it runs.
+	EndedAt NilTimestamp `json:"endedAt"`
+}
+
+// GetID returns the value of ID.
+func (s *SiteContactEnrollment) GetID() EntityID {
+	return s.ID
+}
+
+// GetAutomationID returns the value of AutomationID.
+func (s *SiteContactEnrollment) GetAutomationID() EntityID {
+	return s.AutomationID
+}
+
+// GetAutomationName returns the value of AutomationName.
+func (s *SiteContactEnrollment) GetAutomationName() string {
+	return s.AutomationName
+}
+
+// GetProgressState returns the value of ProgressState.
+func (s *SiteContactEnrollment) GetProgressState() EnrollmentProgressState {
+	return s.ProgressState
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *SiteContactEnrollment) GetCreatedAt() Timestamp {
+	return s.CreatedAt
+}
+
+// GetEndedAt returns the value of EndedAt.
+func (s *SiteContactEnrollment) GetEndedAt() NilTimestamp {
+	return s.EndedAt
+}
+
+// SetID sets the value of ID.
+func (s *SiteContactEnrollment) SetID(val EntityID) {
+	s.ID = val
+}
+
+// SetAutomationID sets the value of AutomationID.
+func (s *SiteContactEnrollment) SetAutomationID(val EntityID) {
+	s.AutomationID = val
+}
+
+// SetAutomationName sets the value of AutomationName.
+func (s *SiteContactEnrollment) SetAutomationName(val string) {
+	s.AutomationName = val
+}
+
+// SetProgressState sets the value of ProgressState.
+func (s *SiteContactEnrollment) SetProgressState(val EnrollmentProgressState) {
+	s.ProgressState = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *SiteContactEnrollment) SetCreatedAt(val Timestamp) {
+	s.CreatedAt = val
+}
+
+// SetEndedAt sets the value of EndedAt.
+func (s *SiteContactEnrollment) SetEndedAt(val NilTimestamp) {
+	s.EndedAt = val
+}
+
+// Paginated response.
+type SiteContactEnrollmentsListOK struct {
+	// List of items.
+	Items []SiteContactEnrollment `json:"items"`
+	// Page number (1-based).
+	Page int32 `json:"page"`
+	// Page size.
+	PageSize int32 `json:"pageSize"`
+	// Total number of elements.
+	TotalItems int32 `json:"totalItems"`
+	// Total number of pages.
+	TotalPages int32 `json:"totalPages"`
+}
+
+// GetItems returns the value of Items.
+func (s *SiteContactEnrollmentsListOK) GetItems() []SiteContactEnrollment {
+	return s.Items
+}
+
+// GetPage returns the value of Page.
+func (s *SiteContactEnrollmentsListOK) GetPage() int32 {
+	return s.Page
+}
+
+// GetPageSize returns the value of PageSize.
+func (s *SiteContactEnrollmentsListOK) GetPageSize() int32 {
+	return s.PageSize
+}
+
+// GetTotalItems returns the value of TotalItems.
+func (s *SiteContactEnrollmentsListOK) GetTotalItems() int32 {
+	return s.TotalItems
+}
+
+// GetTotalPages returns the value of TotalPages.
+func (s *SiteContactEnrollmentsListOK) GetTotalPages() int32 {
+	return s.TotalPages
+}
+
+// SetItems sets the value of Items.
+func (s *SiteContactEnrollmentsListOK) SetItems(val []SiteContactEnrollment) {
+	s.Items = val
+}
+
+// SetPage sets the value of Page.
+func (s *SiteContactEnrollmentsListOK) SetPage(val int32) {
+	s.Page = val
+}
+
+// SetPageSize sets the value of PageSize.
+func (s *SiteContactEnrollmentsListOK) SetPageSize(val int32) {
+	s.PageSize = val
+}
+
+// SetTotalItems sets the value of TotalItems.
+func (s *SiteContactEnrollmentsListOK) SetTotalItems(val int32) {
+	s.TotalItems = val
+}
+
+// SetTotalPages sets the value of TotalPages.
+func (s *SiteContactEnrollmentsListOK) SetTotalPages(val int32) {
+	s.TotalPages = val
+}
+
 // An erasure of many contacts and how far it is.
 // Ref: #/components/schemas/SiteContactErasure
 type SiteContactErasure struct {
@@ -82187,6 +82328,99 @@ func (s *SiteContactResource) SetCreatedAt(val Timestamp) {
 // SetUpdatedAt sets the value of UpdatedAt.
 func (s *SiteContactResource) SetUpdatedAt(val Timestamp) {
 	s.UpdatedAt = val
+}
+
+// A Segment a Contact is in.
+// Ref: #/components/schemas/SiteContactSegment
+type SiteContactSegment struct {
+	// Unique identifier of the Segment.
+	ID EntityID `json:"id"`
+	// Segment name.
+	Name string `json:"name"`
+}
+
+// GetID returns the value of ID.
+func (s *SiteContactSegment) GetID() EntityID {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *SiteContactSegment) GetName() string {
+	return s.Name
+}
+
+// SetID sets the value of ID.
+func (s *SiteContactSegment) SetID(val EntityID) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *SiteContactSegment) SetName(val string) {
+	s.Name = val
+}
+
+// Paginated response.
+type SiteContactSegmentsListOK struct {
+	// List of items.
+	Items []SiteContactSegment `json:"items"`
+	// Page number (1-based).
+	Page int32 `json:"page"`
+	// Page size.
+	PageSize int32 `json:"pageSize"`
+	// Total number of elements.
+	TotalItems int32 `json:"totalItems"`
+	// Total number of pages.
+	TotalPages int32 `json:"totalPages"`
+}
+
+// GetItems returns the value of Items.
+func (s *SiteContactSegmentsListOK) GetItems() []SiteContactSegment {
+	return s.Items
+}
+
+// GetPage returns the value of Page.
+func (s *SiteContactSegmentsListOK) GetPage() int32 {
+	return s.Page
+}
+
+// GetPageSize returns the value of PageSize.
+func (s *SiteContactSegmentsListOK) GetPageSize() int32 {
+	return s.PageSize
+}
+
+// GetTotalItems returns the value of TotalItems.
+func (s *SiteContactSegmentsListOK) GetTotalItems() int32 {
+	return s.TotalItems
+}
+
+// GetTotalPages returns the value of TotalPages.
+func (s *SiteContactSegmentsListOK) GetTotalPages() int32 {
+	return s.TotalPages
+}
+
+// SetItems sets the value of Items.
+func (s *SiteContactSegmentsListOK) SetItems(val []SiteContactSegment) {
+	s.Items = val
+}
+
+// SetPage sets the value of Page.
+func (s *SiteContactSegmentsListOK) SetPage(val int32) {
+	s.Page = val
+}
+
+// SetPageSize sets the value of PageSize.
+func (s *SiteContactSegmentsListOK) SetPageSize(val int32) {
+	s.PageSize = val
+}
+
+// SetTotalItems sets the value of TotalItems.
+func (s *SiteContactSegmentsListOK) SetTotalItems(val int32) {
+	s.TotalItems = val
+}
+
+// SetTotalPages sets the value of TotalPages.
+func (s *SiteContactSegmentsListOK) SetTotalPages(val int32) {
+	s.TotalPages = val
 }
 
 // A tag and how many of the contacts a query matches have it.

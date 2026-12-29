@@ -6,6 +6,7 @@ import type {
   SiteSegmentContactsListParams,
   SiteSegmentVersionsListParams,
   SiteCapturedMessagesListParams,
+  SiteContactEnrollmentsListParams,
   SiteContactsListParams,
   SiteEnrollmentsListParams,
   SiteRuleFiringsListParams,
@@ -241,6 +242,16 @@ export const messagesListParams = (
   ...(search.createdAfter && { createdAfter: search.createdAfter }),
   ...(search.createdBefore && { createdBefore: search.createdBefore }),
 })
+
+// The messages for one Contact, on every Channel, newest first.
+export const contactMessagesListParams = (
+  contactId: string,
+  search: Parameters<typeof messagesListParams>[0],
+): SiteMessagesListParams => ({ ...messagesListParams(search), contactId })
+
+// One Contact's Enrollments in every Automation, newest first.
+export const contactEnrollmentsListParams = (search: Paged): SiteContactEnrollmentsListParams =>
+  paging(search)
 
 // An endpoint's attempts: the page and the outcome picked.
 export const webhookAttemptsListParams = (

@@ -402,6 +402,21 @@ func (s *Module) MatchingCondition(ctx context.Context, ws *ent.Scoped, cond con
 	return pred, refused(err)
 }
 
+// OfContact returns the kept Segments the Contact is a member of now, by name: every Condition is read
+// in one statement (Memberships). A Segment whose Condition does not compile has no members and is
+// left out. The caller has read the Contact.
+func (s *Module) OfContact(ctx context.Context, ws *ent.Scoped, contactID int64) ([]*ent.Segment, error) {
+	kept, err := ws.Segment().Query().Order(ent.Asc(segment.FieldName), ent.Asc(segment.FieldID)).All(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("read the segments: %w", err)
+	}
+	memberships, err := s.Memberships(ctx, ws, contactID, lo.Map(kept, func(seg *ent.Segment, _ int) conditiontree.Segment { return seg.Condition }))
+	if err != nil {
+		return nil, err
+	}
+	return lo.Filter(kept, func(_ *ent.Segment, i int) bool { return memberships[i].Member && !memberships[i].Invalid }), nil
+}
+
 // Membership is whether one Contact is a member by one Condition (Memberships). Invalid is a Condition
 // that does not compile, which has no members to speak of.
 type Membership struct{ Member, Invalid bool }

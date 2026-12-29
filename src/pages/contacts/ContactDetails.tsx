@@ -32,6 +32,7 @@ import { formatPhone } from '../../utils/phone.ts'
 import { AttributeList } from './AttributeList.tsx'
 import type { Attribute } from './AttributeList.tsx'
 import { channelStateTypes } from './channelConsent.ts'
+import { ContactMemberships } from './ContactMemberships.tsx'
 
 interface Props {
   workspaceId: string
@@ -39,7 +40,7 @@ interface Props {
 }
 
 // The Details tab of a Contact, what it is opened for first: whether the person can be written to,
-// the Tags, then everything known about the Contact.
+// the Tags, then everything known about the Contact and what it is a part of.
 export function ContactDetails({ workspaceId, contact }: Props) {
   const { t } = useTranslation()
   return (
@@ -63,6 +64,7 @@ export function ContactDetails({ workspaceId, contact }: Props) {
         <CoreFields contact={contact} />
         <CustomFields workspaceId={workspaceId} contact={contact} />
       </SimpleGrid>
+      <ContactMemberships workspaceId={workspaceId} contactId={contact.id} />
     </Stack>
   )
 }

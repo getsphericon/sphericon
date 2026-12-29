@@ -604,6 +604,7 @@ type Inputs interface {
 	// goverter:map DeliveryState DeliveryStates
 	// goverter:map CreatedAfter | optTimestampIn
 	// goverter:map CreatedBefore | optTimestampIn
+	// goverter:map ContactID | entityIDPtrIn
 	// goverter:ignore BroadcastID AutomationID
 	MessagesListFilter(source siteapi.SiteMessagesListParams) outboundmessages.ListFilter
 	// goverter:enum:transform value

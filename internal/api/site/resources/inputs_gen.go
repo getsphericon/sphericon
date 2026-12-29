@@ -1482,6 +1482,7 @@ func (c *InputsImpl) MessageStyleIn(source site.MessageStyleInput) emailblocks.S
 func (c *InputsImpl) MessagesListFilter(source site.SiteMessagesListParams) outboundmessages.ListFilter {
 	var outboundmessagesListFilter outboundmessages.ListFilter
 	outboundmessagesListFilter.Search = stringIn(source.Search)
+	outboundmessagesListFilter.ContactID = entityIDPtrIn(source.ContactID)
 	// outboundmessagesListFilter.BroadcastID: ignore
 	// outboundmessagesListFilter.AutomationID: ignore
 	if source.Kind != nil {

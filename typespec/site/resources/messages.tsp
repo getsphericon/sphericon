@@ -96,6 +96,9 @@ model SiteMessagesListFilter {
   /** Only the messages whose destination contains this text, ignoring case */
   @query search?: string;
 
+  /** Only the messages for this Contact; every message when absent. A Contact the Workspace does not have has none */
+  @query contactId?: EntityId;
+
   /** Only the messages of these kinds; every kind when absent */
   @query(#{ explode: true }) kind?: MessageKind[];
 

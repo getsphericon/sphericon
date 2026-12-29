@@ -7,6 +7,12 @@ import { useTranslation } from 'react-i18next'
 
 import { EventRowDetails } from '../../components/EventRowDetails.tsx'
 import { EventSummary } from '../../components/EventSummary.tsx'
+import { MessageFilters } from '../../components/messages/MessageFilters.tsx'
+import { messageReport } from '../../components/messages/messageReport.ts'
+import {
+  HIDDEN_MESSAGE_COLUMNS,
+  useMessageColumns,
+} from '../../components/messages/useMessageColumns.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
@@ -22,6 +28,7 @@ import {
   useSiteContactsUpdate,
 } from '../../generated/site-orval/site-contacts/site-contacts.ts'
 import { getSiteEventsListSuspenseQueryOptions } from '../../generated/site-orval/site-events/site-events.ts'
+import { getSiteMessagesListQueryOptions } from '../../generated/site-orval/site-messages/site-messages.ts'
 import { useHistoryActions } from '../../hooks/useHistoryActions.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { Route as contactsRoute } from '../../routes/workspaces/$workspaceId/contacts.tsx'
@@ -29,9 +36,10 @@ import { Route as channelsRoute } from '../../routes/workspaces/$workspaceId/con
 import { Route as contactsEditRoute } from '../../routes/workspaces/$workspaceId/contacts_/$contactId/edit.tsx'
 import { Route as eventsRoute } from '../../routes/workspaces/$workspaceId/contacts_/$contactId/events.tsx'
 import { Route as contactsDetailRoute } from '../../routes/workspaces/$workspaceId/contacts_/$contactId/index.tsx'
+import { Route as messagesRoute } from '../../routes/workspaces/$workspaceId/contacts_/$contactId/messages.tsx'
 import { withPage } from '../../searchSchemas.ts'
 import { contactFullName, contactIdentifier, contactName } from '../../utils/contactName.ts'
-import { contactEventsListParams } from '../../utils/listParams.ts'
+import { contactEventsListParams, contactMessagesListParams } from '../../utils/listParams.ts'
 import { formatPhone } from '../../utils/phone.ts'
 import { AttributeList } from './AttributeList.tsx'
 import { ContactActionItems } from './ContactActionItems.tsx'
@@ -227,6 +235,43 @@ export function ContactEventsPage() {
   )
 }
 
+// The messages for the Contact on every Channel, whatever asked for them. Every row is this Contact's,
+// so a click opens the report of what sent it.
+function ContactMessages({ workspaceId, contactId }: ContactParams) {
+  const { t } = useTranslation()
+  const search = messagesRoute.useSearch()
+  const navigate = messagesRoute.useNavigate()
+  const columns = useMessageColumns(workspaceId)
+  return (
+    <PagedTable
+      options={getSiteMessagesListQueryOptions(
+        workspaceId,
+        contactMessagesListParams(contactId, search),
+      )}
+      onPageChange={(next) => void navigate({ search: withPage(next) })}
+      loadErrorTitle={t(($) => $.alerts.messagesLoadErrorTitle)}
+      search={search}
+      collection={t(($) => $.messages.title)}
+      // The tab names the list already.
+      showToolbarTitle={false}
+      searchField={<MessageFilters />}
+      empty={{ title: t(($) => $.messages.noRecords) }}
+      columnVisibility={HIDDEN_MESSAGE_COLUMNS}
+      rowClick={{ link: (message) => messageReport(workspaceId, message) }}
+      columns={columns}
+    />
+  )
+}
+
+export function ContactMessagesPage() {
+  const params = messagesRoute.useParams()
+  return (
+    <ContactFrame {...params} activeTab={messagesRoute.to}>
+      {() => <ContactMessages {...params} />}
+    </ContactFrame>
+  )
+}
+
 export function ContactChannelsPage() {
   const params = channelsRoute.useParams()
   const { t } = useTranslation()
@@ -262,7 +307,11 @@ export function ContactChannelsPage() {
 }
 
 interface ContactFrameProps {
-  activeTab: typeof contactsDetailRoute.to | typeof eventsRoute.to | typeof channelsRoute.to
+  activeTab:
+    | typeof contactsDetailRoute.to
+    | typeof eventsRoute.to
+    | typeof messagesRoute.to
+    | typeof channelsRoute.to
   workspaceId: string
   contactId: string
   children: (contact: SiteContactResource) => ReactNode
@@ -320,6 +369,7 @@ function ContactDetail({ workspaceId, contactId, activeTab, children }: ContactF
             [
               [contactsDetailRoute.to, t(($) => $.contacts.detailsTitle)],
               [eventsRoute.to, t(($) => $.contacts.eventsTitle)],
+              [messagesRoute.to, t(($) => $.messages.title)],
               [channelsRoute.to, t(($) => $.contacts.channelsTitle)],
             ] as const
           ).map(([to, label]) => (

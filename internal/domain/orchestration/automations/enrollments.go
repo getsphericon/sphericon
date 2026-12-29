@@ -56,6 +56,15 @@ func (m *Module) enrollmentsQuery(ctx context.Context, s *ent.Scoped, f Enrollme
 	return q, nil
 }
 
+// ContactEnrollments returns one page of a Contact's Enrollments in every Automation, newest first,
+// each with its Automation, archived or not. The caller has read the Contact.
+func (m *Module) ContactEnrollments(ctx context.Context, s *ent.Scoped, contactID int64, p pagination.Params) (pagination.Page[*ent.AutomationRun], error) {
+	return pagination.List(ctx, p, s.AutomationRun().Query().
+		Where(automationrun.ContactID(contactID)).
+		WithAutomation().
+		Order(ent.Desc(automationrun.FieldID)))
+}
+
 // Enrollment returns one Enrollment, read with what KeptEvents reads. ErrEnrollmentNotFound when
 // the Workspace has no such Enrollment.
 func (m *Module) Enrollment(ctx context.Context, s *ent.Scoped, id int64) (*ent.AutomationRun, error) {

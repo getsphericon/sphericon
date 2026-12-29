@@ -2875,6 +2875,36 @@ func (c *ConverterImpl) ContactCsvExportLink(source contactsexport.Link) *site.S
 	siteapiSiteContactCsvExportLink.ExpiresAt = timestamp(source.ExpiresAt)
 	return &siteapiSiteContactCsvExportLink
 }
+func (c *ConverterImpl) ContactEnrollmentToResource(source *ent.AutomationRun) site.SiteContactEnrollment {
+	var siteapiSiteContactEnrollment site.SiteContactEnrollment
+	if source != nil {
+		siteapiSiteContactEnrollment.ID = EntityID((*source).ID)
+		siteapiSiteContactEnrollment.AutomationID = EntityID((*source).AutomationID)
+		var pString *string
+		if (*source).Edges.Automation != nil {
+			pString = &(*source).Edges.Automation.Name
+		}
+		if pString != nil {
+			siteapiSiteContactEnrollment.AutomationName = *pString
+		}
+		siteapiSiteContactEnrollment.ProgressState = c.EnrollmentProgressStateToResource((*source).ProgressState)
+		siteapiSiteContactEnrollment.CreatedAt = timestamp((*source).CreatedAt)
+		siteapiSiteContactEnrollment.EndedAt = nilTimestamp((*source).EndedAt)
+	}
+	return siteapiSiteContactEnrollment
+}
+func (c *ConverterImpl) ContactEnrollmentsListPage(source pagination.Page[*ent.AutomationRun]) *site.SiteContactEnrollmentsListOK {
+	var siteapiSiteContactEnrollmentsListOK site.SiteContactEnrollmentsListOK
+	siteapiSiteContactEnrollmentsListOK.Items = make([]site.SiteContactEnrollment, len(source.Items))
+	for i := 0; i < len(source.Items); i++ {
+		siteapiSiteContactEnrollmentsListOK.Items[i] = c.ContactEnrollmentToResource(source.Items[i])
+	}
+	siteapiSiteContactEnrollmentsListOK.Page = count(source.Page)
+	siteapiSiteContactEnrollmentsListOK.PageSize = count(source.PageSize)
+	siteapiSiteContactEnrollmentsListOK.TotalItems = count(source.TotalItems)
+	siteapiSiteContactEnrollmentsListOK.TotalPages = count(source.TotalPages)
+	return &siteapiSiteContactEnrollmentsListOK
+}
 func (c *ConverterImpl) ContactErasureStartToResource(source bulkerasure.Start) site.SiteContactErasureStart {
 	var siteapiSiteContactErasureStart site.SiteContactErasureStart
 	siteapiSiteContactErasureStart.Count = count(source.Count)
@@ -3373,6 +3403,26 @@ func (c *ConverterImpl) ContactListItem(source contacts.Listed) site.SiteContact
 	siteapiSiteContactListItem.TelegramState = c.ChannelStateToResource(source.TelegramState)
 	siteapiSiteContactListItem.WhatsappState = c.ChannelStateToResource(source.WhatsappState)
 	return siteapiSiteContactListItem
+}
+func (c *ConverterImpl) ContactSegmentToResource(source *ent.Segment) site.SiteContactSegment {
+	var siteapiSiteContactSegment site.SiteContactSegment
+	if source != nil {
+		siteapiSiteContactSegment.ID = EntityID((*source).ID)
+		siteapiSiteContactSegment.Name = (*source).Name
+	}
+	return siteapiSiteContactSegment
+}
+func (c *ConverterImpl) ContactSegmentsListPage(source pagination.Page[*ent.Segment]) *site.SiteContactSegmentsListOK {
+	var siteapiSiteContactSegmentsListOK site.SiteContactSegmentsListOK
+	siteapiSiteContactSegmentsListOK.Items = make([]site.SiteContactSegment, len(source.Items))
+	for i := 0; i < len(source.Items); i++ {
+		siteapiSiteContactSegmentsListOK.Items[i] = c.ContactSegmentToResource(source.Items[i])
+	}
+	siteapiSiteContactSegmentsListOK.Page = count(source.Page)
+	siteapiSiteContactSegmentsListOK.PageSize = count(source.PageSize)
+	siteapiSiteContactSegmentsListOK.TotalItems = count(source.TotalItems)
+	siteapiSiteContactSegmentsListOK.TotalPages = count(source.TotalPages)
+	return &siteapiSiteContactSegmentsListOK
 }
 func (c *ConverterImpl) ContactTagCountsListPage(source pagination.Page[contacts.TagCount]) *site.SiteContactTagCountsListOK {
 	var siteapiSiteContactTagCountsListOK site.SiteContactTagCountsListOK

@@ -404,6 +404,11 @@ func WorkspacesWorkspaceIdContactsContactIdEvents(workspaceId, contactId string)
 	return applink.NewEndpoint("/workspaces/{workspaceId}/contacts/{contactId}/events").Link(workspaceId, contactId)
 }
 
+// WorkspacesWorkspaceIdContactsContactIdMessages is the link of the app's page /workspaces/$workspaceId/contacts/$contactId/messages.
+func WorkspacesWorkspaceIdContactsContactIdMessages(workspaceId, contactId string) applink.Link {
+	return applink.NewEndpoint("/workspaces/{workspaceId}/contacts/{contactId}/messages").Link(workspaceId, contactId)
+}
+
 // WorkspacesWorkspaceIdContactsImportsImportId is the link of the app's page /workspaces/$workspaceId/contacts/imports/$importId.
 func WorkspacesWorkspaceIdContactsImportsImportId(workspaceId, importId string) applink.Link {
 	return applink.NewEndpoint("/workspaces/{workspaceId}/contacts/imports/{importId}").Link(workspaceId, importId)

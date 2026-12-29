@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { StatusIndicator } from '../../components/StatusIndicator.tsx'
-import type { StatusType } from '../../components/StatusIndicator.tsx'
-import type { EnrollmentProgressState } from '../../generated/site-orval/models.ts'
+import type { EnrollmentProgressState } from '../generated/site-orval/models.ts'
+import { StatusIndicator } from './StatusIndicator.tsx'
+import type { StatusType } from './StatusIndicator.tsx'
 
 const TYPES: Record<EnrollmentProgressState, StatusType> = {
   active: 'inProgress',

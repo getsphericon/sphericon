@@ -24,6 +24,7 @@ import {
   ContactExportSource,
   EngagementTrackingChannel,
   EngagementTrackingProvenance,
+  EnrollmentProgressState,
   OptOutVia,
   SendingSourceKind,
   SiteContactCreateWarning,
@@ -37,11 +38,13 @@ import type {
   ContactExportDocument,
   SiteContactCsvExportInput,
   SiteContactCsvExportLink,
+  SiteContactEnrollmentsList200,
   SiteContactErasure,
   SiteContactErasureStart,
   SiteContactErasuresList200,
   SiteContactHoldings,
   SiteContactResource,
+  SiteContactSegmentsList200,
   SiteContactsList200,
   SiteCreateContactInput,
   SiteCreatedContact,
@@ -82,6 +85,10 @@ export const getSiteContactDataExportsCreateResponseMock = (overrideResponse: Pa
       },null,]), source: faker.helpers.arrayElement(Object.values(ContactExportSource)), createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z', updatedAt: faker.date.past().toISOString().slice(0, 19) + 'Z'}, tags: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), name: faker.string.alpha({length: {min: 10, max: 20}}), createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z'})), visitors: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), visitorId: faker.string.alpha({length: {min: 10, max: 20}}), namespace: faker.string.alpha({length: {min: 10, max: 20}}), lastSeenAt: faker.date.past().toISOString().slice(0, 19) + 'Z', createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z'})), unsubscribes: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), channel: faker.string.alpha({length: {min: 10, max: 20}}), destination: faker.string.alpha({length: {min: 10, max: 20}}), sendingSource: {kind: faker.helpers.arrayElement(Object.values(SendingSourceKind)), ...(faker.datatype.boolean() ? {automationId: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$")} : {}), ...(faker.datatype.boolean() ? {topicId: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$")} : {})}, via: faker.helpers.arrayElement([faker.helpers.arrayElement(Object.values(OptOutVia)),null,]), createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z', returnedByCapture: faker.datatype.boolean()})), suppressions: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), channel: faker.string.alpha({length: {min: 10, max: 20}}), destination: faker.string.alpha({length: {min: 10, max: 20}}), reason: faker.string.alpha({length: {min: 10, max: 20}}), liftedAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z'})), confirmations: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), channel: faker.string.alpha({length: {min: 10, max: 20}}), destination: faker.string.alpha({length: {min: 10, max: 20}}), provenance: faker.string.alpha({length: {min: 10, max: 20}}), wording: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}),null,]), source: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}),null,]), brand: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}),null,]), createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z', captured: faker.datatype.boolean()})), whatsappUserIds: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), whatsappUserId: faker.string.alpha({length: {min: 10, max: 20}}), destination: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}),null,]), createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z'})), events: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), sourceId: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}),null,]), visitorId: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}),null,]), visitorNamespace: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}),null,]), subjectId: faker.string.alpha({length: {min: 10, max: 20}}), email: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}),null,]), phone: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}),null,]), action: faker.string.alpha({length: {min: 10, max: 20}}), properties: faker.helpers.arrayElement([{
         [faker.string.alphanumeric(5)]: {}
       },null,]), occurredAt: faker.date.past().toISOString().slice(0, 19) + 'Z', backfill: faker.datatype.boolean(), createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z'})), outboundMessages: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), kind: faker.string.alpha({length: {min: 10, max: 20}}), channel: faker.string.alpha({length: {min: 10, max: 20}}), destination: faker.string.alpha({length: {min: 10, max: 20}}), destinations: faker.helpers.arrayElement([Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => (faker.string.alpha({length: {min: 10, max: 20}}))),null,]), sendingSource: faker.helpers.arrayElement([{kind: faker.helpers.arrayElement(Object.values(SendingSourceKind)), ...(faker.datatype.boolean() ? {automationId: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$")} : {}), ...(faker.datatype.boolean() ? {topicId: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$")} : {})},null,]), sendingDomain: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}),null,]), providerMessageId: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}),null,]), deliveryState: faker.string.alpha({length: {min: 10, max: 20}}), skippedReason: faker.helpers.arrayElement([faker.helpers.arrayElement(Object.values(SkippedReason)),null,]), failure: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}),null,]), claimedAt: faker.date.past().toISOString().slice(0, 19) + 'Z', sentAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), deliveredAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), bouncedAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), undeliveredAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), readAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), undeliveredCode: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}),null,]), contentRefusedAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), complainedAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), openedAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), clickedAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), unsubscribedAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), captured: faker.datatype.boolean(), tracked: faker.datatype.boolean(), trackingDecidedAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), trackingWithdrawnAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), broadcastId: faker.helpers.arrayElement([faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"),null,]), automationId: faker.helpers.arrayElement([faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"),null,]), automationStepId: faker.helpers.arrayElement([faker.string.uuid(),null,]), templateId: faker.helpers.arrayElement([faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"),null,]), createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z'})), broadcastRecipients: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), broadcastId: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), unsubscribedAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z'})), ...overrideResponse})
+
+export const getSiteContactEnrollmentsListResponseMock = (overrideResponse: Partial<Extract<SiteContactEnrollmentsList200, object>> = {}): SiteContactEnrollmentsList200 => ({items: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), automationId: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), automationName: faker.string.alpha({length: {min: 10, max: 20}}), progressState: faker.helpers.arrayElement(Object.values(EnrollmentProgressState)), createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z', endedAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,])})), page: faker.number.int(), pageSize: faker.number.int(), totalItems: faker.number.int(), totalPages: faker.number.int(), ...overrideResponse})
+
+export const getSiteContactSegmentsListResponseMock = (overrideResponse: Partial<Extract<SiteContactSegmentsList200, object>> = {}): SiteContactSegmentsList200 => ({items: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), name: faker.string.alpha({length: {min: 10, max: 20}})})), page: faker.number.int(), pageSize: faker.number.int(), totalItems: faker.number.int(), totalPages: faker.number.int(), ...overrideResponse})
 
 export const getSiteContactCsvExportsCreateResponseMock = (overrideResponse: Partial<Extract<SiteContactCsvExportLink, object>> = {}): SiteContactCsvExportLink => ({url: faker.string.alpha({length: {min: 10, max: 20}}), expiresAt: faker.date.past().toISOString().slice(0, 19) + 'Z', ...overrideResponse})
 
@@ -214,6 +221,30 @@ export const getSiteContactDataExportsCreateMockHandler = (overrideResponse?: Co
   }, options)
 }
 
+export const getSiteContactEnrollmentsListMockHandler = (overrideResponse?: SiteContactEnrollmentsList200 | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; contactId: string }>>[0]) => Promise<SiteContactEnrollmentsList200> | SiteContactEnrollmentsList200), options?: RequestHandlerOptions) => {
+  return http.get<{ workspaceId: string; contactId: string }>('*/ui/workspaces/:workspaceId/contacts/:contactId/enrollments', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; contactId: string }>>[0]) => {
+
+
+    return HttpResponse.json(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getSiteContactEnrollmentsListResponseMock(),
+      { status: 200
+      })
+  }, options)
+}
+
+export const getSiteContactSegmentsListMockHandler = (overrideResponse?: SiteContactSegmentsList200 | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; contactId: string }>>[0]) => Promise<SiteContactSegmentsList200> | SiteContactSegmentsList200), options?: RequestHandlerOptions) => {
+  return http.get<{ workspaceId: string; contactId: string }>('*/ui/workspaces/:workspaceId/contacts/:contactId/segments', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; contactId: string }>>[0]) => {
+
+
+    return HttpResponse.json(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getSiteContactSegmentsListResponseMock(),
+      { status: 200
+      })
+  }, options)
+}
+
 export const getSiteContactCsvExportsCreateMockHandler = (overrideResponse?: SiteContactCsvExportLink | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }, SiteContactCsvExportInput>>[0]) => Promise<SiteContactCsvExportLink> | SiteContactCsvExportLink), options?: RequestHandlerOptions) => {
   return http.post<{ workspaceId: string }, SiteContactCsvExportInput>('*/ui/workspaces/:workspaceId/csv-exports', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }, SiteContactCsvExportInput>>[0]) => {
 
@@ -283,6 +314,8 @@ export const getSiteContactsMock = () => [
   getSiteContactsUpdateMockHandler(),
   getSiteContactsDeleteMockHandler(),
   getSiteContactDataExportsCreateMockHandler(),
+  getSiteContactEnrollmentsListMockHandler(),
+  getSiteContactSegmentsListMockHandler(),
   getSiteContactCsvExportsCreateMockHandler(),
   getSiteContactCsvExportsDownloadMockHandler(),
   getSitePrivacyDataExportsCreateMockHandler(),

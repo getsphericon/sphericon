@@ -15112,6 +15112,24 @@ export interface SiteContactCsvExportLink {
   expiresAt: Timestamp;
 }
 
+/**
+ * An Enrollment as its Contact's page lists it: the Automation and where the Contact is in it
+ */
+export interface SiteContactEnrollment {
+  /** Unique identifier */
+  id: EntityId;
+  /** The Automation the Contact was enrolled in, archived or not */
+  automationId: EntityId;
+  /** The name of the Automation */
+  automationName: string;
+  /** Where the Enrollment is */
+  progressState: EnrollmentProgressState;
+  /** When the Contact was enrolled */
+  createdAt: Timestamp;
+  /** When the Enrollment completed, failed, exited or reached its goal; null while it runs */
+  endedAt: Timestamp | null;
+}
+
 export type SiteContactErasureState = typeof SiteContactErasureState[keyof typeof SiteContactErasureState];
 
 
@@ -15528,6 +15546,16 @@ export interface SiteContactResource {
   createdAt: Timestamp;
   /** Last update timestamp */
   updatedAt: Timestamp;
+}
+
+/**
+ * A Segment a Contact is in
+ */
+export interface SiteContactSegment {
+  /** Unique identifier of the Segment */
+  id: EntityId;
+  /** Segment name */
+  name: string;
 }
 
 /**
@@ -23930,6 +23958,8 @@ export type SiteListSearchParameter = string;
  */
 export type SiteMessagesListFilterChannelParameter = ChannelStateChannel[];
 
+export type SiteMessagesListFilterContactIdParameter = EntityId;
+
 export type SiteMessagesListFilterCreatedAfterParameter = Timestamp;
 
 export type SiteMessagesListFilterCreatedBeforeParameter = Timestamp;
@@ -24837,6 +24867,52 @@ export type SiteContactsList200 = {
   totalPages: number;
 };
 
+export type SiteContactEnrollmentsListParams = {
+  /**
+   * Page number (1-based)
+   * @minimum 1
+   */
+  page?: PageQueryPageParameter;
+  /**
+   * Page size
+   * @minimum 1
+   * @maximum 100
+   */
+  pageSize?: PageQueryPageSizeParameter;
+};
+
+/**
+ * Paginated response
+ */
+export type SiteContactEnrollmentsList200 = {
+  /** List of items */
+  items: SiteContactEnrollment[];
+  /** Page number (1-based) */
+  page: number;
+  /** Page size */
+  pageSize: number;
+  /** Total number of elements */
+  totalItems: number;
+  /** Total number of pages */
+  totalPages: number;
+};
+
+/**
+ * Paginated response
+ */
+export type SiteContactSegmentsList200 = {
+  /** List of items */
+  items: SiteContactSegment[];
+  /** Page number (1-based) */
+  page: number;
+  /** Page size */
+  pageSize: number;
+  /** Total number of elements */
+  totalItems: number;
+  /** Total number of pages */
+  totalPages: number;
+};
+
 export type SiteTagsListForContactParams = {
   /**
    * Page number (1-based)
@@ -25044,6 +25120,11 @@ export type SiteMessagesListParams = {
   pageSize?: PageQueryPageSizeParameter;
   /** Only the messages whose destination contains this text, ignoring case */
   search?: SiteMessagesListFilterSearchParameter;
+  /**
+   * An id: a decimal string
+   * @pattern ^[1-9][0-9]{0,17}$
+   */
+  contactId?: SiteMessagesListFilterContactIdParameter;
   /** Only the messages of these kinds; every kind when absent */
   kind?: SiteMessagesListFilterKindParameter;
   /** Only the messages on these Channels; every Channel when absent */

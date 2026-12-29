@@ -18,6 +18,15 @@ func (h *Handlers) SiteEnrollmentsList(ctx context.Context, params siteapi.SiteE
 	return mapper.EnrollmentsListPage(page), nil
 }
 
+// SiteContactEnrollmentsList returns one Contact's Enrollments in every Automation, newest first.
+func (h *Handlers) SiteContactEnrollmentsList(ctx context.Context, params siteapi.SiteContactEnrollmentsListParams) (*siteapi.SiteContactEnrollmentsListOK, error) {
+	page, err := h.ContactMemberships.Enrollments(ctx, workspaceScope(ctx), resources.EntityKey(params.ContactID), pagination.ParamsOf(params.Page, params.PageSize))
+	if err != nil {
+		return nil, err
+	}
+	return mapper.ContactEnrollmentsListPage(page), nil
+}
+
 func (h *Handlers) SiteEnrollmentsGet(ctx context.Context, params siteapi.SiteEnrollmentsGetParams) (*siteapi.EnrollmentResource, error) {
 	ws := workspaceScope(ctx)
 	r, err := h.Automations.Enrollment(ctx, ws, resources.EntityKey(params.EnrollmentID))

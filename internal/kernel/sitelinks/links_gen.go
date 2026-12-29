@@ -252,6 +252,11 @@ func ContactCsvExportsDownload(workspaceId, token string) applink.Link {
 	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/csv-exports/{token}").Link(workspaceId, token)
 }
 
+// ContactEnrollmentsList is the link of GET /ui/workspaces/{workspaceId}/contacts/{contactId}/enrollments (SiteContactEnrollments_list).
+func ContactEnrollmentsList(workspaceId, contactId string) applink.Link {
+	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/contacts/{contactId}/enrollments").Link(workspaceId, contactId)
+}
+
 // ContactErasuresGet is the link of GET /ui/workspaces/{workspaceId}/contact-erasures/{erasureId} (SiteContactErasures_get).
 func ContactErasuresGet(workspaceId, erasureId string) applink.Link {
 	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/contact-erasures/{erasureId}").Link(workspaceId, erasureId)
@@ -275,6 +280,11 @@ func ContactImportsPreview(workspaceId, importId string) applink.Link {
 // ContactImportsReport is the link of GET /ui/workspaces/{workspaceId}/contact-imports/{importId}/report/{token} (SiteContactImports_report).
 func ContactImportsReport(workspaceId, importId, token string) applink.Link {
 	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/contact-imports/{importId}/report/{token}").Link(workspaceId, importId, token)
+}
+
+// ContactSegmentsList is the link of GET /ui/workspaces/{workspaceId}/contacts/{contactId}/segments (SiteContactSegments_list).
+func ContactSegmentsList(workspaceId, contactId string) applink.Link {
+	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/contacts/{contactId}/segments").Link(workspaceId, contactId)
 }
 
 // ContactTagCountsList is the link of GET /ui/workspaces/{workspaceId}/contact-tag-counts (SiteContactTagCounts_list).
