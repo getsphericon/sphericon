@@ -6,7 +6,7 @@ import type {
   SiteProviderCatalogEntry,
 } from '../../generated/site-orval/models.ts'
 import { Route as adPlatformRoute } from '../../routes/workspaces/$workspaceId/settings/ad-platforms_/$connectionId.tsx'
-import { Route as dataSourceRoute } from '../../routes/workspaces/$workspaceId/settings/data-sources_/platforms/$platform.tsx'
+import { Route as dataSourceRoute } from '../../routes/workspaces/$workspaceId/settings/data-sources_/platforms/$platform/connections/$connectionId.tsx'
 import { Route as providerRoute } from '../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId.tsx'
 import { Route as accountRoute } from '../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/$accountId.tsx'
 import { dataSourceKind } from '../../utils/dataSourceLink.ts'
@@ -34,8 +34,7 @@ export function connectionPageLink(
     if (dataSourceKind(provider) === 'adapter') {
       return linkOptions({
         to: dataSourceRoute.to,
-        params: { workspaceId, platform: providerId },
-        search: { connectionId: id },
+        params: { workspaceId, platform: providerId, connectionId: id },
       })
     }
     if (provider.adAudiences) {

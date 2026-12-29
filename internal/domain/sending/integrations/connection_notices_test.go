@@ -434,7 +434,7 @@ func TestTheLinkOfADataSourceIsToItsPageAmongTheDataSources(t *testing.T) {
 
 	msgs := env.SystemMail.Messages()
 	require.Equal(t, []string{fixtures.OwnerJohnEmail}, testhelper.MailRecipients(msgs))
-	assert.Contains(t, msgs[0].Text, env.AppURL+"/workspaces/1/settings/data-sources/platforms/shopify?connectionId=985002\n")
+	assert.Contains(t, msgs[0].Text, env.AppURL+"/workspaces/1/settings/data-sources/platforms/shopify/connections/985002\n")
 }
 
 func TestTheLinkOfAnAdPlatformIsToItsPageAmongTheAdPlatforms(t *testing.T) {

@@ -35,8 +35,8 @@ import { Route as backendRoute } from '../../../routes/workspaces/$workspaceId/s
 import { Route as httpApiRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources_/http-api.tsx'
 import { Route as mobileRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources_/mobile.tsx'
 import { Route as platformRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources_/platforms/$platform.tsx'
+import { Route as platformInputRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources_/platforms/$platform/inputs/$inputId.tsx'
 import { Route as newInputRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources_/platforms/$platform/inputs/new.tsx'
-import { Route as platformInputRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources_/platforms/$platform_.inputs.$inputId.tsx'
 import { Route as websiteRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources_/website.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import {
@@ -60,7 +60,7 @@ import { DataSourceCatalogModal } from './DataSourceCatalog.tsx'
 import { HttpApiSourcePage } from './http-api-source.tsx'
 import { MobileSourcePage } from './mobile-source.tsx'
 import { NewPlatformInputModal } from './NewPlatformInputModal.tsx'
-import { PlatformInputPage, PlatformSourcePage } from './platform-source.tsx'
+import { PlatformInputModal, PlatformSourcePage } from './platform-source.tsx'
 import { WebsiteSourcePage } from './website-source.tsx'
 
 const CATALOG = { route: newSourceRoute, ui: <DataSourceCatalogModal /> }
@@ -460,7 +460,7 @@ test('manages an unfamiliar Event source from the catalog and the configured lis
     destinations: [
       CATALOG,
       { route: platformRoute, ui: <PlatformSourcePage /> },
-      { route: platformInputRoute, ui: <PlatformInputPage /> },
+      { route: platformInputRoute, ui: <PlatformInputModal /> },
       { route: newInputRoute, ui: <NewPlatformInputModal /> },
     ],
   })
@@ -485,7 +485,7 @@ test('manages an unfamiliar Event source from the catalog and the configured lis
       .element(add.getByRole('textbox', { name: /^Copy this Key now/ }))
       .toHaveValue('omes_' + name.toLowerCase() + '-key_secret')
     await add.getByRole('button', { name: 'Close' }).click()
-    await expect.element(screen.getByRole('button', { name })).toBeVisible()
+    await expect.element(screen.getByRole('link', { name })).toBeVisible()
   }
 
   await addConnection('Website')
@@ -514,7 +514,7 @@ test('manages an unfamiliar Event source from the catalog and the configured lis
   await expect.element(guide).toBeVisible()
   await expect.element(website.getByText('Disabled', { exact: true })).toBeVisible()
   await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument()
-  await screen.getByRole('button', { name: 'Backend' }).click()
+  await screen.getByRole('link', { name: 'Backend' }).click()
   const backend = screen.getByRole('dialog', { name: 'Backend' })
   await expect.element(backend.getByText('Key starting omes_backend-key')).toBeVisible()
   await expect.element(backend.getByText('Key starting omes_website-key')).not.toBeInTheDocument()
@@ -525,7 +525,7 @@ test('manages an unfamiliar Event source from the catalog and the configured lis
   await tile.click()
   await expect.element(guide).toBeVisible()
   await expect.element(website.getByText('Disabled', { exact: true })).toBeVisible()
-  await expect.element(screen.getByRole('button', { name: 'Backend' })).toBeVisible()
+  await expect.element(screen.getByRole('link', { name: 'Backend' })).toBeVisible()
   await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument()
   await expectAccessible()
 })
@@ -643,7 +643,11 @@ test('a quiet source keeps its delivery history and settings after reconnecting'
   )
   const { screen } = await renderWithRouter(<DataSourcesPage />, {
     ...DATA_SOURCES,
-    destinations: [CATALOG, { route: platformRoute, ui: <PlatformSourcePage /> }],
+    destinations: [
+      CATALOG,
+      { route: platformRoute, ui: <PlatformSourcePage /> },
+      { route: platformInputRoute, ui: <PlatformInputModal /> },
+    ],
   })
 
   const row = screen.getByRole('row', { name: /Segment/ })
@@ -668,7 +672,7 @@ test('a quiet source keeps its delivery history and settings after reconnecting'
   await expect.element(screen.getByRole('link', { name: /webhook in Segment/ })).toBeVisible()
   await expect.element(screen.getByText('RudderStack', { exact: true })).not.toBeInTheDocument()
   await expect.element(screen.getByText('Quiet', { exact: true })).toBeVisible()
-  await screen.getByRole('button', { name: 'Default' }).click()
+  await screen.getByRole('link', { name: 'Default' }).click()
   const settings = screen.getByRole('dialog', { name: 'Default' })
   await screen.getByRole('button', { name: 'Source actions' }).click()
   await screen.getByRole('menuitem', { name: 'Revoke access' }).click()

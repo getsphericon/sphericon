@@ -17,8 +17,8 @@ func TestOfIsThePageTheConsoleLooksAfterTheConnectionOn(t *testing.T) {
 	}{
 		"one that sends":                   {connectionpage.Provider{Sends: true}, account},
 		"one that sends and brings events": {connectionpage.Provider{Sends: true, Adapter: true, AdAudiences: true}, account},
-		"a data source":                    {connectionpage.Provider{Adapter: true}, "/workspaces/1/settings/data-sources/platforms/example?connectionId=7"},
-		"a data source and ad platform":    {connectionpage.Provider{Adapter: true, AdAudiences: true}, "/workspaces/1/settings/data-sources/platforms/example?connectionId=7"},
+		"a data source":                    {connectionpage.Provider{Adapter: true}, "/workspaces/1/settings/data-sources/platforms/example/connections/7"},
+		"a data source and ad platform":    {connectionpage.Provider{Adapter: true, AdAudiences: true}, "/workspaces/1/settings/data-sources/platforms/example/connections/7"},
 		"an ad platform":                   {connectionpage.Provider{AdAudiences: true}, "/workspaces/1/settings/ad-platforms/7"},
 		"one the catalog does not list":    {connectionpage.Provider{}, account},
 	} {

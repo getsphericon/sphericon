@@ -4,7 +4,6 @@
 package connectionpage
 
 import (
-	"net/url"
 	"strconv"
 
 	"github.com/getsphericon/sphericon/internal/kernel/applink"
@@ -35,8 +34,8 @@ func Of(c Connection, p Provider) applink.Link {
 	switch {
 	case p.Sends:
 	case p.Adapter:
-		return pagelinks.WorkspacesWorkspaceIdSettingsDataSourcesPlatformsPlatform(workspace, string(c.ProviderID)).
-			With(url.Values{"connectionId": {id}})
+		return pagelinks.WorkspacesWorkspaceIdSettingsDataSourcesPlatformsPlatformConnectionsConnectionId(
+			workspace, string(c.ProviderID), id)
 	case p.AdAudiences:
 		return pagelinks.WorkspacesWorkspaceIdSettingsAdPlatformsConnectionId(workspace, id)
 	}

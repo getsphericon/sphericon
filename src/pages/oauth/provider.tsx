@@ -10,6 +10,7 @@ import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { useProviderEntry } from '../../hooks/useProviderEntry.ts'
 import { Route as adPlatformsRoute } from '../../routes/workspaces/$workspaceId/settings/ad-platforms.tsx'
 import { Route as dataSourcesRoute } from '../../routes/workspaces/$workspaceId/settings/data-sources.tsx'
+import { Route as connectionRoute } from '../../routes/workspaces/$workspaceId/settings/data-sources_/platforms/$platform/connections/$connectionId.tsx'
 import { dataSourceLink } from '../../utils/dataSourceLink.ts'
 import { clearStoreOAuth, readStoreOAuth } from '../../utils/storeOAuth.ts'
 import type { AccountPage } from '../../utils/storeOAuth.ts'
@@ -76,10 +77,26 @@ export function ProviderOAuthPage() {
         </ButtonLink>
       )
     }
+    // A saved authorization is of a Connection, which has an address over its Data source's page.
+    if (finish.data) {
+      return (
+        <ButtonLink
+          to={connectionRoute.to}
+          params={{
+            workspaceId: id,
+            platform: finish.data.providerId,
+            connectionId: finish.data.id,
+          }}
+          variant="default"
+        >
+          {t(($) => $.settings.store.open)}
+        </ButtonLink>
+      )
+    }
     if (providerId) {
       return (
         <ButtonLink {...dataSourceLink(id, providerId)} variant="default">
-          {finish.data ? t(($) => $.settings.store.open) : t(($) => $.settings.store.continue)}
+          {t(($) => $.settings.store.continue)}
         </ButtonLink>
       )
     }

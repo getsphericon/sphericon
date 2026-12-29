@@ -1,6 +1,7 @@
-import { Alert, EmptyState, Menu, Modal, Stack } from '@mantine/core'
+import { Alert, EmptyState, Stack } from '@mantine/core'
 import { IconPencil } from '@tabler/icons-react'
 import { useSuspenseQueries, useSuspenseQuery } from '@tanstack/react-query'
+import { linkOptions } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
 import { DataTable } from '../../../components/DataTable.tsx'
@@ -9,9 +10,9 @@ import { AddButtonLink } from '../../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { RelativeTime } from '../../../components/RelativeTime.tsx'
 import { RoutedDialog } from '../../../components/RoutedDialog.tsx'
-import { ButtonLink } from '../../../components/RouterLink.tsx'
+import { ButtonLink, MenuItemLink } from '../../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../../components/RowActionsMenu.tsx'
-import { RowButton } from '../../../components/RowLink.tsx'
+import { RowLink } from '../../../components/RowLink.tsx'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
 import { StatusIndicator } from '../../../components/StatusIndicator.tsx'
 import type {
@@ -25,6 +26,7 @@ import {
 } from '../../../generated/site-orval/site-connections/site-connections.ts'
 import { getSiteDataSourcesListSuspenseQueryOptions } from '../../../generated/site-orval/site-data-sources/site-data-sources.ts'
 import { Route as platformRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources_/platforms/$platform.tsx'
+import { Route as connectionRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources_/platforms/$platform/connections/$connectionId.tsx'
 import { Route as newRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources_/platforms/$platform/connections/new.tsx'
 import { dataSourceEntry } from '../../../utils/catalogEntry.ts'
 import { can } from '../../../utils/permissions.ts'
@@ -94,9 +96,8 @@ function NewStoreConnection({
       onCancel={onCancel}
       onSaved={(id) =>
         void navigate({
-          to: platformRoute.to,
-          params: { workspaceId, platform },
-          search: { connectionId: id, page: 1 },
+          to: connectionRoute.to,
+          params: { workspaceId, platform, connectionId: id },
           replace: true,
           resetScroll: false,
           ignoreBlocker: true,
@@ -106,11 +107,59 @@ function NewStoreConnection({
   )
 }
 
+// The dialog of a store connection over its platform's page, at an address of its own
+// (ADR 0348). A Connection of another platform, or one that is gone, is not found.
+export function StoreConnectionModal() {
+  const { t } = useTranslation()
+  return (
+    <QueryBoundary fallback={null} errorTitle={t(($) => $.settings.connections.loadError)}>
+      <StoreConnectionDialog />
+    </QueryBoundary>
+  )
+}
+
+function StoreConnectionDialog() {
+  const { t } = useTranslation()
+  const { workspaceId, platform, connectionId } = connectionRoute.useParams()
+  const [{ data: workspace }, { data: catalog }, { data: connections }] = useSuspenseQueries({
+    queries: [
+      workspaceOptions(workspaceId),
+      getSiteConnectionsCatalogSuspenseQueryOptions(workspaceId),
+      getSiteConnectionsListSuspenseQueryOptions(workspaceId),
+    ],
+  })
+  const provider = dataSourceEntry(catalog, platform)
+  const store = connections.find(
+    ({ id, providerId }) => id === connectionId && providerId === provider?.providerId,
+  )
+  return (
+    <RoutedDialog
+      list={platformRoute.to}
+      size="xl"
+      title={store?.name ?? t(($) => $.settings.eventSources.connectionSettings)}
+      ownSearch={['page']}
+      returnFocus
+    >
+      {(close) =>
+        workspace && provider && store ? (
+          <StoreConnectionDetails
+            key={store.id}
+            workspace={workspace}
+            provider={provider}
+            connectionId={store.id}
+            onDelete={() => close({ replace: true })}
+          />
+        ) : (
+          <Alert>{t(($) => $.settings.store.connectionNotFound)}</Alert>
+        )
+      }
+    </RoutedDialog>
+  )
+}
+
 interface StoreConnectionsProps {
   workspace: SiteWorkspaceResource
   provider: SiteProviderCatalogEntry
-  connectionId?: string | undefined
-  onSelect: (connectionId?: string) => void
 }
 
 export function StoreConnections(props: StoreConnectionsProps) {
@@ -125,12 +174,7 @@ export function StoreConnections(props: StoreConnectionsProps) {
   )
 }
 
-function StoreConnectionTable({
-  workspace,
-  provider,
-  connectionId,
-  onSelect,
-}: StoreConnectionsProps) {
+function StoreConnectionTable({ workspace, provider }: StoreConnectionsProps) {
   const { t } = useTranslation()
   const options = getSiteConnectionsListSuspenseQueryOptions(workspace.id)
   const activityOptions = getSiteDataSourcesListSuspenseQueryOptions(workspace.id)
@@ -143,9 +187,12 @@ function StoreConnectionTable({
       ?.connectionActivity.map(({ connectionId: id, lastActivityAt }) => [id, lastActivityAt]),
   )
   const stores = data.filter(({ providerId }) => providerId === provider.providerId)
-  const selected = stores.find(({ id }) => id === connectionId)
-  const openStore = (store: ConnectionResource) => onSelect(store.id)
-  const close = () => onSelect()
+  const link = (store: ConnectionResource) =>
+    linkOptions({
+      to: connectionRoute.to,
+      params: { workspaceId: workspace.id, platform: provider.providerId, connectionId: store.id },
+      resetScroll: false,
+    })
   const canAdd = provider.canAuthorizeAccount || provider.canCreateConnection
   const addLabel = t(($) => $.settings.store.addConnection)
   const addLink = {
@@ -161,7 +208,7 @@ function StoreConnectionTable({
         attributes={{ table: { 'aria-label': t(($) => $.settings.store.connections) } }}
         data={stores}
         getRowId={(store) => store.id}
-        rowClick={{ open: openStore }}
+        rowClick={{ link }}
         search={false}
         refreshQueryKey={options.queryKey}
         refreshAlsoQueryKeys={[activityOptions.queryKey]}
@@ -185,7 +232,7 @@ function StoreConnectionTable({
             accessorKey: 'name',
             header: t(($) => $.settings.connections.name),
             cell: ({ row: { original: store } }) => (
-              <RowButton onClick={() => openStore(store)}>{store.name}</RowButton>
+              <RowLink link={link(store)}>{store.name}</RowLink>
             ),
           },
           {
@@ -220,36 +267,15 @@ function StoreConnectionTable({
             meta: { type: 'actions' },
             cell: ({ row: { original: store } }) => (
               <RowActionsMenu>
-                <Menu.Item
-                  leftSection={<Icon icon={IconPencil} />}
-                  onClick={() => openStore(store)}
-                >
+                <MenuItemLink leftSection={<Icon icon={IconPencil} />} {...link(store)}>
                   {t(($) => $.settings.eventSources.connectionSettings)}
-                </Menu.Item>
+                </MenuItemLink>
               </RowActionsMenu>
             ),
           },
         ]}
       />
       {!canAdd && <ProviderSetupNotice entry={provider} />}
-      <Modal
-        opened={connectionId !== undefined}
-        size="xl"
-        title={selected?.name ?? t(($) => $.settings.eventSources.connectionSettings)}
-        onClose={close}
-      >
-        {selected ? (
-          <StoreConnectionDetails
-            key={selected.id}
-            workspace={workspace}
-            provider={provider}
-            connectionId={selected.id}
-            onDelete={close}
-          />
-        ) : (
-          <Alert>{t(($) => $.settings.store.connectionNotFound)}</Alert>
-        )}
-      </Modal>
     </Stack>
   )
 }

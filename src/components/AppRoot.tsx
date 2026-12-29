@@ -20,7 +20,7 @@ export function AppRoot() {
 
   useEffect(
     () =>
-      router.subscribe('onRendered', ({ fromLocation, pathChanged }) => {
+      router.subscribe('onRendered', ({ fromLocation, toLocation, pathChanged }) => {
         if (!fromLocation || !pathChanged) {
           return
         }
@@ -31,8 +31,16 @@ export function AppRoot() {
         const heading = [...main.querySelectorAll<HTMLElement>('h1, h2, h3, h4, h5, h6')].find(
           (element) => !element.closest('header, aside') && element.checkVisibility(),
         )
-        const target = heading ?? main
-        target.tabIndex = -1
+        // A closed dialog goes back to the row it was opened from, where the page still has it.
+        const { returnFocusTo } = toLocation.state
+        const opener =
+          returnFocusTo === undefined
+            ? null
+            : main.querySelector<HTMLElement>(`a[href="${CSS.escape(returnFocusTo)}"]`)
+        const target = opener ?? heading ?? main
+        if (!opener) {
+          target.tabIndex = -1
+        }
         target.focus({ preventScroll: true })
       }),
     [router],

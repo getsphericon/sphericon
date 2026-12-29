@@ -11,7 +11,7 @@ import { getSiteEventSourcesListMockHandler } from '../../../generated/site-orva
 import { getSiteWorkspacesListMockHandler } from '../../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { Route as liveRoute } from '../../../routes/workspaces/$workspaceId/live-events.tsx'
 import { Route as overviewRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources_/platforms/$platform.tsx'
-import { Route as platformRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources_/platforms/$platform_.inputs.$inputId.tsx'
+import { Route as inputRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources_/platforms/$platform/inputs/$inputId.tsx'
 import { answerOf } from '../../../test/answers.ts'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { page, testId, TIMESTAMPS, workspace } from '../../../test/payloads.ts'
@@ -19,7 +19,7 @@ import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount } from '../../../test/routeMount.ts'
 import { worker } from '../../../test/worker.ts'
 import { LiveEventsPage } from '../../activity/liveEvents.tsx'
-import { PlatformInputPage, PlatformSourcePage } from './platform-source.tsx'
+import { PlatformInputModal, PlatformSourcePage } from './platform-source.tsx'
 
 test('follows the selected input to Live Events and keeps it on refresh', async () => {
   const workspaceId = '101'
@@ -85,12 +85,14 @@ test('follows the selected input to Live Events and keeps it on refresh', async 
       HttpResponse.json(page(answerOf(attempts, new URL(request.url).searchParams.get('inputId')))),
     ),
   )
-  const { screen, router } = await renderWithRouter(<PlatformInputPage />, {
-    ...routeMount(platformRoute, { workspaceId, platform: 'segment', inputId: website.inputId }),
-    destinations: [
-      { route: liveRoute, ui: <LiveEventsPage /> },
-      { route: overviewRoute, ui: <PlatformSourcePage /> },
-    ],
+  const destinations = [
+    { route: liveRoute, ui: <LiveEventsPage /> },
+    { route: inputRoute, ui: <PlatformInputModal /> },
+  ]
+  const { screen, router } = await renderWithRouter(<PlatformSourcePage />, {
+    route: overviewRoute,
+    initialPath: `/workspaces/${workspaceId}/settings/data-sources/platforms/segment/inputs/${website.inputId}`,
+    destinations,
   })
 
   await expect
@@ -108,7 +110,7 @@ test('follows the selected input to Live Events and keeps it on refresh', async 
   const websiteSettings = screen.getByRole('dialog', { name: 'Website' })
   await expect.element(websiteSettings).toBeVisible()
   await websiteSettings.getByRole('button', { name: 'Close' }).click()
-  await screen.getByRole('button', { name: 'Backend' }).click()
+  await screen.getByRole('link', { name: 'Backend' }).click()
   await expect
     .element(screen.getByRole('dialog', { name: 'Backend' }).getByText('Waiting for events'))
     .toBeVisible()
@@ -118,7 +120,7 @@ test('follows the selected input to Live Events and keeps it on refresh', async 
   const refreshedInput = await renderWithRouter(<PlatformSourcePage />, {
     route: overviewRoute,
     initialPath: inputPath,
-    destinations: [{ route: liveRoute, ui: <LiveEventsPage /> }],
+    destinations,
   })
   await expect.element(refreshedInput.screen.getByRole('dialog', { name: 'Backend' })).toBeVisible()
   await refreshedInput.screen.getByRole('link', { name: 'Live Events' }).click()
