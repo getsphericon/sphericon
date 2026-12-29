@@ -336,7 +336,7 @@ func (m enrollmentEvents) begunOnSource(ctx context.Context, s *ent.Scoped, run 
 // first leaves this job nothing to move.
 func (m *StepExecution) timeout(ctx context.Context, s *ent.Scoped, run *ent.AutomationRun, enrollmentKey *string, at place, w automationstep.WaitForEvent) error {
 	if run.ResumeAt != nil && run.ResumeAt.After(m.now()) {
-		return m.requeue(ctx, s, run.ID, at.step, *run.ResumeAt)
+		return m.requeue(ctx, s, run.ID, automationstep.Step{ID: at.step, Payload: w}, *run.ResumeAt)
 	}
 	win, open, err := m.windowOf(ctx, s, run, enrollmentKey, at.step, w)
 	if err != nil || !open {

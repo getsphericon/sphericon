@@ -132,9 +132,9 @@ func storedEvent(ctx context.Context, s *ent.Scoped, sourceID string) (*ent.Even
 // through).
 type entered struct {
 	runID int64
-	// first is the Step the Enrollment stands on when a step is to run (zero when none is), due when
+	// first is the Step the Enrollment stands on when a step is to run (nil when none is), due when
 	// it is a wait.
-	first   automationstep.ID
+	first   *automationstep.Step
 	due     *time.Time
 	skipped automationstep.SkipReason
 }
@@ -333,7 +333,7 @@ func (entry entryAttempt) enroll(ctx context.Context, s *ent.Scoped, o origin, a
 	if err := reach(ctx, s, runID, first.ID, now, arrived); err != nil {
 		return entered{}, err
 	}
-	return entered{runID: runID, first: on, due: begun.ResumeAt}, nil
+	return entered{runID: runID, first: first, due: begun.ResumeAt}, nil
 }
 
 // enrollmentEvents shares the Contact lock and the Firing source lookup between queued

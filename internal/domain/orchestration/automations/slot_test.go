@@ -2,10 +2,13 @@ package automations_test
 
 import (
 	"context"
+	"sync"
 	"testing"
 	"time"
 
 	entsql "entgo.io/ent/dialect/sql"
+	"github.com/riverqueue/river"
+	"github.com/riverqueue/river/rivertype"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -233,4 +236,46 @@ func TestASuppressionDuringTheWaitSkipsTheSendAndTheEnrollmentGoesOn(t *testing.
 			assert.NotEqual(t, runstate.ProgressStateExited, after.ProgressState)
 		})
 	}
+}
+
+// A send that waits for its slot takes no worker of a Step that sends nothing: with one worker in each
+// queue the tag Step of another Enrollment runs beside the wait. An exit of the waiting Enrollment goes
+// through at once, and nothing is sent.
+func TestAStepThatSendsNothingRunsBesideASendThatWaits(t *testing.T) {
+	w := newSlotWaiting(t, channels.Email)
+	waiting := w.env.Unscoped.AutomationRun.GetX(t.Context(), fixtures.AutomationRunFenceWelcomeAliceID)
+	tagging := w.env.Unscoped.AutomationRun.GetX(t.Context(), fixtures.AutomationRunJobsSystemTagAliceID)
+	waits, released := make(chan struct{}), make(chan struct{})
+	release := sync.OnceFunc(func() { close(released) })
+	w.during = func(ctx context.Context) error {
+		close(waits)
+		<-released
+		return ctx.Err()
+	}
+	first := w.step(t, fixtures.AutomationRunJobsPendingID)
+	require.NoError(t, first)
+	w.env.EnqueueJob(t, automations.RunStepArgs{WorkspaceID: waiting.WorkspaceID, RunID: waiting.ID, StepID: *waiting.CurrentStepID, Sends: true})
+	w.env.StartWorkers(t, map[string]river.QueueConfig{automations.QueueSends: {MaxWorkers: 1}, river.QueueDefault: {MaxWorkers: 1}})
+	t.Cleanup(release) // before the workers stop, which wait for the send
+	testhelper.Receive(t, waits, "the send never waited for its slot")
+
+	w.env.EnqueueJob(t, automations.RunStepArgs{WorkspaceID: tagging.WorkspaceID, RunID: tagging.ID, StepID: *tagging.CurrentStepID})
+	require.Eventually(t, func() bool {
+		run := w.env.Unscoped.AutomationRun.GetX(t.Context(), tagging.ID)
+		return run.ProgressState == runstate.ProgressStateCompleted
+	}, 20*time.Second, 20*time.Millisecond, "the tag Step runs while the send waits")
+	// test writes: the exit arriving during the wait is the operation under test
+	exited, err := w.env.ExitEnrollment(t.Context(), w.s, waiting.AutomationID, waiting.ContactID)
+	require.NoError(t, err)
+	release()
+
+	assert.True(t, exited)
+	require.Eventually(t, func() bool {
+		rows := w.env.JobRowsOf(t, automations.RunStepArgs{}.Kind())
+		return lo.EveryBy(rows, func(j *rivertype.JobRow) bool { return j.State == rivertype.JobStateCompleted })
+	}, 20*time.Second, 20*time.Millisecond, "the send's job ends")
+	mailed := mailedTo(w.env)
+	assert.Equal(t, []string{"carol@example.com"}, mailed)
+	left := w.left(t, waiting.ID)
+	assert.Empty(t, left)
 }

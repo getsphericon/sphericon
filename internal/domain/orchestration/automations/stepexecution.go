@@ -31,6 +31,11 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 )
 
+// QueueSends is the river queue of the Steps that send. A send waits in its worker for its slot under a
+// Provider limit (ADR 0409), so a few accounts with a low limit can take every worker of its queue: the
+// Steps that send nothing, and every other job of the default queue, must not wait for them.
+const QueueSends = "automation_sends"
+
 // RunStepArgs is the job that executes one step of one Enrollment. StepID is the id of the Step
 // the job expects the Enrollment to stand on (ADR 0122): a job delivered again after its step moved
 // the Enrollment finds it elsewhere and ends quietly. An Enrollment erased with its Contact leaves the
@@ -40,9 +45,26 @@ type RunStepArgs struct {
 
 	RunID  int64             `json:"run_id"`
 	StepID automationstep.ID `json:"step_id"`
+	// Sends says that the Step sends. It chooses the queue as the job is inserted and is not stored: the
+	// job stays in its queue.
+	Sends bool `json:"-"`
 }
 
 func (RunStepArgs) Kind() string { return "automation_run_step" }
+
+// InsertOpts puts the job of a Step that sends in the queue of the sends.
+func (a RunStepArgs) InsertOpts() river.InsertOpts {
+	if a.Sends {
+		return river.InsertOpts{Queue: QueueSends}
+	}
+	return river.InsertOpts{}
+}
+
+// stepJob is the job that executes step of the Enrollment runID.
+func stepJob(s *ent.Scoped, runID int64, step automationstep.Step) RunStepArgs {
+	_, sends := step.Payload.(automationstep.Sending)
+	return RunStepArgs{WorkspaceID: s.WorkspaceID(), RunID: runID, StepID: step.ID, Sends: sends}
+}
 
 // RunHTTPStepArgs is the job that makes the call of one HTTP step of one Enrollment, on a
 // queue of its own. Like RunStepArgs it names the step it expects the Enrollment to be at.
@@ -269,11 +291,11 @@ func (m *StepExecution) start(ctx context.Context, s *ent.Scoped, makeEnrollment
 
 // enqueueFirst queues the job of the first step of the Enrollment e made, when a step is to run.
 func (m *StepExecution) enqueueFirst(ctx context.Context, s *ent.Scoped, e entered) error {
-	if e.first.IsZero() {
+	if e.first == nil {
 		return nil
 	}
 	// A first Step that is a wait is due later: its job runs then.
-	return m.bus.EnqueueIn(ctx, s, RunStepArgs{WorkspaceID: s.WorkspaceID(), RunID: e.runID, StepID: e.first}, scheduled(e.due))
+	return m.bus.EnqueueIn(ctx, s, stepJob(s, e.runID, *e.first), scheduled(e.due))
 }
 
 // standing loads the Enrollment runID and the version it began on, when the Enrollment can still
@@ -344,7 +366,7 @@ func (m *StepExecution) Step(ctx context.Context, s *ent.Scoped, runID int64, st
 	switch p := st.Payload.(type) {
 	case automationstep.Wait, automationstep.WaitUntil:
 		if run.ResumeAt != nil && run.ResumeAt.After(m.now()) {
-			return m.requeue(ctx, s, run.ID, step, *run.ResumeAt)
+			return m.requeue(ctx, s, run.ID, *st, *run.ResumeAt)
 		}
 		// Its due moment, recorded when the Enrollment reached it, has come; or a Wait until had
 		// none to wait for, which its record says why, and goes on at once.
@@ -710,7 +732,7 @@ func (call executingStep) send(ctx context.Context, s *ent.Scoped) error {
 	if errors.Is(err, outboundmessages.ErrSourceMoved) {
 		// The Automation's Topic changed after this send read the Automation: nothing was claimed, and
 		// the Step runs again at once, reading it as it is now (ADR 0276).
-		return m.requeue(ctx, s, run.ID, at.step, m.now())
+		return m.requeue(ctx, s, run.ID, *call.step, m.now())
 	}
 	if err != nil {
 		return err // retryable: the job's retry replays the same key
@@ -723,9 +745,9 @@ func (call executingStep) send(ctx context.Context, s *ent.Scoped) error {
 	now := m.now()
 	if retry := res.Retry(0, now); retry.Wanted {
 		if res.Outcome == outboundmessages.Deferral {
-			return m.wait(ctx, s, run, at.step, deferral{since: lo.FromPtr(run.DeferredSince), cause: res.Cause, until: now.Add(retry.After)}, now)
+			return m.wait(ctx, s, run, *call.step, deferral{since: lo.FromPtr(run.DeferredSince), cause: res.Cause, until: now.Add(retry.After)}, now)
 		}
-		return m.requeue(ctx, s, run.ID, at.step, now.Add(retry.After))
+		return m.requeue(ctx, s, run.ID, *call.step, now.Add(retry.After))
 	}
 	if mv, on := movePast(res); on {
 		return m.advance(ctx, s, run.ID, at, mv)
@@ -777,22 +799,22 @@ func waitedOf(run *ent.AutomationRun) outboundmessages.Waited {
 	return outboundmessages.Waited{Since: *run.DeferredSince, Cause: lo.FromPtr(run.DeferralCause)}
 }
 
-// wait records that the send of the Step of the id step is deferred, as d says, and queues the
-// step again for d.until, in one transaction: the first Deferral at the Step (d.since zero) waits
+// wait records that the send of step is deferred, as d says, and queues the step again for d.until,
+// in one transaction: the first Deferral at the Step (d.since zero) waits
 // since now, a later one keeps its moment. An Enrollment that moved on or ended meanwhile records
 // nothing and queues nothing, so the message an earlier attempt left is settled here (settleLeft).
-func (m *StepExecution) wait(ctx context.Context, s *ent.Scoped, run *ent.AutomationRun, step automationstep.ID, d deferral, now time.Time) error {
+func (m *StepExecution) wait(ctx context.Context, s *ent.Scoped, run *ent.AutomationRun, step automationstep.Step, d deferral, now time.Time) error {
 	if d.since.IsZero() {
 		d.since = now
 	}
 	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
-		if err := deferRun(ctx, ts, run.ID, step, d); err != nil {
+		if err := deferRun(ctx, ts, run.ID, step.ID, d); err != nil {
 			return err
 		}
-		return m.bus.EnqueueIn(ctx, ts, RunStepArgs{WorkspaceID: ts.WorkspaceID(), RunID: run.ID, StepID: step}, scheduled(&d.until))
+		return m.bus.EnqueueIn(ctx, ts, stepJob(ts, run.ID, step), scheduled(&d.until))
 	})
 	if stale(err) {
-		return m.settleLeft(ctx, s, run.ID, step)
+		return m.settleLeft(ctx, s, run.ID, step.ID)
 	}
 	return err
 }
@@ -875,7 +897,7 @@ func (m *StepExecution) advance(ctx context.Context, s *ent.Scoped, runID int64,
 		if err := reach(ctx, ts, runID, next.ID, now, arrived); err != nil {
 			return err
 		}
-		return m.bus.EnqueueIn(ctx, ts, RunStepArgs{WorkspaceID: ts.WorkspaceID(), RunID: runID, StepID: next.ID}, scheduled(arrival.DueAt(arrived)))
+		return m.bus.EnqueueIn(ctx, ts, stepJob(ts, runID, *next), scheduled(arrival.DueAt(arrived)))
 	})
 	return quiet(err)
 }
@@ -914,8 +936,8 @@ func (p runPosition) completeOn(ctx context.Context, s *ent.Scoped, bus *events.
 }
 
 // requeue queues the same step again for at.
-func (m *StepExecution) requeue(ctx context.Context, s *ent.Scoped, runID int64, step automationstep.ID, at time.Time) error {
-	return m.enqueue(ctx, s, RunStepArgs{WorkspaceID: s.WorkspaceID(), RunID: runID, StepID: step}, &at)
+func (m *StepExecution) requeue(ctx context.Context, s *ent.Scoped, runID int64, step automationstep.Step, at time.Time) error {
+	return m.enqueue(ctx, s, stepJob(s, runID, step), &at)
 }
 
 func (m *StepExecution) enqueue(ctx context.Context, s *ent.Scoped, args river.JobArgs, at *time.Time) error {
