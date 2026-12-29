@@ -22,6 +22,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
+	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
 )
 
@@ -42,6 +43,9 @@ func newStepRun(t *testing.T) *stepRun {
 	clock := testhelper.NewClock(time.Now())
 	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
 	box := newMailbox()
+	box.sender.DefaultFromFunc = func() (emailaddress.Address, string) {
+		return "hello@" + fixtures.SendingDomainSurgeDomain, "Surge"
+	}
 	return &stepRun{env: env, box: box, clock: clock, steps: stepperAt(env, newMod(env, resolvingTo(box.sender)), clock.Now)}
 }
 

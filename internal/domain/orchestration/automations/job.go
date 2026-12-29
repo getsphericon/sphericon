@@ -17,7 +17,11 @@ func (m *StepExecution) RunQueued(ctx context.Context, s *ent.Scoped, args RunSt
 	// Read before the Step, whose move may leave the route of the next one.
 	route := m.queuedThrough(ctx, s, args)
 	out := m.attempt(ctx, s, args, attempt)
-	if interrupted, _ := jobrun.Interrupted(ctx, out.Err); interrupted || route == nil {
+	if interrupted, cause := jobrun.Interrupted(ctx, out.Err); interrupted {
+		out.Err = cause
+		return out
+	}
+	if route == nil {
 		return out
 	}
 	var ends int64

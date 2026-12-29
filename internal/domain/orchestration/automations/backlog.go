@@ -106,29 +106,9 @@ func (m *StepExecution) queueAgain(ctx context.Context, s *ent.Scoped, runID int
 		return err
 	}
 	if !d.own {
-		account, err := sendingplaces.NewAccounts().Of(ctx, s, again.route)
-		if err != nil {
+		kept, err := m.keepPlace(ctx, s, args, again.route, d.until)
+		if err != nil || kept {
 			return err
-		}
-		// The Enrollment's row is written before the lock is taken; a fill, which holds it, waits for no row.
-		if err := m.places.LockIn(ctx, s, account); err != nil {
-			return err
-		}
-		tally, err := m.tallyOf(ctx, s, account, runID)
-		if err != nil {
-			return err
-		}
-		if places.Room(tally, m.places.Window(s, account)) > 0 {
-			metadata, err := m.places.Metadata(s, account)
-			if err != nil {
-				return err
-			}
-			if err := s.AutomationRun().Update().Where(automationrun.ID(runID)).
-				SetQueueChannel(again.route.Channel).SetQueueIntegrationID(again.route.Integration).
-				Exec(ctx); err != nil {
-				return err
-			}
-			return m.bus.EnqueueIn(ctx, s, args, &river.InsertOpts{ScheduledAt: d.until, Metadata: metadata})
 		}
 	}
 	pending, err := s.OutboundMessage().Query().
@@ -143,6 +123,33 @@ func (m *StepExecution) queueAgain(ctx context.Context, s *ent.Scoped, runID int
 	u := s.AutomationRun().Update().Where(automationrun.ID(runID))
 	again.wait(u, d.until)
 	return u.Exec(ctx)
+}
+
+// keepPlace queues the job of args for until in the place its Enrollment holds, and reports whether the
+// account of route has it one.
+func (m *StepExecution) keepPlace(ctx context.Context, s *ent.Scoped, args RunStepArgs, route sendingplaces.Route, until time.Time) (bool, error) {
+	account, err := sendingplaces.NewAccounts().Of(ctx, s, route)
+	if err != nil {
+		return false, err
+	}
+	// The Enrollment's row is written before the lock is taken; a fill, which holds it, waits for no row.
+	if err := m.places.LockIn(ctx, s, account); err != nil {
+		return false, err
+	}
+	tally, err := m.tallyOf(ctx, s, account, args.RunID)
+	if err != nil || places.Room(tally, m.places.Window(s, account)) == 0 {
+		return false, err
+	}
+	metadata, err := m.places.Metadata(s, account)
+	if err != nil {
+		return false, err
+	}
+	if err := s.AutomationRun().Update().Where(automationrun.ID(args.RunID)).
+		SetQueueChannel(route.Channel).SetQueueIntegrationID(route.Integration).
+		Exec(ctx); err != nil {
+		return false, err
+	}
+	return true, m.bus.EnqueueIn(ctx, s, args, &river.InsertOpts{ScheduledAt: until, Metadata: metadata})
 }
 
 // queuedThrough is what the send of the Enrollment args names was queued through, nil for a Step that
@@ -277,10 +284,10 @@ func (m *StepExecution) fillAccount(ctx context.Context, s *ent.Scoped, f fillin
 
 // inBacklog matches the Enrollments that wait for a job.
 func inBacklog() predicate.AutomationRun {
-	// raw sql: Postgres reads a partial index only for a condition that implies its predicate, which a
-	// bound argument never does once the statement runs on a generic plan; the predicate is the index's
-	// own, from the schema.
 	return func(sel *sql.Selector) {
+		// raw sql: Postgres reads a partial index only for a condition that implies its predicate, which a
+		// bound argument never does once the statement runs on a generic plan; the predicate is the index's
+		// own, from the schema.
 		sel.Where(sql.P(func(b *sql.Builder) { b.WriteString(automationindex.BacklogWhere) }))
 	}
 }
