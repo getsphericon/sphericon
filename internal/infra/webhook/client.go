@@ -108,7 +108,7 @@ func Exchange(ctx context.Context, client Doer, c Call) (Answer, error) {
 	seen := &progress{}
 	req, err := http.NewRequestWithContext(seen.trace(ctx), http.MethodPost, c.URL, bytes.NewReader(c.Body))
 	if err != nil {
-		return Answer{}, err
+		return Answer{}, fmt.Errorf("webhook URL: %w", WithoutURL(err))
 	}
 	req.Header.Set("Content-Type", "application/json")
 	if c.Secret != "" {

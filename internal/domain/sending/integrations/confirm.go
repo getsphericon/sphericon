@@ -32,15 +32,16 @@ func NewWebConfirmer() *WebConfirmer {
 	return &WebConfirmer{client: webhook.NewClient(10 * time.Second)}
 }
 
-// Confirm fetches url and drains its answer; a status other than 2xx is an error.
+// Confirm fetches url and drains its answer; a status other than 2xx is an error. The url holds the
+// confirmation's token, so no error holds the url.
 func (c *WebConfirmer) Confirm(ctx context.Context, url string) error {
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, http.NoBody)
 	if err != nil {
-		return err
+		return webhook.WithoutURL(err)
 	}
 	resp, err := c.client.Do(req)
 	if err != nil {
-		return err
+		return webhook.WithoutURL(err)
 	}
 	defer func() { _ = resp.Body.Close() }()
 	_, drainErr := io.Copy(io.Discard, io.LimitReader(resp.Body, 64<<10))
