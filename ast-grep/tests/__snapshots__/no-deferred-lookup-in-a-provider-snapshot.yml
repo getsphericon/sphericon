@@ -1,0 +1,255 @@
+id: no-deferred-lookup-in-a-provider
+snapshots:
+  "func newModule(i do.Injector) (*Module, error) {\n\treturn New(Ports{Revoke: func() {\n\t\tgo func() { use(do.MustInvoke[Clock](i)) }()\n\t}}), nil\n}\n":
+    labels:
+      - source: do.MustInvoke
+        style: primary
+        start: 102
+        end: 115
+      - source: do.Injector
+        style: secondary
+        start: 17
+        end: 28
+      - source: i do.Injector
+        style: secondary
+        start: 15
+        end: 28
+      - source: i do.Injector
+        style: secondary
+        start: 15
+        end: 28
+      - source: |-
+          func newModule(i do.Injector) (*Module, error) {
+          	return New(Ports{Revoke: func() {
+          		go func() { use(do.MustInvoke[Clock](i)) }()
+          	}}), nil
+          }
+        style: secondary
+        start: 0
+        end: 142
+      - source: func() { use(do.MustInvoke[Clock](i)) }
+        style: secondary
+        start: 89
+        end: 128
+  "func newModule(i do.Injector) (*Module, error) {\n\treturn New(func() (*Deps, error) { return do.InvokeStruct[Deps](i) }), nil\n}\n":
+    labels:
+      - source: do.InvokeStruct
+        style: primary
+        start: 92
+        end: 107
+      - source: do.Injector
+        style: secondary
+        start: 17
+        end: 28
+      - source: i do.Injector
+        style: secondary
+        start: 15
+        end: 28
+      - source: i do.Injector
+        style: secondary
+        start: 15
+        end: 28
+      - source: |-
+          func newModule(i do.Injector) (*Module, error) {
+          	return New(func() (*Deps, error) { return do.InvokeStruct[Deps](i) }), nil
+          }
+        style: secondary
+        start: 0
+        end: 126
+      - source: func() (*Deps, error) { return do.InvokeStruct[Deps](i) }
+        style: secondary
+        start: 61
+        end: 118
+  "func newModule(i do.Injector) (*Module, error) {\n\treturn New(func() (Port, error) { return do.InvokeAs[Port](i) }), nil\n}\n":
+    labels:
+      - source: do.InvokeAs
+        style: primary
+        start: 91
+        end: 102
+      - source: do.Injector
+        style: secondary
+        start: 17
+        end: 28
+      - source: i do.Injector
+        style: secondary
+        start: 15
+        end: 28
+      - source: i do.Injector
+        style: secondary
+        start: 15
+        end: 28
+      - source: |-
+          func newModule(i do.Injector) (*Module, error) {
+          	return New(func() (Port, error) { return do.InvokeAs[Port](i) }), nil
+          }
+        style: secondary
+        start: 0
+        end: 121
+      - source: func() (Port, error) { return do.InvokeAs[Port](i) }
+        style: secondary
+        start: 61
+        end: 113
+  "func newModule(i do.Injector) (*Module, error) {\n\treturn New(func() *Other { return do.MustInvokeNamed[*Other](i, \"a\") }), nil\n}\n":
+    labels:
+      - source: do.MustInvokeNamed
+        style: primary
+        start: 84
+        end: 102
+      - source: do.Injector
+        style: secondary
+        start: 17
+        end: 28
+      - source: i do.Injector
+        style: secondary
+        start: 15
+        end: 28
+      - source: i do.Injector
+        style: secondary
+        start: 15
+        end: 28
+      - source: |-
+          func newModule(i do.Injector) (*Module, error) {
+          	return New(func() *Other { return do.MustInvokeNamed[*Other](i, "a") }), nil
+          }
+        style: secondary
+        start: 0
+        end: 128
+      - source: func() *Other { return do.MustInvokeNamed[*Other](i, "a") }
+        style: secondary
+        start: 61
+        end: 120
+  "func newModule(i do.Injector) (*Module, error) {\n\treturn New(func() Clock { return lazily(do.MustInvoke[Clock], i) }), nil\n}\n":
+    labels:
+      - source: do.MustInvoke
+        style: primary
+        start: 90
+        end: 103
+      - source: do.Injector
+        style: secondary
+        start: 17
+        end: 28
+      - source: i do.Injector
+        style: secondary
+        start: 15
+        end: 28
+      - source: i do.Injector
+        style: secondary
+        start: 15
+        end: 28
+      - source: |-
+          func newModule(i do.Injector) (*Module, error) {
+          	return New(func() Clock { return lazily(do.MustInvoke[Clock], i) }), nil
+          }
+        style: secondary
+        start: 0
+        end: 124
+      - source: func() Clock { return lazily(do.MustInvoke[Clock], i) }
+        style: secondary
+        start: 61
+        end: 116
+  "func newModule(i do.Injector) (*Module, error) {\n\treturn New(func(ctx context.Context) error {\n\t\tother, err := do.Invoke[*invitations.Module](i)\n\t\tif err != nil {\n\t\t\treturn err\n\t\t}\n\t\treturn other.Revoke(ctx)\n\t}), nil\n}\n":
+    labels:
+      - source: do.Invoke
+        style: primary
+        start: 111
+        end: 120
+      - source: do.Injector
+        style: secondary
+        start: 17
+        end: 28
+      - source: i do.Injector
+        style: secondary
+        start: 15
+        end: 28
+      - source: i do.Injector
+        style: secondary
+        start: 15
+        end: 28
+      - source: |-
+          func newModule(i do.Injector) (*Module, error) {
+          	return New(func(ctx context.Context) error {
+          		other, err := do.Invoke[*invitations.Module](i)
+          		if err != nil {
+          			return err
+          		}
+          		return other.Revoke(ctx)
+          	}), nil
+          }
+        style: secondary
+        start: 0
+        end: 218
+      - source: |-
+          func(ctx context.Context) error {
+          		other, err := do.Invoke[*invitations.Module](i)
+          		if err != nil {
+          			return err
+          		}
+          		return other.Revoke(ctx)
+          	}
+        style: secondary
+        start: 61
+        end: 210
+  "func newModule(i do.Injector) (*Module, error) {\n\troot := i.RootScope()\n\treturn New(func() Clock { return do.MustInvoke[Clock](root) }), nil\n}\n":
+    labels:
+      - source: do.MustInvoke
+        style: primary
+        start: 106
+        end: 119
+      - source: do.Injector
+        style: secondary
+        start: 17
+        end: 28
+      - source: i do.Injector
+        style: secondary
+        start: 15
+        end: 28
+      - source: i do.Injector
+        style: secondary
+        start: 15
+        end: 28
+      - source: |-
+          func newModule(i do.Injector) (*Module, error) {
+          	root := i.RootScope()
+          	return New(func() Clock { return do.MustInvoke[Clock](root) }), nil
+          }
+        style: secondary
+        start: 0
+        end: 142
+      - source: func() Clock { return do.MustInvoke[Clock](root) }
+        style: secondary
+        start: 84
+        end: 134
+  "var p = do.Package(do.Lazy(func(i do.Injector) (*Module, error) {\n\treturn New(func(ctx context.Context) error {\n\t\treturn do.MustInvoke[*invitations.Module](i).Revoke(ctx)\n\t}), nil\n}))\n":
+    labels:
+      - source: do.MustInvoke
+        style: primary
+        start: 121
+        end: 134
+      - source: do.Injector
+        style: secondary
+        start: 34
+        end: 45
+      - source: i do.Injector
+        style: secondary
+        start: 32
+        end: 45
+      - source: i do.Injector
+        style: secondary
+        start: 32
+        end: 45
+      - source: |-
+          func(i do.Injector) (*Module, error) {
+          	return New(func(ctx context.Context) error {
+          		return do.MustInvoke[*invitations.Module](i).Revoke(ctx)
+          	}), nil
+          }
+        style: secondary
+        start: 27
+        end: 181
+      - source: |-
+          func(ctx context.Context) error {
+          		return do.MustInvoke[*invitations.Module](i).Revoke(ctx)
+          	}
+        style: secondary
+        start: 78
+        end: 173

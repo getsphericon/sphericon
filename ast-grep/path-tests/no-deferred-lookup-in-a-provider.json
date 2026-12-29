@@ -1,0 +1,10 @@
+{
+  "id": "no-deferred-lookup-in-a-provider",
+  "code": "package p\nfunc newModule(i do.Injector) (*Module, error) {\n\treturn New(func() Clock { return do.MustInvoke[Clock](i) }), nil\n}\n",
+  "flagged": [
+    "internal/app/container.go",
+    "internal/app/edition.go",
+    "internal/app/entclient/entclient.go"
+  ],
+  "passes": ["internal/testhelper/testhelper.go", "e2e/env.go"]
+}
