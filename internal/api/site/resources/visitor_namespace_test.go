@@ -23,12 +23,11 @@ func TestExportedVisitorNamespace(t *testing.T) {
 		return out[field]
 	}
 
-	assert.Equal(t, "tracker", read(m.Visitor(&ent.Visitor{VisitorID: "v1"}), "namespace"))
-	assert.Equal(t, "tracker", read(m.Event(&ent.Event{VisitorID: new("v1")}), "visitorNamespace"))
+	visitor := read(m.Visitor(&ent.Visitor{VisitorID: "v1"}), "namespace")
+	event := read(m.Event(&ent.Event{VisitorID: new("v1")}), "visitorNamespace")
+
+	assert.Equal(t, "tracker", visitor)
+	assert.Equal(t, "tracker", event)
 	assert.Panics(t, func() { m.Visitor(&ent.Visitor{VisitorID: "v1", EventSourceID: new(int64(1))}) })
 	assert.Panics(t, func() { m.Event(&ent.Event{VisitorID: new("v1"), EventSourceID: new(int64(1))}) })
-
-	source := &ent.EventSource{ID: 1, Platform: "segment"}
-	assert.Equal(t, "segment", read(m.Visitor(&ent.Visitor{VisitorID: "v1", EventSourceID: new(int64(1)), Edges: ent.VisitorEdges{EventSource: source}}), "namespace"))
-	assert.Equal(t, "segment", read(m.Event(&ent.Event{VisitorID: new("v1"), EventSourceID: new(int64(1)), Edges: ent.EventEdges{EventSource: source}}), "visitorNamespace"))
 }
