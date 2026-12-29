@@ -11,7 +11,8 @@ bucket), [[0398-the-queue-holds-a-few-recipient-jobs-of-each-sending-account]] (
 claim written before a Cancel), [[0046-lifecycles-are-stateless-tables-with-a-compare-and-swap-write]]
 (the fence of an Enrollment's send), [[0406-broadcasts-leave-a-tenth-of-a-maximum-per-24-hours-free]]
 (what a send stopped before the provider gives back) and
-[[0351-a-failing-provider-is-paused-and-never-takes-every-worker]] (the wait in a worker).
+[[0351-a-failing-provider-is-paused-and-never-takes-every-worker]] (the wait in a worker, and how soon a
+send that found no place comes back).
 
 ## Context
 
@@ -58,6 +59,9 @@ claim locks that row, which deadlocks.
 - **An account queues no more than its calls carry.** A job that finds no place among the calls at
   once lowers the account's window by a fifth, at most once in two seconds, and each two windows of
   sends raise it by one job. A replica keeps this for itself, as it counts its calls for itself.
+- **A send that found no place among the calls at once comes back after 350 ms**, and up to a fifth more
+  at random. It is the longest wait that, with the half second the Broadcasts queue may take to look for
+  a due job, stays under a second. Every other Deferral waits a second at least, as before.
 - **Broadcast and Automation are equal at the bucket.** Transactional is never delayed and still
   counts. Nothing adapts to a provider's throttling. A Local-time schedule still gives each Recipient
   its due moment.
@@ -77,16 +81,42 @@ before this change, measured in turn with it.
 | 10             | email                | 9.9 to 10.0    | 11                 | 0.13             | 2.7 a second, pause 5.3 s         |
 | 50             | email, 6 runs        | 50.1           | 54, 57 once        | 0.09             | 31 to 35 a second, 80 to 90 in s  |
 | 50             | email, two processes | 50.1           | 54 to 55           | 0.04             |                                   |
-| 100            | email, 20 runs       | 90 to 98       | 100                | 0.02 to 1.4      | 52 to 72 a second, pause 3 to 4 s |
+| 100            | email, 20 runs       | 94 to 99       | 100                | 0.02 to 0.49     | 52 to 72 a second, pause 3 to 4 s |
 | 10             | SMS                  | 10.0           | 11 to 12           | 0.3              |                                   |
 | 50             | SMS                  | 50.2           | 55                 | 0.08             | 37 a second, pause 4.8 s          |
 
 At a limit of 100 the longest pause is before the last sends: a job that found no place among the
 account's two calls at once ([[0351-a-failing-provider-is-paused-and-never-takes-every-worker]])
-comes back after its Deferral. 2 runs of 20 waited more than 1 second for it, and one more 1.05 s.
+comes back after its Deferral. The row of 100 was measured again when that Deferral got its floor of
+350 ms (#4084), each run a Broadcast to 1,001 Recipients through an account that had answered no send for
+10 seconds, at a load of 1 to 4. A pause is the time between the starts of two calls. The floor was
+1 second before:
 
-An account answering in 200 ms carries 10 sends a second. At a limit of 50 it sent 9.8 to 9.9 a
-second with 1.12 executions a message (main: 8.8 and 1.28). At a limit of 100 it takes 1.25 to 1.27.
+| Floor  | Longest pause of each run, s                                                                               | Over 1 s | Sends a second |
+| ------ | ---------------------------------------------------------------------------------------------------------- | -------- | -------------- |
+| 1 s    | 0.02, 0.03 (5 runs), 0.07, 0.24, 0.38, 0.53, 0.82, 0.85, 0.88, 0.92, 1.00, 1.01, 1.03, 1.08 (2 runs), 1.27 | 5 of 20  | 88 to 99       |
+| 350 ms | 0.02 (3 runs), 0.03 (12 runs), 0.05, 0.32, 0.42 (2 runs), 0.49                                             | 0 of 20  | 94 to 99       |
+
+An account answering in 200 ms carries 10 sends a second. A shorter floor has more of its jobs come back
+to find no place again. This ADR first measured 1.12 executions a message at a limit of 50 and 1.25 to
+1.27 at a limit of 100, and the floor was to take no more. Executions a message are the runs of the
+Recipients' jobs over the messages sent, here with 1,001 Recipients at a load of 1 to 3:
+
+| Floor  | Limit of 50 a second                | Limit of 100 a second               |
+| ------ | ----------------------------------- | ----------------------------------- |
+| 1 s    | 1.085, 1.097                        | 1.176, 1.183                        |
+| 500 ms | 1.109, 1.111                        | 1.208, 1.210                        |
+| 400 ms | 1.115, 1.119                        | 1.233, 1.240                        |
+| 350 ms | 1.112 to 1.121, mean 1.116 (7 runs) | 1.226 to 1.249, mean 1.238 (5 runs) |
+| 300 ms | 1.125, 1.133                        | 1.250, 1.251                        |
+
+It sent 9.9 to 10.0 a second at every floor (before this ADR: 8.8, with 1.28 executions a message at a
+limit of 50).
+
+Automation Steps that send were measured with both floors too, in the harness of the table of #4083 below: 8
+accounts of 1 a second with a backlog ran a Step 9.2 to 9.5 times a message before and 9.1 to 9.5 after (3
+runs each), and one account of 50 a second with calls of 200 ms 1.14 and 1.20 times before and 1.14 and 1.17
+after.
 
 Beside 8 accounts of 1 a second and calls of 200 ms, a Broadcast to one Recipient through another
 account reached the provider in 0.16 to 0.38 s (main: 31 to 38 s).
@@ -146,5 +176,9 @@ send no faster (95 to 97 a second against 95 to 97), so the default pools are ke
   per 24 hours, and they are counted again when they go. The count may be too high, never too low
   ([[0406-broadcasts-leave-a-tenth-of-a-maximum-per-24-hours-free]]).
 - **Known cost:** 100 a second is all two calls of 20 ms carry, so a heavily loaded machine sends
-  less, and a send that found no place may end a Broadcast more than a second after the one before it.
+  less, and a send that found no place may end a Broadcast up to about a second after the one before it
+  (0.49 s was measured).
+- **Known cost:** a send that finds no place comes back sooner, so a slow account's Broadcast runs its
+  jobs 3 to 6 more times a hundred messages than with a floor of 1 second, and with a service that hangs
+  its 48 queued jobs asked for a place 62 times a second, not 30 (one run of 45 s each), until the breaker pauses the account.
 - **Known cost:** the number a Cancel answers may be short by the sends that were waiting.
