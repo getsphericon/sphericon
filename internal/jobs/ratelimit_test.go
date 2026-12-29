@@ -204,6 +204,8 @@ func TestAutomationStepDefersWhenTransactionalTrafficSpendsTheLimit(t *testing.T
 		waitJob := stepJob(t, env, runID, 0)
 		queued := queuedSteps(t, env)
 		require.Equal(t, []map[string]any{waitJob}, queued, "the same step is queued again")
+		queues := stepQueues(t, env)
+		assert.Equal(t, []string{automations.QueueSends}, queues, "among the sends")
 		schedules := env.JobSchedules(t, automations.RunStepArgs{}.Kind())
 		assert.GreaterOrEqual(t, schedules[0].Sub(before), 3*time.Second, "pushed out by the Transactional debt")
 		run := env.Unscoped.AutomationRun.GetX(ctx, runID)

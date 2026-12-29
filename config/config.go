@@ -304,7 +304,8 @@ type Environment struct {
 	ProviderExecution ProviderExecution `env:"SPHERICON_PROVIDER_EXECUTION"`
 	// The percent of the workers that call Providers which one Provider's calls may take at once, so
 	// that a service that hangs leaves room for the others: of the workers of each job queue (Broadcast
-	// sends, other jobs, imports and reconciliations) on each replica, rounded down and at least one.
+	// sends, Automation sends, other jobs, imports and reconciliations) on each replica, rounded down
+	// and at least one.
 	// Work over the share waits and is done later. A send whose account has no call free waits up to a
 	// second in its worker, only while that account is answering. `100` lets one
 	// Provider take them all, for an Instance that has only one. A call a person waits for, such as a
@@ -553,7 +554,8 @@ func (e *Environment) rateLimits() RateLimits {
 type DBPool struct {
 	// The most open connections of one replica's `database/sql` pool (ent, the event bus, job
 	// workers); one idle for a minute is closed. The defaults fit two replicas under Postgres'
-	// `max_connections=100`.
+	// `max_connections=100`. Keep it at 14 or more: eight Automation sends and five HTTP calls can
+	// each hold one at once, and a send needs a second to finish.
 	MaxOpenConns int `env:"SPHERICON_DB_MAX_OPEN_CONNS" envDefault:"15"`
 	// The longest a pooled connection lives, a Go duration.
 	ConnMaxLifetime time.Duration `env:"SPHERICON_DB_CONN_MAX_LIFETIME" envDefault:"30m"`

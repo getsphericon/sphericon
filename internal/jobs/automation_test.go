@@ -55,7 +55,7 @@ func stepperAt(env *testhelper.TestEnv, mod *outboundmessages.Module, now func()
 }
 
 // queueStep queues the step job of an Enrollment standing on a fixture, as the enroll or the
-// previous step would have.
+// previous step would have, but on the default queue whatever the Step is.
 func queueStep(t *testing.T, env *testhelper.TestEnv, runID int64) {
 	t.Helper()
 	run := env.Unscoped.AutomationRun.GetX(t.Context(), runID)
@@ -476,6 +476,8 @@ func TestAutomationHeldStepWaitsAndResumes(t *testing.T) {
 	heldJob := stepJob(t, env, runID, 0)
 	queued := queuedSteps(t, env)
 	assert.Equal(t, []map[string]any{heldJob}, queued, "the worker reschedules the same step")
+	queues := stepQueues(t, env)
+	assert.Equal(t, []string{automations.QueueSends}, queues, "among the sends")
 	assert.Empty(t, fs.sent())
 
 	// test writes: lifting the suspension of JeHeld is the operation under test: the held step sends once it is lifted.

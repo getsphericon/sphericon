@@ -44,6 +44,11 @@ claim locks that row, which deadlocks.
 - **An Automation's send waits outside its fence.** The share lock on the Enrollment's row, and its
   transaction, end for the wait and are taken again after it: an exit goes through at once, and a
   send whose Enrollment ended meanwhile drops its claim and gives its slot back.
+- **Automation Steps that send have a queue of their own**, with 8 workers, so that sends waiting for a
+  slot take no worker of the default queue, where Steps that send nothing stay. The job of an
+  Enrollment's next Step is queued as the Enrollment moves on to it, so the Steps run in order across
+  the two. The number of workers is held under the size of the main pool, for the reason written at
+  `Queues` in `internal/jobs/worker.go`.
 - **SMS takes its slot before the transaction that records its hand-over** and waits with no
   transaction and no row lock. A route that changed under it takes a slot of the new one, and defers
   if it would have to wait.
@@ -97,6 +102,26 @@ provider in 0.4 to 0.6 s on email and on SMS, and no transaction stood open for 
 probes of each run waited until the harness had run 12 s, on main and with a Broadcast of one
 Recipient too.
 
+How late a job of the default queue that sends nothing starts while Automations send through accounts of
+1 a second (#4083), with and without the queue of their own. The job does nothing; one is inserted every
+0.2 to 0.3 s for 45 s, and the delay runs from its insert, due at once, to the start of its worker. The
+whole app in one process, load 1 to 7, each account with an Automation of one email Step, 3 runs and 533
+to 538 jobs a row. "At the limit": each account enrolls a Contact a second on average, at random moments.
+"Backlog": each enrolls 60 Contacts at once, 5 s before the first job.
+
+| Load                 | Default queue: median, 95th percentile, maximum, s | Queue of their own, s | Sends a second an account, before and after |
+| -------------------- | -------------------------------------------------- | --------------------- | ------------------------------------------- |
+| No sends             | 0.003, 0.004, 0.11                                 |                       |                                             |
+| 5 accounts, at limit | 0.77, 3.3, 4.2                                     | 0.002, 0.004, 0.09    | 0.88 to 0.92, 0.84 to 0.93                  |
+| 5 accounts, backlog  | 9.6, 10.6, 11.6                                    | 0.002, 0.005, 0.70    | 0.48 to 0.49, 0.81 to 0.86                  |
+| 8 accounts, backlog  | 19.6, 20.7, 21.2                                   | 0.002, 0.005, 0.10    | 0.32 to 0.33, 0.53 to 0.54                  |
+
+The queue was added for the 95th percentile of 5 accounts with a backlog, chosen before the measurement
+and held against 1 second. At the limit without a backlog the median alone is under 1 second (0.35, 0.63
+and 1.7 in the 3 runs). With the queue every job started in less than 1 second. The pool's 15 connections
+were all in use at moments, and its callers waited for one for 0.02 to 2.5 s in all in a run of about
+50 s with a backlog. No HTTP Step ran beside the sends.
+
 Database, 30 seconds: idle, 114 transactions a second (main: 111). Sending at 50 a second, 2,900
 transactions and 140 ms of query time a second (main: 2,400 and 370, at 36 sends a second). At 100 a
 second, 4,600 to 4,700 transactions and 460 to 480 ms (main: 2,900 and 420, at 64 sends a second).
@@ -108,7 +133,12 @@ send no faster (95 to 97 a second against 95 to 97), so the default pools are ke
 - An SMS whose route changed under it asks only the new route's Provider limit: its message is counted
   under the Send cap once.
 - A replica's bound of a window has no expiry: it rises only as its account sends.
-- A send that waits holds its worker for up to 1.5 seconds, an Automation step one of its queue's 5.
+- A send that waits holds its worker for up to 1.5 seconds, an Automation's one of the 8 of their queue.
+- **Known cost:** 8 accounts of 1 a second with a backlog of Automation sends each send about half of
+  their limit, with 5 of the 8 workers busy on average. Most of
+  their runs of a Step send nothing.
+- **Known cost:** a release from before the queue does not work it. After a return to one, the sends
+  queued there wait until a release that has it runs again.
 - **Known cost:** the sends of a second may pass the limit by more than a tenth on a machine that
   stalls: a send whose slot has passed while the process stood still goes at once. 54 and 55 were
   measured at a limit of 50 and 57 once, and more on a heavily loaded machine.

@@ -299,7 +299,8 @@ its own.
  - The Postgres connection pools of one replica.
    - `SPHERICON_DB_MAX_OPEN_CONNS` (default: `15`) - The most open connections of one replica's `database/sql` pool (ent, the event bus, job
 workers); one idle for a minute is closed. The defaults fit two replicas under Postgres'
-`max_connections=100`.
+`max_connections=100`. Keep it at 14 or more: eight Automation sends and five HTTP calls can
+each hold one at once, and a send needs a second to finish.
    - `SPHERICON_DB_CONN_MAX_LIFETIME` (default: `30m`) - The longest a pooled connection lives, a Go duration.
    - `SPHERICON_DB_QUEUE_MAX_CONNS` (default: `25`) - The most connections of the job queue's own pool (fetch, completion, leader election), plus
 one LISTEN connection outside it. Job workers use the `database/sql` pool, so it need not
@@ -358,7 +359,8 @@ or "embedded" per Provider ID. The optional "allowed" and "experimental" arrays 
 Provider IDs. Omit "allowed" to allow all Providers, or use [] to allow none.
  - `SPHERICON_PROVIDER_WORKER_SHARE_PERCENT` (default: `50`) - The percent of the workers that call Providers which one Provider's calls may take at once, so
 that a service that hangs leaves room for the others: of the workers of each job queue (Broadcast
-sends, other jobs, imports and reconciliations) on each replica, rounded down and at least one.
+sends, Automation sends, other jobs, imports and reconciliations) on each replica, rounded down
+and at least one.
 Work over the share waits and is done later. A send whose account has no call free waits up to a
 second in its worker, only while that account is answering. `100` lets one
 Provider take them all, for an Instance that has only one. A call a person waits for, such as a

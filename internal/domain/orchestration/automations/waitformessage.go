@@ -127,7 +127,7 @@ func (m *StepExecution) awaitMessage(ctx context.Context, s *ent.Scoped, run *en
 		return fmt.Errorf("wait for event step %s of run %d has neither a decided path nor a deadline", at.step, run.ID)
 	}
 	if decided == nil && rec.DueAt.After(m.now()) {
-		return m.requeue(ctx, s, run.ID, at.step, *rec.DueAt)
+		return m.requeue(ctx, s, run.ID, automationstep.Step{ID: at.step, Payload: w}, *rec.DueAt)
 	}
 	h, engaged, err := heardOf(ctx, s, run, a)
 	if err != nil {
