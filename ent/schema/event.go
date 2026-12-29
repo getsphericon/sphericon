@@ -23,6 +23,7 @@ func (Event) Annotations() []schema.Annotation {
 	return []schema.Annotation{
 		entsql.Annotation{Table: "events"},
 		entsql.WithUpsert(true),
+		FeedRead{},
 	}
 }
 

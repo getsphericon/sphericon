@@ -57,6 +57,10 @@ const QueueStreamReads = "stream_reads"
 // longest call, so it must hold no other work.
 const QueueAdAudiences = "ad_audiences"
 
+// QueueWarehouseFeeds isolates the loads of Warehouse feeds (ADR 0417): the first load of a long history
+// takes hours, one call after another, and must hold neither sending nor any other work.
+const QueueWarehouseFeeds = "warehouse_feeds"
+
 // QueuedOnce is the uniqueness of work that may be queued again while it is still under way, by a
 // periodic tick, a recovery or a Member: one job of the args waits or runs at a time, and a job that
 // finished does not block the next one, as river's default states (which keep a completed job) would

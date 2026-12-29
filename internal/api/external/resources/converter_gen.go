@@ -917,6 +917,8 @@ func (c *ConverterImpl) AuditAction(source auditaction.Action) external.AuditAct
 		externalapiAuditAction = external.AuditActionUserSecondFactorReset
 	case auditaction.UserSignOutEverywhere:
 		externalapiAuditAction = external.AuditActionUserSignOutEverywhere
+	case auditaction.WarehouseFeedEnable:
+		externalapiAuditAction = external.AuditActionWarehouseFeedEnable
 	case auditaction.WebhookEndpointCreate:
 		externalapiAuditAction = external.AuditActionWebhookEndpointCreate
 	case auditaction.WebhookEndpointDelete:
@@ -2416,6 +2418,7 @@ func (c *ConverterImpl) ConnectionFeatureCheckToResource(source accountcheck.Fea
 	externalapiConnectionFeatureCheck.Availability = c.ConnectionCheckStateToResource(source.Availability)
 	externalapiConnectionFeatureCheck.Issue = optCheckIssue(c, source.Issue)
 	externalapiConnectionFeatureCheck.HookState = optHookState(c, source.HookState)
+	externalapiConnectionFeatureCheck.ForeignTables = optForeignTables(source.ForeignTables)
 	return externalapiConnectionFeatureCheck
 }
 func (c *ConverterImpl) ConnectionHookStateToResource(source accountcheck.HookState) external.ConnectionHookState {
@@ -4723,6 +4726,8 @@ func (c *ConverterImpl) ProviderCapabilityToResource(source providercatalog.Capa
 		externalapiProviderCapability = external.ProviderCapabilitySMSSend
 	case providercatalog.CapabilityTelegramBot:
 		externalapiProviderCapability = external.ProviderCapabilityTelegramBot
+	case providercatalog.CapabilityWarehouseFeed:
+		externalapiProviderCapability = external.ProviderCapabilityWarehouseFeed
 	case providercatalog.CapabilityWhatsAppSend:
 		externalapiProviderCapability = external.ProviderCapabilityWhatsappSend
 	default:

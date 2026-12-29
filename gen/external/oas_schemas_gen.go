@@ -4792,6 +4792,7 @@ const (
 	AuditActionAdAudienceTakeVersion                      AuditAction = "ad_audience.take_version"
 	AuditActionAdAudienceTurnOff                          AuditAction = "ad_audience.turn_off"
 	AuditActionAdAudienceLeave                            AuditAction = "ad_audience.leave"
+	AuditActionWarehouseFeedEnable                        AuditAction = "warehouse_feed.enable"
 	AuditActionAPITokenBootstrap                          AuditAction = "api_token.bootstrap"
 	AuditActionConnectionConfigure                        AuditAction = "connection.configure"
 	AuditActionConnectionSetupFailed                      AuditAction = "connection.setup_failed"
@@ -4949,6 +4950,7 @@ func (AuditAction) AllValues() []AuditAction {
 		AuditActionAdAudienceTakeVersion,
 		AuditActionAdAudienceTurnOff,
 		AuditActionAdAudienceLeave,
+		AuditActionWarehouseFeedEnable,
 		AuditActionAPITokenBootstrap,
 		AuditActionConnectionConfigure,
 		AuditActionConnectionSetupFailed,
@@ -5110,6 +5112,8 @@ func (s AuditAction) MarshalText() ([]byte, error) {
 	case AuditActionAdAudienceTurnOff:
 		return []byte(s), nil
 	case AuditActionAdAudienceLeave:
+		return []byte(s), nil
+	case AuditActionWarehouseFeedEnable:
 		return []byte(s), nil
 	case AuditActionAPITokenBootstrap:
 		return []byte(s), nil
@@ -5426,6 +5430,9 @@ func (s *AuditAction) UnmarshalText(data []byte) error {
 		return nil
 	case AuditActionAdAudienceLeave:
 		*s = AuditActionAdAudienceLeave
+		return nil
+	case AuditActionWarehouseFeedEnable:
+		*s = AuditActionWarehouseFeedEnable
 		return nil
 	case AuditActionAPITokenBootstrap:
 		*s = AuditActionAPITokenBootstrap
@@ -20306,6 +20313,9 @@ type ConnectionFeatureCheck struct {
 	Issue OptConnectionCheckIssue `json:"issue"`
 	// Present for delivery callbacks only.
 	HookState OptConnectionHookState `json:"hookState"`
+	// The tables of a Warehouse feed whose names are taken in the database by tables the feed did not
+	// make: it needs a database of its own. Present for a Warehouse feed only.
+	ForeignTables []string `json:"foreignTables"`
 }
 
 // GetCapability returns the value of Capability.
@@ -20328,6 +20338,11 @@ func (s *ConnectionFeatureCheck) GetHookState() OptConnectionHookState {
 	return s.HookState
 }
 
+// GetForeignTables returns the value of ForeignTables.
+func (s *ConnectionFeatureCheck) GetForeignTables() []string {
+	return s.ForeignTables
+}
+
 // SetCapability sets the value of Capability.
 func (s *ConnectionFeatureCheck) SetCapability(val ProviderCapability) {
 	s.Capability = val
@@ -20346,6 +20361,11 @@ func (s *ConnectionFeatureCheck) SetIssue(val OptConnectionCheckIssue) {
 // SetHookState sets the value of HookState.
 func (s *ConnectionFeatureCheck) SetHookState(val OptConnectionHookState) {
 	s.HookState = val
+}
+
+// SetForeignTables sets the value of ForeignTables.
+func (s *ConnectionFeatureCheck) SetForeignTables(val []string) {
+	s.ForeignTables = val
 }
 
 // Whether the provider's delivery callbacks are set up to reach the app.
@@ -59653,6 +59673,7 @@ const (
 	ProviderCapabilityTelegramBot       ProviderCapability = "telegramBot"
 	ProviderCapabilityEmailSend         ProviderCapability = "emailSend"
 	ProviderCapabilityWhatsappSend      ProviderCapability = "whatsappSend"
+	ProviderCapabilityWarehouseFeed     ProviderCapability = "warehouseFeed"
 )
 
 // AllValues returns all ProviderCapability values.
@@ -59664,6 +59685,7 @@ func (ProviderCapability) AllValues() []ProviderCapability {
 		ProviderCapabilityTelegramBot,
 		ProviderCapabilityEmailSend,
 		ProviderCapabilityWhatsappSend,
+		ProviderCapabilityWarehouseFeed,
 	}
 }
 
@@ -59681,6 +59703,8 @@ func (s ProviderCapability) MarshalText() ([]byte, error) {
 	case ProviderCapabilityEmailSend:
 		return []byte(s), nil
 	case ProviderCapabilityWhatsappSend:
+		return []byte(s), nil
+	case ProviderCapabilityWarehouseFeed:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -59707,6 +59731,9 @@ func (s *ProviderCapability) UnmarshalText(data []byte) error {
 		return nil
 	case ProviderCapabilityWhatsappSend:
 		*s = ProviderCapabilityWhatsappSend
+		return nil
+	case ProviderCapabilityWarehouseFeed:
+		*s = ProviderCapabilityWarehouseFeed
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)

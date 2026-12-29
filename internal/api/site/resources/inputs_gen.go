@@ -36,6 +36,7 @@ import (
 	workspaces "github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	auditlog "github.com/getsphericon/sphericon/internal/domain/insights/auditlog"
 	dataexport "github.com/getsphericon/sphericon/internal/domain/insights/dataexport"
+	warehousefeeds "github.com/getsphericon/sphericon/internal/domain/insights/warehousefeeds"
 	automations "github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	broadcasts "github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	onsiteforms "github.com/getsphericon/sphericon/internal/domain/orchestration/onsiteforms"
@@ -86,6 +87,7 @@ import (
 	trackingcall "github.com/getsphericon/sphericon/internal/vocabulary/trackingcall"
 	trackingconsent "github.com/getsphericon/sphericon/internal/vocabulary/trackingconsent"
 	trackingdecision "github.com/getsphericon/sphericon/internal/vocabulary/trackingdecision"
+	warehousefeedstate "github.com/getsphericon/sphericon/internal/vocabulary/warehousefeedstate"
 	webhookattemptoutcome "github.com/getsphericon/sphericon/internal/vocabulary/webhookattemptoutcome"
 	whatsappmessage "github.com/getsphericon/sphericon/internal/vocabulary/whatsappmessage"
 	localcalendar "github.com/getsphericon/sphericon/libs/calendar/localcalendar"
@@ -395,6 +397,8 @@ func (c *InputsImpl) AuditActionIn(source site.AuditAction) auditaction.Action {
 		auditactionAction = auditaction.UserSecondFactorReset
 	case site.AuditActionUserSignOutEverywhere:
 		auditactionAction = auditaction.UserSignOutEverywhere
+	case site.AuditActionWarehouseFeedEnable:
+		auditactionAction = auditaction.WarehouseFeedEnable
 	case site.AuditActionWebhookEndpointCreate:
 		auditactionAction = auditaction.WebhookEndpointCreate
 	case site.AuditActionWebhookEndpointDelete:
@@ -3186,6 +3190,34 @@ func (c *InputsImpl) WaitUntilTimeOfDayIn(source site.WaitUntilTimeOfDayInput) a
 		}
 	}
 	return automationstepTimeOfDay
+}
+func (c *InputsImpl) WarehouseFeedInterval(source site.SiteWarehouseFeedInterval) warehousefeedstate.Interval {
+	var warehousefeedstateInterval warehousefeedstate.Interval
+	switch source {
+	case site.SiteWarehouseFeedInterval12h:
+		warehousefeedstateInterval = warehousefeedstate.Every12Hours
+	case site.SiteWarehouseFeedInterval1h:
+		warehousefeedstateInterval = warehousefeedstate.EveryHour
+	case site.SiteWarehouseFeedInterval24h:
+		warehousefeedstateInterval = warehousefeedstate.Every24Hours
+	case site.SiteWarehouseFeedInterval30m:
+		warehousefeedstateInterval = warehousefeedstate.Every30Minutes
+	case site.SiteWarehouseFeedInterval3h:
+		warehousefeedstateInterval = warehousefeedstate.Every3Hours
+	case site.SiteWarehouseFeedInterval6h:
+		warehousefeedstateInterval = warehousefeedstate.Every6Hours
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return warehousefeedstateInterval
+}
+func (c *InputsImpl) WarehouseFeedTurnOn(source *site.SiteTurnOnWarehouseFeedInput) warehousefeeds.TurnOnInput {
+	var warehousefeedsTurnOnInput warehousefeeds.TurnOnInput
+	if source != nil {
+		// warehousefeedsTurnOnInput.ConnectionID: ignore
+		warehousefeedsTurnOnInput.Interval = c.WarehouseFeedInterval((*source).Interval)
+	}
+	return warehousefeedsTurnOnInput
 }
 func (c *InputsImpl) WebhookAttemptOutcomeIn(source site.WebhookAttemptOutcome) webhookattemptoutcome.Outcome {
 	var webhookattemptoutcomeOutcome webhookattemptoutcome.Outcome

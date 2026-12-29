@@ -2406,6 +2406,8 @@ func (s AuditAction) Validate() error {
 		return nil
 	case "ad_audience.leave":
 		return nil
+	case "warehouse_feed.enable":
+		return nil
 	case "api_token.bootstrap":
 		return nil
 	case "connection.configure":
@@ -27324,6 +27326,8 @@ func (s ProviderCapability) Validate() error {
 	case "emailSend":
 		return nil
 	case "whatsappSend":
+		return nil
+	case "warehouseFeed":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)

@@ -520,6 +520,7 @@ export const AuditAction = {
   ad_audiencetake_version: 'ad_audience.take_version',
   ad_audienceturn_off: 'ad_audience.turn_off',
   ad_audienceleave: 'ad_audience.leave',
+  warehouse_feedenable: 'warehouse_feed.enable',
   api_tokenbootstrap: 'api_token.bootstrap',
   connectionconfigure: 'connection.configure',
   connectionsetup_failed: 'connection.setup_failed',
@@ -6981,6 +6982,7 @@ export const ProviderCapability = {
   telegramBot: 'telegramBot',
   emailSend: 'emailSend',
   whatsappSend: 'whatsappSend',
+  warehouseFeed: 'warehouseFeed',
 } as const;
 
 /**
@@ -7002,6 +7004,8 @@ export interface ConnectionFeatureCheck {
   issue?: ConnectionCheckIssue;
   /** Present for delivery callbacks only. */
   hookState?: ConnectionHookState;
+  /** The tables of a Warehouse feed whose names are taken in the database by tables the feed did not make: it needs a database of its own. Present for a Warehouse feed only. */
+  foreignTables?: string[];
 }
 
 export interface ConnectionResourceAccess {
@@ -21592,6 +21596,25 @@ export interface SiteTurnOnAdAudienceInput {
 }
 
 /**
+ * How often a Warehouse feed loads its tables.
+ */
+export type SiteWarehouseFeedInterval = typeof SiteWarehouseFeedInterval[keyof typeof SiteWarehouseFeedInterval];
+
+
+export const SiteWarehouseFeedInterval = {
+  '30m': '30m',
+  '1h': '1h',
+  '3h': '3h',
+  '6h': '6h',
+  '12h': '12h',
+  '24h': '24h',
+} as const;
+
+export interface SiteTurnOnWarehouseFeedInput {
+  interval: SiteWarehouseFeedInterval;
+}
+
+/**
  * Restore the login address using the recovery link mailed to the former address.
  */
 export interface SiteUndoEmailChangeInput {
@@ -22553,6 +22576,74 @@ export interface SiteVerifyEmailResult {
 }
 
 /**
+ * A table of a Warehouse feed, by the name it has in the customer's database.
+ */
+export type SiteWarehouseFeedTableName = typeof SiteWarehouseFeedTableName[keyof typeof SiteWarehouseFeedTableName];
+
+
+export const SiteWarehouseFeedTableName = {
+  events: 'events',
+} as const;
+
+/**
+ * How far a table has come: `first` until the whole history is in it, then `following`.
+ */
+export type SiteWarehouseFeedLoadState = typeof SiteWarehouseFeedLoadState[keyof typeof SiteWarehouseFeedLoadState];
+
+
+export const SiteWarehouseFeedLoadState = {
+  first: 'first',
+  following: 'following',
+} as const;
+
+/**
+ * Why a read of a Sync run failed, from the app's own closed set.
+ */
+export type SyncRunErrorCode = typeof SyncRunErrorCode[keyof typeof SyncRunErrorCode];
+
+
+export const SyncRunErrorCode = {
+  authorization_rejected: 'authorization_rejected',
+  permission_denied: 'permission_denied',
+  setup_required: 'setup_required',
+  settings_rejected: 'settings_rejected',
+  records_rejected: 'records_rejected',
+  stream_unsupported: 'stream_unsupported',
+  service_unavailable: 'service_unavailable',
+  request_refused: 'request_refused',
+} as const;
+
+/**
+ * One table of a Warehouse feed. Each is loaded on its own, so one that fails does not stop the others.
+ */
+export interface SiteWarehouseFeedTable {
+  name: SiteWarehouseFeedTableName;
+  state: SiteWarehouseFeedLoadState;
+  /** When the table last had everything there was; null until the first load ends. */
+  lastLoadedAt: Timestamp | null;
+  /** When the load goes on or the next one starts. */
+  nextLoadAt: Timestamp;
+  /** Why the last load failed; null once one succeeds. It is tried again at `nextLoadAt`. */
+  error: SyncRunErrorCode | null;
+}
+
+/**
+ * A Warehouse feed that is turned on (ADR 0417).
+ */
+export interface SiteWarehouseFeedSettings {
+  interval: SiteWarehouseFeedInterval;
+  tables: SiteWarehouseFeedTable[];
+}
+
+/**
+ * The Warehouse feed of a Connection: the Workspace's data kept up to date in the customer's own database.
+ */
+export interface SiteWarehouseFeed {
+  /** Null while the feed is not turned on. */
+  feed: SiteWarehouseFeedSettings | null;
+}
+
+/**
  * Whether an attempt reached the receiver's 2xx answer.
  */
 export type WebhookAttemptOutcome = typeof WebhookAttemptOutcome[keyof typeof WebhookAttemptOutcome];
@@ -23385,23 +23476,6 @@ export const SyncRunState = {
   succeeded: 'succeeded',
   failed: 'failed',
   stopped: 'stopped',
-} as const;
-
-/**
- * Why a read of a Sync run failed, from the app's own closed set.
- */
-export type SyncRunErrorCode = typeof SyncRunErrorCode[keyof typeof SyncRunErrorCode];
-
-
-export const SyncRunErrorCode = {
-  authorization_rejected: 'authorization_rejected',
-  permission_denied: 'permission_denied',
-  setup_required: 'setup_required',
-  settings_rejected: 'settings_rejected',
-  records_rejected: 'records_rejected',
-  stream_unsupported: 'stream_unsupported',
-  service_unavailable: 'service_unavailable',
-  request_refused: 'request_refused',
 } as const;
 
 /**

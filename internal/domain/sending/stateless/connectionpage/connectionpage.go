@@ -22,7 +22,8 @@ type Connection struct {
 type Provider struct {
 	// Sends is that it sends on some Channel.
 	Sends bool
-	// Adapter is a Data source that brings something in: events, subscriptions or an import.
+	// Adapter is a Data source that brings something in: events, subscriptions or an import. A database
+	// that takes a Warehouse feed is looked after among them too.
 	Adapter bool
 	// AdAudiences is an Ad platform.
 	AdAudiences bool

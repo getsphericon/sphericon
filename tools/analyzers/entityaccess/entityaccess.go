@@ -249,6 +249,8 @@ var owners = map[string]string{
 	"UserIdentity":                  "internal/domain/identity/users",
 	"UserTombstone":                 "internal/domain/identity/usertombstones",
 	"Visitor":                       "internal/domain/contacts/visitors",
+	"WarehouseFeed":                 "internal/domain/insights/warehousefeeds",
+	"WarehouseFeedTable":            "internal/domain/insights/warehousefeeds",
 	"AttentionBaseline":             attentionObservationPath,
 	"AttentionItem":                 attentionObservationPath,
 	"WebhookEndpoint":               webhookEndpointsPath,

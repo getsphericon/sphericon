@@ -36,6 +36,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/insights/analyticsstore"
+	"github.com/getsphericon/sphericon/internal/domain/insights/warehousefeeds"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
@@ -134,6 +135,8 @@ type Deps struct {
 	Connections *connections.Module
 	// AdAudiences makes the calls of the Ad platforms (ADR 0402).
 	AdAudiences *adaudiences.Module
+	// WarehouseFeeds loads the tables of the Warehouse feeds (ADR 0417).
+	WarehouseFeeds *warehousefeeds.Module
 	// MessageObservations records what a provider reported of a message and holds a Broadcast that bounces too much (ADR 0269).
 	MessageObservations *messageobservation.UseCase
 	// Bus is what jobs are queued through, and its registry reads the events they carry.
@@ -258,6 +261,7 @@ func Registrations(deps Deps, more ...jobextension.Registration) []jobextension.
 		jobextension.OfWorkspace(&QueueStreamReconciliationWorker{}),
 		jobextension.OfWorkspace(NewReapplyTopicSubscriptionWorker(deps.Unscoped, deps.Connections)),
 		jobextension.OfWorkspace(NewSyncAdAudienceWorker(deps.Unscoped, deps.AdAudiences)),
+		jobextension.OfWorkspace(NewLoadWarehouseTableWorker(deps.Unscoped, deps.WarehouseFeeds)),
 		jobextension.OfWorkspace(NewStreamReadWorker(deps.Unscoped, deps.Connections, deps.Clock)),
 		jobextension.OfWorkspace(NewInstanceActivityEventWorker(deps.InstanceActivity)),
 		jobextension.OfWorkspace(NewTrackingWithdrawalWorker(entClient, deps.TrackingWithdrawal)),
@@ -379,7 +383,11 @@ func Queues() map[string]river.QueueConfig {
 		jobkind.QueueHTTPCalls:   {MaxWorkers: 5},
 		jobkind.QueueStreamReads: {MaxWorkers: 5},
 		jobkind.QueueAdAudiences: {MaxWorkers: 2},
-		contacts.QueueTags:       {MaxWorkers: 2},
+		// A customer's database that hangs holds its worker for a whole call, so there are more of these
+		// than a few such databases. A load holds no connection while the database works: it takes one for
+		// each page it reads.
+		jobkind.QueueWarehouseFeeds: {MaxWorkers: 8},
+		contacts.QueueTags:          {MaxWorkers: 2},
 		// The runs that credit a Result over the past (ADR 0404): few, so they hold up nothing else.
 		workspaceresults.QueueRecounts: {MaxWorkers: 2},
 		// The domain events' consumers (ADR 0101): short jobs, most of which only queue more.
@@ -441,6 +449,8 @@ func corePeriodic(deps Deps) []jobextension.Registration {
 		jobextension.Scheduled(jobextension.Every(broadcasts.TopUpInterval), NewPeriodicWorker[TopUpBroadcastsArgs](deps)),
 		// Queue the call due for each Ad audience: a new list, a reading of its state or its deletion (ADR 0402).
 		jobextension.Scheduled[SweepAdAudiencesArgs](jobextension.Every(adAudienceSweep), NewSweepAdAudiencesWorker(unscoped, deps.AdAudiences, deps.Clock)),
+		// Queue the load due for each table of a Warehouse feed (ADR 0417).
+		jobextension.Scheduled[SweepWarehouseFeedsArgs](jobextension.Every(warehouseFeedSweep), NewSweepWarehouseFeedsWorker(unscoped, deps.WarehouseFeeds)),
 		// Apply the confirmed topic subscriptions again, so that one a service removed comes back.
 		jobextension.Scheduled[SweepTopicSubscriptionsArgs](jobextension.Every(topicSweep), NewSweepTopicSubscriptionsWorker(unscoped, deps.Connections, deps.Clock)),
 		// Re-validate every Sending domain's DKIM DNS periodically so a record

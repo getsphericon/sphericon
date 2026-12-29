@@ -395,6 +395,12 @@ type Mutation struct {
 	ad_audiences                             map[int64]struct{}
 	removedad_audiences                      map[int64]struct{}
 	clearedad_audiences                      bool
+	warehouse_feeds                          map[int64]struct{}
+	removedwarehouse_feeds                   map[int64]struct{}
+	clearedwarehouse_feeds                   bool
+	warehouse_feed_tables                    map[int64]struct{}
+	removedwarehouse_feed_tables             map[int64]struct{}
+	clearedwarehouse_feed_tables             bool
 	sending_domain_envelopes                 map[int64]struct{}
 	removedsending_domain_envelopes          map[int64]struct{}
 	clearedsending_domain_envelopes          bool
@@ -7663,6 +7669,114 @@ func (m *Mutation) ResetAdAudiences() {
 	m.removedad_audiences = nil
 }
 
+// AddWarehouseFeedIDs adds the "warehouse_feeds" edge to the WarehouseFeed entity by ids.
+func (m *Mutation) AddWarehouseFeedIDs(ids ...int64) {
+	if m.warehouse_feeds == nil {
+		m.warehouse_feeds = make(map[int64]struct{})
+	}
+	for i := range ids {
+		m.warehouse_feeds[ids[i]] = struct{}{}
+	}
+}
+
+// ClearWarehouseFeeds clears the "warehouse_feeds" edge to the WarehouseFeed entity.
+func (m *Mutation) ClearWarehouseFeeds() {
+	m.clearedwarehouse_feeds = true
+}
+
+// WarehouseFeedsCleared reports if the "warehouse_feeds" edge to the WarehouseFeed entity was cleared.
+func (m *Mutation) WarehouseFeedsCleared() bool {
+	return m.clearedwarehouse_feeds
+}
+
+// RemoveWarehouseFeedIDs removes the "warehouse_feeds" edge to the WarehouseFeed entity by IDs.
+func (m *Mutation) RemoveWarehouseFeedIDs(ids ...int64) {
+	if m.removedwarehouse_feeds == nil {
+		m.removedwarehouse_feeds = make(map[int64]struct{})
+	}
+	for i := range ids {
+		delete(m.warehouse_feeds, ids[i])
+		m.removedwarehouse_feeds[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedWarehouseFeeds returns the removed IDs of the "warehouse_feeds" edge to the WarehouseFeed entity.
+func (m *Mutation) RemovedWarehouseFeedsIDs() (ids []int64) {
+	for id := range m.removedwarehouse_feeds {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// WarehouseFeedsIDs returns the "warehouse_feeds" edge IDs in the mutation.
+func (m *Mutation) WarehouseFeedsIDs() (ids []int64) {
+	for id := range m.warehouse_feeds {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetWarehouseFeeds resets all changes to the "warehouse_feeds" edge.
+func (m *Mutation) ResetWarehouseFeeds() {
+	m.warehouse_feeds = nil
+	m.clearedwarehouse_feeds = false
+	m.removedwarehouse_feeds = nil
+}
+
+// AddWarehouseFeedTableIDs adds the "warehouse_feed_tables" edge to the WarehouseFeedTable entity by ids.
+func (m *Mutation) AddWarehouseFeedTableIDs(ids ...int64) {
+	if m.warehouse_feed_tables == nil {
+		m.warehouse_feed_tables = make(map[int64]struct{})
+	}
+	for i := range ids {
+		m.warehouse_feed_tables[ids[i]] = struct{}{}
+	}
+}
+
+// ClearWarehouseFeedTables clears the "warehouse_feed_tables" edge to the WarehouseFeedTable entity.
+func (m *Mutation) ClearWarehouseFeedTables() {
+	m.clearedwarehouse_feed_tables = true
+}
+
+// WarehouseFeedTablesCleared reports if the "warehouse_feed_tables" edge to the WarehouseFeedTable entity was cleared.
+func (m *Mutation) WarehouseFeedTablesCleared() bool {
+	return m.clearedwarehouse_feed_tables
+}
+
+// RemoveWarehouseFeedTableIDs removes the "warehouse_feed_tables" edge to the WarehouseFeedTable entity by IDs.
+func (m *Mutation) RemoveWarehouseFeedTableIDs(ids ...int64) {
+	if m.removedwarehouse_feed_tables == nil {
+		m.removedwarehouse_feed_tables = make(map[int64]struct{})
+	}
+	for i := range ids {
+		delete(m.warehouse_feed_tables, ids[i])
+		m.removedwarehouse_feed_tables[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedWarehouseFeedTables returns the removed IDs of the "warehouse_feed_tables" edge to the WarehouseFeedTable entity.
+func (m *Mutation) RemovedWarehouseFeedTablesIDs() (ids []int64) {
+	for id := range m.removedwarehouse_feed_tables {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// WarehouseFeedTablesIDs returns the "warehouse_feed_tables" edge IDs in the mutation.
+func (m *Mutation) WarehouseFeedTablesIDs() (ids []int64) {
+	for id := range m.warehouse_feed_tables {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetWarehouseFeedTables resets all changes to the "warehouse_feed_tables" edge.
+func (m *Mutation) ResetWarehouseFeedTables() {
+	m.warehouse_feed_tables = nil
+	m.clearedwarehouse_feed_tables = false
+	m.removedwarehouse_feed_tables = nil
+}
+
 // AddSendingDomainEnvelopeIDs adds the "sending_domain_envelopes" edge to the SendingDomainEnvelope entity by ids.
 func (m *Mutation) AddSendingDomainEnvelopeIDs(ids ...int64) {
 	if m.sending_domain_envelopes == nil {
@@ -9008,7 +9122,7 @@ func (m *Mutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *Mutation) AddedEdges() []string {
-	edges := make([]string, 0, 115)
+	edges := make([]string, 0, 117)
 	if m.organization != nil {
 		edges = append(edges, EdgeOrganization)
 	}
@@ -9335,6 +9449,12 @@ func (m *Mutation) AddedEdges() []string {
 	}
 	if m.ad_audiences != nil {
 		edges = append(edges, EdgeAdAudiences)
+	}
+	if m.warehouse_feeds != nil {
+		edges = append(edges, EdgeWarehouseFeeds)
+	}
+	if m.warehouse_feed_tables != nil {
+		edges = append(edges, EdgeWarehouseFeedTables)
 	}
 	if m.sending_domain_envelopes != nil {
 		edges = append(edges, EdgeSendingDomainEnvelopes)
@@ -10011,6 +10131,18 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case EdgeWarehouseFeeds:
+		ids := make([]ent.Value, 0, len(m.warehouse_feeds))
+		for id := range m.warehouse_feeds {
+			ids = append(ids, id)
+		}
+		return ids
+	case EdgeWarehouseFeedTables:
+		ids := make([]ent.Value, 0, len(m.warehouse_feed_tables))
+		for id := range m.warehouse_feed_tables {
+			ids = append(ids, id)
+		}
+		return ids
 	case EdgeSendingDomainEnvelopes:
 		ids := make([]ent.Value, 0, len(m.sending_domain_envelopes))
 		for id := range m.sending_domain_envelopes {
@@ -10049,7 +10181,7 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *Mutation) RemovedEdges() []string {
-	edges := make([]string, 0, 115)
+	edges := make([]string, 0, 117)
 	if m.removedcontacts != nil {
 		edges = append(edges, EdgeContacts)
 	}
@@ -10370,6 +10502,12 @@ func (m *Mutation) RemovedEdges() []string {
 	}
 	if m.removedad_audiences != nil {
 		edges = append(edges, EdgeAdAudiences)
+	}
+	if m.removedwarehouse_feeds != nil {
+		edges = append(edges, EdgeWarehouseFeeds)
+	}
+	if m.removedwarehouse_feed_tables != nil {
+		edges = append(edges, EdgeWarehouseFeedTables)
 	}
 	if m.removedsending_domain_envelopes != nil {
 		edges = append(edges, EdgeSendingDomainEnvelopes)
@@ -11032,6 +11170,18 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case EdgeWarehouseFeeds:
+		ids := make([]ent.Value, 0, len(m.removedwarehouse_feeds))
+		for id := range m.removedwarehouse_feeds {
+			ids = append(ids, id)
+		}
+		return ids
+	case EdgeWarehouseFeedTables:
+		ids := make([]ent.Value, 0, len(m.removedwarehouse_feed_tables))
+		for id := range m.removedwarehouse_feed_tables {
+			ids = append(ids, id)
+		}
+		return ids
 	case EdgeSendingDomainEnvelopes:
 		ids := make([]ent.Value, 0, len(m.removedsending_domain_envelopes))
 		for id := range m.removedsending_domain_envelopes {
@@ -11062,7 +11212,7 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *Mutation) ClearedEdges() []string {
-	edges := make([]string, 0, 115)
+	edges := make([]string, 0, 117)
 	if m.clearedorganization {
 		edges = append(edges, EdgeOrganization)
 	}
@@ -11390,6 +11540,12 @@ func (m *Mutation) ClearedEdges() []string {
 	if m.clearedad_audiences {
 		edges = append(edges, EdgeAdAudiences)
 	}
+	if m.clearedwarehouse_feeds {
+		edges = append(edges, EdgeWarehouseFeeds)
+	}
+	if m.clearedwarehouse_feed_tables {
+		edges = append(edges, EdgeWarehouseFeedTables)
+	}
 	if m.clearedsending_domain_envelopes {
 		edges = append(edges, EdgeSendingDomainEnvelopes)
 	}
@@ -11633,6 +11789,10 @@ func (m *Mutation) EdgeCleared(name string) bool {
 		return m.clearedconnection_topic_subscriptions
 	case EdgeAdAudiences:
 		return m.clearedad_audiences
+	case EdgeWarehouseFeeds:
+		return m.clearedwarehouse_feeds
+	case EdgeWarehouseFeedTables:
+		return m.clearedwarehouse_feed_tables
 	case EdgeSendingDomainEnvelopes:
 		return m.clearedsending_domain_envelopes
 	case EdgeWebhookAttempts:
@@ -11999,6 +12159,12 @@ func (m *Mutation) ResetEdge(name string) error {
 		return nil
 	case EdgeAdAudiences:
 		m.ResetAdAudiences()
+		return nil
+	case EdgeWarehouseFeeds:
+		m.ResetWarehouseFeeds()
+		return nil
+	case EdgeWarehouseFeedTables:
+		m.ResetWarehouseFeedTables()
 		return nil
 	case EdgeSendingDomainEnvelopes:
 		m.ResetSendingDomainEnvelopes()

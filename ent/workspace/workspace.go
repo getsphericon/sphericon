@@ -329,6 +329,10 @@ const (
 	EdgeConnectionTopicSubscriptions = "connection_topic_subscriptions"
 	// EdgeAdAudiences holds the string denoting the ad_audiences edge name in mutations.
 	EdgeAdAudiences = "ad_audiences"
+	// EdgeWarehouseFeeds holds the string denoting the warehouse_feeds edge name in mutations.
+	EdgeWarehouseFeeds = "warehouse_feeds"
+	// EdgeWarehouseFeedTables holds the string denoting the warehouse_feed_tables edge name in mutations.
+	EdgeWarehouseFeedTables = "warehouse_feed_tables"
 	// EdgeSendingDomainEnvelopes holds the string denoting the sending_domain_envelopes edge name in mutations.
 	EdgeSendingDomainEnvelopes = "sending_domain_envelopes"
 	// EdgeWebhookAttempts holds the string denoting the webhook_attempts edge name in mutations.
@@ -1113,6 +1117,20 @@ const (
 	AdAudiencesInverseTable = "ad_audiences"
 	// AdAudiencesColumn is the table column denoting the ad_audiences relation/edge.
 	AdAudiencesColumn = "workspace_id"
+	// WarehouseFeedsTable is the table that holds the warehouse_feeds relation/edge.
+	WarehouseFeedsTable = "warehouse_feeds"
+	// WarehouseFeedsInverseTable is the table name for the WarehouseFeed entity.
+	// It exists in this package in order to avoid circular dependency with the "warehousefeed" package.
+	WarehouseFeedsInverseTable = "warehouse_feeds"
+	// WarehouseFeedsColumn is the table column denoting the warehouse_feeds relation/edge.
+	WarehouseFeedsColumn = "workspace_id"
+	// WarehouseFeedTablesTable is the table that holds the warehouse_feed_tables relation/edge.
+	WarehouseFeedTablesTable = "warehouse_feed_tables"
+	// WarehouseFeedTablesInverseTable is the table name for the WarehouseFeedTable entity.
+	// It exists in this package in order to avoid circular dependency with the "warehousefeedtable" package.
+	WarehouseFeedTablesInverseTable = "warehouse_feed_tables"
+	// WarehouseFeedTablesColumn is the table column denoting the warehouse_feed_tables relation/edge.
+	WarehouseFeedTablesColumn = "workspace_id"
 	// SendingDomainEnvelopesTable is the table that holds the sending_domain_envelopes relation/edge.
 	SendingDomainEnvelopesTable = "sending_domain_envelopes"
 	// SendingDomainEnvelopesInverseTable is the table name for the SendingDomainEnvelope entity.
@@ -3059,6 +3077,34 @@ func ByAdAudiences(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	}
 }
 
+// ByWarehouseFeedsCount orders the results by warehouse_feeds count.
+func ByWarehouseFeedsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newWarehouseFeedsStep(), opts...)
+	}
+}
+
+// ByWarehouseFeeds orders the results by warehouse_feeds terms.
+func ByWarehouseFeeds(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newWarehouseFeedsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
+// ByWarehouseFeedTablesCount orders the results by warehouse_feed_tables count.
+func ByWarehouseFeedTablesCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newWarehouseFeedTablesStep(), opts...)
+	}
+}
+
+// ByWarehouseFeedTables orders the results by warehouse_feed_tables terms.
+func ByWarehouseFeedTables(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newWarehouseFeedTablesStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
 // BySendingDomainEnvelopesCount orders the results by sending_domain_envelopes count.
 func BySendingDomainEnvelopesCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -3898,6 +3944,20 @@ func newAdAudiencesStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2M, false, AdAudiencesTable, AdAudiencesColumn),
 	)
 }
+func newWarehouseFeedsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(WarehouseFeedsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, WarehouseFeedsTable, WarehouseFeedsColumn),
+	)
+}
+func newWarehouseFeedTablesStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(WarehouseFeedTablesInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, WarehouseFeedTablesTable, WarehouseFeedTablesColumn),
+	)
+}
 func newSendingDomainEnvelopesStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -4382,6 +4442,14 @@ const (
 	ReadsOf_HasAdAudiencesWith                    = "AdAudience"
 	ReadsOf_ByAdAudiencesCount                    = "AdAudience"
 	ReadsOf_ByAdAudiences                         = "AdAudience"
+	ReadsOf_HasWarehouseFeeds                     = "WarehouseFeed"
+	ReadsOf_HasWarehouseFeedsWith                 = "WarehouseFeed"
+	ReadsOf_ByWarehouseFeedsCount                 = "WarehouseFeed"
+	ReadsOf_ByWarehouseFeeds                      = "WarehouseFeed"
+	ReadsOf_HasWarehouseFeedTables                = "WarehouseFeedTable"
+	ReadsOf_HasWarehouseFeedTablesWith            = "WarehouseFeedTable"
+	ReadsOf_ByWarehouseFeedTablesCount            = "WarehouseFeedTable"
+	ReadsOf_ByWarehouseFeedTables                 = "WarehouseFeedTable"
 	ReadsOf_HasSendingDomainEnvelopes             = "SendingDomainEnvelope"
 	ReadsOf_HasSendingDomainEnvelopesWith         = "SendingDomainEnvelope"
 	ReadsOf_BySendingDomainEnvelopesCount         = "SendingDomainEnvelope"

@@ -31,6 +31,9 @@ enum AuditAction {
   /** An Ad audience was removed and its list left at the platform. */
   adAudienceLeave: "ad_audience.leave",
 
+  /** A Warehouse feed was turned on in a Connection's database (ADR 0417). */
+  warehouseFeedEnable: "warehouse_feed.enable",
+
   /** Created the first API token with the bootstrap token */
   apiTokenBootstrap: "api_token.bootstrap",
 

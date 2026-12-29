@@ -11,6 +11,7 @@ const (
 	AdAudienceTakeVersion                      Action = "ad_audience.take_version"
 	AdAudienceTurnOff                          Action = "ad_audience.turn_off"
 	AdAudienceLeave                            Action = "ad_audience.leave"
+	WarehouseFeedEnable                        Action = "warehouse_feed.enable"
 	APITokenBootstrap                          Action = "api_token.bootstrap"
 	ConnectionConfigure                        Action = "connection.configure"
 	ConnectionSetupFailed                      Action = "connection.setup_failed"
@@ -167,6 +168,7 @@ var Actions = []Action{
 	AdAudienceTakeVersion,
 	AdAudienceTurnOff,
 	AdAudienceLeave,
+	WarehouseFeedEnable,
 	APITokenBootstrap,
 	ConnectionConfigure,
 	ConnectionSetupFailed,

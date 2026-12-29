@@ -63,6 +63,8 @@ type Mutation struct {
 	ad_audiences                     map[int64]struct{}
 	removedad_audiences              map[int64]struct{}
 	clearedad_audiences              bool
+	warehouse_feed                   *int64
+	clearedwarehouse_feed            bool
 	provider_state                   *int64
 	clearedprovider_state            bool
 	system_state                     *int64
@@ -1027,6 +1029,45 @@ func (m *Mutation) ResetAdAudiences() {
 	m.removedad_audiences = nil
 }
 
+// SetWarehouseFeedID sets the "warehouse_feed" edge to the WarehouseFeed entity by id.
+func (m *Mutation) SetWarehouseFeedID(id int64) {
+	m.warehouse_feed = &id
+}
+
+// ClearWarehouseFeed clears the "warehouse_feed" edge to the WarehouseFeed entity.
+func (m *Mutation) ClearWarehouseFeed() {
+	m.clearedwarehouse_feed = true
+}
+
+// WarehouseFeedCleared reports if the "warehouse_feed" edge to the WarehouseFeed entity was cleared.
+func (m *Mutation) WarehouseFeedCleared() bool {
+	return m.clearedwarehouse_feed
+}
+
+// WarehouseFeedID returns the "warehouse_feed" edge ID in the mutation.
+func (m *Mutation) WarehouseFeedID() (id int64, exists bool) {
+	if m.warehouse_feed != nil {
+		return *m.warehouse_feed, true
+	}
+	return
+}
+
+// WarehouseFeedIDs returns the "warehouse_feed" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// WarehouseFeedID instead. It exists only for internal usage by the builders.
+func (m *Mutation) WarehouseFeedIDs() (ids []int64) {
+	if id := m.warehouse_feed; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetWarehouseFeed resets all changes to the "warehouse_feed" edge.
+func (m *Mutation) ResetWarehouseFeed() {
+	m.warehouse_feed = nil
+	m.clearedwarehouse_feed = false
+}
+
 // SetProviderStateID sets the "provider_state" edge to the ConnectionProviderState entity by id.
 func (m *Mutation) SetProviderStateID(id int64) {
 	m.provider_state = &id
@@ -1615,7 +1656,7 @@ func (m *Mutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *Mutation) AddedEdges() []string {
-	edges := make([]string, 0, 10)
+	edges := make([]string, 0, 11)
 	if m.workspace != nil {
 		edges = append(edges, EdgeWorkspace)
 	}
@@ -1639,6 +1680,9 @@ func (m *Mutation) AddedEdges() []string {
 	}
 	if m.ad_audiences != nil {
 		edges = append(edges, EdgeAdAudiences)
+	}
+	if m.warehouse_feed != nil {
+		edges = append(edges, EdgeWarehouseFeed)
 	}
 	if m.provider_state != nil {
 		edges = append(edges, EdgeProviderState)
@@ -1697,6 +1741,10 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case EdgeWarehouseFeed:
+		if id := m.warehouse_feed; id != nil {
+			return []ent.Value{*id}
+		}
 	case EdgeProviderState:
 		if id := m.provider_state; id != nil {
 			return []ent.Value{*id}
@@ -1711,7 +1759,7 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *Mutation) RemovedEdges() []string {
-	edges := make([]string, 0, 10)
+	edges := make([]string, 0, 11)
 	if m.removedbusiness_event_deliveries != nil {
 		edges = append(edges, EdgeBusinessEventDeliveries)
 	}
@@ -1779,7 +1827,7 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *Mutation) ClearedEdges() []string {
-	edges := make([]string, 0, 10)
+	edges := make([]string, 0, 11)
 	if m.clearedworkspace {
 		edges = append(edges, EdgeWorkspace)
 	}
@@ -1803,6 +1851,9 @@ func (m *Mutation) ClearedEdges() []string {
 	}
 	if m.clearedad_audiences {
 		edges = append(edges, EdgeAdAudiences)
+	}
+	if m.clearedwarehouse_feed {
+		edges = append(edges, EdgeWarehouseFeed)
 	}
 	if m.clearedprovider_state {
 		edges = append(edges, EdgeProviderState)
@@ -1833,6 +1884,8 @@ func (m *Mutation) EdgeCleared(name string) bool {
 		return m.clearedtopic_subscriptions
 	case EdgeAdAudiences:
 		return m.clearedad_audiences
+	case EdgeWarehouseFeed:
+		return m.clearedwarehouse_feed
 	case EdgeProviderState:
 		return m.clearedprovider_state
 	case EdgeSystemState:
@@ -1850,6 +1903,9 @@ func (m *Mutation) ClearEdge(name string) error {
 		return nil
 	case EdgeLimiter:
 		m.ClearLimiter()
+		return nil
+	case EdgeWarehouseFeed:
+		m.ClearWarehouseFeed()
 		return nil
 	case EdgeProviderState:
 		m.ClearProviderState()
@@ -1888,6 +1944,9 @@ func (m *Mutation) ResetEdge(name string) error {
 		return nil
 	case EdgeAdAudiences:
 		m.ResetAdAudiences()
+		return nil
+	case EdgeWarehouseFeed:
+		m.ResetWarehouseFeed()
 		return nil
 	case EdgeProviderState:
 		m.ResetProviderState()

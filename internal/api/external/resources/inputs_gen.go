@@ -370,6 +370,8 @@ func (c *InputsImpl) AuditActionIn(source external.AuditAction) auditaction.Acti
 		auditactionAction = auditaction.UserSecondFactorReset
 	case external.AuditActionUserSignOutEverywhere:
 		auditactionAction = auditaction.UserSignOutEverywhere
+	case external.AuditActionWarehouseFeedEnable:
+		auditactionAction = auditaction.WarehouseFeedEnable
 	case external.AuditActionWebhookEndpointCreate:
 		auditactionAction = auditaction.WebhookEndpointCreate
 	case external.AuditActionWebhookEndpointDelete:

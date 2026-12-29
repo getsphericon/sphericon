@@ -310,6 +310,10 @@ type Tx struct {
 	UserTombstone *UserTombstoneClient
 	// Visitor is the client for interacting with the Visitor builders.
 	Visitor *VisitorClient
+	// WarehouseFeed is the client for interacting with the WarehouseFeed builders.
+	WarehouseFeed *WarehouseFeedClient
+	// WarehouseFeedTable is the client for interacting with the WarehouseFeedTable builders.
+	WarehouseFeedTable *WarehouseFeedTableClient
 	// WebhookAttempt is the client for interacting with the WebhookAttempt builders.
 	WebhookAttempt *WebhookAttemptClient
 	// WebhookDelivery is the client for interacting with the WebhookDelivery builders.
@@ -617,6 +621,8 @@ func (tx *Tx) init() {
 	tx.UserIdentity = NewUserIdentityClient(tx.config)
 	tx.UserTombstone = NewUserTombstoneClient(tx.config)
 	tx.Visitor = NewVisitorClient(tx.config)
+	tx.WarehouseFeed = NewWarehouseFeedClient(tx.config)
+	tx.WarehouseFeedTable = NewWarehouseFeedTableClient(tx.config)
 	tx.WebhookAttempt = NewWebhookAttemptClient(tx.config)
 	tx.WebhookDelivery = NewWebhookDeliveryClient(tx.config)
 	tx.WebhookEndpoint = NewWebhookEndpointClient(tx.config)

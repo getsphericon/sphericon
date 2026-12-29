@@ -19587,6 +19587,18 @@ const (
 	VisitorVisitorNamespacesTrackerID = 993000
 	// VisitorVisitorNamespacesTrackerVisitorID is from fixtures/visitors.
 	VisitorVisitorNamespacesTrackerVisitorID = "same-anonymous-id"
+	// WarehouseFeedAcmeID is from fixtures/warehouse_feeds.
+	WarehouseFeedAcmeID = 1
+	// WarehouseFeedGlobexID is from fixtures/warehouse_feeds.
+	WarehouseFeedGlobexID = 900
+	// WarehouseFeedInRazedAllID is from fixtures/warehouse_feeds.
+	WarehouseFeedInRazedAllID = 985000
+	// WarehouseFeedTableAcmeID is from fixtures/warehouse_feed_tables.
+	WarehouseFeedTableAcmeID = 1
+	// WarehouseFeedTableGlobexID is from fixtures/warehouse_feed_tables.
+	WarehouseFeedTableGlobexID = 900
+	// WarehouseFeedTableInRazedAllID is from fixtures/warehouse_feed_tables.
+	WarehouseFeedTableInRazedAllID = 985000
 	// WayneCollectKey is from fixtures/workspaces.
 	WayneCollectKey = "omck_test_wayne_collect_key"
 	// WayneID is from fixtures/workspaces.

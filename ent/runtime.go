@@ -153,6 +153,8 @@ import (
 	"github.com/getsphericon/sphericon/ent/useridentity"
 	"github.com/getsphericon/sphericon/ent/usertombstone"
 	"github.com/getsphericon/sphericon/ent/visitor"
+	"github.com/getsphericon/sphericon/ent/warehousefeed"
+	"github.com/getsphericon/sphericon/ent/warehousefeedtable"
 	"github.com/getsphericon/sphericon/ent/webhookattempt"
 	"github.com/getsphericon/sphericon/ent/webhookdelivery"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
@@ -3625,6 +3627,44 @@ func init() {
 	visitorDescLastSeenAt := visitorFields[3].Descriptor()
 	// visitor.DefaultLastSeenAt holds the default value on creation for the last_seen_at field.
 	visitor.DefaultLastSeenAt = visitorDescLastSeenAt.Default.(func() time.Time)
+	warehousefeedMixin := schema.WarehouseFeed{}.Mixin()
+	warehousefeedMixinFields0 := warehousefeedMixin[0].Fields()
+	_ = warehousefeedMixinFields0
+	warehousefeedFields := schema.WarehouseFeed{}.Fields()
+	_ = warehousefeedFields
+	// warehousefeedDescCreatedAt is the schema descriptor for created_at field.
+	warehousefeedDescCreatedAt := warehousefeedMixinFields0[0].Descriptor()
+	// warehousefeed.DefaultCreatedAt holds the default value on creation for the created_at field.
+	warehousefeed.DefaultCreatedAt = warehousefeedDescCreatedAt.Default.(func() time.Time)
+	// warehousefeedDescUpdatedAt is the schema descriptor for updated_at field.
+	warehousefeedDescUpdatedAt := warehousefeedMixinFields0[1].Descriptor()
+	// warehousefeed.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	warehousefeed.DefaultUpdatedAt = warehousefeedDescUpdatedAt.Default.(func() time.Time)
+	// warehousefeed.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	warehousefeed.UpdateDefaultUpdatedAt = warehousefeedDescUpdatedAt.UpdateDefault.(func() time.Time)
+	warehousefeedtableMixin := schema.WarehouseFeedTable{}.Mixin()
+	warehousefeedtableMixinFields0 := warehousefeedtableMixin[0].Fields()
+	_ = warehousefeedtableMixinFields0
+	warehousefeedtableFields := schema.WarehouseFeedTable{}.Fields()
+	_ = warehousefeedtableFields
+	// warehousefeedtableDescCreatedAt is the schema descriptor for created_at field.
+	warehousefeedtableDescCreatedAt := warehousefeedtableMixinFields0[0].Descriptor()
+	// warehousefeedtable.DefaultCreatedAt holds the default value on creation for the created_at field.
+	warehousefeedtable.DefaultCreatedAt = warehousefeedtableDescCreatedAt.Default.(func() time.Time)
+	// warehousefeedtableDescUpdatedAt is the schema descriptor for updated_at field.
+	warehousefeedtableDescUpdatedAt := warehousefeedtableMixinFields0[1].Descriptor()
+	// warehousefeedtable.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	warehousefeedtable.DefaultUpdatedAt = warehousefeedtableDescUpdatedAt.Default.(func() time.Time)
+	// warehousefeedtable.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	warehousefeedtable.UpdateDefaultUpdatedAt = warehousefeedtableDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// warehousefeedtableDescRemovedLast is the schema descriptor for removed_last field.
+	warehousefeedtableDescRemovedLast := warehousefeedtableFields[4].Descriptor()
+	// warehousefeedtable.RemovedLastValidator is a validator for the "removed_last" field. It is called by the builders before save.
+	warehousefeedtable.RemovedLastValidator = warehousefeedtableDescRemovedLast.Validators[0].(func(int64) error)
+	// warehousefeedtableDescLoadedLast is the schema descriptor for loaded_last field.
+	warehousefeedtableDescLoadedLast := warehousefeedtableFields[6].Descriptor()
+	// warehousefeedtable.LoadedLastValidator is a validator for the "loaded_last" field. It is called by the builders before save.
+	warehousefeedtable.LoadedLastValidator = warehousefeedtableDescLoadedLast.Validators[0].(func(int64) error)
 	webhookattemptMixin := schema.WebhookAttempt{}.Mixin()
 	webhookattemptMixinFields0 := webhookattemptMixin[0].Fields()
 	_ = webhookattemptMixinFields0

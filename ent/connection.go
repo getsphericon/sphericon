@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/connectionlimiter"
 	"github.com/getsphericon/sphericon/ent/connectionproviderstate"
 	"github.com/getsphericon/sphericon/ent/connectionsystemstate"
+	"github.com/getsphericon/sphericon/ent/warehousefeed"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
@@ -86,13 +87,15 @@ type ConnectionEdges struct {
 	TopicSubscriptions []*ConnectionTopicSubscription `json:"topic_subscriptions,omitempty"`
 	// AdAudiences holds the value of the ad_audiences edge.
 	AdAudiences []*AdAudience `json:"ad_audiences,omitempty"`
+	// WarehouseFeed holds the value of the warehouse_feed edge.
+	WarehouseFeed *WarehouseFeed `json:"warehouse_feed,omitempty"`
 	// ProviderState holds the value of the provider_state edge.
 	ProviderState *ConnectionProviderState `json:"provider_state,omitempty"`
 	// SystemState holds the value of the system_state edge.
 	SystemState *ConnectionSystemState `json:"system_state,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [10]bool
+	loadedTypes [11]bool
 }
 
 // WorkspaceOrErr returns the Workspace value or an error if the edge
@@ -171,12 +174,23 @@ func (e ConnectionEdges) AdAudiencesOrErr() ([]*AdAudience, error) {
 	return nil, &NotLoadedError{edge: "ad_audiences"}
 }
 
+// WarehouseFeedOrErr returns the WarehouseFeed value or an error if the edge
+// was not loaded in eager-loading, or loaded but was not found.
+func (e ConnectionEdges) WarehouseFeedOrErr() (*WarehouseFeed, error) {
+	if e.WarehouseFeed != nil {
+		return e.WarehouseFeed, nil
+	} else if e.loadedTypes[8] {
+		return nil, &NotFoundError{label: warehousefeed.Label}
+	}
+	return nil, &NotLoadedError{edge: "warehouse_feed"}
+}
+
 // ProviderStateOrErr returns the ProviderState value or an error if the edge
 // was not loaded in eager-loading, or loaded but was not found.
 func (e ConnectionEdges) ProviderStateOrErr() (*ConnectionProviderState, error) {
 	if e.ProviderState != nil {
 		return e.ProviderState, nil
-	} else if e.loadedTypes[8] {
+	} else if e.loadedTypes[9] {
 		return nil, &NotFoundError{label: connectionproviderstate.Label}
 	}
 	return nil, &NotLoadedError{edge: "provider_state"}
@@ -187,7 +201,7 @@ func (e ConnectionEdges) ProviderStateOrErr() (*ConnectionProviderState, error) 
 func (e ConnectionEdges) SystemStateOrErr() (*ConnectionSystemState, error) {
 	if e.SystemState != nil {
 		return e.SystemState, nil
-	} else if e.loadedTypes[9] {
+	} else if e.loadedTypes[10] {
 		return nil, &NotFoundError{label: connectionsystemstate.Label}
 	}
 	return nil, &NotLoadedError{edge: "system_state"}
@@ -402,6 +416,11 @@ func (_m *Connection) QueryTopicSubscriptions() *ConnectionTopicSubscriptionQuer
 // QueryAdAudiences queries the "ad_audiences" edge of the Connection entity.
 func (_m *Connection) QueryAdAudiences() *AdAudienceQuery {
 	return NewConnectionClient(_m.config).QueryAdAudiences(_m)
+}
+
+// QueryWarehouseFeed queries the "warehouse_feed" edge of the Connection entity.
+func (_m *Connection) QueryWarehouseFeed() *WarehouseFeedQuery {
+	return NewConnectionClient(_m.config).QueryWarehouseFeed(_m)
 }
 
 // QueryProviderState queries the "provider_state" edge of the Connection entity.

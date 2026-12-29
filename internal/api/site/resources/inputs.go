@@ -42,6 +42,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/insights/auditlog"
 	"github.com/getsphericon/sphericon/internal/domain/insights/dataexport"
+	"github.com/getsphericon/sphericon/internal/domain/insights/warehousefeeds"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/onsiteforms"
@@ -99,6 +100,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/trackingcall"
 	"github.com/getsphericon/sphericon/internal/vocabulary/trackingconsent"
 	"github.com/getsphericon/sphericon/internal/vocabulary/trackingdecision"
+	"github.com/getsphericon/sphericon/internal/vocabulary/warehousefeedstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookattemptoutcome"
 	"github.com/getsphericon/sphericon/internal/vocabulary/whatsappmessage"
 	"github.com/getsphericon/sphericon/libs/calendar/localcalendar"
@@ -192,6 +194,11 @@ type Inputs interface {
 	// goverter:map StatementAccepted Stated
 	// goverter:ignore UserID
 	AdAudienceStatement(source *siteapi.SiteAdAudienceStatement) adaudiences.Statement
+	// ConnectionID comes from the path.
+	// goverter:ignore ConnectionID
+	WarehouseFeedTurnOn(source *siteapi.SiteTurnOnWarehouseFeedInput) warehousefeeds.TurnOnInput
+	// goverter:enum:transform value
+	WarehouseFeedInterval(source siteapi.SiteWarehouseFeedInterval) warehousefeedstate.Interval
 
 	// goverter:ignore Platform
 	// goverter:map ServerOnly.Value ServerOnly

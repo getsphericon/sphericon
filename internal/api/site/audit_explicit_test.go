@@ -247,6 +247,7 @@ func TestExplicitAuditPathsAreAllListed(t *testing.T) {
 	registry := checkRotationRegistry(t)
 	require.NoError(t, registry.Register((&integrationstest.CustomerFeed{}).Provider()))
 	require.NoError(t, registry.Register((&integrationstest.AdPlatform{}).Provider()))
+	require.NoError(t, registry.Register((&integrationstest.Warehouse{}).Provider()))
 	env, fake := signinEnv(t, testhelper.WithProviderExecutor(registry),
 		testhelper.WithConfig(func(c *config.Config) {
 			c.BootstrapToken, c.ProviderOAuthApps = "bootstrap-secret", adPlatformApps()
@@ -382,6 +383,7 @@ func TestExplicitAuditPathsAreAllListed(t *testing.T) {
 	require.NoError(t, err)
 
 	walkAdAudience(t, env, owner)    // ad_audience.enable, .take_version, .turn_off, .leave
+	walkWarehouseFeed(t, owner)      // warehouse_feed.enable
 	eraseSegmentAndSelection(t, env) // segment.erasure, contact.erasure
 
 	// test writes: arming the fixture email Broadcast produces a Workspace arming Audit entry

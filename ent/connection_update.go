@@ -22,6 +22,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/connectiontopicsubscription"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/warehousefeed"
 )
 
 // ConnectionUpdate is the builder for updating Connection entities.
@@ -351,6 +352,25 @@ func (_u *ConnectionUpdate) AddAdAudiences(v ...*AdAudience) *ConnectionUpdate {
 	return _u.AddAdAudienceIDs(ids...)
 }
 
+// SetWarehouseFeedID sets the "warehouse_feed" edge to the WarehouseFeed entity by ID.
+func (_u *ConnectionUpdate) SetWarehouseFeedID(id int64) *ConnectionUpdate {
+	_u.mutation.SetWarehouseFeedID(id)
+	return _u
+}
+
+// SetNillableWarehouseFeedID sets the "warehouse_feed" edge to the WarehouseFeed entity by ID if the given value is not nil.
+func (_u *ConnectionUpdate) SetNillableWarehouseFeedID(id *int64) *ConnectionUpdate {
+	if id != nil {
+		_u = _u.SetWarehouseFeedID(*id)
+	}
+	return _u
+}
+
+// SetWarehouseFeed sets the "warehouse_feed" edge to the WarehouseFeed entity.
+func (_u *ConnectionUpdate) SetWarehouseFeed(v *WarehouseFeed) *ConnectionUpdate {
+	return _u.SetWarehouseFeedID(v.ID)
+}
+
 // SetProviderStateID sets the "provider_state" edge to the ConnectionProviderState entity by ID.
 func (_u *ConnectionUpdate) SetProviderStateID(id int64) *ConnectionUpdate {
 	_u.mutation.SetProviderStateID(id)
@@ -524,6 +544,12 @@ func (_u *ConnectionUpdate) RemoveAdAudiences(v ...*AdAudience) *ConnectionUpdat
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveAdAudienceIDs(ids...)
+}
+
+// ClearWarehouseFeed clears the "warehouse_feed" edge to the WarehouseFeed entity.
+func (_u *ConnectionUpdate) ClearWarehouseFeed() *ConnectionUpdate {
+	_u.mutation.ClearWarehouseFeed()
+	return _u
 }
 
 // ClearProviderState clears the "provider_state" edge to the ConnectionProviderState entity.
@@ -990,6 +1016,35 @@ func (_u *ConnectionUpdate) sqlSave(ctx context.Context) (_node int, err error) 
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
+	if _u.mutation.WarehouseFeedCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   connection.WarehouseFeedTable,
+			Columns: []string{connection.WarehouseFeedColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(warehousefeed.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.WarehouseFeedIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   connection.WarehouseFeedTable,
+			Columns: []string{connection.WarehouseFeedColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(warehousefeed.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
 	if _u.mutation.ProviderStateCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2O,
@@ -1383,6 +1438,25 @@ func (_u *ConnectionUpdateOne) AddAdAudiences(v ...*AdAudience) *ConnectionUpdat
 	return _u.AddAdAudienceIDs(ids...)
 }
 
+// SetWarehouseFeedID sets the "warehouse_feed" edge to the WarehouseFeed entity by ID.
+func (_u *ConnectionUpdateOne) SetWarehouseFeedID(id int64) *ConnectionUpdateOne {
+	_u.mutation.SetWarehouseFeedID(id)
+	return _u
+}
+
+// SetNillableWarehouseFeedID sets the "warehouse_feed" edge to the WarehouseFeed entity by ID if the given value is not nil.
+func (_u *ConnectionUpdateOne) SetNillableWarehouseFeedID(id *int64) *ConnectionUpdateOne {
+	if id != nil {
+		_u = _u.SetWarehouseFeedID(*id)
+	}
+	return _u
+}
+
+// SetWarehouseFeed sets the "warehouse_feed" edge to the WarehouseFeed entity.
+func (_u *ConnectionUpdateOne) SetWarehouseFeed(v *WarehouseFeed) *ConnectionUpdateOne {
+	return _u.SetWarehouseFeedID(v.ID)
+}
+
 // SetProviderStateID sets the "provider_state" edge to the ConnectionProviderState entity by ID.
 func (_u *ConnectionUpdateOne) SetProviderStateID(id int64) *ConnectionUpdateOne {
 	_u.mutation.SetProviderStateID(id)
@@ -1556,6 +1630,12 @@ func (_u *ConnectionUpdateOne) RemoveAdAudiences(v ...*AdAudience) *ConnectionUp
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveAdAudienceIDs(ids...)
+}
+
+// ClearWarehouseFeed clears the "warehouse_feed" edge to the WarehouseFeed entity.
+func (_u *ConnectionUpdateOne) ClearWarehouseFeed() *ConnectionUpdateOne {
+	_u.mutation.ClearWarehouseFeed()
+	return _u
 }
 
 // ClearProviderState clears the "provider_state" edge to the ConnectionProviderState entity.
@@ -2045,6 +2125,35 @@ func (_u *ConnectionUpdateOne) sqlSave(ctx context.Context) (_node *Connection, 
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(adaudience.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.WarehouseFeedCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   connection.WarehouseFeedTable,
+			Columns: []string{connection.WarehouseFeedColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(warehousefeed.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.WarehouseFeedIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   connection.WarehouseFeedTable,
+			Columns: []string{connection.WarehouseFeedColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(warehousefeed.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

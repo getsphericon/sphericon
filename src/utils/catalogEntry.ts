@@ -9,7 +9,16 @@ export function catalogEntry(
   return catalog?.find((entry) => entry.providerId === providerId)
 }
 
-// The entry of a Provider that is a Data source, such as the platform of a source's page.
+// Whether the Provider's accounts are databases a Warehouse feed writes into (ADR 0417).
+export function takesWarehouseFeed(entry: SiteProviderCatalogEntry) {
+  return entry.capabilities.includes('warehouseFeed')
+}
+
+// The entry of a Provider looked after among the Data sources, such as the platform of a source's page.
 export function dataSourceEntry(catalog: SiteProviderCatalogEntry[], providerId: string) {
-  return catalog.find((entry) => entry.providerId === providerId && entry.dataSource !== undefined)
+  return catalog.find(
+    (entry) =>
+      entry.providerId === providerId &&
+      (entry.dataSource !== undefined || takesWarehouseFeed(entry)),
+  )
 }

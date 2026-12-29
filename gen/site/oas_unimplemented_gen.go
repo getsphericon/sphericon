@@ -3985,6 +3985,25 @@ func (UnimplementedHandler) SiteUserUpdateMe(ctx context.Context, req *SiteUpdat
 	return r, ht.ErrNotImplemented
 }
 
+// SiteWarehouseFeedsGet implements SiteWarehouseFeeds_get operation.
+//
+// The state of the Connection's Warehouse feed, for any Member.
+//
+// GET /workspaces/{workspaceId}/connections/{connectionId}/warehouse-feed
+func (UnimplementedHandler) SiteWarehouseFeedsGet(ctx context.Context, params SiteWarehouseFeedsGetParams) (r *SiteWarehouseFeed, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteWarehouseFeedsTurnOn implements SiteWarehouseFeeds_turnOn operation.
+//
+// Turn the Warehouse feed on. The whole history goes first. The database is checked before: one that
+// holds a table of the same name the feed did not make is refused and left as it is.
+//
+// POST /workspaces/{workspaceId}/connections/{connectionId}/turn-on-warehouse-feed
+func (UnimplementedHandler) SiteWarehouseFeedsTurnOn(ctx context.Context, req *SiteTurnOnWarehouseFeedInput, params SiteWarehouseFeedsTurnOnParams) (r *SiteWarehouseFeed, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // SiteWebhookAttemptsList implements SiteWebhookAttempts_list operation.
 //
 // A Webhook endpoint's attempts of the last 30 days, newest first, a page at a time. Owners and admins

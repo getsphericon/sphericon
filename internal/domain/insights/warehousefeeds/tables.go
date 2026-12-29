@@ -1,0 +1,72 @@
+package warehousefeeds
+
+import (
+	"context"
+
+	providerexec "github.com/getsphericon/integrations"
+	v1 "github.com/getsphericon/integrations/gen/integration/v1"
+	"github.com/samber/lo"
+
+	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/event"
+	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/domain/insights/analyticsstore"
+	"github.com/getsphericon/sphericon/internal/domain/insights/warehousefeeds/warehouserows"
+	"github.com/getsphericon/sphericon/internal/vocabulary/analyticsremovalkind"
+	"github.com/getsphericon/sphericon/internal/vocabulary/warehousefeedstate"
+)
+
+// definition is a table of a feed: what of the app goes into it. Its name, its columns and their types are
+// the contract's (providerexec.WarehouseTables). A new table is a constant of warehousefeedstate.Table, a
+// method of warehouserows.Converter and a definition here.
+type definition struct {
+	// removed is what the log of removals calls a deleted row of the table.
+	removed analyticsremovalkind.Kind
+	// rows reads the rows written within the span, in the order they were written.
+	rows func(ctx context.Context, s *ent.Scoped, span analyticsstore.Span) ([]record, error)
+}
+
+// record is a row of a table and the place it has among those written.
+type record struct {
+	at  analyticsstore.Mark
+	row *v1.WarehouseRow
+}
+
+var rowsOf = &warehouserows.ConverterImpl{}
+
+func definitionOf(table warehousefeedstate.Table) definition {
+	switch table {
+	case warehousefeedstate.Events:
+	}
+	return definition{removed: analyticsremovalkind.Event, rows: eventRows}
+}
+
+// contractOf is what the contract says of the table: its name, its columns and its keys.
+func contractOf(table warehousefeedstate.Table) *v1.WarehouseTable {
+	found, _ := lo.Find(providerexec.WarehouseTables(), func(t *v1.WarehouseTable) bool { return t.GetName() == string(table) })
+	return found
+}
+
+// eventRows leaves out the Events about a message a Test inbox captured: it reached nobody.
+func eventRows(ctx context.Context, s *ent.Scoped, span analyticsstore.Span) ([]record, error) {
+	events, err := s.Event().Query().
+		Where(event.Captured(false), analyticsstore.Within[predicate.Event](span)).
+		Order(ent.Asc(event.FieldWrittenXid, event.FieldID)).
+		Limit(span.Limit).
+		All(ctx)
+	if err != nil {
+		return nil, err
+	}
+	out := make([]record, len(events))
+	for i, e := range events {
+		row, err := rowsOf.Event(e)
+		if err != nil {
+			return nil, err
+		}
+		out[i] = record{
+			at:  analyticsstore.Mark{XID: e.WrittenXid, Last: e.ID},
+			row: &v1.WarehouseRow{Row: &v1.WarehouseRow_Event{Event: row}},
+		}
+	}
+	return out, nil
+}

@@ -20,6 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/connectionsystemstate"
 	"github.com/getsphericon/sphericon/ent/connectiontopicsubscription"
 	"github.com/getsphericon/sphericon/ent/integration"
+	"github.com/getsphericon/sphericon/ent/warehousefeed"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
@@ -357,6 +358,25 @@ func (_c *ConnectionCreate) AddAdAudiences(v ...*AdAudience) *ConnectionCreate {
 		ids[i] = v[i].ID
 	}
 	return _c.AddAdAudienceIDs(ids...)
+}
+
+// SetWarehouseFeedID sets the "warehouse_feed" edge to the WarehouseFeed entity by ID.
+func (_c *ConnectionCreate) SetWarehouseFeedID(id int64) *ConnectionCreate {
+	_c.mutation.SetWarehouseFeedID(id)
+	return _c
+}
+
+// SetNillableWarehouseFeedID sets the "warehouse_feed" edge to the WarehouseFeed entity by ID if the given value is not nil.
+func (_c *ConnectionCreate) SetNillableWarehouseFeedID(id *int64) *ConnectionCreate {
+	if id != nil {
+		_c = _c.SetWarehouseFeedID(*id)
+	}
+	return _c
+}
+
+// SetWarehouseFeed sets the "warehouse_feed" edge to the WarehouseFeed entity.
+func (_c *ConnectionCreate) SetWarehouseFeed(v *WarehouseFeed) *ConnectionCreate {
+	return _c.SetWarehouseFeedID(v.ID)
 }
 
 // SetProviderStateID sets the "provider_state" edge to the ConnectionProviderState entity by ID.
@@ -754,6 +774,22 @@ func (_c *ConnectionCreate) createSpec() (*Connection, *sqlgraph.CreateSpec) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(adaudience.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.WarehouseFeedIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   connection.WarehouseFeedTable,
+			Columns: []string{connection.WarehouseFeedColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(warehousefeed.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

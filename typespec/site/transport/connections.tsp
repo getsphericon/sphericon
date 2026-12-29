@@ -364,6 +364,9 @@ enum ProviderCapability {
   telegramBot,
   emailSend,
   whatsappSend,
+
+  /** The account is a database that takes a Warehouse feed. */
+  warehouseFeed,
 }
 
 /** How a Workspace sets the Provider up from the catalog, or why it cannot: a setup flow the app understands, or the reason the adapter's manifest or its executor holds it back. */
@@ -455,6 +458,9 @@ model ConnectionFeatureCheck {
 
   /** Present for delivery callbacks only. */
   hookState?: ConnectionHookState;
+
+  /** The tables of a Warehouse feed whose names are taken in the database by tables the feed did not make: it needs a database of its own. Present for a Warehouse feed only. */
+  foreignTables?: string[];
 }
 
 model ConnectionAccountBalance {

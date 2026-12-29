@@ -450,6 +450,12 @@ type UserTombstone func(*sql.Selector)
 // Visitor is the predicate function for visitor builders.
 type Visitor func(*sql.Selector)
 
+// WarehouseFeed is the predicate function for warehousefeed builders.
+type WarehouseFeed func(*sql.Selector)
+
+// WarehouseFeedTable is the predicate function for warehousefeedtable builders.
+type WarehouseFeedTable func(*sql.Selector)
+
 // WebhookAttempt is the predicate function for webhookattempt builders.
 type WebhookAttempt func(*sql.Selector)
 

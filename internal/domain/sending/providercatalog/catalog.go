@@ -285,6 +285,11 @@ func (e Entry) TakesAdAudiences() bool {
 	return e.AdAudiences != nil && (e.Setup == SetupOAuth || e.Setup == SetupAccountSchema)
 }
 
+// TakesWarehouseFeed reports a Provider whose accounts are databases a Warehouse feed writes into (ADR 0417).
+func (e Entry) TakesWarehouseFeed() bool {
+	return slices.Contains(e.Capabilities, CapabilityWarehouseFeed)
+}
+
 // EventSourceAvailable reports whether this app can accept the source's forwarded events.
 func (e Entry) EventSourceAvailable() bool {
 	return e.EventSourceSetup != nil && *e.EventSourceSetup == SetupEventSource
@@ -304,7 +309,7 @@ func (m *Module) SetupEntries(ctx context.Context, role memberrole.Role) ([]Entr
 		entry := &entries[i]
 		entry.CanAddEventSourceInput = canAddInput && entry.EventSourceAvailable()
 		entry.CanAuthorizeAccount = canAuthorize && (entry.Setup == SetupOAuth ||
-			entry.Setup == SetupAccountSchema && (entry.DataSource != nil || entry.AdAudiences != nil) && !entry.settings.AccountFree)
+			entry.Setup == SetupAccountSchema && entry.settings.Bound() && !entry.settings.AccountFree)
 		entry.CanCreateConnection = canAuthorize && entry.Setup == SetupAccountSchema && entry.settings.AccountFree
 		if entry.settings.Account == nil || entry.AccountSchema == "" {
 			continue
@@ -550,6 +555,8 @@ const (
 	CapabilityTelegramBot       Capability = "telegramBot"
 	CapabilityEmailSend         Capability = "emailSend"
 	CapabilityWhatsAppSend      Capability = "whatsappSend"
+	// CapabilityWarehouseFeed is a database of the customer's own that takes a Warehouse feed (ADR 0417).
+	CapabilityWarehouseFeed Capability = "warehouseFeed"
 )
 
 var capabilityNames = map[integrationv1.Capability]Capability{
@@ -559,6 +566,7 @@ var capabilityNames = map[integrationv1.Capability]Capability{
 	integrationv1.Capability_CAPABILITY_TELEGRAM_BOT:      CapabilityTelegramBot,
 	integrationv1.Capability_CAPABILITY_EMAIL_SEND:        CapabilityEmailSend,
 	integrationv1.Capability_CAPABILITY_WHATSAPP_SEND:     CapabilityWhatsAppSend,
+	integrationv1.Capability_CAPABILITY_WAREHOUSE_FEED:    CapabilityWarehouseFeed,
 }
 
 // CapabilityName is the public name of a Capability the app understands.
@@ -612,7 +620,7 @@ func readManifest(manifest *integrationv1.ProviderManifest) manifestReading {
 		ProviderID:          ManifestID(manifest),
 		Account:             account,
 		DataSource:          manifest.GetDataSource(),
-		AdPlatform:          manifest.GetAdAudiences() != nil,
+		TakesData:           takesData(manifest),
 		AccountFree:         connectionDataSource(manifest) && !sends(manifest) && manifest.GetOauth() == nil && manifest.GetAccountSchemaJson() == "",
 		Keyed:               keyedAccount(manifest),
 		SMS:                 sms,
@@ -712,7 +720,7 @@ func setupStatus(manifest *integrationv1.ProviderManifest) SetupStatus {
 	if connectionDataSource(manifest) && !sends(manifest) && manifest.GetSettingsVersion() != 0 {
 		return SetupAccountSchema
 	}
-	if manifest.GetAdAudiences() != nil && !sends(manifest) && manifest.GetSettingsVersion() != 0 && manifest.GetAccountSchemaJson() != "" {
+	if takesData(manifest) && !sends(manifest) && manifest.GetSettingsVersion() != 0 && manifest.GetAccountSchemaJson() != "" {
 		return SetupAccountSchema
 	}
 	if sends(manifest) {
@@ -760,7 +768,7 @@ func adAudiencesOf(manifest *integrationv1.ProviderManifest) *AdAudiences {
 
 // oauthSetup is how an account is set up whose operations take a token: a Member authorizes it on the
 // Provider's site, or enters its own keys as the settings of any account. An account with keys
-// imports and keeps Ad audiences: nothing else of the app replaces a token the Provider ends early (ADR 0401).
+// imports, keeps Ad audiences and takes a Warehouse feed: nothing else of the app replaces a token the Provider ends early (ADR 0401).
 func oauthSetup(manifest *integrationv1.ProviderManifest) SetupStatus {
 	switch {
 	case manifest.GetSettingsVersion() == 0:
@@ -769,7 +777,7 @@ func oauthSetup(manifest *integrationv1.ProviderManifest) SetupStatus {
 		return SetupOAuth
 	case !keyedAccount(manifest):
 		return SetupUpgradeRequired
-	case sends(manifest) || !connectionDataSource(manifest) && manifest.GetAdAudiences() == nil ||
+	case sends(manifest) || !connectionDataSource(manifest) && !takesData(manifest) ||
 		len(manifest.GetDataSource().GetSubscriptionTopics()) != 0 || manifest.GetDataSource().GetReceiveEvents() != nil:
 		return SetupUnsupportedProvider
 	default:
@@ -784,6 +792,11 @@ func connectionDataSource(manifest *integrationv1.ProviderManifest) bool {
 	definition := manifest.GetDataSource()
 	return definition.GetReceiveEvents().GetMode() == integrationv1.EventReceptionMode_EVENT_RECEPTION_MODE_DIRECT ||
 		len(definition.GetImportStreams()) != 0 || len(definition.GetSubscriptionTopics()) != 0
+}
+
+// takesData is whether the app writes the Workspace's data into an account of the Provider.
+func takesData(manifest *integrationv1.ProviderManifest) bool {
+	return manifest.GetAdAudiences() != nil || slices.Contains(capabilitiesOf(manifest), integrationv1.Capability_CAPABILITY_WAREHOUSE_FEED)
 }
 
 // sends is whether the Provider offers a sending Capability: what it sends is its Capabilities', not its id's.

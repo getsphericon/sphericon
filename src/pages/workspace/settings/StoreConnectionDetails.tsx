@@ -13,12 +13,14 @@ import type {
   SiteProviderCatalogEntry,
 } from '../../../generated/site-orval/models.ts'
 import { getSiteConnectionsGetSuspenseQueryOptions } from '../../../generated/site-orval/site-connections/site-connections.ts'
+import { takesWarehouseFeed } from '../../../utils/catalogEntry.ts'
 import { can } from '../../../utils/permissions.ts'
 import { AccountStanding } from './connection/AccountStanding.tsx'
 import { ConnectionAccountSettings } from './connection/ConnectionAccountSettings.tsx'
 import { ConnectionAuthentication } from './connection/ConnectionAuthentication.tsx'
 import { ConnectionStatusIndicator } from './connection/ConnectionStatusIndicator.tsx'
 import { importStreamUnavailable, useConnectionCheck } from './connection/useAccountAccess.ts'
+import { WarehouseFeed } from './connection/WarehouseFeed.tsx'
 import { DirectReception } from './DirectReception.tsx'
 import { StreamImport } from './StreamImport.tsx'
 import { TopicSubscriptions } from './TopicSubscriptions.tsx'
@@ -95,6 +97,9 @@ function StoreDetails({
           recordStreams={importStreams}
           report={report}
         />
+      )}
+      {takesWarehouseFeed(provider) && (
+        <WarehouseFeed workspaceId={workspaceId} connectionId={store.id} canManage={canManage} />
       )}
       <ConnectionAccountSettings
         workspaceId={workspaceId}

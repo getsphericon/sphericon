@@ -901,6 +901,9 @@ var (
 	ErrorsVerifyLinkStale                                 = ID{key: "errors.verify_link_stale"}
 	ErrorsVerifyPasswordNeeded                            = ID{key: "errors.verify_password_needed"}
 	ErrorsVisitorIdRequired                               = ID{key: "errors.visitor_id_required"}
+	ErrorsWarehouseFeedForeignTables                      = ID{key: "errors.warehouse_feed_foreign_tables"}
+	ErrorsWarehouseFeedNotOffered                         = ID{key: "errors.warehouse_feed_not_offered"}
+	ErrorsWarehouseFeedTurnedOn                           = ID{key: "errors.warehouse_feed_turned_on"}
 	ErrorsWebhookAttemptNotFound                          = ID{key: "errors.webhook_attempt_not_found"}
 	ErrorsWebhookAuditNeedsLicense                        = ID{key: "errors.webhook_audit_needs_license"}
 	ErrorsWebhookDeliveryNotFound                         = ID{key: "errors.webhook_delivery_not_found"}

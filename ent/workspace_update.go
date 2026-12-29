@@ -120,6 +120,8 @@ import (
 	"github.com/getsphericon/sphericon/ent/usage"
 	"github.com/getsphericon/sphericon/ent/user"
 	"github.com/getsphericon/sphericon/ent/visitor"
+	"github.com/getsphericon/sphericon/ent/warehousefeed"
+	"github.com/getsphericon/sphericon/ent/warehousefeedtable"
 	"github.com/getsphericon/sphericon/ent/webhookattempt"
 	"github.com/getsphericon/sphericon/ent/webhookdelivery"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
@@ -2601,6 +2603,36 @@ func (_u *WorkspaceUpdate) AddAdAudiences(v ...*AdAudience) *WorkspaceUpdate {
 	return _u.AddAdAudienceIDs(ids...)
 }
 
+// AddWarehouseFeedIDs adds the "warehouse_feeds" edge to the WarehouseFeed entity by IDs.
+func (_u *WorkspaceUpdate) AddWarehouseFeedIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.AddWarehouseFeedIDs(ids...)
+	return _u
+}
+
+// AddWarehouseFeeds adds the "warehouse_feeds" edges to the WarehouseFeed entity.
+func (_u *WorkspaceUpdate) AddWarehouseFeeds(v ...*WarehouseFeed) *WorkspaceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddWarehouseFeedIDs(ids...)
+}
+
+// AddWarehouseFeedTableIDs adds the "warehouse_feed_tables" edge to the WarehouseFeedTable entity by IDs.
+func (_u *WorkspaceUpdate) AddWarehouseFeedTableIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.AddWarehouseFeedTableIDs(ids...)
+	return _u
+}
+
+// AddWarehouseFeedTables adds the "warehouse_feed_tables" edges to the WarehouseFeedTable entity.
+func (_u *WorkspaceUpdate) AddWarehouseFeedTables(v ...*WarehouseFeedTable) *WorkspaceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddWarehouseFeedTableIDs(ids...)
+}
+
 // AddSendingDomainEnvelopeIDs adds the "sending_domain_envelopes" edge to the SendingDomainEnvelope entity by IDs.
 func (_u *WorkspaceUpdate) AddSendingDomainEnvelopeIDs(ids ...int64) *WorkspaceUpdate {
 	_u.mutation.AddSendingDomainEnvelopeIDs(ids...)
@@ -4961,6 +4993,48 @@ func (_u *WorkspaceUpdate) RemoveAdAudiences(v ...*AdAudience) *WorkspaceUpdate 
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveAdAudienceIDs(ids...)
+}
+
+// ClearWarehouseFeeds clears all "warehouse_feeds" edges to the WarehouseFeed entity.
+func (_u *WorkspaceUpdate) ClearWarehouseFeeds() *WorkspaceUpdate {
+	_u.mutation.ClearWarehouseFeeds()
+	return _u
+}
+
+// RemoveWarehouseFeedIDs removes the "warehouse_feeds" edge to WarehouseFeed entities by IDs.
+func (_u *WorkspaceUpdate) RemoveWarehouseFeedIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.RemoveWarehouseFeedIDs(ids...)
+	return _u
+}
+
+// RemoveWarehouseFeeds removes "warehouse_feeds" edges to WarehouseFeed entities.
+func (_u *WorkspaceUpdate) RemoveWarehouseFeeds(v ...*WarehouseFeed) *WorkspaceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveWarehouseFeedIDs(ids...)
+}
+
+// ClearWarehouseFeedTables clears all "warehouse_feed_tables" edges to the WarehouseFeedTable entity.
+func (_u *WorkspaceUpdate) ClearWarehouseFeedTables() *WorkspaceUpdate {
+	_u.mutation.ClearWarehouseFeedTables()
+	return _u
+}
+
+// RemoveWarehouseFeedTableIDs removes the "warehouse_feed_tables" edge to WarehouseFeedTable entities by IDs.
+func (_u *WorkspaceUpdate) RemoveWarehouseFeedTableIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.RemoveWarehouseFeedTableIDs(ids...)
+	return _u
+}
+
+// RemoveWarehouseFeedTables removes "warehouse_feed_tables" edges to WarehouseFeedTable entities.
+func (_u *WorkspaceUpdate) RemoveWarehouseFeedTables(v ...*WarehouseFeedTable) *WorkspaceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveWarehouseFeedTableIDs(ids...)
 }
 
 // ClearSendingDomainEnvelopes clears all "sending_domain_envelopes" edges to the SendingDomainEnvelope entity.
@@ -10341,6 +10415,96 @@ func (_u *WorkspaceUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
+	if _u.mutation.WarehouseFeedsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.WarehouseFeedsTable,
+			Columns: []string{workspace.WarehouseFeedsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(warehousefeed.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedWarehouseFeedsIDs(); len(nodes) > 0 && !_u.mutation.WarehouseFeedsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.WarehouseFeedsTable,
+			Columns: []string{workspace.WarehouseFeedsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(warehousefeed.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.WarehouseFeedsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.WarehouseFeedsTable,
+			Columns: []string{workspace.WarehouseFeedsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(warehousefeed.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.WarehouseFeedTablesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.WarehouseFeedTablesTable,
+			Columns: []string{workspace.WarehouseFeedTablesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(warehousefeedtable.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedWarehouseFeedTablesIDs(); len(nodes) > 0 && !_u.mutation.WarehouseFeedTablesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.WarehouseFeedTablesTable,
+			Columns: []string{workspace.WarehouseFeedTablesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(warehousefeedtable.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.WarehouseFeedTablesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.WarehouseFeedTablesTable,
+			Columns: []string{workspace.WarehouseFeedTablesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(warehousefeedtable.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
 	if _u.mutation.SendingDomainEnvelopesCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
@@ -13054,6 +13218,36 @@ func (_u *WorkspaceUpdateOne) AddAdAudiences(v ...*AdAudience) *WorkspaceUpdateO
 	return _u.AddAdAudienceIDs(ids...)
 }
 
+// AddWarehouseFeedIDs adds the "warehouse_feeds" edge to the WarehouseFeed entity by IDs.
+func (_u *WorkspaceUpdateOne) AddWarehouseFeedIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.AddWarehouseFeedIDs(ids...)
+	return _u
+}
+
+// AddWarehouseFeeds adds the "warehouse_feeds" edges to the WarehouseFeed entity.
+func (_u *WorkspaceUpdateOne) AddWarehouseFeeds(v ...*WarehouseFeed) *WorkspaceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddWarehouseFeedIDs(ids...)
+}
+
+// AddWarehouseFeedTableIDs adds the "warehouse_feed_tables" edge to the WarehouseFeedTable entity by IDs.
+func (_u *WorkspaceUpdateOne) AddWarehouseFeedTableIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.AddWarehouseFeedTableIDs(ids...)
+	return _u
+}
+
+// AddWarehouseFeedTables adds the "warehouse_feed_tables" edges to the WarehouseFeedTable entity.
+func (_u *WorkspaceUpdateOne) AddWarehouseFeedTables(v ...*WarehouseFeedTable) *WorkspaceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddWarehouseFeedTableIDs(ids...)
+}
+
 // AddSendingDomainEnvelopeIDs adds the "sending_domain_envelopes" edge to the SendingDomainEnvelope entity by IDs.
 func (_u *WorkspaceUpdateOne) AddSendingDomainEnvelopeIDs(ids ...int64) *WorkspaceUpdateOne {
 	_u.mutation.AddSendingDomainEnvelopeIDs(ids...)
@@ -15414,6 +15608,48 @@ func (_u *WorkspaceUpdateOne) RemoveAdAudiences(v ...*AdAudience) *WorkspaceUpda
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveAdAudienceIDs(ids...)
+}
+
+// ClearWarehouseFeeds clears all "warehouse_feeds" edges to the WarehouseFeed entity.
+func (_u *WorkspaceUpdateOne) ClearWarehouseFeeds() *WorkspaceUpdateOne {
+	_u.mutation.ClearWarehouseFeeds()
+	return _u
+}
+
+// RemoveWarehouseFeedIDs removes the "warehouse_feeds" edge to WarehouseFeed entities by IDs.
+func (_u *WorkspaceUpdateOne) RemoveWarehouseFeedIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.RemoveWarehouseFeedIDs(ids...)
+	return _u
+}
+
+// RemoveWarehouseFeeds removes "warehouse_feeds" edges to WarehouseFeed entities.
+func (_u *WorkspaceUpdateOne) RemoveWarehouseFeeds(v ...*WarehouseFeed) *WorkspaceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveWarehouseFeedIDs(ids...)
+}
+
+// ClearWarehouseFeedTables clears all "warehouse_feed_tables" edges to the WarehouseFeedTable entity.
+func (_u *WorkspaceUpdateOne) ClearWarehouseFeedTables() *WorkspaceUpdateOne {
+	_u.mutation.ClearWarehouseFeedTables()
+	return _u
+}
+
+// RemoveWarehouseFeedTableIDs removes the "warehouse_feed_tables" edge to WarehouseFeedTable entities by IDs.
+func (_u *WorkspaceUpdateOne) RemoveWarehouseFeedTableIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.RemoveWarehouseFeedTableIDs(ids...)
+	return _u
+}
+
+// RemoveWarehouseFeedTables removes "warehouse_feed_tables" edges to WarehouseFeedTable entities.
+func (_u *WorkspaceUpdateOne) RemoveWarehouseFeedTables(v ...*WarehouseFeedTable) *WorkspaceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveWarehouseFeedTableIDs(ids...)
 }
 
 // ClearSendingDomainEnvelopes clears all "sending_domain_envelopes" edges to the SendingDomainEnvelope entity.
@@ -20817,6 +21053,96 @@ func (_u *WorkspaceUpdateOne) sqlSave(ctx context.Context) (_node *Workspace, er
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(adaudience.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.WarehouseFeedsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.WarehouseFeedsTable,
+			Columns: []string{workspace.WarehouseFeedsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(warehousefeed.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedWarehouseFeedsIDs(); len(nodes) > 0 && !_u.mutation.WarehouseFeedsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.WarehouseFeedsTable,
+			Columns: []string{workspace.WarehouseFeedsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(warehousefeed.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.WarehouseFeedsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.WarehouseFeedsTable,
+			Columns: []string{workspace.WarehouseFeedsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(warehousefeed.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.WarehouseFeedTablesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.WarehouseFeedTablesTable,
+			Columns: []string{workspace.WarehouseFeedTablesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(warehousefeedtable.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedWarehouseFeedTablesIDs(); len(nodes) > 0 && !_u.mutation.WarehouseFeedTablesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.WarehouseFeedTablesTable,
+			Columns: []string{workspace.WarehouseFeedTablesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(warehousefeedtable.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.WarehouseFeedTablesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.WarehouseFeedTablesTable,
+			Columns: []string{workspace.WarehouseFeedTablesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(warehousefeedtable.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

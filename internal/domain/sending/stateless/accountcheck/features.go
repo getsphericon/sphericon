@@ -47,6 +47,8 @@ type Feature[C comparable] struct {
 	Availability CheckState
 	Issue        CheckIssue
 	HookState    HookState
+	// ForeignTables are the tables of a Warehouse feed whose names somebody else's tables have.
+	ForeignTables []string
 }
 
 // Features intersects declared capabilities with reported availability. A

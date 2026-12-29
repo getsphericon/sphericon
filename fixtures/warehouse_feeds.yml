@@ -1,0 +1,21 @@
+# Warehouse feeds (ADR 0417). Only the rows that stand for scoping and erasure: a test of the behaviour turns
+# its own on, over a database that holds what the feed wrote.
+- id: 1 # fixture: WarehouseFeedAcme
+  workspace_id: 1
+  connection_id: 985102
+  load_interval: 3h
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+# Globex's foreign row — DO NOT change.
+- id: 900 # fixture: WarehouseFeedGlobex
+  workspace_id: 2
+  connection_id: 900
+  load_interval: 3h
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 985000 # fixture: WarehouseFeedInRazedAll
+  workspace_id: 985000
+  connection_id: 985000
+  load_interval: 3h
+  created_at: '{{daysAgo 12}}'
+  updated_at: '{{daysAgo 12}}'

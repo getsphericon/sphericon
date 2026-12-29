@@ -24,6 +24,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/connectiontopicsubscription"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/warehousefeed"
 	"github.com/getsphericon/sphericon/ent/workspace"
 )
 
@@ -42,6 +43,7 @@ type ConnectionQuery struct {
 	withSyncRuns                *ConnectionSyncRunQuery
 	withTopicSubscriptions      *ConnectionTopicSubscriptionQuery
 	withAdAudiences             *AdAudienceQuery
+	withWarehouseFeed           *WarehouseFeedQuery
 	withProviderState           *ConnectionProviderStateQuery
 	withSystemState             *ConnectionSystemStateQuery
 	modifiers                   []func(*sql.Selector)
@@ -250,6 +252,28 @@ func (_q *ConnectionQuery) QueryAdAudiences() *AdAudienceQuery {
 			sqlgraph.From(connection.Table, connection.FieldID, selector),
 			sqlgraph.To(adaudience.Table, adaudience.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, connection.AdAudiencesTable, connection.AdAudiencesColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryWarehouseFeed chains the current query on the "warehouse_feed" edge.
+func (_q *ConnectionQuery) QueryWarehouseFeed() *WarehouseFeedQuery {
+	query := (&WarehouseFeedClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(connection.Table, connection.FieldID, selector),
+			sqlgraph.To(warehousefeed.Table, warehousefeed.FieldID),
+			sqlgraph.Edge(sqlgraph.O2O, false, connection.WarehouseFeedTable, connection.WarehouseFeedColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -501,6 +525,7 @@ func (_q *ConnectionQuery) Clone() *ConnectionQuery {
 		withSyncRuns:                _q.withSyncRuns.Clone(),
 		withTopicSubscriptions:      _q.withTopicSubscriptions.Clone(),
 		withAdAudiences:             _q.withAdAudiences.Clone(),
+		withWarehouseFeed:           _q.withWarehouseFeed.Clone(),
 		withProviderState:           _q.withProviderState.Clone(),
 		withSystemState:             _q.withSystemState.Clone(),
 		// clone intermediate query.
@@ -595,6 +620,17 @@ func (_q *ConnectionQuery) WithAdAudiences(opts ...func(*AdAudienceQuery)) *Conn
 		opt(query)
 	}
 	_q.withAdAudiences = query
+	return _q
+}
+
+// WithWarehouseFeed tells the query-builder to eager-load the nodes that are connected to
+// the "warehouse_feed" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *ConnectionQuery) WithWarehouseFeed(opts ...func(*WarehouseFeedQuery)) *ConnectionQuery {
+	query := (&WarehouseFeedClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withWarehouseFeed = query
 	return _q
 }
 
@@ -698,7 +734,7 @@ func (_q *ConnectionQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*C
 	var (
 		nodes       = []*Connection{}
 		_spec       = _q.querySpec()
-		loadedTypes = [10]bool{
+		loadedTypes = [11]bool{
 			_q.withWorkspace != nil,
 			_q.withBusinessEventDeliveries != nil,
 			_q.withIntegrations != nil,
@@ -707,6 +743,7 @@ func (_q *ConnectionQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*C
 			_q.withSyncRuns != nil,
 			_q.withTopicSubscriptions != nil,
 			_q.withAdAudiences != nil,
+			_q.withWarehouseFeed != nil,
 			_q.withProviderState != nil,
 			_q.withSystemState != nil,
 		}
@@ -789,6 +826,12 @@ func (_q *ConnectionQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*C
 		if err := _q.loadAdAudiences(ctx, query, nodes,
 			func(n *Connection) { n.Edges.AdAudiences = []*AdAudience{} },
 			func(n *Connection, e *AdAudience) { n.Edges.AdAudiences = append(n.Edges.AdAudiences, e) }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withWarehouseFeed; query != nil {
+		if err := _q.loadWarehouseFeed(ctx, query, nodes, nil,
+			func(n *Connection, e *WarehouseFeed) { n.Edges.WarehouseFeed = e }); err != nil {
 			return nil, err
 		}
 	}
@@ -1031,6 +1074,33 @@ func (_q *ConnectionQuery) loadAdAudiences(ctx context.Context, query *AdAudienc
 	}
 	query.Where(predicate.AdAudience(func(s *sql.Selector) {
 		s.Where(sql.InValues(s.C(connection.AdAudiencesColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.ConnectionID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "connection_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *ConnectionQuery) loadWarehouseFeed(ctx context.Context, query *WarehouseFeedQuery, nodes []*Connection, init func(*Connection), assign func(*Connection, *WarehouseFeed)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[int64]*Connection)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(warehousefeed.FieldConnectionID)
+	}
+	query.Where(predicate.WarehouseFeed(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(connection.WarehouseFeedColumn), fks...))
 	}))
 	neighbors, err := query.All(ctx)
 	if err != nil {

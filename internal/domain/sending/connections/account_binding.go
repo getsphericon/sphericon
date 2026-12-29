@@ -32,6 +32,8 @@ type AccountBinding struct {
 	sealed      string
 	// keyed is the account OAuth is the token of, nil for one that has no keys of its own.
 	keyed *OpenedAccount
+	// warehouseFeed names the Warehouse feed a check of the account asks about, empty to leave it out.
+	warehouseFeed string
 }
 
 // heldBy says whether the Connection's row still holds the account the binding was opened from.
@@ -131,7 +133,7 @@ func (m *Module) checkNewAuthorization(ctx context.Context, account OpenedAccoun
 		return authorizationCheck{}, errAuthorizationRejected
 	}
 	var id string
-	if (setup.DataSource != nil || setup.AdPlatform) && setup.Account != nil {
+	if setup.Bound() && setup.Account != nil {
 		id = raw.GetAccountId()
 		if report.Access == CheckUnavailable {
 			return authorizationCheck{}, errAuthorizationRejected
@@ -200,7 +202,7 @@ func (m *Module) inspectBinding(ctx context.Context, binding AccountBinding) pro
 	}
 	request := &v1.CheckConnectionRequest{
 		ProviderId: string(binding.ProviderID), SettingsVersion: binding.Version,
-		Credentials: binding.Credentials, Oauth: binding.OAuth,
+		Credentials: binding.Credentials, Oauth: binding.OAuth, WarehouseFeed: binding.warehouseFeed,
 	}
 	// A grant a Member gave names its account itself; no check of it ever returned one.
 	checked := binding.OAuth == nil || binding.keyed != nil

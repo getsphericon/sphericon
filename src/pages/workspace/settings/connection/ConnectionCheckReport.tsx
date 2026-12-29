@@ -40,6 +40,7 @@ export function ConnectionCheckReport({
     emailSend: t(($) => $.settings.providerCatalog.emailSend),
     whatsappSend: t(($) => $.settings.providerCatalog.whatsappSend),
     deliveryCallbacks: t(($) => $.settings.providerCatalog.deliveryCallbacks),
+    warehouseFeed: t(($) => $.settings.warehouseFeed.title),
     hookSetup: null,
   }
   const hooks: Record<ConnectionHookState, string> = {
@@ -125,7 +126,11 @@ export function ConnectionCheckReport({
             value={states[feature.availability]}
             notes={[
               feature.hookState && hooks[feature.hookState],
-              feature.issue && issues[feature.issue],
+              feature.foreignTables
+                ? t(($) => $.settings.connectionCheck.foreignTables, {
+                    tables: feature.foreignTables,
+                  })
+                : feature.issue && issues[feature.issue],
             ]}
           />
         ) : null

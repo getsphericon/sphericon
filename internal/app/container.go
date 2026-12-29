@@ -94,6 +94,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/insights/auditlog"
 	"github.com/getsphericon/sphericon/internal/domain/insights/dataexport"
 	"github.com/getsphericon/sphericon/internal/domain/insights/setupchecklist"
+	"github.com/getsphericon/sphericon/internal/domain/insights/warehousefeeds"
 	"github.com/getsphericon/sphericon/internal/domain/instance/instanceauditentries"
 	"github.com/getsphericon/sphericon/internal/domain/instance/instancestates"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
@@ -580,6 +581,7 @@ var infraPackage = do.Package(
 			EventDeliveries:       do.MustInvoke[*businesseventdeliveries.Module](i),
 			Connections:           do.MustInvoke[*connections.Module](i),
 			AdAudiences:           do.MustInvoke[*adaudiences.Module](i),
+			WarehouseFeeds:        do.MustInvoke[*warehousefeeds.Module](i),
 			Rules:                 do.MustInvoke[*rules.Module](i),
 			RuleHTTPExecution:     do.MustInvoke[*rules.HTTPExecution](i),
 			Unsubscribes:          do.MustInvoke[*unsubscriberecording.Hand](i),
@@ -1495,6 +1497,13 @@ var insightsPackage = do.Package(
 	do.Lazy(func(i do.Injector) (*analyticsstore.Pruner, error) {
 		return analyticsstore.NewPruner(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[Clock](i)), nil
 	}),
+	do.Lazy(func(i do.Injector) (*warehousefeeds.Module, error) {
+		return warehousefeeds.New(warehousefeeds.Deps{
+			Bus: do.MustInvoke[*events.Bus](i), Now: do.MustInvoke[Clock](i), Connections: do.MustInvoke[*connections.Module](i),
+			Catalog: do.MustInvoke[*providercatalog.Module](i), Removals: analyticsstore.NewRemovals(do.MustInvoke[*ent.Unscoped](i)),
+			Executor: do.MustInvoke[providerexecutor.Providers](i),
+		}), nil
+	}),
 	do.Lazy(func(i do.Injector) (*analyticsstore.Module, error) {
 		return analyticsstore.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[Clock](i)), nil
 	}),
@@ -1721,7 +1730,7 @@ var usecasePackage = do.Package(
 		return deliverabilitywarning.New(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[*reputation.Module](i), do.MustInvoke[*workspaces.Module](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*datasources.UseCase, error) {
-		return datasources.New(do.MustInvoke[*providercatalog.Module](i), do.MustInvoke[*eventsources.Module](i), do.MustInvoke[*connections.Module](i)), nil
+		return datasources.New(do.MustInvoke[*providercatalog.Module](i), do.MustInvoke[*eventsources.Module](i), do.MustInvoke[*connections.Module](i), do.MustInvoke[*warehousefeeds.Module](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*needsattentionreport.UseCase, error) {
 		return needsattentionreport.New(needsattentionreport.AttentionReaders{
@@ -1955,6 +1964,7 @@ func sharedDeps(i do.Injector) (apisurface.Shared, error) {
 		SegmentPreview:       do.MustInvoke[*segmentpreview.UseCase](i),
 		SegmentUses:          do.MustInvoke[*segmentuses.UseCase](i),
 		AdAudiences:          do.MustInvoke[*adaudiences.Module](i),
+		WarehouseFeeds:       do.MustInvoke[*warehousefeeds.Module](i),
 		Topics:               do.MustInvoke[*topics.Module](i),
 		WorkspaceResults:     do.MustInvoke[*workspaceresults.Module](i),
 		TopicArchiving:       do.MustInvoke[*topicarchiving.UseCase](i),

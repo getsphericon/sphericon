@@ -552,6 +552,7 @@ type Converter interface {
 	ConnectionSenderCheckToResource(source connections.SenderCheck) externalapi.ConnectionSenderCheck
 	// goverter:map Issue | optCheckIssue
 	// goverter:map HookState | optHookState
+	// goverter:map ForeignTables | optForeignTables
 	ConnectionFeatureCheckToResource(source connections.FeatureCheck) externalapi.ConnectionFeatureCheck
 	// goverter:enum:transform value
 	ConnectionCheckStateToResource(source connections.CheckState) externalapi.ConnectionCheckState
@@ -3363,6 +3364,14 @@ func previewWhatsApp(c Converter, in *outboundmessages.PreviewWhatsAppMessage) e
 // optCheckIssue is the issue a check found, absent for none.
 func optCheckIssue(c Converter, issue connections.CheckIssue) externalapi.OptConnectionCheckIssue {
 	return convert.OptVia[externalapi.OptConnectionCheckIssue](lo.EmptyableToPtr(issue), c.ConnectionCheckIssueToResource)
+}
+
+// optForeignTables is absent for a feature that is no Warehouse feed, and for a feed with a place of its own.
+func optForeignTables(names []string) []string {
+	if len(names) == 0 {
+		return nil
+	}
+	return names
 }
 
 // optHookState is the state of a feature's delivery callbacks, absent for a feature without them.

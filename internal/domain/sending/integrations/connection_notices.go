@@ -158,7 +158,7 @@ func (m *ConnectionNotices) now(ctx context.Context, s *ent.Scoped, c sendingeve
 		source := entry.DataSource
 		provider = connectionpage.Provider{
 			Sends:       len(entry.SendingChannels) > 0,
-			Adapter:     source.GetReceiveEvents() != nil || len(source.GetSubscriptionTopics()) > 0 || len(source.GetImportStreams()) > 0,
+			Adapter:     entry.TakesWarehouseFeed() || source.GetReceiveEvents() != nil || len(source.GetSubscriptionTopics()) > 0 || len(source.GetImportStreams()) > 0,
 			AdAudiences: entry.AdAudiences != nil,
 		}
 	}

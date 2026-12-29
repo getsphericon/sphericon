@@ -131,10 +131,14 @@ func (m *Module) checkProvider(ctx context.Context, s *ent.Scoped, row *ent.Conn
 	if auth.Setup.Keyed {
 		return m.checkKeyed(ctx, s, auth)
 	}
-	if auth.Setup.DataSource != nil || auth.Setup.AdPlatform {
+	if auth.Setup.Bound() {
+		feed, err := m.checkedFeed(ctx, s, row.ID, auth.Setup.AccountCapabilities)
+		if err != nil {
+			return CheckReport{}, err
+		}
 		report := m.checkBinding(ctx, AccountBinding{
 			ProviderID: auth.Provider, Version: auth.Version, AccountID: row.ProviderAccountID,
-			Credentials: auth.SendCredentials(),
+			Credentials: auth.SendCredentials(), warehouseFeed: feed,
 		})
 		result := checkReport(report, auth.Setup.AccountCapabilities, false)
 		addResourceChecks(&result, report, auth.Setup.DataSource)
@@ -189,9 +193,10 @@ func checkReport(report *integrationv1.CheckConnectionResponse, capabilities []i
 	reported := make([]FeatureCheck, 0, len(report.GetFeatures()))
 	for _, feature := range report.GetFeatures() {
 		status := FeatureCheck{
-			Capability:   providercatalog.CapabilityName(feature.GetCapability()),
-			Availability: checkState(feature.GetAvailability()),
-			Issue:        checkIssue(feature.GetIssue()),
+			Capability:    providercatalog.CapabilityName(feature.GetCapability()),
+			Availability:  checkState(feature.GetAvailability()),
+			Issue:         checkIssue(feature.GetIssue()),
+			ForeignTables: foreignTables(feature),
 		}
 		switch feature.GetHookState() {
 		case integrationv1.HookState_HOOK_STATE_VERIFIED:
@@ -305,14 +310,19 @@ func (m *Module) checkOAuth(ctx context.Context, s *ent.Scoped, id int64) (Check
 		report := CheckReport{Access: CheckUnknown, Issue: IssueTemporarilyUnavailable}
 		return report, ctx.Err()
 	}
-	return m.checkOAuthAuthorization(ctx, row, auth, config), nil
+	feed, err := m.checkedFeed(ctx, s, id, providercatalog.AccountCapabilities(config.Manifest))
+	if err != nil {
+		return CheckReport{}, err
+	}
+	return m.checkOAuthAuthorization(ctx, row, auth, config, feed), nil
 }
 
-func (m *Module) checkOAuthAuthorization(ctx context.Context, row *ent.Connection, auth oauthAuthorization, config providercatalog.OAuthSettings) CheckReport {
+func (m *Module) checkOAuthAuthorization(ctx context.Context, row *ent.Connection, auth oauthAuthorization, config providercatalog.OAuthSettings, feed string) CheckReport {
 	manifest := config.Manifest
 	report := m.checkBinding(ctx, AccountBinding{
 		ProviderID: row.ProviderID, Version: narrow.Uint32(int64(row.SettingsVersion)),
-		OAuth: &integrationv1.OAuthConnection{Account: *row.ExternalAccount, AccessToken: auth.AccessToken, Settings: auth.Settings},
+		OAuth:         &integrationv1.OAuthConnection{Account: *row.ExternalAccount, AccessToken: auth.AccessToken, Settings: auth.Settings},
+		warehouseFeed: feed,
 	})
 	result := checkReport(report, providercatalog.AccountCapabilities(manifest), false)
 	addResourceChecks(&result, report, manifest.GetDataSource())

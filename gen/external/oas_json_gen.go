@@ -8927,6 +8927,8 @@ func (s *AuditAction) Decode(d *jx.Decoder) error {
 		*s = AuditActionAdAudienceTurnOff
 	case AuditActionAdAudienceLeave:
 		*s = AuditActionAdAudienceLeave
+	case AuditActionWarehouseFeedEnable:
+		*s = AuditActionWarehouseFeedEnable
 	case AuditActionAPITokenBootstrap:
 		*s = AuditActionAPITokenBootstrap
 	case AuditActionConnectionConfigure:
@@ -34455,13 +34457,24 @@ func (s *ConnectionFeatureCheck) encodeFields(e *jx.Encoder) {
 			s.HookState.Encode(e)
 		}
 	}
+	{
+		if s.ForeignTables != nil {
+			e.FieldStart("foreignTables")
+			e.ArrStart()
+			for _, elem := range s.ForeignTables {
+				e.Str(elem)
+			}
+			e.ArrEnd()
+		}
+	}
 }
 
-var jsonFieldsNameOfConnectionFeatureCheck = [4]string{
+var jsonFieldsNameOfConnectionFeatureCheck = [5]string{
 	0: "capability",
 	1: "availability",
 	2: "issue",
 	3: "hookState",
+	4: "foreignTables",
 }
 
 // Decode decodes ConnectionFeatureCheck from json.
@@ -34512,6 +34525,25 @@ func (s *ConnectionFeatureCheck) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"hookState\"")
+			}
+		case "foreignTables":
+			if err := func() error {
+				s.ForeignTables = make([]string, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem string
+					v, err := d.Str()
+					elem = string(v)
+					if err != nil {
+						return err
+					}
+					s.ForeignTables = append(s.ForeignTables, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"foreignTables\"")
 			}
 		default:
 			return d.Skip()
@@ -93635,6 +93667,8 @@ func (s *ProviderCapability) Decode(d *jx.Decoder) error {
 		*s = ProviderCapabilityEmailSend
 	case ProviderCapabilityWhatsappSend:
 		*s = ProviderCapabilityWhatsappSend
+	case ProviderCapabilityWarehouseFeed:
+		*s = ProviderCapabilityWarehouseFeed
 	default:
 		*s = ProviderCapability(v)
 	}

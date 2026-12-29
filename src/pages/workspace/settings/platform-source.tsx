@@ -39,7 +39,7 @@ import { Route as platformRoute } from '../../../routes/workspaces/$workspaceId/
 import { Route as connectionRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources_/platforms/$platform/connections/$connectionId.tsx'
 import { Route as inputRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources_/platforms/$platform/inputs/$inputId.tsx'
 import { Route as newInputRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources_/platforms/$platform/inputs/new.tsx'
-import { dataSourceEntry } from '../../../utils/catalogEntry.ts'
+import { dataSourceEntry, takesWarehouseFeed } from '../../../utils/catalogEntry.ts'
 import { dataSourceKind } from '../../../utils/dataSourceLink.ts'
 import { can } from '../../../utils/permissions.ts'
 import { workspaceOptions } from '../../../utils/workspace.ts'
@@ -194,6 +194,7 @@ function hasAccounts(entry: SiteProviderCatalogEntry, hasInputs: boolean, connec
     reception?.mode === 'direct' ||
     entry.dataSource?.importStreams.length ||
     entry.dataSource?.subscriptionTopics.length ||
+    takesWarehouseFeed(entry) ||
     connectionOpen,
   )
 }

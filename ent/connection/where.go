@@ -1235,6 +1235,29 @@ func HasAdAudiencesWith(preds ...predicate.AdAudience) predicate.Connection {
 	})
 }
 
+// HasWarehouseFeed applies the HasEdge predicate on the "warehouse_feed" edge.
+func HasWarehouseFeed() predicate.Connection {
+	return predicate.Connection(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2O, false, WarehouseFeedTable, WarehouseFeedColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasWarehouseFeedWith applies the HasEdge predicate on the "warehouse_feed" edge with a given conditions (other predicates).
+func HasWarehouseFeedWith(preds ...predicate.WarehouseFeed) predicate.Connection {
+	return predicate.Connection(func(s *sql.Selector) {
+		step := newWarehouseFeedStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
 // HasProviderState applies the HasEdge predicate on the "provider_state" edge.
 func HasProviderState() predicate.Connection {
 	return predicate.Connection(func(s *sql.Selector) {
