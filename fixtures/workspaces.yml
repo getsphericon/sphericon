@@ -8,7 +8,7 @@
   revision: 1
   name: Acme
   organization_id: 1
-  authoritative_order_feeds: '[{"system":"storefront","store":"event-source-diagnostics","feed":"direct"}]'
+  authoritative_order_feeds: '[{"system":"storefront","store":"event-source-diagnostics","feed":"direct"},{"system":"storefront","store":"forwarded-only","feed":"forwarded"}]'
   collect_key: omck_test_acme_collect_key
   postal_country: US
   postal_line1: 100 Market Street

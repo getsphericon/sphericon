@@ -29,3 +29,17 @@ func TestMCPWrapsWhatTheSenderOfAnEventWrote(t *testing.T) {
 	assert.Equal(t, wrapped("currency"), currency["key"])
 	assert.Equal(t, wrapped([]any{"USD"}), currency["examples"])
 }
+
+// The tool answers a backfilled Event of an unknown person as POST /events does.
+func TestMCPWarnsOfABackfilledEventWithoutAContact(t *testing.T) {
+	env := testhelper.Setup(t)
+	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeEventsWrite))
+
+	recorded := call(t, s, "events_record", map[string]any{"backfill": true, "events": []any{map[string]any{
+		"subjectId": "mcp-nobody", "action": "signed_up", "clientEventId": "mcp-warned", "occurredAt": "2020-01-02T03:04:05Z",
+	}}})
+
+	require.False(t, recorded.IsError, recorded.Text)
+	result := item(t, decode(t, recorded.Text), "results", 0)
+	assert.Equal(t, []any{"contact_not_found"}, result["warnings"])
+}

@@ -70,7 +70,8 @@ func (m *Module) recordDelivered(ctx context.Context, s *ent.Scoped, delivery So
 		collected := m.collected(ts, in, in.Door.Namespace)
 		collected.EventSourceInputID = delivery.Input.ID
 		itemCtx := trackingintake.At(ctx, 0)
-		return m.accept(itemCtx, ts, in, collected, func() error { return complete(itemCtx, ts, collected) })
+		_, err := m.accept(itemCtx, ts, in, collected, func() error { return complete(itemCtx, ts, collected) })
+		return err
 	})
 }
 

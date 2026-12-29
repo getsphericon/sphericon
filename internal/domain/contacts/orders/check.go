@@ -19,10 +19,18 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
-// How an Event disagrees with an accepted financial identity, which conflictReason words.
+// disagreement is how an Event disagrees with an accepted financial identity, which conflictReason
+// words. Of two, the greater one is named: an Event of another fact (conflictFact) differs in its
+// time or its lines as a matter of course.
+type disagreement int
+
 const (
-	conflictIdentity = "identity"
-	conflictLines    = "lines"
+	noConflict disagreement = iota
+	conflictLines
+	conflictTime
+	conflictCurrency
+	// conflictFact is another action, order, amount or refund: the fingerprint holds them together.
+	conflictFact
 )
 
 type financialInput struct {
@@ -35,8 +43,9 @@ type financialInput struct {
 	occurred           string
 	seen               map[string]bool
 	ignored            bool
-	// conflict is why the Event disagrees with an accepted financial identity, empty when it agrees.
-	conflict string
+	// conflict is how the Event disagrees with the accepted financial identities, noConflict when it
+	// agrees.
+	conflict disagreement
 }
 
 func inspect(ctx context.Context, s *ent.Scoped, ev *events.CollectedEvent) (financialInput, error) {
@@ -116,17 +125,26 @@ func inspect(ctx context.Context, s *ent.Scoped, ev *events.CollectedEvent) (fin
 // compare reads an accepted identity of the Event: whether the Event agrees with it, and the time and
 // the lines it was accepted with, which stand.
 func (input *financialInput) compare(binding *ent.OrderFactIdentity, fallback string) {
-	switch {
-	case binding.Fingerprint != input.fingerprint || cmp.Or(binding.Currency, fallback) != input.currency ||
-		(input.occurred != "" && input.occurred != binding.OccurrenceTime):
-		input.conflict = conflictIdentity
-	// An Event that claims no lines, or an identity that holds none, agrees with any.
-	case input.claimedLinesDigest != "" && binding.LinesDigest != "" && input.claimedLinesDigest != binding.LinesDigest:
-		input.conflict = cmp.Or(input.conflict, conflictLines)
-	}
+	input.conflict = max(input.conflict, input.differs(binding, fallback))
 	input.occurred = binding.OccurrenceTime
 	input.boundLinesDigest = binding.LinesDigest
 	input.seen[binding.IdentityKey] = true
+}
+
+func (input *financialInput) differs(binding *ent.OrderFactIdentity, fallback string) disagreement {
+	switch {
+	case binding.Fingerprint != input.fingerprint:
+		return conflictFact
+	case cmp.Or(binding.Currency, fallback) != input.currency:
+		return conflictCurrency
+	case input.occurred != "" && input.occurred != binding.OccurrenceTime:
+		return conflictTime
+	// An Event that claims no lines, or an identity that holds none, agrees with any.
+	case input.claimedLinesDigest != "" && binding.LinesDigest != "" && input.claimedLinesDigest != binding.LinesDigest:
+		return conflictLines
+	default:
+		return noConflict
+	}
 }
 
 // An accepted completion supplies the currency even before its Order has been projected: its

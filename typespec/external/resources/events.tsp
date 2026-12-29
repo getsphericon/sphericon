@@ -152,8 +152,9 @@ model EventInput {
    * once: a further Order Cancelled of it is a repeat, whatever its time. A repeated
    * financial identity must agree on the Order, action, amount, currency, any refund_id and,
    * when both send a products list, the products (a repeat without products agrees with any).
-   * An explicit occurredAt must match the accepted time. Omitting it on a retry reuses that time.
-   * Conflicting financial input is refused. Other live Events without an ID are recorded individually. A backfilled Event (`backfill: true`) must have one.
+   * An explicit occurredAt must match the accepted time: a repeated Order Completed with another
+   * occurredAt is a conflict, not a duplicate. Omitting it on a retry reuses that time.
+   * Conflicting financial input is refused, naming what differs. Other live Events without an ID are recorded individually. A backfilled Event (`backfill: true`) must have one.
    */
   clientEventId?: ClientEventId | null;
 }
@@ -193,6 +194,15 @@ enum EventResultStatus {
   failed,
 }
 
+/**
+ * A trait of an accepted Event worth the importer's attention. `contact_not_found`: the Event was
+ * recorded without a Contact, because its keys name none, and it is not linked to one later. Only a
+ * backfilled Event can have it: a live one creates the Contact.
+ */
+enum EventWarning {
+  contact_not_found,
+}
+
 /** What became of one Event of the request, in request order */
 model EventResult {
   /** Zero-based position of the Event in the request */
@@ -205,6 +215,9 @@ model EventResult {
    * answered with: its `code`, `status`, `detail` and `errors`, whose pointers are into the
    * request (`/events/1/action`). Null when accepted */
   error: ProblemDetails | null;
+
+  /** Traits of the Event worth a look; absent when there are none or the Event failed */
+  warnings?: EventWarning[];
 }
 
 /** What became of every Event of the request */
@@ -264,7 +277,13 @@ interface Events {
    * know creates the Contact with the keys the Event carries; it fails when its only key is an email
    * address at a domain that cannot receive mail or a phone that is no international number. Events with `backfill: true` create no
    * Contact: those of an unknown person are recorded without one and are not linked later, so load
-   * the Contacts first, through `POST /contacts/batch`.
+   * the Contacts first, through `POST /contacts/batch`. Such an Event is `accepted` with the warning
+   * `contact_not_found`.
+   *
+   * A repeat of an accepted order fact (see `clientEventId`) that agrees with it records nothing. One
+   * that differs is refused, and the `detail` names what differs: a repeated `Order Completed` with
+   * another `occurredAt` is a conflict, not a duplicate. An order is corrected by a new
+   * `Order Updated`.
    *
    * By default a Workspace runs one batch with `backfill: true` at a time, of this operation and of
    * `POST /contacts/batch` together. A second one is answered `429` with the code

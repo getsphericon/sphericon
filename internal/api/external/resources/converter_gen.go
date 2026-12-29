@@ -13,6 +13,7 @@ import (
 	contacts "github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	eligibility "github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	engagementtracking "github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
+	eventrecording "github.com/getsphericon/sphericon/internal/domain/contacts/eventrecording"
 	orders "github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	segments "github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 	brandkits "github.com/getsphericon/sphericon/internal/domain/content/brandkits"
@@ -3300,9 +3301,27 @@ func (c *ConverterImpl) EventToSummary(source *ent.Event) external.EventSummary 
 	}
 	return externalapiEventSummary
 }
-func (c *ConverterImpl) EventsRecordedToResult(source batch.Result[struct{}], context context.Context) external.RecordEventsResult {
+func (c *ConverterImpl) EventWarning(source eventrecording.Warning) external.EventWarning {
+	var externalapiEventWarning external.EventWarning
+	switch source {
+	case eventrecording.WarningContactNotFound:
+		externalapiEventWarning = external.EventWarningContactNotFound
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return externalapiEventWarning
+}
+func (c *ConverterImpl) EventWarnings(source []eventrecording.Warning) []external.EventWarning {
+	var externalapiEventWarningList []external.EventWarning
+	externalapiEventWarningList = make([]external.EventWarning, len(source))
+	for i := 0; i < len(source); i++ {
+		externalapiEventWarningList[i] = c.EventWarning(source[i])
+	}
+	return externalapiEventWarningList
+}
+func (c *ConverterImpl) EventsRecordedToResult(source batch.Result[eventrecording.Outcome], context context.Context) external.RecordEventsResult {
 	var externalapiRecordEventsResult external.RecordEventsResult
-	externalapiRecordEventsResult.Results = eventResults(source.Items, context)
+	externalapiRecordEventsResult.Results = eventResults(c, source.Items, context)
 	return externalapiRecordEventsResult
 }
 func (c *ConverterImpl) FrequencyCapChannelToResource(source channels.Channel) external.FrequencyCapChannel {

@@ -43,26 +43,28 @@ func (m *Module) LockIntake(ctx context.Context, s *ent.Scoped) error {
 // then publishes it: an identical retry, including a fresh client ID bound to an existing
 // completion or refund, is not published, and a conflicting fact is refused. Ordinary Events keep
 // the bus's usual deduplication. prepare runs once the Event is accepted and before it is
-// published, for what the intake completes it with; an error from it refuses the Event.
-func (m *Module) AcceptIn(ctx context.Context, s *ent.Scoped, ev *events.CollectedEvent, prepare func(context.Context) error) error {
+// published, for what the intake completes it with; an error from it refuses the Event. It reports
+// whether the Event was ignored: an order Event of a feed the Workspace does not take succeeds, and
+// nothing records it, now or before.
+func (m *Module) AcceptIn(ctx context.Context, s *ent.Scoped, ev *events.CollectedEvent, prepare func(context.Context) error) (bool, error) {
 	if !Reports(ev) {
-		return m.ordinary(ctx, s, ev, prepare)
+		return false, m.ordinary(ctx, s, ev, prepare)
 	}
 	// One transaction at a time takes order facts into a Workspace, as the recorder does: the
 	// lock comes before the identity checks and writes.
 	if err := m.LockIntake(ctx, s); err != nil {
-		return err
+		return false, err
 	}
 	input, err := inspect(ctx, s, ev)
 	if err != nil {
-		return err
+		return false, err
 	}
 	if input.ignored {
 		trackingintake.Ignore(ctx, i18n.T(i18n.WarningsLiveOtherFeed, nil))
-		return nil
+		return true, nil
 	}
-	if input.conflict != "" {
-		return errors.Join(eventintake.Reject(conflictReason(input.conflict)), ErrConflictingFact)
+	if input.conflict != noConflict {
+		return false, errors.Join(eventintake.Reject(conflictReason(input.conflict)), ErrConflictingFact)
 	}
 	first := len(input.seen) == 0
 	if ev.DedupID == "" && first {
@@ -71,7 +73,7 @@ func (m *Module) AcceptIn(ctx context.Context, s *ent.Scoped, ev *events.Collect
 		input.keys = append(input.keys, input.eventKey)
 	}
 	// The bus's own rejection is a plain error; it is worded as the refusal it is here (ADR 0263).
-	return eventintake.Refusal(m.bus.ReserveAndPublishIn(ctx, s, ev, func(ctx context.Context, available bool) (bool, error) {
+	return false, eventintake.Refusal(m.bus.ReserveAndPublishIn(ctx, s, ev, func(ctx context.Context, available bool) (bool, error) {
 		if input.eventKey != "" && !input.seen[input.eventKey] && !available {
 			return false, eventintake.Reject(i18n.Msg(i18n.ErrorsOrderFactEventConflict, nil))
 		}
@@ -123,10 +125,18 @@ func (m *Module) ordinary(ctx context.Context, s *ent.Scoped, ev *events.Collect
 	}))
 }
 
-// conflictReason words why an Event disagrees with an accepted financial identity.
-func conflictReason(conflict string) i18n.Text {
-	if conflict == conflictLines {
+// conflictReason words how an Event disagrees with an accepted financial identity: it names what
+// differs, never the accepted value.
+func conflictReason(conflict disagreement) i18n.Text {
+	switch conflict {
+	case conflictLines:
 		return i18n.Msg(i18n.ErrorsOrderFactLinesConflict, nil)
+	case conflictTime:
+		return i18n.Msg(i18n.ErrorsOrderFactTimeConflict, nil)
+	case conflictCurrency:
+		return i18n.Msg(i18n.ErrorsOrderFactCurrencyConflict, nil)
+	case noConflict, conflictFact:
+		// The sentence below; AcceptIn asks for no words when there is no conflict.
 	}
 	return i18n.Msg(i18n.ErrorsOrderFactConflict, nil)
 }

@@ -285,7 +285,8 @@ func (m *Module) recordCompletion(ctx context.Context, ts *ent.Scoped, fact Prov
 	if collected.ContactID == 0 {
 		// Erasure strips the customer from a durable delivery. Its financial fact still applies.
 		if accepted || (!namesBusinessPerson(keys) && fact.Delivery.Operation != nil) {
-			return done, m.accept(ctx, ts, in, collected, nil)
+			_, err := m.accept(ctx, ts, in, collected, nil)
+			return done, err
 		}
 		if in.Backfill || !namesBusinessPerson(keys) {
 			done.taken = false
@@ -310,5 +311,6 @@ func (m *Module) recordFollowUp(ctx context.Context, ts *ent.Scoped, fact Provid
 	if err != nil {
 		return err
 	}
-	return m.accept(ctx, ts, in, collected, nil)
+	_, err = m.accept(ctx, ts, in, collected, nil)
+	return err
 }

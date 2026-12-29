@@ -15026,7 +15026,7 @@
       "post": {
         "operationId": "Events_create",
         "summary": "Record Events",
-        "description": "Record one Event or many, at most 1000. The answer is `200` with a result per Event, in\nrequest order: a failing Event does not affect the others, and each failed one carries its\nerror shaped like a problem. A request that is refused as a whole (a body that is not valid,\nmore than 1000 Events) is a `400` problem. With `backfill: true` the Events are history.\n\nAn Event names its person by `subjectId`, `email` or `phone`. It attaches to the Contact that\nholds one of them and changes nothing on it. A live Event of a person the Workspace does not\nknow creates the Contact with the keys the Event carries; it fails when its only key is an email\naddress at a domain that cannot receive mail or a phone that is no international number. Events with `backfill: true` create no\nContact: those of an unknown person are recorded without one and are not linked later, so load\nthe Contacts first, through `POST /contacts/batch`.\n\nBy default a Workspace runs one batch with `backfill: true` at a time, of this operation and of\n`POST /contacts/batch` together. A second one is answered `429` with the code\n`backfill_in_progress` and `Retry-After`, and nothing of it is recorded: send batches of history\none after another.\n\nThe time of a request is limited, so the answer may come before every Event is done: an Event left\nis `failed` with the code `not_processed`, and the response has `Retry-After`. Send those Events\nagain. A request you gave up on may still have been recorded, so send it again in full, with the\nsame `clientEventId`s.\n\nThe Events are written as the HTTP API Data source. A Contact an Event creates is a claim\nwithout consent: it is not a confirmation of a subscription, and it gets no marketing email\nuntil a consent is recorded. Record the consent you collected through `POST /confirmations`, or\nwith the Contact in `POST /contacts/batch`.",
+        "description": "Record one Event or many, at most 1000. The answer is `200` with a result per Event, in\nrequest order: a failing Event does not affect the others, and each failed one carries its\nerror shaped like a problem. A request that is refused as a whole (a body that is not valid,\nmore than 1000 Events) is a `400` problem. With `backfill: true` the Events are history.\n\nAn Event names its person by `subjectId`, `email` or `phone`. It attaches to the Contact that\nholds one of them and changes nothing on it. A live Event of a person the Workspace does not\nknow creates the Contact with the keys the Event carries; it fails when its only key is an email\naddress at a domain that cannot receive mail or a phone that is no international number. Events with `backfill: true` create no\nContact: those of an unknown person are recorded without one and are not linked later, so load\nthe Contacts first, through `POST /contacts/batch`. Such an Event is `accepted` with the warning\n`contact_not_found`.\n\nA repeat of an accepted order fact (see `clientEventId`) that agrees with it records nothing. One\nthat differs is refused, and the `detail` names what differs: a repeated `Order Completed` with\nanother `occurredAt` is a conflict, not a duplicate. An order is corrected by a new\n`Order Updated`.\n\nBy default a Workspace runs one batch with `backfill: true` at a time, of this operation and of\n`POST /contacts/batch` together. A second one is answered `429` with the code\n`backfill_in_progress` and `Retry-After`, and nothing of it is recorded: send batches of history\none after another.\n\nThe time of a request is limited, so the answer may come before every Event is done: an Event left\nis `failed` with the code `not_processed`, and the response has `Retry-After`. Send those Events\nagain. A request you gave up on may still have been recorded, so send it again in full, with the\nsame `clientEventId`s.\n\nThe Events are written as the HTTP API Data source. A Contact an Event creates is a claim\nwithout consent: it is not a confirmation of a subscription, and it gets no marketing email\nuntil a consent is recorded. Record the consent you collected through `POST /confirmations`, or\nwith the Contact in `POST /contacts/batch`.",
         "parameters": [
           {
             "$ref": "#/components/parameters/IdempotencyKeyHeader"
@@ -59801,7 +59801,7 @@
                 "type": "null"
               }
             ],
-            "description": "Generate one ID per Event and reuse it on retries to this intake in the same Workspace.\nA repeat of an Order Completed also matches by originating system, store and order_id. An Order Refunded with a\nrefund_id also matches that refund within its order, even without a clientEventId. An order is cancelled\nonce: a further Order Cancelled of it is a repeat, whatever its time. A repeated\nfinancial identity must agree on the Order, action, amount, currency, any refund_id and,\nwhen both send a products list, the products (a repeat without products agrees with any).\nAn explicit occurredAt must match the accepted time. Omitting it on a retry reuses that time.\nConflicting financial input is refused. Other live Events without an ID are recorded individually. A backfilled Event (`backfill: true`) must have one."
+            "description": "Generate one ID per Event and reuse it on retries to this intake in the same Workspace.\nA repeat of an Order Completed also matches by originating system, store and order_id. An Order Refunded with a\nrefund_id also matches that refund within its order, even without a clientEventId. An order is cancelled\nonce: a further Order Cancelled of it is a repeat, whatever its time. A repeated\nfinancial identity must agree on the Order, action, amount, currency, any refund_id and,\nwhen both send a products list, the products (a repeat without products agrees with any).\nAn explicit occurredAt must match the accepted time: a repeated Order Completed with another\noccurredAt is a conflict, not a duplicate. Omitting it on a retry reuses that time.\nConflicting financial input is refused, naming what differs. Other live Events without an ID are recorded individually. A backfilled Event (`backfill: true`) must have one."
           }
         },
         "description": "Event payload",
@@ -60270,6 +60270,13 @@
               }
             ],
             "description": "Why a `failed` Event was refused, shaped like the problem the Event alone would have been\nanswered with: its `code`, `status`, `detail` and `errors`, whose pointers are into the\nrequest (`/events/1/action`). Null when accepted"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EventWarning"
+            },
+            "description": "Traits of the Event worth a look; absent when there are none or the Event failed"
           }
         },
         "description": "What became of one Event of the request, in request order"
@@ -60436,6 +60443,11 @@
         },
         "description": "A Trigger that enrolls a Contact on an Event (ADR 0133), as a request writes it",
         "additionalProperties": false
+      },
+      "EventWarning": {
+        "type": "string",
+        "enum": ["contact_not_found"],
+        "description": "A trait of an accepted Event worth the importer's attention. `contact_not_found`: the Event was\nrecorded without a Contact, because its keys name none, and it is not linked to one later. Only a\nbackfilled Event can have it: a live one creates the Contact."
       },
       "FieldProblem": {
         "type": "object",

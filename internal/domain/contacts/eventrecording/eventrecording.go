@@ -179,7 +179,8 @@ func (m *Module) Record(ctx context.Context, s *ent.Scoped, inputs []Input) erro
 	return m.record(ctx, s, recordings, 0)
 }
 
-// recording is an Event ready to be recorded in its transaction: what was read of it before.
+// recording is an Event ready to be recorded in its transaction: what was read of it before, and
+// what the recording found.
 type recording struct {
 	Input
 
@@ -187,6 +188,20 @@ type recording struct {
 	refusal error
 	// claim is the Contact the Event creates when its keys still name none, nil when it creates none.
 	claim *contacts.UpsertInput
+	// outcome is what the recording found beyond acceptance; it holds once the transaction commits.
+	outcome Outcome
+}
+
+// Warning is a trait of an accepted Event worth the importer's attention.
+type Warning string
+
+// WarningContactNotFound says a Backfill was recorded without a Contact, since its keys name none.
+// It is not linked to one later (ADR 0044, ADR 0396).
+const WarningContactNotFound Warning = "contact_not_found"
+
+// Outcome is what became of an accepted Event of RecordEach.
+type Outcome struct {
+	Warnings []Warning
 }
 
 func (m *Module) record(ctx context.Context, s *ent.Scoped, inputs []*recording, offset int) error {
@@ -214,7 +229,7 @@ func (m *Module) record(ctx context.Context, s *ent.Scoped, inputs []*recording,
 				return err
 			}
 			collected.ContactID = contactID
-			err = m.accept(itemCtx, ts, in.Input, collected, func() error {
+			ignored, err := m.accept(itemCtx, ts, in.Input, collected, func() error {
 				if collected.ContactID != 0 || in.claim == nil {
 					return nil
 				}
@@ -226,6 +241,12 @@ func (m *Module) record(ctx context.Context, s *ent.Scoped, inputs []*recording,
 				return err
 			}
 			trackingintake.Attribute(itemCtx, collected.ContactID)
+			// A repeat of a Backfill records nothing and is told what its keys name now, so a retry of
+			// an answer that was lost still learns of an unknown person.
+			in.outcome = Outcome{}
+			if in.Backfill && !ignored && collected.ContactID == 0 {
+				in.outcome.Warnings = []Warning{WarningContactNotFound}
+			}
 		}
 		return nil
 	})
@@ -318,7 +339,7 @@ func (m *Module) collected(ts *ent.Scoped, in Input, source string) *events.Coll
 
 // accept publishes collected through the order check, which holds the one rule of an Event's
 // identity. complete supplies any Track-specific effects after the identity is reserved.
-func (m *Module) accept(ctx context.Context, ts *ent.Scoped, in Input, collected *events.CollectedEvent, complete func() error) error {
+func (m *Module) accept(ctx context.Context, ts *ent.Scoped, in Input, collected *events.CollectedEvent, complete func() error) (ignored bool, err error) {
 	return m.orders.AcceptIn(causedBy(ctx, in), ts, collected, func(context.Context) error {
 		if orders.IsOrderAction(in.Action) {
 			if err := m.validateTime(in); err != nil {
@@ -341,18 +362,19 @@ func (m *Module) accept(ctx context.Context, ts *ent.Scoped, in Input, collected
 func (m *Module) RecordFor(ctx context.Context, ts *ent.Scoped, contactID int64, in Input) error {
 	collected := m.collected(ts, in, events.SourceInstance)
 	collected.ContactID = contactID
-	return m.accept(ctx, ts, in, collected, nil)
+	_, err := m.accept(ctx, ts, in, collected, nil)
+	return err
 }
 
 // RecordEach records each Event in its own transaction, so an invalid or failing item
 // does not affect the others (Record, by contrast, is all-or-nothing). The outcomes are in the
-// order of inputs; an outcome without an error is an accepted Event. It stops before ctx's time is
-// up, the Events left batch.ErrNotProcessed. A Backfill without a ClientEventID is refused, since a
+// order of inputs; an item without an error is an accepted Event, its Value what else to say of it.
+// It stops before ctx's time is up, the Events left batch.ErrNotProcessed. A Backfill without a ClientEventID is refused, since a
 // load of history is repeated safely by its ids (ADR 0044). A batch of fewer or more Events than the
 // contract's EventBatch is refused whole.
-func (m *Module) RecordEach(ctx context.Context, s *ent.Scoped, inputs []Input) (batch.Result[struct{}], error) {
+func (m *Module) RecordEach(ctx context.Context, s *ent.Scoped, inputs []Input) (batch.Result[Outcome], error) {
 	// The external API's entry (ADR 0260): each Event is counted as it is read, stored or refused.
-	var result batch.Result[struct{}]
+	var result batch.Result[Outcome]
 	err := eventintake.Intake(ctx, intakemetrics.APIEntry, len(inputs), func(ctx context.Context) error {
 		if err := validation.Items(fieldname.Events, len(inputs), eventrecordingbounds.EventBatchMinItems, eventrecordingbounds.EventBatchMaxItems); err != nil {
 			return err
@@ -365,8 +387,11 @@ func (m *Module) RecordEach(ctx context.Context, s *ent.Scoped, inputs []Input) 
 			return err
 		}
 		requireBackfillIDs(recordings)
-		result = batch.InTime(itemsCtx, lo.Range(len(inputs)), func(ctx context.Context, i int) (struct{}, error) {
-			return struct{}{}, m.record(ctx, s, []*recording{recordings[i]}, i)
+		result = batch.InTime(itemsCtx, lo.Range(len(inputs)), func(ctx context.Context, i int) (Outcome, error) {
+			if err := m.record(ctx, s, []*recording{recordings[i]}, i); err != nil {
+				return Outcome{}, err
+			}
+			return recordings[i].outcome, nil
 		})
 		for i, item := range result.Items {
 			if item.Err != nil {

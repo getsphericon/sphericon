@@ -626,8 +626,10 @@ var (
 	ErrorsOrderCurrencyUnknown                            = ID{key: "errors.order_currency_unknown"}
 	ErrorsOrderEventInvalid                               = ID{key: "errors.order_event_invalid"}
 	ErrorsOrderFactConflict                               = ID{key: "errors.order_fact_conflict"}
+	ErrorsOrderFactCurrencyConflict                       = ID{key: "errors.order_fact_currency_conflict"}
 	ErrorsOrderFactEventConflict                          = ID{key: "errors.order_fact_event_conflict"}
 	ErrorsOrderFactLinesConflict                          = ID{key: "errors.order_fact_lines_conflict"}
+	ErrorsOrderFactTimeConflict                           = ID{key: "errors.order_fact_time_conflict"}
 	ErrorsOrderIdRequired                                 = ID{key: "errors.order_id_required"}
 	ErrorsOrderImportAccess                               = ID{key: "errors.order_import_access"}
 	ErrorsOrderOrigin                                     = ID{key: "errors.order_origin"}
