@@ -97,7 +97,7 @@ func (u *Module) Receive(ctx context.Context, s *ent.Scoped, req Request) (Answe
 	results, err := u.normalized(ctx, platform, body)
 	if err != nil {
 		recordRejection(validation.Message(errNormalization))
-		return Answer{}, errNormalization
+		return Answer{}, err
 	}
 	if len(results) > providerexec.MaxEventSourceOperations {
 		reason := i18n.Msg(i18n.ErrorsMessageBatchTooLarge, map[string]any{"Limit": providerexec.MaxEventSourceOperations})
