@@ -2,6 +2,7 @@ package providercatalog
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"maps"
 	"slices"
@@ -56,13 +57,49 @@ type SenderUse struct {
 // is not installed, cannot be set up or has no use schema for the Channel is a setup the app does
 // not support.
 func (m *Module) SenderUse(ctx context.Context, provider providers.ID, channel channels.Channel) (SenderUse, error) {
-	capability, ok := SenderCapability(channel)
-	if !ok {
-		return SenderUse{}, ErrSetupUnsupported
-	}
 	entry, err := m.entryOf(ctx, provider)
 	if err != nil {
 		return SenderUse{}, err
+	}
+	return senderUse(entry, provider, channel)
+}
+
+// ProviderSenders are the Channels SenderUse takes a sender of a Provider on now, and how many senders
+// one of its accounts takes. There is no Channel, and no count, for a Provider that is not available:
+// one that is not installed, cannot be set up or sends on no Channel.
+type ProviderSenders struct {
+	Channels   []channels.Channel
+	PerAccount SendersPerAccount
+}
+
+// SenderChannels is the ProviderSenders of the Provider.
+func (m *Module) SenderChannels(ctx context.Context, provider providers.ID) (ProviderSenders, error) {
+	out := ProviderSenders{Channels: []channels.Channel{}}
+	entry, err := m.entryOf(ctx, provider)
+	if errors.Is(err, ErrSetupUnsupported) {
+		return out, nil
+	}
+	if err != nil {
+		return ProviderSenders{}, err
+	}
+	for _, channel := range channels.All() {
+		use, err := senderUse(entry, provider, channel)
+		switch {
+		case errors.Is(err, ErrSetupUnsupported), errors.Is(err, errCatalogUnavailable):
+		case err != nil:
+			return ProviderSenders{}, err
+		default:
+			out.Channels, out.PerAccount = append(out.Channels, channel), use.Setup.SendersPerAccount
+		}
+	}
+	return out, nil
+}
+
+// senderUse is SenderUse of the Provider's catalog entry.
+func senderUse(entry Entry, provider providers.ID, channel channels.Channel) (SenderUse, error) {
+	capability, ok := SenderCapability(channel)
+	if !ok {
+		return SenderUse{}, ErrSetupUnsupported
 	}
 	if entry.Setup == SetupExecutorUnavailable {
 		return SenderUse{}, errCatalogUnavailable

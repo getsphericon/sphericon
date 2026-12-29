@@ -1,12 +1,8 @@
-import {
-  genericSenderChannels,
-  senderCapability,
-} from '../../../components/sending-setup/providerSetup.ts'
+import { senderCapability } from '../../../components/sending-setup/providerSetup.ts'
 import type {
   ConnectionCheck,
-  IntegrationChannel,
+  ConnectionResource,
   SiteIntegrationResource,
-  SiteProviderCatalogEntry,
 } from '../../../generated/site-orval/models.ts'
 import { capabilityUnavailable } from './useAccountAccess.ts'
 
@@ -17,17 +13,13 @@ export function accountSenders(senders: SiteIntegrationResource[], connectionId:
   )
 }
 
-// The Channels a sender can be added on to an account that has `senders`: the ones the Provider's
-// use schemas add (GenericSenderForm), none once a Provider that takes one sender per account has it.
-export function addableChannels(
-  provider: SiteProviderCatalogEntry,
-  senders: SiteIntegrationResource[],
-  report?: ConnectionCheck,
-): IntegrationChannel[] {
-  if (provider.sendersPerAccount === 'one' && senders.length > 0) {
-    return []
-  }
-  return genericSenderChannels(provider).filter(
+// The Channels the account's page and Add sender offer: the ones the server says it takes a sender on
+// now (ADR 0305), less the ones the live check found unavailable.
+export function offeredSenderChannels(
+  { senderChannels }: Pick<ConnectionResource, 'senderChannels'>,
+  report: ConnectionCheck | undefined,
+) {
+  return senderChannels.filter(
     (channel) => !capabilityUnavailable(report, senderCapability(channel)),
   )
 }

@@ -676,6 +676,7 @@
   "errors.integration_sms_sender_not_found": "в аккаунте {{.Provider}} нет отправителя {{.From}}: отправляйте от того, который в нём есть",
   "errors.integration_identify_unreachable": "не удалось связаться с {{.Provider}}, чтобы узнать, какому боту принадлежит этот токен",
   "errors.integration_account_has_sender": "у этого аккаунта {{.Provider}} уже есть отправитель, а он может быть только один",
+  "errors.integration_account_paused": "этот аккаунт приостановлен: возобновите его, чтобы добавить отправителя",
   "errors.integration_number_claimed": "этот бизнес-номер уже подключён к другой интеграции",
   "errors.connection_sender_required": "аккаунт {{.Provider}} отправляет сообщения, поэтому его сохраняют вместе с первым отправителем",
   "errors.telegram_start_no_integration": "в этом рабочем пространстве нет интеграции Telegram по умолчанию: сначала подключите бота или укажите его",

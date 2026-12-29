@@ -63,7 +63,12 @@ export function GenericSenderForm({
   })
   const mutation = useSiteIntegrationsCreate({
     mutation: {
-      onSuccess: () => actionFeedback.success(t(($) => $.settings.integrations.saved)),
+      // Closes here and not at the call: the saved sender can take the account's last place, which
+      // removes this form before a callback of the call would run.
+      onSuccess: () => {
+        actionFeedback.success(t(($) => $.settings.integrations.saved))
+        onClose()
+      },
       onError: (error) =>
         actionFeedback.error(
           error,
@@ -74,8 +79,7 @@ export function GenericSenderForm({
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
   async function save(body: SenderValues) {
-    // A callback of the call: it does not run once the form is gone.
-    return mutation.mutateAsync({ workspaceId, data: body }, { onSuccess: () => onClose() })
+    return mutation.mutateAsync({ workspaceId, data: body })
   }
   const submitting = useSelector(form.store, (state) => state.isSubmitting)
 

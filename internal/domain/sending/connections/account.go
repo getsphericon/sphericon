@@ -11,11 +11,13 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
 
-// Account is a Connection as the APIs show it: its row with the provider state, and the messages sent
-// through it over the last 24 hours, which count against its Provider limit (ADR 0327).
+// Account is a Connection as the APIs show it: its row with the provider state, the messages sent
+// through it over the last 24 hours, which count against its Provider limit (ADR 0327), and where it
+// takes a new sender.
 type Account struct {
 	Connection *ent.Connection
 	Sent24h    int
+	NewSenders NewSenders
 }
 
 // Standing is what the provider last said about the account.
@@ -82,8 +84,12 @@ func (m *Module) accountsOf(ctx context.Context, s *ent.Scoped, rows []*ent.Conn
 	if err != nil {
 		return nil, err
 	}
+	offered, err := m.newSendersOf(ctx, s, rows)
+	if err != nil {
+		return nil, err
+	}
 	for i, row := range rows {
-		accounts[i] = Account{Connection: row, Sent24h: sent[row.ID]}
+		accounts[i] = Account{Connection: row, Sent24h: sent[row.ID], NewSenders: offered[i]}
 	}
 	return accounts, nil
 }

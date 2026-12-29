@@ -672,6 +672,7 @@
   "errors.integration_sms_sender_not_found": "the {{.Provider}} account has no {{.From}}: send from a sender it has",
   "errors.integration_identify_unreachable": "{{.Provider}} could not be reached to read which bot this token is of",
   "errors.integration_account_has_sender": "this account of {{.Provider}} already has its sender: it takes one",
+  "errors.integration_account_paused": "this account is paused: resume it to add a sender",
   "errors.integration_number_claimed": "this business phone number is already connected to another integration",
   "errors.connection_sender_required": "an account of {{.Provider}} sends, so it is saved with its first sender",
   "errors.telegram_start_no_integration": "this workspace has no default Telegram integration: connect a bot first, or name one",

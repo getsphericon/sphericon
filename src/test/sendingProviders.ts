@@ -86,6 +86,8 @@ export function connection(
     canChangeAuthorization: true,
     canSetPause: true,
     canDelete: true,
+    senderChannels: ['email'],
+    senderBlockedBy: null,
     revision: 1,
 
     ...noProviderLimit(),

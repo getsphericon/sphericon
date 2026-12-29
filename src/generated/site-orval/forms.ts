@@ -4196,6 +4196,16 @@ export const ConnectionStanding = zod.object({
 export type ConnectionStanding = zod.input<typeof ConnectionStanding>;
 export type ConnectionStandingOutput = zod.output<typeof ConnectionStanding>;
 
+export const IntegrationChannel = zod.enum(['email', 'telegram', 'sms', 'whatsapp']).describe('Delivery channel an integration belongs to');
+
+export type IntegrationChannel = zod.input<typeof IntegrationChannel>;
+export type IntegrationChannelOutput = zod.output<typeof IntegrationChannel>;
+
+export const ConnectionSenderBlocker = zod.enum(['paused', 'hasSender', 'providerUnavailable']).describe('Why a Connection takes no new sender.');
+
+export type ConnectionSenderBlocker = zod.input<typeof ConnectionSenderBlocker>;
+export type ConnectionSenderBlockerOutput = zod.output<typeof ConnectionSenderBlocker>;
+
 export const ConnectionOAuthMetadata = zod.object({
   "account": zod.string(),
   "hasAuthorization": zod.boolean().describe('Whether credentials are stored for the account.'),
@@ -4224,6 +4234,8 @@ export const ConnectionDetails = zod.object({
   "providerLimit": ProviderLimitStatus.describe('The Provider limit as enforced: the lower of the one set and the quota the provider reports, the one set on a tie'),
   "standing": ConnectionStanding.describe('What the provider says about this Connection\'s account (ADR 0327): read once for every Integration through it, never per Integration.'),
   "needsAttention": zod.boolean().describe('Whether this account needs a look (ADR 0305), as the server decides it from `standing`: it holds its Integrations, or its provider has put it on probation or in its sandbox. What one Integration through it needs is not counted, nor is a quota that could not be read.'),
+  "senderChannels": zod.array(IntegrationChannel).describe('The Channels a sender can be added on now; none when `senderBlockedBy` says why. What a check of the account finds is not counted.'),
+  "senderBlockedBy": zod.union([ConnectionSenderBlocker,zod.null()]).describe('Why no sender can be added now; null when one can.'),
   "revision": Revision.describe('The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored (ADR 0205). What the provider says of the account does not move it, nor does a token refresh or a store synchronization'),
   "oauthMetadata": ConnectionOAuthMetadata.exactOptional().describe('Present for a Connection tied to an OAuth account.'),
   "waitingDeliveries": zod.int().describe('How many Business event deliveries a paused Connection keeps to process when it is resumed; zero while it is not paused.')
@@ -4239,11 +4251,6 @@ export const ConnectionOption = zod.object({
 
 export type ConnectionOption = zod.input<typeof ConnectionOption>;
 export type ConnectionOptionOutput = zod.output<typeof ConnectionOption>;
-
-export const IntegrationChannel = zod.enum(['email', 'telegram', 'sms', 'whatsapp']).describe('Delivery channel an integration belongs to');
-
-export type IntegrationChannel = zod.input<typeof IntegrationChannel>;
-export type IntegrationChannelOutput = zod.output<typeof IntegrationChannel>;
 
 export const connectionOptionsInputSearchMax = 256;
 
@@ -4289,6 +4296,8 @@ export const ConnectionResource = zod.object({
   "providerLimit": ProviderLimitStatus.describe('The Provider limit as enforced: the lower of the one set and the quota the provider reports, the one set on a tie'),
   "standing": ConnectionStanding.describe('What the provider says about this Connection\'s account (ADR 0327): read once for every Integration through it, never per Integration.'),
   "needsAttention": zod.boolean().describe('Whether this account needs a look (ADR 0305), as the server decides it from `standing`: it holds its Integrations, or its provider has put it on probation or in its sandbox. What one Integration through it needs is not counted, nor is a quota that could not be read.'),
+  "senderChannels": zod.array(IntegrationChannel).describe('The Channels a sender can be added on now; none when `senderBlockedBy` says why. What a check of the account finds is not counted.'),
+  "senderBlockedBy": zod.union([ConnectionSenderBlocker,zod.null()]).describe('Why no sender can be added now; null when one can.'),
   "revision": Revision.describe('The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored (ADR 0205). What the provider says of the account does not move it, nor does a token refresh or a store synchronization')
 }).describe('A named authorization to use a Provider account in this Workspace.');
 
@@ -13303,6 +13312,8 @@ export const SiteUpdateConnectionInput = zod.object({
   "providerLimit": zod.unknown().exactOptional().describe('The resource\'s `providerLimit` as read: taken and ignored'),
   "standing": zod.unknown().exactOptional().describe('The resource\'s `standing` as read: taken and ignored'),
   "needsAttention": zod.unknown().exactOptional().describe('The resource\'s `needsAttention` as read: taken and ignored'),
+  "senderChannels": zod.unknown().exactOptional().describe('The resource\'s `senderChannels` as read: taken and ignored'),
+  "senderBlockedBy": zod.unknown().exactOptional().describe('The resource\'s `senderBlockedBy` as read: taken and ignored'),
   "revision": zod.unknown().exactOptional().describe('The resource\'s `revision` as read: taken and ignored'),
   "oauthMetadata": zod.unknown().exactOptional().describe('The resource\'s `oauthMetadata` as read: taken and ignored'),
   "waitingDeliveries": zod.unknown().exactOptional().describe('The resource\'s `waitingDeliveries` as read: taken and ignored')

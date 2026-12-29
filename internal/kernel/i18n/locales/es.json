@@ -674,6 +674,7 @@
   "errors.integration_sms_sender_not_found": "la cuenta de {{.Provider}} no tiene {{.From}}: envía desde un remitente que sí tenga",
   "errors.integration_identify_unreachable": "no se pudo contactar con {{.Provider}} para saber de qué bot es este token",
   "errors.integration_account_has_sender": "esta cuenta de {{.Provider}} ya tiene su remitente: admite solo uno",
+  "errors.integration_account_paused": "esta cuenta está en pausa: reanúdala para añadir un remitente",
   "errors.integration_number_claimed": "este número de empresa ya está conectado a otra integración",
   "errors.connection_sender_required": "una cuenta de {{.Provider}} envía, así que se guarda con su primer remitente",
   "errors.telegram_start_no_integration": "este espacio de trabajo no tiene una integración de Telegram predeterminada: conecta primero un bot o indica uno",

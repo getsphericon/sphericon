@@ -7190,6 +7190,31 @@ export interface ConnectionStanding {
 }
 
 /**
+ * Delivery channel an integration belongs to
+ */
+export type IntegrationChannel = typeof IntegrationChannel[keyof typeof IntegrationChannel];
+
+
+export const IntegrationChannel = {
+  email: 'email',
+  telegram: 'telegram',
+  sms: 'sms',
+  whatsapp: 'whatsapp',
+} as const;
+
+/**
+ * Why a Connection takes no new sender.
+ */
+export type ConnectionSenderBlocker = typeof ConnectionSenderBlocker[keyof typeof ConnectionSenderBlocker];
+
+
+export const ConnectionSenderBlocker = {
+  paused: 'paused',
+  hasSender: 'hasSender',
+  providerUnavailable: 'providerUnavailable',
+} as const;
+
+/**
  * Read-only account authorization metadata recorded by the provider.
  */
 export interface ConnectionOAuthMetadata {
@@ -7227,6 +7252,10 @@ export interface ConnectionDetails {
   standing: ConnectionStanding;
   /** Whether this account needs a look (ADR 0305), as the server decides it from `standing`: it holds its Integrations, or its provider has put it on probation or in its sandbox. What one Integration through it needs is not counted, nor is a quota that could not be read. */
   needsAttention: boolean;
+  /** The Channels a sender can be added on now; none when `senderBlockedBy` says why. What a check of the account finds is not counted. */
+  senderChannels: IntegrationChannel[];
+  /** Why no sender can be added now; null when one can. */
+  senderBlockedBy: ConnectionSenderBlocker | null;
   /** The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored (ADR 0205). What the provider says of the account does not move it, nor does a token refresh or a store synchronization */
   revision: Revision;
   /** Present for a Connection tied to an OAuth account. */
@@ -7239,19 +7268,6 @@ export interface ConnectionOption {
   value: string;
   label: string;
 }
-
-/**
- * Delivery channel an integration belongs to
- */
-export type IntegrationChannel = typeof IntegrationChannel[keyof typeof IntegrationChannel];
-
-
-export const IntegrationChannel = {
-  email: 'email',
-  telegram: 'telegram',
-  sms: 'sms',
-  whatsapp: 'whatsapp',
-} as const;
 
 /**
  * Search the available sender resources on this account.
@@ -7303,6 +7319,10 @@ export interface ConnectionResource {
   standing: ConnectionStanding;
   /** Whether this account needs a look (ADR 0305), as the server decides it from `standing`: it holds its Integrations, or its provider has put it on probation or in its sandbox. What one Integration through it needs is not counted, nor is a quota that could not be read. */
   needsAttention: boolean;
+  /** The Channels a sender can be added on now; none when `senderBlockedBy` says why. What a check of the account finds is not counted. */
+  senderChannels: IntegrationChannel[];
+  /** Why no sender can be added now; null when one can. */
+  senderBlockedBy: ConnectionSenderBlocker | null;
   /** The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored (ADR 0205). What the provider says of the account does not move it, nor does a token refresh or a store synchronization */
   revision: Revision;
 }
@@ -21589,6 +21609,10 @@ export interface SiteUpdateConnectionInput {
   standing?: unknown;
   /** The resource's `needsAttention` as read: taken and ignored */
   needsAttention?: unknown;
+  /** The resource's `senderChannels` as read: taken and ignored */
+  senderChannels?: unknown;
+  /** The resource's `senderBlockedBy` as read: taken and ignored */
+  senderBlockedBy?: unknown;
   /** The resource's `revision` as read: taken and ignored */
   revision?: unknown;
   /** The resource's `oauthMetadata` as read: taken and ignored */

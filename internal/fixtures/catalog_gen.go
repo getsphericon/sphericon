@@ -5267,6 +5267,14 @@ const (
 	ConnectionBacklogID = 977301
 	// ConnectionBacklogName is from fixtures/connections.
 	ConnectionBacklogName = "Backlog SMTP"
+	// ConnectionBcRelayReportsFourID is from fixtures/connections.
+	ConnectionBcRelayReportsFourID = 31000502
+	// ConnectionBcRelayReportsFourName is from fixtures/connections.
+	ConnectionBcRelayReportsFourName = "BcRelay account reporting 4 per second"
+	// ConnectionBcRelayReportsOneID is from fixtures/connections.
+	ConnectionBcRelayReportsOneID = 31000503
+	// ConnectionBcRelayReportsOneName is from fixtures/connections.
+	ConnectionBcRelayReportsOneName = "BcRelay account reporting 1 per second"
 	// ConnectionBcThrottleSpentID is from fixtures/connections.
 	ConnectionBcThrottleSpentID = 3372995060
 	// ConnectionBcThrottleSpentName is from fixtures/connections.
@@ -5331,6 +5339,10 @@ const (
 	ConnectionJcSmsTwilioKeyID = 928022
 	// ConnectionJcSmsTwilioKeyName is from fixtures/connections.
 	ConnectionJcSmsTwilioKeyName = "Jc sms Twilio account"
+	// ConnectionKrustyID is from fixtures/connections.
+	ConnectionKrustyID = 7720
+	// ConnectionKrustyName is from fixtures/connections.
+	ConnectionKrustyName = "Krusty Twilio account"
 	// ConnectionLimiterBcRelaySlow1SpentID is from fixtures/connection_limiters.
 	ConnectionLimiterBcRelaySlow1SpentID = 995051
 	// ConnectionLimiterBcThrottleSpentID is from fixtures/connection_limiters.

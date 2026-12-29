@@ -49,8 +49,26 @@ model ConnectionResource {
   /** Whether this account needs a look (ADR 0305), as the server decides it from `standing`: it holds its Integrations, or its provider has put it on probation or in its sandbox. What one Integration through it needs is not counted, nor is a quota that could not be read. */
   needsAttention: boolean;
 
+  /** The Channels a sender can be added on now; none when `senderBlockedBy` says why. What a check of the account finds is not counted. */
+  senderChannels: IntegrationChannel[];
+
+  /** Why no sender can be added now; null when one can. */
+  senderBlockedBy: ConnectionSenderBlocker | null;
+
   /** The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored (ADR 0205). What the provider says of the account does not move it, nor does a token refresh or a store synchronization */
   revision: Revision;
+}
+
+/** Why a Connection takes no new sender. */
+enum ConnectionSenderBlocker {
+  /** The Connection is paused. */
+  paused,
+
+  /** Its Provider takes one sender per account, and it has it. */
+  hasSender,
+
+  /** Its Provider is not available for senders: it is not installed, cannot be set up or sends on no Channel. */
+  providerUnavailable,
 }
 
 /** A per-second Provider limit the caller may set */
@@ -772,4 +790,6 @@ const exampleConnection: ConnectionResource = #{
     warnings: #[],
   },
   needsAttention: false,
+  senderChannels: #[IntegrationChannel.sms],
+  senderBlockedBy: null,
 };

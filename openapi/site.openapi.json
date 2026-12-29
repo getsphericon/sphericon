@@ -35924,6 +35924,8 @@
           "providerLimit",
           "standing",
           "needsAttention",
+          "senderChannels",
+          "senderBlockedBy",
           "revision",
           "waitingDeliveries"
         ],
@@ -35999,6 +36001,24 @@
           "needsAttention": {
             "type": "boolean",
             "description": "Whether this account needs a look (ADR 0305), as the server decides it from `standing`: it holds its Integrations, or its provider has put it on probation or in its sandbox. What one Integration through it needs is not counted, nor is a quota that could not be read."
+          },
+          "senderChannels": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IntegrationChannel"
+            },
+            "description": "The Channels a sender can be added on now; none when `senderBlockedBy` says why. What a check of the account finds is not counted."
+          },
+          "senderBlockedBy": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ConnectionSenderBlocker"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why no sender can be added now; null when one can."
           },
           "revision": {
             "$ref": "#/components/schemas/Revision",
@@ -36165,6 +36185,8 @@
           "providerLimit",
           "standing",
           "needsAttention",
+          "senderChannels",
+          "senderBlockedBy",
           "revision"
         ],
         "properties": {
@@ -36240,6 +36262,24 @@
             "type": "boolean",
             "description": "Whether this account needs a look (ADR 0305), as the server decides it from `standing`: it holds its Integrations, or its provider has put it on probation or in its sandbox. What one Integration through it needs is not counted, nor is a quota that could not be read."
           },
+          "senderChannels": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IntegrationChannel"
+            },
+            "description": "The Channels a sender can be added on now; none when `senderBlockedBy` says why. What a check of the account finds is not counted."
+          },
+          "senderBlockedBy": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ConnectionSenderBlocker"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why no sender can be added now; null when one can."
+          },
           "revision": {
             "$ref": "#/components/schemas/Revision",
             "description": "The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored (ADR 0205). What the provider says of the account does not move it, nor does a token refresh or a store synchronization"
@@ -36286,7 +36326,9 @@
               "hold": null,
               "warnings": []
             },
-            "needsAttention": false
+            "needsAttention": false,
+            "senderChannels": ["sms"],
+            "senderBlockedBy": null
           }
         ]
       },
@@ -36318,6 +36360,11 @@
           }
         },
         "description": "A sending route that still depends on the Connection."
+      },
+      "ConnectionSenderBlocker": {
+        "type": "string",
+        "enum": ["paused", "hasSender", "providerUnavailable"],
+        "description": "Why a Connection takes no new sender."
       },
       "ConnectionSenderCheck": {
         "type": "object",
@@ -65804,6 +65851,12 @@
           },
           "needsAttention": {
             "description": "The resource's `needsAttention` as read: taken and ignored"
+          },
+          "senderChannels": {
+            "description": "The resource's `senderChannels` as read: taken and ignored"
+          },
+          "senderBlockedBy": {
+            "description": "The resource's `senderBlockedBy` as read: taken and ignored"
           },
           "revision": {
             "description": "The resource's `revision` as read: taken and ignored"

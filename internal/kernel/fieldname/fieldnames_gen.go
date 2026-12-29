@@ -406,6 +406,8 @@ const (
 	SendCap                                       = "sendCap"
 	SendState                                     = "sendState"
 	Sender                                        = "sender"
+	SenderBlockedBy                               = "senderBlockedBy"
+	SenderChannels                                = "senderChannels"
 	SenderHold                                    = "senderHold"
 	SendingDomainID                               = "sendingDomainId"
 	SendingSource                                 = "sendingSource"

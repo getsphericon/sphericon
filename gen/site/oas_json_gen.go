@@ -25679,6 +25679,18 @@ func (s *ConnectionDetails) encodeFields(e *jx.Encoder) {
 		e.Bool(s.NeedsAttention)
 	}
 	{
+		e.FieldStart("senderChannels")
+		e.ArrStart()
+		for _, elem := range s.SenderChannels {
+			elem.Encode(e)
+		}
+		e.ArrEnd()
+	}
+	{
+		e.FieldStart("senderBlockedBy")
+		s.SenderBlockedBy.Encode(e)
+	}
+	{
 		e.FieldStart("revision")
 		s.Revision.Encode(e)
 	}
@@ -25694,7 +25706,7 @@ func (s *ConnectionDetails) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfConnectionDetails = [17]string{
+var jsonFieldsNameOfConnectionDetails = [19]string{
 	0:  "id",
 	1:  "name",
 	2:  "providerId",
@@ -25709,9 +25721,11 @@ var jsonFieldsNameOfConnectionDetails = [17]string{
 	11: "providerLimit",
 	12: "standing",
 	13: "needsAttention",
-	14: "revision",
-	15: "oauthMetadata",
-	16: "waitingDeliveries",
+	14: "senderChannels",
+	15: "senderBlockedBy",
+	16: "revision",
+	17: "oauthMetadata",
+	18: "waitingDeliveries",
 }
 
 // Decode decodes ConnectionDetails from json.
@@ -25879,8 +25893,36 @@ func (s *ConnectionDetails) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"needsAttention\"")
 			}
-		case "revision":
+		case "senderChannels":
 			requiredBitSet[1] |= 1 << 6
+			if err := func() error {
+				s.SenderChannels = make([]IntegrationChannel, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem IntegrationChannel
+					if err := elem.Decode(d); err != nil {
+						return err
+					}
+					s.SenderChannels = append(s.SenderChannels, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"senderChannels\"")
+			}
+		case "senderBlockedBy":
+			requiredBitSet[1] |= 1 << 7
+			if err := func() error {
+				if err := s.SenderBlockedBy.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"senderBlockedBy\"")
+			}
+		case "revision":
+			requiredBitSet[2] |= 1 << 0
 			if err := func() error {
 				if err := s.Revision.Decode(d); err != nil {
 					return err
@@ -25900,7 +25942,7 @@ func (s *ConnectionDetails) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"oauthMetadata\"")
 			}
 		case "waitingDeliveries":
-			requiredBitSet[2] |= 1 << 0
+			requiredBitSet[2] |= 1 << 2
 			if err := func() error {
 				v, err := d.Int64()
 				s.WaitingDeliveries = int64(v)
@@ -25922,8 +25964,8 @@ func (s *ConnectionDetails) Decode(d *jx.Decoder) error {
 	var failures []validate.FieldError
 	for i, mask := range [3]uint8{
 		0b11111111,
-		0b01111111,
-		0b00000001,
+		0b11111111,
+		0b00000101,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -26871,12 +26913,24 @@ func (s *ConnectionResource) encodeFields(e *jx.Encoder) {
 		e.Bool(s.NeedsAttention)
 	}
 	{
+		e.FieldStart("senderChannels")
+		e.ArrStart()
+		for _, elem := range s.SenderChannels {
+			elem.Encode(e)
+		}
+		e.ArrEnd()
+	}
+	{
+		e.FieldStart("senderBlockedBy")
+		s.SenderBlockedBy.Encode(e)
+	}
+	{
 		e.FieldStart("revision")
 		s.Revision.Encode(e)
 	}
 }
 
-var jsonFieldsNameOfConnectionResource = [15]string{
+var jsonFieldsNameOfConnectionResource = [17]string{
 	0:  "id",
 	1:  "name",
 	2:  "providerId",
@@ -26891,7 +26945,9 @@ var jsonFieldsNameOfConnectionResource = [15]string{
 	11: "providerLimit",
 	12: "standing",
 	13: "needsAttention",
-	14: "revision",
+	14: "senderChannels",
+	15: "senderBlockedBy",
+	16: "revision",
 }
 
 // Decode decodes ConnectionResource from json.
@@ -26899,7 +26955,7 @@ func (s *ConnectionResource) Decode(d *jx.Decoder) error {
 	if s == nil {
 		return errors.New("invalid: unable to decode ConnectionResource to nil")
 	}
-	var requiredBitSet [2]uint8
+	var requiredBitSet [3]uint8
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
@@ -27059,8 +27115,36 @@ func (s *ConnectionResource) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"needsAttention\"")
 			}
-		case "revision":
+		case "senderChannels":
 			requiredBitSet[1] |= 1 << 6
+			if err := func() error {
+				s.SenderChannels = make([]IntegrationChannel, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem IntegrationChannel
+					if err := elem.Decode(d); err != nil {
+						return err
+					}
+					s.SenderChannels = append(s.SenderChannels, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"senderChannels\"")
+			}
+		case "senderBlockedBy":
+			requiredBitSet[1] |= 1 << 7
+			if err := func() error {
+				if err := s.SenderBlockedBy.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"senderBlockedBy\"")
+			}
+		case "revision":
+			requiredBitSet[2] |= 1 << 0
 			if err := func() error {
 				if err := s.Revision.Decode(d); err != nil {
 					return err
@@ -27078,9 +27162,10 @@ func (s *ConnectionResource) Decode(d *jx.Decoder) error {
 	}
 	// Validate required fields.
 	var failures []validate.FieldError
-	for i, mask := range [2]uint8{
+	for i, mask := range [3]uint8{
 		0b11111111,
-		0b01111111,
+		0b11111111,
+		0b00000001,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -27359,6 +27444,48 @@ func (s *ConnectionSender) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *ConnectionSender) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes ConnectionSenderBlocker as json.
+func (s ConnectionSenderBlocker) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes ConnectionSenderBlocker from json.
+func (s *ConnectionSenderBlocker) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode ConnectionSenderBlocker to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch ConnectionSenderBlocker(v) {
+	case ConnectionSenderBlockerPaused:
+		*s = ConnectionSenderBlockerPaused
+	case ConnectionSenderBlockerHasSender:
+		*s = ConnectionSenderBlockerHasSender
+	case ConnectionSenderBlockerProviderUnavailable:
+		*s = ConnectionSenderBlockerProviderUnavailable
+	default:
+		*s = ConnectionSenderBlocker(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s ConnectionSenderBlocker) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *ConnectionSenderBlocker) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -71452,6 +71579,50 @@ func (s NilConnectionDeleteBlocker) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *NilConnectionDeleteBlocker) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes ConnectionSenderBlocker as json.
+func (o NilConnectionSenderBlocker) Encode(e *jx.Encoder) {
+	if o.Null {
+		e.Null()
+		return
+	}
+	e.Str(string(o.Value))
+}
+
+// Decode decodes ConnectionSenderBlocker from json.
+func (o *NilConnectionSenderBlocker) Decode(d *jx.Decoder) error {
+	if o == nil {
+		return errors.New("invalid: unable to decode NilConnectionSenderBlocker to nil")
+	}
+	if d.Next() == jx.Null {
+		if err := d.Null(); err != nil {
+			return err
+		}
+
+		var v ConnectionSenderBlocker
+		o.Value = v
+		o.Null = true
+		return nil
+	}
+	o.Null = false
+	if err := o.Value.Decode(d); err != nil {
+		return err
+	}
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s NilConnectionSenderBlocker) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *NilConnectionSenderBlocker) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -180891,6 +181062,18 @@ func (s *SiteUpdateConnectionInput) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
+		if len(s.SenderChannels) != 0 {
+			e.FieldStart("senderChannels")
+			e.Raw(s.SenderChannels)
+		}
+	}
+	{
+		if len(s.SenderBlockedBy) != 0 {
+			e.FieldStart("senderBlockedBy")
+			e.Raw(s.SenderBlockedBy)
+		}
+	}
+	{
 		if len(s.Revision) != 0 {
 			e.FieldStart("revision")
 			e.Raw(s.Revision)
@@ -180910,7 +181093,7 @@ func (s *SiteUpdateConnectionInput) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSiteUpdateConnectionInput = [18]string{
+var jsonFieldsNameOfSiteUpdateConnectionInput = [20]string{
 	0:  "name",
 	1:  "authorization",
 	2:  "maxPerSecond",
@@ -180926,9 +181109,11 @@ var jsonFieldsNameOfSiteUpdateConnectionInput = [18]string{
 	12: "providerLimit",
 	13: "standing",
 	14: "needsAttention",
-	15: "revision",
-	16: "oauthMetadata",
-	17: "waitingDeliveries",
+	15: "senderChannels",
+	16: "senderBlockedBy",
+	17: "revision",
+	18: "oauthMetadata",
+	19: "waitingDeliveries",
 }
 
 // Decode decodes SiteUpdateConnectionInput from json.
@@ -181100,6 +181285,28 @@ func (s *SiteUpdateConnectionInput) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"needsAttention\"")
+			}
+		case "senderChannels":
+			if err := func() error {
+				v, err := d.RawAppend(nil)
+				s.SenderChannels = jx.Raw(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"senderChannels\"")
+			}
+		case "senderBlockedBy":
+			if err := func() error {
+				v, err := d.RawAppend(nil)
+				s.SenderBlockedBy = jx.Raw(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"senderBlockedBy\"")
 			}
 		case "revision":
 			if err := func() error {

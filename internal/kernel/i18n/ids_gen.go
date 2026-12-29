@@ -503,6 +503,7 @@ var (
 	ErrorsInboundSettingInvalid                           = ID{key: "errors.inbound_setting_invalid"}
 	ErrorsInboundSettingRequired                          = ID{key: "errors.inbound_setting_required"}
 	ErrorsIntegrationAccountHasSender                     = ID{key: "errors.integration_account_has_sender"}
+	ErrorsIntegrationAccountPaused                        = ID{key: "errors.integration_account_paused"}
 	ErrorsIntegrationConfigInvalid                        = ID{key: "errors.integration_config_invalid"}
 	ErrorsIntegrationDefaultConflict                      = ID{key: "errors.integration_default_conflict"}
 	ErrorsIntegrationFieldRequired                        = ID{key: "errors.integration_field_required"}
