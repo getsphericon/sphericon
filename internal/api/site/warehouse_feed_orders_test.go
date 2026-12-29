@@ -2,6 +2,7 @@ package site_test
 
 import (
 	"encoding/json"
+	"strings"
 	"testing"
 	"time"
 
@@ -29,6 +30,7 @@ import (
 // startFeedOf turns the feed of the Workspace on as its Owner and runs the first load.
 func (d *feedDriver) startFeedOf(ownerEmail string, workspaceID int64) {
 	d.t.Helper()
+	d.settleOrders(workspaceID)
 	owner := d.env.SiteActor(d.t, ownerEmail)
 	workspace := testhelper.EID[siteapi.EntityID](workspaceID)
 	_, err := turnOnFeed(d.t, owner, workspace, connectDatabase(d.t, owner, workspace, feedDatabase))
@@ -38,6 +40,14 @@ func (d *feedDriver) startFeedOf(ownerEmail string, workspaceID int64) {
 
 // nextLoadOfOrders is nextLoad for what was written of the Orders of the Workspace.
 func (d *feedDriver) nextLoadOfOrders(workspaceID int64) {
+	d.t.Helper()
+	d.settleOrders(workspaceID)
+	d.sweep(feedInterval)
+}
+
+// settleOrders is settle for the Orders of the Workspace, their movements and its removals. The Events
+// they were read from are written before them.
+func (d *feedDriver) settleOrders(workspaceID int64) {
 	d.t.Helper()
 	s := d.env.DB.Scoped(workspaceID)
 	orders, err := s.Order().Query().All(d.t.Context())
@@ -54,7 +64,6 @@ func (d *feedDriver) nextLoadOfOrders(workspaceID int64) {
 		require.NoError(c, err)
 		assert.Less(c, lo.Max(stamps), horizon)
 	}, 10*time.Second, 10*time.Millisecond)
-	d.sweep(feedInterval)
 }
 
 // orderRow is the Order of the shop's id in the customer's database.
@@ -209,6 +218,31 @@ func TestSiteWarehouseFeedKeepsTheRevenueOfAnErasedBuyer(t *testing.T) {
 			assert.NotEqual(t, buyer, row[table.GetContactColumn()], table.GetName())
 		}
 	}
+}
+
+// Numbers no float64 holds, through the whole way in: an id above 2^53 among an Event's own properties,
+// and a price of more than 17 digits in a line.
+func TestSiteWarehouseFeedSendsNumbersAsTheyWereSent(t *testing.T) {
+	const id, price = "9007199254740993", "1234567890.123456789"
+	f := newShopFeed(t)
+	f.send(2, "Order Completed", orderProps("A-1", "10.00",
+		"external_ref", id, "products", `[{"product_id":"sku-1","price":`+price+`}]`))
+	// An update that arrives before its completion waits, with its lines, until the Order is there.
+	f.send(1, "Order Updated", orderProps("H-1", "10.00", "products", `[{"product_id":"sku-2","price":`+price+`}]`))
+	f.send(2, "Order Completed", orderProps("H-1", "10.00"))
+	f.start()
+
+	for _, externalID := range []string{"A-1", "H-1"} {
+		lines, _ := f.orderRow(externalID)["lines"].([]json.RawMessage)
+		listed, err := json.Marshal(lines)
+		require.NoError(t, err)
+		assert.Contains(t, string(listed), `"price":`+price, externalID)
+	}
+	sent := lo.Map(f.database().Rows("events"), func(row map[string]any, _ int) string {
+		properties, _ := row["properties"].(json.RawMessage)
+		return string(properties)
+	})
+	assert.Contains(t, strings.Join(sent, "\n"), `"external_ref":`+id)
 }
 
 // Souk's buyer clicked the Broadcast before ordering, so the Order is credited to it until the buyer

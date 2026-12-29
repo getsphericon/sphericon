@@ -129,7 +129,19 @@ func (m *Module) drainHeld(ctx context.Context, s *ent.Scoped, r *restatement) e
 	if err != nil {
 		return fmt.Errorf("read the Events held for order %q: %w", ord.OrderID, err)
 	}
+	// The prices of a held Order Updated's lines are read as they were sent, not as float64.
+	var documents []db.Document
+	err = s.HeldOrderEvent().Query().Where(heldorderevent.OriginKey(ord.OriginKey), heldorderevent.OrderID(ord.OrderID)).
+		Modify(db.SelectDocument(heldorderevent.FieldProperties)).Scan(ctx, &documents)
+	if err != nil {
+		return fmt.Errorf("read the Events held for order %q: %w", ord.OrderID, err)
+	}
+	properties, err := db.ExactDocuments[map[string]any](documents)
+	if err != nil {
+		return fmt.Errorf("read the Events held for order %q: %w", ord.OrderID, err)
+	}
 	for _, h := range held {
+		h.Properties = properties[h.ID]
 		action := actionOf(h.Kind)
 		occurredAt := h.OccurredAt.Add(time.Duration(h.SubmicroNanos))
 		// A held amount is decimal text so decoding its JSON properties never rounds it.
