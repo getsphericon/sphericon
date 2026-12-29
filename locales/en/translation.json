@@ -4374,7 +4374,7 @@
       },
       "statusDetails": {
         "alsoHeld": "It is also held: {{reason}}.",
-        "notOffered": "A topic or an import stream is no longer offered.",
+        "notOffered": "The service no longer offers a subscription or import.",
         "paused": "Nothing is sent, received or synced through this account while it is paused.",
         "probation": "The provider has put the account under review.",
         "providerRefused": "The Provider refused the saved credentials.",
@@ -4382,9 +4382,9 @@
         "sandbox": "The provider keeps the account in its sandbox.",
         "settingsUnusable": "The app cannot use the stored settings. Enter the authorization again.",
         "silent": "The provider has not answered this account for over an hour.",
-        "unauthorized": "It has no authorization the app can use.",
-        "unconfirmedTopic": "The provider has not confirmed a topic subscription.",
-        "unsettledDelivery": "An event delivery failed or is in conflict and has to be settled."
+        "unauthorized": "Authorization is missing or unusable.",
+        "unconfirmedTopic": "A subscription is not confirmed.",
+        "unsettledDelivery": "An event delivery needs settling."
       },
       "test": "Test connection",
       "testAgain": "Test again",

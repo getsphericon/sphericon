@@ -50,7 +50,7 @@ func (m *Module) statusFacts(ctx context.Context, s *ent.Scoped, catalog []provi
 	notOfferedIDs := lo.SliceToMap(notOffered, func(n NotOffered) (int64, struct{}) { return n.Connection.ID, struct{}{} })
 
 	stores := storesOf(catalog)
-	all := make(map[int64]connectionstatus.Facts, len(rows))
+	factsByID := make(map[int64]connectionstatus.Facts, len(rows))
 	for _, row := range rows {
 		standing := providerlimit.StandingOf(row)
 		facts := connectionstatus.Facts{
@@ -67,7 +67,7 @@ func (m *Module) statusFacts(ctx context.Context, s *ent.Scoped, catalog []provi
 			values, found := sealedByID[row.ID]
 			facts.Unauthorized = found && storeOf(store, values).Unauthorized()
 		}
-		all[row.ID] = facts
+		factsByID[row.ID] = facts
 	}
-	return all, nil
+	return factsByID, nil
 }

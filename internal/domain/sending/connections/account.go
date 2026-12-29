@@ -110,8 +110,10 @@ func (m *Module) accountsOf(ctx context.Context, s *ent.Scoped, rows []*ent.Conn
 		return entry.ProviderID, entry.Setup == providercatalog.SetupOAuth
 	})
 	for i, row := range rows {
+		rowFacts := facts[row.ID]
+		status, troubles := connectionstatus.Of(rowFacts), rowFacts.Troubles()
 		accounts[i] = Account{
-			Connection: row, Sent24h: sent[row.ID], Status: connectionstatus.Of(facts[row.ID]), Troubles: facts[row.ID].Troubles(), NewSenders: offered[i],
+			Connection: row, Sent24h: sent[row.ID], Status: status, Troubles: troubles, NewSenders: offered[i],
 			CanCheck: accountcheck.Checkable(oauth[row.ProviderID], row.ExternalAccount != nil, row.CanChangeAuthorization),
 		}
 	}

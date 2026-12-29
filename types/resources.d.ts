@@ -4268,14 +4268,17 @@ export default interface Resources {
         },
         "statusDetails": {
           "alsoHeld": "It is also held: {{reason}}.",
-          "needsAttention": "Its authorization, event deliveries, subscriptions or imports need a look.",
+          "notOffered": "The service no longer offers a subscription or import.",
           "paused": "Nothing is sent, received or synced through this account while it is paused.",
           "probation": "The provider has put the account under review.",
           "providerRefused": "The Provider refused the saved credentials.",
           "providerStopped": "The provider has stopped this account.",
           "sandbox": "The provider keeps the account in its sandbox.",
           "settingsUnusable": "The app cannot use the stored settings. Enter the authorization again.",
-          "silent": "The provider has not answered this account for over an hour."
+          "silent": "The provider has not answered this account for over an hour.",
+          "unauthorized": "Authorization is missing or unusable.",
+          "unconfirmedTopic": "A subscription is not confirmed.",
+          "unsettledDelivery": "An event delivery needs settling."
         },
         "test": "Test connection",
         "testAgain": "Test again",

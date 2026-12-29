@@ -134,7 +134,7 @@ test("a paused store in the list names its trouble in the status's details", asy
   const { screen } = await renderStore()
   const row = screen.getByRole('row', { name: /Saved store/ })
   await row.getByRole('button', { name: 'Paused' }).click()
-  await expect.element(screen.getByText('It has no authorization the app can use.')).toBeVisible()
+  await expect.element(screen.getByText('Authorization is missing or unusable.')).toBeVisible()
 })
 
 test.each([

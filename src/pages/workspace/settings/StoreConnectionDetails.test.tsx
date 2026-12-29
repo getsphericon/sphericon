@@ -185,11 +185,9 @@ test("a store that needs attention names each of its troubles in the status's de
   const { screen } = await openStore()
   const dialog = screen.getByRole('dialog', { name: 'Test store' })
   await dialog.getByRole('button', { name: 'Needs attention' }).click()
+  await expect.element(screen.getByText('An event delivery needs settling.')).toBeVisible()
   await expect
-    .element(screen.getByText('An event delivery failed or is in conflict and has to be settled.'))
-    .toBeVisible()
-  await expect
-    .element(screen.getByText('A topic or an import stream is no longer offered.'))
+    .element(screen.getByText('The service no longer offers a subscription or import.'))
     .toBeVisible()
 })
 

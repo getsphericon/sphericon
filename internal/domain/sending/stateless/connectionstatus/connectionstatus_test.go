@@ -51,17 +51,22 @@ func TestTheFirstThatHoldsIsTheStatusOfAConnection(t *testing.T) {
 // Every trouble of a Data source is named, several at once in one order, and a pause or a hold that
 // takes the status hides none.
 func TestTheTroublesOfADataSourceAreNamed(t *testing.T) {
-	assert.Empty(t, connectionstatus.Facts{Paused: true, Probation: true, Sandbox: true, Silent: true}.Troubles())
+	ofTheProvider := connectionstatus.Facts{Paused: true, Probation: true, Sandbox: true, Silent: true}
+	none := ofTheProvider.Troubles()
+	assert.Empty(t, none)
 	all := connectionstatus.Facts{Unauthorized: true, UnsettledDelivery: true, UnconfirmedTopic: true, NotOffered: true}
 	want := []connectionstatus.Trouble{
 		connectionstatus.TroubleUnauthorized, connectionstatus.TroubleUnsettledDelivery,
 		connectionstatus.TroubleUnconfirmedTopic, connectionstatus.TroubleNotOffered,
 	}
-	assert.Equal(t, want, all.Troubles())
+	named := all.Troubles()
+	assert.Equal(t, want, named)
 	all.Paused, all.Hold = true, holdreason.ProviderRefused
-	assert.Equal(t, want, all.Troubles())
+	underAHold := all.Troubles()
+	assert.Equal(t, want, underAHold)
 	two := connectionstatus.Facts{NotOffered: true, UnsettledDelivery: true}
-	assert.Equal(t, []connectionstatus.Trouble{connectionstatus.TroubleUnsettledDelivery, connectionstatus.TroubleNotOffered}, two.Troubles())
+	both := two.Troubles()
+	assert.Equal(t, []connectionstatus.Trouble{connectionstatus.TroubleUnsettledDelivery, connectionstatus.TroubleNotOffered}, both)
 }
 
 func TestAStoreAsksForItsAuthorization(t *testing.T) {
