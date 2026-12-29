@@ -25,8 +25,8 @@ import {
 } from '../../../generated/site-orval/site-event-sources/site-event-sources.ts'
 import { getSiteWorkspacesListMockHandler } from '../../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/data-sources_/platforms/$platform.tsx'
+import { Route as inputRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources_/platforms/$platform/inputs/$inputId.tsx'
 import { Route as newInputRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources_/platforms/$platform/inputs/new.tsx'
-import { Route as inputRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources_/platforms/$platform_.inputs.$inputId.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import {
   FORWARDED_DATA_SOURCE,
@@ -41,7 +41,7 @@ import { requestGate } from '../../../test/requestGate.ts'
 import { routeMount } from '../../../test/routeMount.ts'
 import { worker } from '../../../test/worker.ts'
 import { NewPlatformInputModal } from './NewPlatformInputModal.tsx'
-import { PlatformInputPage, PlatformSourcePage } from './platform-source.tsx'
+import { PlatformInputModal, PlatformSourcePage } from './platform-source.tsx'
 
 function sourceEntry(
   providerId: string,
@@ -82,15 +82,20 @@ async function confirmTyped(screen: Screen, title: string, confirm: string) {
   await dialog.getByRole('button', { name: confirm }).click()
 }
 
-const renderPlatform = async (platform: string, inputId?: string) => {
-  const overview = { route: Route, ui: <PlatformSourcePage /> }
-  const input = { route: inputRoute, ui: <PlatformInputPage /> }
-  const [entry, destination] = inputId ? [input, overview] : [overview, input]
-  return renderWithRouter(entry.ui, {
-    ...routeMount(entry.route, { workspaceId: '101', platform, ...(inputId && { inputId }) }),
-    destinations: [destination, { route: newInputRoute, ui: <NewPlatformInputModal /> }],
+const PLATFORM = '/workspaces/101/settings/data-sources/platforms/segment'
+
+// The platform's page with its dialogs of an input as its child routes.
+const renderPlatform = async (platform: string, inputId?: string) =>
+  renderWithRouter(<PlatformSourcePage />, {
+    ...routeMount(Route, { workspaceId: '101', platform }),
+    destinations: [
+      { route: inputRoute, ui: <PlatformInputModal /> },
+      { route: newInputRoute, ui: <NewPlatformInputModal /> },
+    ],
+    ...(inputId && {
+      initialPath: `/workspaces/101/settings/data-sources/platforms/${platform}/inputs/${inputId}`,
+    }),
   })
-}
 
 beforeEach(() => {
   worker.use(
@@ -170,7 +175,7 @@ test('names the first connection and sees its Key only in the creation dialog', 
     .toHaveValue('omes_abcdefghij12_secret')
   expect(writes).toEqual([{ name: 'Website', serverOnly: false }])
   await add.getByRole('button', { name: 'Close' }).click()
-  await expect.element(screen.getByRole('button', { name: 'Website' })).toBeVisible()
+  await expect.element(screen.getByRole('link', { name: 'Website' })).toBeVisible()
   await expect.element(screen.getByText('Connected', { exact: true })).toBeInTheDocument()
   await screen.getByRole('link', { name: 'Add connection' }).click()
   await expect
@@ -443,7 +448,7 @@ test('adds and renames inputs on one platform page', async () => {
     .toHaveValue('omes_backendkey12_secret')
   await expectAccessible()
   await add.getByRole('button', { name: 'Close' }).click()
-  await screen.getByRole('button', { name: 'Backend' }).click()
+  await screen.getByRole('link', { name: 'Backend' }).click()
   await expect.element(screen.getByText('Key starting omes_backendkey12')).toBeVisible()
   await expect
     .element(screen.getByRole('switch', { name: /^Only server-side sources are connected/ }))
@@ -452,7 +457,7 @@ test('adds and renames inputs on one platform page', async () => {
     .element(screen.getByRole('textbox', { name: /^Copy this Key now/ }))
     .not.toBeInTheDocument()
   await expect
-    .element(screen.getByRole('button', { name: 'Website', includeHidden: true }))
+    .element(screen.getByRole('link', { name: 'Website', includeHidden: true }))
     .toBeVisible()
 })
 
@@ -523,7 +528,7 @@ test('rotates a Key, shows its secret once, retires its predecessor and can revo
     .getByRole('button', { name: 'Close' })
     .click()
   await screen.getByRole('switch', { name: 'Archived inputs' }).click()
-  await screen.getByRole('button', { name: 'Archived backend' }).click()
+  await screen.getByRole('link', { name: 'Archived backend' }).click()
   await expect.element(screen.getByRole('button', { name: 'Restore input' })).toBeVisible()
   await expect
     .element(screen.getByRole('textbox', { name: /^Copy this Key now/ }))
@@ -533,7 +538,7 @@ test('rotates a Key, shows its secret once, retires its predecessor and can revo
     .getByRole('button', { name: 'Close' })
     .click()
   await screen.getByRole('switch', { name: 'Archived inputs' }).click()
-  await screen.getByRole('button', { name: 'Default' }).click()
+  await screen.getByRole('link', { name: 'Default' }).click()
   await expect.element(screen.getByText('Key starting omes_klmnopqrst34')).toBeVisible()
   await expect
     .element(screen.getByRole('textbox', { name: /^Copy this Key now/ }))
@@ -659,7 +664,7 @@ test('archives and restores the same input and then issues a fresh Key', async (
 
   await expect.element(row).not.toBeInTheDocument()
   await screen.getByRole('switch', { name: 'Archived inputs' }).click()
-  await row.getByRole('button', { name: 'Default' }).click()
+  await row.getByRole('link', { name: 'Default' }).click()
   await expect
     .element(screen.getByRole('dialog', { name: 'Default' }).getByText('Archived', { exact: true }))
     .toBeVisible()
@@ -693,7 +698,7 @@ test('opens table rows with keyboard and pointer and keeps the setup guide in pl
   await expect.element(screen.getByText('Last activity', { exact: true })).toBeVisible()
   await expect.element(guide).toBeVisible()
   await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument()
-  const first = screen.getByRole('button', { name: 'Default' })
+  const first = screen.getByRole('link', { name: 'Default' })
   first.element().focus()
   await userEvent.keyboard('{Enter}')
   const firstDialog = screen.getByRole('dialog', { name: 'Default' })
@@ -720,7 +725,7 @@ test('shows the selected connection’s authentication and sample delivery endpo
   }
   worker.use(getSiteEventSourcesListMockHandler([segment, backend]))
   const { screen } = await renderPlatform('segment')
-  await screen.getByRole('button', { name: 'Backend' }).click()
+  await screen.getByRole('link', { name: 'Backend' }).click()
 
   const settings = screen.getByRole('dialog', { name: 'Backend' })
   await expect
@@ -738,7 +743,7 @@ test('shows the selected connection’s authentication and sample delivery endpo
     .not.toBeInTheDocument()
 })
 
-test.each([testId(99), testId(71)])(
+test.each([testId(99), testId(71), 'abc'])(
   'an unknown or wrong-platform input %s cannot change another input',
   async (inputId) => {
     const writes: string[] = []
@@ -774,8 +779,6 @@ test.each([testId(99), testId(71)])(
     expect(writes).toEqual([])
   },
 )
-
-const PLATFORM = '/workspaces/101/settings/data-sources/platforms/segment'
 
 const renderNewInput = async () =>
   renderWithRouter(<PlatformSourcePage />, {

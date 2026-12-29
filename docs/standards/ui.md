@@ -42,6 +42,8 @@ Every destination supplies a router title that names the page, its Workspace whe
 the app. The first Tab reaches **Skip to main content**. Each page exposes a focusable main landmark
 after its navigation. On a page change, focus its heading or main landmark without scrolling the
 restored position. Keep focus in place on initial load and when only a filter or page number changes.
+A closed dialog of a record with an address is the exception: the focus goes back to the record's row
+(`returnFocus` of `RoutedDialog`), and to the heading where the row is gone.
 
 Honor the system's reduced-motion preference in component and route transitions. Keep an action's
 error toast available until dismissed. A success toast closes after the usual delay.
@@ -457,8 +459,9 @@ is ADR 0068: the User's, or the browser's while they chose none.
   declares what (`rowClick` of `DataTable`, `PagedTable` and `CursorTable`, which they require):
   `link` for a row with a page of its own (a resource, its report, a Contact it is about), whose
   name in the first column is a `RowLink` to the same target, so the row is reachable by keyboard
-  and opens in a new tab; `open` for a row shown in a modal (its edit form, a Sending domain's DNS
-  records), never a destructive action, whose name is a `RowButton` that opens the same; `expand`
+  and opens in a new tab, and so does a row whose modal has an address (a sender, an Event source
+  input, a store Connection); `open` for a row shown in a modal without one (its edit form, a Sending
+  domain's DNS records), never a destructive action, whose name is a `RowButton` that opens the same; `expand`
   for a row whose details open under it, by a click on the row or the grid's chevron. The click is
   the grid's own `onRowClick`, and a clickable row highlights on hover (`highlightOnHover`)
   and shows the pointer, as Mantine's row-click demos set it (the `DataGrid` of `src/theme.tsx`). A click

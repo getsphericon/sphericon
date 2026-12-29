@@ -1,6 +1,5 @@
 import { Button, Group, List, Menu, Stack, Text } from '@mantine/core'
 import { IconTrash } from '@tabler/icons-react'
-import { useNavigate, useSearch } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
 import { Icon } from '../../../components/Icon.tsx'
@@ -15,6 +14,7 @@ import {
 } from '../../../generated/site-orval/site-connections/site-connections.ts'
 import { useConfirmation } from '../../../hooks/useConfirmation.tsx'
 import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
+import { Route as connectionRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources_/platforms/$platform/connections/$connectionId.tsx'
 import { withPage } from '../../../searchSchemas.ts'
 import { businessEventDeliveriesListParams } from '../../../utils/listParams.ts'
 
@@ -28,10 +28,9 @@ export function BusinessEventDeliveries({
   canRetry: boolean
 }) {
   const actionFeedback = useMutationFeedback()
-  // The page is the page of the route the connection's modal is open on (ADR 0342); both routes
-  // that open it validate it, and it is 1 when absent.
-  const { page = 1 } = useSearch({ strict: false })
-  const navigate = useNavigate()
+  // The page of the deliveries is in the address of the Connection's dialog (ADR 0342).
+  const { page } = connectionRoute.useSearch()
+  const navigate = connectionRoute.useNavigate()
 
   const { t } = useTranslation()
 

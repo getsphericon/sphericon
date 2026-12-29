@@ -23,6 +23,7 @@ import { getSiteDataSourcesListMockHandler } from '../../../generated/site-orval
 import { getSiteEventSourcesListMockHandler } from '../../../generated/site-orval/site-event-sources/site-event-sources.msw.ts'
 import { getSiteWorkspacesListMockHandler } from '../../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { Route as platformRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources_/platforms/$platform.tsx'
+import { Route as connectionRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources_/platforms/$platform/connections/$connectionId.tsx'
 import { Route as newConnectionRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources_/platforms/$platform/connections/new.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { leaveBeforeAnswer } from '../../../test/leaveBeforeAnswer.ts'
@@ -40,7 +41,7 @@ import { connection } from '../../../test/sendingProviders.ts'
 import { worker } from '../../../test/worker.ts'
 import { clearStoreOAuth, rememberStoreOAuth } from '../../../utils/storeOAuth.ts'
 import { PlatformSourcePage } from './platform-source.tsx'
-import { NewStoreConnectionModal } from './StoreConnections.tsx'
+import { NewStoreConnectionModal, StoreConnectionModal } from './StoreConnections.tsx'
 
 const instructions = 'Choose the workspace at your commerce provider.'
 
@@ -83,6 +84,7 @@ const directProvider: SiteProviderCatalogEntry = {
 
 const PLATFORM = `/workspaces/101/settings/data-sources/platforms/${provider.providerId}`
 
+const CONNECTION = { route: connectionRoute, ui: <StoreConnectionModal /> }
 const NEW_CONNECTION = { route: newConnectionRoute, ui: <NewStoreConnectionModal /> }
 
 // The platform's page with its dialog of a new store connection as its child route.
@@ -90,7 +92,7 @@ async function renderStore(path = '') {
   worker.use(getSiteEventSourcesListMockHandler([]))
   return renderWithRouter(<PlatformSourcePage />, {
     ...routeMount(platformRoute, { workspaceId: '101', platform: provider.providerId }),
-    destinations: [NEW_CONNECTION],
+    destinations: [CONNECTION, NEW_CONNECTION],
     ...(path && { initialPath: `${PLATFORM}${path}` }),
   })
 }
@@ -130,7 +132,7 @@ test.each([
     ]),
   )
   const { screen } = await renderStore()
-  await expect.element(screen.getByRole('button', { name: 'Saved store' })).toBeVisible()
+  await expect.element(screen.getByRole('link', { name: 'Saved store' })).toBeVisible()
   await expect.element(screen.getByText(message)).toBeVisible()
   await expect.element(screen.getByText(instructions)).toBeVisible()
   await expectAccessible()
@@ -179,14 +181,14 @@ test('opens only the chosen account and keeps the guide beneath both stores', as
     ),
   )
   const { screen } = await renderStore()
-  await expect.element(screen.getByRole('button', { name: 'North store' })).toBeVisible()
+  await expect.element(screen.getByRole('link', { name: 'North store' })).toBeVisible()
   await expect
     .element(screen.getByRole('row', { name: /North store/ }).getByText('Waiting for activity'))
     .toBeVisible()
   await expect
     .element(screen.getByRole('row', { name: /South store/ }).getByRole('time'))
     .toHaveAttribute('datetime', '2026-12-17T10:00:00Z')
-  const south = screen.getByRole('button', { name: 'South store' })
+  const south = screen.getByRole('link', { name: 'South store' })
   await expect.element(south).toBeVisible()
   await expect.element(screen.getByText(instructions)).toBeVisible()
   await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument()
@@ -225,7 +227,7 @@ test('a single service page lets a manager authorize a store and open Event sour
   )
   const { screen } = await renderWithRouter(<PlatformSourcePage />, {
     ...routeMount(platformRoute, { workspaceId: '101', platform: provider.providerId }),
-    destinations: [NEW_CONNECTION],
+    destinations: [CONNECTION, NEW_CONNECTION],
   })
   await expect
     .element(screen.getByRole('link', { name: 'Add connection', exact: true }))
@@ -350,11 +352,9 @@ test('a saved connection is selected on the platform page, which Back does not l
   await dialog.getByRole('button', { name: 'Save changes' }).click()
 
   await expect.element(screen.getByRole('dialog', { name: 'Back office' })).toBeVisible()
-  expect(router.state.location.pathname).toBe(PLATFORM)
-  expect(router.state.location.search).toMatchObject({ connectionId: saved.id })
+  expect(router.state.location.pathname).toBe(`${PLATFORM}/connections/${saved.id}`)
   router.history.back()
-  await expect.poll(() => router.state.location.search).not.toHaveProperty('connectionId')
-  expect(router.state.location.pathname).toBe(PLATFORM)
+  await expect.poll(() => router.state.location.pathname).toBe(PLATFORM)
 })
 
 test('a success that arrives after the person left does not pull them back', async () => {

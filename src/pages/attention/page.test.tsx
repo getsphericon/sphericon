@@ -254,8 +254,8 @@ test('a connection that sends nothing links to its page among the data sources o
   const storeLink = screen.getByRole('link', { name: 'Store' })
   await expect.element(storeLink).toBeVisible()
   expect(linkTarget(storeLink.element())).toEqual({
-    path: '/workspaces/101/settings/data-sources/platforms/fixture-store',
-    search: { connectionId: store.id },
+    path: `/workspaces/101/settings/data-sources/platforms/fixture-store/connections/${store.id}`,
+    search: {},
   })
   await expect
     .element(screen.getByRole('link', { name: 'Ads' }))

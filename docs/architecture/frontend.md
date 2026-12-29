@@ -63,6 +63,9 @@ its path they are un-nested with a `_` suffix (`data-sources_/`), so the list do
 - What the list shows of the dialog's result (the DNS records of a new domain, an invitation's link)
   goes through a context of Mantine's `createSafeContext`: the list provides what shows the result,
   and a dialog mounted without its list throws rather than losing it.
+- A dialog of an existing record with an address (`platforms/$platform/inputs/$inputId` and
+  `…/connections/$connectionId`) is a child route of its page too. Its rows are links, an id the page
+  does not have says so inside the dialog, and `returnFocus` gives the focus back to the row on close.
 - The dialog of a new Topic is the rename's `TopicModal` at an address, and the dialog of a new sender
   closes to its account's page with an access check of its own: both are a `Modal` of their own.
 

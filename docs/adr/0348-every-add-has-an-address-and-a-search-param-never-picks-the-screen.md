@@ -75,6 +75,9 @@ How such a dialog behaves:
 A list with such a dialog has a parent route that draws it and its `<Outlet />`, and does not wrap the
 sibling pages (`data-sources/website`).
 
-Two places still break the rule on search params and are designed on their own, with the dialogs that
-open an existing record: `inputId` and `connectionId` on `platforms/$platform`, and `tab` on the Staff
-console's Workspace page.
+One place still breaks the rule on search params and is designed on its own, with the dialogs that
+open an existing record: `tab` on the Staff console's Workspace page.
+
+A dialog of an existing record on a platform's page, an Event source input's or a store
+Connection's, is a child route of that page too. An id that is not of the platform says so in the
+dialog, and closing gives the focus back to the record's row.

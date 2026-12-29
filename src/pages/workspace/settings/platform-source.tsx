@@ -14,7 +14,8 @@ import {
 } from '@mantine/core'
 import { IconEye, IconPencil, IconPlugOff } from '@tabler/icons-react'
 import { queryOptions, useSuspenseQueries } from '@tanstack/react-query'
-import { Outlet } from '@tanstack/react-router'
+import { linkOptions, Outlet, useMatch } from '@tanstack/react-router'
+import type { LinkOptions } from '@tanstack/react-router'
 import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -27,9 +28,10 @@ import { ProviderGuide } from '../../../components/ProviderGuide.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { RelativeTime } from '../../../components/RelativeTime.tsx'
 import { ResourceActionsMenu } from '../../../components/ResourceActionsMenu.tsx'
+import { RoutedDialog } from '../../../components/RoutedDialog.tsx'
 import { AnchorLink, MenuItemLink } from '../../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../../components/RowActionsMenu.tsx'
-import { RowButton } from '../../../components/RowLink.tsx'
+import { RowLink } from '../../../components/RowLink.tsx'
 import { PageSkeleton } from '../../../components/Skeletons.tsx'
 import type {
   SiteEventSourceKeyResponse,
@@ -51,8 +53,9 @@ import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
 import { Route as liveEventsRoute } from '../../../routes/workspaces/$workspaceId/live-events.tsx'
 import { Route as dataSourcesRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources.tsx'
 import { Route as platformRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources_/platforms/$platform.tsx'
+import { Route as connectionRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources_/platforms/$platform/connections/$connectionId.tsx'
+import { Route as inputRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources_/platforms/$platform/inputs/$inputId.tsx'
 import { Route as newInputRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources_/platforms/$platform/inputs/new.tsx'
-import { Route as platformInputRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources_/platforms/$platform_.inputs.$inputId.tsx'
 import { dataSourceEntry } from '../../../utils/catalogEntry.ts'
 import { dataSourceKind } from '../../../utils/dataSourceLink.ts'
 import { can } from '../../../utils/permissions.ts'
@@ -73,57 +76,32 @@ import { ProviderSetupNotice } from './ProviderSetupNotice.tsx'
 import { StoreConnections } from './StoreConnections.tsx'
 
 export function PlatformSourcePage() {
-  const { workspaceId, platform } = platformRoute.useParams()
-  const { inputId, connectionId } = platformRoute.useSearch()
-  return (
-    <PlatformPage
-      workspaceId={workspaceId}
-      platform={platform}
-      inputId={inputId}
-      connectionId={connectionId}
-    />
-  )
-}
-
-export function PlatformInputPage() {
-  const { workspaceId, platform, inputId } = platformInputRoute.useParams()
-  return <PlatformPage workspaceId={workspaceId} platform={platform} inputId={inputId} />
-}
-
-interface PlatformAddress {
-  workspaceId: string
-  platform: string
-  inputId?: string | undefined
-  connectionId?: string | undefined
-}
-
-function PlatformPage({ workspaceId, platform, inputId, connectionId }: PlatformAddress) {
   const { t } = useTranslation()
+  const { workspaceId, platform } = platformRoute.useParams()
   return (
     <QueryBoundary
       key={JSON.stringify([workspaceId, platform])}
       fallback={<PageSkeleton />}
       errorTitle={t(($) => $.settings.eventSources.loadError)}
     >
-      <PlatformSource
-        workspaceId={workspaceId}
-        platform={platform}
-        inputId={inputId}
-        connectionId={connectionId}
-      />
+      <PlatformSource workspaceId={workspaceId} platform={platform} />
     </QueryBoundary>
   )
 }
 
-type PlatformProps = Pick<PlatformAddress, 'workspaceId' | 'platform'> & {
+interface PlatformAddress {
+  workspaceId: string
+  platform: string
+}
+
+type PlatformProps = PlatformAddress & {
   entry: SiteProviderCatalogEntry | undefined
   inputs: SiteEventSourceResource[]
   canManage: boolean
 }
 
-function PlatformSource({ workspaceId, platform, inputId, connectionId }: PlatformAddress) {
-  const { t } = useTranslation()
-
+// The page of the platform and its inputs, as the page and the input's dialog over it read them.
+function usePlatform({ workspaceId, platform }: PlatformAddress) {
   const [{ data: workspace }, { data: catalog }, { data: sources }] = useSuspenseQueries({
     queries: [
       workspaceOptions(workspaceId),
@@ -139,6 +117,12 @@ function PlatformSource({ workspaceId, platform, inputId, connectionId }: Platfo
   })
   const entry = dataSourceEntry(catalog, platform)
   const inputs = sources.filter((candidate) => candidate.platform === platform)
+  return { workspace, entry, inputs }
+}
+
+function PlatformSource({ workspaceId, platform }: PlatformAddress) {
+  const { t } = useTranslation()
+  const { workspace, entry, inputs } = usePlatform({ workspaceId, platform })
   if (!workspace || (!entry && inputs.length === 0)) {
     return <Alert>{t(($) => $.settings.eventSources.platformNotFound)}</Alert>
   }
@@ -150,8 +134,6 @@ function PlatformSource({ workspaceId, platform, inputId, connectionId }: Platfo
       inputs={inputs}
       canManage={can(workspace, 'event_sources:manage')}
       workspace={workspace}
-      inputId={inputId}
-      connectionId={connectionId}
     />
   )
 }
@@ -162,26 +144,12 @@ function PlatformOverview({
   entry,
   inputs,
   canManage,
-  inputId,
-  connectionId,
   workspace,
-}: PlatformProps &
-  Pick<PlatformAddress, 'inputId' | 'connectionId'> & { workspace: SiteWorkspaceResource }) {
-  const { t } = useTranslation()
-  const navigate = platformRoute.useNavigate()
+}: PlatformProps & { workspace: SiteWorkspaceResource }) {
   const available = entry?.eventSourceSetup === 'eventSource'
   const reception = entry?.dataSource?.receiveEvents
   const forwarded = reception?.mode === 'forwarded' || inputs.length > 0
   const [issuedKey, setIssuedKey] = useState<SiteEventSourceKeyResponse | null>(null)
-  const selected = inputs.find((input) => input.inputId === inputId)
-  const showInput = (input?: SiteEventSourceResource) =>
-    void navigate({
-      to: platformRoute.to,
-      params: { workspaceId, platform },
-      search: { inputId: input?.inputId },
-      replace: input === undefined,
-      resetScroll: false,
-    })
   const canAdd = canManage && entry?.canAddEventSourceInput === true
 
   return (
@@ -199,18 +167,10 @@ function PlatformOverview({
           canAdd={canAdd}
           canManage={canManage}
           available={available}
-          onOpen={showInput}
           onKeyChange={setIssuedKey}
         />
       )}
-      <PlatformStores
-        workspace={workspace}
-        platform={platform}
-        entry={entry}
-        inputId={inputId}
-        connectionId={connectionId}
-        hasInputs={inputs.length > 0}
-      />
+      <PlatformStores workspace={workspace} entry={entry} hasInputs={inputs.length > 0} />
       <DataSourceInstructions
         entry={entry}
         workspace={workspace}
@@ -223,24 +183,6 @@ function PlatformOverview({
         issued={issuedKey}
         onClose={() => setIssuedKey(null)}
       />
-      <Modal
-        opened={inputId !== undefined}
-        title={selected?.inputName ?? t(($) => $.settings.eventSources.connectionSettings)}
-        onClose={() => showInput()}
-      >
-        {selected ? (
-          <PlatformInput
-            key={selected.inputId}
-            workspaceId={workspaceId}
-            canManage={canManage}
-            source={selected}
-            available={available}
-            urls={entry?.eventSourceUrls}
-          />
-        ) : (
-          <Alert>{t(($) => $.settings.eventSources.platformNotFound)}</Alert>
-        )}
-      </Modal>
       <Outlet />
     </Stack>
   )
@@ -249,44 +191,24 @@ function PlatformOverview({
 // The store connections of a platform that has accounts of its own.
 function PlatformStores({
   workspace,
-  platform,
   entry,
-  inputId,
-  connectionId,
   hasInputs,
-}: Pick<PlatformAddress, 'platform' | 'inputId' | 'connectionId'> &
-  Pick<PlatformProps, 'entry'> & { workspace: SiteWorkspaceResource; hasInputs: boolean }) {
+}: Pick<PlatformProps, 'entry'> & { workspace: SiteWorkspaceResource; hasInputs: boolean }) {
   const { t } = useTranslation()
-  const navigate = platformRoute.useNavigate()
-  if (!entry || !hasAccounts(entry, hasInputs, connectionId)) {
+  // The table stays under the dialog of a Connection, so closing finds its row.
+  const connectionOpen = useMatch({ from: connectionRoute.id, shouldThrow: false }) !== undefined
+  if (!entry || !hasAccounts(entry, hasInputs, connectionOpen)) {
     return null
   }
   return (
     <Stack gap="xs">
       <PageHeader order={2} title={t(($) => $.settings.store.connections)} />
-      <StoreConnections
-        workspace={workspace}
-        provider={entry}
-        connectionId={inputId === undefined ? connectionId : undefined}
-        onSelect={(id) =>
-          void navigate({
-            to: platformRoute.to,
-            params: { workspaceId: workspace.id, platform },
-            search: { connectionId: id, page: 1 },
-            replace: id === undefined,
-            resetScroll: false,
-          })
-        }
-      />
+      <StoreConnections workspace={workspace} provider={entry} />
     </Stack>
   )
 }
 
-function hasAccounts(
-  entry: SiteProviderCatalogEntry,
-  hasInputs: boolean,
-  connectionId: string | undefined,
-) {
+function hasAccounts(entry: SiteProviderCatalogEntry, hasInputs: boolean, connectionOpen: boolean) {
   if (dataSourceKind(entry) === 'guide') {
     return false
   }
@@ -296,7 +218,7 @@ function hasAccounts(
     reception?.mode === 'direct' ||
     entry.dataSource?.importStreams.length ||
     entry.dataSource?.subscriptionTopics.length ||
-    connectionId !== undefined,
+    connectionOpen,
   )
 }
 
@@ -307,18 +229,22 @@ function PlatformInputs({
   canAdd,
   canManage,
   available,
-  onOpen,
   onKeyChange,
 }: Pick<PlatformProps, 'workspaceId' | 'platform' | 'inputs' | 'canManage'> & {
   canAdd: boolean
   available: boolean
-  onOpen: (input: SiteEventSourceResource) => void
   onKeyChange: (issued: SiteEventSourceKeyResponse) => void
 }) {
   const { t } = useTranslation()
   const [showArchived, setShowArchived] = useState(false)
   const active = inputs.filter((input) => input.archivedAt === null)
   const archived = inputs.filter((input) => input.archivedAt !== null)
+  const link = (input: SiteEventSourceResource) =>
+    linkOptions({
+      to: inputRoute.to,
+      params: { workspaceId, platform, inputId: input.inputId },
+      resetScroll: false,
+    })
   return (
     <DataTable
       attributes={{
@@ -336,7 +262,7 @@ function PlatformInputs({
       }
       noMatch={{ active: showArchived, onClear: () => setShowArchived(false) }}
       getRowId={(input) => input.inputId}
-      rowClick={{ open: onOpen }}
+      rowClick={{ link }}
       search={false}
       refreshQueryKey={getSiteEventSourcesListSuspenseQueryOptions(workspaceId).queryKey}
       refreshAlsoQueryKeys={[
@@ -362,7 +288,7 @@ function PlatformInputs({
           accessorKey: 'inputName',
           header: t(($) => $.settings.eventSources.inputName),
           cell: ({ row: { original } }) => (
-            <RowButton onClick={() => onOpen(original)}>{original.inputName}</RowButton>
+            <RowLink link={link(original)}>{original.inputName}</RowLink>
           ),
         },
         {
@@ -392,7 +318,7 @@ function PlatformInputs({
               path={{ workspaceId, inputId: original.inputId }}
               source={original}
               canManage={canManage}
-              onEdit={() => onOpen(original)}
+              link={link(original)}
               onKeyChange={onKeyChange}
             />
           ),
@@ -402,10 +328,7 @@ function PlatformInputs({
   )
 }
 
-function AddInputLink({
-  workspaceId,
-  platform,
-}: Pick<PlatformAddress, 'workspaceId' | 'platform'>) {
+function AddInputLink({ workspaceId, platform }: PlatformAddress) {
   const { t } = useTranslation()
   return (
     <AddButtonLink
@@ -479,13 +402,13 @@ function PlatformInputRowActions({
   path,
   source,
   canManage,
-  onEdit,
+  link,
   onKeyChange,
 }: {
   path: EventSourceInputPath
   source: SiteEventSourceResource
   canManage: boolean
-  onEdit: () => void
+  link: LinkOptions
   onKeyChange: (issued: SiteEventSourceKeyResponse) => void
 }) {
   const { t } = useTranslation()
@@ -499,14 +422,14 @@ function PlatformInputRowActions({
       >
         {t(($) => $.liveEvents.title)}
       </MenuItemLink>
-      <Menu.Item
+      <MenuItemLink
         leftSection={canManage ? <Icon icon={IconPencil} /> : <Icon icon={IconEye} />}
-        onClick={onEdit}
+        {...link}
       >
         {canManage
           ? t(($) => $.actions.edit)
           : t(($) => $.settings.eventSources.connectionSettings)}
-      </Menu.Item>
+      </MenuItemLink>
       {canManage && (
         <>
           {source.keyPrefix !== null && !source.previousKey && (
@@ -516,6 +439,46 @@ function PlatformInputRowActions({
         </>
       )}
     </RowActionsMenu>
+  )
+}
+
+// The dialog of an input over its platform's page, at an address of its own (ADR 0348). An input
+// of another platform, or one that is gone, is not found.
+export function PlatformInputModal() {
+  const { t } = useTranslation()
+  return (
+    <QueryBoundary fallback={null} errorTitle={t(($) => $.settings.eventSources.loadError)}>
+      <PlatformInputDialog />
+    </QueryBoundary>
+  )
+}
+
+function PlatformInputDialog() {
+  const { t } = useTranslation()
+  const { workspaceId, platform, inputId } = inputRoute.useParams()
+  const { workspace, entry, inputs } = usePlatform({ workspaceId, platform })
+  const source = inputs.find((input) => input.inputId === inputId)
+  return (
+    <RoutedDialog
+      list={platformRoute.to}
+      title={source?.inputName ?? t(($) => $.settings.eventSources.connectionSettings)}
+      returnFocus
+    >
+      {() =>
+        source && workspace ? (
+          <PlatformInput
+            key={source.inputId}
+            workspaceId={workspaceId}
+            canManage={can(workspace, 'event_sources:manage')}
+            source={source}
+            available={entry?.eventSourceSetup === 'eventSource'}
+            urls={entry?.eventSourceUrls}
+          />
+        ) : (
+          <Alert>{t(($) => $.settings.eventSources.platformNotFound)}</Alert>
+        )
+      }
+    </RoutedDialog>
   )
 }
 

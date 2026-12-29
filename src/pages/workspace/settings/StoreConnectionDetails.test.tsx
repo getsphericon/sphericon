@@ -41,6 +41,7 @@ import { getSiteDataSourcesListMockHandler } from '../../../generated/site-orval
 import { getSiteEventSourcesListMockHandler } from '../../../generated/site-orval/site-event-sources/site-event-sources.msw.ts'
 import { getSiteWorkspacesListMockHandler } from '../../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { Route as platformRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources_/platforms/$platform.tsx'
+import { Route as connectionRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources_/platforms/$platform/connections/$connectionId.tsx'
 import { Route as newConnectionRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources_/platforms/$platform/connections/new.tsx'
 import { answerOf, inTurn } from '../../../test/answers.ts'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
@@ -56,12 +57,12 @@ import {
 import { idle } from '../../../test/queryClients.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { requestGate } from '../../../test/requestGate.ts'
-import { routeMount, withSearch } from '../../../test/routeMount.ts'
+import { routeMount } from '../../../test/routeMount.ts'
 import { settingOf } from '../../../test/settings.ts'
 import { siteRefusal } from '../../../test/siteRefusal.ts'
 import { worker } from '../../../test/worker.ts'
 import { PlatformSourcePage } from './platform-source.tsx'
-import { NewStoreConnectionModal } from './StoreConnections.tsx'
+import { NewStoreConnectionModal, StoreConnectionModal } from './StoreConnections.tsx'
 
 const store: ConnectionDetails = {
   id: testId(45),
@@ -148,11 +149,12 @@ test('a paused store says how many deliveries wait for its resume', async () => 
 async function openStore(providerId = store.providerId, urlPage?: string) {
   worker.use(getSiteDataSourcesListMockHandler([]), getSiteEventSourcesListMockHandler([]))
   return renderWithRouter(<PlatformSourcePage />, {
-    ...withSearch(routeMount(platformRoute, { workspaceId: '101', platform: providerId }), {
-      connectionId: JSON.stringify(store.id),
-      ...(urlPage && { page: urlPage }),
-    }),
-    destinations: [{ route: newConnectionRoute, ui: <NewStoreConnectionModal /> }],
+    ...routeMount(platformRoute, { workspaceId: '101', platform: providerId }),
+    destinations: [
+      { route: connectionRoute, ui: <StoreConnectionModal /> },
+      { route: newConnectionRoute, ui: <NewStoreConnectionModal /> },
+    ],
+    initialPath: `/workspaces/101/settings/data-sources/platforms/${providerId}/connections/${store.id}${urlPage ? `?page=${urlPage}` : ''}`,
   })
 }
 
@@ -932,8 +934,13 @@ test("pages a store's deliveries by number, the page in the URL, with the total"
   await screen.getByRole('button', { name: 'Next page' }).click()
 
   await expect.element(screen.getByText('order.refunded')).toBeVisible()
-  expect(router.state.location.search).toMatchObject({ page: 2 })
+  const path = `/workspaces/101/settings/data-sources/platforms/shopify/connections/${store.id}`
+  await expect.element(screen.getByRole('dialog', { name: 'Test store' })).toBeVisible()
+  expect(router.state.location.href).toBe(`${path}?page=2`)
   expect(asked).toContainEqual(['2', '25'])
+  await screen.getByRole('button', { name: 'Previous page' }).click()
+  await expect.element(screen.getByText('order.paid')).toBeVisible()
+  expect(router.state.location.href).toBe(path)
 })
 
 test("opens the deliveries page of the route's search", async () => {
@@ -1031,7 +1038,7 @@ test("Test connection shows a store's streams and topics, and keeps an unavailab
   await userEvent.keyboard('{Escape}')
   // The store's dialog closed and opened again still knows what the check found.
   await userEvent.keyboard('{Escape}')
-  await screen.getByRole('button', { name: 'Test store' }).click()
+  await screen.getByRole('link', { name: 'Test store' }).click()
   await screen.getByRole('button', { name: 'Orders', exact: true }).click()
   await expect.element(screen.getByRole('button', { name: 'Resume import' })).toBeDisabled()
 })
