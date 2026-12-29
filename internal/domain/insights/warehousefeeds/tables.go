@@ -34,10 +34,8 @@ type record struct {
 
 var rowsOf = &warehouserows.ConverterImpl{}
 
-func definitionOf(table warehousefeedstate.Table) definition {
-	switch table {
-	case warehousefeedstate.Events:
-	}
+// definitionOf has one answer while the Events are the only table.
+func definitionOf(warehousefeedstate.Table) definition {
 	return definition{removed: analyticsremovalkind.Event, rows: eventRows}
 }
 

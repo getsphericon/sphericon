@@ -72,10 +72,11 @@ test('shows when a table was last loaded and why the last load failed', async ()
   worker.use(getSiteWarehouseFeedsGetMockHandler(turnedOn({ error: 'permission_denied' })))
   const screen = await open()
   const table = settingOf(screen, 'Table events')
-  await expect.element(table).toHaveTextContent('Last loaded')
-  await expect.element(table).toHaveTextContent('The last load failed')
-  await expect.element(table).toHaveTextContent('The database user lacks a permission.')
-  await expect.element(table).toHaveTextContent('It is tried again at the next load.')
+  await expect
+    .element(table)
+    .toHaveTextContent(
+      /^Last loaded .+The last load failedThe database user lacks a permission\. Let it create tables, write to them and delete from them\.It is tried again at the next load\.$/,
+    )
   await expectAccessible()
 })
 

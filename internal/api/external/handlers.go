@@ -39,7 +39,7 @@ var inputs = &resources.InputsImpl{}
 // Handlers are the /api operations. They read the modules from the embedded Deps, so a module is
 // named once, where the composition root provides it.
 type Handlers struct {
-	Deps
+	*Deps
 
 	brandKit *brandkits.Module
 }
@@ -87,7 +87,7 @@ type Deps struct {
 	Bus *events.Bus
 }
 
-func NewHandlers(d Deps) *Handlers {
+func NewHandlers(d *Deps) *Handlers {
 	return &Handlers{Deps: d, brandKit: brandkits.New()}
 }
 
