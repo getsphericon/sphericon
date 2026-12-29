@@ -56,7 +56,7 @@ func (u *Messages) identify(ctx context.Context, s *ent.Scoped, in Input) (Resul
 		Email:     email,
 		Phone:     phone,
 		Traits:    m.Traits,
-		// An Identify's only phone is the trait, so it has no other of its own.
+		// The only phone an Identify reads is the trait, so it has no other of its own.
 		PhoneNotText: businessfacts.PhoneNotText(nil, m.Traits["phone"]),
 	})
 	if err != nil {

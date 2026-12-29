@@ -1,5 +1,5 @@
-// Package businessfacts interprets input facts from Business events without resolving their identity.
-// An Event source's Identify reads its phone trait by the same rule.
+// Package businessfacts interprets input facts, of Business events and of Event sources' messages,
+// without resolving their identity.
 package businessfacts
 
 import (
