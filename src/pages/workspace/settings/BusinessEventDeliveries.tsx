@@ -114,29 +114,40 @@ export function BusinessEventDeliveries({
               <Text size="sm">{t(($) => $.settings.eventDeliveries.outcomes[event.outcome])}</Text>
               {event.operations !== undefined && event.operations.length > 0 && (
                 <List type="ordered" size="sm">
-                  {event.operations.map(({ kind, outcome, reason, propertiesAsOf }, position) => (
-                    // oxlint-disable-next-line react/no-array-index-key -- the original delivery position identifies the operation across retries
-                    <List.Item key={position}>
-                      {t(($) => $.settings.eventDeliveries.operation, {
-                        kind: t(($) => $.settings.eventDeliveries.operationKinds[kind]),
-                        outcome: t(($) => $.settings.eventDeliveries.operationOutcomes[outcome]),
-                      })}
-                      {reason === 'not_found' && (
-                        <Text size="xs">{t(($) => $.settings.eventDeliveries.objectNotFound)}</Text>
-                      )}
-                      {reason === 'access_denied' && (
-                        <Text size="xs">
-                          {t(($) => $.settings.eventDeliveries.objectAccessDenied)}
-                        </Text>
-                      )}
-                      {propertiesAsOf && (
-                        <Text size="xs">
-                          {t(($) => $.settings.eventDeliveries.propertiesAsOf)}{' '}
-                          <RelativeTime value={propertiesAsOf} />
-                        </Text>
-                      )}
-                    </List.Item>
-                  ))}
+                  {event.operations.map(
+                    ({ kind, outcome, reason, propertiesAsOf, leftOut }, position) => (
+                      // oxlint-disable-next-line react/no-array-index-key -- the original delivery position identifies the operation across retries
+                      <List.Item key={position}>
+                        {t(($) => $.settings.eventDeliveries.operation, {
+                          kind: t(($) => $.settings.eventDeliveries.operationKinds[kind]),
+                          outcome: t(($) => $.settings.eventDeliveries.operationOutcomes[outcome]),
+                        })}
+                        {leftOut && (
+                          <Text size="xs">
+                            {t(($) => $.settings.eventDeliveries.leftOut, {
+                              names: leftOut.map((name) => t(($) => $.table[name])).join(', '),
+                            })}
+                          </Text>
+                        )}
+                        {reason === 'not_found' && (
+                          <Text size="xs">
+                            {t(($) => $.settings.eventDeliveries.objectNotFound)}
+                          </Text>
+                        )}
+                        {reason === 'access_denied' && (
+                          <Text size="xs">
+                            {t(($) => $.settings.eventDeliveries.objectAccessDenied)}
+                          </Text>
+                        )}
+                        {propertiesAsOf && (
+                          <Text size="xs">
+                            {t(($) => $.settings.eventDeliveries.propertiesAsOf)}{' '}
+                            <RelativeTime value={propertiesAsOf} />
+                          </Text>
+                        )}
+                      </List.Item>
+                    ),
+                  )}
                 </List>
               )}
             </Stack>

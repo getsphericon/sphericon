@@ -1148,12 +1148,16 @@ type Converter interface {
 	// goverter:map ConflictAcknowledgedAt AcknowledgedAt | optTimestamp
 	// goverter:map ConflictAcknowledgedBy AcknowledgedBy | optEntityID
 	BusinessEventDeliveryToResource(source *ent.BusinessEventDelivery) siteapi.BusinessEventDelivery
+	// An operation that left nothing out has no leftOut.
+	// goverter:useEmptyOnNil:slice no
 	// goverter:map PropertiesAsOf PropertiesAsOf | optTimestamp
 	BusinessOperationToResource(source businesseventprocessing.Operation) siteapi.BusinessOperation
 	// goverter:enum:transform value
 	BusinessOperationKindToResource(source businesseventprocessing.OperationKind) siteapi.BusinessOperationKind
 	// goverter:enum:transform value
 	BusinessOperationOutcomeToResource(source businesseventprocessing.OperationOutcome) siteapi.BusinessOperationOutcome
+	// goverter:enum:transform value
+	BusinessOperationLeftOutToResource(source businesseventprocessing.LeftOut) siteapi.BusinessOperationLeftOut
 	// goverter:enum:transform value
 	BusinessEventDeliveryOutcomeToResource(source businesseventprocessing.State) siteapi.BusinessEventDeliveryOutcome
 	BusinessEventDeliveriesToResources(source []*ent.BusinessEventDelivery) []siteapi.BusinessEventDelivery

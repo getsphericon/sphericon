@@ -17,6 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/eventintake"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
+	"github.com/getsphericon/sphericon/internal/vocabulary/businesseventprocessing"
 )
 
 // BusinessEvent is one normalized operation of a verified Business event.
@@ -33,28 +34,45 @@ type BusinessEvent struct {
 	ConsentEvidence *confirmations.Evidence
 }
 
+// BusinessRecord is what became of a normalized operation that was not refused.
+type BusinessRecord struct {
+	// Taken is false when nothing of the operation is recorded.
+	Taken bool
+	// LeftOut names what its claim of a person was written without.
+	LeftOut []businesseventprocessing.LeftOut
+}
+
+// BusinessPerson is whom a Business event's Identify resolved.
+type BusinessPerson struct {
+	// ContactID is 0 when it resolved no Contact.
+	ContactID int64
+	// LeftOut names what its claim of the person was written without.
+	LeftOut []businesseventprocessing.LeftOut
+}
+
 // RecordBusinessEventIn applies a normalized operation within the caller's delivery transaction.
-func (m *Module) RecordBusinessEventIn(ctx context.Context, ts *ent.Scoped, item BusinessEvent) (bool, error) {
+func (m *Module) RecordBusinessEventIn(ctx context.Context, ts *ent.Scoped, item BusinessEvent) (BusinessRecord, error) {
 	event := item.Operation
+	var none BusinessRecord
 	if event.GetIgnore() != nil {
-		return false, nil
+		return none, nil
 	}
 	if event.GetIdentify() != nil {
 		person, err := m.IdentifyBusinessEventIn(ctx, ts, item)
-		return person != 0, err
+		return BusinessRecord{Taken: person.ContactID != 0, LeftOut: person.LeftOut}, err
 	}
 	track := event.GetTrack()
 	if track == nil || orders.IsOrderAction(track.GetAction()) {
-		return false, eventintake.Reject(i18n.Msg(i18n.ErrorsBusinessOperationUnsupported, nil))
+		return none, eventintake.Reject(i18n.Msg(i18n.ErrorsBusinessOperationUnsupported, nil))
 	}
 	properties, err := businessObject(track.GetPropertiesJson())
 	if err != nil {
-		return false, err
+		return none, err
 	}
 	at := item.ReceivedAt
 	if timestamp := event.GetOccurredAt(); timestamp != nil {
 		if err := timestamp.CheckValid(); err != nil {
-			return false, eventintake.Reject(i18n.Msg(i18n.ErrorsBusinessTimeInvalid, nil))
+			return none, eventintake.Reject(i18n.Msg(i18n.ErrorsBusinessTimeInvalid, nil))
 		}
 		at = timestamp.AsTime()
 	}
@@ -65,16 +83,17 @@ func (m *Module) RecordBusinessEventIn(ctx context.Context, ts *ent.Scoped, item
 		Door:          &Door{Namespace: fmt.Sprintf("business:%d", item.ConnectionID), LateAsBackfill: true, ReceivedAt: item.ReceivedAt},
 	})
 	if err := m.validateEvent(in); err != nil {
-		return false, err
+		return none, err
 	}
 	keys := in.keys()
 	person, err := m.businessContactReference(ctx, ts, keys, item)
 	if err != nil || (person == 0 && (in.Backfill || !namesBusinessPerson(keys))) {
-		return false, err
+		return none, err
 	}
 	collected := m.collected(ts, in, in.Door.Namespace)
 	collected.ContactID = person
-	return true, m.acceptBusinessClaim(ctx, ts, in, collected, keys, item.ConsentEvidence)
+	leftOut, err := m.acceptBusinessClaim(ctx, ts, in, collected, keys, item.ConsentEvidence)
+	return BusinessRecord{Taken: true, LeftOut: leftOut}, err
 }
 
 // businessContactReference uses an earlier Identify only when the action does not supply a
@@ -92,13 +111,15 @@ func namesBusinessPerson(keys contacts.AliasKeys) bool {
 }
 
 // acceptBusinessClaim creates a Contact only after the action passes its replay and financial
-// checks. A refusal rolls back the receipt and the Contact together.
-func (m *Module) acceptBusinessClaim(ctx context.Context, ts *ent.Scoped, in Input, collected *events.CollectedEvent, keys contacts.AliasKeys, consent *confirmations.Evidence) error {
-	return ts.Savepoint(ctx, func() error {
+// checks. A refusal rolls back the receipt and the Contact together. It names what a Contact it
+// created was written without.
+func (m *Module) acceptBusinessClaim(ctx context.Context, ts *ent.Scoped, in Input, collected *events.CollectedEvent, keys contacts.AliasKeys, consent *confirmations.Evidence) ([]businesseventprocessing.LeftOut, error) {
+	var leftOut []businesseventprocessing.LeftOut
+	err := ts.Savepoint(ctx, func() error {
 		_, err := m.accept(ctx, ts, in, collected, func() error {
 			if collected.ContactID == 0 {
-				var err error
-				collected.ContactID, err = m.claimBusinessContact(ctx, ts, keys, nil)
+				person, err := m.claimBusinessContact(ctx, ts, keys, nil)
+				collected.ContactID, leftOut = person.ContactID, person.LeftOut
 				if err != nil {
 					return err
 				}
@@ -112,14 +133,16 @@ func (m *Module) acceptBusinessClaim(ctx context.Context, ts *ent.Scoped, in Inp
 		})
 		return err
 	})
+	return leftOut, err
 }
 
 // IdentifyBusinessEventIn applies a claim and returns the actual Contact it resolved.
-func (m *Module) IdentifyBusinessEventIn(ctx context.Context, ts *ent.Scoped, in BusinessEvent) (int64, error) {
+func (m *Module) IdentifyBusinessEventIn(ctx context.Context, ts *ent.Scoped, in BusinessEvent) (BusinessPerson, error) {
+	var none BusinessPerson
 	event := in.Operation
 	traits, err := businessObject(event.GetIdentify().GetTraitsJson())
 	if err != nil {
-		return 0, err
+		return none, err
 	}
 	email, _ := traits["email"].(string)
 	phone, _ := traits["phone"].(string)
@@ -131,22 +154,24 @@ func (m *Module) IdentifyBusinessEventIn(ctx context.Context, ts *ent.Scoped, in
 	var backfill bool
 	if at := event.GetOccurredAt(); at != nil {
 		if err := at.CheckValid(); err != nil {
-			return 0, eventintake.Reject(i18n.Msg(i18n.ErrorsBusinessTimeInvalid, nil))
+			return none, eventintake.Reject(i18n.Msg(i18n.ErrorsBusinessTimeInvalid, nil))
 		}
 		backfill = at.AsTime().Before(in.ReceivedAt.Add(-m.live.Window))
 	}
 	if backfill || !namesBusinessPerson(keys) {
-		return m.contacts.ResolveID(ctx, ts, keys)
+		id, err := m.contacts.ResolveID(ctx, ts, keys)
+		return BusinessPerson{ContactID: id}, err
 	}
 	return m.claimBusinessContact(ctx, ts, keys, traits)
 }
 
-func (m *Module) claimBusinessContact(ctx context.Context, ts *ent.Scoped, keys contacts.AliasKeys, traits map[string]any) (int64, error) {
+func (m *Module) claimBusinessContact(ctx context.Context, ts *ent.Scoped, keys contacts.AliasKeys, traits map[string]any) (BusinessPerson, error) {
 	claim, err := m.contacts.WithReachableEmail(ctx, ts, claimOf(keys, traits))
 	if err != nil {
-		return 0, err
+		return BusinessPerson{}, err
 	}
-	return m.claimContact(ctx, ts, keys, claim)
+	person, err := m.claimContact(ctx, ts, keys, claim)
+	return BusinessPerson{ContactID: person.contactID, LeftOut: person.leftOut}, err
 }
 
 // claimOf is what a service says of a person: a claim, never proven (ADR 0339, ADR 0396).

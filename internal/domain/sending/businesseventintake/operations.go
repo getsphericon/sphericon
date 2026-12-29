@@ -31,7 +31,16 @@ func businessOperations(operations []*v1.EventSourceResult, allowOrder bool) []b
 	return results
 }
 
-func (m *Module) recordBusinessOperation(ctx context.Context, ts *ent.Scoped, row *ent.Connection, delivery *ent.BusinessEventDelivery, position int, operations []*v1.EventSourceResult) (businesseventprocessing.OperationOutcome, int64, error) {
+// attempted is what one attempt at an operation came to.
+type attempted struct {
+	outcome businesseventprocessing.OperationOutcome
+	// identified is the Contact of the delivery's latest Identify, 0 when it resolved none.
+	identified int64
+	// leftOut names what an accepted operation's claim of a person was written without.
+	leftOut []businesseventprocessing.LeftOut
+}
+
+func (m *Module) recordBusinessOperation(ctx context.Context, ts *ent.Scoped, row *ent.Connection, delivery *ent.BusinessEventDelivery, position int, operations []*v1.EventSourceResult) (attempted, error) {
 	operation := operations[position]
 	identified := delivery.IdentifiedContact
 	var subject string
@@ -44,12 +53,13 @@ func (m *Module) recordBusinessOperation(ctx context.Context, ts *ent.Scoped, ro
 		IdentifiedSubject: subject,
 	}
 	if operation.GetOrder() != nil {
-		outcome, err := m.recordOrder(ctx, ts, row, in)
-		return outcome, identified, err
+		done, err := m.recordOrder(ctx, ts, row, in)
+		done.identified = identified
+		return done, err
 	}
 	selection, answerErr := m.connections.SelectedConsentAnswer(ctx, row, operation.GetTrack().GetConsentSubmission())
 	if answerErr != nil {
-		return "", 0, answerErr
+		return attempted{}, answerErr
 	}
 	if answer := selection.Answer; answer != nil {
 		form := selection.Form
@@ -59,23 +69,25 @@ func (m *Module) recordBusinessOperation(ctx context.Context, ts *ent.Scoped, ro
 			Brand:   answer.GetBrand(),
 		}
 	}
-	worked := false
+	var record eventrecording.BusinessRecord
 	var err error
 	if delivery.Operations[position].Kind == businesseventprocessing.Identify {
 		// A new Identify starts a new person context even when the claim is refused.
-		identified, err = m.recording.IdentifyBusinessEventIn(ctx, ts, in)
-		worked = err == nil && identified != 0
+		var person eventrecording.BusinessPerson
+		person, err = m.recording.IdentifyBusinessEventIn(ctx, ts, in)
+		identified = person.ContactID
+		record = eventrecording.BusinessRecord{Taken: identified != 0, LeftOut: person.LeftOut}
 	} else {
-		worked, err = m.recording.RecordBusinessEventIn(ctx, ts, in)
+		record, err = m.recording.RecordBusinessEventIn(ctx, ts, in)
 	}
 	switch {
 	case errors.Is(err, events.ErrRejected), errors.Is(err, events.ErrReservedAction), validation.IsRefusal(err):
-		return businesseventprocessing.OperationRefused, identified, nil
+		return attempted{outcome: businesseventprocessing.OperationRefused, identified: identified}, nil
 	case err != nil:
-		return "", 0, err
-	case !worked:
-		return businesseventprocessing.OperationIgnored, identified, nil
+		return attempted{}, err
+	case !record.Taken:
+		return attempted{outcome: businesseventprocessing.OperationIgnored, identified: identified}, nil
 	default:
-		return businesseventprocessing.OperationAccepted, identified, nil
+		return attempted{outcome: businesseventprocessing.OperationAccepted, identified: identified, leftOut: record.LeftOut}, nil
 	}
 }

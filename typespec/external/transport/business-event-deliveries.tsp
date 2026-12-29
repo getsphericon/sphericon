@@ -17,6 +17,19 @@ enum BusinessEventDeliveryOutcome {
   discarded,
 }
 
+/** What the claim of a person was written without: a core attribute whose trait was no valid value of it, or a phone that cannot be read */
+enum BusinessOperationLeftOut {
+  phone,
+  avatar,
+  birthday,
+  city,
+  country,
+  firstName,
+  lastName,
+  locale,
+  timeZone,
+}
+
 enum BusinessOperationKind {
   identify,
   track,
@@ -44,6 +57,9 @@ model BusinessOperation {
 
   /** When the current object properties were read. Absent for stored occurrence facts. */
   propertiesAsOf?: Timestamp;
+
+  /** The names of what the claim of a person left out, never their values; only an accepted operation that left something out has them. */
+  leftOut?: BusinessOperationLeftOut[];
 }
 
 const ExampleBusinessEventDelivery: BusinessEventDeliveryResource = #{

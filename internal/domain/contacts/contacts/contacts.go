@@ -200,7 +200,7 @@ type UpsertInput struct {
 	// LeavesOutBadPhone writes the rest of an assertion whose phone cannot be read when another alias
 	// key names the Contact: the tracker's Identify (ADR 0356) and a Business event's claim, whose phone
 	// is what a person typed.
-	// The Result's Phone is then nil. A phone that is the only key is refused as it is elsewhere.
+	// The Result then says PhoneLeftOut. A phone that is the only key is refused as it is elsewhere.
 	LeavesOutBadPhone bool
 }
 
@@ -221,6 +221,9 @@ type Result struct {
 	// reads it), nil when it asserted none. It is not the Contact's when the Contact had one
 	// already: an upsert fills an alias key, never overwrites it.
 	Phone *string
+	// PhoneLeftOut is true when the upsert asserted a phone that cannot be read and wrote the rest
+	// without it (UpsertInput.LeavesOutBadPhone).
+	PhoneLeftOut bool
 	// Warnings are what of a Contact intake row the importer should see (ADR 0117, ADR 0138): a
 	// disposable address, a role's, a likely typo, a consent time dropped. The Contact intake sets these;
 	// UpsertIn sets WarningPhoneConsentNotCarried too.
@@ -596,7 +599,7 @@ func (m *Module) upsertIn(ctx context.Context, s *ent.Scoped, src contactsource.
 		return Result{}, err
 	}
 	if existing != nil && ch == importNewOnly {
-		return Result{Contact: existing, Phone: in.Phone, Kept: true}, nil
+		return Result{Contact: existing, Phone: in.Phone, PhoneLeftOut: leftOut, Kept: true}, nil
 	}
 	write := contactWrite{module: m, origin: src, record: ch == recordChanges}
 	if existing != nil {
@@ -604,7 +607,7 @@ func (m *Module) upsertIn(ctx context.Context, s *ent.Scoped, src contactsource.
 		if err != nil {
 			return Result{}, err
 		}
-		res := Result{Contact: c, Phone: in.Phone, leftOut: left}
+		res := Result{Contact: c, Phone: in.Phone, PhoneLeftOut: leftOut, leftOut: left}
 		if existing.Phone != nil && c.Phone != nil && *existing.Phone != *c.Phone {
 			res.replacedPhone = *existing.Phone
 		}
@@ -627,7 +630,7 @@ func (m *Module) upsertIn(ctx context.Context, s *ent.Scoped, src contactsource.
 	if err != nil {
 		return Result{}, err
 	}
-	return Result{Contact: c, Created: true, Phone: in.Phone}, nil
+	return Result{Contact: c, Created: true, Phone: in.Phone, PhoneLeftOut: leftOut}, nil
 }
 
 // contactWrite holds the origin and event policy of a Contact write, including any retries.

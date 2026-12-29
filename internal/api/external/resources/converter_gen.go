@@ -1964,6 +1964,32 @@ func (c *ConverterImpl) BusinessOperationKindToResource(source businesseventproc
 	}
 	return externalapiBusinessOperationKind
 }
+func (c *ConverterImpl) BusinessOperationLeftOutToResource(source businesseventprocessing.LeftOut) external.BusinessOperationLeftOut {
+	var externalapiBusinessOperationLeftOut external.BusinessOperationLeftOut
+	switch source {
+	case businesseventprocessing.LeftOutAvatar:
+		externalapiBusinessOperationLeftOut = external.BusinessOperationLeftOutAvatar
+	case businesseventprocessing.LeftOutBirthday:
+		externalapiBusinessOperationLeftOut = external.BusinessOperationLeftOutBirthday
+	case businesseventprocessing.LeftOutCity:
+		externalapiBusinessOperationLeftOut = external.BusinessOperationLeftOutCity
+	case businesseventprocessing.LeftOutCountry:
+		externalapiBusinessOperationLeftOut = external.BusinessOperationLeftOutCountry
+	case businesseventprocessing.LeftOutFirstName:
+		externalapiBusinessOperationLeftOut = external.BusinessOperationLeftOutFirstName
+	case businesseventprocessing.LeftOutLastName:
+		externalapiBusinessOperationLeftOut = external.BusinessOperationLeftOutLastName
+	case businesseventprocessing.LeftOutLocale:
+		externalapiBusinessOperationLeftOut = external.BusinessOperationLeftOutLocale
+	case businesseventprocessing.LeftOutPhone:
+		externalapiBusinessOperationLeftOut = external.BusinessOperationLeftOutPhone
+	case businesseventprocessing.LeftOutTimeZone:
+		externalapiBusinessOperationLeftOut = external.BusinessOperationLeftOutTimeZone
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return externalapiBusinessOperationLeftOut
+}
 func (c *ConverterImpl) BusinessOperationOutcomeToResource(source businesseventprocessing.OperationOutcome) external.BusinessOperationOutcome {
 	var externalapiBusinessOperationOutcome external.BusinessOperationOutcome
 	switch source {
@@ -1992,6 +2018,12 @@ func (c *ConverterImpl) BusinessOperationToResource(source businesseventprocessi
 	externalapiBusinessOperation.Outcome = c.BusinessOperationOutcomeToResource(source.Outcome)
 	externalapiBusinessOperation.Reason = external.NewOptStringFromPtr(source.Reason)
 	externalapiBusinessOperation.PropertiesAsOf = optTimestamp(source.PropertiesAsOf)
+	if source.LeftOut != nil {
+		externalapiBusinessOperation.LeftOut = make([]external.BusinessOperationLeftOut, len(source.LeftOut))
+		for i := 0; i < len(source.LeftOut); i++ {
+			externalapiBusinessOperation.LeftOut[i] = c.BusinessOperationLeftOutToResource(source.LeftOut[i])
+		}
+	}
 	return externalapiBusinessOperation
 }
 func (c *ConverterImpl) CallbackSetupToResource(source messaging.CallbackSetup) external.CallbackSetup {

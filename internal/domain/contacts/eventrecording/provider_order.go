@@ -19,6 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/infra/eventintake"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
+	"github.com/getsphericon/sphericon/internal/vocabulary/businesseventprocessing"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/orderorigin"
 )
@@ -37,30 +38,31 @@ type ProviderOrder struct {
 // refund and the cancellation, once each. It reports false when nothing of the order is taken: a past
 // order of someone the Workspace does not know. A report refused leaves nothing behind. One that
 // disagrees with an accepted fact returns orders.ErrConflictingFact beside what it added all the same.
-func (m *Module) RecordProviderOrderIn(ctx context.Context, ts *ent.Scoped, fact ProviderOrder) (bool, error) {
+func (m *Module) RecordProviderOrderIn(ctx context.Context, ts *ent.Scoped, fact ProviderOrder) (BusinessRecord, error) {
+	var none BusinessRecord
 	report, err := readReport(fact.Order)
 	if err != nil {
-		return false, err
+		return none, err
 	}
 	// Hold the order intake lock before reading what is known of the order and before referencing a
 	// Contact, as the other order intake paths do.
 	if err := m.orders.LockIntake(ctx, ts); err != nil {
-		return false, err
+		return none, err
 	}
 	accepts, err := m.orders.AcceptsFeed(ctx, ts, fact.Origin, orderorigin.Direct)
 	if err != nil || !accepts {
-		return err == nil, err
+		return BusinessRecord{Taken: err == nil}, err
 	}
-	var worked bool
+	var record BusinessRecord
 	var conflict error
 	err = ts.Savepoint(ctx, func() error {
-		worked, conflict, err = m.recordReport(ctx, ts, fact, report)
+		record, conflict, err = m.recordReport(ctx, ts, fact, report)
 		return err
 	})
 	if err != nil {
-		return false, err
+		return none, err
 	}
-	return worked, conflict
+	return record, conflict
 }
 
 // orderReport is a report with its values read.
@@ -103,11 +105,12 @@ func readReport(order *v1.Order) (orderReport, error) {
 	return report, failed
 }
 
-func (m *Module) recordReport(ctx context.Context, ts *ent.Scoped, fact ProviderOrder, report orderReport) (worked bool, conflict, err error) {
+func (m *Module) recordReport(ctx context.Context, ts *ent.Scoped, fact ProviderOrder, report orderReport) (record BusinessRecord, conflict, err error) {
+	var none BusinessRecord
 	id := fact.Order.GetExternalId()
 	known, err := m.orders.Reported(ctx, ts, fact.Origin, id)
 	if err != nil {
-		return false, nil, err
+		return none, nil, err
 	}
 	// pastOrder is a first report of an order whose completion is history. A service that keeps no time
 	// of a refund or a cancellation gives updatedAt, which would make one of long ago look new.
@@ -115,11 +118,11 @@ func (m *Module) recordReport(ctx context.Context, ts *ent.Scoped, fact Provider
 	if !known.Known() {
 		accepted, err := known.Completion(ctx)
 		if err != nil {
-			return false, nil, err
+			return none, nil, err
 		}
 		// The currency of an Order is fixed at its completion (ADR 0064).
 		if accepted != nil && accepted.Currency != report.purchase.Currency {
-			return true, errOrderCurrency(), nil
+			return BusinessRecord{Taken: true}, errOrderCurrency(), nil
 		}
 		completion, err := m.recordCompletion(ctx, ts, fact, report, accepted != nil)
 		switch {
@@ -127,34 +130,35 @@ func (m *Module) recordReport(ctx context.Context, ts *ent.Scoped, fact Provider
 			// Another reporter's completion stands. What this report adds to it is taken all the same.
 			conflict = err
 		case err != nil || !completion.taken:
-			return false, nil, err
+			return none, nil, err
 		}
 		pastOrder = completion.backfill
+		record.LeftOut = completion.leftOut
 		first := orders.KeepInput{UpdatedAt: report.updatedAt, CompletedAt: completion.at}
 		if conflict != nil && accepted != nil {
 			first.CompletedAt, first.Disputed = accepted.At, true
 		}
 		err = known.Keep(ctx, report.purchase, first)
 		if err != nil {
-			return false, nil, err
+			return none, nil, err
 		}
 	} else {
 		if report.purchase.Currency != known.Currency() {
-			return true, errOrderCurrency(), nil
+			return BusinessRecord{Taken: true}, errOrderCurrency(), nil
 		}
 		err = m.recordCorrection(ctx, ts, fact, report, known)
 		if err != nil {
-			return false, nil, err
+			return none, nil, err
 		}
 	}
 	err = m.recordRefunds(ctx, ts, fact, report, known, pastOrder)
 	if err != nil {
-		return false, nil, err
+		return none, nil, err
 	}
 	if !report.cancelledAt.IsZero() {
 		cancelled, err := known.Cancelled(ctx)
 		if err != nil {
-			return false, nil, err
+			return none, nil, err
 		}
 		if !cancelled {
 			err = m.recordFollowUp(ctx, ts, fact, orderFact{
@@ -162,11 +166,12 @@ func (m *Module) recordReport(ctx context.Context, ts *ent.Scoped, fact Provider
 				past: pastOrder && report.cancelledAt.Equal(report.updatedAt),
 			})
 			if err != nil {
-				return false, nil, err
+				return none, nil, err
 			}
 		}
 	}
-	return true, conflict, nil
+	record.Taken = true
+	return record, conflict, nil
 }
 
 // recordCorrection records what a later report changes of the purchase known.
@@ -260,6 +265,8 @@ func orderPerson(fact ProviderOrder) contacts.AliasKeys {
 type recordedCompletion struct {
 	taken, backfill bool
 	at              time.Time
+	// leftOut names what the Contact the completion created was written without.
+	leftOut []businesseventprocessing.LeftOut
 }
 
 // recordCompletion records the completion of an order not reported before. accepted says another
@@ -293,7 +300,8 @@ func (m *Module) recordCompletion(ctx context.Context, ts *ent.Scoped, fact Prov
 			return done, nil
 		}
 	}
-	return done, m.acceptBusinessClaim(ctx, ts, in, collected, keys, nil)
+	done.leftOut, err = m.acceptBusinessClaim(ctx, ts, in, collected, keys, nil)
+	return done, err
 }
 
 // recordFollowUp records a later fact of an accepted order. It is of the Contact the report names, if
