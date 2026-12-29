@@ -69,11 +69,11 @@ var ErrNotFound = validation.NotFound("integrations: integration not found", i18
 // (ADR 0168) and does not move it. Nothing is written.
 var ErrRevisionChanged = validation.Conflict("integrations: integration changed since it was read", i18n.ErrorsIntegrationRevisionChanged).Coded(validation.CodeRevisionChanged)
 
-// The unique constraints of the Integrations (ADR 0106): one default per channel is refused; the
-// ingest key is random.
 // errAccountPaused refuses a new sender on a paused Connection.
 var errAccountPaused = validation.Conflict("integrations: account paused", i18n.ErrorsIntegrationAccountPaused)
 
+// The unique constraints of the Integrations (ADR 0106): one default per channel is refused; the
+// ingest key is random.
 var constraints = db.Declare(
 	db.Refusal("integration_workspace_id_channel", ErrDefaultConflict),
 	db.Fault("integrations_ingest_key_key", "an ingest key is random (credentials.GenerateIngestKey)"),
