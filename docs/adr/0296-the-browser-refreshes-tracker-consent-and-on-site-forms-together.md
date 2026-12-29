@@ -46,9 +46,15 @@ guide. Apply changes to installed SDKs on refresh.
 - Expose `setTrackerConsent(state)`, `getTrackerConsent()` and `onTrackerConsentChange(callback)`.
   Accept `_spq.push(['setTrackerConsent', 'granted'])` and the other two states. No second
   default in `init`. Report effective state changes, including a changed Workspace default.
-- During initial configuration loading only, hold calls in page memory until the policy is
+- During initial configuration loading, hold calls in page memory until the policy is
   known. Replay in order only those allowed at call time under that policy. Drop them on
   timeout or refusal. Never replay activity from before a grant while waiting for the banner.
+- Once the configuration has expired or its refresh has failed, hold the calls that the site's choice and the
+  last known policy allow at call time, in a hidden tab too. Replay them in order, each with the time and the
+  Visitor of its call, once the refreshed configuration still permits tracking. Drop them on a withdrawal or
+  without a grant. A call that only the Workspace default allowed is dropped too when the refreshed default
+  requires consent, even if the site has granted since.
+- Hold at most 100 calls, the oldest Events dropped first, and store none before the grant is confirmed.
 - A Form observation not yet delivered when the configuration is refreshed waits in page memory, as
   unsent Events and Identifies do, one made during the refresh or after it failed included. It leaves once the refreshed
   configuration still permits tracking, and is dropped without a grant.

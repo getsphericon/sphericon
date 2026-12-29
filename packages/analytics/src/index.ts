@@ -95,6 +95,15 @@ interface PendingObservation {
   visitorId: string | undefined
 }
 
+/** Whose call it was, and when, for one that waits for the configuration. */
+interface CallMoment {
+  /** Absent when no Visitor was known at its moment. */
+  visitorId: string | undefined
+  occurredAt: string
+  /** The page it was made on: an Event opens a form on that page only. */
+  url: string
+}
+
 declare global {
   interface Window {
     _spq?: QueueCommand[]
@@ -238,8 +247,16 @@ let pendingObservations: PendingObservation[] = []
 // What an open form keeps in localStorage once the refreshed configuration confirms the grant.
 const awaitingGrant: (() => void)[] = []
 
-// Without a grant, neither what a form saw nor what it would keep outlives the pause.
+// The calls made while there is no live configuration, oldest first.
+const deferredCommands: {
+  command: DeferredCommand
+  explicitlyGranted: boolean
+  moment: CallMoment
+}[] = []
+
+// Without a grant, neither a call nor what a form saw or would keep outlives the pause.
 function dropWaiting(): void {
+  deferredCommands.length = 0
   pendingObservations = []
   awaitingGrant.length = 0
 }
@@ -270,17 +287,17 @@ let trackerConfig: TrackerConfig | null = null
 let siteChoice: TrackerConsent | undefined
 let previewPage = false
 let workspacePolicy: WorkspaceConsentPolicy | null | undefined = undefined
-// The last policy the Form host answered. A refresh that fails is not a withdrawal, so what an open form
-// saw meanwhile is kept under it, and sent only under the next one.
+// The last policy the Form host answered. A refresh that fails is not a withdrawal, so a call made and
+// what an open form saw meanwhile are kept under it, and sent only under the next one.
 let lastPolicy: WorkspaceConsentPolicy | undefined
 let policyExpiresAt = Infinity
 let configObserver: ReturnType<typeof observeWorkspaceConfig> | undefined
 let suspendedEvents: CollectEventInput[] | undefined
 let initializing = false
-let resetOnResume = false
+// The Visitor a reset or a withdrawal made while nothing may be stored: the next runtime starts it.
+let nextVisitorId: string | undefined
 let discardStoredEvents = false
 let withdrawalChannel: BroadcastChannel | undefined
-const deferredCommands: { command: DeferredCommand; explicitlyGranted: boolean }[] = []
 let notifiedConsent: TrackerConsent = 'pending'
 const consentListeners = new Set<(state: TrackerConsent) => void>()
 let stopLinkInteraction: (() => void) | undefined
@@ -328,7 +345,6 @@ function pauseDelivery(): void {
 function applySiteChoice(state: TrackerConsent): void {
   siteChoice = state
   if (state !== 'granted') {
-    deferredCommands.length = 0
     dropWaiting()
     pauseDelivery()
   }
@@ -339,7 +355,7 @@ function applySiteChoice(state: TrackerConsent): void {
     }
     identityToken = null
     linkIdentityToken = null
-    resetOnResume = true
+    nextVisitorId = uuid()
     removeLinkIdentityParam()
     if (trackerConfig) {
       removeVisitorCookie(trackerConfig.collectKey)
@@ -355,8 +371,8 @@ function applySiteChoice(state: TrackerConsent): void {
 
 /**
  * @internal
- * Supplies the live Workspace policy. Undefined is the initial load, and null is an unavailable or
- * expired configuration. Only the initial load can defer tracking calls.
+ * Supplies the live Workspace policy. Undefined is the initial load, and null is a configuration that
+ * could not be loaded.
  */
 export function configureTrackerConsent(
   policy: WorkspaceConsentPolicy | null | undefined,
@@ -367,9 +383,6 @@ export function configureTrackerConsent(
   policyExpiresAt = expiresAt
   if (getTrackerConsent() !== 'granted') {
     pauseDelivery()
-  }
-  if (policy === null) {
-    deferredCommands.length = 0
   }
   if (consentUnder(lastPolicy) !== 'granted') {
     dropWaiting()
@@ -421,15 +434,16 @@ function resumeDelivery(): Runtime | null {
   const queueKey = eventQueueKey(collectKey)
   const runtime: Runtime = {
     client: collectClient(trackerConfig),
-    visitorId: resetOnResume ? newVisitorId(collectKey) : getOrCreateVisitorId(collectKey),
+    visitorId: nextVisitorId ?? getOrCreateVisitorId(collectKey),
     queueKey,
     requests: new AbortController(),
     pendingEvents: discardStoredEvents ? [] : (suspendedEvents ?? readQueue(queueKey)),
     sending: false,
     identifying: false,
   }
-  if (resetOnResume) {
-    resetOnResume = false
+  if (nextVisitorId) {
+    writeVisitorCookie(collectKey, nextVisitorId)
+    nextVisitorId = undefined
     removeLinkIdentityParam()
   }
   suspendedEvents = undefined
@@ -446,15 +460,19 @@ function resumeDelivery(): Runtime | null {
   return runtime
 }
 
-// While the configuration is refreshed the observation waits for the answer. It names the Visitor of
-// its moment, or after a reset the one the next runtime starts: none is created meanwhile.
+// Whose a call or an observation is, also while the configuration is refreshed: after a reset, the
+// Visitor the next runtime starts. None is stored meanwhile.
+function visitorOfNow({ collectKey }: TrackerConfig): string | undefined {
+  return nextVisitorId ?? activeRuntime?.visitorId ?? readVisitorCookie(collectKey)
+}
+
+// While the configuration is refreshed the observation waits for the answer.
 function observeForm(observation: FormObservation): boolean {
   if (!trackerConfig || consentUnder(lastPolicy) !== 'granted') {
     return false
   }
   const runtime = resumeDelivery()
-  const known = resetOnResume ? undefined : readVisitorCookie(trackerConfig.collectKey)
-  const pending = { observation, visitorId: runtime?.visitorId ?? known }
+  const pending = { observation, visitorId: visitorOfNow(trackerConfig) }
   pendingObservations = [...pendingObservations, pending]
   if (runtime) {
     void sendObservation(runtime, pending)
@@ -526,21 +544,49 @@ function enqueue(command: QueueCommand): void {
   Array.prototype.push.call(window._spq, command)
 }
 
-function deferCommand(command: DeferredCommand): boolean {
-  if (!initializing && workspacePolicy !== undefined) {
-    return false
+// What the site passed, as it is now: the site may change it before it leaves, and what is not JSON
+// would hold up the rest, so it is reported to the page.
+function snapshot<T>(value: T): T | undefined {
+  try {
+    const copy: T = JSON.parse(JSON.stringify(value))
+    return copy
+  } catch (error) {
+    window.reportError(error)
+    return undefined
   }
-  if (
-    workspacePolicy !== null &&
-    (siteChoice === 'granted' ||
-      (siteChoice === undefined && workspacePolicy?.requireTrackerConsent !== true))
-  ) {
-    deferredCommands.push({ command, explicitlyGranted: siteChoice === 'granted' })
-  }
-  return true
 }
 
-function runtimeForCommand(command: DeferredCommand): Runtime | null {
+function awaitsFirstPolicy(): boolean {
+  return initializing || workspacePolicy === undefined
+}
+
+// Without a live configuration a call waits for the next one, if consent was granted at its moment, and
+// is dropped otherwise.
+function deferCommand(command: DeferredCommand, config: TrackerConfig, moment?: CallMoment): void {
+  // Before the first policy the replay finds out whether the default is a grant.
+  const policy = workspacePolicy === undefined ? { requireTrackerConsent: false } : lastPolicy
+  const kept = consentUnder(policy) === 'granted' && snapshot(command)
+  if (!kept) {
+    return
+  }
+  if (deferredCommands.length === QUEUE_LIMIT) {
+    // An Event gives way before an Identify, which says whose the Events after it are.
+    const oldestEvent = deferredCommands.findIndex((deferred) => deferred.command[0] === 'track')
+    deferredCommands.splice(Math.max(oldestEvent, 0), 1)
+  }
+  deferredCommands.push({
+    command: kept,
+    explicitlyGranted: siteChoice === 'granted',
+    moment: moment ?? {
+      // The first policy may yet refuse the cookie.
+      visitorId: awaitsFirstPolicy() ? undefined : visitorOfNow(config),
+      occurredAt: new Date().toISOString(),
+      url: window.location.href,
+    },
+  })
+}
+
+function runtimeForCommand(command: DeferredCommand, moment?: CallMoment): Runtime | null {
   if (!isBrowser || previewPage || forcedLiveFormID()) {
     return null
   }
@@ -550,10 +596,11 @@ function runtimeForCommand(command: DeferredCommand): Runtime | null {
     }
     return null
   }
-  if (deferCommand(command)) {
-    return null
+  if (!awaitsFirstPolicy() && hasLiveGrant()) {
+    return resumeDelivery()
   }
-  return resumeDelivery()
+  deferCommand(command, trackerConfig, moment)
+  return null
 }
 
 function replayDeferredCommands(): void {
@@ -564,14 +611,14 @@ function replayDeferredCommands(): void {
   if (getTrackerConsent() !== 'granted') {
     return
   }
-  for (const { command, explicitlyGranted } of commands) {
+  for (const { command, explicitlyGranted, moment } of commands) {
     if (explicitlyGranted || !workspacePolicy.requireTrackerConsent) {
-      processQueueCommand(command)
+      processQueueCommand(command, moment)
     }
   }
 }
 
-function processQueueCommand(command: QueueCommand): void {
+function processQueueCommand(command: QueueCommand, moment?: CallMoment): void {
   if (command[0] === 'setTrackerConsent') {
     setTrackerConsent(command[1])
     return
@@ -583,7 +630,7 @@ function processQueueCommand(command: QueueCommand): void {
   }
 
   if (command[0] === 'identify') {
-    void identify(command[1] ?? {})
+    void sendIdentify(command[1] ?? {}, moment)
     return
   }
 
@@ -592,7 +639,7 @@ function processQueueCommand(command: QueueCommand): void {
     return
   }
 
-  track(command[1], command[2] ?? null)
+  recordEvent(command[1], command[2], moment)
 }
 
 /**
@@ -753,14 +800,22 @@ function presentLinkIdentityOnInteraction(): void {
  * now is sent again until then; one it refuses is discarded at once.
  */
 export async function identify(payload: IdentifyInput): Promise<void> {
-  const runtime = runtimeForCommand(['identify', payload])
+  return sendIdentify(payload)
+}
+
+async function sendIdentify(payload: IdentifyInput, moment?: CallMoment): Promise<void> {
+  const runtime = runtimeForCommand(['identify', payload], moment)
   if (!runtime) {
     return
   }
-  identityToken = payload.identityToken ?? identityToken
+  const visitorId = moment?.visitorId ?? runtime.visitorId
+  // The person of a call that waited may have signed out since.
+  if (visitorId === runtime.visitorId) {
+    identityToken = payload.identityToken ?? identityToken
+  }
 
   const body: CollectIdentifyInput = {
-    visitorId: runtime.visitorId,
+    visitorId,
     email: payload.email ?? null,
     phone: payload.phone ?? null,
     subjectId: payload.subjectId ?? null,
@@ -808,11 +863,9 @@ export function reset(): void {
     enqueue(['reset'])
     return
   }
-  if (siteChoice === 'pending' || workspacePolicy === null) {
-    resetOnResume = true
-    return
-  }
-  if (deferCommand(['reset'])) {
+  // The calls before it do not name their Visitor yet, so it waits in its place among them.
+  if (awaitsFirstPolicy() && siteChoice !== 'pending') {
+    deferCommand(['reset'], trackerConfig)
     return
   }
   const runtime = resumeDelivery()
@@ -821,7 +874,12 @@ export function reset(): void {
     runtime.visitorId = newVisitorId(trackerConfig.collectKey)
     configObserver?.refreshAudience()
   } else {
-    resetOnResume = true
+    nextVisitorId = uuid()
+    // A call that found no Visitor to name is not the next person's.
+    const former = uuid()
+    for (const { moment } of deferredCommands) {
+      moment.visitorId ??= former
+    }
   }
 }
 
@@ -874,26 +932,31 @@ function browserContext(): NonNullable<CollectIdentifyInput['context']> {
  * orders and revenue are read only from what your server reports.
  */
 export function track(action: string, properties?: EventProperties): void {
-  const runtime = runtimeForCommand(['track', action, properties])
+  recordEvent(action, properties)
+}
+
+function recordEvent(
+  action: string,
+  properties: EventProperties | undefined,
+  moment?: CallMoment,
+): void {
+  const runtime = runtimeForCommand(['track', action, properties], moment)
   if (!runtime) {
     return
   }
 
-  // Read now: a batch sent again carries what the site passed, and one Event that is not JSON would
-  // hold up all the others.
-  let sent: EventProperties
-  try {
-    sent = JSON.parse(JSON.stringify(properties ?? null))
-  } catch (error) {
-    window.reportError(error)
+  const sent = snapshot(properties ?? null)
+  if (sent === undefined) {
     return
   }
-  configObserver?.track(action)
+  if (!moment || moment.url === window.location.href) {
+    configObserver?.track(action)
+  }
   const event: CollectEventInput = {
-    visitorId: runtime.visitorId,
+    visitorId: moment?.visitorId ?? runtime.visitorId,
     action,
     properties: sent,
-    occurredAt: new Date().toISOString(),
+    occurredAt: moment?.occurredAt ?? new Date().toISOString(),
     clientEventId: uuid(),
   }
   runtime.pendingEvents = [...runtime.pendingEvents, event].slice(-QUEUE_LIMIT)
