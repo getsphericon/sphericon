@@ -48,7 +48,7 @@ func (rec Recorder) Undecoded(ctx context.Context, err error, detail string) {
 	r, items := rec.request(decode.Name, raw, req)
 	reason := UndecodedReason(ctx, raw, err, detail)
 	if _, writeErr := r.Begin(ctx, s, items, trackingattempts.Result{Outcome: trackingattempts.OutcomeRejected, Reason: reason}); writeErr != nil {
-		slog.WarnContext(ctx, "could not store rejected tracking request", "request_id", r.ID)
+		slog.WarnContext(ctx, "could not store rejected tracking request", "request_id", r.ID, "error", writeErr)
 	}
 }
 

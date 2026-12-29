@@ -2,7 +2,8 @@
 // attempts Live Events lists for it, and the count of the Events of a call that nothing read (ADR
 // 0260). The server only attaches it: Recorder.Observe as the ogen middleware of a surface,
 // Recorder.Undecoded from the surface's error hook, and Unrouted.Refused for a request refused
-// before the router. The Event sources record their own calls (eventsourceintake).
+// before the router; a body the server read whole is handed on as ReadBody, which Undecoded reads
+// again. The Event sources record their own calls (eventsourceintake).
 package intakerecord
 
 import (
@@ -66,7 +67,7 @@ func (rec Recorder) Observe(req middleware.Request, next middleware.Next) (middl
 	r, items := rec.request(req.OperationName, req.RawBody, req.Raw)
 	rows, writeErr := r.Begin(req.Context, s, items, trackingattempts.Result{Outcome: trackingattempts.OutcomePending})
 	if writeErr != nil {
-		slog.WarnContext(req.Context, "could not store tracking attempts", "request_id", r.ID)
+		slog.WarnContext(req.Context, "could not store tracking attempts", "request_id", r.ID, "error", writeErr)
 		return next(req)
 	}
 	ctx, observation := trackingintake.Observe(req.Context, len(items))
