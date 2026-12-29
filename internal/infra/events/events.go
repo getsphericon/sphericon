@@ -142,6 +142,9 @@ type Envelope struct {
 	// never a trigger, is read from it by IsHistory alone; its stored Event keeps that
 	// (events.backfill).
 	Cause Cause `json:"cause,omitzero"`
+	// ChangeSource is the API token whose request published the event, stamped from the context made by
+	// WithChangeSource: a Webhook endpoint may leave out the changes of the tokens it names (ADR 0420).
+	ChangeSource ChangeSource `json:"changeSource,omitzero"`
 	// CorrelationID is shared by every event of one chain: what a request, or the handling of
 	// an event, published (correlation.go). CausationID is the id of the event whose handling
 	// published this one, empty at the start of a chain.

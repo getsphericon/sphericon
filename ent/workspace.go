@@ -354,13 +354,15 @@ type WorkspaceEdges struct {
 	WebhookDeliveries []*WebhookDelivery `json:"webhook_deliveries,omitempty"`
 	// WebhookEndpointHealths holds the value of the webhook_endpoint_healths edge.
 	WebhookEndpointHealths []*WebhookEndpointHealth `json:"webhook_endpoint_healths,omitempty"`
+	// WebhookEndpointExcludedTokens holds the value of the webhook_endpoint_excluded_tokens edge.
+	WebhookEndpointExcludedTokens []*WebhookEndpointExcludedToken `json:"webhook_endpoint_excluded_tokens,omitempty"`
 	// Standing holds the value of the standing edge.
 	Standing *WorkspaceStanding `json:"standing,omitempty"`
 	// ConsentStater holds the value of the consent_stater edge.
 	ConsentStater *User `json:"consent_stater,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [116]bool
+	loadedTypes [117]bool
 }
 
 // OrganizationOrErr returns the Organization value or an error if the edge
@@ -1393,12 +1395,21 @@ func (e WorkspaceEdges) WebhookEndpointHealthsOrErr() ([]*WebhookEndpointHealth,
 	return nil, &NotLoadedError{edge: "webhook_endpoint_healths"}
 }
 
+// WebhookEndpointExcludedTokensOrErr returns the WebhookEndpointExcludedTokens value or an error if the edge
+// was not loaded in eager-loading.
+func (e WorkspaceEdges) WebhookEndpointExcludedTokensOrErr() ([]*WebhookEndpointExcludedToken, error) {
+	if e.loadedTypes[114] {
+		return e.WebhookEndpointExcludedTokens, nil
+	}
+	return nil, &NotLoadedError{edge: "webhook_endpoint_excluded_tokens"}
+}
+
 // StandingOrErr returns the Standing value or an error if the edge
 // was not loaded in eager-loading, or loaded but was not found.
 func (e WorkspaceEdges) StandingOrErr() (*WorkspaceStanding, error) {
 	if e.Standing != nil {
 		return e.Standing, nil
-	} else if e.loadedTypes[114] {
+	} else if e.loadedTypes[115] {
 		return nil, &NotFoundError{label: workspacestanding.Label}
 	}
 	return nil, &NotLoadedError{edge: "standing"}
@@ -1409,7 +1420,7 @@ func (e WorkspaceEdges) StandingOrErr() (*WorkspaceStanding, error) {
 func (e WorkspaceEdges) ConsentStaterOrErr() (*User, error) {
 	if e.ConsentStater != nil {
 		return e.ConsentStater, nil
-	} else if e.loadedTypes[115] {
+	} else if e.loadedTypes[116] {
 		return nil, &NotFoundError{label: user.Label}
 	}
 	return nil, &NotLoadedError{edge: "consent_stater"}
@@ -2343,6 +2354,11 @@ func (_m *Workspace) QueryWebhookDeliveries() *WebhookDeliveryQuery {
 // QueryWebhookEndpointHealths queries the "webhook_endpoint_healths" edge of the Workspace entity.
 func (_m *Workspace) QueryWebhookEndpointHealths() *WebhookEndpointHealthQuery {
 	return NewWorkspaceClient(_m.config).QueryWebhookEndpointHealths(_m)
+}
+
+// QueryWebhookEndpointExcludedTokens queries the "webhook_endpoint_excluded_tokens" edge of the Workspace entity.
+func (_m *Workspace) QueryWebhookEndpointExcludedTokens() *WebhookEndpointExcludedTokenQuery {
+	return NewWorkspaceClient(_m.config).QueryWebhookEndpointExcludedTokens(_m)
 }
 
 // QueryStanding queries the "standing" edge of the Workspace entity.

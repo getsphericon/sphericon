@@ -30,6 +30,24 @@ func (b *Bus) WithinWorkspaceLockTx(ctx context.Context, s *ent.Scoped, fn func(
 	})
 }
 
+// WithinWorkspaceLockOneEntryTx is WithinWorkspaceLockTx for an action that records one Audit entry, as
+// WithinOneEntryTx: the change fn returns of the content in rows that are not audited joins the entry of
+// its target.
+func (b *Bus) WithinWorkspaceLockOneEntryTx(ctx context.Context, s *ent.Scoped, fn func(l *ent.WorkspaceLocked) (*ent.AuditChange, error)) error {
+	return b.within(ctx, func(tx *ent.Client, pub *txPublisher) error {
+		held := &heldAudit{}
+		l, err := s.InTx(tx, held).LockWorkspace(ctx, lockWorkspace)
+		if err != nil {
+			return err
+		}
+		content, err := fn(l)
+		if err != nil {
+			return err
+		}
+		return held.publish(ctx, pub, s, content)
+	})
+}
+
 // WithinWorkspaceLocksTx is WithinTx holding the lock of each of the Workspaces (ADR 0099), for one
 // change that writes in several of them: an Invitation from the Organization (ADR 0411). The locks
 // are taken in ascending Workspace id order, the one order of whoever takes several, so two such

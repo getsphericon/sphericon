@@ -24977,6 +24977,13 @@ type CreateWebhookInput struct {
 	EventTypes []WebhookEventSelectionInput `json:"eventTypes"`
 	// Whether the endpoint receives deliveries (default true).
 	Enabled OptBool `json:"enabled"`
+	// The API tokens whose changes the endpoint leaves out, by id: an Event a request with one of them
+	// publishes is not sent here, whatever the Event selections. What the app does later in answer, such
+	// as an Action of a Rule or a Step of an Automation, and what a background job finishes is sent. What
+	// the change does at once is part of it: an Enrollment that an opt-out ends is not sent. Empty by
+	// default, which leaves nothing out. Each is an API token of this Workspace that is not revoked: not a
+	// Personal token, an Agent connection or an Organization token.
+	ExcludedAPITokenIds []EntityID `json:"excludedApiTokenIds"`
 }
 
 // GetURL returns the value of URL.
@@ -24994,6 +25001,11 @@ func (s *CreateWebhookInput) GetEnabled() OptBool {
 	return s.Enabled
 }
 
+// GetExcludedAPITokenIds returns the value of ExcludedAPITokenIds.
+func (s *CreateWebhookInput) GetExcludedAPITokenIds() []EntityID {
+	return s.ExcludedAPITokenIds
+}
+
 // SetURL sets the value of URL.
 func (s *CreateWebhookInput) SetURL(val string) {
 	s.URL = val
@@ -25007,6 +25019,11 @@ func (s *CreateWebhookInput) SetEventTypes(val []WebhookEventSelectionInput) {
 // SetEnabled sets the value of Enabled.
 func (s *CreateWebhookInput) SetEnabled(val OptBool) {
 	s.Enabled = val
+}
+
+// SetExcludedAPITokenIds sets the value of ExcludedAPITokenIds.
+func (s *CreateWebhookInput) SetExcludedAPITokenIds(val []EntityID) {
+	s.ExcludedAPITokenIds = val
 }
 
 type CurrencyCode string
@@ -108357,6 +108374,14 @@ type SiteUpdateWebhookInput struct {
 	// it is turned on, the oldest first, unless they are more than 72 hours old. Events that happen while
 	// it is off are not sent later.
 	Enabled OptBool `json:"enabled"`
+	// The API tokens whose changes the endpoint leaves out, by id: an Event a request with one of them
+	// publishes is not sent here, whatever the Event selections. What the app does later in answer, such
+	// as an Action of a Rule or a Step of an Automation, and what a background job finishes is sent. What
+	// the change does at once is part of it: an Enrollment that an opt-out ends is not sent. The list
+	// replaces the current one, and an empty list leaves nothing out. A token added is an API token of
+	// this Workspace that is not revoked: not a Personal token, an Agent connection or an Organization
+	// token. A revoked one already in the list may stay.
+	ExcludedAPITokenIds []EntityID `json:"excludedApiTokenIds"`
 	// The resource's `id` as read: taken and ignored.
 	ID jx.Raw `json:"id"`
 	// The resource's `secret` as read: taken and ignored.
@@ -108392,6 +108417,11 @@ func (s *SiteUpdateWebhookInput) GetEventTypes() []WebhookEventSelectionInput {
 // GetEnabled returns the value of Enabled.
 func (s *SiteUpdateWebhookInput) GetEnabled() OptBool {
 	return s.Enabled
+}
+
+// GetExcludedAPITokenIds returns the value of ExcludedAPITokenIds.
+func (s *SiteUpdateWebhookInput) GetExcludedAPITokenIds() []EntityID {
+	return s.ExcludedAPITokenIds
 }
 
 // GetID returns the value of ID.
@@ -108457,6 +108487,11 @@ func (s *SiteUpdateWebhookInput) SetEventTypes(val []WebhookEventSelectionInput)
 // SetEnabled sets the value of Enabled.
 func (s *SiteUpdateWebhookInput) SetEnabled(val OptBool) {
 	s.Enabled = val
+}
+
+// SetExcludedAPITokenIds sets the value of ExcludedAPITokenIds.
+func (s *SiteUpdateWebhookInput) SetExcludedAPITokenIds(val []EntityID) {
+	s.ExcludedAPITokenIds = val
 }
 
 // SetID sets the value of ID.
@@ -109801,6 +109836,12 @@ type SiteWebhookEndpointResource struct {
 	EventTypes []WebhookEventSelection `json:"eventTypes"`
 	// Whether the endpoint receives deliveries: true while it has no `disabledAt`.
 	Enabled bool `json:"enabled"`
+	// The API tokens whose changes the endpoint leaves out, by id: an Event a request with one of them
+	// publishes is not sent here, whatever the Event selections. What the app does later in answer, such
+	// as an Action of a Rule or a Step of an Automation, and what a background job finishes is sent. What
+	// the change does at once is part of it: an Enrollment that an opt-out ends is not sent. Empty when it
+	// leaves nothing out. A revoked token stays in the list until it is taken out.
+	ExcludedAPITokenIds []EntityID `json:"excludedApiTokenIds"`
 	// When the endpoint was turned off; absent while it is enabled.
 	DisabledAt OptTimestamp `json:"disabledAt"`
 	// Why the endpoint is off; present exactly when `disabledAt` is.
@@ -109847,6 +109888,11 @@ func (s *SiteWebhookEndpointResource) GetEventTypes() []WebhookEventSelection {
 // GetEnabled returns the value of Enabled.
 func (s *SiteWebhookEndpointResource) GetEnabled() bool {
 	return s.Enabled
+}
+
+// GetExcludedAPITokenIds returns the value of ExcludedAPITokenIds.
+func (s *SiteWebhookEndpointResource) GetExcludedAPITokenIds() []EntityID {
+	return s.ExcludedAPITokenIds
 }
 
 // GetDisabledAt returns the value of DisabledAt.
@@ -109912,6 +109958,11 @@ func (s *SiteWebhookEndpointResource) SetEventTypes(val []WebhookEventSelection)
 // SetEnabled sets the value of Enabled.
 func (s *SiteWebhookEndpointResource) SetEnabled(val bool) {
 	s.Enabled = val
+}
+
+// SetExcludedAPITokenIds sets the value of ExcludedAPITokenIds.
+func (s *SiteWebhookEndpointResource) SetExcludedAPITokenIds(val []EntityID) {
+	s.ExcludedAPITokenIds = val
 }
 
 // SetDisabledAt sets the value of DisabledAt.

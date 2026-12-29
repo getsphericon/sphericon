@@ -376,6 +376,12 @@ func (h *ExternalSecurityHandler) authenticate(ctx context.Context, raw string) 
 		// events its writes publish carry the mark, and the Contact write reads it from ctx.
 		ctx = events.SendLocked(ctx)
 	}
+	if auth.Membership == nil {
+		// A Webhook endpoint may leave out the changes of an API token it names (ADR 0420): the events the
+		// request publishes carry the token. A User's own token (an Agent connection or a Personal token)
+		// cannot be named, so it leaves no mark.
+		ctx = events.WithChangeSource(ctx, events.ChangeSource{APITokenID: token.ID})
+	}
 	return WithTokenAuth(ctx, auth), nil
 }
 

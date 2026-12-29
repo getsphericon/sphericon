@@ -173,6 +173,7 @@ const (
 	Events                                        = "events"
 	Evidence                                      = "evidence"
 	ExcludeTopic                                  = "excludeTopic"
+	ExcludedAPITokenIDs                           = "excludedApiTokenIds"
 	ExitEvents                                    = "exitEvents"
 	ExitIntent                                    = "exitIntent"
 	ExpiresAt                                     = "expiresAt"

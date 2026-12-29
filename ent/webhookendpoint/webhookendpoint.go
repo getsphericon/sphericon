@@ -50,8 +50,12 @@ const (
 	EdgeAttempts = "attempts"
 	// EdgeDeliveries holds the string denoting the deliveries edge name in mutations.
 	EdgeDeliveries = "deliveries"
+	// EdgeExcludedTokens holds the string denoting the excluded_tokens edge name in mutations.
+	EdgeExcludedTokens = "excluded_tokens"
 	// EdgeHealth holds the string denoting the health edge name in mutations.
 	EdgeHealth = "health"
+	// EdgeTokenExclusions holds the string denoting the token_exclusions edge name in mutations.
+	EdgeTokenExclusions = "token_exclusions"
 	// Table holds the table name of the webhookendpoint in the database.
 	Table = "webhook_endpoints"
 	// WorkspaceTable is the table that holds the workspace relation/edge.
@@ -75,6 +79,11 @@ const (
 	DeliveriesInverseTable = "webhook_deliveries"
 	// DeliveriesColumn is the table column denoting the deliveries relation/edge.
 	DeliveriesColumn = "webhook_endpoint_id"
+	// ExcludedTokensTable is the table that holds the excluded_tokens relation/edge. The primary key declared below.
+	ExcludedTokensTable = "webhook_endpoint_excluded_tokens"
+	// ExcludedTokensInverseTable is the table name for the APIToken entity.
+	// It exists in this package in order to avoid circular dependency with the "apitoken" package.
+	ExcludedTokensInverseTable = "api_tokens"
 	// HealthTable is the table that holds the health relation/edge.
 	HealthTable = "webhook_endpoint_health"
 	// HealthInverseTable is the table name for the WebhookEndpointHealth entity.
@@ -82,6 +91,13 @@ const (
 	HealthInverseTable = "webhook_endpoint_health"
 	// HealthColumn is the table column denoting the health relation/edge.
 	HealthColumn = "webhook_endpoint_id"
+	// TokenExclusionsTable is the table that holds the token_exclusions relation/edge.
+	TokenExclusionsTable = "webhook_endpoint_excluded_tokens"
+	// TokenExclusionsInverseTable is the table name for the WebhookEndpointExcludedToken entity.
+	// It exists in this package in order to avoid circular dependency with the "webhookendpointexcludedtoken" package.
+	TokenExclusionsInverseTable = "webhook_endpoint_excluded_tokens"
+	// TokenExclusionsColumn is the table column denoting the token_exclusions relation/edge.
+	TokenExclusionsColumn = "webhook_endpoint_id"
 )
 
 // Columns holds all SQL columns for webhookendpoint fields.
@@ -102,6 +118,12 @@ var Columns = []string{
 	FieldHealthGeneration,
 	FieldDisabledReason,
 }
+
+var (
+	// ExcludedTokensPrimaryKey and ExcludedTokensColumn2 are the table columns denoting the
+	// primary key for the excluded_tokens relation (M2M).
+	ExcludedTokensPrimaryKey = []string{"webhook_endpoint_id", "api_token_id"}
+)
 
 // ValidColumn reports if the column name is valid (part of the table columns).
 func ValidColumn(column string) bool {
@@ -250,10 +272,38 @@ func ByDeliveries(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	}
 }
 
+// ByExcludedTokensCount orders the results by excluded_tokens count.
+func ByExcludedTokensCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newExcludedTokensStep(), opts...)
+	}
+}
+
+// ByExcludedTokens orders the results by excluded_tokens terms.
+func ByExcludedTokens(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newExcludedTokensStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
 // ByHealthField orders the results by health field.
 func ByHealthField(field string, opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
 		sqlgraph.OrderByNeighborTerms(s, newHealthStep(), sql.OrderByField(field, opts...))
+	}
+}
+
+// ByTokenExclusionsCount orders the results by token_exclusions count.
+func ByTokenExclusionsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newTokenExclusionsStep(), opts...)
+	}
+}
+
+// ByTokenExclusions orders the results by token_exclusions terms.
+func ByTokenExclusions(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newTokenExclusionsStep(), append([]sql.OrderTerm{term}, terms...)...)
 	}
 }
 func newWorkspaceStep() *sqlgraph.Step {
@@ -277,6 +327,13 @@ func newDeliveriesStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2M, false, DeliveriesTable, DeliveriesColumn),
 	)
 }
+func newExcludedTokensStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(ExcludedTokensInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.M2M, false, ExcludedTokensTable, ExcludedTokensPrimaryKey...),
+	)
+}
 func newHealthStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -284,22 +341,37 @@ func newHealthStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2O, false, HealthTable, HealthColumn),
 	)
 }
+func newTokenExclusionsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(TokenExclusionsInverseTable, TokenExclusionsColumn),
+		sqlgraph.Edge(sqlgraph.O2M, true, TokenExclusionsTable, TokenExclusionsColumn),
+	)
+}
 
 // ReadsOf_<function> names the entities the edge helper reads besides its source.
 // Has on a source-owned foreign key checks its nullability in the source table alone.
 const (
-	ReadsOf_HasWorkspace      = ""
-	ReadsOf_HasWorkspaceWith  = "Workspace"
-	ReadsOf_ByWorkspaceField  = "Workspace"
-	ReadsOf_HasAttempts       = "WebhookAttempt"
-	ReadsOf_HasAttemptsWith   = "WebhookAttempt"
-	ReadsOf_ByAttemptsCount   = "WebhookAttempt"
-	ReadsOf_ByAttempts        = "WebhookAttempt"
-	ReadsOf_HasDeliveries     = "WebhookDelivery"
-	ReadsOf_HasDeliveriesWith = "WebhookDelivery"
-	ReadsOf_ByDeliveriesCount = "WebhookDelivery"
-	ReadsOf_ByDeliveries      = "WebhookDelivery"
-	ReadsOf_HasHealth         = "WebhookEndpointHealth"
-	ReadsOf_HasHealthWith     = "WebhookEndpointHealth"
-	ReadsOf_ByHealthField     = "WebhookEndpointHealth"
+	ReadsOf_HasWorkspace           = ""
+	ReadsOf_HasWorkspaceWith       = "Workspace"
+	ReadsOf_ByWorkspaceField       = "Workspace"
+	ReadsOf_HasAttempts            = "WebhookAttempt"
+	ReadsOf_HasAttemptsWith        = "WebhookAttempt"
+	ReadsOf_ByAttemptsCount        = "WebhookAttempt"
+	ReadsOf_ByAttempts             = "WebhookAttempt"
+	ReadsOf_HasDeliveries          = "WebhookDelivery"
+	ReadsOf_HasDeliveriesWith      = "WebhookDelivery"
+	ReadsOf_ByDeliveriesCount      = "WebhookDelivery"
+	ReadsOf_ByDeliveries           = "WebhookDelivery"
+	ReadsOf_HasExcludedTokens      = "WebhookEndpointExcludedToken"
+	ReadsOf_HasExcludedTokensWith  = "WebhookEndpointExcludedToken,APIToken"
+	ReadsOf_ByExcludedTokensCount  = "WebhookEndpointExcludedToken"
+	ReadsOf_ByExcludedTokens       = "WebhookEndpointExcludedToken,APIToken"
+	ReadsOf_HasHealth              = "WebhookEndpointHealth"
+	ReadsOf_HasHealthWith          = "WebhookEndpointHealth"
+	ReadsOf_ByHealthField          = "WebhookEndpointHealth"
+	ReadsOf_HasTokenExclusions     = "WebhookEndpointExcludedToken"
+	ReadsOf_HasTokenExclusionsWith = "WebhookEndpointExcludedToken"
+	ReadsOf_ByTokenExclusionsCount = "WebhookEndpointExcludedToken"
+	ReadsOf_ByTokenExclusions      = "WebhookEndpointExcludedToken"
 )

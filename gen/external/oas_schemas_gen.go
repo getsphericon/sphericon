@@ -26160,6 +26160,13 @@ type CreateWebhookInput struct {
 	EventTypes []WebhookEventSelectionInput `json:"eventTypes"`
 	// Whether the endpoint receives deliveries (default true).
 	Enabled OptBool `json:"enabled"`
+	// The API tokens whose changes the endpoint leaves out, by id: an Event a request with one of them
+	// publishes is not sent here, whatever the Event selections. What the app does later in answer, such
+	// as an Action of a Rule or a Step of an Automation, and what a background job finishes is sent. What
+	// the change does at once is part of it: an Enrollment that an opt-out ends is not sent. Empty by
+	// default, which leaves nothing out. Each is an API token of this Workspace that is not revoked: not a
+	// Personal token, an Agent connection or an Organization token.
+	ExcludedAPITokenIds []EntityID `json:"excludedApiTokenIds"`
 }
 
 // GetURL returns the value of URL.
@@ -26177,6 +26184,11 @@ func (s *CreateWebhookInput) GetEnabled() OptBool {
 	return s.Enabled
 }
 
+// GetExcludedAPITokenIds returns the value of ExcludedAPITokenIds.
+func (s *CreateWebhookInput) GetExcludedAPITokenIds() []EntityID {
+	return s.ExcludedAPITokenIds
+}
+
 // SetURL sets the value of URL.
 func (s *CreateWebhookInput) SetURL(val string) {
 	s.URL = val
@@ -26190,6 +26202,11 @@ func (s *CreateWebhookInput) SetEventTypes(val []WebhookEventSelectionInput) {
 // SetEnabled sets the value of Enabled.
 func (s *CreateWebhookInput) SetEnabled(val OptBool) {
 	s.Enabled = val
+}
+
+// SetExcludedAPITokenIds sets the value of ExcludedAPITokenIds.
+func (s *CreateWebhookInput) SetExcludedAPITokenIds(val []EntityID) {
+	s.ExcludedAPITokenIds = val
 }
 
 // Request body for creating a WhatsApp broadcast: an omitted field takes its default. A Workspace with
@@ -77803,6 +77820,14 @@ type UpdateWebhookInput struct {
 	// it is turned on, the oldest first, unless they are more than 72 hours old. Events that happen while
 	// it is off are not sent later.
 	Enabled OptBool `json:"enabled"`
+	// The API tokens whose changes the endpoint leaves out, by id: an Event a request with one of them
+	// publishes is not sent here, whatever the Event selections. What the app does later in answer, such
+	// as an Action of a Rule or a Step of an Automation, and what a background job finishes is sent. What
+	// the change does at once is part of it: an Enrollment that an opt-out ends is not sent. The list
+	// replaces the current one, and an empty list leaves nothing out. A token added is an API token of
+	// this Workspace that is not revoked: not a Personal token, an Agent connection or an Organization
+	// token. A revoked one already in the list may stay.
+	ExcludedAPITokenIds []EntityID `json:"excludedApiTokenIds"`
 }
 
 // GetURL returns the value of URL.
@@ -77820,6 +77845,11 @@ func (s *UpdateWebhookInput) GetEnabled() OptBool {
 	return s.Enabled
 }
 
+// GetExcludedAPITokenIds returns the value of ExcludedAPITokenIds.
+func (s *UpdateWebhookInput) GetExcludedAPITokenIds() []EntityID {
+	return s.ExcludedAPITokenIds
+}
+
 // SetURL sets the value of URL.
 func (s *UpdateWebhookInput) SetURL(val OptString) {
 	s.URL = val
@@ -77833,6 +77863,11 @@ func (s *UpdateWebhookInput) SetEventTypes(val []WebhookEventSelectionInput) {
 // SetEnabled sets the value of Enabled.
 func (s *UpdateWebhookInput) SetEnabled(val OptBool) {
 	s.Enabled = val
+}
+
+// SetExcludedAPITokenIds sets the value of ExcludedAPITokenIds.
+func (s *UpdateWebhookInput) SetExcludedAPITokenIds(val []EntityID) {
+	s.ExcludedAPITokenIds = val
 }
 
 // Request body for updating a draft WhatsApp broadcast.
@@ -81852,6 +81887,12 @@ type WebhookResource struct {
 	EventTypes []WebhookEventSelection `json:"eventTypes"`
 	// Whether the endpoint receives deliveries: true while it has no `disabledAt`.
 	Enabled bool `json:"enabled"`
+	// The API tokens whose changes the endpoint leaves out, by id: an Event a request with one of them
+	// publishes is not sent here, whatever the Event selections. What the app does later in answer, such
+	// as an Action of a Rule or a Step of an Automation, and what a background job finishes is sent. What
+	// the change does at once is part of it: an Enrollment that an opt-out ends is not sent. Empty when it
+	// leaves nothing out. A revoked token stays in the list until it is taken out.
+	ExcludedAPITokenIds []EntityID `json:"excludedApiTokenIds"`
 	// The version of the API the endpoint was created at and pins (ADR 0222). Each delivery names it in
 	// its `Sphericon-Version` header. Only one version exists, so the payload does not depend on it yet:
 	// once a second version exists, the payload is shaped by it.
@@ -81897,6 +81938,11 @@ func (s *WebhookResource) GetEventTypes() []WebhookEventSelection {
 // GetEnabled returns the value of Enabled.
 func (s *WebhookResource) GetEnabled() bool {
 	return s.Enabled
+}
+
+// GetExcludedAPITokenIds returns the value of ExcludedAPITokenIds.
+func (s *WebhookResource) GetExcludedAPITokenIds() []EntityID {
+	return s.ExcludedAPITokenIds
 }
 
 // GetAPIVersion returns the value of APIVersion.
@@ -81962,6 +82008,11 @@ func (s *WebhookResource) SetEventTypes(val []WebhookEventSelection) {
 // SetEnabled sets the value of Enabled.
 func (s *WebhookResource) SetEnabled(val bool) {
 	s.Enabled = val
+}
+
+// SetExcludedAPITokenIds sets the value of ExcludedAPITokenIds.
+func (s *WebhookResource) SetExcludedAPITokenIds(val []EntityID) {
+	s.ExcludedAPITokenIds = val
 }
 
 // SetAPIVersion sets the value of APIVersion.

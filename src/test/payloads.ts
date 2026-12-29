@@ -10,6 +10,7 @@ import type {
   ConnectionResource,
   ConnectionStanding,
   ConsentHistoryEntry,
+  SiteApiTokenResource,
   ContactConsent,
   SiteAutomationDraftReview,
   SiteBindingResource,
@@ -517,6 +518,20 @@ export function emailIntegration(
 
 // testId is an id of the contract's form (EntityId: a key as a decimal string) for test data.
 export const testId = (n: number) => String(n)
+
+export function apiToken(over: Partial<SiteApiTokenResource> = {}): SiteApiTokenResource {
+  return {
+    id: testId(7),
+    name: 'CRM sync',
+    prefix: 'sc_1',
+    scopes: ['contacts:write'],
+    lastUsedAt: null,
+    expiresAt: null,
+    revokedAt: null,
+    createdAt: TIMESTAMPS.createdAt,
+    ...over,
+  }
+}
 
 // An Event as the feed answers it: anonymous, with nothing its row names resolved.
 export function siteEvent(over: Partial<SiteEventResource> = {}): SiteEventResource {

@@ -16,6 +16,12 @@ func isWorkspaceToken() predicate.APIToken {
 	return apitoken.MembershipIDIsNil()
 }
 
+// Unrevoked is the Workspace's API tokens that are not revoked: those another module's record may come to
+// name (a Webhook endpoint's list of the tokens whose changes it leaves out, ADR 0420).
+func Unrevoked() predicate.APIToken {
+	return apitoken.And(isWorkspaceToken(), apitoken.RevokedAtIsNil())
+}
+
 // isAgentConnection is the Agent connections. The schema's check gives every one a Membership.
 func isAgentConnection() predicate.APIToken {
 	return apitoken.OauthClientIDNotNil()

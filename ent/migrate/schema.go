@@ -7289,6 +7289,50 @@ var (
 			},
 		},
 	}
+	// WebhookEndpointExcludedTokensColumns holds the columns for the "webhook_endpoint_excluded_tokens" table.
+	WebhookEndpointExcludedTokensColumns = []*schema.Column{
+		{Name: "webhook_endpoint_id", Type: field.TypeInt64},
+		{Name: "api_token_id", Type: field.TypeInt64},
+		{Name: "workspace_id", Type: field.TypeInt64},
+	}
+	// WebhookEndpointExcludedTokensTable holds the schema information for the "webhook_endpoint_excluded_tokens" table.
+	WebhookEndpointExcludedTokensTable = &schema.Table{
+		Name:       "webhook_endpoint_excluded_tokens",
+		Columns:    WebhookEndpointExcludedTokensColumns,
+		PrimaryKey: []*schema.Column{WebhookEndpointExcludedTokensColumns[0], WebhookEndpointExcludedTokensColumns[1]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "webhook_endpoint_excluded_tokens_webhook_endpoint_id",
+				Columns:    []*schema.Column{WebhookEndpointExcludedTokensColumns[0]},
+				RefColumns: []*schema.Column{WebhookEndpointsColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+			{
+				Symbol:     "webhook_endpoint_excluded_tokens_api_token_id",
+				Columns:    []*schema.Column{WebhookEndpointExcludedTokensColumns[1]},
+				RefColumns: []*schema.Column{APITokensColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+			{
+				Symbol:     "webhook_endpoint_excluded_tokens_workspaces_webhook_endpoint_excluded_tokens",
+				Columns:    []*schema.Column{WebhookEndpointExcludedTokensColumns[2]},
+				RefColumns: []*schema.Column{WorkspacesColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "webhookendpointexcludedtoken_workspace_id_webhook_endpoint_id",
+				Unique:  false,
+				Columns: []*schema.Column{WebhookEndpointExcludedTokensColumns[2], WebhookEndpointExcludedTokensColumns[0]},
+			},
+			{
+				Name:    "webhookendpointexcludedtoken_workspace_id_api_token_id",
+				Unique:  false,
+				Columns: []*schema.Column{WebhookEndpointExcludedTokensColumns[2], WebhookEndpointExcludedTokensColumns[1]},
+			},
+		},
+	}
 	// WebhookEndpointHealthColumns holds the columns for the "webhook_endpoint_health" table.
 	WebhookEndpointHealthColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt64, Increment: true},
@@ -7689,6 +7733,7 @@ var (
 		WebhookAttemptTable,
 		WebhookDeliveriesTable,
 		WebhookEndpointsTable,
+		WebhookEndpointExcludedTokensTable,
 		WebhookEndpointHealthTable,
 		WhatsappUserKeysTable,
 		WorkspacesTable,
@@ -8425,6 +8470,12 @@ func init() {
 	WebhookEndpointsTable.ForeignKeys[0].RefTable = WorkspacesTable
 	WebhookEndpointsTable.Annotation = &entsql.Annotation{
 		Table: "webhook_endpoints",
+	}
+	WebhookEndpointExcludedTokensTable.ForeignKeys[0].RefTable = WebhookEndpointsTable
+	WebhookEndpointExcludedTokensTable.ForeignKeys[1].RefTable = APITokensTable
+	WebhookEndpointExcludedTokensTable.ForeignKeys[2].RefTable = WorkspacesTable
+	WebhookEndpointExcludedTokensTable.Annotation = &entsql.Annotation{
+		Table: "webhook_endpoint_excluded_tokens",
 	}
 	WebhookEndpointHealthTable.ForeignKeys[0].RefTable = WebhookEndpointsTable
 	WebhookEndpointHealthTable.ForeignKeys[1].RefTable = WorkspacesTable
