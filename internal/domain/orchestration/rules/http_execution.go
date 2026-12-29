@@ -3,7 +3,6 @@ package rules
 import (
 	"context"
 	"fmt"
-	"log/slog"
 
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
 
@@ -104,10 +103,9 @@ func (h *HTTPExecution) ExecuteHTTP(ctx context.Context, s *ent.Scoped, in Execu
 	if err != nil {
 		return record(ruleaction.Result{Status: ruleaction.Failed, Detail: string(httpcall.KindInvalidBody) + ": " + httpcall.BodyDetail(err)})
 	}
-	webhookID := fmt.Sprintf("rule_%d_%s", f.ID, action.ID)
 	sendErr := webhook.Post(ctx, h.client, webhook.Call{
 		URL: opened.URL, Secret: opened.Secret, Headers: opened.Headers, Body: []byte(body), At: m.now(),
-		ID: webhookID,
+		ID: fmt.Sprintf("rule_%d_%s", f.ID, action.ID),
 	})
 	if sendErr == nil {
 		return record(ruleaction.Result{Status: ruleaction.Succeeded})
@@ -115,7 +113,6 @@ func (h *HTTPExecution) ExecuteHTTP(ctx context.Context, s *ent.Scoped, in Execu
 	if interrupted, cause := jobrun.Interrupted(ctx, sendErr); interrupted {
 		return jobrun.Outcome{Err: cause}
 	}
-	webhook.LogFailure(ctx, sendErr, slog.String("webhook_id", webhookID), slog.Int("attempt", attempt.Number))
 	decision := httpcall.OneOff.Decide(sendErr, attempt, m.now())
 	if decision.Outcome != httpcall.GiveUp {
 		return decision.JobOutcome(sendErr)

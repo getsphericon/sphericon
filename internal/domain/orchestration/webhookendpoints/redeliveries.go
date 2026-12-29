@@ -88,15 +88,7 @@ func (m *Module) Redeliver(ctx context.Context, s *ent.Scoped, id int64, deliver
 	if sent.err != nil && sent.result.Kind == "" {
 		return sent.err
 	}
-	var attemptID int64
-	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
-		var err error
-		attemptID, err = m.saveAttempt(ctx, ts, saved{endpoint: id, deliveryID: sent.delivery.DeliveryID, eventType: sent.delivery.EventType, origin: webhookattemptorigin.Redelivery, result: sent.result})
-		return err
+	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+		return m.saveAttempt(ctx, ts, saved{endpoint: id, deliveryID: sent.delivery.DeliveryID, eventType: sent.delivery.EventType, origin: webhookattemptorigin.Redelivery, result: sent.result})
 	})
-	if err != nil {
-		return err
-	}
-	logFailure(ctx, sent.err, attemptID, sent.delivery.DeliveryID)
-	return nil
 }

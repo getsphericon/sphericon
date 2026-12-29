@@ -11,13 +11,11 @@ import (
 	"errors"
 	"io"
 	"log"
-	"log/slog"
 	"math/big"
 	"net"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
-	"strings"
 	"testing"
 	"time"
 
@@ -143,21 +141,4 @@ func TestAnUnknownHostIsADNSFailure(t *testing.T) {
 	var got *webhook.DeliveryError
 	require.ErrorAs(t, err, &got)
 	assert.Equal(t, webhookerror.DNS, got.Kind, got.Error())
-}
-
-// The log is the one place the text of a transport error goes, without the URL, a secret.
-func TestLogFailureWritesTheErrorWithoutTheURL(t *testing.T) {
-	var logs strings.Builder
-	previous := slog.Default()
-	slog.SetDefault(slog.New(slog.NewTextHandler(&logs, nil)))
-	t.Cleanup(func() { slog.SetDefault(previous) })
-	failure := send(t, "http://"+closedPort(t)+"/hooks/path-secret?token=query-secret")
-
-	webhook.LogFailure(t.Context(), failure, slog.Int64("webhook_attempt_id", 42))
-
-	line := logs.String()
-	assert.Contains(t, line, "kind=connection_refused")
-	assert.Contains(t, line, "connection refused")
-	assert.Contains(t, line, "webhook_attempt_id=42")
-	assert.NotContains(t, line, "secret")
 }

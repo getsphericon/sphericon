@@ -6,11 +6,9 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"log/slog"
 	"net"
 	"net/http"
 	"net/http/httptrace"
-	"net/url"
 	"strconv"
 	"strings"
 	"sync/atomic"
@@ -167,23 +165,4 @@ func RateLimited(sendErr error) *DeliveryError {
 		return deliveryErr
 	}
 	return nil
-}
-
-// LogFailure writes to the log why a call got no answer, with attrs saying which call it was. The
-// text of the error may name an address of the Instance's own network, so the log is the one place it
-// goes (ADR 0039). The URL, which is a secret, is left out, and the text is cut as an excerpt is: a
-// receiver chooses part of it. An error that is no delivery error, and an answer with a status, which
-// the attempt shows, write nothing.
-func LogFailure(ctx context.Context, sendErr error, attrs ...slog.Attr) {
-	failure, ok := errors.AsType[*DeliveryError](sendErr)
-	if !ok || failure.Kind == webhookerror.HTTPStatus {
-		return
-	}
-	cause := failure.cause
-	if wrapped, ok := errors.AsType[*url.Error](cause); ok {
-		cause = wrapped.Err
-	}
-	text := excerpt([]byte(fmt.Sprint(cause)))
-	slog.LogAttrs(ctx, slog.LevelWarn, "outbound call got no answer",
-		append(attrs, slog.String("kind", string(failure.Kind)), slog.String("error", text))...)
 }
