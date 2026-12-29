@@ -17,11 +17,13 @@ import (
 
 // Account is a Connection as the APIs show it: its row with the provider state, the messages sent
 // through it over the last 24 hours, which count against its Provider limit, its one status
-// (ADR 0327), where it takes a new sender, and whether the account can be checked.
+// (ADR 0327), its troubles, where it takes a new sender, and whether the account can be checked.
 type Account struct {
 	Connection *ent.Connection
 	Sent24h    int
 	Status     connectionstatus.Status
+	// Troubles is what is wrong with a Data source alone, paused or held or not.
+	Troubles   []connectionstatus.Trouble
 	NewSenders NewSenders
 	// CanCheck tells that the account takes an authorization: from a Member, or as settings they
 	// manage.
@@ -100,7 +102,7 @@ func (m *Module) accountsOf(ctx context.Context, s *ent.Scoped, rows []*ent.Conn
 	if err != nil {
 		return nil, err
 	}
-	statuses, err := m.statuses(ctx, s, catalog, rows)
+	facts, err := m.statusFacts(ctx, s, catalog, rows)
 	if err != nil {
 		return nil, err
 	}
@@ -108,8 +110,10 @@ func (m *Module) accountsOf(ctx context.Context, s *ent.Scoped, rows []*ent.Conn
 		return entry.ProviderID, entry.Setup == providercatalog.SetupOAuth
 	})
 	for i, row := range rows {
+		rowFacts := facts[row.ID]
+		status, troubles := connectionstatus.Of(rowFacts), rowFacts.Troubles()
 		accounts[i] = Account{
-			Connection: row, Sent24h: sent[row.ID], Status: statuses[row.ID], NewSenders: offered[i],
+			Connection: row, Sent24h: sent[row.ID], Status: status, Troubles: troubles, NewSenders: offered[i],
 			CanCheck: accountcheck.Checkable(oauth[row.ProviderID], row.ExternalAccount != nil, row.CanChangeAuthorization),
 		}
 	}

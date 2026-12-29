@@ -25767,6 +25767,14 @@ func (s *ConnectionDetails) encodeFields(e *jx.Encoder) {
 		s.Status.Encode(e)
 	}
 	{
+		e.FieldStart("troubles")
+		e.ArrStart()
+		for _, elem := range s.Troubles {
+			elem.Encode(e)
+		}
+		e.ArrEnd()
+	}
+	{
 		e.FieldStart("senderChannels")
 		e.ArrStart()
 		for _, elem := range s.SenderChannels {
@@ -25794,7 +25802,7 @@ func (s *ConnectionDetails) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfConnectionDetails = [20]string{
+var jsonFieldsNameOfConnectionDetails = [21]string{
 	0:  "id",
 	1:  "name",
 	2:  "providerId",
@@ -25810,11 +25818,12 @@ var jsonFieldsNameOfConnectionDetails = [20]string{
 	12: "providerLimit",
 	13: "standing",
 	14: "status",
-	15: "senderChannels",
-	16: "senderBlockedBy",
-	17: "revision",
-	18: "oauthMetadata",
-	19: "waitingDeliveries",
+	15: "troubles",
+	16: "senderChannels",
+	17: "senderBlockedBy",
+	18: "revision",
+	19: "oauthMetadata",
+	20: "waitingDeliveries",
 }
 
 // Decode decodes ConnectionDetails from json.
@@ -25992,8 +26001,26 @@ func (s *ConnectionDetails) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"status\"")
 			}
-		case "senderChannels":
+		case "troubles":
 			requiredBitSet[1] |= 1 << 7
+			if err := func() error {
+				s.Troubles = make([]DataSourceTrouble, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem DataSourceTrouble
+					if err := elem.Decode(d); err != nil {
+						return err
+					}
+					s.Troubles = append(s.Troubles, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"troubles\"")
+			}
+		case "senderChannels":
+			requiredBitSet[2] |= 1 << 0
 			if err := func() error {
 				s.SenderChannels = make([]IntegrationChannel, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -26011,7 +26038,7 @@ func (s *ConnectionDetails) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"senderChannels\"")
 			}
 		case "senderBlockedBy":
-			requiredBitSet[2] |= 1 << 0
+			requiredBitSet[2] |= 1 << 1
 			if err := func() error {
 				if err := s.SenderBlockedBy.Decode(d); err != nil {
 					return err
@@ -26021,7 +26048,7 @@ func (s *ConnectionDetails) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"senderBlockedBy\"")
 			}
 		case "revision":
-			requiredBitSet[2] |= 1 << 1
+			requiredBitSet[2] |= 1 << 2
 			if err := func() error {
 				if err := s.Revision.Decode(d); err != nil {
 					return err
@@ -26041,7 +26068,7 @@ func (s *ConnectionDetails) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"oauthMetadata\"")
 			}
 		case "waitingDeliveries":
-			requiredBitSet[2] |= 1 << 3
+			requiredBitSet[2] |= 1 << 4
 			if err := func() error {
 				v, err := d.Int64()
 				s.WaitingDeliveries = int64(v)
@@ -26064,7 +26091,7 @@ func (s *ConnectionDetails) Decode(d *jx.Decoder) error {
 	for i, mask := range [3]uint8{
 		0b11111111,
 		0b11111111,
-		0b00001011,
+		0b00010111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -27016,6 +27043,14 @@ func (s *ConnectionResource) encodeFields(e *jx.Encoder) {
 		s.Status.Encode(e)
 	}
 	{
+		e.FieldStart("troubles")
+		e.ArrStart()
+		for _, elem := range s.Troubles {
+			elem.Encode(e)
+		}
+		e.ArrEnd()
+	}
+	{
 		e.FieldStart("senderChannels")
 		e.ArrStart()
 		for _, elem := range s.SenderChannels {
@@ -27033,7 +27068,7 @@ func (s *ConnectionResource) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfConnectionResource = [18]string{
+var jsonFieldsNameOfConnectionResource = [19]string{
 	0:  "id",
 	1:  "name",
 	2:  "providerId",
@@ -27049,9 +27084,10 @@ var jsonFieldsNameOfConnectionResource = [18]string{
 	12: "providerLimit",
 	13: "standing",
 	14: "status",
-	15: "senderChannels",
-	16: "senderBlockedBy",
-	17: "revision",
+	15: "troubles",
+	16: "senderChannels",
+	17: "senderBlockedBy",
+	18: "revision",
 }
 
 // Decode decodes ConnectionResource from json.
@@ -27229,8 +27265,26 @@ func (s *ConnectionResource) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"status\"")
 			}
-		case "senderChannels":
+		case "troubles":
 			requiredBitSet[1] |= 1 << 7
+			if err := func() error {
+				s.Troubles = make([]DataSourceTrouble, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem DataSourceTrouble
+					if err := elem.Decode(d); err != nil {
+						return err
+					}
+					s.Troubles = append(s.Troubles, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"troubles\"")
+			}
+		case "senderChannels":
+			requiredBitSet[2] |= 1 << 0
 			if err := func() error {
 				s.SenderChannels = make([]IntegrationChannel, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -27248,7 +27302,7 @@ func (s *ConnectionResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"senderChannels\"")
 			}
 		case "senderBlockedBy":
-			requiredBitSet[2] |= 1 << 0
+			requiredBitSet[2] |= 1 << 1
 			if err := func() error {
 				if err := s.SenderBlockedBy.Decode(d); err != nil {
 					return err
@@ -27258,7 +27312,7 @@ func (s *ConnectionResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"senderBlockedBy\"")
 			}
 		case "revision":
-			requiredBitSet[2] |= 1 << 1
+			requiredBitSet[2] |= 1 << 2
 			if err := func() error {
 				if err := s.Revision.Decode(d); err != nil {
 					return err
@@ -27279,7 +27333,7 @@ func (s *ConnectionResource) Decode(d *jx.Decoder) error {
 	for i, mask := range [3]uint8{
 		0b11111111,
 		0b11111111,
-		0b00000011,
+		0b00000111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -44951,6 +45005,50 @@ func (s DNSRecordType) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *DNSRecordType) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes DataSourceTrouble as json.
+func (s DataSourceTrouble) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes DataSourceTrouble from json.
+func (s *DataSourceTrouble) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode DataSourceTrouble to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch DataSourceTrouble(v) {
+	case DataSourceTroubleUnauthorized:
+		*s = DataSourceTroubleUnauthorized
+	case DataSourceTroubleUnsettledDelivery:
+		*s = DataSourceTroubleUnsettledDelivery
+	case DataSourceTroubleUnconfirmedTopic:
+		*s = DataSourceTroubleUnconfirmedTopic
+	case DataSourceTroubleNotOffered:
+		*s = DataSourceTroubleNotOffered
+	default:
+		*s = DataSourceTrouble(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s DataSourceTrouble) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *DataSourceTrouble) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -181240,6 +181338,12 @@ func (s *SiteUpdateConnectionInput) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
+		if len(s.Troubles) != 0 {
+			e.FieldStart("troubles")
+			e.Raw(s.Troubles)
+		}
+	}
+	{
 		if len(s.SenderChannels) != 0 {
 			e.FieldStart("senderChannels")
 			e.Raw(s.SenderChannels)
@@ -181271,7 +181375,7 @@ func (s *SiteUpdateConnectionInput) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSiteUpdateConnectionInput = [21]string{
+var jsonFieldsNameOfSiteUpdateConnectionInput = [22]string{
 	0:  "name",
 	1:  "authorization",
 	2:  "maxPerSecond",
@@ -181288,11 +181392,12 @@ var jsonFieldsNameOfSiteUpdateConnectionInput = [21]string{
 	13: "providerLimit",
 	14: "standing",
 	15: "status",
-	16: "senderChannels",
-	17: "senderBlockedBy",
-	18: "revision",
-	19: "oauthMetadata",
-	20: "waitingDeliveries",
+	16: "troubles",
+	17: "senderChannels",
+	18: "senderBlockedBy",
+	19: "revision",
+	20: "oauthMetadata",
+	21: "waitingDeliveries",
 }
 
 // Decode decodes SiteUpdateConnectionInput from json.
@@ -181475,6 +181580,17 @@ func (s *SiteUpdateConnectionInput) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"status\"")
+			}
+		case "troubles":
+			if err := func() error {
+				v, err := d.RawAppend(nil)
+				s.Troubles = jx.Raw(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"troubles\"")
 			}
 		case "senderChannels":
 			if err := func() error {

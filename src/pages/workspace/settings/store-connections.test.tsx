@@ -117,6 +117,26 @@ test('draws OAuth setup for a discovered Provider using its account schema', asy
   await expect.element(screen.getByText(instructions)).toBeVisible()
 })
 
+test("a paused store in the list names its trouble in the status's details", async () => {
+  worker.use(
+    getSiteWorkspacesListMockHandler([workspace({ permissions: ['integrations:manage'] })]),
+    getSiteConnectionsCatalogMockHandler([provider]),
+    getSiteDataSourcesListMockHandler([]),
+    getSiteConnectionsListMockHandler([
+      connection(8, provider.providerId, {
+        name: 'Saved store',
+        status: 'paused',
+        troubles: ['unauthorized'],
+      }),
+    ]),
+  )
+
+  const { screen } = await renderStore()
+  const row = screen.getByRole('row', { name: /Saved store/ })
+  await row.getByRole('button', { name: 'Paused' }).click()
+  await expect.element(screen.getByText('Authorization is missing or unusable.')).toBeVisible()
+})
+
 test.each([
   ['unsupportedProvider', /this provider cannot be set up from the console/i],
   ['executorUnavailable', 'The store adapter is temporarily unavailable.'],

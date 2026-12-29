@@ -54,6 +54,7 @@ test('a successful authorization returns the member to the Data source', async (
           canCheck: true,
           senderChannels: [],
           senderBlockedBy: null,
+          troubles: [],
           revision: 1,
         })
       },

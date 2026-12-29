@@ -89,6 +89,7 @@ export function connection(
     canCheck: true,
     senderChannels: ['email'],
     senderBlockedBy: null,
+    troubles: [],
     revision: 1,
 
     ...noProviderLimit(),

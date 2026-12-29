@@ -65,7 +65,7 @@ func (m *Module) DataSourceActivity(ctx context.Context, s *ent.Scoped, catalog 
 	if err != nil || len(rows) == 0 {
 		return nil, err
 	}
-	statuses, err := m.statuses(ctx, s, catalog, rows)
+	facts, err := m.statusFacts(ctx, s, catalog, rows)
 	if err != nil {
 		return nil, err
 	}
@@ -78,11 +78,13 @@ func (m *Module) DataSourceActivity(ctx context.Context, s *ent.Scoped, catalog 
 	result := make([]ConnectionActivity, 0, len(rows))
 	for _, row := range rows {
 		store := stores[row.ProviderID]
+		rowFacts := facts[row.ID]
+		status := connectionstatus.Of(rowFacts)
 		result = append(result, ConnectionActivity{
 			ConnectionID:   row.ID,
 			ProviderID:     row.ProviderID,
 			Enabled:        !row.Paused && (!store.ManualReception || storeOf(store, row).Ready()),
-			NeedsAttention: statuses[row.ID].AsksForAMember(),
+			NeedsAttention: status.AsksForAMember(),
 			LastActivityAt: datasourcehealth.LastActivity(lastStoreSync(row), deliveries[row.ID]),
 		})
 	}
