@@ -138,7 +138,7 @@ export function NewAccountForm({
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
   async function create(value: NewAccountValues) {
-    return await mutation.mutateAsync({
+    return mutation.mutateAsync({
       workspaceId,
       data: {
         name: value.name,

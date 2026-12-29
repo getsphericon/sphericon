@@ -1,5 +1,5 @@
 import type { QueryClient } from '@tanstack/react-query'
-import type { AnyRouter } from '@tanstack/react-router'
+import type { AnyRouter, RouterHistory } from '@tanstack/react-router'
 import { expect } from 'vitest'
 
 import type { requestGate } from './requestGate.ts'
@@ -16,7 +16,8 @@ export async function leaveBeforeAnswer({
   queryClient: QueryClient
 }) {
   await gate.received
-  router.history.push('/elsewhere')
+  const history: RouterHistory = router.history
+  history.push('/elsewhere')
   await expect.poll(() => router.state.location.pathname).toBe('/elsewhere')
   gate.release()
   await expect.poll(() => queryClient.isMutating()).toBe(0)

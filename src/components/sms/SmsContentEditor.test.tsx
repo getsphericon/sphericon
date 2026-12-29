@@ -79,7 +79,7 @@ function Harness({
 }
 
 const render = async (text: string, form: Omit<Parameters<typeof Harness>[0], 'initial'> = {}) =>
-  await renderWithRouter(
+  renderWithRouter(
     <Harness initial={{ text, linkTracking: true }} {...form} />,
     routeMount(workspaceRoute, { workspaceId: '1' }),
   )

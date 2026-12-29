@@ -1,7 +1,8 @@
 import { http } from 'msw'
 import { beforeEach, expect, test } from 'vitest'
 
-import { BroadcastChannel, MailboxProvider } from '../../generated/site-orval/models.ts'
+import type { MailboxProvider } from '../../generated/site-orval/models.ts'
+import { BroadcastChannel } from '../../generated/site-orval/models.ts'
 import { getSiteAttentionGetMockHandler } from '../../generated/site-orval/site-attention/site-attention.msw.ts'
 import { getSiteAttentionGetUrl } from '../../generated/site-orval/site-attention/site-attention.ts'
 import {

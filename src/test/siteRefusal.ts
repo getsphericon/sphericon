@@ -19,5 +19,5 @@ export function requestError(status: number, info: object) {
 }
 
 export async function refusedWith(byField: Record<string, string[]>): Promise<never> {
-  return await Promise.reject(requestError(400, { fields: siteFields(byField) }))
+  return Promise.reject(requestError(400, { fields: siteFields(byField) }))
 }

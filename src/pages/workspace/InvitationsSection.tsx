@@ -14,7 +14,7 @@ import { IconBan, IconSend } from '@tabler/icons-react'
 import { useIsMutating, useSuspenseQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { z } from 'zod'
+import type { z } from 'zod'
 
 import { CopyField } from '../../components/CopyField.tsx'
 import { DataTable } from '../../components/DataTable.tsx'

@@ -75,7 +75,7 @@ export function GenericSenderForm({
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
   async function save(body: SenderValues) {
     // A callback of the call: it does not run once the form is gone.
-    return await mutation.mutateAsync({ workspaceId, data: body }, { onSuccess: () => onClose() })
+    return mutation.mutateAsync({ workspaceId, data: body }, { onSuccess: () => onClose() })
   }
   const submitting = useSelector(form.store, (state) => state.isSubmitting)
 

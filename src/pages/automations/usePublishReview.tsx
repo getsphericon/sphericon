@@ -34,7 +34,7 @@ export function usePublishReview() {
     review: (request: PublishRequest) =>
       getSiteAutomationsReviewQueryOptions(workspaceId, request.automationId),
     also: async (request, read) =>
-      await read(getSiteAutomationsGetQueryOptions(workspaceId, request.automationId)),
+      read(getSiteAutomationsGetQueryOptions(workspaceId, request.automationId)),
     errorTitle: t(($) => $.alerts.automationStatusErrorTitle),
     handleError: usePublishRefusal(workspaceId),
     render: (request, snapshot, close) => (

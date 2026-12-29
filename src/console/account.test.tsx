@@ -35,7 +35,7 @@ test('Staff account settings open directly and confirm a replacement authenticat
       getStaffMeReplaceAuthenticatorUrl(),
       async (info) => {
         session = () => problem(401, { detail: 'unauthorized' })
-        return await recording(bodies)(info)
+        return recording(bodies)(info)
       },
     ),
   )

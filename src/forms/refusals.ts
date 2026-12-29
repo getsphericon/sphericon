@@ -79,8 +79,7 @@ export type Refused = unknown
 // `any`, the narrowest type that is no part of the check: a validator's argument carries the
 // form's own values, which a module that serves every form cannot name.
 // oxlint-disable-next-line typescript/no-explicit-any -- the type of the form's values is the form's own
-export const submitRefusals = async (_props: any): Promise<Refused> =>
-  await Promise.resolve(undefined)
+export const submitRefusals = async (_props: any): Promise<Refused> => Promise.resolve(undefined)
 
 // refusedBy is what a form's async submit validator (`onSubmitAsync`) returns for a write the
 // submit makes: it awaits the write, and a refusal becomes the field errors TanStack Form holds on

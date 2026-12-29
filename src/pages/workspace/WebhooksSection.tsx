@@ -27,7 +27,7 @@ import { useSuspenseQueries, useSuspenseQuery } from '@tanstack/react-query'
 import { linkOptions } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import * as z from 'zod'
+import type * as z from 'zod'
 
 import { ActionName, ActionOption } from '../../components/ActionName.tsx'
 import { CopyTextButton } from '../../components/CopyTextButton.tsx'

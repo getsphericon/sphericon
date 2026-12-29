@@ -96,7 +96,9 @@ function blockFieldErrors(
   const params = { block: blockLabel(t, block.type), step: stepLabel(t, step).toLowerCase() }
   const issues: Refusal[] = []
   const props: Readonly<Record<string, string>> = block.props
-  for (const [name, rule] of Object.entries(onsiteFormRules.blocks[block.type].fields)) {
+  const rules: Readonly<Record<string, { maxLength: number; pattern?: string }>> =
+    onsiteFormRules.blocks[block.type].fields
+  for (const [name, rule] of Object.entries(rules)) {
     const value = props[name] ?? ''
     const path = `${at}.props.${name}`
     if (name === 'url') {
@@ -104,7 +106,7 @@ function blockFieldErrors(
         issues.push({ path, message: t(($) => $.onsiteForms.invalidBlockUrl, params) })
       }
     } else if (
-      ('pattern' in rule && !new RegExp(rule.pattern, 'u').test(value)) ||
+      (rule.pattern !== undefined && !new RegExp(rule.pattern, 'u').test(value)) ||
       (value.match(/./gsu)?.length ?? 0) > rule.maxLength ||
       markup.test(value)
     ) {

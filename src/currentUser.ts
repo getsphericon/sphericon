@@ -24,5 +24,5 @@ export async function orSignIn<Data>(read: Promise<Data>, returnTo?: string) {
 // write, the survey's answer included, invalidates it). This module imports no route that has a
 // guard, so the survey's own route can use it without a cycle.
 export async function requireUser(queryClient: QueryClient, returnTo?: string) {
-  return await orSignIn(queryClient.query(getSiteUserGetMeQueryOptions()), returnTo)
+  return orSignIn(queryClient.query(getSiteUserGetMeQueryOptions()), returnTo)
 }

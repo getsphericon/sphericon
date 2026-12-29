@@ -1,11 +1,11 @@
 import type * as z from 'zod'
 
+import type { SiteReplaceSendingRulesInput as zSiteReplaceSendingRulesInput } from '../../../generated/site-orval/forms.ts'
 import {
   FrequencyCapChannel as zFrequencyCapChannel,
   SendingWindowChannel as zSendingWindowChannel,
   SendingWindowDay as zSendingWindowDay,
   SendingWindowWeekInput as zSendingWindowWeekInput,
-  SiteReplaceSendingRulesInput as zSiteReplaceSendingRulesInput,
   Weekday as zWeekday,
 } from '../../../generated/site-orval/forms.ts'
 import type { SendingWindowWeek, Weekday } from '../../../generated/site-orval/models.ts'
