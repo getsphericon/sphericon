@@ -1,4 +1,4 @@
-import { Alert, Button, Group, Loader, Modal, Stack, Text } from '@mantine/core'
+import { Alert, Button, DataList, Group, Loader, Modal, Stack, Text } from '@mantine/core'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
@@ -11,7 +11,7 @@ import type { ConnectionCheck, ConnectionResource } from '../../../generated/sit
 import { getSiteConnectionsCatalogSuspenseQueryOptions } from '../../../generated/site-orval/site-connections/site-connections.ts'
 import { useProviderEntry } from '../../../hooks/useProviderEntry.ts'
 import { catalogEntry } from '../../../utils/catalogEntry.ts'
-import { ConnectionCheckReport } from './ConnectionCheckReport.tsx'
+import { ConnectionCheckFindings } from './ConnectionCheckReport.tsx'
 
 function hasDeniedPermission(report: ConnectionCheck | undefined) {
   return (
@@ -62,7 +62,11 @@ export function ConnectionCheckModal({
             {t(($) => $.settings.connections.checkError)}
           </Alert>
         )}
-        {report && <ConnectionCheckReport report={report} source={entry?.dataSource} />}
+        {report && (
+          <DataList aria-live="polite">
+            <ConnectionCheckFindings report={report} source={entry?.dataSource} />
+          </DataList>
+        )}
         {entry?.setup === ProviderSetup.oauth && permissionDenied && (
           <Text size="sm">
             {t(($) => $.settings.connectionOAuth.fixedScopes, { provider: entry.displayName })}

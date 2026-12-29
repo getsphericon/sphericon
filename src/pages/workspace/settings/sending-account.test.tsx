@@ -62,6 +62,7 @@ import {
   testId,
   workspace as workspacePayload,
 } from '../../../test/payloads.ts'
+import { idle } from '../../../test/queryClients.ts'
 import { recording } from '../../../test/recording.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount } from '../../../test/routeMount.ts'
@@ -422,6 +423,74 @@ test('says when access could not be confirmed and checks again on request', asyn
   await access.getByRole('button', { name: 'Check again' }).click()
   await expect.element(screen.getByText('Access works')).toBeVisible()
   await expectAccessible()
+})
+
+test("says on the page all that a check found, a sender's limits beside its issue", async () => {
+  const { screen } = await mount(
+    ['integrations:manage'],
+    [
+      getSiteConnectionsCheckMockHandler({
+        ...available,
+        access: 'unavailable',
+        issue: 'setupRequired',
+        senders: [
+          {
+            integrationId: testId(1),
+            name: 'News sender',
+            availability: 'unavailable',
+            issue: 'permissionDenied',
+            perSecond: 14,
+            perDay: null,
+          },
+        ],
+        features: [
+          {
+            capability: 'deliveryCallbacks',
+            availability: 'unavailable',
+            issue: 'setupRequired',
+            hookState: 'setupRequired',
+          },
+        ],
+      }),
+      getSiteIntegrationsListMockHandler([]),
+    ],
+  )
+  const access = screen.getByRole('region', { name: 'Access' })
+  await expect.element(access.getByText(/remove the ones you do not use/)).toBeVisible()
+  await expect
+    .element(access.getByText('Ask the provider administrator to grant the required permission.'))
+    .toBeVisible()
+  await expect.element(access.getByText('14 messages a second')).toBeVisible()
+  await expect
+    .element(access.getByText('The delivery callback is waiting for setup.'))
+    .toBeVisible()
+  await expect
+    .element(access.getByText('Finish setting up signed delivery callbacks.'))
+    .toBeVisible()
+})
+
+test('does not check again for the Add sender dialog over the page', async () => {
+  const checked: string[] = []
+  const { screen } = await mount(
+    ['integrations:manage'],
+    [
+      http.post<{ workspaceId: string; connectionId: string }>(
+        getSiteConnectionsCheckUrl(':workspaceId', ':connectionId'),
+        ({ params }) => {
+          checked.push(params.connectionId)
+          return HttpResponse.json(available)
+        },
+      ),
+      getSiteIntegrationsListMockHandler([]),
+    ],
+  )
+  await screen
+    .getByRole('region', { name: 'Senders' })
+    .getByRole('link', { name: 'Add sender' })
+    .click()
+  await expect.element(screen.getByRole('textbox', { name: 'From address' })).toBeVisible()
+  await idle()
+  expect(checked).toEqual([account.id])
 })
 
 test('says that an account without senders has none and adds a sender on the account', async () => {

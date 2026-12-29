@@ -1,5 +1,6 @@
 import { http, HttpResponse } from 'msw'
 import { beforeEach, expect, test } from 'vitest'
+import { userEvent } from 'vitest/browser'
 
 import type {
   ConnectionResource,
@@ -28,6 +29,7 @@ import {
   getSiteConnectionsPauseUrl,
   getSiteConnectionsDependenciesUrl,
   getSiteConnectionsDeleteUrl,
+  getSiteConnectionsCheckUrl,
 } from '../../../generated/site-orval/site-connections/site-connections.ts'
 import { getSiteDataSourcesListMockHandler } from '../../../generated/site-orval/site-data-sources/site-data-sources.msw.ts'
 import { getSiteEventSourcesListMockHandler } from '../../../generated/site-orval/site-event-sources/site-event-sources.msw.ts'
@@ -36,6 +38,7 @@ import { getSiteIntegrationsListMockHandler } from '../../../generated/site-orva
 import { getSiteWorkspacesListMockHandler } from '../../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { Route as platformRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources_/platforms/$platform.tsx'
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId.tsx'
+import { inTurn } from '../../../test/answers.ts'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import {
   SHOPIFY_SETUP_PROVIDER,
@@ -44,8 +47,10 @@ import {
   testId,
   workspace as workspacePayload,
 } from '../../../test/payloads.ts'
+import { idle } from '../../../test/queryClients.ts'
 import type { Screen } from '../../../test/renderWithProviders.tsx'
 import { renderApp, renderWithRouter } from '../../../test/renderWithRouter.tsx'
+import { requestGate } from '../../../test/requestGate.ts'
 import { routeMount, withSearch } from '../../../test/routeMount.ts'
 import { connection as connectionPayload } from '../../../test/sendingProviders.ts'
 import { siteRefusal } from '../../../test/siteRefusal.ts'
@@ -377,6 +382,45 @@ test('shows account access separately from a feature that needs setup', async ()
   await expect
     .element(dialog.getByText('Finish setting up signed delivery callbacks.'))
     .toBeVisible()
+})
+
+test('Test connection after new credentials asks anew while an earlier check still runs', async () => {
+  const workspace = workspacePayload({ permissions: ['integrations:manage'] })
+  const first = requestGate()
+  const answer = { warnings: [], permissions: [], features: [] }
+  worker.use(
+    getSiteWorkspacesListMockHandler([workspace]),
+    getSiteConnectionsListMockHandler([reviewedAccount]),
+    http.post(
+      getSiteConnectionsCheckUrl(':workspaceId', ':connectionId'),
+      inTurn(
+        async () => {
+          await first.hold()
+          return HttpResponse.json({ ...answer, access: 'unavailable' })
+        },
+        async () => {
+          await first.received
+          return HttpResponse.json({ ...answer, access: 'available' })
+        },
+      ),
+    ),
+  )
+  const { screen } = await renderWithRouter(
+    <SendingProviderPage />,
+    routeMount(Route, { workspaceId: workspace.id, providerId: 'vonage' }),
+  )
+  await screen.getByRole('button', { name: 'More actions' }).click()
+  await screen.getByRole('menuitem', { name: 'Test connection' }).click()
+  await first.received
+  await userEvent.keyboard('{Escape}')
+  await screen.getByRole('button', { name: 'More actions' }).click()
+  await screen.getByRole('menuitem', { name: 'Test connection' }).click()
+  const dialog = screen.getByRole('dialog', { name: 'Test connection' })
+  await expect.element(dialog.getByText('Available', { exact: true })).toBeVisible()
+  first.release()
+  await idle()
+  await expect.element(dialog.getByText('Available', { exact: true })).toBeVisible()
+  await expect.element(dialog.getByText('Unavailable')).not.toBeInTheDocument()
 })
 
 test('opens credential replacement when account access has been revoked', async () => {

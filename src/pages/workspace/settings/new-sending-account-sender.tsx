@@ -1,4 +1,4 @@
-import { Alert, SegmentedControl, Stack, Modal } from '@mantine/core'
+import { Alert, DataList, SegmentedControl, Stack, Modal } from '@mantine/core'
 import { useSuspenseQueries } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -22,7 +22,7 @@ import { catalogEntry } from '../../../utils/catalogEntry.ts'
 import { can } from '../../../utils/permissions.ts'
 import { workspaceOptions } from '../../../utils/workspace.ts'
 import { accountSenders, addableChannels } from './accountSenders.ts'
-import { ConnectionCheckReport } from './ConnectionCheckReport.tsx'
+import { ConnectionCheckFindings } from './ConnectionCheckReport.tsx'
 import { useAccountAccess } from './useAccountAccess.ts'
 
 // Add sender: a modal over the account's page, at an address of its own (ADR 0319). Saving or
@@ -96,7 +96,9 @@ function NewSender({
     return (
       <Stack align="start">
         {advertised.length > 0 && channels.length === 0 && report ? (
-          <ConnectionCheckReport report={report} />
+          <DataList aria-live="polite">
+            <ConnectionCheckFindings report={report} source={provider?.dataSource} />
+          </DataList>
         ) : (
           <Alert>
             {canManage

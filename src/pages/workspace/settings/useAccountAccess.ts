@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import type {
@@ -43,14 +43,6 @@ export function hasConnectionAccount(
   return oauth || Boolean(connection.oauthMetadata) || connection.canChangeAuthorization
 }
 
-export function useConnectionCheck(workspaceId: string, connectionId: string) {
-  return useQuery(
-    getSiteConnectionsCheckQueryOptions(workspaceId, connectionId, {
-      query: { enabled: false, retry: false },
-    }),
-  )
-}
-
 function stateOf(value: ConnectionCheck | undefined) {
   const answered =
     value !== undefined && value.access !== 'unknown' && value.issue !== 'temporarilyUnavailable'
@@ -60,12 +52,61 @@ function stateOf(value: ConnectionCheck | undefined) {
   return value.access === 'available' ? 'working' : 'refused'
 }
 
+// The one connection check of a Connection: a dialog, a page and a modal over the page read the same
+// answer. It runs on `recheck`, and with `onOpen` also when the screen first shows it. The answer
+// lives only while something on screen reads it, so a page opened again checks again.
+export function useConnectionCheck({
+  workspaceId,
+  connection: { id: connectionId, settingsVersion },
+  senders = [],
+  onOpen = false,
+}: {
+  workspaceId: string
+  connection: Pick<ConnectionResource, 'id' | 'settingsVersion'>
+  // The account's own senders.
+  senders?: SiteIntegrationResource[] | undefined
+  onOpen?: boolean
+}) {
+  const queryClient = useQueryClient()
+  const bot = senders.find((sender) => sender.channel === 'telegram' && sender.enabled)
+  const requestKey = getSiteConnectionsCheckQueryKey(workspaceId, connectionId)
+  const check = useQuery(
+    getSiteConnectionsCheckQueryOptions(workspaceId, connectionId, {
+      query: {
+        // The generated key names the check, followed by what its answer depends on beyond the
+        // request: the settings version describes the schema and can stay the same across a
+        // credential change (the access form rechecks after a save), and a bot can acquire a new
+        // webhook on an edit, so the check is keyed by its revision without storing the webhook URL in
+        // the cache key.
+        queryKey: [...requestKey, settingsVersion, bot?.id, bot?.revision],
+        gcTime: 0,
+        enabled: onOpen,
+        staleTime: 'static',
+        retry: false,
+        refetchOnWindowFocus: false,
+      },
+    }),
+  )
+  // A check on request asks anew: one still running may have left before new credentials were saved,
+  // and a refetch of a query that has no answer yet would wait for it.
+  async function recheck() {
+    await queryClient.cancelQueries({ queryKey: requestKey })
+    return check.refetch()
+  }
+  return {
+    report: check.isError ? undefined : check.data,
+    failed: check.isError,
+    checking: check.isFetching,
+    recheck,
+  }
+}
+
 // What the connection check says of an account: `confirmed` when the Provider answered, `refused`
 // when it answered that access is not there, `unconfirmed` when the check failed or the Provider
 // could not say. The check is a manager of integrations' (its permission): the page runs it when it
 // opens and again on request, and another reader has no check, so `report` stays empty.
 export function useAccountAccess({
-  connection: { id: connectionId, settingsVersion },
+  connection,
   workspaceId,
   canCheck,
   senders,
@@ -78,37 +119,15 @@ export function useAccountAccess({
 }) {
   const { t } = useTranslation()
   const notify = useNotify()
-  const bot = senders.find((sender) => sender.channel === 'telegram' && sender.enabled)
-  const check = useQuery(
-    getSiteConnectionsCheckQueryOptions(workspaceId, connectionId, {
-      query: {
-        // The generated key names the check, followed by what its answer depends on beyond the
-        // request: the settings version describes the schema and can stay the same across a
-        // credential change (the access form rechecks after a save), and a bot can acquire a new
-        // webhook on an edit, so the check is keyed by its revision without storing the webhook URL in
-        // the cache key.
-        queryKey: [
-          ...getSiteConnectionsCheckQueryKey(workspaceId, connectionId),
-          settingsVersion,
-          bot?.id,
-          bot?.revision,
-        ],
-        gcTime: 0,
-        enabled: canCheck,
-        staleTime: 'static',
-        retry: false,
-        refetchOnWindowFocus: false,
-      },
-    }),
-  )
-  const report: ConnectionCheck | undefined = canCheck && !check.isError ? check.data : undefined
+  const check = useConnectionCheck({ workspaceId, connection, senders, onOpen: canCheck })
+  const report: ConnectionCheck | undefined = canCheck ? check.report : undefined
   const state: 'working' | 'refused' | 'unconfirmed' | 'unchecked' = canCheck
     ? stateOf(report)
     : 'unchecked'
   // A check on request keeps the last report on screen while it runs and says its outcome in a toast
   // (docs/standards/ui.md, "Loading"); the check a page makes when it opens is silent.
   async function recheck() {
-    const result = await check.refetch()
+    const result = await check.recheck()
     const outcome = result.isError ? 'unconfirmed' : stateOf(result.data)
     const words = {
       working: {
@@ -126,7 +145,7 @@ export function useAccountAccess({
     } as const
     notify({ ...words[outcome], message: t(($) => $.settings.sendingProviders.account.checkDone) })
   }
-  return { state, report, checking: check.isFetching, recheck: () => void recheck() }
+  return { state, report, checking: check.checking, recheck: () => void recheck() }
 }
 
 export type AccountAccess = ReturnType<typeof useAccountAccess>

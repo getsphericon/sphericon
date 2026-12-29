@@ -15,7 +15,10 @@ import { Icon } from '../../../components/Icon.tsx'
 import { ResourceActionsMenu } from '../../../components/ResourceActionsMenu.tsx'
 import { RowActionsMenu } from '../../../components/RowActionsMenu.tsx'
 import { ProviderSetup } from '../../../generated/site-orval/models.ts'
-import type { ConnectionResource } from '../../../generated/site-orval/models.ts'
+import type {
+  ConnectionResource,
+  SiteIntegrationResource,
+} from '../../../generated/site-orval/models.ts'
 import { useProviderEntry } from '../../../hooks/useProviderEntry.ts'
 import { ConnectionCheckModal, EditConnectionForm } from './ConnectionForms.tsx'
 import { ConnectionUsesDialog } from './ConnectionUsesDialog.tsx'
@@ -25,6 +28,7 @@ import { useConnectionCheck } from './useAccountAccess.ts'
 export function ConnectionActions({
   workspaceId,
   connection,
+  senders,
   canManage,
   menuLabel,
   accessOnPage = false,
@@ -34,6 +38,8 @@ export function ConnectionActions({
 }: {
   workspaceId: string
   connection: ConnectionResource
+  // The account's own senders, where the Connection sends.
+  senders?: SiteIntegrationResource[]
   canManage: boolean
   // The label of a page header's menu button (a ResourceActionsMenu); a row's menu has none.
   menuLabel?: string
@@ -47,8 +53,8 @@ export function ConnectionActions({
   const [editing, edit] = useDisclosure()
   const [checking, checkDialog] = useDisclosure()
   const entry = useProviderEntry(workspaceId, connection.providerId)
-  const check = useConnectionCheck(workspaceId, connection.id)
-  const runCheck = () => void check.refetch()
+  const check = useConnectionCheck({ workspaceId, connection, senders })
+  const runCheck = () => void check.recheck()
 
   const items = (
     <>
@@ -118,9 +124,9 @@ export function ConnectionActions({
         <ConnectionCheckModal
           workspaceId={workspaceId}
           record={connection}
-          pending={check.isFetching}
-          failed={check.isError}
-          report={check.data}
+          pending={check.checking}
+          failed={check.failed}
+          report={check.report}
           onClose={checkDialog.close}
           onRetry={runCheck}
           onEdit={edit.open}

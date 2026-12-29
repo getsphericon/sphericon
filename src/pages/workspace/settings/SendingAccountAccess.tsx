@@ -77,7 +77,7 @@ export function SendingAccountAccess({
             )}
           />
         )}
-        {report && <ConnectionCheckFindings report={report} />}
+        {report && <ConnectionCheckFindings report={report} source={provider?.dataSource} />}
       </DataList>
       {checking && !report && (
         <Group gap="xs" aria-live="polite">

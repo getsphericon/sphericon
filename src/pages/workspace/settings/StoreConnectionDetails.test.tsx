@@ -986,3 +986,52 @@ test('a subscription the service no longer offers can only be removed', async ()
   await screen.getByRole('button', { name: 'Remove subscription' }).click()
   await expect.element(screen.getByText(/may still hold the registration/)).toBeVisible()
 })
+
+test("Test connection shows a store's streams and topics, and keeps an unavailable import disabled", async () => {
+  worker.use(
+    getSiteConnectionsCatalogMockHandler([SHOPIFY_SETUP_PROVIDER]),
+    getSiteWorkspacesListMockHandler([workspace({ permissions: ['integrations:manage'] })]),
+    getSiteConnectionsListMockHandler([store]),
+    getSiteConnectionsGetMockHandler(store),
+    getSiteConnectionsListTopicSubscriptionsMockHandler([activeOrderTopic]),
+    getSiteConnectionsListBusinessEventDeliveriesMockHandler(page([])),
+    getSiteStreamImportsGetMockHandler(orderRun('failed', 12)),
+    getSiteConnectionsCheckMockHandler({
+      access: 'available',
+      permissions: [],
+      warnings: [],
+      features: [],
+      importStreams: [{ id: 'orders', availability: 'unavailable', issue: 'permissionDenied' }],
+      subscriptionTopics: [{ id: 'orders', availability: 'available' }],
+    }),
+  )
+
+  const { screen } = await openStore()
+  await openStoreActions(screen)
+  await screen.getByRole('menuitem', { name: 'Test connection' }).click()
+  const check = screen.getByRole('dialog', { name: 'Test connection' })
+  // The stream and the topic are both named Orders: each is a row with its own state.
+  await expect
+    .poll(() =>
+      check
+        .getByRole('term')
+        .elements()
+        .map((term) => term.textContent),
+    )
+    .toEqual(['Account access', 'Orders', 'Orders'])
+  await expect
+    .poll(() =>
+      check
+        .getByRole('definition')
+        .elements()
+        .map((value) => value.textContent),
+    )
+    .toEqual([
+      'Available',
+      'UnavailableAsk the provider administrator to grant the required permission.',
+      'Available',
+    ])
+  await userEvent.keyboard('{Escape}')
+  await screen.getByRole('button', { name: 'Orders', exact: true }).click()
+  await expect.element(screen.getByRole('button', { name: 'Resume import' })).toBeDisabled()
+})

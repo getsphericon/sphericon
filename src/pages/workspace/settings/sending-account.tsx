@@ -167,6 +167,7 @@ function SendingAccount() {
           <ConnectionActions
             workspaceId={workspaceId}
             connection={connection}
+            senders={ownSenders}
             canManage={can(workspace, 'integrations:manage')}
             accessOnPage
             menuLabel={t(($) => $.settings.sendingProviders.account.actions)}
