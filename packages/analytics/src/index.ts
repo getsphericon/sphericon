@@ -235,6 +235,15 @@ async function sendIdentifies(runtime: Runtime): Promise<void> {
 // and are never stored: a refresh of the configuration pauses it while a form is open.
 let pendingObservations: PendingObservation[] = []
 
+// What an open form keeps in localStorage once the refreshed configuration confirms the grant.
+const awaitingGrant: (() => void)[] = []
+
+// Without a grant, neither what a form saw nor what it would keep outlives the pause.
+function dropWaiting(): void {
+  pendingObservations = []
+  awaitingGrant.length = 0
+}
+
 // Each leaves on its own, and one sent again keeps its ID, so it counts once.
 async function sendObservation(runtime: Runtime, pending: PendingObservation): Promise<void> {
   const { signal } = runtime.requests
@@ -320,7 +329,7 @@ function applySiteChoice(state: TrackerConsent): void {
   siteChoice = state
   if (state !== 'granted') {
     deferredCommands.length = 0
-    pendingObservations = []
+    dropWaiting()
     pauseDelivery()
   }
   if (state === 'denied') {
@@ -363,7 +372,7 @@ export function configureTrackerConsent(
     deferredCommands.length = 0
   }
   if (consentUnder(lastPolicy) !== 'granted') {
-    pendingObservations = []
+    dropWaiting()
   }
   replayDeferredCommands()
   resumeDelivery()
@@ -451,6 +460,22 @@ function observeForm(observation: FormObservation): boolean {
     void sendObservation(runtime, pending)
   }
   return true
+}
+
+// A close or a submit made while the configuration is refreshed is written when the answer still grants.
+function whenConfirmed(keep: () => void): void {
+  if (consentUnder(lastPolicy) === 'granted') {
+    awaitingGrant.push(keep)
+  }
+}
+
+// The configuration calls it once its forms are live, so that the page's visit is counted by then.
+function confirmGrant(): void {
+  if (hasLiveGrant()) {
+    for (const keep of awaitingGrant.splice(0)) {
+      keep()
+    }
+  }
 }
 
 /** Reports the site's Tracker consent choice for this page. */
@@ -631,6 +656,8 @@ export function initTracking(config?: TrackerConfig, scriptOrigin?: string): voi
       granted: hasLiveGrant,
       getVisitorId: () => resumeDelivery()?.visitorId,
       observe: observeForm,
+      whenConfirmed,
+      confirm: confirmGrant,
     })
   }
   replayDeferredCommands()

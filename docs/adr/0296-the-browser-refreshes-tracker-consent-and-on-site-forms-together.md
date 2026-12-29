@@ -28,6 +28,8 @@ list. Check on return and on a route change if stale. Count cache age toward the
 This bounds ordinary discovery delay without a persistent connection. Offline or suspended
 tabs can take longer. With missing or expired configuration, suspend tracking and new displays,
 retry with backoff and keep an open form intact. A failed refresh is not a withdrawal.
+A click on a Teaser made meanwhile waits for the next configuration, and for a personal audience's answer
+under it. The form then opens if it is still live and the visitor still qualifies, and its Teaser goes if not.
 
 ## Tracker consent
 
@@ -50,6 +52,9 @@ guide. Apply changes to installed SDKs on refresh.
 - A Form observation not yet delivered when the configuration is refreshed waits in page memory, as
   unsent Events and Identifies do, one made during the refresh or after it failed included. It leaves once the refreshed
   configuration still permits tracking, and is dropped without a grant.
+- A close or a submit made in the same time is kept for the tab session at once. It moves to `localStorage`,
+  with the time and the visit of its moment, once the refreshed configuration still grants, and is dropped
+  from the wait on a withdrawal.
 - In `pending`, leave prior identifiers and persisted events untouched and unread. In `denied`,
   clear the Visitor cookie, local queue, in-memory identifiers, tokens and unsent events,
   cancel retries and propagate withdrawal to other tabs of this site and Workspace. A later

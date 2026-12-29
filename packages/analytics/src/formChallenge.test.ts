@@ -66,11 +66,11 @@ function inTime<T>(read: () => T) {
   })
 }
 
-function showForm({ teaser = false } = {}) {
+function showForm(options: Pick<Parameters<typeof renderForm>[1], 'onTeaserClick'> = {}) {
   const mount = testMount()
   renderForm(
     formTestDocument('Sign up', signupFields),
-    { format: 'popup', mount, teaser, canOpen: () => true },
+    { format: 'popup', mount, ...options },
     { origin: window.location.origin, key: 'ck_public_form', id: '51', version: '82' },
   )
   return page.getByRole('dialog', { name: 'Sign up' })
@@ -101,7 +101,7 @@ test('asks for the challenge when the form is shown and keeps it for a second tr
 
 test('asks for the challenge of a teased popup only once it opens', async () => {
   const host = formHost(['first'], [accepted])
-  const dialog = showForm({ teaser: true })
+  const dialog = showForm({ onTeaserClick: (answer) => answer(true) })
   const teaser = page.getByRole('button', { name: 'Sign up' })
   await expect.element(teaser).toBeVisible()
   expect(host.asked).toEqual([])

@@ -2,6 +2,7 @@
 import { http, HttpResponse } from 'msw'
 import { onTestFinished, vi } from 'vitest'
 
+import type { PublicForm } from '../../packages/analytics/src/formDisplay.ts'
 import { formTestDocument } from '../../packages/analytics/src/formTestDocument.ts'
 import { answerOf, inTurn } from './answers.ts'
 
@@ -21,13 +22,23 @@ type ConfigAnswer = (config: Response) => Response | Promise<Response>
 // The Form host with popups that open at once, named `Offer <id>`, the first of `ids` first. Each refresh
 // of the configuration is answered by the next of `refreshes`, given the live configuration.
 export function popupHost(ids: string[], ...refreshes: ConfigAnswer[]) {
-  const forms = ids.map((id, index) => ({
-    id,
-    version: id,
+  return formHost(
+    ids.map((id) => ({ id, rules: { showPopupDirectly: true } })),
+    ...refreshes,
+  )
+}
+
+type HostedForm = Pick<PublicForm, 'id'> & Partial<PublicForm>
+
+// The same host with the forms given: a popup for everyone, where a form does not say otherwise.
+export function formHost(hosted: HostedForm[], ...refreshes: ConfigAnswer[]) {
+  const forms = hosted.map((form, index) => ({
+    version: form.id,
     audience: 'everyone',
     format: 'popup',
     publishedAt: new Date(Date.UTC(2026, 11, 28 - index)).toISOString(),
-    rules: { showPopupDirectly: true },
+    rules: {},
+    ...form,
   }))
   const config = () => HttpResponse.json({ requireTrackerConsent: true, forms })
   const answers = new Map<RequestCache, () => Response | Promise<Response>>([

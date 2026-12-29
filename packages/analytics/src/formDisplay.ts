@@ -30,6 +30,8 @@ export interface FormDisplayContext {
   getVisitorId: () => string | undefined
   /** Takes an observation to send, and answers false when Tracker consent does not allow it. */
   observe: (observation: FormObservation) => boolean
+  /** Runs `keep` once a refreshed configuration confirms the grant, and drops it if none does. */
+  whenConfirmed: (keep: () => void) => void
 }
 
 export interface FormPage {
@@ -154,7 +156,7 @@ function displaySlot(form: PublicForm): FormSlot | null {
 // Display forms independently of Tracking domain requests and browser identity.
 export function createFormDisplay(origin: string, key: string, context: FormDisplayContext) {
   const client = formClient(origin)
-  const history = createFormHistory(key, context.granted)
+  const history = createFormHistory(key, context)
   let forms: PublicForm[] = []
   let page: FormPage
   let expiresAt = 0
@@ -162,6 +164,11 @@ export function createFormDisplay(origin: string, key: string, context: FormDisp
   const open = new Map<FormSlot, HTMLDialogElement>()
   let generation = 0
   let timer: number | undefined
+  // The click on a Teaser that waits for a live configuration. One overlay is on the page at a time, so
+  // no two wait.
+  let teased:
+    | { form: PublicForm; dialog: HTMLDialogElement; answer: (opens: boolean) => void }
+    | undefined
   const loading = new Set<FormSlot>()
   // The versions whose content did not load: until the next configuration, or for as long as the
   // document lives when asking again would get the same answer.
@@ -180,6 +187,12 @@ export function createFormDisplay(origin: string, key: string, context: FormDisp
   )
 
   const visitStartedAt = () => page.visit?.[0] ?? 0
+
+  // Reads the visit of this moment later: a page opened while no grant was live is counted after it.
+  function visitOfNow(): () => number {
+    const current = page
+    return () => current.visit?.[0] ?? visitStartedAt()
+  }
 
   // The conditions of the Display rules: all of them hold.
   function qualifies(form: PublicForm): boolean {
@@ -233,11 +246,28 @@ export function createFormDisplay(origin: string, key: string, context: FormDisp
     return shown.has(slot) || loading.has(slot)
   }
 
+  function answerTeaser(): void {
+    if (!teased) {
+      return
+    }
+    const { form, dialog, answer } = teased
+    const live = forms.some(({ version }) => version === form.version)
+    if (live && audience.pending(form)) {
+      return
+    }
+    teased = undefined
+    // The site may have taken the Teaser off the page while the click waited.
+    if (dialog.isConnected) {
+      answer(live && stillEligible(form, 'overlay', false))
+    }
+  }
+
   function evaluate(): void {
     window.clearTimeout(timer)
     if (Date.now() >= expiresAt || document.hidden) {
       return
     }
+    answerTeaser()
     let next = expiresAt
     const now = Date.now()
     const ready = new Map<FormSlot, PublicForm>()
@@ -358,15 +388,16 @@ export function createFormDisplay(origin: string, key: string, context: FormDisp
         {
           format: selected.format,
           mount: slot instanceof HTMLElement ? slot : document.body,
-          teaser:
+          onTeaserClick:
             !preview &&
             selected.format === 'popup' &&
             !desktop.matches &&
-            !selected.rules.showPopupDirectly,
-          canOpen: () =>
-            Date.now() < expiresAt &&
-            forms.some(({ version }) => version === selected.version) &&
-            stillEligible(selected, slot, preview),
+            !selected.rules.showPopupDirectly
+              ? (answer) => {
+                  teased = { form: selected, dialog, answer }
+                  evaluate()
+                }
+              : undefined,
           onOpen: () => {
             observe('shown')
             reportedStart = observe('reached')
@@ -391,7 +422,7 @@ export function createFormDisplay(origin: string, key: string, context: FormDisp
                 if (reportedStart && dialog.isConnected) {
                   observe('reached', 'success')
                 }
-                history.record(selected.id, true, visitStartedAt())
+                history.record(selected.id, true, visitOfNow())
                 audience.invalidate()
                 if (Date.now() < expiresAt) {
                   audience.update(forms)
@@ -405,7 +436,7 @@ export function createFormDisplay(origin: string, key: string, context: FormDisp
         () => {
           open.delete(slot)
           if (!preview && !submitted && dialog.dataset.presented) {
-            history.record(selected.id, false, visitStartedAt())
+            history.record(selected.id, false, visitOfNow())
             observe('closed')
           }
           evaluate()
