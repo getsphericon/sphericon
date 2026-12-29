@@ -32,7 +32,8 @@ with no contract (ADR 0111: the tracked links `internal/api/tracking`, the Inges
 `internal/api/hooks`, the edge's TLS question `internal/api/tlsask` and the image route
 `internal/api/media`, components `api-tracking`, `api-hooks`, `api-tlsask` and `api-media`, with the
 surfaces' rules; `internal/server` keeps the router and the
-middleware), MCP (`internal/mcpserver`,
+middleware), the record of what an intake call became (`internal/api/intakerecord`, component
+`api-intakerecord`, which only the wiring imports), MCP (`internal/mcpserver`,
 component `mcp`, with the surfaces' rules), the job runner (`internal/jobs`, component `runner`) and the command line (the `sphericon` binary's
 commands in `internal/commandline/commands` and their driver package `internal/commandline`, which holds what they
 print, component `cli`, ADR 0111): each receives input, calls one operation of a domain module or

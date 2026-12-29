@@ -33,6 +33,19 @@ public endpoints (the tracked links of `internal/api/tracking`, the Ingest hook 
 `fields` and an optional `form` message (ADR 0332). The external API and the independent
 Problem Details surfaces return RFC 9457 `application/problem+json`.
 
+## Intake record
+
+What is recorded of a call to `/collect` or `POST /events` is decided in `internal/api/intakerecord`
+(ADR 0111, ADR 0260): the one table of the operations that take Events or an Identify, each item's
+outcome and reason for Live Events, and the count of the Events of a call that nothing read.
+`internal/server` only attaches it: `Recorder.Observe` as the ogen middleware of the two surfaces,
+`Recorder.Undecoded` from each surface's `NewError` (a body ogen could not decode) and
+`Unrouted.Refused` for a request refused before the router, whose operation the contract's router
+finds. The Event sources have no contract and record their own deliveries
+(`internal/domain/contacts/eventsourceintake`). Only the intake record and the Contacts context may call
+`eventintake.Unread` (`easement.yml`). A server middleware that reads a whole body hands it on with
+`intakerecord.ReadBody`, so the Events of a call a surface then cannot decode are still counted.
+
 ## API surfaces
 
 **Six API surfaces**, each with its own TypeSpec spec, ogen server, handler package,

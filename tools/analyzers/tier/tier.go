@@ -56,12 +56,13 @@ var handlers = []string{
 }
 
 // drivers are every package that receives input from outside the program: the handlers with the
-// security handlers, the Problem mapping and the modules they share, MCP, the job runners of the
+// security handlers, the Problem mapping and the modules they share, the intake record, MCP, the job runners of the
 // core and of the Edition, and their command lines.
 var drivers = append([]string{
 	"internal/api/auth",
 	"internal/api/problem",
 	"internal/api/surface",
+	"internal/api/intakerecord",
 	"internal/mcpserver",
 	"internal/jobs",
 	"ee/jobs",

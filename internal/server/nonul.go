@@ -1,11 +1,11 @@
 package server
 
 import (
-	"bytes"
 	"io"
 	"net/http"
 	"strings"
 
+	"github.com/getsphericon/sphericon/internal/api/intakerecord"
 	"github.com/getsphericon/sphericon/internal/api/problem/response"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/jsonvalue"
@@ -24,11 +24,11 @@ const maxJSONDepth = 200
 // authenticated, and a picture holds NUL bytes as data. The module that reads an uploaded text file
 // refuses a NUL in it. A JSON body nested deeper than maxJSONDepth is refused here too, before a
 // decoder reads it. Run it after bodyLimit: the body it reads is already capped.
-func (failures requestFailures) noNUL(files Uploads) func(http.Handler) http.Handler {
+func (failures requestFailures) noNUL(files Uploads, intake intakerecord.Unrouted) func(http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			if strings.ContainsRune(r.URL.Path, 0) || strings.Contains(r.URL.RawQuery, "%00") {
-				countRefusedRequest(r.Context(), r, nil)
+				intake.Refused(r.Context(), r, nil)
 				failures.write(r.Context(), w, r, response.Body(http.StatusBadRequest, i18n.TIn(i18n.Of(r.Context()), i18n.ProblemNul, nil)))
 				return
 			}
@@ -37,22 +37,21 @@ func (failures requestFailures) noNUL(files Uploads) func(http.Handler) http.Han
 			if !isUpload && r.ContentLength != 0 && r.Body != nil && r.Body != http.NoBody {
 				body, err := io.ReadAll(r.Body)
 				if err != nil {
-					countRefusedRequest(r.Context(), r, nil)
+					intake.Refused(r.Context(), r, nil)
 					failures.write(r.Context(), w, r, response.Of(r.Context(), err))
 					return
 				}
 				if jsonvalue.HoldsNUL(body) {
-					countRefusedRequest(r.Context(), r, body)
+					intake.Refused(r.Context(), r, body)
 					failures.write(r.Context(), w, r, response.Body(http.StatusBadRequest, i18n.TIn(i18n.Of(r.Context()), i18n.ProblemNul, nil)))
 					return
 				}
 				if jsonvalue.DeeperThan(body, maxJSONDepth) {
-					countRefusedRequest(r.Context(), r, nil)
+					intake.Refused(r.Context(), r, nil)
 					failures.write(r.Context(), w, r, response.Body(http.StatusBadRequest, i18n.TIn(i18n.Of(r.Context()), i18n.ProblemTooDeep, nil)))
 					return
 				}
-				r.Body = io.NopCloser(bytes.NewReader(body))
-				r = r.WithContext(withEventsOf(r.Context(), r, body))
+				r.Body = intakerecord.ReadBody(body)
 			}
 			next.ServeHTTP(w, r)
 		})
