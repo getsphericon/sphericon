@@ -179,7 +179,17 @@ func restateLines(ctx context.Context, s *ent.Scoped, ord *ent.Order, facts []*e
 		if fact.Lines == nil {
 			continue
 		}
-		if err := s.Order().UpdateOneID(ord.ID).SetLines(fact.Lines).Exec(ctx); err != nil {
+		// Read again as text: the lines the fact was read with hold each price as a float64.
+		var documents []db.Document
+		err := s.OrderFact().Query().Where(orderfact.ID(fact.ID)).Modify(db.SelectDocument(orderfact.FieldLines)).Scan(ctx, &documents)
+		if err != nil {
+			return fmt.Errorf("read the lines of order %q: %w", ord.OrderID, err)
+		}
+		lines, err := db.ExactDocuments[[]Line](documents)
+		if err != nil {
+			return fmt.Errorf("read the lines of order %q: %w", ord.OrderID, err)
+		}
+		if err := s.Order().UpdateOneID(ord.ID).SetLines(lines[fact.ID]).Exec(ctx); err != nil {
 			return fmt.Errorf("keep the lines of order %q: %w", ord.OrderID, err)
 		}
 		return nil

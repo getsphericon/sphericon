@@ -4,12 +4,14 @@ import (
 	"context"
 
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
+	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/order"
 	"github.com/getsphericon/sphericon/ent/ordermovement"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/domain/insights/analyticsstore"
+	"github.com/getsphericon/sphericon/internal/infra/db"
 )
 
 // orderRows reads the Orders, those of nobody too: an Order outlives the Erasure of its buyer, which
@@ -23,8 +25,20 @@ func orderRows(ctx context.Context, s *ent.Scoped, span analyticsstore.Span) ([]
 	if err != nil {
 		return nil, err
 	}
+	var documents []db.Document
+	err = s.Order().Query().Where(order.IDIn(lo.Map(orders, func(o *ent.Order, _ int) int64 { return o.ID })...)).
+		Modify(db.SelectDocument(order.FieldLines)).Scan(ctx, &documents)
+	if err != nil {
+		return nil, err
+	}
+	// The amounts of a line go as they are stored, every digit of them.
+	lines, err := db.ExactDocuments[[]map[string]any](documents)
+	if err != nil {
+		return nil, err
+	}
 	out := make([]record, len(orders))
 	for i, o := range orders {
+		o.Lines = lines[o.ID]
 		row, err := rowsOf.Order(o)
 		if err != nil {
 			return nil, err
