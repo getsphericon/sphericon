@@ -21,26 +21,16 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/sendingplaces"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/stateless/places"
-	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
-	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
-	"github.com/getsphericon/sphericon/internal/infra/messaging"
-	"github.com/getsphericon/sphericon/internal/infra/postgres"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
-	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
 )
 
-const (
-	// TopUpInterval is how often the places of every account are filled, whatever became of the jobs
-	// that fill them as they end.
-	TopUpInterval = 10 * time.Second
-	// placesMetadata names, on a recipient job, the places it takes: its account's (placesKey).
-	placesMetadata = "sending_places"
-	// maxListed bounds the read of an account's jobs, which its places keep far below it.
-	maxListed = 10_000
-)
+// TopUpInterval is how often the places of every account are filled, whatever became of the jobs
+// that fill them as they end.
+const TopUpInterval = 10 * time.Second
 
 // SendRecipientArgs is one per-recipient send. BroadcastID names the recipient's Broadcast in the
 // job's args; the delivery reads the Broadcast off the recipient row.
@@ -60,69 +50,18 @@ func (SendRecipientArgs) InsertOpts() river.InsertOpts {
 	return river.InsertOpts{Queue: Queue, MaxAttempts: RecipientAttempts}
 }
 
-// sendingAccount is what a Broadcast's sends go through, as the places are counted: the Connection,
-// which owns the account and its Provider limit (ADR 0327), else the Integration. An Integration
-// paced by its own per-second limit is an account of its own (ADR 0403).
-type sendingAccount struct {
-	name        string
-	integration *ent.Integration
-	// connection is the Integration's Connection, whose maximum per 24 hours its accounts share; zero
-	// with none.
-	connection int64
-	// perDay is the Connection's maximum per 24 hours, nil with none.
-	perDay *int
-	// window is how many jobs the account queues (places.Window).
-	window int
-}
+// recipientPlaces is the queue the recipients' jobs hold their places in.
+var recipientPlaces = sendingplaces.Queue{Name: Queue, Kind: SendRecipientArgs{}.Kind(), Places: "broadcast-places"}
 
 // ConnectionPlacesKey is the advisory lock under which the places of the Connection's account are
 // filled.
 func ConnectionPlacesKey(workspaceID, connectionID int64) int64 {
-	return placesKey(workspaceID, fmt.Sprintf("connection/%d", connectionID))
+	return recipientPlaces.ConnectionKey(workspaceID, connectionID)
 }
 
-func placesKey(workspaceID int64, account string) int64 {
-	return postgres.WorkspaceKey("broadcast-places "+account, workspaceID)
-}
-
-// accountOf is the sending account of the Integration integrationID names on ch, else of ch's
-// default. A route with none has a name of its own: its sends are held.
-func accountOf(ctx context.Context, s *ent.Scoped, ch channels.Channel, integrationID *int64) (sendingAccount, error) {
-	integ, err := integrations.NewRoutes().ForSend(ctx, s, ch, integrationID)
-	if errors.Is(err, messaging.ErrNoProvider) {
-		return sendingAccount{name: fmt.Sprintf("channel/%s", ch), window: places.PerAccount}, nil
-	}
-	if err != nil {
-		return sendingAccount{}, fmt.Errorf("broadcasts: sending account: %w", err)
-	}
-	limits := providerlimit.EffectiveOf(integ).Limits()
-	account := sendingAccount{name: fmt.Sprintf("integration/%d", integ.ID), integration: integ, connection: lo.FromPtr(integ.ConnectionID), perDay: limits.PerDay, window: places.Window(lo.FromPtr(limits.Rate()))}
-	if account.connection != 0 && !limits.OwnRate() {
-		account.name = fmt.Sprintf("connection/%d", account.connection)
-	}
-	return account, nil
-}
-
-// accounts reads the sending account of each route once.
-type accounts map[accountRoute]sendingAccount
-
-type accountRoute struct {
-	channel     channels.Channel
-	integration int64
-}
-
-func (a accounts) of(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) (sendingAccount, error) {
-	r := accountRoute{channel: b.Channel, integration: lo.FromPtr(b.IntegrationID)}
-	found, ok := a[r]
-	if ok {
-		return found, nil
-	}
-	found, err := accountOf(ctx, s, b.Channel, b.IntegrationID)
-	if err != nil {
-		return sendingAccount{}, err
-	}
-	a[r] = found
-	return found, nil
+// routeOf is what the sends of b go through.
+func routeOf(b *ent.Broadcast) sendingplaces.Route {
+	return sendingplaces.RouteOf(b.Channel, b.IntegrationID)
 }
 
 // TopUp fills the places of every account that has a recipient due in its backlog, in every
@@ -138,7 +77,7 @@ func (d *Delivery) TopUp(ctx context.Context, unscoped *ent.Unscoped) error {
 	if err != nil {
 		return fmt.Errorf("broadcasts: sending broadcasts: %w", err)
 	}
-	workspaces := map[int64]accounts{}
+	workspaces := map[int64]*sendingplaces.Accounts{}
 	filled := map[string]bool{}
 	var failed []error
 	mutable.Shuffle(waiting)
@@ -148,10 +87,10 @@ func (d *Delivery) TopUp(ctx context.Context, unscoped *ent.Unscoped) error {
 		}
 		s := unscoped.Scoped(b.WorkspaceID)
 		if workspaces[b.WorkspaceID] == nil {
-			workspaces[b.WorkspaceID] = accounts{}
+			workspaces[b.WorkspaceID] = sendingplaces.NewAccounts()
 		}
-		account, err := workspaces[b.WorkspaceID].of(ctx, s, b)
-		key := fmt.Sprintf("%d/%s", b.WorkspaceID, account.name)
+		account, err := workspaces[b.WorkspaceID].Of(ctx, s, routeOf(b))
+		key := fmt.Sprintf("%d/%s", b.WorkspaceID, account.Name)
 		if err == nil && !filled[key] {
 			filled[key] = true
 			err = d.fillAccount(ctx, s, account)
@@ -174,7 +113,7 @@ func (d *Delivery) Fill(ctx context.Context, s *ent.Scoped, id int64) error {
 	if err != nil {
 		return fmt.Errorf("load broadcast %d: %w", id, err)
 	}
-	account, err := accountOf(ctx, s, b.Channel, b.IntegrationID)
+	account, err := sendingplaces.NewAccounts().Of(ctx, s, routeOf(b))
 	if err != nil {
 		return err
 	}
@@ -183,20 +122,18 @@ func (d *Delivery) Fill(ctx context.Context, s *ent.Scoped, id int64) error {
 
 // fillAccount gathers what the places rule decides from (ADR 0398) and queues what it picks, in one
 // transaction under the account's lock.
-func (d *Delivery) fillAccount(ctx context.Context, s *ent.Scoped, account sendingAccount) error {
+func (d *Delivery) fillAccount(ctx context.Context, s *ent.Scoped, account sendingplaces.Account) error {
 	return d.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
-		key := placesKey(ts.WorkspaceID(), account.name)
-		// Two jobs that end at once count the places one after the other.
-		if err := d.bus.LockIn(ctx, ts, key); err != nil {
+		if err := d.places.LockIn(ctx, ts, account); err != nil {
 			return err
 		}
-		routes := accounts{}
+		routes := sendingplaces.NewAccounts()
 		sending, err := sendingThrough(ctx, ts, account, routes)
 		if err != nil || len(sending) == 0 {
 			return err
 		}
 		now := d.now()
-		tally, err := d.tallyOf(ctx, ts, key, sending, now)
+		tally, err := d.tallyOf(ctx, ts, account, sending, now)
 		if err != nil {
 			return err
 		}
@@ -204,7 +141,7 @@ func (d *Delivery) fillAccount(ctx context.Context, s *ent.Scoped, account sendi
 		if err != nil || len(backlogs) == 0 {
 			return err
 		}
-		picks := places.Take(backlogs, tally.Last, tally, d.carried.window(key, account.window), now)
+		picks := places.Take(backlogs, tally.Last, tally, d.places.Window(ts, account), now)
 		if len(picks) == 0 {
 			return nil
 		}
@@ -213,7 +150,7 @@ func (d *Delivery) fillAccount(ctx context.Context, s *ent.Scoped, account sendi
 }
 
 // sendingThrough is the sending Broadcasts that go through the account, by id.
-func sendingThrough(ctx context.Context, s *ent.Scoped, account sendingAccount, routes accounts) ([]*ent.Broadcast, error) {
+func sendingThrough(ctx context.Context, s *ent.Scoped, account sendingplaces.Account, routes *sendingplaces.Accounts) ([]*ent.Broadcast, error) {
 	sending, err := s.Broadcast().Query().
 		Where(broadcast.SendStateEQ(sendstate.Sending)).
 		Order(ent.Asc(broadcast.FieldID)).
@@ -224,11 +161,11 @@ func sendingThrough(ctx context.Context, s *ent.Scoped, account sendingAccount, 
 	}
 	through := sending[:0]
 	for _, b := range sending {
-		of, err := routes.of(ctx, s, b)
+		of, err := routes.Of(ctx, s, routeOf(b))
 		if err != nil {
 			return nil, err
 		}
-		if of.name == account.name {
+		if of.Name == account.Name {
 			through = append(through, b)
 		}
 	}
@@ -236,22 +173,10 @@ func sendingThrough(ctx context.Context, s *ent.Scoped, account sendingAccount, 
 }
 
 // tallyOf counts the places the account's jobs hold.
-func (d *Delivery) tallyOf(ctx context.Context, s *ent.Scoped, key int64, sending []*ent.Broadcast, now time.Time) (places.Tally, error) {
-	filter, err := json.Marshal(map[string]int64{placesMetadata: key})
+func (d *Delivery) tallyOf(ctx context.Context, s *ent.Scoped, account sendingplaces.Account, sending []*ent.Broadcast, now time.Time) (places.Tally, error) {
+	rows, err := d.places.JobsIn(ctx, s, account)
 	if err != nil {
 		return places.Tally{}, err
-	}
-	// The queue narrows the read to its own jobs: without it the whole of river_job may be walked.
-	rows, err := d.bus.JobsIn(ctx, s, river.NewJobListParams().
-		Queues(Queue).
-		Kinds(SendRecipientArgs{}.Kind()).
-		States(rivertype.JobStateAvailable, rivertype.JobStatePending, rivertype.JobStateRetryable,
-			rivertype.JobStateRunning, rivertype.JobStateScheduled).
-		Metadata(string(filter)).
-		OrderBy(river.JobListOrderByID, river.SortOrderAsc).
-		First(maxListed))
-	if err != nil {
-		return places.Tally{}, fmt.Errorf("broadcasts: the jobs of the account: %w", err)
 	}
 	args := make([]SendRecipientArgs, len(rows))
 	for i, row := range rows {
@@ -286,10 +211,10 @@ func (d *Delivery) tallyOf(ctx context.Context, s *ent.Scoped, key int64, sendin
 // backlogsOf reads the recipients that may be queued now, and their rows. A held Broadcast is read
 // only for its probe: one held for a reason that lifts by itself and has no job. Nothing is read
 // where the account has no room.
-func (d *Delivery) backlogsOf(ctx context.Context, s *ent.Scoped, account sendingAccount, sending []*ent.Broadcast, tally places.Tally, now time.Time) ([]places.Backlog, map[int64]*ent.BroadcastRecipient, error) {
+func (d *Delivery) backlogsOf(ctx context.Context, s *ent.Scoped, account sendingplaces.Account, sending []*ent.Broadcast, tally places.Tally, now time.Time) ([]places.Backlog, map[int64]*ent.BroadcastRecipient, error) {
 	var backlogs []places.Backlog
 	rows := map[int64]*ent.BroadcastRecipient{}
-	room := places.Room(tally, account.window)
+	room := places.Room(tally, account.Window)
 	for _, b := range sending {
 		backlog := places.Backlog{Broadcast: b.ID}
 		limit := room
@@ -324,8 +249,8 @@ func (d *Delivery) backlogsOf(ctx context.Context, s *ent.Scoped, account sendin
 }
 
 // enqueue marks the picked recipients queued and inserts their jobs, in the transaction of s.
-func (d *Delivery) enqueue(ctx context.Context, s *ent.Scoped, account sendingAccount, rows map[int64]*ent.BroadcastRecipient, picks []places.Pick, now time.Time) error {
-	metadata, err := json.Marshal(map[string]int64{placesMetadata: placesKey(s.WorkspaceID(), account.name)})
+func (d *Delivery) enqueue(ctx context.Context, s *ent.Scoped, account sendingplaces.Account, rows map[int64]*ent.BroadcastRecipient, picks []places.Pick, now time.Time) error {
+	metadata, err := d.places.Metadata(s, account)
 	if err != nil {
 		return err
 	}

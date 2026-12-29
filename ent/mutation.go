@@ -4220,6 +4220,74 @@ func (m *AutomationRunMutation) OldDeferralCause(ctx context.Context) (v *deferr
 	return oldValue.DeferralCause, nil
 }
 
+// OldQueueAt returns the old "queue_at" field's value of the AutomationRun entity.
+// If the AutomationRun object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AutomationRunMutation) OldQueueAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldQueueAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldQueueAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldQueueAt: %w", err)
+	}
+	return oldValue.QueueAt, nil
+}
+
+// OldQueueChannel returns the old "queue_channel" field's value of the AutomationRun entity.
+// If the AutomationRun object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AutomationRunMutation) OldQueueChannel(ctx context.Context) (v *channels.Channel, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldQueueChannel is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldQueueChannel requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldQueueChannel: %w", err)
+	}
+	return oldValue.QueueChannel, nil
+}
+
+// OldQueueIntegrationID returns the old "queue_integration_id" field's value of the AutomationRun entity.
+// If the AutomationRun object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AutomationRunMutation) OldQueueIntegrationID(ctx context.Context) (v *int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldQueueIntegrationID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldQueueIntegrationID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldQueueIntegrationID: %w", err)
+	}
+	return oldValue.QueueIntegrationID, nil
+}
+
+// OldQueueChain returns the old "queue_chain" field's value of the AutomationRun entity.
+// If the AutomationRun object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AutomationRunMutation) OldQueueChain(ctx context.Context) (v json.RawMessage, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldQueueChain is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldQueueChain requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldQueueChain: %w", err)
+	}
+	return oldValue.QueueChain, nil
+}
+
 // OldFailureKind returns the old "failure_kind" field's value of the AutomationRun entity.
 // If the AutomationRun object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -4326,6 +4394,14 @@ func (m *AutomationRunMutation) OldField(ctx context.Context, name string) (ent.
 		return m.OldDeferredSince(ctx)
 	case automationrun.FieldDeferralCause:
 		return m.OldDeferralCause(ctx)
+	case automationrun.FieldQueueAt:
+		return m.OldQueueAt(ctx)
+	case automationrun.FieldQueueChannel:
+		return m.OldQueueChannel(ctx)
+	case automationrun.FieldQueueIntegrationID:
+		return m.OldQueueIntegrationID(ctx)
+	case automationrun.FieldQueueChain:
+		return m.OldQueueChain(ctx)
 	case automationrun.FieldFailureKind:
 		return m.OldFailureKind(ctx)
 	case automationrun.FieldFailureStatus:

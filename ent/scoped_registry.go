@@ -922,6 +922,18 @@ func ScopedEntities() []*ScopedEntity {
 				if src.DeferralCause != nil {
 					b.SetDeferralCause(*src.DeferralCause)
 				}
+				if src.QueueAt != nil {
+					b.SetQueueAt(*src.QueueAt)
+				}
+				if src.QueueChannel != nil {
+					b.SetQueueChannel(*src.QueueChannel)
+				}
+				if src.QueueIntegrationID != nil {
+					b.SetQueueIntegrationID(*src.QueueIntegrationID)
+				}
+				if !reflect.ValueOf(src.QueueChain).IsZero() {
+					b.SetQueueChain(src.QueueChain)
+				}
 				if src.FailureKind != nil {
 					b.SetFailureKind(*src.FailureKind)
 				}

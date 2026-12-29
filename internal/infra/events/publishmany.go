@@ -113,7 +113,7 @@ func (p *txPublisher) storeEvents(ctx context.Context, batch []*sealed) error {
 
 // journalAndQueueMany is journalAndQueueConsumers of every event of the batch at once: each
 // Workspace is held once, the journal entries are inserted together, and so are the jobs, each of
-// which names the chain of the event it handles (chainMetadata) as a job queued by itself would. A
+// which names the chain of the event it handles (ChainMetadata) as a job queued by itself would. A
 // consumer with Many gets one job per Workspace after them.
 func (p *txPublisher) journalAndQueueMany(ctx context.Context, batch []*sealed) error {
 	var params []river.InsertManyParams
@@ -147,7 +147,7 @@ func (p *txPublisher) journalAndQueueMany(ctx context.Context, batch []*sealed) 
 			return err
 		}
 		journal = append(journal, row)
-		metadata, err := chainMetadata(Handling(it.in(ctx), it.Envelope))
+		metadata, err := ChainMetadata(Handling(it.in(ctx), it.Envelope))
 		if err != nil {
 			return err
 		}
