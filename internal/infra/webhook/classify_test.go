@@ -8,6 +8,7 @@ import (
 	"crypto/tls"
 	"crypto/x509"
 	"crypto/x509/pkix"
+	"errors"
 	"io"
 	"log"
 	"log/slog"
@@ -54,16 +55,17 @@ func listening(t *testing.T, serve func(net.Conn)) string {
 // answering reads the request whole, then writes answer: empty, the connection closes unanswered.
 func answering(t *testing.T, answer string) string {
 	t.Helper()
-	return listening(t, func(conn net.Conn) {
-		req, err := http.ReadRequest(bufio.NewReader(conn))
-		if !assert.NoError(t, err) {
-			return
-		}
-		_, err = io.Copy(io.Discard, req.Body)
-		assert.NoError(t, err)
-		_, err = io.WriteString(conn, answer)
-		assert.NoError(t, err)
-	})
+	return listening(t, func(conn net.Conn) { assert.NoError(t, answerRequest(conn, answer)) })
+}
+
+func answerRequest(conn net.Conn, answer string) error {
+	req, err := http.ReadRequest(bufio.NewReader(conn))
+	if err != nil {
+		return err
+	}
+	_, readErr := io.Copy(io.Discard, req.Body)
+	_, writeErr := io.WriteString(conn, answer)
+	return errors.Join(readErr, writeErr)
 }
 
 // selfSigned is an HTTPS receiver with a certificate of its own, which no root signed. httptest's is
