@@ -264,7 +264,7 @@ func TestSiteATopicAddressAnswersAChallenge(t *testing.T) {
 func managedSupportDeskExecution(t *testing.T, provider *integrationstest.ManagedSupportDesk, mode string) testhelper.Option {
 	t.Helper()
 	if mode == "remote" {
-		return configuredProviderExecution(t, provider.Provider())
+		return testhelper.ConfiguredProviderExecution(t, provider.Provider())
 	}
 	registry := providerexec.NewRegistry()
 	require.NoError(t, registry.Register(provider.Provider()))

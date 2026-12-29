@@ -2,9 +2,6 @@ package site_test
 
 import (
 	"context"
-	"crypto/hmac"
-	"crypto/sha256"
-	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -31,8 +28,8 @@ import (
 )
 
 const (
-	shopifyFixtureShop   = "fixture-store.myshopify.com"
-	shopifyFixtureSecret = "fixture-app-secret"
+	shopifyFixtureShop   = testhelper.ShopifyShop
+	shopifyFixtureSecret = testhelper.ShopifyAppSecret
 )
 
 type settingsStore struct{ remoteStore }
@@ -104,7 +101,7 @@ func TestSiteConnectionShopifyOAuthLifecycle(t *testing.T) {
 			assert.NotContains(t, start.AuthorizationURL, "example-access-key")
 
 			input := &siteapi.SiteCompleteConnectionOAuthInput{
-				CallbackQuery: shopifyCallback(t, shopifyFixtureShop, authorization.Query().Get("state")),
+				CallbackQuery: testhelper.ShopifyCallback(t, shopifyFixtureShop, authorization.Query().Get("state")),
 			}
 			_, err = other.SiteConnectionsCreateOAuthAttemptCompletion(ctx, input, siteapi.SiteConnectionsCreateOAuthAttemptCompletionParams{WorkspaceID: globex})
 			testhelper.SiteRefusal(t, err, http.StatusBadRequest)
@@ -130,7 +127,7 @@ func TestSiteConnectionShopifyOAuthLifecycle(t *testing.T) {
 			authorization, err = url.Parse(start.AuthorizationURL)
 			require.NoError(t, err)
 			_, err = owner.SiteConnectionsCreateOAuthAttemptCompletion(ctx, &siteapi.SiteCompleteConnectionOAuthInput{
-				CallbackQuery: shopifyCallback(t, "different.myshopify.com", authorization.Query().Get("state")),
+				CallbackQuery: testhelper.ShopifyCallback(t, "different.myshopify.com", authorization.Query().Get("state")),
 			}, siteapi.SiteConnectionsCreateOAuthAttemptCompletionParams{WorkspaceID: acme})
 			testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 			require.EqualValues(t, 1, fixture.exchanges.Load())
@@ -201,7 +198,7 @@ func TestSiteConnectionShopifyOAuthLifecycle(t *testing.T) {
 			authorization, err = url.Parse(start.AuthorizationURL)
 			require.NoError(t, err)
 			reauthorized, err := owner.SiteConnectionsCreateOAuthAttemptCompletion(ctx, &siteapi.SiteCompleteConnectionOAuthInput{
-				CallbackQuery: shopifyCallback(t, shopifyFixtureShop, authorization.Query().Get("state")),
+				CallbackQuery: testhelper.ShopifyCallback(t, shopifyFixtureShop, authorization.Query().Get("state")),
 			}, siteapi.SiteConnectionsCreateOAuthAttemptCompletionParams{WorkspaceID: acme})
 			require.NoError(t, err)
 			assert.Equal(t, row.ID, reauthorized.ID)
@@ -244,7 +241,7 @@ func TestSiteConnectionOAuthSaysAStoreIsTakenOnlyToAVerifiedCallback(t *testing.
 	}
 	signature := func(shop, hmacValue string) func(string) string {
 		return func(state string) string {
-			query, err := url.ParseQuery(shopifyCallback(t, shop, state))
+			query, err := url.ParseQuery(testhelper.ShopifyCallback(t, shop, state))
 			require.NoError(t, err)
 			query.Del("hmac")
 			if hmacValue != "" {
@@ -262,7 +259,7 @@ func TestSiteConnectionOAuthSaysAStoreIsTakenOnlyToAVerifiedCallback(t *testing.
 	}
 
 	testhelper.SiteRefusal(t, complete(shopifyFixtureShop, func(state string) string {
-		return shopifyCallback(t, shopifyFixtureShop, state)
+		return testhelper.ShopifyCallback(t, shopifyFixtureShop, state)
 	}), http.StatusConflict)
 	require.EqualValues(t, 1, fixture.exchanges.Load())
 	require.Zero(t, fixture.revocations.Load())
@@ -348,18 +345,6 @@ func assertShopifyOAuthMetadata(t *testing.T, env *testhelper.TestEnv, params si
 	assert.NotContains(t, body, "fixture-access")
 	assert.NotContains(t, body, "fixture-refresh")
 	assert.NotContains(t, body, shopifyFixtureSecret)
-}
-
-func shopifyCallback(t *testing.T, account, state string) string {
-	t.Helper()
-	query := url.Values{
-		"shop": {account}, "code": {"fixture-code"}, "state": {state}, "timestamp": {"1800000000"},
-	}
-	mac := hmac.New(sha256.New, []byte(shopifyFixtureSecret))
-	_, err := mac.Write([]byte(query.Encode()))
-	require.NoError(t, err)
-	query.Set("hmac", hex.EncodeToString(mac.Sum(nil)))
-	return query.Encode()
 }
 
 func assertShopifyResourceAccess(t *testing.T, report *siteapi.ConnectionCheck) {

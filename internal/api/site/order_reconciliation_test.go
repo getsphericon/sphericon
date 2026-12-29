@@ -11,14 +11,12 @@ import (
 	providerexec "github.com/getsphericon/integrations"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/getsphericon/integrations/providers/shopify"
-	"github.com/riverqueue/river"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"google.golang.org/protobuf/proto"
 
 	"github.com/getsphericon/sphericon/config"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
-	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/kernel/origin"
@@ -138,7 +136,7 @@ func TestLinkedOrderStreamsResumeTheirOwnOpaqueCheckpoints(t *testing.T) {
 			query := siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d)
 			initial := revenueOf(t, owner, workspace, query)
 			for _, want := range []int64{4, 4} {
-				reconcileStreams(t, env, jobs.OrderEventArgs{})
+				env.ReconcileStreams(t, jobs.OrderEventArgs{})
 				revenue := revenueOf(t, owner, workspace, query)
 				// weak assert: the first reconciliation reads both pages of both streams, the next nothing new.
 				require.EqualValues(t, want, revenue.Current.Orders-initial.Current.Orders)
@@ -160,19 +158,7 @@ func TestLinkedOrderStreamsResumeTheirOwnOpaqueCheckpoints(t *testing.T) {
 func reconciliationExecutor(t *testing.T, adapter reconciliationStore, mode string) testhelper.Option {
 	t.Helper()
 	if mode == "grpc" {
-		return configuredProviderExecution(t, adapter.Provider())
+		return testhelper.ConfiguredProviderExecution(t, adapter.Provider())
 	}
 	return testhelper.WithEmbeddedProvider(adapter.Provider())
-}
-
-// reconcileStreams is the periodic sweep and every reconciliation it finds due, with the jobs of
-// after their records queue.
-func reconcileStreams(t *testing.T, env *testhelper.TestEnv, after ...river.JobArgs) {
-	t.Helper()
-	only := append([]river.JobArgs{jobs.QueueStreamReconciliationArgs{}, connections.StreamReadArgs{}}, after...)
-	env.EnqueueJob(t, jobs.SweepStreamReconciliationsArgs{})
-	env.PerformEnqueuedJobs(t, jobs.SweepStreamReconciliationsArgs{})
-	env.PerformEnqueuedJobs(t, only...)
-	env.RunScheduledJobs(t, jobs.QueueStreamReconciliationArgs{})
-	env.PerformEnqueuedJobs(t, only...)
 }

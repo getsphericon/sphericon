@@ -179,7 +179,7 @@ func TestTheFactsOfAReferenceAreSealedUntilItIsRead(t *testing.T) {
 			desk := newRecordingDesk()
 			execution := func() testhelper.Option {
 				if mode == "remote" {
-					return configuredProviderExecution(t, desk.Provider())
+					return testhelper.ConfiguredProviderExecution(t, desk.Provider())
 				}
 				return testhelper.WithEmbeddedProvider(desk.Provider())
 			}()

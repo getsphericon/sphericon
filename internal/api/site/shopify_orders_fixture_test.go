@@ -4,7 +4,6 @@ import (
 	"cmp"
 	"fmt"
 	"net/http/httptest"
-	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -12,7 +11,6 @@ import (
 	"time"
 
 	"github.com/getsphericon/integrations/integrationstest"
-	"github.com/samber/lo"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -71,41 +69,4 @@ func (o *shopifyOrders) post(t *testing.T, env *testhelper.TestEnv, path, orderI
 	req := integrationstest.ShopifyPaidOrder(t.Context(), path, secret, shop, orderID, updatedAt)
 	// test writes: deliveries attempt to record the claimed purchase.
 	return env.Serve(req).Code
-}
-
-// shopifyWebhooks is the webhook subscriptions a fixture store holds at one address, one for each order topic.
-type shopifyWebhooks struct {
-	uri    string
-	topics []string
-}
-
-// reply answers a call about the subscriptions; an unrelated call is left unanswered.
-func (w *shopifyWebhooks) reply(response *httptest.ResponseRecorder, query string, variables map[string]any) (bool, error) {
-	const prefix = "gid://shopify/WebhookSubscription/"
-	input, _ := variables["subscription"].(map[string]any)
-	var err error
-	switch {
-	case strings.Contains(query, "webhookSubscriptionCreate"):
-		topic, _ := variables["topic"].(string)
-		w.uri, _ = input["uri"].(string)
-		w.topics = append(w.topics, topic)
-		_, err = fmt.Fprintf(response, `{"data":{"webhookSubscriptionCreate":{"webhookSubscription":{"id":%q}}}}`, prefix+topic)
-	case strings.Contains(query, "webhookSubscriptionUpdate"):
-		_, err = fmt.Fprintf(response, `{"data":{"webhookSubscriptionUpdate":{"webhookSubscription":{"id":%q}}}}`, variables["id"])
-	case strings.Contains(query, "webhookSubscriptionDelete"):
-		id, _ := variables["id"].(string)
-		w.topics = slices.DeleteFunc(w.topics, func(topic string) bool { return prefix+topic == id })
-		if len(w.topics) == 0 {
-			w.uri = ""
-		}
-		_, err = fmt.Fprintf(response, `{"data":{"webhookSubscriptionDelete":{"deletedWebhookSubscriptionId":%q}}}`, id)
-	case strings.Contains(query, "webhookSubscriptions("):
-		nodes := lo.Map(w.topics, func(topic string, _ int) string {
-			return fmt.Sprintf(`{"id":%q,"uri":%q,"topic":%q}`, prefix+topic, w.uri, topic)
-		})
-		_, err = fmt.Fprintf(response, `{"data":{"webhookSubscriptions":{"nodes":[%s],"pageInfo":{"hasNextPage":false}}}}`, strings.Join(nodes, ","))
-	default:
-		return false, nil
-	}
-	return true, err
 }

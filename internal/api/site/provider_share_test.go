@@ -161,7 +161,7 @@ func TestAReconciliationOverTheShareWaitsAndCountsNoFailure(t *testing.T) {
 	free()
 	// The window stayed due, so the next sweep reads it: no pause of a failure is waited out.
 	f.later(t, time.Second)
-	_ = f.contact(t, feedCustomer)
+	f.assertContact(t, feedCustomer)
 	read := syncRuns(t, f.owner, people)
 	assert.Equal(t, reconciliationRun(siteapi.SyncRunStateSucceeded, siteapi.StreamImportProgress{Created: 1}), ranOf(read)[0])
 }

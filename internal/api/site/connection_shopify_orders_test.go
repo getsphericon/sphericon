@@ -74,7 +74,7 @@ func TestLiveOrderCreatesAContactWhoReceivesTransactionalEmail(t *testing.T) {
 		siteapi.SiteConnectionsPutTopicSubscriptionParams{WorkspaceID: workspace, ConnectionID: account.ID, TopicID: "orders"})
 	require.NoError(t, err)
 	require.Equal(t, siteapi.TopicSubscriptionStateActive, subscription.State)
-	callback, err := url.Parse(fixture.webhooks.uri)
+	callback, err := url.Parse(fixture.webhooks.URI)
 	require.NoError(t, err)
 	require.NotEmpty(t, callback.Path)
 
@@ -119,7 +119,7 @@ func authorizeOrderSubscription(t *testing.T, owner *siteapi.Client, workspace s
 	require.NoError(t, err)
 	// test writes: the OAuth flow creates the Connection on which this test activates and releases the paid order subscription.
 	row, err := owner.SiteConnectionsCreateOAuthAttemptCompletion(ctx, &siteapi.SiteCompleteConnectionOAuthInput{
-		CallbackQuery: shopifyCallback(t, shopifyFixtureShop, startURL.Query().Get("state")),
+		CallbackQuery: testhelper.ShopifyCallback(t, shopifyFixtureShop, startURL.Query().Get("state")),
 	}, siteapi.SiteConnectionsCreateOAuthAttemptCompletionParams{WorkspaceID: workspace})
 	require.NoError(t, err)
 	return row
@@ -132,7 +132,7 @@ func exerciseStoreOrderRecovery(t *testing.T) []auditaction.Action {
 
 func exerciseStoreOrderRecoveryMode(t *testing.T, mode string) []auditaction.Action {
 	t.Helper()
-	webhooks := &shopifyWebhooks{}
+	webhooks := &testhelper.ShopifyWebhooks{}
 	interruptRegistration := true
 	clock := testhelper.NewClock(time.Now())
 	var occurredAt, reconciliationPurchaseAt string
@@ -163,7 +163,7 @@ func exerciseStoreOrderRecoveryMode(t *testing.T, mode string) []auditaction.Act
 				shopifyOrderNode("42", occurredAt, occurredAt, fixtures.ContactCappedDanEmail, "19.00"),
 				shopifyOrderNode("44", reconciliationPurchaseAt, reconciliationPurchaseAt, fixtures.ContactCappedDanEmail, "8.00"))
 		default:
-			handled, replyErr := webhooks.reply(response, operation.Query, operation.Variables)
+			handled, replyErr := webhooks.Reply(response, operation.Query, operation.Variables)
 			assert.True(t, handled, "unexpected call %s", operation.Query)
 			assert.NoError(t, replyErr)
 			if interruptRegistration && strings.Contains(operation.Query, "webhookSubscriptionCreate") {
@@ -202,13 +202,13 @@ func exerciseStoreOrderRecoveryMode(t *testing.T, mode string) []auditaction.Act
 	assert.True(t, failed.DesiredActive)
 	assert.False(t, failed.Active)
 	dependencyParams := siteapi.SiteConnectionsDependenciesParams{WorkspaceID: workspace, ConnectionID: row.ID}
-	require.NotEmpty(t, webhooks.uri)
+	require.NotEmpty(t, webhooks.URI)
 	assertPendingSubscription(t, owner, dependencyParams)
 	// test writes: retry the activation and all test requests below drive its financial acceptance.
 	subscription, err := owner.SiteConnectionsPutTopicSubscription(ctx, activate, params)
 	require.NoError(t, err)
 	require.Equal(t, siteapi.TopicSubscriptionStateActive, subscription.State)
-	callback, err := url.Parse(webhooks.uri)
+	callback, err := url.Parse(webhooks.URI)
 	require.NoError(t, err)
 	require.NotEmpty(t, callback.Path)
 
@@ -256,7 +256,7 @@ func exerciseStoreOrderRecoveryMode(t *testing.T, mode string) []auditaction.Act
 	reconciliationPurchaseAt = clock.Now().UTC().Format(time.RFC3339)
 	clock.Advance(5 * time.Minute)
 	assert.Equal(t, http.StatusOK, post("42", shopifyFixtureShop, "19.00", true))
-	reconcileStreams(t, env, jobs.ProcessBusinessEventDeliveryArgs{}, jobs.OrderEventArgs{}, jobs.EvaluateTriggerArgs{})
+	env.ReconcileStreams(t, jobs.ProcessBusinessEventDeliveryArgs{}, jobs.OrderEventArgs{}, jobs.EvaluateTriggerArgs{})
 	assert.Equal(t, http.StatusOK, post("44", shopifyFixtureShop, "8.00", true))
 	env.PerformEnqueuedJobs(t, jobs.ProcessBusinessEventDeliveryArgs{}, jobs.OrderEventArgs{}, jobs.EvaluateTriggerArgs{})
 	got = revenueOf(t, owner, workspace, siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d))
@@ -273,7 +273,7 @@ func exerciseStoreOrderRecoveryMode(t *testing.T, mode string) []auditaction.Act
 	subscription, err = owner.SiteConnectionsPutTopicSubscription(ctx, &siteapi.SiteTopicSubscriptionChange{Parameters: siteapi.ConnectionSettings{}}, params)
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.TopicSubscriptionStateInactive, subscription.State)
-	assert.Empty(t, webhooks.uri)
+	assert.Empty(t, webhooks.URI)
 	dependencies, err := owner.SiteConnectionsDependencies(ctx, dependencyParams)
 	require.NoError(t, err)
 	assert.False(t, dependencies.TopicSubscriptions)

@@ -28,7 +28,7 @@ func TestDirectBusinessEventJourney(t *testing.T) {
 		directBusinessEventJourney(t, testhelper.Setup(t, testhelper.WithProviderExecutor(registry), supportDeskJourneyFixtures()))
 	})
 	t.Run("remote", func(t *testing.T) {
-		directBusinessEventJourney(t, testhelper.Setup(t, configuredProviderExecution(t, integrationstest.SupportDesk{}.Provider()), supportDeskJourneyFixtures()))
+		directBusinessEventJourney(t, testhelper.Setup(t, testhelper.ConfiguredProviderExecution(t, integrationstest.SupportDesk{}.Provider()), supportDeskJourneyFixtures()))
 	})
 }
 

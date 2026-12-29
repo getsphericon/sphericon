@@ -175,7 +175,7 @@ func TestProviderExecutorStopsAConnectionItsSettingsDoNotOpenFor(t *testing.T) {
 	other, err := secrets.NewCipher(keyset)
 	require.NoError(t, err)
 	// test writes: the job of an Instance whose encryption key is not the one the settings were sealed with.
-	review(t.Context(), t, env, other, runningOnly(t, vonage.New(nil, "").Manifest))
+	review(t.Context(), t, env, other, testhelper.RunningOnly(t, vonage.New(nil, "").Manifest))
 
 	read, err := owner.SiteConnectionsGet(ctx, siteapi.SiteConnectionsGetParams{WorkspaceID: workspace, ConnectionID: account.ID})
 	require.NoError(t, err)
@@ -188,25 +188,6 @@ func settingsJudge(env *testhelper.TestEnv, cipher *secrets.Cipher, executor pro
 	catalog := testhelper.Module[*providercatalog.Module](env)
 	accounts := connections.New(connections.Deps{Cipher: cipher, Catalog: catalog, Bus: env.Bus, Now: time.Now, Executor: executor})
 	return integrations.New(env.Bus, cipher, accounts, catalog, time.Now, integrations.Config{})
-}
-
-// listing is an executor that declares a manifest and answers nothing else.
-type listing struct {
-	providerexec.Registry
-
-	manifest *v1.ProviderManifest
-}
-
-func (l *listing) ListProviders(context.Context) ([]*v1.ProviderManifest, error) {
-	return []*v1.ProviderManifest{l.manifest}, nil
-}
-
-// runningOnly are the Providers of an Instance that runs the one of manifest.
-func runningOnly(t *testing.T, manifest *v1.ProviderManifest) providerexecutor.Providers {
-	t.Helper()
-	router, err := providerexecutor.New(&listing{manifest: manifest}, nil, providerexecutor.Policy{Now: time.Now, CheckCompatibility: connections.CheckManifest})
-	require.NoError(t, err)
-	return router
 }
 
 // review judges the stored settings of env over cipher and executor.
@@ -236,12 +217,12 @@ func TestProviderExecutorActivatesASavedAccountFreeSource(t *testing.T) {
 	manifest := integrationstest.SupportDesk{}.Manifest()
 	manifest.ProviderId = "fixture-reception-rewrap"
 	// test writes: the job over a saved account-free Connection.
-	review(t.Context(), t, env, env.Cipher, runningOnly(t, manifest))
+	review(t.Context(), t, env, env.Cipher, testhelper.RunningOnly(t, manifest))
 
 	manifest.AccountSchemaJson = `{"type":"object","additionalProperties":false,"properties":{"key":{"type":"string","writeOnly":true}},"required":["key"]}`
 	require.Empty(t, connections.CheckManifest(manifest))
 	// test writes: the job after the manifest asks for account settings.
-	review(t.Context(), t, env, env.Cipher, runningOnly(t, manifest))
+	review(t.Context(), t, env, env.Cipher, testhelper.RunningOnly(t, manifest))
 
 	read, err := env.SiteActor(t, fixtures.OwnerJaneEmail).SiteConnectionsGet(t.Context(), siteapi.SiteConnectionsGetParams{
 		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.GlobexID), ConnectionID: testhelper.EID[siteapi.EntityID](985010),

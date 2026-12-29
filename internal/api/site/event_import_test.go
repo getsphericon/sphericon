@@ -165,7 +165,7 @@ func TestWorkspaceSupportDeskLifecycle(t *testing.T) {
 func supportDeskExecutor(t *testing.T, desk *integrationstest.LifecycleSupportDesk, mode string) testhelper.Option {
 	t.Helper()
 	if mode == "grpc" {
-		return configuredProviderExecution(t, desk.Provider())
+		return testhelper.ConfiguredProviderExecution(t, desk.Provider())
 	}
 	return testhelper.WithEmbeddedProvider(desk.Provider())
 }

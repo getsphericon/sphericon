@@ -30,7 +30,7 @@ func TestNotificationReferenceJourney(t *testing.T) {
 		},
 		"remote": func(t *testing.T, desk providerexec.Provider) testhelper.Option {
 			t.Helper()
-			return configuredProviderExecution(t, desk)
+			return testhelper.ConfiguredProviderExecution(t, desk)
 		},
 	} {
 		t.Run(mode, func(t *testing.T) {

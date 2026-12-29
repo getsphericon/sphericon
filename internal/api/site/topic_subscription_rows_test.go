@@ -110,7 +110,7 @@ func newSubscriptionDesk(t *testing.T, mode string, opts ...testhelper.Option) *
 func subscriptionExecution(t *testing.T, adapter providerexec.Provider, mode string) testhelper.Option {
 	t.Helper()
 	if mode == "remote" {
-		return configuredProviderExecution(t, adapter)
+		return testhelper.ConfiguredProviderExecution(t, adapter)
 	}
 	registry := providerexec.NewRegistry()
 	require.NoError(t, registry.Register(adapter))

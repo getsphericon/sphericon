@@ -113,7 +113,7 @@ func (d *grantDesk) authorize(ctx context.Context, actor *siteapi.Client, worksp
 	}
 	// test writes: the exchange of the code is the operation under test.
 	return actor.SiteConnectionsCreateOAuthAttemptCompletion(ctx,
-		&siteapi.SiteCompleteConnectionOAuthInput{CallbackQuery: shopifyCallback(d.t, shopifyFixtureShop, target.Query().Get("state"))},
+		&siteapi.SiteCompleteConnectionOAuthInput{CallbackQuery: testhelper.ShopifyCallback(d.t, shopifyFixtureShop, target.Query().Get("state"))},
 		siteapi.SiteConnectionsCreateOAuthAttemptCompletionParams{WorkspaceID: workspace})
 }
 

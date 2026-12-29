@@ -53,7 +53,7 @@ func storeAccessScopeResponse(response *httptest.ResponseRecorder) (*http.Respon
 
 type orderImportFixture struct {
 	importedAt  time.Time
-	webhooks    shopifyWebhooks
+	webhooks    testhelper.ShopifyWebhooks
 	cutoff      string
 	interrupted bool
 	onResume    func()
@@ -85,7 +85,7 @@ func (f *orderImportFixture) reply(t *testing.T, req *http.Request) (*http.Respo
 		_, err := response.WriteString(`{"data":{"customers":{"nodes":[],"pageInfo":{"hasNextPage":false}}}}`)
 		return response.Result(), err
 	default:
-		handled, err := f.webhooks.reply(response, operation.Query, operation.Variables)
+		handled, err := f.webhooks.Reply(response, operation.Query, operation.Variables)
 		if handled || err != nil {
 			return response.Result(), err
 		}
@@ -128,7 +128,7 @@ func connectShopifyImport(t *testing.T, owner *siteapi.Client, workspace siteapi
 	require.NoError(t, err)
 	// test writes: a store authorizes its historical order import.
 	account, err := owner.SiteConnectionsCreateOAuthAttemptCompletion(ctx, &siteapi.SiteCompleteConnectionOAuthInput{
-		CallbackQuery: shopifyCallback(t, shop, redirect.Query().Get("state")),
+		CallbackQuery: testhelper.ShopifyCallback(t, shop, redirect.Query().Get("state")),
 	}, siteapi.SiteConnectionsCreateOAuthAttemptCompletionParams{WorkspaceID: workspace})
 	require.NoError(t, err)
 	return account
@@ -168,7 +168,7 @@ func TestSiteOrderImportResumesAndCountsEachStoreOnce(t *testing.T) {
 				siteapi.SiteConnectionsPutTopicSubscriptionParams{WorkspaceID: workspace, ConnectionID: account.ID, TopicID: "orders"})
 			require.NoError(t, err)
 			require.Equal(t, siteapi.TopicSubscriptionStateActive, active.State)
-			callback, err := url.Parse(fixture.webhooks.uri)
+			callback, err := url.Parse(fixture.webhooks.URI)
 			require.NoError(t, err)
 			require.NotEmpty(t, callback.Path)
 			run := streamImportAt{WorkspaceID: workspace, ConnectionID: account.ID, StreamID: "orders"}
