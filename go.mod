@@ -22,7 +22,7 @@ require (
 	github.com/gaissmai/bart v0.32.2
 	github.com/getkin/kin-openapi v0.154.0
 	github.com/getsphericon/integrations v0.3.1-0.20261229040321-21f0a018a355
-	github.com/getsphericon/sphericon/libs/whatsapp v0.0.0-20261229020319-1d7053f76c4c
+	github.com/getsphericon/sphericon/libs/whatsapp v0.0.0-20261229202728-51284bddc0fc
 	github.com/go-chi/chi/v5 v5.5.0
 	github.com/go-chi/httprate v0.16.1
 	github.com/go-crypt/crypt v0.14.15
@@ -47,7 +47,7 @@ require (
 	github.com/mjl-/mox v0.0.18
 	github.com/modelcontextprotocol/go-sdk v1.9.1
 	github.com/mokevnin/dbcleaner/v2 v2.0.0
-	github.com/monperrus/crawler-user-agents v1.100.0
+	github.com/monperrus/crawler-user-agents v1.101.0
 	github.com/nicksnyder/go-i18n/v2 v2.7.0
 	github.com/nyaruka/phonenumbers/v2 v2.1.3
 	github.com/ogen-go/ogen v1.27.0
