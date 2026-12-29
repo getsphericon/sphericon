@@ -363,7 +363,8 @@ func Queues() map[string]river.QueueConfig {
 		river.QueueDefault: {MaxWorkers: 5},
 		// A send waits for its slot under a Provider limit in its worker, and its job is queued as
 		// another ends (ADR 0409): more workers than the rest, and a poll ten times as often as
-		// river's default, since river announces inserted jobs at most once in 100 ms.
+		// river's default, since river announces inserted jobs at most once in 100 ms. The floor of a send
+		// that found no place (sendpolicy.NoPlaceFloor) is chosen for this poll.
 		broadcasts.Queue: {MaxWorkers: 50, FetchPollInterval: 500 * time.Millisecond},
 		// A send holds a connection of the main pool for its Enrollment's fence and needs a second for its
 		// own statements (one that waits for its slot holds none); an HTTP Step holds one for its fence

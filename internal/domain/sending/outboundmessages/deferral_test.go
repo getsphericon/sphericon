@@ -52,14 +52,17 @@ func TestProviderTooFastIsADeferralThenSentExactlyOnce(t *testing.T) {
 	assert.Equal(t, []int64{retry.MessageID}, outboundIDs(sent), "idempotency still holds after deferral and retry")
 }
 
-func TestExecutorCapacityDefersUntilTheNextQueueInterval(t *testing.T) {
+// A send that found no place among the calls made at once is put off for a part of a second, whatever is
+// ahead of it: a place frees each time a call ends.
+func TestExecutorCapacityDefersForLessThanASecond(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := newModule(env)
 	env.CustomerMail.SetErr(messaging.ErrExecutorBusy)
 	res := send(t, m, env, "bc:capacity")
 	require.Equal(t, outboundmessages.Deferral, res.Outcome)
-	assert.Equal(t, time.Second, res.Wait)
-	assert.Less(t, res.Retry(500, time.Now()).After, 2*time.Second, "the sends ahead are not waited for")
+	assert.True(t, res.NoPlace)
+	retry := res.Retry(500, time.Now())
+	assert.Less(t, retry.After, time.Second, "neither a whole second nor the sends ahead are waited for")
 	env.CustomerMail.SetErr(nil)
 	sent := send(t, m, env, "bc:capacity")
 	require.Equal(t, outboundmessages.Sent, sent.Outcome)

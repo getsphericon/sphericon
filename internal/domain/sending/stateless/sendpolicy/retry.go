@@ -28,9 +28,13 @@ const HoldBackoff = 15 * time.Minute
 const TemplateRetry = time.Hour
 
 const (
-	// DeferralFloor is the shortest a Deferral waits: a limit that frees capacity in
-	// milliseconds must not turn into a hot retry loop.
-	DeferralFloor = time.Second
+	// deferralFloor is the shortest a per-source Deferral waits, one for want of a place aside: a limit
+	// that frees capacity in milliseconds must not turn into a hot retry loop.
+	deferralFloor = time.Second
+	// NoPlaceFloor is the shortest a Deferral for want of a place waits. With its jitter and the poll of
+	// the Broadcasts queue (jobs.Queues, up to 0.55 s) it stays under a second, the longest a Broadcast
+	// is to pause before its last sends. A shorter one costs a slow account more tries (ADR 0409).
+	NoPlaceFloor = 350 * time.Millisecond
 	// deferralCeiling bounds the wait of a Deferral whose cause no setting of ours lifts.
 	deferralCeiling = time.Hour
 	// deferralJitter is the share of the delay added at random so a wave of deferred jobs
@@ -72,7 +76,7 @@ type Deferral struct {
 // A per-recipient Deferral (Until) waits until its release moment plus up to releaseJitter: the
 // moment is the recipient's, so neither the backlog nor a per-source ceiling moves it. A per-source
 // Deferral waits the wait until capacity returns scaled by the backlog (none where it ends for
-// all at once, together), floored at DeferralFloor and capped at deferralCeiling, or at a longer wait the provider
+// all at once, together), at least its floor and capped at deferralCeiling, or at a longer wait the provider
 // asked for, plus up to deferralJitter of random spread; one caused by the Send cap or the Provider
 // limit is capped so that, jitter included, it never waits past limitBound.
 func (d Deferral) Retry(backlog int, now time.Time, jitter float64) Retry {
@@ -88,7 +92,7 @@ func (d Deferral) Retry(backlog int, now time.Time, jitter float64) Retry {
 	ahead := int64(1 + backlog)
 	base := ceiling
 	if int64(d.Wait) <= int64(ceiling)/ahead {
-		base = min(max(time.Duration(int64(d.Wait)*ahead), DeferralFloor), ceiling)
+		base = min(max(time.Duration(int64(d.Wait)*ahead), d.floor()), ceiling)
 	}
 	return Retry{Wanted: true, After: base + time.Duration(float64(base)*deferralJitter*jitter)}
 }
@@ -97,6 +101,14 @@ func (d Deferral) Retry(backlog int, now time.Time, jitter float64) Retry {
 // each time a call ends, and for a provider that does not answer, whose pause ends for all.
 func (d Deferral) together() bool {
 	return d.NoPlace || d.Cause == deferralcause.NotAnswering
+}
+
+// floor is the shortest a per-source Deferral waits.
+func (d Deferral) floor() time.Duration {
+	if d.NoPlace {
+		return NoPlaceFloor
+	}
+	return deferralFloor
 }
 
 // ceiling is the longest a Deferral of the cause waits.

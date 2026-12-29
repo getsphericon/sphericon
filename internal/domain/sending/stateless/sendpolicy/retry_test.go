@@ -116,14 +116,29 @@ func TestAPerRecipientDeferralIsNotCappedByThePerSourceCeiling(t *testing.T) {
 	assert.Less(t, retry.After, 23*time.Hour+time.Minute)
 }
 
-// A place among the calls made at once frees each time a call ends, so the backlog is not waited for.
-func TestADeferralForWantOfAPlaceDoesNotGrowWithTheBacklog(t *testing.T) {
-	d := sendpolicy.Deferral{Cause: deferralcause.SlowDown, Wait: time.Second, NoPlace: true}
+// A place among the calls made at once frees each time a call ends, so a send that found none comes back
+// well within a second, spread over a fifth, and the backlog is not waited for (ADR 0409).
+func TestADeferralForWantOfAPlaceComesBackSoonWhateverTheBacklog(t *testing.T) {
+	d := sendpolicy.Deferral{Cause: deferralcause.SlowDown, Wait: 10 * time.Millisecond, NoPlace: true}
 
-	retry := d.Retry(500, now, 0)
+	first := d.Retry(500, now, 0)
+	last := d.Retry(500, now, 0.999999)
 
-	assert.Equal(t, time.Second, retry.After)
+	assert.Equal(t, 350*time.Millisecond, first.After)
+	assert.Greater(t, last.After, 419*time.Millisecond)
+	assert.LessOrEqual(t, last.After, 420*time.Millisecond)
 	assert.Zero(t, d.Backlog())
+}
+
+// Only want of a place has the shorter floor: whatever else a source waits for, it waits a second at least.
+func TestADeferralNotForWantOfAPlaceWaitsASecondAtLeast(t *testing.T) {
+	for _, cause := range []deferralcause.Cause{
+		deferralcause.SendCap, deferralcause.ProviderLimit, deferralcause.SlowDown, deferralcause.NotAnswering,
+	} {
+		retry := sendpolicy.Deferral{Cause: cause, Wait: 10 * time.Millisecond}.Retry(0, now, 0)
+
+		assert.Equal(t, time.Second, retry.After, cause)
+	}
 }
 
 // A Hold waits the backoff, whatever the source.
