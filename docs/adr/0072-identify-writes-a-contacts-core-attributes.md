@@ -38,7 +38,8 @@ attribute only when the Contact had none.
 - **An invalid value is dropped, not refused.** A trait that is no valid value of its attribute (an
   unknown time zone, `USA` as a country, a photo URL that is not https) is not stored, and the rest of
   the Identify succeeds: it comes from a visitor's browser, and refusing it would lose the binding of
-  the Visitor to its Contact over one bad value. It never becomes a Custom field either.
+  the Visitor to its Contact over one bad value. It never becomes a Custom field either. Live Events names each
+  one on the accepted attempt, with the value sent and what was expected.
 - **What the browser infers only fills.** The tracker sends the browser's time zone and language
   with an Identify. They set the Contact's time zone and locale only while it has none, and a trait
   of the same attribute wins: the browser is a guess, the customer's trait an assertion, and a laptop

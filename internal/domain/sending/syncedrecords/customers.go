@@ -256,7 +256,7 @@ func (s storeIdentity) intake(customer *v1.Customer, settings importstream.Setti
 		in.Phone = &phone
 	}
 	// Read as a trait is: a store's name past the contract's length is left out, not the customer.
-	names, _ := contacts.FromTraits(lo.PickByKeys(values, []string{"firstName", "lastName"}))
+	names, _, _ := contacts.FromTraits(lo.PickByKeys(values, []string{"firstName", "lastName"}))
 	in.FirstName, in.LastName = names.FirstName, names.LastName
 	if locale, ok := values["locale"].(string); ok {
 		in.Locale = patch.Set(locale)

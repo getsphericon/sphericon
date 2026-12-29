@@ -222,6 +222,9 @@ type Result struct {
 	// SuggestedEmail is the row's address with its likely typo corrected, set with
 	// WarningEmailTypo and empty otherwise. Only the Contact intake sets it (ADR 0238).
 	SuggestedEmail string
+	// DroppedTraits are the traits of core attributes the upsert left out. Only Upsert and UpsertIn
+	// set them.
+	DroppedTraits []DroppedTrait
 	// Kept is true when a Contact intake row that only adds new Contacts found the Contact it names
 	// and left it as it was but for the refusals the row carries (ImportInput.OnlyAddNew).
 	Kept bool
@@ -454,6 +457,8 @@ func (m *Module) recordImport(ctx context.Context, s *ent.Scoped, sum importSumm
 // each profile field whose value it changes, in that transaction. The write carries no consent, so
 // a replaced phone that had a Confirmation is warned of at once (WarningPhoneConsentNotCarried).
 func (m *Module) UpsertIn(ctx context.Context, s *ent.Scoped, src contactsource.Source, in UpsertInput) (Result, error) {
+	// Split here, so that the Result tells what the split dropped.
+	in, dropped := withTraits(in)
 	res, err := m.upsertIn(ctx, s, src, in, recordChanges)
 	if err != nil {
 		return Result{}, err
@@ -461,6 +466,7 @@ func (m *Module) UpsertIn(ctx context.Context, s *ent.Scoped, src contactsource.
 	if err := m.warnPhoneConsent(ctx, s, &res); err != nil {
 		return Result{}, err
 	}
+	res.DroppedTraits = dropped
 	return res, nil
 }
 
@@ -544,7 +550,9 @@ func prepared(in UpsertInput) (UpsertInput, error) {
 // upsertIn is Upsert in the transaction s is bound to. An import's (ch other than recordChanges)
 // refuses a Custom field value its field's type does not read (checkFieldTypes, ADR 0138).
 func (m *Module) upsertIn(ctx context.Context, s *ent.Scoped, src contactsource.Source, in UpsertInput, ch changes) (Result, error) {
-	in, err := prepared(withTraits(in))
+	// An import's row has no Traits, and UpsertIn has split its own already.
+	in, _ = withTraits(in)
+	in, err := prepared(in)
 	if err != nil {
 		return Result{}, err
 	}
