@@ -24,9 +24,9 @@ import (
 // that writes over /api and listens on the endpoint: it names its own token and does not hear of what it
 // wrote itself.
 
-// ErrExcludedToken: the list gains a token that is no API token of this Workspace, or a revoked one. A
-// token of another Workspace, a Personal token and an Agent connection are refused as one that does not
-// exist (a 400 on `excludedApiTokenIds`).
+// ErrExcludedToken refuses a list that gains a token that is no API token of this Workspace, or a revoked
+// one. A token of another Workspace, a Personal token and an Agent connection are refused as one that does
+// not exist (a 400 on `excludedApiTokenIds`).
 var ErrExcludedToken = validation.RefuseField(fieldname.ExcludedAPITokenIDs, "webhooks: no such API token to leave out", i18n.ErrorsWebhookExcludedTokenInvalid)
 
 // excludedTokensField is the list in the diff of the endpoint's Audit entry.
