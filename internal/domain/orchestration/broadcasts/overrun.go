@@ -80,11 +80,11 @@ func (l *leftToSend) overrunsOf(ctx context.Context, s *ent.Scoped, b *ent.Broad
 		case deferralcause.SendCap:
 			found.sendCap = overrun
 		case deferralcause.ProviderLimit:
-			account, err := l.routes.of(ctx, s, b)
+			account, err := l.routes.Of(ctx, s, routeOf(b))
 			if err != nil {
 				return found, err
 			}
-			overrun.Connection = &WarningConnection{ID: account.connection, Name: account.integration.Edges.Connection.Name}
+			overrun.Connection = &WarningConnection{ID: account.Connection, Name: account.Integration.Edges.Connection.Name}
 			found.providerLimit = overrun
 		case deferralcause.SlowDown, deferralcause.NotAnswering, deferralcause.SendingWindow, deferralcause.FrequencyCap: // No maximum per 24 hours is one of these.
 		}
@@ -111,6 +111,6 @@ func (m *Module) drawnBy(ctx context.Context, s *ent.Scoped, left *leftToSend, b
 
 // underProviderLimit reports whether b goes through a Connection with a maximum per 24 hours.
 func (l *leftToSend) underProviderLimit(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) (bool, error) {
-	account, err := l.routes.of(ctx, s, b)
-	return account.perDay != nil, err
+	account, err := l.routes.Of(ctx, s, routeOf(b))
+	return account.PerDay != nil, err
 }

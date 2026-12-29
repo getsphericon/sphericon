@@ -8,6 +8,7 @@ import (
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
 	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
 )
@@ -67,6 +68,14 @@ const (
 	FieldDeferredSince = "deferred_since"
 	// FieldDeferralCause holds the string denoting the deferral_cause field in the database.
 	FieldDeferralCause = "deferral_cause"
+	// FieldQueueAt holds the string denoting the queue_at field in the database.
+	FieldQueueAt = "queue_at"
+	// FieldQueueChannel holds the string denoting the queue_channel field in the database.
+	FieldQueueChannel = "queue_channel"
+	// FieldQueueIntegrationID holds the string denoting the queue_integration_id field in the database.
+	FieldQueueIntegrationID = "queue_integration_id"
+	// FieldQueueChain holds the string denoting the queue_chain field in the database.
+	FieldQueueChain = "queue_chain"
 	// FieldFailureKind holds the string denoting the failure_kind field in the database.
 	FieldFailureKind = "failure_kind"
 	// FieldFailureStatus holds the string denoting the failure_status field in the database.
@@ -168,6 +177,10 @@ var Columns = []string{
 	FieldResumeAt,
 	FieldDeferredSince,
 	FieldDeferralCause,
+	FieldQueueAt,
+	FieldQueueChannel,
+	FieldQueueIntegrationID,
+	FieldQueueChain,
 	FieldFailureKind,
 	FieldFailureStatus,
 	FieldFailureExcerpt,
@@ -223,6 +236,16 @@ func DeferralCauseValidator(dc deferralcause.Cause) error {
 		return nil
 	default:
 		return fmt.Errorf("automationrun: invalid enum value for deferral_cause field: %q", dc)
+	}
+}
+
+// QueueChannelValidator is a validator for the "queue_channel" field enum values. It is called by the builders before save.
+func QueueChannelValidator(qc channels.Channel) error {
+	switch qc {
+	case "email", "telegram", "sms", "whatsapp":
+		return nil
+	default:
+		return fmt.Errorf("automationrun: invalid enum value for queue_channel field: %q", qc)
 	}
 }
 
@@ -357,6 +380,21 @@ func ByDeferredSince(opts ...sql.OrderTermOption) OrderOption {
 // ByDeferralCause orders the results by the deferral_cause field.
 func ByDeferralCause(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldDeferralCause, opts...).ToFunc()
+}
+
+// ByQueueAt orders the results by the queue_at field.
+func ByQueueAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldQueueAt, opts...).ToFunc()
+}
+
+// ByQueueChannel orders the results by the queue_channel field.
+func ByQueueChannel(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldQueueChannel, opts...).ToFunc()
+}
+
+// ByQueueIntegrationID orders the results by the queue_integration_id field.
+func ByQueueIntegrationID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldQueueIntegrationID, opts...).ToFunc()
 }
 
 // ByFailureKind orders the results by the failure_kind field.

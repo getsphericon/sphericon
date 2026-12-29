@@ -11,7 +11,6 @@ import (
 
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -106,7 +105,7 @@ func TestABroadcastTextsTheRecipientsInsideTheirWindowAndTheOthersWhenItOpens(t 
 }
 
 // Tess's Enrollment (JcWindowAuto) stands on a text at 22:00 in Los Angeles, his number's zone: the step
-// waits, queued for 8:00 there with no more than a minute of jitter and the wait shown on the
+// waits in the backlog until 8:00 there with no more than a minute of jitter and the wait shown on the
 // Enrollment; at 8:00 the text is sent and the Enrollment goes on.
 func TestAnAutomationTextOutsideTheWindowWaitsAtItsStepUntilItOpens(t *testing.T) {
 	losAngeles := lo.Must(time.LoadLocation("America/Los_Angeles"))
@@ -120,14 +119,12 @@ func TestAnAutomationTextOutsideTheWindowWaitsAtItsStepUntilItOpens(t *testing.T
 	ran := env.RunNextStep(t, stepper)
 	require.True(t, ran)
 
-	textJob := stepJob(t, env, runID, 0)
 	queued := queuedSteps(t, env)
-	require.Equal(t, []map[string]any{textJob}, queued)
-	at := env.JobSchedules(t, automations.RunStepArgs{}.Kind())
-	due := at[0]
-	assert.True(t, readsAt(due, losAngeles, 8), "queued for 8:00 in Los Angeles: %s", due.In(losAngeles))
-	assert.Less(t, due.Sub(c.Now()), 12*time.Hour, "the next morning")
+	require.Empty(t, queued, "a wait of the recipient's own takes no place of its account")
 	waiting := env.Unscoped.AutomationRun.GetX(ctx, runID)
+	due := lo.FromPtr(waiting.QueueAt)
+	assert.True(t, readsAt(due, losAngeles, 8), "to be queued at 8:00 in Los Angeles: %s", due.In(losAngeles))
+	assert.Less(t, due.Sub(c.Now()), 12*time.Hour, "the next morning")
 	assert.Equal(t, runstate.ProgressStateActive, waiting.ProgressState)
 	textStep := env.StepIDAt(t, runID, 0)
 	assert.Equal(t, textStep, lo.FromPtr(waiting.CurrentStepID), "the Enrollment waits at its step")
@@ -135,6 +132,7 @@ func TestAnAutomationTextOutsideTheWindowWaitsAtItsStepUntilItOpens(t *testing.T
 	assert.Empty(t, env.SMS.Texts(), "nothing is texted at night")
 
 	c.Set(due)
+	topUpSteps(t, env, stepper)
 	env.RunQueuedSteps(t, stepper)
 
 	texts := env.SMS.Texts()

@@ -4667,3 +4667,21 @@
   ended_at: '2026-01-02 00:00:00'
   created_at: '2026-01-02 00:00:00'
   updated_at: '2026-01-02 00:00:00'
+# Surge: an Enrollment that a release with no backlog ended while it waited there, its place left behind.
+- id: 903800 # fixture: AutomationRunSurgeLeftBehind
+  automation_id: 903800
+  version_id: 903800
+  contact_id: 9041199
+  ordinal: 1
+  workspace_id: 903800
+  progress_state: exited
+  exit_reason: direct
+  current_step_id: '90380000-0000-4000-9000-000000903800'
+  queue_at: '{{daysAgo 2}}'
+  queue_channel: email
+  queue_integration_id: 0
+  event_action: surge_hello
+  began_at: '{{daysAgo 2}}'
+  ended_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 1}}'

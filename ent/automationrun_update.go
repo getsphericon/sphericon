@@ -4,12 +4,14 @@ package ent
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"time"
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
+	"entgo.io/ent/dialect/sql/sqljson"
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/automationsteprecord"
@@ -17,6 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
 	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
 )
@@ -241,6 +244,91 @@ func (_u *AutomationRunUpdate) ClearDeferralCause() *AutomationRunUpdate {
 	return _u
 }
 
+// SetQueueAt sets the "queue_at" field.
+func (_u *AutomationRunUpdate) SetQueueAt(v time.Time) *AutomationRunUpdate {
+	_u.mutation.SetQueueAt(v)
+	return _u
+}
+
+// SetNillableQueueAt sets the "queue_at" field if the given value is not nil.
+func (_u *AutomationRunUpdate) SetNillableQueueAt(v *time.Time) *AutomationRunUpdate {
+	if v != nil {
+		_u.SetQueueAt(*v)
+	}
+	return _u
+}
+
+// ClearQueueAt clears the value of the "queue_at" field.
+func (_u *AutomationRunUpdate) ClearQueueAt() *AutomationRunUpdate {
+	_u.mutation.ClearQueueAt()
+	return _u
+}
+
+// SetQueueChannel sets the "queue_channel" field.
+func (_u *AutomationRunUpdate) SetQueueChannel(v channels.Channel) *AutomationRunUpdate {
+	_u.mutation.SetQueueChannel(v)
+	return _u
+}
+
+// SetNillableQueueChannel sets the "queue_channel" field if the given value is not nil.
+func (_u *AutomationRunUpdate) SetNillableQueueChannel(v *channels.Channel) *AutomationRunUpdate {
+	if v != nil {
+		_u.SetQueueChannel(*v)
+	}
+	return _u
+}
+
+// ClearQueueChannel clears the value of the "queue_channel" field.
+func (_u *AutomationRunUpdate) ClearQueueChannel() *AutomationRunUpdate {
+	_u.mutation.ClearQueueChannel()
+	return _u
+}
+
+// SetQueueIntegrationID sets the "queue_integration_id" field.
+func (_u *AutomationRunUpdate) SetQueueIntegrationID(v int64) *AutomationRunUpdate {
+	_u.mutation.ResetQueueIntegrationID()
+	_u.mutation.SetQueueIntegrationID(v)
+	return _u
+}
+
+// SetNillableQueueIntegrationID sets the "queue_integration_id" field if the given value is not nil.
+func (_u *AutomationRunUpdate) SetNillableQueueIntegrationID(v *int64) *AutomationRunUpdate {
+	if v != nil {
+		_u.SetQueueIntegrationID(*v)
+	}
+	return _u
+}
+
+// AddQueueIntegrationID adds value to the "queue_integration_id" field.
+func (_u *AutomationRunUpdate) AddQueueIntegrationID(v int64) *AutomationRunUpdate {
+	_u.mutation.AddQueueIntegrationID(v)
+	return _u
+}
+
+// ClearQueueIntegrationID clears the value of the "queue_integration_id" field.
+func (_u *AutomationRunUpdate) ClearQueueIntegrationID() *AutomationRunUpdate {
+	_u.mutation.ClearQueueIntegrationID()
+	return _u
+}
+
+// SetQueueChain sets the "queue_chain" field.
+func (_u *AutomationRunUpdate) SetQueueChain(v json.RawMessage) *AutomationRunUpdate {
+	_u.mutation.SetQueueChain(v)
+	return _u
+}
+
+// AppendQueueChain appends value to the "queue_chain" field.
+func (_u *AutomationRunUpdate) AppendQueueChain(v json.RawMessage) *AutomationRunUpdate {
+	_u.mutation.AppendQueueChain(v)
+	return _u
+}
+
+// ClearQueueChain clears the value of the "queue_chain" field.
+func (_u *AutomationRunUpdate) ClearQueueChain() *AutomationRunUpdate {
+	_u.mutation.ClearQueueChain()
+	return _u
+}
+
 // SetFailureKind sets the "failure_kind" field.
 func (_u *AutomationRunUpdate) SetFailureKind(v runstate.FailureKind) *AutomationRunUpdate {
 	_u.mutation.SetFailureKind(v)
@@ -449,6 +537,11 @@ func (_u *AutomationRunUpdate) check() error {
 			return &ValidationError{Name: "deferral_cause", err: fmt.Errorf(`ent: validator failed for field "AutomationRun.deferral_cause": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.QueueChannel(); ok {
+		if err := automationrun.QueueChannelValidator(v); err != nil {
+			return &ValidationError{Name: "queue_channel", err: fmt.Errorf(`ent: validator failed for field "AutomationRun.queue_channel": %w`, err)}
+		}
+	}
 	if v, ok := _u.mutation.FailureKind(); ok {
 		if err := automationrun.FailureKindValidator(v); err != nil {
 			return &ValidationError{Name: "failure_kind", err: fmt.Errorf(`ent: validator failed for field "AutomationRun.failure_kind": %w`, err)}
@@ -561,6 +654,38 @@ func (_u *AutomationRunUpdate) sqlSave(ctx context.Context) (_node int, err erro
 	}
 	if _u.mutation.DeferralCauseCleared() {
 		_spec.ClearField(automationrun.FieldDeferralCause, field.TypeEnum)
+	}
+	if value, ok := _u.mutation.QueueAt(); ok {
+		_spec.SetField(automationrun.FieldQueueAt, field.TypeTime, value)
+	}
+	if _u.mutation.QueueAtCleared() {
+		_spec.ClearField(automationrun.FieldQueueAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.QueueChannel(); ok {
+		_spec.SetField(automationrun.FieldQueueChannel, field.TypeEnum, value)
+	}
+	if _u.mutation.QueueChannelCleared() {
+		_spec.ClearField(automationrun.FieldQueueChannel, field.TypeEnum)
+	}
+	if value, ok := _u.mutation.QueueIntegrationID(); ok {
+		_spec.SetField(automationrun.FieldQueueIntegrationID, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.AddedQueueIntegrationID(); ok {
+		_spec.AddField(automationrun.FieldQueueIntegrationID, field.TypeInt64, value)
+	}
+	if _u.mutation.QueueIntegrationIDCleared() {
+		_spec.ClearField(automationrun.FieldQueueIntegrationID, field.TypeInt64)
+	}
+	if value, ok := _u.mutation.QueueChain(); ok {
+		_spec.SetField(automationrun.FieldQueueChain, field.TypeJSON, value)
+	}
+	if value, ok := _u.mutation.AppendedQueueChain(); ok {
+		_spec.AddModifier(func(u *sql.UpdateBuilder) {
+			sqljson.Append(u, automationrun.FieldQueueChain, value)
+		})
+	}
+	if _u.mutation.QueueChainCleared() {
+		_spec.ClearField(automationrun.FieldQueueChain, field.TypeJSON)
 	}
 	if value, ok := _u.mutation.FailureKind(); ok {
 		_spec.SetField(automationrun.FieldFailureKind, field.TypeEnum, value)
@@ -930,6 +1055,91 @@ func (_u *AutomationRunUpdateOne) ClearDeferralCause() *AutomationRunUpdateOne {
 	return _u
 }
 
+// SetQueueAt sets the "queue_at" field.
+func (_u *AutomationRunUpdateOne) SetQueueAt(v time.Time) *AutomationRunUpdateOne {
+	_u.mutation.SetQueueAt(v)
+	return _u
+}
+
+// SetNillableQueueAt sets the "queue_at" field if the given value is not nil.
+func (_u *AutomationRunUpdateOne) SetNillableQueueAt(v *time.Time) *AutomationRunUpdateOne {
+	if v != nil {
+		_u.SetQueueAt(*v)
+	}
+	return _u
+}
+
+// ClearQueueAt clears the value of the "queue_at" field.
+func (_u *AutomationRunUpdateOne) ClearQueueAt() *AutomationRunUpdateOne {
+	_u.mutation.ClearQueueAt()
+	return _u
+}
+
+// SetQueueChannel sets the "queue_channel" field.
+func (_u *AutomationRunUpdateOne) SetQueueChannel(v channels.Channel) *AutomationRunUpdateOne {
+	_u.mutation.SetQueueChannel(v)
+	return _u
+}
+
+// SetNillableQueueChannel sets the "queue_channel" field if the given value is not nil.
+func (_u *AutomationRunUpdateOne) SetNillableQueueChannel(v *channels.Channel) *AutomationRunUpdateOne {
+	if v != nil {
+		_u.SetQueueChannel(*v)
+	}
+	return _u
+}
+
+// ClearQueueChannel clears the value of the "queue_channel" field.
+func (_u *AutomationRunUpdateOne) ClearQueueChannel() *AutomationRunUpdateOne {
+	_u.mutation.ClearQueueChannel()
+	return _u
+}
+
+// SetQueueIntegrationID sets the "queue_integration_id" field.
+func (_u *AutomationRunUpdateOne) SetQueueIntegrationID(v int64) *AutomationRunUpdateOne {
+	_u.mutation.ResetQueueIntegrationID()
+	_u.mutation.SetQueueIntegrationID(v)
+	return _u
+}
+
+// SetNillableQueueIntegrationID sets the "queue_integration_id" field if the given value is not nil.
+func (_u *AutomationRunUpdateOne) SetNillableQueueIntegrationID(v *int64) *AutomationRunUpdateOne {
+	if v != nil {
+		_u.SetQueueIntegrationID(*v)
+	}
+	return _u
+}
+
+// AddQueueIntegrationID adds value to the "queue_integration_id" field.
+func (_u *AutomationRunUpdateOne) AddQueueIntegrationID(v int64) *AutomationRunUpdateOne {
+	_u.mutation.AddQueueIntegrationID(v)
+	return _u
+}
+
+// ClearQueueIntegrationID clears the value of the "queue_integration_id" field.
+func (_u *AutomationRunUpdateOne) ClearQueueIntegrationID() *AutomationRunUpdateOne {
+	_u.mutation.ClearQueueIntegrationID()
+	return _u
+}
+
+// SetQueueChain sets the "queue_chain" field.
+func (_u *AutomationRunUpdateOne) SetQueueChain(v json.RawMessage) *AutomationRunUpdateOne {
+	_u.mutation.SetQueueChain(v)
+	return _u
+}
+
+// AppendQueueChain appends value to the "queue_chain" field.
+func (_u *AutomationRunUpdateOne) AppendQueueChain(v json.RawMessage) *AutomationRunUpdateOne {
+	_u.mutation.AppendQueueChain(v)
+	return _u
+}
+
+// ClearQueueChain clears the value of the "queue_chain" field.
+func (_u *AutomationRunUpdateOne) ClearQueueChain() *AutomationRunUpdateOne {
+	_u.mutation.ClearQueueChain()
+	return _u
+}
+
 // SetFailureKind sets the "failure_kind" field.
 func (_u *AutomationRunUpdateOne) SetFailureKind(v runstate.FailureKind) *AutomationRunUpdateOne {
 	_u.mutation.SetFailureKind(v)
@@ -1151,6 +1361,11 @@ func (_u *AutomationRunUpdateOne) check() error {
 			return &ValidationError{Name: "deferral_cause", err: fmt.Errorf(`ent: validator failed for field "AutomationRun.deferral_cause": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.QueueChannel(); ok {
+		if err := automationrun.QueueChannelValidator(v); err != nil {
+			return &ValidationError{Name: "queue_channel", err: fmt.Errorf(`ent: validator failed for field "AutomationRun.queue_channel": %w`, err)}
+		}
+	}
 	if v, ok := _u.mutation.FailureKind(); ok {
 		if err := automationrun.FailureKindValidator(v); err != nil {
 			return &ValidationError{Name: "failure_kind", err: fmt.Errorf(`ent: validator failed for field "AutomationRun.failure_kind": %w`, err)}
@@ -1280,6 +1495,38 @@ func (_u *AutomationRunUpdateOne) sqlSave(ctx context.Context) (_node *Automatio
 	}
 	if _u.mutation.DeferralCauseCleared() {
 		_spec.ClearField(automationrun.FieldDeferralCause, field.TypeEnum)
+	}
+	if value, ok := _u.mutation.QueueAt(); ok {
+		_spec.SetField(automationrun.FieldQueueAt, field.TypeTime, value)
+	}
+	if _u.mutation.QueueAtCleared() {
+		_spec.ClearField(automationrun.FieldQueueAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.QueueChannel(); ok {
+		_spec.SetField(automationrun.FieldQueueChannel, field.TypeEnum, value)
+	}
+	if _u.mutation.QueueChannelCleared() {
+		_spec.ClearField(automationrun.FieldQueueChannel, field.TypeEnum)
+	}
+	if value, ok := _u.mutation.QueueIntegrationID(); ok {
+		_spec.SetField(automationrun.FieldQueueIntegrationID, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.AddedQueueIntegrationID(); ok {
+		_spec.AddField(automationrun.FieldQueueIntegrationID, field.TypeInt64, value)
+	}
+	if _u.mutation.QueueIntegrationIDCleared() {
+		_spec.ClearField(automationrun.FieldQueueIntegrationID, field.TypeInt64)
+	}
+	if value, ok := _u.mutation.QueueChain(); ok {
+		_spec.SetField(automationrun.FieldQueueChain, field.TypeJSON, value)
+	}
+	if value, ok := _u.mutation.AppendedQueueChain(); ok {
+		_spec.AddModifier(func(u *sql.UpdateBuilder) {
+			sqljson.Append(u, automationrun.FieldQueueChain, value)
+		})
+	}
+	if _u.mutation.QueueChainCleared() {
+		_spec.ClearField(automationrun.FieldQueueChain, field.TypeJSON)
 	}
 	if value, ok := _u.mutation.FailureKind(); ok {
 		_spec.SetField(automationrun.FieldFailureKind, field.TypeEnum, value)

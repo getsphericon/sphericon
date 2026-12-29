@@ -10310,6 +10310,68 @@ func (x *AutomationRunScopedCreate) SetNillableDeferralCause(v *deferralcause.Ca
 
 const RoleOf_AutomationRunScopedCreate_SetNillableDeferralCause = RoleStep
 
+// SetQueueAt sets the "queue_at" field.
+func (x *AutomationRunScopedCreate) SetQueueAt(v time.Time) *AutomationRunScopedCreate {
+	x.set = append(x.set, func(b *AutomationRunCreate) { b.SetQueueAt(v) })
+	return x
+}
+
+const RoleOf_AutomationRunScopedCreate_SetQueueAt = RoleStep
+
+// SetNillableQueueAt sets the "queue_at" field if the given value is not nil.
+func (x *AutomationRunScopedCreate) SetNillableQueueAt(v *time.Time) *AutomationRunScopedCreate {
+	if v != nil {
+		x.SetQueueAt(*v)
+	}
+	return x
+}
+
+const RoleOf_AutomationRunScopedCreate_SetNillableQueueAt = RoleStep
+
+// SetQueueChannel sets the "queue_channel" field.
+func (x *AutomationRunScopedCreate) SetQueueChannel(v channels.Channel) *AutomationRunScopedCreate {
+	x.set = append(x.set, func(b *AutomationRunCreate) { b.SetQueueChannel(v) })
+	return x
+}
+
+const RoleOf_AutomationRunScopedCreate_SetQueueChannel = RoleStep
+
+// SetNillableQueueChannel sets the "queue_channel" field if the given value is not nil.
+func (x *AutomationRunScopedCreate) SetNillableQueueChannel(v *channels.Channel) *AutomationRunScopedCreate {
+	if v != nil {
+		x.SetQueueChannel(*v)
+	}
+	return x
+}
+
+const RoleOf_AutomationRunScopedCreate_SetNillableQueueChannel = RoleStep
+
+// SetQueueIntegrationID sets the "queue_integration_id" field.
+func (x *AutomationRunScopedCreate) SetQueueIntegrationID(v int64) *AutomationRunScopedCreate {
+	x.set = append(x.set, func(b *AutomationRunCreate) { b.SetQueueIntegrationID(v) })
+	return x
+}
+
+const RoleOf_AutomationRunScopedCreate_SetQueueIntegrationID = RoleStep
+
+// SetNillableQueueIntegrationID sets the "queue_integration_id" field if the given value is not nil.
+func (x *AutomationRunScopedCreate) SetNillableQueueIntegrationID(v *int64) *AutomationRunScopedCreate {
+	if v != nil {
+		x.SetQueueIntegrationID(*v)
+	}
+	return x
+}
+
+const RoleOf_AutomationRunScopedCreate_SetNillableQueueIntegrationID = RoleStep
+
+// SetQueueChain sets the "queue_chain" field.
+func (x *AutomationRunScopedCreate) SetQueueChain(v json.RawMessage) *AutomationRunScopedCreate {
+	x.set = append(x.set, func(b *AutomationRunCreate) { b.SetQueueChain(v) })
+	return x
+}
+
+const RoleOf_AutomationRunScopedCreate_SetQueueChain = RoleStep
+
 // SetFailureKind sets the "failure_kind" field.
 func (x *AutomationRunScopedCreate) SetFailureKind(v runstate.FailureKind) *AutomationRunScopedCreate {
 	x.set = append(x.set, func(b *AutomationRunCreate) { b.SetFailureKind(v) })
@@ -10792,6 +10854,110 @@ func (u *AutomationRunScopedUpsert) ClearDeferralCause() *AutomationRunScopedUps
 }
 
 const RoleOf_AutomationRunScopedUpsert_ClearDeferralCause = RoleStep
+
+// SetQueueAt sets the "queue_at" field.
+func (u *AutomationRunScopedUpsert) SetQueueAt(v time.Time) *AutomationRunScopedUpsert {
+	u.u.Set(automationrun.FieldQueueAt, v)
+	return u
+}
+
+const RoleOf_AutomationRunScopedUpsert_SetQueueAt = RoleStep
+
+// UpdateQueueAt sets the "queue_at" field to the value that was provided on create.
+func (u *AutomationRunScopedUpsert) UpdateQueueAt() *AutomationRunScopedUpsert {
+	u.u.SetExcluded(automationrun.FieldQueueAt)
+	return u
+}
+
+const RoleOf_AutomationRunScopedUpsert_UpdateQueueAt = RoleStep
+
+// ClearQueueAt clears the value of the "queue_at" field.
+func (u *AutomationRunScopedUpsert) ClearQueueAt() *AutomationRunScopedUpsert {
+	u.u.SetNull(automationrun.FieldQueueAt)
+	return u
+}
+
+const RoleOf_AutomationRunScopedUpsert_ClearQueueAt = RoleStep
+
+// SetQueueChannel sets the "queue_channel" field.
+func (u *AutomationRunScopedUpsert) SetQueueChannel(v channels.Channel) *AutomationRunScopedUpsert {
+	u.u.Set(automationrun.FieldQueueChannel, v)
+	return u
+}
+
+const RoleOf_AutomationRunScopedUpsert_SetQueueChannel = RoleStep
+
+// UpdateQueueChannel sets the "queue_channel" field to the value that was provided on create.
+func (u *AutomationRunScopedUpsert) UpdateQueueChannel() *AutomationRunScopedUpsert {
+	u.u.SetExcluded(automationrun.FieldQueueChannel)
+	return u
+}
+
+const RoleOf_AutomationRunScopedUpsert_UpdateQueueChannel = RoleStep
+
+// ClearQueueChannel clears the value of the "queue_channel" field.
+func (u *AutomationRunScopedUpsert) ClearQueueChannel() *AutomationRunScopedUpsert {
+	u.u.SetNull(automationrun.FieldQueueChannel)
+	return u
+}
+
+const RoleOf_AutomationRunScopedUpsert_ClearQueueChannel = RoleStep
+
+// SetQueueIntegrationID sets the "queue_integration_id" field.
+func (u *AutomationRunScopedUpsert) SetQueueIntegrationID(v int64) *AutomationRunScopedUpsert {
+	u.u.Set(automationrun.FieldQueueIntegrationID, v)
+	return u
+}
+
+const RoleOf_AutomationRunScopedUpsert_SetQueueIntegrationID = RoleStep
+
+// AddQueueIntegrationID adds v to the "queue_integration_id" field.
+func (u *AutomationRunScopedUpsert) AddQueueIntegrationID(v int64) *AutomationRunScopedUpsert {
+	u.u.Add(automationrun.FieldQueueIntegrationID, v)
+	return u
+}
+
+const RoleOf_AutomationRunScopedUpsert_AddQueueIntegrationID = RoleStep
+
+// UpdateQueueIntegrationID sets the "queue_integration_id" field to the value that was provided on create.
+func (u *AutomationRunScopedUpsert) UpdateQueueIntegrationID() *AutomationRunScopedUpsert {
+	u.u.SetExcluded(automationrun.FieldQueueIntegrationID)
+	return u
+}
+
+const RoleOf_AutomationRunScopedUpsert_UpdateQueueIntegrationID = RoleStep
+
+// ClearQueueIntegrationID clears the value of the "queue_integration_id" field.
+func (u *AutomationRunScopedUpsert) ClearQueueIntegrationID() *AutomationRunScopedUpsert {
+	u.u.SetNull(automationrun.FieldQueueIntegrationID)
+	return u
+}
+
+const RoleOf_AutomationRunScopedUpsert_ClearQueueIntegrationID = RoleStep
+
+// SetQueueChain sets the "queue_chain" field.
+func (u *AutomationRunScopedUpsert) SetQueueChain(v json.RawMessage) *AutomationRunScopedUpsert {
+	u.u.Set(automationrun.FieldQueueChain, v)
+	return u
+}
+
+const RoleOf_AutomationRunScopedUpsert_SetQueueChain = RoleStep
+
+// UpdateQueueChain sets the "queue_chain" field to the value that was provided on create.
+func (u *AutomationRunScopedUpsert) UpdateQueueChain() *AutomationRunScopedUpsert {
+	u.u.SetExcluded(automationrun.FieldQueueChain)
+	return u
+}
+
+const RoleOf_AutomationRunScopedUpsert_UpdateQueueChain = RoleStep
+
+// ClearQueueChain clears the value of the "queue_chain" field.
+func (u *AutomationRunScopedUpsert) ClearQueueChain() *AutomationRunScopedUpsert {
+	u.u.SetNull(automationrun.FieldQueueChain)
+	return u
+}
+
+const RoleOf_AutomationRunScopedUpsert_ClearQueueChain = RoleStep
 
 // SetFailureKind sets the "failure_kind" field.
 func (u *AutomationRunScopedUpsert) SetFailureKind(v runstate.FailureKind) *AutomationRunScopedUpsert {
@@ -11319,6 +11485,116 @@ func (x *AutomationRunScopedUpdateOne) ClearDeferralCause() *AutomationRunScoped
 }
 
 const RoleOf_AutomationRunScopedUpdateOne_ClearDeferralCause = RoleStep
+
+// SetQueueAt sets the "queue_at" field.
+func (x *AutomationRunScopedUpdateOne) SetQueueAt(v time.Time) *AutomationRunScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationRunUpdateOne) { b.SetQueueAt(v) })
+	return x
+}
+
+const RoleOf_AutomationRunScopedUpdateOne_SetQueueAt = RoleStep
+
+// SetNillableQueueAt sets the "queue_at" field if the given value is not nil.
+func (x *AutomationRunScopedUpdateOne) SetNillableQueueAt(v *time.Time) *AutomationRunScopedUpdateOne {
+	if v != nil {
+		x.SetQueueAt(*v)
+	}
+	return x
+}
+
+const RoleOf_AutomationRunScopedUpdateOne_SetNillableQueueAt = RoleStep
+
+// ClearQueueAt clears the value of the "queue_at" field.
+func (x *AutomationRunScopedUpdateOne) ClearQueueAt() *AutomationRunScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationRunUpdateOne) { b.ClearQueueAt() })
+	return x
+}
+
+const RoleOf_AutomationRunScopedUpdateOne_ClearQueueAt = RoleStep
+
+// SetQueueChannel sets the "queue_channel" field.
+func (x *AutomationRunScopedUpdateOne) SetQueueChannel(v channels.Channel) *AutomationRunScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationRunUpdateOne) { b.SetQueueChannel(v) })
+	return x
+}
+
+const RoleOf_AutomationRunScopedUpdateOne_SetQueueChannel = RoleStep
+
+// SetNillableQueueChannel sets the "queue_channel" field if the given value is not nil.
+func (x *AutomationRunScopedUpdateOne) SetNillableQueueChannel(v *channels.Channel) *AutomationRunScopedUpdateOne {
+	if v != nil {
+		x.SetQueueChannel(*v)
+	}
+	return x
+}
+
+const RoleOf_AutomationRunScopedUpdateOne_SetNillableQueueChannel = RoleStep
+
+// ClearQueueChannel clears the value of the "queue_channel" field.
+func (x *AutomationRunScopedUpdateOne) ClearQueueChannel() *AutomationRunScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationRunUpdateOne) { b.ClearQueueChannel() })
+	return x
+}
+
+const RoleOf_AutomationRunScopedUpdateOne_ClearQueueChannel = RoleStep
+
+// SetQueueIntegrationID sets the "queue_integration_id" field.
+func (x *AutomationRunScopedUpdateOne) SetQueueIntegrationID(v int64) *AutomationRunScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationRunUpdateOne) { b.SetQueueIntegrationID(v) })
+	return x
+}
+
+const RoleOf_AutomationRunScopedUpdateOne_SetQueueIntegrationID = RoleStep
+
+// SetNillableQueueIntegrationID sets the "queue_integration_id" field if the given value is not nil.
+func (x *AutomationRunScopedUpdateOne) SetNillableQueueIntegrationID(v *int64) *AutomationRunScopedUpdateOne {
+	if v != nil {
+		x.SetQueueIntegrationID(*v)
+	}
+	return x
+}
+
+const RoleOf_AutomationRunScopedUpdateOne_SetNillableQueueIntegrationID = RoleStep
+
+// AddQueueIntegrationID adds value to the "queue_integration_id" field.
+func (x *AutomationRunScopedUpdateOne) AddQueueIntegrationID(v int64) *AutomationRunScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationRunUpdateOne) { b.AddQueueIntegrationID(v) })
+	return x
+}
+
+const RoleOf_AutomationRunScopedUpdateOne_AddQueueIntegrationID = RoleStep
+
+// ClearQueueIntegrationID clears the value of the "queue_integration_id" field.
+func (x *AutomationRunScopedUpdateOne) ClearQueueIntegrationID() *AutomationRunScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationRunUpdateOne) { b.ClearQueueIntegrationID() })
+	return x
+}
+
+const RoleOf_AutomationRunScopedUpdateOne_ClearQueueIntegrationID = RoleStep
+
+// SetQueueChain sets the "queue_chain" field.
+func (x *AutomationRunScopedUpdateOne) SetQueueChain(v json.RawMessage) *AutomationRunScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationRunUpdateOne) { b.SetQueueChain(v) })
+	return x
+}
+
+const RoleOf_AutomationRunScopedUpdateOne_SetQueueChain = RoleStep
+
+// AppendQueueChain appends value to the "queue_chain" field.
+func (x *AutomationRunScopedUpdateOne) AppendQueueChain(v json.RawMessage) *AutomationRunScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationRunUpdateOne) { b.AppendQueueChain(v) })
+	return x
+}
+
+const RoleOf_AutomationRunScopedUpdateOne_AppendQueueChain = RoleStep
+
+// ClearQueueChain clears the value of the "queue_chain" field.
+func (x *AutomationRunScopedUpdateOne) ClearQueueChain() *AutomationRunScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationRunUpdateOne) { b.ClearQueueChain() })
+	return x
+}
+
+const RoleOf_AutomationRunScopedUpdateOne_ClearQueueChain = RoleStep
 
 // SetFailureKind sets the "failure_kind" field.
 func (x *AutomationRunScopedUpdateOne) SetFailureKind(v runstate.FailureKind) *AutomationRunScopedUpdateOne {
@@ -11855,6 +12131,116 @@ func (x *AutomationRunScopedUpdate) ClearDeferralCause() *AutomationRunScopedUpd
 }
 
 const RoleOf_AutomationRunScopedUpdate_ClearDeferralCause = RoleStep
+
+// SetQueueAt sets the "queue_at" field.
+func (x *AutomationRunScopedUpdate) SetQueueAt(v time.Time) *AutomationRunScopedUpdate {
+	x.set = append(x.set, func(b *AutomationRunUpdate) { b.SetQueueAt(v) })
+	return x
+}
+
+const RoleOf_AutomationRunScopedUpdate_SetQueueAt = RoleStep
+
+// SetNillableQueueAt sets the "queue_at" field if the given value is not nil.
+func (x *AutomationRunScopedUpdate) SetNillableQueueAt(v *time.Time) *AutomationRunScopedUpdate {
+	if v != nil {
+		x.SetQueueAt(*v)
+	}
+	return x
+}
+
+const RoleOf_AutomationRunScopedUpdate_SetNillableQueueAt = RoleStep
+
+// ClearQueueAt clears the value of the "queue_at" field.
+func (x *AutomationRunScopedUpdate) ClearQueueAt() *AutomationRunScopedUpdate {
+	x.set = append(x.set, func(b *AutomationRunUpdate) { b.ClearQueueAt() })
+	return x
+}
+
+const RoleOf_AutomationRunScopedUpdate_ClearQueueAt = RoleStep
+
+// SetQueueChannel sets the "queue_channel" field.
+func (x *AutomationRunScopedUpdate) SetQueueChannel(v channels.Channel) *AutomationRunScopedUpdate {
+	x.set = append(x.set, func(b *AutomationRunUpdate) { b.SetQueueChannel(v) })
+	return x
+}
+
+const RoleOf_AutomationRunScopedUpdate_SetQueueChannel = RoleStep
+
+// SetNillableQueueChannel sets the "queue_channel" field if the given value is not nil.
+func (x *AutomationRunScopedUpdate) SetNillableQueueChannel(v *channels.Channel) *AutomationRunScopedUpdate {
+	if v != nil {
+		x.SetQueueChannel(*v)
+	}
+	return x
+}
+
+const RoleOf_AutomationRunScopedUpdate_SetNillableQueueChannel = RoleStep
+
+// ClearQueueChannel clears the value of the "queue_channel" field.
+func (x *AutomationRunScopedUpdate) ClearQueueChannel() *AutomationRunScopedUpdate {
+	x.set = append(x.set, func(b *AutomationRunUpdate) { b.ClearQueueChannel() })
+	return x
+}
+
+const RoleOf_AutomationRunScopedUpdate_ClearQueueChannel = RoleStep
+
+// SetQueueIntegrationID sets the "queue_integration_id" field.
+func (x *AutomationRunScopedUpdate) SetQueueIntegrationID(v int64) *AutomationRunScopedUpdate {
+	x.set = append(x.set, func(b *AutomationRunUpdate) { b.SetQueueIntegrationID(v) })
+	return x
+}
+
+const RoleOf_AutomationRunScopedUpdate_SetQueueIntegrationID = RoleStep
+
+// SetNillableQueueIntegrationID sets the "queue_integration_id" field if the given value is not nil.
+func (x *AutomationRunScopedUpdate) SetNillableQueueIntegrationID(v *int64) *AutomationRunScopedUpdate {
+	if v != nil {
+		x.SetQueueIntegrationID(*v)
+	}
+	return x
+}
+
+const RoleOf_AutomationRunScopedUpdate_SetNillableQueueIntegrationID = RoleStep
+
+// AddQueueIntegrationID adds value to the "queue_integration_id" field.
+func (x *AutomationRunScopedUpdate) AddQueueIntegrationID(v int64) *AutomationRunScopedUpdate {
+	x.set = append(x.set, func(b *AutomationRunUpdate) { b.AddQueueIntegrationID(v) })
+	return x
+}
+
+const RoleOf_AutomationRunScopedUpdate_AddQueueIntegrationID = RoleStep
+
+// ClearQueueIntegrationID clears the value of the "queue_integration_id" field.
+func (x *AutomationRunScopedUpdate) ClearQueueIntegrationID() *AutomationRunScopedUpdate {
+	x.set = append(x.set, func(b *AutomationRunUpdate) { b.ClearQueueIntegrationID() })
+	return x
+}
+
+const RoleOf_AutomationRunScopedUpdate_ClearQueueIntegrationID = RoleStep
+
+// SetQueueChain sets the "queue_chain" field.
+func (x *AutomationRunScopedUpdate) SetQueueChain(v json.RawMessage) *AutomationRunScopedUpdate {
+	x.set = append(x.set, func(b *AutomationRunUpdate) { b.SetQueueChain(v) })
+	return x
+}
+
+const RoleOf_AutomationRunScopedUpdate_SetQueueChain = RoleStep
+
+// AppendQueueChain appends value to the "queue_chain" field.
+func (x *AutomationRunScopedUpdate) AppendQueueChain(v json.RawMessage) *AutomationRunScopedUpdate {
+	x.set = append(x.set, func(b *AutomationRunUpdate) { b.AppendQueueChain(v) })
+	return x
+}
+
+const RoleOf_AutomationRunScopedUpdate_AppendQueueChain = RoleStep
+
+// ClearQueueChain clears the value of the "queue_chain" field.
+func (x *AutomationRunScopedUpdate) ClearQueueChain() *AutomationRunScopedUpdate {
+	x.set = append(x.set, func(b *AutomationRunUpdate) { b.ClearQueueChain() })
+	return x
+}
+
+const RoleOf_AutomationRunScopedUpdate_ClearQueueChain = RoleStep
 
 // SetFailureKind sets the "failure_kind" field.
 func (x *AutomationRunScopedUpdate) SetFailureKind(v runstate.FailureKind) *AutomationRunScopedUpdate {
