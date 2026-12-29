@@ -125,10 +125,10 @@ func (m *Module) changeHook(ctx context.Context, row *ent.Integration, hook prov
 	return status, registered, nil
 }
 
-// logUnchanged keeps the reason of a change the Provider did not make: the Member is told only who
-// holds the address.
+// logUnchanged keeps the reason of a change the Provider did not make, unless the Provider refused it:
+// the Member is told only who holds the address.
 func logUnchanged(ctx context.Context, row *ent.Integration, err error) {
-	if err != nil {
+	if err != nil && !providerhook.Refused(err) {
 		slog.WarnContext(ctx, "the Provider did not change the sender's hook", "integration_id", row.ID, "err", err)
 	}
 }

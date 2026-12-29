@@ -2,6 +2,7 @@ package callbackinterpretation
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log/slog"
 	"strconv"
@@ -82,7 +83,9 @@ func (t telegram) pressed(ctx context.Context, tx Tx, m inboundfacts.InboundMess
 		return nil
 	}
 	tx.After(func(ctx context.Context) {
-		if err := bot.AnswerCallbackQuery(ctx, m.CallbackID); err != nil {
+		err := bot.AnswerCallbackQuery(ctx, m.CallbackID)
+		// Telegram's own refusal is of a press too old to answer, or of the bot: no fault of the application.
+		if _, refused := errors.AsType[*messaging.TelegramError](err); err != nil && !refused {
 			slog.WarnContext(ctx, "ingest: answering a button press failed", "integration_id", tx.Integration.ID, "err", err)
 		}
 	})

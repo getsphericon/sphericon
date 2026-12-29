@@ -79,7 +79,9 @@ errors)
   pattern='\b(WRN|ERR|WARN|ERROR)\b|\[vite\].*(error|failed|warning)|\[vite\] \(client\) \[(console\.|Unhandled )|outside of Vite serving allow list'
   # Caddy says at every start that its http -> https redirect listener serves neither HTTP/2 nor
   # HTTP/3, which need TLS: true, harmless, and no setting of that listener leaves it unsaid.
-  expected='HTTP/[23] skipped because it requires TLS'
+  # A browser reports as an error that it left some resize observations for the next frame, which
+  # breaks nothing.
+  expected='HTTP/[23] skipped because it requires TLS|ResizeObserver loop completed with undelivered notifications'
   notable() {
     grep --line-buffered -E "$pattern" | grep --line-buffered -vE "$expected"
   }

@@ -5,7 +5,6 @@ package whatsappcallback
 
 import (
 	"context"
-	"log/slog"
 	"slices"
 	"strings"
 
@@ -37,11 +36,7 @@ func (h *Handler) Handle(ctx context.Context, p smscallback.Provider, in inbound
 	}
 	if events := reply.GetWhatsapp(); events != nil && p.Address != "" {
 		other := func(number string) bool {
-			if number == "" || number == p.Address {
-				return false
-			}
-			slog.WarnContext(ctx, "ingest: an item about another WhatsApp number than the Integration's is dropped", "number", number)
-			return true
+			return number != "" && number != p.Address
 		}
 		events.Notices = slices.DeleteFunc(events.GetNotices(), func(n *v1.DeliveryNotice) bool { return other(n.GetWhatsapp().GetBusinessPhoneNumberId()) })
 		events.Updates = slices.DeleteFunc(events.GetUpdates(), func(u *v1.WhatsAppUpdate) bool { return other(u.GetBusinessPhoneNumberId()) })

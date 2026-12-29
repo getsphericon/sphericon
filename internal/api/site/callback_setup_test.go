@@ -3,6 +3,7 @@ package site_test
 import (
 	"context"
 	"net/http"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -149,6 +150,32 @@ func callbackSetupOf(t *testing.T, row *siteapi.SiteIntegrationResource) siteapi
 	cfg, ok := row.Config.OneOf.GetSiteGenericConfig()
 	require.True(t, ok)
 	return cfg.CallbackSetup.Or("")
+}
+
+// A refusal is the account's own matter, so the log of the application holds only a missing answer.
+func TestOnlyACallbackSetupTheProviderDidNotAnswerIsLogged(t *testing.T) {
+	for name, tc := range map[string]struct {
+		issue  integrationv1.IssueKind
+		logged bool
+	}{
+		"the provider refuses the account": {integrationv1.IssueKind_ISSUE_KIND_INVALID_CREDENTIALS, false},
+		"the provider does not answer":     {integrationv1.IssueKind_ISSUE_KIND_TEMPORARILY_UNAVAILABLE, true},
+	} {
+		t.Run(name, func(t *testing.T) {
+			capable := newCallbackSMSProvider(capableProvider)
+			capable.answer("SENDER1", &integrationv1.ConfigureHookResponse{Issue: &integrationv1.Issue{Kind: tc.issue}})
+			registry := providerexec.NewRegistry()
+			require.NoError(t, registry.Register(capable.Provider()))
+			env := testhelper.Setup(t, testhelper.WithProviderExecutor(registry))
+			f := callbackSetupFixture{owner: env.SiteActor(t, fixtures.OwnerJohnEmail), workspace: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)}
+			logs := captureLogs(t)
+
+			_, err := f.sender(capableAccount, "SENDER1")
+
+			require.NoError(t, err)
+			assert.Equal(t, tc.logged, strings.Contains(logs.String(), "level=WARN"), logs.String())
+		})
+	}
 }
 
 func TestSiteSMSCallbackSetupFollowsTheManifestForAnyProvider(t *testing.T) {

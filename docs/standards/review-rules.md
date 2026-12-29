@@ -227,6 +227,10 @@ or `AGENTS.md`.
     the HTTP response carries the status and the JSON body carries form-ready `fields`, with an
     optional `form` message. Include a site-owned code or structured details when the workflow
     uses them (ADR 0332). A handler returns the module's error and the surface renders it.
+    The log holds the application's own faults and nothing of a customer's: a refusal, a provider's answer
+    about an account, a DNS record gone from a customer's domain or data that cannot be read is told where the
+    customer sees it and is logged at no level. A provider that did not answer is logged, since the fault
+    may be ours, and so are a forged callback and a rate limit reached, which are signs of an attack.
     Every access decision is a Permission (ADR 0061): no code, server or client, decides access by
     comparing a Role.
 

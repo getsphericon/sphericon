@@ -15,7 +15,6 @@ import (
 	"crypto/rand"
 	"errors"
 	"fmt"
-	"log/slog"
 	"slices"
 	"time"
 
@@ -259,8 +258,6 @@ func (m *Module) Recheck(ctx context.Context, s *ent.Scoped, id int64) (bool, er
 	if err != nil {
 		return false, err
 	}
-	slog.WarnContext(ctx, "join domain verification lost",
-		"join_domain_id", id, "workspace_id", row.WorkspaceID, "domain", row.Domain)
 	return true, nil
 }
 
