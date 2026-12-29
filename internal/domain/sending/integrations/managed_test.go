@@ -3,6 +3,7 @@ package integrations_test
 import (
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -54,8 +55,8 @@ func TestProvisionManagedRefusesADeletedWorkspace(t *testing.T) {
 	view, err := module.ProvisionManaged(ctx, lacuna, input)
 	require.NoError(t, err)
 	accounts, senders = stored(lacuna)
-	require.NotEmpty(t, senders)
-	assert.Equal(t, view.Row.ID, senders[0].ID)
-	require.NotEmpty(t, accounts)
-	assert.Equal(t, view.Config.Generic.ConnectionID, &accounts[0].ID)
+	accountIDs := lo.Map(accounts, func(c *ent.Connection, _ int) int64 { return c.ID })
+	senderIDs := lo.Map(senders, func(i *ent.Integration, _ int) int64 { return i.ID })
+	assert.Equal(t, []int64{*view.Config.Generic.ConnectionID}, accountIDs)
+	assert.Equal(t, []int64{view.Row.ID}, senderIDs)
 }

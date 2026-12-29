@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
@@ -38,7 +39,7 @@ func TestSendAuthorizationWordsWhyAnAccountCannotSend(t *testing.T) {
 			auth, err := authorize(t.Context(), nil, 1)
 
 			for _, want := range tc.want {
-				assert.ErrorIs(t, err, want)
+				require.ErrorIs(t, err, want)
 			}
 			assert.Empty(t, auth)
 		})
@@ -67,6 +68,6 @@ func TestSendAuthorizationOfAnOpenedAccount(t *testing.T) {
 
 	auth, err := authorize(t.Context(), nil, 1)
 
-	assert.NoError(t, err)
+	require.NoError(t, err)
 	assert.Equal(t, integrations.AuthorizationOf(account), auth)
 }
