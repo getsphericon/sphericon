@@ -2830,9 +2830,13 @@ func (c *ConverterImpl) ConnectionDetailsToResource(source connections.Details) 
 	siteapiConnectionDetails.ProviderLimit = connectionProviderLimit(c, source.Account)
 	siteapiConnectionDetails.Standing = connectionStanding(c, source.Account)
 	siteapiConnectionDetails.Status = c.ConnectionStatusToResource(source.Account.Status)
+	siteapiConnectionDetails.Troubles = make([]site.DataSourceTrouble, len(source.Account.Troubles))
+	for i := 0; i < len(source.Account.Troubles); i++ {
+		siteapiConnectionDetails.Troubles[i] = c.DataSourceTroubleToResource(source.Account.Troubles[i])
+	}
 	siteapiConnectionDetails.SenderChannels = make([]site.IntegrationChannel, len(source.Account.NewSenders.Channels))
-	for i := 0; i < len(source.Account.NewSenders.Channels); i++ {
-		siteapiConnectionDetails.SenderChannels[i] = c.IntegrationChannelToResource(source.Account.NewSenders.Channels[i])
+	for j := 0; j < len(source.Account.NewSenders.Channels); j++ {
+		siteapiConnectionDetails.SenderChannels[j] = c.IntegrationChannelToResource(source.Account.NewSenders.Channels[j])
 	}
 	siteapiConnectionDetails.SenderBlockedBy = connectionSenderBlocker(c, source.Account.NewSenders.Blocker)
 	var pInt642 *int64
@@ -3039,9 +3043,13 @@ func (c *ConverterImpl) ConnectionToResource(source connections.Account) site.Co
 	siteapiConnectionResource.ProviderLimit = connectionProviderLimit(c, source)
 	siteapiConnectionResource.Standing = connectionStanding(c, source)
 	siteapiConnectionResource.Status = c.ConnectionStatusToResource(source.Status)
+	siteapiConnectionResource.Troubles = make([]site.DataSourceTrouble, len(source.Troubles))
+	for i := 0; i < len(source.Troubles); i++ {
+		siteapiConnectionResource.Troubles[i] = c.DataSourceTroubleToResource(source.Troubles[i])
+	}
 	siteapiConnectionResource.SenderChannels = make([]site.IntegrationChannel, len(source.NewSenders.Channels))
-	for i := 0; i < len(source.NewSenders.Channels); i++ {
-		siteapiConnectionResource.SenderChannels[i] = c.IntegrationChannelToResource(source.NewSenders.Channels[i])
+	for j := 0; j < len(source.NewSenders.Channels); j++ {
+		siteapiConnectionResource.SenderChannels[j] = c.IntegrationChannelToResource(source.NewSenders.Channels[j])
 	}
 	siteapiConnectionResource.SenderBlockedBy = connectionSenderBlocker(c, source.NewSenders.Blocker)
 	var pInt642 *int64
@@ -4079,6 +4087,22 @@ func (c *ConverterImpl) DataSourceToResource(source datasources.Summary) site.Si
 		siteapiSiteDataSourceSummary.ConnectionActivity[i] = c.ConnectionActivityToResource(source.ConnectionActivity[i])
 	}
 	return siteapiSiteDataSourceSummary
+}
+func (c *ConverterImpl) DataSourceTroubleToResource(source connectionstatus.Trouble) site.DataSourceTrouble {
+	var siteapiDataSourceTrouble site.DataSourceTrouble
+	switch source {
+	case connectionstatus.TroubleNotOffered:
+		siteapiDataSourceTrouble = site.DataSourceTroubleNotOffered
+	case connectionstatus.TroubleUnauthorized:
+		siteapiDataSourceTrouble = site.DataSourceTroubleUnauthorized
+	case connectionstatus.TroubleUnconfirmedTopic:
+		siteapiDataSourceTrouble = site.DataSourceTroubleUnconfirmedTopic
+	case connectionstatus.TroubleUnsettledDelivery:
+		siteapiDataSourceTrouble = site.DataSourceTroubleUnsettledDelivery
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiDataSourceTrouble
 }
 func (c *ConverterImpl) DataSourcesToResources(source []datasources.Summary) []site.SiteDataSourceSummary {
 	var siteapiSiteDataSourceSummaryList []site.SiteDataSourceSummary

@@ -71,6 +71,7 @@ const account: ConnectionDetails = {
   canCheck: true,
   senderChannels: ['email', 'sms'],
   senderBlockedBy: null,
+  troubles: [],
   revision: 1,
 
   ...noProviderLimit(),

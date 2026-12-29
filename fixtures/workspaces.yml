@@ -5710,7 +5710,9 @@
   engagement_tracking_default: track
   attribution_window_days: 5
 # Surge: a Workspace whose email audiences are the size the volume warning's limits are tested at
-# (ADR 0272; the review warnings test): a Sending domain with a busiest day and one without.
+# (ADR 0272; the review warnings test): a Sending domain with a busiest day and one without. Its Broadcasts
+# and Automations also send through accounts of different limits, for the tests of the places an account
+# has in the queue (ADR 0398, ADR 0419).
 - id: 903800 # fixture: Surge
   revision: 1
   name: Surge

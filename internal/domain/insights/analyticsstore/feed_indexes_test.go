@@ -43,12 +43,12 @@ func TestOneWorkspacesChangesAreReadByTheIndexThatStartsWithIt(t *testing.T) {
 	// The dataset's stamps: 5 before the position, 10 at it. No transaction of a load is that old.
 	const position, horizon = 10, 11
 
-	for table, index := range map[string]string{
-		"contacts":           "contact_workspace_id_written_xid_id",
-		"events":             "event_workspace_id_written_xid_id",
-		"orders":             "order_workspace_id_written_xid_id",
-		"order_movements":    "ordermovement_workspace_id_written_xid_id",
-		"analytics_removals": "analyticsremoval_workspace_id_written_xid_id",
+	for index, table := range map[string]string{
+		"contact_workspace_id_written_xid_id":          "contacts",
+		"event_workspace_id_written_xid_id":            "events",
+		"order_workspace_id_written_xid_id":            "orders",
+		"ordermovement_workspace_id_written_xid_id":    "order_movements",
+		"analyticsremoval_workspace_id_written_xid_id": "analytics_removals",
 	} {
 		t.Run(table, func(t *testing.T) {
 			plan := planOf(t, env, table, fmt.Sprintf(

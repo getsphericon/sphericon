@@ -387,6 +387,17 @@ func (env *TestEnv) StampJobsRunning(t *testing.T, kind string, since time.Durat
 	require.NoError(t, err)
 }
 
+// StampJobsRetryable leaves every queued job of kind the way river leaves one whose attempt failed and
+// whose next is in after.
+func (env *TestEnv) StampJobsRetryable(t *testing.T, kind string, after time.Duration) {
+	t.Helper()
+	// raw sql: river_job has no ent schema and river exposes no call that sets a row's state or schedule
+	_, err := env.SQLDB.ExecContext(t.Context(),
+		`UPDATE river_job SET state = 'retryable', attempt = 5, scheduled_at = now() + make_interval(secs => $2) WHERE kind = $1`,
+		kind, after.Seconds())
+	require.NoError(t, err)
+}
+
 // RecordJobFailure gives the queued job id an error, metadata, a tag and a worker the way a failed
 // attempt leaves them in river's row, each holding marker, so a test can assert the marker never
 // reaches a reader that must not show them.

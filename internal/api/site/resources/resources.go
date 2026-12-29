@@ -1077,6 +1077,7 @@ type Converter interface {
 
 	// goverter:autoMap Account.Connection
 	// goverter:map Account.Status Status
+	// goverter:map Account.Troubles Troubles
 	// goverter:map Account.CanCheck CanCheck
 	// goverter:map Account.Connection.ProviderID ProviderID
 	// goverter:map OAuthMetadata OAuthMetadata | optConnectionOAuthMetadata
@@ -2028,6 +2029,8 @@ type Converter interface {
 	ProviderLimitWarningToResource(source providerlimit.Warning) siteapi.ProviderLimitWarning
 	// goverter:enum:transform value
 	ConnectionStatusToResource(source connectionstatus.Status) siteapi.ConnectionStatus
+	// goverter:enum:transform value
+	DataSourceTroubleToResource(source connectionstatus.Trouble) siteapi.DataSourceTrouble
 	// goverter:enum:transform value
 	ConnectionStandingWarningToResource(source providerlimit.StandingWarning) siteapi.ConnectionStandingWarning
 	// goverter:enum:transform value

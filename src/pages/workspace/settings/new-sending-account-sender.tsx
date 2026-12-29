@@ -85,7 +85,7 @@ function NewSender({
   const { report, checking } = useAccountAccess({
     connection,
     workspaceId,
-    canCheck: canManage,
+    canCheck: canManage && connection.canCheck,
     senders: rows,
   })
   const channels = offeredSenderChannels(connection, report)

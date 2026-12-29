@@ -187,3 +187,12 @@
   processing_state: pending
   created_at: '{{daysAgo 2}}'
   updated_at: '{{daysAgo 2}}'
+# Initech refused store: a failed delivery under a hold (connection_status_test.go).
+- id: 4307000
+  workspace_id: 3
+  connection_id: 4203001
+  delivery_key: fixture-delivery-status-failed
+  operations: '[{"Kind":"order","Outcome":"failed"}]'
+  processing_state: failed
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'

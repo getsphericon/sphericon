@@ -9,6 +9,9 @@ build: [1592]
 > Contact's send is Skipped rather than deferred; what the Enrollment does next is ADR 0081's and ADR
 > 0127's (an unsubscribe from the Automation exits only the Enrollment active when it arrives).
 
+> **Amended by [[0419-an-automations-sends-wait-on-their-enrollments-and-the-queue-holds-a-few-of-each-account]]:** an Enrollment also records its wait
+> while it stands in the backlog of its sending account, before its first Deferral.
+
 > Amends [[0137-a-frequency-cap-limits-marketing-messages-per-destination]] (what is counted, the
 > order of the checks, the takeover of a claim, who decides between Skipped and Deferral, and the
 > record of a wait), [[0134-marketing-sms-waits-for-the-workspaces-sending-window-in-the-recipients-time]]

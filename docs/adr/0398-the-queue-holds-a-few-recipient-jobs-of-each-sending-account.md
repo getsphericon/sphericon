@@ -5,6 +5,9 @@ build: done
 
 # The queue holds a few recipient jobs of each sending account
 
+> **Amended by [[0419-an-automations-sends-wait-on-their-enrollments-and-the-queue-holds-a-few-of-each-account]]:** an Automation's sends have places of
+> their own by the same rule, and the account and its places are the package `sendingplaces`.
+
 > **Amended by [[0409-the-connections-bucket-alone-sets-the-pace-of-a-send]]:** an account queues half a second of its rate, at most 50 jobs, all
 > due at once, and `paced_at` and `paced_calls` are no longer written.
 

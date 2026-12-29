@@ -7253,6 +7253,19 @@ export const ConnectionStatus = {
 } as const;
 
 /**
+ * Something wrong with a Data source alone that a Member should settle.
+ */
+export type DataSourceTrouble = typeof DataSourceTrouble[keyof typeof DataSourceTrouble];
+
+
+export const DataSourceTrouble = {
+  unauthorized: 'unauthorized',
+  unsettledDelivery: 'unsettledDelivery',
+  unconfirmedTopic: 'unconfirmedTopic',
+  notOffered: 'notOffered',
+} as const;
+
+/**
  * Delivery channel an integration belongs to
  */
 export type IntegrationChannel = typeof IntegrationChannel[keyof typeof IntegrationChannel];
@@ -7306,8 +7319,10 @@ export interface ConnectionDetails {
   /** Whether Workspace managers may remove it when it has no uses. */
   canDelete: boolean;
   /**
-     * Whether the console offers a check of its account: the Provider authorizes by OAuth, the account
-     * is authorized, or the Workspace may change its settings.
+     * Whether a check of its account is not refused as unsupported: the console offers one only then.
+     * An account authorized by OAuth is checked, and so is one whose Provider takes account settings,
+     * whoever may change them. A Provider that asks nothing of an account, or whose manifest cannot be
+     * read, has no check.
      */
   canCheck: boolean;
   /** Provider limit set on the Connection: most messages per second, shared by every Integration through it (ADR 0327); null means none set */
@@ -7320,6 +7335,8 @@ export interface ConnectionDetails {
   standing: ConnectionStanding;
   /** The one status of the Connection (ADR 0327): the first of its values that holds, in their order. `standing` says why the account is held or warned. */
   status: ConnectionStatus;
+  /** What is wrong with a Data source alone, each that holds now, in the order of the values, paused or held or not; empty when nothing is. */
+  troubles: DataSourceTrouble[];
   /** The Channels a sender can be added on now; none when `senderBlockedBy` says why. What a check of the account finds is not counted. */
   senderChannels: IntegrationChannel[];
   /** Why no sender can be added now; null when one can. */
@@ -7378,8 +7395,10 @@ export interface ConnectionResource {
   /** Whether Workspace managers may remove it when it has no uses. */
   canDelete: boolean;
   /**
-     * Whether the console offers a check of its account: the Provider authorizes by OAuth, the account
-     * is authorized, or the Workspace may change its settings.
+     * Whether a check of its account is not refused as unsupported: the console offers one only then.
+     * An account authorized by OAuth is checked, and so is one whose Provider takes account settings,
+     * whoever may change them. A Provider that asks nothing of an account, or whose manifest cannot be
+     * read, has no check.
      */
   canCheck: boolean;
   /** Provider limit set on the Connection: most messages per second, shared by every Integration through it (ADR 0327); null means none set */
@@ -7392,6 +7411,8 @@ export interface ConnectionResource {
   standing: ConnectionStanding;
   /** The one status of the Connection (ADR 0327): the first of its values that holds, in their order. `standing` says why the account is held or warned. */
   status: ConnectionStatus;
+  /** What is wrong with a Data source alone, each that holds now, in the order of the values, paused or held or not; empty when nothing is. */
+  troubles: DataSourceTrouble[];
   /** The Channels a sender can be added on now; none when `senderBlockedBy` says why. What a check of the account finds is not counted. */
   senderChannels: IntegrationChannel[];
   /** Why no sender can be added now; null when one can. */
@@ -21715,6 +21736,8 @@ export interface SiteUpdateConnectionInput {
   standing?: unknown;
   /** The resource's `status` as read: taken and ignored */
   status?: unknown;
+  /** The resource's `troubles` as read: taken and ignored */
+  troubles?: unknown;
   /** The resource's `senderChannels` as read: taken and ignored */
   senderChannels?: unknown;
   /** The resource's `senderBlockedBy` as read: taken and ignored */

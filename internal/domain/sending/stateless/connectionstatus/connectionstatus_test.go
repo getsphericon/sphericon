@@ -48,6 +48,27 @@ func TestTheFirstThatHoldsIsTheStatusOfAConnection(t *testing.T) {
 	}
 }
 
+// Every trouble of a Data source is named, several at once in one order, and a pause or a hold that
+// takes the status hides none.
+func TestTheTroublesOfADataSourceAreNamed(t *testing.T) {
+	ofTheProvider := connectionstatus.Facts{Paused: true, Probation: true, Sandbox: true, Silent: true}
+	none := ofTheProvider.Troubles()
+	assert.Empty(t, none)
+	all := connectionstatus.Facts{Unauthorized: true, UnsettledDelivery: true, UnconfirmedTopic: true, NotOffered: true}
+	want := []connectionstatus.Trouble{
+		connectionstatus.TroubleUnauthorized, connectionstatus.TroubleUnsettledDelivery,
+		connectionstatus.TroubleUnconfirmedTopic, connectionstatus.TroubleNotOffered,
+	}
+	named := all.Troubles()
+	assert.Equal(t, want, named)
+	all.Paused, all.Hold = true, holdreason.ProviderRefused
+	underAHold := all.Troubles()
+	assert.Equal(t, want, underAHold)
+	two := connectionstatus.Facts{NotOffered: true, UnsettledDelivery: true}
+	both := two.Troubles()
+	assert.Equal(t, []connectionstatus.Trouble{connectionstatus.TroubleUnsettledDelivery, connectionstatus.TroubleNotOffered}, both)
+}
+
 func TestAStoreAsksForItsAuthorization(t *testing.T) {
 	for _, test := range []struct {
 		name                string

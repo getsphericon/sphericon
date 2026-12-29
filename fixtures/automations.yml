@@ -3473,3 +3473,29 @@
   workspace_id: 3374000
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
+# Surge: the Automations whose sends share the places of an account (automation_backlog_test.go): one email each, through
+# the default Integration, through the same one by its id, and through the account of 50 a second.
+- id: 903800 # fixture: AutomationSurgeHello
+  revision: 1
+  name: Surge hello
+  public_name: Messages about your account
+  activity_state: active
+  workspace_id: 903800
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 903801 # fixture: AutomationSurgeNamed
+  revision: 1
+  name: Surge named
+  public_name: Messages about your account
+  activity_state: active
+  workspace_id: 903800
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 903802 # fixture: AutomationSurgeFast
+  revision: 1
+  name: Surge fast
+  public_name: Messages about your account
+  activity_state: active
+  workspace_id: 903800
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'

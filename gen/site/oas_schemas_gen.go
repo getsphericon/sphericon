@@ -15714,8 +15714,10 @@ type ConnectionDetails struct {
 	CanSetPause bool `json:"canSetPause"`
 	// Whether Workspace managers may remove it when it has no uses.
 	CanDelete bool `json:"canDelete"`
-	// Whether the console offers a check of its account: the Provider authorizes by OAuth, the account is
-	// authorized, or the Workspace may change its settings.
+	// Whether a check of its account is not refused as unsupported: the console offers one only then. An
+	// account authorized by OAuth is checked, and so is one whose Provider takes account settings, whoever
+	// may change them. A Provider that asks nothing of an account, or whose manifest cannot be read, has
+	// no check.
 	CanCheck bool `json:"canCheck"`
 	// Provider limit set on the Connection: most messages per second, shared by every Integration through
 	// it (ADR 0327); null means none set.
@@ -15732,6 +15734,9 @@ type ConnectionDetails struct {
 	// The one status of the Connection (ADR 0327): the first of its values that holds, in their order.
 	// `standing` says why the account is held or warned.
 	Status ConnectionStatus `json:"status"`
+	// What is wrong with a Data source alone, each that holds now, in the order of the values, paused or
+	// held or not; empty when nothing is.
+	Troubles []DataSourceTrouble `json:"troubles"`
 	// The Channels a sender can be added on now; none when `senderBlockedBy` says why. What a check of the
 	// account finds is not counted.
 	SenderChannels []IntegrationChannel `json:"senderChannels"`
@@ -15821,6 +15826,11 @@ func (s *ConnectionDetails) GetStanding() ConnectionStanding {
 // GetStatus returns the value of Status.
 func (s *ConnectionDetails) GetStatus() ConnectionStatus {
 	return s.Status
+}
+
+// GetTroubles returns the value of Troubles.
+func (s *ConnectionDetails) GetTroubles() []DataSourceTrouble {
+	return s.Troubles
 }
 
 // GetSenderChannels returns the value of SenderChannels.
@@ -15921,6 +15931,11 @@ func (s *ConnectionDetails) SetStanding(val ConnectionStanding) {
 // SetStatus sets the value of Status.
 func (s *ConnectionDetails) SetStatus(val ConnectionStatus) {
 	s.Status = val
+}
+
+// SetTroubles sets the value of Troubles.
+func (s *ConnectionDetails) SetTroubles(val []DataSourceTrouble) {
+	s.Troubles = val
 }
 
 // SetSenderChannels sets the value of SenderChannels.
@@ -16260,8 +16275,10 @@ type ConnectionResource struct {
 	CanSetPause bool `json:"canSetPause"`
 	// Whether Workspace managers may remove it when it has no uses.
 	CanDelete bool `json:"canDelete"`
-	// Whether the console offers a check of its account: the Provider authorizes by OAuth, the account is
-	// authorized, or the Workspace may change its settings.
+	// Whether a check of its account is not refused as unsupported: the console offers one only then. An
+	// account authorized by OAuth is checked, and so is one whose Provider takes account settings, whoever
+	// may change them. A Provider that asks nothing of an account, or whose manifest cannot be read, has
+	// no check.
 	CanCheck bool `json:"canCheck"`
 	// Provider limit set on the Connection: most messages per second, shared by every Integration through
 	// it (ADR 0327); null means none set.
@@ -16278,6 +16295,9 @@ type ConnectionResource struct {
 	// The one status of the Connection (ADR 0327): the first of its values that holds, in their order.
 	// `standing` says why the account is held or warned.
 	Status ConnectionStatus `json:"status"`
+	// What is wrong with a Data source alone, each that holds now, in the order of the values, paused or
+	// held or not; empty when nothing is.
+	Troubles []DataSourceTrouble `json:"troubles"`
 	// The Channels a sender can be added on now; none when `senderBlockedBy` says why. What a check of the
 	// account finds is not counted.
 	SenderChannels []IntegrationChannel `json:"senderChannels"`
@@ -16362,6 +16382,11 @@ func (s *ConnectionResource) GetStanding() ConnectionStanding {
 // GetStatus returns the value of Status.
 func (s *ConnectionResource) GetStatus() ConnectionStatus {
 	return s.Status
+}
+
+// GetTroubles returns the value of Troubles.
+func (s *ConnectionResource) GetTroubles() []DataSourceTrouble {
+	return s.Troubles
 }
 
 // GetSenderChannels returns the value of SenderChannels.
@@ -16452,6 +16477,11 @@ func (s *ConnectionResource) SetStanding(val ConnectionStanding) {
 // SetStatus sets the value of Status.
 func (s *ConnectionResource) SetStatus(val ConnectionStatus) {
 	s.Status = val
+}
+
+// SetTroubles sets the value of Troubles.
+func (s *ConnectionResource) SetTroubles(val []DataSourceTrouble) {
+	s.Troubles = val
 }
 
 // SetSenderChannels sets the value of SenderChannels.
@@ -26172,6 +26202,63 @@ func (s *DNSRecordType) UnmarshalText(data []byte) error {
 	switch DNSRecordType(data) {
 	case DNSRecordTypeTXT:
 		*s = DNSRecordTypeTXT
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Something wrong with a Data source alone that a Member should settle.
+// Ref: #/components/schemas/DataSourceTrouble
+type DataSourceTrouble string
+
+const (
+	DataSourceTroubleUnauthorized      DataSourceTrouble = "unauthorized"
+	DataSourceTroubleUnsettledDelivery DataSourceTrouble = "unsettledDelivery"
+	DataSourceTroubleUnconfirmedTopic  DataSourceTrouble = "unconfirmedTopic"
+	DataSourceTroubleNotOffered        DataSourceTrouble = "notOffered"
+)
+
+// AllValues returns all DataSourceTrouble values.
+func (DataSourceTrouble) AllValues() []DataSourceTrouble {
+	return []DataSourceTrouble{
+		DataSourceTroubleUnauthorized,
+		DataSourceTroubleUnsettledDelivery,
+		DataSourceTroubleUnconfirmedTopic,
+		DataSourceTroubleNotOffered,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s DataSourceTrouble) MarshalText() ([]byte, error) {
+	switch s {
+	case DataSourceTroubleUnauthorized:
+		return []byte(s), nil
+	case DataSourceTroubleUnsettledDelivery:
+		return []byte(s), nil
+	case DataSourceTroubleUnconfirmedTopic:
+		return []byte(s), nil
+	case DataSourceTroubleNotOffered:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *DataSourceTrouble) UnmarshalText(data []byte) error {
+	switch DataSourceTrouble(data) {
+	case DataSourceTroubleUnauthorized:
+		*s = DataSourceTroubleUnauthorized
+		return nil
+	case DataSourceTroubleUnsettledDelivery:
+		*s = DataSourceTroubleUnsettledDelivery
+		return nil
+	case DataSourceTroubleUnconfirmedTopic:
+		*s = DataSourceTroubleUnconfirmedTopic
+		return nil
+	case DataSourceTroubleNotOffered:
+		*s = DataSourceTroubleNotOffered
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -105820,6 +105907,8 @@ type SiteUpdateConnectionInput struct {
 	Standing jx.Raw `json:"standing"`
 	// The resource's `status` as read: taken and ignored.
 	Status jx.Raw `json:"status"`
+	// The resource's `troubles` as read: taken and ignored.
+	Troubles jx.Raw `json:"troubles"`
 	// The resource's `senderChannels` as read: taken and ignored.
 	SenderChannels jx.Raw `json:"senderChannels"`
 	// The resource's `senderBlockedBy` as read: taken and ignored.
@@ -105910,6 +105999,11 @@ func (s *SiteUpdateConnectionInput) GetStanding() jx.Raw {
 // GetStatus returns the value of Status.
 func (s *SiteUpdateConnectionInput) GetStatus() jx.Raw {
 	return s.Status
+}
+
+// GetTroubles returns the value of Troubles.
+func (s *SiteUpdateConnectionInput) GetTroubles() jx.Raw {
+	return s.Troubles
 }
 
 // GetSenderChannels returns the value of SenderChannels.
@@ -106015,6 +106109,11 @@ func (s *SiteUpdateConnectionInput) SetStanding(val jx.Raw) {
 // SetStatus sets the value of Status.
 func (s *SiteUpdateConnectionInput) SetStatus(val jx.Raw) {
 	s.Status = val
+}
+
+// SetTroubles sets the value of Troubles.
+func (s *SiteUpdateConnectionInput) SetTroubles(val jx.Raw) {
+	s.Troubles = val
 }
 
 // SetSenderChannels sets the value of SenderChannels.

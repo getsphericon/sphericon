@@ -447,6 +447,8 @@ func corePeriodic(deps Deps) []jobextension.Registration {
 		jobextension.Scheduled(jobextension.Every(placingInterval), NewPeriodicWorker[PlaceWorkspacesArgs](deps)),
 		// Fill the places of the sending Broadcasts that no ending job filled (ADR 0398).
 		jobextension.Scheduled(jobextension.Every(broadcasts.TopUpInterval), NewPeriodicWorker[TopUpBroadcastsArgs](deps)),
+		// Fill the places of the Enrollments that wait to send that no ending job filled (ADR 0419).
+		jobextension.Scheduled(jobextension.Every(automations.TopUpInterval), NewPeriodicWorker[TopUpAutomationsArgs](deps)),
 		// Queue the call due for each Ad audience: a new list, a reading of its state or its deletion (ADR 0402).
 		jobextension.Scheduled[SweepAdAudiencesArgs](jobextension.Every(adAudienceSweep), NewSweepAdAudiencesWorker(unscoped, deps.AdAudiences, deps.Clock)),
 		// Queue the load due for each table of a Warehouse feed (ADR 0417).

@@ -70,5 +70,17 @@ func (w *RunStepWorker) Work(ctx context.Context, job *river.Job[automations.Run
 	// An Enrollment erased with its Contact is not found: the module then settles the message an
 	// earlier attempt left.
 	s := w.ent.Scoped(job.Args.WorkspaceID)
-	return riverResult(w.mod.RunQueued(ctx, s, job.Args, attemptOf(job.JobRow)))
+	args := job.Args
+	args.Sends = job.Queue == automations.QueueSends
+	return riverResult(w.mod.RunQueued(ctx, s, args, attemptOf(job.JobRow)))
+}
+
+// TopUpAutomationsArgs is the periodic tick that fills the places of every sending account with the
+// jobs of the Enrollments that wait to send (ADR 0419).
+type TopUpAutomationsArgs struct{}
+
+func (TopUpAutomationsArgs) Kind() string { return "automation_top_up" }
+
+func (TopUpAutomationsArgs) run(ctx context.Context, d Deps) error {
+	return d.StepExecution.TopUp(ctx, d.Unscoped)
 }
