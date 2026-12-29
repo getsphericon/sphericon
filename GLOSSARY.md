@@ -42,7 +42,9 @@ _Avoid_: API token (that is a Workspace's), admin token, master key
 
 **Organization audit log**:
 An Organization's own append-only record of who changed its name, its Organization Owners and its
-Billing members. A change inside a Workspace, a Deactivation included, stays in that Workspace's Audit log.
+Billing members, its Organization tokens and agent connections, and its deletion. A change inside a Workspace, a
+Deactivation included, stays in that Workspace's Audit log. Its Organization Owners read and export it where an
+Edition gives an Audit log; an export is recorded in it.
 _Avoid_: Audit log (unqualified: that is the Workspace's), Instance audit log
 
 **Workspace name**:

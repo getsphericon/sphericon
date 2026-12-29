@@ -5,10 +5,12 @@ import (
 	"testing"
 
 	"github.com/go-faster/jx"
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/internal/domain/identity/organizationaudit"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/insights/auditlog"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -16,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditactor"
 )
 
 // An Instance without an Edition's Audit log refuses every read of it, and its
@@ -35,6 +38,12 @@ func TestTheAuditLogOfAnInstanceWithoutItsLicenseIsRefused(t *testing.T) {
 	require.ErrorIs(t, err, auditlog.ErrRetentionUnlicensed)
 	_, err = log.SetRetention(t.Context(), s, new(int64(1)), new(30))
 	require.ErrorIs(t, err, auditlog.ErrRetentionUnlicensed)
+	_, err = log.OrganizationPage(t.Context(), fixtures.AcmeOrganizationID, auditlog.Query{Page: pagination.Params{Page: 1, PageSize: 10}})
+	require.ErrorIs(t, err, auditlog.ErrUnlicensed)
+	_, err = log.OrganizationFacets(t.Context(), fixtures.AcmeOrganizationID)
+	require.ErrorIs(t, err, auditlog.ErrUnlicensed)
+	_, err = log.OrganizationExport(t.Context(), auditlog.OrganizationExportInput{OrganizationID: fixtures.AcmeOrganizationID})
+	require.ErrorIs(t, err, auditlog.ErrUnlicensed)
 	assert.Nil(t, env.DB.Workspace.GetX(t.Context(), fixtures.AcmeID).RetentionDays, "the window stays unset")
 }
 
@@ -108,4 +117,37 @@ func TestARetentionWindowOutsideTheContractsBoundsIsRefused(t *testing.T) {
 
 	require.ErrorIs(t, err, validation.ErrOutOfRange)
 	assert.Nil(t, env.DB.Workspace.GetX(t.Context(), fixtures.AcmeID).RetentionDays, "the window stays unset")
+}
+
+// An entry of the Organization audit log names a person without their id, keeps the field that only
+// says which token it is about, and reads a staff member as every customer log does.
+func TestAnEntryOfTheOrganizationAuditLogIsShownWithPeopleByName(t *testing.T) {
+	view := auditlog.OrganizationViewOf(&ent.OrganizationAuditEntry{
+		ActorKind: auditactor.Staff, ActorID: new("7"), ActorName: new("Jane Staff"),
+		Action: organizationaudit.ActionHandOver,
+		Diff: map[string]any{
+			"owner": map[string]any{events.DiffFrom: map[string]any{"id": 1, "name": "John"}, events.DiffTo: map[string]any{"id": 2, "name": "Mary"}},
+			"name":  map[string]any{events.DiffFrom: "deploy", events.DiffTo: "deploy"},
+		},
+	})
+
+	assert.Equal(t, events.StaffLabel, *view.ActorName)
+	assert.Nil(t, view.ActorID)
+	assert.JSONEq(t, `{"from":"John","to":"Mary"}`, string(view.Diff["owner"]))
+	assert.JSONEq(t, `{"from":"deploy","to":"deploy"}`, string(view.Diff["name"]))
+}
+
+func TestTheExportOfTheOrganizationAuditLogIsRecordedInIt(t *testing.T) {
+	env := testhelper.Setup(t)
+	actor := events.SessionActor(1, "John")
+
+	// test writes: the entry an Edition records when it exports the log
+	err := organizationaudit.New().Record(t.Context(), env.DB, organizationaudit.RecordInput{
+		OrganizationID: fixtures.AcmeOrganizationID, Actor: actor, Entry: organizationaudit.Export(map[string]any{"action": organizationaudit.ActionRename}),
+	})
+	require.NoError(t, err)
+
+	entries := env.OrganizationAuditEntries(t, fixtures.AcmeOrganizationID, organizationaudit.ActionExport)
+	diffs := lo.Map(entries, func(e *ent.OrganizationAuditEntry, _ int) map[string]any { return e.Diff })
+	assert.Equal(t, []map[string]any{{"filter": map[string]any{"action": "organization.rename"}}}, diffs)
 }

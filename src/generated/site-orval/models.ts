@@ -11498,6 +11498,29 @@ export const OrderFeed = {
 } as const;
 
 /**
+ * What an entry of the Organization audit log (ADR 0411) says was done
+ */
+export type OrganizationAuditAction = typeof OrganizationAuditAction[keyof typeof OrganizationAuditAction];
+
+
+export const OrganizationAuditAction = {
+  organizationrename: 'organization.rename',
+  organizationowner_appoint: 'organization.owner_appoint',
+  organizationowner_remove: 'organization.owner_remove',
+  organizationhand_over: 'organization.hand_over',
+  organizationdelete: 'organization.delete',
+  organizationbilling_member_invite: 'organization.billing_member_invite',
+  organizationbilling_member_invite_revoke: 'organization.billing_member_invite_revoke',
+  organizationbilling_member_add: 'organization.billing_member_add',
+  organizationbilling_member_remove: 'organization.billing_member_remove',
+  organization_tokencreate: 'organization_token.create',
+  organization_tokenrevoke: 'organization_token.revoke',
+  organization_agent_connectioncreate: 'organization_agent_connection.create',
+  organization_agent_connectionrevoke: 'organization_agent_connection.revoke',
+  organization_auditexport: 'organization_audit.export',
+} as const;
+
+/**
  * A role a User may have in an Organization (ADR 0411); most have neither. An Organization Owner
  * may do what a Billing member may.
  */
@@ -18770,6 +18793,35 @@ export interface SiteOrganizationAgentConnectionResource {
 }
 
 /**
+ * One immutable entry of the Organization audit log (Enterprise)
+ */
+export interface SiteOrganizationAuditEntry {
+  /** Unique identifier */
+  id: EntityId;
+  /** When the change happened */
+  occurredAt: Timestamp;
+  /** Who did it: a User, an Organization token or the system */
+  actor: AuditActor;
+  /** What was done */
+  action: OrganizationAuditAction;
+  /**
+     * Before/after of the changed fields; a person is named, and a field that says which object the
+     * entry is about may be the same on both sides
+     */
+  diff: JsonObject | null;
+}
+
+/**
+ * The values that occur in the Organization audit log, offered as the choices of its filter
+ */
+export interface SiteOrganizationAuditFacets {
+  /** Every actor with an entry in the log, by kind, then name, then id, each with its latest name snapshot */
+  actors: AuditActor[];
+  /** Every action with an entry in the log, sorted */
+  actions: OrganizationAuditAction[];
+}
+
+/**
  * A Workspace of the Organization, as the people list names it
  */
 export interface SiteOrganizationPersonPlace {
@@ -23748,6 +23800,19 @@ export type AuditFilterTargetTypeParameter = string;
 
 export type AuditFilterToParameter = Timestamp;
 
+export type OrganizationAuditFilterActionParameter = OrganizationAuditAction;
+
+/**
+ * Only entries by the actor with this id (a User id or an Organization token id)
+ */
+export type OrganizationAuditFilterActorIdParameter = string;
+
+export type OrganizationAuditFilterActorKindParameter = AuditActorKind;
+
+export type OrganizationAuditFilterFromParameter = Timestamp;
+
+export type OrganizationAuditFilterToParameter = Timestamp;
+
 /**
  * Page number (1-based)
  */
@@ -23935,6 +24000,65 @@ export type SiteOAuthDescribeParams = {
   clientId: string;
   redirectUri: string;
   scope?: string;
+};
+
+export type SiteOrganizationAuditListParams = {
+  /** Only entries at or after this time */
+  from?: OrganizationAuditFilterFromParameter;
+  /** Only entries strictly before this time */
+  to?: OrganizationAuditFilterToParameter;
+  /**
+   * Who performed an audited change: the kinds of actor /ui, /ui-staff and /api share; the Staff console
+   * spreads them and names one more
+   */
+  actorKind?: OrganizationAuditFilterActorKindParameter;
+  /** Only entries by the actor with this id (a User id or an Organization token id) */
+  actorId?: OrganizationAuditFilterActorIdParameter;
+  /** What an entry of the Organization audit log (ADR 0411) says was done */
+  action?: OrganizationAuditFilterActionParameter;
+  /**
+   * Page number (1-based)
+   * @minimum 1
+   */
+  page?: PageQueryPageParameter;
+  /**
+   * Page size
+   * @minimum 1
+   * @maximum 100
+   */
+  pageSize?: PageQueryPageSizeParameter;
+};
+
+/**
+ * Paginated response
+ */
+export type SiteOrganizationAuditList200 = {
+  /** List of items */
+  items: SiteOrganizationAuditEntry[];
+  /** Page number (1-based) */
+  page: number;
+  /** Page size */
+  pageSize: number;
+  /** Total number of elements */
+  totalItems: number;
+  /** Total number of pages */
+  totalPages: number;
+};
+
+export type SiteOrganizationAuditExportParams = {
+  /** Only entries at or after this time */
+  from?: OrganizationAuditFilterFromParameter;
+  /** Only entries strictly before this time */
+  to?: OrganizationAuditFilterToParameter;
+  /**
+   * Who performed an audited change: the kinds of actor /ui, /ui-staff and /api share; the Staff console
+   * spreads them and names one more
+   */
+  actorKind?: OrganizationAuditFilterActorKindParameter;
+  /** Only entries by the actor with this id (a User id or an Organization token id) */
+  actorId?: OrganizationAuditFilterActorIdParameter;
+  /** What an entry of the Organization audit log (ADR 0411) says was done */
+  action?: OrganizationAuditFilterActionParameter;
 };
 
 export type SiteOrganizationPeopleListParams = {

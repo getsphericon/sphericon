@@ -6842,6 +6842,11 @@ export const OrderFeed = zod.enum(['direct', 'forwarded']).describe('The intake 
 export type OrderFeed = zod.input<typeof OrderFeed>;
 export type OrderFeedOutput = zod.output<typeof OrderFeed>;
 
+export const OrganizationAuditAction = zod.enum(['organization.rename', 'organization.owner_appoint', 'organization.owner_remove', 'organization.hand_over', 'organization.delete', 'organization.billing_member_invite', 'organization.billing_member_invite_revoke', 'organization.billing_member_add', 'organization.billing_member_remove', 'organization_token.create', 'organization_token.revoke', 'organization_agent_connection.create', 'organization_agent_connection.revoke', 'organization_audit.export']).describe('What an entry of the Organization audit log (ADR 0411) says was done');
+
+export type OrganizationAuditAction = zod.input<typeof OrganizationAuditAction>;
+export type OrganizationAuditActionOutput = zod.output<typeof OrganizationAuditAction>;
+
 export const OrganizationRole = zod.enum(['owner', 'billing_member']).describe('A role a User may have in an Organization (ADR 0411); most have neither. An Organization Owner\nmay do what a Billing member may.');
 
 export type OrganizationRole = zod.input<typeof OrganizationRole>;
@@ -11467,6 +11472,25 @@ export const SiteOrganizationAgentConnectionResource = zod.object({
 export type SiteOrganizationAgentConnectionResource = zod.input<typeof SiteOrganizationAgentConnectionResource>;
 export type SiteOrganizationAgentConnectionResourceOutput = zod.output<typeof SiteOrganizationAgentConnectionResource>;
 
+export const SiteOrganizationAuditEntry = zod.object({
+  "id": EntityId.describe('Unique identifier'),
+  "occurredAt": Timestamp.describe('When the change happened'),
+  "actor": AuditActor.describe('Who did it: a User, an Organization token or the system'),
+  "action": OrganizationAuditAction.describe('What was done'),
+  "diff": zod.union([JsonObject,zod.null()]).describe('Before/after of the changed fields; a person is named, and a field that says which object the\nentry is about may be the same on both sides')
+}).describe('One immutable entry of the Organization audit log (Enterprise)');
+
+export type SiteOrganizationAuditEntry = zod.input<typeof SiteOrganizationAuditEntry>;
+export type SiteOrganizationAuditEntryOutput = zod.output<typeof SiteOrganizationAuditEntry>;
+
+export const SiteOrganizationAuditFacets = zod.object({
+  "actors": zod.array(AuditActor).describe('Every actor with an entry in the log, by kind, then name, then id, each with its latest name snapshot'),
+  "actions": zod.array(OrganizationAuditAction).describe('Every action with an entry in the log, sorted')
+}).describe('The values that occur in the Organization audit log, offered as the choices of its filter');
+
+export type SiteOrganizationAuditFacets = zod.input<typeof SiteOrganizationAuditFacets>;
+export type SiteOrganizationAuditFacetsOutput = zod.output<typeof SiteOrganizationAuditFacets>;
+
 export const SiteOrganizationPersonPlace = zod.object({
   "id": EntityId.describe('The Workspace id'),
   "name": zod.string().describe('The Workspace\'s name'),
@@ -15069,6 +15093,69 @@ export const SiteOrganizationAgentConnectionsRevokeParams = zod.object({
 })
 
 export const SiteOrganizationAgentConnectionsRevokeResponse = zod.void()
+
+
+/**
+ * List the Organization audit log, newest first (Enterprise; Organization Owners only)
+ */
+export const SiteOrganizationAuditListParams = zod.object({
+  "organizationId": EntityId
+})
+
+export const siteOrganizationAuditListQueryPageDefault = 1;
+export const siteOrganizationAuditListQueryPageMin = 1;
+
+export const siteOrganizationAuditListQueryPageSizeDefault = 25;
+export const siteOrganizationAuditListQueryPageSizeMin = 1;
+export const siteOrganizationAuditListQueryPageSizeMax = 100;
+
+
+
+export const SiteOrganizationAuditListQueryParams = zod.object({
+  "from": Timestamp.exactOptional().describe('Only entries at or after this time'),
+  "to": Timestamp.exactOptional().describe('Only entries strictly before this time'),
+  "actorKind": AuditActorKind.exactOptional().describe('Only entries by this kind of actor'),
+  "actorId": zod.string().exactOptional().describe('Only entries by the actor with this id (a User id or an Organization token id)'),
+  "action": OrganizationAuditAction.exactOptional().describe('Only entries with exactly this action'),
+  "page": zod.int().min(siteOrganizationAuditListQueryPageMin).default(siteOrganizationAuditListQueryPageDefault).describe('Page number (1-based)'),
+  "pageSize": zod.int().min(siteOrganizationAuditListQueryPageSizeMin).max(siteOrganizationAuditListQueryPageSizeMax).default(siteOrganizationAuditListQueryPageSizeDefault).describe('Page size')
+})
+
+export const SiteOrganizationAuditListResponse = zod.object({
+  "items": zod.array(SiteOrganizationAuditEntry).describe('List of items'),
+  "page": zod.int().describe('Page number (1-based)'),
+  "pageSize": zod.int().describe('Page size'),
+  "totalItems": zod.int().describe('Total number of elements'),
+  "totalPages": zod.int().describe('Total number of pages')
+}).describe('Paginated response')
+
+
+/**
+ * Export the Organization audit log as CSV, newest first, narrowed by the same filter as the list; recorded in the log (Enterprise; Organization Owners only)
+ */
+export const SiteOrganizationAuditExportParams = zod.object({
+  "organizationId": EntityId
+})
+
+export const SiteOrganizationAuditExportQueryParams = zod.object({
+  "from": Timestamp.exactOptional().describe('Only entries at or after this time'),
+  "to": Timestamp.exactOptional().describe('Only entries strictly before this time'),
+  "actorKind": AuditActorKind.exactOptional().describe('Only entries by this kind of actor'),
+  "actorId": zod.string().exactOptional().describe('Only entries by the actor with this id (a User id or an Organization token id)'),
+  "action": OrganizationAuditAction.exactOptional().describe('Only entries with exactly this action')
+})
+
+export const SiteOrganizationAuditExportResponse = zod.unknown()
+
+
+/**
+ * The actors and actions that occur in the Organization audit log, for its filter (Enterprise; Organization Owners only)
+ */
+export const SiteOrganizationAuditFacetsParams = zod.object({
+  "organizationId": EntityId
+})
+
+export const SiteOrganizationAuditFacetsResponse = SiteOrganizationAuditFacets
 
 
 /**

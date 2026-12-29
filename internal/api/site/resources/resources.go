@@ -1692,6 +1692,13 @@ type Converter interface {
 	AuditActorToResource(source auditlog.View) siteapi.AuditActor
 	AuditCredentialToResource(source auditlog.Credential) siteapi.AuditCredential
 
+	// An entry of the Organization audit log has an actor and no target.
+	// goverter:map . Actor
+	// goverter:map Diff Diff | auditDiff
+	OrganizationAuditEntryToResource(source auditlog.View) siteapi.SiteOrganizationAuditEntry
+	OrganizationAuditEntriesToResources(source []auditlog.View) []siteapi.SiteOrganizationAuditEntry
+	OrganizationAuditFacetsToResource(source auditlog.Facets) siteapi.SiteOrganizationAuditFacets
+
 	// The review of a Broadcast (ADR 0132): the revision it was read on, its unapproved authors, its
 	// Segment's last author and the hosts its message reaches.
 	// goverter:map SegmentAuthor | optAuthor
@@ -1859,6 +1866,7 @@ type Converter interface {
 	ControlGroupReportPage(source pagination.Page[workspaceresults.ControlGroupPeriod]) *siteapi.ControlGroupReport
 	// A page of the Audit log by number (ADR 0342): the module's page of the customer's views.
 	AuditEntriesListPage(source pagination.Page[auditlog.View]) *siteapi.SiteAuditListOK
+	OrganizationAuditEntriesListPage(source pagination.Page[auditlog.View]) *siteapi.SiteOrganizationAuditListOK
 	ReceptionToResource(source connections.Reception) siteapi.SiteReception
 	// goverter:map Issue | optCheckIssue
 	TopicSubscriptionToResource(source connections.TopicSubscription) siteapi.SiteTopicSubscription

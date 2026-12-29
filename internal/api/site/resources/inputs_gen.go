@@ -1609,6 +1609,32 @@ func (c *InputsImpl) OrderFeedIn(source site.OrderFeed) orderorigin.Feed {
 	}
 	return orderoriginFeed
 }
+func (c *InputsImpl) OrganizationAuditExportFilter(source site.SiteOrganizationAuditExportParams) events.AuditFilter {
+	var eventsAuditFilter events.AuditFilter
+	eventsAuditFilter.From = optTimestampIn(source.From)
+	eventsAuditFilter.To = optTimestampIn(source.To)
+	eventsAuditFilter.ActorKind = auditActorKindIn(source.ActorKind)
+	eventsAuditFilter.ActorID = stringIn(source.ActorID)
+	eventsAuditFilter.Action = organizationAuditActionIn(source.Action)
+	// eventsAuditFilter.TargetType: ignore
+	// eventsAuditFilter.TargetID: ignore
+	// eventsAuditFilter.IP: ignore
+	// eventsAuditFilter.RequestID: ignore
+	return eventsAuditFilter
+}
+func (c *InputsImpl) OrganizationAuditFilter(source site.SiteOrganizationAuditListParams) events.AuditFilter {
+	var eventsAuditFilter events.AuditFilter
+	eventsAuditFilter.From = optTimestampIn(source.From)
+	eventsAuditFilter.To = optTimestampIn(source.To)
+	eventsAuditFilter.ActorKind = auditActorKindIn(source.ActorKind)
+	eventsAuditFilter.ActorID = stringIn(source.ActorID)
+	eventsAuditFilter.Action = organizationAuditActionIn(source.Action)
+	// eventsAuditFilter.TargetType: ignore
+	// eventsAuditFilter.TargetID: ignore
+	// eventsAuditFilter.IP: ignore
+	// eventsAuditFilter.RequestID: ignore
+	return eventsAuditFilter
+}
 func (c *InputsImpl) OrganizationInvitationCreate(source *site.SiteCreateOrganizationInvitationInput) invitations.OrganizationInviteInput {
 	var invitationsOrganizationInviteInput invitations.OrganizationInviteInput
 	if source != nil {

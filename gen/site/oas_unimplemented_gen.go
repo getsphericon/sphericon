@@ -2379,6 +2379,35 @@ func (UnimplementedHandler) SiteOrganizationAgentConnectionsRevoke(ctx context.C
 	return ht.ErrNotImplemented
 }
 
+// SiteOrganizationAuditExport implements SiteOrganizationAudit_export operation.
+//
+// Export the Organization audit log as CSV, newest first, narrowed by the same filter as the list;
+// recorded in the log (Enterprise; Organization Owners only).
+//
+// GET /organizations/{organizationId}/audit-entries/export
+func (UnimplementedHandler) SiteOrganizationAuditExport(ctx context.Context, params SiteOrganizationAuditExportParams) (r *SiteOrganizationAuditExportOKHeaders, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteOrganizationAuditFacets implements SiteOrganizationAudit_facets operation.
+//
+// The actors and actions that occur in the Organization audit log, for its filter (Enterprise;
+// Organization Owners only).
+//
+// GET /organizations/{organizationId}/audit-entries/facets
+func (UnimplementedHandler) SiteOrganizationAuditFacets(ctx context.Context, params SiteOrganizationAuditFacetsParams) (r *SiteOrganizationAuditFacets, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteOrganizationAuditList implements SiteOrganizationAudit_list operation.
+//
+// List the Organization audit log, newest first (Enterprise; Organization Owners only).
+//
+// GET /organizations/{organizationId}/audit-entries
+func (UnimplementedHandler) SiteOrganizationAuditList(ctx context.Context, params SiteOrganizationAuditListParams) (r *SiteOrganizationAuditListOK, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // SiteOrganizationBillingMembersCreate implements SiteOrganizationBillingMembers_create operation.
 //
 // Make the holder of an address a Billing member (ADR 0411), who opens the Billing page and nothing

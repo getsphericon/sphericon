@@ -129,6 +129,11 @@ func OrganizationsOrganizationId(organizationId string) applink.Link {
 	return applink.NewEndpoint("/organizations/{organizationId}").Link(organizationId)
 }
 
+// OrganizationsOrganizationIdAuditLog is the link of the app's page /organizations/$organizationId/audit-log.
+func OrganizationsOrganizationIdAuditLog(organizationId string) applink.Link {
+	return applink.NewEndpoint("/organizations/{organizationId}/audit-log").Link(organizationId)
+}
+
 // OrganizationsOrganizationIdBilling is the link of the app's page /organizations/$organizationId/billing.
 func OrganizationsOrganizationIdBilling(organizationId string) applink.Link {
 	return applink.NewEndpoint("/organizations/{organizationId}/billing").Link(organizationId)

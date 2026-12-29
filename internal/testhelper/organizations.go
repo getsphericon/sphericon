@@ -11,7 +11,7 @@ import (
 )
 
 // OrganizationAuditEntries are the entries of the Organization audit log of the Organization id,
-// oldest first; with actions, only those of these actions. No operation of the core reads the log.
+// oldest first; with actions, only those of these actions. Without an Edition no operation reads the log.
 func (env *TestEnv) OrganizationAuditEntries(t *testing.T, id int64, actions ...string) []*ent.OrganizationAuditEntry {
 	t.Helper()
 	q := env.DB.OrganizationAuditEntry.Query().

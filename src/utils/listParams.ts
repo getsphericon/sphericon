@@ -25,7 +25,7 @@ import type {
   SiteOnsiteFormsListParams,
 } from '../generated/site-orval/models.ts'
 import { auditQuery } from './auditFilter.ts'
-import type { AuditFilter } from './auditFilter.ts'
+import type { AuditFilter, OrganizationAuditFilter } from './auditFilter.ts'
 
 // The search's filters, each absent or undefined when it is not picked.
 type Filters<T> = { [K in keyof T]?: T[K] | undefined }
@@ -312,6 +312,16 @@ const AUDIT_PAGE_SIZE = 25
 
 // The query of one page of a Workspace's Audit log: the filter's, and the page by number.
 export const auditListParams = (filter: AuditFilter, page: number, timeZone?: string) => ({
+  ...auditQuery(filter, timeZone),
+  ...paging({ page }, AUDIT_PAGE_SIZE),
+})
+
+// The query of one page of the Organization audit log, paged as a Workspace's is.
+export const organizationAuditListParams = (
+  filter: OrganizationAuditFilter,
+  page: number,
+  timeZone?: string,
+) => ({
   ...auditQuery(filter, timeZone),
   ...paging({ page }, AUDIT_PAGE_SIZE),
 })

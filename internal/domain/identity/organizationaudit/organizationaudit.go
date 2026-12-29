@@ -45,12 +45,36 @@ const (
 	ActionBillingMemberRemove = "organization.billing_member_remove"
 )
 
+// ActionExport records an Organization Owner downloading the log itself.
+const ActionExport = "organization_audit.export"
+
+// Actions lists every action of the log, so a contract that shows it can be held to them.
+var Actions = []string{
+	ActionRename,
+	ActionOwnerAppoint,
+	ActionOwnerRemove,
+	ActionHandOver,
+	ActionDelete,
+	ActionBillingMemberInvite,
+	ActionBillingMemberInviteRevoke,
+	ActionBillingMemberAdd,
+	ActionBillingMemberRemove,
+	ActionTokenCreate,
+	ActionTokenRevoke,
+	ActionAgentConnect,
+	ActionAgentDisconnect,
+	ActionExport,
+}
+
 // The Diff fields of the role and Invitation entries.
 const (
 	ownerField         = "owner"
 	billingMemberField = "billingMember"
 	invitationField    = "invitationId"
 )
+
+// filterField is the Diff field of the filters an export is narrowed by.
+const filterField = "filter"
 
 // deletedField is the Diff field of whether the Organization is deleted.
 const deletedField = "deleted"
@@ -163,6 +187,34 @@ func HandOver(from, to Person) Entry {
 // Delete is the Organization deleted: what is left of it is a tombstone.
 func Delete() Entry {
 	return Entry{action: ActionDelete, diff: map[string]any{deletedField: events.Change(false, true)}}
+}
+
+// Export is the log downloaded, narrowed by filters, each under its name; none for the whole log.
+// An Edition records it, on the transaction it reads the log in: core exports nothing.
+func Export(filters map[string]any) Entry {
+	diff := map[string]any{}
+	if len(filters) > 0 {
+		diff[filterField] = filters
+	}
+	return Entry{action: ActionExport, diff: diff}
+}
+
+// Changes is the Diff of the entry as a reader is shown it: a person by the name the entry holds,
+// without their id.
+func Changes(e *ent.OrganizationAuditEntry) map[string]any {
+	shown := make(map[string]any, len(e.Diff))
+	for field, value := range e.Diff {
+		if change, ok := value.(map[string]any); ok && (field == ownerField || field == billingMemberField) {
+			value = lo.MapValues(change, func(side any, _ string) any {
+				if person, ok := side.(map[string]any); ok {
+					return person["name"]
+				}
+				return side
+			})
+		}
+		shown[field] = value
+	}
+	return shown
 }
 
 // Log writes the Organization audit log. New builds one.

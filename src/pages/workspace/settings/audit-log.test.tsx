@@ -98,6 +98,8 @@ test("pages the log by the route's search, and a filter change returns to the fi
   await expect.poll(() => router.state.location.search).toEqual({ page: 3 })
   await expect.poll(() => asked).toContainEqual(['3', '25', null])
 
+  // The filter's chip opens its select.
+  await screen.getByRole('button', { name: /^Action/ }).click()
   await screen.getByRole('combobox', { name: 'Action' }).click()
   await screen.getByRole('option', { name: /Changed an integration/ }).click()
 

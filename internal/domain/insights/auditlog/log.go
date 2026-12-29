@@ -22,8 +22,8 @@ var (
 )
 
 // Reader is the read side of an Edition's Audit log, the one seam of
-// it the core knows: what the License includes and the reads of a Workspace's entries. Unlicensed,
-// Licensed and RetentionLicensed are false.
+// it the core knows: what the License includes and the reads of a Workspace's entries and of an
+// Organization audit log's (ADR 0411). Unlicensed, Licensed and RetentionLicensed are false.
 type Reader interface {
 	Licensed() bool
 	RetentionLicensed() bool
@@ -39,6 +39,31 @@ type Reader interface {
 	// Export records the export as an Audit entry of the scope's actor, then returns the entries
 	// matching the filter, newest first, as CSV chunks the driver streams.
 	Export(ctx context.Context, s *ent.Scoped, f events.AuditFilter) (iter.Seq2[[]byte, error], error)
+	// OrganizationList is List over an Organization audit log.
+	OrganizationList(ctx context.Context, in OrganizationListInput) (pagination.Page[*ent.OrganizationAuditEntry], error)
+	// OrganizationFacets returns the actors and actions that occur in that log, sorted, and no
+	// target type.
+	OrganizationFacets(ctx context.Context, organizationID int64) (Facets, error)
+	// OrganizationExport records the export in that log (organizationaudit.Export) as in.Actor,
+	// then returns the entries matching in.Filter, newest first, as CSV chunks the driver streams,
+	// each entry as OrganizationViewOf shows it.
+	OrganizationExport(ctx context.Context, in OrganizationExportInput) (iter.Seq2[[]byte, error], error)
+}
+
+// OrganizationListInput is which Organization audit log a page is of, narrowed how. That log holds
+// no target, client address or request id, so of the filter only the period, the actor and the
+// action are ever set.
+type OrganizationListInput struct {
+	OrganizationID int64
+	Filter         events.AuditFilter
+	Page           pagination.Params
+}
+
+// OrganizationExportInput is who exports which Organization audit log, narrowed how.
+type OrganizationExportInput struct {
+	OrganizationID int64
+	Actor          events.Actor
+	Filter         events.AuditFilter
 }
 
 // EntriesInput is what a Reader's page of entries is asked with: the filter, the id of the entry
@@ -49,7 +74,7 @@ type EntriesInput struct {
 	Limit  int
 }
 
-// Log serves a Workspace's Audit log to the surfaces that show it (/ui, /api), refused as
+// Log serves a Workspace's Audit log, and an Organization's, to the surfaces that show it (/ui, /api), refused as
 // ErrUnlicensed (its retention window as ErrRetentionUnlicensed) when the License lacks it. The
 // reader's Role is checked by the surface's access before; a nil Log, or one over no Reader, is
 // unlicensed.
@@ -97,6 +122,36 @@ func (l *Log) Export(ctx context.Context, s *ent.Scoped, f events.AuditFilter) (
 		return nil, ErrUnlicensed
 	}
 	return l.reader.Export(ctx, s, f)
+}
+
+// OrganizationPage is Page over the Organization audit log of organizationID. The caller's role in
+// the Organization is checked by the surface's access before.
+func (l *Log) OrganizationPage(ctx context.Context, organizationID int64, q Query) (pagination.Page[View], error) {
+	if !l.Licensed() {
+		return pagination.Page[View]{}, ErrUnlicensed
+	}
+	page, err := l.reader.OrganizationList(ctx, OrganizationListInput{OrganizationID: organizationID, Filter: q.Filter, Page: q.Page})
+	if err != nil {
+		return pagination.Page[View]{}, err
+	}
+	return page.Map(OrganizationViewOf), nil
+}
+
+// OrganizationFacets are the choices of the filter of that log.
+func (l *Log) OrganizationFacets(ctx context.Context, organizationID int64) (Facets, error) {
+	if !l.Licensed() {
+		return Facets{}, ErrUnlicensed
+	}
+	return l.reader.OrganizationFacets(ctx, organizationID)
+}
+
+// OrganizationExport records the export in that log, then returns its matching entries as CSV
+// chunks the driver streams.
+func (l *Log) OrganizationExport(ctx context.Context, in OrganizationExportInput) (iter.Seq2[[]byte, error], error) {
+	if !l.Licensed() {
+		return nil, ErrUnlicensed
+	}
+	return l.reader.OrganizationExport(ctx, in)
 }
 
 // RetentionWindow is the scoped Workspace's retention window: its days, nil while its entries are

@@ -477,6 +477,21 @@ func OrganizationAgentConnectionsList(organizationId string) applink.Link {
 	return applink.NewEndpoint(paths.Site + "/organizations/{organizationId}/agent-connections").Link(organizationId)
 }
 
+// OrganizationAuditExport is the link of GET /ui/organizations/{organizationId}/audit-entries/export (SiteOrganizationAudit_export).
+func OrganizationAuditExport(organizationId string) applink.Link {
+	return applink.NewEndpoint(paths.Site + "/organizations/{organizationId}/audit-entries/export").Link(organizationId)
+}
+
+// OrganizationAuditFacets is the link of GET /ui/organizations/{organizationId}/audit-entries/facets (SiteOrganizationAudit_facets).
+func OrganizationAuditFacets(organizationId string) applink.Link {
+	return applink.NewEndpoint(paths.Site + "/organizations/{organizationId}/audit-entries/facets").Link(organizationId)
+}
+
+// OrganizationAuditList is the link of GET /ui/organizations/{organizationId}/audit-entries (SiteOrganizationAudit_list).
+func OrganizationAuditList(organizationId string) applink.Link {
+	return applink.NewEndpoint(paths.Site + "/organizations/{organizationId}/audit-entries").Link(organizationId)
+}
+
 // OrganizationPeopleList is the link of GET /ui/organizations/{organizationId}/people (SiteOrganizationPeople_list).
 func OrganizationPeopleList(organizationId string) applink.Link {
 	return applink.NewEndpoint(paths.Site + "/organizations/{organizationId}/people").Link(organizationId)
