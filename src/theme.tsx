@@ -53,7 +53,8 @@ export const recipientTheme = createTheme({
     Button: Button.extend({
       styles: {
         root: { height: 'auto', minHeight: 'var(--button-height)', paddingBlock: '0.25rem' },
-        label: { whiteSpace: 'normal' },
+        // Mantine's one-line label has no room between lines and cuts descenders when it wraps.
+        label: { whiteSpace: 'normal', lineHeight: 'var(--mantine-line-height-sm)' },
       },
     }),
   },

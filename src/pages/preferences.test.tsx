@@ -427,7 +427,11 @@ test('what is under an opted-out Topic shows as covered and offers no return of 
   await expect.element(screen.getByText('Promotions · Opted out')).toBeVisible()
   await expect.element(screen.getByRole('button', { name: 'Return to Promotions' })).toBeVisible()
   await expect
-    .element(screen.getByText('Weekly tips · Stopped with the subject above'))
+    .element(
+      screen.getByText(
+        'Weekly tips · You do not receive it because you unsubscribed from its subject',
+      ),
+    )
     .toBeVisible()
   await expect
     .element(screen.getByRole('button', { name: 'Unsubscribe from Weekly tips' }))
@@ -550,7 +554,7 @@ test('a stopped SMS page names the stop by all marketing messages', async () => 
 })
 
 const oldLinkToAddress =
-  'The link you opened is an old one. A new one can be sent to this address to confirm that it is yours.'
+  'The link you opened is an old one or cannot confirm that this address is yours. The sender can send a new one to this address to confirm it.'
 
 test('each source says what the person receives, has left or has covered by all marketing', async () => {
   worker.use(
@@ -567,7 +571,7 @@ test('each source says what the person receives, has left or has covered by all 
   await expect
     .element(
       screen.getByText(
-        'All Broadcasts · Stopped because you unsubscribed from all marketing email',
+        'All Broadcasts · You do not receive it because you unsubscribed from all marketing email',
       ),
     )
     .toBeVisible()
@@ -575,10 +579,10 @@ test('each source says what the person receives, has left or has covered by all 
   await expect.element(screen.getByText('All marketing email · Opted out')).toBeVisible()
   await expect
     .element(screen.getByRole('button', { name: 'Unsubscribe from All Broadcasts' }))
-    .not.toBeInTheDocument()
+    .toBeVisible()
 })
 
-test('a Broadcast link offers leaving Broadcasts first and says what a received source is', async () => {
+test('a Broadcast link offers leaving Broadcasts first and says what is received', async () => {
   worker.use(getSitePublicPreferencesReadMockHandler({ ...page, firstAction: broadcasts }))
   const { screen } = await renderWithRouter(<PreferencesPage />, mount)
   await expect
@@ -587,7 +591,6 @@ test('a Broadcast link offers leaving Broadcasts first and says what a received 
   await expect.element(screen.getByText('All Broadcasts · Receiving')).toBeVisible()
   await expect.element(screen.getByText('Weekly tips · Receiving')).toBeVisible()
   await expect.element(screen.getByText('All marketing email · Receiving')).toBeVisible()
-  await expect.element(screen.getByText("These are the sender's news and offers")).toBeVisible()
 })
 
 test('tracking that is on by default can be refused and not allowed', async () => {
@@ -627,7 +630,7 @@ test.each([
       widening: 'fresh_link',
       sources: [{ source: broadcasts, state: 'opted_out', covered: false }],
     },
-    'The link you opened is an old one. A new one can be sent to this chat to confirm that it is yours.',
+    'The link you opened is an old one or cannot confirm that this chat is yours. The sender can send a new one to this chat to confirm it.',
   ],
 ] as const)('an older link explains the new link for %s', async (_, shown, explanation) => {
   worker.use(

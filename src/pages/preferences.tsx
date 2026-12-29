@@ -34,6 +34,7 @@ import {
   isInvalidReferenceError,
   isRateLimitedError,
 } from '../utils/apiErrors.ts'
+import { preferenceState } from '../utils/preferenceState.ts'
 
 export function PreferencesPage() {
   const { token } = Route.useSearch()
@@ -304,27 +305,23 @@ function SourceChoice({
   const returnPath = isFullOptOut ? choice.widening : widening
   const smsStop = channelWideStop && isFullOptOut
   const { label, optOutLabel } = useSourceNames(source, publicName, marketing)
-  const optedOut = state === 'opted_out'
-  const underFullOptOut = fullOptOutStands && !isFullOptOut && (covered || !optedOut)
-  const stateText = () => {
-    if (underFullOptOut) {
-      return marketing === 'mail'
+  const shown = preferenceState(choice, fullOptOutStands)
+  const stateText = {
+    receiving: t(($) => $.preferences.receiving, { source: label }),
+    opted_out: t(($) => $.preferences.optedOut, { source: label }),
+    covered: t(($) => $.preferences.covered, { source: label }),
+    coveredByMarketing:
+      marketing === 'mail'
         ? t(($) => $.preferences.coveredByMarketingEmail, { source: label })
-        : t(($) => $.preferences.coveredByMarketingMessages, { source: label })
-    }
-    if (covered) {
-      return t(($) => $.preferences.covered, { source: label })
-    }
-    return optedOut
-      ? t(($) => $.preferences.optedOut, { source: label })
-      : t(($) => $.preferences.receiving, { source: label })
-  }
+        : t(($) => $.preferences.coveredByMarketingMessages, { source: label }),
+  }[shown]
   const action = () => {
-    // What a wider opt-out already stops has nothing to do here.
-    if (underFullOptOut || covered) {
+    // A Topic the person left takes its Automations' own actions with it. The full opt-out does
+    // not: leaving one source under it still counts after a return.
+    if (covered) {
       return null
     }
-    if (optedOut) {
+    if (state === 'opted_out') {
       return (
         <>
           {returnPath === 'direct' ? (
@@ -367,9 +364,11 @@ function SourceChoice({
   }
   return (
     <Stack gap="xs" align="start">
-      <Text component="output">{stateText()}</Text>
+      <Text component="output">{stateText}</Text>
       {source.kind === 'broadcasts' ? (
-        <Text size="sm">{t(($) => $.preferences.broadcastsExplained)}</Text>
+        <Text variant="description" size="sm">
+          {t(($) => $.preferences.broadcastsExplained)}
+        </Text>
       ) : null}
       {action()}
       {isFullOptOut && transactional ? (
@@ -523,7 +522,11 @@ function LinkRequest({
   }
   return (
     <>
-      {explanation ? <Text size="sm">{explanation}</Text> : null}
+      {explanation ? (
+        <Text variant="description" size="sm">
+          {explanation}
+        </Text>
+      ) : null}
       <PublicBrandButton brand={brand} secondary loading={request.isPending} onClick={onRequest}>
         {label}
       </PublicBrandButton>

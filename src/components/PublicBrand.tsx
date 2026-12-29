@@ -47,14 +47,14 @@ export function PublicBrandButton({
   children: React.ReactNode
 }) {
   if (secondary) {
-    // The theme's own secondary button is white or dark by the color scheme, not by the kit, and on a
-    // dark background it would stand out over the accent. The kit's text color reads on the kit's
-    // background whatever it is, as words and as an outline.
+    // The theme's secondary button is white or dark by the color scheme, not by the kit, and on a
+    // dark background it would stand out over the accent. An outline in the kit's text color reads
+    // on the kit's background whatever it is (docs/standards/ui.md, "Page header").
     return (
       <Button
-        variant="subtle"
+        // ast-grep-ignore: button-has-one-of-three-looks
+        variant="outline"
         color={brand.textColor}
-        bd={`1px solid ${brand.textColor}`}
         radius={brand.buttonRadius}
         loading={loading}
         onClick={onClick}
