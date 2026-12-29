@@ -31,6 +31,7 @@ import {
   getSiteContactsListUrl,
   getSiteContactsUpdateUrl,
 } from '../../generated/site-orval/site-contacts/site-contacts.ts'
+import { getSiteCustomFieldsListMockHandler } from '../../generated/site-orval/site-custom-fields/site-custom-fields.msw.ts'
 import { getSiteTagsListMockHandler } from '../../generated/site-orval/site-tags/site-tags.msw.ts'
 import { getSiteWorkspacesListMockHandler } from '../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { Route as contactsRoute } from '../../routes/workspaces/$workspaceId/contacts.tsx'
@@ -45,6 +46,7 @@ import {
   page,
   TIMESTAMPS,
   testId,
+  NO_CONDITION_TESTS,
   NO_CONTACT_FIELDS,
   workspace,
 } from '../../test/payloads.ts'
@@ -59,7 +61,10 @@ import { ContactEditPage, NewContactModal } from './resource.tsx'
 
 // The form's tags field suggests the workspace's existing tags.
 beforeEach(() => {
-  worker.use(getSiteTagsListMockHandler(page([{ id: testId(1), name: 'vip', ...TIMESTAMPS }])))
+  worker.use(
+    getSiteTagsListMockHandler(page([{ id: testId(1), name: 'vip', ...TIMESTAMPS }])),
+    getSiteCustomFieldsListMockHandler(page([])),
+  )
 })
 
 const LIST_REQUEST = 'GET /ui/workspaces/101/contacts'
@@ -227,8 +232,8 @@ function contactServer(
 }
 
 // The edit form's values are LOADED_CONTACT as read (ADR 0206): its body when nothing is changed,
-// its revision included.
-const LOADED_BODY = LOADED_CONTACT
+// its revision included, with no custom field changed (ADR 0415).
+const LOADED_BODY = { ...LOADED_CONTACT, customFields: {} }
 
 test('editing shows the loaded values; a cleared field is sent as an empty text', async () => {
   const bodies: unknown[] = []
@@ -597,7 +602,9 @@ test('a new contact with a likely typo is asked about on its page, and one click
   await expectAccessible()
   await screen.getByRole('button', { name: 'Change email address' }).click()
 
-  await expect.poll(() => bodies).toEqual([{ ...TYPO_CONTACT, email: 'ada@gmail.com' }])
+  await expect
+    .poll(() => bodies)
+    .toEqual([{ ...TYPO_CONTACT, email: 'ada@gmail.com', customFields: {} }])
   await expect.element(emailOf(screen)).toHaveTextContent('ada@gmail.com')
   await expect.element(screen.getByText('Did you mean ada@gmail.com?')).not.toBeInTheDocument()
 })
@@ -625,4 +632,84 @@ test('a refused fix says why and leaves the contact as it was', async () => {
   await expect.element(screen.getByText('A contact with this email already exists')).toBeVisible()
   await expect.element(emailOf(screen)).toHaveTextContent('ada@gmial.com')
   await expect.element(screen.getByText('Did you mean ada@gmail.com?')).toBeVisible()
+})
+
+const CATALOGUE = page(
+  (
+    [
+      ['plan', 'Plan', 'string'],
+      ['courses', 'Courses completed', 'number'],
+      ['trial', 'On trial', 'bool'],
+      ['renewal', 'Renewal on', 'datetime'],
+    ] as const
+  ).map(([key, name, type], index) => ({
+    id: testId(index + 1),
+    key,
+    name,
+    type,
+    conditionTests: NO_CONDITION_TESTS,
+    revision: 1,
+    ...TIMESTAMPS,
+  })),
+)
+
+// ADR 0415: a value a machine wrote since the page was opened is not put back by a Save.
+test('only the changed custom fields are sent, each as its type reads it, and a blank one as null', async () => {
+  const bodies: unknown[] = []
+  const held = { plan: 'pro', courses: 3, trial: true, renewal: '2027-01-31' }
+  worker.use(
+    getSiteCustomFieldsListMockHandler(CATALOGUE),
+    getSiteContactsGetMockHandler({ ...LOADED_CONTACT, customFields: held }),
+    http.put<{ workspaceId: string; contactId: string }, SiteUpdateContactInput>(
+      getSiteContactsUpdateUrl(':workspaceId', ':contactId'),
+      recording(bodies, { ...LOADED_CONTACT, customFields: held }),
+    ),
+  )
+  const { screen } = await renderWithRouter(<ContactEditPage />, EDIT_ROUTE)
+  await expect.element(screen.getByLabelText('Renewal on')).toHaveValue('2027-01-31')
+  await expect.element(screen.getByLabelText('Courses completed')).toHaveValue('3')
+  await expectAccessible()
+
+  await screen.getByLabelText('Plan').fill('')
+  await screen.getByLabelText('Courses completed').fill('4')
+  await screen.getByRole('combobox', { name: 'On trial' }).click()
+  await screen.getByRole('option', { name: 'No' }).click()
+  await screen.getByLabelText('Renewal on').fill('2028-01-31')
+  await screen.getByLabelText('Renewal on').fill('2027-01-31')
+  await screen.getByRole('button', { name: 'Save' }).click()
+
+  await expect
+    .poll(() => bodies)
+    .toEqual([{ ...LOADED_BODY, customFields: { plan: null, courses: 4, trial: false } }])
+  await expect.element(screen.getByText('Contact updated')).toBeInTheDocument()
+  await expect.element(screen.getByLabelText('Plan')).toHaveValue('pro')
+})
+
+test('a refused custom field shows under its input', async () => {
+  worker.use(
+    getSiteCustomFieldsListMockHandler(CATALOGUE),
+    getSiteContactsGetMockHandler(LOADED_CONTACT),
+    http.put(getSiteContactsUpdateUrl(':workspaceId', ':contactId'), () =>
+      siteRefusal(400, { fields: { 'customFields.renewal': 'Not a date' } }),
+    ),
+  )
+  const { screen } = await renderWithRouter(<ContactEditPage />, EDIT_ROUTE)
+  await screen.getByLabelText('Renewal on').fill('tomorrow')
+  await screen.getByRole('button', { name: 'Save' }).click()
+
+  await expect.element(screen.getByText('Not a date')).toBeVisible()
+  await expect.element(screen.getByLabelText('Renewal on')).toHaveAttribute('aria-invalid', 'true')
+})
+
+test('a value a retype left unread is told and stays until it is replaced', async () => {
+  worker.use(
+    getSiteCustomFieldsListMockHandler(CATALOGUE),
+    getSiteContactsGetMockHandler({ ...LOADED_CONTACT, customFields: { courses: 'three' } }),
+  )
+  const { screen } = await renderWithRouter(<ContactEditPage />, EDIT_ROUTE)
+
+  await expect.element(screen.getByLabelText('Courses completed')).toHaveValue('')
+  await expect.element(screen.getByText(/Holds three/)).toBeVisible()
+  await screen.getByLabelText('Courses completed').fill('3')
+  await expect.element(screen.getByText(/Holds three/)).not.toBeInTheDocument()
 })

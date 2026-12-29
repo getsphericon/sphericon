@@ -140,7 +140,8 @@ type CreateInput struct {
 // UpdateInput is a patch of a Contact (JSON Merge Patch): a field that keeps leaves the stored
 // value, a clear drops it. ADR 0002 keeps every alias key optional, so clearing even the last one
 // is valid; an alias key set blank keeps the stored one. A set CustomFields replaces the stored
-// set, and set Tags become the Contact's complete tag set.
+// set, CustomFieldEdits change the values of their keys alone, and set Tags become the Contact's
+// complete tag set.
 type UpdateInput struct {
 	Core
 
@@ -155,7 +156,10 @@ type UpdateInput struct {
 
 	SubjectID, Email, Phone patch.Field[string]
 	CustomFields            patch.Field[map[string]any]
-	Tags                    patch.Field[[]string]
+	// CustomFieldEdits are the values a Member changed in the console, by key (ADR 0415,
+	// editedFields): nil or a blank text clears one, and a key left out keeps its value.
+	CustomFieldEdits map[string]any
+	Tags             patch.Field[[]string]
 }
 
 // UpsertInput is a Contact asserted by the external API's upsert or the tracker's Identify (ADR
@@ -375,6 +379,13 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 		}
 		if in.CustomFields.IsClear() {
 			q.ClearCustomFields()
+		}
+		if len(in.CustomFieldEdits) > 0 {
+			edited, err := editedFields(ctx, ts, before.CustomFields, in.CustomFieldEdits)
+			if err != nil {
+				return err
+			}
+			q.SetCustomFields(edited)
 		}
 		after, err := (contactWrite{module: m, origin: in.Origin, record: true}).save(ctx, ts, before, q.Save, in.Core)
 		if err != nil {

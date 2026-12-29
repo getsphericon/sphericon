@@ -24,6 +24,7 @@ import {
   getSiteContactsDeleteUrl,
   getSiteContactDataExportsCreateUrl,
 } from '../../generated/site-orval/site-contacts/site-contacts.ts'
+import { getSiteCustomFieldsListMockHandler } from '../../generated/site-orval/site-custom-fields/site-custom-fields.msw.ts'
 import {
   getSiteEngagementTrackingRefusalsCreateUrl,
   getSiteEngagementTrackingGrantsCreateUrl,
@@ -54,6 +55,7 @@ import {
   channelConsent,
   contactConsent,
   eventActions,
+  NO_CONDITION_TESTS,
   NO_CONSENT,
   optOut,
   page,
@@ -100,6 +102,7 @@ beforeEach(() => {
     getSiteContactConsentsGetMockHandler(NO_CONSENT),
     getSiteEventsActionsMockHandler(eventActions(['lesson_completed'])),
     getSiteIntegrationsListMockHandler([]),
+    getSiteCustomFieldsListMockHandler(page([])),
   )
 })
 
@@ -143,6 +146,32 @@ test('the custom fields stand by key in a list of their own, under the core attr
   await expect.element(labels.nth(-3)).toHaveTextContent('Updated at')
   await expect.element(labels.nth(-2)).toHaveTextContent('courses')
   await expect.element(labels.nth(-1)).toHaveTextContent('plan')
+})
+
+test('a custom field reads by its name, and by its key when the workspace names none', async () => {
+  worker.use(
+    getSiteContactsGetMockHandler({ ...ADA, customFields: { plan: 'pro', courses: true } }),
+    getSiteCustomFieldsListMockHandler(
+      page([
+        {
+          id: testId(1),
+          key: 'plan',
+          name: 'Subscription plan',
+          type: 'string',
+          conditionTests: NO_CONDITION_TESTS,
+          revision: 1,
+          ...TIMESTAMPS,
+        },
+      ]),
+    ),
+  )
+
+  const { screen } = await renderWithRouter(<ContactDetailPage />, DETAIL_ROUTE)
+
+  const labels = screen.getByRole('term')
+  await expect.element(labels.nth(-1)).toHaveTextContent('Subscription plan')
+  await expect.element(labels.nth(-2)).toHaveTextContent('courses')
+  await expect.element(screen.getByText('Yes', { exact: true })).toBeVisible()
 })
 
 test('the Details tab opens with the state of each Channel, leading to the Channels tab', async () => {

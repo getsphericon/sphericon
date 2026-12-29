@@ -2496,6 +2496,8 @@
     "confirmationRequestError": "No se pudo enviar la solicitud de confirmación",
     "confirmationRequestSent": "El correo de confirmación va en camino",
     "createdSinceFilter": "Creados desde",
+    "customFieldsMayBeOverwritten": "El rastreador y la API pueden volver a cambiar estos valores después de guardar.",
+    "customFieldUnread": "Contiene {{value}}, que no es del tipo del campo",
     "detailsTitle": "Detalles",
     "didYouMean": "¿Quisiste decir {{suggestion}}?",
     "emailBrand": "Marca",

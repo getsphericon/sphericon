@@ -81301,6 +81301,59 @@ func (s *OptNilEventMatcherInput) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
+// Encode encodes JSONObject as json.
+func (o OptNilJSONObject) Encode(e *jx.Encoder) {
+	if !o.Set {
+		return
+	}
+	if o.Null {
+		e.Null()
+		return
+	}
+	o.Value.Encode(e)
+}
+
+// Decode decodes JSONObject from json.
+func (o *OptNilJSONObject) Decode(d *jx.Decoder) error {
+	if o == nil {
+		return errors.New("invalid: unable to decode OptNilJSONObject to nil")
+	}
+	if d.Next() == jx.Null {
+		if err := d.Null(); err != nil {
+			return err
+		}
+
+		var v JSONObject
+		o.Value = v
+		o.Set = true
+		o.Null = true
+		return nil
+	}
+	o.Set = true
+	o.Null = false
+	o.Value = make(JSONObject)
+	if err := o.Value.Decode(d); err != nil {
+		return err
+	}
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s OptNilJSONObject) MarshalJSON() ([]byte, error) {
+	if !s.Set {
+		return []byte("null"), nil
+	}
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *OptNilJSONObject) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
 // Encode encodes MaxPerDay as json.
 func (o OptNilMaxPerDay) Encode(e *jx.Encoder) {
 	if !o.Set {
@@ -180567,6 +180620,12 @@ func (s *SiteUpdateContactInput) encodeFields(e *jx.Encoder) {
 		e.ArrEnd()
 	}
 	{
+		if s.CustomFields.Set {
+			e.FieldStart("customFields")
+			s.CustomFields.Encode(e)
+		}
+	}
+	{
 		if len(s.ID) != 0 {
 			e.FieldStart("id")
 			e.Raw(s.ID)
@@ -180576,12 +180635,6 @@ func (s *SiteUpdateContactInput) encodeFields(e *jx.Encoder) {
 		if len(s.SubjectID) != 0 {
 			e.FieldStart("subjectId")
 			e.Raw(s.SubjectID)
-		}
-	}
-	{
-		if len(s.CustomFields) != 0 {
-			e.FieldStart("customFields")
-			e.Raw(s.CustomFields)
 		}
 	}
 	{
@@ -180616,9 +180669,9 @@ var jsonFieldsNameOfSiteUpdateContactInput = [17]string{
 	8:  "city",
 	9:  "avatar",
 	10: "tags",
-	11: "id",
-	12: "subjectId",
-	13: "customFields",
+	11: "customFields",
+	12: "id",
+	13: "subjectId",
 	14: "revision",
 	15: "createdAt",
 	16: "updatedAt",
@@ -180767,6 +180820,16 @@ func (s *SiteUpdateContactInput) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"tags\"")
 			}
+		case "customFields":
+			if err := func() error {
+				s.CustomFields.Reset()
+				if err := s.CustomFields.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"customFields\"")
+			}
 		case "id":
 			if err := func() error {
 				v, err := d.RawAppend(nil)
@@ -180788,17 +180851,6 @@ func (s *SiteUpdateContactInput) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"subjectId\"")
-			}
-		case "customFields":
-			if err := func() error {
-				v, err := d.RawAppend(nil)
-				s.CustomFields = jx.Raw(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"customFields\"")
 			}
 		case "revision":
 			if err := func() error {

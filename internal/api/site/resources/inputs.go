@@ -713,9 +713,11 @@ type Inputs interface {
 	// goverter:map Birthday | nilDateIn
 	ContactAttributes(source siteapi.SiteCreateContactInput) contacts.Attributes
 	// An update writes the fields the console edits whole (ADR 0203): an empty text or a null clears
-	// one, and the tags are the complete set. The subject id and the custom fields are kept.
+	// one, and the tags are the complete set. Of the custom fields it takes the changed ones alone
+	// (ADR 0415), and the subject id is kept.
 	// goverter:map . Core
 	// goverter:ignore SubjectID CustomFields Origin
+	// goverter:map CustomFields CustomFieldEdits | nilObjectIn
 	// goverter:map Email | emptyClears
 	// goverter:map Phone | emptyClears
 	// goverter:map Tags | listSet
@@ -1755,6 +1757,9 @@ func nilCountrySet(o siteapi.NilCountryCode) patch.Field[string] {
 	return patch.Of(string(o.Value), true, o.Null)
 }
 func nilDateSet(o siteapi.NilDate) patch.Field[time.Time] { return patch.Of(o.Value, true, o.Null) }
+
+// nilObjectIn is an opaque object of a write as plain values; nil when absent or null.
+func nilObjectIn(o siteapi.OptNilJSONObject) map[string]any { return convert.RawMap(o.Or(nil)) }
 
 // listSet is a list of a write that takes it whole: empty sets none.
 func listSet(list []string) patch.Field[[]string] {

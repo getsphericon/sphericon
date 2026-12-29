@@ -9293,7 +9293,7 @@ export const SiteContactListItem = zod.object({
   "city": zod.string().max(siteContactListItemCityMax).describe('City'),
   "avatar": zod.string().max(siteContactListItemAvatarMax).describe('https URL of the contact\'s photo'),
   "tags": zod.array(zod.string()).describe('The labels the contact carries, ordered by name: a write sets the complete set, a new tag created on first use'),
-  "customFields": zod.union([JsonObject,zod.null()]).describe('Typed custom field values keyed by the field\'s machine key. The tracker and /api write them'),
+  "customFields": zod.union([JsonObject,zod.null()]).describe('Typed custom field values keyed by the field\'s machine key. The tracker and /api write them, and an update the ones a Member changed'),
   "revision": Revision.describe('The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored (ADR 0205). Every write of the contact moves it: an update, an Identify or import that changes it, a tag applied or removed'),
   "createdAt": Timestamp.describe('Creation timestamp'),
   "updatedAt": Timestamp.describe('Last update timestamp'),
@@ -9334,7 +9334,7 @@ export const SiteContactResource = zod.object({
   "city": zod.string().max(siteContactResourceCityMax).describe('City'),
   "avatar": zod.string().max(siteContactResourceAvatarMax).describe('https URL of the contact\'s photo'),
   "tags": zod.array(zod.string()).describe('The labels the contact carries, ordered by name: a write sets the complete set, a new tag created on first use'),
-  "customFields": zod.union([JsonObject,zod.null()]).describe('Typed custom field values keyed by the field\'s machine key. The tracker and /api write them'),
+  "customFields": zod.union([JsonObject,zod.null()]).describe('Typed custom field values keyed by the field\'s machine key. The tracker and /api write them, and an update the ones a Member changed'),
   "revision": Revision.describe('The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored (ADR 0205). Every write of the contact moves it: an update, an Identify or import that changes it, a tag applied or removed'),
   "createdAt": Timestamp.describe('Creation timestamp'),
   "updatedAt": Timestamp.describe('Last update timestamp')
@@ -9968,7 +9968,7 @@ export const SiteCreatedContact = zod.object({
   "city": zod.string().max(siteCreatedContactCityMax).describe('City'),
   "avatar": zod.string().max(siteCreatedContactAvatarMax).describe('https URL of the contact\'s photo'),
   "tags": zod.array(zod.string()).describe('The labels the contact carries, ordered by name: a write sets the complete set, a new tag created on first use'),
-  "customFields": zod.union([JsonObject,zod.null()]).describe('Typed custom field values keyed by the field\'s machine key. The tracker and /api write them'),
+  "customFields": zod.union([JsonObject,zod.null()]).describe('Typed custom field values keyed by the field\'s machine key. The tracker and /api write them, and an update the ones a Member changed'),
   "revision": Revision.describe('The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored (ADR 0205). Every write of the contact moves it: an update, an Identify or import that changes it, a tag applied or removed'),
   "createdAt": Timestamp.describe('Creation timestamp'),
   "updatedAt": Timestamp.describe('Last update timestamp'),
@@ -13317,13 +13317,13 @@ export const SiteUpdateContactInput = zod.object({
   "city": zod.string().max(siteUpdateContactInputCityMax).describe('City'),
   "avatar": zod.string().max(siteUpdateContactInputAvatarMax).describe('https URL of the contact\'s photo'),
   "tags": zod.array(zod.string()).describe('The labels the contact carries, ordered by name: a write sets the complete set, a new tag created on first use'),
+  "customFields": zod.union([JsonObject,zod.null()]).exactOptional().describe('The custom field values the Member changed, keyed by the field\'s machine key. A key left out\nkeeps its value; a `null` or a blank text clears it. A value the field\'s type does not read is\nrefused at `customFields.<key>`, and so is a key the workspace has no custom field of. A value\nsent as it is stored is kept as it is, whatever the field\'s type'),
   "id": zod.unknown().exactOptional().describe('The resource\'s `id` as read: taken and ignored'),
   "subjectId": zod.unknown().exactOptional().describe('The resource\'s `subjectId` as read: taken and ignored'),
-  "customFields": zod.unknown().exactOptional().describe('The resource\'s `customFields` as read: taken and ignored'),
   "revision": zod.unknown().exactOptional().describe('The resource\'s `revision` as read: taken and ignored'),
   "createdAt": zod.unknown().exactOptional().describe('The resource\'s `createdAt` as read: taken and ignored'),
   "updatedAt": zod.unknown().exactOptional().describe('The resource\'s `updatedAt` as read: taken and ignored')
-}).describe('Site request body for updating a contact: the fields the console edits, written whole (ADR 0203).\nA `\'\'` text clears it, a `null` time zone, country or birthday clears it, and the tags are the\ncomplete set. The subject id and the custom fields are the tracker\'s and /api\'s: an update keeps\nthem. The read\'s other members are taken and ignored (ADR 0206).');
+}).describe('Site request body for updating a contact: the fields the console edits, written whole (ADR 0203).\nA `\'\'` text clears it, a `null` time zone, country or birthday clears it, and the tags are the\ncomplete set. Of the custom fields it takes the changed ones alone (ADR 0415). The subject id is the\ntracker\'s and /api\'s: an update keeps it. The read\'s other members are taken and ignored (ADR 0206).');
 
 export type SiteUpdateContactInput = zod.input<typeof SiteUpdateContactInput>;
 export type SiteUpdateContactInputOutput = zod.output<typeof SiteUpdateContactInput>;

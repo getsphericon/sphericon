@@ -18,7 +18,7 @@ import (
 )
 
 // writeFields writes one Contact of Acme whose custom fields are the raw JSON values by key, through
-// the external API: the site API writes no custom fields (ADR 0203).
+// the external API: the site API declares no custom field (ADR 0415).
 func writeFields(t *testing.T, api *externalapi.Client, email string, values map[string]string) {
 	t.Helper()
 	fields := externalapi.JSONObject{}

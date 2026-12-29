@@ -1,9 +1,11 @@
 package site_test
 
 import (
+	"net/http"
 	"testing"
 	"time"
 
+	"github.com/go-faster/jx"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -66,8 +68,8 @@ func TestSiteContactsCreateAnswersWithALikelyTypo(t *testing.T) {
 	assert.True(t, fine.SuggestedEmail.IsNull())
 }
 
-// An update keeps the custom fields, which the form does not write (ADR 0203). Fixture contact 100
-// has some.
+// An update that carries the custom fields as read keeps them (ADR 0206, ADR 0415). Fixture contact
+// 100 has some.
 func TestSiteContactsUpdateKeepsCustomFields(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
@@ -85,6 +87,34 @@ func TestSiteContactsUpdateKeepsCustomFields(t *testing.T) {
 	assert.Equal(t, before.CustomFields, got.CustomFields)
 	assert.Equal(t, "Lisbon", got.City)
 	assert.Equal(t, "Liam", got.FirstName, "unchanged first name kept")
+}
+
+// An update writes the custom fields it names and keeps the others, a null clears one, and a value of
+// another type or a key of no field is refused at its key (ADR 0415).
+func TestSiteContactsUpdateChangesTheNamedCustomFields(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	ctx := t.Context()
+	params := siteapi.SiteContactsUpdateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), ContactID: idStr(fixtures.ContactLiamID)}
+	update := func(fields siteapi.JSONObject) (*siteapi.SiteContactResource, error) {
+		body := testhelper.SiteContactEdit(ctx, t, c, fixtures.AcmeID, fixtures.ContactLiamID, func(in *siteapi.SiteUpdateContactInput) {
+			in.CustomFields = siteapi.NewOptNilJSONObject(fields)
+		})
+		// test writes: the update of the custom fields is the operation under test
+		return c.SiteContactsUpdate(ctx, body, params)
+	}
+
+	got, err := update(siteapi.JSONObject{"plan": jx.Raw(`"team"`), "is_trial": jx.Raw(`null`)})
+	require.NoError(t, err)
+	want := siteapi.JSONObject{"plan": jx.Raw(`"team"`), "signup_source": jx.Raw(`"youtube"`), "courses_completed": jx.Raw(`3`)}
+	assert.Equal(t, want, got.CustomFields.Value)
+
+	_, err = update(siteapi.JSONObject{"courses_completed": jx.Raw(`"four"`)})
+	mistyped := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	_, err = update(siteapi.JSONObject{"no_such_field": jx.Raw(`1`)})
+	unknown := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	assert.Contains(t, mistyped.Fields, "customFields.courses_completed")
+	assert.Contains(t, unknown.Fields, "customFields.no_such_field")
 }
 
 // The list's search narrows by a case-insensitive part of the stored email or name, and never
