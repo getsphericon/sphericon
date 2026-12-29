@@ -3,7 +3,7 @@ import { v4 as uuid } from 'uuid'
 import { CollectEventsMaxItems } from './bounds.gen.ts'
 import { collectClient, LIBRARY, submitEvents } from './collectClient.ts'
 import type { CollectClient } from './collectClient.ts'
-import type { FormObservation } from './formDisplay.ts'
+import type { FormObservation, FormSubmitter } from './formDisplay.ts'
 import { clearGrantedFormHistory } from './formHistory.ts'
 import { replaceLinkIdentityURL } from './formNavigation.ts'
 import { forcedLiveFormID, takeFormPreview } from './formPreviewLink.ts'
@@ -244,7 +244,8 @@ async function sendIdentifies(runtime: Runtime): Promise<void> {
 // and are never stored: a refresh of the configuration pauses it while a form is open.
 let pendingObservations: PendingObservation[] = []
 
-// What an open form keeps in localStorage once the refreshed configuration confirms the grant.
+// What an open form does once the refreshed configuration confirms the grant: keep a close in localStorage,
+// send a submit.
 const awaitingGrant: (() => void)[] = []
 
 // The calls made while there is no live configuration, oldest first.
@@ -254,8 +255,14 @@ const deferredCommands: {
   moment: CallMoment
 }[] = []
 
-// Without a grant, neither a call nor what a form saw or would keep outlives the pause.
+// Aborted once the grant of this moment ends: one given later is another grant, with a controller of its own.
+let grantEnded = new AbortController()
+
+// Without a grant, neither a call nor what a form saw or would keep outlives the pause, and a submit on its
+// way names no Visitor.
 function dropWaiting(): void {
+  grantEnded.abort()
+  grantEnded = new AbortController()
   deferredCommands.length = 0
   pendingObservations = []
   awaitingGrant.length = 0
@@ -294,7 +301,8 @@ let policyExpiresAt = Infinity
 let configObserver: ReturnType<typeof observeWorkspaceConfig> | undefined
 let suspendedEvents: CollectEventInput[] | undefined
 let initializing = false
-// The Visitor a reset or a withdrawal made while nothing may be stored: the next runtime starts it.
+// The Visitor made while nothing may be stored, by a reset, a withdrawal or the first submit: the next
+// runtime starts it.
 let nextVisitorId: string | undefined
 let discardStoredEvents = false
 let withdrawalChannel: BroadcastChannel | undefined
@@ -444,7 +452,6 @@ function resumeDelivery(): Runtime | null {
   if (nextVisitorId) {
     writeVisitorCookie(collectKey, nextVisitorId)
     nextVisitorId = undefined
-    removeLinkIdentityParam()
   }
   suspendedEvents = undefined
   if (discardStoredEvents) {
@@ -460,7 +467,7 @@ function resumeDelivery(): Runtime | null {
   return runtime
 }
 
-// Whose a call or an observation is, also while the configuration is refreshed: after a reset, the
+// Whose a call, an observation or a submit is, also while the configuration is refreshed: after a reset, the
 // Visitor the next runtime starts. None is stored meanwhile.
 function visitorOfNow({ collectKey }: TrackerConfig): string | undefined {
   return nextVisitorId ?? activeRuntime?.visitorId ?? readVisitorCookie(collectKey)
@@ -480,7 +487,22 @@ function observeForm(observation: FormObservation): boolean {
   return true
 }
 
-// A close or a submit made while the configuration is refreshed is written when the answer still grants.
+// A submit names one Visitor whatever happens while it waits. The first grant may come during a refresh,
+// before any Visitor is known.
+function submitterOfNow(): FormSubmitter | undefined {
+  if (!trackerConfig || consentUnder(lastPolicy) !== 'granted') {
+    return undefined
+  }
+  const known = visitorOfNow(trackerConfig)
+  const visitorId = known ?? uuid()
+  if (!known) {
+    nextVisitorId = visitorId
+  }
+  return { visitorId, withdrawn: grantEnded.signal }
+}
+
+// What a form does with a close or a submit made while the configuration is refreshed waits for an answer that
+// still grants.
 function whenConfirmed(keep: () => void): void {
   if (consentUnder(lastPolicy) === 'granted') {
     awaitingGrant.push(keep)
@@ -702,6 +724,7 @@ export function initTracking(config?: TrackerConfig, scriptOrigin?: string): voi
       suspend: pauseDelivery,
       granted: hasLiveGrant,
       getVisitorId: () => resumeDelivery()?.visitorId,
+      submitterOfNow,
       observe: observeForm,
       whenConfirmed,
       confirm: confirmGrant,
@@ -875,6 +898,7 @@ export function reset(): void {
     configObserver?.refreshAudience()
   } else {
     nextVisitorId = uuid()
+    removeLinkIdentityParam()
     // A call that found no Visitor to name is not the next person's.
     const former = uuid()
     for (const { moment } of deferredCommands) {

@@ -25,13 +25,23 @@ export type PublicForm = PublishedForm
 /** What a form saw. The tracker adds the Visitor and the time it is sent. */
 export type FormObservation = Omit<OnsiteFormObservationInput, 'visitorId' | 'sentAt'>
 
+/** Whose a submit is. */
+export interface FormSubmitter {
+  visitorId: string
+  /** Aborted when consent is withdrawn after the submit, also if it is granted again. */
+  withdrawn: AbortSignal
+}
+
 export interface FormDisplayContext {
+  /** Whether a live configuration grants Tracker consent. */
   granted: () => boolean
   getVisitorId: () => string | undefined
+  /** Who submits a form now, also while the configuration is refreshed; absent without a grant. */
+  submitterOfNow: () => FormSubmitter | undefined
   /** Takes an observation to send, and answers false when Tracker consent does not allow it. */
   observe: (observation: FormObservation) => boolean
-  /** Runs `keep` once a refreshed configuration confirms the grant, and drops it if none does. */
-  whenConfirmed: (keep: () => void) => void
+  /** Runs `proceed` once a refreshed configuration confirms the grant, and drops it if none does. */
+  whenConfirmed: (proceed: () => void) => void
 }
 
 export interface FormPage {
@@ -120,6 +130,22 @@ function matchesVisit(rules: PublicForm['rules'], visit?: Visit): boolean {
   )
 }
 
+function responseContext(page: string, visit: Visit | undefined): FormResponseContext {
+  const entry = new URLSearchParams(visit?.[4])
+  const campaign: FormEntryCampaign = {}
+  for (const name of ['source', 'medium', 'campaign', 'term', 'content'] as const) {
+    const value = entry.get(`utm_${name}`)
+    if (value) {
+      campaign[name] = value
+    }
+  }
+  return {
+    page,
+    ...(visit?.[5] && { entryReferrer: visit[5].slice(0, ResponseEntryReferrerMaxLength) }),
+    ...(Object.keys(campaign).length > 0 && { entryCampaign: campaign }),
+  }
+}
+
 function formEnded(form: PublicForm, now: number): boolean {
   return form.endsAt !== undefined && now >= Date.parse(form.endsAt)
 }
@@ -189,9 +215,9 @@ export function createFormDisplay(origin: string, key: string, context: FormDisp
   const visitStartedAt = () => page.visit?.[0] ?? 0
 
   // Reads the visit of this moment later: a page opened while no grant was live is counted after it.
-  function visitOfNow(): () => number {
+  function visitOfNow(): () => Visit | undefined {
     const current = page
-    return () => current.visit?.[0] ?? visitStartedAt()
+    return () => current.visit ?? page.visit
   }
 
   // The conditions of the Display rules: all of them hold.
@@ -347,22 +373,10 @@ export function createFormDisplay(origin: string, key: string, context: FormDisp
         return
       }
       let submitted = false
-      const getResponseContext = (): FormResponseContext => {
-        const entry = new URLSearchParams(page.visit?.[4])
-        const campaign: FormEntryCampaign = {}
-        for (const name of ['source', 'medium', 'campaign', 'term', 'content'] as const) {
-          const value = entry.get(`utm_${name}`)
-          if (value) {
-            campaign[name] = value
-          }
-        }
-        return {
-          page: (location.origin + location.pathname).slice(0, ResponsePageMaxLength),
-          ...(page.visit?.[5] && {
-            entryReferrer: page.visit[5].slice(0, ResponseEntryReferrerMaxLength),
-          }),
-          ...(Object.keys(campaign).length > 0 && { entryCampaign: campaign }),
-        }
+      const contextOfNow = () => {
+        const url = (location.origin + location.pathname).slice(0, ResponsePageMaxLength)
+        const visit = visitOfNow()
+        return () => responseContext(url, visit())
       }
       const device = desktop.matches ? 'desktop' : 'mobile'
       const observe = (kind: OnsiteFormObservationInput['kind'], step: FormStep = 'capture') => {
@@ -376,7 +390,7 @@ export function createFormDisplay(origin: string, key: string, context: FormDisp
           step,
           device,
           clientEventId: uuid(),
-          context: getResponseContext(),
+          context: contextOfNow()(),
           occurredAt: new Date().toISOString(),
           library: LIBRARY,
         })
@@ -411,8 +425,8 @@ export function createFormDisplay(origin: string, key: string, context: FormDisp
               id: selected.id,
               version: selected.version,
               device,
-              getVisitorId,
-              getResponseContext,
+              consent: context,
+              contextOfNow,
               onClick: (step) => {
                 observe('clicked', step)
               },

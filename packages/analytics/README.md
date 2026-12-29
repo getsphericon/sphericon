@@ -152,7 +152,8 @@ The tracker refreshes the workspace's consent setting about once a minute while 
 Calls made under a grant while it waits for the answer, or in a hidden tab, are held in page
 memory, at most 100 with the oldest Events dropped first. They are sent, each Event with the time of
 its call, once the refreshed setting still permits tracking. A withdrawal drops them, and so does
-leaving the page.
+leaving the page. A form submitted meanwhile waits up to 5 seconds for the answer, and is sent without the
+Visitor if none permits it.
 `getTrackerConsent()` reads `pending` after a refresh that failed, until one succeeds.
 
 Read the current permission with `getTrackerConsent()` and subscribe to changes with
