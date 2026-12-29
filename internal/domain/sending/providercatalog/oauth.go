@@ -72,10 +72,7 @@ func (s OAuthSettings) SplitAuthorization(authorization map[string]string) (acco
 func (m *Module) OAuth(ctx context.Context, request *v1.OAuthRequest) (*v1.OAuthResponse, error) {
 	result, err := m.executor.OAuth(ctx, request)
 	if err != nil || result == nil {
-		if _, held := providerexecutor.Postponed(err); held {
-			return nil, errors.Join(errCatalogUnavailable, err)
-		}
-		return nil, errCatalogUnavailable
+		return nil, unavailable(err)
 	}
 	return result, nil
 }
