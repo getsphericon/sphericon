@@ -84,10 +84,10 @@ func (m *EmailProvider) RefreshQuota(ctx context.Context, s *ent.Scoped, id int6
 		if err != nil {
 			return err
 		}
-		// The operator is told once, when the lookups start failing: the hourly job retries a
-		// Connection whose credentials stay wrong, and its recorded failure keeps the UI's
-		// warning up until a lookup succeeds.
-		if started {
+		// A provider that answers the account is unavailable is the account's standing, which the UI
+		// shows its owners; any other failure to read is the application's. The operator is told of
+		// it once, when the lookups start failing: the hourly job retries it until one succeeds.
+		if started && !errors.Is(lookupErr, messaging.ErrAccountUnavailable) {
 			slog.WarnContext(ctx, "provider send quota unavailable",
 				"connection_id", id, "workspace_id", read.WorkspaceID, "err", lookupErr)
 		}

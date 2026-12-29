@@ -1,8 +1,11 @@
 package integrations_test
 
 import (
+	"bytes"
 	"context"
 	"errors"
+	"fmt"
+	"log/slog"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -84,6 +87,33 @@ func TestRefreshQuotaFailureKeepsManualOrUnlimitedAndRecordsAWarning(t *testing.
 	assert.False(t, standing.QuotaNotReported, "a failed lookup says nothing of what the provider tells")
 	assert.Equal(t, providerlimit.Value{Limit: new(1000), Source: providerlimit.SourceManual}, eff.PerDay)
 	assert.Equal(t, providerlimit.Value{}, eff.PerSecond, "no manual value and no provider value is unlimited")
+}
+
+// An account the provider refuses is its owners' to repair, so the log of the application says nothing.
+func TestOnlyAQuotaTheApplicationFailedToReadIsLogged(t *testing.T) {
+	for name, tc := range map[string]struct {
+		err    error
+		logged bool
+	}{
+		"the provider refuses the account": {fmt.Errorf("provider check: %w", messaging.ErrAccountUnavailable), false},
+		"the provider was not reached":     {errors.New("timeout"), true},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			s := env.DB.Scoped(fixtures.AcmeID)
+			env.SES.SetQuotaErr(tc.err)
+			var logs bytes.Buffer
+			previous := slog.Default()
+			slog.SetDefault(slog.New(slog.NewTextHandler(&logs, &slog.HandlerOptions{Level: slog.LevelDebug})))
+			t.Cleanup(func() { slog.SetDefault(previous) })
+
+			refreshQuota(t, testhelper.Module[*integrations.EmailProvider](env), s, fixtures.IntegrationAcmeSesID)
+
+			assert.Equal(t, tc.logged, bytes.Contains(logs.Bytes(), []byte("quota")), logs.String())
+			row := reload(t, s, fixtures.IntegrationAcmeSesID)
+			assert.NotNil(t, row.Edges.Connection.Edges.ProviderState.ProviderQuotaFailedAt, "the UI warns either way")
+		})
+	}
 }
 
 func TestRefreshQuotaKeepsTheMomentOfTheFirstFailure(t *testing.T) {
