@@ -1,0 +1,45 @@
+id: no-deferred-lookup-in-a-provider
+language: Go
+severity: error
+message: 'rule 5: a provider looks a module up later, inside a function it passes on; fix: take it with do.MustInvoke while the provider builds, or, if the two would form a cycle, compose them in a module or a use case above both (ADR 0102)'
+note: >-
+  A lookup made after the provider has returned adds an edge the container did not see at build
+  time: two modules can then depend on each other with nothing reporting it, and the shutdown
+  order is undone. A function a module is handed closes over what the provider already took
+  (docs/architecture/backend.md, "Dependency injection"). The rule reads the lookup as written:
+  one made by a helper the function calls with the injector is left to review.
+rule:
+  any:
+    - kind: selector_expression
+    # A generic instantiation with one type argument can parse as a type.
+    - kind: qualified_type
+  regex: '^do\.(Must)?Invoke(Named|As|Struct)?$'
+  # The nearest function literal around the lookup. One that takes a do.Injector is a provider
+  # itself, as one an Edition registers is.
+  inside:
+    stopBy:
+      kind: func_literal
+    kind: func_literal
+    not:
+      has:
+        field: parameters
+        has:
+          kind: parameter_declaration
+          has:
+            field: type
+            regex: '^do\.Injector$'
+    inside:
+      stopBy: end
+      any:
+        - kind: func_literal
+        - kind: function_declaration
+        - kind: method_declaration
+      has:
+        field: parameters
+        has:
+          kind: parameter_declaration
+          has:
+            field: type
+            regex: '^do\.Injector$'
+files:
+  - 'internal/app/**/*.go'

@@ -1,0 +1,92 @@
+id: no-deferred-lookup-in-a-provider
+valid:
+  # A provider as a function literal looks up while it builds.
+  - |
+    var p = do.Package(do.Lazy(func(i do.Injector) (*Module, error) {
+    	return New(do.MustInvoke[*ent.Client](i)), nil
+    }))
+  - |
+    var p = do.Package(do.Lazy(func(i do.Injector) (*Module, error) {
+    	grant, err := do.Invoke[EditionGrant](i)
+    	return New(grant), err
+    }))
+  # A named provider.
+  - |
+    func newModule(i do.Injector) (*Module, error) {
+    	return New(do.MustInvoke[*ent.Client](i), do.MustInvoke[Clock](i)), nil
+    }
+  # A command looks up in a method, not in a provider.
+  - |
+    func (a *App) Run() error {
+    	return a.each(func() error {
+    		_, err := do.Invoke[*Module](a.injector)
+    		return err
+    	})
+    }
+  # A closure over what the provider has already looked up.
+  - |
+    func newModule(i do.Injector) (*Module, error) {
+    	clock := do.MustInvoke[Clock](i)
+    	return New(func() time.Time { return clock() }), nil
+    }
+  # A provider registered inside a function that takes the injector, as an Edition does.
+  - |
+    func edition(i do.Injector) {
+    	do.Override(i, func(i do.Injector) (EditionParts, error) {
+    		return New(do.MustInvoke[Clock](i)), nil
+    	})
+    }
+invalid:
+  # A function that a provider registered that way passes on.
+  - |
+    func edition(i do.Injector) {
+    	do.Override(i, func(i do.Injector) (EditionParts, error) {
+    		return New(func() Clock { return do.MustInvoke[Clock](i) }), nil
+    	})
+    }
+  - |
+    var p = do.Package(do.Lazy(func(i do.Injector) (*Module, error) {
+    	return New(func(ctx context.Context) error {
+    		return do.MustInvoke[*invitations.Module](i).Revoke(ctx)
+    	}), nil
+    }))
+  - |
+    func newModule(i do.Injector) (*Module, error) {
+    	return New(func(ctx context.Context) error {
+    		other, err := do.Invoke[*invitations.Module](i)
+    		if err != nil {
+    			return err
+    		}
+    		return other.Revoke(ctx)
+    	}), nil
+    }
+  # From the root scope.
+  - |
+    func newModule(i do.Injector) (*Module, error) {
+    	root := i.RootScope()
+    	return New(func() Clock { return do.MustInvoke[Clock](root) }), nil
+    }
+  # Deeper, in a literal inside a literal.
+  - |
+    func newModule(i do.Injector) (*Module, error) {
+    	return New(Ports{Revoke: func() {
+    		go func() { use(do.MustInvoke[Clock](i)) }()
+    	}}), nil
+    }
+  - |
+    func newModule(i do.Injector) (*Module, error) {
+    	return New(func() *Other { return do.MustInvokeNamed[*Other](i, "a") }), nil
+    }
+  - |
+    func newModule(i do.Injector) (*Module, error) {
+    	return New(func() (Port, error) { return do.InvokeAs[Port](i) }), nil
+    }
+  - |
+    func newModule(i do.Injector) (*Module, error) {
+    	return New(func() (*Deps, error) { return do.InvokeStruct[Deps](i) }), nil
+    }
+  # The lookup handed on as a value.
+  - |
+    func newModule(i do.Injector) (*Module, error) {
+    	return New(func() Clock { return lazily(do.MustInvoke[Clock], i) }), nil
+    }

@@ -205,6 +205,11 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
   scoped client produces) is recorded only by `events.Bus.RecordAuditIn(ctx, in, entry)`, in the bus
   transaction `in` is bound to, that of the change: a call of `RecordAudit` on any receiver is a finding.
   The generated wrappers reach the same rule through `ent.AuditPublisher`; `ent/` and `gen/` are not read.
+- **Rule 5, `no-deferred-lookup-in-a-provider` (ast-grep, ADR 0102).** A provider of `internal/app`
+  calls no `do.Invoke` or `do.MustInvoke` (nor their `Named`, `As` and `Struct` forms) inside a
+  function literal nested in it, whatever injector or scope it reads: it looks up while it builds,
+  and two modules that need each other are composed in a module or a use case above both. A provider
+  here is a function that takes a `do.Injector`, a literal or a named one.
 - **Rule 6, `one-csv-writer` (ast-grep).** Every CSV the app writes goes through
   `internal/kernel/csvfile` (ADR 0138), which begins the file with a UTF-8 BOM and writes a cell a
   spreadsheet would run (beginning with `=`, `+`, `-`, `@`, a tab or a carriage return) with a leading
