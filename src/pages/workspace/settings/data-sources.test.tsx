@@ -116,8 +116,7 @@ function eventSource(overrides: Partial<SiteEventSourceResource> = {}): SiteEven
     platform: 'segment',
     inputId: testId(70),
     inputName: 'Default',
-    enabled: true,
-    archivedAt: null,
+    state: 'active',
     keyExpiresAt: null,
     keyLastUsedAt: null,
     keyPrefix: 'abcdefghij12',
@@ -391,6 +390,13 @@ test('a source with forwarded events and account operations shows both setup sec
   await expectAccessible()
 })
 
+// The list after the input's intake was turned off.
+function disabling(inputs: SiteEventSourceResource[], inputId: string): SiteEventSourceResource[] {
+  return inputs.map((input) =>
+    input.inputId === inputId ? { ...input, state: 'disabled' } : input,
+  )
+}
+
 test('manages an unfamiliar Event source from the catalog and the configured list', async () => {
   const providerId = 'fixture-event-feed'
   let inputs: SiteEventSourceResource[] = []
@@ -439,7 +445,7 @@ test('manages an unfamiliar Event source from the catalog and the configured lis
       getSiteEventSourcesDisableUrl(':workspaceId', ':inputId'),
       ({ params }) => {
         expect(params.inputId).toBe(testId(70))
-        inputs = inputs.map((input) => ({ ...input, enabled: input.inputId !== params.inputId }))
+        inputs = disabling(inputs, params.inputId)
         return new HttpResponse(null, { status: 204 })
       },
     ),
@@ -449,7 +455,7 @@ test('manages an unfamiliar Event source from the catalog and the configured lis
           summary({
             providerId,
             connectionCount: inputs.length,
-            enabledCount: inputs.filter(({ enabled }) => enabled).length,
+            enabledCount: inputs.filter(({ state }) => state === 'active').length,
           }),
         ].filter(({ connectionCount }) => connectionCount > 0),
       ),
@@ -481,10 +487,11 @@ test('manages an unfamiliar Event source from the catalog and the configured lis
     await screen.getByRole('link', { name: 'Add connection' }).click()
     await add.getByRole('textbox', { name: 'Input name' }).fill(name)
     await add.getByRole('button', { name: 'Add connection' }).click()
+    const issued = screen.getByRole('dialog', { name })
     await expect
-      .element(add.getByRole('textbox', { name: /^Copy this Key now/ }))
+      .element(issued.getByRole('textbox', { name: /^Copy this Key now/ }))
       .toHaveValue('omes_' + name.toLowerCase() + '-key_secret')
-    await add.getByRole('button', { name: 'Close' }).click()
+    await issued.getByRole('button', { name: 'Close' }).click()
     await expect.element(screen.getByRole('link', { name })).toBeVisible()
   }
 
@@ -585,7 +592,7 @@ test('a quiet source keeps its delivery history and settings after reconnecting'
     ...listed,
     inputId: testId(71),
     inputName: 'Paused backend',
-    enabled: false,
+    state: 'disabled',
     lastDeliveredAt: '2026-01-03T00:00:00Z',
   }
   const quiet = {
@@ -688,7 +695,8 @@ test('a quiet source keeps its delivery history and settings after reconnecting'
   await expect.element(settings.getByText('Not connected', { exact: true })).toBeVisible()
   await expect.element(screen.getByText('Quiet', { exact: true })).not.toBeInTheDocument()
 
-  await screen.getByRole('button', { name: 'Issue a Key' }).click()
+  await screen.getByRole('button', { name: 'Source actions' }).click()
+  await screen.getByRole('menuitem', { name: 'Issue a Key' }).click()
   await expect
     .element(screen.getByRole('textbox', { name: /^Copy this Key now/ }))
     .toHaveValue('omes_klmnopqrst34_reconnect')

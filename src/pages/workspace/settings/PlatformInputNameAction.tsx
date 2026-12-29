@@ -17,7 +17,7 @@ import type {
 } from '../../../generated/site-orval/models.ts'
 import { useSiteEventSourcesUpdate } from '../../../generated/site-orval/site-event-sources/site-event-sources.ts'
 import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
-import type { EventSourceInputPath } from './EventSourceLifecycleActions.tsx'
+import type { EventSourceInputPath } from './EventSourceInputActions.tsx'
 
 export function PlatformInputNameAction({
   path,

@@ -1,18 +1,5 @@
-import {
-  Alert,
-  Box,
-  Button,
-  Code,
-  EmptyState,
-  Group,
-  Menu,
-  Modal,
-  Stack,
-  Switch,
-  Text,
-  Title,
-} from '@mantine/core'
-import { IconEye, IconPencil, IconPlugOff } from '@tabler/icons-react'
+import { Alert, Box, Code, EmptyState, Group, Stack, Switch, Text, Title } from '@mantine/core'
+import { IconEye, IconPencil } from '@tabler/icons-react'
 import { queryOptions, useSuspenseQueries } from '@tanstack/react-query'
 import { linkOptions, Outlet, useMatch } from '@tanstack/react-router'
 import type { LinkOptions } from '@tanstack/react-router'
@@ -22,7 +9,6 @@ import { useTranslation } from 'react-i18next'
 
 import { DataTable } from '../../../components/DataTable.tsx'
 import { Icon } from '../../../components/Icon.tsx'
-import { OneTimeSecret } from '../../../components/OneTimeSecret.tsx'
 import { AddButtonLink, EmptyAddLink, PageHeader } from '../../../components/PageHeader.tsx'
 import { ProviderGuide } from '../../../components/ProviderGuide.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
@@ -34,7 +20,6 @@ import { RowActionsMenu } from '../../../components/RowActionsMenu.tsx'
 import { RowLink } from '../../../components/RowLink.tsx'
 import { PageSkeleton } from '../../../components/Skeletons.tsx'
 import type {
-  SiteEventSourceKeyResponse,
   SiteEventSourceUrls,
   SiteEventSourceResource,
   SiteProviderCatalogEntry,
@@ -44,8 +29,6 @@ import { getSiteAttentionGetSuspenseQueryOptions } from '../../../generated/site
 import { getSiteConnectionsCatalogSuspenseQueryOptions } from '../../../generated/site-orval/site-connections/site-connections.ts'
 import {
   getSiteEventSourcesListSuspenseQueryOptions,
-  useSiteEventSourcesCreateKey,
-  useSiteEventSourcesRevokeKeys,
   useSiteEventSourcesUpdate,
 } from '../../../generated/site-orval/site-event-sources/site-event-sources.ts'
 import { useConfirmation } from '../../../hooks/useConfirmation.tsx'
@@ -63,17 +46,16 @@ import { workspaceOptions } from '../../../utils/workspace.ts'
 import { ApiEventAuthentication } from './ApiEventAuthentication.tsx'
 import { ApiEventSample } from './ApiEventSample.tsx'
 import { DataSourceLogo } from './DataSourceLogo.tsx'
-import {
-  EventSourceLifecycleActions,
-  RestoreEventSourceInput,
-} from './EventSourceLifecycleActions.tsx'
-import type { EventSourceInputPath } from './EventSourceLifecycleActions.tsx'
-import { EventSourceRotationActions, PreviousKeyMetadata } from './EventSourceRotation.tsx'
+import { EventSourceInputActions } from './EventSourceInputActions.tsx'
+import type { EventSourceInputPath } from './EventSourceInputActions.tsx'
 import { EventSourceStatus } from './EventSourceStatus.tsx'
+import { IssuedInputKeyProvider } from './IssuedInputKey.tsx'
 import { PlatformInputNameAction } from './PlatformInputNameAction.tsx'
 import { PlatformSetup, PlatformTestEndpoints } from './PlatformSetup.tsx'
+import { PreviousKeyMetadata } from './PreviousKeyMetadata.tsx'
 import { ProviderSetupNotice } from './ProviderSetupNotice.tsx'
 import { StoreConnections } from './StoreConnections.tsx'
+import { useShowIssuedKey } from './useShowIssuedKey.ts'
 
 export function PlatformSourcePage() {
   const { t } = useTranslation()
@@ -149,42 +131,36 @@ function PlatformOverview({
   const available = entry?.eventSourceSetup === 'eventSource'
   const reception = entry?.dataSource?.receiveEvents
   const forwarded = reception?.mode === 'forwarded' || inputs.length > 0
-  const [issuedKey, setIssuedKey] = useState<SiteEventSourceKeyResponse | null>(null)
   const canAdd = canManage && entry?.canAddEventSourceInput === true
 
   return (
-    <Stack>
-      <PlatformHeader workspaceId={workspaceId} platform={platform} entry={entry}>
-        {canAdd && inputs.some((input) => input.archivedAt === null) && (
-          <AddInputLink workspaceId={workspaceId} platform={platform} />
+    <IssuedInputKeyProvider inputs={inputs} canManage={canManage}>
+      <Stack>
+        <PlatformHeader workspaceId={workspaceId} platform={platform} entry={entry}>
+          {canAdd && inputs.some((input) => input.state !== 'archived') && (
+            <AddInputLink workspaceId={workspaceId} platform={platform} />
+          )}
+        </PlatformHeader>
+        {forwarded && (
+          <PlatformInputs
+            workspaceId={workspaceId}
+            platform={platform}
+            inputs={inputs}
+            canAdd={canAdd}
+            canManage={canManage}
+            available={available}
+          />
         )}
-      </PlatformHeader>
-      {forwarded && (
-        <PlatformInputs
-          workspaceId={workspaceId}
-          platform={platform}
-          inputs={inputs}
-          canAdd={canAdd}
-          canManage={canManage}
+        <PlatformStores workspace={workspace} entry={entry} hasInputs={inputs.length > 0} />
+        <DataSourceInstructions
+          entry={entry}
+          workspace={workspace}
+          forwarded={forwarded}
           available={available}
-          onKeyChange={setIssuedKey}
         />
-      )}
-      <PlatformStores workspace={workspace} entry={entry} hasInputs={inputs.length > 0} />
-      <DataSourceInstructions
-        entry={entry}
-        workspace={workspace}
-        forwarded={forwarded}
-        available={available}
-      />
-      <RotatedKeyModal
-        inputs={inputs}
-        canManage={canManage}
-        issued={issuedKey}
-        onClose={() => setIssuedKey(null)}
-      />
-      <Outlet />
-    </Stack>
+        <Outlet />
+      </Stack>
+    </IssuedInputKeyProvider>
   )
 }
 
@@ -229,16 +205,14 @@ function PlatformInputs({
   canAdd,
   canManage,
   available,
-  onKeyChange,
 }: Pick<PlatformProps, 'workspaceId' | 'platform' | 'inputs' | 'canManage'> & {
   canAdd: boolean
   available: boolean
-  onKeyChange: (issued: SiteEventSourceKeyResponse) => void
 }) {
   const { t } = useTranslation()
   const [showArchived, setShowArchived] = useState(false)
-  const active = inputs.filter((input) => input.archivedAt === null)
-  const archived = inputs.filter((input) => input.archivedAt !== null)
+  const kept = inputs.filter((input) => input.state !== 'archived')
+  const archived = inputs.filter((input) => input.state === 'archived')
   const link = (input: SiteEventSourceResource) =>
     linkOptions({
       to: inputRoute.to,
@@ -250,7 +224,7 @@ function PlatformInputs({
       attributes={{
         table: { 'aria-label': t(($) => $.settings.eventSources.connections) },
       }}
-      data={showArchived ? archived : active}
+      data={showArchived ? archived : kept}
       toolbarFilter={
         (archived.length > 0 || showArchived) && (
           <Switch
@@ -319,7 +293,6 @@ function PlatformInputs({
               source={original}
               canManage={canManage}
               link={link(original)}
-              onKeyChange={onKeyChange}
             />
           ),
         },
@@ -338,30 +311,6 @@ function AddInputLink({ workspaceId, platform }: PlatformAddress) {
       search
       resetScroll={false}
     />
-  )
-}
-
-// The Key a rotation from a row issued, shown once while it is still the input's current one.
-function RotatedKeyModal({
-  inputs,
-  canManage,
-  issued,
-  onClose,
-}: Pick<PlatformProps, 'inputs' | 'canManage'> & {
-  issued: SiteEventSourceKeyResponse | null
-  onClose: () => void
-}) {
-  const rotated = inputs.find((input) => input.inputId === issued?.resource.inputId)
-  return (
-    <Modal
-      opened={
-        canManage && rotated !== undefined && rotated.keyPrefix === issued?.resource.keyPrefix
-      }
-      onClose={onClose}
-      title={rotated?.inputName}
-    >
-      {rotated && <CurrentInputSecret source={rotated} issued={issued} />}
-    </Modal>
   )
 }
 
@@ -403,13 +352,11 @@ function PlatformInputRowActions({
   source,
   canManage,
   link,
-  onKeyChange,
 }: {
   path: EventSourceInputPath
   source: SiteEventSourceResource
   canManage: boolean
   link: LinkOptions
-  onKeyChange: (issued: SiteEventSourceKeyResponse) => void
 }) {
   const { t } = useTranslation()
   return (
@@ -430,14 +377,7 @@ function PlatformInputRowActions({
           ? t(($) => $.actions.edit)
           : t(($) => $.settings.eventSources.connectionSettings)}
       </MenuItemLink>
-      {canManage && (
-        <>
-          {source.keyPrefix !== null && !source.previousKey && (
-            <EventSourceRotationActions source={source} path={path} onKeyChange={onKeyChange} />
-          )}
-          <EventSourceLifecycleActions path={path} source={source} />
-        </>
-      )}
+      {canManage && <EventSourceInputActions path={path} source={source} />}
     </RowActionsMenu>
   )
 }
@@ -494,8 +434,7 @@ function PlatformInput({
   urls: SiteEventSourceUrls | undefined
 }) {
   const { t } = useTranslation()
-  const [issuedKey, setIssuedKey] = useState<SiteEventSourceKeyResponse | null>(null)
-  const archived = source.archivedAt !== null
+  const archived = source.state === 'archived'
   const path = { workspaceId, inputId: source.inputId }
 
   return (
@@ -513,22 +452,17 @@ function PlatformInput({
         </AnchorLink>
       </Group>
       {canManage && (
-        <>
-          <Group>
-            <PlatformActions path={path} source={source} onKeyChange={setIssuedKey} />
-          </Group>
-          <CurrentInputSecret source={source} issued={issuedKey} />
-        </>
+        <Group>
+          {!archived && <PlatformInputNameAction path={path} source={source} />}
+          <ResourceActionsMenu label={t(($) => $.settings.eventSources.actions)}>
+            <EventSourceInputActions path={path} source={source} />
+          </ResourceActionsMenu>
+        </Group>
       )}
       {archived && <Alert>{t(($) => $.settings.eventSources.archivedDescription)}</Alert>}
       <InputKeyMetadata source={source} />
-      <ServerOnlySwitch
-        path={path}
-        source={source}
-        canManage={canManage && !archived}
-        onKeyChange={setIssuedKey}
-      />
-      {urls && source.enabled && source.keyPrefix && (
+      <ServerOnlySwitch path={path} source={source} canManage={canManage && !archived} />
+      {urls && source.state === 'active' && source.keyPrefix && (
         <PlatformInputDiagnostics urls={urls} name={source.inputName} />
       )}
     </Stack>
@@ -571,25 +505,6 @@ function PlatformHeader({
   )
 }
 
-function CurrentInputSecret({
-  source,
-  issued,
-}: {
-  source: SiteEventSourceResource
-  issued: SiteEventSourceKeyResponse | null
-}) {
-  const { t } = useTranslation()
-  if (
-    !source.keyPrefix ||
-    !issued ||
-    source.inputId !== issued.resource.inputId ||
-    source.keyPrefix !== issued.resource.keyPrefix
-  ) {
-    return null
-  }
-  return <OneTimeSecret title={t(($) => $.settings.eventSources.keyNotice)} value={issued.key} />
-}
-
 function DeliveryActivity({ source }: { source: SiteEventSourceResource }) {
   const { t } = useTranslation()
   if (source.lastDeliveredAt) {
@@ -602,7 +517,7 @@ function DeliveryActivity({ source }: { source: SiteEventSourceResource }) {
   }
   return (
     <Text size="sm">
-      {source.enabled && source.keyPrefix
+      {source.state === 'active' && source.keyPrefix
         ? t(($) => $.settings.eventSources.waitingForEvents)
         : t(($) => $.settings.eventSources.neverDelivered)}
     </Text>
@@ -654,106 +569,28 @@ function KeyMetadata({ source, prefix }: { source: SiteEventSourceResource; pref
   )
 }
 
-function PlatformActions({
-  path,
-  source,
-  onKeyChange,
-}: {
-  path: EventSourceInputPath
-  source: SiteEventSourceResource
-  onKeyChange: (issued: SiteEventSourceKeyResponse | null) => void
-}) {
-  const actionFeedback = useMutationFeedback()
-
-  const { t } = useTranslation()
-  const confirm = useConfirmation()
-  const reissue = useSiteEventSourcesCreateKey({
-    mutation: {
-      onSuccess: onKeyChange,
-      onError: (error) =>
-        actionFeedback.error(
-          error,
-          t(($) => $.settings.eventSources.issueError),
-        ),
-    },
-  })
-  const revoke = useSiteEventSourcesRevokeKeys({
-    mutation: {
-      onSuccess: () => onKeyChange(null),
-      onError: (error) =>
-        actionFeedback.error(
-          error,
-          t(($) => $.settings.eventSources.disconnectError),
-        ),
-    },
-  })
-
-  if (source.archivedAt !== null) {
-    return <RestoreEventSourceInput path={path} />
-  }
-  return (
-    <>
-      <PlatformInputNameAction path={path} source={source} />
-      {source.keyPrefix === null && (
-        <Button
-          loading={reissue.isPending}
-          onClick={() => reissue.mutate({ workspaceId: path.workspaceId, inputId: path.inputId })}
-        >
-          {t(($) => $.settings.eventSources.issueNewKey)}
-        </Button>
-      )}
-      <ResourceActionsMenu label={t(($) => $.settings.eventSources.actions)}>
-        {source.keyPrefix !== null && (
-          <EventSourceRotationActions source={source} path={path} onKeyChange={onKeyChange} />
-        )}
-        {source.keyPrefix !== null && (
-          <Menu.Item
-            leftSection={<Icon icon={IconPlugOff} />}
-            disabled={revoke.isPending}
-            onClick={() =>
-              confirm({
-                title: t(($) => $.settings.eventSources.disconnectConfirmTitle),
-                description: t(($) => $.settings.eventSources.disconnectConfirmDescription),
-                confirmLabel: t(($) => $.settings.eventSources.revokeAccess),
-                typedName: source.inputName,
-                onConfirm: () =>
-                  revoke.mutate({ workspaceId: path.workspaceId, inputId: path.inputId }),
-              })
-            }
-          >
-            {t(($) => $.settings.eventSources.revokeAccess)}
-          </Menu.Item>
-        )}
-        <EventSourceLifecycleActions
-          path={path}
-          source={source}
-          onArchive={() => onKeyChange(null)}
-        />
-      </ResourceActionsMenu>
-    </>
-  )
-}
-
 function ServerOnlySwitch({
   path,
   source,
   canManage,
-  onKeyChange,
 }: {
   path: EventSourceInputPath
   source: SiteEventSourceResource
   canManage: boolean
-  onKeyChange: (issued: SiteEventSourceKeyResponse | null) => void
 }) {
   const actionFeedback = useMutationFeedback()
 
   const { t } = useTranslation()
   const confirm = useConfirmation()
+  const showKey = useShowIssuedKey()
   const declare = useSiteEventSourcesUpdate({
     mutation: {
+      gcTime: 0,
       onSuccess: (data) => {
         if (data.key) {
-          onKeyChange({ key: data.key, resource: data.resource })
+          showKey({ key: data.key, resource: data.resource })
+          // The switch stays mounted, so its mutation would hold the Key in the client's cache.
+          declare.reset()
         }
       },
       onError: (error) =>

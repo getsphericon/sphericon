@@ -48,7 +48,7 @@ func TestEventSourceInputDisablesAndEnablesWithoutChangingItsKey(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, before.Items, after.Items)
 	disabled := readInput()
-	assert.False(t, disabled.Enabled)
+	assert.Equal(t, siteapi.SiteEventSourceInputStateDisabled, disabled.State)
 	assert.Equal(t, issued.Resource.KeyPrefix, disabled.KeyPrefix)
 	assert.Equal(t, issued.Resource.KeyExpiresAt, disabled.KeyExpiresAt)
 	assert.True(t, disabled.LastDeliveredAt.Null)
@@ -57,7 +57,7 @@ func TestEventSourceInputDisablesAndEnablesWithoutChangingItsKey(t *testing.T) {
 	testhelper.SiteRefusal(t, member.SiteEventSourcesEnable(ctx, enable), http.StatusForbidden)
 	require.NoError(t, admin.SiteEventSourcesEnable(ctx, enable))
 	enabled := readInput()
-	assert.True(t, enabled.Enabled)
+	assert.Equal(t, siteapi.SiteEventSourceInputStateActive, enabled.State)
 	assert.True(t, enabled.LastDeliveredAt.Null)
 	postEventSourceInput(t, env, issued.Key, message, http.StatusOK)
 	delivered := readInput()
@@ -78,7 +78,7 @@ func TestArchivingAndRestoringAnEventSourceInputRequiresAFreshKey(t *testing.T) 
 	testhelper.SiteRefusal(t, member.SiteEventSourcesArchive(ctx, archive), http.StatusForbidden)
 	require.NoError(t, admin.SiteEventSourcesArchive(ctx, archive))
 	archived := segmentSource(t, member)
-	assert.False(t, archived.ArchivedAt.Null)
+	assert.Equal(t, siteapi.SiteEventSourceInputStateArchived, archived.State)
 	assert.Equal(t, before.LastDeliveredAt, archived.LastDeliveredAt)
 	assert.True(t, archived.KeyPrefix.Null)
 
@@ -95,7 +95,7 @@ func TestArchivingAndRestoringAnEventSourceInputRequiresAFreshKey(t *testing.T) 
 	}), http.StatusNotFound)
 	require.NoError(t, admin.SiteEventSourcesUnarchive(ctx, unarchive))
 	restored := segmentSource(t, member)
-	assert.True(t, restored.ArchivedAt.Null)
+	assert.Equal(t, siteapi.SiteEventSourceInputStateActive, restored.State)
 	assert.True(t, restored.KeyPrefix.Null)
 	assert.Equal(t, before.ID, restored.ID)
 	assert.Equal(t, before.InputID, restored.InputID)
@@ -104,6 +104,30 @@ func TestArchivingAndRestoringAnEventSourceInputRequiresAFreshKey(t *testing.T) 
 	fresh, err := admin.SiteEventSourcesCreateKey(ctx, reissue)
 	require.NoError(t, err)
 	postEventSourceInput(t, env, fresh.Key, later, http.StatusOK)
+}
+
+func TestAnArchivedEventSourceInputThatWasDisabledIsRestoredDisabled(t *testing.T) {
+	env := testhelper.Setup(t)
+	admin := env.SiteActor(t, fixtures.AdminAliceEmail)
+	ctx := t.Context()
+	workspaceID, inputID := acme(), testhelper.EID[siteapi.EntityID](fixtures.EventSourceAcmeRudderStackDefaultID)
+	state := func() siteapi.SiteEventSourceInputState {
+		t.Helper()
+		found, ok := lo.Find(listEventSources(t, admin), func(input siteapi.SiteEventSourceResource) bool {
+			return input.InputID == inputID
+		})
+		require.True(t, ok)
+		return found.State
+	}
+	require.NoError(t, admin.SiteEventSourcesDisable(ctx, siteapi.SiteEventSourcesDisableParams{WorkspaceID: workspaceID, InputID: inputID}))
+	require.NoError(t, admin.SiteEventSourcesArchive(ctx, siteapi.SiteEventSourcesArchiveParams{WorkspaceID: workspaceID, InputID: inputID}))
+	archived := state()
+	assert.Equal(t, siteapi.SiteEventSourceInputStateArchived, archived)
+
+	require.NoError(t, admin.SiteEventSourcesUnarchive(ctx, siteapi.SiteEventSourcesUnarchiveParams{WorkspaceID: workspaceID, InputID: inputID}))
+
+	restored := state()
+	assert.Equal(t, siteapi.SiteEventSourceInputStateDisabled, restored)
 }
 
 func postEventSourceInput(t *testing.T, env *testhelper.TestEnv, key, message string, wantStatus int) {

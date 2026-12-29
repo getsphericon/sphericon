@@ -17605,6 +17605,18 @@ export interface SiteEventSourceInputName {
 }
 
 /**
+ * Where an input is in its life. An archived input that was disabled is disabled again once restored.
+ */
+export type SiteEventSourceInputState = typeof SiteEventSourceInputState[keyof typeof SiteEventSourceInputState];
+
+
+export const SiteEventSourceInputState = {
+  active: 'active',
+  disabled: 'disabled',
+  archived: 'archived',
+} as const;
+
+/**
  * One Key of an input: safe metadata only, never the secret.
  */
 export interface SiteEventSourceKeyResource {
@@ -17660,10 +17672,8 @@ export interface SiteEventSourceResource {
   previousKey?: SiteEventSourcePreviousKey;
   /** Whether the input is declared to receive only from server-side sources, which makes its Identify calls proven: they overwrite core attributes and replace the email and phone of the Contact their `userId` finds: to change an address, send the new `email` (or `phone`) beside the `userId`, in `traits` or `context.traits` (a `newEmail` trait is only a Custom field). An address another Contact holds is left out and the rest is written. Off by default, when an Identify is a claim */
   serverOnly: boolean;
-  /** Whether intake is enabled on this input */
-  enabled: boolean;
-  /** When it was archived; null while it is active */
-  archivedAt: Timestamp | null;
+  /** Where the input is in its life */
+  state: SiteEventSourceInputState;
   /** When it last delivered, to within a minute: had an Event or an Identify taken, a Backfill included; a refused or ignored call delivers nothing. Null while it never has */
   lastDeliveredAt: Timestamp | null;
   /** Creation timestamp: the platform's first connect */

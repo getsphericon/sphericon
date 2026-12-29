@@ -10671,6 +10671,11 @@ export const SiteEventSourceInputName = zod.object({
 export type SiteEventSourceInputName = zod.input<typeof SiteEventSourceInputName>;
 export type SiteEventSourceInputNameOutput = zod.output<typeof SiteEventSourceInputName>;
 
+export const SiteEventSourceInputState = zod.enum(['active', 'disabled', 'archived']).describe('Where an input is in its life. An archived input that was disabled is disabled again once restored.');
+
+export type SiteEventSourceInputState = zod.input<typeof SiteEventSourceInputState>;
+export type SiteEventSourceInputStateOutput = zod.output<typeof SiteEventSourceInputState>;
+
 export const SiteEventSourceKeyResource = zod.object({
   "id": EntityId.describe('Unique identifier'),
   "prefix": zod.string().describe('Public prefix of the Key'),
@@ -10704,8 +10709,7 @@ export const SiteEventSourceResource = zod.object({
   "keyLastUsedAt": zod.union([Timestamp,zod.null()]).describe('When the current Key last authenticated; null while unused or disconnected'),
   "previousKey": SiteEventSourcePreviousKey.exactOptional().describe('Safe metadata for the previous Key while it can still authenticate'),
   "serverOnly": zod.boolean().describe('Whether the input is declared to receive only from server-side sources, which makes its Identify calls proven: they overwrite core attributes and replace the email and phone of the Contact their `userId` finds: to change an address, send the new `email` (or `phone`) beside the `userId`, in `traits` or `context.traits` (a `newEmail` trait is only a Custom field). An address another Contact holds is left out and the rest is written. Off by default, when an Identify is a claim'),
-  "enabled": zod.boolean().describe('Whether intake is enabled on this input'),
-  "archivedAt": zod.union([Timestamp,zod.null()]).describe('When it was archived; null while it is active'),
+  "state": SiteEventSourceInputState.describe('Where the input is in its life'),
   "lastDeliveredAt": zod.union([Timestamp,zod.null()]).describe('When it last delivered, to within a minute: had an Event or an Identify taken, a Backfill included; a refused or ignored call delivers nothing. Null while it never has'),
   "createdAt": Timestamp.describe('Creation timestamp: the platform\'s first connect')
 }).describe('One named input of a Workspace\'s Event source. Its Key is only shown on issuance. Inputs for a platform share the same Visitors.');
