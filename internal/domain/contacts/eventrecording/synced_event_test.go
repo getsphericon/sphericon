@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/businesseventprocessing"
 	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/orderorigin"
 )
@@ -208,6 +209,27 @@ func TestThePeopleOfAPageHaveTheirDomainsReadOnce(t *testing.T) {
 	assert.Equal(t, []string{"mx.test"}, resolver.asked)
 }
 
+// An order whose report creates its buyer names what the Contact was written without (ADR 0072).
+func TestAnOrderNamesThePhoneItsBuyerWasCreatedWithout(t *testing.T) {
+	env := testhelper.Setup(t)
+	at := testNow.Add(-time.Hour).Format(time.RFC3339)
+	order := &v1.Order{ExternalId: "order-1", OccurredAt: at, UpdatedAt: at, Currency: "USD", Total: "9.00", Email: "buyer@example.com"}
+	var record eventrecording.BusinessRecord
+
+	err := env.Bus.WithinScopedTx(t.Context(), env.DB.Scoped(fixtures.AcmeID), func(ts *ent.Scoped) (err error) {
+		record, err = newModule(env).RecordProviderOrderIn(t.Context(), ts, eventrecording.ProviderOrder{
+			Origin: orderorigin.Origin{System: "shop", Store: "store-1"}, Order: order,
+			Delivery: eventrecording.BusinessEvent{ReceivedAt: testNow, Operation: &v1.EventSourceResult{
+				Phone: "555", Operation: &v1.EventSourceResult_Order{Order: order},
+			}},
+		})
+		return err
+	})
+	require.NoError(t, err)
+
+	assert.Equal(t, eventrecording.BusinessRecord{Taken: true, LeftOut: []businesseventprocessing.LeftOut{businesseventprocessing.LeftOutPhone}}, record)
+}
+
 // An order that names its buyer by a phone alone follows the rule of an Event (ADR 0399).
 func TestAnOrderNamesItsBuyerByAPhone(t *testing.T) {
 	buyer := []person{{Phone: "+14155550199", Source: contactsource.DataSource}}
@@ -229,12 +251,13 @@ func TestAnOrderNamesItsBuyerByAPhone(t *testing.T) {
 			var taken bool
 
 			err := env.Bus.WithinScopedTx(t.Context(), env.DB.Scoped(fixtures.AcmeID), func(ts *ent.Scoped) (err error) {
-				taken, err = newModule(env).RecordProviderOrderIn(t.Context(), ts, eventrecording.ProviderOrder{
+				record, err := newModule(env).RecordProviderOrderIn(t.Context(), ts, eventrecording.ProviderOrder{
 					Origin: orderorigin.Origin{System: "shop", Store: "store-1"}, Order: order, Historical: tc.historical,
 					Delivery: eventrecording.BusinessEvent{ReceivedAt: testNow, Operation: &v1.EventSourceResult{
 						Phone: tc.phone, Operation: &v1.EventSourceResult_Order{Order: order},
 					}},
 				})
+				taken = record.Taken
 				return err
 			})
 			require.NoError(t, err)

@@ -85,12 +85,13 @@ func (m *Module) processOperation(ctx context.Context, s *ent.Scoped, eventID in
 		}
 		position = businesseventprocessing.Next(event.Operations)
 		if position >= 0 {
-			outcome, identified, err := m.recordBusinessOperation(ctx, ts, row, event, position, delivery.GetOperations())
+			done, err := m.recordBusinessOperation(ctx, ts, row, event, position, delivery.GetOperations())
 			if err != nil {
 				return err
 			}
-			event.Operations[position].Outcome = outcome
-			if err := m.deliveries.SaveProgressIn(ctx, ts, event, identified); err != nil {
+			event.Operations[position].Outcome = done.outcome
+			event.Operations[position].LeftOut = done.leftOut
+			if err := m.deliveries.SaveProgressIn(ctx, ts, event, done.identified); err != nil {
 				return err
 			}
 			more = businesseventprocessing.Next(event.Operations) >= 0
@@ -103,24 +104,24 @@ func (m *Module) processOperation(ctx context.Context, s *ent.Scoped, eventID in
 	return more, position, err
 }
 
-func (m *Module) recordOrder(ctx context.Context, ts *ent.Scoped, row *ent.Connection, in eventrecording.BusinessEvent) (businesseventprocessing.OperationOutcome, error) {
+func (m *Module) recordOrder(ctx context.Context, ts *ent.Scoped, row *ent.Connection, in eventrecording.BusinessEvent) (attempted, error) {
 	account := connections.StableAccountID(row)
 	if account == "" {
-		return businesseventprocessing.OperationRefused, nil
+		return attempted{outcome: businesseventprocessing.OperationRefused}, nil
 	}
-	worked, err := m.recording.RecordProviderOrderIn(ctx, ts, eventrecording.ProviderOrder{
+	record, err := m.recording.RecordProviderOrderIn(ctx, ts, eventrecording.ProviderOrder{
 		Origin: orderorigin.Origin{System: string(row.ProviderID), Store: account}, Order: in.Operation.GetOrder(), Delivery: in,
 	})
 	switch {
-	case err == nil && !worked:
-		return businesseventprocessing.OperationIgnored, nil
+	case err == nil && !record.Taken:
+		return attempted{outcome: businesseventprocessing.OperationIgnored}, nil
 	case err == nil:
-		return businesseventprocessing.OperationAccepted, nil
+		return attempted{outcome: businesseventprocessing.OperationAccepted, leftOut: record.LeftOut}, nil
 	case errors.Is(err, orders.ErrConflictingFact):
-		return businesseventprocessing.OperationConflict, nil
+		return attempted{outcome: businesseventprocessing.OperationConflict}, nil
 	case errors.Is(err, events.ErrRejected), validation.IsRefusal(err):
-		return businesseventprocessing.OperationRefused, nil
+		return attempted{outcome: businesseventprocessing.OperationRefused}, nil
 	default:
-		return "", err
+		return attempted{}, err
 	}
 }

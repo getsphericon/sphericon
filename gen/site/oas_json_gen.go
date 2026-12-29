@@ -23052,13 +23052,24 @@ func (s *BusinessOperation) encodeFields(e *jx.Encoder) {
 			s.PropertiesAsOf.Encode(e)
 		}
 	}
+	{
+		if s.LeftOut != nil {
+			e.FieldStart("leftOut")
+			e.ArrStart()
+			for _, elem := range s.LeftOut {
+				elem.Encode(e)
+			}
+			e.ArrEnd()
+		}
+	}
 }
 
-var jsonFieldsNameOfBusinessOperation = [4]string{
+var jsonFieldsNameOfBusinessOperation = [5]string{
 	0: "kind",
 	1: "outcome",
 	2: "reason",
 	3: "propertiesAsOf",
+	4: "leftOut",
 }
 
 // Decode decodes BusinessOperation from json.
@@ -23109,6 +23120,23 @@ func (s *BusinessOperation) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"propertiesAsOf\"")
+			}
+		case "leftOut":
+			if err := func() error {
+				s.LeftOut = make([]BusinessOperationLeftOut, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem BusinessOperationLeftOut
+					if err := elem.Decode(d); err != nil {
+						return err
+					}
+					s.LeftOut = append(s.LeftOut, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"leftOut\"")
 			}
 		default:
 			return d.Skip()
@@ -23206,6 +23234,60 @@ func (s BusinessOperationKind) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *BusinessOperationKind) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes BusinessOperationLeftOut as json.
+func (s BusinessOperationLeftOut) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes BusinessOperationLeftOut from json.
+func (s *BusinessOperationLeftOut) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode BusinessOperationLeftOut to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch BusinessOperationLeftOut(v) {
+	case BusinessOperationLeftOutPhone:
+		*s = BusinessOperationLeftOutPhone
+	case BusinessOperationLeftOutFirstName:
+		*s = BusinessOperationLeftOutFirstName
+	case BusinessOperationLeftOutLastName:
+		*s = BusinessOperationLeftOutLastName
+	case BusinessOperationLeftOutTimeZone:
+		*s = BusinessOperationLeftOutTimeZone
+	case BusinessOperationLeftOutCountry:
+		*s = BusinessOperationLeftOutCountry
+	case BusinessOperationLeftOutLocale:
+		*s = BusinessOperationLeftOutLocale
+	case BusinessOperationLeftOutBirthday:
+		*s = BusinessOperationLeftOutBirthday
+	case BusinessOperationLeftOutCity:
+		*s = BusinessOperationLeftOutCity
+	case BusinessOperationLeftOutAvatar:
+		*s = BusinessOperationLeftOutAvatar
+	default:
+		*s = BusinessOperationLeftOut(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s BusinessOperationLeftOut) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *BusinessOperationLeftOut) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }

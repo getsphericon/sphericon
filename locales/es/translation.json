@@ -4635,6 +4635,7 @@
       "discardTitle": "Descartar entrega",
       "empty": "Aún no hay entregas verificadas.",
       "kind": "Evento",
+      "leftOut": "Omitido: {{names, list}}",
       "objectAccessDenied": "La cuenta ya no puede leer el objeto referenciado",
       "objectNotFound": "El objeto referenciado ya no existe",
       "operation": "{{kind}} · {{outcome}}",

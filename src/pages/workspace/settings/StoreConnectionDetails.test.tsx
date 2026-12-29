@@ -2,6 +2,7 @@ import { http, HttpResponse } from 'msw'
 import { beforeEach, expect, test } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
+import { BusinessOperationLeftOut } from '../../../generated/site-orval/models.ts'
 import type {
   ConnectionDetails,
   SiteStartConnectionOAuthInput,
@@ -470,7 +471,15 @@ test('a Member who manages Connections inspects operation outcomes and recovers 
           kind: 'order.paid',
           outcome: 'failed',
           operations: [
-            { kind: 'identify', outcome: 'accepted' },
+            {
+              kind: 'identify',
+              outcome: 'accepted',
+              leftOut: [
+                BusinessOperationLeftOut.phone,
+                BusinessOperationLeftOut.birthday,
+                BusinessOperationLeftOut.firstName,
+              ],
+            },
             { kind: 'other', outcome: 'ignored' },
             { kind: 'track', outcome: 'refused' },
             { kind: 'track', outcome: 'failed' },
@@ -527,7 +536,10 @@ test('a Member who manages Connections inspects operation outcomes and recovers 
   await expectAccessible()
   // A discard asks first: cancelling keeps the delivery, confirming drops it.
   const failed = screen.getByRole('row', { name: /Processing retries exhausted/ })
-  await expect.element(failed.getByText('Identify · Accepted')).toBeVisible()
+  const identify = failed.getByRole('listitem').filter({ hasText: 'Identify · Accepted' })
+  await expect
+    .element(identify.getByText('Left out: Phone, Birthday, and First name'))
+    .toBeVisible()
   await expect.element(failed.getByText('Other operation · Ignored')).toBeVisible()
   await expect.element(failed.getByText('Track · Refused')).toBeVisible()
   await expect.element(failed.getByText('Track · Failed')).toBeVisible()

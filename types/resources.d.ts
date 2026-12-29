@@ -4423,6 +4423,7 @@ export default interface Resources {
         "discardTitle": "Discard delivery",
         "empty": "No verified deliveries yet.",
         "kind": "Event",
+        "leftOut": "Left out: {{names, list}}",
         "objectAccessDenied": "The account can no longer read the referenced object",
         "objectNotFound": "The referenced object no longer exists",
         "operation": "{{kind}} · {{outcome}}",

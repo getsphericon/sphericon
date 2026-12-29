@@ -13901,6 +13901,9 @@ type BusinessOperation struct {
 	Reason OptString `json:"reason"`
 	// When the current object properties were read. Absent for stored occurrence facts.
 	PropertiesAsOf OptTimestamp `json:"propertiesAsOf"`
+	// The names of what the claim of a person left out, never their values; only an accepted operation
+	// that left something out has them.
+	LeftOut []BusinessOperationLeftOut `json:"leftOut"`
 }
 
 // GetKind returns the value of Kind.
@@ -13923,6 +13926,11 @@ func (s *BusinessOperation) GetPropertiesAsOf() OptTimestamp {
 	return s.PropertiesAsOf
 }
 
+// GetLeftOut returns the value of LeftOut.
+func (s *BusinessOperation) GetLeftOut() []BusinessOperationLeftOut {
+	return s.LeftOut
+}
+
 // SetKind sets the value of Kind.
 func (s *BusinessOperation) SetKind(val BusinessOperationKind) {
 	s.Kind = val
@@ -13941,6 +13949,11 @@ func (s *BusinessOperation) SetReason(val OptString) {
 // SetPropertiesAsOf sets the value of PropertiesAsOf.
 func (s *BusinessOperation) SetPropertiesAsOf(val OptTimestamp) {
 	s.PropertiesAsOf = val
+}
+
+// SetLeftOut sets the value of LeftOut.
+func (s *BusinessOperation) SetLeftOut(val []BusinessOperationLeftOut) {
+	s.LeftOut = val
 }
 
 // Ref: #/components/schemas/BusinessOperationKind
@@ -13993,6 +14006,99 @@ func (s *BusinessOperationKind) UnmarshalText(data []byte) error {
 		return nil
 	case BusinessOperationKindOther:
 		*s = BusinessOperationKindOther
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// What the claim of a person was written without: a core attribute whose trait was no valid value of
+// it, or a phone that cannot be read.
+// Ref: #/components/schemas/BusinessOperationLeftOut
+type BusinessOperationLeftOut string
+
+const (
+	BusinessOperationLeftOutPhone     BusinessOperationLeftOut = "phone"
+	BusinessOperationLeftOutFirstName BusinessOperationLeftOut = "firstName"
+	BusinessOperationLeftOutLastName  BusinessOperationLeftOut = "lastName"
+	BusinessOperationLeftOutTimeZone  BusinessOperationLeftOut = "timeZone"
+	BusinessOperationLeftOutCountry   BusinessOperationLeftOut = "country"
+	BusinessOperationLeftOutLocale    BusinessOperationLeftOut = "locale"
+	BusinessOperationLeftOutBirthday  BusinessOperationLeftOut = "birthday"
+	BusinessOperationLeftOutCity      BusinessOperationLeftOut = "city"
+	BusinessOperationLeftOutAvatar    BusinessOperationLeftOut = "avatar"
+)
+
+// AllValues returns all BusinessOperationLeftOut values.
+func (BusinessOperationLeftOut) AllValues() []BusinessOperationLeftOut {
+	return []BusinessOperationLeftOut{
+		BusinessOperationLeftOutPhone,
+		BusinessOperationLeftOutFirstName,
+		BusinessOperationLeftOutLastName,
+		BusinessOperationLeftOutTimeZone,
+		BusinessOperationLeftOutCountry,
+		BusinessOperationLeftOutLocale,
+		BusinessOperationLeftOutBirthday,
+		BusinessOperationLeftOutCity,
+		BusinessOperationLeftOutAvatar,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s BusinessOperationLeftOut) MarshalText() ([]byte, error) {
+	switch s {
+	case BusinessOperationLeftOutPhone:
+		return []byte(s), nil
+	case BusinessOperationLeftOutFirstName:
+		return []byte(s), nil
+	case BusinessOperationLeftOutLastName:
+		return []byte(s), nil
+	case BusinessOperationLeftOutTimeZone:
+		return []byte(s), nil
+	case BusinessOperationLeftOutCountry:
+		return []byte(s), nil
+	case BusinessOperationLeftOutLocale:
+		return []byte(s), nil
+	case BusinessOperationLeftOutBirthday:
+		return []byte(s), nil
+	case BusinessOperationLeftOutCity:
+		return []byte(s), nil
+	case BusinessOperationLeftOutAvatar:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *BusinessOperationLeftOut) UnmarshalText(data []byte) error {
+	switch BusinessOperationLeftOut(data) {
+	case BusinessOperationLeftOutPhone:
+		*s = BusinessOperationLeftOutPhone
+		return nil
+	case BusinessOperationLeftOutFirstName:
+		*s = BusinessOperationLeftOutFirstName
+		return nil
+	case BusinessOperationLeftOutLastName:
+		*s = BusinessOperationLeftOutLastName
+		return nil
+	case BusinessOperationLeftOutTimeZone:
+		*s = BusinessOperationLeftOutTimeZone
+		return nil
+	case BusinessOperationLeftOutCountry:
+		*s = BusinessOperationLeftOutCountry
+		return nil
+	case BusinessOperationLeftOutLocale:
+		*s = BusinessOperationLeftOutLocale
+		return nil
+	case BusinessOperationLeftOutBirthday:
+		*s = BusinessOperationLeftOutBirthday
+		return nil
+	case BusinessOperationLeftOutCity:
+		*s = BusinessOperationLeftOutCity
+		return nil
+	case BusinessOperationLeftOutAvatar:
+		*s = BusinessOperationLeftOutAvatar
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)

@@ -2260,6 +2260,32 @@ func (c *ConverterImpl) BusinessOperationKindToResource(source businesseventproc
 	}
 	return siteapiBusinessOperationKind
 }
+func (c *ConverterImpl) BusinessOperationLeftOutToResource(source businesseventprocessing.LeftOut) site.BusinessOperationLeftOut {
+	var siteapiBusinessOperationLeftOut site.BusinessOperationLeftOut
+	switch source {
+	case businesseventprocessing.LeftOutAvatar:
+		siteapiBusinessOperationLeftOut = site.BusinessOperationLeftOutAvatar
+	case businesseventprocessing.LeftOutBirthday:
+		siteapiBusinessOperationLeftOut = site.BusinessOperationLeftOutBirthday
+	case businesseventprocessing.LeftOutCity:
+		siteapiBusinessOperationLeftOut = site.BusinessOperationLeftOutCity
+	case businesseventprocessing.LeftOutCountry:
+		siteapiBusinessOperationLeftOut = site.BusinessOperationLeftOutCountry
+	case businesseventprocessing.LeftOutFirstName:
+		siteapiBusinessOperationLeftOut = site.BusinessOperationLeftOutFirstName
+	case businesseventprocessing.LeftOutLastName:
+		siteapiBusinessOperationLeftOut = site.BusinessOperationLeftOutLastName
+	case businesseventprocessing.LeftOutLocale:
+		siteapiBusinessOperationLeftOut = site.BusinessOperationLeftOutLocale
+	case businesseventprocessing.LeftOutPhone:
+		siteapiBusinessOperationLeftOut = site.BusinessOperationLeftOutPhone
+	case businesseventprocessing.LeftOutTimeZone:
+		siteapiBusinessOperationLeftOut = site.BusinessOperationLeftOutTimeZone
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiBusinessOperationLeftOut
+}
 func (c *ConverterImpl) BusinessOperationOutcomeToResource(source businesseventprocessing.OperationOutcome) site.BusinessOperationOutcome {
 	var siteapiBusinessOperationOutcome site.BusinessOperationOutcome
 	switch source {
@@ -2288,6 +2314,12 @@ func (c *ConverterImpl) BusinessOperationToResource(source businesseventprocessi
 	siteapiBusinessOperation.Outcome = c.BusinessOperationOutcomeToResource(source.Outcome)
 	siteapiBusinessOperation.Reason = site.NewOptStringFromPtr(source.Reason)
 	siteapiBusinessOperation.PropertiesAsOf = optTimestamp(source.PropertiesAsOf)
+	if source.LeftOut != nil {
+		siteapiBusinessOperation.LeftOut = make([]site.BusinessOperationLeftOut, len(source.LeftOut))
+		for i := 0; i < len(source.LeftOut); i++ {
+			siteapiBusinessOperation.LeftOut[i] = c.BusinessOperationLeftOutToResource(source.LeftOut[i])
+		}
+	}
 	return siteapiBusinessOperation
 }
 func (c *ConverterImpl) CallbackSetupToResource(source messaging.CallbackSetup) site.CallbackSetup {

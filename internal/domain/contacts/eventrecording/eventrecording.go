@@ -32,6 +32,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/trackingintake"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/businesseventprocessing"
 	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/orderorigin"
 )
@@ -233,8 +234,8 @@ func (m *Module) record(ctx context.Context, s *ent.Scoped, inputs []*recording,
 				if collected.ContactID != 0 || in.claim == nil {
 					return nil
 				}
-				var err error
-				collected.ContactID, err = m.claimContact(itemCtx, ts, in.keys(), *in.claim)
+				person, err := m.claimContact(itemCtx, ts, in.keys(), *in.claim)
+				collected.ContactID = person.ContactID
 				return err
 			})
 			if err != nil {
@@ -298,18 +299,32 @@ func (m *Module) recordings(ctx context.Context, s *ent.Scoped, inputs []Input) 
 	return out, nil
 }
 
-// claimContact creates the Contact of claim and returns its id. A request that created the same
-// person first wins the key, and the Event is that Contact's.
-func (m *Module) claimContact(ctx context.Context, ts *ent.Scoped, keys contacts.AliasKeys, claim contacts.UpsertInput) (int64, error) {
+// claimContact creates the Contact of claim. A request that created the same person first wins the
+// key, and the Event is that Contact's, with nothing of the claim written or named as left out.
+func (m *Module) claimContact(ctx context.Context, ts *ent.Scoped, keys contacts.AliasKeys, claim contacts.UpsertInput) (BusinessPerson, error) {
 	result, err := m.contacts.UpsertIn(ctx, ts, contactsource.DataSource, claim)
 	switch {
 	case err == nil:
-		return result.Contact.ID, nil
+		return BusinessPerson{ContactID: result.Contact.ID, LeftOut: leftOutOf(result)}, nil
 	case errors.Is(err, contacts.ErrSubjectIDTaken), errors.Is(err, contacts.ErrEmailTaken), errors.Is(err, contacts.ErrPhoneTaken):
-		return m.contacts.ResolveID(ctx, ts, keys)
+		id, err := m.contacts.ResolveID(ctx, ts, keys)
+		return BusinessPerson{ContactID: id}, err
 	default:
-		return 0, err
+		return BusinessPerson{}, err
 	}
+}
+
+// leftOutOf names what the upsert of result left out, the phone first as Live Events says it, and
+// nil when nothing.
+func leftOutOf(result contacts.Result) []businesseventprocessing.LeftOut {
+	var out []businesseventprocessing.LeftOut
+	if result.PhoneLeftOut {
+		out = append(out, businesseventprocessing.LeftOutPhone)
+	}
+	for _, trait := range result.DroppedTraits {
+		out = append(out, businesseventprocessing.LeftOut(trait.Name))
+	}
+	return out
 }
 
 // collected is the Event in as the intake publishes it, before its Contact is resolved. External

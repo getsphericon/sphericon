@@ -98,9 +98,9 @@ func (m *Module) recordSynced(ctx context.Context, ts *ent.Scoped, item SyncedEv
 		if err != nil {
 			return err
 		}
-		claimed, err := m.claimContact(causedBy(ctx, in), ts, keys, claim)
+		claimant, err := m.claimContact(causedBy(ctx, in), ts, keys, claim)
 		if person == 0 {
-			collected.ContactID = claimed
+			collected.ContactID = claimant.ContactID
 		}
 		return err
 	})

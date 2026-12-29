@@ -7,6 +7,7 @@ import (
 	"time"
 	"unicode"
 
+	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/vocabulary/closedset"
 )
 
@@ -44,7 +45,29 @@ type Operation struct {
 	Outcome        OperationOutcome
 	Reason         *string    `json:",omitempty"`
 	PropertiesAsOf *time.Time `json:",omitempty"`
+	// LeftOut names what the claim of an accepted operation left out (ADR 0072): the names alone, never
+	// a value that arrived.
+	LeftOut []LeftOut `json:",omitempty"`
 }
+
+// LeftOut names what a claim of a person was written without: a core attribute whose trait was no
+// valid value of it, or a phone that cannot be read. An alias key or a core attribute is named as
+// the contracts name it.
+//
+// It is a closed enum (rule 19 of docs/standards/review-rules.md).
+type LeftOut string
+
+const (
+	LeftOutPhone     LeftOut = fieldname.Phone
+	LeftOutAvatar    LeftOut = fieldname.Avatar
+	LeftOutBirthday  LeftOut = fieldname.Birthday
+	LeftOutCity      LeftOut = fieldname.City
+	LeftOutCountry   LeftOut = fieldname.Country
+	LeftOutFirstName LeftOut = fieldname.FirstName
+	LeftOutLastName  LeftOut = fieldname.LastName
+	LeftOutLocale    LeftOut = fieldname.Locale
+	LeftOutTimeZone  LeftOut = fieldname.TimeZone
+)
 
 type OperationKind string
 
