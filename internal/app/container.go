@@ -1745,6 +1745,7 @@ var usecasePackage = do.Package(
 			WebhookEndpoints: do.MustInvoke[*webhookendpoints.Module](i),
 			Notifies:         do.MustInvoke[*notifies.Module](i),
 			EventSources:     do.MustInvoke[*eventsources.Module](i),
+			WarehouseFeeds:   do.MustInvoke[*warehousefeeds.Module](i),
 		}, do.MustInvoke[*attentionobservation.Module](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[Clock](i)), nil
 	}),
 	// The Workspace view: the Workspace summary and the operations of a member that answer with it

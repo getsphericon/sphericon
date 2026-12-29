@@ -319,6 +319,11 @@ export const KINDS = {
     action: 'webhooks',
     say: byObjects('webhookDeliveriesLate'),
   },
+  warehouseFeedFailing: {
+    grouped: true,
+    action: 'connection',
+    say: byObjects('warehouseFeedFailing'),
+  },
   sendingDomainNotBulkReady: {
     grouped: true,
     action: 'domains',

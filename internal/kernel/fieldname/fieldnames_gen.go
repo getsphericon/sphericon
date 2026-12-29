@@ -456,6 +456,7 @@ const (
 	SuspensionReason                              = "suspensionReason"
 	SyncMode                                      = "syncMode"
 	System                                        = "system"
+	Table                                         = "table"
 	Tag                                           = "tag"
 	TagID                                         = "tagId"
 	Tags                                          = "tags"

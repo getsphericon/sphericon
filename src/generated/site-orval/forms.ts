@@ -144,7 +144,7 @@ export const AttentionContentRefusals = zod.object({
 export type AttentionContentRefusals = zod.input<typeof AttentionContentRefusals>;
 export type AttentionContentRefusalsOutput = zod.output<typeof AttentionContentRefusals>;
 
-export const AttentionKind = zod.enum(['sendingDomainVerificationLost', 'sendingDomainEnvelopeBroken', 'connectionProviderStopped', 'connectionProviderRefused', 'integrationProviderRefused', 'connectionSettingsUnusable', 'connectionImportStreamNotOffered', 'connectionTopicNotOffered', 'broadcastHeld', 'automationCannotSend', 'deliverabilityWarning', 'sendCapSpent', 'providerLimitSpent', 'scheduledBroadcastOverSendCap', 'scheduledBroadcastOverProviderLimit', 'connectionProviderProbation', 'connectionProviderSandbox', 'connectionProviderSilent', 'enrollmentsFailed', 'broadcastFailed', 'webhookDisabled', 'webhookDeliveriesLate', 'sendingDomainNotBulkReady', 'integrationNoInboundAdapter', 'integrationSilentIngestHook', 'integrationNumberlessMessages', 'postalAddressMissing', 'consentStatementMissing', 'notifyCapReached', 'mailboxProviderRejectsSendingDomain', 'eventSourceQuiet', 'automationTriggerQuiet']).describe('What a Needs attention item is about');
+export const AttentionKind = zod.enum(['sendingDomainVerificationLost', 'sendingDomainEnvelopeBroken', 'connectionProviderStopped', 'connectionProviderRefused', 'integrationProviderRefused', 'connectionSettingsUnusable', 'connectionImportStreamNotOffered', 'connectionTopicNotOffered', 'broadcastHeld', 'automationCannotSend', 'deliverabilityWarning', 'sendCapSpent', 'providerLimitSpent', 'scheduledBroadcastOverSendCap', 'scheduledBroadcastOverProviderLimit', 'connectionProviderProbation', 'connectionProviderSandbox', 'connectionProviderSilent', 'enrollmentsFailed', 'broadcastFailed', 'webhookDisabled', 'webhookDeliveriesLate', 'warehouseFeedFailing', 'sendingDomainNotBulkReady', 'integrationNoInboundAdapter', 'integrationSilentIngestHook', 'integrationNumberlessMessages', 'postalAddressMissing', 'consentStatementMissing', 'notifyCapReached', 'mailboxProviderRejectsSendingDomain', 'eventSourceQuiet', 'automationTriggerQuiet']).describe('What a Needs attention item is about');
 
 export type AttentionKind = zod.input<typeof AttentionKind>;
 export type AttentionKindOutput = zod.output<typeof AttentionKind>;
@@ -13857,9 +13857,10 @@ export type SyncRunErrorCodeOutput = zod.output<typeof SyncRunErrorCode>;
 export const SiteWarehouseFeedTable = zod.object({
   "name": SiteWarehouseFeedTableName,
   "state": SiteWarehouseFeedLoadState,
-  "lastLoadedAt": zod.union([Timestamp,zod.null()]).describe('When the table last had everything there was; null until the first load ends.'),
-  "nextLoadAt": Timestamp.describe('When the load goes on or the next one starts.'),
-  "error": zod.union([SyncRunErrorCode,zod.null()]).describe('Why the last load failed; null once one succeeds. It is tried again at `nextLoadAt`.')
+  "lastLoadedAt": zod.union([Timestamp,zod.null()]).describe('The table has everything written up to this time; null until the first load ends.'),
+  "nextLoadAt": zod.union([Timestamp,zod.null()]).describe('When the load goes on, the next one starts or a failed one is tried again; null for a table that stopped.'),
+  "error": zod.union([SyncRunErrorCode,zod.null()]).describe('Why the last load failed; null once one succeeds. It is tried again after a pause that grows with the failures in a row, up to the interval of the feed.'),
+  "stoppedAt": zod.union([Timestamp,zod.null()]).describe('When the loads stopped at a failure no other try mends, such as a refused password or a missing right; null while they go on. They go on once the Connection is authorized again.')
 }).describe('One table of a Warehouse feed. Each is loaded on its own, so one that fails does not stop the others.');
 
 export type SiteWarehouseFeedTable = zod.input<typeof SiteWarehouseFeedTable>;
@@ -14269,7 +14270,7 @@ export const StreamImportProgress = zod.object({
   "created": zod.int().describe('Contacts created, or Events recorded.'),
   "updated": zod.int().describe('Contacts updated.'),
   "skipped": zod.int().describe('Records left out.'),
-  "processed": zod.int().describe('Order operations processed.')
+  "processed": zod.int().describe('Order operations processed, or the rows a Warehouse feed sent.')
 }).describe('What the run has applied up to its last committed page.');
 
 export type StreamImportProgress = zod.input<typeof StreamImportProgress>;
@@ -14292,7 +14293,7 @@ export const SuppressionOrigin = zod.enum(['manual', 'provider', 'imported']).de
 export type SuppressionOrigin = zod.input<typeof SuppressionOrigin>;
 export type SuppressionOriginOutput = zod.output<typeof SuppressionOrigin>;
 
-export const SyncRunKind = zod.enum(['import', 'reconciliation']).describe('What started a Sync run: a Member\'s import, or the schedule\'s reconciliation.');
+export const SyncRunKind = zod.enum(['import', 'reconciliation', 'warehouse_feed']).describe('What runs: a Member\'s import, the schedule\'s reconciliation, or a load of a Warehouse feed.');
 
 export type SyncRunKind = zod.input<typeof SyncRunKind>;
 export type SyncRunKindOutput = zod.output<typeof SyncRunKind>;
@@ -14337,7 +14338,7 @@ export const SyncRun = zod.object({
   "counts": StreamImportProgress,
   "error": SyncRunError.exactOptional().describe('The last failed read: of a failed run, or of a running one that waits to try again.'),
   "lastSkipped": SyncRunSkippedRecord.exactOptional().describe('The last record the run could not take. The run skipped it and went on.')
-}).describe('One execution of an Import stream (ADR 0350), kept for 30 days after it finished.');
+}).describe('One execution of an Import stream (ADR 0350), or one load of a table of a Warehouse feed (ADR 0417), kept for 30 days after it finished.');
 
 export type SyncRun = zod.input<typeof SyncRun>;
 export type SyncRunOutput = zod.output<typeof SyncRun>;
@@ -17388,6 +17389,38 @@ export const SiteWarehouseFeedsGetParams = zod.object({
 })
 
 export const SiteWarehouseFeedsGetResponse = SiteWarehouseFeed
+
+
+/**
+ * List the Sync runs of one table of the feed, newest first: its loads of the last 30 days, for any Member
+ */
+export const SiteWarehouseFeedsListSyncRunsParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
+  "connectionId": EntityId
+})
+
+export const siteWarehouseFeedsListSyncRunsQueryPageDefault = 1;
+export const siteWarehouseFeedsListSyncRunsQueryPageMin = 1;
+
+export const siteWarehouseFeedsListSyncRunsQueryPageSizeDefault = 25;
+export const siteWarehouseFeedsListSyncRunsQueryPageSizeMin = 1;
+export const siteWarehouseFeedsListSyncRunsQueryPageSizeMax = 100;
+
+
+
+export const SiteWarehouseFeedsListSyncRunsQueryParams = zod.object({
+  "table": SiteWarehouseFeedTableName,
+  "page": zod.int().min(siteWarehouseFeedsListSyncRunsQueryPageMin).default(siteWarehouseFeedsListSyncRunsQueryPageDefault).describe('Page number (1-based)'),
+  "pageSize": zod.int().min(siteWarehouseFeedsListSyncRunsQueryPageSizeMin).max(siteWarehouseFeedsListSyncRunsQueryPageSizeMax).default(siteWarehouseFeedsListSyncRunsQueryPageSizeDefault).describe('Page size')
+})
+
+export const SiteWarehouseFeedsListSyncRunsResponse = zod.object({
+  "items": zod.array(SyncRun).describe('List of items'),
+  "page": zod.int().describe('Page number (1-based)'),
+  "pageSize": zod.int().describe('Page size'),
+  "totalItems": zod.int().describe('Total number of elements'),
+  "totalPages": zod.int().describe('Total number of pages')
+}).describe('Paginated response')
 
 
 /**

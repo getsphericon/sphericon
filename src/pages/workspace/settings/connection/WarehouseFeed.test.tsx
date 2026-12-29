@@ -1,12 +1,14 @@
-import { expect, test } from 'vitest'
+import { beforeEach, expect, test } from 'vitest'
 
 import type {
   SiteTurnOnWarehouseFeedInput,
   SiteWarehouseFeed,
   SiteWarehouseFeedTable,
+  SyncRun,
 } from '../../../../generated/site-orval/models.ts'
 import {
   getSiteWarehouseFeedsGetMockHandler,
+  getSiteWarehouseFeedsListSyncRunsMockHandler,
   getSiteWarehouseFeedsTurnOnMockHandler,
 } from '../../../../generated/site-orval/site-warehouse-feeds/site-warehouse-feeds.msw.ts'
 import { expectAccessible } from '../../../../test/expectAccessible.ts'
@@ -29,12 +31,27 @@ function turnedOn(table: Partial<SiteWarehouseFeedTable>): SiteWarehouseFeed {
           lastLoadedAt: '2026-01-01T10:00:00Z',
           nextLoadAt: '2026-01-01T16:00:00Z',
           error: null,
+          stoppedAt: null,
           ...table,
         },
       ],
     },
   }
 }
+
+function runsPage(items: SyncRun[]) {
+  return {
+    items,
+    page: 1,
+    pageSize: 10,
+    totalItems: items.length,
+    totalPages: items.length > 0 ? 1 : 0,
+  }
+}
+
+beforeEach(() => {
+  worker.use(getSiteWarehouseFeedsListSyncRunsMockHandler(runsPage([])))
+})
 
 async function open(canManage = true) {
   const { screen } = await renderWithRouter(
@@ -68,14 +85,64 @@ test('turns the feed on at the chosen interval and shows its first load', async 
   expect(inputs).toEqual([{ interval: '6h' }])
 })
 
-test('shows when a table was last loaded and why the last load failed', async () => {
-  worker.use(getSiteWarehouseFeedsGetMockHandler(turnedOn({ error: 'permission_denied' })))
+test('shows how far behind a failing table is and when it is tried again', async () => {
+  const nextLoadAt = new Date(Date.now() + 20 * 60_000).toISOString()
+  worker.use(
+    getSiteWarehouseFeedsGetMockHandler(turnedOn({ error: 'service_unavailable', nextLoadAt })),
+  )
   const screen = await open()
   const table = settingOf(screen, 'Table events')
-  await expect.element(table).toHaveTextContent('Last loaded')
+  await expect.element(table).toHaveTextContent('Has everything up to')
   await expect.element(table).toHaveTextContent('The last load failed')
+  await expect.element(table).toHaveTextContent('The database did not answer.')
+  await expect.element(table).toHaveTextContent('Next try in 20 minutes')
+  await expectAccessible()
+})
+
+test('says what to do about a table that stopped', async () => {
+  worker.use(
+    getSiteWarehouseFeedsGetMockHandler(
+      turnedOn({
+        error: 'permission_denied',
+        nextLoadAt: null,
+        stoppedAt: '2026-01-01T13:00:00Z',
+      }),
+    ),
+  )
+  const screen = await open()
+  const table = settingOf(screen, 'Table events')
+  await expect.element(table).toHaveTextContent('Loading stopped')
   await expect.element(table).toHaveTextContent('The database user lacks a permission.')
-  await expect.element(table).toHaveTextContent('It is tried again at the next load.')
+  await expect.element(table).toHaveTextContent('save this connection’s credentials again')
+  await expect.element(table).not.toHaveTextContent('Next try')
+  await expectAccessible()
+})
+
+test('lists the recent loads with their rows and errors', async () => {
+  const loaded: SyncRun = {
+    id: testId(1),
+    kind: 'warehouse_feed',
+    runState: 'succeeded',
+    startedAt: '2026-01-01T10:00:00Z',
+    finishedAt: '2026-01-01T10:01:00Z',
+    counts: { created: 0, updated: 0, skipped: 0, processed: 1234 },
+  }
+  const failed: SyncRun = {
+    ...loaded,
+    id: testId(2),
+    runState: 'failed',
+    counts: { ...loaded.counts, processed: 0 },
+    error: { code: 'authorization_rejected', action: 'authorize' },
+  }
+  worker.use(
+    getSiteWarehouseFeedsGetMockHandler(turnedOn({})),
+    getSiteWarehouseFeedsListSyncRunsMockHandler(runsPage([failed, loaded])),
+  )
+  const screen = await open()
+  const runs = screen.getByRole('table', { name: 'Recent loads' })
+  await expect.element(runs.getByText('Succeeded')).toBeVisible()
+  await expect.element(runs.getByText('1,234')).toBeVisible()
+  await expect.element(runs.getByText('The database rejected the credentials.')).toBeVisible()
   await expectAccessible()
 })
 

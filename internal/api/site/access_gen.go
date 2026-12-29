@@ -400,6 +400,7 @@ var operationAccess = map[siteapi.OperationName]access{
 	siteapi.SiteUserSessionsDeleteOperation:                               {},
 	siteapi.SiteUserUpdateMeOperation:                                     {},
 	siteapi.SiteWarehouseFeedsGetOperation:                                {workspace: true},
+	siteapi.SiteWarehouseFeedsListSyncRunsOperation:                       {workspace: true},
 	siteapi.SiteWarehouseFeedsTurnOnOperation:                             {workspace: true, permissions: []memberships.Permission{memberships.PermIntegrationsManage}},
 	siteapi.SiteWebhookAttemptsListOperation:                              {workspace: true, permissions: []memberships.Permission{memberships.PermWebhooksManage}},
 	siteapi.SiteWebhookRedeliveriesCreateOperation:                        {workspace: true, permissions: []memberships.Permission{memberships.PermWebhooksManage}},

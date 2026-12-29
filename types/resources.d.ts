@@ -515,6 +515,10 @@ export default interface Resources {
           "detail": "Mail from it is held until the domain verifies again. Publish its DKIM record, then verify the domain." | "Mail from them is held until they verify again. Publish their DKIM records, then verify the domains.",
           "title": "The DKIM record of {{name}} is gone" | "The DKIM records of {{count, number}} sending domains are gone"
         },
+        "warehouseFeedFailing": {
+          "detail": "Its tables in your database lack what was written since. The connection’s page says why and what to do." | "Their tables in your databases lack what was written since. The page of each connection says why and what to do.",
+          "title": "The Warehouse feed of {{name}} is failing" | "{{count, number}} Warehouse feeds are failing"
+        },
         "webhookDeliveriesLate": {
           "detail": "A delivery that is still waiting 72 hours after its event is given up. Check how fast your receiver accepts requests. The endpoint’s page shows how many wait." | "A delivery that is still waiting 72 hours after its event is given up. Check how fast your receivers accept requests. The page of each endpoint shows how many wait.",
           "title": "The deliveries to {{name}} have waited for more than a day" | "{{count, number}} webhook endpoints have deliveries that have waited for more than a day"
@@ -5301,7 +5305,8 @@ export default interface Resources {
           "kind": "Run",
           "kinds": {
             "import": "Import",
-            "reconciliation": "Later changes"
+            "reconciliation": "Later changes",
+            "warehouse_feed": "Warehouse feed"
           },
           "lastSkipped": {
             "data_invalid": "Record {{id}} was skipped: some of its data is not valid.",
@@ -5437,6 +5442,7 @@ export default interface Resources {
       "trackingTitle": "Embed snippet",
       "viewActivity": "Open Live Events",
       "warehouseFeed": {
+        "authorizeAgain": "Fix the cause, then save this connection’s credentials again. The load goes on from where it stopped.",
         "description": "A continuous copy of this workspace’s data in your own database, for your reports. The content of messages is not sent.",
         "errors": {
           "authorizationRejected": "The database rejected the credentials. Check them in this connection.",
@@ -5453,13 +5459,21 @@ export default interface Resources {
         "firstLoad": "The whole history is being loaded",
         "interval": "Load interval",
         "lastLoadFailed": "The last load failed",
-        "lastLoaded": "Last loaded",
+        "lastLoaded": "Has everything up to",
         "loadError": "Could not load the Warehouse feed",
+        "loadStopped": "Loading stopped",
         "off": "The Warehouse feed is off. A member who may manage integrations can turn it on.",
         "ownDatabase": "Connect a database made for the feed alone. The whole history is loaded first, then what changed at each interval.",
+        "runs": {
+          "empty": "No loads yet",
+          "loadError": "Could not load the recent loads",
+          "rows": "Rows sent",
+          "table": "Table",
+          "title": "Recent loads"
+        },
         "table": "Table {{name}}",
         "title": "Warehouse feed",
-        "triedAgain": "It is tried again at the next load.",
+        "triedAgain": "Next try",
         "turnOn": "Turn on",
         "turnOnError": "Could not turn on the Warehouse feed",
         "turnedOn": "The Warehouse feed is on"

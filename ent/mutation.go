@@ -47821,6 +47821,57 @@ func (m *WarehouseFeedTableMutation) OldErrorCode(ctx context.Context) (v *syncr
 	return oldValue.ErrorCode, nil
 }
 
+// OldFailures returns the old "failures" field's value of the WarehouseFeedTable entity.
+// If the WarehouseFeedTable object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WarehouseFeedTableMutation) OldFailures(ctx context.Context) (v int, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldFailures is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldFailures requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldFailures: %w", err)
+	}
+	return oldValue.Failures, nil
+}
+
+// OldFailingSince returns the old "failing_since" field's value of the WarehouseFeedTable entity.
+// If the WarehouseFeedTable object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WarehouseFeedTableMutation) OldFailingSince(ctx context.Context) (v *time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldFailingSince is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldFailingSince requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldFailingSince: %w", err)
+	}
+	return oldValue.FailingSince, nil
+}
+
+// OldStoppedAt returns the old "stopped_at" field's value of the WarehouseFeedTable entity.
+// If the WarehouseFeedTable object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WarehouseFeedTableMutation) OldStoppedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldStoppedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldStoppedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldStoppedAt: %w", err)
+	}
+	return oldValue.StoppedAt, nil
+}
+
 // OldLeaseEndsAt returns the old "lease_ends_at" field's value of the WarehouseFeedTable entity.
 // If the WarehouseFeedTable object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -47886,6 +47937,12 @@ func (m *WarehouseFeedTableMutation) OldField(ctx context.Context, name string) 
 		return m.OldLastLoadedAt(ctx)
 	case warehousefeedtable.FieldErrorCode:
 		return m.OldErrorCode(ctx)
+	case warehousefeedtable.FieldFailures:
+		return m.OldFailures(ctx)
+	case warehousefeedtable.FieldFailingSince:
+		return m.OldFailingSince(ctx)
+	case warehousefeedtable.FieldStoppedAt:
+		return m.OldStoppedAt(ctx)
 	case warehousefeedtable.FieldLeaseEndsAt:
 		return m.OldLeaseEndsAt(ctx)
 	case warehousefeedtable.FieldOperation:

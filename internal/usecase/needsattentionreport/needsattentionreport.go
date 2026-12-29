@@ -24,6 +24,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventsources"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/insights/attentionobservation"
+	"github.com/getsphericon/sphericon/internal/domain/insights/warehousefeeds"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/notifies"
@@ -174,7 +175,7 @@ func severitiesOf(kind Kind) []Severity {
 		KindIntegrationNumberlessMessages:
 		return []Severity{SeverityDegraded}
 	case KindEnrollmentsFailed, KindBroadcastFailed, KindWebhookDisabled, KindWebhookDeliveriesLate, KindConnectionImportStreamNotOffered,
-		KindConnectionTopicNotOffered:
+		KindConnectionTopicNotOffered, KindWarehouseFeedFailing:
 		return []Severity{SeverityNotice}
 	}
 	panic("needsattentionreport: no severity for kind " + string(kind))
@@ -205,6 +206,7 @@ type UseCase struct {
 	notifies     *notifies.Module
 	reputation   *reputation.Module
 	eventSources *eventsources.Module
+	feeds        *warehousefeeds.Module
 }
 
 // AttentionReaders are the modules that report their own Needs attention signals and
@@ -221,6 +223,7 @@ type AttentionReaders struct {
 	WebhookEndpoints *webhookendpoints.Module
 	Notifies         *notifies.Module
 	EventSources     *eventsources.Module
+	WarehouseFeeds   *warehousefeeds.Module
 }
 
 // New builds the report over its readers and the Instance clock. It records observations
@@ -238,6 +241,7 @@ func New(readers AttentionReaders, observation *attentionobservation.Module, bus
 		endpoints:    readers.WebhookEndpoints,
 		notifies:     readers.Notifies,
 		eventSources: readers.EventSources,
+		feeds:        readers.WarehouseFeeds,
 		observation:  observation,
 		bus:          bus,
 		now:          now,
@@ -296,6 +300,7 @@ func (m *UseCase) readers() []reader {
 		{m.failedBroadcasts, []Kind{KindBroadcastFailed}},
 		{m.disabledWebhooks, []Kind{KindWebhookDisabled}},
 		{m.lateWebhookDeliveries, []Kind{KindWebhookDeliveriesLate}},
+		{m.failingWarehouseFeeds, []Kind{KindWarehouseFeedFailing}},
 		{m.domainsNotBulkReady, []Kind{KindSendingDomainNotBulkReady}},
 		{m.postalAddressMissing, []Kind{KindPostalAddressMissing}},
 		{m.consentStatementMissing, []Kind{KindConsentStatementMissing}},
@@ -716,6 +721,20 @@ func (m *UseCase) lateWebhookDeliveries(ctx context.Context, s *ent.Scoped, repo
 		return Item{
 			Kind: KindWebhookDeliveriesLate, Count: 1,
 			Subject: &Subject{Type: ObjectWebhookEndpoint, ID: l.Endpoint.ID, Name: l.Endpoint.URL}, Since: &l.Since,
+		}
+	}), nil
+}
+
+// failingWarehouseFeeds reads the Warehouse feeds that stopped or keep failing.
+func (m *UseCase) failingWarehouseFeeds(ctx context.Context, s *ent.Scoped, _ at) ([]Item, error) {
+	failing, err := m.feeds.ListFailing(ctx, s)
+	if err != nil {
+		return nil, err
+	}
+	return lo.Map(failing, func(f warehousefeeds.Failing, _ int) Item {
+		return Item{
+			Kind: KindWarehouseFeedFailing, Count: 1,
+			Subject: &Subject{Type: ObjectConnection, ID: f.ConnectionID, Name: f.Name}, Since: &f.Since,
 		}
 	}), nil
 }

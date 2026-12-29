@@ -199,6 +199,8 @@ type Inputs interface {
 	WarehouseFeedTurnOn(source *siteapi.SiteTurnOnWarehouseFeedInput) warehousefeeds.TurnOnInput
 	// goverter:enum:transform value
 	WarehouseFeedInterval(source siteapi.SiteWarehouseFeedInterval) warehousefeedstate.Interval
+	// goverter:enum:transform value
+	WarehouseFeedTable(source siteapi.SiteWarehouseFeedTableName) warehousefeedstate.Table
 
 	// goverter:ignore Platform
 	// goverter:map ServerOnly.Value ServerOnly

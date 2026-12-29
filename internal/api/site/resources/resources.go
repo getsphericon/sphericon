@@ -1145,6 +1145,7 @@ type Converter interface {
 	SyncRunSkipReasonToResource(source syncrun.SkipReason) siteapi.SyncRunSkipReason
 	// A page of a stream's Sync runs read by number (ADR 0342).
 	SyncRunsListPage(source pagination.Page[connections.SyncRun]) *siteapi.SiteStreamImportsListSyncRunsOK
+	WarehouseFeedSyncRunsListPage(source pagination.Page[connections.SyncRun]) *siteapi.SiteWarehouseFeedsListSyncRunsOK
 	// goverter:map . Kind | businessEventDeliveryKind
 	// goverter:map ProcessingState Outcome
 	// goverter:map CreatedAt ReceivedAt
@@ -1183,6 +1184,8 @@ type Converter interface {
 	// goverter:map TableName Name
 	// goverter:map LoadState State
 	// goverter:map LastLoadedAt | nilTimestamp
+	// goverter:map . NextLoadAt | nextLoadAt
+	// goverter:map StoppedAt | nilTimestamp
 	// goverter:map ErrorCode Error | nilSyncRunErrorCode
 	WarehouseFeedTableToResource(source *ent.WarehouseFeedTable) siteapi.SiteWarehouseFeedTable
 	// goverter:map LoadInterval Interval

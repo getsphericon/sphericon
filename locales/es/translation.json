@@ -589,6 +589,14 @@
         "title_many": "Los registros DKIM de {{count, number}} de dominios de envío han desaparecido",
         "title_other": "Los registros DKIM de {{count, number}} dominios de envío han desaparecido"
       },
+      "warehouseFeedFailing": {
+        "detail_one": "A sus tablas en tu base de datos les falta lo que se escribió desde entonces. La página de la conexión dice por qué y qué hacer.",
+        "detail_many": "A sus tablas en tus bases de datos les falta lo que se escribió desde entonces. La página de cada conexión dice por qué y qué hacer.",
+        "detail_other": "A sus tablas en tus bases de datos les falta lo que se escribió desde entonces. La página de cada conexión dice por qué y qué hacer.",
+        "title_one": "La exportación al almacén de datos de {{name}} falla",
+        "title_many": "Fallan {{count, number}} de exportaciones al almacén de datos",
+        "title_other": "Fallan {{count, number}} exportaciones al almacén de datos"
+      },
       "webhookDeliveriesLate": {
         "detail_one": "Una entrega que siga en espera 72 horas después de su evento se descarta. Comprueba con qué rapidez acepta solicitudes tu receptor. La página del endpoint muestra cuántas esperan.",
         "detail_many": "Una entrega que siga en espera 72 horas después de su evento se descarta. Comprueba con qué rapidez aceptan solicitudes tus receptores. La página de cada endpoint muestra cuántas esperan.",
@@ -5551,7 +5559,8 @@
         "kind": "Ejecución",
         "kinds": {
           "import": "Importación",
-          "reconciliation": "Cambios posteriores"
+          "reconciliation": "Cambios posteriores",
+          "warehouse_feed": "Exportación al almacén de datos"
         },
         "lastSkipped": {
           "data_invalid": "Se omitió el registro {{id}}: algunos de sus datos no son válidos.",
@@ -5687,6 +5696,7 @@
     "trackingTitle": "Fragmento para insertar",
     "viewActivity": "Abrir Eventos en vivo",
     "warehouseFeed": {
+      "authorizeAgain": "Corrige la causa y vuelve a guardar las credenciales de esta conexión. La carga continuará desde donde se detuvo.",
       "description": "Una copia continua de los datos de este espacio de trabajo en tu propia base de datos, para tus informes. El contenido de los mensajes no se envía.",
       "errors": {
         "authorizationRejected": "La base de datos rechazó las credenciales. Revísalas en esta conexión.",
@@ -5704,14 +5714,22 @@
       "everyHours_other": "Cada {{count, number}} horas",
       "firstLoad": "Se está cargando todo el historial",
       "interval": "Intervalo de carga",
-      "lastLoaded": "Última carga:",
+      "lastLoaded": "Tiene todos los datos hasta:",
       "lastLoadFailed": "La última carga falló",
       "loadError": "No se pudo cargar el estado de la exportación",
+      "loadStopped": "La carga se detuvo",
       "off": "La exportación está desactivada. Puede activarla un miembro con permiso para gestionar integraciones.",
       "ownDatabase": "Conecta una base de datos creada solo para la exportación. Primero se carga todo el historial y, después, los cambios en cada intervalo.",
+      "runs": {
+        "empty": "Aún no hay cargas",
+        "loadError": "No se pudieron cargar las cargas recientes",
+        "rows": "Filas enviadas",
+        "table": "Tabla",
+        "title": "Cargas recientes"
+      },
       "table": "Tabla {{name}}",
       "title": "Exportación al almacén de datos",
-      "triedAgain": "Se volverá a intentar en la próxima carga.",
+      "triedAgain": "Próximo intento:",
       "turnedOn": "La exportación está activada",
       "turnOn": "Activar",
       "turnOnError": "No se pudo activar la exportación"

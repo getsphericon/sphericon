@@ -904,6 +904,7 @@ const (
 	AttentionKindBroadcastFailed                     AttentionKind = "broadcastFailed"
 	AttentionKindWebhookDisabled                     AttentionKind = "webhookDisabled"
 	AttentionKindWebhookDeliveriesLate               AttentionKind = "webhookDeliveriesLate"
+	AttentionKindWarehouseFeedFailing                AttentionKind = "warehouseFeedFailing"
 	AttentionKindSendingDomainNotBulkReady           AttentionKind = "sendingDomainNotBulkReady"
 	AttentionKindIntegrationNoInboundAdapter         AttentionKind = "integrationNoInboundAdapter"
 	AttentionKindIntegrationSilentIngestHook         AttentionKind = "integrationSilentIngestHook"
@@ -941,6 +942,7 @@ func (AttentionKind) AllValues() []AttentionKind {
 		AttentionKindBroadcastFailed,
 		AttentionKindWebhookDisabled,
 		AttentionKindWebhookDeliveriesLate,
+		AttentionKindWarehouseFeedFailing,
 		AttentionKindSendingDomainNotBulkReady,
 		AttentionKindIntegrationNoInboundAdapter,
 		AttentionKindIntegrationSilentIngestHook,
@@ -1000,6 +1002,8 @@ func (s AttentionKind) MarshalText() ([]byte, error) {
 	case AttentionKindWebhookDisabled:
 		return []byte(s), nil
 	case AttentionKindWebhookDeliveriesLate:
+		return []byte(s), nil
+	case AttentionKindWarehouseFeedFailing:
 		return []byte(s), nil
 	case AttentionKindSendingDomainNotBulkReady:
 		return []byte(s), nil
@@ -1094,6 +1098,9 @@ func (s *AttentionKind) UnmarshalText(data []byte) error {
 		return nil
 	case AttentionKindWebhookDeliveriesLate:
 		*s = AttentionKindWebhookDeliveriesLate
+		return nil
+	case AttentionKindWarehouseFeedFailing:
+		*s = AttentionKindWarehouseFeedFailing
 		return nil
 	case AttentionKindSendingDomainNotBulkReady:
 		*s = AttentionKindSendingDomainNotBulkReady
@@ -109867,12 +109874,17 @@ func (s *SiteWarehouseFeedSettings) SetTables(val []SiteWarehouseFeedTable) {
 type SiteWarehouseFeedTable struct {
 	Name  SiteWarehouseFeedTableName `json:"name"`
 	State SiteWarehouseFeedLoadState `json:"state"`
-	// When the table last had everything there was; null until the first load ends.
+	// The table has everything written up to this time; null until the first load ends.
 	LastLoadedAt NilTimestamp `json:"lastLoadedAt"`
-	// When the load goes on or the next one starts.
-	NextLoadAt Timestamp `json:"nextLoadAt"`
-	// Why the last load failed; null once one succeeds. It is tried again at `nextLoadAt`.
+	// When the load goes on, the next one starts or a failed one is tried again; null for a table that
+	// stopped.
+	NextLoadAt NilTimestamp `json:"nextLoadAt"`
+	// Why the last load failed; null once one succeeds. It is tried again after a pause that grows with
+	// the failures in a row, up to the interval of the feed.
 	Error NilSyncRunErrorCode `json:"error"`
+	// When the loads stopped at a failure no other try mends, such as a refused password or a missing
+	// right; null while they go on. They go on once the Connection is authorized again.
+	StoppedAt NilTimestamp `json:"stoppedAt"`
 }
 
 // GetName returns the value of Name.
@@ -109891,13 +109903,18 @@ func (s *SiteWarehouseFeedTable) GetLastLoadedAt() NilTimestamp {
 }
 
 // GetNextLoadAt returns the value of NextLoadAt.
-func (s *SiteWarehouseFeedTable) GetNextLoadAt() Timestamp {
+func (s *SiteWarehouseFeedTable) GetNextLoadAt() NilTimestamp {
 	return s.NextLoadAt
 }
 
 // GetError returns the value of Error.
 func (s *SiteWarehouseFeedTable) GetError() NilSyncRunErrorCode {
 	return s.Error
+}
+
+// GetStoppedAt returns the value of StoppedAt.
+func (s *SiteWarehouseFeedTable) GetStoppedAt() NilTimestamp {
+	return s.StoppedAt
 }
 
 // SetName sets the value of Name.
@@ -109916,13 +109933,18 @@ func (s *SiteWarehouseFeedTable) SetLastLoadedAt(val NilTimestamp) {
 }
 
 // SetNextLoadAt sets the value of NextLoadAt.
-func (s *SiteWarehouseFeedTable) SetNextLoadAt(val Timestamp) {
+func (s *SiteWarehouseFeedTable) SetNextLoadAt(val NilTimestamp) {
 	s.NextLoadAt = val
 }
 
 // SetError sets the value of Error.
 func (s *SiteWarehouseFeedTable) SetError(val NilSyncRunErrorCode) {
 	s.Error = val
+}
+
+// SetStoppedAt sets the value of StoppedAt.
+func (s *SiteWarehouseFeedTable) SetStoppedAt(val NilTimestamp) {
+	s.StoppedAt = val
 }
 
 // A table of a Warehouse feed, by the name it has in the customer's database.
@@ -109959,6 +109981,70 @@ func (s *SiteWarehouseFeedTableName) UnmarshalText(data []byte) error {
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
+}
+
+// Paginated response.
+type SiteWarehouseFeedsListSyncRunsOK struct {
+	// List of items.
+	Items []SyncRun `json:"items"`
+	// Page number (1-based).
+	Page int32 `json:"page"`
+	// Page size.
+	PageSize int32 `json:"pageSize"`
+	// Total number of elements.
+	TotalItems int32 `json:"totalItems"`
+	// Total number of pages.
+	TotalPages int32 `json:"totalPages"`
+}
+
+// GetItems returns the value of Items.
+func (s *SiteWarehouseFeedsListSyncRunsOK) GetItems() []SyncRun {
+	return s.Items
+}
+
+// GetPage returns the value of Page.
+func (s *SiteWarehouseFeedsListSyncRunsOK) GetPage() int32 {
+	return s.Page
+}
+
+// GetPageSize returns the value of PageSize.
+func (s *SiteWarehouseFeedsListSyncRunsOK) GetPageSize() int32 {
+	return s.PageSize
+}
+
+// GetTotalItems returns the value of TotalItems.
+func (s *SiteWarehouseFeedsListSyncRunsOK) GetTotalItems() int32 {
+	return s.TotalItems
+}
+
+// GetTotalPages returns the value of TotalPages.
+func (s *SiteWarehouseFeedsListSyncRunsOK) GetTotalPages() int32 {
+	return s.TotalPages
+}
+
+// SetItems sets the value of Items.
+func (s *SiteWarehouseFeedsListSyncRunsOK) SetItems(val []SyncRun) {
+	s.Items = val
+}
+
+// SetPage sets the value of Page.
+func (s *SiteWarehouseFeedsListSyncRunsOK) SetPage(val int32) {
+	s.Page = val
+}
+
+// SetPageSize sets the value of PageSize.
+func (s *SiteWarehouseFeedsListSyncRunsOK) SetPageSize(val int32) {
+	s.PageSize = val
+}
+
+// SetTotalItems sets the value of TotalItems.
+func (s *SiteWarehouseFeedsListSyncRunsOK) SetTotalItems(val int32) {
+	s.TotalItems = val
+}
+
+// SetTotalPages sets the value of TotalPages.
+func (s *SiteWarehouseFeedsListSyncRunsOK) SetTotalPages(val int32) {
+	s.TotalPages = val
 }
 
 // The outcome of one request, including a repeated or test delivery.
@@ -114670,7 +114756,7 @@ type StreamImportProgress struct {
 	Updated int64 `json:"updated"`
 	// Records left out.
 	Skipped int64 `json:"skipped"`
-	// Order operations processed.
+	// Order operations processed, or the rows a Warehouse feed sent.
 	Processed int64 `json:"processed"`
 }
 
@@ -114963,7 +115049,8 @@ func (s *SuppressionReason) UnmarshalText(data []byte) error {
 	}
 }
 
-// One execution of an Import stream (ADR 0350), kept for 30 days after it finished.
+// One execution of an Import stream (ADR 0350), or one load of a table of a Warehouse feed (ADR 0417),
+// kept for 30 days after it finished.
 // Ref: #/components/schemas/SyncRun
 type SyncRun struct {
 	ID        EntityID     `json:"id"`
@@ -115221,13 +115308,14 @@ func (s *SyncRunErrorCode) UnmarshalText(data []byte) error {
 	}
 }
 
-// What started a Sync run: a Member's import, or the schedule's reconciliation.
+// What runs: a Member's import, the schedule's reconciliation, or a load of a Warehouse feed.
 // Ref: #/components/schemas/SyncRunKind
 type SyncRunKind string
 
 const (
 	SyncRunKindImport         SyncRunKind = "import"
 	SyncRunKindReconciliation SyncRunKind = "reconciliation"
+	SyncRunKindWarehouseFeed  SyncRunKind = "warehouse_feed"
 )
 
 // AllValues returns all SyncRunKind values.
@@ -115235,6 +115323,7 @@ func (SyncRunKind) AllValues() []SyncRunKind {
 	return []SyncRunKind{
 		SyncRunKindImport,
 		SyncRunKindReconciliation,
+		SyncRunKindWarehouseFeed,
 	}
 }
 
@@ -115244,6 +115333,8 @@ func (s SyncRunKind) MarshalText() ([]byte, error) {
 	case SyncRunKindImport:
 		return []byte(s), nil
 	case SyncRunKindReconciliation:
+		return []byte(s), nil
+	case SyncRunKindWarehouseFeed:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -115258,6 +115349,9 @@ func (s *SyncRunKind) UnmarshalText(data []byte) error {
 		return nil
 	case SyncRunKindReconciliation:
 		*s = SyncRunKindReconciliation
+		return nil
+	case SyncRunKindWarehouseFeed:
+		*s = SyncRunKindWarehouseFeed
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
