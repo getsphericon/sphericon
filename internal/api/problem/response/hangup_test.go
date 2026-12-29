@@ -14,15 +14,20 @@ import (
 	"github.com/getsphericon/sphericon/internal/api/problem/response"
 )
 
+// live is the context of a request whose client waits for the answer, and left of one whose client is gone.
+func live(ctx context.Context) context.Context { return ctx }
+
+func left(ctx context.Context) context.Context {
+	ctx, leave := context.WithCancel(ctx)
+	leave()
+	return ctx
+}
+
 // A console page left while a report loads was logged as a server fault: the commit of the rolled back
 // transaction said only that it was done.
 func TestOnlyAFaultOfTheServerIsLoggedAsOne(t *testing.T) {
-	live := t.Context()
-	left, leave := context.WithCancel(live)
-	leave()
-
 	for name, tc := range map[string]struct {
-		ctx   context.Context
+		ctx   func(context.Context) context.Context
 		err   error
 		fault bool
 	}{
@@ -37,7 +42,7 @@ func TestOnlyAFaultOfTheServerIsLoggedAsOne(t *testing.T) {
 			slog.SetDefault(slog.New(slog.NewTextHandler(&logs, &slog.HandlerOptions{Level: slog.LevelError})))
 			t.Cleanup(func() { slog.SetDefault(previous) })
 
-			response.Of(tc.ctx, tc.err)
+			response.Of(tc.ctx(t.Context()), tc.err)
 
 			assert.Equal(t, tc.fault, logs.Len() > 0, logs.String())
 		})
