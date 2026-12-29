@@ -400,8 +400,7 @@ func newRiverConfig(ws *workspaces.Module, workers *river.Workers, logger *slog.
 	// would cancel every running job at once.
 	cfg.SoftStopTimeout = SoftStopTimeout
 	cfg.Workers = workers
-	cfg.Logger = logger
-	cfg.ErrorHandler = NewErrorHandler(logger)
+	LogTo(cfg, logger)
 	cfg.PeriodicJobs = periodic
 	return cfg
 }

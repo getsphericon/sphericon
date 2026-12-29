@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"log/slog"
+	"strings"
 
 	"github.com/riverqueue/river"
 	"github.com/riverqueue/river/rivertype"
@@ -26,10 +27,31 @@ type errorHandler struct {
 
 var _ river.ErrorHandler = (*errorHandler)(nil)
 
-// NewErrorHandler builds river's error handler: the one the client runs with, exported so a
-// test works a job through the same handler.
-func NewErrorHandler(logger *slog.Logger) river.ErrorHandler {
-	return &errorHandler{logger: logger}
+// LogTo makes a client of cfg log to logger, a job's error through errorHandler alone. The worker
+// client is set up by it, and so is the one a test works a job with.
+func LogTo(cfg *river.Config, logger *slog.Logger) {
+	cfg.Logger = slog.New(withoutJobErrors{logger.Handler()})
+	cfg.ErrorHandler = &errorHandler{logger: logger}
+}
+
+// withoutJobErrors drops the line river writes of every failed attempt before it calls the error
+// handler, which decides whether the error is one for the log. The line holds the error as text
+// only, so it is told by its message.
+type withoutJobErrors struct{ slog.Handler }
+
+func (h withoutJobErrors) Handle(ctx context.Context, r slog.Record) error {
+	if strings.HasPrefix(r.Message, "jobexecutor.JobExecutor: Job errored") {
+		return nil
+	}
+	return h.Handler.Handle(ctx, r)
+}
+
+func (h withoutJobErrors) WithAttrs(attrs []slog.Attr) slog.Handler {
+	return withoutJobErrors{h.Handler.WithAttrs(attrs)}
+}
+
+func (h withoutJobErrors) WithGroup(name string) slog.Handler {
+	return withoutJobErrors{h.Handler.WithGroup(name)}
 }
 
 func (h *errorHandler) HandleError(ctx context.Context, job *rivertype.JobRow, err error) *river.ErrorHandlerResult {
