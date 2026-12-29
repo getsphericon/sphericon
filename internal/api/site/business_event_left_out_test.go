@@ -24,12 +24,14 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/businesseventprocessing"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 )
 
 // typedDesk names people as they typed themselves: each reference it resolves is one of typed.
 type typedDesk struct {
 	integrationstest.ReferenceSupportDesk
+
 	typed map[string][]typedOperation
 }
 
@@ -163,10 +165,15 @@ func TestABusinessEventDeliveryNamesWhatItsClaimsLeftOut(t *testing.T) {
 	assert.Nil(t, row.NormalizedDelivery)
 	assert.Empty(t, row.NotificationFactsEncrypted)
 	assert.Empty(t, row.PersonDigests)
-	stored, err := json.Marshal(row)
-	require.NoError(t, err)
+	assert.Equal(t, []businesseventprocessing.Operation{{
+		Kind: businesseventprocessing.Identify, Outcome: businesseventprocessing.OperationAccepted,
+		LeftOut: lo.Map(named, func(name siteapi.BusinessOperationLeftOut, _ int) businesseventprocessing.LeftOut {
+			return businesseventprocessing.LeftOut(name)
+		}),
+	}}, row.Operations)
+	stored := row.String()
 	for _, value := range []string{"call me", "left out", "Left Out", "Left/Out", "left-out.png", "13 May"} {
-		assert.NotContains(t, string(stored), value)
+		assert.NotContains(t, stored, value)
 	}
 }
 
