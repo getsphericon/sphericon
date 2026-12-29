@@ -77,7 +77,8 @@ func TestADeliveryGivenUpWhileItIsHeldLeavesAnAttempt(t *testing.T) {
 
 	ended := deliver(now.Add(-webhook.HookRetryHorizon))
 
-	require.Error(t, ended.Cancel)
+	var held *httpcall.HeldError
+	require.ErrorAs(t, ended.Cancel, &held)
 	assert.Equal(t, 1, receiver.calls, "it is not sent")
 	added := acme.WebhookAttempt().Query().Where(webhookattempt.IDNotIn(before...)).AllX(t.Context())
 	assert.Equal(t, []int{http.StatusTooManyRequests, http.StatusTooManyRequests},

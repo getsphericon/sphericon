@@ -113,13 +113,14 @@ func TestACallHeldForAWorkerDoesNotWaitBehindThoseOfAPause(t *testing.T) {
 		receivers := httpcall.NewReceivers(time.Now)
 		webhooks := httpcall.InWorkers(t.Context(), "webhooks", 2)
 		answer := func(context.Context) error { return nil }
-		require.Error(t, receivers.Call(webhooks, shop, func(context.Context) error { return status(http.StatusTooManyRequests, "60") }))
+		refusal := status(http.StatusTooManyRequests, "60")
+		require.ErrorIs(t, receivers.Call(webhooks, shop, func(context.Context) error { return refusal }), refusal)
 		var last *httpcall.HeldError
 		for range 20_000 {
 			require.ErrorAs(t, receivers.Call(webhooks, shop, answer), &last)
 		}
 		require.Greater(t, last.Wait, 5*time.Minute)
-		time.Sleep(time.Minute)
+		synctest.Sleep(time.Minute)
 		release := make(chan struct{})
 		var call sync.WaitGroup
 		call.Go(func() {
