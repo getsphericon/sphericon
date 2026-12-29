@@ -5,7 +5,7 @@ status: accepted
 # An Instance runs in one Mode, and the Mode, not a flag, decides what differs
 
 > **Refined by [[0400-an-edition-is-a-module-outside-this-repository]]:** the program of this repository is
-> the core, which refuses the `saas` Mode; an Edition builds a program of its own.
+> the core, which refuses the `saas` Mode outside a development build; an Edition builds a program of its own.
 
 > **Amended by [[0063-every-instance-has-a-staff-console-and-sign-up-is-always-open]]:** the Mode
 > no longer decides sign-up, which is always open, and the Staff member and the console no longer
@@ -51,11 +51,10 @@ other value stops the start.
   the Instance state, and the app shows it in a badge, so a developer sees which one they run (as
   only a development server sends the cause of a 500). Self-hosters' own metrics (Prometheus,
   VictoriaMetrics, OpenTelemetry) do not depend on the Mode.
-- **A development or end-to-end Instance trusts a development license key**, one signed by a key
-  pair committed to the repository, so `mise run dev:saas` and the end-to-end suite can start `saas`.
-  It does so only outside a release build (`Config.IsDevBuild`: a development or end-to-end
-  env and not `buildinfo.IsRelease`): an empty `SPHERICON_ENV` counts as development, so the env
-  alone would let a self-hoster who never set it unlock `ee/`.
+- **A development build of the core runs `saas` with no License key**: it has the `staff` feature the Mode
+  needs and nothing else, and the dev stack (`mise run dev`) runs in `saas` by default. It does so only outside
+  a release build (`Config.IsDevBuild`: a development or test env and not `buildinfo.IsRelease`): the env
+  alone would let a self-hoster run a release in `saas` with one variable.
 
 ## Considered Options
 

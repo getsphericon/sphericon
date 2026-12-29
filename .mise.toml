@@ -290,9 +290,13 @@ port = { auto = true, base = 16353 }
 
 # With SPHERICON_DEV_TELEMETRY set (in .mise.local.toml) it exports its traces and metrics to the containers
 # of `mise run dev:telemetry`. The export is this daemon's alone: in [env] the tests would export too.
+#
+# The dev stack runs the saas Mode (ADR 0060): open Sign-up, email verification, the Sign-up survey. It is set
+# on this daemon and on the frontend, which reads it too (vite.config.ts), not in [env], which the tests and the
+# contract server read. SPHERICON_MODE = "selfhosted" in .mise.local.toml's [env] runs the other Mode.
 [daemons.backend]
 extends = "server"
-run = "SPHERICON_DNS_ADDR=127.0.0.1:$DNS_PORT SPHERICON_TRACKING_CNAME_TARGET=edge.sphericon.localhost exec env ${SPHERICON_DEV_TELEMETRY:+OTEL_CONFIG_FILE=dev/telemetry/otel.yaml} air"
+run = "SPHERICON_MODE=${SPHERICON_MODE:-saas} SPHERICON_DNS_ADDR=127.0.0.1:$DNS_PORT SPHERICON_TRACKING_CNAME_TARGET=edge.sphericon.localhost exec env ${SPHERICON_DEV_TELEMETRY:+OTEL_CONFIG_FILE=dev/telemetry/otel.yaml} air"
 port = { auto = true, base = 3300 }
 depends = ["mailpit", "dns"]
 
@@ -311,7 +315,7 @@ port = { auto = true, base = 18969 }
 
 [daemons.frontend]
 extends = "server"
-run = "exec pnpm exec vite"
+run = "SPHERICON_MODE=${SPHERICON_MODE:-saas} exec pnpm exec vite"
 port = { auto = true, base = 5173 }
 # Ready is "the app's entry module transforms", not "the port is open": Vite listens before it has
 # optimized its dependencies, and a page opened then is blank. The request waits for the

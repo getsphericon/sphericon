@@ -17,7 +17,8 @@ and overrides the two values the core reads:
 - `app.EditionParts` is what the Edition fills over the core's modules: the Audit log, the Condition's event
   sets, the Staff console's sections, the service endpoints, the jobs and the frontend it built.
 
-The defaults add nothing, and the core alone refuses the `saas` Mode. The core serves an Edition's part over an
+The defaults add nothing, and the core alone refuses the `saas` Mode, except in a developer's own
+build (`Config.IsDevBuild`), which gets the `staff` feature so that the dev stack runs `saas` (ADR 0060). The core serves an Edition's part over an
 interface of its own (`auditlog.Reader`, which `auditlog.Log` serves the Audit log over and refuses as
 unlicensed without it).
 

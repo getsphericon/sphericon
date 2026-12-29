@@ -81,11 +81,18 @@ type EditionParts struct {
 
 // editionPackage provides the Edition of the core alone, which adds nothing.
 var editionPackage = do.Package(
-	do.Lazy(func(i do.Injector) (EditionGrant, error) {
-		return EditionGrant{}, RequireStaffForSaaS(do.MustInvoke[*config.Config](i).Mode, false)
-	}),
+	do.Lazy(func(i do.Injector) (EditionGrant, error) { return coreGrant(do.MustInvoke[*config.Config](i)) }),
 	do.Lazy(func(do.Injector) (EditionParts, error) { return EditionParts{}, nil }),
 )
+
+// coreGrant is what the core alone switches on: nothing, except in a developer's own build in the saas
+// Mode, which has the `staff` feature that Mode needs, so that the dev stack runs it (ADR 0060).
+func coreGrant(cfg *config.Config) (EditionGrant, error) {
+	if cfg.Mode.SaaS() && cfg.IsDevBuild() {
+		return EditionGrant{Features: []instancestates.LicenseFeature{instancestates.LicenseStaff}}, nil
+	}
+	return EditionGrant{}, RequireStaffForSaaS(cfg.Mode, false)
+}
 
 // RequireStaffForSaaS refuses a saas Instance without the `staff` feature (ADR 0060): the Mode
 // unlocks nothing, so without the feature the Instance would run with no Staff surface at all. The

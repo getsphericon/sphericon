@@ -11,6 +11,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/internal/app"
 	"github.com/getsphericon/sphericon/internal/domain/insights/auditlog"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -34,12 +35,22 @@ func TestTheCoreAloneBuildsWithNothingOfAnEdition(t *testing.T) {
 	assert.Equal(t, http.StatusNotFound, service.Code)
 }
 
-func TestTheCoreAloneRefusesTheSaaSMode(t *testing.T) {
+func TestTheCoreAloneRefusesTheSaaSModeInProduction(t *testing.T) {
 	saas(t)
 
-	_, err := app.New("test")
+	_, err := app.New(config.EnvProduction)
 
 	require.ErrorContains(t, err, "SPHERICON_MODE=saas needs an Edition that grants the `staff` feature")
+}
+
+// The dev stack runs the core alone in the saas Mode (ADR 0060).
+func TestADevBuildOfTheCoreAloneStartsInTheSaaSMode(t *testing.T) {
+	saas(t)
+
+	a, err := app.New(config.EnvDevelopment)
+
+	require.NoError(t, err)
+	app.ReportShutdown(a.Shutdown(t.Context()))
 }
 
 // A program outside the core's tree brings the frontend it built, which the core serves in place of its
