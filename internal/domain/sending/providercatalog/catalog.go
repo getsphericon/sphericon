@@ -34,6 +34,13 @@ var (
 	errEventSourceUnknown = validation.InvalidReference("unknown event source platform", i18n.ErrorsProviderSetupUnsupported)
 )
 
+// unavailable is errCatalogUnavailable with its cause, nil when an answer came and could not be used.
+// The cause tells a service that failed from a client that left, whose request cut the call, and from
+// a call put off.
+func unavailable(cause error) error {
+	return errors.Join(errCatalogUnavailable, cause)
+}
+
 type Module struct {
 	logos     atomic.Pointer[map[string][]byte]
 	executor  providerexecutor.Providers
@@ -306,7 +313,7 @@ func (m *Module) SetupEntries(ctx context.Context, role memberrole.Role) ([]Entr
 			if field.WriteOnly {
 				entry.AccountSchema, err = sjson.Delete(entry.AccountSchema, "properties."+name+".default")
 				if err != nil {
-					return nil, errCatalogUnavailable
+					return nil, unavailable(err)
 				}
 			}
 		}
@@ -317,7 +324,7 @@ func (m *Module) SetupEntries(ctx context.Context, role memberrole.Role) ([]Entr
 func (m *Module) entries(ctx context.Context, refresh bool) ([]Entry, error) {
 	if refresh {
 		if _, err := m.executor.Refresh(ctx); err != nil {
-			return nil, errCatalogUnavailable
+			return nil, unavailable(err)
 		}
 	}
 	observations := m.executor.Observations(ctx)

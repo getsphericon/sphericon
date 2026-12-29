@@ -26,7 +26,7 @@ type OptionsPage struct {
 func (m *Module) SenderOptions(ctx context.Context, request *integrationv1.ListOptionsRequest) (OptionsPage, error) {
 	page, err := m.executor.ListOptions(ctx, request)
 	if err != nil || page == nil || providerexecutor.Busy(page.GetIssue()) {
-		return OptionsPage{}, errCatalogUnavailable
+		return OptionsPage{}, unavailable(err)
 	}
 	if page.GetIssue().GetKind() != integrationv1.IssueKind_ISSUE_KIND_UNSPECIFIED {
 		return OptionsPage{}, ErrOptionsAccess
