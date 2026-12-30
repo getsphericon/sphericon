@@ -81540,6 +81540,8 @@ type WarehouseFeedTableName string
 
 const (
 	WarehouseFeedTableNameEvents         WarehouseFeedTableName = "events"
+	WarehouseFeedTableNameContacts       WarehouseFeedTableName = "contacts"
+	WarehouseFeedTableNameTags           WarehouseFeedTableName = "tags"
 	WarehouseFeedTableNameOrders         WarehouseFeedTableName = "orders"
 	WarehouseFeedTableNameOrderMovements WarehouseFeedTableName = "order_movements"
 )
@@ -81548,6 +81550,8 @@ const (
 func (WarehouseFeedTableName) AllValues() []WarehouseFeedTableName {
 	return []WarehouseFeedTableName{
 		WarehouseFeedTableNameEvents,
+		WarehouseFeedTableNameContacts,
+		WarehouseFeedTableNameTags,
 		WarehouseFeedTableNameOrders,
 		WarehouseFeedTableNameOrderMovements,
 	}
@@ -81557,6 +81561,10 @@ func (WarehouseFeedTableName) AllValues() []WarehouseFeedTableName {
 func (s WarehouseFeedTableName) MarshalText() ([]byte, error) {
 	switch s {
 	case WarehouseFeedTableNameEvents:
+		return []byte(s), nil
+	case WarehouseFeedTableNameContacts:
+		return []byte(s), nil
+	case WarehouseFeedTableNameTags:
 		return []byte(s), nil
 	case WarehouseFeedTableNameOrders:
 		return []byte(s), nil
@@ -81572,6 +81580,12 @@ func (s *WarehouseFeedTableName) UnmarshalText(data []byte) error {
 	switch WarehouseFeedTableName(data) {
 	case WarehouseFeedTableNameEvents:
 		*s = WarehouseFeedTableNameEvents
+		return nil
+	case WarehouseFeedTableNameContacts:
+		*s = WarehouseFeedTableNameContacts
+		return nil
+	case WarehouseFeedTableNameTags:
+		*s = WarehouseFeedTableNameTags
 		return nil
 	case WarehouseFeedTableNameOrders:
 		*s = WarehouseFeedTableNameOrders
