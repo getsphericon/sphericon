@@ -1,0 +1,67 @@
+---
+status: accepted
+build: [4395, 4396, 4397, 4398]
+---
+
+# Ad spend is kept by campaign and day, and read beside Orders
+
+Builds on [[0425-the-tracker-records-the-start-of-a-visit-and-a-contact-keeps-its-first-and-last-source]].
+
+## Context
+
+With the source of a person known, a marketer still cannot tell whether a campaign paid off: what it cost is in the ad
+platform. A blogger or a billboard has no platform at all, and an agency's fee is in no ad account.
+
+## Decisions
+
+### Spend
+
+- **One row for each origin, ad account, campaign and day**: the campaign's ID and name, the currency, the spend as an
+  exact decimal ([[0405-money-is-an-exact-decimal-in-the-currencys-main-unit]]), impressions and clicks. The origin is a
+  Connection, a file, the API or a Member's entry. The day is the ad account's own.
+- **It comes from four doors**: a Connection of an ad platform, a CSV file, the external API, and an entry by hand for a
+  campaign and a period, spread evenly over its days. The last three need no adapter, so any platform works from the start.
+- **A Connection reads each day anew the last 30 days**, since platforms correct their figures. A row sent again replaces
+  the one before. A campaign and day the platform no longer reports goes to zero and keeps its row.
+- **Reading spend is a Capability of a Connection**, with state and runs as an Import stream has
+  ([[0350-each-subscription-and-import-stream-keeps-its-own-state-and-runs-in-the-background]]). A Connection of audiences
+  gains it beside them. The app names no platform
+  ([[0319-the-app-has-no-code-for-a-particular-provider]]).
+
+### The report
+
+- **It has a row for each campaign**: spend, impressions, clicks, new Contacts, new buyers, Orders, revenue, cost of a new
+  buyer and return on ad spend.
+- **An Order belongs to the last source before it** that is not direct, within the Ad window: 30 days by default, set by the
+  Workspace. This is read when the report is, from the visits and the Orders, so a change of the window or a visit stitched
+  later changes the whole past alike.
+- **Definitions.** A new Contact counts by its first source, on the day it came. A new buyer is a person with their first
+  Order in the period. Revenue is by the Order's day, less refunds and cancellations. Cost of a new buyer is spend divided
+  by new buyers; return is revenue divided by spend.
+- **A campaign is matched** by `utm_id`, then by an ID in `utm_campaign`, then by its exact name. A match that fits two
+  campaigns is none.
+- **What does not match has rows of its own**: visits without a campaign, and spend without visits. A campaign with visits
+  and no spend says the spend is unknown, not zero.
+- **Currencies are not converted.** Spend is shown in each currency, and return only where spend and revenue share one.
+- **It is a report apart from that of messages.** An Order may stand in both, under two rules. Each names its rule and
+  says that the two are not added up. The credit of messages does not change (ADR 0064).
+
+### The Warehouse feed
+
+- **One more table, `ad_spend`**, with an integer ID that stays with its account, campaign and day, so a corrected figure
+  replaces its row by the contract that stands ([[0417-a-warehouse-feed-writes-a-workspaces-data-into-the-customers-own-database]]).
+  Visits are there as Events, with a view.
+
+## Considered options
+
+- **Click IDs instead of `utm_id`.** To turn one into a campaign takes a request to each platform, and the click may be gone.
+- **Write the tags into the ad platform.** It needs the right to change the customer's ads.
+- **One report for ads and messages with one winner for each Order.** It would change what a message has earned whenever an
+  ad is clicked.
+- **Keep the source on the Order.** The past would hold several meanings after each change of the window.
+
+## Consequences
+
+- A recent campaign looks worse than it is until its people buy. Revenue by the day the customer came is a later view.
+- Each Instance needs access of its own to a platform's API: for Google Ads a Google Cloud project, for Meta Ads an app
+  with `ads_read`. This is read from their docs and tried on a real account before each adapter is built.

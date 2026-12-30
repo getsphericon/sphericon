@@ -3,6 +3,9 @@ status: accepted
 build: done
 ---
 
+> **Amended by [[0426-a-won-deal-is-an-order-when-its-connection-says-so]]:** a CRM's won deal is an Order too, when its
+> Connection says so.
+
 # Orders are read only from what the shop's server reports
 
 > Amends [[0064-revenue-is-read-from-order-events-and-credited-to-the-last-clicked-message]] (the
