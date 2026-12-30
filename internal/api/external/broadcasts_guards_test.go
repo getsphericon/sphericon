@@ -63,7 +63,7 @@ func TestExternalBroadcastTestSendReportsAFailedSend(t *testing.T) {
 	_, err := testhelper.TestSendEmailBroadcast(ctx, c, &externalapi.TestSendEmailBroadcastInput{Email: "qa@test.dev"},
 		externalapi.EmailBroadcastsTestSendParams{BroadcastID: draftBroadcast})
 	failed := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, failed.Detail.Value, "check the integration's settings")
+	assert.Contains(t, failed.Detail.Value, "check the sender's settings")
 	assert.NotContains(t, failed.Detail.Value, "smtp unavailable", "the refusal names no cause")
 	assert.Empty(t, env.CustomerMail.Messages())
 	assert.Equal(t, sendstate.Draft, env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastDraftID).SendState)

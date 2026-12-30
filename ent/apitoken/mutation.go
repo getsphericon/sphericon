@@ -15,30 +15,33 @@ import (
 
 // Mutation represents an operation that mutates the APIToken nodes in the graph.
 type Mutation struct {
-	op                      ent.Op
-	typ                     string
-	created_at              *time.Time
-	updated_at              *time.Time
-	name                    *string
-	prefix                  *string
-	secret_hash             *string
-	scopes                  *[]string
-	appendscopes            []string
-	api_version             *apiversion.Version
-	expires_at              *time.Time
-	revoked_at              *time.Time
-	last_used_at            *time.Time
-	clearedFields           map[string]struct{}
-	workspace               *int64
-	clearedworkspace        bool
-	membership              *int64
-	clearedmembership       bool
-	oauth_client            *int64
-	clearedoauth_client     bool
-	idempotency_keys        map[int64]struct{}
-	removedidempotency_keys map[int64]struct{}
-	clearedidempotency_keys bool
-	predicates              []predicate.APIToken
+	op                                 ent.Op
+	typ                                string
+	created_at                         *time.Time
+	updated_at                         *time.Time
+	name                               *string
+	prefix                             *string
+	secret_hash                        *string
+	scopes                             *[]string
+	appendscopes                       []string
+	api_version                        *apiversion.Version
+	expires_at                         *time.Time
+	revoked_at                         *time.Time
+	last_used_at                       *time.Time
+	clearedFields                      map[string]struct{}
+	workspace                          *int64
+	clearedworkspace                   bool
+	membership                         *int64
+	clearedmembership                  bool
+	oauth_client                       *int64
+	clearedoauth_client                bool
+	idempotency_keys                   map[int64]struct{}
+	removedidempotency_keys            map[int64]struct{}
+	clearedidempotency_keys            bool
+	excluding_webhook_endpoints        map[int64]struct{}
+	removedexcluding_webhook_endpoints map[int64]struct{}
+	clearedexcluding_webhook_endpoints bool
+	predicates                         []predicate.APIToken
 }
 
 // NewMutation creates a new Mutation for the APIToken entity.
@@ -517,6 +520,60 @@ func (m *Mutation) ResetIdempotencyKeys() {
 	m.removedidempotency_keys = nil
 }
 
+// AddExcludingWebhookEndpointIDs adds the "excluding_webhook_endpoints" edge to the WebhookEndpoint entity by ids.
+func (m *Mutation) AddExcludingWebhookEndpointIDs(ids ...int64) {
+	if m.excluding_webhook_endpoints == nil {
+		m.excluding_webhook_endpoints = make(map[int64]struct{})
+	}
+	for i := range ids {
+		m.excluding_webhook_endpoints[ids[i]] = struct{}{}
+	}
+}
+
+// ClearExcludingWebhookEndpoints clears the "excluding_webhook_endpoints" edge to the WebhookEndpoint entity.
+func (m *Mutation) ClearExcludingWebhookEndpoints() {
+	m.clearedexcluding_webhook_endpoints = true
+}
+
+// ExcludingWebhookEndpointsCleared reports if the "excluding_webhook_endpoints" edge to the WebhookEndpoint entity was cleared.
+func (m *Mutation) ExcludingWebhookEndpointsCleared() bool {
+	return m.clearedexcluding_webhook_endpoints
+}
+
+// RemoveExcludingWebhookEndpointIDs removes the "excluding_webhook_endpoints" edge to the WebhookEndpoint entity by IDs.
+func (m *Mutation) RemoveExcludingWebhookEndpointIDs(ids ...int64) {
+	if m.removedexcluding_webhook_endpoints == nil {
+		m.removedexcluding_webhook_endpoints = make(map[int64]struct{})
+	}
+	for i := range ids {
+		delete(m.excluding_webhook_endpoints, ids[i])
+		m.removedexcluding_webhook_endpoints[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedExcludingWebhookEndpoints returns the removed IDs of the "excluding_webhook_endpoints" edge to the WebhookEndpoint entity.
+func (m *Mutation) RemovedExcludingWebhookEndpointsIDs() (ids []int64) {
+	for id := range m.removedexcluding_webhook_endpoints {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ExcludingWebhookEndpointsIDs returns the "excluding_webhook_endpoints" edge IDs in the mutation.
+func (m *Mutation) ExcludingWebhookEndpointsIDs() (ids []int64) {
+	for id := range m.excluding_webhook_endpoints {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetExcludingWebhookEndpoints resets all changes to the "excluding_webhook_endpoints" edge.
+func (m *Mutation) ResetExcludingWebhookEndpoints() {
+	m.excluding_webhook_endpoints = nil
+	m.clearedexcluding_webhook_endpoints = false
+	m.removedexcluding_webhook_endpoints = nil
+}
+
 // Where appends a list predicates to the Mutation builder.
 func (m *Mutation) Where(ps ...predicate.APIToken) {
 	m.predicates = append(m.predicates, ps...)
@@ -862,7 +919,7 @@ func (m *Mutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *Mutation) AddedEdges() []string {
-	edges := make([]string, 0, 4)
+	edges := make([]string, 0, 5)
 	if m.workspace != nil {
 		edges = append(edges, EdgeWorkspace)
 	}
@@ -874,6 +931,9 @@ func (m *Mutation) AddedEdges() []string {
 	}
 	if m.idempotency_keys != nil {
 		edges = append(edges, EdgeIdempotencyKeys)
+	}
+	if m.excluding_webhook_endpoints != nil {
+		edges = append(edges, EdgeExcludingWebhookEndpoints)
 	}
 	return edges
 }
@@ -900,15 +960,24 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case EdgeExcludingWebhookEndpoints:
+		ids := make([]ent.Value, 0, len(m.excluding_webhook_endpoints))
+		for id := range m.excluding_webhook_endpoints {
+			ids = append(ids, id)
+		}
+		return ids
 	}
 	return nil
 }
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *Mutation) RemovedEdges() []string {
-	edges := make([]string, 0, 4)
+	edges := make([]string, 0, 5)
 	if m.removedidempotency_keys != nil {
 		edges = append(edges, EdgeIdempotencyKeys)
+	}
+	if m.removedexcluding_webhook_endpoints != nil {
+		edges = append(edges, EdgeExcludingWebhookEndpoints)
 	}
 	return edges
 }
@@ -923,13 +992,19 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case EdgeExcludingWebhookEndpoints:
+		ids := make([]ent.Value, 0, len(m.removedexcluding_webhook_endpoints))
+		for id := range m.removedexcluding_webhook_endpoints {
+			ids = append(ids, id)
+		}
+		return ids
 	}
 	return nil
 }
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *Mutation) ClearedEdges() []string {
-	edges := make([]string, 0, 4)
+	edges := make([]string, 0, 5)
 	if m.clearedworkspace {
 		edges = append(edges, EdgeWorkspace)
 	}
@@ -941,6 +1016,9 @@ func (m *Mutation) ClearedEdges() []string {
 	}
 	if m.clearedidempotency_keys {
 		edges = append(edges, EdgeIdempotencyKeys)
+	}
+	if m.clearedexcluding_webhook_endpoints {
+		edges = append(edges, EdgeExcludingWebhookEndpoints)
 	}
 	return edges
 }
@@ -957,6 +1035,8 @@ func (m *Mutation) EdgeCleared(name string) bool {
 		return m.clearedoauth_client
 	case EdgeIdempotencyKeys:
 		return m.clearedidempotency_keys
+	case EdgeExcludingWebhookEndpoints:
+		return m.clearedexcluding_webhook_endpoints
 	}
 	return false
 }
@@ -993,6 +1073,9 @@ func (m *Mutation) ResetEdge(name string) error {
 		return nil
 	case EdgeIdempotencyKeys:
 		m.ResetIdempotencyKeys()
+		return nil
+	case EdgeExcludingWebhookEndpoints:
+		m.ResetExcludingWebhookEndpoints()
 		return nil
 	}
 	return fmt.Errorf("unknown APIToken edge %s", name)

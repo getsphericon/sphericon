@@ -222,18 +222,19 @@ func (p *txPublisher) seal(ctx context.Context, ev DomainEvent) (Published, erro
 		dedupKey = idv.EventID()
 	}
 	env := Envelope{
-		ID:          ulid.Make().String(),
-		Name:        ev.EventName(),
-		Version:     ev.EventVersion(),
-		WorkspaceID: workspaceOf(ev),
-		OccurredAt:  occurred,
-		RecordedAt:  recorded,
-		Data:        data,
-		DedupKey:    dedupKey,
-		CausedBy:    causeOf(ctx),
-		SendLocked:  IsSendLocked(ctx),
-		NewContact:  isOfNewContact(ctx),
-		Cause:       causeIn(ctx),
+		ID:           ulid.Make().String(),
+		Name:         ev.EventName(),
+		Version:      ev.EventVersion(),
+		WorkspaceID:  workspaceOf(ev),
+		OccurredAt:   occurred,
+		RecordedAt:   recorded,
+		Data:         data,
+		DedupKey:     dedupKey,
+		CausedBy:     causeOf(ctx),
+		SendLocked:   IsSendLocked(ctx),
+		NewContact:   isOfNewContact(ctx),
+		Cause:        causeIn(ctx),
+		ChangeSource: changeSourceIn(ctx),
 	}
 	stamp(ctx, &env)
 	return Published{Envelope: env, Event: ev, Projection: projection, Projected: projected}, nil

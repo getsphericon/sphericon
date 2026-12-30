@@ -44,15 +44,15 @@ function Harness({ refusal }: { refusal: Record<string, string[]> }) {
 test("the form's error at the step's integrationId shows on the picker", async () => {
   worker.use(getSiteIntegrationsListMockHandler([emailIntegration(testId(21), 'Mailgun relay')]))
   const { screen } = await renderWithRouter(
-    <Harness refusal={{ integrationId: ['The integration is archived'] }} />,
+    <Harness refusal={{ integrationId: ['The sender is archived'] }} />,
     routeMount(workspaceRoute, { workspaceId: '1' }),
   )
-  const picker = screen.getByRole('combobox', { name: 'Integration' })
+  const picker = screen.getByRole('combobox', { name: 'Sender' })
   await expect.element(picker).toHaveValue('Mailgun relay')
 
   await screen.getByRole('button', { name: SAVE }).click()
 
-  await expect.element(screen.getByText('The integration is archived')).toBeVisible()
+  await expect.element(screen.getByText('The sender is archived')).toBeVisible()
   await expect.element(picker).toHaveAttribute('aria-invalid', 'true')
   await expectAccessible()
 })

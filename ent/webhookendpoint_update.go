@@ -12,6 +12,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/dialect/sql/sqljson"
 	"entgo.io/ent/schema/field"
+	"github.com/getsphericon/sphericon/ent/apitoken"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/webhookattempt"
 	"github.com/getsphericon/sphericon/ent/webhookdelivery"
@@ -264,6 +265,21 @@ func (_u *WebhookEndpointUpdate) AddDeliveries(v ...*WebhookDelivery) *WebhookEn
 	return _u.AddDeliveryIDs(ids...)
 }
 
+// AddExcludedTokenIDs adds the "excluded_tokens" edge to the APIToken entity by IDs.
+func (_u *WebhookEndpointUpdate) AddExcludedTokenIDs(ids ...int64) *WebhookEndpointUpdate {
+	_u.mutation.AddExcludedTokenIDs(ids...)
+	return _u
+}
+
+// AddExcludedTokens adds the "excluded_tokens" edges to the APIToken entity.
+func (_u *WebhookEndpointUpdate) AddExcludedTokens(v ...*APIToken) *WebhookEndpointUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddExcludedTokenIDs(ids...)
+}
+
 // SetHealthID sets the "health" edge to the WebhookEndpointHealth entity by ID.
 func (_u *WebhookEndpointUpdate) SetHealthID(id int64) *WebhookEndpointUpdate {
 	_u.mutation.SetHealthID(id)
@@ -328,6 +344,27 @@ func (_u *WebhookEndpointUpdate) RemoveDeliveries(v ...*WebhookDelivery) *Webhoo
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveDeliveryIDs(ids...)
+}
+
+// ClearExcludedTokens clears all "excluded_tokens" edges to the APIToken entity.
+func (_u *WebhookEndpointUpdate) ClearExcludedTokens() *WebhookEndpointUpdate {
+	_u.mutation.ClearExcludedTokens()
+	return _u
+}
+
+// RemoveExcludedTokenIDs removes the "excluded_tokens" edge to APIToken entities by IDs.
+func (_u *WebhookEndpointUpdate) RemoveExcludedTokenIDs(ids ...int64) *WebhookEndpointUpdate {
+	_u.mutation.RemoveExcludedTokenIDs(ids...)
+	return _u
+}
+
+// RemoveExcludedTokens removes "excluded_tokens" edges to APIToken entities.
+func (_u *WebhookEndpointUpdate) RemoveExcludedTokens(v ...*APIToken) *WebhookEndpointUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveExcludedTokenIDs(ids...)
 }
 
 // ClearHealth clears the "health" edge to the WebhookEndpointHealth entity.
@@ -566,6 +603,51 @@ func (_u *WebhookEndpointUpdate) sqlSave(ctx context.Context) (_node int, err er
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(webhookdelivery.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.ExcludedTokensCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2M,
+			Inverse: false,
+			Table:   webhookendpoint.ExcludedTokensTable,
+			Columns: webhookendpoint.ExcludedTokensPrimaryKey,
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(apitoken.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedExcludedTokensIDs(); len(nodes) > 0 && !_u.mutation.ExcludedTokensCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2M,
+			Inverse: false,
+			Table:   webhookendpoint.ExcludedTokensTable,
+			Columns: webhookendpoint.ExcludedTokensPrimaryKey,
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(apitoken.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.ExcludedTokensIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2M,
+			Inverse: false,
+			Table:   webhookendpoint.ExcludedTokensTable,
+			Columns: webhookendpoint.ExcludedTokensPrimaryKey,
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(apitoken.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
@@ -854,6 +936,21 @@ func (_u *WebhookEndpointUpdateOne) AddDeliveries(v ...*WebhookDelivery) *Webhoo
 	return _u.AddDeliveryIDs(ids...)
 }
 
+// AddExcludedTokenIDs adds the "excluded_tokens" edge to the APIToken entity by IDs.
+func (_u *WebhookEndpointUpdateOne) AddExcludedTokenIDs(ids ...int64) *WebhookEndpointUpdateOne {
+	_u.mutation.AddExcludedTokenIDs(ids...)
+	return _u
+}
+
+// AddExcludedTokens adds the "excluded_tokens" edges to the APIToken entity.
+func (_u *WebhookEndpointUpdateOne) AddExcludedTokens(v ...*APIToken) *WebhookEndpointUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddExcludedTokenIDs(ids...)
+}
+
 // SetHealthID sets the "health" edge to the WebhookEndpointHealth entity by ID.
 func (_u *WebhookEndpointUpdateOne) SetHealthID(id int64) *WebhookEndpointUpdateOne {
 	_u.mutation.SetHealthID(id)
@@ -918,6 +1015,27 @@ func (_u *WebhookEndpointUpdateOne) RemoveDeliveries(v ...*WebhookDelivery) *Web
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveDeliveryIDs(ids...)
+}
+
+// ClearExcludedTokens clears all "excluded_tokens" edges to the APIToken entity.
+func (_u *WebhookEndpointUpdateOne) ClearExcludedTokens() *WebhookEndpointUpdateOne {
+	_u.mutation.ClearExcludedTokens()
+	return _u
+}
+
+// RemoveExcludedTokenIDs removes the "excluded_tokens" edge to APIToken entities by IDs.
+func (_u *WebhookEndpointUpdateOne) RemoveExcludedTokenIDs(ids ...int64) *WebhookEndpointUpdateOne {
+	_u.mutation.RemoveExcludedTokenIDs(ids...)
+	return _u
+}
+
+// RemoveExcludedTokens removes "excluded_tokens" edges to APIToken entities.
+func (_u *WebhookEndpointUpdateOne) RemoveExcludedTokens(v ...*APIToken) *WebhookEndpointUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveExcludedTokenIDs(ids...)
 }
 
 // ClearHealth clears the "health" edge to the WebhookEndpointHealth entity.
@@ -1186,6 +1304,51 @@ func (_u *WebhookEndpointUpdateOne) sqlSave(ctx context.Context) (_node *Webhook
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(webhookdelivery.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.ExcludedTokensCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2M,
+			Inverse: false,
+			Table:   webhookendpoint.ExcludedTokensTable,
+			Columns: webhookendpoint.ExcludedTokensPrimaryKey,
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(apitoken.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedExcludedTokensIDs(); len(nodes) > 0 && !_u.mutation.ExcludedTokensCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2M,
+			Inverse: false,
+			Table:   webhookendpoint.ExcludedTokensTable,
+			Columns: webhookendpoint.ExcludedTokensPrimaryKey,
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(apitoken.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.ExcludedTokensIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2M,
+			Inverse: false,
+			Table:   webhookendpoint.ExcludedTokensTable,
+			Columns: webhookendpoint.ExcludedTokensPrimaryKey,
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(apitoken.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

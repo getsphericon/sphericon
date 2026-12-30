@@ -5642,7 +5642,8 @@ export type WebhookEventSelectionInputOutput = zod.output<typeof WebhookEventSel
 export const CreateWebhookInput = zod.object({
   "url": zod.string().describe('Destination URL (absolute http or https)'),
   "eventTypes": zod.array(WebhookEventSelectionInput).exactOptional().describe('Event selections. An empty filter receives all ordinary live Workspace Events. Operational Events always require explicit selection.'),
-  "enabled": zod.boolean().exactOptional().describe('Whether the endpoint receives deliveries (default true)')
+  "enabled": zod.boolean().exactOptional().describe('Whether the endpoint receives deliveries (default true)'),
+  "excludedApiTokenIds": zod.array(EntityId).exactOptional().describe('The API tokens whose changes the endpoint leaves out, by id: an Event a request with one of them publishes is not sent here, whatever the Event selections. What the app does later in answer, such as an Action of a Rule or a Step of an Automation, and what a background job finishes is sent. What the change does at once is part of it: an Enrollment that an opt-out ends is not sent. Empty by default, which leaves nothing out. Each is an API token of this Workspace that is not revoked: not a Personal token, an Agent connection or an Organization token.')
 }).describe('Request body for creating a webhook endpoint');
 
 export type CreateWebhookInput = zod.input<typeof CreateWebhookInput>;
@@ -13700,6 +13701,7 @@ export const SiteUpdateWebhookInput = zod.object({
   "url": zod.string().exactOptional().describe('Destination URL (absolute http or https)'),
   "eventTypes": zod.array(WebhookEventSelectionInput).exactOptional().describe('Event selections. An empty filter receives all ordinary live Workspace Events. Operational Events always require explicit selection.'),
   "enabled": zod.boolean().exactOptional().describe('Whether the endpoint receives deliveries. Those queued before it is turned off wait, and go out once it is turned on, the oldest first, unless they are more than 72 hours old. Events that happen while it is off are not sent later.'),
+  "excludedApiTokenIds": zod.array(EntityId).exactOptional().describe('The API tokens whose changes the endpoint leaves out, by id: an Event a request with one of them publishes is not sent here, whatever the Event selections. What the app does later in answer, such as an Action of a Rule or a Step of an Automation, and what a background job finishes is sent. What the change does at once is part of it: an Enrollment that an opt-out ends is not sent. The list replaces the current one, and an empty list leaves nothing out. A token added is an API token of this Workspace that is not revoked: not a Personal token, an Agent connection or an Organization token. A revoked one already in the list may stay.'),
   "id": zod.unknown().exactOptional().describe('The resource\'s `id` as read: taken and ignored'),
   "secret": zod.unknown().exactOptional().describe('The resource\'s `secret` as read: taken and ignored'),
   "disabledAt": zod.unknown().exactOptional().describe('The resource\'s `disabledAt` as read: taken and ignored'),
@@ -13945,6 +13947,7 @@ export const SiteWebhookEndpointResource = zod.object({
   "secret": zod.string().describe('HMAC signing secret (receivers verify the webhook-id, webhook-timestamp and webhook-signature headers, the Standard Webhooks scheme)'),
   "eventTypes": zod.array(WebhookEventSelection).describe('Event selections. An empty filter receives all ordinary live Workspace Events. Operational Events always require explicit selection.'),
   "enabled": zod.boolean().describe('Whether the endpoint receives deliveries: true while it has no `disabledAt`'),
+  "excludedApiTokenIds": zod.array(EntityId).describe('The API tokens whose changes the endpoint leaves out, by id: an Event a request with one of them publishes is not sent here, whatever the Event selections. What the app does later in answer, such as an Action of a Rule or a Step of an Automation, and what a background job finishes is sent. What the change does at once is part of it: an Enrollment that an opt-out ends is not sent. Empty when it leaves nothing out. A revoked token stays in the list until it is taken out.'),
   "disabledAt": Timestamp.exactOptional().describe('When the endpoint was turned off; absent while it is enabled'),
   "disabledReason": WebhookDisabledReason.exactOptional().describe('Why the endpoint is off; present exactly when `disabledAt` is'),
   "failure": WebhookFailure.exactOptional().describe('Present while deliveries are failing; cleared by the next 2xx'),
@@ -14543,7 +14546,8 @@ export type UpdateTemplateInputOutput = zod.output<typeof UpdateTemplateInput>;
 export const UpdateWebhookInput = zod.object({
   "url": zod.string().exactOptional().describe('Destination URL (absolute http or https)'),
   "eventTypes": zod.array(WebhookEventSelectionInput).exactOptional().describe('Event selections. An empty filter receives all ordinary live Workspace Events. Operational Events always require explicit selection.'),
-  "enabled": zod.boolean().exactOptional().describe('Whether the endpoint receives deliveries. Those queued before it is turned off wait, and go out once it is turned on, the oldest first, unless they are more than 72 hours old. Events that happen while it is off are not sent later.')
+  "enabled": zod.boolean().exactOptional().describe('Whether the endpoint receives deliveries. Those queued before it is turned off wait, and go out once it is turned on, the oldest first, unless they are more than 72 hours old. Events that happen while it is off are not sent later.'),
+  "excludedApiTokenIds": zod.array(EntityId).exactOptional().describe('The API tokens whose changes the endpoint leaves out, by id: an Event a request with one of them publishes is not sent here, whatever the Event selections. What the app does later in answer, such as an Action of a Rule or a Step of an Automation, and what a background job finishes is sent. What the change does at once is part of it: an Enrollment that an opt-out ends is not sent. The list replaces the current one, and an empty list leaves nothing out. A token added is an API token of this Workspace that is not revoked: not a Personal token, an Agent connection or an Organization token. A revoked one already in the list may stay.')
 }).describe('Request body for updating a webhook endpoint');
 
 export type UpdateWebhookInput = zod.input<typeof UpdateWebhookInput>;

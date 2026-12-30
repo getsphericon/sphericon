@@ -54,7 +54,7 @@ test('a Telegram step round-trips: its bot and text load, an edit saves them bac
   const { screen, saved } = await editing([STEP])
 
   await nodeButton(screen, 'Send Telegram message').click()
-  const picker = screen.getByRole('combobox', { name: 'Integration' })
+  const picker = screen.getByRole('combobox', { name: 'Sender' })
   await expect.element(picker).toHaveValue('Acme bot')
   await picker.click()
   await expect.element(screen.getByRole('option', { name: 'Primary SMTP' })).not.toBeInTheDocument()

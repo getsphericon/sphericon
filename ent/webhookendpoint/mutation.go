@@ -43,6 +43,9 @@ type Mutation struct {
 	deliveries                 map[int64]struct{}
 	removeddeliveries          map[int64]struct{}
 	cleareddeliveries          bool
+	excluded_tokens            map[int64]struct{}
+	removedexcluded_tokens     map[int64]struct{}
+	clearedexcluded_tokens     bool
 	health                     *int64
 	clearedhealth              bool
 	predicates                 []predicate.WebhookEndpoint
@@ -611,6 +614,60 @@ func (m *Mutation) ResetDeliveries() {
 	m.removeddeliveries = nil
 }
 
+// AddExcludedTokenIDs adds the "excluded_tokens" edge to the APIToken entity by ids.
+func (m *Mutation) AddExcludedTokenIDs(ids ...int64) {
+	if m.excluded_tokens == nil {
+		m.excluded_tokens = make(map[int64]struct{})
+	}
+	for i := range ids {
+		m.excluded_tokens[ids[i]] = struct{}{}
+	}
+}
+
+// ClearExcludedTokens clears the "excluded_tokens" edge to the APIToken entity.
+func (m *Mutation) ClearExcludedTokens() {
+	m.clearedexcluded_tokens = true
+}
+
+// ExcludedTokensCleared reports if the "excluded_tokens" edge to the APIToken entity was cleared.
+func (m *Mutation) ExcludedTokensCleared() bool {
+	return m.clearedexcluded_tokens
+}
+
+// RemoveExcludedTokenIDs removes the "excluded_tokens" edge to the APIToken entity by IDs.
+func (m *Mutation) RemoveExcludedTokenIDs(ids ...int64) {
+	if m.removedexcluded_tokens == nil {
+		m.removedexcluded_tokens = make(map[int64]struct{})
+	}
+	for i := range ids {
+		delete(m.excluded_tokens, ids[i])
+		m.removedexcluded_tokens[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedExcludedTokens returns the removed IDs of the "excluded_tokens" edge to the APIToken entity.
+func (m *Mutation) RemovedExcludedTokensIDs() (ids []int64) {
+	for id := range m.removedexcluded_tokens {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ExcludedTokensIDs returns the "excluded_tokens" edge IDs in the mutation.
+func (m *Mutation) ExcludedTokensIDs() (ids []int64) {
+	for id := range m.excluded_tokens {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetExcludedTokens resets all changes to the "excluded_tokens" edge.
+func (m *Mutation) ResetExcludedTokens() {
+	m.excluded_tokens = nil
+	m.clearedexcluded_tokens = false
+	m.removedexcluded_tokens = nil
+}
+
 // SetHealthID sets the "health" edge to the WebhookEndpointHealth entity by id.
 func (m *Mutation) SetHealthID(id int64) {
 	m.health = &id
@@ -1046,7 +1103,7 @@ func (m *Mutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *Mutation) AddedEdges() []string {
-	edges := make([]string, 0, 4)
+	edges := make([]string, 0, 5)
 	if m.workspace != nil {
 		edges = append(edges, EdgeWorkspace)
 	}
@@ -1055,6 +1112,9 @@ func (m *Mutation) AddedEdges() []string {
 	}
 	if m.deliveries != nil {
 		edges = append(edges, EdgeDeliveries)
+	}
+	if m.excluded_tokens != nil {
+		edges = append(edges, EdgeExcludedTokens)
 	}
 	if m.health != nil {
 		edges = append(edges, EdgeHealth)
@@ -1082,6 +1142,12 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case EdgeExcludedTokens:
+		ids := make([]ent.Value, 0, len(m.excluded_tokens))
+		for id := range m.excluded_tokens {
+			ids = append(ids, id)
+		}
+		return ids
 	case EdgeHealth:
 		if id := m.health; id != nil {
 			return []ent.Value{*id}
@@ -1092,12 +1158,15 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *Mutation) RemovedEdges() []string {
-	edges := make([]string, 0, 4)
+	edges := make([]string, 0, 5)
 	if m.removedattempts != nil {
 		edges = append(edges, EdgeAttempts)
 	}
 	if m.removeddeliveries != nil {
 		edges = append(edges, EdgeDeliveries)
+	}
+	if m.removedexcluded_tokens != nil {
+		edges = append(edges, EdgeExcludedTokens)
 	}
 	return edges
 }
@@ -1118,13 +1187,19 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case EdgeExcludedTokens:
+		ids := make([]ent.Value, 0, len(m.removedexcluded_tokens))
+		for id := range m.removedexcluded_tokens {
+			ids = append(ids, id)
+		}
+		return ids
 	}
 	return nil
 }
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *Mutation) ClearedEdges() []string {
-	edges := make([]string, 0, 4)
+	edges := make([]string, 0, 5)
 	if m.clearedworkspace {
 		edges = append(edges, EdgeWorkspace)
 	}
@@ -1133,6 +1208,9 @@ func (m *Mutation) ClearedEdges() []string {
 	}
 	if m.cleareddeliveries {
 		edges = append(edges, EdgeDeliveries)
+	}
+	if m.clearedexcluded_tokens {
+		edges = append(edges, EdgeExcludedTokens)
 	}
 	if m.clearedhealth {
 		edges = append(edges, EdgeHealth)
@@ -1150,6 +1228,8 @@ func (m *Mutation) EdgeCleared(name string) bool {
 		return m.clearedattempts
 	case EdgeDeliveries:
 		return m.cleareddeliveries
+	case EdgeExcludedTokens:
+		return m.clearedexcluded_tokens
 	case EdgeHealth:
 		return m.clearedhealth
 	}
@@ -1182,6 +1262,9 @@ func (m *Mutation) ResetEdge(name string) error {
 		return nil
 	case EdgeDeliveries:
 		m.ResetDeliveries()
+		return nil
+	case EdgeExcludedTokens:
+		m.ResetExcludedTokens()
 		return nil
 	case EdgeHealth:
 		m.ResetHealth()

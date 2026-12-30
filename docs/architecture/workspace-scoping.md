@@ -137,7 +137,8 @@ They take a `*ent.Scoped` (modules: an explicit `s *ent.Scoped` parameter) and n
    Audit entry for one action, `WithinAuditTx`, the one the audited scope opens, and
    `WithinWorkspaceLockTx`, which first takes the Workspace's
    advisory lock, ADR 0099, and hands over the scope that stands for it, `*ent.WorkspaceLocked`,
-   which only it builds, through `ent.Scoped.LockWorkspace`, ADR 0108, and
+   which only it builds, through `ent.Scoped.LockWorkspace`, ADR 0108,
+   `WithinWorkspaceLockOneEntryTx`, which does both, and
    `WithinDestinationLockTx`, which first takes the advisory locks of the Destinations a claim is
    written for and hands over `*ent.DestinationLocked`, which only it builds, through
    `ent.Scoped.LockDestinations`, ADR 0178, and `WithinSnapshotTx`, the read-only repeatable-read

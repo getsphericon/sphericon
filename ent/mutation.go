@@ -164,6 +164,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/webhookattempt"
 	"github.com/getsphericon/sphericon/ent/webhookdelivery"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
+	"github.com/getsphericon/sphericon/ent/webhookendpointexcludedtoken"
 	"github.com/getsphericon/sphericon/ent/webhookendpointhealth"
 	"github.com/getsphericon/sphericon/ent/whatsappuserkey"
 	"github.com/getsphericon/sphericon/ent/workspace"
@@ -411,6 +412,7 @@ const (
 	TypeWebhookAttempt                = "WebhookAttempt"
 	TypeWebhookDelivery               = "WebhookDelivery"
 	TypeWebhookEndpoint               = "WebhookEndpoint"
+	TypeWebhookEndpointExcludedToken  = "WebhookEndpointExcludedToken"
 	TypeWebhookEndpointHealth         = "WebhookEndpointHealth"
 	TypeWhatsAppUserKey               = "WhatsAppUserKey"
 	TypeWorkspace                     = "Workspace"
@@ -48993,6 +48995,57 @@ func (m *WebhookEndpointMutation) OldField(ctx context.Context, name string) (en
 		return m.OldDisabledReason(ctx)
 	}
 	return nil, fmt.Errorf("unknown WebhookEndpoint field %s", name)
+}
+
+// WebhookEndpointExcludedTokenMutation represents an operation that mutates the WebhookEndpointExcludedToken nodes in the graph.
+type WebhookEndpointExcludedTokenMutation struct {
+	webhookendpointexcludedtoken.Mutation
+	config
+	done     bool
+	oldValue func(context.Context) (*WebhookEndpointExcludedToken, error)
+}
+
+var _ ent.Mutation = (*WebhookEndpointExcludedTokenMutation)(nil)
+
+// webhookendpointexcludedtokenOption allows management of the mutation configuration using functional options.
+type webhookendpointexcludedtokenOption func(*WebhookEndpointExcludedTokenMutation)
+
+// newWebhookEndpointExcludedTokenMutation creates new mutation for the WebhookEndpointExcludedToken entity.
+func newWebhookEndpointExcludedTokenMutation(c config, op Op, opts ...webhookendpointexcludedtokenOption) *WebhookEndpointExcludedTokenMutation {
+	m := &WebhookEndpointExcludedTokenMutation{
+		Mutation: *webhookendpointexcludedtoken.NewMutation(op),
+		config:   c,
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m WebhookEndpointExcludedTokenMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m WebhookEndpointExcludedTokenMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *WebhookEndpointExcludedTokenMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	return nil, errors.New("edge schema WebhookEndpointExcludedToken does not support getting old values")
 }
 
 // WebhookEndpointHealthMutation represents an operation that mutates the WebhookEndpointHealth nodes in the graph.

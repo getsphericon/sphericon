@@ -10505,6 +10505,10 @@ func (c *ConverterImpl) WebhookEndpointToResource(source webhookendpoints.Endpoi
 	}
 	siteapiSiteWebhookEndpointResource.EventTypes = siteapiWebhookEventSelectionList
 	siteapiSiteWebhookEndpointResource.Enabled = webhookendpoints.IsEnabled(source.WebhookEndpoint)
+	siteapiSiteWebhookEndpointResource.ExcludedAPITokenIds = make([]site.EntityID, len(source.ExcludedAPITokenIDs))
+	for i := 0; i < len(source.ExcludedAPITokenIDs); i++ {
+		siteapiSiteWebhookEndpointResource.ExcludedAPITokenIds[i] = EntityID(source.ExcludedAPITokenIDs[i])
+	}
 	var pTimeTime *time.Time
 	if source.WebhookEndpoint != nil {
 		pTimeTime = source.WebhookEndpoint.DisabledAt

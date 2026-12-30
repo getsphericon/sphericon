@@ -64,9 +64,13 @@ type APITokenEdges struct {
 	OauthClient *OAuthClient `json:"oauth_client,omitempty"`
 	// IdempotencyKeys holds the value of the idempotency_keys edge.
 	IdempotencyKeys []*IdempotencyKey `json:"idempotency_keys,omitempty"`
+	// ExcludingWebhookEndpoints holds the value of the excluding_webhook_endpoints edge.
+	ExcludingWebhookEndpoints []*WebhookEndpoint `json:"excluding_webhook_endpoints,omitempty"`
+	// TokenExclusions holds the value of the token_exclusions edge.
+	TokenExclusions []*WebhookEndpointExcludedToken `json:"token_exclusions,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [4]bool
+	loadedTypes [6]bool
 }
 
 // WorkspaceOrErr returns the Workspace value or an error if the edge
@@ -109,6 +113,24 @@ func (e APITokenEdges) IdempotencyKeysOrErr() ([]*IdempotencyKey, error) {
 		return e.IdempotencyKeys, nil
 	}
 	return nil, &NotLoadedError{edge: "idempotency_keys"}
+}
+
+// ExcludingWebhookEndpointsOrErr returns the ExcludingWebhookEndpoints value or an error if the edge
+// was not loaded in eager-loading.
+func (e APITokenEdges) ExcludingWebhookEndpointsOrErr() ([]*WebhookEndpoint, error) {
+	if e.loadedTypes[4] {
+		return e.ExcludingWebhookEndpoints, nil
+	}
+	return nil, &NotLoadedError{edge: "excluding_webhook_endpoints"}
+}
+
+// TokenExclusionsOrErr returns the TokenExclusions value or an error if the edge
+// was not loaded in eager-loading.
+func (e APITokenEdges) TokenExclusionsOrErr() ([]*WebhookEndpointExcludedToken, error) {
+	if e.loadedTypes[5] {
+		return e.TokenExclusions, nil
+	}
+	return nil, &NotLoadedError{edge: "token_exclusions"}
 }
 
 // scanValues returns the types for scanning values from sql.Rows.
@@ -261,6 +283,16 @@ func (_m *APIToken) QueryOauthClient() *OAuthClientQuery {
 // QueryIdempotencyKeys queries the "idempotency_keys" edge of the APIToken entity.
 func (_m *APIToken) QueryIdempotencyKeys() *IdempotencyKeyQuery {
 	return NewAPITokenClient(_m.config).QueryIdempotencyKeys(_m)
+}
+
+// QueryExcludingWebhookEndpoints queries the "excluding_webhook_endpoints" edge of the APIToken entity.
+func (_m *APIToken) QueryExcludingWebhookEndpoints() *WebhookEndpointQuery {
+	return NewAPITokenClient(_m.config).QueryExcludingWebhookEndpoints(_m)
+}
+
+// QueryTokenExclusions queries the "token_exclusions" edge of the APIToken entity.
+func (_m *APIToken) QueryTokenExclusions() *WebhookEndpointExcludedTokenQuery {
+	return NewAPITokenClient(_m.config).QueryTokenExclusions(_m)
 }
 
 // Update returns a builder for updating this APIToken.

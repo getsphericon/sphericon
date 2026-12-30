@@ -129,6 +129,15 @@ test('walks the two steps of an account of any Provider, goes back to the access
   expect(bodies.at(-1)).toMatchObject({ authorization: { apiKey: 'right-key' } })
 })
 
+test('a Member without the permission reads to ask who manages senders', async () => {
+  worker.use(getSiteWorkspacesListMockHandler([workspacePayload({ permissions: [] })]))
+  const { screen } = await render('fixture-sender')
+  await expect
+    .element(screen.getByText(/^Ask someone who can manage senders in this workspace/))
+    .toBeVisible()
+  await expect.element(screen.getByRole('textbox')).not.toBeInTheDocument()
+})
+
 test('shows a refusal of the sender at its field in the second step', async () => {
   worker.use(
     http.post<{ workspaceId: string }, SiteCreateConnectionInput>(

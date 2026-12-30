@@ -6892,6 +6892,10 @@ func (c *ConverterImpl) WebhookToResource(source webhookendpoints.Endpoint) (ext
 	}
 	externalapiWebhookResource.EventTypes = externalapiWebhookEventSelectionList
 	externalapiWebhookResource.Enabled = webhookendpoints.IsEnabled(source.WebhookEndpoint)
+	externalapiWebhookResource.ExcludedAPITokenIds = make([]external.EntityID, len(source.ExcludedAPITokenIDs))
+	for i := 0; i < len(source.ExcludedAPITokenIDs); i++ {
+		externalapiWebhookResource.ExcludedAPITokenIds[i] = EntityID(source.ExcludedAPITokenIDs[i])
+	}
 	var pApiversionVersion *apiversion.Version
 	if source.WebhookEndpoint != nil {
 		pApiversionVersion = &source.WebhookEndpoint.APIVersion

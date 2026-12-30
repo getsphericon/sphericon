@@ -252,10 +252,10 @@ func TestExternalWhatsAppStartLinkRefusals(t *testing.T) {
 	env := connectWhatsApp(t)
 	for name, tc := range map[string]struct{ integrationID, detail string }{
 		"the number's phone number is not known": {
-			string(env.second), "the phone number of this WhatsApp integration is not known yet, so no link to it can be made",
+			string(env.second), "the phone number of this WhatsApp sender is not known yet, so no link to it can be made",
 		},
 		"an integration of another channel": {
-			string(entityIDString(fixtures.IntegrationAcmeSesID)), "this integration is not a WhatsApp number",
+			string(entityIDString(fixtures.IntegrationAcmeSesID)), "this sender is not a WhatsApp number",
 		},
 	} {
 		t.Run(name, func(t *testing.T) {
@@ -276,6 +276,6 @@ func TestExternalWhatsAppStartLinkNeedsANumber(t *testing.T) {
 		&externalapi.IssueWhatsAppStartLinkInput{}, externalapi.WhatsappStartLinksIssueParams{ContactID: entityIDString(fixtures.ContactBobID)})
 
 	problem := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
-	assert.Equal(t, map[string][]string{"/integrationId": {"this workspace has no default WhatsApp integration: connect a number first, or name one"}},
+	assert.Equal(t, map[string][]string{"/integrationId": {"this workspace has no default WhatsApp sender: connect a number first, or name one"}},
 		testhelper.FieldDetails(problem.Errors))
 }

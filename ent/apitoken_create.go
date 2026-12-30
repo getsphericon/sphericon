@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/idempotencykey"
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/oauthclient"
+	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/vocabulary/apiversion"
 )
@@ -193,6 +194,21 @@ func (_c *APITokenCreate) AddIdempotencyKeys(v ...*IdempotencyKey) *APITokenCrea
 		ids[i] = v[i].ID
 	}
 	return _c.AddIdempotencyKeyIDs(ids...)
+}
+
+// AddExcludingWebhookEndpointIDs adds the "excluding_webhook_endpoints" edge to the WebhookEndpoint entity by IDs.
+func (_c *APITokenCreate) AddExcludingWebhookEndpointIDs(ids ...int64) *APITokenCreate {
+	_c.mutation.AddExcludingWebhookEndpointIDs(ids...)
+	return _c
+}
+
+// AddExcludingWebhookEndpoints adds the "excluding_webhook_endpoints" edges to the WebhookEndpoint entity.
+func (_c *APITokenCreate) AddExcludingWebhookEndpoints(v ...*WebhookEndpoint) *APITokenCreate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddExcludingWebhookEndpointIDs(ids...)
 }
 
 // Mutation returns the APITokenMutation object of the builder.
@@ -425,6 +441,22 @@ func (_c *APITokenCreate) createSpec() (*APIToken, *sqlgraph.CreateSpec) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(idempotencykey.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.ExcludingWebhookEndpointsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2M,
+			Inverse: true,
+			Table:   apitoken.ExcludingWebhookEndpointsTable,
+			Columns: apitoken.ExcludingWebhookEndpointsPrimaryKey,
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(webhookendpoint.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

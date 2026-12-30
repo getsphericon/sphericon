@@ -322,6 +322,8 @@ type Unscoped struct {
 	WebhookDelivery *WebhookDeliveryClient
 	// WebhookEndpoint is the client for interacting with the WebhookEndpoint builders.
 	WebhookEndpoint *WebhookEndpointClient
+	// WebhookEndpointExcludedToken is the client for interacting with the WebhookEndpointExcludedToken builders.
+	WebhookEndpointExcludedToken *WebhookEndpointExcludedTokenClient
 	// WebhookEndpointHealth is the client for interacting with the WebhookEndpointHealth builders.
 	WebhookEndpointHealth *WebhookEndpointHealthClient
 	// WhatsAppUserKey is the client for interacting with the WhatsAppUserKey builders.
@@ -492,6 +494,7 @@ func NewUnscoped(c *Client) *Unscoped {
 		WebhookAttempt:                c.WebhookAttempt,
 		WebhookDelivery:               c.WebhookDelivery,
 		WebhookEndpoint:               c.WebhookEndpoint,
+		WebhookEndpointExcludedToken:  c.WebhookEndpointExcludedToken,
 		WebhookEndpointHealth:         c.WebhookEndpointHealth,
 		WhatsAppUserKey:               c.WhatsAppUserKey,
 		Workspace:                     c.Workspace,

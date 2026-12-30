@@ -34,6 +34,7 @@ import { Route } from '../../../routes/workspaces/$workspaceId/settings/webhooks
 import { withPage } from '../../../searchSchemas.ts'
 import { webhookAttemptsListParams } from '../../../utils/listParams.ts'
 import { useDeliveryErrorCheck, useDeliveryErrorText } from '../useDeliveryErrorText.ts'
+import { ExcludedTokens } from '../WebhookExcludedTokens.tsx'
 import { WebhookActions, WebhookEvents, WebhookStatus } from '../WebhooksSection.tsx'
 
 function AttemptResult({ attempt }: { attempt: SiteWebhookAttempt }) {
@@ -204,6 +205,13 @@ function WebhookDetail() {
         <SettingItem label={t(($) => $.settings.webhooks.urlLabel)}>{data.url}</SettingItem>
         <SettingItem label={t(($) => $.settings.webhooks.eventsLabel)}>
           <WebhookEvents eventTypes={data.eventTypes} />
+        </SettingItem>
+        <SettingItem label={t(($) => $.settings.webhooks.excludedTokensLabel)}>
+          {data.excludedApiTokenIds.length > 0 ? (
+            <ExcludedTokens workspaceId={workspaceId} tokenIds={data.excludedApiTokenIds} />
+          ) : (
+            '-'
+          )}
         </SettingItem>
         {data.waitingDeliveries ? (
           <SettingItem label={t(($) => $.settings.webhooks.waitingDeliveries)}>

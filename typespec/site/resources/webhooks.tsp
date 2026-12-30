@@ -48,6 +48,9 @@ model SiteWebhookEndpointResource {
   /** Whether the endpoint receives deliveries: true while it has no `disabledAt` */
   enabled: boolean;
 
+  /** The API tokens whose changes the endpoint leaves out, by id: an Event a request with one of them publishes is not sent here, whatever the Event selections. What the app does later in answer, such as an Action of a Rule or a Step of an Automation, and what a background job finishes is sent. What the change does at once is part of it: an Enrollment that an opt-out ends is not sent. Empty when it leaves nothing out. A revoked token stays in the list until it is taken out. */
+  excludedApiTokenIds: EntityId[];
+
   /** When the endpoint was turned off; absent while it is enabled */
   disabledAt?: Timestamp;
 

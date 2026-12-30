@@ -160,7 +160,7 @@ func TestPairRefusalsReadTheSameOnBothSurfaces(t *testing.T) {
 			},
 		},
 		{
-			name: "integration not found", want: "integration not found",
+			name: "sender not found", want: "sender not found",
 			site: func(c *siteapi.Client) error {
 				return refusalOf(c.SiteIntegrationsGet(t.Context(), siteapi.SiteIntegrationsGetParams{WorkspaceID: ws, IntegrationID: testhelper.EID[siteapi.EntityID](missing)}))
 			},
