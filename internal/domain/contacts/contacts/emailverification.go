@@ -23,6 +23,26 @@ var ErrEmailVerifiedWithoutEmail = validation.RefuseField(fieldname.EmailVerifie
 // asserts, else the one the Contact holds.
 type EmailVerified = patch.Field[emailverifiedvia.Via]
 
+// EmailVerifiedByServer is what the customer's server says of an address: true verifies it, false
+// takes that back and nil says nothing.
+func EmailVerifiedByServer(said *bool) EmailVerified {
+	return patch.Of(emailverifiedvia.Server, said != nil, said != nil && !*said)
+}
+
+// EmailVerifiedTrait is what the emailVerified trait of a server's Identify says of the address
+// (ADR 0428): a boolean as EmailVerifiedByServer reads it, and a null nothing. A value of another
+// type says nothing either, and is the trait left out, nil when none was.
+func EmailVerifiedTrait(traits map[string]any) (EmailVerified, *DroppedTrait) {
+	switch value := traits[fieldname.EmailVerified].(type) {
+	case nil:
+		return patch.Keep[emailverifiedvia.Via](), nil
+	case bool:
+		return EmailVerifiedByServer(&value), nil
+	default:
+		return patch.Keep[emailverifiedvia.Via](), &DroppedTrait{Name: fieldname.EmailVerified, Value: value}
+	}
+}
+
 // VerificationOf is how and when the Contact's email address was verified, nil when it is not a
 // Verified address.
 func VerificationOf(c *ent.Contact) *emailverification.Verification {
@@ -76,6 +96,15 @@ func writeVerification[B any](q verificationWriter[B], existing *ent.Contact, v 
 		q.SetEmailVerifiedAt(v.VerifiedAt)
 		q.SetEmailVerifiedVia(v.Via)
 	}
+}
+
+// saidOf is what the write says of the address email, the one its Contact would hold: nothing
+// when there is none and the write leaves such a word out (UpsertInput.SkipsUnaddressedVerification).
+func (in UpsertInput) saidOf(email *emailaddress.Address, said EmailVerified) EmailVerified {
+	if email == nil && in.SkipsUnaddressedVerification {
+		return patch.Keep[emailverifiedvia.Via]()
+	}
+	return said
 }
 
 // withoutEmail is the write without its email address and what it says of that address: the word is

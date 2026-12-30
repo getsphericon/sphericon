@@ -218,6 +218,7 @@
   "warnings.live_trait_left_out": "{{.Trait}} left out: got {{.Value}}, expected {{.Expected}}",
   "warnings.live_expected_text": "a text of at most {{.Max}} characters",
   "warnings.live_expected_time_zone": "an IANA time zone name",
+  "warnings.live_expected_boolean": "true or false",
   "warnings.live_expected_country": "an ISO 3166-1 alpha-2 country code",
   "warnings.live_expected_locale": "a BCP 47 language tag",
   "warnings.live_expected_image_url": "an https address of an image of at most {{.Max}} characters",

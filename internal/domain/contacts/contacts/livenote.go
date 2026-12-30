@@ -39,11 +39,14 @@ func (r Result) LiveNote() string {
 	return i18n.T(i18n.WarningsLiveStored, map[string]any{"Warnings": strings.Join(warnings, "; ")})
 }
 
-// expectedValue words what a trait of the core attribute name had to be.
+// expectedValue words what the trait name had to be.
 func expectedValue(name string) string {
-	// The one core attribute that is no text.
-	if name == fieldname.Birthday {
+	// The two traits that are no text.
+	switch name {
+	case fieldname.Birthday:
 		return i18n.T(i18n.WarningsLiveExpectedDate, nil)
+	case fieldname.EmailVerified:
+		return i18n.T(i18n.WarningsLiveExpectedBoolean, nil)
 	}
 	a := textAttributes[name]
 	return i18n.T(a.expected, map[string]any{"Max": a.limit})

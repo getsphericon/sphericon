@@ -203,7 +203,8 @@ _Avoid_: Alias, merge, reconcile
 **Identity token**:
 A token the customer's server signs with the Workspace's **Identity secret** and its site hands to
 the tracker, naming the alias keys of the person signed in and expiring within a day. It turns an
-Identify from a claim into a proven one; one that does not verify refuses the call. It is also the
+Identify from a claim into a proven one, and may say that the email it names is a
+**Verified address**; one that does not verify refuses the call. It is also the
 only thing that lets a browser read its Contact's **Inbox** and Site messages.
 _Avoid_: User hash, identity verification, JWT (the format, not the thing)
 

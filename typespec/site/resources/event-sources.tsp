@@ -37,7 +37,7 @@ model SiteEventSourceResource {
   /** Safe metadata for the previous Key while it can still authenticate */
   previousKey?: SiteEventSourcePreviousKey;
 
-  /** Whether the input is declared to receive only from server-side sources, which makes its Identify calls proven: they overwrite core attributes and replace the email and phone of the Contact their `userId` finds: to change an address, send the new `email` (or `phone`) beside the `userId`, in `traits` or `context.traits` (a `newEmail` trait is only a Custom field). An address another Contact holds is left out and the rest is written. Off by default, when an Identify is a claim */
+  /** Whether the input is declared to receive only from server-side sources, which makes its Identify calls proven: they overwrite core attributes and replace the email and phone of the Contact their `userId` finds: to change an address, send the new `email` (or `phone`) beside the `userId`, in `traits` or `context.traits` (a `newEmail` trait is only a Custom field). An `emailVerified` trait (`true` or `false`) says whether the address is verified. An address another Contact holds is left out and the rest is written. Off by default, when an Identify is a claim */
   serverOnly: boolean;
 
   /** Where the input is in its life */

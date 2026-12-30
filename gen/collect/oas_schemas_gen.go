@@ -338,8 +338,9 @@ type CollectIdentifyInput struct {
 	SubjectID OptNilIdentifySubjectID `json:"subjectId"`
 	// An identity token: a JWT the site's server signs with HS256 under the workspace's identity secret,
 	// naming the signed-in person's keys (`sub` for the subjectId, `email`, `phone`) and an `exp` at most
-	// a day ahead. A token that does not verify refuses the call with 400. A key sent beside it must be
-	// the token's.
+	// a day ahead. An `emailVerified` claim beside `email`: `true` says your site verified that address,
+	// `false` takes it back. A token that does not verify, or whose claim is no boolean, refuses the call
+	// with 400. A key sent beside it must be the token's.
 	IdentityToken OptNilIdentityToken `json:"identityToken"`
 	// Attributes of the contact; a trait named after a core attribute (`firstName`, `timeZone`, `country`,
 	// `locale`, `birthday`, `city`, `avatar`) writes it, and an invalid value of one is dropped. Any other
@@ -347,8 +348,8 @@ type CollectIdentifyInput struct {
 	// otherwise: the collect key defines none. A date is an ISO string (`2026-01-15T10:00:00Z`,
 	// `2026-01-15T10:00:00` or `2026-01-15`, the last two read in the Workspace time zone): send a date
 	// without time as a `YYYY-MM-DD` string, not a JavaScript `Date`, which serializes as UTC and lands on
-	// the previous day east of UTC. The call proves nothing, so on a contact that exists it only fills
-	// what the contact has no value of.
+	// the previous day east of UTC. An `emailVerified` trait is ignored: only an identity token says it.
+	// The call proves nothing, so on a contact that exists it only fills what the contact has no value of.
 	Traits OptNilJSONObject `json:"traits"`
 	// What the browser tells of the visitor: it fills only a time zone or locale the contact has none of.
 	Context OptNilCollectIdentifyContext `json:"context"`

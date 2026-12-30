@@ -1170,6 +1170,7 @@ var (
 	ReasonsWaitMessageSendsNothing                        = ID{key: "reasons.wait_message_sends_nothing"}
 	ReasonsWaitMinSeconds                                 = ID{key: "reasons.wait_min_seconds"}
 	ReasonsWaitUntilNeedsMoment                           = ID{key: "reasons.wait_until_needs_moment"}
+	WarningsLiveExpectedBoolean                           = ID{key: "warnings.live_expected_boolean"}
 	WarningsLiveExpectedCountry                           = ID{key: "warnings.live_expected_country"}
 	WarningsLiveExpectedDate                              = ID{key: "warnings.live_expected_date"}
 	WarningsLiveExpectedImageUrl                          = ID{key: "warnings.live_expected_image_url"}

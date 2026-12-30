@@ -95,7 +95,39 @@
 							},
 							{
 								"kind": "text",
-								"text": " at most a day ahead. A token that does not verify refuses the call with 400. A key sent beside it must be the token's"
+								"text": " at most a day ahead. An "
+							},
+							{
+								"kind": "code",
+								"text": "`emailVerified`"
+							},
+							{
+								"kind": "text",
+								"text": " claim beside "
+							},
+							{
+								"kind": "code",
+								"text": "`email`"
+							},
+							{
+								"kind": "text",
+								"text": ": "
+							},
+							{
+								"kind": "code",
+								"text": "`true`"
+							},
+							{
+								"kind": "text",
+								"text": " says your site\nverified that address, "
+							},
+							{
+								"kind": "code",
+								"text": "`false`"
+							},
+							{
+								"kind": "text",
+								"text": " takes it back. A token that does not verify, or whose claim is no\nboolean, refuses the call with 400. A key sent beside it must be the token's"
 							}
 						]
 					},
@@ -302,7 +334,15 @@
 							},
 							{
 								"kind": "text",
-								"text": ", which serializes as UTC and lands on the previous day east of UTC. The call proves\nnothing, so on a contact that exists it only fills what the contact has no value of"
+								"text": ", which serializes as UTC and lands on the previous day east of UTC. An "
+							},
+							{
+								"kind": "code",
+								"text": "`emailVerified`"
+							},
+							{
+								"kind": "text",
+								"text": "\ntrait is ignored: only an identity token says it. The call proves\nnothing, so on a contact that exists it only fills what the contact has no value of"
 							}
 						]
 					},

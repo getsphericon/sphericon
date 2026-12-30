@@ -180,7 +180,11 @@ type UpsertInput struct {
 	// EmailVerified is what the write says of the address it names, else of the one the Contact
 	// holds (ADR 0428). It goes with an Email the write leaves out, and a Contact whose address
 	// stays another one is not touched by it.
-	EmailVerified                  EmailVerified
+	EmailVerified EmailVerified
+	// SkipsUnaddressedVerification leaves out what EmailVerified says when the Contact would hold no
+	// address, instead of refusing the write (ErrEmailVerifiedWithoutEmail): an Event source's
+	// Identify sets it, as its platform drops a refused message for good.
+	SkipsUnaddressedVerification   bool
 	GuessedTimeZone, GuessedLocale *string
 	CustomFields                   map[string]any
 	// Traits are a write's raw traits, split by the module into the core attributes they assert and
@@ -651,7 +655,7 @@ func (m *Module) upsertIn(ctx context.Context, s *ent.Scoped, via createdvia.Via
 	}
 
 	email := emailOf(in.Email)
-	verified, err := m.verification(nil, email, in.EmailVerified)
+	verified, err := m.verification(nil, email, in.saidOf(email, in.EmailVerified))
 	if err != nil {
 		return Result{}, err
 	}
@@ -835,7 +839,7 @@ func (w contactWrite) enrich(ctx context.Context, s *ent.Scoped, id int64, in Up
 	for {
 		core := in.withGuesses(existing.TimeZone, existing.Locale)
 		email, said := in.emailOver(existing)
-		verified, err := w.module.verification(existing, email, said)
+		verified, err := w.module.verification(existing, email, in.saidOf(email, said))
 		if err != nil {
 			return nil, left, err
 		}

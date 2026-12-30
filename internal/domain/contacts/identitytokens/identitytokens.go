@@ -8,6 +8,7 @@ import (
 	"context"
 	"crypto/rand"
 	"encoding/base64"
+	"strings"
 	"time"
 
 	"github.com/golang-jwt/jwt/v5"
@@ -33,9 +34,13 @@ const leeway = time.Minute
 // never read as a claim instead, so a broken integration shows.
 var ErrTokenInvalid = validation.Refuse("identity: the identity token does not verify", i18n.ErrorsIdentityTokenInvalid)
 
-// Proof is the alias keys an Identity token proves: at least one of them.
+// Proof is the alias keys an Identity token proves, at least one of them, and what it says of
+// its email address.
 type Proof struct {
 	SubjectID, Email, Phone *string
+	// EmailVerified is the token's `emailVerified` claim (ADR 0428), nil when it has none or names no
+	// email: it speaks of that address alone.
+	EmailVerified *bool
 }
 
 // Module keeps the Identity secret and checks Identity tokens.
@@ -94,12 +99,14 @@ var _ = db.Declare(
 	db.Fault("identitysecret_workspace_id", "Regenerate inserts the secret ON CONFLICT (workspace_id) DO NOTHING, then updates the one there"),
 )
 
-// claims is what an Identity token carries: `sub` is the subject id, beside the email and phone.
+// claims is what an Identity token carries: `sub` is the subject id, beside the email and phone,
+// and `emailVerified` says whether the email is a Verified address.
 type claims struct {
 	jwt.RegisteredClaims
 
-	Email string `json:"email,omitempty"`
-	Phone string `json:"phone,omitempty"`
+	Email         string `json:"email,omitempty"`
+	Phone         string `json:"phone,omitempty"`
+	EmailVerified *bool  `json:"emailVerified,omitempty"`
 }
 
 // Verify checks an Identity token against the Workspace's secret and returns the keys it proves.
@@ -129,6 +136,9 @@ func (m *Module) Verify(ctx context.Context, s *ent.Scoped, token string) (Proof
 	p := Proof{SubjectID: lo.EmptyableToPtr(c.Subject), Email: lo.EmptyableToPtr(c.Email), Phone: lo.EmptyableToPtr(c.Phone)}
 	if p.SubjectID == nil && p.Email == nil && p.Phone == nil {
 		return Proof{}, ErrTokenInvalid
+	}
+	if strings.TrimSpace(c.Email) != "" {
+		p.EmailVerified = c.EmailVerified
 	}
 	return p, nil
 }

@@ -222,6 +222,7 @@
   "warnings.live_trait_left_out": "атрибут {{.Trait}} пропущен: получено {{.Value}}, ожидается {{.Expected}}",
   "warnings.live_expected_text": "текст не длиннее {{.Max}} симв.",
   "warnings.live_expected_time_zone": "название часового пояса IANA",
+  "warnings.live_expected_boolean": "true или false",
   "warnings.live_expected_country": "код страны ISO 3166-1 alpha-2",
   "warnings.live_expected_locale": "языковой тег BCP 47",
   "warnings.live_expected_image_url": "https-адрес изображения не длиннее {{.Max}} симв.",

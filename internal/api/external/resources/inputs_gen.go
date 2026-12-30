@@ -837,6 +837,7 @@ func (c *InputsImpl) ContactUpsert(source external.UpsertContactInput) contacts.
 	contactsUpsertInput.Email = nilEmailPtrIn(source.Email)
 	contactsUpsertInput.Phone = nilStringPtrIn(source.Phone)
 	contactsUpsertInput.EmailVerified = serverVerifiedIn(source.EmailVerified)
+	// contactsUpsertInput.SkipsUnaddressedVerification: ignore
 	// contactsUpsertInput.GuessedTimeZone: ignore
 	// contactsUpsertInput.GuessedLocale: ignore
 	contactsUpsertInput.CustomFields = nilObjectIn(source.CustomFields)

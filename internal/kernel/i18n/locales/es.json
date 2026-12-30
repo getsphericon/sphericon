@@ -220,6 +220,7 @@
   "warnings.live_trait_left_out": "se omitió {{.Trait}}: se recibió {{.Value}} y se esperaba {{.Expected}}",
   "warnings.live_expected_text": "un texto de {{.Max}} caracteres como máximo",
   "warnings.live_expected_time_zone": "un nombre de zona horaria de IANA",
+  "warnings.live_expected_boolean": "true o false",
   "warnings.live_expected_country": "un código de país ISO 3166-1 alfa-2",
   "warnings.live_expected_locale": "una etiqueta de idioma BCP 47",
   "warnings.live_expected_image_url": "una dirección https de una imagen de {{.Max}} caracteres como máximo",

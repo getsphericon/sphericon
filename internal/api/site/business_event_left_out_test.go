@@ -324,3 +324,20 @@ func TestTheNamesLeftOutSurviveARetryOfTheDelivery(t *testing.T) {
 		{Kind: siteapi.BusinessOperationKindTrack, Outcome: siteapi.BusinessOperationOutcomeAccepted},
 	}, retried.Operations)
 }
+
+// ADR 0428: what a service says of a person is a claim, so the Contact it creates has no Verified
+// address, and the word is neither a Custom field nor a trait left out.
+func TestAnIdentifyOfAServiceVerifiesNoAddress(t *testing.T) {
+	d := newTypedDeliveries(t, map[string][]typedOperation{"verified": {
+		{traits: map[string]any{fieldname.Email: "service-verified@example.com", fieldname.EmailVerified: true}},
+	}})
+
+	delivery := d.process(t, "verified")
+
+	assert.Equal(t, []siteapi.BusinessOperation{
+		{Kind: siteapi.BusinessOperationKindIdentify, Outcome: siteapi.BusinessOperationOutcomeAccepted},
+	}, delivery.Operations)
+	person := d.contact(t, "service-verified@example.com")
+	assert.Nil(t, person.EmailVerifiedAt)
+	assert.NotContains(t, person.CustomFields, fieldname.EmailVerified)
+}
