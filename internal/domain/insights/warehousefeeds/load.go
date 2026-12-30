@@ -116,9 +116,6 @@ func (m *Module) Load(ctx context.Context, s *ent.Scoped, tableID int64) jobrun.
 	defer cancel()
 	switch {
 	case result.code != "":
-		if callErr != nil {
-			slog.WarnContext(ctx, "warehouse feed: load again with another token", "table", tableID, "error", callErr)
-		}
 		if result.incomplete {
 			// The next call begins the load anew again, under another name.
 			if err := claimed(s, c).ClearReload().Exec(ctx); err != nil {
@@ -195,27 +192,45 @@ func (m *Module) call(ctx context.Context, s *ent.Scoped, c *claim) (answer, err
 		return answer{}, err
 	}
 	binding, err := m.connections.GetAccountBinding(ctx, s, connectionID, true)
-	if errors.Is(err, connections.ErrNotFound) {
-		return answer{}, errHeld
-	}
 	if err != nil {
-		if _, held := providerexecutor.Postponed(err); held || ctx.Err() != nil {
-			return answer{}, err
-		}
-		slog.WarnContext(ctx, "warehouse feed: open the account", "table", c.row.ID, "error", err)
-		return answer{code: connections.FailureCode(err)}, nil
+		return unopened(ctx, c, err)
 	}
 	feed, err := m.connections.WarehouseFeedName(ctx, s, connectionID)
 	if err != nil {
 		return answer{}, err
 	}
-	return m.connections.CallAs(ctx, s, binding, func(as connections.AccountBinding) (answer, bool, error) {
-		result, err := m.loadAs(ctx, s, c, &v1.WarehouseTableTarget{
+	// unanswered is why the last call was not answered, nil when it was.
+	var unanswered error
+	result, err := m.connections.CallAs(ctx, s, binding, func(as connections.AccountBinding) (answer, bool, error) {
+		var result answer
+		result, unanswered = m.loadAs(ctx, s, c, &v1.WarehouseTableTarget{
 			ProviderId: string(as.ProviderID), SettingsVersion: as.Version, Credentials: as.Credentials, Oauth: as.OAuth,
 			Feed: feed, Table: contractOf(c.row.TableName), Views: viewsOf(c.row.TableName),
 		})
-		return result, result.code == syncrun.AuthorizationRejected, err
+		return result, result.code == syncrun.AuthorizationRejected, unanswered
 	})
+	switch {
+	case err == nil:
+		return result, nil
+	case unanswered != nil:
+		// The refusal of a token before this call says nothing of it.
+		return answer{}, unanswered
+	}
+	// The token was refused and no other was brought. Why not decides what follows: the keys may be as good as ever.
+	return unopened(ctx, c, err)
+}
+
+// unopened is what a call comes to whose account was not opened, or got no other token: nothing of it can be
+// running in the database.
+func unopened(ctx context.Context, c *claim, cause error) (answer, error) {
+	if errors.Is(cause, connections.ErrNotFound) {
+		return answer{}, errHeld
+	}
+	if _, held := providerexecutor.Postponed(cause); held || ctx.Err() != nil {
+		return answer{}, cause
+	}
+	slog.WarnContext(ctx, "warehouse feed: open the account", "table", c.row.ID, "error", cause)
+	return answer{code: connections.FailureCode(cause)}, nil
 }
 
 // loadAs hands target what is to be loaded into it, or has a table loaded anew put in its place.

@@ -98,11 +98,17 @@ const (
 
 func newFeedDriver(t *testing.T) *feedDriver {
 	t.Helper()
+	return feedDriverOver(t, (*warehouse).Provider)
+}
+
+// feedDriverOver is the driver over the Provider made of its warehouse.
+func feedDriverOver(t *testing.T, provider func(*warehouse) integrations.Provider) *feedDriver {
+	t.Helper()
 	d := &feedDriver{
 		t: t, clock: testhelper.NewClock(time.Now()), warehouse: &warehouse{Warehouse: &integrationstest.Warehouse{}},
 		initech: testhelper.EID[siteapi.EntityID](fixtures.InitechID),
 	}
-	d.env = testhelper.Setup(t, testhelper.Committed(), testhelper.WithClock(d.clock.Now), testhelper.WithEmbeddedProvider(d.warehouse.Provider()))
+	d.env = testhelper.Setup(t, testhelper.Committed(), testhelper.WithClock(d.clock.Now), testhelper.WithEmbeddedProvider(provider(d.warehouse)))
 	d.owner = d.env.SiteActor(t, fixtures.InitechOwnerOlgaEmail)
 	return d
 }
