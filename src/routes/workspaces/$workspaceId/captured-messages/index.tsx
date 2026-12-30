@@ -22,6 +22,6 @@ export const Route = createFileRoute('/workspaces/$workspaceId/captured-messages
   head: (context) =>
     workspacePageHead(
       context,
-      i18n.t(($) => $.nav.capturedMessages),
+      i18n.t(($) => $.pageTabs.testInbox),
     ),
 })

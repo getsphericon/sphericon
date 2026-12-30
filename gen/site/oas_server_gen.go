@@ -20,6 +20,12 @@ type Handler interface {
 	//
 	// GET /workspaces/{workspaceId}/segments/{segmentId}/ad-audiences
 	SiteAdAudiencesList(ctx context.Context, params SiteAdAudiencesListParams) (*SiteAdAudienceList, error)
+	// SiteAdAudiencesListOfConnection implements SiteAdAudiences_listOfConnection operation.
+	//
+	// List the Ad audiences of a Connection, of whatever Segments, for the Connection's page.
+	//
+	// GET /workspaces/{workspaceId}/connections/{connectionId}/ad-audiences
+	SiteAdAudiencesListOfConnection(ctx context.Context, params SiteAdAudiencesListOfConnectionParams) ([]SiteConnectionAdAudience, error)
 	// SiteAdAudiencesSync implements SiteAdAudiences_sync operation.
 	//
 	// Send the list now, or try the deletion of a turned-off Ad audience now.
@@ -1081,7 +1087,9 @@ type Handler interface {
 	SiteCustomFieldsUpdate(ctx context.Context, req *SiteUpdateCustomFieldInput, params SiteCustomFieldsUpdateParams) (*SiteCustomFieldResource, error)
 	// SiteDataSourcesList implements SiteDataSources_list operation.
 	//
-	// Read the summaries of configured services in the Workspace.
+	// Read the summaries of the outside services in use in the Workspace: every one that sends no
+	// messages, whatever else it does, and an account whose Provider the catalog no longer lists and which
+	// has no sender (ADR 0422).
 	//
 	// GET /workspaces/{workspaceId}/data-sources
 	SiteDataSourcesList(ctx context.Context, params SiteDataSourcesListParams) ([]SiteDataSourceSummary, error)

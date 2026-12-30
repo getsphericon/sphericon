@@ -13,12 +13,3 @@ export function catalogEntry(
 export function takesWarehouseFeed(entry: SiteProviderCatalogEntry) {
   return entry.capabilities.includes('warehouseFeed')
 }
-
-// The entry of a Provider looked after among the Data sources, such as the platform of a source's page.
-export function dataSourceEntry(catalog: SiteProviderCatalogEntry[], providerId: string) {
-  return catalog.find(
-    (entry) =>
-      entry.providerId === providerId &&
-      (entry.dataSource !== undefined || takesWarehouseFeed(entry)),
-  )
-}

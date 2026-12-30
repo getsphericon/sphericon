@@ -101,7 +101,7 @@ func TestSiteProviderCatalogUsesRemoteManifests(t *testing.T) {
 		SetupInstructions: siteapi.NewOptString("Use <strong>your own API key</strong>."),
 		Maturity:          siteapi.NewOptProviderMaturity(siteapi.ProviderMaturityBeta), Categories: []siteapi.ProviderCategory{{ID: "messaging", Title: "Messaging"}, {ID: "telephony", Title: "Telephony"}}, Capabilities: []siteapi.ProviderCapability{siteapi.ProviderCapabilitySMSSend},
 		Setup:      siteapi.ProviderSetupUnsupportedProvider,
-		UseSchemas: siteapi.SiteProviderCatalogEntryUseSchemas{}, SendersPerAccount: siteapi.ProviderSendersPerAccountMany, SendingChannels: []siteapi.IntegrationChannel{},
+		UseSchemas: siteapi.SiteProviderCatalogEntryUseSchemas{}, SendersPerAccount: siteapi.ProviderSendersPerAccountMany, SendingChannels: []siteapi.IntegrationChannel{}, Sends: true,
 		AccountNoun: "workspace", AccountNounPlural: "workspaces", InboundAdapters: []siteapi.SiteProviderInboundAdapter{},
 		SetupKind:     siteapi.ProviderSetupKindUnsupported,
 		SetupSteps:    []siteapi.ProviderSetupStep{},

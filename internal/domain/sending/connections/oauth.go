@@ -4,10 +4,10 @@ import (
 	"context"
 	"crypto/rand"
 	"errors"
+	"fmt"
 	"maps"
 	"net/url"
 	"slices"
-	"strconv"
 	"strings"
 	"time"
 
@@ -98,7 +98,7 @@ func (m *Module) StartOAuth(ctx context.Context, s *ent.Scoped, input OAuthStart
 	if err != nil {
 		return "", err
 	}
-	state := strconv.FormatInt(s.WorkspaceID(), 10) + "." + rand.Text()
+	state := oauthState(s.WorkspaceID(), input)
 	start := &v1.OAuthBegin{State: state, RedirectUri: app.RedirectURI}
 	if manifest.GetOauth().GetSupportsIncrementalScopes() {
 		start.Scopes = append(slices.Clone(previouslyGranted), manifest.GetOauth().GetRequiredScopes()...)
@@ -134,6 +134,14 @@ func (m *Module) StartOAuth(ctx context.Context, s *ent.Scoped, input OAuthStart
 	err = s.ProviderOAuthAttempt().Create().SetStateHash(credentials.HashSecret(state)).SetActorID(s.Actor().ID).
 		SetPayloadEncrypted(sealed).SetExpiresAt(m.now().Add(oauthAttemptLifetime)).Exec(ctx)
 	return redirect.String(), err
+}
+
+// oauthState is the state of a new attempt. It says where the attempt was started from, for the
+// console to lead back there with nothing kept in the tab (src/utils/oauthOrigin.ts): the Workspace,
+// the Connection authorized again (0 for a new one) and the Provider, last since only its id may hold
+// a dot. The nonce makes it unguessable, and a completion is matched by the hash of the whole.
+func oauthState(workspaceID int64, input OAuthStartInput) string {
+	return fmt.Sprintf("%d.%d.%s.%s", workspaceID, input.ConnectionID, rand.Text(), input.ProviderID)
 }
 
 // CompleteOAuth saves the account a Member authorized: a new Connection, or new credentials of one

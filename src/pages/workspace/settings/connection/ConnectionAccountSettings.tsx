@@ -1,4 +1,4 @@
-import { Button, Group, Modal, Stack, Title } from '@mantine/core'
+import { Button, Group, Modal } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { useTranslation } from 'react-i18next'
 
@@ -8,36 +8,32 @@ import type {
   ConnectionDetails,
   SiteProviderCatalogEntry,
 } from '../../../../generated/site-orval/models.ts'
-import type { AccountPage } from '../../../../utils/storeOAuth.ts'
 import { ConnectionActions } from './ConnectionActions.tsx'
 import { OAuthConnectionForm } from './OAuthConnectionForm.tsx'
 import { useStartAuthorization } from './useStartAuthorization.ts'
 
-// What can be done with a Connection on its page: the actions of its account, and authorizing it
-// again.
+// What can be done with a Connection, in the header of its page: authorizing it again, and the menu of
+// its account's actions. `entry` is undefined for a Provider the catalog does not list.
 export function ConnectionAccountSettings({
   workspaceId,
   connection,
   entry,
   canManage,
-  page,
   onDelete,
 }: {
   workspaceId: string
   connection: ConnectionDetails
-  entry: Pick<SiteProviderCatalogEntry, 'setup' | 'accountSchema'>
+  entry: Pick<SiteProviderCatalogEntry, 'setup' | 'accountSchema'> | undefined
   canManage: boolean
-  // Where a renewed authorization returns to.
-  page?: AccountPage
   onDelete: () => void
 }) {
   const { t } = useTranslation()
-  const oauth = entry.setup === ProviderSetup.oauth
-  const authorization = useStartAuthorization({ workspaceId, page })
+  const oauthSchema = entry?.setup === ProviderSetup.oauth ? entry.accountSchema : undefined
+  const authorization = useStartAuthorization({ workspaceId })
   const [editingOAuth, oauthEditor] = useDisclosure()
   // With more settings than the account itself, they are asked for before leaving.
-  const reauthorize = () => {
-    if (Object.keys(parseSchema(entry.accountSchema).properties ?? {}).length > 1) {
+  const reauthorize = (schema: string) => {
+    if (Object.keys(parseSchema(schema).properties ?? {}).length > 1) {
       oauthEditor.open()
       return
     }
@@ -48,39 +44,44 @@ export function ConnectionAccountSettings({
     })
   }
   return (
-    <Stack>
-      <Title order={2}>{t(($) => $.settings.store.settings)}</Title>
-      <Group>
+    <>
+      <Group gap="xs">
+        {canManage && oauthSchema !== undefined && connection.canChangeAuthorization && (
+          <Button
+            variant="default"
+            loading={authorization.isPending}
+            onClick={() => reauthorize(oauthSchema)}
+          >
+            {t(($) => $.settings.connectionOAuth.reauthorize)}
+          </Button>
+        )}
         <ConnectionActions
           workspaceId={workspaceId}
           connection={connection}
           canManage={canManage}
           canCheck={connection.canCheck}
-          {...(oauth && { onReauthorize: reauthorize })}
+          menuLabel={t(($) => $.settings.sendingProviders.account.actions)}
+          {...(oauthSchema !== undefined && { onReauthorize: () => reauthorize(oauthSchema) })}
           onDelete={onDelete}
         />
-        {canManage && oauth && connection.canChangeAuthorization && (
-          <Button variant="default" loading={authorization.isPending} onClick={reauthorize}>
-            {t(($) => $.settings.connectionOAuth.reauthorize)}
-          </Button>
-        )}
       </Group>
-      <Modal
-        opened={editingOAuth}
-        onClose={oauthEditor.close}
-        title={t(($) => $.settings.connectionOAuth.reauthorize)}
-      >
-        <OAuthConnectionForm
-          workspaceId={workspaceId}
-          providerId={connection.providerId}
-          accountSchema={entry.accountSchema}
-          connectionId={connection.id}
-          page={page}
-          keepSettings={connection.oauthMetadata?.hasAuthorization === true}
-          draft={{ name: connection.name, account: connection.oauthMetadata?.account ?? '' }}
-          onCancel={oauthEditor.close}
-        />
-      </Modal>
-    </Stack>
+      {oauthSchema !== undefined && (
+        <Modal
+          opened={editingOAuth}
+          onClose={oauthEditor.close}
+          title={t(($) => $.settings.connectionOAuth.reauthorize)}
+        >
+          <OAuthConnectionForm
+            workspaceId={workspaceId}
+            providerId={connection.providerId}
+            accountSchema={oauthSchema}
+            connectionId={connection.id}
+            keepSettings={connection.oauthMetadata?.hasAuthorization === true}
+            draft={{ name: connection.name, account: connection.oauthMetadata?.account ?? '' }}
+            onCancel={oauthEditor.close}
+          />
+        </Modal>
+      )}
+    </>
   )
 }

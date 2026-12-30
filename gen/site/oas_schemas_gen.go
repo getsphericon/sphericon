@@ -81415,6 +81415,44 @@ func (s *SiteConnectionActivity) SetLastActivityAt(val NilTimestamp) {
 	s.LastActivityAt = val
 }
 
+// An Ad audience of a Connection, with the Segment whose people it holds.
+// Ref: #/components/schemas/SiteConnectionAdAudience
+type SiteConnectionAdAudience struct {
+	SegmentID   EntityID               `json:"segmentId"`
+	SegmentName string                 `json:"segmentName"`
+	Audience    SiteAdAudienceResource `json:"audience"`
+}
+
+// GetSegmentID returns the value of SegmentID.
+func (s *SiteConnectionAdAudience) GetSegmentID() EntityID {
+	return s.SegmentID
+}
+
+// GetSegmentName returns the value of SegmentName.
+func (s *SiteConnectionAdAudience) GetSegmentName() string {
+	return s.SegmentName
+}
+
+// GetAudience returns the value of Audience.
+func (s *SiteConnectionAdAudience) GetAudience() SiteAdAudienceResource {
+	return s.Audience
+}
+
+// SetSegmentID sets the value of SegmentID.
+func (s *SiteConnectionAdAudience) SetSegmentID(val EntityID) {
+	s.SegmentID = val
+}
+
+// SetSegmentName sets the value of SegmentName.
+func (s *SiteConnectionAdAudience) SetSegmentName(val string) {
+	s.SegmentName = val
+}
+
+// SetAudience sets the value of Audience.
+func (s *SiteConnectionAdAudience) SetAudience(val SiteAdAudienceResource) {
+	s.Audience = val
+}
+
 // Ref: #/components/schemas/SiteConnectionDependencies
 type SiteConnectionDependencies struct {
 	Senders []ConnectionSender `json:"senders"`
@@ -85466,7 +85504,8 @@ func (s *SiteDataSourceDefinition) SetImportStreams(val []SiteImportStream) {
 	s.ImportStreams = val
 }
 
-// Observable activity and configuration across the current connections of one service.
+// Observable activity and configuration across the current Connections and Event source inputs of one
+// outside service.
 // Ref: #/components/schemas/SiteDataSourceSummary
 type SiteDataSourceSummary struct {
 	ProviderID      string `json:"providerId"`
@@ -97373,7 +97412,14 @@ type SiteProviderCatalogEntry struct {
 	UseSchemas SiteProviderCatalogEntryUseSchemas `json:"useSchemas"`
 	// The Channels the Provider sends on, as its use schemas say: what its accounts can send, whether or
 	// not any sender exists yet.
-	SendingChannels   []IntegrationChannel      `json:"sendingChannels"`
+	SendingChannels []IntegrationChannel `json:"sendingChannels"`
+	// Whether the Provider sends messages, on a Channel the app has or not. One that does is among the
+	// Sending providers, any other among the outside services (ADR 0422).
+	Sends bool `json:"sends"`
+	// Whether the Provider is used through a Connection for what it does besides sending, whatever holds
+	// its setup back now, such as the Member's role or an OAuth app the operator has not configured (ADR
+	// 0422). A customer data platform, connected by the Keys of its inputs, and a guide are not.
+	TakesConnections  bool                      `json:"takesConnections"`
 	SendersPerAccount ProviderSendersPerAccount `json:"sendersPerAccount"`
 	// The Provider's word for an account, singular.
 	AccountNoun       string `json:"accountNoun"`
@@ -97476,6 +97522,16 @@ func (s *SiteProviderCatalogEntry) GetUseSchemas() SiteProviderCatalogEntryUseSc
 // GetSendingChannels returns the value of SendingChannels.
 func (s *SiteProviderCatalogEntry) GetSendingChannels() []IntegrationChannel {
 	return s.SendingChannels
+}
+
+// GetSends returns the value of Sends.
+func (s *SiteProviderCatalogEntry) GetSends() bool {
+	return s.Sends
+}
+
+// GetTakesConnections returns the value of TakesConnections.
+func (s *SiteProviderCatalogEntry) GetTakesConnections() bool {
+	return s.TakesConnections
 }
 
 // GetSendersPerAccount returns the value of SendersPerAccount.
@@ -97631,6 +97687,16 @@ func (s *SiteProviderCatalogEntry) SetUseSchemas(val SiteProviderCatalogEntryUse
 // SetSendingChannels sets the value of SendingChannels.
 func (s *SiteProviderCatalogEntry) SetSendingChannels(val []IntegrationChannel) {
 	s.SendingChannels = val
+}
+
+// SetSends sets the value of Sends.
+func (s *SiteProviderCatalogEntry) SetSends(val bool) {
+	s.Sends = val
+}
+
+// SetTakesConnections sets the value of TakesConnections.
+func (s *SiteProviderCatalogEntry) SetTakesConnections(val bool) {
+	s.TakesConnections = val
 }
 
 // SetSendersPerAccount sets the value of SendersPerAccount.

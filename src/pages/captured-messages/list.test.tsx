@@ -43,7 +43,13 @@ test('lists captured messages with recipient, subject, surface and time', async 
 
   const { screen } = await renderWithRouter(<CapturedMessagesListPage />, LIST_ROUTE)
 
-  await expect.element(screen.getByText('Captured messages')).toBeInTheDocument()
+  await expect.element(screen.getByRole('heading', { name: 'Messages' })).toBeVisible()
+  await expect
+    .element(screen.getByRole('tab', { name: 'Test inbox' }))
+    .toHaveAttribute('aria-selected', 'true')
+  await expect
+    .element(screen.getByRole('tab', { name: 'Sent' }))
+    .toHaveAttribute('href', '/workspaces/101/messages')
   await expectAccessible()
   await expect.element(screen.getByText('alice@example.com')).toBeInTheDocument()
   await expect.element(screen.getByText('March news')).toBeInTheDocument()

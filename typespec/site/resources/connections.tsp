@@ -312,6 +312,12 @@ model SiteProviderCatalogEntry {
   /** The Channels the Provider sends on, as its use schemas say: what its accounts can send, whether or not any sender exists yet. */
   sendingChannels: IntegrationChannel[];
 
+  /** Whether the Provider sends messages, on a Channel the app has or not. One that does is among the Sending providers, any other among the outside services (ADR 0422). */
+  sends: boolean;
+
+  /** Whether the Provider is used through a Connection for what it does besides sending, whatever holds its setup back now, such as the Member's role or an OAuth app the operator has not configured (ADR 0422). A customer data platform, connected by the Keys of its inputs, and a guide are not. */
+  takesConnections: boolean;
+
   sendersPerAccount: ProviderSendersPerAccount;
 
   /** The Provider's word for an account, singular. */
@@ -616,7 +622,7 @@ model SiteCreateConnectionInput {
   sender?: FirstSenderInput;
 }
 
-/** Observable activity and configuration across the current connections of one service. */
+/** Observable activity and configuration across the current Connections and Event source inputs of one outside service. */
 model SiteDataSourceSummary {
   providerId: string;
   connectionCount: int32;
@@ -641,7 +647,7 @@ model SiteConnectionActivity {
 
 @tag("Site Data sources")
 namespace SiteDataSources {
-  /** Read the summaries of configured services in the Workspace. */
+  /** Read the summaries of the outside services in use in the Workspace: every one that sends no messages, whatever else it does, and an account whose Provider the catalog no longer lists and which has no sender (ADR 0422). */
   @action("data-sources")
   @autoRoute
   @get

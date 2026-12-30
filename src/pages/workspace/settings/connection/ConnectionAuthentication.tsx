@@ -7,21 +7,17 @@ import type {
   SiteProviderCatalogEntry,
 } from '../../../../generated/site-orval/models.ts'
 
-// How the Connection holds its account. `oauthMethod` says who authorizes it, in the words of the
-// page it is on.
+// How the Connection holds its account. `entry` is undefined for a Provider the catalog does not list.
 export function ConnectionAuthentication({
   connection,
   entry,
-  oauthMethod,
 }: {
   connection: ConnectionDetails
-  // `dataSource` is left out where the account's data is no part of the page.
-  entry: Pick<SiteProviderCatalogEntry, 'displayName' | 'setup' | 'dataSource'>
-  oauthMethod?: string
+  entry: Pick<SiteProviderCatalogEntry, 'displayName' | 'setup' | 'dataSource'> | undefined
 }) {
   const { t } = useTranslation()
   const metadata = connection.oauthMetadata
-  const oauth = entry.setup === ProviderSetup.oauth || Boolean(metadata)
+  const oauth = entry?.setup === ProviderSetup.oauth || Boolean(metadata)
   // An account no Member authorizes and whose settings the Workspace does not hold has nothing to say.
   if (!oauth && !connection.canChangeAuthorization) {
     return null
@@ -31,7 +27,7 @@ export function ConnectionAuthentication({
       <Title order={2}>{t(($) => $.settings.dataSources.authentication)}</Title>
       {oauth ? (
         <>
-          <Text>{oauthMethod ?? t(($) => $.settings.store.oauthMethod)}</Text>
+          <Text>{t(($) => $.settings.store.oauthMethod)}</Text>
           {metadata && (
             <Text>{t(($) => $.settings.store.oauthAccount, { account: metadata.account })}</Text>
           )}
@@ -60,7 +56,7 @@ export function ConnectionAuthentication({
       ) : (
         <Text>{t(($) => $.settings.store.accountCredentials)}</Text>
       )}
-      {(entry.dataSource?.subscriptionTopics.length ?? 0) > 0 && (
+      {entry && (entry.dataSource?.subscriptionTopics.length ?? 0) > 0 && (
         <Text>
           {t(($) => $.settings.store.topicCallbackVerification, { provider: entry.displayName })}
         </Text>

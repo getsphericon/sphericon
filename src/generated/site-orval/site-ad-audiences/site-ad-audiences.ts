@@ -32,6 +32,7 @@ import type {
   SiteAdAudienceList,
   SiteAdAudienceResource,
   SiteAdAudienceStatement,
+  SiteConnectionAdAudience,
   SiteError,
   SiteTurnOnAdAudienceInput
 } from '../models.ts';
@@ -74,6 +75,226 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getSiteAdAudiencesListOfConnectionUrl = (workspaceId: string,
+    connectionId: string,) => {
+
+
+
+
+  return `/ui/workspaces/${workspaceId}/connections/${connectionId}/ad-audiences`
+}
+
+/**
+ * List the Ad audiences of a Connection, of whatever Segments, for the Connection's page
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export const siteAdAudiencesListOfConnection = async (workspaceId: string,
+    connectionId: string, options?: RequestInit): Promise<SiteConnectionAdAudience[]> => {
+
+  const res = await fetch(getSiteAdAudiencesListOfConnectionUrl(workspaceId,connectionId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+  if (!res.ok) {
+
+    const err: globalThis.Error & {info?: SiteConnectionAdAudience[], status?: number} = new globalThis.Error();
+    err.status = res.status;
+    try {
+      err.info = body ? JSON.parse(body) : {};
+    } catch (cause) {
+      Object.defineProperty(err, 'cause', { value: cause, configurable: true, writable: true });
+    }
+    throw err;
+  }
+  const data: SiteConnectionAdAudience[] = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+
+
+export const getSiteAdAudiencesListOfConnectionQueryKey = (workspaceId: string,
+    connectionId: string,) => {
+    const queryKey = [
+    `/ui/workspaces/${workspaceId}/connections/${connectionId}/ad-audiences`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteAdAudiencesListOfConnection>>, globalThis.Error & { info?: SiteError; status?: number }>;
+    }
+
+
+export const getSiteAdAudiencesListOfConnectionQueryOptions = <TData = Awaited<ReturnType<typeof siteAdAudiencesListOfConnection>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
+    connectionId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteAdAudiencesListOfConnection>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteAdAudiencesListOfConnectionQueryKey(workspaceId,connectionId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteAdAudiencesListOfConnection>>> = ({ signal }) => siteAdAudiencesListOfConnection(workspaceId,connectionId, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: workspaceId !== null && workspaceId !== undefined && connectionId !== null && connectionId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof siteAdAudiencesListOfConnection>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAdAudiencesListOfConnection>>, TError> }
+}
+
+export type SiteAdAudiencesListOfConnectionQueryResult = NonNullable<Awaited<ReturnType<typeof siteAdAudiencesListOfConnection>>>
+export type SiteAdAudiencesListOfConnectionQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/**
+ * List the Ad audiences of a Connection, of whatever Segments, for the Connection's page
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export function useSiteAdAudiencesListOfConnection<TData = Awaited<ReturnType<typeof siteAdAudiencesListOfConnection>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    connectionId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteAdAudiencesListOfConnection>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof siteAdAudiencesListOfConnection>>,
+          TError,
+          Awaited<ReturnType<typeof siteAdAudiencesListOfConnection>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAdAudiencesListOfConnection>>, TError> }
+/**
+ * List the Ad audiences of a Connection, of whatever Segments, for the Connection's page
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export function useSiteAdAudiencesListOfConnection<TData = Awaited<ReturnType<typeof siteAdAudiencesListOfConnection>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    connectionId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteAdAudiencesListOfConnection>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof siteAdAudiencesListOfConnection>>,
+          TError,
+          Awaited<ReturnType<typeof siteAdAudiencesListOfConnection>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAdAudiencesListOfConnection>>, TError> }
+/**
+ * List the Ad audiences of a Connection, of whatever Segments, for the Connection's page
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export function useSiteAdAudiencesListOfConnection<TData = Awaited<ReturnType<typeof siteAdAudiencesListOfConnection>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    connectionId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteAdAudiencesListOfConnection>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAdAudiencesListOfConnection>>, TError> }
+/**
+ * List the Ad audiences of a Connection, of whatever Segments, for the Connection's page
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export function useSiteAdAudiencesListOfConnection<TData = Awaited<ReturnType<typeof siteAdAudiencesListOfConnection>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    connectionId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteAdAudiencesListOfConnection>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAdAudiencesListOfConnection>>, TError> } {
+
+  const queryOptions = getSiteAdAudiencesListOfConnectionQueryOptions(workspaceId,connectionId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAdAudiencesListOfConnection>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteAdAudiencesListOfConnectionSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteAdAudiencesListOfConnection>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
+    connectionId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAdAudiencesListOfConnection>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteAdAudiencesListOfConnectionQueryKey(workspaceId,connectionId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteAdAudiencesListOfConnection>>> = ({ signal }) => siteAdAudiencesListOfConnection(workspaceId,connectionId, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAdAudiencesListOfConnection>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAdAudiencesListOfConnection>>, TError> } & { queryFn: typeof queryFn; throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteAdAudiencesListOfConnectionSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteAdAudiencesListOfConnection>>>
+export type SiteAdAudiencesListOfConnectionSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/**
+ * List the Ad audiences of a Connection, of whatever Segments, for the Connection's page
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export function useSiteAdAudiencesListOfConnectionSuspense<TData = Awaited<ReturnType<typeof siteAdAudiencesListOfConnection>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    connectionId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAdAudiencesListOfConnection>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAdAudiencesListOfConnection>>, TError> }
+/**
+ * List the Ad audiences of a Connection, of whatever Segments, for the Connection's page
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export function useSiteAdAudiencesListOfConnectionSuspense<TData = Awaited<ReturnType<typeof siteAdAudiencesListOfConnection>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    connectionId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAdAudiencesListOfConnection>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAdAudiencesListOfConnection>>, TError> }
+/**
+ * List the Ad audiences of a Connection, of whatever Segments, for the Connection's page
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export function useSiteAdAudiencesListOfConnectionSuspense<TData = Awaited<ReturnType<typeof siteAdAudiencesListOfConnection>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    connectionId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAdAudiencesListOfConnection>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAdAudiencesListOfConnection>>, TError> }
+/**
+ * List the Ad audiences of a Connection, of whatever Segments, for the Connection's page
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export function useSiteAdAudiencesListOfConnectionSuspense<TData = Awaited<ReturnType<typeof siteAdAudiencesListOfConnection>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    connectionId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAdAudiencesListOfConnection>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAdAudiencesListOfConnection>>, TError> } {
+
+  const queryOptions = getSiteAdAudiencesListOfConnectionSuspenseQueryOptions(workspaceId,connectionId,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAdAudiencesListOfConnection>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
 
 export const getSiteAdAudiencesListUrl = (workspaceId: string,
     segmentId: string,) => {

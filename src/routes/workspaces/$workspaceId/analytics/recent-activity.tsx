@@ -9,6 +9,6 @@ export const Route = createFileRoute('/workspaces/$workspaceId/analytics/recent-
   head: (context) =>
     workspacePageHead(
       context,
-      i18n.t(($) => $.recentActivity.title),
+      i18n.t(($) => $.pageTabs.recentlyActive),
     ),
 })

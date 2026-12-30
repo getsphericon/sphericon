@@ -15,12 +15,19 @@ import {
   getSiteAdAudiencesTurnOnUrl,
 } from '../../generated/site-orval/site-ad-audiences/site-ad-audiences.ts'
 import { getSiteConnectionsCatalogMockHandler } from '../../generated/site-orval/site-connections/site-connections.msw.ts'
+import { getSiteIntegrationsListMockHandler } from '../../generated/site-orval/site-integrations/site-integrations.msw.ts'
 import { getSiteSegmentsGetMockHandler } from '../../generated/site-orval/site-segments/site-segments.msw.ts'
 import { getSiteWorkspacesListMockHandler } from '../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { Route as segmentsDetailRoute } from '../../routes/workspaces/$workspaceId/segments/$segmentId/index.tsx'
 import { inTurn } from '../../test/answers.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
-import { EMPTY_CONDITION, testId, TIMESTAMPS, workspace } from '../../test/payloads.ts'
+import {
+  EMPTY_CONDITION,
+  siteProvider,
+  testId,
+  TIMESTAMPS,
+  workspace,
+} from '../../test/payloads.ts'
 import { recording, requestTarget } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../test/routeMount.ts'
@@ -93,7 +100,16 @@ const LISTED = { items: [audience()], connections: [CONNECTION] }
 const STATEMENT = /may be passed on to Example Ad Platform/
 
 beforeEach(() => {
-  worker.use(getSiteConnectionsCatalogMockHandler([]))
+  worker.use(
+    getSiteConnectionsCatalogMockHandler([
+      siteProvider({
+        providerId: PLATFORM.providerId,
+        displayName: PLATFORM.providerName,
+        adAudiences: { minimumMembers: PLATFORM.minimumMembers },
+      }),
+    ]),
+    getSiteIntegrationsListMockHandler([]),
+  )
 })
 
 const render = async () => renderWithRouter(<SegmentDetailPage />, ADS)
@@ -230,14 +246,14 @@ test('an archived Segment keeps its Ad audiences and offers no new one and no ne
     .not.toBeInTheDocument()
 })
 
-test('with no Connection to an Ad platform, who may add one is sent to their page', async () => {
+test('with no Connection to an Ad platform, who may add one is sent to the catalog', async () => {
   serve({ items: [], connections: [] })
   const { screen } = await render()
 
   await expect.element(screen.getByText('No ad platform connections')).toBeVisible()
   await expect
-    .element(screen.getByRole('link', { name: 'Open ad platforms' }))
-    .toHaveAttribute('href', '/workspaces/101/settings/ad-platforms')
+    .element(screen.getByRole('link', { name: 'Connect ad platform' }))
+    .toHaveAttribute('href', '/workspaces/101/settings/integrations/new')
   await expectAccessible()
 })
 
@@ -314,7 +330,12 @@ test.each([
   serve({ items: [audience({ issue })], connections: [CONNECTION] })
   const { screen } = await render()
 
-  await expect.element(screen.getByRole('link', { name: 'Open connection' })).toBeVisible()
+  await expect
+    .element(screen.getByRole('link', { name: 'Open connection' }))
+    .toHaveAttribute(
+      'href',
+      '/workspaces/101/settings/integrations/fixture-ad-platform/connections/7',
+    )
 })
 
 test('a newer version of a list that was never made says nothing of who is in it', async () => {

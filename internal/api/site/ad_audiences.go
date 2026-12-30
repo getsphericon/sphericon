@@ -18,6 +18,16 @@ func (h *Handlers) SiteAdAudiencesList(ctx context.Context, params siteapi.SiteA
 	return resources.AdAudienceList(mapper, listing), nil
 }
 
+// SiteAdAudiencesListOfConnection lists the Ad audiences of a Connection, for any Member as the
+// Segment's list is.
+func (h *Handlers) SiteAdAudiencesListOfConnection(ctx context.Context, params siteapi.SiteAdAudiencesListOfConnectionParams) ([]siteapi.SiteConnectionAdAudience, error) {
+	items, err := h.AdAudiences.ListOfConnection(ctx, workspaceScope(ctx), resources.EntityKey(params.ConnectionID))
+	if err != nil {
+		return nil, err
+	}
+	return resources.ConnectionAdAudiences(mapper, items), nil
+}
+
 // SiteAdAudiencesTurnOn turns an Ad audience on with the statement. No /api or MCP operation does:
 // only a person turns one on.
 func (h *Handlers) SiteAdAudiencesTurnOn(ctx context.Context, req *siteapi.SiteTurnOnAdAudienceInput, params siteapi.SiteAdAudiencesTurnOnParams) (*siteapi.SiteAdAudienceResource, error) {

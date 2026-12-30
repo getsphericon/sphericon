@@ -13,7 +13,7 @@ export function FormsTrail({ workspaceId }: { workspaceId: string }) {
   const { t } = useTranslation()
   return (
     <AnchorLink to={formsRoute.to} params={{ workspaceId }}>
-      {t(($) => $.nav.onsiteForms)}
+      {t(($) => $.nav.onsite)}
     </AnchorLink>
   )
 }

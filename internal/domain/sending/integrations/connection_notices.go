@@ -155,15 +155,14 @@ func (m *ConnectionNotices) now(ctx context.Context, s *ent.Scoped, c sendingeve
 	}
 	var provider connectionpage.Provider
 	if entry, listed := lo.Find(entries, func(e providercatalog.Entry) bool { return e.ProviderID == c.ProviderID }); listed {
-		source := entry.DataSource
-		provider = connectionpage.Provider{
-			Sends:       len(entry.SendingChannels) > 0,
-			Adapter:     entry.TakesWarehouseFeed() || source.GetReceiveEvents() != nil || len(source.GetSubscriptionTopics()) > 0 || len(source.GetImportStreams()) > 0,
-			AdAudiences: entry.AdAudiences != nil,
-		}
+		provider = connectionpage.Provider{Listed: true, Sends: entry.Sends}
+	}
+	hasSender, err := hasSender(ctx, s, c.ConnectionID, 0)
+	if err != nil {
+		return nil, err
 	}
 	page := connectionpage.Of(connectionpage.Connection{
-		WorkspaceID: c.WorkspaceID, ConnectionID: c.ConnectionID, ProviderID: c.ProviderID,
+		WorkspaceID: c.WorkspaceID, ConnectionID: c.ConnectionID, ProviderID: c.ProviderID, HasSender: hasSender,
 	}, provider)
 	return &ConnectionNow{SendsNothing: !sends, Page: page}, nil
 }
