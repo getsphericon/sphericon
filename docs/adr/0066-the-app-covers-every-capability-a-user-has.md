@@ -1,11 +1,4 @@
----
-status: accepted
----
-
 # The app covers every capability a User has, through a form
-
-> Amended by [[0097-a-deleted-integration-or-sending-domain-is-never-restored]]: restoring an
-> Integration or a Sending domain is no longer a capability, so the app has no view for it.
 
 sphericon is operated by agents first (ADR 0016), and the app had started to lean on that: an
 Integration's Preset params were a JSON editor "for support" because agents are the primary
@@ -38,8 +31,8 @@ reviewer would not check it; it is rule 16 of `docs/standards/review-rules.md`.
 
 ## Consequences
 
-Each new capability costs its screen in the same change. A dynamic schema is rendered with a
-ready-made library (rule 3) rather than narrowed to what a hand-written form can draw: Preset params
-stay full JSON Schema 2020-12 and the app renders them with react-jsonschema-form's Mantine theme.
-The gaps found when this was decided (Preset params, restoring an archived Integration or Sending
-domain, the Automation HTTP step's headers and dry-run) are filed as issues.
+Each new capability costs its screen in the same change. A dynamic schema is rendered with a ready-made library
+(rule 3) rather than narrowed to what a hand-written form can draw: Preset params stay full JSON Schema 2020-12
+and the app renders them with react-jsonschema-form's Mantine theme. A gap may also be closed by removing the
+capability: nobody comes back to an archived Integration or Sending domain, so its restore went instead of
+getting a screen ([[0097-a-deleted-integration-or-sending-domain-is-never-restored]]).

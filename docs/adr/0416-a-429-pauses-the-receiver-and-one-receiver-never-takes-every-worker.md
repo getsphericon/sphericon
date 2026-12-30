@@ -1,5 +1,4 @@
 ---
-status: accepted
 build: done
 ---
 
@@ -7,11 +6,6 @@ build: done
 
 Amends [[0039-outbound-calls-to-third-party-hooks]] (what a 429 does, and to which calls). It follows
 [[0351-a-failing-provider-is-paused-and-never-takes-every-worker]], which decided the same for Providers.
-
-> **Amended by [[0418-a-webhook-delivery-that-waits-is-kept-until-its-turn]]:** the 72 hours of a
-> Webhook delivery run from when it was kept, also for one held for want of a worker. The end of a pause is kept with
-> the endpoint, which the replicas share. A `503` with `Retry-After` pauses the receiver as a 429 does. A Redelivery is
-> held and counted as the other calls, and goes before them. A new URL or an enable of the endpoint ends the pause.
 
 ## Context
 
@@ -24,7 +18,9 @@ is only slow did the same without a 429.
 ## Decisions
 
 - **A 429 pauses the receiver.** Until its `Retry-After`, read as before (a minute without one, at most six
-  hours), no job calls it. A call held back is not made: it records no attempt and spends none.
+  hours), no job calls it. A call held back is not made: it records no attempt and spends none. A `503` with a
+  `Retry-After` that can be read pauses it too, though the call that got it is a failure. A new URL or an enable
+  of the endpoint ends the pause ([[0418-a-webhook-delivery-that-waits-is-kept-until-its-turn]]).
 - **A receiver is one Workspace's calls to one URL**, whatever makes them: a Webhook delivery, an
   Automation's HTTP step or a Rule's HTTP Action. Another Workspace that calls the same host is not paused
   with it, since services limit each customer's hook by itself.
@@ -37,17 +33,18 @@ is only slow did the same without a 429.
   back for each it took. That is enough to use up what it allows soon after a pause ends, and the rate does
   not grow with the backlog. The step is between 20 ms and 10 seconds. A line is at most an hour long: the
   calls beyond it share its second half, and only there do more calls come back at a time.
-- **The retry horizon stands.** A call held while its receiver is paused is given up 72 hours after it was
-  queued, for the refusal, even when that pause is short: it is not made once more. A Webhook delivery
-  given up so keeps the refusal as an attempt, though none was made: it is how the owner sees that the
-  delivery was lost and finds its id for a Redelivery. One held only for want of a worker was refused by
-  nobody and waits on.
-- **A test delivery and a Redelivery are not held** (for a Redelivery amended by
-  [[0418-a-webhook-delivery-that-waits-is-kept-until-its-turn]]): a person asked for them, and each is one request. They are
-  not counted among the calls of the receiver either, so many Redeliveries at once to a receiver that does not
-  answer can still take every worker.
-- **The state is in the memory of a replica**, as a Provider's breaker is. After a restart the first 429
-  pauses the receiver again. Replicas do not share it, so each learns of the limit by a 429 of its own.
+- **The retry horizon stands.** An HTTP step or a Rule's HTTP Action held while its receiver is paused is given
+  up 72 hours after it was queued, for the refusal, even when that pause is short: it is not made once more. One
+  held only for want of a worker was refused by nobody and waits on. The 72 hours of a Webhook delivery run from
+  when it was kept, whatever it waited for. One given up during a pause keeps the refusal as an attempt, though
+  none was made: it is how the owner sees that the delivery was lost and finds its id for a Redelivery
+  (ADR 0418).
+- **A test delivery is not held**: a person asked for it, and it is one request. It is not counted among the
+  calls of the receiver either. A Redelivery is held and counted as the other calls, and goes before the
+  deliveries that wait (ADR 0418).
+- **The gate is in the memory of a replica**, as a Provider's breaker is. The end of a pause that a delivery
+  heard is kept with its endpoint, which the replicas share (ADR 0418). One heard by an HTTP step or an HTTP
+  Action is not: after a restart, or on another replica, the next 429 pauses the receiver again.
 
 There is no setting: the receiver says what it takes.
 
@@ -81,3 +78,6 @@ for 20,000 at once holds the queue for about two minutes. A burst that arrives o
   needs a migration, a job that fills the places, and a second design for the HTTP calls, which have no
   such rows.
 - **A rate limit set on the endpoint.** Someone has to know the number and keep it right; the 429 says it.
+- **Let a Redelivery pass by the gate**, since a person asked for it. We did this and dropped it: during a pause
+  its one attempt was spent on a refusal, and many of them to a receiver that does not answer took every worker
+  (ADR 0418).

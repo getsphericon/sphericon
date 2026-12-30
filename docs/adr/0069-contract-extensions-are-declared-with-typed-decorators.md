@@ -1,11 +1,4 @@
----
-status: accepted
----
-
 # Contract extensions are declared with typed decorators
-
-> **Amended by [[0230-staff-operations-declare-their-permissions-in-the-contract]]:**
-> `@everyOperationDeclares` covers the Staff surfaces (`staff`, `staffee`) too.
 
 The contract carries what an operation needs beyond its HTTP shape as OpenAPI extensions that Go
 reads: the scopes and Permissions of [[0061-access-to-an-operation-is-declared-in-the-contract]],
@@ -28,13 +21,14 @@ operation would have exposed it as an MCP tool.
   wrote, so ogen, openapi-ts, `tools/scopegen` and `internal/mcpserver` read what they read before,
   and stay the one path from the contract to Go (no emitter writes Go from TypeSpec).
 - **What each surface must declare is checked at `tsp compile`.** A surface names its rules with
-  `@everyOperationDeclares`: every /api and /service operation declares its scopes; on /site an
-  operation with `workspaceId` in its path declares its Permissions, and no other operation
-  declares Permissions or `@allowedWhileWithheld`; every operation of a surface whose server is
-  generated here returns `| Problem` ([[0103-every-error-is-the-default-problem-response]]).
-  `tools/scopegen` keeps, as the last guard on the OpenAPI document, the checks without which a row
-  of its tables would open an operation: a missing scope or Permission, and Permissions on a /site
-  operation of no Workspace.
+  `@everyOperationDeclares`: every /api and /service operation declares its scopes; on /site an operation with
+  `workspaceId` in its path declares its Permissions, and no other operation declares Permissions or
+  `@allowedWhileWithheld`; on the Staff surface every operation declares its Staff permission, or that it is any
+  Staff member's to call ([[0230-staff-operations-declare-their-permissions-in-the-contract]]); every operation
+  of a surface whose server is generated here returns its surface's error
+  ([[0103-every-error-is-the-default-problem-response]]). `tools/scopegen` keeps, as the last guard on the
+  OpenAPI document, the checks without which a row of its tables would open an operation: a missing scope or
+  Permission, and Permissions on a /site operation of no Workspace.
 - **A raw `@extension` of one of these keys fails compilation**, so the old form cannot come back
   past its decorator.
 - **The decorators live in the repository** (`typespec/lib`, imported by path), not in a package:

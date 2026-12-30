@@ -1,12 +1,8 @@
 ---
-status: accepted
 build: [3085, 3093, 3094, 3095, 3096, 3097, 3098, 3099]
 ---
 
 # Public events describe changes and their outcomes
-
-> **Amended by [[0363-a-site-message-records-a-view-and-a-click-and-only-the-click-starts-anything]]:**
-> on `site`, `message.clicked` names its Presentation, and `site.viewed` is recorded beside it.
 
 Applies [[0301-the-contract-defines-each-system-event-and-where-it-can-be-used]].
 Amends ADRs 0053, 0079, 0083, 0123, 0153, 0185 and 0211 for common message actions,
@@ -42,13 +38,14 @@ differs. A Channel-specific fact keeps its Channel name.
   that logical send Sent (ADR 0079). An Unconfirmed handoff is never retried and a
   later report does not create a second send outcome (ADR 0245). A refusal before a
   message exists and a Test send have no such outcome. Keep test notices diagnostic.
-- A notice can arrive out of order or without a correlated message. Deduplicate by
-  upstream identity in its Integration. Keep distinct observations, including repeat
-  human clicks. Preserve the first valid final delivery state and the earliest stamps
-  under ADR 0113. Never infer delivery for Telegram or web push. Keep email delay,
-  drop, bounce (including `bounceKind`), complaint, open and reply distinct. A
-  `whatsapp.read` remains a read. The new Channels of ADRs 0079 and 0083 use the shared
-  actions for facts they actually report.
+- A notice can arrive out of order or without a correlated message. Deduplicate by upstream identity in its
+  Integration. Keep distinct observations, including repeat human clicks. Preserve the first valid final
+  delivery state and the earliest stamps under ADR 0113. Never infer delivery for Telegram or web push. Keep
+  email delay, drop, bounce (including `bounceKind`), complaint, open and reply distinct. A `whatsapp.read`
+  remains a read. A Site message records `site.viewed`, the first view of each Presentation, and its
+  `message.clicked` names the Presentation
+  ([[0363-a-site-message-records-a-view-and-a-click-and-only-the-click-starts-anything]]). The new Channels of
+  ADRs 0079 and 0083 use the shared actions for facts they actually report.
 - When known, include the sending surface and the Broadcast or Automation, its version,
   Step and Enrollment for an Automation message. Preserve the source a recipient left
   separately from the message that prompted it. No raw provider error or response body

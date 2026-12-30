@@ -1,15 +1,8 @@
 ---
-status: accepted
 build: [1609, 2802]
 ---
 
 # Workspace Skills, and inline intents on a model the Instance configures
-
-> **Revised before it was built** (#1609, #1467): the switch names the protocol, the endpoint host
-> and the model, and turns off when any of them changes: the host is the processor the definitions go
-> to, which a protocol alone does not name. The assistant as an author is set by the context a write
-> runs in, never by a field of it: the check of a fill token, for its Member, and the Recommendations
-> job of [[0164-the-assistant-recommends-from-detected-signals-and-never-sends]], with no Member.
 
 An agent operates a Workspace through MCP (ADR 0016) and is bounded by origin marks, an egress lock
 and review (ADR 0132). The app ships playbooks for it as MCP prompts (welcome, win-back,
@@ -22,11 +15,11 @@ rejected: what an assistant makes is a governed object, and its home is that obj
 
 ### Workspace Skills
 
-- **A Skill is a named Markdown document a Workspace writes**, such as its brand voice or how it runs
-  a win-back, with the shape of a shipped prompt: a name, a description and a body, no arguments.
-  Every MCP client of the Workspace, a Connection or an API token, lists the Workspace's Skills as MCP
-  prompts named `skill_<name>`, beside the shipped ones, so no Skill ever takes a shipped prompt's
-  name, now or after a release adds one.
+- **A Skill is a named Markdown document a Workspace writes**, such as its brand voice or how it runs a
+  win-back, with the shape of a shipped prompt: a name, a description and a body, no arguments. Every MCP client
+  of the Workspace, an Agent connection or an API token, lists the Workspace's Skills as MCP prompts named
+  `skill_<name>`, beside the shipped ones, so no Skill ever takes a shipped prompt's name, now or after a
+  release adds one.
 - **Skills are edited only in the app, by a Member holding a new Permission, `skills:manage`** (owner
   and admin by default), and each change is audited (ADR 0022). Neither the external API nor MCP can
   write one: a Skill is an instruction to every future agent, so an agent that read an injected string
@@ -44,10 +37,11 @@ rejected: what an assistant makes is a governed object, and its home is that obj
   address works.
 - **The owner turns them on for the Workspace, off by default, under a new owner-only Permission,
   `intents:manage`**: doing so accepts the operator's model provider as a processor of the Workspace's
-  definitions, a decision for the person who answers for the Workspace. The switch names the protocol,
-  the endpoint host and the model being accepted, and the Workspace keeps who accepted them and when, in
-  every install; the change is also audited where the Audit log exists. When the operator changes any of
-  the three, the switch turns off until an owner accepts the new ones.
+  definitions, a decision for the person who answers for the Workspace. The switch names the protocol, the
+  endpoint host and the model being accepted (the host is the processor the definitions go to, which a protocol
+  alone does not name), and the Workspace keeps who accepted them and when, in every install; the change is also
+  audited where the Audit log exists. When the operator changes any of the three, the switch turns off until an
+  owner accepts the new ones.
 - **The model gets definitions and figures, never a Contact.** For a Segment it gets the schema (core
   attributes, Custom fields, Tags, Event actions, Scores), not the Conditions already saved, which may
   hold an address a Member typed. For a draft it gets the brief the Member typed, the draft in the
@@ -57,13 +51,14 @@ rejected: what an assistant makes is a governed object, and its home is that obj
   the definitions, such as a Custom field's key or a Tag's name, reaches it wrapped as data (ADR
   0132).
 - **The app keeps no prompt and no answer**: it counts them. What remains is what a Member saves.
-- **The first intents each fill a draft in their own editor**: a description becomes a Condition in
-  the Segment builder, checked as any Condition is; a brief becomes Message content in the composer;
-  "explain" writes a reading of a report's figures beside it, kept nowhere. Nothing is written until
-  the Member saves, and what is saved records its author as the assistant for that Member, shown at
-  Schedule and Publish with every other author (ADR 0132). The author comes from the context of the
-  save, set by the server's check of the fill token it signed for the draft, never from a field a
-  client sends.
+- **The first intents each fill a draft in their own editor**: a description becomes a Condition in the Segment
+  builder, checked as any Condition is; a brief becomes Message content in the composer; "explain" writes a
+  reading of a report's figures beside it, kept nowhere. Nothing is written until the Member saves, and what is
+  saved records its author as the assistant for that Member, shown at Schedule and Publish with every other
+  author (ADR 0132). The author comes from the context of the save, set by the server's check of the fill token
+  it signed for the draft, never from a field a client sends. What the Recommendations job of
+  [[0164-the-assistant-recommends-from-detected-signals-and-never-sends]] writes has the assistant as its author
+  with no Member.
 - **What the model writes loads nothing before a person approves it.** An explanation is plain text,
   never rendered as markup, links or images. An assistant-filled draft's preview shows an image whose
   host is not a Known host only after a click, as ADR 0132 holds a non-Member's image, and its links
@@ -76,11 +71,10 @@ rejected: what an assistant makes is a governed object, and its home is that obj
 
 ### An agent's work in the lists
 
-- **The lists of Broadcasts, Automations, Segments and Templates filter by the kinds of author an
-  object has had**: a User, an API token, a Connection or the assistant, counted since its last
-  Schedule or Publish where it has one (ADR 0132), and since it was created where it has none (a
-  Segment, a Template). Filtering by the last author alone would hide an agent's draft after a
-  one-word edit by a person.
+- **The lists of Broadcasts, Automations, Segments and Templates filter by the kinds of author an object has
+  had**: a User, an API token, an Agent connection or the assistant, counted since its last Schedule or Publish
+  where it has one (ADR 0132), and since it was created where it has none (a Segment, a Template). Filtering by
+  the last author alone would hide an agent's draft after a one-word edit by a person.
 
 ## Consequences
 

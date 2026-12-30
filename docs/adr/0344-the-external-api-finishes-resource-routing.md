@@ -1,26 +1,22 @@
 ---
-status: accepted
 build: [3515]
 ---
 
 # The external API finishes resource routing
-
-> **Amended by [[0357-what-a-connection-receives-is-a-business-event-delivery]]:** Store order deliveries are
-> Business event deliveries, at `/business-event-deliveries`.
 
 > Amends [[0222-the-external-api-follows-http-standards-then-stripes-practice]] (errors an operation
 > declares, the Data source an integrator writes through),
 > [[0330-every-url-follows-resource-routing]] (the remaining verbs and the one non-id path
 > parameter) and [[0103-every-error-is-the-default-problem-response]] (for `/api` only).
 
-ADR 0222 set the external API's baseline and ADR 0330 its URL grammar. The contract follows the
-baseline: the version header, merge-patch, `If-Match`, `Idempotency-Key`, problem codes and rate-limit
-headers are built. The grammar is not finished. A Broadcast is read at two addresses, the flat
-`/broadcasts/{broadcastId}` and its Channel's `/<channel>-broadcasts/{broadcastId}`, and its actions
-live only on the first. Four operations are still verbs (`regenerate-key`, `test`, `check`, and the
-Webhook endpoint's `regenerate-secret`, which ADR 0345 replaces). A Store order delivery is called an
-order event, against the glossary, and its list and its retry sit on two unrelated paths. The Provider
-catalog is an operation of Connections. A Segment version is addressed by `{number}`.
+ADR 0222 set the external API's baseline and ADR 0330 its URL grammar. The contract followed the baseline: the
+version header, merge-patch, `If-Match`, `Idempotency-Key`, problem codes and rate-limit headers were built. The
+grammar was not finished. A Broadcast was read at two addresses, the flat `/broadcasts/{broadcastId}` and its
+Channel's `/<channel>-broadcasts/{broadcastId}`, and its actions lived only on the first. Four operations were
+still verbs (`regenerate-key`, `test`, `check`, and the Webhook endpoint's `regenerate-secret`, which ADR 0345
+replaced). A store's order delivery was called an order event, against the glossary, and its list and its retry
+sat on two unrelated paths. The Provider catalog was an operation of Connections. A Segment version was
+addressed by `{number}`.
 
 No integrator depends on the API yet, so it changes in place, under the one served version.
 
@@ -32,11 +28,11 @@ No integrator depends on the API yet, so it changes in place, under the one serv
   `schedule`, `unschedule`, `cancel`, `test-send`, its report, review and segment) are under
   `/<channel>-broadcasts/{broadcastId}`. `GET /broadcasts` stays as a read-only list across Channels,
   of summaries with a `channel` filter, like the console's one list; there is no `/broadcasts/{id}`.
-- **Store order deliveries are a resource of their own**, named as the glossary names them:
-  `GET /connections/{connectionId}/store-order-deliveries` lists a Connection's, paged by number (ADR
-  0342), `GET /store-order-deliveries/{storeOrderDeliveryId}` reads one, and
-  `POST /store-order-deliveries/{storeOrderDeliveryId}/retry` retries a failed one. The interface is
-  StoreOrderDeliveries, not Connections.
+- **Business event deliveries are a resource of their own**, named as the glossary names them
+  ([[0357-what-a-connection-receives-is-a-business-event-delivery]]):
+  `GET /connections/{connectionId}/business-event-deliveries` lists a Connection's, paged by number (ADR 0342),
+  `GET /business-event-deliveries/{businessEventDeliveryId}` reads one, and
+  `POST /business-event-deliveries/{businessEventDeliveryId}/retry` retries a failed one.
 - **The Provider catalog is `GET /providers`**, an interface of its own, answered as a bounded set
   (all items, no page). There is no read by id.
 - **A Connection's check is `POST /connections/{connectionId}/checks`**, a calculation that answers
@@ -57,10 +53,11 @@ No integrator depends on the API yet, so it changes in place, under the one serv
   `412` and `428`. Each is the one problem body, and `default` stays for the rest. The contract's
   decorators derive the declarations from what an operation already declares (its rate limit, its
   `If-Match`); none is written by hand.
-- **`/api` writes as the HTTP API Data source.** `POST /events` and `POST /contacts/batch` say so in
-  their descriptions: a Contact an Event creates is a claim without consent (ADR 0339), and the consent
-  the customer collected is recorded only through `POST /confirmations`. Event sources, their inputs
-  and Keys are not managed through `/api`.
+- **`/api` writes as the HTTP API Data source.** `POST /events` and `POST /contacts/batch` say so in their
+  descriptions: a Contact an Event creates is a claim without consent
+  ([[0396-an-event-names-its-person-by-any-alias-key-and-claims-someone-new]]), and the consent the customer
+  collected is recorded only through `POST /confirmations`. Event sources, their inputs and Keys are not managed
+  through `/api`.
 - **Definitions stay whole.** `/api` keeps reading and writing one Automation's whole graph and one
   Segment's whole Condition tree; an agent through MCP authors with them. A list answers summaries:
   `GET /templates` without `doc`, `body` and `style`, `GET /automations` and `GET /rules` without
@@ -82,9 +79,3 @@ No integrator depends on the API yet, so it changes in place, under the one serv
   list kept by hand drifts from the code.
 - **Event sources managed through `/api`.** Nothing an integrator needs now; it waits for configuration
   as code.
-
-## Consequences
-
-The external TypeSpec, its handlers, the Node SDK, the MCP projection and the end-to-end suite change.
-The MCP tool count grows with the per-Channel Broadcast actions. The flat Broadcast operations, the
-`provider-catalog`, `order-events`, `check`, `test` and `regenerate-key` operations go.

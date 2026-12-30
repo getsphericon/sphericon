@@ -1,13 +1,8 @@
 ---
-status: accepted
 build: [1722]
 ---
 
 # An operation declares its effect, and the MCP hints follow it
-
-> **Revised before it was built:** five effects instead of four (`write` split into `create` and
-> `change`, as a replace and a state change are destructive where an addition is not), idempotency
-> from the method, the compiler's cross-check against the send-class scopes, and `/api` alone.
 
 > Amends [[0016-mcp-surface-projection-of-external-api]] (where a tool's behaviour hints come from, and
 > where send-class is declared).
@@ -34,8 +29,8 @@ marks them not destructive, and those with reads sent as POST mark them read-onl
   - `change`: it alters or replaces what exists, or moves it to another state (an update, Archive,
     Revert, Deactivate, Cancel, a domain's verification);
   - `remove`: it deletes;
-  - `send`: it arms, starts or withdraws mail to people on its own authority (Schedule and
-    Unschedule, Publish, an Email send).
+  - `send`: it arms, starts or withdraws mail to people on its own authority (Schedule and Unschedule, Publish,
+    an Email send, a Confirmation request).
 - **The compiler holds the declaration true where it can**: a GET is `read` and needs no declaration,
   any other method must declare one, and a GET that declares another is an error; an operation is
   `send` exactly when it requires a send-class scope (`SendScope`), both ways. The TypeSpec library
@@ -59,6 +54,8 @@ marks them not destructive, and those with reads sent as POST mark them read-onl
 
 - **Keep the method and add hints by hand to the send tools**: two sources of truth again, and a new
   sending operation is safe only if someone remembers.
+- **One `write` effect for what `create` and `change` say.** A replace and a state change are destructive where
+  an addition is not, and the hint has to tell them apart.
 - **Mark sends `destructiveHint: false`**: the hint then says nothing a host can act on.
 
 ## Consequences

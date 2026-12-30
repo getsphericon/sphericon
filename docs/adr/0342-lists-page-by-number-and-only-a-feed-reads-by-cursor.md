@@ -1,5 +1,4 @@
 ---
-status: accepted
 build: [3503]
 ---
 
@@ -8,11 +7,6 @@ build: [3503]
 > Amends [[0222-the-external-api-follows-http-standards-then-stripes-practice]] ("Every list pages
 > by cursor") and [[0022-audit-log-ee-captured-at-scoped-client]] (the Audit log's cursor
 > pagination).
-
-> **Amended by #4163:** Events are ordered by when they happened, the other histories by id.
-
-> **Amended by #4247:** the period of the Event log goes by the time of its order, `occurredAt`
-> ([[0374-an-agent-reads-the-event-log-and-what-an-events-properties-hold]]).
 
 Lists had two ways to page. `/api` read every list by an opaque cursor, with no total. `/site` read
 most of its lists by page number, with an exact total, and a few by cursor. So the contract had
@@ -23,20 +17,19 @@ along without trouble, and it shows the total to the person anyway.
 
 ## Decisions
 
-- **Every list on every surface pages by number**: `/api` (and so `/mcp`, which projects it),
-  `/site`, `/staff` and `/staffee`. A list takes `page` and `pageSize` (default 25, at most 100) and
-  answers `items`, `totalItems` and `totalPages`. This is the `/site` page model as it is today,
-  and every surface uses the same one.
+- **Every list on every surface pages by number**: `/api` (and so `/mcp`, which projects it), `/site`, `/staff`
+  and `/staffee`. A list takes `page` and `pageSize` (default 25, at most 100) and answers `items`, `totalItems`
+  and `totalPages`. Every surface uses this one page model.
 - **The total is exact**: a `COUNT` of the filtered query on every request, with no cap and no
   estimate. If a large list turns out slow, that is measured and fixed where it is slow, not
   avoided with a second response shape.
-- **A list has one order on every surface, set by its module**: Events by when they happened
-  (`occurredAt`), the newest first, and by id among those of one moment; the other histories (Audit
-  entries, Enrollments, store order events) newest first by id; catalogues (Templates, Segments,
-  Tags…) by id ascending. The rule "every list is newest first" of ADR 0222 goes. An Event that
-  arrives late lands at its place in the list, and may move the rows after it by one. The period of the
-  Event log goes by the time of its order, `occurredAt`. Live Events
-  stays in the order of receipt (ADR 0199): it is where what has just arrived is seen.
+- **A list has one order on every surface, set by its module**: Events by when they happened (`occurredAt`), the
+  newest first, and by id among those of one moment; the other histories (Audit entries, Enrollments, Business
+  event deliveries) newest first by id; catalogues (Templates, Segments, Tags…) by id ascending. An Event that
+  arrives late lands at its place in the list, and may move the rows after it by one. The period of the Event
+  log goes by the time of its order, `occurredAt`
+  ([[0374-an-agent-reads-the-event-log-and-what-an-events-properties-hold]]). Live Events stays in the order of
+  receipt (ADR 0199): it is where what has just arrived is seen.
 - **A bounded set stays one response**, as ADR 0222 already allowed: all `items`, no page and no
   total. The distinct actions of the Event log join it: they are few, and paging them by number
   would need the `OFFSET` and `COUNT(DISTINCT …)` that the index scan behind them avoids.
@@ -53,8 +46,9 @@ along without trouble, and it shows the total to the person anyway.
 
 ## Considered options
 
-- **Cursor everywhere**, the console included: one model too, but no page numbers and no total on
-  screens where people use both, and the console's count is not the cost ADR 0222 feared.
+- **Cursor everywhere**, the console included. `/api` read its lists so and we dropped it. It is one model too,
+  but no page numbers and no total on screens where people use both, and the console's count is not the cost
+  ADR 0222 feared.
 - **`limit` and `offset` on `/api`**: an arbitrary offset for an integrator, but a second shape
   beside the console's page number, which is what this decision removes.
 - **An approximate or capped total** ("10,000+"): one more response shape, for a cost not measured.

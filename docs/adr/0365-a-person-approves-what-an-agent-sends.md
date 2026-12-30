@@ -1,15 +1,8 @@
 ---
-status: accepted
 build: done
 ---
 
 # A person approves what an agent sends, each time or, for one address, in advance
-
-> **Amended by [[0412-an-organization-token-manages-workspaces-and-people-never-data]]:** every change an agent makes to an
-> Organization needs an Approval, with no Persistent approval.
-
-> **Amended by [[0397-a-transactional-email-carries-copies-a-reply-address-and-files]]:**
-> a Persistent approval does not cover a Transactional email with copies.
 
 Amends [[0016-mcp-surface-projection-of-external-api]] (the send lock) and
 [[0132-what-an-injected-agent-could-do-is-bounded-by-origin-marks-an-egress-lock-and-review]] (what a
@@ -38,8 +31,14 @@ the user, and "approval" is the word agent tools share for it.
   | ------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- | -------- |
   | schedules a Broadcast, publishes an Automation or a Rule                                                                                          | asks                   | asks     |
   | sends a Transactional email, a Confirmation request or a Test send to another address, or edits a Template that a Transactional send already uses | asks                   | sends    |
+  | sends a Transactional email with copies, or changes an Organization                                                                               | asks                   | asks     |
   | sends a Test send to its User's own address, writes a draft, unschedules                                                                          | does                   | does     |
 
+- **A Persistent approval is of mail to one address.** So it does not cover a Transactional email with copies,
+  whose question names every copy, the reply address and every file in full
+  ([[0397-a-transactional-email-carries-copies-a-reply-address-and-files]]), nor any change of an Organization:
+  an Invitation is mail to another person, and who has access matters no less
+  ([[0412-an-organization-token-manages-workspaces-and-people-never-data]]).
 - **An Event an agent records asks nobody.** The Automation it starts was approved when it was
   published. The rule is about what the agent sends itself and what it changes in mail that goes out.
 - **The question says what would happen, in the server's words**: the name, the channel, the count and

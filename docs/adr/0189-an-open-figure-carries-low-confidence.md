@@ -4,11 +4,6 @@ build: [1786, 1787, 1788, 1789, 1790]
 
 # An open figure carries low confidence
 
-> **Amended below:** the check runs when the contract compiles and finds an open figure by its name;
-> the click-to-open rate is an open figure; machine opens are a count of messages beside a
-> Broadcast's and the analytics' human opens and a count of Events beside an Automation's; the
-> console marks a figure from its `confidence` and warns wherever an editor tests an open.
-
 ## Context
 
 An open is the weakest signal the app records. Apple Mail Privacy Protection loads the pixel without
@@ -23,15 +18,38 @@ never to trigger a resend, a sunset or a suppression on opens.
 
 ## Decision
 
-- **Every open figure in the contract carries its confidence**: on `/api`, `/site` and MCP an open
-  count or rate is a model of its own with `confidence`, a closed enum whose value is `low`, so a
-  client cannot read an open figure without the label. A check over the OpenAPI documents refuses a
-  property named for opens that is not of that model. A click figure carries none.
-- **Machine opens are counted beside the human ones** in a Broadcast's and an Automation's report
-  and in the analytics, from the Events: they still count in no rate (ADR 0053).
-- **The console marks every open rate** as low confidence, and the Condition editor warns on a test
-  of an open: the test stays allowed, as every comparable platform allows it, and the unknown of an
-  untracked Destination (ADR 0123) still holds.
+- **Every open figure in the contract carries its confidence**: on `/api`, `/site` and MCP an open count or rate
+  is a model of its own with `confidence`, a closed enum whose value is `low`, so a client cannot read an open
+  figure without the label. A click figure carries none. The two models share one enum, `FigureConfidence`, not
+  a bare `Confidence`, which the Split test uses for significance (ADR 0152).
+- **The click-to-open rate is an open figure**: its denominator is opens, so it carries the same
+  `confidence`. So are the opened count of a Report day in the analytics series and an hour's opens
+  in the opens-by-hour report.
+- **A check finds an open figure by its name, when the contract compiles**, with the contract's other rules, so
+  every document generated from it, MCP's included, is held by it. It looks for a numeric property whose name
+  holds `opened` or `opens` as a word, or `open` followed by `rate`. Such a property is of the open count model
+  or the open rate model, or `null` beside one; a time (`openedAt`) is not a figure and is not checked. An open
+  figure the name would miss is renamed rather than excused: the opens-by-hour report's total is `opens`.
+- **Machine opens are counted beside the human ones** in a Broadcast's and an Automation's report and in the
+  analytics, from the Events: they still count in no rate (ADR 0053). No column keeps the count, and it is
+  always known, since no Event is deleted by age (ADR 0215).
+- **A machine open is counted in the unit of the human figure beside it.** A Broadcast's figures and
+  the analytics' Engagement rates count the messages of their cohort with at least one machine open;
+  a message opened by a machine and by the person is in both counts. An Automation's report counts
+  machine open Events, as its human opens are a repeat count of Events. The series by Report day and
+  the opens-by-hour report stay human only. Machine clicks are not counted beside: a click needs an
+  act, and a machine click is a scanner's, not a reader's.
+- **The console marks an open figure from its `confidence`**, through one component that takes the
+  open count or open rate model and draws the value with the mark, so a figure the contract adds is
+  marked without a change to the console. A static check refuses a read of an open figure's value
+  outside that component.
+- **The console warns on every test of an open**, not in one editor: an `event` leaf or matcher on
+  `email.opened` in a Condition, a Trigger, an exit or a goal, a Branch's test of its own message's open
+  (ADR 0122) and a Wait for event on an open (ADR 0124). One predicate of the console decides whether a
+  Condition or a matcher tests an open, and every editor reads it. The test stays allowed, as every comparable
+  platform allows it, and the unknown of an untracked Destination (ADR 0123) still holds. The API saves such a
+  test without a warning: an agent learns the confidence from the figures and from the description of
+  `email.opened` in the contract.
 - **A resend to those who did not open is not a feature.** A follow-up to part of a Broadcast's
   audience is a Segment on its Events (ADR 0153's `event` leaf names the Broadcast) and a new
   Broadcast to it, which passes every check, the Frequency cap included; the docs show it on those
@@ -46,44 +64,3 @@ never to trigger a resend, a sunset or a suppression on opens.
   the Split test already picks on clicks (ADR 0152).
 - **A resend as a copy of the Broadcast** or **as a step inside it**: an audience chosen by opens, the
   weakest signal, for what a Segment and a new Broadcast already do (ADR 0266).
-
-## Consequences
-
-- The open figures of the contract change shape; their clients are regenerated.
-- Glossary: **Engagement rates**, **Machine engagement**.
-
-## Amendment: what an open figure is, how machine opens are counted, where the console warns
-
-Read against the contract and the console before the spec, three points were left open: which
-properties the check finds, the unit of the machine count, and which editors test an
-open.
-
-- **The check runs when the contract compiles**, with the contract's other rules, so every document
-  generated from it, MCP's included, is held by it. It finds an open figure by name: a numeric
-  property whose name holds `opened` or `opens` as a word, or `open` followed by `rate`. Such a
-  property is of the open count model or the open rate model, or `null` beside one; a time
-  (`openedAt`) is not a figure and is not checked. An open figure the name would miss is renamed
-  rather than excused: the opens-by-hour report's total is `opens`. The two models share one closed
-  enum, `FigureConfidence`, not a bare `Confidence`, which the Split test uses for significance (ADR
-  0152).
-- **The click-to-open rate is an open figure**: its denominator is opens, so it carries the same
-  `confidence`. So are the opened count of a Report day in the analytics series and an hour's opens
-  in the opens-by-hour report.
-- **A machine open is counted in the unit of the human figure beside it.** A Broadcast's figures and
-  the analytics' Engagement rates count the messages of their cohort with at least one machine open;
-  a message opened by a machine and by the person is in both counts. An Automation's report counts
-  machine open Events, as its human opens are a repeat count of Events. The series by Report day and
-  the opens-by-hour report stay human only. Machine clicks are not counted beside: a click needs an
-  act, and a machine click is a scanner's, not a reader's.
-- **The machine count is read from the Events.** No column keeps it, and it is always known, since no
-  Event is deleted by age (ADR 0215).
-- **The console marks an open figure from its `confidence`**, through one component that takes the
-  open count or open rate model and draws the value with the mark, so a figure the contract adds is
-  marked without a change to the console. A static check refuses a read of an open figure's value
-  outside that component.
-- **The warning follows every test of an open**, not one editor: an `event` leaf or matcher on
-  `email.opened` in a Condition, a Trigger, an exit or a goal, a Branch's test of its own message's
-  open (ADR 0122) and a Wait for event on an open (ADR 0124). One predicate of the console decides
-  whether a Condition or a matcher tests an open, and every editor reads it. The API saves such a
-  test without a warning: an agent learns the confidence from the figures and from the description of
-  `email.opened` in the contract.

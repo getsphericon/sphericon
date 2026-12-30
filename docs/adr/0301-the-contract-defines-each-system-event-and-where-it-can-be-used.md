@@ -1,13 +1,9 @@
 ---
-status: accepted
 build: [3085, 3087, 3088, 3089, 3090, 3091, 3092, 3095, 3096, 3097, 3099, 3173]
 terms: [System event catalogue]
 ---
 
 # The contract defines each System event and where it can be used
-
-> **Amended by [[0363-a-site-message-records-a-view-and-a-click-and-only-the-click-starts-anything]]:**
-> `site` has `site.viewed`, which starts and ends nothing, and `message.clicked` with every use.
 
 Extends ADRs 0069, 0181, 0222 and 0287. Amends ADRs 0054, 0133 and 0153 on action
 selection and ADR 0263 on the relationship between a bus name and a public action.
@@ -64,32 +60,37 @@ the Contact's activity when linked. Count means an Event test in a Condition. Ru
 a Trigger event of a Rule. Start, exit, goal and wait are distinct Automation uses.
 Webhook means a live delivery. Explicit means only an endpoint naming that action receives it.
 
-| Action                                                                                          | History | Count | Rule | Start | Exit | Goal | Wait | Webhook  |
-| ----------------------------------------------------------------------------------------------- | ------- | ----- | ---- | ----- | ---- | ---- | ---- | -------- |
-| contact.created, contact.tagged, contact.untagged, contact.field_changed, contact.score_reached | yes     | yes   | yes  | yes   | yes  | yes  | yes  | yes      |
-| contact.merged, contact.erased                                                                  | yes     | –     | –    | –     | –    | –    | –    | yes      |
-| contact.opt_outs_carried, contact.consent_superseded                                            | yes     | –     | –    | –     | –    | –    | –    | yes      |
-| message.sent, message.skipped, message.failed, message.unconfirmed                              | yes     | yes   | –    | –     | –    | –    | –    | yes      |
-| message.delivered on email, email.delayed, email.dropped, email.bounced, email.complained       | yes     | yes   | –    | –     | –    | –    | –    | yes      |
-| message.delivered on SMS and WhatsApp, message.undelivered on SMS and WhatsApp                  | yes     | yes   | yes  | yes   | yes  | yes  | yes  | yes      |
-| message.clicked, email.opened, email.replied                                                    | yes     | yes   | yes  | yes   | yes  | yes  | yes  | yes      |
-| email.auto_replied                                                                              | yes     | –     | –    | –     | –    | –    | –    | yes      |
-| sms.received, telegram.received, telegram.bound, whatsapp.received                              | yes     | yes   | yes  | yes   | yes  | yes  | yes  | yes      |
-| whatsapp.number_changed                                                                         | yes     | yes   | yes  | yes   | yes  | yes  | yes  | yes      |
-| telegram.unbound                                                                                | yes     | yes   | –    | –     | –    | –    | –    | yes      |
-| email.confirmed, sms.confirmed, whatsapp.confirmed                                              | yes     | yes   | yes  | yes   | yes  | yes  | yes  | yes      |
-| email.unsubscribed, sms.unsubscribed, telegram.unsubscribed, whatsapp.unsubscribed              | yes     | yes   | yes  | yes   | yes  | yes  | yes  | yes      |
-| email.resubscribed, telegram.resubscribed, whatsapp.resubscribed, whatsapp.read                 | yes     | yes   | yes  | –     | –    | –    | –    | yes      |
-| email.engagement_tracking_granted, email.engagement_tracking_denied                             | yes     | yes   | yes  | yes   | yes  | yes  | yes  | yes      |
-| sms.engagement_tracking_granted, sms.engagement_tracking_denied                                 | yes     | yes   | yes  | yes   | yes  | yes  | yes  | yes      |
-| telegram.engagement_tracking_granted, telegram.engagement_tracking_denied                       | yes     | yes   | yes  | yes   | yes  | yes  | yes  | yes      |
-| whatsapp.engagement_tracking_granted, whatsapp.engagement_tracking_denied                       | yes     | yes   | yes  | yes   | yes  | yes  | yes  | yes      |
-| automation.enrolled, automation.completed, automation.goal_reached, automation.exited           | yes     | yes   | yes  | yes   | yes  | yes  | yes  | yes      |
-| automation.failed                                                                               | yes     | yes   | –    | –     | –    | –    | –    | yes      |
-| onsite_form.shown, onsite_form.closed, visit.started                                            | yes     | yes   | –    | –     | –    | –    | –    | yes      |
-| onsite_form.submitted, onsite_form.clicked                                                      | yes     | yes   | yes  | yes   | yes  | yes  | yes  | yes      |
-| suppression.added, suppression.lifted                                                           | –       | –     | –    | –     | –    | –    | –    | explicit |
-| needs_attention.opened, needs_attention.resolved, audit.entry                                   | –       | –     | –    | –     | –    | –    | –    | explicit |
+| Action                                                                                          | History | Count | Rule | Start | Exit | Goal | Wait             | Webhook  |
+| ----------------------------------------------------------------------------------------------- | ------- | ----- | ---- | ----- | ---- | ---- | ---------------- | -------- |
+| contact.created, contact.tagged, contact.untagged, contact.field_changed, contact.score_reached | yes     | yes   | yes  | yes   | yes  | yes  | yes              | yes      |
+| contact.merged, contact.erased                                                                  | yes     | –     | –    | –     | –    | –    | –                | yes      |
+| contact.opt_outs_carried, contact.consent_superseded                                            | yes     | –     | –    | –     | –    | –    | –                | yes      |
+| message.sent, message.skipped, message.failed, message.unconfirmed                              | yes     | yes   | –    | –     | –    | –    | –                | yes      |
+| message.delivered on email, email.delayed, email.dropped, email.bounced, email.complained       | yes     | yes   | –    | –     | –    | –    | –                | yes      |
+| message.delivered on SMS and WhatsApp, message.undelivered on SMS and WhatsApp                  | yes     | yes   | yes  | yes   | yes  | yes  | yes              | yes      |
+| message.clicked, email.opened, email.replied                                                    | yes     | yes   | yes  | yes   | yes  | yes  | yes              | yes      |
+| site.viewed                                                                                     | yes     | yes   | –    | –     | –    | –    | own message only | yes      |
+| email.auto_replied                                                                              | yes     | –     | –    | –     | –    | –    | –                | yes      |
+| sms.received, telegram.received, telegram.bound, whatsapp.received                              | yes     | yes   | yes  | yes   | yes  | yes  | yes              | yes      |
+| whatsapp.number_changed                                                                         | yes     | yes   | yes  | yes   | yes  | yes  | yes              | yes      |
+| telegram.unbound                                                                                | yes     | yes   | –    | –     | –    | –    | –                | yes      |
+| email.confirmed, sms.confirmed, whatsapp.confirmed                                              | yes     | yes   | yes  | yes   | yes  | yes  | yes              | yes      |
+| email.unsubscribed, sms.unsubscribed, telegram.unsubscribed, whatsapp.unsubscribed              | yes     | yes   | yes  | yes   | yes  | yes  | yes              | yes      |
+| email.resubscribed, telegram.resubscribed, whatsapp.resubscribed, whatsapp.read                 | yes     | yes   | yes  | –     | –    | –    | –                | yes      |
+| email.engagement_tracking_granted, email.engagement_tracking_denied                             | yes     | yes   | yes  | yes   | yes  | yes  | yes              | yes      |
+| sms.engagement_tracking_granted, sms.engagement_tracking_denied                                 | yes     | yes   | yes  | yes   | yes  | yes  | yes              | yes      |
+| telegram.engagement_tracking_granted, telegram.engagement_tracking_denied                       | yes     | yes   | yes  | yes   | yes  | yes  | yes              | yes      |
+| whatsapp.engagement_tracking_granted, whatsapp.engagement_tracking_denied                       | yes     | yes   | yes  | yes   | yes  | yes  | yes              | yes      |
+| automation.enrolled, automation.completed, automation.goal_reached, automation.exited           | yes     | yes   | yes  | yes   | yes  | yes  | yes              | yes      |
+| automation.failed                                                                               | yes     | yes   | –    | –     | –    | –    | –                | yes      |
+| onsite_form.shown, onsite_form.closed, visit.started                                            | yes     | yes   | –    | –     | –    | –    | –                | yes      |
+| onsite_form.submitted, onsite_form.clicked                                                      | yes     | yes   | yes  | yes   | yes  | yes  | yes              | yes      |
+| suppression.added, suppression.lifted                                                           | –       | –     | –    | –     | –    | –    | –                | explicit |
+| needs_attention.opened, needs_attention.resolved, audit.entry                                   | –       | –     | –    | –     | –    | –    | –                | explicit |
+
+`site.viewed` is the first view of each Presentation of a Site message. It starts and ends nothing, since a view
+is only a chance to see, and a Wait for event asks it of the Enrollment's own message alone
+([[0363-a-site-message-records-a-view-and-a-click-and-only-the-click-starts-anything]]).
 
 This includes accepted features awaiting their own implementation. A variant becomes
 selectable with its producer. Add the permitted combinations for each new Channel with

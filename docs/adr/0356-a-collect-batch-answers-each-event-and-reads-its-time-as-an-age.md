@@ -1,5 +1,4 @@
 ---
-status: accepted
 build: done
 ---
 
@@ -7,8 +6,6 @@ build: done
 
 > Amends [[0025-rate-limiting-hybrid-store-workspace-key]] (an Event over its size cap refused the whole
 > batch, before the decoder ran).
-
-> **Amended by [[0360-a-form-observation-is-dated-by-its-age-and-names-a-form-step]]:** an On-site form observation's time is read as an age too.
 
 ## Context
 
@@ -24,9 +21,10 @@ visitor mistyped beside a good email.
   Event refused for its action or its size does not affect the others, and its refusal is final. A failure
   of the Instance answers the whole request `5xx`, and the client sends the same Events again.
 - **`clientEventId` is required**, since sending a batch again is safe only when each Event has one.
-- **An Event's time is its age.** A batch carries `sentAt`, the client's clock as each attempt leaves; the
-  Event happened at the time of receipt less `sentAt - occurredAt`. A wrong clock moves nothing, a queued
-  Event keeps its age, and an Event dated after `sentAt` happened when it was received.
+- **An Event's time is its age.** A batch carries `sentAt`, the client's clock as each attempt leaves; the Event
+  happened at the time of receipt less `sentAt - occurredAt`. A wrong clock moves nothing, a queued Event keeps
+  its age, and an Event dated after `sentAt` happened when it was received. The time of an On-site form
+  observation is read the same way ([[0360-a-form-observation-is-dated-by-its-age-and-names-a-form-step]]).
 - **An action's length is checked per Event**, so the contract states it in words: a bound of the schema
   refuses the body. Everything else the schema bounds is written by the client's library, not by the site.
   A NUL character still refuses the body, whoever wrote it: the decoder never sees one.

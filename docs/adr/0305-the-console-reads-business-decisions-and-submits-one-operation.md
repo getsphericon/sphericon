@@ -1,19 +1,9 @@
 ---
-status: accepted
 # prettier-ignore
 build: [3122, 3125, 3126, 3127, 3128, 3129, 3130, 3131, 3132, 3133, 3134, 3135, 3136, 3138, 3146, 3147, 3148, 3149]
 ---
 
 # The console reads business decisions and submits one operation
-
-> **Amended by [[0348-every-add-has-an-address-and-a-search-param-never-picks-the-screen]]:**
-> a dialog that an Add button opens has a path ending in `/new`, a short choice or name
-> included, and a search param never decides which screen or record is open.
-
-> **Amended by [[0307-a-providers-setup-is-standard-json-schema-drawn-by-rjsf-and-checked-by-a-validator]]:**
-> its paragraph on installed Providers (the server exposing ordered, typed fields for the console to
-> draw) no longer holds. The manifest's JSON Schema reaches the console, RJSF draws it, and the
-> server checks the values with a standard 2020-12 validator.
 
 A Broadcast editor looking for its selected Segment on the first page of choices can show
 an empty audience even though the draft names a Segment. Filtering the first page of
@@ -48,9 +38,10 @@ view within a task. A direct link must open the same task on the same record aft
 reload. An unknown ID must never select another record. A repair linked from Needs
 attention has an address even when the repair takes one field.
 
-Keep a short choice, rename or confirmation in a dialog. The Provider picker (ADR 0298)
-and the name and immutable choices that create a draft (ADR 0202) fit here. Creating
-the draft opens its editor.
+Keep a short choice, rename or confirmation in a dialog. The name and immutable choices that create a draft
+(ADR 0202) fit here. Creating the draft opens its editor. A dialog that an Add button opens has a path that ends
+in `/new`, and a search param never decides which screen or record is open
+([[0348-every-add-has-an-address-and-a-search-param-never-picks-the-screen]]).
 
 ## Give a form one operation
 
@@ -65,11 +56,9 @@ Write ordinary controls explicitly. Start them from blank values or the server's
 values. Running a validator alone leaves the form's values unchanged. A widget can own
 its editing representation, such as the tree in the Condition builder.
 
-For installed Providers the server already interprets the manifest. Expose ordered,
-typed fields on `/site` with their labels, requirements, defaults, write-only flags
-and choice dependencies. Distinguish suggestions from a closed list. The console picks
-the controls and the server validates the settings. This removes a second manifest parser
-in the browser and keeps the contract specific to Provider setup.
+A Provider's setup is the manifest's JSON Schema, which reaches the console as it is. A library draws it and the
+server checks the values with a standard validator
+([[0307-a-providers-setup-is-standard-json-schema-drawn-by-rjsf-and-checked-by-a-validator]]).
 
 One submission calls one server operation. When a person supplies an account and its
 first sender together, the server coordinates the writes and reports the outcome

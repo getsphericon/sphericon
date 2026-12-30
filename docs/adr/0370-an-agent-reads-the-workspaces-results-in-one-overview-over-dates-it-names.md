@@ -1,10 +1,6 @@
 ---
-status: accepted
 build: done
 ---
-
-> **Amended by [[0377-a-report-in-the-console-is-read-over-any-dates]]:** the console's
-> reports take any dates too.
 
 # An agent reads the Workspace's results in one overview, over dates it names
 
@@ -12,9 +8,9 @@ Amends [[0211-workspace-analytics-are-per-channel]] (`/api` had no analytics).
 
 ## Context
 
-"How did we do this month?" has no answer over `/api` and `/mcp`: they have a report per Broadcast and
-per Automation, and the console's analytics reports are on `/site` alone. The console's windows, 7, 30 and
-90 days, cannot say "November".
+"How did we do this month?" had no answer over `/api` and `/mcp`: they had a report per Broadcast and per
+Automation, and the console's analytics reports were on `/site` alone. Their windows, 7, 30 and 90 days, could
+not say "November".
 
 Drip answers such a question in one call, for email alone. Klaviyo gives a row per campaign or flow, and
 Omnisend and Notifuse a query the client writes. All take dates; the longest period is a year in Drip,
@@ -28,9 +24,10 @@ Order paid.
   Channel has, opens, bounces and complaints on email, undelivered on SMS, so no field is null only
   because of the Channel, and no rate is pooled (ADR 0211).
 - **Revenue and Attributed revenue are two figures under their own names.**
-- **The period is `from` and `to`, two Report days, both included.** Without them it is the last 30 days,
-  today included. It is at most 366 days long and may start at any time. An Automation's report over `/api`
-  takes the same two in place of its named periods. The console keeps its windows.
+- **The period is `from` and `to`, two Report days, both included.** Without them it is the last 30 days, today
+  included. It is at most 366 days long and may start at any time. An Automation's report over `/api` takes the
+  same two in place of its named periods. The console's reports take the same
+  ([[0377-a-report-in-the-console-is-read-over-any-dates]]).
 - **The period before always comes with it**: as many Report days just before `from`, with its dates.
 - **It says whether the list grew**: the Contacts and the new ones, and for each Channel who subscribed, who
   unsubscribed and how many a Broadcast would reach now.
@@ -63,7 +60,7 @@ Order paid.
 ## Consequences
 
 - An agent connected before must connect again to be given `analytics:read`.
-- The reports are computed as they are read, all from one snapshot, and a year with the year before it is
-  far more than the console's 90 days. With a million emails in those two years it takes 1.1 s, and 30 days
-  take 0.2 s. It took 4.7 s where Postgres reused a plan made for any period, so the queries of a snapshot
-  are each planned for their own values.
+- The reports are computed as they are read, all from one snapshot, and a year with the year before it is far
+  more than 90 days. With a million emails in those two years it takes 1.1 s, and 30 days take 0.2 s. It took
+  4.7 s where Postgres reused a plan made for any period, so the queries of a snapshot are each planned for
+  their own values.

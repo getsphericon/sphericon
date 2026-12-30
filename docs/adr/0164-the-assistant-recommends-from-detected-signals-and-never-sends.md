@@ -1,28 +1,8 @@
 ---
-status: accepted
 build: [2805]
 ---
 
 # The assistant recommends from detected signals and never sends
-
-> **Revised before it was built, again** (#1467): a Recommendation is an action it proposes, backed
-> by a signal, never an observation alone. What is broken is an item of Needs attention, which has its
-> own page, and a figure that moved is its report's; neither is a Recommendation. So the detector of
-> Needs attention items is gone, and a Trigger that went quiet is an item of Needs attention
-> (ADR 0209), not a detector. Two detectors remain, each with a proposal that needs no model: a Segment
-> the assistant writes. The assistant as an Author with no Member is built with them, not with the
-> model, and `accepted` is part 1's.
->
-> **Revised before it was built** (#1467): the switch names the protocol, endpoint host and model, as
-> ADR 0139's now does, and the assistant with no Member is the author set by the job's context. The
-> detectors are a closed list in an order of priority, each with its rule; there is no rate detector in
-> the core and no daily pass besides the one job that runs them; a Recommendation, keyed by detector and
-> object, is the only state they keep; a sent Broadcast is no longer a detector.
->
-> **Split before it was built** (#1467, #2737): the detectors, the Recommendation, its Segment and
-> Dismiss need no model and no switch, and without the model a Recommendation's text is a fixed
-> sentence per detector with its figures and report links. The switch gates only what the model
-> writes: the rationale and the drafts of messages.
 
 > Extends [[0139-workspace-skills-and-inline-intents-on-an-instance-configured-model]] from intents a
 > Member asks for to Recommendations the assistant makes on its own.
@@ -56,12 +36,12 @@ Protection a click, not an open, is the signal to read.
 
 ### A Recommendation
 
-- **A Recommendation is an action the assistant proposes, backed by a signal**: what it observed,
-  with the figures and links to the reports it rests on, and the Segment it wrote for the proposal. A
-  signal with nothing to propose makes none. Its status is `open`, `accepted` once a Member schedules
-  a Broadcast or publishes an Automation that sends to its Segment, `dismissed` with an optional
-  reason, or `expired` 14 days after it was made with nothing done. It is not a notification, not a
-  task and not an item of Needs attention.
+- **A Recommendation is an action the assistant proposes, backed by a signal**: what it observed, with the
+  figures and links to the reports it rests on, and the Segment it wrote for the proposal. Its text is a fixed
+  sentence per detector, so it needs no model and no switch. A signal with nothing to propose makes none. Its
+  status is `open`, `accepted` once a Member schedules a Broadcast or publishes an Automation that sends to its
+  Segment, `dismissed` with an optional reason, or `expired` 14 days after it was made with nothing done. It is
+  not a notification, not a task and not an item of Needs attention.
 - **Its Segment is a real Segment the assistant writes**, not a draft state of one: a Segment sends
   nothing, and what guards a send is the review at Schedule and Publish, which shows who last changed
   the Segment (ADR 0132). The job writes it as the assistant with no Member, set by the job's context

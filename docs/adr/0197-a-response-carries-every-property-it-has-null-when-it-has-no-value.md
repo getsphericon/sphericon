@@ -1,13 +1,8 @@
 ---
-status: accepted
 build: done
 ---
 
 # A response carries every property it has, null when it has no value
-
-> **Amended by [[0239-a-resource-is-built-by-its-converter-alone]]:** no field of a response
-> converter is left to its handler; a value the module's data does not hold is the converter's
-> context.
 
 A property a resource may have no value for was declared `name?: T | null` in the contract, the
 shape a request needs (ADR 0119: absent keeps, `null` clears). In a response the two said the same
@@ -26,11 +21,12 @@ frontend's types made every such property optional.
 - **The contract refuses the mix at compile.** `tsp compile` reports `optional-null-in-response`
   (`typespec/lib`) on an optional nullable property any response of any surface reaches, once where
   it is written.
-- **The mappers say null with `Nil`.** Such a property is an ogen `Nil*` in Go, mapped with the
-  type's own `NewNil*FromPtr` (ogen's `schema/optional_pointers`), or `convert.NilVia`,
-  `NilNonZero` or `NilObject`. A `Nil*` zero value is the type's zero, not
-  null, so a field a converter leaves to its handler (`goverter:ignore`) is set by the handler on
-  every path, `null` included. A required nullable list is a plain slice, `nil` encoded as `null`.
+- **The mappers say null with `Nil`.** Such a property is an ogen `Nil*` in Go, mapped with the type's own
+  `NewNil*FromPtr` (ogen's `schema/optional_pointers`), or `convert.NilVia`, `NilNonZero` or `NilObject`. A
+  `Nil*` zero value is the type's zero, not null, so a forgotten field would reach the client as a value: the
+  converter maps every field and leaves none to its handler
+  ([[0239-a-resource-is-built-by-its-converter-alone]]). A required nullable list is a plain slice, `nil`
+  encoded as `null`.
 
 ## Consequences
 
