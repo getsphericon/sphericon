@@ -177,16 +177,14 @@ func (m *Module) TurnOn(ctx context.Context, s *ent.Scoped, in TurnOnInput) (Fee
 // start makes the feed run, with the tables it had when it was turned off.
 func (m *Module) start(ctx context.Context, s *ent.Scoped, in TurnOnInput) (*ent.WarehouseFeed, error) {
 	row, err := s.WarehouseFeed().Query().Where(warehousefeed.ConnectionID(in.ConnectionID)).WithTables().Only(ctx)
-	switch {
-	case ent.IsNotFound(err):
+	if ent.IsNotFound(err) {
 		return s.WarehouseFeed().Create().SetConnectionID(in.ConnectionID).
 			SetFeedState(warehousefeedstate.FeedRunning).SetLoadInterval(in.Interval).Save(ctx)
-	case err != nil:
-		return nil, err
-	case row.FeedState != warehousefeedstate.FeedOff:
-		return nil, ErrTurnedOn
 	}
-	if err := moveFeed(ctx, s, row, triggerTurnOn); err != nil {
+	if err != nil {
+		return nil, err
+	}
+	if _, err := moveFeed(ctx, s, row, triggerTurnOn, hindrance{}); err != nil {
 		return nil, err
 	}
 	return row, s.WarehouseFeed().UpdateOneID(row.ID).SetLoadInterval(in.Interval).Exec(ctx)

@@ -16,34 +16,52 @@ import (
 type trigger string
 
 const (
-	// triggerPause, triggerResume, triggerTurnOff and triggerTurnOn are what a Member asks for.
+	// triggerPause, triggerResume, triggerTurnOff, triggerTurnOn and triggerLoad are what a Member asks for.
 	triggerPause   trigger = "pause"
 	triggerResume  trigger = "resume"
 	triggerTurnOff trigger = "turnOff"
 	triggerTurnOn  trigger = "turnOn"
+	// triggerLoad is a load asked for now, of what changed or of everything again. It moves no feed.
+	triggerLoad trigger = "load"
 	// triggerComplete is all there was to do in a step of a table having been done.
 	triggerComplete trigger = "complete"
 	// triggerStartOver is a table being loaded anew, one that is loaded anew already included.
 	triggerStartOver trigger = "startOver"
 )
 
-func moveFeed(ctx context.Context, s *ent.Scoped, row *ent.WarehouseFeed, on trigger) error {
-	storage := lifecycle.Storage[warehousefeedstate.State]{
-		Write: func(ctx context.Context, from, to warehousefeedstate.State) (bool, error) {
-			n, err := s.WarehouseFeed().Update().Where(warehousefeed.ID(row.ID), warehousefeed.FeedStateEQ(from)).
-				SetFeedState(to).Save(ctx)
-			return n == 1, err
-		},
-	}
-	m, _ := lifecycle.Loaded(row.FeedState, storage.Write)
+// hindrance is what of its Connection keeps a feed from loading.
+type hindrance struct {
+	// paused is a Connection that a Member paused.
+	paused bool
+	// held is one that takes no calls, or whose every table waits for a new authorization.
+	held bool
+}
+
+// moveFeed moves the feed, or answers that nothing moved: a feed that stands where the trigger leads stays as it
+// is, and so does one that a load is asked of.
+func moveFeed(ctx context.Context, s *ent.Scoped, row *ent.WarehouseFeed, on trigger, by hindrance) (moved bool, err error) {
+	m, _ := lifecycle.Loaded(row.FeedState, func(ctx context.Context, from, to warehousefeedstate.State) (bool, error) {
+		n, err := s.WarehouseFeed().Update().Where(warehousefeed.ID(row.ID), warehousefeed.FeedStateEQ(from)).
+			SetFeedState(to).Save(ctx)
+		moved = n == 1
+		return moved, err
+	})
+	refusals := lifecycle.Refusing(m)
 	m.Configure(warehousefeedstate.FeedRunning).
 		Permit(triggerPause, warehousefeedstate.FeedPaused).
-		Permit(triggerTurnOff, warehousefeedstate.FeedOff)
+		Permit(triggerTurnOff, warehousefeedstate.FeedOff).
+		Ignore(triggerResume, refusals.Unless(by.paused, errConnectionPaused)).
+		Ignore(triggerLoad, refusals.Unless(by.paused, errConnectionPaused), refusals.Unless(by.held, errConnectionHeld)).
+		Ignore(triggerTurnOn, refusals.Refuse(ErrTurnedOn))
 	m.Configure(warehousefeedstate.FeedPaused).
-		Permit(triggerResume, warehousefeedstate.FeedRunning).
-		Permit(triggerTurnOff, warehousefeedstate.FeedOff)
+		Permit(triggerResume, warehousefeedstate.FeedRunning, refusals.Unless(by.paused, errConnectionPaused)).
+		Permit(triggerTurnOff, warehousefeedstate.FeedOff).
+		Ignore(triggerPause).
+		Ignore(triggerLoad, refusals.Refuse(errPaused)).
+		Ignore(triggerTurnOn, refusals.Refuse(ErrTurnedOn))
 	m.Configure(warehousefeedstate.FeedOff).Permit(triggerTurnOn, warehousefeedstate.FeedRunning)
-	return m.FireCtx(ctx, on)
+	err = m.FireCtx(ctx, on)
+	return moved, err
 }
 
 // moveLoad moves the table to its next step, and writes with it what the step changes.

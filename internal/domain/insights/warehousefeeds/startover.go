@@ -36,10 +36,11 @@ import (
 const everything uint64 = math.MaxInt64
 
 // StartOver has every table of the feed of the Connection loaded anew, for a Member. One that stopped at a
-// failure is tried again by it. It is refused where a load asked for now is.
+// failure is tried again by it, so it is refused where a load asked for now is (LoadNow), but not because every
+// table stopped.
 func (m *Module) StartOver(ctx context.Context, s *ent.Scoped, connectionID int64) (Feed, error) {
-	return m.change(ctx, s, connectionID, func(ts *ent.Scoped, account *ent.Connection, row *ent.WarehouseFeed) (*change, error) {
-		if err := requireRunning(account, row); err != nil {
+	return m.changeFeed(ctx, s, connectionID, func(ts *ent.Scoped, account *ent.Connection, row *ent.WarehouseFeed) (*change, error) {
+		if err := requireLoads(ctx, ts, account, row); err != nil {
 			return nil, err
 		}
 		tables, err := ts.WarehouseFeedTable().Query().Where(warehousefeedtable.FeedID(row.ID)).

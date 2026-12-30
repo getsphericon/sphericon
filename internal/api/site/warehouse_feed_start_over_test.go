@@ -12,6 +12,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/connectionproviderstate"
 	"github.com/getsphericon/sphericon/ent/warehousefeedtable"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/insights/warehousefeeds"
@@ -506,5 +507,21 @@ func TestSiteWarehouseFeedIsNotStartedOverWhilePaused(t *testing.T) {
 	d.do("pause", connection)
 
 	assert.Contains(t, d.refused("start over", connection), "paused")
+	d.assertFollowing(connection)
+}
+
+func TestSiteWarehouseFeedIsNotStartedOverWhileItsConnectionTakesNoCalls(t *testing.T) {
+	d := newFeedDriver(t)
+	connection := d.started()
+	account, err := d.scope().WarehouseFeed().Query().QueryConnection().Only(t.Context())
+	require.NoError(t, err)
+	// test writes: credentials the Provider refused, which no fixture's Connection of a database has
+	err = d.scope().ConnectionProviderState().Update().
+		Where(connectionproviderstate.ConnectionID(account.ID)).SetProviderRefusedAt(d.clock.Now()).Exec(t.Context())
+	require.NoError(t, err)
+
+	for _, name := range []string{"load now", "start over"} {
+		assert.Contains(t, d.refused(name, connection), "correct its settings", name)
+	}
 	d.assertFollowing(connection)
 }
