@@ -1,23 +1,21 @@
 ---
-status: accepted
 build: done
 ---
 
-> **Amended by [[0310-a-library-another-repository-uses-is-a-module-of-its-own-under-libs]]:** a library
-> that another repository uses is its own Go module under `libs/<name>`.
+# Libraries live beside the application in one repository
 
-# Libraries live beside the application in one module
-
-Amends ADR 0102, ADR 0253 and ADR 0264. A kernel package may read application vocabulary and
-catalogues. A library needs a narrower set of dependencies. For example, changing an API error
-message should have no effect on how the editor checks a document.
+A kernel package may read application vocabulary and catalogues. A library needs a narrower set of dependencies.
+For example, changing an API error message should have no effect on how the editor checks a document.
 
 ## Decision
 
-Keep libraries under `libs/<name>` in the application repository. Use the root Go module and
-private pnpm workspace packages with explicit exports. One change can update a library, its tests
-and all its callers. Go implementation packages shared within a library belong under that
-library's `internal/`. Keep unexported details in their package where possible.
+Keep libraries under `libs/<name>` in the application repository. Use the root Go module and private pnpm
+workspace packages with explicit exports. A library that another repository uses, as `libs/whatsapp`, is a Go
+module of its own under the same directory
+([[0310-a-library-another-repository-uses-is-a-module-of-its-own-under-libs]]): a package of the root module
+would make that repository require the whole application. One change can update a library, its tests and all its
+callers. Go implementation packages shared within a library belong under that library's `internal/`. Keep
+unexported details in their package where possible.
 
 **A library has a subject of its own.** Its rules come from an outside standard (Liquid, GSM 03.38,
 daylight-saving time, Meta's API) or from a format the library itself defines (the email document).
@@ -52,6 +50,6 @@ stays in a small package that imports no renderer or catalogue.
 
 ## Consequences
 
-The application and its libraries have one dependency resolution and release cycle. The existing
-architecture check enforces import direction. A change to a shared third-party dependency must
-work for all callers. Consider a separate module when consumers need independent versions.
+The application and its libraries have one dependency resolution and release cycle. The existing architecture
+check enforces import direction. A change to a shared third-party dependency must work for all callers. A
+library that is a module of its own has its own requirements.

@@ -1,30 +1,18 @@
 ---
-status: accepted
 build: [3822, 3828, 3829, 3835, 3837]
 ---
 
 # A Site message is shown only with Tracker consent and measured only when tracked
 
-> **Amended by [[0366-a-site-messages-content-is-deleted-when-it-ends]]:** an opt-out, a Suppression and a tracking
-> refusal on `site` go with the Contact at its Erasure.
-
-> **Amended by [[0367-a-site-renders-the-inbox-itself-and-an-ended-display-leaves-the-page]]:**
-> the site renders the opt-out of an Inbox item, the SDK that of a Display.
-
-> **Amended by [[0369-a-site-reads-the-inbox-through-one-subscription-of-the-browser-sdk]]:**
-> the Inbox's status, not an event, tells the site why nothing is read.
-
-Amends [[0296-the-browser-refreshes-tracker-consent-and-on-site-forms-together]] (Tracker consent now
-gates Site messages too), [[0321-a-browser-reads-a-contacts-site-messages-only-with-an-identity-token]]
-(a personal request needs `granted` besides the token) and
-[[0322-a-site-message-keeps-one-state-for-every-device-and-ends-for-good]] (an opt-out ends a message).
+Amends [[0296-the-browser-refreshes-tracker-consent-and-on-site-forms-together]] (Tracker consent now gates Site
+messages too).
 
 ## Context
 
-A Site message is shown in a browser, sent to a Contact and measured per Presentation (ADR 0320).
-Four permissions could govern it: the browser's Tracker consent (ADR 0296), Send-eligibility
-(ADR 0013, ADR 0077), the Frequency cap (ADR 0137) and Engagement tracking consent (ADR 0120).
-Decided in getsphericon/sphericon#3042.
+A Site message is shown in a browser, sent to a Contact and measured per Presentation
+([[0320-a-site-message-is-one-outbound-message-with-a-display-and-an-inbox-item]]). Four permissions could
+govern it: the browser's Tracker consent (ADR 0296), Send-eligibility (ADR 0013, ADR 0077), the Frequency cap
+(ADR 0137) and Engagement tracking consent (ADR 0120). Decided in getsphericon/sphericon#3042.
 
 The law weighed here:
 
@@ -53,32 +41,34 @@ in-app event without consent.
 
 ## Decisions
 
-- **Nothing personal without Tracker consent `granted`.** In `pending` and `denied` the SDK makes
-  no personal request: no Display, no Inbox, no count, no write. It tells the site why with an event.
-  A token the site gives in `pending` waits unused in page memory and is read on the grant. A
-  `denied` clears it and everything personal in every tab as ADR 0296 has it, a Display on screen
-  included; after a later grant the site gives the token again. Tracker consent never grants a send
-  (ADR 0296).
-- **Send-eligibility has its negative layers and no positive one.** Suppression (a manual ban only:
-  nothing bounces), an `everything` Unsubscribe, a source Unsubscribe and the Control group apply,
-  keyed by (`site`, Contact). No Confirmation is required, as on email under single opt-in. Consent
-  stays per Channel: an email opt-out, of everything or of a Topic, leaves `site` alone. The legal
-  basis is the Workspace's: the `site` Integration's setup and the integration guide say that in the
-  EU an Inbox is electronic mail for direct marketing.
-- **Every Site message carries its opt-out.** The SDK renders a link to the Preference page of
-  (`site`, Contact) on every Inbox item and every Display; the author cannot remove it, as with an
-  email's footer. Opting out of the message's Sending source comes first, then `everything` and
-  Engagement tracking consent; no Personal frequency cap. The page widens on the proof of a
-  verifying Identity token. A member and the customer's server add an opt-out as on every Channel;
-  only the person lifts it.
-- **An opt-out ends what it covers.** A source or `everything` Unsubscribe and a Suppression end at
-  once every live Site message of the Contact they cover, read or not, both Presentations (Ended,
-  ADR 0322). A send not made yet meets Send-eligibility when it is made. Joining the Control group
-  ends nothing.
-- **The Frequency cap applies, with no default.** `site` has its own cap like every Channel, none
-  until the Workspace sets one, counted by Contact. A Site message counts once whatever its
-  Presentations. How often a Display returns on
-  a page is the page rules'.
+- **Nothing personal without Tracker consent `granted`.** In `pending` and `denied` the SDK makes no personal
+  request: no Display, no Inbox, no count, no write. The Inbox's status tells the site why
+  ([[0369-a-site-reads-the-inbox-through-one-subscription-of-the-browser-sdk]]). A token the site gives in
+  `pending` waits unused in page memory and is read on the grant. A `denied` clears it and everything personal
+  in every tab as ADR 0296 has it, a Display on screen included; after a later grant the site gives the token
+  again. Tracker consent never grants a send (ADR 0296).
+- **Send-eligibility has its negative layers and no positive one.** Suppression (a manual ban only: nothing
+  bounces), an `everything` Unsubscribe, a source Unsubscribe and the Control group apply, keyed by (`site`,
+  Contact). No Confirmation is required, as on email under single opt-in. Consent stays per Channel: an email
+  opt-out, of everything or of a Topic, leaves `site` alone. The legal basis is the Workspace's: the `site`
+  Sender's setup and the integration guide say that in the EU an Inbox is electronic mail for direct marketing.
+- **Every Site message carries its opt-out.** It is a link to the Preference page of (`site`, Contact). The SDK
+  renders it on every Display; every Inbox item is returned with it, and the site, which renders the Inbox
+  itself, must show it ([[0367-a-site-renders-the-inbox-itself-and-an-ended-display-leaves-the-page]]). The
+  author cannot remove it, as with an email's footer. Opting out of the message's Sending source comes first,
+  then `everything` and Engagement tracking consent; no Personal frequency cap. The page widens on the proof of
+  a verifying Identity token. A member and the customer's server add an opt-out as on every Channel; only the
+  person lifts it. An opt-out, a Suppression and a tracking refusal on `site` are keyed by the Contact, so they
+  go with it at its Erasure, after which they would refuse no one
+  ([[0366-a-site-messages-content-is-deleted-when-it-ends]]).
+- **An opt-out ends what it covers.** A source or `everything` Unsubscribe and a Suppression end at once every
+  live Site message of the Contact they cover, read or not, both Presentations (Ended,
+  [[0322-a-site-message-keeps-one-state-for-every-device-and-ends-for-good]]). A send not made yet meets
+  Send-eligibility when it is made. Joining the Control group ends nothing.
+- **The Frequency cap applies, with no default.** `site` has its own cap like every Channel, none until the
+  Workspace sets one, counted by Contact. A Site message counts once whatever its Presentations. How often a
+  Display returns within a visit is no part of the cap
+  ([[0328-a-display-shares-the-page-with-on-site-forms-by-one-priority]]).
 - **Measurement needs Engagement tracking consent of (`site`, Contact).** It works as on email
   (ADR 0120): the Workspace's Engagement tracking default decides where none is recorded, the send
   stamps the message `tracked`, a `denied` reaches back and deletes what was measured, and rates
@@ -118,8 +108,10 @@ in-app event without consent.
 
 - A Workspace that requires visitor consent shows Site messages only to people who grant it on
   that browser; one that does not require it shows them by default.
-- The SDK gains the reason event and the system opt-out link; the Preference page gains the `site`
-  Channel and the token as proof; ending by opt-out joins ADR 0322's ways to end.
+- The SDK gains the opt-out link of a Display; the Preference page gains the `site` Channel and the token as
+  proof.
 - Engagement tracking consent gains the `site` Channel, with the Destination being the Contact.
-- getsphericon/sphericon#3051 counts reports and Split tests over tracked Site messages only, and
-  getsphericon/sphericon#3050 triggers Automations only on Events of tracked ones.
+- Reports and Split tests count tracked Site messages only
+  ([[0364-a-site-messages-report-is-emails-with-views-and-its-split-test-reaches-everyone-at-once]]), and only a
+  tracked one makes the Events that a Rule or an Automation reads
+  ([[0363-a-site-message-records-a-view-and-a-click-and-only-the-click-starts-anything]]).

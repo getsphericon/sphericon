@@ -1,22 +1,13 @@
 ---
-status: accepted
 build: [3822, 3824, 3825, 3829, 3831]
 ---
 
 # A Display shares the page with On-site forms by one priority
 
-> **Amended by [[0367-a-site-renders-the-inbox-itself-and-an-ended-display-leaves-the-page]]:**
-> a Display whose message has ended leaves the page at the next read.
-
-> **Amended by [[0369-a-site-reads-the-inbox-through-one-subscription-of-the-browser-sdk]]:**
-> the SDK draws every Display; a site that renders by hand draws an Inbox item.
-
-Amends [[0092-an-on-site-form-shows-once-per-page-view-at-most-and-never-again-after-a-submit]] (the
-one overlay and the priority now span Displays),
-[[0314-an-on-site-form-shows-on-its-first-trigger-and-only-while-its-conditions-hold]] (its page
-conditions are named Page rules) and
-[[0322-a-site-message-keeps-one-state-for-every-device-and-ends-for-good]] (how often a Display returns
-within a visit, and where on a page).
+This ADR says where and how often the Display of a Site message
+([[0320-a-site-message-is-one-outbound-message-with-a-display-and-an-inbox-item]]) shows on a page, and how it
+shares that page with On-site forms
+([[0085-an-on-site-form-is-a-versioned-definition-and-its-publish-is-send-class]]).
 
 ## Context
 
@@ -55,26 +46,30 @@ click outside by default. WCAG 2.2 bans no interstitial, but 2.4.11 (focus not o
   chose the person, and the Expiry is the schedule. They touch neither the send, nor
   Send-eligibility, nor the Inbox item: a person who never opens a matching page still has the
   message in the Inbox. An On-site form's Display rules hold the same Page rules.
-- **When on a page.** A `popup` or a `slide-in` Display takes an On-site form's triggers (ADR 0314),
-  at once by default; a `bar` and an `embedded` one show when the page loads.
-- **One On-site priority for forms and Displays.** The one overlay per page view of ADR 0092 is
-  shared by On-site forms and Displays, and so is one `bar` per page view and one occupant per
-  Placement, whose names both use. A Display carries an **On-site priority** (`high`, `normal`,
-  `low`; `normal` by default) on the scale of a form's; a tie goes to the newest send or publish.
-  What is on screen is never replaced; the loser waits for a later page view.
+- **When on a page.** A `popup` or a `slide-in` Display takes an On-site form's triggers
+  ([[0314-an-on-site-form-shows-on-its-first-trigger-and-only-while-its-conditions-hold]]), at once by default;
+  a `bar` and an `embedded` one show when the page loads.
+- **One On-site priority for forms and Displays.** The one overlay per page view
+  ([[0092-an-on-site-form-shows-once-per-page-view-at-most-and-never-again-after-a-submit]]) is shared by
+  On-site forms and Displays, and so is one `bar` per page view and one occupant per Placement, whose names both
+  use. A Display carries an **On-site priority** (`high`, `normal`, `low`; `normal` by default) on the scale of
+  a form's; a tie goes to the newest send or publish. What is on screen is never replaced; the loser waits for a
+  later page view.
 - **30 seconds between overlays.** After any overlay closes, form or Display, the next waits 30
   seconds, fixed.
-- **How often within a visit.** A `bar` or an `embedded` Display shows on every page view that
-  matches until it is done with (ADR 0322). A `popup` or a `slide-in` shows once per visit, on any
-  device, and returns on the next visit. The server keeps the visit of its last show as state of the
-  message (ADR 0323), from the visit the SDK names; the browser keeps nothing (ADR 0321).
-- **What is on screen stays until it is closed.** A navigation leaves a visible `popup`, `slide-in`
-  or `bar` in place. An `embedded` Display leaves with its Placement, which is no close: it returns
-  where its Placement is.
-- **The site holds new ones.** `pause()` and `resume()` in the SDK keep any new overlay or `bar`,
-  form or Display, from opening; what is on screen stays. The site decides where an `embedded`
-  Display may go by the Placements it puts on a page. What a site renders itself is decided in
-  getsphericon/sphericon#3046.
+- **How often within a visit.** A `bar` or an `embedded` Display shows on every page view that matches until it
+  is done with ([[0322-a-site-message-keeps-one-state-for-every-device-and-ends-for-good]]). A `popup` or a
+  `slide-in` shows once per visit, on any device, and returns on the next visit. The server keeps the visit of
+  its last show as state of the message (ADR 0323), from the visit the SDK names; the browser keeps nothing (ADR
+  0321).
+- **What is on screen stays until it is closed.** A navigation leaves a visible `popup`, `slide-in` or `bar` in
+  place, also where its Page rules no longer match. An `embedded` Display leaves with its Placement, which is no
+  close: it returns where its Placement is. The exception is a Display whose message has ended: it leaves the
+  page at the next read ([[0367-a-site-renders-the-inbox-itself-and-an-ended-display-leaves-the-page]]).
+- **The site holds new ones.** `pause()` and `resume()` in the SDK keep any new overlay or `bar`, form or
+  Display, from opening; what is on screen stays. The site decides where an `embedded` Display may go by the
+  Placements it puts on a page. The SDK draws every Display; a site that wants a message in its own look draws
+  an Inbox item ([[0369-a-site-reads-the-inbox-through-one-subscription-of-the-browser-sdk]]).
 - **The close button, Escape and a click outside a `popup` close it**, and a close ends the Display
   for good (ADR 0322). The SDK does the rest, and the author cannot turn it off: a `popup` is a modal
   dialog (focus moves in, Tab stays inside, focus returns to where it was before the Display opened,
@@ -90,8 +85,8 @@ click outside by default. WCAG 2.2 bans no interstitial, but 2.4.11 (focus not o
 - **A Display's own overlay, apart from forms'.** A capture popup and an offer would open together.
 - **A higher priority replaces what is visible.** No product does; a person reading a message would
   see it swapped.
-- **A route or a pause takes a visible Display away.** It would keep an offer off checkout, but no
-  product does it, and the site that needs it renders by hand (getsphericon/sphericon#3046).
+- **A route or a pause takes a visible Display away.** It would keep an offer off checkout, but no product does
+  it.
 - **An overlay on every page view until it is done with.** A slide-in ignored on one page returns on
   every click and keeps every other overlay off the page.
 - **Count shows in Web Storage.** A browser keeps nothing of a Site message (ADR 0321), and a count
@@ -105,9 +100,8 @@ click outside by default. WCAG 2.2 bans no interstitial, but 2.4.11 (focus not o
 
 ## Consequences
 
-- ADR 0092's Form priority is the On-site priority, and its one overlay per page view counts Displays.
 - The `site` Message content gains the Format, the Placement, the Page rules, the triggers, the
   On-site priority and the per-device overrides; the SDK gains `pause()`, `resume()` and a re-check
   of waiting Displays on navigation, and the personal read names the visit.
-- A slide-in opened on the cart stays on checkout until it is closed.
+- A slide-in opened on the cart stays on checkout until it is closed or its message ends.
 - The form editor's "Form priority" field is renamed On-site priority when Displays are built.

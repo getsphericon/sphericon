@@ -1,11 +1,8 @@
 ---
-status: accepted
 build: [3058, 3060, 3063, 3065, 3066]
 ---
 
 # On-site forms are edited in Puck and drawn by one Preact renderer in a shadow root
-
-> **Amended by [[0313-an-on-site-form-branches-on-questions-and-the-server-picks-its-form-result]]:** a form is a graph of Form steps with Questions and Form results, not two fixed steps.
 
 An On-site form (ADR 0085) needs an editor in the app and a renderer on the customer's site. The
 research found two live embeddable builders, Puck (MIT, a closed JSON
@@ -25,14 +22,15 @@ the prototype ticket (getsphericon/sphericon#958).
   controls such as its own publish button) we hide through its overrides or add upstream by pull
   request. Its 0.x churn and its own stylesheet (`--puck-*`, mapped onto Mantine's variables where
   it can be) are accepted.
-- **The stored content is Puck's `Data`** with our components only, so there is no second document
-  to translate. The steps, the success step and the teaser are slot fields of the root, and the
-  theme (copied into the form at authoring, ADR 0003) is a root prop. A block's phone override is
-  its `mobile` prop: hidden, and the properties unlinked from desktop. The Format stays on the form
-  (ADR 0085). A JSON Schema written from our component config checks the content at Publish and is
-  what an agent gets over MCP (as ADR 0040 did for email). Puck's `migrate()` is JavaScript, so the
-  editor brings a document to the current format when it opens it, and the renderer reads the
-  format the live version was saved in.
+- **The stored content is Puck's `Data`** with our components only, so there is no second document to translate.
+  The Form steps and the teaser are slot fields of the root
+  ([[0313-an-on-site-form-branches-on-questions-and-the-server-picks-its-form-result]] makes the steps a graph
+  with Questions and Form results), and the theme (copied into the form at authoring, ADR 0003) is a root prop.
+  A block's phone override is its `mobile` prop: hidden, and the properties unlinked from desktop. The Format
+  stays on the form (ADR 0085). A JSON Schema written from our component config checks the content at Publish
+  and is what an agent gets over MCP (as ADR 0040 did for email). Puck's `migrate()` is JavaScript, so the
+  editor brings a document to the current format when it opens it, and the renderer reads the format the live
+  version was saved in.
 - **One renderer, Preact.** Each Form block is written once as a Preact component. Puck's canvas
   draws every leaf block through it (Columns stays Puck's own React drop zone), and the site gets
   the same code: about 12 kB gzip with Preact and a QR library (`uqr`), loaded from the Form host

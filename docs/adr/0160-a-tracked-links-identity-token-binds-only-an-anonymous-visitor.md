@@ -1,14 +1,8 @@
 ---
-status: accepted
 build: [1461]
 ---
 
 # A tracked link's identity token binds only an anonymous Visitor
-
-> **Amended by [[0171-an-identify-through-the-collect-key-is-a-claim-until-the-customers-server-proves-it]]:**
-> an Identify without an Identity token is a claim and moves no Visitor that belongs to another
-> Contact, so a wrong binding from a forwarded message is corrected only by a proven Identify. A
-> Link identity token hands no Binding to the Contact.
 
 ## Context
 
@@ -42,11 +36,12 @@ only with Tracker consent.
 - **Off until the Workspace turns it on and lists its domains.** It changes how identities are joined,
   which a Workspace decides on purpose. Turning it off also ends the tokens already sent: the collect
   call binds nothing while it is off.
-- **It binds only an anonymous Visitor**, as a claim binds (ADR 0171). The tracker, with Tracker
-  consent, reads the token and binds the Visitor to the Contact, stitching its anonymous Events onto
-  it and writing no attribute. A Visitor that already belongs to a Contact stays where it is, as a
-  form submit leaves it (ADR 0086). It hands the Contact none of the Visitor's Bindings: a Telegram
-  chat started from the Visitor stays out of the Contact's reach.
+- **It binds only an anonymous Visitor**, as a claim binds
+  ([[0171-an-identify-through-the-collect-key-is-a-claim-until-the-customers-server-proves-it]]). The tracker,
+  with Tracker consent, reads the token and binds the Visitor to the Contact, stitching its anonymous Events
+  onto it and writing no attribute. A Visitor that already belongs to a Contact stays where it is, as a form
+  submit leaves it (ADR 0086). It hands the Contact none of the Visitor's Bindings: a Telegram chat started from
+  the Visitor stays out of the Contact's reach.
 - **A wrong binding is corrected only by a proven Identify.** A forwarded message binds the stranger
   who clicks it; a later Identify without an Identity token, a form submit or another token leaves
   that Visitor where it is (ADR 0171), and a proven Identify moves it. Where the Workspace signs no

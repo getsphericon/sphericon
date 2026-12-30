@@ -1,26 +1,14 @@
 ---
-status: accepted
 build: [3822, 3826, 3829, 3830]
 ---
 
 # A site reads the Inbox through one subscription of the browser SDK
 
-> **Amended by [[0371-a-site-message-is-plain-text-with-one-link-and-its-test-send-lives-for-an-hour]]:**
-> the text is plain in a Display too, and an item's button is the label of its one link.
-
-Amends [[0321-a-browser-reads-a-contacts-site-messages-only-with-an-identity-token]] (the shape of the renewal
-hook, and a status in place of the expiry event),
-[[0322-a-site-message-keeps-one-state-for-every-device-and-ends-for-good]] (a followed link reads the item),
-[[0323-a-site-message-is-shown-only-with-tracker-consent-and-measured-only-when-tracked]] (a status in place of the
-reason event), [[0328-a-display-shares-the-page-with-on-site-forms-by-one-priority]] (the site draws no Display),
-[[0329-a-browser-reads-site-messages-once-per-page-view]] (what the SDK tells the site about a read),
-[[0363-a-site-message-records-a-view-and-a-click-and-only-the-click-starts-anything]] (a click also reads the item) and
-[[0367-a-site-renders-the-inbox-itself-and-an-ended-display-leaves-the-page]] (the Inbox API and the author's warning).
-
 ## Context
 
-The SDK draws every Display and the site lists the Inbox itself (ADR 0367). What a site installs, signs, calls and
-reports, and what it learns when a read fails, is decided in getsphericon/sphericon#3046.
+The SDK draws every Display and the site lists the Inbox itself
+([[0367-a-site-renders-the-inbox-itself-and-an-ended-display-leaves-the-page]]). What a site installs, signs,
+calls and reports, and what it learns when a read fails, is decided in getsphericon/sphericon#3046.
 
 Every product with a custom inbox gives a list, a count and a way to hear of changes; Customer.io's is the smallest
 (`messages()`, `totalUnopened()`, `onUpdates()`, and four calls on a message). Its list is the same empty array while it
@@ -38,46 +26,52 @@ site's own link. Only Novu tells an author that no site has connected an inbox.
 - **The Identity token arrives with Identify.** The site calls `identify({ identityToken })` on every page while the
   person is signed in, and `reset()` at sign-out. No second call opens Site messages, so a site that already proves its
   Identify gets Displays with no new code.
-- **One renewal hook, `onIdentityTokenExpiring(callback)`**, registered once and queued in `_spq` before the SDK loads.
-  The callback returns a promise of a new token. The SDK calls it when ADR 0321 says: a minute before the `exp`, and
-  when the server refuses an expired token. `null` or an error leaves the SDK without a token.
+- **One renewal hook, `onIdentityTokenExpiring(callback)`**, registered once and queued in `_spq` before the SDK
+  loads. The callback returns a promise of a new token. The SDK calls it when
+  [[0321-a-browser-reads-a-contacts-site-messages-only-with-an-identity-token]] says: a minute before the `exp`,
+  and when the server refuses an expired token. `null` or an error leaves the SDK without a token.
 
 ### Displays
 
 - **Only the SDK draws a Display.** The SDK hands none over to the site. A site that wants a message in its own look
   draws an Inbox item, wherever it likes.
-- **The site's code sets where and when, the author how it looks.** The site puts `data-sphericon-placement` elements on
-  its pages, whose width an `embedded` Display takes, and calls `pause()` and `resume()` (ADR 0328). There is no theme,
-  CSS class or `z-index` to set in the SDK, and the shadow root keeps the site's styles out (ADR 0094).
+- **The site's code sets where and when, the author how it looks.** The site puts `data-sphericon-placement`
+  elements on its pages, whose width an `embedded` Display takes, and calls `pause()` and `resume()`
+  ([[0328-a-display-shares-the-page-with-on-site-forms-by-one-priority]]). There is no theme, CSS class or
+  `z-index` to set in the SDK, and the shadow root keeps the site's styles out (ADR 0094).
 
 ### The Inbox
 
 - **One subscription, `onInboxChange(callback)`.** It calls back at once with what is known and again at each change, with
   the items, the count of unread ones and a status. It is queued in `_spq` before the SDK loads, and returns its own
   unsubscribe.
-- **Six acts:** `open`, `markRead`, `markUnread`, `markAllRead`, `remove` and `click`. Each applies at once and is not
-  retried (ADR 0329).
-- **A status says why there is no list:** `loading`; `ready`, where an empty list means that there is nothing; and
-  `unavailable` with its reason: no Tracker consent, no Identity token, a token refused or expired, a failed request.
-  A read that fails after one that succeeded keeps the last list and stays `ready` (ADR 0329). The status takes the
-  place of the events of ADRs 0321 and 0323.
-- **The browser only.** The customer's server has no read of a Contact's Inbox: it does not know this browser's Tracker
-  consent, without which nothing is shown (ADR 0323).
-- **An item is plain text and checked addresses.** It has an id, a title, a text, an image with its alternative text, a
-  link, a button, the time it was sent, whether it is read, and its opt-out link. There is no HTML or Markdown in it, and
-  the server lets through only `http` and `https` addresses. It has no fields of the author's own, so an item is the
-  same for every site.
+- **Six acts:** `open`, `markRead`, `markUnread`, `markAllRead`, `remove` and `click`. Each applies at once and
+  is not retried ([[0329-a-browser-reads-site-messages-once-per-page-view]]).
+- **A status says why there is no list:** `loading`; `ready`, where an empty list means that there is nothing;
+  and `unavailable` with its reason: no Tracker consent, no Identity token, a token refused or expired, a failed
+  request. A read that fails after one that succeeded keeps the last list and stays `ready` (ADR 0329).
+- **The browser only.** The customer's server has no read of a Contact's Inbox: it does not know this browser's
+  Tracker consent, without which nothing is shown
+  ([[0323-a-site-message-is-shown-only-with-tracker-consent-and-measured-only-when-tracked]]).
+- **An item is plain text and checked addresses.** It has an id, a title, a text, an image with its alternative
+  text, one link with the label of its button, the time it was sent, whether it is read, and its opt-out link.
+  There is no HTML or Markdown in it, as the text is plain in a Display too
+  ([[0371-a-site-message-is-plain-text-with-one-link-and-its-test-send-lives-for-an-hour]]), and the server lets
+  through only `http` and `https` addresses. It has no fields of the author's own, so an item is the same for
+  every site.
 - **A link is the site's own `<a>`, with `click` called beside it.** The SDK does not navigate, and sends the report so
   that it outlives the page (`keepalive`).
-- **A followed link also reads the item**, besides viewing it (ADR 0363) and ending its Display (ADR 0367).
+- **A followed link also reads the item**, besides viewing it
+  ([[0363-a-site-message-records-a-view-and-a-click-and-only-the-click-starts-anything]]) and ending its Display
+  (ADR 0367).
 - **`open` is for an act of the person on that item**: expanding or pressing it. Showing the list opens nothing, even
   where its rows hold the whole text (ADR 0363).
 
 ### An author whose site shows no Inbox
 
-- **A warning, not a stop.** With its read the SDK says that the site has subscribed to the Inbox, and the Workspace
-  records the first time. Until then the `site` Integration, and the editor of a message with an Inbox item, say that no
-  site has shown the Inbox yet. The message can be sent.
+- **A warning, not a stop.** With its read the SDK says that the site has subscribed to the Inbox, and the
+  Workspace records the first time. Until then the `site` Sender, and the editor of a message with an Inbox
+  item, say that no site has shown the Inbox yet. The message can be sent.
 
 ### Who does what
 
@@ -99,6 +93,8 @@ site's own link. Only Novu tells an author that no site has connected an inbox.
 - **A call of its own for the token.** Two calls that must name the same person.
 - **Separate calls for the list and the count**, as Customer.io has. The site would combine them itself, with no sign of
   what is still loading.
+- **An event for each reason why nothing is read**: an expired token, no Tracker consent. We decided this first
+  and dropped it for the status, which the one subscription brings with the list.
 - **A read for the customer's server**, as Novu and Knock have. It can be added once a case shows how consent is known.
 - **HTML or Markdown in an item**, as Knock and SuprSend send. Every site would have to sanitize it.
 - **The author's own data fields**, as most products have. An item would work only on a site written for them.
@@ -116,5 +112,3 @@ site's own link. Only Novu tells an author that no site has connected an inbox.
 - A site that shows Displays only and does not subscribe learns of an expired token from the renewal hook alone, and of
   no other reason why nothing shows.
 - The first subscription proves that code is installed, not that a person sees a list.
-- How the author's text becomes plain text, if it can be formatted in a Display, is decided in
-  getsphericon/sphericon#3048.

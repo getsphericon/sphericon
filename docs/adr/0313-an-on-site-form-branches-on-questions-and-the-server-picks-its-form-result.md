@@ -1,19 +1,16 @@
 ---
-status: accepted
 build: [3260, 3261, 3262, 3263, 3264, 3265, 3266]
 terms: [Form result, Quiz]
 ---
 
 # An On-site form branches on Questions, and the server picks its Form result
 
-Amends ADRs 0094 and 0095. An On-site form has two fixed steps today, one that captures and one that
-thanks. A Quiz asks questions, leads each visitor down a path by the answers and ends on a result
-("this plan suits you"), with the email asked on the way. ADR 0084 measures on-site campaigns against
-Drip's, whose quizzes pick an outcome by the combination of answers, with a default and no score; the
-form and quiz builders read for it add points, partial answers and actions in the form.
-
-> **Amended by [[0360-a-form-observation-is-dated-by-its-age-and-names-a-form-step]]:** `reached` is
-> counted in a step rollup of its own beside the daily rollup, which gains no dimension.
+An On-site form has two fixed steps today, one that captures and one that thanks
+([[0094-on-site-forms-are-edited-in-puck-and-drawn-by-one-preact-renderer]]). A Quiz asks questions, leads each
+visitor down a path by the answers and ends on a result ("this plan suits you"), with the email asked on the
+way. ADR 0084 measures on-site campaigns against Drip's, whose quizzes pick an outcome by the combination of
+answers, with a default and no score; the form and quiz builders read for it add points, partial answers and
+actions in the form.
 
 ## Decisions
 
@@ -36,10 +33,11 @@ form and quiz builders read for it add points, partial answers and actions in th
   Contact's field is empty; a Rule overwrites it on a later Quiz when the author wants that.
 - **The form still acts on nothing.** A Tag, an enrollment or a discount follow from a Rule over the
   Event's Form result or answers, as ADR 0086 has it.
-- **A step funnel, as a figure.** The browser reports each Form step reached as a `reached`
-  observation beside `shown`, `closed` and `clicked`, and the daily rollup of ADR 0095 gains the Form
-  step as a dimension. It counts visitors who reached a step; it records no Event and touches no
-  Contact. This replaces ADR 0095's "No step funnel yet".
+- **A step funnel, as a figure.** The browser reports each Form step reached as a `reached` observation beside
+  `shown`, `closed` and `clicked`. It is counted in a rollup of its own beside the daily one of
+  [[0095-on-site-form-figures-are-kept-in-a-daily-rollup-and-forms-take-no-attribution]], which gains no
+  dimension ([[0360-a-form-observation-is-dated-by-its-age-and-names-a-form-step]]). It counts visitors who
+  reached a step; it records no Event and touches no Contact.
 - **Answers of a visitor who left are not kept.** Without a Form submit there is no record; a follow-up
   to an abandoned form is a Rule over `onsite_form.shown` without `onsite_form.submitted`.
 - **Conditions read only this filling's answers.** A Form step or a block shown by a known Contact's

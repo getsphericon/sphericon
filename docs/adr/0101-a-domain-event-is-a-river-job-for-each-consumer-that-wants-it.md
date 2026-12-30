@@ -1,17 +1,5 @@
 # A domain event is a River job for each consumer that wants it
 
-> **Amended by [[0235-a-rule-or-trigger-of-an-order-event-runs-after-the-order-is-recorded]]:** an
-> order Event's Rule and Trigger jobs are queued by the orders consumer once it has recorded the
-> Event, not by the producer.
-
-> **Extended by [[0116-the-event-journal-retains-explicit-anonymous-replay-inputs]]:** accepted
-> publications also leave journal metadata; explicitly retained anonymous report inputs can be
-> replayed for one consumer. The journal leaves delivery to River and restores no global cursor.
-
-> **Amended by [[0114-mandatory-sms-reactions-run-in-the-publishing-transaction]]:** a mandatory
-> reaction may use a synchronous subscriber in the publishing transaction. The River job rule
-> below describes asynchronous consumers; it no longer describes every subscriber.
-
 Domain events reached their consumers through a transactional outbox (watermill-sql). One row per
 event was read by eight consumer groups (persist, automations, rules, webhooks, suppression,
 orders, audit, export), each through an offset cursor of its own. Three of them only turned the
@@ -28,31 +16,32 @@ no consumer depends on the order it buys:
 - the River jobs of automations, rules and webhooks already run in any order;
 - audit deduplicates by event key (ADR 0022).
 
-We drop the outbox. Publishing an event inserts, in the producer's transaction, one River job for
-each consumer that wants it. This is how Rails Event Store, Laravel's queued listeners and Spring
-Modulith's event publication registry deliver to asynchronous handlers: a job or a row per
-handler per event, with no ordering promised. Each of them leaves something to the application:
-Rails Event Store, by default, and Laravel, with `after_commit`, enqueue after the commit and lose
-the job if the process stops in between, while Spring Modulith has no retry scheduler and no row
-claiming. River has all three: an insert that commits with the state, retries with backoff, and
-rows claimed with `SKIP LOCKED`.
+So there is no outbox. Publishing an event inserts, in the producer's transaction, one River job for each
+consumer that wants it. This is how Rails Event Store, Laravel's queued listeners and Spring Modulith's event
+publication registry deliver to asynchronous handlers: a job or a row per handler per event, with no ordering
+promised. Each of them leaves something to the application: Rails Event Store, by default, and Laravel, with
+`after_commit`, enqueue after the commit and lose the job if the process stops in between, while Spring Modulith
+has no retry scheduler and no row claiming. River has all three: an insert that commits with the state, retries
+with backoff, and rows claimed with `SKIP LOCKED`.
 
 ## Decisions
 
-- **The producer fans out.** A registry, built at startup from core and the Edition (the
-  Enterprise audit and export consumers register as they do now), names every consumer: its job
-  kind and a filter that reads only the envelope (not loaded history, not machine engagement, has a
-  Contact, not caused by a Rule's Action, is an order Event, and so on). Webhooks gets one fan-out
-  job per event, which finds the matching endpoints and queues their deliveries. The producer never
-  queries endpoints.
+- **The producer fans out.** A registry, built at startup from the core and the Edition, names every consumer:
+  its job kind and a filter that reads only the envelope (not loaded history, not machine engagement, has a
+  Contact, not caused by a Rule's Action, is an order Event, and so on). Webhooks gets one fan-out job per
+  event, which finds the matching endpoints and queues their deliveries. The producer never queries endpoints.
+  The one exception is an order Event that the orders consumer records: that consumer queues its Rule and
+  Trigger jobs, once it has recorded the Event
+  ([[0235-a-rule-or-trigger-of-an-order-event-runs-after-the-order-is-recorded]]).
+- **A mandatory reaction may run in the publishing transaction instead**, as a synchronous subscriber whose
+  error fails the publication ([[0114-mandatory-sms-reactions-run-in-the-publishing-transaction]]). What follows
+  is about asynchronous consumers.
 - **`Publish` writes the Event row, then the jobs, in the caller's transaction.**
   - For a projected event the row in `events` is written first.
   - A `source_id` already stored marks a repeat (a provider redelivery): no job is inserted for it.
   - The jobs of every consumer whose filter accepts the event are then inserted with one
     `InsertManyTx`.
   - An error comes back from `Publish` and rolls the transaction back.
-  - The persist consumer, and the `Persist` call automations and rules made first so that an
-    evaluation would see its own Event (#751), are gone.
 - **Every job carries the whole envelope.** The Event row holds a projection. Webhook bodies,
   audit and export read the typed event, its version, `RecordedAt`, `CausedBy` and the chain ids,
   which only the envelope has.
@@ -63,24 +52,23 @@ rows claimed with `SKIP LOCKED`.
   - Jobs use River's attempts and backoff.
   - A job past its attempts is `discarded` and kept 30 days (`DiscardedJobRetentionPeriod`).
   - An operator retries it from River UI or with `JobRetryTx`.
-  - The dead-letter table, its replay and `sphericon events replay` are removed.
-- **Tracing and the chain.** The otelriver middleware is registered as a plugin, so its hook
-  metrics are emitted, with `EnableTracePropagation` on. The trace-context headers the outbox
-  carried are removed. The correlation and causation ids keep travelling in job metadata
+  - There is no dead-letter table.
+- **Tracing and the chain.** The otelriver middleware is registered as a plugin, so its hook metrics are
+  emitted, with `EnableTracePropagation` on. The correlation and causation ids keep travelling in job metadata
   (`JobCorrelation`).
-- **One lag metric for every queue:** the age of the oldest available job, per queue. It replaces
-  the outbox lag. River itself reports no queue depth.
-- **Erasure deletes queued event jobs** whose envelope names the Contact, discarded ones included,
-  with `JobDeleteManyTx` and a predicate on the args. That replaces the purge of outbox rows and dead
-  letters (ADR 0021). A running job still finishes and re-checks what it refers to.
-- **A new migration drops** the outbox, offsets and dead-letter tables. No row is carried over.
-  watermill leaves the dependencies.
+- **One lag metric for every queue:** the age of the oldest available job, per queue. River itself reports no
+  queue depth.
+- **An Erasure leaves the job queue alone.** A worker that acts about a Contact loads the Contact first and ends
+  when it is gone, so queued and running jobs are covered alike ([[0021-gdpr-erasure-and-export]]).
+- **A journal keeps the metadata of every accepted publication**, and the inputs of the few reports that hold
+  nothing personal. An operator can replay those for one consumer (`sphericon events replay`). Delivery stays
+  River's, and there is no global cursor ([[0116-the-event-journal-retains-explicit-anonymous-replay-inputs]]).
 
 ## Considered Options
 
-- **Keep the outbox.** It gives one row per event on the tracking path, commit order and a 7-day
-  window a new consumer can read back. The cost is a second queue, its own retry, lag and prune
-  code, and delivery held by any long transaction, for an order nothing uses.
+- **The outbox.** We had it and dropped it. It gives one row per event on the tracking path, commit order and a
+  7-day window a new consumer can read back. The cost is a second queue, its own retry, lag and prune code, and
+  delivery held by any long transaction, for an order nothing uses.
 - **Jobs carry only the Event id.** That would keep addresses out of the job table, but webhook
   bodies, audit and export would have to be rebuilt from the projection, which changes the public
   payload.
@@ -88,16 +76,15 @@ rows claimed with `SKIP LOCKED`.
   event writes a job for each consumer even when none of them acts.
 - **Collect the jobs and insert them once before commit.** It saves round trips, but an error then
   surfaces far from the `Publish` that caused it.
+- **An Erasure that deletes the queued jobs naming the Contact.** We did this and dropped it: every job kind
+  that names a person needed a purge of its own, and a window still stayed open for running work
+  ([[0021-gdpr-erasure-and-export]]).
 
 ## Consequences
 
-- **The tracking request now writes, in its own transaction, what the consumers used to write
-  later.** For a human open with a Contact that is the Event row, the automations and rules jobs and
-  one webhook fan-out job, in place of the one outbox row.
-  - Across the whole path the number of rows barely changes: the outbox row goes and the fan-out
-    job comes.
+- **The tracking request writes the Event row and the jobs of its consumers in its own transaction.** For a
+  human open with a Contact that is the Event row, the automations and rules jobs and one webhook fan-out job.
 - A consumer added later sees only the events published after it is deployed. The `events` table
   stays the durable record, and a one-off job can replay it when a consumer needs the history.
-- River's job cleaner keeps completed jobs for its default period.
-- Tests assert what is now true: the `events` rows and the inserted jobs of a kind. They run a
-  consumer's job with `rivertest`, not through an outbox.
+- Tests assert the `events` rows and the inserted jobs of a kind. They run a consumer's job with `rivertest`,
+  not through an outbox.
