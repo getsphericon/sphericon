@@ -46,6 +46,9 @@ model ContactExportContact {
   /** How the email address was verified; null while it is not */
   emailVerifiedVia: EmailVerifiedVia | null;
 
+  /** Whether the person confirmed it through a link of a Captured message: it then counts only for sends that a Test inbox captures */
+  emailVerifiedCaptured: boolean;
+
   /** Phone number */
   phone: string | null;
 
@@ -389,6 +392,7 @@ model ContactExportBroadcastRecipient {
     email: "ann@example.com",
     emailVerifiedAt: "2026-03-02T08:15:00Z",
     emailVerifiedVia: EmailVerifiedVia.server,
+    emailVerifiedCaptured: false,
     phone: "+14155550100",
     firstName: "Ann",
     lastName: "Lee",

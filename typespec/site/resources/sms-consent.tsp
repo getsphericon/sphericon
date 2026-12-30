@@ -115,8 +115,8 @@ namespace SiteContactOptOuts {
 namespace SiteConfirmationRequests {
   /**
    * Send the contact a double opt-in confirmation email (ADR 0013), as the API's confirmation
-   * request of a contact does: the outcome `alreadyConfirmed` when the address already
-   * holds a Confirmation (a 200 like `sent`), 409 `confirmation_email_required` while the confirmation email is not set
+   * request of a contact does: the outcome `alreadyConfirmed` when the address is verified
+   * and holds a Confirmation (a 200 like `sent`), 409 `confirmation_email_required` while the confirmation email is not set
    * up, 409 naming an opt-out of everything or a Suppression, 429 past 3 emails to the address in 24
    * hours.
    */

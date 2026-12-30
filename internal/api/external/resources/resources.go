@@ -752,7 +752,7 @@ type Converter interface {
 	CustomFieldUnreadCountToResource(source contacts.UnreadCount) externalapi.CustomFieldUnreadCount
 	// The counts of a Segment's unsaved rule: the Recipients are the Channel's, absent for none.
 	SegmentPreviewToResource(source segments.Counts) externalapi.PreviewSegmentResult
-	// goverter:map EmailVerifiedAt EmailVerified | timeSet
+	// goverter:map . EmailVerified | contactEmailVerified
 	ContactToResource(source *ent.Contact) externalapi.ContactResource
 	// A Contact a read or an update answers: its Revision is the ETag (ADR 0222). The server-written headers (RateLimit, Sphericon-Version, Idempotent-Replayed) are not fields of the wrappers (openapi/ogen-server.jq).
 	// goverter:map Revision ETag | github.com/getsphericon/sphericon/internal/kernel/etag:Of
@@ -2899,6 +2899,12 @@ func contactResource(c Converter, source *ent.Contact) externalapi.ContactResour
 	return c.ContactToResource(source)
 }
 
+// contactEmailVerified is whether the Contact's address is a Verified address: one confirmed in a
+// Captured message is not, but for captured sends (ADR 0058).
+func contactEmailVerified(source *ent.Contact) bool {
+	return contacts.VerificationOf(source).CountsFor(false)
+}
+
 // topicResource is a Topic as its resource, which the wrappers of an answer carry.
 func topicResource(c Converter, t *ent.Topic) externalapi.TopicResource {
 	return c.TopicToResource(t)
@@ -3287,9 +3293,6 @@ func nilSuppressionResource(c Converter, v *ent.Suppression) externalapi.NilSupp
 	}
 	return externalapi.NewNilSuppressionResource(c.SuppressionToResource(v))
 }
-
-// timeSet derives a flag from the nullable timestamp that records it.
-func timeSet(t *time.Time) bool { return t != nil }
 
 // nilContactResource is null exactly when a lookup found no Contact.
 func nilContactResource(c Converter, v *ent.Contact) externalapi.NilContactResource {

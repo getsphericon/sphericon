@@ -12,7 +12,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/rulefiring"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
@@ -167,7 +166,7 @@ func TestAnAutomationTriggeredByEmailConfirmedIgnoresAnSMSConfirmation(t *testin
 	}
 	proof := env.ConfirmationProof(t, target)
 	// test writes: the confirmed address must enroll through the email.confirmed trigger.
-	err = testhelper.Module[*confirmations.Module](env).RecordConfirmation(ctx, env.DB.Scoped(fixtures.AcmeID), target, proof)
+	err = testhelper.Module[*contacts.Module](env).ConfirmEmail(ctx, env.DB.Scoped(fixtures.AcmeID), target, proof)
 	require.NoError(t, err)
 	onEmail := router.deliver(t)
 	afterEmail := runs()

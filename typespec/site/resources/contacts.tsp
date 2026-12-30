@@ -71,6 +71,9 @@ model SiteEmailVerification {
 
   /** When it was verified */
   verifiedAt: Timestamp;
+
+  /** Whether the person confirmed it through a link of a Captured message: it then counts only for sends that a Test inbox captures */
+  captured: boolean;
 }
 
 /** Contact resource used by the site UI */

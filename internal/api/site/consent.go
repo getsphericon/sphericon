@@ -16,7 +16,7 @@ func (h *Handlers) SitePublicConfirmationsPerform(ctx context.Context, params si
 	if err != nil {
 		return err
 	}
-	if err := h.Confirmations.RecordConfirmation(ctx, h.Workspaces.LinkScope(target.WorkspaceID), target, proof); err != nil {
+	if err := h.Contacts.ConfirmEmail(ctx, h.Workspaces.LinkScope(target.WorkspaceID), target, proof); err != nil {
 		return fmt.Errorf("record confirmation: %w", err)
 	}
 	return nil
@@ -51,7 +51,8 @@ func (h *Handlers) SitePublicConfirmationsCreateRenewal(ctx context.Context, par
 }
 
 // SiteConfirmationRequestsCreate sends a Contact a confirmation email from the console (ADR 0013):
-// the outcome is sent while it is on its way, alreadyConfirmed when the address is confirmed already.
+// the outcome is sent while it is on its way, alreadyConfirmed when the address is confirmed and
+// verified already (ADR 0428).
 func (h *Handlers) SiteConfirmationRequestsCreate(ctx context.Context, params siteapi.SiteConfirmationRequestsCreateParams) (*siteapi.ConfirmationRequestResult, error) {
 	status, err := h.ConfirmationRequests.AskByWorkspace(ctx, workspaceScope(ctx), resources.EntityKey(params.ContactID))
 	if err != nil {

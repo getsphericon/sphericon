@@ -18,56 +18,57 @@ import (
 
 // Mutation represents an operation that mutates the Contact nodes in the graph.
 type Mutation struct {
-	op                  ent.Op
-	typ                 string
-	created_at          *time.Time
-	updated_at          *time.Time
-	written_xid         *uint64
-	addwritten_xid      *int64
-	revision            *int64
-	addrevision         *int64
-	subject_id          *string
-	email               *emailaddress.Address
-	email_verified_at   *time.Time
-	email_verified_via  *emailverifiedvia.Via
-	phone               *string
-	first_name          *string
-	last_name           *string
-	time_zone           *string
-	country             *string
-	locale              *string
-	birthday            *time.Time
-	city                *string
-	avatar              *string
-	created_via         *createdvia.Via
-	custom_fields       *exactjson.Object
-	clearedFields       map[string]struct{}
-	workspace           *int64
-	clearedworkspace    bool
-	visitors            map[int64]struct{}
-	removedvisitors     map[int64]struct{}
-	clearedvisitors     bool
-	user                *int64
-	cleareduser         bool
-	bindings            map[int64]struct{}
-	removedbindings     map[int64]struct{}
-	clearedbindings     bool
-	start_tokens        map[int64]struct{}
-	removedstart_tokens map[int64]struct{}
-	clearedstart_tokens bool
-	dates               map[int64]struct{}
-	removeddates        map[int64]struct{}
-	cleareddates        bool
-	tags                map[int64]struct{}
-	removedtags         map[int64]struct{}
-	clearedtags         bool
-	events              map[int64]struct{}
-	removedevents       map[int64]struct{}
-	clearedevents       bool
-	orders              map[int64]struct{}
-	removedorders       map[int64]struct{}
-	clearedorders       bool
-	predicates          []predicate.Contact
+	op                      ent.Op
+	typ                     string
+	created_at              *time.Time
+	updated_at              *time.Time
+	written_xid             *uint64
+	addwritten_xid          *int64
+	revision                *int64
+	addrevision             *int64
+	subject_id              *string
+	email                   *emailaddress.Address
+	email_verified_at       *time.Time
+	email_verified_via      *emailverifiedvia.Via
+	email_verified_captured *bool
+	phone                   *string
+	first_name              *string
+	last_name               *string
+	time_zone               *string
+	country                 *string
+	locale                  *string
+	birthday                *time.Time
+	city                    *string
+	avatar                  *string
+	created_via             *createdvia.Via
+	custom_fields           *exactjson.Object
+	clearedFields           map[string]struct{}
+	workspace               *int64
+	clearedworkspace        bool
+	visitors                map[int64]struct{}
+	removedvisitors         map[int64]struct{}
+	clearedvisitors         bool
+	user                    *int64
+	cleareduser             bool
+	bindings                map[int64]struct{}
+	removedbindings         map[int64]struct{}
+	clearedbindings         bool
+	start_tokens            map[int64]struct{}
+	removedstart_tokens     map[int64]struct{}
+	clearedstart_tokens     bool
+	dates                   map[int64]struct{}
+	removeddates            map[int64]struct{}
+	cleareddates            bool
+	tags                    map[int64]struct{}
+	removedtags             map[int64]struct{}
+	clearedtags             bool
+	events                  map[int64]struct{}
+	removedevents           map[int64]struct{}
+	clearedevents           bool
+	orders                  map[int64]struct{}
+	removedorders           map[int64]struct{}
+	clearedorders           bool
+	predicates              []predicate.Contact
 }
 
 // NewMutation creates a new Mutation for the Contact entity.
@@ -377,6 +378,25 @@ func (m *Mutation) EmailVerifiedViaCleared() bool {
 func (m *Mutation) ResetEmailVerifiedVia() {
 	m.email_verified_via = nil
 	delete(m.clearedFields, FieldEmailVerifiedVia)
+}
+
+// SetEmailVerifiedCaptured sets the "email_verified_captured" field.
+func (m *Mutation) SetEmailVerifiedCaptured(b bool) {
+	m.email_verified_captured = &b
+}
+
+// EmailVerifiedCaptured returns the value of the "email_verified_captured" field in the mutation.
+func (m *Mutation) EmailVerifiedCaptured() (r bool, exists bool) {
+	v := m.email_verified_captured
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetEmailVerifiedCaptured resets all changes to the "email_verified_captured" field.
+func (m *Mutation) ResetEmailVerifiedCaptured() {
+	m.email_verified_captured = nil
 }
 
 // SetPhone sets the "phone" field.
@@ -1184,7 +1204,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 21)
+	fields := make([]string, 0, 22)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -1214,6 +1234,9 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.email_verified_via != nil {
 		fields = append(fields, FieldEmailVerifiedVia)
+	}
+	if m.email_verified_captured != nil {
+		fields = append(fields, FieldEmailVerifiedCaptured)
 	}
 	if m.phone != nil {
 		fields = append(fields, FieldPhone)
@@ -1276,6 +1299,8 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.EmailVerifiedAt()
 	case FieldEmailVerifiedVia:
 		return m.EmailVerifiedVia()
+	case FieldEmailVerifiedCaptured:
+		return m.EmailVerifiedCaptured()
 	case FieldPhone:
 		return m.Phone()
 	case FieldFirstName:
@@ -1383,6 +1408,13 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetEmailVerifiedVia(v)
+		return nil
+	case FieldEmailVerifiedCaptured:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEmailVerifiedCaptured(v)
 		return nil
 	case FieldPhone:
 		v, ok := value.(string)
@@ -1659,6 +1691,9 @@ func (m *Mutation) ResetField(name string) error {
 		return nil
 	case FieldEmailVerifiedVia:
 		m.ResetEmailVerifiedVia()
+		return nil
+	case FieldEmailVerifiedCaptured:
+		m.ResetEmailVerifiedCaptured()
 		return nil
 	case FieldPhone:
 		m.ResetPhone()

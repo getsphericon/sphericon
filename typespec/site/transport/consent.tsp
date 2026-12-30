@@ -73,7 +73,7 @@ model SendingSource {
 /** A Sending source a request names (ADR 0148) */
 model SendingSourceInput is SendingSource;
 
-/** What became of a Confirmation request (ADR 0013): its email is on its way (`sent`), or the address already holds a Confirmation and gets none (`alreadyConfirmed`) */
+/** What became of a Confirmation request (ADR 0013): its email is on its way (`sent`), or the address already holds a Confirmation and is verified, and gets none (`alreadyConfirmed`) */
 enum ConfirmationRequestOutcome {
   sent,
   alreadyConfirmed,

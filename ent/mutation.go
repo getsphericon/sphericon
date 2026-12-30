@@ -14242,6 +14242,23 @@ func (m *ContactMutation) OldEmailVerifiedVia(ctx context.Context) (v *emailveri
 	return oldValue.EmailVerifiedVia, nil
 }
 
+// OldEmailVerifiedCaptured returns the old "email_verified_captured" field's value of the Contact entity.
+// If the Contact object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ContactMutation) OldEmailVerifiedCaptured(ctx context.Context) (v bool, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldEmailVerifiedCaptured is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldEmailVerifiedCaptured requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEmailVerifiedCaptured: %w", err)
+	}
+	return oldValue.EmailVerifiedCaptured, nil
+}
+
 // OldPhone returns the old "phone" field's value of the Contact entity.
 // If the Contact object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -14454,6 +14471,8 @@ func (m *ContactMutation) OldField(ctx context.Context, name string) (ent.Value,
 		return m.OldEmailVerifiedAt(ctx)
 	case contact.FieldEmailVerifiedVia:
 		return m.OldEmailVerifiedVia(ctx)
+	case contact.FieldEmailVerifiedCaptured:
+		return m.OldEmailVerifiedCaptured(ctx)
 	case contact.FieldPhone:
 		return m.OldPhone(ctx)
 	case contact.FieldFirstName:

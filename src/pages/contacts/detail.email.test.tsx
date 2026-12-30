@@ -112,7 +112,7 @@ test('a suppressed address says in its details why and since when', async () => 
 test('a verified address says how and when, apart from a consent nobody recorded', async () => {
   serveContactChannels({
     ...ADA,
-    emailVerification: { via: 'server', verifiedAt: TIMESTAMPS.createdAt },
+    emailVerification: { via: 'server', verifiedAt: TIMESTAMPS.createdAt, captured: false },
   })
   worker.use(emailConsent({ confirmation: null }))
 
@@ -122,6 +122,20 @@ test('a verified address says how and when, apart from a consent nobody recorded
     .element(settingOf(screen, 'Address'))
     .toHaveTextContent(`Verified by your server, ${formatDateTime(TIMESTAMPS.createdAt, 'en')}`)
   await expect.element(screen.getByText('No confirmation recorded')).toBeInTheDocument()
+})
+
+test('an address confirmed in a Captured message says that only a Test inbox counts it', async () => {
+  serveContactChannels({
+    ...ADA,
+    emailVerification: { via: 'person', verifiedAt: TIMESTAMPS.createdAt, captured: true },
+  })
+  worker.use(emailConsent({ confirmation: null }))
+
+  const { screen } = await renderChannels()
+
+  await expect
+    .element(settingOf(screen, 'Address'))
+    .toHaveTextContent('Given through a Captured message: counts only for Test inbox sends')
 })
 
 test('an address with a recorded consent can still be not verified', async () => {

@@ -18,7 +18,6 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	entcontact "github.com/getsphericon/sphericon/ent/contact"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactconsent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
@@ -242,7 +241,7 @@ func (f *feedImport) subscribeHere(t *testing.T) {
 	target, proof, err := f.env.Tracker.VerifyConfirmation(token)
 	require.NoError(t, err)
 	// test writes: the person's own act every caller weighs a store's refusal against
-	err = testhelper.Module[*confirmations.Module](f.env).RecordConfirmation(t.Context(),
+	err = testhelper.Module[*contacts.Module](f.env).ConfirmEmail(t.Context(),
 		testhelper.Module[*workspaces.Module](f.env).LinkScope(target.WorkspaceID), target, proof)
 	require.NoError(t, err)
 	state := f.email(t, customer)

@@ -4119,6 +4119,7 @@ func (c *ConverterImpl) ContactToExport(source *ent.Contact) site.ContactExportC
 		siteapiContactExportContact.Email = nilAddressString((*source).Email)
 		siteapiContactExportContact.EmailVerifiedAt = nilTimestamp((*source).EmailVerifiedAt)
 		siteapiContactExportContact.EmailVerifiedVia = nilEmailVerifiedVia(c, (*source).EmailVerifiedVia)
+		siteapiContactExportContact.EmailVerifiedCaptured = (*source).EmailVerifiedCaptured
 		siteapiContactExportContact.Phone = site.NewNilStringFromPtr((*source).Phone)
 		siteapiContactExportContact.FirstName = site.NewNilStringFromPtr((*source).FirstName)
 		siteapiContactExportContact.LastName = site.NewNilStringFromPtr((*source).LastName)
@@ -4883,6 +4884,7 @@ func (c *ConverterImpl) EmailVerificationToResource(source emailverification.Ver
 	var siteapiSiteEmailVerification site.SiteEmailVerification
 	siteapiSiteEmailVerification.Via = c.EmailVerifiedViaToResource(source.Via)
 	siteapiSiteEmailVerification.VerifiedAt = timestamp(source.VerifiedAt)
+	siteapiSiteEmailVerification.Captured = source.Captured
 	return siteapiSiteEmailVerification
 }
 func (c *ConverterImpl) EmailVerifiedViaToResource(source emailverifiedvia.Via) site.EmailVerifiedVia {

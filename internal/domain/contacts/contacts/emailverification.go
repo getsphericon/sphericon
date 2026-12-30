@@ -53,13 +53,14 @@ func EmailVerifiedTrait(traits map[string]any) (EmailVerified, *DroppedTrait) {
 	}
 }
 
-// VerificationOf is how and when the Contact's email address was verified, nil when it is not a
-// Verified address.
+// VerificationOf is how and when the Contact's email address was verified, nil when nothing verified
+// it. One given in a Captured message is there too, and is a Verified address for captured sends
+// alone (Verification.CountsFor).
 func VerificationOf(c *ent.Contact) *emailverification.Verification {
 	if c.EmailVerifiedAt == nil || c.EmailVerifiedVia == nil {
 		return nil
 	}
-	return &emailverification.Verification{Via: *c.EmailVerifiedVia, VerifiedAt: *c.EmailVerifiedAt}
+	return &emailverification.Verification{Via: *c.EmailVerifiedVia, VerifiedAt: *c.EmailVerifiedAt, Captured: c.EmailVerifiedCaptured}
 }
 
 // verifiesUnnamed reports whether said verifies an address the write does not name, named being
@@ -124,6 +125,7 @@ type verificationWriter[B any] interface {
 	ClearEmailVerifiedAt() B
 	SetEmailVerifiedVia(via emailverifiedvia.Via) B
 	ClearEmailVerifiedVia() B
+	SetEmailVerifiedCaptured(captured bool) B
 }
 
 // writeVerification lays v over the fact existing holds: it sets nothing when they are one.
@@ -133,9 +135,11 @@ func writeVerification[B any](q verificationWriter[B], existing *ent.Contact, v 
 	case v == nil:
 		q.ClearEmailVerifiedAt()
 		q.ClearEmailVerifiedVia()
+		q.SetEmailVerifiedCaptured(false)
 	default:
 		q.SetEmailVerifiedAt(v.VerifiedAt)
 		q.SetEmailVerifiedVia(v.Via)
+		q.SetEmailVerifiedCaptured(v.Captured)
 	}
 }
 

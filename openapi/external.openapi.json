@@ -10771,7 +10771,7 @@
       "post": {
         "operationId": "ConfirmationRequests_create",
         "summary": "Send a Confirmation request",
-        "description": "Ask for a double opt-in confirmation email to the contact's email address (ADR 0013): it is\nsent by a job through the Workspace's confirmation email, whose link records a Confirmation with\nprovenance `double_opt_in` when the person presses Confirm. An address that already holds a\nConfirmation gets no mail and the outcome is `alreadyConfirmed`; the answer is a 200 either way, with the outcome `sent` when the email is on its way. 409 `confirmation_email_required`\nwhile the Workspace has no confirmation email set up; 409 when the address opted out of\neverything or is suppressed, naming which: soliciting a person who left is itself a violation,\nand only the person returns, through a form or the Preference page. 400 when the contact has no\nemail address. At most 3 confirmation emails reach an address in 24 hours, whoever asks: a\nfourth is a 429 with `Retry-After`, and so is one past the higher cap the Instance keeps for an\naddress across all its Workspaces. It works whether or not the Workspace requires confirmed\nopt-in. Send-class: needs the confirmations:send scope, and mcp:send over MCP.",
+        "description": "Ask for a double opt-in confirmation email to the contact's email address (ADR 0013): it is\nsent by a job through the Workspace's confirmation email, whose link records a Confirmation with\nprovenance `double_opt_in` and verifies the address when the person presses Confirm. A verified\naddress that holds a Confirmation gets no mail: a 200 with the outcome `alreadyConfirmed`, where the others are `sent`. 409 `confirmation_email_required`\nwhile the Workspace has no confirmation email set up; 409 when the address opted out of\neverything or is suppressed, naming which: soliciting a person who left is itself a violation,\nand only the person returns, through a form or the Preference page. 400 when the contact has no\nemail address. At most 3 confirmation emails reach an address in 24 hours, whoever asks: a\nfourth is a 429 with `Retry-After`, and so is one past the higher cap the Instance keeps for an\naddress across all its Workspaces. It works whether or not the Workspace requires confirmed\nopt-in. Send-class: needs the confirmations:send scope, and mcp:send over MCP.",
         "parameters": [
           {
             "$ref": "#/components/parameters/ContactResourceKey"
@@ -52800,7 +52800,7 @@
       "ConfirmationRequestOutcome": {
         "type": "string",
         "enum": ["sent", "alreadyConfirmed"],
-        "description": "What became of a Confirmation request (ADR 0013): its email is on its way (`sent`), or the address already holds a Confirmation and gets none (`alreadyConfirmed`)"
+        "description": "What became of a Confirmation request (ADR 0013): its email is on its way (`sent`), or the address already holds a Confirmation and is verified, and gets none (`alreadyConfirmed`)"
       },
       "ConfirmationRequestResult": {
         "type": "object",
@@ -54784,6 +54784,7 @@
           "email",
           "emailVerifiedAt",
           "emailVerifiedVia",
+          "emailVerifiedCaptured",
           "phone",
           "firstName",
           "lastName",
@@ -54847,6 +54848,10 @@
               }
             ],
             "description": "How the email address was verified; null while it is not"
+          },
+          "emailVerifiedCaptured": {
+            "type": "boolean",
+            "description": "Whether the person confirmed it through a link of a Captured message: it then counts only for sends that a Test inbox captures"
           },
           "phone": {
             "anyOf": [
@@ -55075,6 +55080,7 @@
               "email": "ann@example.com",
               "emailVerifiedAt": "2026-03-02T08:15:00Z",
               "emailVerifiedVia": "server",
+              "emailVerifiedCaptured": false,
               "phone": "+14155550100",
               "firstName": "Ann",
               "lastName": "Lee",

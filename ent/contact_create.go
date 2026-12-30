@@ -157,6 +157,20 @@ func (_c *ContactCreate) SetNillableEmailVerifiedVia(v *emailverifiedvia.Via) *C
 	return _c
 }
 
+// SetEmailVerifiedCaptured sets the "email_verified_captured" field.
+func (_c *ContactCreate) SetEmailVerifiedCaptured(v bool) *ContactCreate {
+	_c.mutation.SetEmailVerifiedCaptured(v)
+	return _c
+}
+
+// SetNillableEmailVerifiedCaptured sets the "email_verified_captured" field if the given value is not nil.
+func (_c *ContactCreate) SetNillableEmailVerifiedCaptured(v *bool) *ContactCreate {
+	if v != nil {
+		_c.SetEmailVerifiedCaptured(*v)
+	}
+	return _c
+}
+
 // SetPhone sets the "phone" field.
 func (_c *ContactCreate) SetPhone(v string) *ContactCreate {
 	_c.mutation.SetPhone(v)
@@ -463,6 +477,10 @@ func (_c *ContactCreate) defaults() {
 		v := contact.DefaultRevision()
 		_c.mutation.SetRevision(v)
 	}
+	if _, ok := _c.mutation.EmailVerifiedCaptured(); !ok {
+		v := contact.DefaultEmailVerifiedCaptured
+		_c.mutation.SetEmailVerifiedCaptured(v)
+	}
 }
 
 // check runs all checks and user-defined validators on the builder.
@@ -488,6 +506,9 @@ func (_c *ContactCreate) check() error {
 		if err := contact.EmailVerifiedViaValidator(v); err != nil {
 			return &ValidationError{Name: "email_verified_via", err: fmt.Errorf(`ent: validator failed for field "Contact.email_verified_via": %w`, err)}
 		}
+	}
+	if _, ok := _c.mutation.EmailVerifiedCaptured(); !ok {
+		return &ValidationError{Name: "email_verified_captured", err: errors.New(`ent: missing required field "Contact.email_verified_captured"`)}
 	}
 	if _, ok := _c.mutation.CreatedVia(); !ok {
 		return &ValidationError{Name: "created_via", err: errors.New(`ent: missing required field "Contact.created_via"`)}
@@ -563,6 +584,10 @@ func (_c *ContactCreate) createSpec() (*Contact, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.EmailVerifiedVia(); ok {
 		_spec.SetField(contact.FieldEmailVerifiedVia, field.TypeEnum, value)
 		_node.EmailVerifiedVia = &value
+	}
+	if value, ok := _c.mutation.EmailVerifiedCaptured(); ok {
+		_spec.SetField(contact.FieldEmailVerifiedCaptured, field.TypeBool, value)
+		_node.EmailVerifiedCaptured = value
 	}
 	if value, ok := _c.mutation.Phone(); ok {
 		_spec.SetField(contact.FieldPhone, field.TypeString, value)

@@ -20781,7 +20781,7 @@ func (s *ConfirmationProvenance) UnmarshalText(data []byte) error {
 }
 
 // What became of a Confirmation request (ADR 0013): its email is on its way (`sent`), or the address
-// already holds a Confirmation and gets none (`alreadyConfirmed`).
+// already holds a Confirmation and is verified, and gets none (`alreadyConfirmed`).
 // Ref: #/components/schemas/ConfirmationRequestOutcome
 type ConfirmationRequestOutcome string
 
@@ -23592,6 +23592,9 @@ type ContactExportContact struct {
 	EmailVerifiedAt NilTimestamp `json:"emailVerifiedAt"`
 	// How the email address was verified; null while it is not.
 	EmailVerifiedVia NilEmailVerifiedVia `json:"emailVerifiedVia"`
+	// Whether the person confirmed it through a link of a Captured message: it then counts only for sends
+	// that a Test inbox captures.
+	EmailVerifiedCaptured bool `json:"emailVerifiedCaptured"`
 	// Phone number.
 	Phone NilString `json:"phone"`
 	// Given name.
@@ -23643,6 +23646,11 @@ func (s *ContactExportContact) GetEmailVerifiedAt() NilTimestamp {
 // GetEmailVerifiedVia returns the value of EmailVerifiedVia.
 func (s *ContactExportContact) GetEmailVerifiedVia() NilEmailVerifiedVia {
 	return s.EmailVerifiedVia
+}
+
+// GetEmailVerifiedCaptured returns the value of EmailVerifiedCaptured.
+func (s *ContactExportContact) GetEmailVerifiedCaptured() bool {
+	return s.EmailVerifiedCaptured
 }
 
 // GetPhone returns the value of Phone.
@@ -23733,6 +23741,11 @@ func (s *ContactExportContact) SetEmailVerifiedAt(val NilTimestamp) {
 // SetEmailVerifiedVia sets the value of EmailVerifiedVia.
 func (s *ContactExportContact) SetEmailVerifiedVia(val NilEmailVerifiedVia) {
 	s.EmailVerifiedVia = val
+}
+
+// SetEmailVerifiedCaptured sets the value of EmailVerifiedCaptured.
+func (s *ContactExportContact) SetEmailVerifiedCaptured(val bool) {
+	s.EmailVerifiedCaptured = val
 }
 
 // SetPhone sets the value of Phone.

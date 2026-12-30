@@ -68,7 +68,7 @@ var errPreferenceReturnUnavailable = validation.InvalidReference("preference pag
 func (m *Module) ReturnFromEverything(ctx context.Context, s *ent.Scoped, target linktarget.Unsubscribe, proof destinationproof.Proof) error {
 	switch target.Channel {
 	case channels.Email:
-		return m.confirmations.ReturnFromEverything(ctx, s, target.Destination, proof)
+		return m.contacts.ReturnFromEverything(ctx, s, target.Destination, proof)
 	case channels.SMS, channels.WhatsApp, channels.Telegram:
 	}
 	return errPreferenceReturnUnavailable

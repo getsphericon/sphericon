@@ -11,8 +11,8 @@ namespace Sphericon;
 @route("/confirmations")
 @tag("Site Consent")
 namespace SitePublicConfirmations {
-  /** Perform a double opt-in confirmation (ADR 0013). The deliberate human act
-   * behind the confirmation page's button. Repeating it is a no-op. 410 means the
+  /** Perform a double opt-in confirmation (ADR 0013), which verifies the address too while the
+   * contact has it (ADR 0428). The deliberate human act behind the confirmation page's button. Repeating it is a no-op. 410 means the
    * link has expired, so the page offers to sign up again; 400 is an invalid token. */
   @useAuth(NoAuth)
   @post
@@ -33,7 +33,7 @@ namespace SitePublicConfirmations {
   /** Send a new confirmation link, from the page of an expired one (ADR 0013): a request the person
    * makes, which only a Suppression of the address stops. The answer is the same whether or not a
    * mail goes out (an address over its limit, suppressed, or no longer the contact's), so the page
-   * says nothing about an address; `confirmed` when it holds a Confirmation already. 409
+   * says nothing about an address; `alreadyConfirmed` when it holds a Confirmation and has nothing left to verify. 409
    * `confirmation_email_required` while the Workspace has no confirmation email set up. */
   @useAuth(NoAuth)
   @post

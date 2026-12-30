@@ -5403,6 +5403,10 @@ const (
 	ConfirmationSqConfirmerConfirmedDestination = "confirmed@sqconfirmer.test"
 	// ConfirmationSqConfirmerConfirmedID is from fixtures/confirmations.
 	ConfirmationSqConfirmerConfirmedID = 974030
+	// ConfirmationSqConfirmerUnverifiedDestination is from fixtures/confirmations.
+	ConfirmationSqConfirmerUnverifiedDestination = "unverified@sqconfirmer.test"
+	// ConfirmationSqConfirmerUnverifiedID is from fixtures/confirmations.
+	ConfirmationSqConfirmerUnverifiedID = 974031
 	// ConfirmationTexterConfirmedDestination is from fixtures/confirmations.
 	ConfirmationTexterConfirmedDestination = "+13125557504"
 	// ConfirmationTexterConfirmedID is from fixtures/confirmations.
@@ -7803,6 +7807,10 @@ const (
 	ContactSqConfirmerRaeEmail = "rae@sqconfirmer.test"
 	// ContactSqConfirmerRaeID is from fixtures/contacts.
 	ContactSqConfirmerRaeID = 974035
+	// ContactSqConfirmerUnverifiedEmail is from fixtures/contacts.
+	ContactSqConfirmerUnverifiedEmail = "unverified@sqconfirmer.test"
+	// ContactSqConfirmerUnverifiedID is from fixtures/contacts.
+	ContactSqConfirmerUnverifiedID = 974038
 	// ContactSqConsentDeniedReaderEmail is from fixtures/contacts.
 	ContactSqConsentDeniedReaderEmail = "reader@sqconsentdenied.test"
 	// ContactSqConsentDeniedReaderID is from fixtures/contacts.

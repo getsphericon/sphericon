@@ -104,6 +104,11 @@ func EmailVerifiedAt(v time.Time) predicate.Contact {
 	return predicate.Contact(sql.FieldEQ(FieldEmailVerifiedAt, v))
 }
 
+// EmailVerifiedCaptured applies equality check predicate on the "email_verified_captured" field. It's identical to EmailVerifiedCapturedEQ.
+func EmailVerifiedCaptured(v bool) predicate.Contact {
+	return predicate.Contact(sql.FieldEQ(FieldEmailVerifiedCaptured, v))
+}
+
 // Phone applies equality check predicate on the "phone" field. It's identical to PhoneEQ.
 func Phone(v string) predicate.Contact {
 	return predicate.Contact(sql.FieldEQ(FieldPhone, v))
@@ -616,6 +621,16 @@ func EmailVerifiedViaIsNil() predicate.Contact {
 // EmailVerifiedViaNotNil applies the NotNil predicate on the "email_verified_via" field.
 func EmailVerifiedViaNotNil() predicate.Contact {
 	return predicate.Contact(sql.FieldNotNull(FieldEmailVerifiedVia))
+}
+
+// EmailVerifiedCapturedEQ applies the EQ predicate on the "email_verified_captured" field.
+func EmailVerifiedCapturedEQ(v bool) predicate.Contact {
+	return predicate.Contact(sql.FieldEQ(FieldEmailVerifiedCaptured, v))
+}
+
+// EmailVerifiedCapturedNEQ applies the NEQ predicate on the "email_verified_captured" field.
+func EmailVerifiedCapturedNEQ(v bool) predicate.Contact {
+	return predicate.Contact(sql.FieldNEQ(FieldEmailVerifiedCaptured, v))
 }
 
 // PhoneEQ applies the EQ predicate on the "phone" field.

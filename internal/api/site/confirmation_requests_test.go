@@ -156,6 +156,39 @@ func TestTheRenewalOfAnExpiredLinkReachesAnAddressThatLeftEverything(t *testing.
 	assert.Equal(t, []any{fixtures.ContactSqConfirmerLeftEmail}, queuedEmails(confirmed))
 }
 
+// The page of an expired link answers "confirmed" only when nothing is left to confirm (ADR 0428): the
+// person whose address is not verified gets a new link though they consented before.
+func TestTheRenewalReachesAConfirmedAddressThatIsNotVerified(t *testing.T) {
+	cases := map[string]struct {
+		contact    int64
+		address    string
+		outcome    siteapi.ConfirmationRequestOutcome
+		recipients []string
+	}{
+		"not verified": {
+			fixtures.ContactSqConfirmerUnverifiedID, fixtures.ContactSqConfirmerUnverifiedEmail,
+			siteapi.ConfirmationRequestOutcomeSent, []string{fixtures.ContactSqConfirmerUnverifiedEmail},
+		},
+		"verified": {
+			fixtures.ContactSqConfirmerConfirmedID, fixtures.ContactSqConfirmerConfirmedEmail,
+			siteapi.ConfirmationRequestOutcomeAlreadyConfirmed, []string{},
+		},
+	}
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			token := env.ExpiredConfirmToken(t, linktarget.Confirmation{Destination: tc.address, WorkspaceID: fixtures.SqConfirmerID, ContactID: tc.contact})
+
+			renewed, err := env.SiteAnonymous(t).SitePublicConfirmationsCreateRenewal(t.Context(), siteapi.SitePublicConfirmationsCreateRenewalParams{Token: token})
+			require.NoError(t, err)
+			env.PerformEnqueuedJobs(t, confirmationrequests.SendArgs{})
+
+			assert.Equal(t, tc.outcome, renewed.Outcome)
+			assert.Equal(t, tc.recipients, testhelper.MailRecipients(env.CustomerMail.Messages()))
+		})
+	}
+}
+
 // The person's request says nothing about an address: one the link's Contact no longer has, a
 // suppressed one, and one over its limit are answered as accepted, and get no email.
 func TestTheRenewalSaysNothingAboutTheAddress(t *testing.T) {

@@ -1267,7 +1267,7 @@ var sendingPackage = do.Package(
 	}),
 	do.Lazy(func(i do.Injector) (*confirmationrequests.Module, error) {
 		return confirmationrequests.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*throttle.Attempts](i),
-			do.MustInvoke[*outboundmessages.Module](i), do.MustInvoke[*confirmations.Module](i), do.MustInvoke[*unsubscribes.Module](i), do.MustInvoke[Clock](i)), nil
+			do.MustInvoke[*outboundmessages.Module](i), do.MustInvoke[*contacts.Module](i), do.MustInvoke[*unsubscribes.Module](i), do.MustInvoke[Clock](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*preferenceactions.Module, error) {
 		return preferenceactions.New(do.MustInvoke[*integrations.Module](i), do.MustInvoke[*engagementtracking.Module](i),

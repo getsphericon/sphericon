@@ -65,6 +65,7 @@ func TestBecameVerified(t *testing.T) {
 	first := time.Date(2026, 11, 1, 10, 0, 0, 0, time.UTC)
 	byConnection := &emailverification.Verification{Via: emailverifiedvia.Connection, VerifiedAt: first}
 	byServer := &emailverification.Verification{Via: emailverifiedvia.Server, VerifiedAt: first.Add(time.Hour)}
+	captured := &emailverification.Verification{Via: emailverifiedvia.Person, VerifiedAt: first, Captured: true}
 	cases := []struct {
 		name       string
 		standing   *emailverification.Verification
@@ -80,6 +81,11 @@ func TestBecameVerified(t *testing.T) {
 		{"a new address nobody verified", byServer, nil, true, false},
 		{"a new address verified by the same write", byServer, byServer, true, true},
 		{"the first address verified by the same write", nil, byServer, true, true},
+		{"a captured click on an unverified address", nil, captured, false, false},
+		{"a captured click again", captured, captured, false, false},
+		{"a real proof takes a captured one's place", captured, byServer, false, true},
+		{"a captured proof is taken back", captured, nil, false, false},
+		{"a new address after a captured one", captured, byServer, true, true},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
@@ -87,4 +93,52 @@ func TestBecameVerified(t *testing.T) {
 			assert.Equal(t, c.want, got)
 		})
 	}
+}
+
+// ADR 0058, 0428: a click in a Captured message verifies only where nothing does, and every proof that
+// is not captured takes its place.
+func TestAfterACapturedClick(t *testing.T) {
+	first := time.Date(2026, 11, 1, 10, 0, 0, 0, time.UTC)
+	now := first.Add(time.Hour)
+	verified := func(via emailverifiedvia.Via, at time.Time, captured bool) *emailverification.Verification {
+		return &emailverification.Verification{Via: via, VerifiedAt: at, Captured: captured}
+	}
+	click := patch.Set(emailverifiedvia.Person)
+	standing := verified(emailverifiedvia.Person, first, true)
+	cases := []struct {
+		name     string
+		standing *emailverification.Verification
+		write    emailverification.Write
+		want     *emailverification.Verification
+	}{
+		{"on an unverified address", nil, emailverification.Write{Said: click, Captured: true}, verified(emailverifiedvia.Person, now, true)},
+		{"on one the person verified", verified(emailverifiedvia.Person, first, false), emailverification.Write{Said: click, Captured: true}, verified(emailverifiedvia.Person, first, false)},
+		{"on one a connection vouched for", verified(emailverifiedvia.Connection, first, false), emailverification.Write{Said: click, Captured: true}, verified(emailverifiedvia.Connection, first, false)},
+		{"again", standing, emailverification.Write{Said: click, Captured: true}, standing},
+		{"then a delivered one", standing, emailverification.Write{Said: click}, verified(emailverifiedvia.Person, now, false)},
+		{"then the server's word", standing, emailverification.Write{Said: patch.Set(emailverifiedvia.Server)}, verified(emailverifiedvia.Server, now, false)},
+		{"then a connection's word", standing, emailverification.Write{Said: patch.Set(emailverifiedvia.Connection)}, verified(emailverifiedvia.Connection, now, false)},
+		{"then a write that says nothing", standing, emailverification.Write{}, standing},
+		{"then taken back", standing, emailverification.Write{Said: patch.Clear[emailverifiedvia.Via]()}, nil},
+		{"then a new address", standing, emailverification.Write{NewAddress: true}, nil},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			c.write.At = now
+			got := emailverification.After(c.standing, c.write)
+			assert.Equal(t, c.want, got)
+		})
+	}
+}
+
+func TestCountsFor(t *testing.T) {
+	delivered, captured := &emailverification.Verification{}, &emailverification.Verification{Captured: true}
+	var none *emailverification.Verification
+
+	assert.True(t, delivered.CountsFor(false))
+	assert.True(t, delivered.CountsFor(true))
+	assert.False(t, captured.CountsFor(false))
+	assert.True(t, captured.CountsFor(true))
+	assert.False(t, none.CountsFor(false))
+	assert.False(t, none.CountsFor(true))
 }

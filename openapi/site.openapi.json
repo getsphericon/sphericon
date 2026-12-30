@@ -215,7 +215,7 @@
     "/confirmations/{token}": {
       "post": {
         "operationId": "SitePublicConfirmations_perform",
-        "description": "Perform a double opt-in confirmation (ADR 0013). The deliberate human act\nbehind the confirmation page's button. Repeating it is a no-op. 410 means the\nlink has expired, so the page offers to sign up again; 400 is an invalid token.",
+        "description": "Perform a double opt-in confirmation (ADR 0013), which verifies the address too while the\ncontact has it (ADR 0428). The deliberate human act behind the confirmation page's button. Repeating it is a no-op. 410 means the\nlink has expired, so the page offers to sign up again; 400 is an invalid token.",
         "parameters": [
           {
             "name": "token",
@@ -330,7 +330,7 @@
     "/confirmations/{token}/renewals": {
       "post": {
         "operationId": "SitePublicConfirmations_createRenewal",
-        "description": "Send a new confirmation link, from the page of an expired one (ADR 0013): a request the person\nmakes, which only a Suppression of the address stops. The answer is the same whether or not a\nmail goes out (an address over its limit, suppressed, or no longer the contact's), so the page\nsays nothing about an address; `confirmed` when it holds a Confirmation already. 409\n`confirmation_email_required` while the Workspace has no confirmation email set up.",
+        "description": "Send a new confirmation link, from the page of an expired one (ADR 0013): a request the person\nmakes, which only a Suppression of the address stops. The answer is the same whether or not a\nmail goes out (an address over its limit, suppressed, or no longer the contact's), so the page\nsays nothing about an address; `alreadyConfirmed` when it holds a Confirmation and has nothing left to verify. 409\n`confirmation_email_required` while the Workspace has no confirmation email set up.",
         "parameters": [
           {
             "name": "token",
@@ -16220,7 +16220,7 @@
     "/workspaces/{workspaceId}/contacts/{contactId}/confirmation-requests": {
       "post": {
         "operationId": "SiteConfirmationRequests_create",
-        "description": "Send the contact a double opt-in confirmation email (ADR 0013), as the API's confirmation\nrequest of a contact does: the outcome `alreadyConfirmed` when the address already\nholds a Confirmation (a 200 like `sent`), 409 `confirmation_email_required` while the confirmation email is not set\nup, 409 naming an opt-out of everything or a Suppression, 429 past 3 emails to the address in 24\nhours.",
+        "description": "Send the contact a double opt-in confirmation email (ADR 0013), as the API's confirmation\nrequest of a contact does: the outcome `alreadyConfirmed` when the address is verified\nand holds a Confirmation (a 200 like `sent`), 409 `confirmation_email_required` while the confirmation email is not set\nup, 409 naming an opt-out of everything or a Suppression, 429 past 3 emails to the address in 24\nhours.",
         "parameters": [
           {
             "$ref": "#/components/parameters/SiteContactResourceKey.workspaceId"
@@ -37444,7 +37444,7 @@
       "ConfirmationRequestOutcome": {
         "type": "string",
         "enum": ["sent", "alreadyConfirmed"],
-        "description": "What became of a Confirmation request (ADR 0013): its email is on its way (`sent`), or the address already holds a Confirmation and gets none (`alreadyConfirmed`)"
+        "description": "What became of a Confirmation request (ADR 0013): its email is on its way (`sent`), or the address already holds a Confirmation and is verified, and gets none (`alreadyConfirmed`)"
       },
       "ConfirmationRequestResult": {
         "type": "object",
@@ -39105,6 +39105,7 @@
           "email",
           "emailVerifiedAt",
           "emailVerifiedVia",
+          "emailVerifiedCaptured",
           "phone",
           "firstName",
           "lastName",
@@ -39168,6 +39169,10 @@
               }
             ],
             "description": "How the email address was verified; null while it is not"
+          },
+          "emailVerifiedCaptured": {
+            "type": "boolean",
+            "description": "Whether the person confirmed it through a link of a Captured message: it then counts only for sends that a Test inbox captures"
           },
           "phone": {
             "anyOf": [
@@ -39396,6 +39401,7 @@
               "email": "ann@example.com",
               "emailVerifiedAt": "2026-03-02T08:15:00Z",
               "emailVerifiedVia": "server",
+              "emailVerifiedCaptured": false,
               "phone": "+14155550100",
               "firstName": "Ann",
               "lastName": "Lee",
@@ -60250,7 +60256,7 @@
       },
       "SiteEmailVerification": {
         "type": "object",
-        "required": ["via", "verifiedAt"],
+        "required": ["via", "verifiedAt", "captured"],
         "properties": {
           "via": {
             "$ref": "#/components/schemas/EmailVerifiedVia",
@@ -60259,6 +60265,10 @@
           "verifiedAt": {
             "$ref": "#/components/schemas/Timestamp",
             "description": "When it was verified"
+          },
+          "captured": {
+            "type": "boolean",
+            "description": "Whether the person confirmed it through a link of a Captured message: it then counts only for sends that a Test inbox captures"
           }
         },
         "description": "How and when a contact's email address was verified (ADR 0428). It says nothing about consent"

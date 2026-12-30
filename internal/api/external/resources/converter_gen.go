@@ -2943,6 +2943,7 @@ func (c *ConverterImpl) ContactToExport(source *ent.Contact) external.ContactExp
 		externalapiContactExportContact.Email = nilAddressString((*source).Email)
 		externalapiContactExportContact.EmailVerifiedAt = nilTimestamp((*source).EmailVerifiedAt)
 		externalapiContactExportContact.EmailVerifiedVia = nilEmailVerifiedVia(c, (*source).EmailVerifiedVia)
+		externalapiContactExportContact.EmailVerifiedCaptured = (*source).EmailVerifiedCaptured
 		externalapiContactExportContact.Phone = external.NewNilStringFromPtr((*source).Phone)
 		externalapiContactExportContact.FirstName = external.NewNilStringFromPtr((*source).FirstName)
 		externalapiContactExportContact.LastName = external.NewNilStringFromPtr((*source).LastName)
@@ -2965,7 +2966,7 @@ func (c *ConverterImpl) ContactToResource(source *ent.Contact) external.ContactR
 		externalapiContactResource.ID = EntityID((*source).ID)
 		externalapiContactResource.SubjectID = external.NewNilStringFromPtr((*source).SubjectID)
 		externalapiContactResource.Email = nilAddress((*source).Email)
-		externalapiContactResource.EmailVerified = timeSet((*source).EmailVerifiedAt)
+		externalapiContactResource.EmailVerified = contactEmailVerified(source)
 		externalapiContactResource.Phone = external.NewNilStringFromPtr((*source).Phone)
 		externalapiContactResource.FirstName = nilContactName((*source).FirstName)
 		externalapiContactResource.LastName = nilContactName((*source).LastName)

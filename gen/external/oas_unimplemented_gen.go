@@ -307,16 +307,15 @@ func (UnimplementedHandler) CapturedMessagesList(ctx context.Context, params Cap
 //
 // Ask for a double opt-in confirmation email to the contact's email address (ADR 0013): it is sent by
 // a job through the Workspace's confirmation email, whose link records a Confirmation with provenance
-// `double_opt_in` when the person presses Confirm. An address that already holds a Confirmation gets
-// no mail and the outcome is `alreadyConfirmed`; the answer is a 200 either way, with the outcome
-// `sent` when the email is on its way. 409 `confirmation_email_required` while the Workspace has no
-// confirmation email set up; 409 when the address opted out of everything or is suppressed, naming
-// which: soliciting a person who left is itself a violation, and only the person returns, through a
-// form or the Preference page. 400 when the contact has no email address. At most 3 confirmation
-// emails reach an address in 24 hours, whoever asks: a fourth is a 429 with `Retry-After`, and so is
-// one past the higher cap the Instance keeps for an address across all its Workspaces. It works
-// whether or not the Workspace requires confirmed opt-in. Send-class: needs the confirmations:send
-// scope, and mcp:send over MCP.
+// `double_opt_in` and verifies the address when the person presses Confirm. A verified address that
+// holds a Confirmation gets no mail: a 200 with the outcome `alreadyConfirmed`, where the others are
+// `sent`. 409 `confirmation_email_required` while the Workspace has no confirmation email set up; 409
+// when the address opted out of everything or is suppressed, naming which: soliciting a person who
+// left is itself a violation, and only the person returns, through a form or the Preference page. 400
+// when the contact has no email address. At most 3 confirmation emails reach an address in 24 hours,
+// whoever asks: a fourth is a 429 with `Retry-After`, and so is one past the higher cap the Instance
+// keeps for an address across all its Workspaces. It works whether or not the Workspace requires
+// confirmed opt-in. Send-class: needs the confirmations:send scope, and mcp:send over MCP.
 //
 // POST /contacts/{contactId}/confirmation-requests
 func (UnimplementedHandler) ConfirmationRequestsCreate(ctx context.Context, params ConfirmationRequestsCreateParams) (r *ConfirmationRequestResult, _ error) {
