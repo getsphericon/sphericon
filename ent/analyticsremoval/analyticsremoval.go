@@ -64,7 +64,7 @@ var (
 // KindValidator is a validator for the "kind" field enum values. It is called by the builders before save.
 func KindValidator(k analyticsremovalkind.Kind) error {
 	switch k {
-	case "contact", "workspace", "event", "order", "order_movement":
+	case "contact", "workspace", "event", "order", "order_movement", "tag":
 		return nil
 	default:
 		return fmt.Errorf("analyticsremoval: invalid enum value for kind field: %q", k)

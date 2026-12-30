@@ -110087,6 +110087,8 @@ type SiteWarehouseFeedTableName string
 
 const (
 	SiteWarehouseFeedTableNameEvents         SiteWarehouseFeedTableName = "events"
+	SiteWarehouseFeedTableNameContacts       SiteWarehouseFeedTableName = "contacts"
+	SiteWarehouseFeedTableNameTags           SiteWarehouseFeedTableName = "tags"
 	SiteWarehouseFeedTableNameOrders         SiteWarehouseFeedTableName = "orders"
 	SiteWarehouseFeedTableNameOrderMovements SiteWarehouseFeedTableName = "order_movements"
 )
@@ -110095,6 +110097,8 @@ const (
 func (SiteWarehouseFeedTableName) AllValues() []SiteWarehouseFeedTableName {
 	return []SiteWarehouseFeedTableName{
 		SiteWarehouseFeedTableNameEvents,
+		SiteWarehouseFeedTableNameContacts,
+		SiteWarehouseFeedTableNameTags,
 		SiteWarehouseFeedTableNameOrders,
 		SiteWarehouseFeedTableNameOrderMovements,
 	}
@@ -110104,6 +110108,10 @@ func (SiteWarehouseFeedTableName) AllValues() []SiteWarehouseFeedTableName {
 func (s SiteWarehouseFeedTableName) MarshalText() ([]byte, error) {
 	switch s {
 	case SiteWarehouseFeedTableNameEvents:
+		return []byte(s), nil
+	case SiteWarehouseFeedTableNameContacts:
+		return []byte(s), nil
+	case SiteWarehouseFeedTableNameTags:
 		return []byte(s), nil
 	case SiteWarehouseFeedTableNameOrders:
 		return []byte(s), nil
@@ -110119,6 +110127,12 @@ func (s *SiteWarehouseFeedTableName) UnmarshalText(data []byte) error {
 	switch SiteWarehouseFeedTableName(data) {
 	case SiteWarehouseFeedTableNameEvents:
 		*s = SiteWarehouseFeedTableNameEvents
+		return nil
+	case SiteWarehouseFeedTableNameContacts:
+		*s = SiteWarehouseFeedTableNameContacts
+		return nil
+	case SiteWarehouseFeedTableNameTags:
+		*s = SiteWarehouseFeedTableNameTags
 		return nil
 	case SiteWarehouseFeedTableNameOrders:
 		*s = SiteWarehouseFeedTableNameOrders

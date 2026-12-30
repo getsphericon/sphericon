@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/warehousefeedtable"
 	"github.com/getsphericon/sphericon/internal/domain/insights/analyticsstore"
+	"github.com/getsphericon/sphericon/internal/domain/insights/warehousefeeds/warehouserows"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
@@ -255,6 +256,8 @@ type load struct {
 	removed []*ent.AnalyticsRemoval
 	// before is the oldest transaction running when the call was prepared.
 	before uint64
+	// version is that of the rows of a table sent whole (definition.whole).
+	version int64
 	// removedAt is the moment up to which the call leaves the table with the removals, and with the changed
 	// rows once it is done.
 	removedAt time.Time
@@ -282,6 +285,13 @@ func (m *Module) prepare(ctx context.Context, s *ent.Scoped, row *ent.WarehouseF
 	}, []analyticsremovalkind.Kind{analyticsremovalkind.Contact, l.table.removed})
 	if err != nil {
 		return nil, err
+	}
+	if l.table.whole != nil {
+		stamp, err := m.removals.Stamp(ctx)
+		if err != nil {
+			return nil, err
+		}
+		l.version = warehouserows.Version(stamp)
 	}
 	l.moreRemovals = len(l.removed) == callRemovals
 	if l.moreRemovals {
@@ -336,7 +346,7 @@ func (l *load) rows(ctx context.Context, s *ent.Scoped) providerexec.WarehouseRo
 			until, end = everything, l.history
 		}
 		for sent := 0; sent < callRows; sent += rowsPage {
-			page, err := l.table.rows(ctx, s, analyticsstore.Span{After: l.loadedTo, Before: until, Limit: rowsPage})
+			page, err := l.page(ctx, s, until)
 			if err != nil {
 				yield(nil, err)
 				return
@@ -363,6 +373,14 @@ func (l *load) rows(ctx context.Context, s *ent.Scoped) providerexec.WarehouseRo
 	}
 }
 
+// page reads the next rows of the load, those a transaction before until wrote. A table sent whole goes by id.
+func (l *load) page(ctx context.Context, s *ent.Scoped, until uint64) ([]record, error) {
+	if l.table.whole != nil {
+		return l.table.whole(ctx, s, l.loadedTo.Last, rowsPage, l.version)
+	}
+	return l.table.rows(ctx, s, analyticsstore.Span{After: l.loadedTo, Before: until, Limit: rowsPage})
+}
+
 // hold keeps the table for as long as the call about to be made may write, and counts it as handed over.
 func (m *Module) hold(ctx context.Context, s *ent.Scoped, c *claim) error {
 	c.leaseEndsAt = m.now().Add(callLease)
@@ -380,16 +398,18 @@ func claimed(s *ent.Scoped, c *claim) *ent.WarehouseFeedTableScopedUpdate {
 }
 
 // advance moves the table past what the database took, and says whether more is to be loaded now: until a pass
-// has sent all that changed, the next step follows at once. An answer to a table that was started over
-// meanwhile moves nothing, and gives it back.
+// has sent all that changed, the next step follows at once. Only after the first load of a table sent whole it
+// does not: the next run has everything anyway. An answer to a table that was started over meanwhile moves
+// nothing, and gives it back.
 func (m *Module) advance(ctx context.Context, s *ent.Scoped, c *claim, l *load) (more bool, err error) {
 	now := m.now()
 	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
 		following := l.state == warehousefeedstate.LoadFollowing
-		more = !l.done() || !following
+		first := l.state == warehousefeedstate.LoadFirst
+		more = !l.done() || (!following && (!first || l.table.whole == nil))
 		// A table loaded anew has everything only once it was swapped.
-		whole := l.done() && l.state != warehousefeedstate.LoadAgain && l.state != warehousefeedstate.LoadClosing
-		call := connections.FeedCall{StartedAt: c.startedAt, Rows: l.sent, More: !whole}
+		full := l.done() && l.state != warehousefeedstate.LoadAgain && l.state != warehousefeedstate.LoadClosing
+		call := connections.FeedCall{StartedAt: c.startedAt, Rows: l.sent, More: !full}
 		if err := m.connections.RecordFeedCall(ctx, ts, c.table(), call); err != nil {
 			return err
 		}

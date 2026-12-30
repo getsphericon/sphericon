@@ -12,8 +12,8 @@ import (
 
 // AnalyticsRemoval is the record of a row Postgres removed that the readers of the write stamp apply
 // to their copies, the Analytics store (ADR 0347) and a Warehouse feed (ADR 0417): an Erasure of a
-// Contact, a Workspace's final erasure, or a hard delete of an Event, an Order or an Order movement
-// (the WrittenXID hook records those on every client). It names the Workspace, what was removed (the
+// Contact, a Workspace's final erasure, or a hard delete of an Event, an Order, an Order movement or a
+// Tag (analyticsstore.Hook records those on the application's client). It names the Workspace, what was removed (the
 // kind) and its id, none for a whole Workspace. It is written in the transaction of the removal and
 // stamped by WrittenXIDMixin, so a reader reads it up to the same horizon as the rows. A job prunes
 // it after 30 days: a copy older than the oldest one kept is rebuilt. Neither id is a key: the row
