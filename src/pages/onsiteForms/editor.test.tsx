@@ -692,6 +692,10 @@ test('adds a banner in a bar, which the editor asks for no email, button or than
   await expect
     .element(browser.getByRole('radio', { name: 'Thank-you step' }))
     .not.toBeInTheDocument()
+  // The canvas is a document of its own, which names its frame once it has loaded.
+  const canvas = browser.frameLocator(browser.getByTitle('Form canvas'))
+  await expect.element(canvas.getByText('Announcement')).toBeVisible()
+  await expectAccessible()
   await selectBlock('Link button')
   await browser.getByRole('textbox', { name: 'Destination URL' }).fill('https://shop.example/sale')
   await browser.getByRole('button', { name: 'Save draft' }).click()
@@ -705,10 +709,6 @@ test('adds a banner in a bar, which the editor asks for no email, button or than
         },
       },
     })
-  // The canvas is a document of its own, which names its frame once it has loaded.
-  const canvas = browser.frameLocator(browser.getByTitle('Form canvas'))
-  await expect.element(canvas.getByText('Announcement')).toBeVisible()
-  await expectAccessible()
 })
 
 test('asks an embedded form for its Placement and offers it no trigger', async () => {
