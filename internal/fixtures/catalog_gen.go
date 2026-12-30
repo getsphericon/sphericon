@@ -9635,12 +9635,24 @@ const (
 	EventUnheldMonaCustomEmail = "left@unheld.test"
 	// EventUnheldMonaCustomID is from fixtures/events.
 	EventUnheldMonaCustomID = 3374021
+	// EventUnheldMonaInvoicedAction is from fixtures/events.
+	EventUnheldMonaInvoicedAction = "plan_upgraded"
+	// EventUnheldMonaInvoicedEmail is from fixtures/events.
+	EventUnheldMonaInvoicedEmail = "left@unheld.test"
+	// EventUnheldMonaInvoicedID is from fixtures/events.
+	EventUnheldMonaInvoicedID = 3374025
 	// EventUnheldMonaOpenedAction is from fixtures/events.
 	EventUnheldMonaOpenedAction = "email.opened"
 	// EventUnheldMonaOpenedEmail is from fixtures/events.
 	EventUnheldMonaOpenedEmail = "left@unheld.test"
 	// EventUnheldMonaOpenedID is from fixtures/events.
 	EventUnheldMonaOpenedID = 3374020
+	// EventUnheldMonaOrderedAction is from fixtures/events.
+	EventUnheldMonaOrderedAction = "plan_upgraded"
+	// EventUnheldMonaOrderedEmail is from fixtures/events.
+	EventUnheldMonaOrderedEmail = "left@unheld.test"
+	// EventUnheldMonaOrderedID is from fixtures/events.
+	EventUnheldMonaOrderedID = 3374024
 	// EventUnheldMonaTextClickedAction is from fixtures/events.
 	EventUnheldMonaTextClickedAction = "message.clicked"
 	// EventUnheldMonaTextClickedEmail is from fixtures/events.
