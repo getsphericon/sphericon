@@ -48,6 +48,7 @@ export const HttpHeaderFields = withFieldGroup({
                       <field.PasswordField
                         flex={1}
                         label={t(($) => $.httpHeaders.valueLabel)}
+                        autoComplete="new-password"
                         description={
                           stored && value === '' ? t(($) => $.httpHeaders.keepHint) : undefined
                         }

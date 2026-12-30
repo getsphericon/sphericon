@@ -4,6 +4,7 @@ import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import * as z from 'zod'
 
+import { CurrentPasswordField } from '../../components/CurrentPasswordField.tsx'
 import { FormActions } from '../../forms/FormActions.tsx'
 import { refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
@@ -154,15 +155,17 @@ export function DeleteUserForm({ token, onCancel }: { token?: string; onCancel?:
         </form.AppField>
         {token === undefined ? (
           <form.AppField name="currentPassword">
-            {(field) => (
-              <field.PasswordField label={t(($) => $.profile.deleteUserPasswordLabel)} required />
-            )}
+            {() => <CurrentPasswordField label={t(($) => $.profile.deleteUserPasswordLabel)} />}
           </form.AppField>
         ) : null}
         {status.enabled ? (
           <form.AppField name="code">
             {(field) => (
-              <field.TextField label={t(($) => $.profile.deleteUserCodeLabel)} required />
+              <field.TextField
+                label={t(($) => $.profile.deleteUserCodeLabel)}
+                autoComplete="one-time-code"
+                required
+              />
             )}
           </form.AppField>
         ) : null}

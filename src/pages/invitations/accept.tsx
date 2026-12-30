@@ -4,6 +4,7 @@ import { useLocation, useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import type * as z from 'zod'
 
+import { AccountUsername } from '../../components/AccountUsername.tsx'
 import { CenteredLayout } from '../../components/CenteredLayout.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
@@ -197,8 +198,15 @@ function AcceptInvitation() {
       <SaveForm form={form} pending={mutation.isPending}>
         <Stack>
           <form.AppField name="name">
-            {(field) => <field.TextField label={t(($) => $.acceptInvitation.nameLabel)} required />}
+            {(field) => (
+              <field.TextField
+                label={t(($) => $.acceptInvitation.nameLabel)}
+                autoComplete="name"
+                required
+              />
+            )}
           </form.AppField>
+          <AccountUsername email={invite.email} />
           <form.AppField name="password">
             {(field) => (
               <field.PasswordField

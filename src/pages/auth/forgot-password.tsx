@@ -62,6 +62,7 @@ export function ForgotPasswordPage() {
               <field.TextField
                 label={t(($) => $.forgotPassword.emailLabel)}
                 type="email"
+                autoComplete="username"
                 required
               />
             )}

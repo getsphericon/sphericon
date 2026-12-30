@@ -200,7 +200,13 @@ export function LoginPage() {
             )}
           </form.AppField>
           <form.AppField name="password">
-            {(field) => <field.PasswordField label={t(($) => $.login.passwordLabel)} required />}
+            {(field) => (
+              <field.PasswordField
+                label={t(($) => $.login.passwordLabel)}
+                autoComplete="current-password"
+                required
+              />
+            )}
           </form.AppField>
           <SigninRefusal form={form} error={passkeyError ?? loginMutation.error} />
 

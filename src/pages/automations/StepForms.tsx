@@ -218,6 +218,7 @@ export function HttpForm({
         {(field) => (
           <field.PasswordField
             label={t(($) => $.automations.httpSecretLabel)}
+            autoComplete="new-password"
             description={t(($) => $.automations.httpSecretHint)}
           />
         )}

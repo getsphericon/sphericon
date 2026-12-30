@@ -2,6 +2,7 @@ import { Button, Card, DataList, Group, Stack, Text } from '@mantine/core'
 import { useRouteContext } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
+import { AccountUsername } from '../components/AccountUsername.tsx'
 import { AuthenticatorSetup } from '../components/AuthenticatorSetup.tsx'
 import { PageHeader } from '../components/PageHeader.tsx'
 import { FormActions } from '../forms/FormActions.tsx'
@@ -23,7 +24,7 @@ import { useActionModal } from '../hooks/useActionModal.tsx'
 import { useMutationFeedback } from '../hooks/useMutationFeedback.ts'
 import { Route as consoleAuthedRoute } from '../routes/console/_authed/route.tsx'
 
-function ChangePasswordForm({ onClose }: { onClose: () => void }) {
+function ChangePasswordForm({ email, onClose }: { email: string; onClose: () => void }) {
   const actionFeedback = useMutationFeedback()
 
   const { t } = useTranslation()
@@ -57,6 +58,7 @@ function ChangePasswordForm({ onClose }: { onClose: () => void }) {
   return (
     <SaveForm form={form} pending={change.isPending}>
       <Stack>
+        <AccountUsername email={email} />
         <form.AppField name="currentPassword">
           {(field) => (
             <field.PasswordField
@@ -92,9 +94,11 @@ function ChangePasswordForm({ onClose }: { onClose: () => void }) {
 }
 
 function ConfirmReplacementForm({
+  email,
   replacement,
   onClose,
 }: {
+  email: string
   replacement: StaffAuthenticatorReplacement
   onClose: () => void
 }) {
@@ -138,6 +142,7 @@ function ConfirmReplacementForm({
       <AuthenticatorSetup uri={replacement.enrolment.uri} secret={replacement.enrolment.secret} />
       <SaveForm form={form} pending={replace.isPending}>
         <Stack>
+          <AccountUsername email={email} />
           <form.AppField name="currentPassword">
             {(field) => (
               <field.PasswordField
@@ -166,7 +171,7 @@ function ConfirmReplacementForm({
   )
 }
 
-function ReplaceAuthenticatorForm({ onClose }: { onClose: () => void }) {
+function ReplaceAuthenticatorForm({ email, onClose }: { email: string; onClose: () => void }) {
   const actionFeedback = useMutationFeedback()
 
   const { t } = useTranslation()
@@ -182,7 +187,7 @@ function ReplaceAuthenticatorForm({ onClose }: { onClose: () => void }) {
     },
   })
   if (start.data) {
-    return <ConfirmReplacementForm replacement={start.data} onClose={onClose} />
+    return <ConfirmReplacementForm email={email} replacement={start.data} onClose={onClose} />
   }
   return (
     <Stack>
@@ -204,11 +209,11 @@ export function ConsoleAccountPage() {
   const { staff } = useRouteContext({ from: consoleAuthedRoute.id })
   const password = useActionModal(
     t(($) => $.profile.passwordSectionTitle),
-    (close) => <ChangePasswordForm onClose={close} />,
+    (close) => <ChangePasswordForm email={staff.email} onClose={close} />,
   )
   const authenticator = useActionModal(
     t(($) => $.console.account.replaceAuthenticator),
-    (close) => <ReplaceAuthenticatorForm onClose={close} />,
+    (close) => <ReplaceAuthenticatorForm email={staff.email} onClose={close} />,
   )
 
   return (

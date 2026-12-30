@@ -331,6 +331,13 @@ How it is written (the Contact's create modal and edit page, `src/pages/contacts
   by the contract or the server before any throttle counts it, never only by the page. The page
   checks a value itself only when the server reads it after a step it cannot undo (a Passkey's
   name, read once the authenticator has made the key), with that reason next to the check.
+- **A password input tells the browser's password manager what it holds**: `autoComplete` is
+  `current-password` or `new-password`, and `PasswordField` does not compile without it. The User's
+  own password, asked for again, is a `CurrentPasswordField`. A form that asks for or sets a
+  password and shows no username field has an `AccountUsername` right before its first password when
+  it knows the address: without it Safari only offers the saved password, or takes the text field
+  above for the username. A secret that is no one's password (an HTTP header, a signing secret) is
+  `new-password`, so that the person's own is never filled in it.
 - **An email address's syntax is the server's.** The generated schema of an `EmailAddress` is zod's
   loose `unicodeEmail` (`orval-browser.ts`): it catches a typo such as a missing `@` and takes an
   internationalized domain. The server's rule (ADR 0244) refuses the rest under the field.

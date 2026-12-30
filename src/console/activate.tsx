@@ -4,6 +4,7 @@ import { useLocation, useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { AccountUsername } from '../components/AccountUsername.tsx'
 import { AuthenticatorSetup } from '../components/AuthenticatorSetup.tsx'
 import { CenteredLayout } from '../components/CenteredLayout.tsx'
 import { PageHeader } from '../components/PageHeader.tsx'
@@ -126,6 +127,7 @@ function ActivatePassword({
     <SaveForm form={form} pending={mutation.isPending}>
       <Stack>
         <Text>{t(($) => $.console.activation.recipient, { email })}</Text>
+        <AccountUsername email={email} />
         <form.AppField name="password">
           {(field) => (
             <field.PasswordField

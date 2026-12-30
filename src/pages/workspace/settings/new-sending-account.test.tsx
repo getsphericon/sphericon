@@ -249,6 +249,10 @@ test('recovers from an unavailable directory and selects from the current sender
     ),
   )
   const { screen } = await render(madeUp.providerId)
+  // The browser must not put the person's own password in a Provider's secret.
+  await expect
+    .element(screen.getByLabelText(/^Directory key/))
+    .toHaveAttribute('autocomplete', 'new-password')
   await screen.getByLabelText(/^Directory key/).fill('directory-key')
   await screen.getByRole('button', { name: 'Next' }).click()
   await expect.element(screen.getByText(/Directory label is required/)).toBeVisible()

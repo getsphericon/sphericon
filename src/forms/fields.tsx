@@ -22,7 +22,6 @@ import type {
   InputWrapperProps,
   MultiSelectProps,
   NumberInputProps,
-  PasswordInputProps,
   PhoneInputProps,
   RadioGroupProps,
   SegmentedControlProps,
@@ -38,6 +37,7 @@ import type { ComponentProps } from 'react'
 
 import { OneTimeCodeInput } from '../components/OneTimeCodeInput.tsx'
 import { PasswordField as PasswordInput } from '../components/PasswordField.tsx'
+import type { PasswordFieldProps } from '../components/PasswordField.tsx'
 import { TopicSelect } from '../components/TopicSelect.tsx'
 import { numberOrNull } from './fieldState.ts'
 import { useBoundField } from './useBoundField.ts'
@@ -120,7 +120,7 @@ export function TextareaField(props: Bound<TextareaProps>) {
 
 // The app's password input (src/components/PasswordField.tsx), which marks a refused password
 // invalid for a screen reader.
-export function PasswordField(props: Bound<PasswordInputProps>) {
+export function PasswordField(props: Bound<PasswordFieldProps>) {
   const { field, error } = useBoundField<string | undefined>()
   return (
     <PasswordInput

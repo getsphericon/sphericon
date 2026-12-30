@@ -4,6 +4,7 @@ import { useQueryClient, useSuspenseQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
+import { CurrentPasswordField } from '../../components/CurrentPasswordField.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
@@ -156,16 +157,18 @@ function PasswordForm({ onClose }: { onClose: () => void }) {
     <SaveForm form={form} pending={updateMutation.isPending}>
       <Stack>
         <form.AppField name="currentPassword">
-          {(field) => (
-            <field.PasswordField
-              label={t(($) => $.profile.currentPasswordLabel)}
-              required
-              data-autofocus
-            />
+          {() => (
+            <CurrentPasswordField label={t(($) => $.profile.currentPasswordLabel)} data-autofocus />
           )}
         </form.AppField>
         <form.AppField name="newPassword">
-          {(field) => <field.PasswordField label={t(($) => $.profile.newPasswordLabel)} required />}
+          {(field) => (
+            <field.PasswordField
+              label={t(($) => $.profile.newPasswordLabel)}
+              autoComplete="new-password"
+              required
+            />
+          )}
         </form.AppField>
         <FormActions
           submitLabel={t(($) => $.profile.passwordSectionTitle)}
@@ -216,18 +219,14 @@ function EmailForm({ onClose }: { onClose: () => void }) {
             <field.TextField
               label={t(($) => $.profile.newEmailLabel)}
               type="email"
+              autoComplete="email"
               required
               data-autofocus
             />
           )}
         </form.AppField>
         <form.AppField name="currentPassword">
-          {(field) => (
-            <field.PasswordField
-              label={t(($) => $.profile.currentPasswordForEmailLabel)}
-              required
-            />
-          )}
+          {() => <CurrentPasswordField label={t(($) => $.profile.currentPasswordForEmailLabel)} />}
         </form.AppField>
         <FormActions
           submitLabel={t(($) => $.profile.changeEmailButton)}

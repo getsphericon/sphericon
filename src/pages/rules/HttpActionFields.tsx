@@ -46,6 +46,7 @@ export const HttpActionFields = withForm({
           {(field) => (
             <field.PasswordField
               label={t(($) => $.rules.http.secretLabel)}
+              autoComplete="new-password"
               description={
                 hasSecret ? t(($) => $.rules.http.keepHint) : t(($) => $.rules.http.secretHint)
               }

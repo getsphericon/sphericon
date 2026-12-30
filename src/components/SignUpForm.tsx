@@ -120,11 +120,18 @@ export function SignUpForm({ email, verificationRequired, onSignedUp, joinLink }
     <SaveForm form={form} pending={mutation.isPending}>
       <Stack>
         <form.AppField name="name">
-          {(field) => <field.TextField label={t(($) => $.signUp.nameLabel)} required />}
+          {(field) => (
+            <field.TextField label={t(($) => $.signUp.nameLabel)} autoComplete="name" required />
+          )}
         </form.AppField>
         <form.AppField name="email">
           {(field) => (
-            <field.TextField label={t(($) => $.signUp.emailLabel)} type="email" required />
+            <field.TextField
+              label={t(($) => $.signUp.emailLabel)}
+              type="email"
+              autoComplete="username"
+              required
+            />
           )}
         </form.AppField>
         <form.AppField name="password">

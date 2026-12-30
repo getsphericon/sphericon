@@ -4,7 +4,7 @@ import { useQuery, useMutation } from '@tanstack/react-query'
 import type { ComponentProps, ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { ErrorText, PasswordField } from '../forms/fields.tsx'
+import { ErrorText } from '../forms/fields.tsx'
 import {
   sitePasskeysCheckChallengeCreate,
   sitePasskeysChecksCreate,
@@ -14,6 +14,7 @@ import { useMutationFeedback } from '../hooks/useMutationFeedback.ts'
 import { proofDue } from '../utils/proofDue.ts'
 import type { ProofStanding } from '../utils/proofDue.ts'
 import { isDeclined } from '../utils/webauthn.ts'
+import { CurrentPasswordField } from './CurrentPasswordField.tsx'
 import { SigninProviders } from './SigninProviders.tsx'
 
 // The browser's side of a fresh Passkey check (ADR 0052): the server's request options, naming
@@ -91,12 +92,12 @@ export function ProofGate({
 export function ProofPasswordField({
   passwordless,
   ...props
-}: { passwordless: boolean } & ComponentProps<typeof PasswordField>) {
+}: { passwordless: boolean } & ComponentProps<typeof CurrentPasswordField>) {
   const { t } = useTranslation()
   // A User with no password types none, but the field stays: a refusal of it still shows.
   return passwordless ? (
     <ErrorText />
   ) : (
-    <PasswordField label={t(($) => $.security.passwordLabel)} required {...props} />
+    <CurrentPasswordField label={t(($) => $.security.passwordLabel)} {...props} />
   )
 }

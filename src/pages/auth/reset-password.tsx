@@ -115,13 +115,18 @@ function ResetForm({
         <Stack>
           <form.AppField name="password">
             {(field) => (
-              <field.PasswordField label={t(($) => $.resetPassword.newPasswordLabel)} required />
+              <field.PasswordField
+                label={t(($) => $.resetPassword.newPasswordLabel)}
+                autoComplete="new-password"
+                required
+              />
             )}
           </form.AppField>
           <form.AppField name="confirm">
             {(field) => (
               <field.PasswordField
                 label={t(($) => $.resetPassword.confirmPasswordLabel)}
+                autoComplete="new-password"
                 required
               />
             )}

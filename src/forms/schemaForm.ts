@@ -151,7 +151,8 @@ export function uiSchemaOf(schema: RJSFSchema): UiSchema<Data> {
       continue
     }
     if (property.writeOnly) {
-      ui[name] = { 'ui:widget': 'password' }
+      // `new-password`, as on every secret of ours (PasswordField): the person's own is never filled.
+      ui[name] = { 'ui:widget': 'password', 'ui:options': { autoComplete: 'new-password' } }
     } else if (optionsOf(property)) {
       // Our own widget (OptionsWidget): the options come from the Connection, not from the schema.
       ui[name] = { 'ui:widget': OPTIONS_WIDGET, 'ui:options': { optionField: name } }

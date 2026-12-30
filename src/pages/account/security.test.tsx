@@ -170,6 +170,23 @@ test('enrolls an authenticator app and shows the recovery codes once', async () 
   await expect.element(screen.getByText('2 left')).toBeInTheDocument()
 })
 
+// The username is hidden from the person, so only its presence for the password manager is asserted.
+test("the setup names the User to the browser's password manager, which can then fill the password", async () => {
+  serveSecurity([], off)
+  const { screen } = await renderPage()
+
+  await authenticatorSwitch(screen).click()
+  const dialog = screen.getByRole('dialog', { name: 'Turn on two-factor authentication' })
+
+  await expect
+    .element(dialog.getByLabelText(/^Current password/))
+    .toHaveAttribute('autocomplete', 'current-password')
+  // Password managers read the field right before the password as its username.
+  const username = dialog.getByRole('textbox', { includeHidden: true }).first()
+  await expect.element(username).toHaveAttribute('autocomplete', 'username')
+  await expect.element(username).toHaveValue('user@example.test')
+})
+
 test('shows the recovery codes once the confirmed status has loaded', async () => {
   serveSecurity([], off)
   const { screen } = await renderPage()
