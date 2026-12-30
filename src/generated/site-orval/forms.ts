@@ -4129,7 +4129,7 @@ export const ConnectionCheck = zod.object({
   "issue": ConnectionCheckIssue.exactOptional().describe('Absent when the check found nothing in the account\'s way.'),
   "setting": zod.string().exactOptional().describe('The property of the account schema that is wrong; only beside `setupRequired`, when known.'),
   "permissions": zod.array(ConnectionPermissionCheck),
-  "features": zod.array(ConnectionFeatureCheck),
+  "features": zod.array(ConnectionFeatureCheck).describe('`warehouseFeed` is absent for an account with other uses and no feed turned on.'),
   "importStreams": zod.array(ConnectionResourceAccess).exactOptional(),
   "subscriptionTopics": zod.array(ConnectionResourceAccess).exactOptional(),
   "warnings": zod.array(SenderWarning).describe('What the check found wrong with a setting, by code and property.'),

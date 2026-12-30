@@ -439,6 +439,8 @@ model ConnectionCheck {
   setting?: string;
 
   permissions: ConnectionPermissionCheck[];
+
+  /** `warehouseFeed` is absent for an account with other uses and no feed turned on. */
   features: ConnectionFeatureCheck[];
 
   /** What the check found wrong with a setting, by code and property. */

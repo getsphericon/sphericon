@@ -123,6 +123,8 @@ type Setup struct {
 	SenderCallbacksByAccount bool
 	// AccountCapabilities are the Provider's Capabilities an account's check answers for.
 	AccountCapabilities []integrationv1.Capability
+	// WarehouseFeedAlone is a Provider whose accounts are for a Warehouse feed only (WarehouseFeedAlone).
+	WarehouseFeedAlone bool
 	// DisplayName is the Provider's name as its manifest gives it, which a refusal names.
 	DisplayName string
 	// HookSetup is the adapter's capability to register a sender's hook URL at the Provider and

@@ -20107,7 +20107,8 @@ type ConnectionCheck struct {
 	// The property of the account schema that is wrong; only beside `setupRequired`, when known.
 	Setting     OptString                   `json:"setting"`
 	Permissions []ConnectionPermissionCheck `json:"permissions"`
-	Features    []ConnectionFeatureCheck    `json:"features"`
+	// `warehouseFeed` is absent for an account with other uses and no feed turned on.
+	Features []ConnectionFeatureCheck `json:"features"`
 	// What the check found wrong with a setting, by code and property.
 	Warnings       []SenderWarning             `json:"warnings"`
 	AccountBalance OptConnectionAccountBalance `json:"accountBalance"`

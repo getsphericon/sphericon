@@ -11,6 +11,8 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/warehousefeed"
+	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/accountcheck"
 	"github.com/getsphericon/sphericon/internal/vocabulary/syncrun"
 	"github.com/getsphericon/sphericon/internal/vocabulary/warehousefeedstate"
 )
@@ -28,12 +30,32 @@ func (m *Module) WarehouseFeedName(ctx context.Context, s *ent.Scoped, connectio
 	return "sphericon-" + hex.EncodeToString(sum[:16]), nil
 }
 
-// checkedFeed is the feed a check of the Connection asks about, empty for a Provider that takes none.
-func (m *Module) checkedFeed(ctx context.Context, s *ent.Scoped, connectionID int64, capabilities []integrationv1.Capability) (string, error) {
-	if !slices.Contains(capabilities, integrationv1.Capability_CAPABILITY_WAREHOUSE_FEED) {
-		return "", nil
+// checkedFeed is the feed a check of the Connection asks about, empty to leave it out (accountcheck.AsksOfFeed).
+func (m *Module) checkedFeed(ctx context.Context, s *ent.Scoped, connectionID int64, use accountcheck.FeedUse) (string, error) {
+	asks, err := accountcheck.AsksOfFeed(use, func() (bool, error) {
+		return s.WarehouseFeed().Query().
+			Where(warehousefeed.ConnectionID(connectionID), warehousefeed.FeedStateNEQ(warehousefeedstate.FeedOff)).Exist(ctx)
+	})
+	if err != nil || !asks {
+		return "", err
 	}
 	return m.WarehouseFeedName(ctx, s, connectionID)
+}
+
+// feedUse is what a Provider with these capabilities of an account offers of a feed, for the check of purpose.
+func feedUse(capabilities []integrationv1.Capability, alone bool, purpose checkPurpose) accountcheck.FeedUse {
+	return accountcheck.FeedUse{
+		Taken: slices.Contains(capabilities, integrationv1.Capability_CAPABILITY_WAREHOUSE_FEED), Alone: alone, TurningOn: purpose == toTurnFeedOn,
+	}
+}
+
+// reportedCapabilities are those a check answers for: a feed it did not ask about is left out, and not told as
+// unknown.
+func reportedCapabilities(capabilities []integrationv1.Capability, feed string) []integrationv1.Capability {
+	if feed != "" {
+		return capabilities
+	}
+	return lo.Without(capabilities, integrationv1.Capability_CAPABILITY_WAREHOUSE_FEED)
 }
 
 // foreignTables are those a check named, less any name that is no table of a feed: nothing else an adapter

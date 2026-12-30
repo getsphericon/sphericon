@@ -7106,6 +7106,7 @@ export interface ConnectionCheck {
   /** The property of the account schema that is wrong; only beside `setupRequired`, when known. */
   setting?: string;
   permissions: ConnectionPermissionCheck[];
+  /** `warehouseFeed` is absent for an account with other uses and no feed turned on. */
   features: ConnectionFeatureCheck[];
   importStreams?: ConnectionResourceAccess[];
   subscriptionTopics?: ConnectionResourceAccess[];

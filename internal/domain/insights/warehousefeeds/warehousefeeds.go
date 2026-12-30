@@ -222,7 +222,7 @@ func (m *Module) requireOwnPlace(ctx context.Context, s *ent.Scoped, connectionI
 	}) {
 		return errNotOffered
 	}
-	report, err := m.connections.Check(ctx, s, connectionID)
+	report, err := m.connections.CheckForWarehouseFeed(ctx, s, connectionID)
 	if err != nil {
 		return err
 	}

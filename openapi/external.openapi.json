@@ -51140,7 +51140,8 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ConnectionFeatureCheck"
-            }
+            },
+            "description": "`warehouseFeed` is absent for an account with other uses and no feed turned on."
           },
           "warnings": {
             "type": "array",

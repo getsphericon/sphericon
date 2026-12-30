@@ -15430,11 +15430,12 @@ type ConnectionCheck struct {
 	// Absent when the check found nothing in the account's way.
 	Issue OptConnectionCheckIssue `json:"issue"`
 	// The property of the account schema that is wrong; only beside `setupRequired`, when known.
-	Setting            OptString                   `json:"setting"`
-	Permissions        []ConnectionPermissionCheck `json:"permissions"`
-	Features           []ConnectionFeatureCheck    `json:"features"`
-	ImportStreams      []ConnectionResourceAccess  `json:"importStreams"`
-	SubscriptionTopics []ConnectionResourceAccess  `json:"subscriptionTopics"`
+	Setting     OptString                   `json:"setting"`
+	Permissions []ConnectionPermissionCheck `json:"permissions"`
+	// `warehouseFeed` is absent for an account with other uses and no feed turned on.
+	Features           []ConnectionFeatureCheck   `json:"features"`
+	ImportStreams      []ConnectionResourceAccess `json:"importStreams"`
+	SubscriptionTopics []ConnectionResourceAccess `json:"subscriptionTopics"`
 	// What the check found wrong with a setting, by code and property.
 	Warnings       []SenderWarning             `json:"warnings"`
 	AccountBalance OptConnectionAccountBalance `json:"accountBalance"`

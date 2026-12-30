@@ -215,13 +215,9 @@ func (m *Module) inspectAccount(ctx context.Context, s *ent.Scoped, binding Acco
 }
 
 // inspectKeyed gives a saved keyed account a token the Provider takes, if there is one, and what the
-// Provider says of the account.
-func (m *Module) inspectKeyed(ctx context.Context, s *ent.Scoped, account OpenedAccount) (OpenedAccount, providercatalog.Inspection, error) {
+// Provider says of the account and of its Warehouse feed, unless feed is empty.
+func (m *Module) inspectKeyed(ctx context.Context, s *ent.Scoped, account OpenedAccount, feed string) (OpenedAccount, providercatalog.Inspection, error) {
 	account, err := m.authorizeKeyed(ctx, s, account, "")
-	if err != nil {
-		return OpenedAccount{}, providercatalog.Inspection{}, err
-	}
-	feed, err := m.checkedFeed(ctx, s, account.ID, account.Setup.AccountCapabilities)
 	if err != nil {
 		return OpenedAccount{}, providercatalog.Inspection{}, err
 	}
@@ -238,7 +234,7 @@ func (m *Module) inspectKeyed(ctx context.Context, s *ent.Scoped, account Opened
 func (m *Module) checkEdited(ctx context.Context, s *ent.Scoped, account OpenedAccount, previous map[string]string) (authorizationCheck, error) {
 	if account.Setup.Keyed && keysOf(previous) == keysOf(account.Authorization) {
 		var err error
-		if account, _, err = m.inspectKeyed(ctx, s, account); err != nil {
+		if account, _, err = m.inspectKeyed(ctx, s, account, ""); err != nil {
 			return authorizationCheck{}, err
 		}
 	}
@@ -246,8 +242,8 @@ func (m *Module) checkEdited(ctx context.Context, s *ent.Scoped, account OpenedA
 }
 
 // checkKeyed checks a keyed account, whose keys may bring no token.
-func (m *Module) checkKeyed(ctx context.Context, s *ent.Scoped, account OpenedAccount) (CheckReport, error) {
-	_, inspection, err := m.inspectKeyed(ctx, s, account)
+func (m *Module) checkKeyed(ctx context.Context, s *ent.Scoped, account OpenedAccount, feed string) (CheckReport, error) {
+	_, inspection, err := m.inspectKeyed(ctx, s, account, feed)
 	if refused, ok := errors.AsType[*issueError](err); ok {
 		access := CheckUnavailable
 		if refused.issue == IssueRequestRefused {
@@ -261,7 +257,7 @@ func (m *Module) checkKeyed(ctx context.Context, s *ent.Scoped, account OpenedAc
 	if err != nil {
 		return CheckReport{}, err
 	}
-	result := checkReport(inspection.Report, account.Setup.Account, account.Setup.AccountCapabilities, false)
+	result := checkReport(inspection.Report, account.Setup.Account, reportedCapabilities(account.Setup.AccountCapabilities, feed), false)
 	addResourceChecks(&result, inspection.Report, account.Setup.DataSource)
 	return result, nil
 }
