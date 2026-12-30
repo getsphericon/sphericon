@@ -4,22 +4,15 @@ build: [3547]
 
 # An Analytics store answers the Event and Order tests of a Condition
 
-> **Refined by [[0400-an-edition-is-a-module-outside-this-repository]]:** the store and its client are an
-> Edition's, in a module outside this repository. The core holds the port they fill, the log of removals
-> and the tables they read.
-
-Amends [[0029-segment-rules-compile-to-generated-predicates]] and
-[[0021-gdpr-erasure-and-export]].
-
 ## Context
 
-A Segment's Condition compiles to one Postgres predicate over the Workspace's Contacts, with a
-correlated count of the Contact's Events or Orders for each Event or Order test (ADR 0029). Measured on
-one Workspace of 1M Contacts and 20M Events, a count with one Event test took 30 s to 7 min as
-compiled. Scoping the subquery to the Workspace and stopping at N (#3539) brings it to 4–18 s, and a
-preview runs up to three counts. The same Events in an embedded DuckDB answer each Event test, as the
-set of Contacts that pass it, in 0.04–0.15 s (0.06–0.7 s at 50M Events), in a 177 MB file loaded from
-Postgres in 1.5–2 minutes.
+A Segment's Condition compiles to one Postgres predicate over the Workspace's Contacts, with a correlated count of
+the Contact's Events or Orders for each Event or Order test
+([[0029-segment-rules-compile-to-generated-predicates]]). Measured on one Workspace of 1M Contacts and 20M Events, a
+count with one Event test took 30 s to 7 min as compiled. Scoping the subquery to the Workspace and stopping at N
+(#3539) brings it to 4–18 s, and a preview runs up to three counts. The same Events in an embedded DuckDB answer
+each Event test, as the set of Contacts that pass it, in 0.04–0.15 s (0.06–0.7 s at 50M Events), in a 177 MB file
+loaded from Postgres in 1.5–2 minutes.
 
 The heavy part is the Event history; the rest of a Condition (Tags, Custom fields, channel state,
 engagement tracking, the unknown of an untracked count, the Workspace time zone) stays cheap in
@@ -30,12 +23,13 @@ Postgres once the Event tests are sets.
 - **A port in the core.** Counting a Condition, previewing it and finding a Broadcast's audience go
   through one port. The core implements it on Postgres alone, exactly, for every test: an Instance
   without the Analytics store, or whose License key lapses (ADR 0035), loses speed and nothing else.
-- **The Analytics store is an Enterprise feature** (`analytics_store`), an implementation of the port.
-  It holds a copy of the Events and Orders only. For each Event or Order test of a Condition it
-  returns the set of Contact ids that pass it; Postgres receives the sets and evaluates the whole
-  Condition with each such test read from its set. The core compiler stays the only compiler of a
-  Condition's tree; the store compiles only the Event and Order tests, and both are checked against
-  the same cases.
+- **The Analytics store is an Enterprise feature** (`analytics_store`), an implementation of the port. The store and
+  its client are an Edition's, in a module outside this repository; the core holds the port, the log of removals and
+  the tables they read ([[0400-an-edition-is-a-module-outside-this-repository]]). It holds a copy of the Events and
+  Orders only. For each Event or Order test of a Condition it returns the set of Contact ids that pass it; Postgres
+  receives the sets and evaluates the whole Condition with each such test read from its set. The core compiler stays
+  the only compiler of a Condition's tree; the store compiles only the Event and Order tests, and both are checked
+  against the same cases.
 - **Postgres stays the source of truth.** Every Event stays in Postgres (ADR 0215 holds). Whether a
   Contact may be sent to is decided there, at the send, as today.
 - **DuckDB, one file per Workspace, in a process of its own.** The store runs as its own process,
@@ -57,7 +51,7 @@ Postgres once the Event tests are sets.
 - **It answers as of its watermark.** When the store is unreachable, or more than a configured lag
   behind (15 minutes by default), or still loading after it was turned on, the port answers from
   Postgres for that call.
-- **Erasure reaches it asynchronously** (amends ADR 0021). Erasing a Contact deletes its Events and
+- **Erasure reaches it asynchronously** ([[0021-gdpr-erasure-and-export]]). Erasing a Contact deletes its Events and
   Orders from the store in a batch job, which removes them from every answer. A DuckDB `DELETE`
   leaves the bytes in the file, so the Workspace's file is rewritten (or rebuilt) weekly, or sooner
   once deleted rows pass a threshold: the data leaves the disk within the month GDPR allows.

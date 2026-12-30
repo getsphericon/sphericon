@@ -1,30 +1,18 @@
 ---
-status: accepted
 build: [2610, 2631]
 ---
 
 # A repeated Order fact repeats its lines
 
-> **Amended by [[0386-a-stores-order-report-is-compared-with-what-is-known-of-the-order]]:** a Connection's later report with other lines is a
-> correction of the purchase, not a repeat. The rule below still holds for a repeated Event.
-
-> **Amended by [[0294-direct-business-events-and-imports-share-a-connection]]:** an Order's
-> external ID is scoped to its originating system and stable store or account when supplied. A
-> Workspace can select the authoritative feed for new facts about that origin.
-
-> Amends [[0064-revenue-is-read-from-order-events-and-credited-to-the-last-clicked-message]]: what an
-> identical repeat of a financial identity compares, now that an Order keeps its lines
-> ([[0162-a-condition-tests-a-contacts-orders-and-their-lines]]).
-
 ## Context
 
-ADR 0064 refuses a repeat of a financial identity that changes the amount, currency, kind or
-occurrence time, and corrects a purchase only by a new `Order Updated`. Its comparison leaves out the
-products, which then fed no figure. Since ADR 0162 a Condition tests an Order's lines, and a repeat of
-an `Order Completed` that names other products is taken as identical: the first lines stay and the
-new ones are dropped without a word. GA4 and Amplitude keep the first of two events with one
-identifier silently; ADR 0064 already chose to refuse a conflicting money fact instead, and the lines
-now carry the same weight in a Condition.
+[[0064-revenue-is-read-from-order-events-and-credited-to-the-last-clicked-message]] refuses a repeat of a financial
+identity that changes the amount, currency, kind or occurrence time, and corrects a purchase only by a new
+`Order Updated`. A Condition tests an Order's lines ([[0162-a-condition-tests-a-contacts-orders-and-their-lines]]). If the
+comparison left the products out, a repeat of an `Order Completed` that names other products would be taken as
+identical: the first lines would stay and the new ones be dropped without a word. GA4 and Amplitude keep the first
+of two events with one identifier silently; ADR 0064 chose to refuse a conflicting money fact instead, and the lines
+carry the same weight in a Condition.
 
 ## Decisions
 
@@ -32,6 +20,10 @@ now carry the same weight in a Condition.
   `Order Updated` under an accepted identity whose normalized lines differ from the lines of that same
   accepted fact (not the Order's current lines, which a later Update may have replaced) is a conflict,
   refused like a different amount. A correction of lines is a new `Order Updated`.
+- **This is of a repeated Event.** A Connection's later report of an order with other lines is a correction of the
+  purchase, not a repeat ([[0386-a-stores-order-report-is-compared-with-what-is-known-of-the-order]]).
+- **The identity is scoped to the order's origin**, its system and its store or account when supplied
+  ([[0294-direct-business-events-and-imports-share-a-connection]]), so order 42 of another store repeats nothing.
 - **A side that says nothing of lines agrees with any.** A fact or a repeat without `products`
   claims nothing about lines, so it matches either way, and the accepted lines stay. An explicit list,
   the empty one included, is a claim.

@@ -5,21 +5,13 @@ terms: [Segment version]
 
 # A Segment keeps a version of its Condition for each edit, and every use pins one
 
-> **Amended by [[0326-form-figures-identify-receipts-and-an-archived-segment-at-publish]]:** a
-> Confirmation counts on its form's day, a time zone change is not re-counted, an Identify receipt
-> is kept 30 days, and an Automation's Publish refuses an archived Segment it would pin anew.
-
 Amends [[0089-display-rules-the-browser-decides-when-the-server-decides-whom]],
 [[0135-a-broadcast-series-makes-an-ordinary-broadcast-at-each-occurrence]],
 [[0202-a-broadcasts-audience-is-a-segment-chosen-in-its-editor]] and
 [[0283-the-contacts-of-a-segment-are-erased-by-hand]].
 
-ADR 0065 closed a hole: editing a Segment changed who a scheduled Broadcast reached, with only a
-write scope. It did so by copying the Segment's Condition into each use when the use is armed: a
-Broadcast at Schedule, an On-site form at Publish, the erasure of a
-Segment's Contacts at its start, and, once built, a Broadcast series at Publish. Each copy
-can drift from its Segment. A sent
-Broadcast's report names the live Segment, whose Condition may no longer be the one that sent.
+Editing a Segment must not change who an armed use reaches, since the edit needs only a write scope (ADR 0065). And a
+sent Broadcast's report has to name the Condition that sent, which the live Segment may no longer hold.
 
 The rule this ADR sets: **a Condition a use has pinned never changes; a name is a label.**
 
@@ -37,8 +29,8 @@ The rule this ADR sets: **a Condition a use has pinned never changes; a name is 
   their live version; each issue of a series inherits its series' pin. The erasure of a Segment's Contacts
   pins the version at its start, and its Audit log entry names that version instead of copying the Condition.
   A draft follows the latest version: its preview and its count read it.
-- **No copy remains.** A use holds the Segment id and the version number, null while it follows the
-  latest. A copied Condition is removed. The Condition of a version is read through its Segment.
+- **No use keeps a copy.** It holds the Segment id and the version number, null while it follows the
+  latest. The Condition of a version is read through its Segment.
 - **The audience is still resolved at send.** Recipients come from the pinned version when the send
   runs, so a Contact who matches after Schedule still receives it (ADR 0065).
 - **A name is the Segment's own, read live.** A rename clarifies; it does not change what a use
@@ -53,7 +45,9 @@ The rule this ADR sets: **a Condition a use has pinned never changes; a name is 
   makes a new version while armed uses exist says which stay on the previous one; it is not refused.
   A version diff and restoring a version are left for later.
 - **Archive does not reach armed uses.** An archived Segment cannot be chosen anew, and the uses that
-  pinned one of its versions go on sending from it.
+  pinned one of its versions go on sending from it. An Automation's Publish refuses an archived Segment it would pin
+  anew, and allows the version its live version already pins
+  ([[0326-form-figures-identify-receipts-and-an-archived-segment-at-publish]]).
 - **Versions are kept.** None is deleted or collapsed (ADRs 0049, 0215). A value inside a version's
   Condition falls under the same erasure rules as a Segment's Condition does today.
 - **A Score leaf cannot be pinned.** A Score's formula changes in place (ADR 0129), so a pinned
@@ -67,8 +61,9 @@ The rule this ADR sets: **a Condition a use has pinned never changes; a name is 
 
 ## Considered options
 
-- **Keep the copies, and add a snapshot of the Segment's name.** Fixes what a report names, keeps
-  every copy, its drift and the refresh. Rejected: a copy per use is the cost this ADR removes.
+- **A copy of the Condition in each use, made when it is armed.** We did this and dropped it: each copy can drift
+  from its Segment, and a sent Broadcast's report named the live Segment. A snapshot of the Segment's name beside it
+  would fix what a report names and keep the copies.
 - **Lock a Segment's Condition once any use took it, forever.** The Condition would be the history.
   Rejected: every correction becomes a fork ("Buyers v2") that each draft and Automation is
   re-pointed to by hand, and the Segment list grows by one per change.

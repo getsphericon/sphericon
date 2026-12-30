@@ -1,16 +1,8 @@
 ---
-status: accepted
 build: [3371, 3372, 3373, 4062, 4092, 4203, 4307]
 ---
 
 # A Connection owns its account's standing and its Provider limit
-
-> **Amended by [[0406-broadcasts-leave-a-tenth-of-a-maximum-per-24-hours-free]]:** the Connection's row counts the messages of the last 24 hours by the hour, and a Broadcast leaves
-> the last tenth of the maximum free.
-
-> **Amended by [[0403-a-whatsapp-number-has-a-limit-and-a-standing-of-its-own-under-its-connections]]:** an
-> Integration may have the per-second limit its Provider reports for that route, under its
-> Connection's, and a refusal that is about one route holds that Integration alone.
 
 Amends [[0023-send-rate-limit-per-integration]], [[0067-the-send-cap-is-the-platforms-limit-the-provider-limit-the-customers]],
 [[0168-state-written-by-jobs-lives-beside-the-edited-row]] and
@@ -19,23 +11,24 @@ readings live).
 
 ## Context
 
-ADR 0023 put the Provider limit on the Integration "because the provider account is what actually
-limits". When ADR 0292 let one Connection serve several Sending integrations, the account and the
-Integration stopped being the same thing, but the limit, the quota the provider reports and what it says
-about the account (that it stopped it, that it is in its sandbox, that it refuses its credentials) stayed
-on each Integration. Two email Integrations through one SES account each read the account's standing on
-their own: when one read finds the account shut down, the other keeps sending into it until its own read
-runs. Every send works out the account's quota again as the lowest of its Integrations' readings. A
-provider that reports no quota (an SMS account, a Telegram bot) has no account limit at all, so two
-Integrations at 10 a second send 20 a second through one account. SES reports its quota per account and
+The provider account is what actually limits a send (ADR 0023), and one Connection serves several Sending
+integrations (ADR 0292), so the account and the Integration are not the same thing. With the limit, the quota the
+provider reports and what it says about the account (that it stopped it, that it is in its sandbox, that it refuses
+its credentials) on each Integration, two email Integrations through one SES account would each read the account's
+standing on their own: when one read finds the account shut down, the other keeps sending into it until its own read
+runs. A provider that reports no quota (an SMS account, a Telegram bot) would have no account limit at all, so two
+Integrations at 10 a second would send 20 a second through one account. SES reports its quota per account and
 Region, never per sender.
 
 ## Decisions
 
-- **The Provider limit is the Connection's**: the lower of the quota the provider reports for the account
-  and the one a user sets on the Connection, the user's on a tie, shared by every Sending integration
-  through it. An Integration has no limit of its own; a cap on one route under its account's waits for a
-  need. An Integration of a Built-in provider has none: there is no account to protect.
+- **The Provider limit is the Connection's**: the lower of the quota the provider reports for the account and the
+  one a user sets on the Connection, the user's on a tie, shared by every Sending integration through it. Its
+  maximum per 24 hours is a rolling count, whose last tenth a Broadcast leaves free
+  ([[0406-broadcasts-leave-a-tenth-of-a-maximum-per-24-hours-free]]). An Integration has a limit of its own only
+  where the Provider reports one for that route, as for a WhatsApp number, and it stays under the Connection's
+  ([[0403-a-whatsapp-number-has-a-limit-and-a-standing-of-its-own-under-its-connections]]). An Integration of a
+  Built-in provider has none: there is no account to protect.
 - **What the provider says about the account is the Connection's**: its enforcement, its sandbox, the
   quota it reports, when that was read and when a read failed, and a refusal of its credentials. One read
   per Connection writes it, beside the Connection's row (ADR 0168), and a save of new credentials clears
@@ -45,7 +38,8 @@ Region, never per sender.
   what was reported before, so the Provider limit is the user's, or none.
 - **A stopped or refusing account holds every Integration through it.** The Connection shows why, in the
   Connections list and as one Needs attention item; each of its Integrations shows that its Connection
-  holds it and links there, with no item of its own.
+  holds it and links there, with no item of its own. A refusal that is about one route holds that Integration
+  alone (ADR 0403).
 - **A Connection has one status, decided by the server**, and the console only words it (ADR 0305),
   the same wherever it shows: the first of paused, settings unusable, stopped by the provider,
   credentials refused, needs attention, needs setup and working that holds. The holds are ordered as above. A pause

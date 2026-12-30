@@ -1,35 +1,22 @@
 ---
-status: accepted
 build: [1549, 1446, 2471, 1563, 1616, 1621]
 ---
 
 # A property test runs in Postgres as one SQL/JSON path
 
-> **Amended by [[0282-a-property-test-reads-a-list-by-one-element-that-passes-a-filter]]:**
-> a property that holds a list is tested by one element that passes a filter.
-
-> Amends [[0122-an-automation-branches-into-nested-paths-that-rejoin]] (where a
-> Branch reads the Enrollment's `event`), [[0133-a-trigger-exit-or-goal-matches-an-event-by-its-action-and-properties]]
-> (where a matcher's filter is evaluated), [[0136-a-wait-for-event-keeps-the-event-that-ended-it-for-later-steps]]
-> (where an `awaited` copy is read), [[0153-a-conditions-event-test-filters-the-events-it-counts-by-their-properties]]
-> (how a message's System event names what sent it) and
-> [[0162-a-condition-tests-a-contacts-orders-and-their-lines]] (the grammar of a line filter).
-
 ## Context
 
-The app tests the free properties of a JSON object in many places: an Event's (a Rule's triggering
-Event, the Event a Trigger, an exit, a goal or a Wait for event matches, the Events an `event` leaf
-counts), a copy of one (an Enrollment's `event`, an `awaited` copy) and an Order's line. ADR 0133 and
-ADR 0153 give them one grammar: `eq`, `neq`, `contains`, `beginsWith`, `null`, `notNull` and the
-number comparisons, under `and`, `or` and `not`, two-valued, a property the object lacks or holds with
-another type failing its test.
+The app tests the free properties of a JSON object in many places: an Event's (a Rule's triggering Event, the Event
+a Trigger, an exit, a goal or a Wait for event matches, the Events an `event` leaf counts), a copy of one (an
+Enrollment's `event`, an `awaited` copy) and an Order's line
+([[0162-a-condition-tests-a-contacts-orders-and-their-lines]]).
+[[0133-a-trigger-exit-or-goal-matches-an-event-by-its-action-and-properties]] and
+[[0153-a-conditions-event-test-filters-the-events-it-counts-by-their-properties]] give them one grammar: `eq`,
+`neq`, `contains`, `beginsWith`, `null`, `notNull` and the number comparisons, under `and`, `or` and `not`,
+two-valued, a property the object lacks or holds with another type failing its test.
 
-One grammar was about to get three evaluators. A Rule folds its triggering Event's properties in Go
-(ADR 0054), with one table of operators that has a Go arm and an SQL arm and a test feeding the same
-cases to both. The matcher was to evaluate its filter in Go (ADR 0133). An `event` leaf's filter runs
-inside the per-Contact count, in SQL (ADR 0153). The line filter of an `order` test was written with
-operators of its own. A message's System event was to be filtered by `broadcast` and `automation`
-while the Event carries `broadcastId` and `automationId`. Every pair of arms keeps one meaning only as
+An `event` leaf's filter has to run inside the per-Contact count, in SQL. An evaluator in Go for the rest, a Rule's
+triggering Event and a matcher's, would give one grammar two arms, which keep one meaning only as
 long as a test catches each drift.
 
 Postgres already has an engine for exactly these tests: the SQL/JSON path language of the SQL
@@ -39,15 +26,16 @@ value.
 ## Decision
 
 - **A property filter compiles once to one SQL/JSON path, and Postgres runs it.** The path is in filter form,
-  `$ ? (…)`, and is run with `jsonb_path_exists(target, path, vars, true)`: the values of the filter are
-  passed as the path's variables, never spliced into it. Each test is guarded so that a value of another type
-  fails it (the path's own result for a type mismatch is unknown, and `!` keeps unknown), so a `not` over a
-  test that fails matches, as ADR 0133 says. `eq` and `neq` compare text, `contains` is a case-insensitive
-  literal match (as `contains` ignores case today), `beginsWith` is `starts with`, and the number comparisons
-  compare a JSON number. The path has no substring test that takes a variable (`like_regex` takes its pattern
-  only as a literal), so the statement decides each `contains` beside the path, `strpos` over the lowered
-  property and the lowered operand, both bound, and passes the answer in as one more variable. Nobody writes a
-  path: it is what the compiler emits.
+  `$ ? (…)`, and is run with `jsonb_path_exists(target, path, vars, true)`: the values of the filter are passed as the
+  path's variables, never spliced into it. Each test is guarded so that a value of another type fails it (the path's
+  own result for a type mismatch is unknown, and `!` keeps unknown), so a `not` over a test that fails matches, as
+  ADR 0133 says. A property that holds a list is tested by one element that passes a filter of its own
+  ([[0282-a-property-test-reads-a-list-by-one-element-that-passes-a-filter]]). `eq` and `neq` compare text,
+  `contains` is a case-insensitive literal match, `beginsWith` is `starts with`, and the number comparisons compare
+  a JSON number. The path has no substring test that takes a variable (`like_regex` takes its pattern only as a
+  literal), so the statement decides each `contains` beside the path, `strpos` over the lowered property and the
+  lowered operand, both bound, and passes the answer in as one more variable. Nobody writes a path: it is what the
+  compiler emits.
 - **It runs where the object is.** On `events.properties` inside an `event` leaf's count; on an
   Order's lines inside an `order` test; and on a `jsonb` parameter of the query for the properties of
   the Event a Rule handles, of the Event a Trigger, an exit, a goal or a Wait for event matches, of
@@ -71,20 +59,14 @@ value.
 
 ## Consequences
 
-- The Condition package loses its Go arm of the operators; its tests check the compiler's output
-  against Postgres, one table of cases per operator, negated or not, with a missing property and a
-  property of each other type.
 - A Rule's evaluation, a match of a Trigger, an exit, a goal or a Wait for event and a Branch are
-  each a query. A Rule's Condition already is one, and the matching already reads stored Events.
+  each a query.
 - No index up front, as ADR 0153 decides. If one is needed, a GIN `jsonb_path_ops` index serves the
   `@?` operator, which takes a path with its values inlined.
-- #1549 builds the grammar and the compiler; #1446 runs it in the count; #2471 in the line filter;
-  #1563 on the Enrollment's `event`; #1616 makes a Wait for event await matchers; #1621 reads an
-  `awaited` copy.
 
 ## Considered options
 
-- **Two arms, Go and SQL, with a shared table of cases** (what the app has). Every operator is
+- **Two arms, Go and SQL, with a shared table of cases.** We did this and dropped it: every operator is
   written twice and the one meaning holds only as far as the cases reach.
 - **A Go port of Postgres's SQL/JSON path**, to run the same path in memory. The port documents its
   own gaps (numbers as floats, Go's regular expressions), so it is a second engine that needs the

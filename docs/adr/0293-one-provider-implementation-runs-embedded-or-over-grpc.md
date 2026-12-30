@@ -4,16 +4,6 @@ build: [2926]
 
 # One provider implementation runs embedded or over gRPC
 
-> **Amended by [[0349-an-adapter-reads-older-settings-and-a-fault-stops-one-connection]]:** incompatible
-> settings stop one Connection and not the switch, and an adapter reads a settings version a Major
-> before the app writes it.
-
-> **Amended by [[0351-a-failing-provider-is-paused-and-never-takes-every-worker]]:** a circuit breaker
-> pauses a failing Provider or account, and one Provider takes at most a share of the workers.
-
-> **Amended by [[0408-a-provider-says-why-it-did-not-answer-and-how-long-to-wait]]:** an answer
-> without a result names the reason, the wait the service asked for and its error code.
-
 An installation should work from one image. Operators also need to update a provider independently
 when its API changes. Share the Go adapter and generated Protobuf types across both modes. The
 extra cost is maintaining a compatible wire contract and trusting remote executors with call data.
@@ -47,26 +37,28 @@ step. Preserve the semantics of SMS replies, delivery correlation and unknown ou
   Connections before withdrawal and require opt-in for experimental adapters. Distinguish stable,
   beta, experimental and deprecated adapters. Warn before removal where possible, prevent new
   use during retirement and preserve history if a service disappears.
-- Any replica can execute a call. Use deadlines, bounded concurrency and isolated queues. Classify
-  authentication, permission, validation, throttling, quota, temporary, unsupported and ambiguous
-  outcomes with safe provider codes. Preserve channel-specific refusals. Under ADR 0245 a lost
-  response after possible acceptance is Unconfirmed. Neither transport nor worker may replay that
-  send. Test failure after acceptance in both modes.
+- Any replica can execute a call. Use deadlines, bounded concurrency and isolated queues. A circuit breaker pauses a
+  failing Provider or account, and one Provider takes at most a share of the workers
+  ([[0351-a-failing-provider-is-paused-and-never-takes-every-worker]]). Classify authentication, permission,
+  validation, throttling, quota, temporary, unsupported and ambiguous outcomes with safe provider codes and the wait
+  the service asked for ([[0408-a-provider-says-why-it-did-not-answer-and-how-long-to-wait]]). Preserve
+  channel-specific refusals. Under ADR 0245 a lost response after possible acceptance is Unconfirmed. Neither
+  transport nor worker may replay that send. Test failure after acceptance in both modes.
 - Trace through the worker, RPC and provider call with OpenTelemetry. Run the same contract tests
   locally and remotely, including callbacks and error cases. Use reproducible fixtures in CI.
   Real-account sandbox tests are optional and chargeable operations require explicit invocation.
 
 ## Compatibility
 
-Release the Go module, generated contracts and image together. Version the RPC package independently
-starting at v1. Check Protobuf with Buf lint and breaking checks against the published contract.
-Test behavior across compatible releases. Run old and new major RPC versions together during a
-breaking transition. Hide unknown optional Capabilities, warn the operator and block use if an
-unknown feature is required for safe operation.
+Release the Go module, generated contracts and image together. Version the RPC package independently starting at v1.
+Check Protobuf with Buf lint and breaking checks against the published contract. Test behavior across compatible
+releases. From 1.0 the app speaks the current and the previous protocol version, and the operator upgrades the app
+before the executors. Hide unknown optional Capabilities, warn the operator and block use if an unknown feature is
+required for safe operation.
 
-Version stored configuration separately per Provider. The adapter translates old settings.
-The app validates and saves the result or requests new authorization. Check all affected versions
-before a switch or rollback. Block incompatible choices. Reverse migrations are optional.
+Version stored configuration separately per Provider. The adapter reads older settings and translates them, and it
+reads a version a Major before the app writes it. Settings it cannot read stop that one Connection, not the switch and
+not the Provider ([[0349-an-adapter-reads-older-settings-and-a-fault-stops-one-connection]]).
 
 ## Considered options
 
@@ -75,6 +67,8 @@ before a switch or rollback. Block incompatible choices. Reverse migrations are 
   shipped ones.
 - **Imitating Twilio's API** as the way to add an SMS provider. Its form encoding, its signature over the URL and its
   error codes would be a contract we do not own, imitated in part by everyone.
+- **Checking every Connection before a switch and blocking an incompatible one.** We did this and dropped it: one
+  Connection whose settings do not open made the Provider unavailable to every Workspace.
 - **SMPP in the core.** It is a session to keep open, not a request per message.
 - **Plugins loaded into the process.** A Go build per installation breaks the one image, and a module shares the
   process's memory and secrets.

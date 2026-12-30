@@ -1,5 +1,4 @@
 ---
-status: accepted
 build: done
 ---
 
@@ -8,22 +7,21 @@ build: done
 Amends [[0336-data-sources-receive-events-independently-of-imports]] and
 [[0350-each-subscription-and-import-stream-keeps-its-own-state-and-runs-in-the-background]].
 
-> **Amended by [[0410-the-app-makes-the-secret-of-a-subscriptions-address]].** The app makes the secret of an
-> address where the service takes one, and the adapter returns only what the service made.
-
 ## Context
 
-Some services make the signing secret of a webhook themselves and say it once, in the answer that registers it.
-A service removes or disables a registration on its own, and nothing told the app: asking for an unchanged active
-topic did nothing. An adapter keeps no state, so it cannot tell which earlier registrations a change of parameters
-left behind, and a credential that reaches several accounts does not say which one a Connection is.
+Some services make the signing secret of a webhook themselves and say it once, in the answer that registers it. A
+service removes or disables a registration on its own, and nothing tells the app. An adapter keeps no state, so it
+cannot tell which earlier registrations a change of parameters left behind, and a credential that reaches several
+accounts does not say which one a Connection is.
 
 ## Decision
 
 - **The verification settings a service made are sealed on the subscription's row**, also when they come beside an
   issue. They stand over the Connection's reception settings, for the callbacks to that address and for every later
-  call of the subscription. A setting the Member then changes in the form replaces the made one of the same name.
-  No screen, API, log or trace shows them.
+  call of the subscription. A setting the Member then changes in the form replaces the made one of the same name. No
+  screen, API, log or trace shows them. Where a service takes a secret given to it, or signs nothing, the app makes
+  the secret of the address itself, before the first call
+  ([[0410-the-app-makes-the-secret-of-a-subscriptions-address]]).
 - **A Provider that asks the person for no reception setting needs no saved form** to subscribe.
 - **One verification secret at a time.** The contract has a callback verified with one set of settings, so the old
   secret verifies until the answer with the new one is recorded, and nothing signed with it verifies after.
@@ -43,10 +41,10 @@ left behind, and a credential that reaches several accounts does not say which o
   several accounts answers for that one. A check of an OAuth Connection names none: the grant already names its
   account, and no check of it ever returned an `account_id` to repeat.
 
-## Amendment: a replaced authorization is applied at the next run
+### A replaced authorization is applied at the next run
 
-Some services sign their webhooks with the account's own API key, which the adapter returns as a made setting. After
-a Member replaced the key, every event was refused until the next apply, up to six hours later.
+Some services sign their webhooks with the account's own API key, which the adapter returns as a made setting. Left to
+the next apply, up to six hours later, every event after a Member replaced the key would be refused.
 
 - **A Member's new authorization makes every subscription of the Connection due**, in the transaction that saves it,
   by the account's form or by OAuth. The periodic job applies those in effect at its next run. A service that does not

@@ -4,15 +4,11 @@ build: [1550, 1553, 1554]
 
 # An Automation may enroll a Contact again, one Enrollment at a time
 
-> **Amended by [[0165-an-enrollment-key-runs-one-enrollment-per-value-of-a-trigger-property]]:**
-> a version with an Enrollment key allows one active Enrollment per value of a Trigger property.
+Enrolling a Contact in an Automation at most once ever fits a welcome series and fails a post-purchase series, an
+abandoned-cart reminder or a win-back: each should run again the next time its Event comes. A date Trigger repeats
+once per occurrence (ADR 0126).
 
-A Contact is enrolled in an Automation at most once ever, enforced by a unique index on the
-Automation and the Contact. That fits a welcome series and fails a post-purchase series, an
-abandoned-cart reminder or a win-back: each should run again the next time its Event comes. ADR 0126
-gave date Triggers a repeat of their own, once per occurrence; Event Triggers still have none.
-
-Once-ever also does a second job: it is what ends a cycle of Automations that enroll each other,
+Once-ever also does a second job: it ends a cycle of Automations that enroll each other,
 through an Enroll step (ADR 0125) or through an Event one Automation's Step causes and another's
 Trigger reads, such as `contact.tagged`. Allowing repeat entry takes that bound away, so it needs a
 bound of its own.
@@ -24,23 +20,23 @@ first runs.
 
 ### An entry policy per version
 
-- **An Automation version with an Event Trigger has an entry policy: `once` or `again`.** `once`,
-  the default, is today's rule: a Contact with any Enrollment in the Automation, on any version, is
-  not enrolled again. `again` enrolls a Contact again once the previous Enrollment has ended. The
-  policy of the version an Enrollment would begin on decides. It applies to every way in: the
-  Trigger, a Rule's Enroll Action and an Enroll step. A date Trigger keeps its own key, the
-  occurrence (ADR 0126), and has no entry policy.
+- **An Automation version with an Event Trigger has an entry policy: `once` or `again`.** Under `once`, the default,
+  a Contact with any Enrollment in the Automation, on any version, is not enrolled again. `again` enrolls a Contact
+  again once the previous Enrollment has ended. The policy of the version an Enrollment would begin on decides. It
+  applies to every way in: the Trigger, a Rule's Enroll Action and an Enroll step. A date Trigger keeps its own key,
+  the occurrence (ADR 0126), and has no entry policy.
 - **Any end allows another Enrollment**: `completed`, `exited`, `goal_reached` and `failed`. An
   email opt-out from the Automation, its Topic or all marketing email skips covered Steps while
   other Steps run in active and later Enrollments. A matching exit Event ends an active Enrollment.
 
 ### One Enrollment at a time
 
-- **A Contact has at most one active Enrollment in an Automation.** A Trigger while one is active
-  is skipped and counted. Parallel Enrollments would break what the model stands on: which one an
-  exit or goal Event ends and which one a Wait for event wakes. A
-  post-purchase series for each of two orders a day apart therefore runs once; a flow per order is a
-  short Automation or a Rule.
+- **A Contact has at most one active Enrollment in an Automation, or one per value of its Enrollment key**, such as
+  `order_id`, in a version that names one
+  ([[0165-an-enrollment-key-runs-one-enrollment-per-value-of-a-trigger-property]]). A Trigger while one is active is
+  skipped and counted. Parallel Enrollments without a key would break what the model stands on: which one an exit or
+  goal Event ends and which one a Wait for event wakes. So a post-purchase series without a key runs once for two
+  orders a day apart.
 - **Whether an Enrollment is active is judged at the Event's moment.** A triggering Event that
   occurred before the previous Enrollment ended is skipped as arriving while it was active, even
   when it is handled after the end, so a late or backdated Event does not start a second run of
@@ -88,28 +84,20 @@ first runs.
 
 ### Ordering
 
-- **The entry checks run under the Contact's lock**, which making an Enrollment already takes: `once`
-  loses its unique index, and two Events handled at once must not both find no Enrollment.
+- **The entry checks run under the Contact's lock**, which making an Enrollment already takes: no unique index
+  holds `once`, and two Events handled at once must not both find no Enrollment.
 
 ## Consequences
 
-- The unique index on the Automation and the Contact becomes a unique index on the active
-  Enrollment of a Contact in an Automation, plus one on the Automation and the triggering Event; a
-  `once` version checks for any Enrollment, under the Contact's lock, before it makes one.
-- Queued: a flow per key (one Enrollment per `order_id`), which this decision leaves to a short
-  Automation or a Rule.
-- The version gains the entry policy and the cooldown; the contract, MCP and the editor follow.
-- The event envelope gains the list of Automations a chain passed through, set by Steps and kept by
-  every handler and job that publishes from one.
-- The Automation report gains distinct Contacts and skipped entries by reason.
+- Every handler and job that publishes from a Step keeps the list of Automations its chain passed through.
 
 ## Considered options
 
 - **Parallel Enrollments** (Notifuse's `every_time`). They leave exit and goal Events, Waits for
   event and unsubscribes with more than one Enrollment to act on.
-- **A key from an Event property** (`order_id`), one Enrollment per key. It allows a flow per order,
-  but the same ambiguity returns between Enrollments of different keys, and a Rule or a short
-  Automation covers the case.
+- **No Enrollment key**, a flow per order left to a short Automation or a Rule. We did this and dropped it: a series
+  per order is the common case, and the later Events of an order carry the value that tells its Enrollment apart (ADR
+  0165).
 - **No cooldown by default.** It leaves a round trip through an HTTP receiver unbounded.
 - **A cooldown from the end of the previous Enrollment.** It makes the cap depend on how long the
   path took: an Enrollment that waited a month would push the next one out by a month more.

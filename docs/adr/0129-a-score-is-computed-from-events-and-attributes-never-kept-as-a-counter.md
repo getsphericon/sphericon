@@ -5,10 +5,6 @@ terms: [Score]
 
 # A Score is computed from Events and attributes, never kept as a counter
 
-> **Amended by [[0133-a-trigger-exit-or-goal-matches-an-event-by-its-action-and-properties]]:**
-> a Trigger on `contact.score_reached` filters on `score`; the Rule that enrolls on one Score is
-> no longer needed.
-
 Lead scoring ranks Contacts by how close they are to buying: points for a pricing page visit, a
 demo request, a plan, minus points for an unsubscribe. The app has none. The common shape is a
 number on the contact that actions add to; ADR 0125 left out an increment on Set field for this
@@ -54,8 +50,11 @@ black-box score", applies here as well: a score a marketer cannot explain will n
 
 ### Where it is read
 
-- **A Condition reads it as a number**, `score:<key>`, wherever a Condition is read: a Segment, the
-  copy an armed Broadcast holds, a Rule, a Branch and a Wait for event. A template renders it. The Contact's page shows its breakdown: how many points each component gave.
+- **A Condition reads it as a number** wherever a Condition is read: a Segment, a Rule, a Branch and a Wait for
+  event. A use that pins a Segment version, such as a scheduled Broadcast, refuses one that reads a Score, whose
+  formula changes in place
+  ([[0316-a-segment-keeps-a-version-of-its-condition-for-each-edit-and-every-use-pins-one]]). A template renders it.
+  The Contact's page shows its breakdown: how many points each component gave.
 - **The value is computed when it is read**, as a Condition is, and stored nowhere.
 
 ### A threshold and the Event of reaching it
@@ -79,24 +78,14 @@ black-box score", applies here as well: a score a marketer cannot explain will n
   Score, so it does not fire a Rule from a Rule's own Action nor re-enroll an Automation through
   itself. A Backfill counts in the value but records no `contact.score_reached`: loaded history
   triggers nothing (ADR 0044).
-- **A Trigger cannot tell two Scores apart.** A Trigger is an action with no filter on its
-  properties (ADR 0125), and `contact.score_reached` names the Score in a property, as
-  `contact.tagged` names the Tag. Until Triggers filter on properties, an Automation for one Score
-  is entered by a Rule on `contact.score_reached` whose Condition tests the Event's `score`, with the
-  Enroll Action.
+- **A Trigger on one Score filters on the Event's `score`**
+  ([[0133-a-trigger-exit-or-goal-matches-an-event-by-its-action-and-properties]]).
 - **An Erasure deletes the Contact's states with it.**
 
 ## Consequences
 
-- The contract, MCP and the app gain Scores, their components and the Contact's breakdown; the
-  Condition gains the `score` number leaf.
-- A table keeps, per Contact and Score with a threshold, whether it is above; nothing else of a Score
-  is stored.
 - A Segment that reads a Score compiles each Event component to a capped count of Events within the
-  window. Two compile paths are new: a Condition on the properties of stored Events (a Rule folds
-  property tests in memory against one Event today, ADR 0054) and a count capped before it is
-  multiplied by the points.
-- `contact.score_reached` joins the System events.
+  window, capped before it is multiplied by the points.
 
 ## Considered options
 

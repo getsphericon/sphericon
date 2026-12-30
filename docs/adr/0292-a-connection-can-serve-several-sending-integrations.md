@@ -1,14 +1,9 @@
 ---
-status: accepted
 build: [2926]
 terms: [Sending integration, Managed Connection]
 ---
 
 # A Connection can serve several Sending integrations
-
-> **Amended by [[0327-a-connection-owns-its-accounts-standing-and-its-provider-limit]]:** the
-> Provider limit and what the provider says about the account are the Connection's, shared by
-> every Sending integration through it.
 
 One account may send SMS from two numbers, send on another Channel and supply customer data.
 Authorizing each use separately duplicates secrets and makes rotating them error-prone. A shared
@@ -16,12 +11,12 @@ authorization also means a single revocation can affect several uses, so the con
 
 ## Account and use
 
-- A Workspace may create multiple named Connections per Provider. Authorize once per Connection.
-  A Connection may remain unused. Activate each use separately. Keep account credentials on the
-  Connection and the sender, limits, reports and configuration on each Sending integration.
-  This amends ADRs 0023 and 0074. Keep one Channel per Sending integration and at most one default
-  per Workspace and Channel. An explicit send route still wins. Coordinate account and per-use limits
-  across workers.
+- A Workspace may create multiple named Connections per Provider. Authorize once per Connection. A Connection may
+  remain unused. Activate each use separately. Keep account credentials, the Provider limit and what the provider
+  says about the account on the Connection, shared by every use
+  ([[0327-a-connection-owns-its-accounts-standing-and-its-provider-limit]]), and the sender, reports and
+  configuration on each Sending integration. Keep one Channel per Sending integration and at most one default per
+  Workspace and Channel. An explicit send route still wins. Coordinate limits across workers.
 - Show authorization health separately from the health and availability of each use. Disabling the
   Connection suspends all uses while preserving which were individually disabled. Block deletion
   until dependencies have been removed or moved. Rotate credentials only for the same account.
@@ -54,5 +49,4 @@ Offer a read-only connection check. Surface account access, permissions, hook he
 features separately. Record changes, diagnostics, imports and failures in activity and audit history.
 Individual sends retain their existing history. Never log credentials, content or personal data.
 
-Use this vocabulary across the console, API, SDK and MCP. Replace the old account configuration
-model directly. This decision describes the target while existing implementations migrate.
+Use this vocabulary across the console, API, SDK and MCP.

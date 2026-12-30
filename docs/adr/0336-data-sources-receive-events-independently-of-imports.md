@@ -1,36 +1,26 @@
 ---
-status: accepted
 build: [3463]
 terms: [Import stream]
 ---
 
 # Data sources receive events independently of imports
 
-> **Amended by [[0350-each-subscription-and-import-stream-keeps-its-own-state-and-runs-in-the-background]]:**
-> each subscription and Import stream has a row of its own, an import runs in the background, and its
-> runs are recorded.
-
-> **Amended by [[0388-a-topic-subscription-keeps-what-its-service-made-and-is-applied-again]]:** a subscription
-> is applied again periodically, and a check names the account the Connection is bound to.
-
-> **Amended by [[0401-an-account-with-keys-of-its-own-keeps-one-token]]:** an account may authorize by a
-> client ID and a secret of its own, entered as its settings.
-
 Amends [[0294-direct-business-events-and-imports-share-a-connection]] and
 [[0295-event-sources-use-platform-adapters]]. Extends
 [[0335-one-catalog-for-all-external-providers]].
 
-Receiving a Business event currently requires an order subscription. Importing customers requires
-an adapter that can read orders too. A support desk may report a closed ticket without offering
-an import or any way for the app to register a subscription.
+A store offers orders, customers and subscriptions together. A support desk may report a closed ticket without offering
+an import or any way for the app to register a subscription. So receiving a Business event must not require an order
+subscription, nor importing customers an adapter that can read orders too.
 
 ## Data sources and access
 
-A Data source can supply customer data in several ways. A Connection authorizes access to an
-account when needed. An Event source retains its inputs, Keys and trust rules under ADR 0300.
-A Provider can offer event reception, subscription management, customer import and order import
-independently. A store can offer all four. A support desk can offer just the first and give the
-Member instructions for registering a callback manually.
+A Data source can supply customer data in several ways. A Connection authorizes access to an account when needed, by
+OAuth, or by a client ID and a secret of the account's own entered as its settings
+([[0401-an-account-with-keys-of-its-own-keeps-one-token]]). An Event source retains its inputs, Keys and trust rules
+under ADR 0300. A Provider can offer event reception, subscription management, customer import and order import
+independently. A store can offer all four. A support desk can offer just the first and give the Member instructions
+for registering a callback manually.
 
 The HTTP API, web tracker, forms and CSV import are built-in Data sources. Sphericon supplies
 their definitions and handles their input directly. They share the catalog, setup components and
@@ -84,12 +74,14 @@ for Orders. Preserve ignored and refused outcomes for diagnostics. For forwarded
 stores the normalized diagnostic fields. Count forwarded deliveries under the shared `other`
 platform label (amending ADR 0260).
 
-The adapter interprets headers and batches, verifies signatures, handles challenges and describes
-the response required by the provider. Sphericon owns the HTTP endpoint, resource limits and the
-decision to acknowledge delivery. The adapter exchanges and refreshes tokens, manages subscriptions
-at the provider and reads and translates pages of records. Sphericon keeps credentials, schedules
-refreshes, tracks subscriptions and import progress, and owns queues, retries, deduplication and
-diagnostics. It applies identity, consent and the effects of each operation. An executor can be
+The adapter interprets headers and batches, verifies signatures, handles challenges and describes the response
+required by the provider. Sphericon owns the HTTP endpoint, resource limits and the decision to acknowledge
+delivery. The adapter exchanges and refreshes tokens, manages subscriptions at the provider and reads and translates
+pages of records. Sphericon keeps credentials, schedules refreshes, tracks subscriptions and import progress, each
+in a row of its own ([[0350-each-subscription-and-import-stream-keeps-its-own-state-and-runs-in-the-background]]),
+applies a subscription again periodically
+([[0388-a-topic-subscription-keeps-what-its-service-made-and-is-applied-again]]), and owns queues, retries,
+deduplication and diagnostics. It applies identity, consent and the effects of each operation. An executor can be
 replaced without moving application state.
 
 Sphericon asks an adapter to exchange, refresh or revoke tokens with no transaction open, so a slow
@@ -118,10 +110,9 @@ Preserve each entry point's delivery guarantees. Process forwarded Event source 
 within each batch before acknowledging it under ADR 0295. For direct Business events, answer challenges
 synchronously and durably enqueue verified facts before acknowledging delivery under ADR 0294.
 
-Support notifications that carry enough information for the adapter to produce the facts directly.
-Defer notifications that require a second API call until a supported service needs them. Accepting
-only a reference would require a recovery policy for failed reads. Fetching a resource later may
-also return a different state from the one that caused the notification.
+Support notifications that carry enough information for the adapter to produce the facts directly, and those that carry
+only a reference, which is kept before it is acknowledged and resolved after
+([[0340-a-notification-reference-is-kept-before-acknowledgement-and-resolved-after-it]]).
 
 Keep the existing identity and replay scopes. Two stores can each have order 42. Reconnecting one
 store preserves its origin. An order arriving through two feeds shares financial identity only

@@ -1,29 +1,20 @@
 ---
-status: accepted
 build: [1456]
 ---
 
 # An HTTP step's JSON response is kept for later Steps
 
-> **Amended by [[0181-a-conditions-shape-is-typed-by-the-place-it-is-used]]:** the Branch's leaf names
-> its subject in a typed field, `http` with the HTTP step's name, not in the `http:<name>.<key>` prefix.
-
-> Amends [[0039-outbound-calls-to-third-party-hooks]] (response data feeding later steps, left out of
-> scope) and follows [[0136-a-wait-for-event-keeps-the-event-that-ended-it-for-later-steps]].
-
-> **Amended by [[0159-an-enrollment-explains-its-path-and-a-path-preview-shows-one-without-effects]]:**
-> an Enrollment retains an HTTP Step's status code for its timeline after the response body is cleared.
-
 ## Context
 
-An HTTP step POSTs to a URL the author chose and moves on after a 2xx (ADR 0039); what the endpoint
-answers is dropped, so an Automation cannot ask the shop for a recommendation, a coupon or a loyalty
-balance and use it in the next email. Marketing platforms offer this, as data fetched from an external
-API into a message or a webhook action whose response is saved for later steps.
+An HTTP step POSTs to a URL the author chose and moves on after a 2xx
+([[0039-outbound-calls-to-third-party-hooks]]). If what the endpoint answers were dropped, an Automation could not
+ask the shop for a recommendation, a coupon or a loyalty balance and use it in the next email. Marketing platforms
+offer this, as data fetched from an external API into a message or a webhook action whose response is saved for
+later steps.
 
-ADR 0136 already keeps an Event that ended a Wait for event on the Enrollment, under the Step's name,
-for templates and Branches to read, marked untrusted (ADR 0132) and cleared when the Enrollment ends.
-A response is the same kind of data: something the Enrollment received on its way.
+[[0136-a-wait-for-event-keeps-the-event-that-ended-it-for-later-steps]] keeps an Event that ended a Wait for event
+on the Enrollment, under the Step's name, for templates and Branches to read, marked untrusted (ADR 0132) and
+cleared when the Enrollment ends. A response is the same kind of data: something the Enrollment received on its way.
 
 ## Decisions
 
@@ -39,21 +30,17 @@ A response is the same kind of data: something the Enrollment received on its wa
   take a property of it beside a literal, `event` and `awaited`. Where there is no copy (a path that
   never passed the Step, a dropped body) it renders nothing, as `awaited` does, and the editor and the
   Content check warn as they do for `awaited`.
-- **A Branch tests it** with a leaf `http:<name>.<key>`, two-valued (no copy or no such key fails the
+- **A Branch tests it** by a property test whose subject is `http` with the HTTP step's name
+  ([[0181-a-conditions-shape-is-typed-by-the-place-it-is-used]]), two-valued (no copy or no such key fails the
   test), naming only an HTTP step that can come before the Branch (ADR 0122). A Segment, a Rule, a Wait
   for event's Condition and an Event matcher's filter refuse it. An Enroll step does not carry it.
 - **It is untrusted.** Its values are `@untrusted` (ADR 0132) and escaped like any merge tag. Publish of
   an Automation whose send Step reads `http.*` lists the hosts whose responses reach its messages, as a
   series' Publish lists its feed's hosts. No further gate: a Member chose the host.
-- **It lives as long as the Enrollment runs**: cleared when it ends, deleted by an Erasure, moved by a
-  Merge with its Enrollment; each Enrollment of a Contact enrolled again has its own.
-
-## Consequences
-
-- An HTTP step gains `name`; the Enrollment keeps responses beside its awaited Events; templates gain
-  `http`; Conditions gain the `http:` leaf in Branches; Set field gains the source.
-- The Enrollment resource returns the kept responses marked untrusted.
-- Glossary: the HTTP step entry.
+- **It lives as long as the Enrollment runs**: the body is cleared when it ends, and only the status code stays, for
+  the Enrollment timeline ([[0159-an-enrollment-explains-its-path-and-a-path-preview-shows-one-without-effects]]).
+  It is deleted by an Erasure and moved by a Merge with its Enrollment; each Enrollment of a Contact enrolled again
+  has its own.
 
 ## Rejected
 

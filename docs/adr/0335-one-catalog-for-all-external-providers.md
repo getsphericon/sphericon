@@ -1,18 +1,14 @@
 ---
-status: accepted
 build: [3430, 3431, 3432, 3433, 3434, 3435, 3436, 3437, 3438, 3439, 3440, 3441, 3442, 3443, 3444]
 ---
 
 # One catalog for all external Providers
 
-> **Amended by [[0349-an-adapter-reads-older-settings-and-a-fault-stops-one-connection]]:** from 1.0 the
-> app speaks the current and the previous protocol version, so executors are upgraded after it.
-
 Amends [[0293-one-provider-implementation-runs-embedded-or-over-grpc]] and
 [[0319-the-app-has-no-code-for-a-particular-provider]].
 
-Two lists of constructors let the embedded catalog drift from the remote one. An adapter can
-also require an app release when a DNS check, a setup form or the System sender knows its
+Two lists of constructors would let the embedded catalog drift from the remote one. An adapter would
+also require an app release if a DNS check, a setup form or the System sender knew its
 settings. Adding a Provider for existing Capabilities must take only deployment configuration
 for remote execution or a module update and rebuild for embedded execution.
 
@@ -54,7 +50,8 @@ Run shared contract tests for every declared Capability embedded and over gRPC. 
 execution requires explicit configuration and compatible settings. Preserve Provider ids and
 Connections. Never fail over automatically after a send that might have been accepted.
 
-For this redesign change the versioned Protobuf contract, adapters and consumers together.
-Remove superseded operations in place without a period of serving both versions. Coordinate
-deployment of the app and executors and reject incompatible executors before use. Keep
-settings version checks separate from RPC version checks.
+Until 1.0 the versioned Protobuf contract, adapters and consumers change together: superseded operations are removed
+in place without a period of serving both versions, and the app and the executors are deployed together. From 1.0
+the app speaks the current and the previous protocol version, so executors are upgraded after it
+([[0349-an-adapter-reads-older-settings-and-a-fault-stops-one-connection]]). Reject incompatible executors before
+use. Keep settings version checks separate from RPC version checks.

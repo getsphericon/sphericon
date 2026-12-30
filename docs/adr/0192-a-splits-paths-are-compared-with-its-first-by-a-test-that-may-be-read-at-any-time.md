@@ -1,27 +1,21 @@
 ---
-status: accepted
 build: [1832, 1833, 1834, 1835]
 terms: [Conversion window]
 ---
 
 # A Split's paths are compared with its first by a test that may be read at any time
 
-> **Amended by [[0404-a-workspace-keeps-one-list-of-results-credited-to-the-last-click]]:** a Split compares its paths by
-> each Result too, with the difference and its interval and no verdict.
-
 ## Context
 
-A Split tests one path against another (ADR 0124), and its report gives each path's Enrollments and
-goals, but nothing says whether a difference is more than noise. The author decides which paths to
-drop from those figures alone. A Broadcast's Split test reads its significance once, when its fixed
-test time ends (ADR 0152). A Split has no end: it runs for as long as the Automation does, and its
-report is read whenever someone opens it. Reading a fixed-sample test again and again and stopping
-at the first significant result multiplies false positives (one worked example stopped at the first
-5% result and was wrong 26% of the time); the manuals agents load say to fix the sample size first or
-use a test built for peeking. Klaviyo's flow tests call a result significant when the leader's and the
-runner-up's credible intervals overlap by less than 10%, read at any time; Braze's Experiment Paths
-count conversions within 1 to 30 days of entering the step, and warn that delays inside a path use
-that window up.
+A Split tests one path against another (ADR 0124), and the author decides which paths to drop from its report. The
+report has to say whether a difference is more than noise. A Broadcast's Split test reads its significance once,
+when its fixed test time ends (ADR 0152). A Split has no end: it runs for as long as the Automation does, and its
+report is read whenever someone opens it. Reading a fixed-sample test again and again and stopping at the first
+significant result multiplies false positives (one worked example stopped at the first 5% result and was wrong 26%
+of the time); the manuals agents load say to fix the sample size first or use a test built for peeking. Klaviyo's
+flow tests call a result significant when the leader's and the runner-up's credible intervals overlap by less than
+10%, read at any time; Braze's Experiment Paths count conversions within 1 to 30 days of entering the step, and warn
+that delays inside a path use that window up.
 
 ## Decision
 
@@ -38,6 +32,8 @@ that window up.
 - **A content variant** (each path holds exactly one send Step, all on one Channel) is compared on the
   click rate and the Revenue per recipient of those Steps too, as a Broadcast's Variants are (ADR 0152,
   ADR 0191). Paths with different numbers of messages are not compared on message figures.
+- **Each Result of the Workspace is compared too**, with its difference and interval and no verdict
+  ([[0404-a-workspace-keeps-one-list-of-results-credited-to-the-last-click]]).
 - **The test may be read at any time**: an always-valid confidence sequence, the mixture sequential
   probability ratio test (Johari et al.), on the difference of two proportions or two means, at 95%.
   Its interval holds however often the report is read, so the report never shows a significance that
@@ -59,8 +55,6 @@ that window up.
 
 ## Consequences
 
-- The goal rate needs each path's Enrollments and goals from the report of a fork; the content
-  variant's figures need a Step's figures by Step id and its Revenue per recipient.
 - The test is implemented from the paper's closed form, with no dependency; a
   simulation test keeps its false-positive rate under continuous reading at or below 5%.
 - The readout is one contract model for every figure, drawn by one console component.

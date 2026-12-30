@@ -1,29 +1,21 @@
 ---
-status: accepted
 build: [2467, 4104]
 ---
 
 # A Rule or Trigger of an order Event runs after the Order is recorded
 
-> Amends [[0101-a-domain-event-is-a-river-job-for-each-consumer-that-wants-it]] (the producer fans out
-> to every consumer, which run in any order) for the order Events, and serves
-> [[0162-a-condition-tests-a-contacts-orders-and-their-lines]] (the `order` test).
-
-> **Amended by [[0355-orders-are-read-only-from-what-the-shops-server-reports]]:** an order Event of
-> the tracker has no orders job, so its Rules and Triggers are queued at publish.
-
 ## Context
 
-An order Event (`Order Completed`, `Order Updated`, `Order Refunded`, `Order Cancelled`) is published
-with one River job for each consumer that wants it (ADR 0101): the orders consumer, which records it
-into the Workspace's Orders, the Rules and the Automation Triggers among them. The jobs run
-concurrently and in any order.
+An Event is published with one River job for each consumer that wants it
+([[0101-a-domain-event-is-a-river-job-for-each-consumer-that-wants-it]]), and the jobs run concurrently and in any
+order. An order Event (`Order Completed`, `Order Updated`, `Order Refunded`, `Order Cancelled`) is wanted by the
+orders consumer, which records it into the Workspace's Orders, by the Rules and by the Automation Triggers.
 
-The `order` test of ADR 0162 reads the Contact's Orders. A Rule on `Order Completed` whose Condition
-is "at least 2 Orders" tags a repeat buyer only when the orders consumer happens to run first;
-otherwise it reads the Contact before the Order exists and misses the Order that fired it. A Branch of
-an Automation that an `Order Completed` started has the same race. Its `event` test does not, since
-`Publish` writes the Event row before the jobs.
+The `order` test of [[0162-a-condition-tests-a-contacts-orders-and-their-lines]] reads the Contact's Orders. In any
+order, a Rule on `Order Completed` whose Condition is "at least 2 Orders" would tag a repeat buyer only when the
+orders consumer happened to run first; otherwise it would read the Contact before the Order exists and miss the
+Order that fired it. A Branch of an Automation that an `Order Completed` started would have the same race. Its
+`event` test does not, since `Publish` writes the Event row before the jobs.
 
 Klaviyo's flow filters, checked when a `Placed Order` starts a flow, count the order that started it.
 Customer.io updates segments asynchronously and advises a delay before a campaign checks one: the
@@ -45,8 +37,10 @@ race, left to the user.
   transaction of its own that outlives the job's context, with no Result credit. A Rule reacts to the
   Event, which is stored; it is
   not a reaction to a change of the Order, and a failure to record the Order must not swallow it.
-- **Only the order Events.** Every other Event keeps ADR 0101's fan-out. Webhooks, audit and export
-  of an order Event stay queued by the producer: none of them reads Orders.
+- **Only the order Events that are recorded into Orders.** An order Event of the tracker is not
+  ([[0355-orders-are-read-only-from-what-the-shops-server-reports]]), so its Rules and Triggers are queued at
+  publish, as every other Event's are. Webhooks, audit and export of an order Event stay queued by the producer:
+  none of them reads Orders.
 
 ## Consequences
 

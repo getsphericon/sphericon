@@ -5,22 +5,13 @@ terms: [Revenue per recipient]
 
 # Revenue per recipient is attributed revenue over the same tracked messages
 
-> **Amended by [[0405-money-is-an-exact-decimal-in-the-currencys-main-unit]]:** the revenue is a decimal string and the value a number, both in the main unit of the Reporting currency.
-
-> Amends [[0064-revenue-is-read-from-order-events-and-credited-to-the-last-clicked-message]] (the
-> denominator of a per-recipient figure) and
-> [[0152-a-broadcast-tests-its-variants-on-a-share-and-sends-the-winner-to-the-rest]] (the revenue
-> Winner metric is this figure).
-
 ## Context
 
-A Broadcast and an Automation report their orders and attributed revenue (ADR 0064), but nothing
-says what a message earned on average, the figure the manuals agents load judge a welcome or an
-abandoned-cart flow by. The two ADRs that name it disagree: ADR 0064 divides by delivered messages,
-ADR 0152 by tracked ones. The vendors disagree with themselves: Klaviyo's help divides by successful
-deliveries and its blog by sends; Drip's help, API and marketing pages use three denominators for one
-figure. The external `/api` and MCP reports of a Broadcast carry no revenue at all, so an agent cannot
-read what a Broadcast earned.
+A Broadcast and an Automation report their orders and attributed revenue
+([[0064-revenue-is-read-from-order-events-and-credited-to-the-last-clicked-message]]). What a message earned on
+average is the figure the manuals agents load judge a welcome or an abandoned-cart flow by. The vendors disagree
+with themselves on its denominator: Klaviyo's help divides by successful deliveries and its blog by sends; Drip's
+help, API and marketing pages use three denominators for one figure.
 
 ## Decision
 
@@ -44,27 +35,27 @@ read what a Broadcast earned.
 - **Per Step**: an Automation's Step figures, keyed as Step statistics are (the version and the
   Step's stable id), carry it too, over that Step's messages.
 - **It is a model of its own in the contract**, on `/api`, `/site` and MCP: the Reporting currency,
-  the revenue, the tracked messages and the value in the currency's minor unit, unrounded, so a
+  the revenue as a decimal string, the tracked messages and the value as an unrounded number, both amounts in the
+  currency's main unit ([[0405-money-is-an-exact-decimal-in-the-currencys-main-unit]]), so a
   client can check the value against the two figures it came from. The value is null with no
   Reporting currency or no tracked message. A check over the contract refuses a property named for a
   per-recipient figure that is not of that model.
-- **One computation**: the Orders module gives the figure, and the revenue Winner of a Split test is
+- **One computation**: the Orders module gives the figure, and the revenue Winner of a Split test
+  ([[0152-a-broadcast-tests-its-variants-on-a-share-and-sends-the-winner-to-the-rest]]) is
   read from it. One predicate of the Orders module selects the credits a per-recipient amount
   counts, and every numerator (a Broadcast's, an Automation's, a period's, a Step's) reads only it;
   a static check refuses a per-recipient amount built otherwise.
-- **Where** (amended below: the reports only, no list): a Broadcast's report and list, an Automation's report (whole history, each period, each
-  Step) and list. The external Broadcast report also gains its orders and revenue. The overview shows
-  it in each Channel's row, since revenue alone does not compare Channels: email sends thousands of messages where SMS
-  sends tens. It is the revenue credited to clicks of the Channel's send cohort of the period, whenever it was paid, over
-  the same messages, while the revenue beside it is what the period's Movements credited. The row of totals has none: an
-  average over several Channels moves with their mix.
+- **It is shown in the reports, not in the lists**: a Broadcast's report and an Automation's report (whole history,
+  each period, each Step), with the orders and revenue beside it, on `/api` and MCP too. The overview shows it in
+  each Channel's row, since revenue alone does not compare Channels: email sends thousands of messages where SMS
+  sends tens. It is the revenue credited to clicks of the Channel's send cohort of the period, whenever it was paid,
+  over the same messages, while the revenue beside it is what the period's Movements credited. The row of totals has
+  none: an average over several Channels moves with their mix.
 - **Only this figure.** The average order value follows from the orders and revenue already shown;
   an order rate waits for an ask.
 
 ## Consequences
 
-- A period's and a Step's figures need an Order to name the message whose click it took; until it
-  does, only a Broadcast's and an Automation's whole-history figures can be given.
 - The denominator reads the tracked stamp of ADR 0120: an SMS sent with link tracking off is
   untracked already, as is a message to a Destination that refused tracking.
 - The console draws the model through one component, formatted in the Reporting currency, and shows
@@ -81,14 +72,6 @@ read what a Broadcast earned.
   divided by this month's.
 - **Fields on the existing revenue model**: a period's figure has its own revenue, the cohort's, which
   the model's revenue is not.
-
-## Amendment: revenue is shown in the reports, not in the lists
-
-The "Where" bullet above put the figure, with the orders and revenue beside it, in the Broadcast
-list and the Automation list too. A list shows what every Workspace has: most never send an Order,
-and two columns of dashes on every row of both lists answered nothing for them, while the reports
-already hide their revenue figures until the first Order sets the Reporting currency. The Broadcast
-list and the Automation list show no orders, no revenue and no Revenue per recipient: those are a
-Broadcast's report and an Automation's report alone (whole history, each period, each Step). On
-`/site` a Broadcast's revenue is a figure of its single read, beside its machine opens (ADR 0189),
-and the Automation resource carries none; the list no longer reads the Orders of its page.
+- **Orders, revenue and this figure in the Broadcast and Automation lists too.** We did this and dropped it: a list
+  shows what every Workspace has, most never send an Order, and columns of dashes on every row answered nothing for
+  them, while the reports hide their revenue figures until the first Order sets the Reporting currency.

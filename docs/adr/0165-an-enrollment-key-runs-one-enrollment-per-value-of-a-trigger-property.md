@@ -1,20 +1,14 @@
 ---
-status: accepted
 build: [1555, 1617]
 ---
 
 # An Enrollment key runs one Enrollment per value of a Trigger property
 
-> **Amended by [[0302-public-events-describe-changes-and-their-outcomes]]**
-> An Enrollment's public events include its id, independently of the key that grouped entry.
-
-> Amends [[0127-an-automation-may-enroll-a-contact-again-one-enrollment-at-a-time]] (one active
-> Enrollment per Contact and Automation).
-
 ## Context
 
-A Contact has at most one active Enrollment in an Automation (ADR 0127), so a post-purchase series for
-each of two orders a day apart runs once. ADR 0127 kept it so because parallel Enrollments left open
+A Contact has at most one active Enrollment in an Automation without a key
+([[0127-an-automation-may-enroll-a-contact-again-one-enrollment-at-a-time]]), so a post-purchase series for
+each of two orders a day apart runs once. It is so because parallel Enrollments leave open
 which one an exit or goal Event ends, which one a Wait for event wakes and which one an unsubscribe
 exits. Marketing platforms let a person go through an event-triggered flow once per triggering purchase,
 in parallel, and a series per order is the common case.
@@ -44,13 +38,8 @@ the Trigger, of the order's later Events and of its cancellation.
   10 begun in 24 hours, and an entry past either is skipped and counted.
 - **Everything else is unchanged**: two orders make two Enrollments and two messages within what the
   Frequency cap allows (ADR 0137); the reports count Enrollments as before; the Enrollment timeline and
-  the Path preview (ADR 0159) show the key's value.
-
-## Consequences
-
-- A version gains `enrollmentKey`; an Enrollment records its key's value; the uniqueness of an active
-  Enrollment includes it; exits, goals and waits match by it.
-- Glossary: **Enrollment key**; the Entry policy and Enrollment entries.
+  the Path preview (ADR 0159) show the key's value. The public Events of an Enrollment name it by its id, not by the key
+  ([[0302-public-events-describe-changes-and-their-outcomes]]).
 
 ## Rejected
 
