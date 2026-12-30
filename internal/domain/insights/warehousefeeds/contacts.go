@@ -60,8 +60,7 @@ func tagNames(ctx context.Context, s *ent.Scoped, after int64, limit int, versio
 	}
 	out := make([]record, len(tags))
 	for i, t := range tags {
-		row := rowsOf.Tag(t)
-		row.Version = version
+		row := rowsOf.Tag(t, version)
 		out[i] = record{
 			at:  analyticsstore.Mark{Last: t.ID},
 			row: &v1.WarehouseRow{Row: &v1.WarehouseRow_Tag{Tag: row}},

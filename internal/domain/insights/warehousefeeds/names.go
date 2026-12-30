@@ -22,8 +22,7 @@ func broadcastNames(ctx context.Context, s *ent.Scoped, after int64, limit int, 
 	}
 	out := make([]record, len(broadcasts))
 	for i, b := range broadcasts {
-		row := rowsOf.Broadcast(b)
-		row.Version = version
+		row := rowsOf.Broadcast(b, version)
 		out[i] = record{at: analyticsstore.Mark{Last: b.ID}, row: &v1.WarehouseRow{Row: &v1.WarehouseRow_Broadcast{Broadcast: row}}}
 	}
 	return out, nil
@@ -36,8 +35,7 @@ func automationNames(ctx context.Context, s *ent.Scoped, after int64, limit int,
 	}
 	out := make([]record, len(automations))
 	for i, a := range automations {
-		row := rowsOf.Automation(a)
-		row.Version = version
+		row := rowsOf.Automation(a, version)
 		out[i] = record{at: analyticsstore.Mark{Last: a.ID}, row: &v1.WarehouseRow{Row: &v1.WarehouseRow_Automation{Automation: row}}}
 	}
 	return out, nil

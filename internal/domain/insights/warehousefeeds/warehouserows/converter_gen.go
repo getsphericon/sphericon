@@ -11,21 +11,23 @@ import (
 
 type ConverterImpl struct{}
 
-func (c *ConverterImpl) Automation(source *ent.Automation) *v1.WarehouseAutomation {
+func (c *ConverterImpl) Automation(source *ent.Automation, context int64) *v1.WarehouseAutomation {
 	var pIntegrationv1WarehouseAutomation *v1.WarehouseAutomation
 	if source != nil {
 		var integrationv1WarehouseAutomation v1.WarehouseAutomation
 		integrationv1WarehouseAutomation.Id = (*source).ID
+		integrationv1WarehouseAutomation.Version = givenVersion(context)
 		integrationv1WarehouseAutomation.Name = (*source).Name
 		pIntegrationv1WarehouseAutomation = &integrationv1WarehouseAutomation
 	}
 	return pIntegrationv1WarehouseAutomation
 }
-func (c *ConverterImpl) Broadcast(source *ent.Broadcast) *v1.WarehouseBroadcast {
+func (c *ConverterImpl) Broadcast(source *ent.Broadcast, context int64) *v1.WarehouseBroadcast {
 	var pIntegrationv1WarehouseBroadcast *v1.WarehouseBroadcast
 	if source != nil {
 		var integrationv1WarehouseBroadcast v1.WarehouseBroadcast
 		integrationv1WarehouseBroadcast.Id = (*source).ID
+		integrationv1WarehouseBroadcast.Version = givenVersion(context)
 		integrationv1WarehouseBroadcast.Name = (*source).Name
 		pIntegrationv1WarehouseBroadcast = &integrationv1WarehouseBroadcast
 	}
@@ -167,11 +169,12 @@ func (c *ConverterImpl) OrderMovement(source *ent.OrderMovement) *v1.WarehouseOr
 	}
 	return pIntegrationv1WarehouseOrderMovement
 }
-func (c *ConverterImpl) Tag(source *ent.Tag) *v1.WarehouseTag {
+func (c *ConverterImpl) Tag(source *ent.Tag, context int64) *v1.WarehouseTag {
 	var pIntegrationv1WarehouseTag *v1.WarehouseTag
 	if source != nil {
 		var integrationv1WarehouseTag v1.WarehouseTag
 		integrationv1WarehouseTag.Id = (*source).ID
+		integrationv1WarehouseTag.Version = givenVersion(context)
 		integrationv1WarehouseTag.Name = (*source).Name
 		pIntegrationv1WarehouseTag = &integrationv1WarehouseTag
 	}

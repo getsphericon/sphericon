@@ -214,7 +214,7 @@ var ExternalOperationScopes = map[externalapi.OperationName][]apitokens.Scope{
 	externalapi.UnsubscribesListOperation:                   {apitokens.ScopeContactsRead},
 	externalapi.VisitorsDeleteOperation:                     {apitokens.ScopeContactsErase},
 	externalapi.WarehouseFeedsGetOperation:                  {apitokens.ScopeIntegrationsRead},
-	externalapi.WarehouseFeedsListSyncRunsOperation:         {apitokens.ScopeIntegrationsRead},
+	externalapi.WarehouseFeedsListSyncRunsOperation:         {apitokens.ScopeIntegrationsWrite},
 	externalapi.WarehouseFeedsLoadOperation:                 {apitokens.ScopeIntegrationsWrite},
 	externalapi.WarehouseFeedsPauseOperation:                {apitokens.ScopeIntegrationsWrite},
 	externalapi.WarehouseFeedsResumeOperation:               {apitokens.ScopeIntegrationsWrite},

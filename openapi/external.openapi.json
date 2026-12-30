@@ -8558,7 +8558,7 @@
       "get": {
         "operationId": "WarehouseFeeds_listSyncRuns",
         "summary": "List a Warehouse feed's Sync runs",
-        "description": "List the Sync runs of one table of the feed, newest first: its loads. A run is removed 30 days after it finished.",
+        "description": "List the loads of one table, newest first. A run is removed 30 days after it finished.",
         "parameters": [
           {
             "$ref": "#/components/parameters/ConnectionResourceKey"
@@ -8567,7 +8567,7 @@
             "name": "table",
             "in": "query",
             "required": true,
-            "description": "The table whose loads to list.",
+            "description": "The table that was loaded.",
             "schema": {
               "$ref": "#/components/schemas/WarehouseFeedTableName"
             },
@@ -8726,7 +8726,7 @@
           }
         },
         "tags": ["Connections"],
-        "x-required-scopes": ["integrations:read"]
+        "x-required-scopes": ["integrations:write"]
       }
     },
     "/connections/{connectionId}/warehouse-feed/turn-off": {

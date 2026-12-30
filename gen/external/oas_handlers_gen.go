@@ -45234,8 +45234,7 @@ func (s *Server) handleWarehouseFeedsGetRequest(args [1]string, argsEscaped bool
 
 // handleWarehouseFeedsListSyncRunsRequest handles WarehouseFeeds_listSyncRuns operation.
 //
-// List the Sync runs of one table of the feed, newest first: its loads. A run is removed 30 days after
-// it finished.
+// List the loads of one table, newest first. A run is removed 30 days after it finished.
 //
 // GET /connections/{connectionId}/warehouse-feed/sync-runs
 func (s *Server) handleWarehouseFeedsListSyncRunsRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {

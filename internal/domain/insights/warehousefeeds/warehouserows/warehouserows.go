@@ -19,7 +19,7 @@ import (
 )
 
 // Converter is implemented by ConverterImpl (converter_gen.go). The version of a row is its write stamp:
-// the later of two writes has the greater one. A table sent whole has no stamp, and its caller sets the
+// the later of two writes has the greater one. A table sent whole has no stamp, and its caller gives the
 // version.
 //
 // goverter:converter
@@ -58,16 +58,24 @@ type Converter interface {
 	// goverter:map CustomFields CustomFields | object
 	// goverter:map Edges.Tags TagIds | tagIDs
 	Contact(source *ent.Contact) (*v1.WarehouseContact, error)
-	// goverter:ignore Version
-	Tag(source *ent.Tag) *v1.WarehouseTag
-	// goverter:ignore Version
-	Broadcast(source *ent.Broadcast) *v1.WarehouseBroadcast
-	// goverter:ignore Version
-	Automation(source *ent.Automation) *v1.WarehouseAutomation
+	// goverter:map Version | givenVersion
+	// goverter:context version
+	Tag(source *ent.Tag, version int64) *v1.WarehouseTag
+	// goverter:map Version | givenVersion
+	// goverter:context version
+	Broadcast(source *ent.Broadcast, version int64) *v1.WarehouseBroadcast
+	// goverter:map Version | givenVersion
+	// goverter:context version
+	Automation(source *ent.Automation, version int64) *v1.WarehouseAutomation
 }
 
 // Version is a transaction's id, which stays far below the bound for as long as a Postgres server lives.
 func Version(xid uint64) int64 { return int64(min(xid, math.MaxInt64)) }
+
+// givenVersion is the version a table sent whole gives each of its rows.
+//
+// goverter:context version
+func givenVersion(version int64) int64 { return version }
 
 func moment(at time.Time) *timestamppb.Timestamp { return timestamppb.New(at) }
 

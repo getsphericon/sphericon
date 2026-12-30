@@ -2,7 +2,7 @@ package db_test
 
 import (
 	"context"
-	"database/sql/driver"
+	"encoding/json"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -11,6 +11,9 @@ import (
 
 	"github.com/prometheus/client_golang/prometheus"
 	"github.com/prometheus/client_golang/prometheus/promhttp"
+	"github.com/riverqueue/river"
+	"github.com/riverqueue/river/rivertype"
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"go.opentelemetry.io/otel"
@@ -20,6 +23,7 @@ import (
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/cleanup"
+	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
 func testConfig(t *testing.T) *config.Config {
@@ -77,21 +81,24 @@ func TestPoolMetricsAppearInScrape(t *testing.T) {
 	}
 }
 
-// jsonbArray is a jsonb[] given as the text of an array, as river's InsertMany gives the args of its jobs.
-type jsonbArray string
+// exactArgs are the args of a job whose numbers float64 does not hold.
+type exactArgs struct {
+	ID    int64       `json:"id"`
+	Price json.Number `json:"price"`
+}
 
-func (a jsonbArray) Value() (driver.Value, error) { return string(a), nil }
+func (exactArgs) Kind() string { return "exact_numbers" }
 
-// pgx decodes such a text and encodes it again, and no number may lose a digit on the way.
-func TestAnArrayOfJSONKeepsItsNumbersAsTheyAreWritten(t *testing.T) {
-	sqlDB, err := db.OpenSQLDB(testConfig(t).DatabaseURL, config.DBPool{MaxOpenConns: 1})
+// river's InsertMany gives the args of its jobs as the text of an array, which pgx decodes and encodes again, and no
+// number may lose a digit on the way. The args are compared as text, since a decoded number would lose the same one.
+func TestABatchOfJobsKeepsItsNumbersAsTheyAreWritten(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.Committed())
+
+	_, err := testhelper.RiverClientOn(t, env.SQLDB).InsertMany(t.Context(), []river.InsertManyParams{
+		{Args: exactArgs{ID: 9007199254740993, Price: "1234567890.123456789"}},
+	})
+
 	require.NoError(t, err)
-	t.Cleanup(func() { cleanup.Close(sqlDB, "sqlDB") })
-
-	var stored string
-	err = sqlDB.QueryRowContext(t.Context(), "SELECT ($1::jsonb[])[1]::text",
-		jsonbArray(`{"{\"id\": 9007199254740993, \"price\": 1234567890.123456789}"}`)).Scan(&stored)
-
-	require.NoError(t, err)
-	assert.Equal(t, `{"id": 9007199254740993, "price": 1234567890.123456789}`, stored)
+	stored := lo.Map(env.JobRowsOf(t, exactArgs{}.Kind()), func(row *rivertype.JobRow, _ int) string { return string(row.EncodedArgs) })
+	assert.Equal(t, []string{`{"id": 9007199254740993, "price": 1234567890.123456789}`}, stored)
 }

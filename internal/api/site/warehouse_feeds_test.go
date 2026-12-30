@@ -304,7 +304,8 @@ func TestSiteWarehouseFeedCarriesAnErasureThrough(t *testing.T) {
 	// What names the person: none of it may be left in any table.
 	named := []string{string(*erased.Email), *erased.Phone, *erased.SubjectID}
 	before := d.contacts()[fixtures.ContactErasableID]
-	require.Equal(t, lo.ToAnySlice(named), []any{before["email"], before["phone"], before["subject_id"]})
+	sent := []any{before["email"], before["phone"], before["subject_id"]}
+	require.Equal(t, lo.ToAnySlice(named), sent)
 
 	// test writes: the Erasure whose reach is the subject
 	err = testhelper.Module[*contacterasure.UseCase](d.env).Erase(t.Context(), d.scope(),

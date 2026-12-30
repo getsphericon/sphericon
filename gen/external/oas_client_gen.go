@@ -1776,8 +1776,7 @@ type Invoker interface {
 	WarehouseFeedsGet(ctx context.Context, params WarehouseFeedsGetParams, options ...RequestOption) (*WarehouseFeed, error)
 	// WarehouseFeedsListSyncRuns invokes WarehouseFeeds_listSyncRuns operation.
 	//
-	// List the Sync runs of one table of the feed, newest first: its loads. A run is removed 30 days after
-	// it finished.
+	// List the loads of one table, newest first. A run is removed 30 days after it finished.
 	//
 	// GET /connections/{connectionId}/warehouse-feed/sync-runs
 	WarehouseFeedsListSyncRuns(ctx context.Context, params WarehouseFeedsListSyncRunsParams, options ...RequestOption) (*SyncRunPage, error)
@@ -39220,8 +39219,7 @@ func (c *Client) sendWarehouseFeedsGet(ctx context.Context, params WarehouseFeed
 
 // WarehouseFeedsListSyncRuns invokes WarehouseFeeds_listSyncRuns operation.
 //
-// List the Sync runs of one table of the feed, newest first: its loads. A run is removed 30 days after
-// it finished.
+// List the loads of one table, newest first. A run is removed 30 days after it finished.
 //
 // GET /connections/{connectionId}/warehouse-feed/sync-runs
 func (c *Client) WarehouseFeedsListSyncRuns(ctx context.Context, params WarehouseFeedsListSyncRunsParams, options ...RequestOption) (*SyncRunPage, error) {

@@ -34,19 +34,24 @@ type feedChange struct {
 func feedChanges(client *siteapi.Client, workspace, connection siteapi.EntityID) []feedChange {
 	return []feedChange{
 		{"load now", func(ctx context.Context) (*siteapi.SiteWarehouseFeed, error) {
+			// test writes: each change of a feed is the operation under test: what it answers or its refusal is asserted
 			return client.SiteWarehouseFeedsLoad(ctx, siteapi.SiteWarehouseFeedsLoadParams{WorkspaceID: workspace, ConnectionID: connection})
 		}},
 		{"change the interval", func(ctx context.Context) (*siteapi.SiteWarehouseFeed, error) {
+			// test writes: each change of a feed is the operation under test: what it answers or its refusal is asserted
 			return client.SiteWarehouseFeedsUpdate(ctx, &siteapi.SiteUpdateWarehouseFeedInput{Interval: siteapi.SiteWarehouseFeedInterval30m},
 				siteapi.SiteWarehouseFeedsUpdateParams{WorkspaceID: workspace, ConnectionID: connection})
 		}},
 		{"pause", func(ctx context.Context) (*siteapi.SiteWarehouseFeed, error) {
+			// test writes: each change of a feed is the operation under test: what it answers or its refusal is asserted
 			return client.SiteWarehouseFeedsPause(ctx, siteapi.SiteWarehouseFeedsPauseParams{WorkspaceID: workspace, ConnectionID: connection})
 		}},
 		{"resume", func(ctx context.Context) (*siteapi.SiteWarehouseFeed, error) {
+			// test writes: each change of a feed is the operation under test: what it answers or its refusal is asserted
 			return client.SiteWarehouseFeedsResume(ctx, siteapi.SiteWarehouseFeedsResumeParams{WorkspaceID: workspace, ConnectionID: connection})
 		}},
 		{"turn off", func(ctx context.Context) (*siteapi.SiteWarehouseFeed, error) {
+			// test writes: each change of a feed is the operation under test: what it answers or its refusal is asserted
 			return client.SiteWarehouseFeedsTurnOff(ctx, siteapi.SiteWarehouseFeedsTurnOffParams{WorkspaceID: workspace, ConnectionID: connection})
 		}},
 	}
@@ -83,7 +88,7 @@ func (d *feedDriver) feed(connection siteapi.EntityID) siteapi.NilSiteWarehouseF
 	return state.Feed
 }
 
-// loadDuring makes the call due for the Events, and has happen happen in the middle of it. The job of the
+// loadDuring makes the call due for the Events, and calls happen in the middle of it. The job of the
 // table is not run by the queue's test worker, which would keep it locked against what happen queues.
 func (d *feedDriver) loadDuring(happen func()) jobrun.Outcome {
 	d.t.Helper()

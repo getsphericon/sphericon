@@ -5,8 +5,9 @@ using TypeSpec.Rest.Resource;
 namespace Sphericon;
 
 /** The Warehouse feed of a Connection: the app keeps a copy of the Workspace's data up to date in the
- * customer's own database (ADR 0417). Reading it takes `integrations:read` and every change
- * `integrations:write`, as for the Connection itself. */
+ * customer's own database (ADR 0417). Reading its state takes `integrations:read` and every change
+ * `integrations:write`, as for the Connection itself. Its Sync runs take `integrations:write`, as those of an
+ * import do, which also keeps them out of the tools an Agent connection lists by default (ADR 0016). */
 @tag("Connections")
 namespace WarehouseFeeds {
   /** Read the state of the Connection's Warehouse feed. */
@@ -90,17 +91,17 @@ namespace WarehouseFeeds {
     ...ResourceParameters<ConnectionResource>,
   ): RateLimited<WarehouseFeed> | ApiProblem;
 
-  /** List the Sync runs of one table of the feed, newest first: its loads. A run is removed 30 days after it finished. */
+  /** List the loads of one table, newest first. A run is removed 30 days after it finished. */
   @summary("List a Warehouse feed's Sync runs")
   @segment("warehouse-feed/sync-runs")
   @get
   @list
   @autoRoute
-  @requiresScopes(#[ApiTokenScope.integrationsRead])
+  @requiresScopes(#[ApiTokenScope.integrationsWrite])
   op listSyncRuns(
     ...ResourceParameters<ConnectionResource>,
 
-    /** The table whose loads to list. */
+    /** The table that was loaded. */
     @query table: WarehouseFeedTableName,
 
     ...NumberedQuery,

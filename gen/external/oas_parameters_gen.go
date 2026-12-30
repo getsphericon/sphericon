@@ -28182,7 +28182,7 @@ func decodeWarehouseFeedsGetParams(args [1]string, argsEscaped bool, r *http.Req
 type WarehouseFeedsListSyncRunsParams struct {
 	// The Connection ID.
 	ConnectionID EntityID
-	// The table whose loads to list.
+	// The table that was loaded.
 	Table WarehouseFeedTableName
 	// From 1; a page past the last one is empty.
 	Page OptInt32 `json:",omitempty,omitzero"`
