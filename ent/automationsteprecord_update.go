@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
+	"github.com/getsphericon/sphericon/internal/vocabulary/exactjson"
 )
 
 // AutomationStepRecordUpdate is the builder for updating AutomationStepRecord entities.
@@ -178,7 +179,7 @@ func (_u *AutomationStepRecordUpdate) ClearAwaitedAction() *AutomationStepRecord
 }
 
 // SetAwaitedProperties sets the "awaited_properties" field.
-func (_u *AutomationStepRecordUpdate) SetAwaitedProperties(v map[string]interface{}) *AutomationStepRecordUpdate {
+func (_u *AutomationStepRecordUpdate) SetAwaitedProperties(v exactjson.Object) *AutomationStepRecordUpdate {
 	_u.mutation.SetAwaitedProperties(v)
 	return _u
 }
@@ -632,7 +633,7 @@ func (_u *AutomationStepRecordUpdateOne) ClearAwaitedAction() *AutomationStepRec
 }
 
 // SetAwaitedProperties sets the "awaited_properties" field.
-func (_u *AutomationStepRecordUpdateOne) SetAwaitedProperties(v map[string]interface{}) *AutomationStepRecordUpdateOne {
+func (_u *AutomationStepRecordUpdateOne) SetAwaitedProperties(v exactjson.Object) *AutomationStepRecordUpdateOne {
 	_u.mutation.SetAwaitedProperties(v)
 	return _u
 }

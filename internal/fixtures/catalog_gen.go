@@ -15707,6 +15707,10 @@ const (
 	RuleFiringQuahogHookEventPendingAction = "rule_http"
 	// RuleFiringQuahogHookEventPendingID is from fixtures/rule_firings.
 	RuleFiringQuahogHookEventPendingID = 7652
+	// RuleFiringQuahogHookLongNumberPendingAction is from fixtures/rule_firings.
+	RuleFiringQuahogHookLongNumberPendingAction = "rule_http"
+	// RuleFiringQuahogHookLongNumberPendingID is from fixtures/rule_firings.
+	RuleFiringQuahogHookLongNumberPendingID = 7654
 	// RuleFiringQuahogHookNumberPendingAction is from fixtures/rule_firings.
 	RuleFiringQuahogHookNumberPendingAction = "rule_http"
 	// RuleFiringQuahogHookNumberPendingID is from fixtures/rule_firings.

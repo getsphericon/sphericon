@@ -141,7 +141,7 @@ func exactProperties(t *testing.T, env *testhelper.TestEnv, id int64) map[string
 }
 
 // The copies of an Event a Contact's Enrollment and Rule Firing keep lose the address the Contact had
-// before and keep the rest, and both stay.
+// before and keep the rest, every digit of a number included, and both stay.
 func TestAnErasureOfAFormerAddressLeavesTheCopiesOfTheContactsEvents(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
@@ -150,12 +150,15 @@ func TestAnErasureOfAFormerAddressLeavesTheCopiesOfTheContactsEvents(t *testing.
 	require.NoError(t, err)
 
 	run := env.Unscoped.AutomationRun.GetX(ctx, fixtures.AutomationRunUnheldMonaID)
-	assert.Equal(t, map[string]any{"channel": "email"}, run.EventProperties)
+	copied := map[string]any{"channel": "email", "orderId": json.Number("9007199254740993"), "amount": json.Number("1234567890.123456789")}
+	assert.EqualValues(t, copied, run.EventProperties)
 	assert.Equal(t, new(events.RecipientKey(unheldAddress)), run.KeyValue)
 	assert.Equal(t, runstate.ProgressStateActive, run.ProgressState)
 	record := env.Unscoped.AutomationStepRecord.GetX(ctx, fixtures.AutomationStepRecordUnheldMonaID)
-	assert.Equal(t, map[string]any{"plan": "silver", "billing": map[string]any{"seats": 2.0}}, record.AwaitedProperties)
-	assert.Equal(t, map[string]any{"channel": "email"}, env.Unscoped.RuleFiring.GetX(ctx, fixtures.RuleFiringUnheldMonaID).Properties)
+	assert.EqualValues(t, map[string]any{"plan": "silver", "billing": map[string]any{
+		"orderId": json.Number("9007199254740993"), "amounts": []any{json.Number("1234567890.123456789")},
+	}}, record.AwaitedProperties)
+	assert.EqualValues(t, copied, env.Unscoped.RuleFiring.GetX(ctx, fixtures.RuleFiringUnheldMonaID).Properties)
 }
 
 // A number a Contact had before leaves its Events when the Contact who has it now is erased; the

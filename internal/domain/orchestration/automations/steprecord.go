@@ -16,7 +16,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/stateless/arrival"
 	"github.com/getsphericon/sphericon/internal/infra/db"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
@@ -115,11 +114,13 @@ type responseKept struct {
 
 // pathTaken is the path a fork sent the Enrollment down, by its id; at a Branch, what each path's
 // Condition was for the Contact, by path id: true, false or unknown, never the values tested; and,
-// at a Wait for event that arrived on an Event, the copy of that Event it keeps (ADR 0136).
+// at a Wait for event that arrived on an Event, that Event's id and the copy of it the move keeps
+// (stillKept, ADR 0136).
 type pathTaken struct {
-	id       automationstep.ID
-	outcomes map[automationstep.ID]conditiontree.Truth
-	kept     *keptEvent
+	id        automationstep.ID
+	outcomes  map[automationstep.ID]conditiontree.Truth
+	arrivedOn *int64
+	kept      *keptEvent
 }
 
 // keptEvent is the copy a Wait for event keeps of the Event it arrived on (ADR 0136): the Event's
@@ -130,12 +131,7 @@ type keptEvent struct {
 	properties map[string]any
 }
 
-// keptOf is the copy of the stored Event e.
-func keptOf(e *ent.Event) *keptEvent {
-	return &keptEvent{eventID: e.ID, action: e.Action, properties: events.BoundedProperties(e.Properties)}
-}
-
-// stillKept is how, with the copy of the awaited Event it keeps taken again from the Event's row,
+// stillKept is how, with the copy of the awaited Event it arrived on taken from the Event's row,
 // read under a key-share lock in the transaction of the move (ADR 0136). A refusal of tracking that
 // deleted the Event since the read that found it (ADR 0120) leaves no copy to keep, and the path is
 // still taken: as if the move had committed first and the refusal had cleared its copy after, so a
@@ -143,22 +139,25 @@ func keptOf(e *ent.Event) *keptEvent {
 // refusal then finds the copy and clears it. It is taken before the Enrollment's own row is moved,
 // in the order an Erasure deletes the Contact's Events and then its Enrollments.
 func stillKept(ctx context.Context, s *ent.Scoped, how leaving) (leaving, error) {
-	if how.path == nil || how.path.kept == nil {
+	if how.path == nil || how.path.arrivedOn == nil {
 		return how, nil
 	}
-	path := *how.path
+	path, eventID := *how.path, *how.path.arrivedOn
 	source, err := s.Event().Query().
-		Where(event.ID(path.kept.eventID)).
+		Where(event.ID(eventID)).
 		ForShare(func(o *sql.LockOptions) { o.Strength = sql.LockKeyShare }).
 		Only(ctx)
-	switch {
-	case ent.IsNotFound(err):
-		path.kept = nil
-	case err != nil:
-		return how, fmt.Errorf("read the awaited event %d: %w", path.kept.eventID, err)
-	default:
-		path.kept = keptOf(source)
+	if ent.IsNotFound(err) {
+		return how, nil
 	}
+	if err != nil {
+		return how, fmt.Errorf("read the awaited event %d: %w", eventID, err)
+	}
+	properties, err := copiedProperties(ctx, s, eventID)
+	if err != nil {
+		return how, err
+	}
+	path.kept = &keptEvent{eventID: eventID, action: source.Action, properties: properties}
 	how.path = &path
 	return how, nil
 }

@@ -247,6 +247,18 @@
   workspace_id: 92
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
+# As RuleFiringQuahogHookPending, on an Event whose n is a number a float64 has no room for.
+- id: 7654 # fixture: RuleFiringQuahogHookLongNumberPending
+  rule_id: 7650
+  version_id: 7652
+  contact_id: 7650
+  action: rule_http
+  properties: '{"n":9007199254740993}'
+  source_id: 'fixture:quahog-hook-7654'
+  results: '[{"type":"http","status":"pending"},{"type":"apply_tag","status":"succeeded"}]'
+  workspace_id: 92
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
 
 # Babel (workspace 84): RuleBabelHook fired for Mallory on an Event whose action and source id are an
 # instruction to an agent, and the receiver answered 500 with another.
@@ -360,7 +372,7 @@
   contact_id: 3374000
   action: message.clicked
   source_id: 'fixture:rule-firing-3374000'
-  properties: '{"channel":"email","destination":"left@unheld.test"}'
+  properties: '{"channel":"email","destination":"left@unheld.test","orderId":9007199254740993,"amount":1234567890.123456789}'
   results: '[{"type":"apply_tag","status":"succeeded"}]'
   completed_at: '2026-01-02 00:00:00'
   workspace_id: 3374000

@@ -21,6 +21,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
+	"github.com/getsphericon/sphericon/internal/vocabulary/exactjson"
 	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
 )
 
@@ -113,7 +114,7 @@ func (_u *AutomationRunUpdate) ClearDecidingAction() *AutomationRunUpdate {
 }
 
 // SetEventProperties sets the "event_properties" field.
-func (_u *AutomationRunUpdate) SetEventProperties(v map[string]interface{}) *AutomationRunUpdate {
+func (_u *AutomationRunUpdate) SetEventProperties(v exactjson.Object) *AutomationRunUpdate {
 	_u.mutation.SetEventProperties(v)
 	return _u
 }
@@ -924,7 +925,7 @@ func (_u *AutomationRunUpdateOne) ClearDecidingAction() *AutomationRunUpdateOne 
 }
 
 // SetEventProperties sets the "event_properties" field.
-func (_u *AutomationRunUpdateOne) SetEventProperties(v map[string]interface{}) *AutomationRunUpdateOne {
+func (_u *AutomationRunUpdateOne) SetEventProperties(v exactjson.Object) *AutomationRunUpdateOne {
 	_u.mutation.SetEventProperties(v)
 	return _u
 }

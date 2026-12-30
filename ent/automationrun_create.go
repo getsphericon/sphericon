@@ -24,6 +24,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
+	"github.com/getsphericon/sphericon/internal/vocabulary/exactjson"
 	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
 )
 
@@ -150,7 +151,7 @@ func (_c *AutomationRunCreate) SetNillableEventAction(v *string) *AutomationRunC
 }
 
 // SetEventProperties sets the "event_properties" field.
-func (_c *AutomationRunCreate) SetEventProperties(v map[string]interface{}) *AutomationRunCreate {
+func (_c *AutomationRunCreate) SetEventProperties(v exactjson.Object) *AutomationRunCreate {
 	_c.mutation.SetEventProperties(v)
 	return _c
 }
@@ -977,7 +978,7 @@ func (u *AutomationRunUpsert) ClearDecidingAction() *AutomationRunUpsert {
 }
 
 // SetEventProperties sets the "event_properties" field.
-func (u *AutomationRunUpsert) SetEventProperties(v map[string]interface{}) *AutomationRunUpsert {
+func (u *AutomationRunUpsert) SetEventProperties(v exactjson.Object) *AutomationRunUpsert {
 	u.Set(automationrun.FieldEventProperties, v)
 	return u
 }
@@ -1412,7 +1413,7 @@ func (u *AutomationRunUpsertOne) ClearDecidingAction() *AutomationRunUpsertOne {
 }
 
 // SetEventProperties sets the "event_properties" field.
-func (u *AutomationRunUpsertOne) SetEventProperties(v map[string]interface{}) *AutomationRunUpsertOne {
+func (u *AutomationRunUpsertOne) SetEventProperties(v exactjson.Object) *AutomationRunUpsertOne {
 	return u.Update(func(s *AutomationRunUpsert) {
 		s.SetEventProperties(v)
 	})
@@ -2057,7 +2058,7 @@ func (u *AutomationRunUpsertBulk) ClearDecidingAction() *AutomationRunUpsertBulk
 }
 
 // SetEventProperties sets the "event_properties" field.
-func (u *AutomationRunUpsertBulk) SetEventProperties(v map[string]interface{}) *AutomationRunUpsertBulk {
+func (u *AutomationRunUpsertBulk) SetEventProperties(v exactjson.Object) *AutomationRunUpsertBulk {
 	return u.Update(func(s *AutomationRunUpsert) {
 		s.SetEventProperties(v)
 	})

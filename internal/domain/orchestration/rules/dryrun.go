@@ -73,7 +73,11 @@ func (m *Module) DryRun(ctx context.Context, s *ent.Scoped, ruleID, eventID int6
 	if stored.SendLocked || stored.RuleCaused || stored.ReactionSuppressed {
 		return DryRun{Outcome: NotTriggered}, nil
 	}
-	ev := Event{RowID: stored.ID, ContactID: *stored.ContactID, Action: stored.Action, Properties: events.BoundedProperties(stored.Properties)}
+	properties, err := events.ExactProperties(ctx, s, stored.ID)
+	if err != nil {
+		return DryRun{}, err
+	}
+	ev := Event{RowID: stored.ID, ContactID: *stored.ContactID, Action: stored.Action, Properties: events.BoundedProperties(properties)}
 
 	// The draft is what the author is editing, so it is what a dry run tries; with none, the live
 	// version (ADR 0065).

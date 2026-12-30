@@ -200,6 +200,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/entrypolicy"
 	"github.com/getsphericon/sphericon/internal/vocabulary/erasureprogress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
+	"github.com/getsphericon/sphericon/internal/vocabulary/exactjson"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/imagetype"
 	"github.com/getsphericon/sphericon/internal/vocabulary/importstream"
@@ -3995,7 +3996,7 @@ func (m *AutomationRunMutation) OldEventAction(ctx context.Context) (v *string, 
 // OldEventProperties returns the old "event_properties" field's value of the AutomationRun entity.
 // If the AutomationRun object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AutomationRunMutation) OldEventProperties(ctx context.Context) (v map[string]interface{}, err error) {
+func (m *AutomationRunMutation) OldEventProperties(ctx context.Context) (v exactjson.Object, err error) {
 	if !m.Op().Is(OpUpdateOne) {
 		return v, errors.New("OldEventProperties is only allowed on UpdateOne operations")
 	}
@@ -5175,7 +5176,7 @@ func (m *AutomationStepRecordMutation) OldAwaitedAction(ctx context.Context) (v 
 // OldAwaitedProperties returns the old "awaited_properties" field's value of the AutomationStepRecord entity.
 // If the AutomationStepRecord object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AutomationStepRecordMutation) OldAwaitedProperties(ctx context.Context) (v map[string]interface{}, err error) {
+func (m *AutomationStepRecordMutation) OldAwaitedProperties(ctx context.Context) (v exactjson.Object, err error) {
 	if !m.Op().Is(OpUpdateOne) {
 		return v, errors.New("OldAwaitedProperties is only allowed on UpdateOne operations")
 	}
@@ -36876,7 +36877,7 @@ func (m *RuleFiringMutation) OldVersionID(ctx context.Context) (v int64, err err
 // OldProperties returns the old "properties" field's value of the RuleFiring entity.
 // If the RuleFiring object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *RuleFiringMutation) OldProperties(ctx context.Context) (v map[string]interface{}, err error) {
+func (m *RuleFiringMutation) OldProperties(ctx context.Context) (v exactjson.Object, err error) {
 	if !m.Op().Is(OpUpdateOne) {
 		return v, errors.New("OldProperties is only allowed on UpdateOne operations")
 	}

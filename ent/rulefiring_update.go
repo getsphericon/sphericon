@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/rulefiring"
+	"github.com/getsphericon/sphericon/internal/vocabulary/exactjson"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 )
 
@@ -81,7 +82,7 @@ func (_u *RuleFiringUpdate) SetNillableSourceID(v *string) *RuleFiringUpdate {
 }
 
 // SetProperties sets the "properties" field.
-func (_u *RuleFiringUpdate) SetProperties(v map[string]interface{}) *RuleFiringUpdate {
+func (_u *RuleFiringUpdate) SetProperties(v exactjson.Object) *RuleFiringUpdate {
 	_u.mutation.SetProperties(v)
 	return _u
 }
@@ -350,7 +351,7 @@ func (_u *RuleFiringUpdateOne) SetNillableSourceID(v *string) *RuleFiringUpdateO
 }
 
 // SetProperties sets the "properties" field.
-func (_u *RuleFiringUpdateOne) SetProperties(v map[string]interface{}) *RuleFiringUpdateOne {
+func (_u *RuleFiringUpdateOne) SetProperties(v exactjson.Object) *RuleFiringUpdateOne {
 	_u.mutation.SetProperties(v)
 	return _u
 }

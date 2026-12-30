@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/rulefiring"
 	"github.com/getsphericon/sphericon/ent/ruleversion"
 	"github.com/getsphericon/sphericon/ent/workspace"
+	"github.com/getsphericon/sphericon/internal/vocabulary/exactjson"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 )
 
@@ -92,7 +93,7 @@ func (_c *RuleFiringCreate) SetVersionID(v int64) *RuleFiringCreate {
 }
 
 // SetProperties sets the "properties" field.
-func (_c *RuleFiringCreate) SetProperties(v map[string]interface{}) *RuleFiringCreate {
+func (_c *RuleFiringCreate) SetProperties(v exactjson.Object) *RuleFiringCreate {
 	_c.mutation.SetProperties(v)
 	return _c
 }
@@ -473,7 +474,7 @@ func (u *RuleFiringUpsert) UpdateSourceID() *RuleFiringUpsert {
 }
 
 // SetProperties sets the "properties" field.
-func (u *RuleFiringUpsert) SetProperties(v map[string]interface{}) *RuleFiringUpsert {
+func (u *RuleFiringUpsert) SetProperties(v exactjson.Object) *RuleFiringUpsert {
 	u.Set(rulefiring.FieldProperties, v)
 	return u
 }
@@ -637,7 +638,7 @@ func (u *RuleFiringUpsertOne) UpdateSourceID() *RuleFiringUpsertOne {
 }
 
 // SetProperties sets the "properties" field.
-func (u *RuleFiringUpsertOne) SetProperties(v map[string]interface{}) *RuleFiringUpsertOne {
+func (u *RuleFiringUpsertOne) SetProperties(v exactjson.Object) *RuleFiringUpsertOne {
 	return u.Update(func(s *RuleFiringUpsert) {
 		s.SetProperties(v)
 	})
@@ -975,7 +976,7 @@ func (u *RuleFiringUpsertBulk) UpdateSourceID() *RuleFiringUpsertBulk {
 }
 
 // SetProperties sets the "properties" field.
-func (u *RuleFiringUpsertBulk) SetProperties(v map[string]interface{}) *RuleFiringUpsertBulk {
+func (u *RuleFiringUpsertBulk) SetProperties(v exactjson.Object) *RuleFiringUpsertBulk {
 	return u.Update(func(s *RuleFiringUpsert) {
 		s.SetProperties(v)
 	})

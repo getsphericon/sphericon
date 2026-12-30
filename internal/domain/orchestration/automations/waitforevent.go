@@ -360,7 +360,7 @@ func (m *StepExecution) timeout(ctx context.Context, s *ent.Scoped, run *ent.Aut
 			return err
 		}
 		if holds {
-			taken = pathTaken{id: w.Arrived.ID, kept: keptOf(arrival)}
+			taken = pathTaken{id: w.Arrived.ID, arrivedOn: &arrival.ID}
 		}
 	}
 	return m.advance(ctx, s, run.ID, at, stepMove{path: &taken})
@@ -477,7 +477,7 @@ func (m *StepExecution) wake(ctx context.Context, s *ent.Scoped, contactID int64
 			continue
 		}
 		at := place{index: index, step: st.ID}
-		if err := m.advance(ctx, s, run.ID, at, stepMove{path: &pathTaken{id: w.Arrived.ID, kept: keptOf(arrival)}}); err != nil {
+		if err := m.advance(ctx, s, run.ID, at, stepMove{path: &pathTaken{id: w.Arrived.ID, arrivedOn: &arrival.ID}}); err != nil {
 			return err
 		}
 	}

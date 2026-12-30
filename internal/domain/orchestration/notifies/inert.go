@@ -1,6 +1,7 @@
 package notifies
 
 import (
+	"encoding/json"
 	"reflect"
 	"strings"
 	"unicode"
@@ -50,6 +51,13 @@ func inertBindings(v any) any {
 	switch x := v.(type) {
 	case string:
 		return Inert(x)
+	case json.Number:
+		// A number stays one, for a template to compare and calculate with, and its digits form no link.
+		// One longer than a value may be is cut as a text is.
+		if len(x) <= MaxValue {
+			return x
+		}
+		return Inert(x.String())
 	case map[string]any:
 		out := make(map[string]any, len(x))
 		for k, e := range x {

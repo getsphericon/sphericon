@@ -157,6 +157,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/entrypolicy"
 	"github.com/getsphericon/sphericon/internal/vocabulary/erasureprogress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
+	"github.com/getsphericon/sphericon/internal/vocabulary/exactjson"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/imagetype"
 	"github.com/getsphericon/sphericon/internal/vocabulary/importstream"
@@ -10128,7 +10129,7 @@ func (x *AutomationRunScopedCreate) SetNillableEventAction(v *string) *Automatio
 const RoleOf_AutomationRunScopedCreate_SetNillableEventAction = RoleStep
 
 // SetEventProperties sets the "event_properties" field.
-func (x *AutomationRunScopedCreate) SetEventProperties(v map[string]interface{}) *AutomationRunScopedCreate {
+func (x *AutomationRunScopedCreate) SetEventProperties(v exactjson.Object) *AutomationRunScopedCreate {
 	x.set = append(x.set, func(b *AutomationRunCreate) { b.SetEventProperties(v) })
 	return x
 }
@@ -10727,7 +10728,7 @@ func (u *AutomationRunScopedUpsert) ClearDecidingAction() *AutomationRunScopedUp
 const RoleOf_AutomationRunScopedUpsert_ClearDecidingAction = RoleStep
 
 // SetEventProperties sets the "event_properties" field.
-func (u *AutomationRunScopedUpsert) SetEventProperties(v map[string]interface{}) *AutomationRunScopedUpsert {
+func (u *AutomationRunScopedUpsert) SetEventProperties(v exactjson.Object) *AutomationRunScopedUpsert {
 	u.u.Set(automationrun.FieldEventProperties, v)
 	return u
 }
@@ -11354,7 +11355,7 @@ func (x *AutomationRunScopedUpdateOne) ClearDecidingAction() *AutomationRunScope
 const RoleOf_AutomationRunScopedUpdateOne_ClearDecidingAction = RoleStep
 
 // SetEventProperties sets the "event_properties" field.
-func (x *AutomationRunScopedUpdateOne) SetEventProperties(v map[string]interface{}) *AutomationRunScopedUpdateOne {
+func (x *AutomationRunScopedUpdateOne) SetEventProperties(v exactjson.Object) *AutomationRunScopedUpdateOne {
 	x.set = append(x.set, func(b *AutomationRunUpdateOne) { b.SetEventProperties(v) })
 	return x
 }
@@ -12000,7 +12001,7 @@ func (x *AutomationRunScopedUpdate) ClearDecidingAction() *AutomationRunScopedUp
 const RoleOf_AutomationRunScopedUpdate_ClearDecidingAction = RoleStep
 
 // SetEventProperties sets the "event_properties" field.
-func (x *AutomationRunScopedUpdate) SetEventProperties(v map[string]interface{}) *AutomationRunScopedUpdate {
+func (x *AutomationRunScopedUpdate) SetEventProperties(v exactjson.Object) *AutomationRunScopedUpdate {
 	x.set = append(x.set, func(b *AutomationRunUpdate) { b.SetEventProperties(v) })
 	return x
 }
@@ -13708,7 +13709,7 @@ func (x *AutomationStepRecordScopedCreate) SetNillableAwaitedAction(v *string) *
 const RoleOf_AutomationStepRecordScopedCreate_SetNillableAwaitedAction = RoleStep
 
 // SetAwaitedProperties sets the "awaited_properties" field.
-func (x *AutomationStepRecordScopedCreate) SetAwaitedProperties(v map[string]interface{}) *AutomationStepRecordScopedCreate {
+func (x *AutomationStepRecordScopedCreate) SetAwaitedProperties(v exactjson.Object) *AutomationStepRecordScopedCreate {
 	x.set = append(x.set, func(b *AutomationStepRecordCreate) { b.SetAwaitedProperties(v) })
 	return x
 }
@@ -14098,7 +14099,7 @@ func (x *AutomationStepRecordScopedUpdateOne) ClearAwaitedAction() *AutomationSt
 const RoleOf_AutomationStepRecordScopedUpdateOne_ClearAwaitedAction = RoleStep
 
 // SetAwaitedProperties sets the "awaited_properties" field.
-func (x *AutomationStepRecordScopedUpdateOne) SetAwaitedProperties(v map[string]interface{}) *AutomationStepRecordScopedUpdateOne {
+func (x *AutomationStepRecordScopedUpdateOne) SetAwaitedProperties(v exactjson.Object) *AutomationStepRecordScopedUpdateOne {
 	x.set = append(x.set, func(b *AutomationStepRecordUpdateOne) { b.SetAwaitedProperties(v) })
 	return x
 }
@@ -14512,7 +14513,7 @@ func (x *AutomationStepRecordScopedUpdate) ClearAwaitedAction() *AutomationStepR
 const RoleOf_AutomationStepRecordScopedUpdate_ClearAwaitedAction = RoleStep
 
 // SetAwaitedProperties sets the "awaited_properties" field.
-func (x *AutomationStepRecordScopedUpdate) SetAwaitedProperties(v map[string]interface{}) *AutomationStepRecordScopedUpdate {
+func (x *AutomationStepRecordScopedUpdate) SetAwaitedProperties(v exactjson.Object) *AutomationStepRecordScopedUpdate {
 	x.set = append(x.set, func(b *AutomationStepRecordUpdate) { b.SetAwaitedProperties(v) })
 	return x
 }
@@ -94993,7 +94994,7 @@ func (x *RuleFiringScopedCreate) SetVersionID(v int64) *RuleFiringScopedCreate {
 const RoleOf_RuleFiringScopedCreate_SetVersionID = RoleStep
 
 // SetProperties sets the "properties" field.
-func (x *RuleFiringScopedCreate) SetProperties(v map[string]interface{}) *RuleFiringScopedCreate {
+func (x *RuleFiringScopedCreate) SetProperties(v exactjson.Object) *RuleFiringScopedCreate {
 	x.set = append(x.set, func(b *RuleFiringCreate) { b.SetProperties(v) })
 	return x
 }
@@ -95212,7 +95213,7 @@ func (u *RuleFiringScopedUpsert) UpdateSourceID() *RuleFiringScopedUpsert {
 const RoleOf_RuleFiringScopedUpsert_UpdateSourceID = RoleStep
 
 // SetProperties sets the "properties" field.
-func (u *RuleFiringScopedUpsert) SetProperties(v map[string]interface{}) *RuleFiringScopedUpsert {
+func (u *RuleFiringScopedUpsert) SetProperties(v exactjson.Object) *RuleFiringScopedUpsert {
 	u.u.Set(rulefiring.FieldProperties, v)
 	return u
 }
@@ -95513,7 +95514,7 @@ func (x *RuleFiringScopedUpdateOne) SetNillableSourceID(v *string) *RuleFiringSc
 const RoleOf_RuleFiringScopedUpdateOne_SetNillableSourceID = RoleStep
 
 // SetProperties sets the "properties" field.
-func (x *RuleFiringScopedUpdateOne) SetProperties(v map[string]interface{}) *RuleFiringScopedUpdateOne {
+func (x *RuleFiringScopedUpdateOne) SetProperties(v exactjson.Object) *RuleFiringScopedUpdateOne {
 	x.set = append(x.set, func(b *RuleFiringUpdateOne) { b.SetProperties(v) })
 	return x
 }
@@ -95731,7 +95732,7 @@ func (x *RuleFiringScopedUpdate) SetNillableSourceID(v *string) *RuleFiringScope
 const RoleOf_RuleFiringScopedUpdate_SetNillableSourceID = RoleStep
 
 // SetProperties sets the "properties" field.
-func (x *RuleFiringScopedUpdate) SetProperties(v map[string]interface{}) *RuleFiringScopedUpdate {
+func (x *RuleFiringScopedUpdate) SetProperties(v exactjson.Object) *RuleFiringScopedUpdate {
 	x.set = append(x.set, func(b *RuleFiringUpdate) { b.SetProperties(v) })
 	return x
 }

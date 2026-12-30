@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
+	"github.com/getsphericon/sphericon/internal/vocabulary/exactjson"
 	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
 )
 
@@ -29,7 +30,7 @@ type Mutation struct {
 	deciding_action          *string
 	began_at                 *time.Time
 	event_action             *string
-	event_properties         *map[string]interface{}
+	event_properties         *exactjson.Object
 	trigger_source_id        *string
 	occurrence               *datetrigger.StoredOccurrence
 	addoccurrence            *datetrigger.StoredOccurrence
@@ -339,12 +340,12 @@ func (m *Mutation) ResetEventAction() {
 }
 
 // SetEventProperties sets the "event_properties" field.
-func (m *Mutation) SetEventProperties(value map[string]interface{}) {
-	m.event_properties = &value
+func (m *Mutation) SetEventProperties(e exactjson.Object) {
+	m.event_properties = &e
 }
 
 // EventProperties returns the value of the "event_properties" field in the mutation.
-func (m *Mutation) EventProperties() (r map[string]interface{}, exists bool) {
+func (m *Mutation) EventProperties() (r exactjson.Object, exists bool) {
 	v := m.event_properties
 	if v == nil {
 		return
@@ -1659,7 +1660,7 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		m.SetEventAction(v)
 		return nil
 	case FieldEventProperties:
-		v, ok := value.(map[string]interface{})
+		v, ok := value.(exactjson.Object)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}

@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
+	"github.com/getsphericon/sphericon/internal/vocabulary/exactjson"
 )
 
 // Mutation represents an operation that mutates the AutomationStepRecord nodes in the graph.
@@ -33,7 +34,7 @@ type Mutation struct {
 	awaited_event_id         *int64
 	addawaited_event_id      *int64
 	awaited_action           *string
-	awaited_properties       *map[string]interface{}
+	awaited_properties       *exactjson.Object
 	declined_event_ids       *[]int64
 	appenddeclined_event_ids []int64
 	http_status              *int32
@@ -519,12 +520,12 @@ func (m *Mutation) ResetAwaitedAction() {
 }
 
 // SetAwaitedProperties sets the "awaited_properties" field.
-func (m *Mutation) SetAwaitedProperties(value map[string]interface{}) {
-	m.awaited_properties = &value
+func (m *Mutation) SetAwaitedProperties(e exactjson.Object) {
+	m.awaited_properties = &e
 }
 
 // AwaitedProperties returns the value of the "awaited_properties" field in the mutation.
-func (m *Mutation) AwaitedProperties() (r map[string]interface{}, exists bool) {
+func (m *Mutation) AwaitedProperties() (r exactjson.Object, exists bool) {
 	v := m.awaited_properties
 	if v == nil {
 		return
@@ -1083,7 +1084,7 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		m.SetAwaitedAction(v)
 		return nil
 	case FieldAwaitedProperties:
-		v, ok := value.(map[string]interface{})
+		v, ok := value.(exactjson.Object)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}

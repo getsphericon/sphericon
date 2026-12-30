@@ -53,7 +53,7 @@ func TestAnEnrollStepEnrollsTheContactAndTheEnrollmentGoesOn(t *testing.T) {
 	assert.Equal(t, runstate.ProgressStateActive, targetRun.ProgressState)
 	assert.Equal(t, int64(fixtures.AutomationEnrollTargetVersionID), targetRun.VersionID, "on the target's live version")
 	assert.Equal(t, "en_go", lo.FromPtr(targetRun.EventAction))
-	assert.Equal(t, map[string]any{"plan": "pro"}, targetRun.EventProperties)
+	assert.EqualValues(t, map[string]any{"plan": "pro"}, targetRun.EventProperties)
 	assert.Equal(t, lo.FromPtr(record.LeftAt), targetRun.BeganAt, "it begins at the Step's moment")
 	assert.Equal(t, automationstep.OutcomeDone, lo.FromPtr(record.Outcome))
 	assert.ElementsMatch(t, []int64{source, target}, targetRun.Chain, "the enrolling chain with the target added")

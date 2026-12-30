@@ -4,7 +4,6 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"maps"
 	"reflect"
 	"regexp"
 	"strconv"
@@ -52,8 +51,12 @@ const (
 var ErrTooMuchWork = errors.New("the template does more work than a render may")
 
 // budget is one render's count of steps and of the bytes it read again, carried in its bindings
-// under budgetKey and held by its filters.
-type budget struct{ steps, work int }
+// under budgetKey and held by its filters and its numbers.
+type budget struct {
+	steps, work int
+	// computing is whether the render reads its numbers as their float64 (number).
+	computing bool
+}
 
 // spend counts n bytes as read again by the render.
 func (b *budget) spend(n int) error {
@@ -138,7 +141,9 @@ func (e *boundedEngine) render(source string, bindings map[string]any) (out stri
 	defer e.renders.Put(own)
 	own.budget = budget{}
 	vars := make(map[string]any, len(bindings)+1)
-	maps.Copy(vars, bindings)
+	for name, value := range bindings {
+		vars[name], _ = own.budget.bind(value)
+	}
 	vars[budgetKey] = &own.budget
 	var b strings.Builder
 	if rerr := render.Render(root, &cappedWriter{w: &b, limit: MaxOutputBytes, what: "a render writes"}, vars, own.cfg); rerr != nil {
@@ -282,11 +287,15 @@ func assignTag(source string) (func(io.Writer, render.Context) error, error) {
 	if len(stmt.Path) > 1 {
 		return nil, errors.New("syntax error: dot notation in assign tag is not supported")
 	}
+	evaluate := render.Context.Evaluate
+	if _, expression, _ := strings.Cut(source, "="); computes(expression) {
+		evaluate = computed
+	}
 	return func(_ io.Writer, ctx render.Context) error {
 		if err := charge(ctx, 0); err != nil {
 			return ctx.WrapError(err)
 		}
-		value, err := ctx.Evaluate(stmt.ValueFn)
+		value, err := evaluate(ctx, stmt.ValueFn)
 		if err != nil {
 			return err
 		}
@@ -327,8 +336,9 @@ func (f filterSet) AddFilter(name string, fn any) { f[name] = fn }
 var errorType = reflect.TypeFor[error]()
 
 // guardFilters registers every standard filter so that its input, its arguments and its result are
-// measured: none may be larger than one value may be, and b is spent by all of them. A filter keeps
-// its parameters, so its arguments are converted as before, and returns its result with an error.
+// measured: none may be larger than one value may be, and b is spent by all of them. A filter's
+// arguments are converted as before, but for the numbers of the bindings (argument), and it returns its
+// result with an error.
 func guardFilters(cfg *render.Config, b *budget) {
 	std := filterSet{}
 	filters.AddStandardFilters(std)
@@ -341,12 +351,17 @@ func guarded(name string, fn reflect.Value, b *budget) any {
 	t := fn.Type()
 	in := make([]reflect.Type, t.NumIn())
 	for i := range in {
-		in[i] = t.In(i)
+		in[i] = loose(t.In(i))
 	}
 	sig := reflect.FuncOf(in, []reflect.Type{reflect.TypeFor[any](), errorType}, t.IsVariadic())
 	return reflect.MakeFunc(sig, func(args []reflect.Value) []reflect.Value {
 		fail := func(err error) []reflect.Value {
 			return []reflect.Value{reflect.Zero(reflect.TypeFor[any]()), reflect.ValueOf(fmt.Errorf("%s: %w", name, err))}
+		}
+		// A filter computes with the numbers it is given, but for map, which hands them on.
+		defer b.compute(name != "map")()
+		for i, a := range args {
+			args[i] = b.argument(name, a, t.In(i))
 		}
 		for _, a := range args {
 			if a.Kind() == reflect.Func {
@@ -461,6 +476,10 @@ func measure(v reflect.Value, bytes, items *int) bool {
 	if r, ok := reflect.TypeAssert[values.Range](v); ok {
 		*items += max(0, r.Len())
 		return *items <= MaxItems
+	}
+	if n, ok := reflect.TypeAssert[number](v); ok {
+		*bytes += len(n.text)
+		return *bytes <= MaxValueBytes
 	}
 	switch v.Kind() {
 	case reflect.Interface, reflect.Pointer:

@@ -10,6 +10,7 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
+	"github.com/getsphericon/sphericon/internal/vocabulary/exactjson"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 )
 
@@ -204,8 +205,8 @@ func (RuleFiring) Fields() []ent.Field {
 		// The Event's properties as JSON, for the Actions to template (an http Action's body sees
 		// them as `event.properties`). Personal data: it goes with the Contact on Erasure. Absent
 		// when the Event had none or more than events.PropertiesBound, which the Rule's Condition
-		// then saw as none too.
-		field.JSON("properties", map[string]any{}).
+		// then saw as none too. A number in them keeps the digits it was sent with.
+		field.JSON("properties", exactjson.Object{}).
 			Optional(),
 		// One result per Action run so far, in the Rule's order. The Actions job appends as it goes.
 		field.JSON("results", []ruleaction.Result{}).

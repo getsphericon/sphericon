@@ -10,6 +10,7 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/exactjson"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 )
 
@@ -21,7 +22,7 @@ type Mutation struct {
 	updated_at       *time.Time
 	action           *string
 	source_id        *string
-	properties       *map[string]interface{}
+	properties       *exactjson.Object
 	results          *[]ruleaction.Result
 	appendresults    []ruleaction.Result
 	completed_at     *time.Time
@@ -204,12 +205,12 @@ func (m *Mutation) ResetVersionID() {
 }
 
 // SetProperties sets the "properties" field.
-func (m *Mutation) SetProperties(value map[string]interface{}) {
-	m.properties = &value
+func (m *Mutation) SetProperties(e exactjson.Object) {
+	m.properties = &e
 }
 
 // Properties returns the value of the "properties" field in the mutation.
-func (m *Mutation) Properties() (r map[string]interface{}, exists bool) {
+func (m *Mutation) Properties() (r exactjson.Object, exists bool) {
 	v := m.properties
 	if v == nil {
 		return
@@ -580,7 +581,7 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		m.SetVersionID(v)
 		return nil
 	case FieldProperties:
-		v, ok := value.(map[string]interface{})
+		v, ok := value.(exactjson.Object)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}

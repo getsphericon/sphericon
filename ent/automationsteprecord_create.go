@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
+	"github.com/getsphericon/sphericon/internal/vocabulary/exactjson"
 )
 
 // AutomationStepRecordCreate is the builder for creating a AutomationStepRecord entity.
@@ -209,7 +210,7 @@ func (_c *AutomationStepRecordCreate) SetNillableAwaitedAction(v *string) *Autom
 }
 
 // SetAwaitedProperties sets the "awaited_properties" field.
-func (_c *AutomationStepRecordCreate) SetAwaitedProperties(v map[string]interface{}) *AutomationStepRecordCreate {
+func (_c *AutomationStepRecordCreate) SetAwaitedProperties(v exactjson.Object) *AutomationStepRecordCreate {
 	_c.mutation.SetAwaitedProperties(v)
 	return _c
 }

@@ -64,6 +64,9 @@ func (e *boundedEngine) compiled(source string) (render.Node, error) {
 	if err != nil {
 		return nil, err
 	}
+	if err := computeOutputs([]render.Node{root}); err != nil {
+		return nil, err
+	}
 	if len(source) <= maxCachedSource {
 		compiledTrees.Set(key, root)
 	}
