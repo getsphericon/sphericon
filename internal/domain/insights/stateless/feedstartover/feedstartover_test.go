@@ -4,7 +4,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"pgregory.net/rapid"
 
@@ -74,10 +73,10 @@ func TestTold(t *testing.T) {
 		next, want warehousefeedstate.StartOverReason
 	}{
 		"the first reason":                   {next: warehousefeedstate.ByHand, want: warehousefeedstate.ByHand},
-		"a later one":                        {standing: lo.ToPtr(warehousefeedstate.StoodStill), next: warehousefeedstate.ByHand, want: warehousefeedstate.ByHand},
-		"by hand while the table is missing": {standing: lo.ToPtr(warehousefeedstate.TableMissing), next: warehousefeedstate.ByHand, want: warehousefeedstate.TableMissing},
-		"too late while it is missing":       {standing: lo.ToPtr(warehousefeedstate.TableMissing), next: warehousefeedstate.StoodStill, want: warehousefeedstate.TableMissing},
-		"the table goes missing":             {standing: lo.ToPtr(warehousefeedstate.ByHand), next: warehousefeedstate.TableMissing, want: warehousefeedstate.TableMissing},
+		"a later one":                        {standing: new(warehousefeedstate.StoodStill), next: warehousefeedstate.ByHand, want: warehousefeedstate.ByHand},
+		"by hand while the table is missing": {standing: new(warehousefeedstate.TableMissing), next: warehousefeedstate.ByHand, want: warehousefeedstate.TableMissing},
+		"too late while it is missing":       {standing: new(warehousefeedstate.TableMissing), next: warehousefeedstate.StoodStill, want: warehousefeedstate.TableMissing},
+		"the table goes missing":             {standing: new(warehousefeedstate.ByHand), next: warehousefeedstate.TableMissing, want: warehousefeedstate.TableMissing},
 	} {
 		assert.Equal(t, tc.want, feedstartover.Told(tc.standing, tc.next), name)
 	}

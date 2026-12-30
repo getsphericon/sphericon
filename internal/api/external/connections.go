@@ -107,7 +107,7 @@ func (h *Handlers) ConnectionsSenderOptions(ctx context.Context, req *externalap
 }
 
 func (h *Handlers) ConnectionsCreateCheck(ctx context.Context, params externalapi.ConnectionsCreateCheckParams) (*externalapi.ConnectionCheck, error) {
-	report, err := h.Integrations.CheckConnection(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ConnectionID))
+	report, err := h.ConnectionChecking.Check(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ConnectionID))
 	if err != nil {
 		return nil, err
 	}

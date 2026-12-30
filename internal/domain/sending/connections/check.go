@@ -110,41 +110,23 @@ type AccountBalance struct {
 	Currency string
 }
 
-// checkPurpose is what a check is made for.
-type checkPurpose string
-
-const (
-	// toReport is a check of the account as it is used.
-	toReport checkPurpose = "report"
-	// toTurnFeedOn is one before a Member's Warehouse feed is turned on.
-	toTurnFeedOn checkPurpose = "turnFeedOn"
-)
-
-// Check inspects authorization without sending or changing activation state.
-func (m *Module) Check(ctx context.Context, s *ent.Scoped, id int64) (CheckReport, error) {
-	return m.checkFor(ctx, s, id, toReport)
-}
-
-// CheckForWarehouseFeed is Check of a Connection whose Warehouse feed is about to be turned on.
-func (m *Module) CheckForWarehouseFeed(ctx context.Context, s *ent.Scoped, id int64) (CheckReport, error) {
-	return m.checkFor(ctx, s, id, toTurnFeedOn)
-}
-
-func (m *Module) checkFor(ctx context.Context, s *ent.Scoped, id int64, purpose checkPurpose) (CheckReport, error) {
+// Check inspects authorization without sending or changing activation state. A Warehouse feed of the Connection is
+// in the report when it is wanted, and of a Provider that offers nothing else.
+func (m *Module) Check(ctx context.Context, s *ent.Scoped, id int64, feed FeedWanted) (CheckReport, error) {
 	row, err := readConnection(ctx, s, id, bindingFields)
 	if err != nil {
 		return CheckReport{}, err
 	}
-	report, err := m.checkProvider(ctx, s, row, purpose)
+	report, err := m.checkProvider(ctx, s, row, feed)
 	if err != nil || report.Issue == "" && report.Access == CheckAvailable {
 		return report, err
 	}
 	return report, m.recordConnectionSetupIssue(ctx, s, id, "check", report.Issue)
 }
 
-func (m *Module) checkProvider(ctx context.Context, s *ent.Scoped, row *ent.Connection, purpose checkPurpose) (CheckReport, error) {
+func (m *Module) checkProvider(ctx context.Context, s *ent.Scoped, row *ent.Connection, wanted FeedWanted) (CheckReport, error) {
 	if row.ExternalAccount != nil {
-		return m.checkOAuth(ctx, s, row.ID, purpose)
+		return m.checkOAuth(ctx, s, row.ID, wanted)
 	}
 	auth, err := m.openAccount(ctx, row)
 	if err != nil {
@@ -154,7 +136,9 @@ func (m *Module) checkProvider(ctx context.Context, s *ent.Scoped, row *ent.Conn
 		return CheckReport{}, err
 	}
 	if auth.Setup.ConnectsAccount || auth.Setup.Keyed {
-		feed, err := m.checkedFeed(ctx, s, row.ID, feedUse(auth.Setup.AccountCapabilities, auth.Setup.WarehouseFeedAlone, purpose))
+		feed, err := m.checkedFeed(ctx, s, row.ID, accountcheck.FeedUse{
+			Taken: takesFeed(auth.Setup.AccountCapabilities), Alone: auth.Setup.WarehouseFeedAlone, Wanted: bool(wanted),
+		})
 		if err != nil {
 			return CheckReport{}, err
 		}
@@ -364,7 +348,7 @@ func checkIssue(issue *integrationv1.Issue) CheckIssue {
 	return IssueTemporarilyUnavailable
 }
 
-func (m *Module) checkOAuth(ctx context.Context, s *ent.Scoped, id int64, purpose checkPurpose) (CheckReport, error) {
+func (m *Module) checkOAuth(ctx context.Context, s *ent.Scoped, id int64, wanted FeedWanted) (CheckReport, error) {
 	row, auth, err := m.currentOAuth(ctx, s, id, false)
 	if errors.Is(err, errOAuthRequired) {
 		return CheckReport{Access: CheckUnavailable, Issue: IssueInvalidCredentials}, nil
@@ -388,8 +372,10 @@ func (m *Module) checkOAuth(ctx context.Context, s *ent.Scoped, id int64, purpos
 		report := CheckReport{Access: CheckUnknown, Issue: IssueTemporarilyUnavailable}
 		return report, ctx.Err()
 	}
-	use := feedUse(providercatalog.AccountCapabilities(config.Manifest), providercatalog.WarehouseFeedAlone(config.Manifest), purpose)
-	feed, err := m.checkedFeed(ctx, s, id, use)
+	feed, err := m.checkedFeed(ctx, s, id, accountcheck.FeedUse{
+		Taken: takesFeed(providercatalog.AccountCapabilities(config.Manifest)), Alone: providercatalog.WarehouseFeedAlone(config.Manifest),
+		Wanted: bool(wanted),
+	})
 	if err != nil {
 		return CheckReport{}, err
 	}

@@ -42,6 +42,7 @@ func (w *importingWarehouse) CheckConnection(ctx context.Context, req *v1.CheckC
 // checked is what the check of the Connection says it can be used for.
 func (d *feedDriver) checked(connection siteapi.EntityID) []siteapi.ConnectionFeatureCheck {
 	d.t.Helper()
+	// test writes: what the check answers is what every caller asserts, and one that finds a fault records it
 	report, err := d.owner.SiteConnectionsCheck(d.t.Context(), siteapi.SiteConnectionsCheckParams{WorkspaceID: d.initech, ConnectionID: connection})
 	require.NoError(d.t, err)
 	require.Equal(d.t, siteapi.ConnectionCheckStateAvailable, report.Access)

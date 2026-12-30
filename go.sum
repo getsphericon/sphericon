@@ -205,8 +205,8 @@ github.com/getkin/kin-openapi v0.154.0 h1:hO4Dp5xrMktSYxqHuXNcG0DDiRvYD/yjDa7v4v
 github.com/getkin/kin-openapi v0.154.0/go.mod h1:gsgcqzr7KS9yu2SGRe3RAN/GILJGckDIpqZ8LZsCOzY=
 github.com/getsphericon/ent v0.14.7-0.20261227223130-ab1b9d0ec6f9 h1:n7z208WOgcK/an86oToJvS3hf47fx4ITXJrE0jVTYns=
 github.com/getsphericon/ent v0.14.7-0.20261227223130-ab1b9d0ec6f9/go.mod h1:xe3q6rFAL/v9KX8WaS5zKwKn359eokoI3qtGMzVJzWI=
-github.com/getsphericon/integrations v0.3.1-0.20261230060345-03c7b42bc520 h1:bQ1EmEHs05BVqZ9HnpgqheKO2GtM2Zfoho4AOYy5wc0=
-github.com/getsphericon/integrations v0.3.1-0.20261230060345-03c7b42bc520/go.mod h1:s/NN9dCbnQ2KM/mOiFgeJ0h9ccjAcr1xuAxuttvo6g0=
+github.com/getsphericon/integrations v0.3.1-0.20261230065404-1175dd5cb22a h1:8ZAtp3CcEvcQZOfjCM8BbGLuiGchjNsFAakMUHy7aEk=
+github.com/getsphericon/integrations v0.3.1-0.20261230065404-1175dd5cb22a/go.mod h1:s/NN9dCbnQ2KM/mOiFgeJ0h9ccjAcr1xuAxuttvo6g0=
 github.com/getsphericon/sphericon/libs/whatsapp v0.0.0-20261229202728-51284bddc0fc h1:O2w3UzeeDXGkaydRomp7aODIapgyCsMAzCXEi/Yhiew=
 github.com/getsphericon/sphericon/libs/whatsapp v0.0.0-20261229202728-51284bddc0fc/go.mod h1:cQCWLAUHItjVOG+02/sgartHtP7PocZtysw8USJ5SZ8=
 github.com/ghodss/yaml v1.0.0 h1:wQHKEahhL6wmXdzwWG11gIVCkOv05bNOh+Rxn0yngAk=

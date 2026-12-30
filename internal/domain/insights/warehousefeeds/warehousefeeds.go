@@ -118,6 +118,11 @@ func (m *Module) Get(ctx context.Context, s *ent.Scoped, connectionID int64) (Fe
 	}, nil
 }
 
+// TurnedOn says whether the Connection has a feed, one that is paused too.
+func (m *Module) TurnedOn(ctx context.Context, s *ent.Scoped, connectionID int64) (bool, error) {
+	return s.WarehouseFeed().Query().Where(turnedOn(connectionID)).Exist(ctx)
+}
+
 // LastLoads is when a table of each Connection's feed was last loaded whole, for those that were.
 func (m *Module) LastLoads(ctx context.Context, s *ent.Scoped) (map[int64]*time.Time, error) {
 	rows, err := s.WarehouseFeedTable().Query().Where(warehousefeedtable.LastLoadedAtNotNil()).WithFeed().
@@ -222,7 +227,7 @@ func (m *Module) requireOwnPlace(ctx context.Context, s *ent.Scoped, connectionI
 	}) {
 		return errNotOffered
 	}
-	report, err := m.connections.CheckForWarehouseFeed(ctx, s, connectionID)
+	report, err := m.connections.Check(ctx, s, connectionID, true)
 	if err != nil {
 		return err
 	}
