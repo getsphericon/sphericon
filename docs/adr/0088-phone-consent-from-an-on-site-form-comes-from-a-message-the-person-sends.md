@@ -4,6 +4,9 @@ status: accepted
 
 # Phone consent from an On-site form comes from a message the person sends
 
+> **Amended by [[0428-marketing-email-goes-only-to-a-verified-address]]:** a form that asks for an email sends the confirmation email
+> while marketing email needs a Verified address, which is the default.
+
 > **Amended by [[0315-a-form-submit-that-fails-a-bot-check-is-answered-with-success-and-recorded-as-spam]]:** a honeypot and a minimum fill time answer a bot with success, and the Confirmation cap per address also holds across the Instance.
 
 > **Amended by #1037:** the START's Confirmation on SMS is recorded with an `sms.confirmed` Event,

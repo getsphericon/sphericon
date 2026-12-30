@@ -5,6 +5,9 @@ build: [2829, 2830]
 
 # Marketing email on a `saas` Instance is armed after a person states the list consented
 
+> **Amended by [[0428-marketing-email-goes-only-to-a-verified-address]]:** the Consent statement is asked of every Workspace of a `saas`
+> Instance; no opt-in policy stands for it.
+
 > Amends [[0013-double-opt-in-confirmation]]: confirmed opt-in stays off by default, and while it is
 > off a Workspace of a `saas` Instance states once that its Contacts consented.
 

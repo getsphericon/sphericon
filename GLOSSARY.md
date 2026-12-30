@@ -531,21 +531,21 @@ _Avoid_: Conversion, goal (an Automation's), KPI
 Whether a message on channel C from sending source S may reach destination D is decided in
 layers — never by a single flag on the Contact: (1) (C, D) in Suppression → never; (2) (C, D)
 unsubscribed from _everything_ → never; (3) (C, D) unsubscribed from S → never; (4) the Contact is in the Workspace's **Control group** → never;
-(5) (C, D) has no Confirmation where one is required → never (the one positive layer, evaluated last
-so the negatives always dominate); (6) otherwise, send. A Confirmation is always required on SMS and
-WhatsApp, on email for a Contact whose Contact source is `data_source`, and otherwise on email only
-when the workspace requires confirmed opt-in; on Telegram and web push
+(5) (C, D) has no Confirmation where one is required → never; (6) on email, D is not a **Verified address** while the
+Workspace requires one → never (these two positive layers are evaluated last, so the negatives always dominate);
+(7) otherwise, send. A Confirmation is always required on SMS and
+WhatsApp, and on email for a Contact whose Contact source is `data_source`; on Telegram and web push
 the Binding is the opt-in (the person started the bot or allowed notifications), and on mobile
 push the external push service holds it; on `site` none is required. The rule has a mode, named by the message: a marketing
 message meets every layer with its Sending source; a Transactional message (email only) skips
-layers 2–5 (it still respects Suppression's hard bounces); a confirmation email meets Suppression
+layers 2–6 (it still respects Suppression's hard bounces); a confirmation email meets Suppression
 and _everything_ when the Workspace asked for it, and Suppression only when the person did (see
 **Confirmation request**); a **Preference page** fresh link meets Suppression and, on Telegram, a
 **Channel stop**. Consent is per-channel: an email opt-out never silences SMS.
 
 **Channel state**:
 A Destination's standing on its Channel as a Broadcast meets it: may receive, needs confirmation,
-opted out (of everything or of all Broadcasts), suppressed, or none when the Contact has no Destination
+not verified (email only), opted out (of everything or of all Broadcasts), suppressed, or none when the Contact has no Destination
 there. It is the first layer of Send-eligibility that blocks a Broadcast, so an address that left only
 an Automation may receive; its opt-outs per Sending source are listed beside it, never folded into it.
 The Contact's page, the Contacts list, a Segment and the CSV export read the same one.
@@ -717,7 +717,7 @@ subscribe from the site's own button, for a Channel stop. A member and an agent 
 API token adds one and may lift only an email opt-out that an API token recorded.
 When a Contact's email or phone changes, the old destination's Unsubscribes are recorded for the
 new one too: an opt-out is the person's. So is an email Confirmation, which follows as `carried`; a
-phone's Confirmation and a Suppression stay with the old one.
+phone's Confirmation and a Suppression stay with the old one, and the new email is not yet a **Verified address**.
 Absence means subscribed — there is no positive subscription row and no "subscribed" flag on
 the Contact. The default in-email link unsubscribes from the _sending source_ only;
 "unsubscribe from everything" is a distinct, deliberate action. A bounce or complaint is not
@@ -810,7 +810,7 @@ web push, where the browser reports no block, the opt-out from a message's link 
 hand is a Channel stop, and a subscribe from the site's own button is its reversal.
 _Avoid_: Opt-out flag, STOP handling
 
-**Confirmation** (confirmed opt-in):
+**Confirmation** (of consent):
 The **positive** mirror of an Unsubscribe: a per-(workspace, channel, destination) consent fact,
 recorded as a derived destination-keyed row (the fast eligibility gate) written alongside an
 immutable **Event** of its Channel (the source of truth — GDPR Art. 7 "demonstrate
@@ -818,13 +818,11 @@ consent" proof, and a bus signal that can trigger a welcome Automation): `email.
 on email, `sms.confirmed` on SMS, `whatsapp.confirmed` on WhatsApp, so a trigger on one Channel's consent never starts what was
 written for another's. It exists so double
 opt-in can be modeled **without** reintroducing a subscription status: the truth is an event, not
-a mutable flag. Required on SMS and WhatsApp always, and on email only when the workspace's
-**require-confirmed-opt-in** policy is on (default off = single opt-in); then Send-eligibility adds
-the one positive layer (see Send-eligibility). Only a person turns the policy on, asserting the
-current list consented, and that records a `grandfathered` Confirmation for each mailable address. Carries **provenance** — `double_opt_in` (clicked a
-confirmation link, or returned from `everything` on the **Preference page** on fresh proof), `grandfathered` (existing contacts at policy-enablement, its Event history that triggers nothing), `imported`
+a mutable flag. Required on SMS and WhatsApp always, and on email for a Contact a Data source brought
+(see Send-eligibility). It says the person agreed, not that the address is theirs: that is a **Verified address**. Carries **provenance** — `double_opt_in` (clicked a
+confirmation link, or returned from `everything` on the **Preference page** on fresh proof), `imported`
 (asserted through the API or an import from the customer's server, with the consent wording, its source and the brand, by a customer who collected it, possibly through a verification service of their own) or `keyword` (a
-START sent on the Channel, from an On-site form's prefilled link carrying a Start token too); the strongest provenance wins (`double_opt_in` > `keyword` > `imported` > `grandfathered` > `carried`, which a change of the Contact's email
+START sent on the Channel, from an On-site form's prefilled link carrying a Start token too); the strongest provenance wins (`double_opt_in` > `keyword` > `imported` > `carried`, which a change of the Contact's email
 brings to the new address and which triggers nothing): a weaker or equal one never replaces the one that stands. sphericon runs no SMS
 confirmation flow of its own. Confirmed via a signed link whose endpoint
 is method-split (`GET` = page, `POST` = confirm) — a scanner GET must never fabricate consent. An
@@ -833,22 +831,30 @@ after a full opt-out requires re-confirmation. Unlike an Unsubscribe it is **not
 required to survive erasure — losing it merely forces re-confirmation, which fails safe.
 _Avoid_: Subscribed flag, subscription status, opt-in flag, double opt-in status
 
+**Verified address**:
+An email address of a Contact that was shown to belong to the person, or that somebody the Workspace trusts vouched
+for: the person presses Confirm in the confirmation email, the customer's server or an import says so, a Data source
+recorded the person's click, or an Owner or Admin vouches for the subscribers of one Connection. Every other address is not verified, whatever door
+it came through. Marketing email goes only to a Verified address unless an Owner or Admin turns that
+off for the Workspace. It says nothing about consent, which is a **Confirmation**. A new address of the
+Contact starts out not verified. Becoming verified is the Event `email.verified`.
+_Avoid_: Confirmed address, confirmed email, valid address; pending or unconfirmed contact
+
 **Consent statement**:
 An Owner's or Admin's one-time statement, made in the console, that the people the Workspace mails agreed
-to receive its marketing. A `saas` Instance asks for it before marketing email is armed, unless confirmed
-opt-in is required. It is about the Workspace's list as a whole: it records no **Confirmation**, and only
+to receive its marketing. A `saas` Instance asks for it before marketing email is armed. It is about the Workspace's list as a whole: it records no **Confirmation**, and only
 a person makes it.
 _Avoid_: Consent confirmation, list verification, attestation
 
 **Confirmation request**:
 An ask for one confirmation email to a Contact's email address, whose link records a Confirmation
-with provenance `double_opt_in` when the person follows it and presses Confirm. The Workspace asks
+with provenance `double_opt_in` and makes the address a **Verified address** when the person follows it and presses Confirm. The Workspace asks
 (a Member, the API, MCP), and an _everything_ opt-out refuses it; or the person asks (an On-site
 form, an expired link's page, the Preference page's return from _everything_), and only Suppression stops it, so a person who
 left everything comes back through it. Creating a Contact never makes one. An address receives at
 most a few confirmation emails a day from a Workspace, whoever asks, counted with the Preference
 page's fresh links.
-_Avoid_: Opt-in email, verification email (a User's own address is verified, not confirmed)
+_Avoid_: Opt-in email, verification email (that is the one a User gets for their own address)
 
 **Engagement tracking consent**:
 A per-(workspace, channel, destination) choice whether the opens and clicks of messages to that

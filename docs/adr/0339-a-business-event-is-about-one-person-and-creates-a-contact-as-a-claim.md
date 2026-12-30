@@ -5,6 +5,9 @@ build: [3463]
 
 # A Business event is about one person and creates a Contact as a claim
 
+> **Amended by [[0428-marketing-email-goes-only-to-a-verified-address]]:** marketing email to a Data source's Contact needs a Verified
+> address beside the Confirmation.
+
 > **Amended by [[0399-what-a-stream-reads-after-its-connection-is-live-and-a-phone-names-a-person]]:** an international phone names
 > a person too, and a stream's Events are live from its first import on.
 
