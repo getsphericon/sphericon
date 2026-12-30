@@ -14,7 +14,7 @@ import {
 } from '../../../generated/site-orval/site-connections/site-connections.ts'
 import { useConfirmation } from '../../../hooks/useConfirmation.tsx'
 import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
-import { Route as connectionRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources_/platforms/$platform/connections/$connectionId.tsx'
+import { Route as connectionRoute } from '../../../routes/workspaces/$workspaceId/settings/integrations_/$providerId/connections/$connectionId.tsx'
 import { withPage } from '../../../searchSchemas.ts'
 import { businessEventDeliveriesListParams } from '../../../utils/listParams.ts'
 

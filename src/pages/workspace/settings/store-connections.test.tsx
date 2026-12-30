@@ -22,9 +22,9 @@ import {
 import { getSiteDataSourcesListMockHandler } from '../../../generated/site-orval/site-data-sources/site-data-sources.msw.ts'
 import { getSiteEventSourcesListMockHandler } from '../../../generated/site-orval/site-event-sources/site-event-sources.msw.ts'
 import { getSiteWorkspacesListMockHandler } from '../../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
-import { Route as platformRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources_/platforms/$platform.tsx'
-import { Route as connectionRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources_/platforms/$platform/connections/$connectionId.tsx'
-import { Route as newConnectionRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources_/platforms/$platform/connections/new.tsx'
+import { Route as platformRoute } from '../../../routes/workspaces/$workspaceId/settings/integrations_/$providerId.tsx'
+import { Route as connectionRoute } from '../../../routes/workspaces/$workspaceId/settings/integrations_/$providerId/connections/$connectionId.tsx'
+import { Route as newConnectionRoute } from '../../../routes/workspaces/$workspaceId/settings/integrations_/$providerId/connections/new.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { leaveBeforeAnswer } from '../../../test/leaveBeforeAnswer.ts'
 import {
@@ -82,7 +82,7 @@ const directProvider: SiteProviderCatalogEntry = {
   },
 }
 
-const PLATFORM = `/workspaces/101/settings/data-sources/platforms/${provider.providerId}`
+const PLATFORM = `/workspaces/101/settings/integrations/${provider.providerId}`
 
 const CONNECTION = { route: connectionRoute, ui: <StoreConnectionModal /> }
 const NEW_CONNECTION = { route: newConnectionRoute, ui: <NewStoreConnectionModal /> }
@@ -91,7 +91,7 @@ const NEW_CONNECTION = { route: newConnectionRoute, ui: <NewStoreConnectionModal
 async function renderStore(path = '') {
   worker.use(getSiteEventSourcesListMockHandler([]))
   return renderWithRouter(<PlatformSourcePage />, {
-    ...routeMount(platformRoute, { workspaceId: '101', platform: provider.providerId }),
+    ...routeMount(platformRoute, { workspaceId: '101', providerId: provider.providerId }),
     destinations: [CONNECTION, NEW_CONNECTION],
     ...(path && { initialPath: `${PLATFORM}${path}` }),
   })
@@ -247,7 +247,7 @@ test('a single service page lets a manager authorize a store and open Event sour
     getSiteConnectionsListMockHandler([]),
   )
   const { screen } = await renderWithRouter(<PlatformSourcePage />, {
-    ...routeMount(platformRoute, { workspaceId: '101', platform: provider.providerId }),
+    ...routeMount(platformRoute, { workspaceId: '101', providerId: provider.providerId }),
     destinations: [CONNECTION, NEW_CONNECTION],
   })
   await expect

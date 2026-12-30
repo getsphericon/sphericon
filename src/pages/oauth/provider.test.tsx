@@ -69,7 +69,7 @@ test('a successful authorization returns the member to the Data source', async (
     .element(screen.getByRole('link', { name: 'Open store connections' }))
     .toHaveAttribute(
       'href',
-      `/workspaces/101/settings/data-sources/platforms/store-provider/connections/${id}`,
+      `/workspaces/101/settings/integrations/store-provider/connections/${id}`,
     )
   await expectAccessible()
 })

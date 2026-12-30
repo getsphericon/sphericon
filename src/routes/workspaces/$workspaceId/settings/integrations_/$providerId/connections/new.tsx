@@ -1,10 +1,10 @@
 import { createFileRoute } from '@tanstack/react-router'
 
-import { i18n } from '../../../../../../../../i18n.ts'
-import { workspacePageHead } from '../../../../../../../../utils/pageHead.ts'
+import { i18n } from '../../../../../../../i18n.ts'
+import { workspacePageHead } from '../../../../../../../utils/pageHead.ts'
 
 export const Route = createFileRoute(
-  '/workspaces/$workspaceId/settings/data-sources_/platforms/$platform/connections/new',
+  '/workspaces/$workspaceId/settings/integrations_/$providerId/connections/new',
 )({
   head: (context) =>
     workspacePageHead(

@@ -35,10 +35,10 @@ import { useConfirmation } from '../../../hooks/useConfirmation.tsx'
 import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
 import { Route as liveEventsRoute } from '../../../routes/workspaces/$workspaceId/live-events.tsx'
 import { Route as dataSourcesRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources.tsx'
-import { Route as platformRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources_/platforms/$platform.tsx'
-import { Route as connectionRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources_/platforms/$platform/connections/$connectionId.tsx'
-import { Route as inputRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources_/platforms/$platform/inputs/$inputId.tsx'
-import { Route as newInputRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources_/platforms/$platform/inputs/new.tsx'
+import { Route as platformRoute } from '../../../routes/workspaces/$workspaceId/settings/integrations_/$providerId.tsx'
+import { Route as connectionRoute } from '../../../routes/workspaces/$workspaceId/settings/integrations_/$providerId/connections/$connectionId.tsx'
+import { Route as inputRoute } from '../../../routes/workspaces/$workspaceId/settings/integrations_/$providerId/inputs/$inputId.tsx'
+import { Route as newInputRoute } from '../../../routes/workspaces/$workspaceId/settings/integrations_/$providerId/inputs/new.tsx'
 import { dataSourceEntry } from '../../../utils/catalogEntry.ts'
 import { dataSourceKind } from '../../../utils/dataSourceLink.ts'
 import { can } from '../../../utils/permissions.ts'
@@ -59,7 +59,7 @@ import { useShowIssuedKey } from './useShowIssuedKey.ts'
 
 export function PlatformSourcePage() {
   const { t } = useTranslation()
-  const { workspaceId, platform } = platformRoute.useParams()
+  const { workspaceId, providerId: platform } = platformRoute.useParams()
   return (
     <QueryBoundary
       key={JSON.stringify([workspaceId, platform])}
@@ -216,7 +216,7 @@ function PlatformInputs({
   const link = (input: SiteEventSourceResource) =>
     linkOptions({
       to: inputRoute.to,
-      params: { workspaceId, platform, inputId: input.inputId },
+      params: { workspaceId, providerId: platform, inputId: input.inputId },
       resetScroll: false,
     })
   return (
@@ -250,7 +250,7 @@ function PlatformInputs({
               <EmptyAddLink
                 label={t(($) => $.settings.eventSources.addConnection)}
                 to={newInputRoute.to}
-                params={{ workspaceId, platform }}
+                params={{ workspaceId, providerId: platform }}
                 search
               />
             </EmptyState.Actions>
@@ -307,7 +307,7 @@ function AddInputLink({ workspaceId, platform }: PlatformAddress) {
     <AddButtonLink
       label={t(($) => $.settings.eventSources.addConnection)}
       to={newInputRoute.to}
-      params={{ workspaceId, platform }}
+      params={{ workspaceId, providerId: platform }}
       search
       resetScroll={false}
     />
@@ -395,7 +395,7 @@ export function PlatformInputModal() {
 
 function PlatformInputDialog() {
   const { t } = useTranslation()
-  const { workspaceId, platform, inputId } = inputRoute.useParams()
+  const { workspaceId, providerId: platform, inputId } = inputRoute.useParams()
   const { workspace, entry, inputs } = usePlatform({ workspaceId, platform })
   const source = inputs.find((input) => input.inputId === inputId)
   return (

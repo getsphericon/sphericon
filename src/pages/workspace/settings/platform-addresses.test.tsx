@@ -25,7 +25,7 @@ import { worker } from '../../../test/worker.ts'
 // The addresses of an input and of a Connection over their platform's page, in the whole app: what
 // focuses the page on a change of address is the app's.
 
-const PLATFORM = '/workspaces/101/settings/data-sources/platforms/fixture-commerce'
+const PLATFORM = '/workspaces/101/settings/integrations/fixture-commerce'
 
 const provider: SiteProviderCatalogEntry = siteProvider({
   providerId: 'fixture-commerce',

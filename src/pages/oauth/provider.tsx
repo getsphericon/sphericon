@@ -14,7 +14,7 @@ import { dataSourceLink, storeConnectionLink } from '../../utils/dataSourceLink.
 import { clearStoreOAuth, readStoreOAuth } from '../../utils/storeOAuth.ts'
 import type { AccountPage } from '../../utils/storeOAuth.ts'
 
-// Whether the return leads to Ad platforms rather than to the Data source's page. A tab that could
+// Whether the return leads to Ad platforms rather than to the service's page. A tab that could
 // not keep where it left from asks the catalog what the account is for.
 function useReturnsToAdPlatforms(
   workspaceId: string | undefined,
@@ -76,7 +76,7 @@ export function ProviderOAuthPage() {
         </ButtonLink>
       )
     }
-    // A saved authorization is of a Connection, which has an address over its Data source's page.
+    // A saved authorization is of a Connection, which has an address over its service's page.
     if (finish.data) {
       return (
         <ButtonLink

@@ -254,7 +254,7 @@ test('a connection that sends nothing links to its page among the data sources o
   const storeLink = screen.getByRole('link', { name: 'Store' })
   await expect.element(storeLink).toBeVisible()
   expect(linkTarget(storeLink.element())).toEqual({
-    path: `/workspaces/101/settings/data-sources/platforms/fixture-store/connections/${store.id}`,
+    path: `/workspaces/101/settings/integrations/fixture-store/connections/${store.id}`,
     search: {},
   })
   await expect
@@ -820,7 +820,7 @@ test('quiet inputs link to their Automations and an unexplained trigger keeps it
   const link = backend.getByRole('link', { name: 'Open event sources' })
   await expect.element(link).toBeVisible()
   expect(linkTarget(link.element())).toEqual({
-    path: `/workspaces/101/settings/data-sources/platforms/segment/inputs/${testId(12)}`,
+    path: `/workspaces/101/settings/integrations/segment/inputs/${testId(12)}`,
     search: {},
   })
   await expect

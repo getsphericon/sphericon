@@ -34,10 +34,10 @@ import { Route as newSourceRoute } from '../../../routes/workspaces/$workspaceId
 import { Route as backendRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources_/backend.tsx'
 import { Route as httpApiRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources_/http-api.tsx'
 import { Route as mobileRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources_/mobile.tsx'
-import { Route as platformRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources_/platforms/$platform.tsx'
-import { Route as platformInputRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources_/platforms/$platform/inputs/$inputId.tsx'
-import { Route as newInputRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources_/platforms/$platform/inputs/new.tsx'
 import { Route as websiteRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources_/website.tsx'
+import { Route as platformRoute } from '../../../routes/workspaces/$workspaceId/settings/integrations_/$providerId.tsx'
+import { Route as platformInputRoute } from '../../../routes/workspaces/$workspaceId/settings/integrations_/$providerId/inputs/$inputId.tsx'
+import { Route as newInputRoute } from '../../../routes/workspaces/$workspaceId/settings/integrations_/$providerId/inputs/new.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import {
   FORWARDED_DATA_SOURCE,
@@ -259,13 +259,13 @@ test('groups the available ways to add a data source', async () => {
   await expect.element(catalog.getByRole('heading', { name: 'Workflow tools' })).toBeVisible()
   await expect
     .element(catalog.getByRole('link', { name: /^Segment/ }))
-    .toHaveAttribute('href', '/workspaces/101/settings/data-sources/platforms/segment')
+    .toHaveAttribute('href', '/workspaces/101/settings/integrations/segment')
   await expect
     .element(catalog.getByRole('link', { name: /^Shopify/ }))
-    .toHaveAttribute('href', '/workspaces/101/settings/data-sources/platforms/shopify')
+    .toHaveAttribute('href', '/workspaces/101/settings/integrations/shopify')
   await expect
     .element(catalog.getByRole('link', { name: 'Workflow guide' }))
-    .toHaveAttribute('href', '/workspaces/101/settings/data-sources/platforms/workflow-guide')
+    .toHaveAttribute('href', '/workspaces/101/settings/integrations/workflow-guide')
   await expectAccessible()
 
   await catalog.getByRole('link', { name: /^Backend/ }).click()
@@ -360,7 +360,7 @@ test('a source with forwarded events and account operations shows both setup sec
     destinations: [CATALOG, { route: platformRoute, ui: <PlatformSourcePage /> }],
   })
 
-  const destination = '/workspaces/101/settings/data-sources/platforms/segment'
+  const destination = '/workspaces/101/settings/integrations/segment'
   await expect
     .element(screen.getByRole('row', { name: /Segment/ }).getByRole('link', { name: 'Segment' }))
     .toHaveAttribute('href', destination)
@@ -475,7 +475,7 @@ test('manages an unfamiliar Event source from the catalog and the configured lis
   const catalog = screen.getByRole('dialog', { name: 'Add source' })
   const tile = catalog.getByRole('link', { name: /^Example Event Feed/ })
   await openCatalog.click()
-  const providerPath = '/workspaces/101/settings/data-sources/platforms/' + providerId
+  const providerPath = '/workspaces/101/settings/integrations/' + providerId
   await expect.element(tile).toHaveAttribute('href', providerPath)
   await tile.click()
 
@@ -669,7 +669,7 @@ test('a quiet source keeps its delivery history and settings after reconnecting'
   const sourceLink = screen.getByRole('link', { name: 'Segment' })
   await expect
     .element(sourceLink)
-    .toHaveAttribute('href', '/workspaces/101/settings/data-sources/platforms/segment')
+    .toHaveAttribute('href', '/workspaces/101/settings/integrations/segment')
   await sourceLink.click()
   await expect.element(screen.getByRole('heading', { name: 'Segment', level: 1 })).toBeVisible()
   await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument()
@@ -734,7 +734,7 @@ test('a read-only Member sees one disabled service for two stores without observ
   await expect.element(stores.getByText('Waiting for activity')).toBeVisible()
   await expect
     .element(stores.getByRole('link', { name: 'Shopify' }))
-    .toHaveAttribute('href', '/workspaces/101/settings/data-sources/platforms/shopify')
+    .toHaveAttribute('href', '/workspaces/101/settings/integrations/shopify')
   await stores.getByRole('button', { name: 'More actions' }).click()
   await expect.element(screen.getByRole('menuitem', { name: 'Open setup' })).toBeVisible()
   await expect

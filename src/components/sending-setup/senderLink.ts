@@ -23,7 +23,7 @@ export function senderPageLink(workspaceId: string, sender: SiteIntegrationResou
 }
 
 // Where a Connection is looked after: its own page, where what its provider says of the account is
-// shown (ADR 0327). An account that sends nothing has it among the Data sources or the Ad platforms.
+// shown (ADR 0327). An account that sends nothing has it among the Integrations or the Ad platforms.
 export function connectionPageLink(
   workspaceId: string,
   { id, providerId }: ConnectionResource,

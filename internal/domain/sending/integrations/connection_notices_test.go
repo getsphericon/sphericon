@@ -425,8 +425,8 @@ func holdState(t *testing.T, env *testhelper.TestEnv, id int64) (release func())
 }
 
 // The Notice leads where the console's Needs attention does: an account that sends nothing is looked
-// after among the Data sources or the Ad platforms.
-func TestTheLinkOfADataSourceIsToItsPageAmongTheDataSources(t *testing.T) {
+// after among the Integrations or the Ad platforms.
+func TestTheLinkOfADataSourceIsToItsPageAmongTheIntegrations(t *testing.T) {
 	env := testhelper.Setup(t)
 	s := env.DB.Scoped(fixtures.AcmeID)
 
@@ -434,7 +434,7 @@ func TestTheLinkOfADataSourceIsToItsPageAmongTheDataSources(t *testing.T) {
 
 	msgs := env.SystemMail.Messages()
 	require.Equal(t, []string{fixtures.OwnerJohnEmail}, testhelper.MailRecipients(msgs))
-	assert.Contains(t, msgs[0].Text, env.AppURL+"/workspaces/1/settings/data-sources/platforms/shopify/connections/985002\n")
+	assert.Contains(t, msgs[0].Text, env.AppURL+"/workspaces/1/settings/integrations/shopify/connections/985002\n")
 }
 
 func TestTheLinkOfAnAdPlatformIsToItsPageAmongTheAdPlatforms(t *testing.T) {

@@ -41,9 +41,9 @@ import {
 import { getSiteDataSourcesListMockHandler } from '../../../generated/site-orval/site-data-sources/site-data-sources.msw.ts'
 import { getSiteEventSourcesListMockHandler } from '../../../generated/site-orval/site-event-sources/site-event-sources.msw.ts'
 import { getSiteWorkspacesListMockHandler } from '../../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
-import { Route as platformRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources_/platforms/$platform.tsx'
-import { Route as connectionRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources_/platforms/$platform/connections/$connectionId.tsx'
-import { Route as newConnectionRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources_/platforms/$platform/connections/new.tsx'
+import { Route as platformRoute } from '../../../routes/workspaces/$workspaceId/settings/integrations_/$providerId.tsx'
+import { Route as connectionRoute } from '../../../routes/workspaces/$workspaceId/settings/integrations_/$providerId/connections/$connectionId.tsx'
+import { Route as newConnectionRoute } from '../../../routes/workspaces/$workspaceId/settings/integrations_/$providerId/connections/new.tsx'
 import { answerOf, inTurn } from '../../../test/answers.ts'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import {
@@ -152,12 +152,12 @@ test('a paused store says how many deliveries wait for its resume', async () => 
 async function openStore(providerId = store.providerId, urlPage?: string) {
   worker.use(getSiteDataSourcesListMockHandler([]), getSiteEventSourcesListMockHandler([]))
   return renderWithRouter(<PlatformSourcePage />, {
-    ...routeMount(platformRoute, { workspaceId: '101', platform: providerId }),
+    ...routeMount(platformRoute, { workspaceId: '101', providerId }),
     destinations: [
       { route: connectionRoute, ui: <StoreConnectionModal /> },
       { route: newConnectionRoute, ui: <NewStoreConnectionModal /> },
     ],
-    initialPath: `/workspaces/101/settings/data-sources/platforms/${providerId}/connections/${store.id}${urlPage ? `?page=${urlPage}` : ''}`,
+    initialPath: `/workspaces/101/settings/integrations/${providerId}/connections/${store.id}${urlPage ? `?page=${urlPage}` : ''}`,
   })
 }
 
@@ -996,7 +996,7 @@ test("pages a store's deliveries by number, the page in the URL, with the total"
   await screen.getByRole('button', { name: 'Next page' }).click()
 
   await expect.element(screen.getByText('order.refunded')).toBeVisible()
-  const path = `/workspaces/101/settings/data-sources/platforms/shopify/connections/${store.id}`
+  const path = `/workspaces/101/settings/integrations/shopify/connections/${store.id}`
   await expect.element(screen.getByRole('dialog', { name: 'Test store' })).toBeVisible()
   expect(router.state.location.href).toBe(`${path}?page=2`)
   expect(asked).toContainEqual(['2', '25'])

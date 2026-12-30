@@ -24,9 +24,9 @@ import {
   getSiteConnectionsListSuspenseQueryOptions,
 } from '../../../generated/site-orval/site-connections/site-connections.ts'
 import { getSiteDataSourcesListSuspenseQueryOptions } from '../../../generated/site-orval/site-data-sources/site-data-sources.ts'
-import { Route as platformRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources_/platforms/$platform.tsx'
-import { Route as connectionRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources_/platforms/$platform/connections/$connectionId.tsx'
-import { Route as newRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources_/platforms/$platform/connections/new.tsx'
+import { Route as platformRoute } from '../../../routes/workspaces/$workspaceId/settings/integrations_/$providerId.tsx'
+import { Route as connectionRoute } from '../../../routes/workspaces/$workspaceId/settings/integrations_/$providerId/connections/$connectionId.tsx'
+import { Route as newRoute } from '../../../routes/workspaces/$workspaceId/settings/integrations_/$providerId/connections/new.tsx'
 import { dataSourceEntry } from '../../../utils/catalogEntry.ts'
 import { storeConnectionLink } from '../../../utils/dataSourceLink.ts'
 import { can } from '../../../utils/permissions.ts'
@@ -41,7 +41,7 @@ import { StoreConnectionDetails } from './StoreConnectionDetails.tsx'
 // starts from the draft kept in this tab.
 export function NewStoreConnectionModal() {
   const { t } = useTranslation()
-  const { workspaceId, platform } = newRoute.useParams()
+  const { workspaceId, providerId: platform } = newRoute.useParams()
   const { data: workspace } = useSuspenseQuery(workspaceOptions(workspaceId))
   return (
     <RoutedDialog
@@ -114,7 +114,7 @@ export function StoreConnectionModal() {
 
 function StoreConnectionDialog() {
   const { t } = useTranslation()
-  const { workspaceId, platform, connectionId } = connectionRoute.useParams()
+  const { workspaceId, providerId: platform, connectionId } = connectionRoute.useParams()
   const [{ data: workspace }, { data: catalog }, { data: connections }] = useSuspenseQueries({
     queries: [
       workspaceOptions(workspaceId),
@@ -190,7 +190,7 @@ function StoreConnectionTable({ workspace, provider }: StoreConnectionsProps) {
   const addLabel = t(($) => $.settings.store.addConnection)
   const addLink = {
     to: newRoute.to,
-    params: { workspaceId: workspace.id, platform: provider.providerId },
+    params: { workspaceId: workspace.id, providerId: provider.providerId },
     search: true,
     resetScroll: false,
   } as const

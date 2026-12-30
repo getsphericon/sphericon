@@ -28,8 +28,8 @@ import { useFormat } from '../../hooks/useFormat.ts'
 import { Route as attentionRoute } from '../../routes/workspaces/$workspaceId/attention.tsx'
 import { Route as automationReportRoute } from '../../routes/workspaces/$workspaceId/automations_/$automationId/report.tsx'
 import { Route as generalRoute } from '../../routes/workspaces/$workspaceId/settings/_general/index.tsx'
-import { Route as inputRoute } from '../../routes/workspaces/$workspaceId/settings/data-sources_/platforms/$platform/inputs/$inputId.tsx'
 import { Route as domainsRoute } from '../../routes/workspaces/$workspaceId/settings/domains.tsx'
+import { Route as inputRoute } from '../../routes/workspaces/$workspaceId/settings/integrations_/$providerId/inputs/$inputId.tsx'
 import { Route as webhooksRoute } from '../../routes/workspaces/$workspaceId/settings/webhooks.tsx'
 import { Route as suppressionsRoute } from '../../routes/workspaces/$workspaceId/suppressions.tsx'
 import { ACTION_LABELS, KINDS, nameOf } from '../../utils/attention.ts'
@@ -127,7 +127,7 @@ const ACTIONS = {
       subject?.type === 'eventSource'
         ? linkOptions({
             to: inputRoute.to,
-            params: { workspaceId, platform: subject.platform, inputId: subject.inputId },
+            params: { workspaceId, providerId: subject.platform, inputId: subject.inputId },
           })
         : undefined,
   },

@@ -24,9 +24,9 @@ import {
   getSiteEventSourcesCreateKeyUrl,
 } from '../../../generated/site-orval/site-event-sources/site-event-sources.ts'
 import { getSiteWorkspacesListMockHandler } from '../../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
-import { Route } from '../../../routes/workspaces/$workspaceId/settings/data-sources_/platforms/$platform.tsx'
-import { Route as inputRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources_/platforms/$platform/inputs/$inputId.tsx'
-import { Route as newInputRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources_/platforms/$platform/inputs/new.tsx'
+import { Route } from '../../../routes/workspaces/$workspaceId/settings/integrations_/$providerId.tsx'
+import { Route as inputRoute } from '../../../routes/workspaces/$workspaceId/settings/integrations_/$providerId/inputs/$inputId.tsx'
+import { Route as newInputRoute } from '../../../routes/workspaces/$workspaceId/settings/integrations_/$providerId/inputs/new.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import {
   FORWARDED_DATA_SOURCE,
@@ -82,18 +82,18 @@ async function confirmTyped(screen: Screen, title: string, confirm: string) {
   await dialog.getByRole('button', { name: confirm }).click()
 }
 
-const PLATFORM = '/workspaces/101/settings/data-sources/platforms/segment'
+const PLATFORM = '/workspaces/101/settings/integrations/segment'
 
 // The platform's page with its dialogs of an input as its child routes.
 const renderPlatform = async (platform: string, inputId?: string) =>
   renderWithRouter(<PlatformSourcePage />, {
-    ...routeMount(Route, { workspaceId: '101', platform }),
+    ...routeMount(Route, { workspaceId: '101', providerId: platform }),
     destinations: [
       { route: inputRoute, ui: <PlatformInputModal /> },
       { route: newInputRoute, ui: <NewPlatformInputModal /> },
     ],
     ...(inputId && {
-      initialPath: `/workspaces/101/settings/data-sources/platforms/${platform}/inputs/${inputId}`,
+      initialPath: `/workspaces/101/settings/integrations/${platform}/inputs/${inputId}`,
     }),
   })
 
@@ -561,7 +561,7 @@ test('rotates a Key, shows its secret once, retires its predecessor and can revo
     .element(screen.getByRole('textbox', { name: /^Copy this Key now/ }))
     .not.toBeInTheDocument()
 
-  await router.navigate({ to: Route.to, params: { workspaceId: '101', platform: 'rudderstack' } })
+  await router.navigate({ to: Route.to, params: { workspaceId: '101', providerId: 'rudderstack' } })
   await expect.element(screen.getByRole('heading', { name: 'RudderStack' })).toBeVisible()
   await expect.element(screen.getByText(/^Copy this Key now/)).not.toBeInTheDocument()
   router.history.back()
@@ -1007,7 +1007,7 @@ test.each([testId(99), testId(71), 'abc'])(
 
 const renderNewInput = async () =>
   renderWithRouter(<PlatformSourcePage />, {
-    ...routeMount(Route, { workspaceId: '101', platform: 'segment' }),
+    ...routeMount(Route, { workspaceId: '101', providerId: 'segment' }),
     destinations: [{ route: newInputRoute, ui: <NewPlatformInputModal /> }],
     initialPath: `${PLATFORM}/inputs/new`,
   })

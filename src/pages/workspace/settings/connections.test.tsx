@@ -34,8 +34,8 @@ import { getSiteEventSourcesListMockHandler } from '../../../generated/site-orva
 import { getSiteInstanceGetReleaseMockHandler } from '../../../generated/site-orval/site-instance/site-instance.msw.ts'
 import { getSiteIntegrationsListMockHandler } from '../../../generated/site-orval/site-integrations/site-integrations.msw.ts'
 import { getSiteWorkspacesListMockHandler } from '../../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
-import { Route as platformRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources_/platforms/$platform.tsx'
-import { Route as connectionRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources_/platforms/$platform/connections/$connectionId.tsx'
+import { Route as platformRoute } from '../../../routes/workspaces/$workspaceId/settings/integrations_/$providerId.tsx'
+import { Route as connectionRoute } from '../../../routes/workspaces/$workspaceId/settings/integrations_/$providerId/connections/$connectionId.tsx'
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import {
@@ -526,9 +526,9 @@ test('configures and runs an import-only Data source using its declared customer
     }),
   )
   const { screen } = await renderWithRouter(<PlatformSourcePage />, {
-    ...routeMount(platformRoute, { workspaceId: workspace.id, platform: store.providerId }),
+    ...routeMount(platformRoute, { workspaceId: workspace.id, providerId: store.providerId }),
     destinations: [{ route: connectionRoute, ui: <StoreConnectionModal /> }],
-    initialPath: `/workspaces/${workspace.id}/settings/data-sources/platforms/${store.providerId}/connections/${store.id}`,
+    initialPath: `/workspaces/${workspace.id}/settings/integrations/${store.providerId}/connections/${store.id}`,
   })
   await screen.getByRole('button', { name: 'People' }).click()
   const dialog = screen.getByRole('dialog', { name: 'People' })
@@ -603,9 +603,9 @@ test('runs a declared historical Event stream without a subscription', async () 
     }),
   )
   const { screen } = await renderWithRouter(<PlatformSourcePage />, {
-    ...routeMount(platformRoute, { workspaceId: workspace.id, platform: connection.providerId }),
+    ...routeMount(platformRoute, { workspaceId: workspace.id, providerId: connection.providerId }),
     destinations: [{ route: connectionRoute, ui: <StoreConnectionModal /> }],
-    initialPath: `/workspaces/${workspace.id}/settings/data-sources/platforms/${connection.providerId}/connections/${connection.id}`,
+    initialPath: `/workspaces/${workspace.id}/settings/integrations/${connection.providerId}/connections/${connection.id}`,
   })
   await screen.getByRole('button', { name: 'Ticket closures' }).click()
   const dialog = screen.getByRole('dialog', { name: 'Ticket closures' })

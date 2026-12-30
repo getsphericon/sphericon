@@ -51,9 +51,9 @@ import { Route as newApiTokenRoute } from './routes/workspaces/$workspaceId/sett
 import { Route as newPersonalTokenRoute } from './routes/workspaces/$workspaceId/settings/api-keys/personal-tokens/new.tsx'
 import { Route as dataSourcesRoute } from './routes/workspaces/$workspaceId/settings/data-sources.tsx'
 import { Route as newDataSourceRoute } from './routes/workspaces/$workspaceId/settings/data-sources/new.tsx'
-import { Route as newConnectionRoute } from './routes/workspaces/$workspaceId/settings/data-sources_/platforms/$platform/connections/new.tsx'
-import { Route as newInputRoute } from './routes/workspaces/$workspaceId/settings/data-sources_/platforms/$platform/inputs/new.tsx'
 import { Route as newSendingDomainRoute } from './routes/workspaces/$workspaceId/settings/domains/new.tsx'
+import { Route as newConnectionRoute } from './routes/workspaces/$workspaceId/settings/integrations_/$providerId/connections/new.tsx'
+import { Route as newInputRoute } from './routes/workspaces/$workspaceId/settings/integrations_/$providerId/inputs/new.tsx'
 import { Route as newProviderRoute } from './routes/workspaces/$workspaceId/settings/sending-providers/new.tsx'
 import { Route as newChannelProviderRoute } from './routes/workspaces/$workspaceId/settings/sending-providers/new_.$channel.tsx'
 import { Route as teamAccessRoute } from './routes/workspaces/$workspaceId/settings/team/access.tsx'
@@ -364,8 +364,8 @@ test.each([
   { address: 'domains/new', route: newSendingDomainRoute },
   { address: 'team/invitations/new', route: newTeamInvitationRoute },
   { address: 'team/access/join-domains/new', route: newJoinDomainRoute },
-  { address: 'data-sources/platforms/segment/inputs/new', route: newInputRoute },
-  { address: 'data-sources/platforms/segment/connections/new', route: newConnectionRoute },
+  { address: 'integrations/segment/inputs/new', route: newInputRoute },
+  { address: 'integrations/segment/connections/new', route: newConnectionRoute },
   { address: 'api-keys/api-tokens/new', route: newApiTokenRoute },
   { address: 'api-keys/personal-tokens/new', route: newPersonalTokenRoute },
   { address: 'webhooks/new', route: newWebhookRoute },
@@ -436,7 +436,7 @@ test.each([
   expect(matches.at(-1)?.fullPath).toBe(route.fullPath)
 })
 
-test.each(['website', 'mobile', 'platforms/segment'])(
+test.each(['website', 'mobile'])(
   'the list of Data sources does not wrap the page at data-sources/%s',
   (sibling) => {
     const matches = newRouter().matchRoutes(`/workspaces/1/settings/data-sources/${sibling}`)

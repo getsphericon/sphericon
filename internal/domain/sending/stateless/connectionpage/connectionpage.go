@@ -1,6 +1,6 @@
 // Package connectionpage says on which page of the console a Connection is looked after, as
 // connectionPageLink (src/components/sending-setup/senderLink.ts) says for the console: an account
-// that sends nothing has it among the Data sources or the Ad platforms, any other has its own.
+// that sends nothing has it among the Integrations or the Ad platforms, any other has its own.
 package connectionpage
 
 import (
@@ -34,7 +34,7 @@ func Of(c Connection, p Provider) applink.Link {
 	switch {
 	case p.Sends:
 	case p.Adapter:
-		return pagelinks.WorkspacesWorkspaceIdSettingsDataSourcesPlatformsPlatformConnectionsConnectionId(
+		return pagelinks.WorkspacesWorkspaceIdSettingsIntegrationsProviderIdConnectionsConnectionId(
 			workspace, string(c.ProviderID), id)
 	case p.AdAudiences:
 		return pagelinks.WorkspacesWorkspaceIdSettingsAdPlatformsConnectionId(workspace, id)
