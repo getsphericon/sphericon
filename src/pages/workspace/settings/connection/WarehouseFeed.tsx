@@ -29,8 +29,7 @@ import { WarehouseFeedIntervalField } from './WarehouseFeedIntervalField.tsx'
 import { WarehouseFeedRuns } from './WarehouseFeedRuns.tsx'
 import { feedStatus, tableStatus } from './warehouseFeedStatus.ts'
 
-// How often the page asks how far a load is, or whether a failing table goes on: the server does both by
-// itself.
+// How often the page asks about a feed that runs: the server loads its tables, fails and goes on by itself.
 const PROGRESS_REFETCH_MS = 10_000
 
 interface WarehouseFeedProps {
@@ -58,14 +57,8 @@ export function WarehouseFeed(props: WarehouseFeedProps) {
   )
 }
 
-// goesOnAlone says whether what the page shows changes soon with nobody asking for it.
-function goesOnAlone(feed: SiteWarehouseFeedSettings | null | undefined): boolean {
-  return (
-    feed?.state === 'running' &&
-    (feed.loading ||
-      feed.tables.some((table) => table.state !== 'following' || table.error !== null))
-  )
-}
+const refetchWhile = (feed: SiteWarehouseFeedSettings | null | undefined) =>
+  feed?.state === 'running' ? PROGRESS_REFETCH_MS : false
 
 function FeedState({ workspaceId, connectionId, canManage }: WarehouseFeedProps) {
   const { t } = useTranslation()
@@ -73,7 +66,7 @@ function FeedState({ workspaceId, connectionId, canManage }: WarehouseFeedProps)
     data: { feed },
   } = useSuspenseQuery({
     ...getSiteWarehouseFeedsGetSuspenseQueryOptions(workspaceId, connectionId),
-    refetchInterval: (query) => (goesOnAlone(query.state.data?.feed) ? PROGRESS_REFETCH_MS : false),
+    refetchInterval: (query) => refetchWhile(query.state.data?.feed),
   })
   if (feed) {
     return (
@@ -121,6 +114,7 @@ function TurnedOnFeed({
           workspaceId={props.workspaceId}
           connectionId={props.connectionId}
           tables={[first, ...rest]}
+          refetchInterval={refetchWhile(feed)}
         />
       )}
     </Stack>
@@ -241,13 +235,14 @@ function TableState({ table, paused }: TableProps) {
       )}
       {table.error && table.nextLoadAt && !paused && (
         <Text size="sm">
-          {t(($) => $.settings.warehouseFeed.triedAgain)} <RelativeTime value={table.nextLoadAt} />
+          {t(($) => $.settings.warehouseFeed.triedAgain)}{' '}
+          <RelativeTime ticking value={table.nextLoadAt} />
         </Text>
       )}
       {tableStatus(table) === 'waiting' && table.nextLoadAt && !paused && (
         <Text size="sm">
           {t(($) => $.settings.warehouseFeed.startOver.starts)}{' '}
-          <RelativeTime value={table.nextLoadAt} />
+          <RelativeTime ticking value={table.nextLoadAt} />
         </Text>
       )}
       {table.rowsSent !== null && (
@@ -258,7 +253,7 @@ function TableState({ table, paused }: TableProps) {
       {table.lastLoadedAt && (
         <Text size="sm">
           {t(($) => $.settings.warehouseFeed.lastLoaded)}{' '}
-          <RelativeTime value={table.lastLoadedAt} />
+          <RelativeTime ticking value={table.lastLoadedAt} />
         </Text>
       )}
       {table.startOverReason && (

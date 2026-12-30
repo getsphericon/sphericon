@@ -214,6 +214,7 @@ function themeWords(t: TFunction) {
             footerRange: t(($) => $.dataGrid.range),
             footerRows: t(($) => $.dataGrid.rows),
             footerRowsOne: t(($) => $.dataGrid.rowsOne),
+            footerPage: t(($) => $.dataGrid.page),
             paginationPrevious: t(($) => $.dataGrid.previousPage),
             paginationNext: t(($) => $.dataGrid.nextPage),
             expandRow: t(($) => $.dataGrid.expandRow),

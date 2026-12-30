@@ -2741,6 +2741,7 @@
     "collapseRow": "Contraer fila",
     "expandRow": "Expandir fila",
     "nextPage": "Página siguiente",
+    "page": "Página {page} de {total}",
     "previousPage": "Página anterior",
     "range": "{from}–{to} de {total}",
     "rows": "Filas: {count}",

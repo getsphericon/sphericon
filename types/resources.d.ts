@@ -2585,6 +2585,7 @@ export default interface Resources {
       "collapseRow": "Collapse row",
       "expandRow": "Expand row",
       "nextPage": "Next page",
+      "page": "Page {page} of {total}",
       "previousPage": "Previous page",
       "range": "{from}–{to} of {total}",
       "rows": "{count} rows",

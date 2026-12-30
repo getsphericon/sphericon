@@ -2820,6 +2820,7 @@
     "collapseRow": "Свернуть строку",
     "expandRow": "Развернуть строку",
     "nextPage": "Следующая страница",
+    "page": "Страница {page} из {total}",
     "previousPage": "Предыдущая страница",
     "range": "{from}–{to} из {total}",
     "rows": "Строк: {count}",
