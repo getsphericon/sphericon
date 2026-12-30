@@ -14,6 +14,11 @@ import (
 // Preference page's and the confirmation page's operations.
 var recipientSitePaths = []string{paths.Site + "/preferences/", paths.Site + "/confirmations/"}
 
+// calledByRecipient reports whether path is an operation of a recipient's page.
+func calledByRecipient(path string) bool {
+	return slices.ContainsFunc(recipientSitePaths, func(prefix string) bool { return strings.HasPrefix(path, prefix) })
+}
+
 // requestLanguage answers a request in the language of its reader (ADR 0381), refusals of the
 // middleware and of the handlers alike: a recipient's page in the browser's, which it sends as
 // Accept-Language, the console in the Instance's, and everything else, whose readers are programs
@@ -24,8 +29,7 @@ func requestLanguage(next http.Handler) http.Handler {
 		case SurfaceForms:
 			r = inBrowserLanguage(r)
 		case SurfaceSite:
-			under := func(prefix string) bool { return strings.HasPrefix(r.URL.Path, prefix) }
-			if slices.ContainsFunc(recipientSitePaths, under) {
+			if calledByRecipient(r.URL.Path) {
 				r = inBrowserLanguage(r)
 			}
 		case SurfaceStaff:

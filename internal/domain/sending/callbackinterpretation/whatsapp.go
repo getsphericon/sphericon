@@ -350,13 +350,14 @@ func (t whatsApp) destinationOf(ctx context.Context, tx Tx, userID string, o *wh
 	return t.keys.Destination(ctx, tx.Scoped, userID)
 }
 
-// learn keys userID to number and applies what waited for it.
+// learn keys userID to number and applies what waited for it, the person's own messages whatever taught
+// the number.
 func (t whatsApp) learn(ctx context.Context, tx Tx, userID, number string) error {
 	due, err := t.keys.Learn(ctx, tx.Scoped, userID, number)
 	if err != nil {
 		return err
 	}
-	return apply(ctx, tx, due)
+	return apply(events.ByContact(ctx), tx, due)
 }
 
 func apply(ctx context.Context, tx Tx, due []whatsappkeys.Due) error {
