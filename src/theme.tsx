@@ -135,7 +135,12 @@ const theme = createTheme({
       defaultProps: { inputWrapperOrder: ['label', 'input', 'description', 'error'] },
       // A label can hold a record's name (the typed confirmation): one without spaces breaks inside
       // the form instead of widening it.
-      styles: { label: { overflowWrap: 'anywhere' } },
+      // Mantine leaves no gap between a label and its input, and has no prop for one: the label
+      // takes the gap Mantine puts between the input and its description ("Forms and validation"
+      // in docs/standards/ui.md).
+      styles: {
+        label: { overflowWrap: 'anywhere', marginBottom: 'calc(var(--mantine-spacing-xs) / 2)' },
+      },
     }),
     // Long descriptions wrap at a readable line length on wide screens.
     InputDescription: InputDescription.extend({ defaultProps: { maw: descriptionWidth } }),

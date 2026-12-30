@@ -736,8 +736,10 @@ export default interface Resources {
       "websiteLabel": "Learn more about Sphericon"
     },
     "authenticatorSetup": {
+      "hideSecret": "Hide setup key",
       "qrAlt": "QR code for the authenticator app",
-      "secretLabel": "Or enter this key"
+      "secretLabel": "Setup key",
+      "showSecret": "Show setup key"
     },
     "automations": {
       "actions": "Automation actions",
@@ -2063,7 +2065,7 @@ export default interface Resources {
       "login": {
         "codeLabel": "Authentication code",
         "emailLabel": "Email",
-        "enrolmentDescription": "Scan the QR code with your authenticator app or enter the setup key",
+        "enrolmentDescription": "Scan the QR code with your authenticator app",
         "enrolmentTitle": "Set up two-step verification",
         "errorMessage": "Sign in failed. Check your details and try again.",
         "errorTitle": "Sign in failed",
@@ -4025,6 +4027,7 @@ export default interface Resources {
         "addButton": "Add passkey",
         "addErrorTitle": "Could not add the passkey",
         "added": "Passkey added",
+        "addedOn": "Added {{date}}",
         "empty": "You have no passkeys yet. A passkey lets you sign in with your device, without typing an email or a password.",
         "lastUsed": "Last used {{date}}",
         "nameLabel": "Name this passkey (for example, My laptop)",
@@ -4054,7 +4057,7 @@ export default interface Resources {
       "regenerateErrorTitle": "Could not generate recovery codes",
       "regenerateTitle": "Generate new recovery codes",
       "savedCodes": "I have saved them",
-      "scanHint": "Scan the QR code with your authenticator app or enter the key, then type the code the app shows",
+      "scanHint": "Scan the QR code with your authenticator app, then enter the code it shows",
       "setUpDescription": "You need an authenticator app on your phone or computer to scan a QR code",
       "setUpTitle": "Turn on two-factor authentication",
       "startErrorTitle": "Could not start setup",

@@ -51,7 +51,7 @@ export function SaveForm({
           void submitForm(form)
         }}
       >
-        <Fieldset variant="unstyled" disabled={pending}>
+        <Fieldset variant="unstyled" m={0} disabled={pending}>
           {children}
         </Fieldset>
       </form>

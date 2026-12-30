@@ -140,7 +140,10 @@ test('enrolls an authenticator app and shows the recovery codes once', async () 
   await expect
     .element(screen.getByRole('img', { name: 'QR code for the authenticator app' }))
     .toBeInTheDocument()
-  await expect.element(screen.getByLabelText('Or enter this key')).toHaveValue(enrollment.secret)
+  await screen.getByRole('button', { name: 'Show setup key' }).click()
+  await expect
+    .element(screen.getByLabelText('Setup key', { exact: true }))
+    .toHaveValue(enrollment.secret)
   await expectAccessible()
 
   await screen.getByLabelText(/^Code from the app/).fill('123456')
@@ -290,7 +293,10 @@ test('reports a wrong confirmation code and keeps the setup open', async () => {
   await expect
     .element(screen.getByText('Could not turn on two-factor authentication'))
     .not.toBeInTheDocument()
-  await expect.element(screen.getByLabelText('Or enter this key')).toHaveValue(enrollment.secret)
+  await screen.getByRole('button', { name: 'Show setup key' }).click()
+  await expect
+    .element(screen.getByLabelText('Setup key', { exact: true }))
+    .toHaveValue(enrollment.secret)
   const saveYourRecoveryCodesMessage = screen.getByText('Save your recovery codes').elements()
   expect(saveYourRecoveryCodesMessage).toEqual([])
 })

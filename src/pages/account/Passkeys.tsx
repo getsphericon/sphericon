@@ -109,7 +109,7 @@ function AddPasskeyForm({ passwordless, onClose }: { passwordless: boolean; onCl
   )
 }
 
-// The User's Passkeys (ADR 0052): the list with its names and last use, and the button that adds
+// The User's Passkeys (ADR 0052): the list with its names, dates and last use, and the button that adds
 // one in a modal. Adding asks for the proof (ProofGate); the User's sessions all go on.
 export function Passkeys() {
   const { t } = useTranslation()
@@ -276,7 +276,7 @@ function RemovePasskeyForm({
   )
 }
 
-// One Passkey of the list: its name and last use, with a rename and a remove, each in a modal.
+// One Passkey of the list: its name, when it was added and its last use, with a rename and a remove, each in a modal.
 // Removing asks for the same proof as adding and ends the User's other sessions (ADR 0052).
 function PasskeyRow({ passkey, standing }: { passkey: SitePasskey; standing: SitePasskeyList }) {
   const { t } = useTranslation()
@@ -307,11 +307,12 @@ function PasskeyRow({ passkey, standing }: { passkey: SitePasskey; standing: Sit
   return (
     <SecurityRow
       label={passkey.name}
-      description={
+      description={[
+        t(($) => $.security.passkeys.addedOn, { date: formatDate(passkey.createdAt) }),
         passkey.lastUsedAt
           ? t(($) => $.security.passkeys.lastUsed, { date: formatDate(passkey.lastUsedAt) })
-          : t(($) => $.security.passkeys.neverUsed)
-      }
+          : t(($) => $.security.passkeys.neverUsed),
+      ].join(' · ')}
     >
       <Button variant="default" size="compact-sm" onClick={rename.open}>
         {t(($) => $.security.passkeys.renameButton)}

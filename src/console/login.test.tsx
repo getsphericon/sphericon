@@ -76,10 +76,13 @@ test('first login shows the enrolment secret and confirms it with the first code
   await screen.getByLabelText(/^Password/).fill('secret')
   await screen.getByRole('button', { name: 'Sign in' }).click()
 
-  await expect.element(screen.getByLabelText('Or enter this key')).toHaveValue('JBSWY3DPEHPK3PXP')
+  await screen.getByRole('button', { name: 'Show setup key' }).click()
+  await expect
+    .element(screen.getByLabelText('Setup key', { exact: true }))
+    .toHaveValue('JBSWY3DPEHPK3PXP')
   const copy = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue(undefined)
   try {
-    await screen.getByRole('button', { name: 'Copy Or enter this key' }).click()
+    await screen.getByRole('button', { name: 'Copy Setup key' }).click()
     expect(copy).toHaveBeenCalledWith('JBSWY3DPEHPK3PXP')
   } finally {
     copy.mockRestore()

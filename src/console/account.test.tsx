@@ -45,7 +45,10 @@ test('Staff account settings open directly and confirm a replacement authenticat
 
   await screen.getByRole('button', { name: 'Replace authenticator' }).click()
   await screen.getByRole('button', { name: 'Generate setup key' }).click()
-  await expect.element(screen.getByLabelText('Or enter this key')).toHaveValue('JBSWY3DPEHPK3PXP')
+  await screen.getByRole('button', { name: 'Show setup key' }).click()
+  await expect
+    .element(screen.getByLabelText('Setup key', { exact: true }))
+    .toHaveValue('JBSWY3DPEHPK3PXP')
   await expectAccessible()
   await screen.getByLabelText(/^Current password/).fill('staff password')
   await screen.getByLabelText(/^Current authenticator code/).fill('123456')
