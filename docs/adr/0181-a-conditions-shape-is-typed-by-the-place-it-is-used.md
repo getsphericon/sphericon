@@ -42,23 +42,14 @@ to parse.
   union of entries, and that union lists the shared leaf models it admits (TypeSpec cannot spread one
   union into another):
 
-  | Place | Admits
-  |
-
-  | -------------------------- |
-  | -------------------------- |
-  | Segment                    | the Contact's leaves, `event`, `order`                                        |
-  |                            |
-  | Rule                       | a Segment's, and a property test of `trigger`                                 |
-  |                            |
-  | Branch path                | a Rule's, a property test of `awaited` or `http`, the test of an Enrollment's |
-  | own message                |
-  | Wait for event's Condition | a Branch path's, without `http` and the test of an Enrollment's own message   |
-  |                            |
-  | Event filter               | subjectless property tests, and the sent-by test on a message's System event  |
-  |                            |
-  | Line filter                | subjectless property tests                                                    |
-  |                            |
+  | Place                      | Admits                                                                                    |
+  | -------------------------- | ----------------------------------------------------------------------------------------- |
+  | Segment                    | the Contact's leaves, `event`, `order`                                                    |
+  | Rule                       | a Segment's, and a property test of `trigger`                                             |
+  | Branch path                | a Rule's, a property test of `awaited` or `http`, the test of an Enrollment's own message |
+  | Wait for event's Condition | a Branch path's, without `http` and the test of an Enrollment's own message               |
+  | Event filter               | subjectless property tests, and the sent-by test on a message's System event              |
+  | Line filter                | subjectless property tests                                                                |
 
   A leaf outside its place is refused by the schema and has no value in the generated Go and TS
   types; the editor and MCP are built from the place's type.
