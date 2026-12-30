@@ -24,9 +24,11 @@ func (r *Registry) SampleWebhook(workspaceID int64, id, eventType string, channe
 	if err != nil {
 		return WebhookDelivery{}, fmt.Errorf("events: marshal sample %q: %w", eventType, err)
 	}
+	// Every type shows an API token as the source of the change, a placeholder as the ids are, though a type
+	// the app alone publishes says `system` in earnest: only that kind shows the whole shape.
 	return r.WebhookDeliveryOf(Envelope{
 		ID: id, Name: ev.EventName(), Version: ev.EventVersion(), WorkspaceID: workspaceID,
-		OccurredAt: at, RecordedAt: at, Data: data,
+		OccurredAt: at, RecordedAt: at, Data: data, ChangeSource: TokenSource(CredentialAPIToken, SampleAPITokenID),
 	})
 }
 
@@ -57,6 +59,7 @@ const (
 	SampleAutomationID  = 3001
 	SampleIntegrationID = 4001
 	SampleMessageID     = 5001
+	SampleAPITokenID    = 6001
 )
 
 // Sample is what a type needs to build its sample event: the Workspace, the name the sample has
@@ -100,9 +103,8 @@ func (r *Registry) SampleEvent(ws int64, name string, channel channels.Channel, 
 func (*AuditEntry) WebhookSample(s Sample) DomainEvent {
 	return &AuditEntry{
 		WorkspaceID: s.WorkspaceID,
-		Actor: Actor{Kind: ActorUser, ID: "1", Name: "Ada", Credential: Credential{
-			Kind: CredentialPersonalToken, TokenID: "1", TokenName: "CI",
-		}},
+		// The token the sample delivery names as the source of the change.
+		Actor:  APITokenActor(ActorToken{ID: SampleAPITokenID, Name: "CI"}),
 		Action: auditaction.WorkspaceUpdate, TargetType: workspace.Label, TargetID: strconv.FormatInt(s.WorkspaceID, 10), TargetName: "Example",
 		Diff:      map[string]any{"name": Became("Example")},
 		RequestID: "request-1", IP: "192.0.2.1", UserAgent: "example/1.0",

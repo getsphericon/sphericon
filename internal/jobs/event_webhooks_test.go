@@ -89,7 +89,7 @@ func deliveryEndpoints(queued []testhelper.QueuedDelivery) []int64 {
 
 // A customer-facing event inserts one webhooks job; working it queues a delivery to every enabled
 // endpoint that selects it, under the semantic action, with the public body: id, type, occurredAt,
-// workspaceId, subject, contactId and data, nothing else.
+// workspaceId, subject, contactId, changeSource and data, nothing else.
 func TestAnEventIsDeliveredToTheEndpointsThatSelectIt(t *testing.T) {
 	env := testhelper.Setup(t)
 	publishEvent(t, env, &contactevents.ContactCreated{WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID, Email: fixtures.ContactAliceEmail, Source: "manual"})
@@ -104,7 +104,7 @@ func TestAnEventIsDeliveredToTheEndpointsThatSelectIt(t *testing.T) {
 	d := queued[0]
 	assert.Equal(t, systemevent.ContactCreated, d.EventName)
 	body := bodyOf(t, d)
-	assert.ElementsMatch(t, []string{"id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"}, lo.Keys(body))
+	assert.ElementsMatch(t, []string{"id", "type", "occurredAt", "workspaceId", "subject", "contactId", "changeSource", "data"}, lo.Keys(body))
 	assert.Equal(t, published[0].ID, body["id"])
 	assert.Equal(t, systemevent.ContactCreated, body["type"])
 	assert.Equal(t, testhelper.ID(fixtures.AcmeID), body["workspaceId"])

@@ -260,13 +260,16 @@ func (m *Module) recordPart(ctx context.Context, s *ent.Scoped, in InterpretInpu
 		if err := interp.DeliveryNotices(ctx, tx, p.notices); err != nil {
 			return err
 		}
+		// What a person sends or does in the Channel (a block of the bot too) is their own change; a Delivery
+		// notice is the provider's report, which nothing marks (ADR 0421).
+		byContact := events.ByContact(ctx)
 		for i := range p.messages {
-			if err := interp.InboundMessage(ctx, tx, p.messages[i]); err != nil {
+			if err := interp.InboundMessage(byContact, tx, p.messages[i]); err != nil {
 				return err
 			}
 		}
 		for _, c := range p.changes {
-			if err := interp.ReachabilityChange(ctx, tx, c); err != nil {
+			if err := interp.ReachabilityChange(byContact, tx, c); err != nil {
 				return err
 			}
 		}

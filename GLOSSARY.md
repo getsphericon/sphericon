@@ -2080,7 +2080,9 @@ while the 503 that asked for it is one. No email is sent about it.
 _Avoid_: Rate limit, throttling, suspension
 
 **Webhook delivery**:
-One event sent to one **Webhook endpoint**, with the body it carries, whatever the number of tries. It is
+One event sent to one **Webhook endpoint**, with the body it carries, whatever the number of tries. The body
+says what made the change (the **change source**): the person, a User, the kind of credential of a request
+(an **API token** by its id), the platform's staff, or the app itself, which stands for a Provider's report too. It is
 kept for a limited time, and goes with the Contact at an Erasure. None is kept about an erased Contact.
 _Avoid_: Webhook message, notification
 

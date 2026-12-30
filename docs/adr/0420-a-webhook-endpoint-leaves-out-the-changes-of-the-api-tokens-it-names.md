@@ -7,6 +7,10 @@ build: done
 
 > Amends [[0345-a-webhook-endpoint-keeps-its-deliveries-and-redelivers]] (which endpoints a delivery is kept for).
 
+> **Amended by [[0421-a-webhook-delivery-says-what-made-the-change]]:** the payload carries the source, and a
+> Personal token, an Agent connection and an Organization token mark the kind of credential, with no id. What an
+> endpoint leaves out is unchanged.
+
 ## Context
 
 An endpoint chooses event types and Channels, and never where a change came from. A server that records 30,000

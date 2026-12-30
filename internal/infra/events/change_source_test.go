@@ -2,6 +2,7 @@ package events_test
 
 import (
 	"context"
+	"encoding/json"
 	"testing"
 
 	"github.com/riverqueue/river"
@@ -17,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/changesource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
@@ -34,7 +36,7 @@ func TestAnEventCarriesTheTokenOfItsRequest(t *testing.T) {
 			return env.Bus.PublishIn(ctx, s, &events.CollectedEvent{WorkspaceID: s.WorkspaceID(), Action: reaction})
 		},
 	})
-	source := events.ChangeSource{APITokenID: fixtures.ProductionTokenID}
+	source := events.ChangeSource{Kind: changesource.APIToken, APITokenID: fixtures.ProductionTokenID}
 
 	publishIn(events.WithChangeSource(t.Context(), source), t, env, "token@example.com")
 	publishIn(t.Context(), t, env, "alone@example.com")
@@ -60,7 +62,7 @@ func TestAJobDoesNotCarryTheTokenOfTheRequestThatQueuedIt(t *testing.T) {
 	require.NoError(t, err)
 	t.Cleanup(func() { _ = tx.Rollback() })
 	request := events.WithChangeSource(events.Handling(ctx, events.Envelope{ID: "01JPARENT", CorrelationID: "01JROOT"}),
-		events.ChangeSource{APITokenID: fixtures.ProductionTokenID})
+		events.ChangeSource{Kind: changesource.APIToken, APITokenID: fixtures.ProductionTokenID})
 	queued, err := inserter.InsertTx(request, tx, chainedArgs{}, nil)
 	require.NoError(t, err)
 	w := rivertest.NewWorker(t, riverdatabasesql.New(sqlDB), cfg, river.WorkFunc(func(ctx context.Context, _ *river.Job[chainedArgs]) error {
@@ -75,4 +77,31 @@ func TestAJobDoesNotCarryTheTokenOfTheRequestThatQueuedIt(t *testing.T) {
 	published := lastCreated(t, env)
 	assert.Equal(t, "01JROOT", published.CorrelationID)
 	assert.Empty(t, published.ChangeSource)
+}
+
+// What no request marked is the app's own change, and an envelope queued before the kinds existed reads
+// by what it has: nothing, or the API token alone.
+func TestADeliveryOfAnEventQueuedBeforeTheKindsSaysWhatItKnows(t *testing.T) {
+	for name, tc := range map[string]struct{ queued, want string }{
+		"no mark":            {`{}`, `{"kind": "system", "apiTokenId": null}`},
+		"an API token alone": {`{"changeSource": {"apiTokenId": 7}}`, `{"kind": "api_token", "apiTokenId": "7"}`},
+	} {
+		t.Run(name, func(t *testing.T) {
+			var env events.Envelope
+			require.NoError(t, json.Unmarshal([]byte(tc.queued), &env))
+			env.ID, env.Name, env.WorkspaceID = "evt_1", systemevent.ContactCreated, fixtures.AcmeID
+			env.Data = json.RawMessage(`{}`)
+
+			d, err := registry.WebhookDeliveryOf(env)
+			require.NoError(t, err)
+			body, err := d.Body(t.Context())
+			require.NoError(t, err)
+
+			var delivered struct {
+				ChangeSource json.RawMessage `json:"changeSource"`
+			}
+			require.NoError(t, json.Unmarshal(body, &delivered))
+			assert.JSONEq(t, tc.want, string(delivered.ChangeSource))
+		})
+	}
 }

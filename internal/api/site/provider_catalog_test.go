@@ -74,7 +74,7 @@ func TestSiteProviderCatalogUsesRemoteManifests(t *testing.T) {
 	remote := remoteCatalog(t, []*integrationv1.ProviderManifest{
 		{
 			ProviderId: "fixture-sms", DisplayName: "Fixture SMS", SettingsVersion: 1, SettingsVersionsRead: []uint32{1},
-			DocumentationUrl:  "https://getsphericon.com/docs/guide/webhooks/",
+			DocumentationUrl:  "https://getsphericon.com/docs/integrations/fixture-sms/",
 			SetupInstructions: "Use <strong>your own API key</strong>.",
 			AccountNoun:       "workspace", AccountNounPlural: "workspaces",
 			Maturity:     integrationv1.Maturity_MATURITY_BETA,
@@ -97,7 +97,7 @@ func TestSiteProviderCatalogUsesRemoteManifests(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, []string{"fixture-sms", "vonage"}, providerCatalogIDs(catalog))
 	assert.Equal(t, siteapi.SiteProviderCatalogEntry{
-		ProviderID: "fixture-sms", DisplayName: "Fixture SMS", DocumentationURL: "https://getsphericon.com/docs/guide/webhooks",
+		ProviderID: "fixture-sms", DisplayName: "Fixture SMS", DocumentationURL: "https://getsphericon.com/docs/integrations/fixture-sms",
 		SetupInstructions: siteapi.NewOptString("Use <strong>your own API key</strong>."),
 		Maturity:          siteapi.NewOptProviderMaturity(siteapi.ProviderMaturityBeta), Categories: []siteapi.ProviderCategory{{ID: "messaging", Title: "Messaging"}, {ID: "telephony", Title: "Telephony"}}, Capabilities: []siteapi.ProviderCapability{siteapi.ProviderCapabilitySMSSend},
 		Setup:      siteapi.ProviderSetupUnsupportedProvider,
@@ -235,7 +235,7 @@ func TestSiteDataProviderCatalogDescribesIndependentSetupSections(t *testing.T) 
 
 			offered, feed, instruction, refused := catalog[0], catalog[1], catalog[2], catalog[3]
 			assert.Equal(t, "Fixture Data", offered.DisplayName)
-			assert.Empty(t, offered.DocumentationURL, "the adapter cannot add an unregistered Docs link")
+			assert.Equal(t, "https://getsphericon.com/docs/integrations/fixture-data", offered.DocumentationURL)
 			assert.Equal(t, []siteapi.SiteProviderSetupSection{{Title: "Add a destination", Body: "Choose a tenant and add the destination."}}, offered.SetupSections)
 			assert.Equal(t, siteapi.ProviderSetupOAuth, offered.Setup)
 			assert.Equal(t, siteapi.NewOptProviderSetup(siteapi.ProviderSetupEventSource), feed.EventSourceSetup)

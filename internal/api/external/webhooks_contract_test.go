@@ -11,13 +11,15 @@ import (
 )
 
 type contractSchema struct {
-	Ref        string                    `json:"$ref"`
-	Enum       []string                  `json:"enum"`
-	Type       string                    `json:"type"`
-	OpenEnum   string                    `json:"x-open-enum"`
-	OneOf      []contractSchema          `json:"oneOf"`
-	AnyOf      []contractSchema          `json:"anyOf"`
-	Properties map[string]contractSchema `json:"properties"`
+	Ref         string                    `json:"$ref"`
+	Description string                    `json:"description"`
+	Enum        []string                  `json:"enum"`
+	Type        string                    `json:"type"`
+	OpenEnum    string                    `json:"x-open-enum"`
+	OneOf       []contractSchema          `json:"oneOf"`
+	AnyOf       []contractSchema          `json:"anyOf"`
+	Properties  map[string]contractSchema `json:"properties"`
+	Required    []string                  `json:"required"`
 }
 
 type webhookContract struct {

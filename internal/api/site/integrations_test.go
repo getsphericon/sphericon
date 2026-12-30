@@ -296,12 +296,7 @@ func TestSiteIntegrationsUsesSESConnection(t *testing.T) {
 }
 
 func TestSiteIntegrationsUsesSMTPConnections(t *testing.T) {
-	for provider, adapters := range map[string][]string{
-		"smtp": {
-			"sns", "eventPublishing", "postmark", "mailgun", "sendgrid", "resend", "brevo", "mailjet", "smtp2go", "socketlabs", "unisender-go",
-		},
-		"mailgun": {"mailgun"}, "postmark": {"postmark"},
-	} {
+	for _, provider := range []string{"smtp", "mailgun", "postmark"} {
 		t.Run(provider, func(t *testing.T) {
 			env := testhelper.Setup(t)
 			owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
@@ -328,7 +323,13 @@ func TestSiteIntegrationsUsesSMTPConnections(t *testing.T) {
 			sender, ok := created.Config.OneOf.GetSiteGenericConfig()
 			require.True(t, ok)
 			assert.Equal(t, siteapi.NewOptEntityID(connection.ID), sender.ConnectionID)
-			assert.ElementsMatch(t, adapters, lo.Map(created.InboundAdapters, func(a siteapi.SiteProviderInboundAdapter, _ int) string { return a.Name }))
+			name := func(a siteapi.SiteProviderInboundAdapter, _ int) string { return a.Name }
+			offered := lo.Map(created.InboundAdapters, name)
+			listed := lo.Map(entry.InboundAdapters, name)
+			// The sender takes the callbacks its Provider's manifest lists, a plain relay's several
+			// and a named service's own.
+			require.NotEmpty(t, listed)
+			assert.ElementsMatch(t, listed, offered)
 		})
 	}
 }
