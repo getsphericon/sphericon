@@ -48,6 +48,12 @@ func (e *adExecutor) LoadWarehouseTable(ctx context.Context, _ *integrationv1.Wa
 	return &integrationv1.LoadWarehouseTableResponse{}, nil
 }
 
+func (e *adExecutor) SwapWarehouseTable(ctx context.Context, _ *integrationv1.WarehouseTableTarget) (*integrationv1.SwapWarehouseTableResponse, error) {
+	e.lists++
+	e.record(ctx, "swap")
+	return &integrationv1.SwapWarehouseTableResponse{}, nil
+}
+
 func adRouter(t *testing.T) (*providerexecutor.Router, *adExecutor, *testClock) {
 	t.Helper()
 	executor := &adExecutor{flakyExecutor: &flakyExecutor{}, given: map[string]time.Duration{}}
@@ -72,11 +78,19 @@ func loadTable(t *testing.T, router *providerexecutor.Router) error {
 	return err
 }
 
+func swapTable(t *testing.T, router *providerexecutor.Router) error {
+	t.Helper()
+	_, err := router.SwapWarehouseTable(t.Context(), &integrationv1.WarehouseTableTarget{ProviderId: "vonage", SettingsVersion: 1, Feed: "x"})
+	return err
+}
+
 func TestOnlyAListHasTheLongTimeout(t *testing.T) {
 	router, executor, _ := adRouter(t)
 	err := replaceList(t, router)
 	require.NoError(t, err)
 	err = loadTable(t, router)
+	require.NoError(t, err)
+	err = swapTable(t, router)
 	require.NoError(t, err)
 	_, err = router.ReadAdAudience(t.Context(), &integrationv1.ReadAdAudienceRequest{ProviderId: "vonage", AccountId: "a", ExternalId: "1"})
 	require.NoError(t, err)
@@ -85,6 +99,7 @@ func TestOnlyAListHasTheLongTimeout(t *testing.T) {
 
 	assert.InDelta(t, providerexec.MaxCallDuration, executor.given["replace"], float64(time.Second))
 	assert.InDelta(t, providerexec.MaxCallDuration, executor.given["load"], float64(time.Second))
+	assert.InDelta(t, providerexec.MaxCallDuration, executor.given["swap"], float64(time.Second))
 	assert.InDelta(t, 15*time.Second, executor.given["read"], float64(time.Second))
 	assert.InDelta(t, 15*time.Second, executor.given["delete"], float64(time.Second))
 }
@@ -93,8 +108,9 @@ func TestOnlyAListHasTheLongTimeout(t *testing.T) {
 // back: a check tests instead, and a platform that only takes lists still leaves the pause.
 func TestAListIsNeverTheTestCall(t *testing.T) {
 	for name, send := range map[string]func(*testing.T, *providerexecutor.Router) error{
-		"an Ad audience":         replaceList,
-		"a table of a Warehouse": loadTable,
+		"an Ad audience":                replaceList,
+		"a table of a Warehouse":        loadTable,
+		"a Warehouse table loaded anew": swapTable,
 	} {
 		t.Run(name, func(t *testing.T) { assertNeverTheTestCall(t, send) })
 	}

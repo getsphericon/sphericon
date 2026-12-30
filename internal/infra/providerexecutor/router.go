@@ -666,6 +666,24 @@ func (r *Router) ReplaceAdAudience(ctx context.Context, target *integrationv1.Ad
 // Provider, as ReplaceAdAudience. The feeds have a queue of their own, so the Provider's share of the
 // workers does not hold: with one database in use it would only leave half of them idle.
 func (r *Router) LoadWarehouseTable(ctx context.Context, target *integrationv1.WarehouseTableTarget, removals providerexec.WarehouseRemovalList, rows providerexec.WarehouseRowList) (*integrationv1.LoadWarehouseTableResponse, error) {
+	return warehouse(ctx, r, target, func(executor providerexec.Executor, ctx context.Context) (*integrationv1.LoadWarehouseTableResponse, error) {
+		return executor.LoadWarehouseTable(ctx, target, removals, rows)
+	})
+}
+
+// SwapWarehouseTable puts a table that was loaded anew in the place of the present one through the
+// executor selected for the Provider, admitted as a load: how long the customer's database takes over it
+// is as little known.
+func (r *Router) SwapWarehouseTable(ctx context.Context, target *integrationv1.WarehouseTableTarget) (*integrationv1.SwapWarehouseTableResponse, error) {
+	return warehouse(ctx, r, target, func(executor providerexec.Executor, ctx context.Context) (*integrationv1.SwapWarehouseTableResponse, error) {
+		return executor.SwapWarehouseTable(ctx, target)
+	})
+}
+
+// warehouse makes a call to the customer's own database.
+func warehouse[Response any](
+	ctx context.Context, r *Router, target *integrationv1.WarehouseTableTarget, send func(providerexec.Executor, context.Context) (*Response, error),
+) (*Response, error) {
 	executor := r.executor(ctx, target.GetProviderId())
 	if executor == nil {
 		return nil, errUnavailable
@@ -674,8 +692,8 @@ func (r *Router) LoadWarehouseTable(ctx context.Context, target *integrationv1.W
 	account.ownServer, account.ownQueue = true, true
 	operation := account
 	operation.timeout, operation.long = providerexec.MaxCallDuration, true
-	response, err := execute(ctx, &r.guard, operation, func(ctx context.Context, target *integrationv1.WarehouseTableTarget) (*integrationv1.LoadWarehouseTableResponse, error) {
-		return executor.LoadWarehouseTable(ctx, target, removals, rows)
+	response, err := execute(ctx, &r.guard, operation, func(ctx context.Context, _ *integrationv1.WarehouseTableTarget) (*Response, error) {
+		return send(executor, ctx)
 	}, target)
 	if _, paused := errors.AsType[*PausedError](err); paused {
 		r.checkAccount(ctx, executor, account, &integrationv1.CheckConnectionRequest{
