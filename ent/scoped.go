@@ -126,6 +126,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/webhookattempt"
 	"github.com/getsphericon/sphericon/ent/webhookdelivery"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
+	"github.com/getsphericon/sphericon/ent/webhookendpointexcludedtoken"
 	"github.com/getsphericon/sphericon/ent/webhookendpointhealth"
 	"github.com/getsphericon/sphericon/ent/whatsappuserkey"
 	"github.com/getsphericon/sphericon/ent/workspaceresult"
@@ -1044,6 +1045,14 @@ var foreignKeys = sync.OnceValue(func() map[string]foreignKey {
 		serves[column{"webhook_endpoint_health", "webhook_endpoint_id"}] = map[string]edgeRef{}
 	}
 	serves[column{"webhook_endpoint_health", "webhook_endpoint_id"}]["WebhookEndpoint"] = edgeRef{edge: "health", entity: "WebhookEndpointHealth"}
+	if serves[column{"webhook_endpoint_excluded_tokens", "webhook_endpoint_id"}] == nil {
+		serves[column{"webhook_endpoint_excluded_tokens", "webhook_endpoint_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"webhook_endpoint_excluded_tokens", "webhook_endpoint_id"}]["WebhookEndpointExcludedToken"] = edgeRef{edge: "webhook_endpoint", entity: "WebhookEndpoint"}
+	if serves[column{"webhook_endpoint_excluded_tokens", "api_token_id"}] == nil {
+		serves[column{"webhook_endpoint_excluded_tokens", "api_token_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"webhook_endpoint_excluded_tokens", "api_token_id"}]["WebhookEndpointExcludedToken"] = edgeRef{edge: "api_token", entity: "APIToken"}
 	if serves[column{"webhook_endpoint_health", "webhook_endpoint_id"}] == nil {
 		serves[column{"webhook_endpoint_health", "webhook_endpoint_id"}] = map[string]edgeRef{}
 	}
@@ -122928,6 +122937,335 @@ const (
 	RoleOf_WebhookEndpointScopedUpdate_Modify = RoleStep
 	RoleOf_WebhookEndpointScopedUpdate_Save   = RoleStep
 	RoleOf_WebhookEndpointScopedUpdate_Exec   = RoleStep
+)
+
+// WebhookEndpointExcludedTokenScoped reaches WebhookEndpointExcludedToken entities of one Workspace.
+type WebhookEndpointExcludedTokenScoped struct{ s *Scoped }
+
+// WebhookEndpointExcludedToken returns the WebhookEndpointExcludedToken entities of the Workspace.
+func (s *Scoped) WebhookEndpointExcludedToken() *WebhookEndpointExcludedTokenScoped {
+	return &WebhookEndpointExcludedTokenScoped{s: s}
+}
+
+const (
+	TypeOf_WebhookEndpointExcludedTokenScoped            = TypeWrapper
+	EntityOf_WebhookEndpointExcludedTokenScoped          = "WebhookEndpointExcludedToken"
+	RoleOf_Scoped_WebhookEndpointExcludedToken           = RoleNone
+	RoleOf_WebhookEndpointExcludedTokenScoped_Query      = RoleRead
+	RoleOf_WebhookEndpointExcludedTokenScoped_Delete     = RoleStart
+	RoleOf_WebhookEndpointExcludedTokenScoped_Create     = RoleStart
+	RoleOf_WebhookEndpointExcludedTokenScoped_CreateBulk = RoleStart
+	RoleOf_WebhookEndpointExcludedTokenScoped_Update     = RoleStart
+)
+
+// inWebhookEndpointExcludedToken confines predicates of WebhookEndpointExcludedToken rows to the Workspace of s: every read and write of
+// them goes through it.
+func (s *Scoped) inWebhookEndpointExcludedToken(ps ...predicate.WebhookEndpointExcludedToken) []predicate.WebhookEndpointExcludedToken {
+	return append([]predicate.WebhookEndpointExcludedToken{webhookendpointexcludedtoken.WorkspaceID(s.ws)}, ps...)
+}
+
+// Query returns a WebhookEndpointExcludedToken query already confined to the Workspace.
+func (t *WebhookEndpointExcludedTokenScoped) Query() *WebhookEndpointExcludedTokenQuery {
+	return t.s.c.WebhookEndpointExcludedToken.Query().Where(t.s.inWebhookEndpointExcludedToken()...)
+}
+
+// writeWebhookEndpointExcludedToken runs a write of WebhookEndpointExcludedToken rows: run builds it on the client of the scope it is
+// given and executes it, and reaches no other client. The
+// entity is not audited, so run gets the scope itself.
+func (s *Scoped) writeWebhookEndpointExcludedToken(ctx context.Context, verb string, where []predicate.WebhookEndpointExcludedToken, unchanged unchangedRows, run func(s *Scoped) (wrote[WebhookEndpointExcludedToken], error)) error {
+	return refusedReference(s.unrefusedWriteWebhookEndpointExcludedToken(ctx, verb, where, unchanged, run), "WebhookEndpointExcludedToken")
+}
+
+// refusedParentsWebhookEndpointExcludedToken is err as ErrNotInWorkspace, naming the edge and the entity, when a write of
+// WebhookEndpointExcludedToken rows set an edge whose key is a column of the target's table (the write sets that column on
+// the target's rows) and ent refused it as a constraint error: ent counts the rows it updated against
+// the targets it was given, and a target that is missing, or in another Workspace, or already taken,
+// updates none. The database's key, which refuses the same reference of an edge the row owns, is not
+// asked here; the targets are read again only after the write has failed, in the Workspace.
+func (s *Scoped) refusedParentsWebhookEndpointExcludedToken(ctx context.Context, err error, ms ...*WebhookEndpointExcludedTokenMutation) error {
+	if err == nil || !IsConstraintError(err) {
+		return err
+	}
+	return err
+}
+
+// unrefusedWriteWebhookEndpointExcludedToken is writeWebhookEndpointExcludedToken before the database's refusal of a reference is read.
+func (s *Scoped) unrefusedWriteWebhookEndpointExcludedToken(ctx context.Context, verb string, where []predicate.WebhookEndpointExcludedToken, unchanged unchangedRows, run func(s *Scoped) (wrote[WebhookEndpointExcludedToken], error)) error {
+	_, err := run(s)
+	return err
+}
+
+// WebhookEndpointExcludedTokenScopedDelete deletes the WebhookEndpointExcludedToken rows of one Workspace that match its predicates, which it
+// keeps until the delete is built on the client it runs on.
+type WebhookEndpointExcludedTokenScopedDelete struct {
+	s     *Scoped
+	where []predicate.WebhookEndpointExcludedToken
+}
+
+// Delete deletes the WebhookEndpointExcludedToken entities of the Workspace that match the predicates.
+func (t *WebhookEndpointExcludedTokenScoped) Delete() *WebhookEndpointExcludedTokenScopedDelete {
+	return &WebhookEndpointExcludedTokenScopedDelete{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *WebhookEndpointExcludedTokenScopedDelete) Where(ps ...predicate.WebhookEndpointExcludedToken) *WebhookEndpointExcludedTokenScopedDelete {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_WebhookEndpointExcludedTokenScopedDelete       = TypeScopedDelete
+	EntityOf_WebhookEndpointExcludedTokenScopedDelete     = "WebhookEndpointExcludedToken"
+	RoleOf_WebhookEndpointExcludedTokenScopedDelete_Where = RoleStep
+	RoleOf_WebhookEndpointExcludedTokenScopedDelete_Exec  = RoleStep
+)
+
+// Exec deletes the rows and returns how many were deleted.
+func (x *WebhookEndpointExcludedTokenScopedDelete) Exec(ctx context.Context) (int, error) {
+	where := x.s.inWebhookEndpointExcludedToken(x.where...)
+	var n int
+	err := x.s.writeWebhookEndpointExcludedToken(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[WebhookEndpointExcludedToken], error) {
+		var err error
+		n, err = s.c.WebhookEndpointExcludedToken.Delete().Where(where...).Exec(ctx)
+		return wrote[WebhookEndpointExcludedToken]{}, err
+	})
+	return written(n, err)
+}
+
+// ---------------------------------------------------------------- create
+
+// WebhookEndpointExcludedTokenScopedCreate creates a WebhookEndpointExcludedToken of one Workspace. It has no way to name a Workspace: it
+// keeps what its setters set and builds the ent create, in its Workspace, on the client the create
+// runs on.
+type WebhookEndpointExcludedTokenScopedCreate struct {
+	s   *Scoped
+	set []func(*WebhookEndpointExcludedTokenCreate)
+}
+
+// Create starts a WebhookEndpointExcludedToken in the Workspace.
+func (t *WebhookEndpointExcludedTokenScoped) Create() *WebhookEndpointExcludedTokenScopedCreate {
+	return &WebhookEndpointExcludedTokenScopedCreate{s: t.s}
+}
+
+// raw makes the ent create on the client of s, in its Workspace.
+func (x *WebhookEndpointExcludedTokenScopedCreate) raw(s *Scoped) *WebhookEndpointExcludedTokenCreate {
+	b := s.c.WebhookEndpointExcludedToken.Create().SetWorkspaceID(s.ws)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// build makes the ent create on the client of s.
+func (x *WebhookEndpointExcludedTokenScopedCreate) build(s *Scoped) *WebhookEndpointExcludedTokenCreate {
+	return x.raw(s)
+}
+
+// SetWebhookEndpointID sets the "webhook_endpoint_id" field.
+func (x *WebhookEndpointExcludedTokenScopedCreate) SetWebhookEndpointID(v int64) *WebhookEndpointExcludedTokenScopedCreate {
+	x.set = append(x.set, func(b *WebhookEndpointExcludedTokenCreate) { b.SetWebhookEndpointID(v) })
+	return x
+}
+
+const RoleOf_WebhookEndpointExcludedTokenScopedCreate_SetWebhookEndpointID = RoleStep
+
+// SetAPITokenID sets the "api_token_id" field.
+func (x *WebhookEndpointExcludedTokenScopedCreate) SetAPITokenID(v int64) *WebhookEndpointExcludedTokenScopedCreate {
+	x.set = append(x.set, func(b *WebhookEndpointExcludedTokenCreate) { b.SetAPITokenID(v) })
+	return x
+}
+
+const RoleOf_WebhookEndpointExcludedTokenScopedCreate_SetAPITokenID = RoleStep
+
+// SetWebhookEndpoint sets the "webhook_endpoint" edge to the WebhookEndpoint entity.
+func (x *WebhookEndpointExcludedTokenScopedCreate) SetWebhookEndpoint(v *WebhookEndpoint) *WebhookEndpointExcludedTokenScopedCreate {
+	x.set = append(x.set, func(b *WebhookEndpointExcludedTokenCreate) { b.SetWebhookEndpoint(v) })
+	return x
+}
+
+const RoleOf_WebhookEndpointExcludedTokenScopedCreate_SetWebhookEndpoint = RoleStep
+
+// SetAPIToken sets the "api_token" edge to the APIToken entity.
+func (x *WebhookEndpointExcludedTokenScopedCreate) SetAPIToken(v *APIToken) *WebhookEndpointExcludedTokenScopedCreate {
+	x.set = append(x.set, func(b *WebhookEndpointExcludedTokenCreate) { b.SetAPIToken(v) })
+	return x
+}
+
+const RoleOf_WebhookEndpointExcludedTokenScopedCreate_SetAPIToken = RoleStep
+
+const (
+	TypeOf_WebhookEndpointExcludedTokenScopedCreate      = TypeScopedCreate
+	EntityOf_WebhookEndpointExcludedTokenScopedCreate    = "WebhookEndpointExcludedToken"
+	RoleOf_WebhookEndpointExcludedTokenScopedCreate_Save = RoleStep
+	RoleOf_WebhookEndpointExcludedTokenScopedCreate_Exec = RoleStep
+)
+
+// Save creates the WebhookEndpointExcludedToken.
+func (x *WebhookEndpointExcludedTokenScopedCreate) Save(ctx context.Context) (*WebhookEndpointExcludedToken, error) {
+	var created *WebhookEndpointExcludedToken
+	err := x.s.writeWebhookEndpointExcludedToken(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[WebhookEndpointExcludedToken], error) {
+		b := x.build(s)
+		var err error
+		if created, err = b.Save(ctx); err != nil {
+			err = s.refusedParentsWebhookEndpointExcludedToken(ctx, err, b.Mutation())
+			return wrote[WebhookEndpointExcludedToken]{}, err
+		}
+		return wrote[WebhookEndpointExcludedToken]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *WebhookEndpointExcludedTokenScopedCreate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+// ---------------------------------------------------------------- create bulk
+
+// WebhookEndpointExcludedTokenScopedCreateBulk creates several WebhookEndpointExcludedToken entities of one Workspace at once.
+type WebhookEndpointExcludedTokenScopedCreateBulk struct {
+	s  *Scoped
+	xs []*WebhookEndpointExcludedTokenScopedCreate
+}
+
+// CreateBulk batches creates started on this Workspace.
+func (t *WebhookEndpointExcludedTokenScoped) CreateBulk(xs ...*WebhookEndpointExcludedTokenScopedCreate) *WebhookEndpointExcludedTokenScopedCreateBulk {
+	return &WebhookEndpointExcludedTokenScopedCreateBulk{s: t.s, xs: xs}
+}
+
+// refuseForeign refuses a create started on another Workspace's scope.
+func (b *WebhookEndpointExcludedTokenScopedCreateBulk) refuseForeign() error {
+	for _, x := range b.xs {
+		if x.s.ws != b.s.ws {
+			return fmt.Errorf("WebhookEndpointExcludedToken: builder of another scope: %w", ErrNotInWorkspace)
+		}
+	}
+	return nil
+}
+
+// build makes the ent bulk create on the client of s, every create of it in the Workspace.
+func (b *WebhookEndpointExcludedTokenScopedCreateBulk) build(s *Scoped) *WebhookEndpointExcludedTokenCreateBulk {
+	builders := make([]*WebhookEndpointExcludedTokenCreate, len(b.xs))
+	for i, x := range b.xs {
+		builders[i] = x.raw(s)
+	}
+	return s.c.WebhookEndpointExcludedToken.CreateBulk(builders...)
+}
+
+// Save creates the WebhookEndpointExcludedToken entities.
+func (b *WebhookEndpointExcludedTokenScopedCreateBulk) Save(ctx context.Context) ([]*WebhookEndpointExcludedToken, error) {
+	if err := b.refuseForeign(); err != nil {
+		return nil, err
+	}
+	var created []*WebhookEndpointExcludedToken
+	err := b.s.writeWebhookEndpointExcludedToken(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[WebhookEndpointExcludedToken], error) {
+		raw := b.build(s)
+		var err error
+		if created, err = raw.Save(ctx); err != nil {
+			err = s.refusedParentsWebhookEndpointExcludedToken(ctx, err, bulkMutations(raw.builders)...)
+			return wrote[WebhookEndpointExcludedToken]{}, err
+		}
+		return wrote[WebhookEndpointExcludedToken]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entities.
+func (b *WebhookEndpointExcludedTokenScopedCreateBulk) Exec(ctx context.Context) error {
+	_, err := b.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_WebhookEndpointExcludedTokenScopedCreateBulk      = TypeScopedCreate
+	EntityOf_WebhookEndpointExcludedTokenScopedCreateBulk    = "WebhookEndpointExcludedToken"
+	RoleOf_WebhookEndpointExcludedTokenScopedCreateBulk_Save = RoleStep
+	RoleOf_WebhookEndpointExcludedTokenScopedCreateBulk_Exec = RoleStep
+)
+
+// ---------------------------------------------------------------- update
+
+// WebhookEndpointExcludedTokenScopedUpdate is a conditional bulk update of one Workspace: it keeps its predicates and
+// what its setters and modifiers set, and builds the ent update on the client the update runs on.
+type WebhookEndpointExcludedTokenScopedUpdate struct {
+	s     *Scoped
+	where []predicate.WebhookEndpointExcludedToken
+	set   []func(*WebhookEndpointExcludedTokenUpdate)
+	// modErr is set when a Modify modifier tried to assign workspace_id.
+	modErr error
+}
+
+// Update updates the WebhookEndpointExcludedToken entities of the Workspace that match the predicates.
+func (t *WebhookEndpointExcludedTokenScoped) Update() *WebhookEndpointExcludedTokenScopedUpdate {
+	return &WebhookEndpointExcludedTokenScopedUpdate{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *WebhookEndpointExcludedTokenScopedUpdate) Where(ps ...predicate.WebhookEndpointExcludedToken) *WebhookEndpointExcludedTokenScopedUpdate {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// Modify adds a statement modifier for computed assignments the typed setters cannot
+// express (SET col = LEAST(col + ..., ...)). A modifier gets assignment-only access
+// (ScopedAssign), so it cannot widen the Workspace predicate; an assignment to
+// workspace_id is refused: each modifier is probed against a scratch statement here, and
+// Save fails with ErrWorkspaceAssign.
+func (x *WebhookEndpointExcludedTokenScopedUpdate) Modify(modifiers ...func(a *ScopedAssign)) *WebhookEndpointExcludedTokenScopedUpdate {
+	for _, m := range modifiers {
+		probe := &ScopedAssign{u: sql.Update(webhookendpointexcludedtoken.Table)}
+		m(probe)
+		if probe.workspace {
+			x.modErr = ErrWorkspaceAssign
+		}
+		x.set = append(x.set, func(b *WebhookEndpointExcludedTokenUpdate) {
+			b.Modify(func(u *sql.UpdateBuilder) { m(&ScopedAssign{u: u}) })
+		})
+	}
+	return x
+}
+
+// build makes the ent update on the client of s.
+func (x *WebhookEndpointExcludedTokenScopedUpdate) build(s *Scoped) *WebhookEndpointExcludedTokenUpdate {
+	b := s.c.WebhookEndpointExcludedToken.Update().Where(s.inWebhookEndpointExcludedToken(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// Save updates the rows and
+// returns how many changed.
+func (x *WebhookEndpointExcludedTokenScopedUpdate) Save(ctx context.Context) (int, error) {
+	if x.modErr != nil {
+		return 0, x.modErr
+	}
+	where := x.s.inWebhookEndpointExcludedToken(x.where...)
+	var n int
+	err := x.s.writeWebhookEndpointExcludedToken(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[WebhookEndpointExcludedToken], error) {
+		b := x.build(s)
+		var err error
+		n, err = b.Save(ctx)
+		err = s.refusedParentsWebhookEndpointExcludedToken(ctx, err, b.Mutation())
+		return wrote[WebhookEndpointExcludedToken]{}, err
+	})
+	return written(n, err)
+}
+
+// Exec is like Save, discarding the count.
+func (x *WebhookEndpointExcludedTokenScopedUpdate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_WebhookEndpointExcludedTokenScopedUpdate        = TypeScopedUpdate
+	EntityOf_WebhookEndpointExcludedTokenScopedUpdate      = "WebhookEndpointExcludedToken"
+	RoleOf_WebhookEndpointExcludedTokenScopedUpdate_Where  = RoleStep
+	RoleOf_WebhookEndpointExcludedTokenScopedUpdate_Modify = RoleStep
+	RoleOf_WebhookEndpointExcludedTokenScopedUpdate_Save   = RoleStep
+	RoleOf_WebhookEndpointExcludedTokenScopedUpdate_Exec   = RoleStep
 )
 
 // WebhookEndpointHealthScoped reaches WebhookEndpointHealth entities of one Workspace.

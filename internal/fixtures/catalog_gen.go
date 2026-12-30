@@ -10263,8 +10263,24 @@ const (
 	GuestOrdersID = 1120010
 	// GuestOrdersName is from fixtures/workspaces.
 	GuestOrdersName = "GuestOrders"
+	// HalcyonAgentConnectionID is from fixtures/api_tokens.
+	HalcyonAgentConnectionID = 905185
+	// HalcyonAgentConnectionName is from fixtures/api_tokens.
+	HalcyonAgentConnectionName = "Fixture Connector"
+	// HalcyonAgentConnectionPrefix is from fixtures/api_tokens.
+	HalcyonAgentConnectionPrefix = "sc0000905185"
+	// HalcyonAgentConnectionSecret is from fixtures/api_tokens.
+	HalcyonAgentConnectionSecret = "scoped-token-secret-00000000000000905185"
 	// HalcyonCollectKey is from fixtures/workspaces.
 	HalcyonCollectKey = "omck_test_halcyon_collect_key"
+	// HalcyonCrmTokenID is from fixtures/api_tokens.
+	HalcyonCrmTokenID = 949985
+	// HalcyonCrmTokenName is from fixtures/api_tokens.
+	HalcyonCrmTokenName = "CRM sync"
+	// HalcyonCrmTokenPrefix is from fixtures/api_tokens.
+	HalcyonCrmTokenPrefix = "sc0000949985"
+	// HalcyonCrmTokenSecret is from fixtures/api_tokens.
+	HalcyonCrmTokenSecret = "scoped-token-secret-00000000000000949985"
 	// HalcyonHalMembershipID is from fixtures/memberships.
 	HalcyonHalMembershipID = 9900
 	// HalcyonID is from fixtures/workspaces.
@@ -10279,6 +10295,30 @@ const (
 	HalcyonOwnerHalName = "Hal"
 	// HalcyonOwnerHalPassword is from fixtures/users.
 	HalcyonOwnerHalPassword = "password"
+	// HalcyonPersonalTokenID is from fixtures/api_tokens.
+	HalcyonPersonalTokenID = 949989
+	// HalcyonPersonalTokenName is from fixtures/api_tokens.
+	HalcyonPersonalTokenName = "Hal script"
+	// HalcyonPersonalTokenPrefix is from fixtures/api_tokens.
+	HalcyonPersonalTokenPrefix = "sc0000949989"
+	// HalcyonPersonalTokenSecret is from fixtures/api_tokens.
+	HalcyonPersonalTokenSecret = "scoped-token-secret-00000000000000949989"
+	// HalcyonRevokedTokenID is from fixtures/api_tokens.
+	HalcyonRevokedTokenID = 949988
+	// HalcyonRevokedTokenName is from fixtures/api_tokens.
+	HalcyonRevokedTokenName = "Old CRM sync"
+	// HalcyonRevokedTokenPrefix is from fixtures/api_tokens.
+	HalcyonRevokedTokenPrefix = "sc0000949988"
+	// HalcyonRevokedTokenSecret is from fixtures/api_tokens.
+	HalcyonRevokedTokenSecret = "scoped-token-secret-00000000000000949988"
+	// HalcyonShopTokenID is from fixtures/api_tokens.
+	HalcyonShopTokenID = 949986
+	// HalcyonShopTokenName is from fixtures/api_tokens.
+	HalcyonShopTokenName = "Shop"
+	// HalcyonShopTokenPrefix is from fixtures/api_tokens.
+	HalcyonShopTokenPrefix = "sc0000949986"
+	// HalcyonShopTokenSecret is from fixtures/api_tokens.
+	HalcyonShopTokenSecret = "scoped-token-secret-00000000000000949986"
 	// HarborBakeryCollectKey is from fixtures/workspaces.
 	HarborBakeryCollectKey = "omck_test_harborbakery_collect_key"
 	// HarborBakeryID is from fixtures/workspaces.
@@ -10845,6 +10885,14 @@ const (
 	InitechOwnerOlgaPassword = "password"
 	// InitechRitaMembershipID is from fixtures/memberships.
 	InitechRitaMembershipID = 13
+	// InitechTemplatesTokenID is from fixtures/api_tokens.
+	InitechTemplatesTokenID = 905149
+	// InitechTemplatesTokenName is from fixtures/api_tokens.
+	InitechTemplatesTokenName = "scoped templates:read"
+	// InitechTemplatesTokenPrefix is from fixtures/api_tokens.
+	InitechTemplatesTokenPrefix = "sc0000905149"
+	// InitechTemplatesTokenSecret is from fixtures/api_tokens.
+	InitechTemplatesTokenSecret = "scoped-token-secret-00000000000000905149"
 	// InitrodeCollectKey is from fixtures/workspaces.
 	InitrodeCollectKey = "omck_test_initrode_collect_key"
 	// InitrodeID is from fixtures/workspaces.

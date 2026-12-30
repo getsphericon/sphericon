@@ -97,6 +97,9 @@ func (WebhookEndpoint) Edges() []ent.Edge {
 	return []ent.Edge{
 		edge.To("attempts", WebhookAttempt.Type).Annotations(entsql.OnDelete(entsql.Cascade)),
 		edge.To("deliveries", WebhookDelivery.Type).Annotations(entsql.OnDelete(entsql.Cascade)),
+		// The API tokens whose changes it leaves out (ADR 0420).
+		edge.To("excluded_tokens", APIToken.Type).
+			Through("token_exclusions", WebhookEndpointExcludedToken.Type),
 		// Its failure run (ADR 0168) dies with it.
 		edge.To("health", WebhookEndpointHealth.Type).
 			Unique().

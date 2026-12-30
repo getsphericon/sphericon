@@ -465,6 +465,9 @@ type WebhookDelivery func(*sql.Selector)
 // WebhookEndpoint is the predicate function for webhookendpoint builders.
 type WebhookEndpoint func(*sql.Selector)
 
+// WebhookEndpointExcludedToken is the predicate function for webhookendpointexcludedtoken builders.
+type WebhookEndpointExcludedToken func(*sql.Selector)
+
 // WebhookEndpointHealth is the predicate function for webhookendpointhealth builders.
 type WebhookEndpointHealth func(*sql.Selector)
 

@@ -257,6 +257,7 @@ var owners = map[string]string{
 	"WebhookAttempt":                webhookEndpointsPath,
 	"WebhookDelivery":               webhookEndpointsPath,
 	"WebhookEndpointHealth":         webhookEndpointsPath,
+	"WebhookEndpointExcludedToken":  webhookEndpointsPath,
 	"Workspace":                     workspacesPath,
 	"WorkspaceStanding":             workspacesPath,
 	"WorkspaceResult":               workspaceResultsPath,

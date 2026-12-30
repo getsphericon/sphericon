@@ -43,7 +43,10 @@ type WebhookDelivery struct {
 	// an Audit entry, an event that names only a Destination, contact.erased itself, whose Contact
 	// is never stored. No delivery is kept about a Contact found gone (ADR 0021).
 	ContactID int64
-	Body      func(ctx context.Context) ([]byte, error)
+	// ChangeSource is what made the change (Envelope.ChangeSource), by which an endpoint leaves out the
+	// changes of the API tokens it names (ADR 0420). The body does not carry it.
+	ChangeSource ChangeSource
+	Body         func(ctx context.Context) ([]byte, error)
 }
 
 // WebhookDeliveryOf is the webhook delivery of the event of env. Endpoints select it by its
@@ -80,7 +83,10 @@ func webhookDeliveryOf(env Envelope, ev DomainEvent) WebhookDelivery {
 	id := env.SourceID()
 	body := func(context.Context) ([]byte, error) { return webhookBody(env, ev, p, name, id) }
 	_, explicit := ev.(OptInWebhook)
-	return WebhookDelivery{Name: name, Channel: systemevent.ChannelOf(name, p.Properties["channel"]), Explicit: explicit, ID: id, ContactID: p.ContactID, Body: body}
+	return WebhookDelivery{
+		Name: name, Channel: systemevent.ChannelOf(name, p.Properties["channel"]), Explicit: explicit, ID: id,
+		ContactID: p.ContactID, ChangeSource: env.ChangeSource, Body: body,
+	}
 }
 
 // OptInWebhook is an optional DomainEvent capability of an event without an Event row that an

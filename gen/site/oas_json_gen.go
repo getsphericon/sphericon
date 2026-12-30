@@ -42472,12 +42472,23 @@ func (s *CreateWebhookInput) encodeFields(e *jx.Encoder) {
 			s.Enabled.Encode(e)
 		}
 	}
+	{
+		if s.ExcludedAPITokenIds != nil {
+			e.FieldStart("excludedApiTokenIds")
+			e.ArrStart()
+			for _, elem := range s.ExcludedAPITokenIds {
+				elem.Encode(e)
+			}
+			e.ArrEnd()
+		}
+	}
 }
 
-var jsonFieldsNameOfCreateWebhookInput = [3]string{
+var jsonFieldsNameOfCreateWebhookInput = [4]string{
 	0: "url",
 	1: "eventTypes",
 	2: "enabled",
+	3: "excludedApiTokenIds",
 }
 
 // Decode decodes CreateWebhookInput from json.
@@ -42527,6 +42538,23 @@ func (s *CreateWebhookInput) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"enabled\"")
+			}
+		case "excludedApiTokenIds":
+			if err := func() error {
+				s.ExcludedAPITokenIds = make([]EntityID, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem EntityID
+					if err := elem.Decode(d); err != nil {
+						return err
+					}
+					s.ExcludedAPITokenIds = append(s.ExcludedAPITokenIds, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"excludedApiTokenIds\"")
 			}
 		default:
 			return errors.Errorf("unexpected field %q", k)
@@ -186442,6 +186470,16 @@ func (s *SiteUpdateWebhookInput) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
+		if s.ExcludedAPITokenIds != nil {
+			e.FieldStart("excludedApiTokenIds")
+			e.ArrStart()
+			for _, elem := range s.ExcludedAPITokenIds {
+				elem.Encode(e)
+			}
+			e.ArrEnd()
+		}
+	}
+	{
 		if len(s.ID) != 0 {
 			e.FieldStart("id")
 			e.Raw(s.ID)
@@ -186503,20 +186541,21 @@ func (s *SiteUpdateWebhookInput) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSiteUpdateWebhookInput = [13]string{
+var jsonFieldsNameOfSiteUpdateWebhookInput = [14]string{
 	0:  "url",
 	1:  "eventTypes",
 	2:  "enabled",
-	3:  "id",
-	4:  "secret",
-	5:  "disabledAt",
-	6:  "disabledReason",
-	7:  "failure",
-	8:  "pausedUntil",
-	9:  "revision",
-	10: "createdAt",
-	11: "updatedAt",
-	12: "waitingDeliveries",
+	3:  "excludedApiTokenIds",
+	4:  "id",
+	5:  "secret",
+	6:  "disabledAt",
+	7:  "disabledReason",
+	8:  "failure",
+	9:  "pausedUntil",
+	10: "revision",
+	11: "createdAt",
+	12: "updatedAt",
+	13: "waitingDeliveries",
 }
 
 // Decode decodes SiteUpdateWebhookInput from json.
@@ -186563,6 +186602,23 @@ func (s *SiteUpdateWebhookInput) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"enabled\"")
+			}
+		case "excludedApiTokenIds":
+			if err := func() error {
+				s.ExcludedAPITokenIds = make([]EntityID, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem EntityID
+					if err := elem.Decode(d); err != nil {
+						return err
+					}
+					s.ExcludedAPITokenIds = append(s.ExcludedAPITokenIds, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"excludedApiTokenIds\"")
 			}
 		case "id":
 			if err := func() error {
@@ -189674,6 +189730,14 @@ func (s *SiteWebhookEndpointResource) encodeFields(e *jx.Encoder) {
 		e.Bool(s.Enabled)
 	}
 	{
+		e.FieldStart("excludedApiTokenIds")
+		e.ArrStart()
+		for _, elem := range s.ExcludedAPITokenIds {
+			elem.Encode(e)
+		}
+		e.ArrEnd()
+	}
+	{
 		if s.DisabledAt.Set {
 			e.FieldStart("disabledAt")
 			s.DisabledAt.Encode(e)
@@ -189715,20 +189779,21 @@ func (s *SiteWebhookEndpointResource) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSiteWebhookEndpointResource = [13]string{
+var jsonFieldsNameOfSiteWebhookEndpointResource = [14]string{
 	0:  "id",
 	1:  "url",
 	2:  "secret",
 	3:  "eventTypes",
 	4:  "enabled",
-	5:  "disabledAt",
-	6:  "disabledReason",
-	7:  "failure",
-	8:  "pausedUntil",
-	9:  "revision",
-	10: "createdAt",
-	11: "updatedAt",
-	12: "waitingDeliveries",
+	5:  "excludedApiTokenIds",
+	6:  "disabledAt",
+	7:  "disabledReason",
+	8:  "failure",
+	9:  "pausedUntil",
+	10: "revision",
+	11: "createdAt",
+	12: "updatedAt",
+	13: "waitingDeliveries",
 }
 
 // Decode decodes SiteWebhookEndpointResource from json.
@@ -189804,6 +189869,24 @@ func (s *SiteWebhookEndpointResource) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"enabled\"")
 			}
+		case "excludedApiTokenIds":
+			requiredBitSet[0] |= 1 << 5
+			if err := func() error {
+				s.ExcludedAPITokenIds = make([]EntityID, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem EntityID
+					if err := elem.Decode(d); err != nil {
+						return err
+					}
+					s.ExcludedAPITokenIds = append(s.ExcludedAPITokenIds, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"excludedApiTokenIds\"")
+			}
 		case "disabledAt":
 			if err := func() error {
 				s.DisabledAt.Reset()
@@ -189835,7 +189918,7 @@ func (s *SiteWebhookEndpointResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"failure\"")
 			}
 		case "pausedUntil":
-			requiredBitSet[1] |= 1 << 0
+			requiredBitSet[1] |= 1 << 1
 			if err := func() error {
 				if err := s.PausedUntil.Decode(d); err != nil {
 					return err
@@ -189845,7 +189928,7 @@ func (s *SiteWebhookEndpointResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"pausedUntil\"")
 			}
 		case "revision":
-			requiredBitSet[1] |= 1 << 1
+			requiredBitSet[1] |= 1 << 2
 			if err := func() error {
 				if err := s.Revision.Decode(d); err != nil {
 					return err
@@ -189855,7 +189938,7 @@ func (s *SiteWebhookEndpointResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"revision\"")
 			}
 		case "createdAt":
-			requiredBitSet[1] |= 1 << 2
+			requiredBitSet[1] |= 1 << 3
 			if err := func() error {
 				if err := s.CreatedAt.Decode(d); err != nil {
 					return err
@@ -189865,7 +189948,7 @@ func (s *SiteWebhookEndpointResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"createdAt\"")
 			}
 		case "updatedAt":
-			requiredBitSet[1] |= 1 << 3
+			requiredBitSet[1] |= 1 << 4
 			if err := func() error {
 				if err := s.UpdatedAt.Decode(d); err != nil {
 					return err
@@ -189894,8 +189977,8 @@ func (s *SiteWebhookEndpointResource) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [2]uint8{
-		0b00011111,
-		0b00001111,
+		0b00111111,
+		0b00011110,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.

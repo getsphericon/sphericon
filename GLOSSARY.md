@@ -2061,7 +2061,9 @@ _Avoid_: Alert, strike
 **Webhook endpoint** (outbound):
 A Workspace's HTTP destination for signed deliveries of selected events. An empty filter selects
 all ordinary live Events. Audit entries, Needs attention and Suppression changes each require
-an explicit subscription. The endpoint remembers its own failures and
+an explicit subscription. An endpoint may name **API tokens** whose changes it leaves out: what a
+request made with one publishes is not sent to it, while what the app does later in answer to the change is.
+The endpoint remembers its own failures and
 **disables itself** on a 410 or after persistent failure (a 429 is not a failure), and its owners
 are told by email. A disabled endpoint is sent nothing. The **Webhook deliveries** queued before that wait,
 and go out once it is enabled, the oldest first, those that failed and were to be tried again included, but for

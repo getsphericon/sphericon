@@ -866,6 +866,29 @@ func HasDeliveriesWith(preds ...predicate.WebhookDelivery) predicate.WebhookEndp
 	})
 }
 
+// HasExcludedTokens applies the HasEdge predicate on the "excluded_tokens" edge.
+func HasExcludedTokens() predicate.WebhookEndpoint {
+	return predicate.WebhookEndpoint(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.M2M, false, ExcludedTokensTable, ExcludedTokensPrimaryKey...),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasExcludedTokensWith applies the HasEdge predicate on the "excluded_tokens" edge with a given conditions (other predicates).
+func HasExcludedTokensWith(preds ...predicate.APIToken) predicate.WebhookEndpoint {
+	return predicate.WebhookEndpoint(func(s *sql.Selector) {
+		step := newExcludedTokensStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
 // HasHealth applies the HasEdge predicate on the "health" edge.
 func HasHealth() predicate.WebhookEndpoint {
 	return predicate.WebhookEndpoint(func(s *sql.Selector) {
@@ -881,6 +904,29 @@ func HasHealth() predicate.WebhookEndpoint {
 func HasHealthWith(preds ...predicate.WebhookEndpointHealth) predicate.WebhookEndpoint {
 	return predicate.WebhookEndpoint(func(s *sql.Selector) {
 		step := newHealthStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasTokenExclusions applies the HasEdge predicate on the "token_exclusions" edge.
+func HasTokenExclusions() predicate.WebhookEndpoint {
+	return predicate.WebhookEndpoint(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, true, TokenExclusionsTable, TokenExclusionsColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasTokenExclusionsWith applies the HasEdge predicate on the "token_exclusions" edge with a given conditions (other predicates).
+func HasTokenExclusionsWith(preds ...predicate.WebhookEndpointExcludedToken) predicate.WebhookEndpoint {
+	return predicate.WebhookEndpoint(func(s *sql.Selector) {
+		step := newTokenExclusionsStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)

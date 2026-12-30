@@ -9664,6 +9664,8 @@ export interface CreateWebhookInput {
   eventTypes?: WebhookEventSelectionInput[];
   /** Whether the endpoint receives deliveries (default true) */
   enabled?: boolean;
+  /** The API tokens whose changes the endpoint leaves out, by id: an Event a request with one of them publishes is not sent here, whatever the Event selections. What the app does later in answer, such as an Action of a Rule or a Step of an Automation, and what a background job finishes is sent. What the change does at once is part of it: an Enrollment that an opt-out ends is not sent. Empty by default, which leaves nothing out. Each is an API token of this Workspace that is not revoked: not a Personal token, an Agent connection or an Organization token. */
+  excludedApiTokenIds?: EntityId[];
 }
 
 /**
@@ -22316,6 +22318,8 @@ export interface SiteUpdateWebhookInput {
   eventTypes?: WebhookEventSelectionInput[];
   /** Whether the endpoint receives deliveries. Those queued before it is turned off wait, and go out once it is turned on, the oldest first, unless they are more than 72 hours old. Events that happen while it is off are not sent later. */
   enabled?: boolean;
+  /** The API tokens whose changes the endpoint leaves out, by id: an Event a request with one of them publishes is not sent here, whatever the Event selections. What the app does later in answer, such as an Action of a Rule or a Step of an Automation, and what a background job finishes is sent. What the change does at once is part of it: an Enrollment that an opt-out ends is not sent. The list replaces the current one, and an empty list leaves nothing out. A token added is an API token of this Workspace that is not revoked: not a Personal token, an Agent connection or an Organization token. A revoked one already in the list may stay. */
+  excludedApiTokenIds?: EntityId[];
   /** The resource's `id` as read: taken and ignored */
   id?: unknown;
   /** The resource's `secret` as read: taken and ignored */
@@ -22786,6 +22790,8 @@ export interface SiteWebhookEndpointResource {
   eventTypes: WebhookEventSelection[];
   /** Whether the endpoint receives deliveries: true while it has no `disabledAt` */
   enabled: boolean;
+  /** The API tokens whose changes the endpoint leaves out, by id: an Event a request with one of them publishes is not sent here, whatever the Event selections. What the app does later in answer, such as an Action of a Rule or a Step of an Automation, and what a background job finishes is sent. What the change does at once is part of it: an Enrollment that an opt-out ends is not sent. Empty when it leaves nothing out. A revoked token stays in the list until it is taken out. */
+  excludedApiTokenIds: EntityId[];
   /** When the endpoint was turned off; absent while it is enabled */
   disabledAt?: Timestamp;
   /** Why the endpoint is off; present exactly when `disabledAt` is */
@@ -23900,6 +23906,8 @@ export interface UpdateWebhookInput {
   eventTypes?: WebhookEventSelectionInput[];
   /** Whether the endpoint receives deliveries. Those queued before it is turned off wait, and go out once it is turned on, the oldest first, unless they are more than 72 hours old. Events that happen while it is off are not sent later. */
   enabled?: boolean;
+  /** The API tokens whose changes the endpoint leaves out, by id: an Event a request with one of them publishes is not sent here, whatever the Event selections. What the app does later in answer, such as an Action of a Rule or a Step of an Automation, and what a background job finishes is sent. What the change does at once is part of it: an Enrollment that an opt-out ends is not sent. The list replaces the current one, and an empty list leaves nothing out. A token added is an API token of this Workspace that is not revoked: not a Personal token, an Agent connection or an Organization token. A revoked one already in the list may stay. */
+  excludedApiTokenIds?: EntityId[];
 }
 
 /**

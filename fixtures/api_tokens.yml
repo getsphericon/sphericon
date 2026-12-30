@@ -1581,7 +1581,8 @@
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   api_version: "RAW='2026-12-10'"
-- id: 905149 # key: [3, "", 0, "", ["templates:read"]]
+# key: [3, "", 0, "", ["templates:read"]]
+- id: 905149 # fixture: InitechTemplatesToken
   name: 'scoped templates:read'
   prefix: sc0000905149
   secret_hash: '{{secretHash "scoped-token-secret-00000000000000905149"}}'
@@ -1878,7 +1879,8 @@
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   api_version: "RAW='2026-12-10'"
-- id: 905185 # key: [99, "hal@halcyon.test", 1, "", ["contacts:read", "contacts:write", "events:write", "mcp:send"]]
+# key: [99, "hal@halcyon.test", 1, "", ["contacts:read", "contacts:write", "events:write", "mcp:send"]]
+- id: 905185 # fixture: HalcyonAgentConnection
   name: 'Fixture Connector'
   prefix: sc0000905185
   secret_hash: '{{secretHash "scoped-token-secret-00000000000000905185"}}'
@@ -3584,6 +3586,59 @@
   secret_hash: '{{secretHash "scoped-token-secret-00000000000000949980"}}'
   scopes: '["contacts:import","events:write","integrations:write"]'
   workspace_id: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
+# Halcyon: the tokens of the tests of a Webhook endpoint that leaves out the changes of the API tokens it names
+# (ADR 0420): two systems that write, the one that manages the endpoint, a token that was revoked and a User's own.
+# key: [99, "", 0, "", ["contacts:write", "events:write"]]
+- id: 949985 # fixture: HalcyonCrmToken
+  name: 'CRM sync'
+  prefix: 'sc0000949985'
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000949985"}}'
+  scopes: '["contacts:write","events:write"]'
+  workspace_id: 99
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
+# key: [99, "", 0, "", ["contacts:write"]]
+- id: 949986 # fixture: HalcyonShopToken
+  name: 'Shop'
+  prefix: 'sc0000949986'
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000949986"}}'
+  scopes: '["contacts:write"]'
+  workspace_id: 99
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
+- id: 949987 # key: [99, "", 0, "", ["webhooks:read", "webhooks:write"]]
+  name: 'Webhook manager'
+  prefix: 'sc0000949987'
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000949987"}}'
+  scopes: '["webhooks:read","webhooks:write"]'
+  workspace_id: 99
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
+# key: [99, "", 0, "", ["contacts:write"]]
+- id: 949988 # fixture: HalcyonRevokedToken
+  name: 'Old CRM sync'
+  prefix: 'sc0000949988'
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000949988"}}'
+  scopes: '["contacts:write"]'
+  workspace_id: 99
+  revoked_at: '{{daysAgo 2}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
+# key: [99, "hal@halcyon.test", 0, "", ["contacts:write"]]
+- id: 949989 # fixture: HalcyonPersonalToken
+  name: 'Hal script'
+  prefix: 'sc0000949989'
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000949989"}}'
+  scopes: '["contacts:write"]'
+  workspace_id: 99
+  membership_id: 9900
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   api_version: "RAW='2026-12-10'"

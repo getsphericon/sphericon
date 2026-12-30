@@ -8,6 +8,7 @@ import type {
 } from '../../../generated/site-orval/models.ts'
 import { getSiteAuditListUrl } from '../../../generated/site-orval/site-audit/site-audit.ts'
 import { getSiteEventsActionsMockHandler } from '../../../generated/site-orval/site-events/site-events.msw.ts'
+import { getSiteTokensListMockHandler } from '../../../generated/site-orval/site-tokens/site-tokens.msw.ts'
 import {
   getSiteWebhookAttemptsListMockHandler,
   getSiteWebhooksGetMockHandler,
@@ -22,7 +23,7 @@ import {
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/webhooks_/$webhookId.tsx'
 import { answerOf, inTurn } from '../../../test/answers.ts'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
-import { eventActions, page, testId, TIMESTAMPS } from '../../../test/payloads.ts'
+import { apiToken, eventActions, page, testId, TIMESTAMPS } from '../../../test/payloads.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount } from '../../../test/routeMount.ts'
 import { siteRefusal } from '../../../test/siteRefusal.ts'
@@ -60,6 +61,7 @@ function endpointHandlers(id: string, over: Partial<SiteWebhookEndpointResource>
       url: 'https://example.com/hook',
       secret: 'whsec_selected',
       eventTypes: [],
+      excludedApiTokenIds: [],
       enabled: true,
       pausedUntil: null,
       revision: 1,
@@ -216,6 +218,7 @@ test('shows the new secret and when the previous one stops signing after a rotat
               url: 'https://example.com/hook',
               secret: 'whsec_brand_new',
               eventTypes: [],
+              excludedApiTokenIds: [],
               enabled: true,
               pausedUntil: null,
               revision: 2,
@@ -247,6 +250,29 @@ async function openEndpoint(id: string) {
     routeMount(Route, { workspaceId: WORKSPACE, webhookId: id }),
   )
 }
+
+test('names the API tokens the endpoint leaves out, a revoked one as revoked', async () => {
+  const id = testId(1)
+  worker.use(
+    ...endpointHandlers(id, { excludedApiTokenIds: [testId(7), testId(8)] }),
+    attempts([]),
+    getSiteTokensListMockHandler([
+      apiToken({ id: testId(7), name: 'CRM sync' }),
+      apiToken({ id: testId(8), name: 'Old sync', revokedAt: '2026-01-02T00:00:00Z' }),
+      apiToken({ id: testId(9), name: 'Shop' }),
+    ]),
+  )
+  const { screen } = await renderWithRouter(
+    <WebhookDetailPage />,
+    routeMount(Route, { workspaceId: WORKSPACE, webhookId: id }),
+  )
+
+  await expect.element(screen.getByText('API tokens left out')).toBeVisible()
+  await expect.element(screen.getByText('CRM sync', { exact: true })).toBeVisible()
+  await expect.element(screen.getByText('Old sync (revoked)')).toBeVisible()
+  await expect.element(screen.getByText('Shop')).not.toBeInTheDocument()
+  await expectAccessible()
+})
 
 test('sends a test event to the open endpoint only after confirming the event type', async () => {
   const id = testId(1)

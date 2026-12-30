@@ -5276,6 +5276,29 @@ func HasWebhookEndpointHealthsWith(preds ...predicate.WebhookEndpointHealth) pre
 	})
 }
 
+// HasWebhookEndpointExcludedTokens applies the HasEdge predicate on the "webhook_endpoint_excluded_tokens" edge.
+func HasWebhookEndpointExcludedTokens() predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, WebhookEndpointExcludedTokensTable, WebhookEndpointExcludedTokensColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasWebhookEndpointExcludedTokensWith applies the HasEdge predicate on the "webhook_endpoint_excluded_tokens" edge with a given conditions (other predicates).
+func HasWebhookEndpointExcludedTokensWith(preds ...predicate.WebhookEndpointExcludedToken) predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := newWebhookEndpointExcludedTokensStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
 // HasStanding applies the HasEdge predicate on the "standing" edge.
 func HasStanding() predicate.Workspace {
 	return predicate.Workspace(func(s *sql.Selector) {

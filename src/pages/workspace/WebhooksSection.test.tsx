@@ -9,6 +9,7 @@ import type {
 } from '../../generated/site-orval/models.ts'
 import { getSiteAuditListUrl } from '../../generated/site-orval/site-audit/site-audit.ts'
 import { getSiteEventsActionsMockHandler } from '../../generated/site-orval/site-events/site-events.msw.ts'
+import { getSiteTokensListMockHandler } from '../../generated/site-orval/site-tokens/site-tokens.msw.ts'
 import { getSiteUserGetMeQueryKey } from '../../generated/site-orval/site-user/site-user.ts'
 import { getSiteWebhooksListMockHandler } from '../../generated/site-orval/site-webhooks/site-webhooks.msw.ts'
 import {
@@ -25,7 +26,15 @@ import { Route as newWebhookRoute } from '../../routes/workspaces/$workspaceId/s
 import { answerOf } from '../../test/answers.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { leaveBeforeAnswer } from '../../test/leaveBeforeAnswer.ts'
-import { eventActions, page, siteUser, testId, TIMESTAMPS, workspace } from '../../test/payloads.ts'
+import {
+  apiToken,
+  eventActions,
+  page,
+  siteUser,
+  testId,
+  TIMESTAMPS,
+  workspace,
+} from '../../test/payloads.ts'
 import { recording } from '../../test/recording.ts'
 import type { Screen } from '../../test/renderWithProviders.tsx'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
@@ -50,6 +59,7 @@ function endpoint(over: Partial<SiteWebhookEndpointResource> = {}): SiteWebhookE
     url: 'https://example.com/hook',
     secret: 'whsec_1',
     eventTypes: [],
+    excludedApiTokenIds: [],
     enabled: true,
     pausedUntil: null,
     revision: 1,
@@ -77,6 +87,7 @@ beforeEach(() => {
   worker.use(
     http.get<{ workspaceId: string }>(getSiteAuditListUrl(':workspaceId'), () => siteRefusal(402)),
     getSiteEventsActionsMockHandler(eventActions([])),
+    getSiteTokensListMockHandler([]),
     getSiteWorkspacesListMockHandler([workspace({ permissions: ['webhooks:manage'] })]),
   )
 })
@@ -242,7 +253,75 @@ test('creates an endpoint from the form', async () => {
   await dialog.getByRole('button', { name: 'Add endpoint' }).click()
 
   // The URL goes as typed: the server trims it.
-  await expect.poll(() => bodies).toEqual([{ url: '  https://example.com/new  ', eventTypes: [] }])
+  await expect
+    .poll(() => bodies)
+    .toEqual([{ url: '  https://example.com/new  ', eventTypes: [], excludedApiTokenIds: [] }])
+})
+
+test('leaves out the changes of an API token, and says what is lost with them', async () => {
+  const bodies: unknown[] = []
+  worker.use(
+    list([]),
+    getSiteTokensListMockHandler([
+      apiToken({ id: testId(7), name: 'CRM sync' }),
+      apiToken({ id: testId(8), name: 'Old sync', revokedAt: '2026-01-02T00:00:00Z' }),
+    ]),
+    http.post<{ workspaceId: string }, CreateWebhookInput>(
+      getSiteWebhooksCreateUrl(':workspaceId'),
+      recording(bodies, endpoint(), 201),
+    ),
+  )
+  const { screen } = await renderWithRouter(<WebhooksPage />, mount)
+
+  const dialog = await openNewDialog(screen)
+  await dialog.getByLabelText(/^Endpoint URL/).fill('https://example.com/new')
+  await expect.element(dialog.getByText(/Any other system that listens on it/)).toBeVisible()
+  await dialog.getByLabelText('API tokens left out', { exact: true }).click()
+  await expect.element(screen.getByRole('option', { name: 'CRM sync' })).toBeVisible()
+  await expect.element(screen.getByRole('option', { name: /Old sync/ })).not.toBeInTheDocument()
+  await screen.getByRole('option', { name: 'CRM sync' }).click()
+  await expectAccessible()
+  await dialog.getByLabelText(/^Endpoint URL/).click()
+  await dialog.getByRole('button', { name: 'Add endpoint' }).click()
+
+  await expect
+    .poll(() => bodies)
+    .toEqual([{ url: 'https://example.com/new', eventTypes: [], excludedApiTokenIds: [testId(7)] }])
+})
+
+test('keeps a revoked API token in the list of an endpoint that names it', async () => {
+  const bodies: unknown[] = []
+  worker.use(
+    list([endpoint({ excludedApiTokenIds: [testId(8)] })]),
+    getSiteTokensListMockHandler([
+      apiToken({ id: testId(7), name: 'New sync' }),
+      apiToken({ id: testId(8), name: 'Old sync', revokedAt: '2026-01-02T00:00:00Z' }),
+    ]),
+    http.put<{ workspaceId: string; webhookId: string }, SiteUpdateWebhookInput>(
+      getSiteWebhooksUpdateUrl(':workspaceId', ':webhookId'),
+      recording(bodies, endpoint()),
+    ),
+  )
+  const { screen } = await renderWithRouter(<WebhooksPage />, mount)
+
+  await screen.getByRole('button', { name: 'More actions' }).click()
+  await screen.getByRole('menuitem', { name: 'Edit endpoint' }).click()
+  const dialog = screen.getByRole('dialog')
+  await expect.element(dialog.getByText('Old sync (revoked)')).toBeVisible()
+  await dialog.getByLabelText('API tokens left out', { exact: true }).click()
+  await screen.getByRole('option', { name: 'New sync' }).click()
+  await dialog.getByLabelText(/^Endpoint URL/).click()
+  await dialog.getByRole('button', { name: 'Save' }).click()
+
+  await expect
+    .poll(() => bodies)
+    .toEqual([
+      {
+        url: 'https://example.com/hook',
+        eventTypes: [],
+        excludedApiTokenIds: [testId(8), testId(7)],
+      },
+    ])
 })
 
 test('subscribes to complaints before any events have occurred', async () => {
@@ -269,6 +348,7 @@ test('subscribes to complaints before any events have occurred', async () => {
       {
         url: 'https://example.com/complaints',
         eventTypes: [{ kind: 'system', action: 'email.complained' }],
+        excludedApiTokenIds: [],
       },
     ])
 })

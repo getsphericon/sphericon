@@ -1,0 +1,25 @@
+# The API tokens whose changes a Webhook endpoint leaves out (ADR 0420). See webhook_endpoints.yml and
+# api_tokens.yml.
+# WebhookCodebasicsDisabled leaves out ProductionToken and RevokedToken, which was revoked after it was named.
+- webhook_endpoint_id: 101
+  api_token_id: 100
+  workspace_id: 1
+- webhook_endpoint_id: 101
+  api_token_id: 101
+  workspace_id: 1
+# WebhookInitechAudit, which selects Audit entries alone, leaves out InitechTemplatesToken.
+- webhook_endpoint_id: 301
+  api_token_id: 905149
+  workspace_id: 3
+# WebhookHalcyon leaves out HalcyonCrmToken, the system that listens on it.
+- webhook_endpoint_id: 9900
+  api_token_id: 949985
+  workspace_id: 99
+# SxCursorWebhookA leaves out SxCursorTokenContacts, and SxCursorWebhookB beside it nothing.
+- webhook_endpoint_id: 944101
+  api_token_id: 909455
+  workspace_id: 944100
+# InRazedAll: its row, with the rows it depends on (workspacedeletion erase_test, one row of every entity).
+- webhook_endpoint_id: 985000
+  api_token_id: 909750
+  workspace_id: 985000

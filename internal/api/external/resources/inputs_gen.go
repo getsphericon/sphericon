@@ -1934,6 +1934,12 @@ func (c *InputsImpl) WebhookCreate(source *external.CreateWebhookInput) webhooke
 		webhookendpointsCreateInput.URL = (*source).URL
 		webhookendpointsCreateInput.EventTypes = webhookEventTypesIn(c, (*source).EventTypes)
 		webhookendpointsCreateInput.Enabled = boolPtrIn((*source).Enabled)
+		if (*source).ExcludedAPITokenIds != nil {
+			webhookendpointsCreateInput.ExcludedAPITokenIDs = make([]int64, len((*source).ExcludedAPITokenIds))
+			for i := 0; i < len((*source).ExcludedAPITokenIds); i++ {
+				webhookendpointsCreateInput.ExcludedAPITokenIDs[i] = EntityKey((*source).ExcludedAPITokenIds[i])
+			}
+		}
 		// webhookendpointsCreateInput.Authority: ignore
 		// webhookendpointsCreateInput.Guard: ignore
 	}
@@ -1958,6 +1964,7 @@ func (c *InputsImpl) WebhookUpdate(source *external.UpdateWebhookInput, context 
 		webhookendpointsUpdateInput.URL = stringPatch((*source).URL)
 		webhookendpointsUpdateInput.EventTypes = webhookEventTypesPatch(c, (*source).EventTypes)
 		webhookendpointsUpdateInput.Enabled = boolPatch((*source).Enabled)
+		webhookendpointsUpdateInput.ExcludedAPITokenIDs = entityIDsPatch((*source).ExcludedAPITokenIds)
 		// webhookendpointsUpdateInput.Authority: ignore
 		// webhookendpointsUpdateInput.Guard: ignore
 	}
