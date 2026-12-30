@@ -1121,6 +1121,8 @@ func (c *ConverterImpl) AuditAction(source auditaction.Action) site.AuditAction 
 		siteapiAuditAction = site.AuditActionWarehouseFeedPause
 	case auditaction.WarehouseFeedResume:
 		siteapiAuditAction = site.AuditActionWarehouseFeedResume
+	case auditaction.WarehouseFeedStartOver:
+		siteapiAuditAction = site.AuditActionWarehouseFeedStartOver
 	case auditaction.WarehouseFeedTurnOff:
 		siteapiAuditAction = site.AuditActionWarehouseFeedTurnOff
 	case auditaction.WarehouseFeedUpdate:
@@ -10363,14 +10365,34 @@ func (c *ConverterImpl) WarehouseFeedIntervalToResource(source warehousefeedstat
 func (c *ConverterImpl) WarehouseFeedLoadStateToResource(source warehousefeedstate.LoadState) site.SiteWarehouseFeedLoadState {
 	var siteapiSiteWarehouseFeedLoadState site.SiteWarehouseFeedLoadState
 	switch source {
+	case warehousefeedstate.LoadAgain:
+		siteapiSiteWarehouseFeedLoadState = site.SiteWarehouseFeedLoadStateAgain
+	case warehousefeedstate.LoadClosing:
+		siteapiSiteWarehouseFeedLoadState = site.SiteWarehouseFeedLoadStateAgain
 	case warehousefeedstate.LoadFirst:
 		siteapiSiteWarehouseFeedLoadState = site.SiteWarehouseFeedLoadStateFirst
 	case warehousefeedstate.LoadFollowing:
 		siteapiSiteWarehouseFeedLoadState = site.SiteWarehouseFeedLoadStateFollowing
+	case warehousefeedstate.LoadSwapping:
+		siteapiSiteWarehouseFeedLoadState = site.SiteWarehouseFeedLoadStateAgain
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return siteapiSiteWarehouseFeedLoadState
+}
+func (c *ConverterImpl) WarehouseFeedStartOverReasonToResource(source warehousefeedstate.StartOverReason) site.SiteWarehouseFeedStartOverReason {
+	var siteapiSiteWarehouseFeedStartOverReason site.SiteWarehouseFeedStartOverReason
+	switch source {
+	case warehousefeedstate.ByHand:
+		siteapiSiteWarehouseFeedStartOverReason = site.SiteWarehouseFeedStartOverReasonByHand
+	case warehousefeedstate.DatabaseMoved:
+		siteapiSiteWarehouseFeedStartOverReason = site.SiteWarehouseFeedStartOverReasonDatabaseMoved
+	case warehousefeedstate.StoodStill:
+		siteapiSiteWarehouseFeedStartOverReason = site.SiteWarehouseFeedStartOverReasonStoodStill
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiSiteWarehouseFeedStartOverReason
 }
 func (c *ConverterImpl) WarehouseFeedSyncRunsListPage(source pagination.Page[connections.SyncRun]) *site.SiteWarehouseFeedsListSyncRunsOK {
 	var siteapiSiteWarehouseFeedsListSyncRunsOK site.SiteWarehouseFeedsListSyncRunsOK
@@ -10407,6 +10429,7 @@ func (c *ConverterImpl) WarehouseFeedTableToResource(source *ent.WarehouseFeedTa
 	if source != nil {
 		siteapiSiteWarehouseFeedTable.Name = c.WarehouseFeedTableNameToResource((*source).TableName)
 		siteapiSiteWarehouseFeedTable.State = c.WarehouseFeedLoadStateToResource((*source).LoadState)
+		siteapiSiteWarehouseFeedTable.StartOverReason = nilStartOverReason(c, (*source).StartOverReason)
 		siteapiSiteWarehouseFeedTable.LastLoadedAt = nilTimestamp((*source).LastLoadedAt)
 		siteapiSiteWarehouseFeedTable.NextLoadAt = nextLoadAt(source)
 		siteapiSiteWarehouseFeedTable.Error = nilSyncRunErrorCode(c, (*source).ErrorCode)

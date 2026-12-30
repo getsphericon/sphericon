@@ -404,6 +404,7 @@ var operationAccess = map[siteapi.OperationName]access{
 	siteapi.SiteWarehouseFeedsLoadOperation:                               {workspace: true, permissions: []memberships.Permission{memberships.PermIntegrationsManage}},
 	siteapi.SiteWarehouseFeedsPauseOperation:                              {workspace: true, permissions: []memberships.Permission{memberships.PermIntegrationsManage}},
 	siteapi.SiteWarehouseFeedsResumeOperation:                             {workspace: true, permissions: []memberships.Permission{memberships.PermIntegrationsManage}},
+	siteapi.SiteWarehouseFeedsStartOverOperation:                          {workspace: true, permissions: []memberships.Permission{memberships.PermIntegrationsManage}},
 	siteapi.SiteWarehouseFeedsTurnOffOperation:                            {workspace: true, permissions: []memberships.Permission{memberships.PermIntegrationsManage}},
 	siteapi.SiteWarehouseFeedsTurnOnOperation:                             {workspace: true, permissions: []memberships.Permission{memberships.PermIntegrationsManage}},
 	siteapi.SiteWarehouseFeedsUpdateOperation:                             {workspace: true, permissions: []memberships.Permission{memberships.PermIntegrationsManage}},

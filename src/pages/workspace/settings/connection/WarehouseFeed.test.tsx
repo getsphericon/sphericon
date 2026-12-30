@@ -14,6 +14,7 @@ import {
   getSiteWarehouseFeedsLoadMockHandler,
   getSiteWarehouseFeedsPauseMockHandler,
   getSiteWarehouseFeedsResumeMockHandler,
+  getSiteWarehouseFeedsStartOverMockHandler,
   getSiteWarehouseFeedsTurnOffMockHandler,
   getSiteWarehouseFeedsTurnOnMockHandler,
   getSiteWarehouseFeedsUpdateMockHandler,
@@ -40,6 +41,7 @@ function turnedOn(
         {
           name: 'events',
           state: 'following',
+          startOverReason: null,
           lastLoadedAt: '2026-01-01T10:00:00Z',
           nextLoadAt: '2026-01-01T16:00:00Z',
           error: null,
@@ -238,6 +240,55 @@ test('says what stays in the database before it turns the feed off', async () =>
   await dialog.getByRole('button', { name: 'Turn off' }).click()
   await expect.element(screen.getByRole('button', { name: 'Turn on' })).toBeVisible()
   expect(turnedOff).toEqual([expect.stringContaining(testId(45))])
+})
+
+test('starts the feed over once that is confirmed, and says why everything is loaded again', async () => {
+  let current = turnedOn({})
+  const asked: string[] = []
+  worker.use(
+    getSiteWarehouseFeedsGetMockHandler(() => current),
+    getSiteWarehouseFeedsStartOverMockHandler(({ request }) => {
+      asked.push(new URL(request.url).pathname)
+      current = turnedOn({ state: 'again', startOverReason: 'by_hand' }, { loading: true })
+      return current
+    }),
+  )
+  const screen = await open()
+  const dialog = screen.getByRole('dialog', { name: 'Start the Warehouse feed over' })
+  const ask = async () => {
+    await screen.getByRole('button', { name: 'Warehouse feed actions' }).click()
+    await screen.getByRole('menuitem', { name: 'Start over' }).click()
+  }
+
+  await ask()
+  await expect.element(dialog).toMatchTextContent('needs room for a second copy')
+  await expectAccessible()
+  await dialog.getByRole('button', { name: 'Cancel' }).click()
+  await expect.element(dialog).not.toBeInTheDocument()
+  expect(asked).toEqual([])
+
+  await ask()
+  await dialog.getByRole('button', { name: 'Start over' }).click()
+  const table = settingOf(screen, 'Table events')
+  await expect.element(table).toMatchTextContent('Everything is being loaded again')
+  await expect.element(table).toMatchTextContent('A member started the feed over')
+  await expect.element(table).toMatchTextContent('reports show the data from before')
+  expect(asked).toEqual([expect.stringContaining(testId(45))])
+  await expectAccessible()
+})
+
+test('a paused feed is not started over', async () => {
+  worker.use(
+    getSiteWarehouseFeedsGetMockHandler(
+      turnedOn({ state: 'again', startOverReason: 'stood_still' }, { state: 'paused' }),
+    ),
+  )
+  const screen = await open()
+  await expect
+    .element(settingOf(screen, 'Table events'))
+    .toMatchTextContent('waits until the feed is resumed')
+  await screen.getByRole('button', { name: 'Warehouse feed actions' }).click()
+  await expect.element(screen.getByRole('menuitem', { name: 'Start over' })).toBeDisabled()
 })
 
 test('a Member who may not manage integrations sees a feed that is on and changes nothing', async () => {

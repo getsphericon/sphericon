@@ -2418,6 +2418,8 @@ func (s AuditAction) Validate() error {
 		return nil
 	case "warehouse_feed.turn_off":
 		return nil
+	case "warehouse_feed.start_over":
+		return nil
 	case "api_token.bootstrap":
 		return nil
 	case "connection.configure":
@@ -40347,6 +40349,8 @@ func (s WarehouseFeedLoadState) Validate() error {
 		return nil
 	case "following":
 		return nil
+	case "again":
+		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
 	}
@@ -40480,6 +40484,10 @@ func (s *WarehouseFeedTable) Validate() error {
 func (s WarehouseFeedTableName) Validate() error {
 	switch s {
 	case "events":
+		return nil
+	case "contacts":
+		return nil
+	case "tags":
 		return nil
 	case "orders":
 		return nil

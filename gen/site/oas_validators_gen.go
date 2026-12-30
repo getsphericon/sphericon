@@ -717,6 +717,8 @@ func (s AuditAction) Validate() error {
 		return nil
 	case "warehouse_feed.turn_off":
 		return nil
+	case "warehouse_feed.start_over":
+		return nil
 	case "api_token.bootstrap":
 		return nil
 	case "connection.configure":
@@ -51645,6 +51647,8 @@ func (s SiteWarehouseFeedLoadState) Validate() error {
 		return nil
 	case "following":
 		return nil
+	case "again":
+		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
 	}
@@ -51712,6 +51716,19 @@ func (s *SiteWarehouseFeedSettings) Validate() error {
 	return nil
 }
 
+func (s SiteWarehouseFeedStartOverReason) Validate() error {
+	switch s {
+	case "stood_still":
+		return nil
+	case "database_moved":
+		return nil
+	case "by_hand":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
 func (s SiteWarehouseFeedState) Validate() error {
 	switch s {
 	case "running":
@@ -51748,6 +51765,24 @@ func (s *SiteWarehouseFeedTable) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "state",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.StartOverReason.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "startOverReason",
 			Error: err,
 		})
 	}

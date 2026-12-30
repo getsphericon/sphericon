@@ -15,6 +15,7 @@ import { SiteTurnOnWarehouseFeedInput as zSiteTurnOnWarehouseFeedInput } from '.
 import type {
   SiteTurnOnWarehouseFeedInput,
   SiteWarehouseFeedSettings,
+  SiteWarehouseFeedStartOverReason,
   SiteWarehouseFeedTable,
 } from '../../../../generated/site-orval/models.ts'
 import {
@@ -60,7 +61,8 @@ export function WarehouseFeed(props: WarehouseFeedProps) {
 function goesOnAlone(feed: SiteWarehouseFeedSettings | null | undefined): boolean {
   return (
     feed?.state === 'running' &&
-    (feed.loading || feed.tables.some((table) => table.state === 'first' || table.error !== null))
+    (feed.loading ||
+      feed.tables.some((table) => table.state !== 'following' || table.error !== null))
   )
 }
 
@@ -140,9 +142,19 @@ function FeedStatus({ feed }: { feed: SiteWarehouseFeedSettings }) {
   )
 }
 
+function useStartOverReasons(): Record<SiteWarehouseFeedStartOverReason, string> {
+  const { t } = useTranslation()
+  return {
+    stood_still: t(($) => $.settings.warehouseFeed.startOver.reasons.stoodStill),
+    database_moved: t(($) => $.settings.warehouseFeed.startOver.reasons.databaseMoved),
+    by_hand: t(($) => $.settings.warehouseFeed.startOver.reasons.byHand),
+  }
+}
+
 function TableState({ table, paused }: { table: SiteWarehouseFeedTable; paused: boolean }) {
   const { t } = useTranslation()
   const errors = useWarehouseFeedErrors()
+  const reasons = useStartOverReasons()
   return (
     <Stack gap="xs">
       {table.state === 'first' && (
@@ -151,6 +163,17 @@ function TableState({ table, paused }: { table: SiteWarehouseFeedTable; paused: 
             ? t(($) => $.settings.warehouseFeed.firstLoadPaused)
             : t(($) => $.settings.warehouseFeed.firstLoad)}
         </StatusIndicator>
+      )}
+      {table.startOverReason && (
+        <>
+          <StatusIndicator type={paused ? 'stopped' : 'inProgress'}>
+            {paused
+              ? t(($) => $.settings.warehouseFeed.startOver.loadingPaused)
+              : t(($) => $.settings.warehouseFeed.startOver.loading)}
+          </StatusIndicator>
+          <Text size="sm">{reasons[table.startOverReason]}</Text>
+          <Text size="sm">{t(($) => $.settings.warehouseFeed.startOver.meanwhile)}</Text>
+        </>
       )}
       {table.lastLoadedAt && (
         <Text size="sm">

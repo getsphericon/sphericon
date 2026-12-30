@@ -906,7 +906,6 @@ var (
 	ErrorsWarehouseFeedForeignTables                      = ID{key: "errors.warehouse_feed_foreign_tables"}
 	ErrorsWarehouseFeedNotOffered                         = ID{key: "errors.warehouse_feed_not_offered"}
 	ErrorsWarehouseFeedPaused                             = ID{key: "errors.warehouse_feed_paused"}
-	ErrorsWarehouseFeedStoodStill                         = ID{key: "errors.warehouse_feed_stood_still"}
 	ErrorsWarehouseFeedTurnedOff                          = ID{key: "errors.warehouse_feed_turned_off"}
 	ErrorsWarehouseFeedTurnedOn                           = ID{key: "errors.warehouse_feed_turned_on"}
 	ErrorsWebhookAttemptNotFound                          = ID{key: "errors.webhook_attempt_not_found"}

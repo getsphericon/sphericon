@@ -3666,7 +3666,7 @@ func init() {
 	// warehousefeedtable.LoadedLastValidator is a validator for the "loaded_last" field. It is called by the builders before save.
 	warehousefeedtable.LoadedLastValidator = warehousefeedtableDescLoadedLast.Validators[0].(func(int64) error)
 	// warehousefeedtableDescFailures is the schema descriptor for failures field.
-	warehousefeedtableDescFailures := warehousefeedtableFields[12].Descriptor()
+	warehousefeedtableDescFailures := warehousefeedtableFields[16].Descriptor()
 	// warehousefeedtable.DefaultFailures holds the default value on creation for the failures field.
 	warehousefeedtable.DefaultFailures = warehousefeedtableDescFailures.Default.(int)
 	// warehousefeedtable.FailuresValidator is a validator for the "failures" field. It is called by the builders before save.

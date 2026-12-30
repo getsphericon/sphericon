@@ -403,6 +403,8 @@ func (c *InputsImpl) AuditActionIn(source site.AuditAction) auditaction.Action {
 		auditactionAction = auditaction.WarehouseFeedPause
 	case site.AuditActionWarehouseFeedResume:
 		auditactionAction = auditaction.WarehouseFeedResume
+	case site.AuditActionWarehouseFeedStartOver:
+		auditactionAction = auditaction.WarehouseFeedStartOver
 	case site.AuditActionWarehouseFeedTurnOff:
 		auditactionAction = auditaction.WarehouseFeedTurnOff
 	case site.AuditActionWarehouseFeedUpdate:

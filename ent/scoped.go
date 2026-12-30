@@ -119029,6 +119029,58 @@ func (x *WarehouseFeedTableScopedCreate) SetLoadedLast(v int64) *WarehouseFeedTa
 
 const RoleOf_WarehouseFeedTableScopedCreate_SetLoadedLast = RoleStep
 
+// SetHistoryXid sets the "history_xid" field.
+func (x *WarehouseFeedTableScopedCreate) SetHistoryXid(v uint64) *WarehouseFeedTableScopedCreate {
+	x.set = append(x.set, func(b *WarehouseFeedTableCreate) { b.SetHistoryXid(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedCreate_SetHistoryXid = RoleStep
+
+// SetCluster sets the "cluster" field.
+func (x *WarehouseFeedTableScopedCreate) SetCluster(v int64) *WarehouseFeedTableScopedCreate {
+	x.set = append(x.set, func(b *WarehouseFeedTableCreate) { b.SetCluster(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedCreate_SetCluster = RoleStep
+
+// SetStartOverReason sets the "start_over_reason" field.
+func (x *WarehouseFeedTableScopedCreate) SetStartOverReason(v warehousefeedstate.StartOverReason) *WarehouseFeedTableScopedCreate {
+	x.set = append(x.set, func(b *WarehouseFeedTableCreate) { b.SetStartOverReason(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedCreate_SetStartOverReason = RoleStep
+
+// SetNillableStartOverReason sets the "start_over_reason" field if the given value is not nil.
+func (x *WarehouseFeedTableScopedCreate) SetNillableStartOverReason(v *warehousefeedstate.StartOverReason) *WarehouseFeedTableScopedCreate {
+	if v != nil {
+		x.SetStartOverReason(*v)
+	}
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedCreate_SetNillableStartOverReason = RoleStep
+
+// SetReload sets the "reload" field.
+func (x *WarehouseFeedTableScopedCreate) SetReload(v string) *WarehouseFeedTableScopedCreate {
+	x.set = append(x.set, func(b *WarehouseFeedTableCreate) { b.SetReload(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedCreate_SetReload = RoleStep
+
+// SetNillableReload sets the "reload" field if the given value is not nil.
+func (x *WarehouseFeedTableScopedCreate) SetNillableReload(v *string) *WarehouseFeedTableScopedCreate {
+	if v != nil {
+		x.SetReload(*v)
+	}
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedCreate_SetNillableReload = RoleStep
+
 // SetNextLoadAt sets the "next_load_at" field.
 func (x *WarehouseFeedTableScopedCreate) SetNextLoadAt(v time.Time) *WarehouseFeedTableScopedCreate {
 	x.set = append(x.set, func(b *WarehouseFeedTableCreate) { b.SetNextLoadAt(v) })
@@ -119454,6 +119506,110 @@ func (x *WarehouseFeedTableScopedUpdateOne) AddLoadedLast(v int64) *WarehouseFee
 }
 
 const RoleOf_WarehouseFeedTableScopedUpdateOne_AddLoadedLast = RoleStep
+
+// SetHistoryXid sets the "history_xid" field.
+func (x *WarehouseFeedTableScopedUpdateOne) SetHistoryXid(v uint64) *WarehouseFeedTableScopedUpdateOne {
+	x.set = append(x.set, func(b *WarehouseFeedTableUpdateOne) { b.SetHistoryXid(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdateOne_SetHistoryXid = RoleStep
+
+// SetNillableHistoryXid sets the "history_xid" field if the given value is not nil.
+func (x *WarehouseFeedTableScopedUpdateOne) SetNillableHistoryXid(v *uint64) *WarehouseFeedTableScopedUpdateOne {
+	if v != nil {
+		x.SetHistoryXid(*v)
+	}
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdateOne_SetNillableHistoryXid = RoleStep
+
+// AddHistoryXid adds value to the "history_xid" field.
+func (x *WarehouseFeedTableScopedUpdateOne) AddHistoryXid(v int64) *WarehouseFeedTableScopedUpdateOne {
+	x.set = append(x.set, func(b *WarehouseFeedTableUpdateOne) { b.AddHistoryXid(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdateOne_AddHistoryXid = RoleStep
+
+// SetCluster sets the "cluster" field.
+func (x *WarehouseFeedTableScopedUpdateOne) SetCluster(v int64) *WarehouseFeedTableScopedUpdateOne {
+	x.set = append(x.set, func(b *WarehouseFeedTableUpdateOne) { b.SetCluster(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdateOne_SetCluster = RoleStep
+
+// SetNillableCluster sets the "cluster" field if the given value is not nil.
+func (x *WarehouseFeedTableScopedUpdateOne) SetNillableCluster(v *int64) *WarehouseFeedTableScopedUpdateOne {
+	if v != nil {
+		x.SetCluster(*v)
+	}
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdateOne_SetNillableCluster = RoleStep
+
+// AddCluster adds value to the "cluster" field.
+func (x *WarehouseFeedTableScopedUpdateOne) AddCluster(v int64) *WarehouseFeedTableScopedUpdateOne {
+	x.set = append(x.set, func(b *WarehouseFeedTableUpdateOne) { b.AddCluster(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdateOne_AddCluster = RoleStep
+
+// SetStartOverReason sets the "start_over_reason" field.
+func (x *WarehouseFeedTableScopedUpdateOne) SetStartOverReason(v warehousefeedstate.StartOverReason) *WarehouseFeedTableScopedUpdateOne {
+	x.set = append(x.set, func(b *WarehouseFeedTableUpdateOne) { b.SetStartOverReason(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdateOne_SetStartOverReason = RoleStep
+
+// SetNillableStartOverReason sets the "start_over_reason" field if the given value is not nil.
+func (x *WarehouseFeedTableScopedUpdateOne) SetNillableStartOverReason(v *warehousefeedstate.StartOverReason) *WarehouseFeedTableScopedUpdateOne {
+	if v != nil {
+		x.SetStartOverReason(*v)
+	}
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdateOne_SetNillableStartOverReason = RoleStep
+
+// ClearStartOverReason clears the value of the "start_over_reason" field.
+func (x *WarehouseFeedTableScopedUpdateOne) ClearStartOverReason() *WarehouseFeedTableScopedUpdateOne {
+	x.set = append(x.set, func(b *WarehouseFeedTableUpdateOne) { b.ClearStartOverReason() })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdateOne_ClearStartOverReason = RoleStep
+
+// SetReload sets the "reload" field.
+func (x *WarehouseFeedTableScopedUpdateOne) SetReload(v string) *WarehouseFeedTableScopedUpdateOne {
+	x.set = append(x.set, func(b *WarehouseFeedTableUpdateOne) { b.SetReload(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdateOne_SetReload = RoleStep
+
+// SetNillableReload sets the "reload" field if the given value is not nil.
+func (x *WarehouseFeedTableScopedUpdateOne) SetNillableReload(v *string) *WarehouseFeedTableScopedUpdateOne {
+	if v != nil {
+		x.SetReload(*v)
+	}
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdateOne_SetNillableReload = RoleStep
+
+// ClearReload clears the value of the "reload" field.
+func (x *WarehouseFeedTableScopedUpdateOne) ClearReload() *WarehouseFeedTableScopedUpdateOne {
+	x.set = append(x.set, func(b *WarehouseFeedTableUpdateOne) { b.ClearReload() })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdateOne_ClearReload = RoleStep
 
 // SetNextLoadAt sets the "next_load_at" field.
 func (x *WarehouseFeedTableScopedUpdateOne) SetNextLoadAt(v time.Time) *WarehouseFeedTableScopedUpdateOne {
@@ -119920,6 +120076,110 @@ func (x *WarehouseFeedTableScopedUpdate) AddLoadedLast(v int64) *WarehouseFeedTa
 }
 
 const RoleOf_WarehouseFeedTableScopedUpdate_AddLoadedLast = RoleStep
+
+// SetHistoryXid sets the "history_xid" field.
+func (x *WarehouseFeedTableScopedUpdate) SetHistoryXid(v uint64) *WarehouseFeedTableScopedUpdate {
+	x.set = append(x.set, func(b *WarehouseFeedTableUpdate) { b.SetHistoryXid(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdate_SetHistoryXid = RoleStep
+
+// SetNillableHistoryXid sets the "history_xid" field if the given value is not nil.
+func (x *WarehouseFeedTableScopedUpdate) SetNillableHistoryXid(v *uint64) *WarehouseFeedTableScopedUpdate {
+	if v != nil {
+		x.SetHistoryXid(*v)
+	}
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdate_SetNillableHistoryXid = RoleStep
+
+// AddHistoryXid adds value to the "history_xid" field.
+func (x *WarehouseFeedTableScopedUpdate) AddHistoryXid(v int64) *WarehouseFeedTableScopedUpdate {
+	x.set = append(x.set, func(b *WarehouseFeedTableUpdate) { b.AddHistoryXid(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdate_AddHistoryXid = RoleStep
+
+// SetCluster sets the "cluster" field.
+func (x *WarehouseFeedTableScopedUpdate) SetCluster(v int64) *WarehouseFeedTableScopedUpdate {
+	x.set = append(x.set, func(b *WarehouseFeedTableUpdate) { b.SetCluster(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdate_SetCluster = RoleStep
+
+// SetNillableCluster sets the "cluster" field if the given value is not nil.
+func (x *WarehouseFeedTableScopedUpdate) SetNillableCluster(v *int64) *WarehouseFeedTableScopedUpdate {
+	if v != nil {
+		x.SetCluster(*v)
+	}
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdate_SetNillableCluster = RoleStep
+
+// AddCluster adds value to the "cluster" field.
+func (x *WarehouseFeedTableScopedUpdate) AddCluster(v int64) *WarehouseFeedTableScopedUpdate {
+	x.set = append(x.set, func(b *WarehouseFeedTableUpdate) { b.AddCluster(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdate_AddCluster = RoleStep
+
+// SetStartOverReason sets the "start_over_reason" field.
+func (x *WarehouseFeedTableScopedUpdate) SetStartOverReason(v warehousefeedstate.StartOverReason) *WarehouseFeedTableScopedUpdate {
+	x.set = append(x.set, func(b *WarehouseFeedTableUpdate) { b.SetStartOverReason(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdate_SetStartOverReason = RoleStep
+
+// SetNillableStartOverReason sets the "start_over_reason" field if the given value is not nil.
+func (x *WarehouseFeedTableScopedUpdate) SetNillableStartOverReason(v *warehousefeedstate.StartOverReason) *WarehouseFeedTableScopedUpdate {
+	if v != nil {
+		x.SetStartOverReason(*v)
+	}
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdate_SetNillableStartOverReason = RoleStep
+
+// ClearStartOverReason clears the value of the "start_over_reason" field.
+func (x *WarehouseFeedTableScopedUpdate) ClearStartOverReason() *WarehouseFeedTableScopedUpdate {
+	x.set = append(x.set, func(b *WarehouseFeedTableUpdate) { b.ClearStartOverReason() })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdate_ClearStartOverReason = RoleStep
+
+// SetReload sets the "reload" field.
+func (x *WarehouseFeedTableScopedUpdate) SetReload(v string) *WarehouseFeedTableScopedUpdate {
+	x.set = append(x.set, func(b *WarehouseFeedTableUpdate) { b.SetReload(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdate_SetReload = RoleStep
+
+// SetNillableReload sets the "reload" field if the given value is not nil.
+func (x *WarehouseFeedTableScopedUpdate) SetNillableReload(v *string) *WarehouseFeedTableScopedUpdate {
+	if v != nil {
+		x.SetReload(*v)
+	}
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdate_SetNillableReload = RoleStep
+
+// ClearReload clears the value of the "reload" field.
+func (x *WarehouseFeedTableScopedUpdate) ClearReload() *WarehouseFeedTableScopedUpdate {
+	x.set = append(x.set, func(b *WarehouseFeedTableUpdate) { b.ClearReload() })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdate_ClearReload = RoleStep
 
 // SetNextLoadAt sets the "next_load_at" field.
 func (x *WarehouseFeedTableScopedUpdate) SetNextLoadAt(v time.Time) *WarehouseFeedTableScopedUpdate {

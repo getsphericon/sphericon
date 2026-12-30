@@ -526,6 +526,7 @@ export const AuditAction = {
   warehouse_feedresume: 'warehouse_feed.resume',
   warehouse_feedupdate: 'warehouse_feed.update',
   warehouse_feedturn_off: 'warehouse_feed.turn_off',
+  warehouse_feedstart_over: 'warehouse_feed.start_over',
   api_tokenbootstrap: 'api_token.bootstrap',
   connectionconfigure: 'connection.configure',
   connectionsetup_failed: 'connection.setup_failed',
@@ -22637,7 +22638,7 @@ export const SiteWarehouseFeedTableName = {
 } as const;
 
 /**
- * How far a table has come: `first` until the whole history is in it, then `following`.
+ * How far a table has come: `first` until the whole history is in it, then `following`. `again` while the whole history is loaded into a new table beside it, which takes its place once it is full.
  */
 export type SiteWarehouseFeedLoadState = typeof SiteWarehouseFeedLoadState[keyof typeof SiteWarehouseFeedLoadState];
 
@@ -22645,6 +22646,19 @@ export type SiteWarehouseFeedLoadState = typeof SiteWarehouseFeedLoadState[keyof
 export const SiteWarehouseFeedLoadState = {
   first: 'first',
   following: 'following',
+  again: 'again',
+} as const;
+
+/**
+ * Why a table is loaded anew: it stood still for longer than deletions are remembered, the Instance's own database was moved to another server or restored from a backup, or a Member asked for it.
+ */
+export type SiteWarehouseFeedStartOverReason = typeof SiteWarehouseFeedStartOverReason[keyof typeof SiteWarehouseFeedStartOverReason];
+
+
+export const SiteWarehouseFeedStartOverReason = {
+  stood_still: 'stood_still',
+  database_moved: 'database_moved',
+  by_hand: 'by_hand',
 } as const;
 
 /**
@@ -22670,6 +22684,8 @@ export const SyncRunErrorCode = {
 export interface SiteWarehouseFeedTable {
   name: SiteWarehouseFeedTableName;
   state: SiteWarehouseFeedLoadState;
+  /** Why everything is loaded again; null unless the state is `again`. */
+  startOverReason: SiteWarehouseFeedStartOverReason | null;
   /** The table has everything written up to this time; null until the first load ends. */
   lastLoadedAt: Timestamp | null;
   /** When the load of the interval goes on or the next one starts, or a failed one is tried again; null for a table that stopped. A load a Member asked for does not move it. */

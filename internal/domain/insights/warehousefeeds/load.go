@@ -269,6 +269,8 @@ type load struct {
 	removed []*ent.AnalyticsRemoval
 	// before is the oldest transaction running when the call was prepared.
 	before uint64
+	// preparedAt is when it was: what was written before is in the load.
+	preparedAt time.Time
 	// version is that of the rows of a table sent whole (definition.whole).
 	version int64
 	// sent is how many rows the call handed over.
@@ -283,7 +285,7 @@ type load struct {
 // prepare reads the removals of the next call and where it stops. The horizon comes first: what is removed
 // after it is found by the call that follows, and so is a row this call read before it changed.
 func (m *Module) prepare(ctx context.Context, s *ent.Scoped, row *ent.WarehouseFeedTable) (*load, error) {
-	now := m.now()
+	preparedAt := m.now()
 	before, err := m.removals.Horizon(ctx)
 	if err != nil {
 		return nil, err

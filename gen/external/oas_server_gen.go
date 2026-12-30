@@ -1733,9 +1733,9 @@ type Handler interface {
 	//
 	// Turn the Warehouse feed on and answer at once; poll the feed for its progress. The whole history
 	// goes first. The database is checked before: one that holds a table of the same name the feed did not
-	// make is refused with `409` and left as it is. A feed that was turned off starts over in its own
-	// tables, without what was deleted here meanwhile; one that was off for about a month is refused with
-	// `409`, since that is no longer known.
+	// make is refused with `409` and left as it is. A feed that was turned off loads everything once more
+	// into its own tables, without what was deleted here meanwhile. After about a month that is no longer
+	// known, and it starts over in new ones, which needs room for a second copy.
 	//
 	// POST /connections/{connectionId}/warehouse-feed/turn-on
 	WarehouseFeedsTurnOn(ctx context.Context, req *TurnOnWarehouseFeedInput, params WarehouseFeedsTurnOnParams) (*WarehouseFeed, error)

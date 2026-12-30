@@ -397,6 +397,7 @@ const (
 	SiteWarehouseFeedsLoadOperation                               OperationName = "SiteWarehouseFeedsLoad"
 	SiteWarehouseFeedsPauseOperation                              OperationName = "SiteWarehouseFeedsPause"
 	SiteWarehouseFeedsResumeOperation                             OperationName = "SiteWarehouseFeedsResume"
+	SiteWarehouseFeedsStartOverOperation                          OperationName = "SiteWarehouseFeedsStartOver"
 	SiteWarehouseFeedsTurnOffOperation                            OperationName = "SiteWarehouseFeedsTurnOff"
 	SiteWarehouseFeedsTurnOnOperation                             OperationName = "SiteWarehouseFeedsTurnOn"
 	SiteWarehouseFeedsUpdateOperation                             OperationName = "SiteWarehouseFeedsUpdate"

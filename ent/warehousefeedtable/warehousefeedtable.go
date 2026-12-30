@@ -39,6 +39,14 @@ const (
 	FieldLoadedXid = "loaded_xid"
 	// FieldLoadedLast holds the string denoting the loaded_last field in the database.
 	FieldLoadedLast = "loaded_last"
+	// FieldHistoryXid holds the string denoting the history_xid field in the database.
+	FieldHistoryXid = "history_xid"
+	// FieldCluster holds the string denoting the cluster field in the database.
+	FieldCluster = "cluster"
+	// FieldStartOverReason holds the string denoting the start_over_reason field in the database.
+	FieldStartOverReason = "start_over_reason"
+	// FieldReload holds the string denoting the reload field in the database.
+	FieldReload = "reload"
 	// FieldNextLoadAt holds the string denoting the next_load_at field in the database.
 	FieldNextLoadAt = "next_load_at"
 	// FieldExtraLoadAt holds the string denoting the extra_load_at field in the database.
@@ -93,6 +101,10 @@ var Columns = []string{
 	FieldRemovalsReadAt,
 	FieldLoadedXid,
 	FieldLoadedLast,
+	FieldHistoryXid,
+	FieldCluster,
+	FieldStartOverReason,
+	FieldReload,
 	FieldNextLoadAt,
 	FieldExtraLoadAt,
 	FieldLastLoadedAt,
@@ -144,10 +156,20 @@ func TableNameValidator(tn warehousefeedstate.Table) error {
 // LoadStateValidator is a validator for the "load_state" field enum values. It is called by the builders before save.
 func LoadStateValidator(ls warehousefeedstate.LoadState) error {
 	switch ls {
-	case "first", "following":
+	case "first", "following", "again", "closing", "swapping":
 		return nil
 	default:
 		return fmt.Errorf("warehousefeedtable: invalid enum value for load_state field: %q", ls)
+	}
+}
+
+// StartOverReasonValidator is a validator for the "start_over_reason" field enum values. It is called by the builders before save.
+func StartOverReasonValidator(sor warehousefeedstate.StartOverReason) error {
+	switch sor {
+	case "stood_still", "database_moved", "by_hand":
+		return nil
+	default:
+		return fmt.Errorf("warehousefeedtable: invalid enum value for start_over_reason field: %q", sor)
 	}
 }
 
@@ -222,6 +244,26 @@ func ByLoadedXid(opts ...sql.OrderTermOption) OrderOption {
 // ByLoadedLast orders the results by the loaded_last field.
 func ByLoadedLast(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldLoadedLast, opts...).ToFunc()
+}
+
+// ByHistoryXid orders the results by the history_xid field.
+func ByHistoryXid(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldHistoryXid, opts...).ToFunc()
+}
+
+// ByCluster orders the results by the cluster field.
+func ByCluster(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldCluster, opts...).ToFunc()
+}
+
+// ByStartOverReason orders the results by the start_over_reason field.
+func ByStartOverReason(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldStartOverReason, opts...).ToFunc()
+}
+
+// ByReload orders the results by the reload field.
+func ByReload(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldReload, opts...).ToFunc()
 }
 
 // ByNextLoadAt orders the results by the next_load_at field.

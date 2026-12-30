@@ -2856,6 +2856,14 @@ type Handler interface {
 	//
 	// POST /workspaces/{workspaceId}/connections/{connectionId}/warehouse-feed/resume
 	SiteWarehouseFeedsResume(ctx context.Context, params SiteWarehouseFeedsResumeParams) (*SiteWarehouseFeed, error)
+	// SiteWarehouseFeedsStartOver implements SiteWarehouseFeeds_startOver operation.
+	//
+	// Load every table of the feed again from the start. Each goes into a new table beside the present
+	// one, which stays readable until the new one is full and takes its place. The database needs room for
+	// both. Refused while the feed or its Connection is paused.
+	//
+	// POST /workspaces/{workspaceId}/connections/{connectionId}/warehouse-feed/start-over
+	SiteWarehouseFeedsStartOver(ctx context.Context, params SiteWarehouseFeedsStartOverParams) (*SiteWarehouseFeed, error)
 	// SiteWarehouseFeedsTurnOff implements SiteWarehouseFeeds_turnOff operation.
 	//
 	// End the feed. Its tables stay in the customer's database as they are, and no Erasure reaches them
@@ -2867,8 +2875,9 @@ type Handler interface {
 	//
 	// Turn the Warehouse feed on. The whole history goes first. The database is checked before: one that
 	// holds a table of the same name the feed did not make is refused and left as it is. A feed that was
-	// turned off starts over in its own tables, without what was deleted here meanwhile; one that was off
-	// for about a month is refused, since that is no longer known.
+	// turned off loads everything once more into its own tables, without what was deleted here meanwhile.
+	// After about a month that is no longer known, and it starts over in new ones, which needs room for a
+	// second copy.
 	//
 	// POST /workspaces/{workspaceId}/connections/{connectionId}/warehouse-feed/turn-on
 	SiteWarehouseFeedsTurnOn(ctx context.Context, req *SiteTurnOnWarehouseFeedInput, params SiteWarehouseFeedsTurnOnParams) (*SiteWarehouseFeed, error)

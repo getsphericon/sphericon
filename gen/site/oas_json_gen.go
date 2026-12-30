@@ -2308,6 +2308,8 @@ func (s *AuditAction) Decode(d *jx.Decoder) error {
 		*s = AuditActionWarehouseFeedUpdate
 	case AuditActionWarehouseFeedTurnOff:
 		*s = AuditActionWarehouseFeedTurnOff
+	case AuditActionWarehouseFeedStartOver:
+		*s = AuditActionWarehouseFeedStartOver
 	case AuditActionAPITokenBootstrap:
 		*s = AuditActionAPITokenBootstrap
 	case AuditActionConnectionConfigure:
@@ -75178,6 +75180,50 @@ func (s NilSiteWarehouseFeedSettings) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *NilSiteWarehouseFeedSettings) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes SiteWarehouseFeedStartOverReason as json.
+func (o NilSiteWarehouseFeedStartOverReason) Encode(e *jx.Encoder) {
+	if o.Null {
+		e.Null()
+		return
+	}
+	e.Str(string(o.Value))
+}
+
+// Decode decodes SiteWarehouseFeedStartOverReason from json.
+func (o *NilSiteWarehouseFeedStartOverReason) Decode(d *jx.Decoder) error {
+	if o == nil {
+		return errors.New("invalid: unable to decode NilSiteWarehouseFeedStartOverReason to nil")
+	}
+	if d.Next() == jx.Null {
+		if err := d.Null(); err != nil {
+			return err
+		}
+
+		var v SiteWarehouseFeedStartOverReason
+		o.Value = v
+		o.Null = true
+		return nil
+	}
+	o.Null = false
+	if err := o.Value.Decode(d); err != nil {
+		return err
+	}
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s NilSiteWarehouseFeedStartOverReason) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *NilSiteWarehouseFeedStartOverReason) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -188891,6 +188937,8 @@ func (s *SiteWarehouseFeedLoadState) Decode(d *jx.Decoder) error {
 		*s = SiteWarehouseFeedLoadStateFirst
 	case SiteWarehouseFeedLoadStateFollowing:
 		*s = SiteWarehouseFeedLoadStateFollowing
+	case SiteWarehouseFeedLoadStateAgain:
+		*s = SiteWarehouseFeedLoadStateAgain
 	default:
 		*s = SiteWarehouseFeedLoadState(v)
 	}
@@ -189064,6 +189112,48 @@ func (s *SiteWarehouseFeedSettings) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
+// Encode encodes SiteWarehouseFeedStartOverReason as json.
+func (s SiteWarehouseFeedStartOverReason) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes SiteWarehouseFeedStartOverReason from json.
+func (s *SiteWarehouseFeedStartOverReason) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode SiteWarehouseFeedStartOverReason to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch SiteWarehouseFeedStartOverReason(v) {
+	case SiteWarehouseFeedStartOverReasonStoodStill:
+		*s = SiteWarehouseFeedStartOverReasonStoodStill
+	case SiteWarehouseFeedStartOverReasonDatabaseMoved:
+		*s = SiteWarehouseFeedStartOverReasonDatabaseMoved
+	case SiteWarehouseFeedStartOverReasonByHand:
+		*s = SiteWarehouseFeedStartOverReasonByHand
+	default:
+		*s = SiteWarehouseFeedStartOverReason(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s SiteWarehouseFeedStartOverReason) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *SiteWarehouseFeedStartOverReason) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
 // Encode encodes SiteWarehouseFeedState as json.
 func (s SiteWarehouseFeedState) Encode(e *jx.Encoder) {
 	e.Str(string(s))
@@ -189122,6 +189212,10 @@ func (s *SiteWarehouseFeedTable) encodeFields(e *jx.Encoder) {
 		s.State.Encode(e)
 	}
 	{
+		e.FieldStart("startOverReason")
+		s.StartOverReason.Encode(e)
+	}
+	{
 		e.FieldStart("lastLoadedAt")
 		s.LastLoadedAt.Encode(e)
 	}
@@ -189139,13 +189233,14 @@ func (s *SiteWarehouseFeedTable) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSiteWarehouseFeedTable = [6]string{
+var jsonFieldsNameOfSiteWarehouseFeedTable = [7]string{
 	0: "name",
 	1: "state",
-	2: "lastLoadedAt",
-	3: "nextLoadAt",
-	4: "error",
-	5: "stoppedAt",
+	2: "startOverReason",
+	3: "lastLoadedAt",
+	4: "nextLoadAt",
+	5: "error",
+	6: "stoppedAt",
 }
 
 // Decode decodes SiteWarehouseFeedTable from json.
@@ -189177,8 +189272,18 @@ func (s *SiteWarehouseFeedTable) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"state\"")
 			}
-		case "lastLoadedAt":
+		case "startOverReason":
 			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				if err := s.StartOverReason.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"startOverReason\"")
+			}
+		case "lastLoadedAt":
+			requiredBitSet[0] |= 1 << 3
 			if err := func() error {
 				if err := s.LastLoadedAt.Decode(d); err != nil {
 					return err
@@ -189188,7 +189293,7 @@ func (s *SiteWarehouseFeedTable) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"lastLoadedAt\"")
 			}
 		case "nextLoadAt":
-			requiredBitSet[0] |= 1 << 3
+			requiredBitSet[0] |= 1 << 4
 			if err := func() error {
 				if err := s.NextLoadAt.Decode(d); err != nil {
 					return err
@@ -189198,7 +189303,7 @@ func (s *SiteWarehouseFeedTable) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"nextLoadAt\"")
 			}
 		case "error":
-			requiredBitSet[0] |= 1 << 4
+			requiredBitSet[0] |= 1 << 5
 			if err := func() error {
 				if err := s.Error.Decode(d); err != nil {
 					return err
@@ -189208,7 +189313,7 @@ func (s *SiteWarehouseFeedTable) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"error\"")
 			}
 		case "stoppedAt":
-			requiredBitSet[0] |= 1 << 5
+			requiredBitSet[0] |= 1 << 6
 			if err := func() error {
 				if err := s.StoppedAt.Decode(d); err != nil {
 					return err
@@ -189227,7 +189332,7 @@ func (s *SiteWarehouseFeedTable) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00111111,
+		0b01111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.

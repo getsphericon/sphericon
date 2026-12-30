@@ -47884,6 +47884,74 @@ func (m *WarehouseFeedTableMutation) OldLoadedLast(ctx context.Context) (v int64
 	return oldValue.LoadedLast, nil
 }
 
+// OldHistoryXid returns the old "history_xid" field's value of the WarehouseFeedTable entity.
+// If the WarehouseFeedTable object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WarehouseFeedTableMutation) OldHistoryXid(ctx context.Context) (v uint64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldHistoryXid is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldHistoryXid requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldHistoryXid: %w", err)
+	}
+	return oldValue.HistoryXid, nil
+}
+
+// OldCluster returns the old "cluster" field's value of the WarehouseFeedTable entity.
+// If the WarehouseFeedTable object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WarehouseFeedTableMutation) OldCluster(ctx context.Context) (v int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldCluster is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldCluster requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCluster: %w", err)
+	}
+	return oldValue.Cluster, nil
+}
+
+// OldStartOverReason returns the old "start_over_reason" field's value of the WarehouseFeedTable entity.
+// If the WarehouseFeedTable object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WarehouseFeedTableMutation) OldStartOverReason(ctx context.Context) (v *warehousefeedstate.StartOverReason, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldStartOverReason is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldStartOverReason requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldStartOverReason: %w", err)
+	}
+	return oldValue.StartOverReason, nil
+}
+
+// OldReload returns the old "reload" field's value of the WarehouseFeedTable entity.
+// If the WarehouseFeedTable object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WarehouseFeedTableMutation) OldReload(ctx context.Context) (v string, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldReload is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldReload requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldReload: %w", err)
+	}
+	return oldValue.Reload, nil
+}
+
 // OldNextLoadAt returns the old "next_load_at" field's value of the WarehouseFeedTable entity.
 // If the WarehouseFeedTable object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -48064,6 +48132,14 @@ func (m *WarehouseFeedTableMutation) OldField(ctx context.Context, name string) 
 		return m.OldLoadedXid(ctx)
 	case warehousefeedtable.FieldLoadedLast:
 		return m.OldLoadedLast(ctx)
+	case warehousefeedtable.FieldHistoryXid:
+		return m.OldHistoryXid(ctx)
+	case warehousefeedtable.FieldCluster:
+		return m.OldCluster(ctx)
+	case warehousefeedtable.FieldStartOverReason:
+		return m.OldStartOverReason(ctx)
+	case warehousefeedtable.FieldReload:
+		return m.OldReload(ctx)
 	case warehousefeedtable.FieldNextLoadAt:
 		return m.OldNextLoadAt(ctx)
 	case warehousefeedtable.FieldExtraLoadAt:

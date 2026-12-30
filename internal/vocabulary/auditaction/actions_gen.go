@@ -16,6 +16,7 @@ const (
 	WarehouseFeedResume                        Action = "warehouse_feed.resume"
 	WarehouseFeedUpdate                        Action = "warehouse_feed.update"
 	WarehouseFeedTurnOff                       Action = "warehouse_feed.turn_off"
+	WarehouseFeedStartOver                     Action = "warehouse_feed.start_over"
 	APITokenBootstrap                          Action = "api_token.bootstrap"
 	ConnectionConfigure                        Action = "connection.configure"
 	ConnectionSetupFailed                      Action = "connection.setup_failed"
@@ -177,6 +178,7 @@ var Actions = []Action{
 	WarehouseFeedResume,
 	WarehouseFeedUpdate,
 	WarehouseFeedTurnOff,
+	WarehouseFeedStartOver,
 	APITokenBootstrap,
 	ConnectionConfigure,
 	ConnectionSetupFailed,

@@ -2936,6 +2936,14 @@ type Invoker interface {
 	//
 	// POST /workspaces/{workspaceId}/connections/{connectionId}/warehouse-feed/resume
 	SiteWarehouseFeedsResume(ctx context.Context, params SiteWarehouseFeedsResumeParams, options ...RequestOption) (*SiteWarehouseFeed, error)
+	// SiteWarehouseFeedsStartOver invokes SiteWarehouseFeeds_startOver operation.
+	//
+	// Load every table of the feed again from the start. Each goes into a new table beside the present
+	// one, which stays readable until the new one is full and takes its place. The database needs room for
+	// both. Refused while the feed or its Connection is paused.
+	//
+	// POST /workspaces/{workspaceId}/connections/{connectionId}/warehouse-feed/start-over
+	SiteWarehouseFeedsStartOver(ctx context.Context, params SiteWarehouseFeedsStartOverParams, options ...RequestOption) (*SiteWarehouseFeed, error)
 	// SiteWarehouseFeedsTurnOff invokes SiteWarehouseFeeds_turnOff operation.
 	//
 	// End the feed. Its tables stay in the customer's database as they are, and no Erasure reaches them
@@ -2947,8 +2955,9 @@ type Invoker interface {
 	//
 	// Turn the Warehouse feed on. The whole history goes first. The database is checked before: one that
 	// holds a table of the same name the feed did not make is refused and left as it is. A feed that was
-	// turned off starts over in its own tables, without what was deleted here meanwhile; one that was off
-	// for about a month is refused, since that is no longer known.
+	// turned off loads everything once more into its own tables, without what was deleted here meanwhile.
+	// After about a month that is no longer known, and it starts over in new ones, which needs room for a
+	// second copy.
 	//
 	// POST /workspaces/{workspaceId}/connections/{connectionId}/warehouse-feed/turn-on
 	SiteWarehouseFeedsTurnOn(ctx context.Context, request *SiteTurnOnWarehouseFeedInput, params SiteWarehouseFeedsTurnOnParams, options ...RequestOption) (*SiteWarehouseFeed, error)
@@ -74886,6 +74895,191 @@ func (c *Client) sendSiteWarehouseFeedsResume(ctx context.Context, params SiteWa
 	return result, nil
 }
 
+// SiteWarehouseFeedsStartOver invokes SiteWarehouseFeeds_startOver operation.
+//
+// Load every table of the feed again from the start. Each goes into a new table beside the present
+// one, which stays readable until the new one is full and takes its place. The database needs room for
+// both. Refused while the feed or its Connection is paused.
+//
+// POST /workspaces/{workspaceId}/connections/{connectionId}/warehouse-feed/start-over
+func (c *Client) SiteWarehouseFeedsStartOver(ctx context.Context, params SiteWarehouseFeedsStartOverParams, options ...RequestOption) (*SiteWarehouseFeed, error) {
+	res, err := c.sendSiteWarehouseFeedsStartOver(ctx, params, options...)
+	return res, err
+}
+
+func (c *Client) sendSiteWarehouseFeedsStartOver(ctx context.Context, params SiteWarehouseFeedsStartOverParams, requestOptions ...RequestOption) (res *SiteWarehouseFeed, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SiteWarehouseFeeds_startOver"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/connections/{connectionId}/warehouse-feed/start-over"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, SiteWarehouseFeedsStartOverOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
+	stage = "BuildURL"
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
+	var pathParts [5]string
+	pathParts[0] = "/workspaces/"
+	{
+		// Encode "workspaceId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "workspaceId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.WorkspaceID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/connections/"
+	{
+		// Encode "connectionId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "connectionId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.ConnectionID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[3] = encoded
+	}
+	pathParts[4] = "/warehouse-feed/start-over"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:APIKeyAuth"
+			switch err := c.securityAPIKeyAuth(ctx, SiteWarehouseFeedsStartOverOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"APIKeyAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
+	stage = "SendRequest"
+	resp, err := reqCfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
+
+	stage = "DecodeResponse"
+	result, err := decodeSiteWarehouseFeedsStartOverResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
 // SiteWarehouseFeedsTurnOff invokes SiteWarehouseFeeds_turnOff operation.
 //
 // End the feed. Its tables stay in the customer's database as they are, and no Erasure reaches them
@@ -75074,8 +75268,9 @@ func (c *Client) sendSiteWarehouseFeedsTurnOff(ctx context.Context, params SiteW
 //
 // Turn the Warehouse feed on. The whole history goes first. The database is checked before: one that
 // holds a table of the same name the feed did not make is refused and left as it is. A feed that was
-// turned off starts over in its own tables, without what was deleted here meanwhile; one that was off
-// for about a month is refused, since that is no longer known.
+// turned off loads everything once more into its own tables, without what was deleted here meanwhile.
+// After about a month that is no longer known, and it starts over in new ones, which needs room for a
+// second copy.
 //
 // POST /workspaces/{workspaceId}/connections/{connectionId}/warehouse-feed/turn-on
 func (c *Client) SiteWarehouseFeedsTurnOn(ctx context.Context, request *SiteTurnOnWarehouseFeedInput, params SiteWarehouseFeedsTurnOnParams, options ...RequestOption) (*SiteWarehouseFeed, error) {
