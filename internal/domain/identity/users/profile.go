@@ -178,12 +178,13 @@ type UnlinkInput struct {
 }
 
 // UnlinkIdentity removes one of the Linked identities of the User u once they prove their identity
-// with in.Proof (ProveIdentity), and bumps the session epoch (Module.unlinkIdentity).
+// with in.Proof (ProveIdentity), and bumps the session epoch (Module.unlinkIdentity). The proof must
+// still hold where the identity is removed (RequireStillProven).
 func (a *Profile) UnlinkIdentity(ctx context.Context, u *ent.User, in UnlinkInput) (*ent.User, error) {
 	if err := a.ProveIdentity(ctx, u, in.Proof); err != nil {
 		return nil, err
 	}
-	return a.users.unlinkIdentity(ctx, u.ID, in.ID)
+	return a.users.unlinkIdentity(ctx, u, in.ID)
 }
 
 // ErrNewEmailSame refuses an email change to the address the User already has.
