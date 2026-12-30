@@ -717,6 +717,7 @@ func (call executingStep) send(ctx context.Context, s *ent.Scoped) error {
 	// still active and an exit waits for it, so nothing is sent after an exit. The fence is let go
 	// while the send waits for its slot, and an exit then stops it.
 	var res outboundmessages.Result
+	debugBegan := time.Now() // [DEBUG-4245]
 	err = m.fence(ctx, s, run.ID, func(ctx context.Context, pause outboundmessages.Pause) error {
 		var sendErr error
 		req := (messageStep{automation: a, run: run, version: call.version, step: &st.Step, contact: c}).request(kept, content, waitedOf(run))
@@ -726,6 +727,9 @@ func (call executingStep) send(ctx context.Context, s *ent.Scoped) error {
 		res, sendErr = m.out.Send(ctx, s, req)
 		return sendErr
 	})
+	if Debug4245OnSend != nil { // [DEBUG-4245]
+		Debug4245OnSend(Debug4245Send{AutomationID: run.AutomationID, RunID: run.ID, Began: debugBegan, Ended: time.Now(), Result: res, Err: err})
+	}
 	if stale(err) {
 		return m.settleLeft(ctx, s, run.ID, at.step)
 	}
@@ -745,6 +749,7 @@ func (call executingStep) send(ctx context.Context, s *ent.Scoped) error {
 	now := m.now()
 	if retry := res.Retry(0, now); retry.Wanted {
 		if res.Outcome == outboundmessages.Deferral {
+			retry.After = debug4245TurnOf(ctx, s, run, at.step, res, retry.After) // [DEBUG-4245]
 			return m.wait(ctx, s, run, *call.step, deferral{since: lo.FromPtr(run.DeferredSince), cause: res.Cause, until: now.Add(retry.After)}, now)
 		}
 		return m.requeue(ctx, s, run.ID, *call.step, now.Add(retry.After))
@@ -807,14 +812,23 @@ func (m *StepExecution) wait(ctx context.Context, s *ent.Scoped, run *ent.Automa
 	if d.since.IsZero() {
 		d.since = now
 	}
+	if Debug4245OnDefer != nil { // [DEBUG-4245]
+		Debug4245OnDefer(run.ID, d.until)
+	}
 	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
 		if err := deferRun(ctx, ts, run.ID, step.ID, d); err != nil {
 			return err
+		}
+		if debug4245Snooze { // [DEBUG-4245]
+			return nil
 		}
 		return m.bus.EnqueueIn(ctx, ts, stepJob(ts, run.ID, step), scheduled(&d.until))
 	})
 	if stale(err) {
 		return m.settleLeft(ctx, s, run.ID, step.ID)
+	}
+	if err == nil && debug4245Snooze { // [DEBUG-4245]
+		return debug4245SnoozeError{after: max(d.until.Sub(now), time.Millisecond)}
 	}
 	return err
 }

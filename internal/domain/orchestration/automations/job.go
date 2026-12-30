@@ -12,9 +12,13 @@ import (
 // RunQueued is one attempt of a queued step job: the Step it names (Step). When it fails and no
 // attempt follows, the Step is given up: its message first, then the Enrollment (giveUp).
 func (m *StepExecution) RunQueued(ctx context.Context, s *ent.Scoped, args RunStepArgs, attempt jobrun.Attempt) jobrun.Outcome {
+	Debug4245Runs.Add(1) // [DEBUG-4245]
 	err := m.Step(ctx, s, args.RunID, args.StepID)
 	if err == nil {
 		return jobrun.Outcome{}
+	}
+	if snoozed, ok := errors.AsType[debug4245SnoozeError](err); ok { // [DEBUG-4245]
+		return jobrun.Outcome{Wait: snoozed.after}
 	}
 	return m.out.AfterFailure(ctx, outboundmessages.FailedAttempt{Err: err, Attempt: attempt, OutcomeOf: outboundmessages.FailureOutcome, GiveUp: func(ctx context.Context) error {
 		// The message is settled whatever became of the Enrollment, which may have exited meanwhile: no

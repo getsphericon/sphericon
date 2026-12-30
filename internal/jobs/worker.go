@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"log/slog"
 	"math/rand/v2"
+	"os"
 	"slices"
 	"time"
 
@@ -370,7 +371,7 @@ func Queues() map[string]river.QueueConfig {
 		// own statements (one that waits for its slot holds none); an HTTP Step holds one for its fence
 		// alone. The fences of 8 sends and 5 HTTP calls leave 2 of the default pool's 15 for those second
 		// ones: with more workers the fences could take the whole pool, and the sends wait for each other.
-		automations.QueueSends:   {MaxWorkers: 8},
+		automations.QueueSends:   {MaxWorkers: 8, FetchPollInterval: debug4245Env("DEBUG4245_POLL"), FetchCooldown: debug4245Env("DEBUG4245_COOLDOWN")}, // [DEBUG-4245]
 		jobkind.QueueWebhooks:    {MaxWorkers: 5},
 		jobkind.QueueHTTPCalls:   {MaxWorkers: 5},
 		jobkind.QueueStreamReads: {MaxWorkers: 5},
@@ -522,3 +523,9 @@ func (c *Client) Stopped() <-chan struct{} { return c.river.Stopped() }
 
 // Stop drains and stops the workers.
 func (c *Client) Stop(ctx context.Context) error { return c.river.Stop(ctx) }
+
+// debug4245Env is a duration of the measurement's variant, zero for river's own.
+func debug4245Env(name string) time.Duration { // [DEBUG-4245]
+	d, _ := time.ParseDuration(os.Getenv(name))
+	return d
+}
