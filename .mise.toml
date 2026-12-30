@@ -8,8 +8,9 @@ min_version = "2026.12.19"
 # tests' database, the indexers' GOFLAGS, SENTRY_SPOTLIGHT) must not be lazy, it would get the [env] value.
 [tools]
 # The browser an agent drives to see the app; `agent-browser install` downloads its Chrome for
-# Testing once per machine.
-agent-browser = { version = "latest", lazy = true }
+# Testing once per machine. From npm: the release binary mise takes by default comes without the skills that
+# `agent-browser skills get core` serves (vercel-labs/agent-browser#1983).
+"npm:agent-browser" = { version = "latest", lazy = true, lazy_bins = ["agent-browser"] }
 air = { version = "latest", lazy = true }
 ast-grep = "latest"
 betterleaks = "latest"
