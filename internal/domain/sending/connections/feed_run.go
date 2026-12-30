@@ -76,6 +76,11 @@ func (m *Module) RecordFeedCall(ctx context.Context, s *ent.Scoped, of FeedTable
 	})
 }
 
+// StopFeedRun ends the table's load that is under way short of its end, in the transaction of s that ends its feed.
+func (m *Module) StopFeedRun(ctx context.Context, s *ent.Scoped, of FeedTable) error {
+	return stopRun(ctx, s, of.target(), syncrun.WarehouseFeed, m.now())
+}
+
 // ListFeedRuns reads a page of the loads of the table, newest first, for whoever the surface admitted.
 func (m *Module) ListFeedRuns(ctx context.Context, s *ent.Scoped, of FeedTable, p pagination.Params) (pagination.Page[SyncRun], error) {
 	var none pagination.Page[SyncRun]

@@ -12,6 +12,10 @@ const (
 	AdAudienceTurnOff                          Action = "ad_audience.turn_off"
 	AdAudienceLeave                            Action = "ad_audience.leave"
 	WarehouseFeedEnable                        Action = "warehouse_feed.enable"
+	WarehouseFeedPause                         Action = "warehouse_feed.pause"
+	WarehouseFeedResume                        Action = "warehouse_feed.resume"
+	WarehouseFeedUpdate                        Action = "warehouse_feed.update"
+	WarehouseFeedTurnOff                       Action = "warehouse_feed.turn_off"
 	APITokenBootstrap                          Action = "api_token.bootstrap"
 	ConnectionConfigure                        Action = "connection.configure"
 	ConnectionSetupFailed                      Action = "connection.setup_failed"
@@ -169,6 +173,10 @@ var Actions = []Action{
 	AdAudienceTurnOff,
 	AdAudienceLeave,
 	WarehouseFeedEnable,
+	WarehouseFeedPause,
+	WarehouseFeedResume,
+	WarehouseFeedUpdate,
+	WarehouseFeedTurnOff,
 	APITokenBootstrap,
 	ConnectionConfigure,
 	ConnectionSetupFailed,

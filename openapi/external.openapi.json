@@ -7843,6 +7843,1186 @@
         "x-required-scopes": ["integrations:write"]
       }
     },
+    "/connections/{connectionId}/warehouse-feed": {
+      "get": {
+        "operationId": "WarehouseFeeds_get",
+        "summary": "Read a Warehouse feed",
+        "description": "Read the state of the Connection's Warehouse feed.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
+            "headers": {
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
+              "Idempotent-Replayed": {
+                "required": false,
+                "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WarehouseFeed"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The answer of a request over the token's rate limit (ADR 0025, ADR 0344): `429`, the wait in\n`Retry-After` and the limits in `RateLimit` and `RateLimit-Policy`. Declared on every operation\nthat declares the rate-limit headers, by `@derivedErrors`, never by hand.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again. The middleware that answers the `429` writes it, so it is optional here, as on the `Problem`",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits: `\"default\";a=0;w=41`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit: `\"default\";q=100;w=60`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Connections"],
+        "x-required-scopes": ["integrations:read"]
+      },
+      "patch": {
+        "operationId": "WarehouseFeeds_update",
+        "summary": "Update a Warehouse feed",
+        "description": "Change how often the tables are loaded.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
+            "headers": {
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
+              "Idempotent-Replayed": {
+                "required": false,
+                "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WarehouseFeed"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The answer of a request over the token's rate limit (ADR 0025, ADR 0344): `429`, the wait in\n`Retry-After` and the limits in `RateLimit` and `RateLimit-Policy`. Declared on every operation\nthat declares the rate-limit headers, by `@derivedErrors`, never by hand.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again. The middleware that answers the `429` writes it, so it is optional here, as on the `Problem`",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits: `\"default\";a=0;w=41`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit: `\"default\";q=100;w=60`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Connections"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/merge-patch+json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateWarehouseFeedInput"
+              }
+            }
+          }
+        },
+        "x-effect": "change",
+        "x-required-scopes": ["integrations:write"]
+      }
+    },
+    "/connections/{connectionId}/warehouse-feed/load": {
+      "post": {
+        "operationId": "WarehouseFeeds_load",
+        "summary": "Load a Warehouse feed now",
+        "description": "Load what changed now, beside the interval, which stays as it is. While a load is under way it is the load asked for. Refused with `409` while the feed or its Connection is paused.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKeyHeader"
+          },
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
+            "headers": {
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
+              "Idempotent-Replayed": {
+                "required": false,
+                "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WarehouseFeed"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The answer of a request over the token's rate limit (ADR 0025, ADR 0344): `429`, the wait in\n`Retry-After` and the limits in `RateLimit` and `RateLimit-Policy`. Declared on every operation\nthat declares the rate-limit headers, by `@derivedErrors`, never by hand.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again. The middleware that answers the `429` writes it, so it is optional here, as on the `Problem`",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits: `\"default\";a=0;w=41`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit: `\"default\";q=100;w=60`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Connections"],
+        "x-effect": "change",
+        "x-required-scopes": ["integrations:write"]
+      }
+    },
+    "/connections/{connectionId}/warehouse-feed/pause": {
+      "post": {
+        "operationId": "WarehouseFeeds_pause",
+        "summary": "Pause a Warehouse feed",
+        "description": "Load nothing until resumed. The call under way is carried out, and the position is kept. Pausing a paused feed changes nothing.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKeyHeader"
+          },
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
+            "headers": {
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
+              "Idempotent-Replayed": {
+                "required": false,
+                "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WarehouseFeed"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The answer of a request over the token's rate limit (ADR 0025, ADR 0344): `429`, the wait in\n`Retry-After` and the limits in `RateLimit` and `RateLimit-Policy`. Declared on every operation\nthat declares the rate-limit headers, by `@derivedErrors`, never by hand.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again. The middleware that answers the `429` writes it, so it is optional here, as on the `Problem`",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits: `\"default\";a=0;w=41`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit: `\"default\";q=100;w=60`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Connections"],
+        "x-effect": "change",
+        "x-required-scopes": ["integrations:write"]
+      }
+    },
+    "/connections/{connectionId}/warehouse-feed/resume": {
+      "post": {
+        "operationId": "WarehouseFeeds_resume",
+        "summary": "Resume a Warehouse feed",
+        "description": "Go on from where the paused feed was, with nothing left out. Resuming one that runs changes nothing. Refused with `409` while its Connection is paused.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKeyHeader"
+          },
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
+            "headers": {
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
+              "Idempotent-Replayed": {
+                "required": false,
+                "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WarehouseFeed"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The answer of a request over the token's rate limit (ADR 0025, ADR 0344): `429`, the wait in\n`Retry-After` and the limits in `RateLimit` and `RateLimit-Policy`. Declared on every operation\nthat declares the rate-limit headers, by `@derivedErrors`, never by hand.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again. The middleware that answers the `429` writes it, so it is optional here, as on the `Problem`",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits: `\"default\";a=0;w=41`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit: `\"default\";q=100;w=60`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Connections"],
+        "x-effect": "change",
+        "x-required-scopes": ["integrations:write"]
+      }
+    },
+    "/connections/{connectionId}/warehouse-feed/sync-runs": {
+      "get": {
+        "operationId": "WarehouseFeeds_listSyncRuns",
+        "summary": "List a Warehouse feed's Sync runs",
+        "description": "List the Sync runs of one table of the feed, newest first: its loads. A run is removed 30 days after it finished.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey"
+          },
+          {
+            "name": "table",
+            "in": "query",
+            "required": true,
+            "description": "The table whose loads to list.",
+            "schema": {
+              "$ref": "#/components/schemas/WarehouseFeedTableName"
+            },
+            "explode": false
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "From 1; a page past the last one is empty",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 1,
+              "default": 1
+            },
+            "explode": false
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "description": "Most items on the page",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25
+            },
+            "explode": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
+            "headers": {
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
+              "Idempotent-Replayed": {
+                "required": false,
+                "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SyncRunPage"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The answer of a request over the token's rate limit (ADR 0025, ADR 0344): `429`, the wait in\n`Retry-After` and the limits in `RateLimit` and `RateLimit-Policy`. Declared on every operation\nthat declares the rate-limit headers, by `@derivedErrors`, never by hand.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again. The middleware that answers the `429` writes it, so it is optional here, as on the `Problem`",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits: `\"default\";a=0;w=41`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit: `\"default\";q=100;w=60`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Connections"],
+        "x-required-scopes": ["integrations:read"]
+      }
+    },
+    "/connections/{connectionId}/warehouse-feed/turn-off": {
+      "post": {
+        "operationId": "WarehouseFeeds_turnOff",
+        "summary": "Turn off a Warehouse feed",
+        "description": "End the feed. Its tables stay in the customer's database as they are, and no Erasure reaches them any more.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKeyHeader"
+          },
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
+            "headers": {
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
+              "Idempotent-Replayed": {
+                "required": false,
+                "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WarehouseFeed"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The answer of a request over the token's rate limit (ADR 0025, ADR 0344): `429`, the wait in\n`Retry-After` and the limits in `RateLimit` and `RateLimit-Policy`. Declared on every operation\nthat declares the rate-limit headers, by `@derivedErrors`, never by hand.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again. The middleware that answers the `429` writes it, so it is optional here, as on the `Problem`",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits: `\"default\";a=0;w=41`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit: `\"default\";q=100;w=60`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Connections"],
+        "x-effect": "change",
+        "x-required-scopes": ["integrations:write"]
+      }
+    },
+    "/connections/{connectionId}/warehouse-feed/turn-on": {
+      "post": {
+        "operationId": "WarehouseFeeds_turnOn",
+        "summary": "Turn on a Warehouse feed",
+        "description": "Turn the Warehouse feed on and answer at once; poll the feed for its progress. The whole history goes first. The database is checked before: one that holds a table of the same name the feed did not make is refused with `409` and left as it is. A feed that was turned off starts over in its own tables, without what was deleted here meanwhile; one that was off for about a month is refused with `409`, since that is no longer known.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKeyHeader"
+          },
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
+            "headers": {
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
+              "Idempotent-Replayed": {
+                "required": false,
+                "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WarehouseFeed"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The answer of a request over the token's rate limit (ADR 0025, ADR 0344): `429`, the wait in\n`Retry-After` and the limits in `RateLimit` and `RateLimit-Policy`. Declared on every operation\nthat declares the rate-limit headers, by `@derivedErrors`, never by hand.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again. The middleware that answers the `429` writes it, so it is optional here, as on the `Problem`",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits: `\"default\";a=0;w=41`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit: `\"default\";q=100;w=60`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Connections"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TurnOnWarehouseFeedInput"
+              }
+            }
+          }
+        },
+        "x-effect": "change",
+        "x-required-scopes": ["integrations:write"]
+      }
+    },
     "/contacts": {
       "get": {
         "operationId": "Contacts_list",
@@ -42576,7 +43756,16 @@
       },
       "AttentionOpenedWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -42617,6 +43806,10 @@
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
           },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
+          },
           "data": {
             "$ref": "#/components/schemas/AttentionWebhookData",
             "description": "What happened, shaped by `type`"
@@ -42646,7 +43839,16 @@
       },
       "AttentionResolvedWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -42686,6 +43888,10 @@
               }
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
           },
           "data": {
             "$ref": "#/components/schemas/AttentionWebhookData",
@@ -42933,6 +44139,10 @@
           "ad_audience.turn_off",
           "ad_audience.leave",
           "warehouse_feed.enable",
+          "warehouse_feed.pause",
+          "warehouse_feed.resume",
+          "warehouse_feed.update",
+          "warehouse_feed.turn_off",
           "api_token.bootstrap",
           "connection.configure",
           "connection.setup_failed",
@@ -43420,7 +44630,16 @@
       },
       "AuditEntryWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -43460,6 +44679,10 @@
               }
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
           },
           "data": {
             "$ref": "#/components/schemas/AuditEntryWebhookData",
@@ -43719,7 +44942,16 @@
       },
       "AutomationCompletedWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -43759,6 +44991,10 @@
               }
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
           },
           "data": {
             "$ref": "#/components/schemas/EnrollmentCompletedWebhookData",
@@ -44027,7 +45263,16 @@
       },
       "AutomationEnrolledWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -44067,6 +45312,10 @@
               }
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
           },
           "data": {
             "$ref": "#/components/schemas/EnrollmentWebhookData",
@@ -44280,7 +45529,16 @@
       },
       "AutomationExitedWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -44320,6 +45578,10 @@
               }
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
           },
           "data": {
             "$ref": "#/components/schemas/EnrollmentExitWebhookData",
@@ -44376,7 +45638,16 @@
       },
       "AutomationFailedWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -44416,6 +45687,10 @@
               }
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
           },
           "data": {
             "$ref": "#/components/schemas/EnrollmentFailedWebhookData",
@@ -44512,7 +45787,16 @@
       },
       "AutomationGoalReachedWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -44552,6 +45836,10 @@
               }
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
           },
           "data": {
             "$ref": "#/components/schemas/EnrollmentGoalWebhookData",
@@ -50941,7 +52229,16 @@
       },
       "ContactConsentSupersededWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -50981,6 +52278,10 @@
               }
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
           },
           "data": {
             "$ref": "#/components/schemas/ConsentSupersededWebhookData",
@@ -51078,7 +52379,16 @@
       },
       "ContactCreatedWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -51118,6 +52428,10 @@
               }
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
           },
           "data": {
             "$ref": "#/components/schemas/ContactCreatedWebhookData",
@@ -51281,7 +52595,16 @@
       },
       "ContactErasedWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -51321,6 +52644,10 @@
               }
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
           },
           "data": {
             "$ref": "#/components/schemas/ContactErasedWebhookData",
@@ -52468,7 +53795,16 @@
       },
       "ContactFieldChangedWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -52508,6 +53844,10 @@
               }
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
           },
           "data": {
             "$ref": "#/components/schemas/ContactFieldChangedWebhookData",
@@ -52641,7 +53981,16 @@
       },
       "ContactOptOutsCarriedWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -52681,6 +54030,10 @@
               }
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
           },
           "data": {
             "$ref": "#/components/schemas/OptOutsCarriedWebhookData",
@@ -53064,7 +54417,16 @@
       },
       "ContactTaggedWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -53104,6 +54466,10 @@
               }
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
           },
           "data": {
             "$ref": "#/components/schemas/ContactTagWebhookData",
@@ -53160,7 +54526,16 @@
       },
       "ContactUntaggedWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -53200,6 +54575,10 @@
               }
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
           },
           "data": {
             "$ref": "#/components/schemas/ContactTagWebhookData",
@@ -55282,7 +56661,16 @@
       },
       "CustomerWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -55321,6 +56709,10 @@
               }
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
           },
           "data": {
             "$ref": "#/components/schemas/CustomerEventWebhookData",
@@ -56054,7 +57446,16 @@
       },
       "EmailBouncedWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -56094,6 +57495,10 @@
               }
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
           },
           "data": {
             "$ref": "#/components/schemas/EmailDeliveryWebhookData",
@@ -56464,7 +57869,16 @@
       },
       "EmailComplainedWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -56504,6 +57918,10 @@
               }
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
           },
           "data": {
             "$ref": "#/components/schemas/EmailDeliveryWebhookData",
@@ -56661,7 +58079,16 @@
       },
       "EmailConfirmedWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -56701,6 +58128,10 @@
               }
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
           },
           "data": {
             "$ref": "#/components/schemas/EmailConfirmedWebhookData",
@@ -56763,7 +58194,16 @@
       },
       "EmailDelayedWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -56803,6 +58243,10 @@
               }
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
           },
           "data": {
             "$ref": "#/components/schemas/EmailDeliveryWebhookData",
@@ -57091,7 +58535,16 @@
       },
       "EmailDroppedWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -57131,6 +58584,10 @@
               }
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
           },
           "data": {
             "$ref": "#/components/schemas/EmailDeliveryWebhookData",
@@ -57241,7 +58698,16 @@
       },
       "EmailEngagementTrackingDeniedWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -57281,6 +58747,10 @@
               }
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
           },
           "data": {
             "$ref": "#/components/schemas/EngagementTrackingWebhookData",
@@ -57343,7 +58813,16 @@
       },
       "EmailEngagementTrackingGrantedWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -57383,6 +58862,10 @@
               }
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
           },
           "data": {
             "$ref": "#/components/schemas/EngagementTrackingWebhookData",
@@ -57611,7 +59094,16 @@
       },
       "EmailOpenedWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -57651,6 +59143,10 @@
               }
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
           },
           "data": {
             "$ref": "#/components/schemas/EmailEngagementWebhookData",
@@ -57797,7 +59293,16 @@
       },
       "EmailResubscribedWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -57837,6 +59342,10 @@
               }
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
           },
           "data": {
             "$ref": "#/components/schemas/EmailResubscribedWebhookData",
@@ -58270,7 +59779,16 @@
       },
       "EmailUnsubscribedWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -58310,6 +59828,10 @@
               }
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
           },
           "data": {
             "$ref": "#/components/schemas/EmailUnsubscribedWebhookData",
@@ -62754,7 +64276,16 @@
       },
       "MessageClickedWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -62794,6 +64325,10 @@
               }
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
           },
           "data": {
             "$ref": "#/components/schemas/MessageClickWebhookData",
@@ -62882,7 +64417,16 @@
       },
       "MessageDeliveredWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -62922,6 +64466,10 @@
               }
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
           },
           "data": {
             "$ref": "#/components/schemas/MessageDeliveryWebhookData",
@@ -63311,7 +64859,16 @@
       },
       "MessageFailedWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -63351,6 +64908,10 @@
               }
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
           },
           "data": {
             "$ref": "#/components/schemas/MessageOutcomeWebhookData",
@@ -64222,7 +65783,16 @@
       },
       "MessageSentWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -64262,6 +65832,10 @@
               }
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
           },
           "data": {
             "$ref": "#/components/schemas/MessageOutcomeWebhookData",
@@ -64365,7 +65939,16 @@
       },
       "MessageSkippedWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -64405,6 +65988,10 @@
               }
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
           },
           "data": {
             "$ref": "#/components/schemas/MessageOutcomeWebhookData",
@@ -64606,7 +66193,16 @@
       },
       "MessageUnconfirmedWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -64646,6 +66242,10 @@
               }
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
           },
           "data": {
             "$ref": "#/components/schemas/MessageOutcomeWebhookData",
@@ -64715,7 +66315,16 @@
       },
       "MessageUndeliveredWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -64755,6 +66364,10 @@
               }
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
           },
           "data": {
             "$ref": "#/components/schemas/MessageDeliveryWebhookData",
@@ -65073,7 +66686,16 @@
       },
       "OnsiteFormClickedWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -65113,6 +66735,10 @@
               }
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
           },
           "data": {
             "$ref": "#/components/schemas/CustomerEventWebhookData",
@@ -65169,7 +66795,16 @@
       },
       "OnsiteFormClosedWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -65209,6 +66844,10 @@
               }
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
           },
           "data": {
             "$ref": "#/components/schemas/CustomerEventWebhookData",
@@ -65290,7 +66929,16 @@
       },
       "OnsiteFormShownWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -65330,6 +66978,10 @@
               }
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
           },
           "data": {
             "$ref": "#/components/schemas/CustomerEventWebhookData",
@@ -65386,7 +67038,16 @@
       },
       "OnsiteFormSubmittedWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -65426,6 +67087,10 @@
               }
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
           },
           "data": {
             "$ref": "#/components/schemas/CustomerEventWebhookData",
@@ -71469,7 +73134,16 @@
       },
       "SmsConfirmedWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -71509,6 +73183,10 @@
               }
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
           },
           "data": {
             "$ref": "#/components/schemas/SmsConfirmedWebhookData",
@@ -71571,7 +73249,16 @@
       },
       "SmsEngagementTrackingDeniedWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -71611,6 +73298,10 @@
               }
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
           },
           "data": {
             "$ref": "#/components/schemas/EngagementTrackingWebhookData",
@@ -71673,7 +73364,16 @@
       },
       "SmsEngagementTrackingGrantedWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -71713,6 +73413,10 @@
               }
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
           },
           "data": {
             "$ref": "#/components/schemas/EngagementTrackingWebhookData",
@@ -71823,7 +73527,16 @@
       },
       "SmsReceivedWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -71863,6 +73576,10 @@
               }
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
           },
           "data": {
             "$ref": "#/components/schemas/SmsReceivedWebhookData",
@@ -72042,7 +73759,16 @@
       },
       "SmsUnsubscribedWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -72082,6 +73808,10 @@
               }
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
           },
           "data": {
             "$ref": "#/components/schemas/SmsUnsubscribedWebhookData",
@@ -72756,7 +74486,16 @@
       },
       "SuppressionAddedWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -72797,6 +74536,10 @@
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
           },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
+          },
           "data": {
             "$ref": "#/components/schemas/SuppressionWebhookData",
             "description": "What happened, shaped by `type`"
@@ -72811,7 +74554,16 @@
       },
       "SuppressionLiftedWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -72851,6 +74603,10 @@
               }
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
           },
           "data": {
             "$ref": "#/components/schemas/SuppressionWebhookData",
@@ -73642,7 +75398,16 @@
       },
       "TelegramBoundWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -73682,6 +75447,10 @@
               }
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
           },
           "data": {
             "$ref": "#/components/schemas/TelegramBindingWebhookData",
@@ -74053,7 +75822,16 @@
       },
       "TelegramEngagementTrackingDeniedWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -74093,6 +75871,10 @@
               }
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
           },
           "data": {
             "$ref": "#/components/schemas/EngagementTrackingWebhookData",
@@ -74155,7 +75937,16 @@
       },
       "TelegramEngagementTrackingGrantedWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -74195,6 +75986,10 @@
               }
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
           },
           "data": {
             "$ref": "#/components/schemas/EngagementTrackingWebhookData",
@@ -74311,7 +76106,16 @@
       },
       "TelegramReceivedWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -74351,6 +76155,10 @@
               }
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
           },
           "data": {
             "$ref": "#/components/schemas/TelegramReceivedWebhookData",
@@ -74482,7 +76290,16 @@
       },
       "TelegramResubscribedWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -74522,6 +76339,10 @@
               }
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
           },
           "data": {
             "$ref": "#/components/schemas/TelegramResubscribedWebhookData",
@@ -74799,7 +76620,16 @@
       },
       "TelegramUnboundWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -74839,6 +76669,10 @@
               }
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
           },
           "data": {
             "$ref": "#/components/schemas/TelegramUnboundWebhookData",
@@ -74965,7 +76799,16 @@
       },
       "TelegramUnsubscribedWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -75005,6 +76848,10 @@
               }
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
           },
           "data": {
             "$ref": "#/components/schemas/TelegramUnsubscribedWebhookData",
@@ -75853,6 +77700,21 @@
           }
         },
         "description": "The Event that fired a Rule, whose properties a property test reads",
+        "additionalProperties": false
+      },
+      "TurnOnWarehouseFeedInput": {
+        "type": "object",
+        "required": ["interval"],
+        "properties": {
+          "interval": {
+            "$ref": "#/components/schemas/WarehouseFeedInterval"
+          }
+        },
+        "examples": [
+          {
+            "interval": "3h"
+          }
+        ],
         "additionalProperties": false
       },
       "UnsubscribePage": {
@@ -76750,6 +78612,21 @@
         "examples": [
           {
             "name": "Offers and promotions"
+          }
+        ],
+        "additionalProperties": false
+      },
+      "UpdateWarehouseFeedInput": {
+        "type": "object",
+        "required": ["interval"],
+        "properties": {
+          "interval": {
+            "$ref": "#/components/schemas/WarehouseFeedInterval"
+          }
+        },
+        "examples": [
+          {
+            "interval": "30m"
           }
         ],
         "additionalProperties": false
@@ -77777,6 +79654,170 @@
         "enum": ["past", "no_date", "beyond_bound"],
         "description": "Why a Wait until went on at once: its moment has passed (`past`), the Contact holds no date in the\nfield (`no_date`), or the moment lies more than 366 days ahead (`beyond_bound`)."
       },
+      "WarehouseFeed": {
+        "type": "object",
+        "required": ["feed"],
+        "properties": {
+          "feed": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WarehouseFeedSettings"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null while the feed is not turned on."
+          }
+        },
+        "description": "The Warehouse feed of a Connection: the Workspace's data kept up to date in the customer's own database.",
+        "examples": [
+          {
+            "feed": {
+              "state": "running",
+              "loading": false,
+              "interval": "3h",
+              "tables": [
+                {
+                  "name": "events",
+                  "state": "following",
+                  "lastLoadedAt": "2026-01-02T09:00:00Z",
+                  "nextLoadAt": "2026-01-02T12:00:00Z",
+                  "error": null,
+                  "stoppedAt": null
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "WarehouseFeedInterval": {
+        "type": "string",
+        "enum": ["30m", "1h", "3h", "6h", "12h", "24h"],
+        "description": "How often a Warehouse feed loads its tables."
+      },
+      "WarehouseFeedLoadState": {
+        "type": "string",
+        "enum": ["first", "following"],
+        "description": "How far a table has come: `first` until the whole history is in it, then `following`."
+      },
+      "WarehouseFeedSettings": {
+        "type": "object",
+        "required": ["state", "loading", "interval", "tables"],
+        "properties": {
+          "state": {
+            "$ref": "#/components/schemas/WarehouseFeedState"
+          },
+          "loading": {
+            "type": "boolean",
+            "description": "Whether a load is under way or about to start."
+          },
+          "interval": {
+            "$ref": "#/components/schemas/WarehouseFeedInterval"
+          },
+          "tables": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WarehouseFeedTable"
+            }
+          }
+        },
+        "description": "A Warehouse feed that is turned on (ADR 0417).",
+        "examples": [
+          {
+            "state": "running",
+            "loading": false,
+            "interval": "3h",
+            "tables": [
+              {
+                "name": "events",
+                "state": "following",
+                "lastLoadedAt": "2026-01-02T09:00:00Z",
+                "nextLoadAt": "2026-01-02T12:00:00Z",
+                "error": null,
+                "stoppedAt": null
+              }
+            ]
+          }
+        ]
+      },
+      "WarehouseFeedState": {
+        "type": "string",
+        "enum": ["running", "paused"],
+        "description": "Whether a Warehouse feed loads: `paused` when a Member paused it, and while its Connection is paused."
+      },
+      "WarehouseFeedTable": {
+        "type": "object",
+        "required": ["name", "state", "lastLoadedAt", "nextLoadAt", "error", "stoppedAt"],
+        "properties": {
+          "name": {
+            "$ref": "#/components/schemas/WarehouseFeedTableName"
+          },
+          "state": {
+            "$ref": "#/components/schemas/WarehouseFeedLoadState"
+          },
+          "lastLoadedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The table has everything written up to this time; null until the first load ends."
+          },
+          "nextLoadAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the load of the interval goes on or the next one starts, or a failed one is tried again; null for a table that stopped. A load asked for does not move it."
+          },
+          "error": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SyncRunErrorCode"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why the last load failed; null once one succeeds. It is tried again after a pause that grows with the failures in a row, up to the interval of the feed."
+          },
+          "stoppedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the loads stopped at a failure no other try mends, such as a refused password or a missing right; null while they go on. They go on once the Connection is authorized again."
+          }
+        },
+        "description": "One table of a Warehouse feed. Each is loaded on its own, so one that fails does not stop the others.",
+        "examples": [
+          {
+            "name": "events",
+            "state": "following",
+            "lastLoadedAt": "2026-01-02T09:00:00Z",
+            "nextLoadAt": "2026-01-02T12:00:00Z",
+            "error": null,
+            "stoppedAt": null
+          }
+        ]
+      },
+      "WarehouseFeedTableName": {
+        "type": "string",
+        "enum": ["events", "orders", "order_movements"],
+        "description": "A table of a Warehouse feed, by the name it has in the customer's database."
+      },
       "WebhookAttemptOrigin": {
         "type": "string",
         "enum": ["schedule", "redelivery", "test"],
@@ -77911,6 +79952,43 @@
           }
         },
         "description": "The version and the Step of the Automation message an Event is about"
+      },
+      "WebhookChangeSource": {
+        "type": "object",
+        "required": ["kind", "apiTokenId"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "description": "The kind, an open enum (ADR 0345): `WebhookChangeSourceKind` lists the kinds known today, and a later release may add one, so a receiver accepts a string it does not know. `contact`: the person themselves, known or not, by a page, a link, a form or a message to a bot. `user`: a User in the console. `api_token`: a request with an API token of the Workspace. `organization_token`: a request with an Organization token. `personal_token`: a request with a Personal token. `agent_connection`: a request through an Agent connection. `staff`: the platform's own staff. `system`: the app (a Rule, an Automation, a background job), or a provider or another connected service that reported it.",
+            "x-open-enum": "WebhookChangeSourceKind"
+          },
+          "apiTokenId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The API token of an `api_token` change, by its id: a receiver that writes with the token knows its own changes by it. Null for every other kind"
+          }
+        },
+        "description": "What made the change a delivery tells of: whose request, page or message published the event. An event published later in answer to a change, by a Rule, an Automation or a background job, says `system` and not the source of the change it answers. A User or a staff member is never identified here."
+      },
+      "WebhookChangeSourceKind": {
+        "type": "string",
+        "enum": [
+          "user",
+          "api_token",
+          "organization_token",
+          "staff",
+          "system",
+          "contact",
+          "personal_token",
+          "agent_connection"
+        ],
+        "description": "What made the change a delivery tells of (ADR 0421): the kinds of actor an Audit entry names, the\nperson themselves, and the credentials that act for a User. `WebhookChangeSource.kind` says what each\nmeans"
       },
       "WebhookDisabledReason": {
         "type": "string",
@@ -79310,7 +81388,16 @@
       },
       "WhatsappConfirmedWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -79350,6 +81437,10 @@
               }
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
           },
           "data": {
             "$ref": "#/components/schemas/WhatsappConfirmedWebhookData",
@@ -79412,7 +81503,16 @@
       },
       "WhatsappEngagementTrackingDeniedWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -79452,6 +81552,10 @@
               }
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
           },
           "data": {
             "$ref": "#/components/schemas/EngagementTrackingWebhookData",
@@ -79514,7 +81618,16 @@
       },
       "WhatsappEngagementTrackingGrantedWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -79554,6 +81667,10 @@
               }
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
           },
           "data": {
             "$ref": "#/components/schemas/EngagementTrackingWebhookData",
@@ -79668,7 +81785,16 @@
       },
       "WhatsappNumberChangedWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -79708,6 +81834,10 @@
               }
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
           },
           "data": {
             "$ref": "#/components/schemas/WhatsappNumberChangedWebhookData",
@@ -79927,7 +82057,16 @@
       },
       "WhatsappReadWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -79967,6 +82106,10 @@
               }
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
           },
           "data": {
             "$ref": "#/components/schemas/WhatsappReadWebhookData",
@@ -80060,7 +82203,16 @@
       },
       "WhatsappReceivedWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -80100,6 +82252,10 @@
               }
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
           },
           "data": {
             "$ref": "#/components/schemas/WhatsappReceivedWebhookData",
@@ -80193,7 +82349,16 @@
       },
       "WhatsappResubscribedWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -80233,6 +82398,10 @@
               }
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
           },
           "data": {
             "$ref": "#/components/schemas/WhatsappResubscribedWebhookData",
@@ -80359,7 +82528,16 @@
       },
       "WhatsappUnsubscribedWebhookEvent": {
         "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -80399,6 +82577,10 @@
               }
             ],
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
           },
           "data": {
             "$ref": "#/components/schemas/WhatsappUnsubscribedWebhookData",

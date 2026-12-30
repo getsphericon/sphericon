@@ -246,6 +246,7 @@ func New(cfg *config.Config, schema PendingMigrations, routes *PublicRoutes, dom
 		bodyLimit(cfg.BodyLimits, routes.files),
 		failures.noNUL(routes.files, routes.unrouted),
 		guard,
+		changeSource,
 	}
 	return chi.Chain(append(outer, inner...)...).Handler(trackingHostGate(cfg, domains, otelhttp.RouteMiddleware(routes.mux), otelhttp.RouteMiddleware(routes.links))), nil
 }
@@ -361,7 +362,7 @@ func NewInternal(cfg *config.Config, tlsAsk http.Handler, limiter *ratelimit.Lim
 		mux.Handle(paths.Service+"/", h)
 	}
 	failures := requestFailures{service: surface}
-	return chi.Chain(instrument(cfg.AppURL, false), failures.recoverer, requestID, accessLog, clientip.New(cfg.TrustedProxyCIDRs).Middleware, failures.limitRequests(limiter), middleware.Timeout(requestTimeout), bodyLimit(cfg.BodyLimits, Uploads{}), failures.noNUL(Uploads{}, intakerecord.Unrouted{})).Handler(otelhttp.RouteMiddleware(mux)), nil
+	return chi.Chain(instrument(cfg.AppURL, false), failures.recoverer, requestID, accessLog, clientip.New(cfg.TrustedProxyCIDRs).Middleware, failures.limitRequests(limiter), middleware.Timeout(requestTimeout), bodyLimit(cfg.BodyLimits, Uploads{}), failures.noNUL(Uploads{}, intakerecord.Unrouted{}), changeSource).Handler(otelhttp.RouteMiddleware(mux)), nil
 }
 
 // --- cross-cutting net/http middleware ---

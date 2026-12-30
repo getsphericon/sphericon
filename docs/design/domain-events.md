@@ -153,8 +153,8 @@ Projected, so none reaches a Webhook endpoint (an Invitation's event carries its
 
 A webhook's body is the public payload (`events.WebhookDeliveryOf`): id (the source id, so a receiver
 drops a repeated provider notification), type (the projected action, or `audit.entry`), occurredAt,
-workspaceId, subject, contactId and data, with the Staff identity of an Audit entry masked. An
-endpoint with no event types receives every customer-facing event and no Audit entry.
+workspaceId, subject, contactId, changeSource (what made the change, ADR 0421) and data, with the Staff
+identity of an Audit entry masked. An endpoint with no event types receives every customer-facing event and no Audit entry.
 
 ## The chain and the trace
 
@@ -164,10 +164,19 @@ handling published it. An event consumer's job runs in the context of handling i
 an event it publishes, directly or through a job it queues, is caused by the handled one. A job
 inserted while handling an event keeps that chain in its metadata.
 
-An event also carries the API token of the request that published it (`changeSource`, stamped from the
-context the token's authentication marks, `events.WithChangeSource`), by which a Webhook endpoint leaves
-out the changes of the tokens it names (ADR 0420). Unlike the chain it is written to no job's metadata: an
-event a job publishes carries none.
+An event also carries what made the change (`changeSource`, stamped from the context
+`events.WithChangeSource` makes): a kind, and the id of the Workspace's API token. A webhook delivery says it
+(ADR 0421), and by the token a Webhook endpoint leaves out the changes of those it names (ADR 0420). The
+context is marked where the caller becomes known:
+
+- the authentication of a token, on `/api` and `/mcp` (`events.TokenSource`);
+- the path of the request (`internal/server/change_source.go`): the console is a `user`, the staff surfaces
+  are `staff`, and the forms, the links, `/collect` and the recipient's pages on the console's API are the `contact`;
+- what a person writes or does in a Channel, which a callback brings (`events.ByContact`);
+- the command line, which is `staff`.
+
+What nothing marks is `system`: a job, a Provider's report. Unlike the chain, the mark is written to no job's
+metadata, so an event a job publishes carries none.
 
 River's OpenTelemetry integration is a plugin with trace propagation: every job carries the trace
 context it was inserted in, and the span of its work links to the inserting span, so a trace leads

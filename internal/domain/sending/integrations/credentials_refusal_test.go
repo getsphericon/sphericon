@@ -29,11 +29,14 @@ func standing(env *testhelper.TestEnv) *integrations.Standing {
 }
 
 // newCredentials is a save of new credentials of the Connection: it clears what the provider said of
-// the old ones (ADR 0327).
+// the old ones (ADR 0327), in the transaction of the bus that every save runs in.
 func newCredentials(t *testing.T, env *testhelper.TestEnv, s *ent.Scoped, connectionID int64) {
 	t.Helper()
-	// test writes: the save of new credentials is the operation under test: every caller asserts what it cleared
-	require.NoError(t, testhelper.Module[*connections.Module](env).RenewCredentials(t.Context(), s, connectionID))
+	err := env.Bus.WithinScopedTx(t.Context(), s, func(ts *ent.Scoped) error {
+		// test writes: the save of new credentials is the operation under test: every caller asserts what it cleared
+		return testhelper.Module[*connections.Module](env).RenewCredentials(t.Context(), ts, connectionID)
+	})
+	require.NoError(t, err)
 }
 
 // A send the provider refused holds the Connection for the credentials it sent with only: one that

@@ -33,12 +33,16 @@ const (
 	FieldRemovedXid = "removed_xid"
 	// FieldRemovedLast holds the string denoting the removed_last field in the database.
 	FieldRemovedLast = "removed_last"
+	// FieldRemovalsReadAt holds the string denoting the removals_read_at field in the database.
+	FieldRemovalsReadAt = "removals_read_at"
 	// FieldLoadedXid holds the string denoting the loaded_xid field in the database.
 	FieldLoadedXid = "loaded_xid"
 	// FieldLoadedLast holds the string denoting the loaded_last field in the database.
 	FieldLoadedLast = "loaded_last"
 	// FieldNextLoadAt holds the string denoting the next_load_at field in the database.
 	FieldNextLoadAt = "next_load_at"
+	// FieldExtraLoadAt holds the string denoting the extra_load_at field in the database.
+	FieldExtraLoadAt = "extra_load_at"
 	// FieldLastLoadedAt holds the string denoting the last_loaded_at field in the database.
 	FieldLastLoadedAt = "last_loaded_at"
 	// FieldErrorCode holds the string denoting the error_code field in the database.
@@ -86,9 +90,11 @@ var Columns = []string{
 	FieldLoadState,
 	FieldRemovedXid,
 	FieldRemovedLast,
+	FieldRemovalsReadAt,
 	FieldLoadedXid,
 	FieldLoadedLast,
 	FieldNextLoadAt,
+	FieldExtraLoadAt,
 	FieldLastLoadedAt,
 	FieldErrorCode,
 	FieldFailures,
@@ -203,6 +209,11 @@ func ByRemovedLast(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldRemovedLast, opts...).ToFunc()
 }
 
+// ByRemovalsReadAt orders the results by the removals_read_at field.
+func ByRemovalsReadAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldRemovalsReadAt, opts...).ToFunc()
+}
+
 // ByLoadedXid orders the results by the loaded_xid field.
 func ByLoadedXid(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldLoadedXid, opts...).ToFunc()
@@ -216,6 +227,11 @@ func ByLoadedLast(opts ...sql.OrderTermOption) OrderOption {
 // ByNextLoadAt orders the results by the next_load_at field.
 func ByNextLoadAt(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldNextLoadAt, opts...).ToFunc()
+}
+
+// ByExtraLoadAt orders the results by the extra_load_at field.
+func ByExtraLoadAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldExtraLoadAt, opts...).ToFunc()
 }
 
 // ByLastLoadedAt orders the results by the last_loaded_at field.

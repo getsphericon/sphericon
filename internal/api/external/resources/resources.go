@@ -40,6 +40,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/insights/auditlog"
+	"github.com/getsphericon/sphericon/internal/domain/insights/warehousefeeds"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
@@ -124,6 +125,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/trackinghost"
 	"github.com/getsphericon/sphericon/internal/vocabulary/unsubscribevia"
 	"github.com/getsphericon/sphericon/internal/vocabulary/visitornamespace"
+	"github.com/getsphericon/sphericon/internal/vocabulary/warehousefeedstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookattemptorigin"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookattemptoutcome"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookdisabled"
@@ -589,6 +591,21 @@ type Converter interface {
 	SyncRunStateToResource(source syncrun.State) externalapi.SyncRunState
 	// goverter:enum:transform value
 	SyncRunErrorCodeToResource(source syncrun.ErrorCode) externalapi.SyncRunErrorCode
+	// goverter:enum:transform value
+	WarehouseFeedIntervalToResource(source warehousefeedstate.Interval) externalapi.WarehouseFeedInterval
+	// goverter:enum:transform value
+	WarehouseFeedTableNameToResource(source warehousefeedstate.Table) externalapi.WarehouseFeedTableName
+	// goverter:enum:transform value
+	WarehouseFeedLoadStateToResource(source warehousefeedstate.LoadState) externalapi.WarehouseFeedLoadState
+	// goverter:map TableName Name
+	// goverter:map LoadState State
+	// goverter:map LastLoadedAt | nilTimestamp
+	// goverter:map . NextLoadAt | nextLoadAt
+	// goverter:map StoppedAt | nilTimestamp
+	// goverter:map ErrorCode Error | nilSyncRunErrorCode
+	WarehouseFeedTableToResource(source *ent.WarehouseFeedTable) externalapi.WarehouseFeedTable
+	// goverter:map Paused State | warehouseFeedState
+	WarehouseFeedToResource(source warehousefeeds.Feed) externalapi.WarehouseFeedSettings
 	// goverter:enum:transform value
 	SyncRunActionToResource(source syncrun.Action) externalapi.SyncRunAction
 	// goverter:enum:transform value

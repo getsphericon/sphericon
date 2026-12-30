@@ -24,6 +24,8 @@ const (
 	FieldWorkspaceID = "workspace_id"
 	// FieldConnectionID holds the string denoting the connection_id field in the database.
 	FieldConnectionID = "connection_id"
+	// FieldFeedState holds the string denoting the feed_state field in the database.
+	FieldFeedState = "feed_state"
 	// FieldLoadInterval holds the string denoting the load_interval field in the database.
 	FieldLoadInterval = "load_interval"
 	// EdgeWorkspace holds the string denoting the workspace edge name in mutations.
@@ -64,6 +66,7 @@ var Columns = []string{
 	FieldUpdatedAt,
 	FieldWorkspaceID,
 	FieldConnectionID,
+	FieldFeedState,
 	FieldLoadInterval,
 }
 
@@ -85,6 +88,16 @@ var (
 	// UpdateDefaultUpdatedAt holds the default value on update for the "updated_at" field.
 	UpdateDefaultUpdatedAt func() time.Time
 )
+
+// FeedStateValidator is a validator for the "feed_state" field enum values. It is called by the builders before save.
+func FeedStateValidator(fs warehousefeedstate.State) error {
+	switch fs {
+	case "running", "paused", "off":
+		return nil
+	default:
+		return fmt.Errorf("warehousefeed: invalid enum value for feed_state field: %q", fs)
+	}
+}
 
 // LoadIntervalValidator is a validator for the "load_interval" field enum values. It is called by the builders before save.
 func LoadIntervalValidator(li warehousefeedstate.Interval) error {
@@ -122,6 +135,11 @@ func ByWorkspaceID(opts ...sql.OrderTermOption) OrderOption {
 // ByConnectionID orders the results by the connection_id field.
 func ByConnectionID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldConnectionID, opts...).ToFunc()
+}
+
+// ByFeedState orders the results by the feed_state field.
+func ByFeedState(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldFeedState, opts...).ToFunc()
 }
 
 // ByLoadInterval orders the results by the load_interval field.

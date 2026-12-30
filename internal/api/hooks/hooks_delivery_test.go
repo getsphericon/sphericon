@@ -158,6 +158,18 @@ func TestSESBounceAndComplaintStampTheirKindAndSuppress(t *testing.T) {
 	assert.True(t, active)
 }
 
+// A bounce is the Provider's report, so its delivery to a Webhook endpoint says `system` (ADR 0421).
+func TestABounceIsDeliveredAsTheSystems(t *testing.T) {
+	env := setupHooks(t)
+
+	postNotice(t, env, "bounce-for-message")
+	env.PerformEnqueuedJobs(t, jobs.WebhookEventArgs{})
+
+	delivered := lo.Filter(env.QueuedDeliveries(t), func(d testhelper.QueuedDelivery, _ int) bool { return d.EndpointID == fixtures.WebhookAcmeBouncesID })
+	sources := lo.Map(delivered, func(d testhelper.QueuedDelivery, _ int) any { return d.ChangeSource(t) })
+	assert.Equal(t, []any{map[string]any{"kind": "system", "apiTokenId": nil}}, sources)
+}
+
 // Delivery, delay, drop and a soft bounce never suppress.
 func TestSESOnlyHardBouncesAndComplaintsSuppress(t *testing.T) {
 	env := setupHooks(t)
