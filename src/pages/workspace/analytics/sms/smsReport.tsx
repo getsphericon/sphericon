@@ -2,7 +2,8 @@ import { SimpleGrid, Stack } from '@mantine/core'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
-import { PageHeader } from '../../../../components/PageHeader.tsx'
+import { TabbedPage } from '../../../../components/PageTabs.tsx'
+import { useChannelReportTabs } from '../../../../components/pageTabSets.ts'
 import { getSiteAnalyticsSmsReportSuspenseQueryOptions } from '../../../../generated/site-orval/site-analytics/site-analytics.ts'
 import { useAnalyticsPeriod } from '../../../../hooks/useAnalyticsPeriod.ts'
 import { Route as smsRoute } from '../../../../routes/workspaces/$workspaceId/analytics/sms.tsx'
@@ -16,16 +17,13 @@ import { UndeliveredCodes } from '../UndeliveredCodes.tsx'
 // SmsReportPage is the SMS report (ADR 0211): what the Workspace's texts did over the period, with
 // the one before it under every figure. SMS has no opens and no bounces, so it shows none.
 export function SmsReportPage() {
-  const { t } = useTranslation()
+  const tabs = useChannelReportTabs()
   return (
-    <>
-      <PageHeader
-        title={t(($) => $.analytics.report.title, { channel: t(($) => $.analytics.channels.sms) })}
-      />
+    <TabbedPage tabs={tabs}>
       <ReportBoundary>
         <SmsReport />
       </ReportBoundary>
-    </>
+    </TabbedPage>
   )
 }
 

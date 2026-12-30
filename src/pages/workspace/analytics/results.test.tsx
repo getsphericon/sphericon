@@ -1,4 +1,3 @@
-import { Outlet } from '@tanstack/react-router'
 import { HttpResponse, http } from 'msw'
 import { expect, test } from 'vitest'
 
@@ -21,9 +20,8 @@ import {
   getSiteWorkspaceResultsReorderUrl,
 } from '../../../generated/site-orval/site-workspace-results/site-workspace-results.ts'
 import { getSiteWorkspacesListMockHandler } from '../../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
-import { Route as generalLayoutRoute } from '../../../routes/workspaces/$workspaceId/settings/_general.tsx'
-import { Route as generalRoute } from '../../../routes/workspaces/$workspaceId/settings/_general/index.tsx'
-import { Route as newResultRoute } from '../../../routes/workspaces/$workspaceId/settings/_general/results/new.tsx'
+import { Route as resultsRoute } from '../../../routes/workspaces/$workspaceId/analytics/results.tsx'
+import { Route as newResultRoute } from '../../../routes/workspaces/$workspaceId/analytics/results/new.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { workspace as workspacePayload } from '../../../test/payloads.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
@@ -31,9 +29,9 @@ import { routeMount } from '../../../test/routeMount.ts'
 import { siteRefusal } from '../../../test/siteRefusal.ts'
 import { worker } from '../../../test/worker.ts'
 import { NewResultModal } from './NewResultModal.tsx'
-import { ResultsSection } from './ResultsSection.tsx'
+import { ResultsPage } from './results.tsx'
 
-const ROUTE = routeMount(generalLayoutRoute, { workspaceId: '101' })
+const ROUTE = routeMount(resultsRoute, { workspaceId: '101' })
 
 const owner = workspacePayload({ permissions: ['results:manage'] })
 const member = workspacePayload({ permissions: [] })
@@ -56,20 +54,10 @@ async function render(workspace: SiteWorkspaceResource) {
     getSiteEventsActionsMockHandler({ actions: [], messageActions: [] }),
     getSiteEventsPropertyKeysMockHandler({ keys: [] }),
   )
-  return renderWithRouter(
-    <>
-      <ResultsSection workspace={workspace} />
-      <Outlet />
-    </>,
-    {
-      ...ROUTE,
-      // The index route is what makes the pathless layout answer the settings' own address.
-      destinations: [
-        { route: generalRoute, ui: <span /> },
-        { route: newResultRoute, ui: <NewResultModal /> },
-      ],
-    },
-  )
+  return renderWithRouter(<ResultsPage />, {
+    ...ROUTE,
+    destinations: [{ route: newResultRoute, ui: <NewResultModal /> }],
+  })
 }
 
 const serves = (items: SiteWorkspaceResultResource[], goals: string[] = []) => [

@@ -1,6 +1,5 @@
 import { DataList, Stack, Text } from '@mantine/core'
 import { useSuspenseQueries, useSuspenseQuery } from '@tanstack/react-query'
-import { Outlet } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -23,10 +22,8 @@ import { getSiteWorkspacesGetSuspenseQueryOptions } from '../../../generated/sit
 import { Route as workspaceRoute } from '../../../routes/workspaces/$workspaceId/route.tsx'
 import { can } from '../../../utils/permissions.ts'
 import { SendCapSection } from '../SendCapSection.tsx'
-import { ControlGroupSection } from './ControlGroupSection.tsx'
 import { DangerZoneSection } from './DangerZoneSection.tsx'
 import { EngagementTrackingDefaultSection } from './EngagementTrackingDefaultSection.tsx'
-import { ResultsSection } from './ResultsSection.tsx'
 import { RevenueSettingsSection } from './RevenueSettingsSection.tsx'
 import { SendingRulesSection } from './SendingRulesSection.tsx'
 import { SettingsFrame } from './SettingsFrame.tsx'
@@ -144,8 +141,6 @@ export function GeneralPage() {
             <GeneralSettings workspace={workspace} />
           </QueryBoundary>
           <RevenueSettingsSection workspace={workspace} />
-          <ResultsSection workspace={workspace} />
-          <ControlGroupSection workspace={workspace} />
           <ConsentStatementSection workspace={workspace} />
           <EngagementTrackingDefaultSection workspace={workspace} />
           <SendingRulesSection workspace={workspace} />
@@ -153,8 +148,6 @@ export function GeneralPage() {
           Sending rules, which hold across Channels too, not on one Channel's page. */}
           <SendCapSection sendCap={workspace.sendCap} />
           <DangerZoneSection workspace={workspace} />
-          {/* A dialog of this page at an address of its own (ADR 0348). */}
-          <Outlet />
         </Stack>
       )}
     </SettingsFrame>

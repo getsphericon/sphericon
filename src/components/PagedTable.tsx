@@ -25,6 +25,8 @@ import { DataTable } from './DataTable.tsx'
 import type { RowClick } from './DataTable.tsx'
 import type { PageConcept } from './pageConcepts.ts'
 import { PageHeader } from './PageHeader.tsx'
+import { PageTabs } from './PageTabs.tsx'
+import type { PageTabSet } from './pageTabSets.ts'
 import { QueryBoundary } from './QueryBoundary.tsx'
 import { RelativeTime } from './RelativeTime.tsx'
 import { useTableSearch } from './useTableSearch.tsx'
@@ -116,6 +118,9 @@ interface Sort {
 }
 
 interface PageHeaderSlots {
+  // The list shares its entry of the navigation with other pages: the entry's name heads it, and
+  // their tabs stand under the header.
+  tabs?: PageTabSet
   order?: TitleOrder
   trail?: ReactElement | ReactElement[]
   description?: PageConcept
@@ -135,11 +140,20 @@ export function PagedTable<TPage extends Page, TError, TKey extends QueryKey>(
   props: PagedTableProps<TPage, TError, TKey>,
 ) {
   const { collection, pageHeader, notice, loadErrorTitle } = props
+  const body = (
+    <>
+      {notice}
+      {/* The list reads with useQuery, which never suspends: the fallback is never shown. */}
+      <QueryBoundary fallback={null} errorTitle={loadErrorTitle}>
+        <PagedTableBody {...props} />
+      </QueryBoundary>
+    </>
+  )
   return (
     <Stack flex={1}>
       {pageHeader ? (
         <PageHeader
-          title={collection}
+          title={pageHeader.tabs?.title ?? collection}
           order={pageHeader.order ?? 1}
           description={pageHeader.description}
           {...(pageHeader.trail && { trail: pageHeader.trail })}
@@ -147,11 +161,7 @@ export function PagedTable<TPage extends Page, TError, TKey extends QueryKey>(
           {pageHeader.add}
         </PageHeader>
       ) : null}
-      {notice}
-      {/* The list reads with useQuery, which never suspends: the fallback is never shown. */}
-      <QueryBoundary fallback={null} errorTitle={loadErrorTitle}>
-        <PagedTableBody {...props} />
-      </QueryBoundary>
+      {pageHeader?.tabs ? <PageTabs set={pageHeader.tabs}>{body}</PageTabs> : body}
     </Stack>
   )
 }

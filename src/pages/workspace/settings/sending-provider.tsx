@@ -339,7 +339,7 @@ function BuiltInSenders({
           to={capturedMessagesRoute.to}
           params={{ workspaceId }}
         >
-          {t(($) => $.nav.capturedMessages)}
+          {t(($) => $.pageTabs.testInbox)}
         </ButtonLink>
       </Group>
       <DataTable

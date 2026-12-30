@@ -72,7 +72,7 @@ function CapturedMessage() {
         description="capturedMessages"
         trail={
           <AnchorLink to={capturedMessagesRoute.to} params={{ workspaceId }}>
-            {t(($) => $.nav.capturedMessages)}
+            {t(($) => $.nav.messages)}
           </AnchorLink>
         }
       >

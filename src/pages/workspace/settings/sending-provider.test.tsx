@@ -213,7 +213,7 @@ test("a Built-in provider's page lists its senders and adds one", async () => {
     .not.toBeInTheDocument()
   await userEvent.keyboard('{Escape}')
   await expect.element(screen.getByText('Workspace', { exact: true })).not.toBeInTheDocument()
-  expect(linkTarget(screen.getByRole('link', { name: 'Captured messages' }).element()).path).toBe(
+  expect(linkTarget(screen.getByRole('link', { name: 'Test inbox' }).element()).path).toBe(
     `/workspaces/${workspaceId}/captured-messages`,
   )
 

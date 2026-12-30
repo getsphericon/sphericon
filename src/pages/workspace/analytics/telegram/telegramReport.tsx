@@ -2,7 +2,8 @@ import { SimpleGrid, Stack, Text } from '@mantine/core'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
-import { PageHeader } from '../../../../components/PageHeader.tsx'
+import { TabbedPage } from '../../../../components/PageTabs.tsx'
+import { useChannelReportTabs } from '../../../../components/pageTabSets.ts'
 import { getSiteAnalyticsTelegramReportSuspenseQueryOptions } from '../../../../generated/site-orval/site-analytics/site-analytics.ts'
 import { useAnalyticsPeriod } from '../../../../hooks/useAnalyticsPeriod.ts'
 import { Route as telegramRoute } from '../../../../routes/workspaces/$workspaceId/analytics/telegram.tsx'
@@ -16,18 +17,13 @@ import { ClickFigures, SurfaceFigures } from '../SharedFigures.tsx'
 // over the period, with the one before it under every figure. Telegram reports no delivery and
 // no open, so the page shows neither and says so in one line.
 export function TelegramReportPage() {
-  const { t } = useTranslation()
+  const tabs = useChannelReportTabs()
   return (
-    <>
-      <PageHeader
-        title={t(($) => $.analytics.report.title, {
-          channel: t(($) => $.analytics.channels.telegram),
-        })}
-      />
+    <TabbedPage tabs={tabs}>
       <ReportBoundary>
         <TelegramReport />
       </ReportBoundary>
-    </>
+    </TabbedPage>
   )
 }
 

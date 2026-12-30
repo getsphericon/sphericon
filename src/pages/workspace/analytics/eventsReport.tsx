@@ -5,7 +5,8 @@ import { useTranslation } from 'react-i18next'
 
 import { DataTable } from '../../../components/DataTable.tsx'
 import { EventActionCell, EventActionTitle } from '../../../components/EventActionName.tsx'
-import { PageHeader } from '../../../components/PageHeader.tsx'
+import { TabbedPage } from '../../../components/PageTabs.tsx'
+import { useEventsTabs } from '../../../components/pageTabSets.ts'
 import { RelativeTime } from '../../../components/RelativeTime.tsx'
 import { RowLink } from '../../../components/RowLink.tsx'
 import { getSiteAnalyticsEventsSuspenseQueryOptions } from '../../../generated/site-orval/site-analytics/site-analytics.ts'
@@ -19,13 +20,13 @@ import { ReportBoundary } from './ReportBoundary.tsx'
 // happened, for how many Contacts and when it last did. An action opens the Activity feed on it.
 export function EventsReportPage() {
   const { t } = useTranslation()
+  const tabs = useEventsTabs()
   return (
-    <>
-      <PageHeader title={t(($) => $.analytics.nav.events)} />
+    <TabbedPage tabs={tabs}>
       <ReportBoundary errorTitle={t(($) => $.analytics.events.loadError)}>
         <EventsReport />
       </ReportBoundary>
-    </>
+    </TabbedPage>
   )
 }
 

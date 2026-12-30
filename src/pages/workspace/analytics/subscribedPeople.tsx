@@ -4,7 +4,8 @@ import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { ChartFigure } from '../../../components/ChartFigure.tsx'
-import { PageHeader } from '../../../components/PageHeader.tsx'
+import { TabbedPage } from '../../../components/PageTabs.tsx'
+import { usePeopleReportTabs } from '../../../components/pageTabSets.ts'
 import { StatCard } from '../../../components/StatCard.tsx'
 import type { SiteAnalyticsChannelSubscribers } from '../../../generated/site-orval/models.ts'
 import { getSiteAnalyticsSubscribedPeopleSuspenseQueryOptions } from '../../../generated/site-orval/site-analytics/site-analytics.ts'
@@ -24,14 +25,13 @@ function signed(net: number) {
 // SubscribedPeoplePage is the Subscribed people report: a section per Channel, its current number
 // beside its flow, and no number of the people reachable on any Channel (ADR 0211).
 export function SubscribedPeoplePage() {
-  const { t } = useTranslation()
+  const tabs = usePeopleReportTabs()
   return (
-    <>
-      <PageHeader title={t(($) => $.analytics.nav.subscribedPeople)} />
+    <TabbedPage tabs={tabs}>
       <ReportBoundary>
         <SubscribedPeopleReport />
       </ReportBoundary>
-    </>
+    </TabbedPage>
   )
 }
 

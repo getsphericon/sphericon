@@ -1,4 +1,4 @@
-import { Button, Group, Modal, Select, Stack, Table, Text, Title } from '@mantine/core'
+import { Button, Group, Modal, Select, Stack, Table, Text } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { useSuspenseQueries } from '@tanstack/react-query'
 import { round } from 'es-toolkit'
@@ -30,9 +30,11 @@ import {
 import { useConfirmation } from '../../../hooks/useConfirmation.tsx'
 import { useFormat } from '../../../hooks/useFormat.ts'
 import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
+import { Route as controlGroupRoute } from '../../../routes/workspaces/$workspaceId/analytics/control-group.tsx'
 import { boundsOf } from '../../../utils/bounds.ts'
 import { minutesUntil } from '../../../utils/datetime.ts'
 import { can } from '../../../utils/permissions.ts'
+import { SettingsFrame } from '../settings/SettingsFrame.tsx'
 
 const shareBounds = boundsOf(zControlGroupShare)
 
@@ -381,23 +383,27 @@ function ControlGroup({ workspace }: { workspace: SiteWorkspaceResource }) {
   )
 }
 
-// ControlGroupSection holds the Workspace's Control group (ADR 0163): a share of its Contacts that
+// ControlGroupPage is the Workspace's Control group (ADR 0163): a share of its Contacts that
 // receives no marketing, and the report that compares their Orders and Results with everyone else's
 // per period.
-export function ControlGroupSection({ workspace }: { workspace: SiteWorkspaceResource }) {
+export function ControlGroupPage() {
   const { t } = useTranslation()
+  const { workspaceId } = controlGroupRoute.useParams()
   return (
-    <Stack gap="xs">
-      <Title order={2}>{t(($) => $.settings.controlGroup.title)}</Title>
-      <Text variant="description" size="sm" c="dimmed">
-        {t(($) => $.settings.controlGroup.description)}
-      </Text>
-      <QueryBoundary
-        fallback={<BlockSkeleton />}
-        errorTitle={t(($) => $.settings.controlGroup.loadError)}
-      >
-        <ControlGroup workspace={workspace} />
-      </QueryBoundary>
-    </Stack>
+    <SettingsFrame workspaceId={workspaceId} title={t(($) => $.settings.controlGroup.title)}>
+      {(workspace) => (
+        <>
+          <Text variant="description" size="sm" c="dimmed">
+            {t(($) => $.settings.controlGroup.description)}
+          </Text>
+          <QueryBoundary
+            fallback={<BlockSkeleton />}
+            errorTitle={t(($) => $.settings.controlGroup.loadError)}
+          >
+            <ControlGroup workspace={workspace} />
+          </QueryBoundary>
+        </>
+      )}
+    </SettingsFrame>
   )
 }

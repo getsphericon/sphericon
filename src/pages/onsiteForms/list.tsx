@@ -44,7 +44,7 @@ export function OnsiteFormsListPage() {
         options={getSiteOnsiteFormsListQueryOptions(workspaceId, onsiteFormsListParams(search))}
         search={search}
         loadErrorTitle={t(($) => $.onsiteForms.loadError)}
-        collection={t(($) => $.nav.onsiteForms)}
+        collection={t(($) => $.nav.onsite)}
         pageHeader={{
           description: 'onsiteForms',
           add: (

@@ -1,12 +1,12 @@
 import { NavLink, Stack } from '@mantine/core'
 import { IconSettings } from '@tabler/icons-react'
-import { useMatchRoute } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { Icon } from '../components/Icon.tsx'
 import { Route as settingsRoute } from '../routes/workspaces/$workspaceId/settings/_general/index.tsx'
 import { AttentionNavLink } from './AttentionNavLink.tsx'
+import { useViewing } from './useViewing.ts'
 import { useWorkspaceNavigation } from './workspaceNavigation.tsx'
 import type { WorkspaceNavGroup } from './workspaceNavigation.tsx'
 import { WorkspaceNavLink } from './WorkspaceNavLink.tsx'
@@ -22,10 +22,7 @@ function NavGroup({
   workspaceId: string
   group: WorkspaceNavGroup
 }) {
-  const matchRoute = useMatchRoute()
-  const viewing = pages.some(({ route }) =>
-    Boolean(matchRoute({ to: route.to, params: { workspaceId }, fuzzy: true })),
-  )
+  const viewing = pages.some(useViewing(workspaceId))
   const [opened, setOpened] = useState(viewing)
   // Derived during render, the documented alternative to setState in an effect.
   const [wasViewing, setWasViewing] = useState(viewing)

@@ -1,38 +1,40 @@
 import {
   IconActivity,
+  IconBroadcast,
   IconChartBar,
   IconHash,
   IconLayoutDashboard,
-  IconMail,
   IconMailOff,
   IconMailbox,
   IconPalette,
+  IconPhoto,
   IconSend,
   IconTag,
   IconUsers,
 } from '@tabler/icons-react'
-import { useMatch } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { Icon } from '../components/Icon.tsx'
-import { useAnalyticsChannelNames } from '../hooks/useAnalyticsChannelNames.ts'
+import {
+  useChannelReportTabs,
+  useEventsTabs,
+  useMessagesTabs,
+  usePeopleReportTabs,
+} from '../components/pageTabSets.ts'
+import type { PageTabSet } from '../components/pageTabSets.ts'
+import { useCarriedPeriod } from '../hooks/useCarriedPeriod.ts'
 import { Route as clicksByLinkRoute } from '../routes/workspaces/$workspaceId/analytics/clicks-by-link.tsx'
-import { Route as eventsRoute } from '../routes/workspaces/$workspaceId/analytics/events.tsx'
-import { Route as newPeopleRoute } from '../routes/workspaces/$workspaceId/analytics/new-people.tsx'
-import { Route as recentActivityRoute } from '../routes/workspaces/$workspaceId/analytics/recent-activity.tsx'
-import { Route as analyticsRoute } from '../routes/workspaces/$workspaceId/analytics/route.tsx'
-import { Route as subscribedPeopleRoute } from '../routes/workspaces/$workspaceId/analytics/subscribed-people.tsx'
+import { Route as controlGroupRoute } from '../routes/workspaces/$workspaceId/analytics/control-group.tsx'
+import { Route as resultsRoute } from '../routes/workspaces/$workspaceId/analytics/results.tsx'
 import { Route as summaryRoute } from '../routes/workspaces/$workspaceId/analytics/summary.tsx'
 import { Route as automationsRoute } from '../routes/workspaces/$workspaceId/automations.tsx'
 import { Route as brandKitRoute } from '../routes/workspaces/$workspaceId/brand-kit.tsx'
 import { Route as broadcastsRoute } from '../routes/workspaces/$workspaceId/broadcasts.tsx'
-import { Route as capturedMessagesRoute } from '../routes/workspaces/$workspaceId/captured-messages/index.tsx'
 import { Route as contactsRoute } from '../routes/workspaces/$workspaceId/contacts.tsx'
 import { Route as customFieldsRoute } from '../routes/workspaces/$workspaceId/custom-fields/index.tsx'
 import { Route as overviewRoute } from '../routes/workspaces/$workspaceId/index.tsx'
 import { Route as liveEventsRoute } from '../routes/workspaces/$workspaceId/live-events.tsx'
-import { Route as messagesRoute } from '../routes/workspaces/$workspaceId/messages/index.tsx'
 import { Route as onsiteFormsRoute } from '../routes/workspaces/$workspaceId/onsite-forms.tsx'
 import { Route as rulesRoute } from '../routes/workspaces/$workspaceId/rules/index.tsx'
 import { Route as segmentsRoute } from '../routes/workspaces/$workspaceId/segments/index.tsx'
@@ -40,8 +42,6 @@ import { Route as suppressionsRoute } from '../routes/workspaces/$workspaceId/su
 import { Route as tagsRoute } from '../routes/workspaces/$workspaceId/tags/index.tsx'
 import { Route as templatesRoute } from '../routes/workspaces/$workspaceId/templates/index.tsx'
 import { Route as topicsRoute } from '../routes/workspaces/$workspaceId/topics.tsx'
-import { analyticsChannels, analyticsReportRoutes } from '../utils/analyticsReports.ts'
-import { reportPeriodOf } from '../utils/reportPeriod.ts'
 import { resourceIcons } from '../utils/resourceIcons.ts'
 import type { WorkspaceNavPage, WorkspaceNavSearch } from './WorkspaceNavLink.tsx'
 
@@ -56,18 +56,22 @@ export interface WorkspaceNavGroup {
 // An entry of the Workspace's navigation, in its order: a page of its own or a group of pages.
 export type WorkspaceNavEntry = { page: WorkspaceNavPage } | { group: WorkspaceNavGroup }
 
+// The entry of pages that share one: it opens the first tab.
+function tabbed({ title, tabs }: PageTabSet): WorkspaceNavPage {
+  return { route: tabs[0].route, label: title, tabs }
+}
+
 // useWorkspaceNavigation is the Workspace's pages in the order of its sidebar, which renders them.
+// A Channel adds a tab and no entry (ADR 0423).
 export function useWorkspaceNavigation(): WorkspaceNavEntry[] {
   const { t } = useTranslation()
-  const channelNames = useAnalyticsChannelNames()
+  const messages = useMessagesTabs()
+  const channelReports = useChannelReportTabs()
+  const peopleReports = usePeopleReportTabs()
+  const events = useEventsTabs()
   // The analytics period rides along from one report to the next; outside analytics it is the
   // default.
-  const search = useMatch({
-    from: analyticsRoute.id,
-    shouldThrow: false,
-    select: (match) => match.search,
-  })
-  const period = search && reportPeriodOf(search)
+  const period = useCarriedPeriod()
 
   // Everything that describes or selects the people a workspace talks to.
   const people = [
@@ -95,35 +99,45 @@ export function useWorkspaceNavigation(): WorkspaceNavEntry[] {
     },
   ]
 
-  const emails = [
+  // What reacts to people on its own.
+  const automations = [
+    {
+      route: automationsRoute,
+      label: t(($) => $.nav.automations),
+      icon: <Icon icon={resourceIcons.automation} />,
+    },
+    { route: rulesRoute, label: t(($) => $.nav.rules), icon: <Icon icon={resourceIcons.rule} /> },
+  ]
+
+  // What a message or a form is made of.
+  const content = [
     {
       route: templatesRoute,
       label: t(($) => $.nav.templates),
       icon: <Icon icon={resourceIcons.template} />,
     },
     { route: brandKitRoute, label: t(($) => $.nav.brandKit), icon: <Icon icon={IconPalette} /> },
-    {
-      route: capturedMessagesRoute,
-      label: t(($) => $.nav.capturedMessages),
-      icon: <Icon icon={resourceIcons.capturedMessage} />,
-    },
   ]
 
-  // The reports, grouped by what they measure; every link carries the chosen window. A Channel's
-  // report is current on its pages too (email's Opens by hour and Deliverability), which it links.
-  // The Channels' reports come from their table, in the contract's order, so a Channel the contract
-  // gains has its entry once it has its report.
+  // The reports, grouped by what they measure; every link carries the chosen window.
   const reports = [
     { route: summaryRoute, label: t(($) => $.analytics.nav.summary) },
-    { route: newPeopleRoute, label: t(($) => $.analytics.nav.newPeople) },
-    { route: subscribedPeopleRoute, label: t(($) => $.analytics.nav.subscribedPeople) },
-    ...analyticsChannels.map((channel) => ({
-      route: analyticsReportRoutes[channel],
-      label: channelNames[channel],
-    })),
+    tabbed(channelReports),
+    tabbed(peopleReports),
     { route: clicksByLinkRoute, label: t(($) => $.analytics.nav.clicksByLink) },
-    { route: recentActivityRoute, label: t(($) => $.recentActivity.title) },
-    { route: eventsRoute, label: t(($) => $.analytics.nav.events) },
+    tabbed(events),
+    { route: resultsRoute, label: t(($) => $.settings.results.title) },
+    { route: controlGroupRoute, label: t(($) => $.settings.controlGroup.title) },
+  ]
+
+  // What went out and what came in.
+  const activity = [
+    { ...tabbed(messages), icon: <Icon icon={IconSend} /> },
+    {
+      route: liveEventsRoute,
+      label: t(($) => $.liveEvents.title),
+      icon: <Icon icon={IconBroadcast} />,
+    },
   ]
 
   return [
@@ -135,8 +149,7 @@ export function useWorkspaceNavigation(): WorkspaceNavEntry[] {
         exact: true,
       },
     },
-    // What a workspace sends and does on its own sits on top, a click away: Broadcasts go out once,
-    // Automations walk a contact through steps, Rules react to a single Event. The groups follow.
+    // Broadcasts go out once and are a click away; the groups and what shows on the site follow.
     {
       page: {
         route: broadcastsRoute,
@@ -145,28 +158,21 @@ export function useWorkspaceNavigation(): WorkspaceNavEntry[] {
       },
     },
     {
-      page: {
-        route: automationsRoute,
+      group: {
         label: t(($) => $.nav.automations),
         icon: <Icon icon={resourceIcons.automation} />,
-      },
-    },
-    {
-      page: {
-        route: rulesRoute,
-        label: t(($) => $.nav.rules),
-        icon: <Icon icon={resourceIcons.rule} />,
+        pages: automations,
       },
     },
     {
       page: {
         route: onsiteFormsRoute,
-        label: t(($) => $.nav.onsiteForms),
+        label: t(($) => $.nav.onsite),
         icon: <Icon icon={resourceIcons.onsiteForm} />,
       },
     },
     { group: { label: t(($) => $.nav.people), icon: <Icon icon={IconUsers} />, pages: people } },
-    { group: { label: t(($) => $.nav.emails), icon: <Icon icon={IconMail} />, pages: emails } },
+    { group: { label: t(($) => $.nav.content), icon: <Icon icon={IconPhoto} />, pages: content } },
     {
       group: {
         label: t(($) => $.nav.analytics),
@@ -175,19 +181,11 @@ export function useWorkspaceNavigation(): WorkspaceNavEntry[] {
         ...(period ? { search: period } : {}),
       },
     },
-    // Every message the Workspace sent, of any kind and Channel, so it sits under no one Channel's group.
     {
-      page: {
-        route: messagesRoute,
-        label: t(($) => $.nav.messages),
-        icon: <Icon icon={IconSend} />,
-      },
-    },
-    {
-      page: {
-        route: liveEventsRoute,
-        label: t(($) => $.liveEvents.title),
+      group: {
+        label: t(($) => $.nav.activity),
         icon: <Icon icon={IconActivity} />,
+        pages: activity,
       },
     },
   ]

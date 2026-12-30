@@ -7,13 +7,13 @@ import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { RoutedDialog } from '../../../components/RoutedDialog.tsx'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
 import { useSiteWorkspaceResultsCreate } from '../../../generated/site-orval/site-workspace-results/site-workspace-results.ts'
+import { Route as resultsRoute } from '../../../routes/workspaces/$workspaceId/analytics/results.tsx'
 import { Route as workspaceRoute } from '../../../routes/workspaces/$workspaceId/route.tsx'
-import { Route as generalRoute } from '../../../routes/workspaces/$workspaceId/settings/_general/index.tsx'
 import { can } from '../../../utils/permissions.ts'
 import { workspaceOptions } from '../../../utils/workspace.ts'
 import { ResultForm } from './ResultForm.tsx'
 
-// The new Result's dialog is over the settings, at an address of its own (ADR 0348). A goal chosen
+// The new Result's dialog is over the list, at an address of its own (ADR 0348). A goal chosen
 // among the suggestions comes in the history entry and fills the form; nothing is saved until the
 // person saves.
 export function NewResultModal() {
@@ -25,7 +25,7 @@ export function NewResultModal() {
 
   return (
     <RoutedDialog
-      list={generalRoute.to}
+      list={resultsRoute.to}
       title={t(($) => $.settings.results.addTitle)}
       size="lg"
       allowed={can(workspace, 'results:manage')}

@@ -76,8 +76,7 @@ export default interface Resources {
       "subjectId": "Subject ID",
       "time": "Time",
       "timelineEmpty": "No activity in the last 30 days",
-      "timelineTitle": "Activity over the last 30 days",
-      "title": "Activity"
+      "timelineTitle": "Activity over the last 30 days"
     },
     "adAudiences": {
       "connection": "Connection",
@@ -256,6 +255,7 @@ export default interface Resources {
       },
       "loadError": "Failed to load analytics",
       "nav": {
+        "channels": "Channels",
         "clicksByLink": "Clicks by link",
         "deliverability": "Deliverability",
         "events": "Events",
@@ -3060,11 +3060,11 @@ export default interface Resources {
       "breadcrumbs": "Breadcrumbs",
       "breadcrumbsHidden": "Show the rest of the path",
       "broadcasts": "Broadcasts",
-      "capturedMessages": "Captured messages",
       "contacts": "Contacts",
+      "content": "Content",
       "customFields": "Custom fields",
-      "emails": "Emails",
       "messages": "Messages",
+      "onsite": "On-site",
       "onsiteForms": "On-site forms",
       "overview": "Overview",
       "people": "People",
@@ -3579,6 +3579,16 @@ export default interface Resources {
       "topics": "A topic is a subject a person can leave as a whole, such as \"Promotions\"",
       "webhooks": "A webhook sends events to your server as they happen, such as a delivery"
     },
+    "pageTabs": {
+      "eventsFeed": "Feed",
+      "eventsFeedTitle": "Event feed",
+      "eventsReport": "Report",
+      "newPeople": "New",
+      "recentlyActive": "Recently active",
+      "sent": "Sent",
+      "subscribedPeople": "Subscribed",
+      "testInbox": "Test inbox"
+    },
     "pageTitles": {
       "automationReport": "Automation report",
       "broadcastReport": "Broadcast report",
@@ -3711,8 +3721,7 @@ export default interface Resources {
     "recentActivity": {
       "contact": "Contact",
       "day": "Report day",
-      "empty": "No contacts acted on this day",
-      "title": "Recent activity"
+      "empty": "No contacts acted on this day"
     },
     "remoteImages": {
       "hidden": "Loading external images can record an open.",
