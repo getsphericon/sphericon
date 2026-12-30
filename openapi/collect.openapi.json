@@ -62,7 +62,9 @@
             }
           }
         },
-        "tags": ["Collect"],
+        "tags": [
+          "Collect"
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -118,7 +120,9 @@
             }
           }
         },
-        "tags": ["Collect"],
+        "tags": [
+          "Collect"
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -175,7 +179,9 @@
             }
           }
         },
-        "tags": ["Collect"],
+        "tags": [
+          "Collect"
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -231,7 +237,9 @@
             }
           }
         },
-        "tags": ["Collect"],
+        "tags": [
+          "Collect"
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -295,7 +303,9 @@
             }
           }
         },
-        "tags": ["Collect"],
+        "tags": [
+          "Collect"
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -332,7 +342,11 @@
       },
       "CollectEventInput": {
         "type": "object",
-        "required": ["visitorId", "action", "clientEventId"],
+        "required": [
+          "visitorId",
+          "action",
+          "clientEventId"
+        ],
         "properties": {
           "visitorId": {
             "type": "string",
@@ -375,7 +389,11 @@
       },
       "CollectEventResult": {
         "type": "object",
-        "required": ["index", "status", "error"],
+        "required": [
+          "index",
+          "status",
+          "error"
+        ],
         "properties": {
           "index": {
             "type": "integer",
@@ -402,7 +420,10 @@
       },
       "CollectEventStatus": {
         "type": "string",
-        "enum": ["accepted", "failed"],
+        "enum": [
+          "accepted",
+          "failed"
+        ],
         "description": "Outcome of one Event of a batch"
       },
       "CollectEventsContext": {
@@ -423,7 +444,10 @@
       },
       "CollectEventsInput": {
         "type": "object",
-        "required": ["sentAt", "events"],
+        "required": [
+          "sentAt",
+          "events"
+        ],
         "properties": {
           "sentAt": {
             "$ref": "#/components/schemas/Timestamp",
@@ -450,7 +474,9 @@
       },
       "CollectEventsResult": {
         "type": "object",
-        "required": ["results"],
+        "required": [
+          "results"
+        ],
         "properties": {
           "results": {
             "type": "array",
@@ -502,7 +528,9 @@
       },
       "CollectIdentifyInput": {
         "type": "object",
-        "required": ["visitorId"],
+        "required": [
+          "visitorId"
+        ],
         "properties": {
           "visitorId": {
             "type": "string",
@@ -578,7 +606,10 @@
       },
       "CollectLibrary": {
         "type": "object",
-        "required": ["name", "version"],
+        "required": [
+          "name",
+          "version"
+        ],
         "properties": {
           "name": {
             "type": "string",
@@ -595,7 +626,10 @@
       },
       "CollectLinkIdentityInput": {
         "type": "object",
-        "required": ["visitorId", "token"],
+        "required": [
+          "visitorId",
+          "token"
+        ],
         "properties": {
           "visitorId": {
             "type": "string",
@@ -614,7 +648,10 @@
       },
       "CollectTelegramStartLink": {
         "type": "object",
-        "required": ["url", "expiresAt"],
+        "required": [
+          "url",
+          "expiresAt"
+        ],
         "properties": {
           "url": {
             "type": "string",
@@ -629,7 +666,9 @@
       },
       "CollectTelegramStartLinkInput": {
         "type": "object",
-        "required": ["visitorId"],
+        "required": [
+          "visitorId"
+        ],
         "properties": {
           "visitorId": {
             "type": "string",
@@ -662,7 +701,11 @@
       },
       "FieldProblem": {
         "type": "object",
-        "required": ["pointer", "code", "detail"],
+        "required": [
+          "pointer",
+          "code",
+          "detail"
+        ],
         "properties": {
           "pointer": {
             "type": "string",
@@ -735,7 +778,11 @@
       },
       "OnsiteFormObservationDevice": {
         "type": "string",
-        "enum": ["desktop", "mobile", "unknown"]
+        "enum": [
+          "desktop",
+          "mobile",
+          "unknown"
+        ]
       },
       "OnsiteFormObservationInput": {
         "type": "object",
@@ -806,7 +853,12 @@
       },
       "OnsiteFormObservationKind": {
         "type": "string",
-        "enum": ["shown", "closed", "clicked", "reached"]
+        "enum": [
+          "shown",
+          "closed",
+          "clicked",
+          "reached"
+        ]
       },
       "ProblemCode": {
         "type": "string",
@@ -880,7 +932,11 @@
       },
       "ProblemDebug": {
         "type": "object",
-        "required": ["error", "method", "path"],
+        "required": [
+          "error",
+          "method",
+          "path"
+        ],
         "properties": {
           "error": {
             "type": "string",
@@ -907,7 +963,9 @@
       },
       "ProblemDetails": {
         "type": "object",
-        "required": ["code"],
+        "required": [
+          "code"
+        ],
         "properties": {
           "code": {
             "$ref": "#/components/schemas/ProblemCode",

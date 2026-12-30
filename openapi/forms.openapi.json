@@ -588,7 +588,9 @@
     "schemas": {
       "ApiVersion": {
         "type": "string",
-        "enum": ["2026-12-10"],
+        "enum": [
+          "2026-12-10"
+        ],
         "description": "The versions of the external API (ADR 0222), each the date it was released on, oldest first. The\nlast is the current one. A client names the version it speaks in the `Sphericon-Version` request\nheader, and a credential (an API token, an Agent connection) and a Webhook endpoint pin the\ncurrent one when they are created. A version is added here and nowhere else: the server and its\nSDKs read it from this enum. It lives in the common contract because the `unknown_api_version`\nrefusal lists the served ones in `ProblemDetails.servedVersions`; only /api sends it."
       },
       "CountryCode": {
@@ -608,7 +610,11 @@
       },
       "FieldProblem": {
         "type": "object",
-        "required": ["pointer", "code", "detail"],
+        "required": [
+          "pointer",
+          "code",
+          "detail"
+        ],
         "properties": {
           "pointer": {
             "type": "string",
@@ -627,7 +633,11 @@
       },
       "FormAudienceGrantInput": {
         "type": "object",
-        "required": ["key", "visitorId", "versions"],
+        "required": [
+          "key",
+          "visitorId",
+          "versions"
+        ],
         "properties": {
           "key": {
             "type": "string"
@@ -646,7 +656,10 @@
       },
       "FormAudienceRefusalInput": {
         "type": "object",
-        "required": ["key", "visitorId"],
+        "required": [
+          "key",
+          "visitorId"
+        ],
         "properties": {
           "key": {
             "type": "string"
@@ -662,7 +675,11 @@
       },
       "FormChallenge": {
         "type": "object",
-        "required": ["parameters", "signature", "expiresIn"],
+        "required": [
+          "parameters",
+          "signature",
+          "expiresIn"
+        ],
         "properties": {
           "parameters": {
             "$ref": "#/components/schemas/FormChallengeParameters"
@@ -679,7 +696,10 @@
       },
       "FormChallengeData": {
         "type": "object",
-        "required": ["issuedAt", "expiresAt"],
+        "required": [
+          "issuedAt",
+          "expiresAt"
+        ],
         "properties": {
           "issuedAt": {
             "type": "integer",
@@ -694,7 +714,15 @@
       },
       "FormChallengeParameters": {
         "type": "object",
-        "required": ["algorithm", "nonce", "salt", "cost", "keyLength", "keyPrefix", "data"],
+        "required": [
+          "algorithm",
+          "nonce",
+          "salt",
+          "cost",
+          "keyLength",
+          "keyPrefix",
+          "data"
+        ],
         "properties": {
           "algorithm": {
             "type": "string"
@@ -722,7 +750,10 @@
       },
       "FormConfig": {
         "type": "object",
-        "required": ["requireTrackerConsent", "forms"],
+        "required": [
+          "requireTrackerConsent",
+          "forms"
+        ],
         "properties": {
           "requireTrackerConsent": {
             "type": "boolean"
@@ -850,7 +881,12 @@
       },
       "FormFilling": {
         "type": "object",
-        "required": ["key", "id", "version", "submissionId"],
+        "required": [
+          "key",
+          "id",
+          "version",
+          "submissionId"
+        ],
         "properties": {
           "key": {
             "type": "string",
@@ -869,7 +905,11 @@
       },
       "FormLookup": {
         "type": "object",
-        "required": ["key", "id", "version"],
+        "required": [
+          "key",
+          "id",
+          "version"
+        ],
         "properties": {
           "key": {
             "type": "string",
@@ -885,7 +925,10 @@
       },
       "FormPreviewContent": {
         "type": "object",
-        "required": ["format", "content"],
+        "required": [
+          "format",
+          "content"
+        ],
         "properties": {
           "format": {
             "$ref": "#/components/schemas/SiteOnsiteFormFormat"
@@ -897,7 +940,10 @@
       },
       "FormPreviewInput": {
         "type": "object",
-        "required": ["key", "token"],
+        "required": [
+          "key",
+          "token"
+        ],
         "properties": {
           "key": {
             "type": "string"
@@ -910,7 +956,10 @@
       },
       "FormProof": {
         "type": "object",
-        "required": ["challenge", "solution"],
+        "required": [
+          "challenge",
+          "solution"
+        ],
         "properties": {
           "challenge": {
             "$ref": "#/components/schemas/FormSignedChallenge"
@@ -923,7 +972,11 @@
       },
       "FormPublicAudience": {
         "type": "string",
-        "enum": ["everyone", "anonymous", "personalized"]
+        "enum": [
+          "everyone",
+          "anonymous",
+          "personalized"
+        ]
       },
       "FormResponseContext": {
         "type": "object",
@@ -943,7 +996,10 @@
       },
       "FormSignedChallenge": {
         "type": "object",
-        "required": ["parameters", "signature"],
+        "required": [
+          "parameters",
+          "signature"
+        ],
         "properties": {
           "parameters": {
             "$ref": "#/components/schemas/FormChallengeParameters"
@@ -956,7 +1012,10 @@
       },
       "FormSolution": {
         "type": "object",
-        "required": ["counter", "derivedKey"],
+        "required": [
+          "counter",
+          "derivedKey"
+        ],
         "properties": {
           "counter": {
             "type": "integer"
@@ -968,7 +1027,9 @@
       },
       "FormSubmission": {
         "type": "object",
-        "required": ["outcome"],
+        "required": [
+          "outcome"
+        ],
         "properties": {
           "outcome": {
             "$ref": "#/components/schemas/FormSubmissionOutcome"
@@ -981,11 +1042,20 @@
       },
       "FormSubmissionOutcome": {
         "type": "string",
-        "enum": ["accepted", "emailSuggestion"]
+        "enum": [
+          "accepted",
+          "emailSuggestion"
+        ]
       },
       "FormSubmitInput": {
         "type": "object",
-        "required": ["key", "id", "version", "submissionId", "proof"],
+        "required": [
+          "key",
+          "id",
+          "version",
+          "submissionId",
+          "proof"
+        ],
         "properties": {
           "key": {
             "type": "string",
@@ -1035,7 +1105,10 @@
       },
       "FormVisitKind": {
         "type": "string",
-        "enum": ["new", "returning"],
+        "enum": [
+          "new",
+          "returning"
+        ],
         "description": "Whether this is the Visitor's first visit to this site and Workspace."
       },
       "IdempotentReplayHeader": {
@@ -1260,7 +1333,11 @@
       },
       "ProblemDebug": {
         "type": "object",
-        "required": ["error", "method", "path"],
+        "required": [
+          "error",
+          "method",
+          "path"
+        ],
         "properties": {
           "error": {
             "type": "string",
@@ -1287,7 +1364,9 @@
       },
       "ProblemDetails": {
         "type": "object",
-        "required": ["code"],
+        "required": [
+          "code"
+        ],
         "properties": {
           "code": {
             "$ref": "#/components/schemas/ProblemCode",
@@ -1364,7 +1443,14 @@
       },
       "PublishedForm": {
         "type": "object",
-        "required": ["id", "version", "format", "publishedAt", "audience", "rules"],
+        "required": [
+          "id",
+          "version",
+          "format",
+          "publishedAt",
+          "audience",
+          "rules"
+        ],
         "properties": {
           "id": {
             "$ref": "#/components/schemas/EntityId"
@@ -1396,7 +1482,11 @@
       },
       "PublishedFormContent": {
         "type": "object",
-        "required": ["id", "version", "content"],
+        "required": [
+          "id",
+          "version",
+          "content"
+        ],
         "properties": {
           "id": {
             "$ref": "#/components/schemas/EntityId"
@@ -1425,7 +1515,9 @@
       },
       "RevisionInput": {
         "type": "object",
-        "required": ["revision"],
+        "required": [
+          "revision"
+        ],
         "properties": {
           "revision": {
             "$ref": "#/components/schemas/Revision",
@@ -1436,32 +1528,56 @@
       },
       "SiteOnsiteFormCloseFrequency": {
         "type": "string",
-        "enum": ["never", "afterDays", "nextVisit"],
+        "enum": [
+          "never",
+          "afterDays",
+          "nextVisit"
+        ],
         "description": "When the form can return after a visitor closes it. Defaults to afterDays."
       },
       "SiteOnsiteFormDevice": {
         "type": "string",
-        "enum": ["desktop", "mobile"],
+        "enum": [
+          "desktop",
+          "mobile"
+        ],
         "description": "The device type determined by the browser's primary pointer."
       },
       "SiteOnsiteFormFormat": {
         "type": "string",
-        "enum": ["popup", "slide-in", "bar", "embedded"],
+        "enum": [
+          "popup",
+          "slide-in",
+          "bar",
+          "embedded"
+        ],
         "description": "How the On-site form occupies the page, fixed at creation."
       },
       "SiteOnsiteFormPriority": {
         "type": "string",
-        "enum": ["high", "normal", "low"],
+        "enum": [
+          "high",
+          "normal",
+          "low"
+        ],
         "description": "Which of the qualifying On-site forms takes precedence. Defaults to normal."
       },
       "SiteOnsiteFormURLMatch": {
         "type": "string",
-        "enum": ["equals", "contains", "startsWith", "wildcard"],
+        "enum": [
+          "equals",
+          "contains",
+          "startsWith",
+          "wildcard"
+        ],
         "description": "How a page URL is compared with a rule value."
       },
       "SiteOnsiteFormURLRule": {
         "type": "object",
-        "required": ["operator", "value"],
+        "required": [
+          "operator",
+          "value"
+        ],
         "properties": {
           "operator": {
             "$ref": "#/components/schemas/SiteOnsiteFormURLMatch"
@@ -1473,7 +1589,10 @@
       },
       "SoleOwnedWorkspace": {
         "type": "object",
-        "required": ["id", "name"],
+        "required": [
+          "id",
+          "name"
+        ],
         "properties": {
           "id": {
             "$ref": "#/components/schemas/EntityId",
@@ -1495,7 +1614,11 @@
       },
       "UsedBy": {
         "type": "object",
-        "required": ["kind", "id", "name"],
+        "required": [
+          "kind",
+          "id",
+          "name"
+        ],
         "properties": {
           "kind": {
             "$ref": "#/components/schemas/UsedByKind",

@@ -3766,6 +3766,10 @@ export const OpenRate = zod.object({
 export type OpenRate = zod.input<typeof OpenRate>;
 export type OpenRateOutput = zod.output<typeof OpenRate>;
 
+export const broadcastVariantFiguresResultsMax = 20;
+
+
+
 export const BroadcastVariantFigures = zod.object({
   "variantId": EntityId.describe('The Variant the figures are of'),
   "recipientsTotal": zod.int().describe('Number of recipients the broadcast targets'),
@@ -3786,7 +3790,8 @@ export const BroadcastVariantFigures = zod.object({
   "openedCount": zod.union([OpenCount,zod.null()]).describe('Tracked messages that were opened; null on a Channel that cannot tell'),
   "openRate": zod.union([OpenRate,zod.null()]).describe('Unique opens over tracked messages sent (0-1); null on a Channel that reports no opens'),
   "revenue": MessageRevenue.describe('Orders credited to the broadcast by a click on this Variant, and their net revenue (ADR 0064)'),
-  "revenuePerRecipient": RevenuePerRecipient.describe('The Variant\'s attributed revenue over its tracked messages (ADR 0191)')
+  "revenuePerRecipient": RevenuePerRecipient.describe('The Variant\'s attributed revenue over its tracked messages (ADR 0191)'),
+  "results": zod.array(WorkspaceResultNamedFigure).max(broadcastVariantFiguresResultsMax).describe('Each Result after a click on this Variant (ADR 0404), in the list\'s order. No Winner is picked by one')
 }).describe('What one Variant of a Split test did (ADR 0152), counted as the broadcast\'s own figures are.\nRecipients of the rest that wait for a Winner belong to no Variant yet.');
 
 export type BroadcastVariantFigures = zod.input<typeof BroadcastVariantFigures>;

@@ -157,7 +157,7 @@ func (v *Views) read(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) (View
 	if err != nil {
 		return View{}, err
 	}
-	view.Results, err = v.results.BroadcastFigures(ctx, s, b.ID, view.Stats.Tracked())
+	view.Results, err = v.results.BroadcastFigures(ctx, s, b.ID, workspaceresults.BroadcastFiguresInput{Tracked: view.Stats.Tracked()})
 	if err != nil {
 		return View{}, err
 	}
@@ -187,7 +187,7 @@ func (v *Views) draft(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) (Vie
 	if err != nil {
 		return View{}, err
 	}
-	view.Results, err = v.results.BroadcastFigures(ctx, s, b.ID, 0)
+	view.Results, err = v.results.BroadcastFigures(ctx, s, b.ID, workspaceresults.BroadcastFiguresInput{})
 	if err != nil {
 		return View{}, err
 	}
@@ -451,7 +451,7 @@ func (v *Views) Report(ctx context.Context, s *ent.Scoped, id int64) (Report, er
 	if err != nil {
 		return Report{}, err
 	}
-	results, err := v.results.BroadcastFigures(ctx, s, id, detail.Stats.Tracked())
+	results, err := v.results.BroadcastFigures(ctx, s, id, workspaceresults.BroadcastFiguresInput{Tracked: detail.Stats.Tracked()})
 	if err != nil {
 		return Report{}, err
 	}

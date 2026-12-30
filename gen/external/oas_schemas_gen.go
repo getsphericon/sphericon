@@ -18086,6 +18086,9 @@ type BroadcastVariantFigures struct {
 	Revenue MessageRevenue `json:"revenue"`
 	// The Variant's attributed revenue over its tracked messages (ADR 0191).
 	RevenuePerRecipient RevenuePerRecipient `json:"revenuePerRecipient"`
+	// Each Result after a click on this Variant (ADR 0404), in the list's order. No Winner is picked by
+	// one.
+	Results []WorkspaceResultNamedFigure `json:"results"`
 }
 
 // GetVariantID returns the value of VariantID.
@@ -18188,6 +18191,11 @@ func (s *BroadcastVariantFigures) GetRevenuePerRecipient() RevenuePerRecipient {
 	return s.RevenuePerRecipient
 }
 
+// GetResults returns the value of Results.
+func (s *BroadcastVariantFigures) GetResults() []WorkspaceResultNamedFigure {
+	return s.Results
+}
+
 // SetVariantID sets the value of VariantID.
 func (s *BroadcastVariantFigures) SetVariantID(val EntityID) {
 	s.VariantID = val
@@ -18286,6 +18294,11 @@ func (s *BroadcastVariantFigures) SetRevenue(val MessageRevenue) {
 // SetRevenuePerRecipient sets the value of RevenuePerRecipient.
 func (s *BroadcastVariantFigures) SetRevenuePerRecipient(val RevenuePerRecipient) {
 	s.RevenuePerRecipient = val
+}
+
+// SetResults sets the value of Results.
+func (s *BroadcastVariantFigures) SetResults(val []WorkspaceResultNamedFigure) {
+	s.Results = val
 }
 
 // Outcome of one verified Business event delivery.

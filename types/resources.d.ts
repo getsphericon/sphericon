@@ -1525,6 +1525,7 @@ export default interface Resources {
           "revenue_per_recipient": "Revenue per recipient"
         },
         "noLocalTime": "Not available for a split test: the rest is sent after the test",
+        "noWinnerByResult": "No Winner is picked by a Result.",
         "pick": {
           "action": "Pick variant {{letter}}",
           "confirm": "Pick winner",

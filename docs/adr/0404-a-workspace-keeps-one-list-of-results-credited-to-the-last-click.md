@@ -75,7 +75,8 @@ every one claim the same trial, and their sum would exceed the trials there were
   figure is hidden for being close to another, such as Order Completed beside the share of Contacts with an Order. `/site`,
   `/api` and MCP give every Result in both.
 - **A Broadcast's Split test picks no Winner by a Result.** The test ends after a fixed time, and Results may come days
-  after the click. Its report shows them by Variant.
+  after the click. Its report shows them by Variant. A Result by Variant has no interval and no verdict: the only
+  comparison of a Split test that says anything of significance is the one on its winner metric (ADR 0152).
 - **An On-site form takes no credit** (ADR 0095). Its own figure stays Captured revenue.
 
 ## Consequences

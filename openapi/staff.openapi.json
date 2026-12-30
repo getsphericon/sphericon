@@ -88,7 +88,9 @@
             }
           }
         },
-        "tags": ["StaffMember Auth"],
+        "tags": [
+          "StaffMember Auth"
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -99,7 +101,9 @@
             }
           }
         },
-        "security": [{}],
+        "security": [
+          {}
+        ],
         "x-rate-limit": "login"
       }
     },
@@ -154,7 +158,9 @@
             }
           }
         },
-        "tags": ["StaffMember Auth"],
+        "tags": [
+          "StaffMember Auth"
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -165,7 +171,9 @@
             }
           }
         },
-        "security": [{}],
+        "security": [
+          {}
+        ],
         "x-rate-limit": "login"
       }
     },
@@ -220,7 +228,9 @@
             }
           }
         },
-        "tags": ["StaffMember Auth"],
+        "tags": [
+          "StaffMember Auth"
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -231,7 +241,9 @@
             }
           }
         },
-        "security": [{}],
+        "security": [
+          {}
+        ],
         "x-rate-limit": "login"
       }
     },
@@ -286,8 +298,12 @@
             }
           }
         },
-        "tags": ["StaffMember Instance"],
-        "x-required-permissions": ["instance_settings.read"]
+        "tags": [
+          "StaffMember Instance"
+        ],
+        "x-required-permissions": [
+          "instance_settings.read"
+        ]
       }
     },
     "/instance/activity-destination": {
@@ -341,8 +357,12 @@
             }
           }
         },
-        "tags": ["StaffMember Instance"],
-        "x-required-permissions": ["instance_activity_destination.write"]
+        "tags": [
+          "StaffMember Instance"
+        ],
+        "x-required-permissions": [
+          "instance_activity_destination.write"
+        ]
       },
       "put": {
         "operationId": "StaffInstance_setActivityDestination",
@@ -387,7 +407,9 @@
             }
           }
         },
-        "tags": ["StaffMember Instance"],
+        "tags": [
+          "StaffMember Instance"
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -398,7 +420,9 @@
             }
           }
         },
-        "x-required-permissions": ["instance_activity_destination.write"]
+        "x-required-permissions": [
+          "instance_activity_destination.write"
+        ]
       },
       "delete": {
         "operationId": "StaffInstance_clearActivityDestination",
@@ -443,8 +467,12 @@
             }
           }
         },
-        "tags": ["StaffMember Instance"],
-        "x-required-permissions": ["instance_activity_destination.write"]
+        "tags": [
+          "StaffMember Instance"
+        ],
+        "x-required-permissions": [
+          "instance_activity_destination.write"
+        ]
       }
     },
     "/instance/activity-workspaces": {
@@ -508,8 +536,12 @@
             }
           }
         },
-        "tags": ["StaffMember Instance"],
-        "x-required-permissions": ["instance_activity_destination.write"]
+        "tags": [
+          "StaffMember Instance"
+        ],
+        "x-required-permissions": [
+          "instance_activity_destination.write"
+        ]
       }
     },
     "/instance/audit-entries": {
@@ -541,7 +573,13 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": ["items", "page", "pageSize", "totalItems", "totalPages"],
+                  "required": [
+                    "items",
+                    "page",
+                    "pageSize",
+                    "totalItems",
+                    "totalPages"
+                  ],
                   "properties": {
                     "items": {
                       "type": "array",
@@ -611,8 +649,12 @@
             }
           }
         },
-        "tags": ["StaffMember Instance"],
-        "x-required-permissions": ["instance_audit_log.read"]
+        "tags": [
+          "StaffMember Instance"
+        ],
+        "x-required-permissions": [
+          "instance_audit_log.read"
+        ]
       }
     },
     "/instance/default-send-cap": {
@@ -666,8 +708,12 @@
             }
           }
         },
-        "tags": ["StaffMember Instance"],
-        "x-required-permissions": ["instance_settings.read"]
+        "tags": [
+          "StaffMember Instance"
+        ],
+        "x-required-permissions": [
+          "instance_settings.read"
+        ]
       },
       "put": {
         "operationId": "StaffInstance_setDefaultSendCap",
@@ -719,7 +765,9 @@
             }
           }
         },
-        "tags": ["StaffMember Instance"],
+        "tags": [
+          "StaffMember Instance"
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -730,7 +778,9 @@
             }
           }
         },
-        "x-required-permissions": ["instance_settings.write"]
+        "x-required-permissions": [
+          "instance_settings.write"
+        ]
       },
       "delete": {
         "operationId": "StaffInstance_clearDefaultSendCap",
@@ -782,8 +832,12 @@
             }
           }
         },
-        "tags": ["StaffMember Instance"],
-        "x-required-permissions": ["instance_settings.write"]
+        "tags": [
+          "StaffMember Instance"
+        ],
+        "x-required-permissions": [
+          "instance_settings.write"
+        ]
       }
     },
     "/instance/email-figures": {
@@ -837,8 +891,12 @@
             }
           }
         },
-        "tags": ["StaffMember Instance"],
-        "x-required-permissions": ["instance_settings.read"]
+        "tags": [
+          "StaffMember Instance"
+        ],
+        "x-required-permissions": [
+          "instance_settings.read"
+        ]
       }
     },
     "/instance/license": {
@@ -892,7 +950,9 @@
             }
           }
         },
-        "tags": ["StaffMember Instance"],
+        "tags": [
+          "StaffMember Instance"
+        ],
         "x-required-permissions": []
       }
     },
@@ -940,8 +1000,12 @@
             }
           }
         },
-        "tags": ["StaffMember Instance"],
-        "x-required-permissions": ["instance_settings.write"]
+        "tags": [
+          "StaffMember Instance"
+        ],
+        "x-required-permissions": [
+          "instance_settings.write"
+        ]
       }
     },
     "/instance/sign-up": {
@@ -995,8 +1059,12 @@
             }
           }
         },
-        "tags": ["StaffMember Instance"],
-        "x-required-permissions": ["instance_settings.read"]
+        "tags": [
+          "StaffMember Instance"
+        ],
+        "x-required-permissions": [
+          "instance_settings.read"
+        ]
       },
       "put": {
         "operationId": "StaffInstance_setSignUp",
@@ -1048,7 +1116,9 @@
             }
           }
         },
-        "tags": ["StaffMember Instance"],
+        "tags": [
+          "StaffMember Instance"
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -1059,7 +1129,9 @@
             }
           }
         },
-        "x-required-permissions": ["instance_settings.write"]
+        "x-required-permissions": [
+          "instance_settings.write"
+        ]
       }
     },
     "/instance/telemetry": {
@@ -1113,8 +1185,12 @@
             }
           }
         },
-        "tags": ["StaffMember Instance"],
-        "x-required-permissions": ["instance_settings.read"]
+        "tags": [
+          "StaffMember Instance"
+        ],
+        "x-required-permissions": [
+          "instance_settings.read"
+        ]
       },
       "put": {
         "operationId": "StaffInstance_setTelemetry",
@@ -1159,7 +1235,9 @@
             }
           }
         },
-        "tags": ["StaffMember Instance"],
+        "tags": [
+          "StaffMember Instance"
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -1170,7 +1248,9 @@
             }
           }
         },
-        "x-required-permissions": ["instance_settings.write"]
+        "x-required-permissions": [
+          "instance_settings.write"
+        ]
       }
     },
     "/instance/telemetry/preview": {
@@ -1224,8 +1304,12 @@
             }
           }
         },
-        "tags": ["StaffMember Instance"],
-        "x-required-permissions": ["instance_settings.read"]
+        "tags": [
+          "StaffMember Instance"
+        ],
+        "x-required-permissions": [
+          "instance_settings.read"
+        ]
       }
     },
     "/instance/write-options": {
@@ -1279,8 +1363,12 @@
             }
           }
         },
-        "tags": ["StaffMember Instance"],
-        "x-required-permissions": ["instance_settings.write"]
+        "tags": [
+          "StaffMember Instance"
+        ],
+        "x-required-permissions": [
+          "instance_settings.write"
+        ]
       }
     },
     "/invitations": {
@@ -1334,8 +1422,12 @@
             }
           }
         },
-        "tags": ["Staff Invitations"],
-        "x-required-permissions": ["staff_invitations.read"]
+        "tags": [
+          "Staff Invitations"
+        ],
+        "x-required-permissions": [
+          "staff_invitations.read"
+        ]
       },
       "post": {
         "operationId": "StaffInvitations_create",
@@ -1387,7 +1479,9 @@
             }
           }
         },
-        "tags": ["Staff Invitations"],
+        "tags": [
+          "Staff Invitations"
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -1398,7 +1492,9 @@
             }
           }
         },
-        "x-required-permissions": ["staff_invitations.create"]
+        "x-required-permissions": [
+          "staff_invitations.create"
+        ]
       }
     },
     "/invitations/{invitationId}": {
@@ -1454,8 +1550,12 @@
             }
           }
         },
-        "tags": ["Staff Invitations"],
-        "x-required-permissions": ["staff_invitations.cancel"]
+        "tags": [
+          "Staff Invitations"
+        ],
+        "x-required-permissions": [
+          "staff_invitations.cancel"
+        ]
       }
     },
     "/invitations/{invitationId}/reissue": {
@@ -1518,8 +1618,12 @@
             }
           }
         },
-        "tags": ["Staff Invitations"],
-        "x-required-permissions": ["staff_invitations.create"]
+        "tags": [
+          "Staff Invitations"
+        ],
+        "x-required-permissions": [
+          "staff_invitations.create"
+        ]
       }
     },
     "/job-queue/jobs": {
@@ -1607,8 +1711,12 @@
             }
           }
         },
-        "tags": ["StaffMember Jobs"],
-        "x-required-permissions": ["jobs.read"]
+        "tags": [
+          "StaffMember Jobs"
+        ],
+        "x-required-permissions": [
+          "jobs.read"
+        ]
       }
     },
     "/job-queue/jobs/{jobId}": {
@@ -1670,8 +1778,12 @@
             }
           }
         },
-        "tags": ["StaffMember Jobs"],
-        "x-required-permissions": ["jobs.read"]
+        "tags": [
+          "StaffMember Jobs"
+        ],
+        "x-required-permissions": [
+          "jobs.read"
+        ]
       },
       "delete": {
         "operationId": "StaffJobs_delete",
@@ -1724,8 +1836,12 @@
             }
           }
         },
-        "tags": ["StaffMember Jobs"],
-        "x-required-permissions": ["jobs.delete"]
+        "tags": [
+          "StaffMember Jobs"
+        ],
+        "x-required-permissions": [
+          "jobs.delete"
+        ]
       }
     },
     "/job-queue/jobs/{jobId}/cancel": {
@@ -1780,8 +1896,12 @@
             }
           }
         },
-        "tags": ["StaffMember Jobs"],
-        "x-required-permissions": ["jobs.cancel"]
+        "tags": [
+          "StaffMember Jobs"
+        ],
+        "x-required-permissions": [
+          "jobs.cancel"
+        ]
       }
     },
     "/job-queue/jobs/{jobId}/retry": {
@@ -1836,8 +1956,12 @@
             }
           }
         },
-        "tags": ["StaffMember Jobs"],
-        "x-required-permissions": ["jobs.retry"]
+        "tags": [
+          "StaffMember Jobs"
+        ],
+        "x-required-permissions": [
+          "jobs.retry"
+        ]
       }
     },
     "/job-queue/queues": {
@@ -1890,8 +2014,12 @@
             }
           }
         },
-        "tags": ["StaffMember Jobs"],
-        "x-required-permissions": ["jobs.read"]
+        "tags": [
+          "StaffMember Jobs"
+        ],
+        "x-required-permissions": [
+          "jobs.read"
+        ]
       }
     },
     "/job-queue/queues/{queueName}/pause": {
@@ -1946,8 +2074,12 @@
             }
           }
         },
-        "tags": ["StaffMember Jobs"],
-        "x-required-permissions": ["queues.write"]
+        "tags": [
+          "StaffMember Jobs"
+        ],
+        "x-required-permissions": [
+          "queues.write"
+        ]
       }
     },
     "/job-queue/queues/{queueName}/resume": {
@@ -2002,8 +2134,12 @@
             }
           }
         },
-        "tags": ["StaffMember Jobs"],
-        "x-required-permissions": ["queues.write"]
+        "tags": [
+          "StaffMember Jobs"
+        ],
+        "x-required-permissions": [
+          "queues.write"
+        ]
       }
     },
     "/me": {
@@ -2057,7 +2193,9 @@
             }
           }
         },
-        "tags": ["StaffMember"],
+        "tags": [
+          "StaffMember"
+        ],
         "x-required-permissions": []
       }
     },
@@ -2114,7 +2252,9 @@
             }
           }
         },
-        "tags": ["StaffMember"],
+        "tags": [
+          "StaffMember"
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -2188,7 +2328,9 @@
             }
           }
         },
-        "tags": ["StaffMember"],
+        "tags": [
+          "StaffMember"
+        ],
         "x-required-permissions": [],
         "x-rate-limit": "login"
       }
@@ -2246,7 +2388,9 @@
             }
           }
         },
-        "tags": ["StaffMember"],
+        "tags": [
+          "StaffMember"
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -2312,8 +2456,12 @@
             }
           }
         },
-        "tags": ["Staff Members"],
-        "x-required-permissions": ["staff_members.read"]
+        "tags": [
+          "Staff Members"
+        ],
+        "x-required-permissions": [
+          "staff_members.read"
+        ]
       }
     },
     "/members/{memberId}/disable": {
@@ -2369,8 +2517,12 @@
             }
           }
         },
-        "tags": ["Staff Members"],
-        "x-required-permissions": ["staff_members.disable"]
+        "tags": [
+          "Staff Members"
+        ],
+        "x-required-permissions": [
+          "staff_members.disable"
+        ]
       }
     },
     "/members/{memberId}/grants/{permission}": {
@@ -2434,8 +2586,12 @@
             }
           }
         },
-        "tags": ["Staff Members"],
-        "x-required-permissions": ["staff_grants.grant"]
+        "tags": [
+          "Staff Members"
+        ],
+        "x-required-permissions": [
+          "staff_grants.grant"
+        ]
       },
       "delete": {
         "operationId": "StaffMembers_revoke",
@@ -2497,8 +2653,12 @@
             }
           }
         },
-        "tags": ["Staff Members"],
-        "x-required-permissions": ["staff_grants.revoke"]
+        "tags": [
+          "Staff Members"
+        ],
+        "x-required-permissions": [
+          "staff_grants.revoke"
+        ]
       }
     },
     "/session": {
@@ -2552,7 +2712,9 @@
             }
           }
         },
-        "tags": ["StaffMember Auth"],
+        "tags": [
+          "StaffMember Auth"
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -2563,7 +2725,9 @@
             }
           }
         },
-        "security": [{}],
+        "security": [
+          {}
+        ],
         "x-rate-limit": "login"
       },
       "delete": {
@@ -2618,7 +2782,9 @@
             }
           }
         },
-        "tags": ["StaffMember Auth"],
+        "tags": [
+          "StaffMember Auth"
+        ],
         "x-required-permissions": []
       }
     },
@@ -2682,7 +2848,9 @@
             }
           }
         },
-        "tags": ["StaffMember Auth"],
+        "tags": [
+          "StaffMember Auth"
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -2693,7 +2861,9 @@
             }
           }
         },
-        "security": [{}],
+        "security": [
+          {}
+        ],
         "x-rate-limit": "login"
       }
     },
@@ -2749,7 +2919,9 @@
             }
           }
         },
-        "tags": ["StaffMember Auth"],
+        "tags": [
+          "StaffMember Auth"
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -2815,7 +2987,9 @@
             }
           }
         },
-        "tags": ["StaffMember Signup Items"],
+        "tags": [
+          "StaffMember Signup Items"
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -2826,7 +3000,9 @@
             }
           }
         },
-        "x-required-permissions": ["signup_items.write"]
+        "x-required-permissions": [
+          "signup_items.write"
+        ]
       }
     },
     "/sign-up-items": {
@@ -2880,8 +3056,12 @@
             }
           }
         },
-        "tags": ["StaffMember Signup Items"],
-        "x-required-permissions": ["signup_items.read"]
+        "tags": [
+          "StaffMember Signup Items"
+        ],
+        "x-required-permissions": [
+          "signup_items.read"
+        ]
       },
       "post": {
         "operationId": "StaffSignUpItems_create",
@@ -2933,7 +3113,9 @@
             }
           }
         },
-        "tags": ["StaffMember Signup Items"],
+        "tags": [
+          "StaffMember Signup Items"
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -2944,7 +3126,9 @@
             }
           }
         },
-        "x-required-permissions": ["signup_items.write"]
+        "x-required-permissions": [
+          "signup_items.write"
+        ]
       }
     },
     "/sign-up-items/{signUpItemId}": {
@@ -3007,8 +3191,12 @@
             }
           }
         },
-        "tags": ["StaffMember Signup Items"],
-        "x-required-permissions": ["signup_items.read"]
+        "tags": [
+          "StaffMember Signup Items"
+        ],
+        "x-required-permissions": [
+          "signup_items.read"
+        ]
       },
       "patch": {
         "operationId": "StaffSignUpItems_update",
@@ -3069,7 +3257,9 @@
             }
           }
         },
-        "tags": ["StaffMember Signup Items"],
+        "tags": [
+          "StaffMember Signup Items"
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -3080,7 +3270,9 @@
             }
           }
         },
-        "x-required-permissions": ["signup_items.write"]
+        "x-required-permissions": [
+          "signup_items.write"
+        ]
       },
       "delete": {
         "operationId": "StaffSignUpItems_delete",
@@ -3134,8 +3326,12 @@
             }
           }
         },
-        "tags": ["StaffMember Signup Items"],
-        "x-required-permissions": ["signup_items.write"]
+        "tags": [
+          "StaffMember Signup Items"
+        ],
+        "x-required-permissions": [
+          "signup_items.write"
+        ]
       }
     },
     "/sign-up-items/{signUpItemId}/versions": {
@@ -3198,8 +3394,12 @@
             }
           }
         },
-        "tags": ["StaffMember Signup Items"],
-        "x-required-permissions": ["signup_items.read"]
+        "tags": [
+          "StaffMember Signup Items"
+        ],
+        "x-required-permissions": [
+          "signup_items.read"
+        ]
       }
     }
   },
@@ -3241,7 +3441,9 @@
     "schemas": {
       "ApiVersion": {
         "type": "string",
-        "enum": ["2026-12-10"],
+        "enum": [
+          "2026-12-10"
+        ],
         "description": "The versions of the external API (ADR 0222), each the date it was released on, oldest first. The\nlast is the current one. A client names the version it speaks in the `Sphericon-Version` request\nheader, and a credential (an API token, an Agent connection) and a Webhook endpoint pin the\ncurrent one when they are created. A version is added here and nowhere else: the server and its\nSDKs read it from this enum. It lives in the common contract because the `unknown_api_version`\nrefusal lists the served ones in `ProblemDetails.servedVersions`; only /api sends it."
       },
       "CountryCode": {
@@ -3261,7 +3463,11 @@
       },
       "FieldProblem": {
         "type": "object",
-        "required": ["pointer", "code", "detail"],
+        "required": [
+          "pointer",
+          "code",
+          "detail"
+        ],
         "properties": {
           "pointer": {
             "type": "string",
@@ -3527,7 +3733,11 @@
       },
       "ProblemDebug": {
         "type": "object",
-        "required": ["error", "method", "path"],
+        "required": [
+          "error",
+          "method",
+          "path"
+        ],
         "properties": {
           "error": {
             "type": "string",
@@ -3554,7 +3764,9 @@
       },
       "ProblemDetails": {
         "type": "object",
-        "required": ["code"],
+        "required": [
+          "code"
+        ],
         "properties": {
           "code": {
             "$ref": "#/components/schemas/ProblemCode",
@@ -3645,7 +3857,9 @@
       },
       "RevisionInput": {
         "type": "object",
-        "required": ["revision"],
+        "required": [
+          "revision"
+        ],
         "properties": {
           "revision": {
             "$ref": "#/components/schemas/Revision",
@@ -3663,7 +3877,11 @@
       },
       "SignupItemKind": {
         "type": "string",
-        "enum": ["required_acceptance", "optional_consent", "notice"],
+        "enum": [
+          "required_acceptance",
+          "optional_consent",
+          "notice"
+        ],
         "description": "What a Sign-up item asks of a person (ADR 0062)"
       },
       "SignupItemLine": {
@@ -3674,7 +3892,10 @@
       },
       "SoleOwnedWorkspace": {
         "type": "object",
-        "required": ["id", "name"],
+        "required": [
+          "id",
+          "name"
+        ],
         "properties": {
           "id": {
             "$ref": "#/components/schemas/EntityId",
@@ -3689,7 +3910,10 @@
       },
       "StaffActivationConfirmInput": {
         "type": "object",
-        "required": ["challenge", "code"],
+        "required": [
+          "challenge",
+          "code"
+        ],
         "properties": {
           "challenge": {
             "type": "string"
@@ -3704,7 +3928,10 @@
       },
       "StaffActivationStartInput": {
         "type": "object",
-        "required": ["token", "password"],
+        "required": [
+          "token",
+          "password"
+        ],
         "properties": {
           "token": {
             "type": "string"
@@ -3717,7 +3944,10 @@
       },
       "StaffActivationStartResult": {
         "type": "object",
-        "required": ["challenge", "enrolment"],
+        "required": [
+          "challenge",
+          "enrolment"
+        ],
         "properties": {
           "challenge": {
             "type": "string"
@@ -3739,7 +3969,9 @@
       },
       "StaffActivityDestinationInput": {
         "type": "object",
-        "required": ["workspaceId"],
+        "required": [
+          "workspaceId"
+        ],
         "properties": {
           "workspaceId": {
             "$ref": "#/components/schemas/EntityId"
@@ -3750,7 +3982,10 @@
       },
       "StaffActivityWorkspace": {
         "type": "object",
-        "required": ["id", "name"],
+        "required": [
+          "id",
+          "name"
+        ],
         "properties": {
           "id": {
             "$ref": "#/components/schemas/EntityId"
@@ -3763,7 +3998,9 @@
       },
       "StaffActivityWorkspaceList": {
         "type": "object",
-        "required": ["items"],
+        "required": [
+          "items"
+        ],
         "properties": {
           "items": {
             "type": "array",
@@ -3776,7 +4013,10 @@
       },
       "StaffAuthenticatorReplacement": {
         "type": "object",
-        "required": ["challenge", "enrolment"],
+        "required": [
+          "challenge",
+          "enrolment"
+        ],
         "properties": {
           "challenge": {
             "type": "string",
@@ -3789,7 +4029,11 @@
       },
       "StaffChangePasswordInput": {
         "type": "object",
-        "required": ["currentPassword", "newPassword", "code"],
+        "required": [
+          "currentPassword",
+          "newPassword",
+          "code"
+        ],
         "properties": {
           "currentPassword": {
             "type": "string"
@@ -3807,7 +4051,9 @@
       },
       "StaffDefaultSendCap": {
         "type": "object",
-        "required": ["perDay"],
+        "required": [
+          "perDay"
+        ],
         "properties": {
           "perDay": {
             "anyOf": [
@@ -3825,7 +4071,10 @@
       },
       "StaffDefaultSendCapChange": {
         "type": "object",
-        "required": ["changed", "defaultSendCap"],
+        "required": [
+          "changed",
+          "defaultSendCap"
+        ],
         "properties": {
           "changed": {
             "type": "boolean"
@@ -3838,7 +4087,9 @@
       },
       "StaffDefaultSendCapInput": {
         "type": "object",
-        "required": ["perDay"],
+        "required": [
+          "perDay"
+        ],
         "properties": {
           "perDay": {
             "$ref": "#/components/schemas/MaxPerDay",
@@ -3850,7 +4101,10 @@
       },
       "StaffEnrolment": {
         "type": "object",
-        "required": ["secret", "uri"],
+        "required": [
+          "secret",
+          "uri"
+        ],
         "properties": {
           "secret": {
             "type": "string",
@@ -3865,7 +4119,12 @@
       },
       "StaffInstanceAuditEntryResource": {
         "type": "object",
-        "required": ["id", "occurredAt", "action", "diff"],
+        "required": [
+          "id",
+          "occurredAt",
+          "action",
+          "diff"
+        ],
         "properties": {
           "id": {
             "$ref": "#/components/schemas/EntityId",
@@ -3892,7 +4151,10 @@
       },
       "StaffInstanceBuild": {
         "type": "object",
-        "required": ["version", "line"],
+        "required": [
+          "version",
+          "line"
+        ],
         "properties": {
           "version": {
             "type": "string",
@@ -3915,7 +4177,10 @@
       },
       "StaffInstanceEmailFigures": {
         "type": "object",
-        "required": ["accepted", "unconfirmed"],
+        "required": [
+          "accepted",
+          "unconfirmed"
+        ],
         "properties": {
           "accepted": {
             "type": "integer",
@@ -3932,7 +4197,11 @@
       },
       "StaffInstanceSignUp": {
         "type": "object",
-        "required": ["open", "modeDefault", "set"],
+        "required": [
+          "open",
+          "modeDefault",
+          "set"
+        ],
         "properties": {
           "open": {
             "type": "boolean",
@@ -3951,7 +4220,9 @@
       },
       "StaffInstanceSignUpInput": {
         "type": "object",
-        "required": ["open"],
+        "required": [
+          "open"
+        ],
         "properties": {
           "open": {
             "type": "boolean",
@@ -3963,7 +4234,13 @@
       },
       "StaffInstanceState": {
         "type": "object",
-        "required": ["build", "telemetry", "noticeAcknowledged", "telemetrySchemaUrl", "signUp"],
+        "required": [
+          "build",
+          "telemetry",
+          "noticeAcknowledged",
+          "telemetrySchemaUrl",
+          "signUp"
+        ],
         "properties": {
           "build": {
             "$ref": "#/components/schemas/StaffInstanceBuild",
@@ -3998,7 +4275,10 @@
       },
       "StaffInstanceTelemetry": {
         "type": "object",
-        "required": ["enabled", "locked"],
+        "required": [
+          "enabled",
+          "locked"
+        ],
         "properties": {
           "enabled": {
             "type": "boolean",
@@ -4017,7 +4297,9 @@
       },
       "StaffInstanceTelemetryInput": {
         "type": "object",
-        "required": ["enabled"],
+        "required": [
+          "enabled"
+        ],
         "properties": {
           "enabled": {
             "type": "boolean",
@@ -4029,12 +4311,19 @@
       },
       "StaffInstanceTelemetryLock": {
         "type": "string",
-        "enum": ["environment", "do_not_track"],
+        "enum": [
+          "environment",
+          "do_not_track"
+        ],
         "description": "Why the environment, not the Staff member, decides the Telemetry report"
       },
       "StaffInstanceWriteOptions": {
         "type": "object",
-        "required": ["telemetryEditable", "noticeAvailable", "defaultSendCapAvailable"],
+        "required": [
+          "telemetryEditable",
+          "noticeAvailable",
+          "defaultSendCapAvailable"
+        ],
         "properties": {
           "telemetryEditable": {
             "type": "boolean"
@@ -4050,17 +4339,28 @@
       },
       "StaffInvitationDelivery": {
         "type": "string",
-        "enum": ["copy", "email"],
+        "enum": [
+          "copy",
+          "email"
+        ],
         "description": "How the invitation link reaches its intended recipient."
       },
       "StaffInvitationDeliveryState": {
         "type": "string",
-        "enum": ["copy", "queued", "sent", "failed"],
+        "enum": [
+          "copy",
+          "queued",
+          "sent",
+          "failed"
+        ],
         "description": "Delivery state for the current invitation link."
       },
       "StaffInvitationInput": {
         "type": "object",
-        "required": ["email", "permissions"],
+        "required": [
+          "email",
+          "permissions"
+        ],
         "properties": {
           "email": {
             "$ref": "#/components/schemas/EmailAddress"
@@ -4077,7 +4377,10 @@
       },
       "StaffInvitationIssued": {
         "type": "object",
-        "required": ["invitation", "delivery"],
+        "required": [
+          "invitation",
+          "delivery"
+        ],
         "properties": {
           "invitation": {
             "$ref": "#/components/schemas/StaffInvitationResource"
@@ -4093,7 +4396,9 @@
       },
       "StaffInvitationLinkInput": {
         "type": "object",
-        "required": ["token"],
+        "required": [
+          "token"
+        ],
         "properties": {
           "token": {
             "type": "string"
@@ -4103,7 +4408,9 @@
       },
       "StaffInvitationList": {
         "type": "object",
-        "required": ["items"],
+        "required": [
+          "items"
+        ],
         "properties": {
           "items": {
             "type": "array",
@@ -4115,7 +4422,9 @@
       },
       "StaffInvitationRecipient": {
         "type": "object",
-        "required": ["email"],
+        "required": [
+          "email"
+        ],
         "properties": {
           "email": {
             "$ref": "#/components/schemas/EmailAddress"
@@ -4124,7 +4433,13 @@
       },
       "StaffInvitationResource": {
         "type": "object",
-        "required": ["id", "email", "permissions", "expiresAt", "deliveryState"],
+        "required": [
+          "id",
+          "email",
+          "permissions",
+          "expiresAt",
+          "deliveryState"
+        ],
         "properties": {
           "id": {
             "$ref": "#/components/schemas/EntityId"
@@ -4149,7 +4464,15 @@
       },
       "StaffJob": {
         "type": "object",
-        "required": ["id", "kind", "queue", "state", "attempt", "maxAttempts", "scheduledAt"],
+        "required": [
+          "id",
+          "kind",
+          "queue",
+          "state",
+          "attempt",
+          "maxAttempts",
+          "scheduledAt"
+        ],
         "properties": {
           "id": {
             "$ref": "#/components/schemas/EntityId"
@@ -4179,7 +4502,10 @@
       },
       "StaffJobList": {
         "type": "object",
-        "required": ["items", "nextCursor"],
+        "required": [
+          "items",
+          "nextCursor"
+        ],
         "properties": {
           "items": {
             "type": "array",
@@ -4203,7 +4529,10 @@
       },
       "StaffJobQueue": {
         "type": "object",
-        "required": ["name", "pausedAt"],
+        "required": [
+          "name",
+          "pausedAt"
+        ],
         "properties": {
           "name": {
             "type": "string"
@@ -4222,7 +4551,9 @@
       },
       "StaffJobQueueList": {
         "type": "object",
-        "required": ["items"],
+        "required": [
+          "items"
+        ],
         "properties": {
           "items": {
             "type": "array",
@@ -4248,7 +4579,9 @@
       },
       "StaffLicense": {
         "type": "object",
-        "required": ["features"],
+        "required": [
+          "features"
+        ],
         "properties": {
           "features": {
             "type": "array",
@@ -4266,12 +4599,20 @@
       },
       "StaffLicenseFeature": {
         "type": "string",
-        "enum": ["audit", "retention", "staff", "analytics_store"],
+        "enum": [
+          "audit",
+          "retention",
+          "staff",
+          "analytics_store"
+        ],
         "description": "An Enterprise feature a License key switches on, each on its own (ADR 0035)"
       },
       "StaffLoginInput": {
         "type": "object",
-        "required": ["email", "password"],
+        "required": [
+          "email",
+          "password"
+        ],
         "properties": {
           "email": {
             "type": "string",
@@ -4287,12 +4628,19 @@
       },
       "StaffLoginOutcome": {
         "type": "string",
-        "enum": ["challenge", "enrolment"],
+        "enum": [
+          "challenge",
+          "enrolment"
+        ],
         "description": "What the password step granted. There is never a session at this step: a TOTP is\nmandatory (ADR 0026). `challenge`: the Staff member has a TOTP, go on with a code.\n`enrolment`: the Staff member has none yet (first login); the `enrolment` secret is to be\nadded to an authenticator app, and the first code confirms it."
       },
       "StaffLoginResult": {
         "type": "object",
-        "required": ["outcome", "challenge", "challengeLifetimeSeconds"],
+        "required": [
+          "outcome",
+          "challenge",
+          "challengeLifetimeSeconds"
+        ],
         "properties": {
           "outcome": {
             "$ref": "#/components/schemas/StaffLoginOutcome"
@@ -4314,7 +4662,9 @@
       },
       "StaffMeResource": {
         "type": "object",
-        "required": ["permissions"],
+        "required": [
+          "permissions"
+        ],
         "properties": {
           "permissions": {
             "type": "array",
@@ -4336,7 +4686,9 @@
       },
       "StaffMemberList": {
         "type": "object",
-        "required": ["items"],
+        "required": [
+          "items"
+        ],
         "properties": {
           "items": {
             "type": "array",
@@ -4348,7 +4700,9 @@
       },
       "StaffMemberResource": {
         "type": "object",
-        "required": ["permissions"],
+        "required": [
+          "permissions"
+        ],
         "properties": {
           "permissions": {
             "type": "array",
@@ -4401,7 +4755,9 @@
       },
       "StaffReconfirmTOTPInput": {
         "type": "object",
-        "required": ["code"],
+        "required": [
+          "code"
+        ],
         "properties": {
           "code": {
             "type": "string",
@@ -4413,7 +4769,12 @@
       },
       "StaffReplaceAuthenticatorInput": {
         "type": "object",
-        "required": ["challenge", "currentPassword", "code", "newCode"],
+        "required": [
+          "challenge",
+          "currentPassword",
+          "code",
+          "newCode"
+        ],
         "properties": {
           "challenge": {
             "type": "string"
@@ -4436,7 +4797,10 @@
       },
       "StaffResource": {
         "type": "object",
-        "required": ["id", "email"],
+        "required": [
+          "id",
+          "email"
+        ],
         "properties": {
           "id": {
             "$ref": "#/components/schemas/EntityId",
@@ -4451,7 +4815,10 @@
       },
       "StaffSecondFactorInput": {
         "type": "object",
-        "required": ["challenge", "code"],
+        "required": [
+          "challenge",
+          "code"
+        ],
         "properties": {
           "challenge": {
             "type": "string"
@@ -4467,7 +4834,11 @@
       },
       "StaffSignupItemInput": {
         "type": "object",
-        "required": ["key", "line", "kind"],
+        "required": [
+          "key",
+          "line",
+          "kind"
+        ],
         "properties": {
           "key": {
             "$ref": "#/components/schemas/SignupItemKey",
@@ -4491,7 +4862,9 @@
       },
       "StaffSignupItemList": {
         "type": "object",
-        "required": ["items"],
+        "required": [
+          "items"
+        ],
         "properties": {
           "items": {
             "type": "array",
@@ -4504,7 +4877,9 @@
       },
       "StaffSignupItemOrder": {
         "type": "object",
-        "required": ["ids"],
+        "required": [
+          "ids"
+        ],
         "properties": {
           "ids": {
             "type": "array",
@@ -4518,7 +4893,14 @@
       },
       "StaffSignupItemResource": {
         "type": "object",
-        "required": ["id", "key", "kind", "position", "mailingsConsent", "createdAt"],
+        "required": [
+          "id",
+          "key",
+          "kind",
+          "position",
+          "mailingsConsent",
+          "createdAt"
+        ],
         "properties": {
           "id": {
             "$ref": "#/components/schemas/EntityId",
@@ -4571,7 +4953,12 @@
       },
       "StaffSignupItemVersion": {
         "type": "object",
-        "required": ["number", "line", "createdAt", "createdBy"],
+        "required": [
+          "number",
+          "line",
+          "createdAt",
+          "createdBy"
+        ],
         "properties": {
           "number": {
             "type": "integer",
@@ -4594,7 +4981,9 @@
       },
       "StaffSignupItemVersionList": {
         "type": "object",
-        "required": ["items"],
+        "required": [
+          "items"
+        ],
         "properties": {
           "items": {
             "type": "array",
@@ -4614,7 +5003,11 @@
       },
       "UsedBy": {
         "type": "object",
-        "required": ["kind", "id", "name"],
+        "required": [
+          "kind",
+          "id",
+          "name"
+        ],
         "properties": {
           "kind": {
             "$ref": "#/components/schemas/UsedByKind",

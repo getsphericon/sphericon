@@ -34,19 +34,35 @@ type ResultFigure struct {
 	Name     string
 }
 
-// BroadcastFigures is the Figure of every Result of the list over the messages of the Broadcast,
-// whose tracked messages are tracked in number, in the list's order; empty while the list is.
-func (m *Module) BroadcastFigures(ctx context.Context, s *ent.Scoped, broadcastID int64, tracked int) ([]ResultFigure, error) {
+// BroadcastFiguresInput are the messages of a Broadcast that BroadcastFigures counts over.
+type BroadcastFiguresInput struct {
+	// Within narrows them to a part of the Broadcast's, such as those of one Variant of a Split test
+	// (ADR 0152); empty takes every one.
+	Within []predicate.OutboundMessage
+	// Tracked is how many of them are tracked: a rate's denominator.
+	Tracked int
+}
+
+// BroadcastFigures is the Figure of every Result of the list over the messages of the Broadcast, in
+// the list's order; empty while the list is.
+func (m *Module) BroadcastFigures(ctx context.Context, s *ent.Scoped, broadcastID int64, in BroadcastFiguresInput) ([]ResultFigure, error) {
 	listed, err := m.List(ctx, s)
 	if err != nil || len(listed) == 0 {
 		return []ResultFigure{}, err
+	}
+	credited := []predicate.ResultCredit{resultcredit.BroadcastID(broadcastID)}
+	// A count takes the credits whatever their message's tracking, so it reads the messages only to
+	// narrow to a part of them.
+	if len(in.Within) > 0 {
+		credited = append(credited, predicate.ResultCredit(outboundmessages.Clicked(
+			resultcredit.FieldWorkspaceID, resultcredit.FieldMessageID, in.Within...)))
 	}
 	var counted []struct {
 		ResultID int64 `json:"result_id"`
 		Count    int   `json:"count"`
 	}
 	err = s.ResultCredit().Query().
-		Where(resultcredit.BroadcastID(broadcastID)).
+		Where(credited...).
 		GroupBy(resultcredit.FieldResultID).
 		Aggregate(ent.As(ent.Count(), "count")).
 		Scan(ctx, &counted)
@@ -57,8 +73,9 @@ func (m *Module) BroadcastFigures(ctx context.Context, s *ent.Scoped, broadcastI
 		ResultID int64 `json:"result_id"`
 		Messages int   `json:"messages"`
 	}
+	sent := append([]predicate.OutboundMessage{outboundmessage.BroadcastID(broadcastID)}, in.Within...)
 	err = s.ResultCredit().Query().
-		Where(resultcredit.BroadcastID(broadcastID), inRate(outboundmessage.BroadcastID(broadcastID))).
+		Where(resultcredit.BroadcastID(broadcastID), inRate(sent...)).
 		GroupBy(resultcredit.FieldResultID).
 		Aggregate(ent.As(distinct(resultcredit.FieldMessageID), "messages")).
 		Scan(ctx, &rated)
@@ -73,7 +90,7 @@ func (m *Module) BroadcastFigures(ctx context.Context, s *ent.Scoped, broadcastI
 		messages[row.ResultID] = row.Messages
 	}
 	return lo.Map(listed, func(r *ent.WorkspaceResult, _ int) ResultFigure {
-		return resultFigure(r, counts[r.ID], ratio.Of(messages[r.ID], tracked))
+		return resultFigure(r, counts[r.ID], ratio.Of(messages[r.ID], in.Tracked))
 	}), nil
 }
 

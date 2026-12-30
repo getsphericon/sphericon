@@ -21,7 +21,9 @@
             "description": "There is no content to send for this request, but the headers may be useful."
           }
         },
-        "tags": ["Telemetry"],
+        "tags": [
+          "Telemetry"
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -53,11 +55,19 @@
       },
       "TelemetryDeployShape": {
         "type": "string",
-        "enum": ["binary", "container", "kubernetes", "unknown"]
+        "enum": [
+          "binary",
+          "container",
+          "kubernetes",
+          "unknown"
+        ]
       },
       "TelemetryEdition": {
         "type": "string",
-        "enum": ["core", "ee"]
+        "enum": [
+          "core",
+          "ee"
+        ]
       },
       "TelemetryLocale": {
         "type": "string",
@@ -184,7 +194,12 @@
       },
       "TelemetrySendingChannel": {
         "type": "string",
-        "enum": ["email", "sms", "telegram", "whatsapp"]
+        "enum": [
+          "email",
+          "sms",
+          "telegram",
+          "whatsapp"
+        ]
       }
     }
   },
