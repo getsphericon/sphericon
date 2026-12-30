@@ -7208,7 +7208,7 @@ var (
 		{Name: "id", Type: field.TypeInt64, Increment: true},
 		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
-		{Name: "table_name", Type: field.TypeEnum, Enums: []string{"events", "contacts", "tags", "orders", "order_movements"}},
+		{Name: "table_name", Type: field.TypeEnum, Enums: []string{"events", "contacts", "tags", "orders", "order_movements", "broadcasts", "automations"}},
 		{Name: "load_state", Type: field.TypeEnum, Enums: []string{"first", "following"}},
 		{Name: "removed_xid", Type: field.TypeUint64, SchemaType: map[string]string{"postgres": "xid8"}},
 		{Name: "removed_last", Type: field.TypeInt64},

@@ -11,6 +11,26 @@ import (
 
 type ConverterImpl struct{}
 
+func (c *ConverterImpl) Automation(source *ent.Automation) *v1.WarehouseAutomation {
+	var pIntegrationv1WarehouseAutomation *v1.WarehouseAutomation
+	if source != nil {
+		var integrationv1WarehouseAutomation v1.WarehouseAutomation
+		integrationv1WarehouseAutomation.Id = (*source).ID
+		integrationv1WarehouseAutomation.Name = (*source).Name
+		pIntegrationv1WarehouseAutomation = &integrationv1WarehouseAutomation
+	}
+	return pIntegrationv1WarehouseAutomation
+}
+func (c *ConverterImpl) Broadcast(source *ent.Broadcast) *v1.WarehouseBroadcast {
+	var pIntegrationv1WarehouseBroadcast *v1.WarehouseBroadcast
+	if source != nil {
+		var integrationv1WarehouseBroadcast v1.WarehouseBroadcast
+		integrationv1WarehouseBroadcast.Id = (*source).ID
+		integrationv1WarehouseBroadcast.Name = (*source).Name
+		pIntegrationv1WarehouseBroadcast = &integrationv1WarehouseBroadcast
+	}
+	return pIntegrationv1WarehouseBroadcast
+}
 func (c *ConverterImpl) Contact(source *ent.Contact) (*v1.WarehouseContact, error) {
 	var pIntegrationv1WarehouseContact *v1.WarehouseContact
 	if source != nil {

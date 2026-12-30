@@ -13849,7 +13849,7 @@ export const SiteVerifyEmailResult = zod.object({
 export type SiteVerifyEmailResult = zod.input<typeof SiteVerifyEmailResult>;
 export type SiteVerifyEmailResultOutput = zod.output<typeof SiteVerifyEmailResult>;
 
-export const SiteWarehouseFeedTableName = zod.enum(['events', 'contacts', 'tags', 'orders', 'order_movements']).describe('A table of a Warehouse feed, by the name it has in the customer\'s database.');
+export const SiteWarehouseFeedTableName = zod.enum(['events', 'contacts', 'tags', 'orders', 'order_movements', 'broadcasts', 'automations']).describe('A table of a Warehouse feed, by the name it has in the customer\'s database.');
 
 export type SiteWarehouseFeedTableName = zod.input<typeof SiteWarehouseFeedTableName>;
 export type SiteWarehouseFeedTableNameOutput = zod.output<typeof SiteWarehouseFeedTableName>;
