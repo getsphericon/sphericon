@@ -252,6 +252,25 @@ const onsiteFormSubmittedPolicy = #{
   uses: #{ ...reactionUses, result: true },
 };
 
+const visitStartedPolicy = #{
+  action: "visit.started",
+  group: "website",
+  identity: "optional",
+  erasure: "delete",
+  anonymousProperties: #[],
+  filterKeys: #[
+    "url",
+    "referrer",
+    "utm_source",
+    "utm_medium",
+    "utm_campaign",
+    "utm_term",
+    "utm_content",
+    "utm_id"
+  ],
+  uses: #{ ...countUses, result: false },
+};
+
 const contactCreatedPolicy = #{
   action: "contact.created",
   group: "contact",

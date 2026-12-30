@@ -33,6 +33,9 @@ test('refreshes empty Workspace configuration by cache age and recovers on a vis
     .mockImplementationOnce(async () => restored.promise)
   vi.stubGlobal('fetch', fetchPolicy)
 
+  // The browser is in a visit already, so only the configuration is fetched.
+  localStorage.setItem('sph_visit_ck_refresh', JSON.stringify([Date.now(), '', '']))
+
   const changes: TrackerConsent[] = []
   const unsubscribe = onTrackerConsentChange((state) => {
     changes.push(state)

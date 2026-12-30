@@ -24916,6 +24916,7 @@ const (
 	CountSystemEventActionOnsiteFormClosed                  CountSystemEventAction = "onsite_form.closed"
 	CountSystemEventActionOnsiteFormClicked                 CountSystemEventAction = "onsite_form.clicked"
 	CountSystemEventActionOnsiteFormSubmitted               CountSystemEventAction = "onsite_form.submitted"
+	CountSystemEventActionVisitStarted                      CountSystemEventAction = "visit.started"
 	CountSystemEventActionContactCreated                    CountSystemEventAction = "contact.created"
 	CountSystemEventActionMessageClicked                    CountSystemEventAction = "message.clicked"
 	CountSystemEventActionMessageSent                       CountSystemEventAction = "message.sent"
@@ -24971,6 +24972,7 @@ func (CountSystemEventAction) AllValues() []CountSystemEventAction {
 		CountSystemEventActionOnsiteFormClosed,
 		CountSystemEventActionOnsiteFormClicked,
 		CountSystemEventActionOnsiteFormSubmitted,
+		CountSystemEventActionVisitStarted,
 		CountSystemEventActionContactCreated,
 		CountSystemEventActionMessageClicked,
 		CountSystemEventActionMessageSent,
@@ -25030,6 +25032,8 @@ func (s CountSystemEventAction) MarshalText() ([]byte, error) {
 	case CountSystemEventActionOnsiteFormClicked:
 		return []byte(s), nil
 	case CountSystemEventActionOnsiteFormSubmitted:
+		return []byte(s), nil
+	case CountSystemEventActionVisitStarted:
 		return []byte(s), nil
 	case CountSystemEventActionContactCreated:
 		return []byte(s), nil
@@ -25142,6 +25146,9 @@ func (s *CountSystemEventAction) UnmarshalText(data []byte) error {
 		return nil
 	case CountSystemEventActionOnsiteFormSubmitted:
 		*s = CountSystemEventActionOnsiteFormSubmitted
+		return nil
+	case CountSystemEventActionVisitStarted:
+		*s = CountSystemEventActionVisitStarted
 		return nil
 	case CountSystemEventActionContactCreated:
 		*s = CountSystemEventActionContactCreated
@@ -74688,6 +74695,7 @@ const (
 	SystemEventActionOnsiteFormClosed                  SystemEventAction = "onsite_form.closed"
 	SystemEventActionOnsiteFormClicked                 SystemEventAction = "onsite_form.clicked"
 	SystemEventActionOnsiteFormSubmitted               SystemEventAction = "onsite_form.submitted"
+	SystemEventActionVisitStarted                      SystemEventAction = "visit.started"
 	SystemEventActionContactCreated                    SystemEventAction = "contact.created"
 	SystemEventActionMessageClicked                    SystemEventAction = "message.clicked"
 	SystemEventActionMessageSent                       SystemEventAction = "message.sent"
@@ -74746,6 +74754,7 @@ func (SystemEventAction) AllValues() []SystemEventAction {
 		SystemEventActionOnsiteFormClosed,
 		SystemEventActionOnsiteFormClicked,
 		SystemEventActionOnsiteFormSubmitted,
+		SystemEventActionVisitStarted,
 		SystemEventActionContactCreated,
 		SystemEventActionMessageClicked,
 		SystemEventActionMessageSent,
@@ -74808,6 +74817,8 @@ func (s SystemEventAction) MarshalText() ([]byte, error) {
 	case SystemEventActionOnsiteFormClicked:
 		return []byte(s), nil
 	case SystemEventActionOnsiteFormSubmitted:
+		return []byte(s), nil
+	case SystemEventActionVisitStarted:
 		return []byte(s), nil
 	case SystemEventActionContactCreated:
 		return []byte(s), nil
@@ -74926,6 +74937,9 @@ func (s *SystemEventAction) UnmarshalText(data []byte) error {
 		return nil
 	case SystemEventActionOnsiteFormSubmitted:
 		*s = SystemEventActionOnsiteFormSubmitted
+		return nil
+	case SystemEventActionVisitStarted:
+		*s = SystemEventActionVisitStarted
 		return nil
 	case SystemEventActionContactCreated:
 		*s = SystemEventActionContactCreated

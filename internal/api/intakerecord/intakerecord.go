@@ -23,11 +23,13 @@ import (
 	collectapi "github.com/getsphericon/sphericon/gen/collect"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/auth"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/stateless/visitstart"
 	"github.com/getsphericon/sphericon/internal/infra/intakemetrics"
 	"github.com/getsphericon/sphericon/internal/infra/trackingattempts"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/trackingintake"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 	"github.com/getsphericon/sphericon/internal/vocabulary/trackingcall"
 )
 
@@ -149,7 +151,23 @@ func (rec Recorder) request(name string, raw []byte, req *http.Request) (r track
 	}
 	for _, value := range values {
 		item, _ := value.(map[string]any)
+		clearVisit(item)
 		items = append(items, item)
 	}
 	return r, items
+}
+
+// clearVisit leaves of the start of a visit what the visit itself is stored with: the addresses a
+// caller sends may carry a token or an email address in the rest of them (ADR 0425). One that names
+// no web address keeps none of its properties.
+func clearVisit(item map[string]any) {
+	action, _ := item["action"].(string)
+	if !strings.EqualFold(strings.TrimSpace(action), systemevent.VisitStarted) {
+		return
+	}
+	sent, _ := item["properties"].(map[string]any)
+	delete(item, "properties")
+	if entry, ok := visitstart.ReadProperties(sent); ok {
+		item["properties"] = entry.Properties()
+	}
 }

@@ -895,7 +895,7 @@
 						"summary": [
 							{
 								"kind": "text",
-								"text": "Call it when the person signs out. The browser forgets the Identity token of the page's latest\nidentify, so a chat started next is not theirs, and the Link identity token of the page not yet\npresented, and starts a visitor of its own, so what the next person does here is not stitched\nonto them. Events queued before it keep the Visitor they were made for. Tracker consent\nstays in effect."
+								"text": "Call it when the person signs out. The browser forgets the Identity token of the page's latest\nidentify, so a chat started next is not theirs, and the Link identity token of the page not yet\npresented, and starts a visitor of its own, so what the next person does here is not stitched\nonto them. Events queued before it keep the Visitor they were made for. The visit ends too, and\nthe next page starts one by its own entry. Tracker consent stays in effect."
 							}
 						]
 					},
@@ -1131,11 +1131,19 @@
 									},
 									{
 										"kind": "text",
-										"text": " or "
+										"text": ", "
 									},
 									{
 										"kind": "code",
 										"text": "`contact.`"
+									},
+									{
+										"kind": "text",
+										"text": " or "
+									},
+									{
+										"kind": "code",
+										"text": "`visit.`"
 									},
 									{
 										"kind": "text",

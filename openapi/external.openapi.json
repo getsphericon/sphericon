@@ -41040,6 +41040,28 @@
         }
       }
     },
+    "visit.started": {
+      "post": {
+        "operationId": "receive-visit-started",
+        "summary": "Receive visit.started",
+        "description": "A delivery of the event type `visit.started` to a Webhook endpoint. Answer any 2xx status to acknowledge it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VisitStartedWebhookEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "The delivery is acknowledged."
+          }
+        }
+      }
+    },
     "contact.created": {
       "post": {
         "operationId": "receive-contact-created",
@@ -55960,6 +55982,7 @@
           "onsite_form.closed",
           "onsite_form.clicked",
           "onsite_form.submitted",
+          "visit.started",
           "contact.created",
           "message.clicked",
           "message.sent",
@@ -71238,6 +71261,7 @@
           "whatsapp.",
           "message.",
           "onsite_form.",
+          "visit.",
           "audit.",
           "needs_attention.",
           "suppression.",
@@ -76564,6 +76588,7 @@
           "onsite_form.closed",
           "onsite_form.clicked",
           "onsite_form.submitted",
+          "visit.started",
           "contact.created",
           "message.clicked",
           "message.sent",
@@ -76650,6 +76675,9 @@
           },
           {
             "$ref": "#/components/schemas/OnsiteFormSubmittedHistoryEvent"
+          },
+          {
+            "$ref": "#/components/schemas/VisitStartedHistoryEvent"
           },
           {
             "$ref": "#/components/schemas/ContactCreatedHistoryEvent"
@@ -76806,6 +76834,7 @@
             "onsite_form.closed": "#/components/schemas/OnsiteFormClosedHistoryEvent",
             "onsite_form.clicked": "#/components/schemas/OnsiteFormClickedHistoryEvent",
             "onsite_form.submitted": "#/components/schemas/OnsiteFormSubmittedHistoryEvent",
+            "visit.started": "#/components/schemas/VisitStartedHistoryEvent",
             "contact.created": "#/components/schemas/ContactCreatedHistoryEvent",
             "contact.erased": "#/components/schemas/ContactErasedHistoryEvent",
             "message.clicked": "#/components/schemas/MessageClickedHistoryEvent",
@@ -80952,6 +80981,175 @@
         "type": "string",
         "enum": ["1.0.0"]
       },
+      "VisitStartedEventProperties": {
+        "type": "object",
+        "required": ["url"],
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "The entry page: its scheme, host and path"
+          },
+          "referrer": {
+            "type": "string",
+            "description": "The page the person came from: its scheme, host and path"
+          },
+          "utm_source": {
+            "type": "string"
+          },
+          "utm_medium": {
+            "type": "string"
+          },
+          "utm_campaign": {
+            "type": "string"
+          },
+          "utm_term": {
+            "type": "string"
+          },
+          "utm_content": {
+            "type": "string"
+          },
+          "utm_id": {
+            "type": "string"
+          },
+          "gclid": {
+            "type": "string"
+          },
+          "gbraid": {
+            "type": "string"
+          },
+          "wbraid": {
+            "type": "string"
+          },
+          "msclkid": {
+            "type": "string"
+          },
+          "fbclid": {
+            "type": "string"
+          },
+          "ttclid": {
+            "type": "string"
+          }
+        },
+        "description": "Where a visit started and where it came from. An address is kept without its query, its fragment\nand its credentials; of the query only the `utm_*` parameters and the click IDs below are kept,\neach under its own name. A `utm_*` parameter not named here is in the row's `properties` alone."
+      },
+      "VisitStartedHistoryEvent": {
+        "type": "object",
+        "required": ["action", "channel", "properties"],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": ["visit.started"]
+          },
+          "channel": {
+            "type": "null"
+          },
+          "properties": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VisitStartedEventProperties"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "redacted": {
+            "type": "boolean",
+            "description": "True when Erasure has removed the identity and personal properties."
+          }
+        },
+        "description": "The public details of a System event. The containing history row supplies identity and time.",
+        "x-system-event": {
+          "group": "website",
+          "identity": "optional",
+          "erasure": "delete",
+          "anonymousProperties": [],
+          "filterKeys": [
+            "url",
+            "referrer",
+            "utm_source",
+            "utm_medium",
+            "utm_campaign",
+            "utm_term",
+            "utm_content",
+            "utm_id"
+          ],
+          "uses": {
+            "history": true,
+            "count": true,
+            "rule": false,
+            "start": false,
+            "exit": false,
+            "goal": false,
+            "wait": false,
+            "webhook": true,
+            "result": false
+          }
+        }
+      },
+      "VisitStartedWebhookEvent": {
+        "type": "object",
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The delivery's id, the same on every retry of it: a receiver drops a repeat by it. It is the `webhook-id` header too."
+          },
+          "type": {
+            "type": "string",
+            "enum": ["visit.started"],
+            "description": "The event type: a System event's action, an operational subscription, or a customer's own action"
+          },
+          "occurredAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "When the event happened"
+          },
+          "workspaceId": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "The Workspace the event belongs to"
+          },
+          "subject": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The subject the Event names (an email address or the customer's subject id); null for an anonymous Event and for an event that is no Event (an Audit entry, a Needs attention change)"
+          },
+          "contactId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
+          },
+          "data": {
+            "$ref": "#/components/schemas/CustomerEventWebhookData",
+            "description": "What happened, shaped by `type`"
+          }
+        },
+        "description": "One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a delivery by its `type`."
+      },
       "WaitEventMatcher": {
         "type": "object",
         "required": ["selection"],
@@ -81971,6 +82169,9 @@
             "$ref": "#/components/schemas/OnsiteFormSubmittedWebhookEvent"
           },
           {
+            "$ref": "#/components/schemas/VisitStartedWebhookEvent"
+          },
+          {
             "$ref": "#/components/schemas/ContactCreatedWebhookEvent"
           },
           {
@@ -82143,6 +82344,7 @@
             "onsite_form.closed": "#/components/schemas/OnsiteFormClosedWebhookEvent",
             "onsite_form.clicked": "#/components/schemas/OnsiteFormClickedWebhookEvent",
             "onsite_form.submitted": "#/components/schemas/OnsiteFormSubmittedWebhookEvent",
+            "visit.started": "#/components/schemas/VisitStartedWebhookEvent",
             "contact.created": "#/components/schemas/ContactCreatedWebhookEvent",
             "contact.erased": "#/components/schemas/ContactErasedWebhookEvent",
             "email.opened": "#/components/schemas/EmailOpenedWebhookEvent",

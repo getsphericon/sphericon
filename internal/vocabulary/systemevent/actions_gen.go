@@ -11,6 +11,7 @@ const (
 	OnsiteFormClosed                  = "onsite_form.closed"
 	OnsiteFormClicked                 = "onsite_form.clicked"
 	OnsiteFormSubmitted               = "onsite_form.submitted"
+	VisitStarted                      = "visit.started"
 	ContactCreated                    = "contact.created"
 	MessageClicked                    = "message.clicked"
 	MessageSent                       = "message.sent"
@@ -68,6 +69,7 @@ var Actions = []string{
 	OnsiteFormClosed,
 	OnsiteFormClicked,
 	OnsiteFormSubmitted,
+	VisitStarted,
 	ContactCreated,
 	MessageClicked,
 	MessageSent,

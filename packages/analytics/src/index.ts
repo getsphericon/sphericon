@@ -15,6 +15,8 @@ import type {
 } from './generated/collect/models.ts'
 import { loadFormPreview } from './loadFormDisplay.ts'
 import { read, write } from './storage.ts'
+import { forgetVisit } from './visit.ts'
+import type { PageEntry } from './visitEntry.ts'
 import { readVisitorCookie, removeVisitorCookie, writeVisitorCookie } from './visitorCookie.ts'
 import { formOrigin, observeWorkspaceConfig } from './workspaceConfig.ts'
 
@@ -369,6 +371,7 @@ function applySiteChoice(state: TrackerConsent): void {
       removeVisitorCookie(trackerConfig.collectKey)
       discardStoredEvents = !removeStoredEvents(eventQueueKey(trackerConfig.collectKey))
       clearGrantedFormHistory(trackerConfig.collectKey)
+      forgetVisit(trackerConfig.collectKey)
     }
   }
   if (!initializing) {
@@ -728,6 +731,7 @@ export function initTracking(config?: TrackerConfig, scriptOrigin?: string): voi
       observe: observeForm,
       whenConfirmed,
       confirm: confirmGrant,
+      visitStarted: recordVisit,
     })
   }
   replayDeferredCommands()
@@ -869,8 +873,8 @@ async function sendIdentify(payload: IdentifyInput, moment?: CallMoment): Promis
  * Call it when the person signs out. The browser forgets the Identity token of the page's latest
  * identify, so a chat started next is not theirs, and the Link identity token of the page not yet
  * presented, and starts a visitor of its own, so what the next person does here is not stitched
- * onto them. Events queued before it keep the Visitor they were made for. Tracker consent
- * stays in effect.
+ * onto them. Events queued before it keep the Visitor they were made for. The visit ends too, and
+ * the next page starts one by its own entry. Tracker consent stays in effect.
  */
 export function reset(): void {
   if (previewPage) {
@@ -892,6 +896,8 @@ export function reset(): void {
     return
   }
   const runtime = resumeDelivery()
+  // A page not counted yet is of the person who signs out.
+  configObserver?.endVisit()
   if (runtime) {
     // The Events queued before it keep the Visitor they were made for.
     runtime.visitorId = newVisitorId(trackerConfig.collectKey)
@@ -948,7 +954,7 @@ function browserContext(): NonNullable<CollectIdentifyInput['context']> {
  * The tracker accepts Events only with Tracker consent.
  *
  * @param action The event's name, e.g. `viewed_pricing`, at most 255 characters. Names starting with `email.`,
- * `marketing.` or `contact.` belong to Sphericon and are refused.
+ * `marketing.`, `contact.` or `visit.` belong to Sphericon and are refused.
  * @param properties Any JSON object, read as the call is made. An event whose properties are not JSON
  * is reported to the page as an error and not sent.
  *
@@ -976,16 +982,35 @@ function recordEvent(
   if (!moment || moment.url === window.location.href) {
     configObserver?.track(action)
   }
-  const event: CollectEventInput = {
+  queueEvent(runtime, {
     visitorId: moment?.visitorId ?? runtime.visitorId,
     action,
     properties: sent,
     occurredAt: moment?.occurredAt ?? new Date().toISOString(),
-    clientEventId: uuid(),
-  }
-  runtime.pendingEvents = [...runtime.pendingEvents, event].slice(-QUEUE_LIMIT)
+  })
+}
+
+function queueEvent(runtime: Runtime, event: Omit<CollectEventInput, 'clientEventId'>): void {
+  runtime.pendingEvents = [...runtime.pendingEvents, { ...event, clientEventId: uuid() }].slice(
+    -QUEUE_LIMIT,
+  )
   persistQueue(runtime)
   flushSoon()
+}
+
+// The visit starts as its entry page was opened, also when consent came later.
+function recordVisit({ url, referrer, campaign, startedAt = Date.now() }: PageEntry): void {
+  const runtime = resumeDelivery()
+  // A page without a web address (a file, a frame made in place) is no page of the site.
+  if (!runtime || !url) {
+    return
+  }
+  queueEvent(runtime, {
+    visitorId: runtime.visitorId,
+    action: 'visit.started',
+    properties: { url: url + (campaign && `?${campaign}`), ...(referrer && { referrer }) },
+    occurredAt: new Date(startedAt).toISOString(),
+  })
 }
 
 /**

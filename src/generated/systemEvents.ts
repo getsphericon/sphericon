@@ -102,6 +102,43 @@ export const systemEventCatalogue = {
       "versionId": "string"
     }
   },
+  "visit.started": {
+    "group": "website",
+    "identity": "optional",
+    "erasure": "delete",
+    "anonymousProperties": [],
+    "filterKeys": [
+      "url",
+      "referrer",
+      "utm_source",
+      "utm_medium",
+      "utm_campaign",
+      "utm_term",
+      "utm_content",
+      "utm_id"
+    ],
+    "uses": {
+      "history": true,
+      "count": true,
+      "rule": false,
+      "start": false,
+      "exit": false,
+      "goal": false,
+      "wait": false,
+      "webhook": true,
+      "result": false
+    },
+    "filterKinds": {
+      "url": "string",
+      "referrer": "string",
+      "utm_source": "string",
+      "utm_medium": "string",
+      "utm_campaign": "string",
+      "utm_term": "string",
+      "utm_content": "string",
+      "utm_id": "string"
+    }
+  },
   "contact.created": {
     "group": "contact",
     "identity": "linked",

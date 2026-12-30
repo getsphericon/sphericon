@@ -167,6 +167,15 @@ Read the current permission with `getTrackerConsent()` and subscribe to changes 
 - Each event carries a `clientEventId`, so a retried batch counts once.
 - Each batch carries the time it was sent, which corrects a browser clock that is wrong, and the name
   and version of this library.
+- The start of each visit, a `visit.started` event the tracker sends by itself. A visit starts after 30 minutes without
+  activity, on an entry from another site, and on an address with another campaign; further pages of it send nothing.
+  It carries the origin and path of the entry page and of the referrer, the `utm_*` parameters and the click IDs
+  (`gclid`, `gbraid`, `wbraid`, `msclkid`, `fbclid`, `ttclid`). The rest of the query and the fragment are dropped in the
+  browser. When consent comes later on the page, the entry is sent as it was. Once a visit
+  was counted, a reload and a step back or forward are no entry. A page the browser loads ahead counts once it is shown,
+  and `reset()` ends the visit.
+- The current visit in `localStorage` (`sph_visit_<collect key>`): its latest activity, and the campaign and the referrer
+  above. A refusal removes it, and `reset()` leaves only a mark that a visit ended.
 - `identify` is retried for up to half a minute while the instance cannot take it.
 - `identify` also sends the browser's time zone and language, which fill a contact that has none.
 

@@ -146,6 +146,15 @@ text in two namespaces (`tracker`, `segment`, `rudderstack`) is two Visitors, so
 shows a visitor id shows its namespace beside it, and an Erasure by visitor id names it.
 _Avoid_: Tracking visitor, session, device, anonymous user
 
+**Visit**:
+A stretch of a person's activity on the customer's site, which starts with the page they enter on. A new
+one starts after 30 minutes without activity, on an entry from another site and on an address with another
+campaign than the visit's. Its start is the **System event** `visit.started`, which the tracker sends by
+itself under **Tracker consent** and the server reads from an **Event source**'s pages. It keeps the origin and
+path of the entry page and of the page before it, the `utm_*` parameters and the click IDs, and nothing else of
+either address (ADR 0425).
+_Avoid_: Session, page view (one page of a visit)
+
 **Contact lock**:
 The row lock on a Contact that every write about that Contact takes first and holds to the end of its
 transaction: an Enrollment made or ended, a change of its Tags or Custom fields, its **Erasure**, a

@@ -772,6 +772,7 @@
   "errors.custom_field_type_mismatch": "пользовательское поле {{.Field}} имеет тип {{.Type}} и не принимает это значение",
   "errors.erasure_identifier": "передайте ровно одно из address или visitorId",
   "errors.visitor_id_required": "укажите visitorId: идентификация связывает посетителя с контактом",
+  "errors.visit_url_invalid": "url должен быть абсолютным http- или https-адресом страницы входа",
   "errors.identity_token_invalid": "токен идентичности не проходит проверку: это должен быть токен HS256, подписанный секретом идентичности рабочего пространства, с указанием subject, email или phone и сроком действия не более суток",
   "errors.identity_token_key_mismatch": "ключ, переданный вместе с токеном идентичности, отличается от того, который подтверждает токен",
   "errors.privacy_address_invalid": "это не корректный email и не номер телефона с кодом страны",

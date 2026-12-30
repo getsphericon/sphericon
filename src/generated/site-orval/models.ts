@@ -2831,6 +2831,7 @@ export const CountSystemEventAction = {
   onsite_formclosed: 'onsite_form.closed',
   onsite_formclicked: 'onsite_form.clicked',
   onsite_formsubmitted: 'onsite_form.submitted',
+  visitstarted: 'visit.started',
   contactcreated: 'contact.created',
   messageclicked: 'message.clicked',
   messagesent: 'message.sent',
@@ -9645,6 +9646,7 @@ export const SystemEventAction = {
   onsite_formclosed: 'onsite_form.closed',
   onsite_formclicked: 'onsite_form.clicked',
   onsite_formsubmitted: 'onsite_form.submitted',
+  visitstarted: 'visit.started',
   contactcreated: 'contact.created',
   messageclicked: 'message.clicked',
   messagesent: 'message.sent',
@@ -12324,6 +12326,7 @@ export const ReservedActionPrefix = {
   whatsapp: 'whatsapp.',
   message: 'message.',
   onsite_form: 'onsite_form.',
+  visit: 'visit.',
   audit: 'audit.',
   needs_attention: 'needs_attention.',
   suppression: 'suppression.',
@@ -17379,6 +17382,49 @@ export interface SiteEventReference {
   name: string;
 }
 
+export type VisitStartedHistoryEventAction = typeof VisitStartedHistoryEventAction[keyof typeof VisitStartedHistoryEventAction];
+
+
+export const VisitStartedHistoryEventAction = {
+  visitstarted: 'visit.started',
+} as const;
+
+/**
+ * Where a visit started and where it came from. An address is kept without its query, its fragment
+ * and its credentials; of the query only the `utm_*` parameters and the click IDs below are kept,
+ * each under its own name. A `utm_*` parameter not named here is in the row's `properties` alone.
+ */
+export interface VisitStartedEventProperties {
+  /** The entry page: its scheme, host and path */
+  url: string;
+  /** The page the person came from: its scheme, host and path */
+  referrer?: string;
+  utm_source?: string;
+  utm_medium?: string;
+  utm_campaign?: string;
+  utm_term?: string;
+  utm_content?: string;
+  utm_id?: string;
+  gclid?: string;
+  gbraid?: string;
+  wbraid?: string;
+  msclkid?: string;
+  fbclid?: string;
+  ttclid?: string;
+}
+
+/**
+ * The public details of a System event. The containing history row supplies identity and time.
+ */
+export interface VisitStartedHistoryEvent {
+  action: VisitStartedHistoryEventAction;
+  /** @nullable */
+  channel: null;
+  properties: VisitStartedEventProperties | null;
+  /** True when Erasure has removed the identity and personal properties. */
+  redacted?: boolean;
+}
+
 export type TelegramBoundHistoryEventAction = typeof TelegramBoundHistoryEventAction[keyof typeof TelegramBoundHistoryEventAction];
 
 
@@ -17961,7 +18007,7 @@ export interface WhatsappEngagementTrackingDeniedHistoryEvent {
 /**
  * System events projected by an available producer.
  */
-export type SystemHistoryEvent = OnsiteFormShownHistoryEvent | OnsiteFormClosedHistoryEvent | OnsiteFormClickedHistoryEvent | OnsiteFormSubmittedHistoryEvent | ContactCreatedHistoryEvent | ContactErasedHistoryEvent | MessageClickedHistoryEvent | MessageSentHistoryEvent | MessageSkippedHistoryEvent | MessageFailedHistoryEvent | MessageUnconfirmedHistoryEvent | MessageDeliveredHistoryEvent | EmailDelayedHistoryEvent | EmailDroppedHistoryEvent | EmailOpenedHistoryEvent | EmailUnsubscribedHistoryEvent | EmailBouncedHistoryEvent | EmailComplainedHistoryEvent | EmailConfirmedHistoryEvent | ContactTaggedHistoryEvent | ContactUntaggedHistoryEvent | ContactFieldChangedHistoryEvent | AutomationEnrolledHistoryEvent | AutomationCompletedHistoryEvent | AutomationGoalReachedHistoryEvent | AutomationExitedHistoryEvent | AutomationFailedHistoryEvent | TelegramBoundHistoryEvent | TelegramUnboundHistoryEvent | TelegramReceivedHistoryEvent | TelegramUnsubscribedHistoryEvent | TelegramResubscribedHistoryEvent | SmsReceivedHistoryEvent | MessageUndeliveredHistoryEvent | SmsConfirmedHistoryEvent | SmsUnsubscribedHistoryEvent | EmailEngagementTrackingGrantedHistoryEvent | EmailEngagementTrackingDeniedHistoryEvent | SmsEngagementTrackingGrantedHistoryEvent | SmsEngagementTrackingDeniedHistoryEvent | TelegramEngagementTrackingGrantedHistoryEvent | TelegramEngagementTrackingDeniedHistoryEvent | WhatsappReceivedHistoryEvent | WhatsappReadHistoryEvent | WhatsappConfirmedHistoryEvent | WhatsappUnsubscribedHistoryEvent | WhatsappResubscribedHistoryEvent | WhatsappNumberChangedHistoryEvent | WhatsappEngagementTrackingGrantedHistoryEvent | WhatsappEngagementTrackingDeniedHistoryEvent | EmailResubscribedHistoryEvent | ContactConsentSupersededHistoryEvent | ContactOptOutsCarriedHistoryEvent;
+export type SystemHistoryEvent = OnsiteFormShownHistoryEvent | OnsiteFormClosedHistoryEvent | OnsiteFormClickedHistoryEvent | OnsiteFormSubmittedHistoryEvent | VisitStartedHistoryEvent | ContactCreatedHistoryEvent | ContactErasedHistoryEvent | MessageClickedHistoryEvent | MessageSentHistoryEvent | MessageSkippedHistoryEvent | MessageFailedHistoryEvent | MessageUnconfirmedHistoryEvent | MessageDeliveredHistoryEvent | EmailDelayedHistoryEvent | EmailDroppedHistoryEvent | EmailOpenedHistoryEvent | EmailUnsubscribedHistoryEvent | EmailBouncedHistoryEvent | EmailComplainedHistoryEvent | EmailConfirmedHistoryEvent | ContactTaggedHistoryEvent | ContactUntaggedHistoryEvent | ContactFieldChangedHistoryEvent | AutomationEnrolledHistoryEvent | AutomationCompletedHistoryEvent | AutomationGoalReachedHistoryEvent | AutomationExitedHistoryEvent | AutomationFailedHistoryEvent | TelegramBoundHistoryEvent | TelegramUnboundHistoryEvent | TelegramReceivedHistoryEvent | TelegramUnsubscribedHistoryEvent | TelegramResubscribedHistoryEvent | SmsReceivedHistoryEvent | MessageUndeliveredHistoryEvent | SmsConfirmedHistoryEvent | SmsUnsubscribedHistoryEvent | EmailEngagementTrackingGrantedHistoryEvent | EmailEngagementTrackingDeniedHistoryEvent | SmsEngagementTrackingGrantedHistoryEvent | SmsEngagementTrackingDeniedHistoryEvent | TelegramEngagementTrackingGrantedHistoryEvent | TelegramEngagementTrackingDeniedHistoryEvent | WhatsappReceivedHistoryEvent | WhatsappReadHistoryEvent | WhatsappConfirmedHistoryEvent | WhatsappUnsubscribedHistoryEvent | WhatsappResubscribedHistoryEvent | WhatsappNumberChangedHistoryEvent | WhatsappEngagementTrackingGrantedHistoryEvent | WhatsappEngagementTrackingDeniedHistoryEvent | EmailResubscribedHistoryEvent | ContactConsentSupersededHistoryEvent | ContactOptOutsCarriedHistoryEvent;
 
 /**
  * A tracked event shown in the activity feed

@@ -31,7 +31,8 @@ test('a withdrawal during a refresh of the configuration drops the observation t
       },
     ),
     http.post<never, CollectEventsInput>('/collect/events', async ({ request }) => {
-      const { events } = await request.json()
+      const body = await request.json()
+      const events = body.events.filter(({ action }) => action !== 'visit.started')
       tracked.push(...events.map(({ action }) => action))
       return new HttpResponse(null, { status: 204 })
     }),

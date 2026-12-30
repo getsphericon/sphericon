@@ -770,6 +770,7 @@
   "errors.custom_field_type_mismatch": "el campo personalizado {{.Field}} es de tipo {{.Type}} y no admite este valor",
   "errors.erasure_identifier": "pasa exactamente uno de address o visitorId",
   "errors.visitor_id_required": "visitorId es obligatorio: identify vincula un visitante con un contacto",
+  "errors.visit_url_invalid": "url debe ser la dirección http o https absoluta de la página de entrada",
   "errors.identity_token_invalid": "el token de identidad no se puede verificar: debe ser un token HS256 firmado con el secreto de identidad del espacio de trabajo, indicar un sujeto, correo o teléfono y caducar en un día como máximo",
   "errors.identity_token_key_mismatch": "una clave enviada con el token de identidad difiere de la que acredita el token",
   "errors.privacy_address_invalid": "no es un correo electrónico válido ni un número de teléfono con su código de país",

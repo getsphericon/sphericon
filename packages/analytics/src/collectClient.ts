@@ -5,7 +5,7 @@ import type { CollectEventInput } from './generated/collect/models.ts'
 import type { TrackerConfig } from './index.ts'
 
 /** What sent the request, for the Instance. Raise the version with any change to what the tracker sends. */
-export const LIBRARY = { name: '@sphericon/analytics', version: '1' }
+export const LIBRARY = { name: '@sphericon/analytics', version: '2' }
 
 const RETRY_BASE_MS = 1000
 const RETRY_MAX_MS = 60_000

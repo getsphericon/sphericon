@@ -9,6 +9,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/go-faster/jx"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -20,6 +21,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
 func TestRetriedBackfillAppearsTwiceInLiveEventsAndOnceOnThePurchaseDay(t *testing.T) {
@@ -215,6 +217,32 @@ func TestRecentActivityStitchesTheOriginalLocalDayAndKeepsTheLastQualifyingActio
 	assert.True(t, slices.IsSortedFunc(got, func(a, b siteapi.SiteRecentActivityItem) int {
 		return time.Time(b.OccurredAt).Compare(time.Time(a.OccurredAt))
 	}))
+}
+
+func TestAVisitIsRecentActivityOfTheContactItWasStitchedTo(t *testing.T) {
+	env := testhelper.Setup(t)
+	browser := env.CollectWithKey(t, fixtures.SqShopfrontTokyoCollectKey)
+	at := noonDaysAgo(6).Add(4 * time.Hour)
+	// test writes: the visit is the anonymous activity at a chosen instant that the report is asserted to show
+	err := testhelper.CollectEvents(t.Context(), browser, &collectapi.CollectEventsInput{Events: []collectapi.CollectEventInput{{
+		VisitorID: "came-to-the-shop", Action: systemevent.VisitStarted, OccurredAt: collectapi.NewOptNilTimestamp(collectapi.Timestamp(at)),
+		Properties: collectapi.NewOptNilJSONObject(collectapi.JSONObject{"url": jx.Raw(`"https://shop.example/"`)}),
+	}}})
+	require.NoError(t, err)
+	// test writes: the identify is the step that stitches the visit to the Contact
+	err = browser.CollectIdentifyCreate(t.Context(), &collectapi.CollectIdentifyInput{
+		VisitorID: "came-to-the-shop", Email: collectapi.NewOptNilEmailAddress(collectapi.EmailAddress(fixtures.ContactSqShopfrontTokyoAliceEmail)),
+	})
+	require.NoError(t, err)
+
+	report, err := env.SiteActor(t, fixtures.ShopfrontMemberSamEmail).SiteAnalyticsRecentActivity(t.Context(), siteapi.SiteAnalyticsRecentActivityParams{
+		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.SqShopfrontTokyoID),
+		Day:         siteapi.NewOptString(at.Add(9 * time.Hour).Format(time.DateOnly)),
+	})
+	require.NoError(t, err)
+
+	actions := activityActions(activityOfContact(report.Items, fixtures.ContactSqShopfrontTokyoAliceID))
+	assert.Equal(t, []string{systemevent.VisitStarted}, actions)
 }
 
 func TestLiveEventsKeepEveryRejectedItemWhenJSONFailsSchemaValidation(t *testing.T) {

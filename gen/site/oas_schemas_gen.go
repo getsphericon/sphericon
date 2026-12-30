@@ -24722,6 +24722,7 @@ const (
 	CountSystemEventActionOnsiteFormClosed                  CountSystemEventAction = "onsite_form.closed"
 	CountSystemEventActionOnsiteFormClicked                 CountSystemEventAction = "onsite_form.clicked"
 	CountSystemEventActionOnsiteFormSubmitted               CountSystemEventAction = "onsite_form.submitted"
+	CountSystemEventActionVisitStarted                      CountSystemEventAction = "visit.started"
 	CountSystemEventActionContactCreated                    CountSystemEventAction = "contact.created"
 	CountSystemEventActionMessageClicked                    CountSystemEventAction = "message.clicked"
 	CountSystemEventActionMessageSent                       CountSystemEventAction = "message.sent"
@@ -24777,6 +24778,7 @@ func (CountSystemEventAction) AllValues() []CountSystemEventAction {
 		CountSystemEventActionOnsiteFormClosed,
 		CountSystemEventActionOnsiteFormClicked,
 		CountSystemEventActionOnsiteFormSubmitted,
+		CountSystemEventActionVisitStarted,
 		CountSystemEventActionContactCreated,
 		CountSystemEventActionMessageClicked,
 		CountSystemEventActionMessageSent,
@@ -24836,6 +24838,8 @@ func (s CountSystemEventAction) MarshalText() ([]byte, error) {
 	case CountSystemEventActionOnsiteFormClicked:
 		return []byte(s), nil
 	case CountSystemEventActionOnsiteFormSubmitted:
+		return []byte(s), nil
+	case CountSystemEventActionVisitStarted:
 		return []byte(s), nil
 	case CountSystemEventActionContactCreated:
 		return []byte(s), nil
@@ -24948,6 +24952,9 @@ func (s *CountSystemEventAction) UnmarshalText(data []byte) error {
 		return nil
 	case CountSystemEventActionOnsiteFormSubmitted:
 		*s = CountSystemEventActionOnsiteFormSubmitted
+		return nil
+	case CountSystemEventActionVisitStarted:
+		*s = CountSystemEventActionVisitStarted
 		return nil
 	case CountSystemEventActionContactCreated:
 		*s = CountSystemEventActionContactCreated
@@ -48038,6 +48045,72 @@ func NewNilVersionNumberFromPtr(v *VersionNumber) NilVersionNumber {
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is null.
 func (o NilVersionNumber) Ptr() *VersionNumber {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewNilVisitStartedEventProperties returns new NilVisitStartedEventProperties with value set to v.
+func NewNilVisitStartedEventProperties(v VisitStartedEventProperties) NilVisitStartedEventProperties {
+	return NilVisitStartedEventProperties{
+		Value: v,
+	}
+}
+
+// NilVisitStartedEventProperties is nullable VisitStartedEventProperties.
+type NilVisitStartedEventProperties struct {
+	Value VisitStartedEventProperties
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilVisitStartedEventProperties) SetTo(v VisitStartedEventProperties) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilVisitStartedEventProperties) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilVisitStartedEventProperties) SetToNull() {
+	o.Null = true
+	var v VisitStartedEventProperties
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilVisitStartedEventProperties) Get() (v VisitStartedEventProperties, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilVisitStartedEventProperties) Or(d VisitStartedEventProperties) VisitStartedEventProperties {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilVisitStartedEventPropertiesFromPtr returns new NilVisitStartedEventProperties with value set to *v.
+//
+// A nil v is null.
+func NewNilVisitStartedEventPropertiesFromPtr(v *VisitStartedEventProperties) NilVisitStartedEventProperties {
+	if v == nil {
+		return NilVisitStartedEventProperties{
+			Null: true,
+		}
+	}
+	return NewNilVisitStartedEventProperties(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilVisitStartedEventProperties) Ptr() *VisitStartedEventProperties {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -118859,6 +118932,7 @@ const (
 	SystemEventActionOnsiteFormClosed                  SystemEventAction = "onsite_form.closed"
 	SystemEventActionOnsiteFormClicked                 SystemEventAction = "onsite_form.clicked"
 	SystemEventActionOnsiteFormSubmitted               SystemEventAction = "onsite_form.submitted"
+	SystemEventActionVisitStarted                      SystemEventAction = "visit.started"
 	SystemEventActionContactCreated                    SystemEventAction = "contact.created"
 	SystemEventActionMessageClicked                    SystemEventAction = "message.clicked"
 	SystemEventActionMessageSent                       SystemEventAction = "message.sent"
@@ -118917,6 +118991,7 @@ func (SystemEventAction) AllValues() []SystemEventAction {
 		SystemEventActionOnsiteFormClosed,
 		SystemEventActionOnsiteFormClicked,
 		SystemEventActionOnsiteFormSubmitted,
+		SystemEventActionVisitStarted,
 		SystemEventActionContactCreated,
 		SystemEventActionMessageClicked,
 		SystemEventActionMessageSent,
@@ -118979,6 +119054,8 @@ func (s SystemEventAction) MarshalText() ([]byte, error) {
 	case SystemEventActionOnsiteFormClicked:
 		return []byte(s), nil
 	case SystemEventActionOnsiteFormSubmitted:
+		return []byte(s), nil
+	case SystemEventActionVisitStarted:
 		return []byte(s), nil
 	case SystemEventActionContactCreated:
 		return []byte(s), nil
@@ -119097,6 +119174,9 @@ func (s *SystemEventAction) UnmarshalText(data []byte) error {
 		return nil
 	case SystemEventActionOnsiteFormSubmitted:
 		*s = SystemEventActionOnsiteFormSubmitted
+		return nil
+	case SystemEventActionVisitStarted:
+		*s = SystemEventActionVisitStarted
 		return nil
 	case SystemEventActionContactCreated:
 		*s = SystemEventActionContactCreated
@@ -119346,6 +119426,7 @@ type SystemHistoryEventSum struct {
 	OnsiteFormClosedHistoryEvent                  OnsiteFormClosedHistoryEvent
 	OnsiteFormClickedHistoryEvent                 OnsiteFormClickedHistoryEvent
 	OnsiteFormSubmittedHistoryEvent               OnsiteFormSubmittedHistoryEvent
+	VisitStartedHistoryEvent                      VisitStartedHistoryEvent
 	ContactCreatedHistoryEvent                    ContactCreatedHistoryEvent
 	ContactErasedHistoryEvent                     ContactErasedHistoryEvent
 	MessageClickedHistoryEvent                    MessageClickedHistoryEvent
@@ -119406,6 +119487,7 @@ const (
 	OnsiteFormClosedHistoryEventSystemHistoryEventSum                  SystemHistoryEventSumType = "onsite_form.closed"
 	OnsiteFormClickedHistoryEventSystemHistoryEventSum                 SystemHistoryEventSumType = "onsite_form.clicked"
 	OnsiteFormSubmittedHistoryEventSystemHistoryEventSum               SystemHistoryEventSumType = "onsite_form.submitted"
+	VisitStartedHistoryEventSystemHistoryEventSum                      SystemHistoryEventSumType = "visit.started"
 	ContactCreatedHistoryEventSystemHistoryEventSum                    SystemHistoryEventSumType = "contact.created"
 	ContactErasedHistoryEventSystemHistoryEventSum                     SystemHistoryEventSumType = "contact.erased"
 	MessageClickedHistoryEventSystemHistoryEventSum                    SystemHistoryEventSumType = "message.clicked"
@@ -119475,6 +119557,11 @@ func (s SystemHistoryEventSum) IsOnsiteFormClickedHistoryEvent() bool {
 // IsOnsiteFormSubmittedHistoryEvent reports whether SystemHistoryEventSum is OnsiteFormSubmittedHistoryEvent.
 func (s SystemHistoryEventSum) IsOnsiteFormSubmittedHistoryEvent() bool {
 	return s.Type == OnsiteFormSubmittedHistoryEventSystemHistoryEventSum
+}
+
+// IsVisitStartedHistoryEvent reports whether SystemHistoryEventSum is VisitStartedHistoryEvent.
+func (s SystemHistoryEventSum) IsVisitStartedHistoryEvent() bool {
+	return s.Type == VisitStartedHistoryEventSystemHistoryEventSum
 }
 
 // IsContactCreatedHistoryEvent reports whether SystemHistoryEventSum is ContactCreatedHistoryEvent.
@@ -119803,6 +119890,27 @@ func (s SystemHistoryEventSum) GetOnsiteFormSubmittedHistoryEvent() (v OnsiteFor
 func NewOnsiteFormSubmittedHistoryEventSystemHistoryEventSum(v OnsiteFormSubmittedHistoryEvent) SystemHistoryEventSum {
 	var s SystemHistoryEventSum
 	s.SetOnsiteFormSubmittedHistoryEvent(v)
+	return s
+}
+
+// SetVisitStartedHistoryEvent sets SystemHistoryEventSum to VisitStartedHistoryEvent.
+func (s *SystemHistoryEventSum) SetVisitStartedHistoryEvent(v VisitStartedHistoryEvent) {
+	s.Type = VisitStartedHistoryEventSystemHistoryEventSum
+	s.VisitStartedHistoryEvent = v
+}
+
+// GetVisitStartedHistoryEvent returns VisitStartedHistoryEvent and true boolean if SystemHistoryEventSum is VisitStartedHistoryEvent.
+func (s SystemHistoryEventSum) GetVisitStartedHistoryEvent() (v VisitStartedHistoryEvent, ok bool) {
+	if !s.IsVisitStartedHistoryEvent() {
+		return v, false
+	}
+	return s.VisitStartedHistoryEvent, true
+}
+
+// NewVisitStartedHistoryEventSystemHistoryEventSum returns new SystemHistoryEventSum from VisitStartedHistoryEvent.
+func NewVisitStartedHistoryEventSystemHistoryEventSum(v VisitStartedHistoryEvent) SystemHistoryEventSum {
+	var s SystemHistoryEventSum
+	s.SetVisitStartedHistoryEvent(v)
 	return s
 }
 
@@ -123608,6 +123716,253 @@ func (s *UsedByKind) UnmarshalText(data []byte) error {
 type UserName string
 
 type VersionNumber int
+
+// Where a visit started and where it came from. An address is kept without its query, its fragment and
+// its credentials; of the query only the `utm_*` parameters and the click IDs below are kept, each
+// under its own name. A `utm_*` parameter not named here is in the row's `properties` alone.
+// Ref: #/components/schemas/VisitStartedEventProperties
+type VisitStartedEventProperties struct {
+	// The entry page: its scheme, host and path.
+	URL string `json:"url"`
+	// The page the person came from: its scheme, host and path.
+	Referrer    OptString `json:"referrer"`
+	UtmSource   OptString `json:"utm_source"`
+	UtmMedium   OptString `json:"utm_medium"`
+	UtmCampaign OptString `json:"utm_campaign"`
+	UtmTerm     OptString `json:"utm_term"`
+	UtmContent  OptString `json:"utm_content"`
+	UtmID       OptString `json:"utm_id"`
+	Gclid       OptString `json:"gclid"`
+	Gbraid      OptString `json:"gbraid"`
+	Wbraid      OptString `json:"wbraid"`
+	Msclkid     OptString `json:"msclkid"`
+	Fbclid      OptString `json:"fbclid"`
+	Ttclid      OptString `json:"ttclid"`
+}
+
+// GetURL returns the value of URL.
+func (s *VisitStartedEventProperties) GetURL() string {
+	return s.URL
+}
+
+// GetReferrer returns the value of Referrer.
+func (s *VisitStartedEventProperties) GetReferrer() OptString {
+	return s.Referrer
+}
+
+// GetUtmSource returns the value of UtmSource.
+func (s *VisitStartedEventProperties) GetUtmSource() OptString {
+	return s.UtmSource
+}
+
+// GetUtmMedium returns the value of UtmMedium.
+func (s *VisitStartedEventProperties) GetUtmMedium() OptString {
+	return s.UtmMedium
+}
+
+// GetUtmCampaign returns the value of UtmCampaign.
+func (s *VisitStartedEventProperties) GetUtmCampaign() OptString {
+	return s.UtmCampaign
+}
+
+// GetUtmTerm returns the value of UtmTerm.
+func (s *VisitStartedEventProperties) GetUtmTerm() OptString {
+	return s.UtmTerm
+}
+
+// GetUtmContent returns the value of UtmContent.
+func (s *VisitStartedEventProperties) GetUtmContent() OptString {
+	return s.UtmContent
+}
+
+// GetUtmID returns the value of UtmID.
+func (s *VisitStartedEventProperties) GetUtmID() OptString {
+	return s.UtmID
+}
+
+// GetGclid returns the value of Gclid.
+func (s *VisitStartedEventProperties) GetGclid() OptString {
+	return s.Gclid
+}
+
+// GetGbraid returns the value of Gbraid.
+func (s *VisitStartedEventProperties) GetGbraid() OptString {
+	return s.Gbraid
+}
+
+// GetWbraid returns the value of Wbraid.
+func (s *VisitStartedEventProperties) GetWbraid() OptString {
+	return s.Wbraid
+}
+
+// GetMsclkid returns the value of Msclkid.
+func (s *VisitStartedEventProperties) GetMsclkid() OptString {
+	return s.Msclkid
+}
+
+// GetFbclid returns the value of Fbclid.
+func (s *VisitStartedEventProperties) GetFbclid() OptString {
+	return s.Fbclid
+}
+
+// GetTtclid returns the value of Ttclid.
+func (s *VisitStartedEventProperties) GetTtclid() OptString {
+	return s.Ttclid
+}
+
+// SetURL sets the value of URL.
+func (s *VisitStartedEventProperties) SetURL(val string) {
+	s.URL = val
+}
+
+// SetReferrer sets the value of Referrer.
+func (s *VisitStartedEventProperties) SetReferrer(val OptString) {
+	s.Referrer = val
+}
+
+// SetUtmSource sets the value of UtmSource.
+func (s *VisitStartedEventProperties) SetUtmSource(val OptString) {
+	s.UtmSource = val
+}
+
+// SetUtmMedium sets the value of UtmMedium.
+func (s *VisitStartedEventProperties) SetUtmMedium(val OptString) {
+	s.UtmMedium = val
+}
+
+// SetUtmCampaign sets the value of UtmCampaign.
+func (s *VisitStartedEventProperties) SetUtmCampaign(val OptString) {
+	s.UtmCampaign = val
+}
+
+// SetUtmTerm sets the value of UtmTerm.
+func (s *VisitStartedEventProperties) SetUtmTerm(val OptString) {
+	s.UtmTerm = val
+}
+
+// SetUtmContent sets the value of UtmContent.
+func (s *VisitStartedEventProperties) SetUtmContent(val OptString) {
+	s.UtmContent = val
+}
+
+// SetUtmID sets the value of UtmID.
+func (s *VisitStartedEventProperties) SetUtmID(val OptString) {
+	s.UtmID = val
+}
+
+// SetGclid sets the value of Gclid.
+func (s *VisitStartedEventProperties) SetGclid(val OptString) {
+	s.Gclid = val
+}
+
+// SetGbraid sets the value of Gbraid.
+func (s *VisitStartedEventProperties) SetGbraid(val OptString) {
+	s.Gbraid = val
+}
+
+// SetWbraid sets the value of Wbraid.
+func (s *VisitStartedEventProperties) SetWbraid(val OptString) {
+	s.Wbraid = val
+}
+
+// SetMsclkid sets the value of Msclkid.
+func (s *VisitStartedEventProperties) SetMsclkid(val OptString) {
+	s.Msclkid = val
+}
+
+// SetFbclid sets the value of Fbclid.
+func (s *VisitStartedEventProperties) SetFbclid(val OptString) {
+	s.Fbclid = val
+}
+
+// SetTtclid sets the value of Ttclid.
+func (s *VisitStartedEventProperties) SetTtclid(val OptString) {
+	s.Ttclid = val
+}
+
+// The public details of a System event. The containing history row supplies identity and time.
+// Ref: #/components/schemas/VisitStartedHistoryEvent
+type VisitStartedHistoryEvent struct {
+	Action     VisitStartedHistoryEventAction `json:"action"`
+	Channel    struct{}                       `json:"channel"`
+	Properties NilVisitStartedEventProperties `json:"properties"`
+	// True when Erasure has removed the identity and personal properties.
+	Redacted OptBool `json:"redacted"`
+}
+
+// GetAction returns the value of Action.
+func (s *VisitStartedHistoryEvent) GetAction() VisitStartedHistoryEventAction {
+	return s.Action
+}
+
+// GetChannel returns the value of Channel.
+func (s *VisitStartedHistoryEvent) GetChannel() struct{} {
+	return s.Channel
+}
+
+// GetProperties returns the value of Properties.
+func (s *VisitStartedHistoryEvent) GetProperties() NilVisitStartedEventProperties {
+	return s.Properties
+}
+
+// GetRedacted returns the value of Redacted.
+func (s *VisitStartedHistoryEvent) GetRedacted() OptBool {
+	return s.Redacted
+}
+
+// SetAction sets the value of Action.
+func (s *VisitStartedHistoryEvent) SetAction(val VisitStartedHistoryEventAction) {
+	s.Action = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *VisitStartedHistoryEvent) SetChannel(val struct{}) {
+	s.Channel = val
+}
+
+// SetProperties sets the value of Properties.
+func (s *VisitStartedHistoryEvent) SetProperties(val NilVisitStartedEventProperties) {
+	s.Properties = val
+}
+
+// SetRedacted sets the value of Redacted.
+func (s *VisitStartedHistoryEvent) SetRedacted(val OptBool) {
+	s.Redacted = val
+}
+
+type VisitStartedHistoryEventAction string
+
+const (
+	VisitStartedHistoryEventActionVisitStarted VisitStartedHistoryEventAction = "visit.started"
+)
+
+// AllValues returns all VisitStartedHistoryEventAction values.
+func (VisitStartedHistoryEventAction) AllValues() []VisitStartedHistoryEventAction {
+	return []VisitStartedHistoryEventAction{
+		VisitStartedHistoryEventActionVisitStarted,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s VisitStartedHistoryEventAction) MarshalText() ([]byte, error) {
+	switch s {
+	case VisitStartedHistoryEventActionVisitStarted:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *VisitStartedHistoryEventAction) UnmarshalText(data []byte) error {
+	switch VisitStartedHistoryEventAction(data) {
+	case VisitStartedHistoryEventActionVisitStarted:
+		*s = VisitStartedHistoryEventActionVisitStarted
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
 
 // An Event matcher that a Wait for event awaits (ADR 0124).
 // Ref: #/components/schemas/WaitEventMatcher

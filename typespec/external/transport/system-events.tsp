@@ -19,6 +19,7 @@ enum ReservedActionPrefix {
   whatsapp: "whatsapp.",
   message: "message.",
   onsiteForm: "onsite_form.",
+  visit: "visit.",
   audit: "audit.",
   needsAttention: "needs_attention.",
   suppression: "suppression.",
@@ -33,6 +34,9 @@ enum SystemEventAction {
   onsiteFormClosed: "onsite_form.closed",
   onsiteFormClicked: "onsite_form.clicked",
   onsiteFormSubmitted: "onsite_form.submitted",
+
+  /** A visit to the website started: the person came to it, or came back. */
+  visitStarted: "visit.started",
 
   /** A Contact was created */
   contactCreated: "contact.created",

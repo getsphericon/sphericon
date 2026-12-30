@@ -70,6 +70,8 @@ let fetchStub: FetchStub
 beforeEach(() => {
   localStorage.clear()
   vi.useFakeTimers()
+  // The browser is in a visit already, so only the calls of a test make Events.
+  localStorage.setItem('sph_visit_ck_test', JSON.stringify([Date.now(), '', '']))
   fetchStub = vi.fn<typeof fetch>(async () => Promise.resolve(new Response(null, { status: 204 })))
   sentRequests = []
   vi.stubGlobal('fetch', async (input: RequestInfo | URL, init?: RequestInit) => {
@@ -1485,7 +1487,7 @@ test('a refusal during lookup wins over the off default and discards buffered ac
   tracker.setTrackerConsent('granted')
   tracker.track('after-grant')
   await vi.advanceTimersByTimeAsync(200)
-  expect(await sentActions()).toEqual([['after-grant']])
+  expect(await sentActions()).toEqual([['visit.started', 'after-grant']])
 })
 
 test('a timed-out policy fails closed and never replays startup calls', async () => {

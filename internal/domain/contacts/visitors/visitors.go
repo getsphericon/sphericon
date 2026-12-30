@@ -31,6 +31,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
 	"github.com/getsphericon/sphericon/internal/kernel/trackingintake"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 	"github.com/getsphericon/sphericon/internal/vocabulary/visitornamespace"
 )
 
@@ -190,7 +191,8 @@ var _ = db.Declare(
 // Collect records each event of the batch on its own (ADR 0356) and says what became of each, in order.
 // An event is refused, and the others are not, when it is outside the contract's bounds (its visitor
 // id, action, client event id or size) and with events.ErrRejected when it claims a reserved action:
-// delivery, consent and Contact lifecycle facts are the system's alone. Any other error ends the batch
+// delivery, consent and Contact lifecycle facts are the system's alone. Only a visit, which nobody but
+// the browser sees start, is taken (recordVisit). Any other error ends the batch
 // and is returned: the client sends all of it again, and the events recorded before are not repeated.
 // Every Visitor of the batch is marked seen at the one time the batch arrived.
 func (m *Module) Collect(ctx context.Context, s *ent.Scoped, in CollectInput) (batch.Result[struct{}], error) {
@@ -230,6 +232,9 @@ type collection struct {
 func (c *collection) record(ctx context.Context, evt CollectEventInput) error {
 	if err := checkEvent(evt, c.in.MaxEventBytes); err != nil {
 		return err
+	}
+	if evt.Action == systemevent.VisitStarted {
+		return c.recordVisit(ctx, evt)
 	}
 	ev := &events.CollectedEvent{
 		WorkspaceID: c.scoped.WorkspaceID(), VisitorID: strings.TrimSpace(evt.VisitorID), Action: evt.Action,
@@ -347,7 +352,7 @@ func resolveIdentity(ctx context.Context, s *ent.Scoped, ref Ref, now time.Time)
 
 // checkEvent refuses a collected event outside the contract's bounds: its size, its visitor id
 // (VisitorID), its action and its client event id (visitorbounds.ClientEventID). An action of the
-// system's is refused too.
+// system's is refused too, but for the visit, which the tracker reports.
 func checkEvent(evt CollectEventInput, maxBytes int64) error {
 	if int64(evt.Bytes) > maxBytes {
 		return &http.MaxBytesError{Limit: maxBytes}
@@ -360,6 +365,9 @@ func checkEvent(evt CollectEventInput, maxBytes int64) error {
 	}
 	if err := CheckClientEventID(evt.ClientEventID); err != nil {
 		return err
+	}
+	if evt.Action == systemevent.VisitStarted {
+		return nil
 	}
 	return eventintake.CheckAction(evt.Action)
 }

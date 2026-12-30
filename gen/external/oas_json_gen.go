@@ -42748,6 +42748,8 @@ func (s *CountSystemEventAction) Decode(d *jx.Decoder) error {
 		*s = CountSystemEventActionOnsiteFormClicked
 	case CountSystemEventActionOnsiteFormSubmitted:
 		*s = CountSystemEventActionOnsiteFormSubmitted
+	case CountSystemEventActionVisitStarted:
+		*s = CountSystemEventActionVisitStarted
 	case CountSystemEventActionContactCreated:
 		*s = CountSystemEventActionContactCreated
 	case CountSystemEventActionMessageClicked:
@@ -120248,6 +120250,8 @@ func (s *SystemEventAction) Decode(d *jx.Decoder) error {
 		*s = SystemEventActionOnsiteFormClicked
 	case SystemEventActionOnsiteFormSubmitted:
 		*s = SystemEventActionOnsiteFormSubmitted
+	case SystemEventActionVisitStarted:
+		*s = SystemEventActionVisitStarted
 	case SystemEventActionContactCreated:
 		*s = SystemEventActionContactCreated
 	case SystemEventActionMessageClicked:
