@@ -20,6 +20,7 @@ import (
 	eventsources "github.com/getsphericon/sphericon/internal/domain/contacts/eventsources"
 	orders "github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	segments "github.com/getsphericon/sphericon/internal/domain/contacts/segments"
+	emailverification "github.com/getsphericon/sphericon/internal/domain/contacts/stateless/emailverification"
 	brandkits "github.com/getsphericon/sphericon/internal/domain/content/brandkits"
 	emailtemplates "github.com/getsphericon/sphericon/internal/domain/content/emailtemplates"
 	apitokens "github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
@@ -112,6 +113,7 @@ import (
 	definitionstate "github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
 	deliverystate "github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 	emailaddress "github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	emailverifiedvia "github.com/getsphericon/sphericon/internal/vocabulary/emailverifiedvia"
 	entrypolicy "github.com/getsphericon/sphericon/internal/vocabulary/entrypolicy"
 	erasureprogress "github.com/getsphericon/sphericon/internal/vocabulary/erasureprogress"
 	eventmatcher "github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
@@ -3358,6 +3360,7 @@ func (c *ConverterImpl) ContactCreationToResource(source contacts.Creation) site
 	if pPEntTagList != nil {
 		siteapiSiteCreatedContact.Tags = tagNames((*pPEntTagList))
 	}
+	siteapiSiteCreatedContact.EmailVerification = contactEmailVerification(c, source.Contact)
 	var pMapStringUnknown *map[string]interface{}
 	if source.Contact != nil {
 		pMapStringUnknown = &source.Contact.CustomFields
@@ -3870,6 +3873,7 @@ func (c *ConverterImpl) ContactListItem(source contacts.Listed) site.SiteContact
 	if pPEntTagList != nil {
 		siteapiSiteContactListItem.Tags = tagNames((*pPEntTagList))
 	}
+	siteapiSiteContactListItem.EmailVerification = contactEmailVerification(c, source.Contact)
 	var pMapStringUnknown *map[string]interface{}
 	if source.Contact != nil {
 		pMapStringUnknown = &source.Contact.CustomFields
@@ -3952,6 +3956,8 @@ func (c *ConverterImpl) ContactToExport(source *ent.Contact) site.ContactExportC
 		siteapiContactExportContact.ID = EntityID((*source).ID)
 		siteapiContactExportContact.SubjectID = site.NewNilStringFromPtr((*source).SubjectID)
 		siteapiContactExportContact.Email = nilAddressString((*source).Email)
+		siteapiContactExportContact.EmailVerifiedAt = nilTimestamp((*source).EmailVerifiedAt)
+		siteapiContactExportContact.EmailVerifiedVia = nilEmailVerifiedVia(c, (*source).EmailVerifiedVia)
 		siteapiContactExportContact.Phone = site.NewNilStringFromPtr((*source).Phone)
 		siteapiContactExportContact.FirstName = site.NewNilStringFromPtr((*source).FirstName)
 		siteapiContactExportContact.LastName = site.NewNilStringFromPtr((*source).LastName)
@@ -3998,6 +4004,7 @@ func (c *ConverterImpl) ContactToResource(source *ent.Contact) site.SiteContactR
 			siteapiSiteContactResource.Avatar = *(*source).Avatar
 		}
 		siteapiSiteContactResource.Tags = tagNames((*source).Edges.Tags)
+		siteapiSiteContactResource.EmailVerification = contactEmailVerification(c, source)
 		siteapiSiteContactResource.CustomFields = jsonObject((*source).CustomFields)
 		siteapiSiteContactResource.Revision = revision((*source).Revision)
 		siteapiSiteContactResource.CreatedAt = timestamp((*source).CreatedAt)
@@ -4710,6 +4717,28 @@ func (c *ConverterImpl) EmailTestSendResultToResource(source outboundmessages.Re
 	siteapiTestSendEmailBroadcastResult.Sender = c.TestSenderToResource(source.Sender)
 	siteapiTestSendEmailBroadcastResult.Captured = source.Captured
 	return siteapiTestSendEmailBroadcastResult
+}
+func (c *ConverterImpl) EmailVerificationToResource(source emailverification.Verification) site.SiteEmailVerification {
+	var siteapiSiteEmailVerification site.SiteEmailVerification
+	siteapiSiteEmailVerification.Via = c.EmailVerifiedViaToResource(source.Via)
+	siteapiSiteEmailVerification.VerifiedAt = timestamp(source.VerifiedAt)
+	return siteapiSiteEmailVerification
+}
+func (c *ConverterImpl) EmailVerifiedViaToResource(source emailverifiedvia.Via) site.EmailVerifiedVia {
+	var siteapiEmailVerifiedVia site.EmailVerifiedVia
+	switch source {
+	case emailverifiedvia.Connection:
+		siteapiEmailVerifiedVia = site.EmailVerifiedViaConnection
+	case emailverifiedvia.Import:
+		siteapiEmailVerifiedVia = site.EmailVerifiedViaImport
+	case emailverifiedvia.Person:
+		siteapiEmailVerifiedVia = site.EmailVerifiedViaPerson
+	case emailverifiedvia.Server:
+		siteapiEmailVerifiedVia = site.EmailVerifiedViaServer
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiEmailVerifiedVia
 }
 func (c *ConverterImpl) EndStepToResource(source automations.EndView) site.EndStep {
 	var siteapiEndStep site.EndStep

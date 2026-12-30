@@ -866,6 +866,7 @@ func (c *InputsImpl) ContactAttributes(source site.SiteCreateContactInput) conta
 	contactsAttributes.City = emptyNil(source.City)
 	contactsAttributes.Avatar = emptyNil(source.Avatar)
 	contactsAttributes.Birthday = nilDateIn(source.Birthday)
+	// contactsAttributes.EmailVerified: ignore
 	// contactsAttributes.CustomFields: ignore
 	return contactsAttributes
 }
@@ -1130,6 +1131,7 @@ func (c *InputsImpl) ContactUpdate(source *site.SiteUpdateContactInput) contacts
 		// contactsUpdateInput.SubjectID: ignore
 		contactsUpdateInput.Email = emptyClears((*source).Email)
 		contactsUpdateInput.Phone = emptyClears((*source).Phone)
+		// contactsUpdateInput.EmailVerified: ignore
 		// contactsUpdateInput.CustomFields: ignore
 		contactsUpdateInput.CustomFieldEdits = nilObjectIn((*source).CustomFields)
 		contactsUpdateInput.Tags = listSet((*source).Tags)

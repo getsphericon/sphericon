@@ -23044,6 +23044,10 @@ type ContactExportContact struct {
 	SubjectID NilString `json:"subjectId"`
 	// Email address.
 	Email NilString `json:"email"`
+	// When the email address was verified; null while it is not.
+	EmailVerifiedAt NilTimestamp `json:"emailVerifiedAt"`
+	// How the email address was verified; null while it is not.
+	EmailVerifiedVia NilEmailVerifiedVia `json:"emailVerifiedVia"`
 	// Phone number.
 	Phone NilString `json:"phone"`
 	// Given name.
@@ -23085,6 +23089,16 @@ func (s *ContactExportContact) GetSubjectID() NilString {
 // GetEmail returns the value of Email.
 func (s *ContactExportContact) GetEmail() NilString {
 	return s.Email
+}
+
+// GetEmailVerifiedAt returns the value of EmailVerifiedAt.
+func (s *ContactExportContact) GetEmailVerifiedAt() NilTimestamp {
+	return s.EmailVerifiedAt
+}
+
+// GetEmailVerifiedVia returns the value of EmailVerifiedVia.
+func (s *ContactExportContact) GetEmailVerifiedVia() NilEmailVerifiedVia {
+	return s.EmailVerifiedVia
 }
 
 // GetPhone returns the value of Phone.
@@ -23165,6 +23179,16 @@ func (s *ContactExportContact) SetSubjectID(val NilString) {
 // SetEmail sets the value of Email.
 func (s *ContactExportContact) SetEmail(val NilString) {
 	s.Email = val
+}
+
+// SetEmailVerifiedAt sets the value of EmailVerifiedAt.
+func (s *ContactExportContact) SetEmailVerifiedAt(val NilTimestamp) {
+	s.EmailVerifiedAt = val
+}
+
+// SetEmailVerifiedVia sets the value of EmailVerifiedVia.
+func (s *ContactExportContact) SetEmailVerifiedVia(val NilEmailVerifiedVia) {
+	s.EmailVerifiedVia = val
 }
 
 // SetPhone sets the value of Phone.
@@ -24284,6 +24308,8 @@ type ContactResource struct {
 	SubjectID NilString `json:"subjectId"`
 	// Email address — an alias key. May be null for anonymous contacts.
 	Email NilEmailAddress `json:"email"`
+	// Whether the email address is known to be the person's. It says nothing about consent.
+	EmailVerified bool `json:"emailVerified"`
 	// Phone number in E.164 (`+14155550100`) — an alias key. May be null.
 	Phone NilString `json:"phone"`
 	// First name.
@@ -24327,6 +24353,11 @@ func (s *ContactResource) GetSubjectID() NilString {
 // GetEmail returns the value of Email.
 func (s *ContactResource) GetEmail() NilEmailAddress {
 	return s.Email
+}
+
+// GetEmailVerified returns the value of EmailVerified.
+func (s *ContactResource) GetEmailVerified() bool {
+	return s.EmailVerified
 }
 
 // GetPhone returns the value of Phone.
@@ -24407,6 +24438,11 @@ func (s *ContactResource) SetSubjectID(val NilString) {
 // SetEmail sets the value of Email.
 func (s *ContactResource) SetEmail(val NilEmailAddress) {
 	s.Email = val
+}
+
+// SetEmailVerified sets the value of EmailVerified.
+func (s *ContactResource) SetEmailVerified(val bool) {
+	s.EmailVerified = val
 }
 
 // SetPhone sets the value of Phone.
@@ -25759,8 +25795,10 @@ type CreateContactInput struct {
 	SubjectID OptNilString `json:"subjectId"`
 	// Email address — optional; any alias key may be absent.
 	Email OptNilEmailAddress `json:"email"`
-	// Phone number — an alias key, stored in E.164 (`+14155550100`). A number without a country code is
-	// read with the contact's `country`; one that does not parse is refused on `phone`.
+	// Your site verified that the `email` is the person's, which is no consent.
+	EmailVerified OptBool `json:"emailVerified"`
+	// Phone number — an alias key, stored in E.164 (`+14155550100`). Without a country code it is read
+	// with the contact's `country`.
 	Phone OptNilString `json:"phone"`
 	// First name.
 	FirstName OptNilContactName `json:"firstName"`
@@ -25770,7 +25808,7 @@ type CreateContactInput struct {
 	TimeZone OptNilTimeZoneName `json:"timeZone"`
 	// ISO 3166-1 alpha-2 country code.
 	Country OptNilCountryCode `json:"country"`
-	// BCP 47 language tag of the language the contact reads in.
+	// BCP 47 tag of the language the contact reads in.
 	Locale OptNilLocaleTag `json:"locale"`
 	// Date of birth.
 	Birthday OptNilDate `json:"birthday"`
@@ -25779,10 +25817,9 @@ type CreateContactInput struct {
 	// Https URL of the contact's photo.
 	Avatar OptNilImageURL `json:"avatar"`
 	// Typed custom field values keyed by the field's machine key. A new key's first value sets the field's
-	// type: a boolean, a number, a date (an ISO string: `2026-01-15T10:00:00Z`, `2026-01-15T10:00:00` or
-	// `2026-01-15`, the last two read in the Workspace time zone) or text. Send a date without time as a
-	// `YYYY-MM-DD` string, not a JavaScript `Date`: that serializes as UTC and lands on the previous day
-	// east of UTC.
+	// type: a boolean, a number, a date (`2026-01-15T10:00:00Z`, or `2026-01-15T10:00:00` and `2026-01-15`
+	// in the Workspace time zone) or text. Send a date without time as `YYYY-MM-DD`, not a JavaScript
+	// `Date`, which may shift the day.
 	CustomFields OptNilJSONObject `json:"customFields"`
 }
 
@@ -25794,6 +25831,11 @@ func (s *CreateContactInput) GetSubjectID() OptNilString {
 // GetEmail returns the value of Email.
 func (s *CreateContactInput) GetEmail() OptNilEmailAddress {
 	return s.Email
+}
+
+// GetEmailVerified returns the value of EmailVerified.
+func (s *CreateContactInput) GetEmailVerified() OptBool {
+	return s.EmailVerified
 }
 
 // GetPhone returns the value of Phone.
@@ -25854,6 +25896,11 @@ func (s *CreateContactInput) SetSubjectID(val OptNilString) {
 // SetEmail sets the value of Email.
 func (s *CreateContactInput) SetEmail(val OptNilEmailAddress) {
 	s.Email = val
+}
+
+// SetEmailVerified sets the value of EmailVerified.
+func (s *CreateContactInput) SetEmailVerified(val OptBool) {
+	s.EmailVerified = val
 }
 
 // SetPhone sets the value of Phone.
@@ -30776,6 +30823,65 @@ func (s *EmailStepType) UnmarshalText(data []byte) error {
 	switch EmailStepType(data) {
 	case EmailStepTypeEmail:
 		*s = EmailStepTypeEmail
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// How an email address was verified (ADR 0428). `person`: the person confirmed it from an email sent
+// to it. `server`: the customer's server said so. `import`: an import said so. `connection`: somebody
+// vouched for the subscribers of a connected service.
+// Ref: #/components/schemas/EmailVerifiedVia
+type EmailVerifiedVia string
+
+const (
+	EmailVerifiedViaPerson     EmailVerifiedVia = "person"
+	EmailVerifiedViaServer     EmailVerifiedVia = "server"
+	EmailVerifiedViaImport     EmailVerifiedVia = "import"
+	EmailVerifiedViaConnection EmailVerifiedVia = "connection"
+)
+
+// AllValues returns all EmailVerifiedVia values.
+func (EmailVerifiedVia) AllValues() []EmailVerifiedVia {
+	return []EmailVerifiedVia{
+		EmailVerifiedViaPerson,
+		EmailVerifiedViaServer,
+		EmailVerifiedViaImport,
+		EmailVerifiedViaConnection,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s EmailVerifiedVia) MarshalText() ([]byte, error) {
+	switch s {
+	case EmailVerifiedViaPerson:
+		return []byte(s), nil
+	case EmailVerifiedViaServer:
+		return []byte(s), nil
+	case EmailVerifiedViaImport:
+		return []byte(s), nil
+	case EmailVerifiedViaConnection:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *EmailVerifiedVia) UnmarshalText(data []byte) error {
+	switch EmailVerifiedVia(data) {
+	case EmailVerifiedViaPerson:
+		*s = EmailVerifiedViaPerson
+		return nil
+	case EmailVerifiedViaServer:
+		*s = EmailVerifiedViaServer
+		return nil
+	case EmailVerifiedViaImport:
+		*s = EmailVerifiedViaImport
+		return nil
+	case EmailVerifiedViaConnection:
+		*s = EmailVerifiedViaConnection
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -43298,6 +43404,72 @@ func NewNilEmailAddressFromPtr(v *EmailAddress) NilEmailAddress {
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is null.
 func (o NilEmailAddress) Ptr() *EmailAddress {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewNilEmailVerifiedVia returns new NilEmailVerifiedVia with value set to v.
+func NewNilEmailVerifiedVia(v EmailVerifiedVia) NilEmailVerifiedVia {
+	return NilEmailVerifiedVia{
+		Value: v,
+	}
+}
+
+// NilEmailVerifiedVia is nullable EmailVerifiedVia.
+type NilEmailVerifiedVia struct {
+	Value EmailVerifiedVia
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilEmailVerifiedVia) SetTo(v EmailVerifiedVia) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilEmailVerifiedVia) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilEmailVerifiedVia) SetToNull() {
+	o.Null = true
+	var v EmailVerifiedVia
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilEmailVerifiedVia) Get() (v EmailVerifiedVia, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilEmailVerifiedVia) Or(d EmailVerifiedVia) EmailVerifiedVia {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilEmailVerifiedViaFromPtr returns new NilEmailVerifiedVia with value set to *v.
+//
+// A nil v is null.
+func NewNilEmailVerifiedViaFromPtr(v *EmailVerifiedVia) NilEmailVerifiedVia {
+	if v == nil {
+		return NilEmailVerifiedVia{
+			Null: true,
+		}
+	}
+	return NewNilEmailVerifiedVia(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilEmailVerifiedVia) Ptr() *EmailVerifiedVia {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -78418,8 +78590,11 @@ type UpdateContactInput struct {
 	SubjectID OptNilString `json:"subjectId"`
 	// Email address — an alias key.
 	Email OptNilEmailAddress `json:"email"`
-	// Phone number — an alias key, stored in E.164 (`+14155550100`). A number without a country code is
-	// read with the contact's `country`; one that does not parse is refused on `phone`.
+	// `true`: your site verified that the email is the person's, which is no consent; `false` takes it
+	// back. A new `email` starts out not verified.
+	EmailVerified OptBool `json:"emailVerified"`
+	// Phone number — an alias key, stored in E.164 (`+14155550100`). Without a country code it is read
+	// with the contact's `country`.
 	Phone OptNilString `json:"phone"`
 	// First name.
 	FirstName OptNilContactName `json:"firstName"`
@@ -78429,7 +78604,7 @@ type UpdateContactInput struct {
 	TimeZone OptNilTimeZoneName `json:"timeZone"`
 	// ISO 3166-1 alpha-2 country code.
 	Country OptNilCountryCode `json:"country"`
-	// BCP 47 language tag of the language the contact reads in.
+	// BCP 47 tag of the language the contact reads in.
 	Locale OptNilLocaleTag `json:"locale"`
 	// Date of birth.
 	Birthday OptNilDate `json:"birthday"`
@@ -78438,10 +78613,9 @@ type UpdateContactInput struct {
 	// Https URL of the contact's photo.
 	Avatar OptNilImageURL `json:"avatar"`
 	// Typed custom field values keyed by the field's machine key. A new key's first value sets the field's
-	// type: a boolean, a number, a date (an ISO string: `2026-01-15T10:00:00Z`, `2026-01-15T10:00:00` or
-	// `2026-01-15`, the last two read in the Workspace time zone) or text. Send a date without time as a
-	// `YYYY-MM-DD` string, not a JavaScript `Date`: that serializes as UTC and lands on the previous day
-	// east of UTC.
+	// type: a boolean, a number, a date (`2026-01-15T10:00:00Z`, or `2026-01-15T10:00:00` and `2026-01-15`
+	// in the Workspace time zone) or text. Send a date without time as `YYYY-MM-DD`, not a JavaScript
+	// `Date`, which may shift the day.
 	CustomFields OptNilJSONObject `json:"customFields"`
 }
 
@@ -78453,6 +78627,11 @@ func (s *UpdateContactInput) GetSubjectID() OptNilString {
 // GetEmail returns the value of Email.
 func (s *UpdateContactInput) GetEmail() OptNilEmailAddress {
 	return s.Email
+}
+
+// GetEmailVerified returns the value of EmailVerified.
+func (s *UpdateContactInput) GetEmailVerified() OptBool {
+	return s.EmailVerified
 }
 
 // GetPhone returns the value of Phone.
@@ -78513,6 +78692,11 @@ func (s *UpdateContactInput) SetSubjectID(val OptNilString) {
 // SetEmail sets the value of Email.
 func (s *UpdateContactInput) SetEmail(val OptNilEmailAddress) {
 	s.Email = val
+}
+
+// SetEmailVerified sets the value of EmailVerified.
+func (s *UpdateContactInput) SetEmailVerified(val OptBool) {
+	s.EmailVerified = val
 }
 
 // SetPhone sets the value of Phone.
@@ -79884,6 +80068,9 @@ type UpsertContactInput struct {
 	SubjectID OptNilString `json:"subjectId"`
 	// Email address — an alias key.
 	Email OptNilEmailAddress `json:"email"`
+	// Whether your site verified that the address is the person's: `true` verifies it, `false` takes that
+	// back. A new address starts out not verified. Refused without an address. No consent is recorded.
+	EmailVerified OptBool `json:"emailVerified"`
 	// Phone number — an alias key, stored in E.164 (`+14155550100`). A number without a country code is
 	// read with the contact's `country`; one that does not parse is refused on `phone`.
 	Phone OptNilString `json:"phone"`
@@ -79941,6 +80128,11 @@ func (s *UpsertContactInput) GetSubjectID() OptNilString {
 // GetEmail returns the value of Email.
 func (s *UpsertContactInput) GetEmail() OptNilEmailAddress {
 	return s.Email
+}
+
+// GetEmailVerified returns the value of EmailVerified.
+func (s *UpsertContactInput) GetEmailVerified() OptBool {
+	return s.EmailVerified
 }
 
 // GetPhone returns the value of Phone.
@@ -80026,6 +80218,11 @@ func (s *UpsertContactInput) SetSubjectID(val OptNilString) {
 // SetEmail sets the value of Email.
 func (s *UpsertContactInput) SetEmail(val OptNilEmailAddress) {
 	s.Email = val
+}
+
+// SetEmailVerified sets the value of EmailVerified.
+func (s *UpsertContactInput) SetEmailVerified(val OptBool) {
+	s.EmailVerified = val
 }
 
 // SetPhone sets the value of Phone.

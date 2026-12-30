@@ -173,6 +173,7 @@ export const ACME_BOT_BINDING: SiteBindingResource = {
 export const NO_CONTACT_FIELDS = {
   subjectId: null,
   email: '',
+  emailVerification: null,
   phone: '',
   firstName: '',
   lastName: '',

@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 
 import type {
   ConfirmationProvenance,
+  EmailVerifiedVia,
   EngagementTrackingProvenance,
   OptOutVia,
 } from '../generated/site-orval/models.ts'
@@ -37,6 +38,17 @@ export function useConfirmationProvenances(): Record<ConfirmationProvenance, str
     imported: t(($) => $.consentLabels.provenances.imported),
     grandfathered: t(($) => $.consentLabels.provenances.grandfathered),
     carried: t(($) => $.consentLabels.provenances.carried),
+  }
+}
+
+// useEmailVerifiedVias names how an email address was verified, which is no consent (ADR 0428).
+export function useEmailVerifiedVias(): Record<EmailVerifiedVia, string> {
+  const { t } = useTranslation()
+  return {
+    person: t(($) => $.consentLabels.emailVerifiedVias.person),
+    server: t(($) => $.consentLabels.emailVerifiedVias.server),
+    import: t(($) => $.consentLabels.emailVerifiedVias.import),
+    connection: t(($) => $.consentLabels.emailVerifiedVias.connection),
   }
 }
 

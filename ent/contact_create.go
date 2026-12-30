@@ -22,6 +22,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/vocabulary/createdvia"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/emailverifiedvia"
 )
 
 // ContactCreate is the builder for creating a Contact entity.
@@ -123,6 +124,34 @@ func (_c *ContactCreate) SetEmail(v emailaddress.Address) *ContactCreate {
 func (_c *ContactCreate) SetNillableEmail(v *emailaddress.Address) *ContactCreate {
 	if v != nil {
 		_c.SetEmail(*v)
+	}
+	return _c
+}
+
+// SetEmailVerifiedAt sets the "email_verified_at" field.
+func (_c *ContactCreate) SetEmailVerifiedAt(v time.Time) *ContactCreate {
+	_c.mutation.SetEmailVerifiedAt(v)
+	return _c
+}
+
+// SetNillableEmailVerifiedAt sets the "email_verified_at" field if the given value is not nil.
+func (_c *ContactCreate) SetNillableEmailVerifiedAt(v *time.Time) *ContactCreate {
+	if v != nil {
+		_c.SetEmailVerifiedAt(*v)
+	}
+	return _c
+}
+
+// SetEmailVerifiedVia sets the "email_verified_via" field.
+func (_c *ContactCreate) SetEmailVerifiedVia(v emailverifiedvia.Via) *ContactCreate {
+	_c.mutation.SetEmailVerifiedVia(v)
+	return _c
+}
+
+// SetNillableEmailVerifiedVia sets the "email_verified_via" field if the given value is not nil.
+func (_c *ContactCreate) SetNillableEmailVerifiedVia(v *emailverifiedvia.Via) *ContactCreate {
+	if v != nil {
+		_c.SetEmailVerifiedVia(*v)
 	}
 	return _c
 }
@@ -454,6 +483,11 @@ func (_c *ContactCreate) check() error {
 			return &ValidationError{Name: "revision", err: fmt.Errorf(`ent: validator failed for field "Contact.revision": %w`, err)}
 		}
 	}
+	if v, ok := _c.mutation.EmailVerifiedVia(); ok {
+		if err := contact.EmailVerifiedViaValidator(v); err != nil {
+			return &ValidationError{Name: "email_verified_via", err: fmt.Errorf(`ent: validator failed for field "Contact.email_verified_via": %w`, err)}
+		}
+	}
 	if _, ok := _c.mutation.CreatedVia(); !ok {
 		return &ValidationError{Name: "created_via", err: errors.New(`ent: missing required field "Contact.created_via"`)}
 	}
@@ -520,6 +554,14 @@ func (_c *ContactCreate) createSpec() (*Contact, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.Email(); ok {
 		_spec.SetField(contact.FieldEmail, field.TypeString, value)
 		_node.Email = &value
+	}
+	if value, ok := _c.mutation.EmailVerifiedAt(); ok {
+		_spec.SetField(contact.FieldEmailVerifiedAt, field.TypeTime, value)
+		_node.EmailVerifiedAt = &value
+	}
+	if value, ok := _c.mutation.EmailVerifiedVia(); ok {
+		_spec.SetField(contact.FieldEmailVerifiedVia, field.TypeEnum, value)
+		_node.EmailVerifiedVia = &value
 	}
 	if value, ok := _c.mutation.Phone(); ok {
 		_spec.SetField(contact.FieldPhone, field.TypeString, value)

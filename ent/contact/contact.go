@@ -9,6 +9,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/getsphericon/sphericon/internal/vocabulary/createdvia"
+	"github.com/getsphericon/sphericon/internal/vocabulary/emailverifiedvia"
 )
 
 const (
@@ -32,6 +33,10 @@ const (
 	FieldUserID = "user_id"
 	// FieldEmail holds the string denoting the email field in the database.
 	FieldEmail = "email"
+	// FieldEmailVerifiedAt holds the string denoting the email_verified_at field in the database.
+	FieldEmailVerifiedAt = "email_verified_at"
+	// FieldEmailVerifiedVia holds the string denoting the email_verified_via field in the database.
+	FieldEmailVerifiedVia = "email_verified_via"
 	// FieldPhone holds the string denoting the phone field in the database.
 	FieldPhone = "phone"
 	// FieldFirstName holds the string denoting the first_name field in the database.
@@ -157,6 +162,8 @@ var Columns = []string{
 	FieldSubjectID,
 	FieldUserID,
 	FieldEmail,
+	FieldEmailVerifiedAt,
+	FieldEmailVerifiedVia,
 	FieldPhone,
 	FieldFirstName,
 	FieldLastName,
@@ -198,6 +205,16 @@ var (
 	// RevisionValidator is a validator for the "revision" field. It is called by the builders before save.
 	RevisionValidator func(int64) error
 )
+
+// EmailVerifiedViaValidator is a validator for the "email_verified_via" field enum values. It is called by the builders before save.
+func EmailVerifiedViaValidator(evv emailverifiedvia.Via) error {
+	switch evv {
+	case "person", "server", "import", "connection":
+		return nil
+	default:
+		return fmt.Errorf("contact: invalid enum value for email_verified_via field: %q", evv)
+	}
+}
 
 // CreatedViaValidator is a validator for the "created_via" field enum values. It is called by the builders before save.
 func CreatedViaValidator(cv createdvia.Via) error {
@@ -255,6 +272,16 @@ func ByUserID(opts ...sql.OrderTermOption) OrderOption {
 // ByEmail orders the results by the email field.
 func ByEmail(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldEmail, opts...).ToFunc()
+}
+
+// ByEmailVerifiedAt orders the results by the email_verified_at field.
+func ByEmailVerifiedAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldEmailVerifiedAt, opts...).ToFunc()
+}
+
+// ByEmailVerifiedVia orders the results by the email_verified_via field.
+func ByEmailVerifiedVia(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldEmailVerifiedVia, opts...).ToFunc()
 }
 
 // ByPhone orders the results by the phone field.

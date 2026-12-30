@@ -85,6 +85,7 @@ import (
 	definitionstate "github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
 	deliverystate "github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 	emailaddress "github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	emailverifiedvia "github.com/getsphericon/sphericon/internal/vocabulary/emailverifiedvia"
 	entrypolicy "github.com/getsphericon/sphericon/internal/vocabulary/entrypolicy"
 	eventmatcher "github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
 	holdreason "github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
@@ -2812,7 +2813,7 @@ func (c *ConverterImpl) ContactCreated(source *ent.Contact) external.ContactReso
 	if source != nil {
 		externalapiContactResourceHeaders.ETag = etag.Of((*source).Revision)
 		externalapiContactResourceHeaders.Location = contactLocation(source)
-		externalapiContactResourceHeaders.Response = c.entContactToExternalapiContactResource((*source))
+		externalapiContactResourceHeaders.Response = contactResource(c, source)
 	}
 	return externalapiContactResourceHeaders
 }
@@ -2844,7 +2845,7 @@ func (c *ConverterImpl) ContactETagged(source *ent.Contact) external.ContactsGet
 	var externalapiContactsGetOKHeaders external.ContactsGetOKHeaders
 	if source != nil {
 		externalapiContactsGetOKHeaders.ETag = etag.Of((*source).Revision)
-		externalapiContactsGetOKHeaders.Response = c.entContactToExternalapiContactResource((*source))
+		externalapiContactsGetOKHeaders.Response = contactResource(c, source)
 	}
 	return externalapiContactsGetOKHeaders
 }
@@ -2873,6 +2874,8 @@ func (c *ConverterImpl) ContactToExport(source *ent.Contact) external.ContactExp
 		externalapiContactExportContact.ID = EntityID((*source).ID)
 		externalapiContactExportContact.SubjectID = external.NewNilStringFromPtr((*source).SubjectID)
 		externalapiContactExportContact.Email = nilAddressString((*source).Email)
+		externalapiContactExportContact.EmailVerifiedAt = nilTimestamp((*source).EmailVerifiedAt)
+		externalapiContactExportContact.EmailVerifiedVia = nilEmailVerifiedVia(c, (*source).EmailVerifiedVia)
 		externalapiContactExportContact.Phone = external.NewNilStringFromPtr((*source).Phone)
 		externalapiContactExportContact.FirstName = external.NewNilStringFromPtr((*source).FirstName)
 		externalapiContactExportContact.LastName = external.NewNilStringFromPtr((*source).LastName)
@@ -2892,7 +2895,23 @@ func (c *ConverterImpl) ContactToExport(source *ent.Contact) external.ContactExp
 func (c *ConverterImpl) ContactToResource(source *ent.Contact) external.ContactResource {
 	var externalapiContactResource external.ContactResource
 	if source != nil {
-		externalapiContactResource = c.entContactToExternalapiContactResource((*source))
+		externalapiContactResource.ID = EntityID((*source).ID)
+		externalapiContactResource.SubjectID = external.NewNilStringFromPtr((*source).SubjectID)
+		externalapiContactResource.Email = nilAddress((*source).Email)
+		externalapiContactResource.EmailVerified = timeSet((*source).EmailVerifiedAt)
+		externalapiContactResource.Phone = external.NewNilStringFromPtr((*source).Phone)
+		externalapiContactResource.FirstName = nilContactName((*source).FirstName)
+		externalapiContactResource.LastName = nilContactName((*source).LastName)
+		externalapiContactResource.TimeZone = nilTimeZone((*source).TimeZone)
+		externalapiContactResource.Country = nilCountry((*source).Country)
+		externalapiContactResource.Locale = nilLocale((*source).Locale)
+		externalapiContactResource.Birthday = external.NewNilDateFromPtr((*source).Birthday)
+		externalapiContactResource.City = nilContactCity((*source).City)
+		externalapiContactResource.Avatar = nilImageURL((*source).Avatar)
+		externalapiContactResource.CustomFields = jsonObject((*source).CustomFields)
+		externalapiContactResource.Revision = revision((*source).Revision)
+		externalapiContactResource.CreatedAt = timestamp((*source).CreatedAt)
+		externalapiContactResource.UpdatedAt = timestamp((*source).UpdatedAt)
 	}
 	return externalapiContactResource
 }
@@ -3366,6 +3385,22 @@ func (c *ConverterImpl) EmailTestSendResultToResource(source outboundmessages.Re
 	externalapiTestSendEmailBroadcastResult.Sender = c.TestSenderToResource(source.Sender)
 	externalapiTestSendEmailBroadcastResult.Captured = source.Captured
 	return externalapiTestSendEmailBroadcastResult
+}
+func (c *ConverterImpl) EmailVerifiedViaToResource(source emailverifiedvia.Via) external.EmailVerifiedVia {
+	var externalapiEmailVerifiedVia external.EmailVerifiedVia
+	switch source {
+	case emailverifiedvia.Connection:
+		externalapiEmailVerifiedVia = external.EmailVerifiedViaConnection
+	case emailverifiedvia.Import:
+		externalapiEmailVerifiedVia = external.EmailVerifiedViaImport
+	case emailverifiedvia.Person:
+		externalapiEmailVerifiedVia = external.EmailVerifiedViaPerson
+	case emailverifiedvia.Server:
+		externalapiEmailVerifiedVia = external.EmailVerifiedViaServer
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return externalapiEmailVerifiedVia
 }
 func (c *ConverterImpl) EndStepToResource(source automations.EndView) external.EndStep {
 	var externalapiEndStep external.EndStep
@@ -7709,26 +7744,6 @@ func (c *ConverterImpl) entConfirmationToExternalapiConfirmationResource(source 
 	externalapiConfirmationResource.CreatedAt = timestamp(source.CreatedAt)
 	externalapiConfirmationResource.Captured = source.Captured
 	return externalapiConfirmationResource
-}
-func (c *ConverterImpl) entContactToExternalapiContactResource(source ent.Contact) external.ContactResource {
-	var externalapiContactResource external.ContactResource
-	externalapiContactResource.ID = EntityID(source.ID)
-	externalapiContactResource.SubjectID = external.NewNilStringFromPtr(source.SubjectID)
-	externalapiContactResource.Email = nilAddress(source.Email)
-	externalapiContactResource.Phone = external.NewNilStringFromPtr(source.Phone)
-	externalapiContactResource.FirstName = nilContactName(source.FirstName)
-	externalapiContactResource.LastName = nilContactName(source.LastName)
-	externalapiContactResource.TimeZone = nilTimeZone(source.TimeZone)
-	externalapiContactResource.Country = nilCountry(source.Country)
-	externalapiContactResource.Locale = nilLocale(source.Locale)
-	externalapiContactResource.Birthday = external.NewNilDateFromPtr(source.Birthday)
-	externalapiContactResource.City = nilContactCity(source.City)
-	externalapiContactResource.Avatar = nilImageURL(source.Avatar)
-	externalapiContactResource.CustomFields = jsonObject(source.CustomFields)
-	externalapiContactResource.Revision = revision(source.Revision)
-	externalapiContactResource.CreatedAt = timestamp(source.CreatedAt)
-	externalapiContactResource.UpdatedAt = timestamp(source.UpdatedAt)
-	return externalapiContactResource
 }
 func (c *ConverterImpl) entSuppressionToExternalapiSuppressionResource(source ent.Suppression) external.SuppressionResource {
 	var externalapiSuppressionResource external.SuppressionResource

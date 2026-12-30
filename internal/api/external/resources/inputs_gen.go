@@ -719,6 +719,7 @@ func (c *InputsImpl) ContactAttributes(source external.CreateContactInput) conta
 	contactsAttributes.City = nilContactCityPtrIn(source.City)
 	contactsAttributes.Avatar = nilImageURLPtrIn(source.Avatar)
 	contactsAttributes.Birthday = nilDatePtrIn(source.Birthday)
+	contactsAttributes.EmailVerified = serverVerifiedIn(source.EmailVerified)
 	contactsAttributes.CustomFields = nilObjectIn(source.CustomFields)
 	return contactsAttributes
 }
@@ -781,6 +782,7 @@ func (c *InputsImpl) ContactUpdate(source *external.UpdateContactInput, context 
 		contactsUpdateInput.SubjectID = nilStringPatch((*source).SubjectID)
 		contactsUpdateInput.Email = nilEmailPatch((*source).Email)
 		contactsUpdateInput.Phone = nilStringPatch((*source).Phone)
+		contactsUpdateInput.EmailVerified = serverVerifiedIn((*source).EmailVerified)
 		contactsUpdateInput.CustomFields = nilObjectPatch((*source).CustomFields)
 		// contactsUpdateInput.CustomFieldEdits: ignore
 		// contactsUpdateInput.Tags: ignore
@@ -793,6 +795,7 @@ func (c *InputsImpl) ContactUpsert(source external.UpsertContactInput) contacts.
 	contactsUpsertInput.SubjectID = nilStringPtrIn(source.SubjectID)
 	contactsUpsertInput.Email = nilEmailPtrIn(source.Email)
 	contactsUpsertInput.Phone = nilStringPtrIn(source.Phone)
+	contactsUpsertInput.EmailVerified = serverVerifiedIn(source.EmailVerified)
 	// contactsUpsertInput.GuessedTimeZone: ignore
 	// contactsUpsertInput.GuessedLocale: ignore
 	contactsUpsertInput.CustomFields = nilObjectIn(source.CustomFields)

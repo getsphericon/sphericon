@@ -4565,10 +4565,17 @@ export const ContactExportConfirmation = zod.object({
 export type ContactExportConfirmation = zod.input<typeof ContactExportConfirmation>;
 export type ContactExportConfirmationOutput = zod.output<typeof ContactExportConfirmation>;
 
+export const EmailVerifiedVia = zod.enum(['person', 'server', 'import', 'connection']).describe('How an email address was verified (ADR 0428). `person`: the person confirmed it from an email sent\nto it. `server`: the customer\'s server said so. `import`: an import said so. `connection`:\nsomebody vouched for the subscribers of a connected service.');
+
+export type EmailVerifiedVia = zod.input<typeof EmailVerifiedVia>;
+export type EmailVerifiedViaOutput = zod.output<typeof EmailVerifiedVia>;
+
 export const ContactExportContact = zod.object({
   "id": EntityId.describe('Unique identifier'),
   "subjectId": zod.union([zod.string(),zod.null()]).describe('Canonical subject identifier'),
   "email": zod.union([zod.string(),zod.null()]).describe('Email address'),
+  "emailVerifiedAt": zod.union([Timestamp,zod.null()]).describe('When the email address was verified; null while it is not'),
+  "emailVerifiedVia": zod.union([EmailVerifiedVia,zod.null()]).describe('How the email address was verified; null while it is not'),
   "phone": zod.union([zod.string(),zod.null()]).describe('Phone number'),
   "firstName": zod.union([zod.string(),zod.null()]).describe('Given name'),
   "lastName": zod.union([zod.string(),zod.null()]).describe('Family name'),
@@ -9502,6 +9509,14 @@ export const SiteContactImportPreview = zod.object({
 export type SiteContactImportPreview = zod.input<typeof SiteContactImportPreview>;
 export type SiteContactImportPreviewOutput = zod.output<typeof SiteContactImportPreview>;
 
+export const SiteEmailVerification = zod.object({
+  "via": EmailVerifiedVia.describe('How it was verified'),
+  "verifiedAt": Timestamp.describe('When it was verified')
+}).describe('How and when a contact\'s email address was verified (ADR 0428). It says nothing about consent');
+
+export type SiteEmailVerification = zod.input<typeof SiteEmailVerification>;
+export type SiteEmailVerificationOutput = zod.output<typeof SiteEmailVerification>;
+
 export const siteContactListItemEmailMax = 320;
 
 export const siteContactListItemFirstNameMax = 255;
@@ -9530,6 +9545,7 @@ export const SiteContactListItem = zod.object({
   "city": zod.string().max(siteContactListItemCityMax).describe('City'),
   "avatar": zod.string().max(siteContactListItemAvatarMax).describe('https URL of the contact\'s photo'),
   "tags": zod.array(zod.string()).describe('The labels the contact carries, ordered by name: a write sets the complete set, a new tag created on first use'),
+  "emailVerification": zod.union([SiteEmailVerification,zod.null()]).describe('How and when the email address was verified; null while it is not, and without an address. The console does not write it (ADR 0428)'),
   "customFields": zod.union([JsonObject,zod.null()]).describe('Typed custom field values keyed by the field\'s machine key. The tracker and /api write them, and an update the ones a Member changed'),
   "revision": Revision.describe('The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored (ADR 0205). Every write of the contact moves it: an update, an Identify or import that changes it, a tag applied or removed'),
   "createdAt": Timestamp.describe('Creation timestamp'),
@@ -9571,6 +9587,7 @@ export const SiteContactResource = zod.object({
   "city": zod.string().max(siteContactResourceCityMax).describe('City'),
   "avatar": zod.string().max(siteContactResourceAvatarMax).describe('https URL of the contact\'s photo'),
   "tags": zod.array(zod.string()).describe('The labels the contact carries, ordered by name: a write sets the complete set, a new tag created on first use'),
+  "emailVerification": zod.union([SiteEmailVerification,zod.null()]).describe('How and when the email address was verified; null while it is not, and without an address. The console does not write it (ADR 0428)'),
   "customFields": zod.union([JsonObject,zod.null()]).describe('Typed custom field values keyed by the field\'s machine key. The tracker and /api write them, and an update the ones a Member changed'),
   "revision": Revision.describe('The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored (ADR 0205). Every write of the contact moves it: an update, an Identify or import that changes it, a tag applied or removed'),
   "createdAt": Timestamp.describe('Creation timestamp'),
@@ -10228,6 +10245,7 @@ export const SiteCreatedContact = zod.object({
   "city": zod.string().max(siteCreatedContactCityMax).describe('City'),
   "avatar": zod.string().max(siteCreatedContactAvatarMax).describe('https URL of the contact\'s photo'),
   "tags": zod.array(zod.string()).describe('The labels the contact carries, ordered by name: a write sets the complete set, a new tag created on first use'),
+  "emailVerification": zod.union([SiteEmailVerification,zod.null()]).describe('How and when the email address was verified; null while it is not, and without an address. The console does not write it (ADR 0428)'),
   "customFields": zod.union([JsonObject,zod.null()]).describe('Typed custom field values keyed by the field\'s machine key. The tracker and /api write them, and an update the ones a Member changed'),
   "revision": Revision.describe('The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored (ADR 0205). Every write of the contact moves it: an update, an Identify or import that changes it, a tag applied or removed'),
   "createdAt": Timestamp.describe('Creation timestamp'),
@@ -13680,6 +13698,7 @@ export const SiteUpdateContactInput = zod.object({
   "customFields": zod.union([JsonObject,zod.null()]).exactOptional().describe('The custom field values the Member changed, keyed by the field\'s machine key. A key left out\nkeeps its value; a `null` or a blank text clears it. A value the field\'s type does not read is\nrefused at `customFields.<key>`, and so is a key the workspace has no custom field of. A value\nsent as it is stored is kept as it is, whatever the field\'s type'),
   "id": zod.unknown().exactOptional().describe('The resource\'s `id` as read: taken and ignored'),
   "subjectId": zod.unknown().exactOptional().describe('The resource\'s `subjectId` as read: taken and ignored'),
+  "emailVerification": zod.unknown().exactOptional().describe('The resource\'s `emailVerification` as read: taken and ignored'),
   "revision": zod.unknown().exactOptional().describe('The resource\'s `revision` as read: taken and ignored'),
   "createdAt": zod.unknown().exactOptional().describe('The resource\'s `createdAt` as read: taken and ignored'),
   "updatedAt": zod.unknown().exactOptional().describe('The resource\'s `updatedAt` as read: taken and ignored')

@@ -2024,6 +2024,12 @@
     "title": "Рекламные аудитории"
   },
   "consentLabels": {
+    "emailVerifiedVias": {
+      "connection": "Проверен со слов того, кто поручился за подключение",
+      "import": "Проверен при импорте",
+      "person": "Проверен самим человеком по письму",
+      "server": "Проверен вашим сервером"
+    },
     "provenances": {
       "carried": "Перенесено с прежнего адреса",
       "double_opt_in": "Двойное подтверждение",
@@ -2659,11 +2665,13 @@
     "customFieldUnread": "Сейчас здесь {{value}}: значение не подходит к типу поля",
     "detailsTitle": "Сведения",
     "didYouMean": "Возможно, вы имели в виду {{suggestion}}?",
+    "emailAddress": "Адрес",
     "emailBrand": "Бренд",
     "emailConfirmedAt": "Подтверждён",
     "emailCounts": "Учитывается",
     "emailLoadError": "Не удалось загрузить согласие на email",
     "emailNoConfirmation": "Подтверждение не записано",
+    "emailNotVerified": "Не проверен",
     "emailOnlyThePerson": "Отписку может отменить только сам человек",
     "emailOptedOutOfBroadcasts": "Отписка от всех рассылок",
     "emailOptedOutOfEverything": "Отписка от всего",
@@ -2684,6 +2692,7 @@
       "dismiss": "Оставить адрес",
       "fix": "Изменить email"
     },
+    "emailVerified": "{{how}}, {{at}}",
     "emailWording": "Текст согласия",
     "emptyFields_one": "{{count, number}} пустое поле",
     "emptyFields_few": "{{count, number}} пустых поля",

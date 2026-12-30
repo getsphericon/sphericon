@@ -33,6 +33,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventsources"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/stateless/emailverification"
 	"github.com/getsphericon/sphericon/internal/domain/content/brandkits"
 	"github.com/getsphericon/sphericon/internal/domain/content/emailtemplates"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
@@ -134,6 +135,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/emailverifiedvia"
 	"github.com/getsphericon/sphericon/internal/vocabulary/entrypolicy"
 	"github.com/getsphericon/sphericon/internal/vocabulary/erasureprogress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
@@ -205,6 +207,7 @@ import (
 // goverter:extend nilStepID
 // goverter:extend github.com/getsphericon/sphericon/gen/site:NewNilFloat32FromPtr
 // goverter:extend nilOptOutVia
+// goverter:extend nilEmailVerifiedVia
 // goverter:extend nilDestinationConfirmation
 // goverter:extend nilDestinationSuppression
 // goverter:extend nilOptOutMessage
@@ -411,12 +414,14 @@ type Converter interface {
 	PostalFormat(source postaladdress.Format) siteapi.PostalAddressFormat
 	// The contact is read with its tags loaded (`WithTags`).
 	// goverter:map Edges.Tags Tags
+	// goverter:map . EmailVerification | contactEmailVerification
 	ContactToResource(source *ent.Contact) siteapi.SiteContactResource
 	ContactsToResources(source []*ent.Contact) []siteapi.SiteContactResource
 	// A created contact, with the likely typo of its address (ADR 0238).
 	// goverter:autoMap Contact
 	// goverter:autoMap AddressTraits
 	// goverter:map Contact.Edges.Tags Tags
+	// goverter:map Contact EmailVerification | contactEmailVerification
 	// goverter:map AddressTraits.SuggestedEmail SuggestedEmail | nilSuggestedEmail
 	// goverter:useEmptyOnNil:slice
 	ContactCreationToResource(source contacts.Creation) siteapi.SiteCreatedContact
@@ -431,7 +436,9 @@ type Converter interface {
 	// A contact of the list, with its Channel states.
 	// goverter:autoMap Contact
 	// goverter:map Contact.Edges.Tags Tags
+	// goverter:map Contact EmailVerification | contactEmailVerification
 	ContactListItem(source contacts.Listed) siteapi.SiteContactListItem
+	EmailVerificationToResource(source emailverification.Verification) siteapi.SiteEmailVerification
 	// The Segment is read with its authors loaded (`WithAuthors`, ADR 0132).
 	// goverter:map Edges.Authors Authors | segmentAuthors
 	SegmentToResource(source *ent.Segment) (siteapi.SiteSegmentResource, error)
@@ -1456,6 +1463,8 @@ type Converter interface {
 	OutsideWindowToResource(source broadcasts.OutsideWindow) siteapi.SiteSendingWindowForecast
 	SmsLengthLimitToResource(source sms.Limit) siteapi.SiteSMSLengthLimit
 	SmsOptOutToResource(source *confirmations.SMSOptOut) siteapi.SMSOptOut
+	// goverter:enum:transform value
+	EmailVerifiedViaToResource(source emailverifiedvia.Via) siteapi.EmailVerifiedVia
 	// goverter:enum:transform value
 	OptOutViaToResource(source unsubscribevia.Via) siteapi.OptOutVia
 	// goverter:map CreatedAt ConfirmedAt
@@ -3509,6 +3518,15 @@ func nilConsentReturnVia(value string) siteapi.NilConsentReturnVia {
 		return siteapi.NilConsentReturnVia{Null: true}
 	}
 	return siteapi.NewNilConsentReturnVia(via)
+}
+
+// contactEmailVerification is null exactly when the Contact's email address is not verified.
+func contactEmailVerification(c Converter, source *ent.Contact) siteapi.NilSiteEmailVerification {
+	return convert.NilVia[siteapi.NilSiteEmailVerification](contacts.VerificationOf(source), c.EmailVerificationToResource)
+}
+
+func nilEmailVerifiedVia(c Converter, v *emailverifiedvia.Via) siteapi.NilEmailVerifiedVia {
+	return convert.NilVia[siteapi.NilEmailVerifiedVia](v, c.EmailVerifiedViaToResource)
 }
 
 func nilOptOutVia(c Converter, v *unsubscribevia.Via) siteapi.NilOptOutVia {

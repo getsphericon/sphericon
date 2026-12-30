@@ -8,6 +8,7 @@ const ExampleContact: ContactResource = #{
   id: "1042",
   subjectId: "user_8841",
   email: "ann@example.com",
+  emailVerified: true,
   phone: "+14155550100",
   firstName: "Ann",
   lastName: "Lee",
@@ -38,6 +39,9 @@ model ContactResource {
 
   /** Email address — an alias key. May be null for anonymous contacts. */
   email: EmailAddress | null;
+
+  /** Whether the email address is known to be the person's. It says nothing about consent */
+  emailVerified: boolean;
 
   /** Phone number in E.164 (`+14155550100`) — an alias key. May be null. */
   phone: string | null;
@@ -141,6 +145,10 @@ model UpsertContactInput {
 
   /** Email address — an alias key */
   email?: EmailAddress | null;
+
+  /** Whether your site verified that the address is the person's: `true` verifies it, `false` takes
+   * that back. A new address starts out not verified. Refused without an address. No consent is recorded */
+  emailVerified?: boolean;
 
   /** Phone number — an alias key, stored in E.164 (`+14155550100`). A number without a country code
    * is read with the contact's `country`; one that does not parse is refused on `phone` */

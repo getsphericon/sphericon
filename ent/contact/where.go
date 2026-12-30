@@ -10,6 +10,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/createdvia"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/emailverifiedvia"
 )
 
 // ID filters vertices based on their ID field.
@@ -96,6 +97,11 @@ func UserID(v int64) predicate.Contact {
 func Email(v emailaddress.Address) predicate.Contact {
 	vc := string(v)
 	return predicate.Contact(sql.FieldEQ(FieldEmail, vc))
+}
+
+// EmailVerifiedAt applies equality check predicate on the "email_verified_at" field. It's identical to EmailVerifiedAtEQ.
+func EmailVerifiedAt(v time.Time) predicate.Contact {
+	return predicate.Contact(sql.FieldEQ(FieldEmailVerifiedAt, v))
 }
 
 // Phone applies equality check predicate on the "phone" field. It's identical to PhoneEQ.
@@ -520,6 +526,96 @@ func EmailEqualFold(v emailaddress.Address) predicate.Contact {
 func EmailContainsFold(v emailaddress.Address) predicate.Contact {
 	vc := string(v)
 	return predicate.Contact(sql.FieldContainsFold(FieldEmail, vc))
+}
+
+// EmailVerifiedAtEQ applies the EQ predicate on the "email_verified_at" field.
+func EmailVerifiedAtEQ(v time.Time) predicate.Contact {
+	return predicate.Contact(sql.FieldEQ(FieldEmailVerifiedAt, v))
+}
+
+// EmailVerifiedAtNEQ applies the NEQ predicate on the "email_verified_at" field.
+func EmailVerifiedAtNEQ(v time.Time) predicate.Contact {
+	return predicate.Contact(sql.FieldNEQ(FieldEmailVerifiedAt, v))
+}
+
+// EmailVerifiedAtIn applies the In predicate on the "email_verified_at" field.
+func EmailVerifiedAtIn(vs ...time.Time) predicate.Contact {
+	return predicate.Contact(sql.FieldIn(FieldEmailVerifiedAt, vs...))
+}
+
+// EmailVerifiedAtNotIn applies the NotIn predicate on the "email_verified_at" field.
+func EmailVerifiedAtNotIn(vs ...time.Time) predicate.Contact {
+	return predicate.Contact(sql.FieldNotIn(FieldEmailVerifiedAt, vs...))
+}
+
+// EmailVerifiedAtGT applies the GT predicate on the "email_verified_at" field.
+func EmailVerifiedAtGT(v time.Time) predicate.Contact {
+	return predicate.Contact(sql.FieldGT(FieldEmailVerifiedAt, v))
+}
+
+// EmailVerifiedAtGTE applies the GTE predicate on the "email_verified_at" field.
+func EmailVerifiedAtGTE(v time.Time) predicate.Contact {
+	return predicate.Contact(sql.FieldGTE(FieldEmailVerifiedAt, v))
+}
+
+// EmailVerifiedAtLT applies the LT predicate on the "email_verified_at" field.
+func EmailVerifiedAtLT(v time.Time) predicate.Contact {
+	return predicate.Contact(sql.FieldLT(FieldEmailVerifiedAt, v))
+}
+
+// EmailVerifiedAtLTE applies the LTE predicate on the "email_verified_at" field.
+func EmailVerifiedAtLTE(v time.Time) predicate.Contact {
+	return predicate.Contact(sql.FieldLTE(FieldEmailVerifiedAt, v))
+}
+
+// EmailVerifiedAtIsNil applies the IsNil predicate on the "email_verified_at" field.
+func EmailVerifiedAtIsNil() predicate.Contact {
+	return predicate.Contact(sql.FieldIsNull(FieldEmailVerifiedAt))
+}
+
+// EmailVerifiedAtNotNil applies the NotNil predicate on the "email_verified_at" field.
+func EmailVerifiedAtNotNil() predicate.Contact {
+	return predicate.Contact(sql.FieldNotNull(FieldEmailVerifiedAt))
+}
+
+// EmailVerifiedViaEQ applies the EQ predicate on the "email_verified_via" field.
+func EmailVerifiedViaEQ(v emailverifiedvia.Via) predicate.Contact {
+	vc := v
+	return predicate.Contact(sql.FieldEQ(FieldEmailVerifiedVia, vc))
+}
+
+// EmailVerifiedViaNEQ applies the NEQ predicate on the "email_verified_via" field.
+func EmailVerifiedViaNEQ(v emailverifiedvia.Via) predicate.Contact {
+	vc := v
+	return predicate.Contact(sql.FieldNEQ(FieldEmailVerifiedVia, vc))
+}
+
+// EmailVerifiedViaIn applies the In predicate on the "email_verified_via" field.
+func EmailVerifiedViaIn(vs ...emailverifiedvia.Via) predicate.Contact {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.Contact(sql.FieldIn(FieldEmailVerifiedVia, v...))
+}
+
+// EmailVerifiedViaNotIn applies the NotIn predicate on the "email_verified_via" field.
+func EmailVerifiedViaNotIn(vs ...emailverifiedvia.Via) predicate.Contact {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.Contact(sql.FieldNotIn(FieldEmailVerifiedVia, v...))
+}
+
+// EmailVerifiedViaIsNil applies the IsNil predicate on the "email_verified_via" field.
+func EmailVerifiedViaIsNil() predicate.Contact {
+	return predicate.Contact(sql.FieldIsNull(FieldEmailVerifiedVia))
+}
+
+// EmailVerifiedViaNotNil applies the NotNil predicate on the "email_verified_via" field.
+func EmailVerifiedViaNotNil() predicate.Contact {
+	return predicate.Contact(sql.FieldNotNull(FieldEmailVerifiedVia))
 }
 
 // PhoneEQ applies the EQ predicate on the "phone" field.

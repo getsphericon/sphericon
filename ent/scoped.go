@@ -153,6 +153,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/domainname"
 	"github.com/getsphericon/sphericon/internal/vocabulary/downloadpurpose"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/emailverifiedvia"
 	"github.com/getsphericon/sphericon/internal/vocabulary/entrypolicy"
 	"github.com/getsphericon/sphericon/internal/vocabulary/erasureprogress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
@@ -41192,6 +41193,42 @@ func (x *ContactScopedCreate) SetNillableEmail(v *emailaddress.Address) *Contact
 
 const RoleOf_ContactScopedCreate_SetNillableEmail = RoleStep
 
+// SetEmailVerifiedAt sets the "email_verified_at" field.
+func (x *ContactScopedCreate) SetEmailVerifiedAt(v time.Time) *ContactScopedCreate {
+	x.set = append(x.set, func(b *ContactCreate) { b.SetEmailVerifiedAt(v) })
+	return x
+}
+
+const RoleOf_ContactScopedCreate_SetEmailVerifiedAt = RoleStep
+
+// SetNillableEmailVerifiedAt sets the "email_verified_at" field if the given value is not nil.
+func (x *ContactScopedCreate) SetNillableEmailVerifiedAt(v *time.Time) *ContactScopedCreate {
+	if v != nil {
+		x.SetEmailVerifiedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_ContactScopedCreate_SetNillableEmailVerifiedAt = RoleStep
+
+// SetEmailVerifiedVia sets the "email_verified_via" field.
+func (x *ContactScopedCreate) SetEmailVerifiedVia(v emailverifiedvia.Via) *ContactScopedCreate {
+	x.set = append(x.set, func(b *ContactCreate) { b.SetEmailVerifiedVia(v) })
+	return x
+}
+
+const RoleOf_ContactScopedCreate_SetEmailVerifiedVia = RoleStep
+
+// SetNillableEmailVerifiedVia sets the "email_verified_via" field if the given value is not nil.
+func (x *ContactScopedCreate) SetNillableEmailVerifiedVia(v *emailverifiedvia.Via) *ContactScopedCreate {
+	if v != nil {
+		x.SetEmailVerifiedVia(*v)
+	}
+	return x
+}
+
+const RoleOf_ContactScopedCreate_SetNillableEmailVerifiedVia = RoleStep
+
 // SetPhone sets the "phone" field.
 func (x *ContactScopedCreate) SetPhone(v string) *ContactScopedCreate {
 	x.set = append(x.set, func(b *ContactCreate) { b.SetPhone(v) })
@@ -41780,6 +41817,58 @@ func (x *ContactScopedUpdateOne) ClearEmail() *ContactScopedUpdateOne {
 }
 
 const RoleOf_ContactScopedUpdateOne_ClearEmail = RoleStep
+
+// SetEmailVerifiedAt sets the "email_verified_at" field.
+func (x *ContactScopedUpdateOne) SetEmailVerifiedAt(v time.Time) *ContactScopedUpdateOne {
+	x.set = append(x.set, func(b *ContactUpdateOne) { b.SetEmailVerifiedAt(v) })
+	return x
+}
+
+const RoleOf_ContactScopedUpdateOne_SetEmailVerifiedAt = RoleStep
+
+// SetNillableEmailVerifiedAt sets the "email_verified_at" field if the given value is not nil.
+func (x *ContactScopedUpdateOne) SetNillableEmailVerifiedAt(v *time.Time) *ContactScopedUpdateOne {
+	if v != nil {
+		x.SetEmailVerifiedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_ContactScopedUpdateOne_SetNillableEmailVerifiedAt = RoleStep
+
+// ClearEmailVerifiedAt clears the value of the "email_verified_at" field.
+func (x *ContactScopedUpdateOne) ClearEmailVerifiedAt() *ContactScopedUpdateOne {
+	x.set = append(x.set, func(b *ContactUpdateOne) { b.ClearEmailVerifiedAt() })
+	return x
+}
+
+const RoleOf_ContactScopedUpdateOne_ClearEmailVerifiedAt = RoleStep
+
+// SetEmailVerifiedVia sets the "email_verified_via" field.
+func (x *ContactScopedUpdateOne) SetEmailVerifiedVia(v emailverifiedvia.Via) *ContactScopedUpdateOne {
+	x.set = append(x.set, func(b *ContactUpdateOne) { b.SetEmailVerifiedVia(v) })
+	return x
+}
+
+const RoleOf_ContactScopedUpdateOne_SetEmailVerifiedVia = RoleStep
+
+// SetNillableEmailVerifiedVia sets the "email_verified_via" field if the given value is not nil.
+func (x *ContactScopedUpdateOne) SetNillableEmailVerifiedVia(v *emailverifiedvia.Via) *ContactScopedUpdateOne {
+	if v != nil {
+		x.SetEmailVerifiedVia(*v)
+	}
+	return x
+}
+
+const RoleOf_ContactScopedUpdateOne_SetNillableEmailVerifiedVia = RoleStep
+
+// ClearEmailVerifiedVia clears the value of the "email_verified_via" field.
+func (x *ContactScopedUpdateOne) ClearEmailVerifiedVia() *ContactScopedUpdateOne {
+	x.set = append(x.set, func(b *ContactUpdateOne) { b.ClearEmailVerifiedVia() })
+	return x
+}
+
+const RoleOf_ContactScopedUpdateOne_ClearEmailVerifiedVia = RoleStep
 
 // SetPhone sets the "phone" field.
 func (x *ContactScopedUpdateOne) SetPhone(v string) *ContactScopedUpdateOne {
@@ -42447,6 +42536,58 @@ func (x *ContactScopedUpdate) ClearEmail() *ContactScopedUpdate {
 }
 
 const RoleOf_ContactScopedUpdate_ClearEmail = RoleStep
+
+// SetEmailVerifiedAt sets the "email_verified_at" field.
+func (x *ContactScopedUpdate) SetEmailVerifiedAt(v time.Time) *ContactScopedUpdate {
+	x.set = append(x.set, func(b *ContactUpdate) { b.SetEmailVerifiedAt(v) })
+	return x
+}
+
+const RoleOf_ContactScopedUpdate_SetEmailVerifiedAt = RoleStep
+
+// SetNillableEmailVerifiedAt sets the "email_verified_at" field if the given value is not nil.
+func (x *ContactScopedUpdate) SetNillableEmailVerifiedAt(v *time.Time) *ContactScopedUpdate {
+	if v != nil {
+		x.SetEmailVerifiedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_ContactScopedUpdate_SetNillableEmailVerifiedAt = RoleStep
+
+// ClearEmailVerifiedAt clears the value of the "email_verified_at" field.
+func (x *ContactScopedUpdate) ClearEmailVerifiedAt() *ContactScopedUpdate {
+	x.set = append(x.set, func(b *ContactUpdate) { b.ClearEmailVerifiedAt() })
+	return x
+}
+
+const RoleOf_ContactScopedUpdate_ClearEmailVerifiedAt = RoleStep
+
+// SetEmailVerifiedVia sets the "email_verified_via" field.
+func (x *ContactScopedUpdate) SetEmailVerifiedVia(v emailverifiedvia.Via) *ContactScopedUpdate {
+	x.set = append(x.set, func(b *ContactUpdate) { b.SetEmailVerifiedVia(v) })
+	return x
+}
+
+const RoleOf_ContactScopedUpdate_SetEmailVerifiedVia = RoleStep
+
+// SetNillableEmailVerifiedVia sets the "email_verified_via" field if the given value is not nil.
+func (x *ContactScopedUpdate) SetNillableEmailVerifiedVia(v *emailverifiedvia.Via) *ContactScopedUpdate {
+	if v != nil {
+		x.SetEmailVerifiedVia(*v)
+	}
+	return x
+}
+
+const RoleOf_ContactScopedUpdate_SetNillableEmailVerifiedVia = RoleStep
+
+// ClearEmailVerifiedVia clears the value of the "email_verified_via" field.
+func (x *ContactScopedUpdate) ClearEmailVerifiedVia() *ContactScopedUpdate {
+	x.set = append(x.set, func(b *ContactUpdate) { b.ClearEmailVerifiedVia() })
+	return x
+}
+
+const RoleOf_ContactScopedUpdate_ClearEmailVerifiedVia = RoleStep
 
 // SetPhone sets the "phone" field.
 func (x *ContactScopedUpdate) SetPhone(v string) *ContactScopedUpdate {

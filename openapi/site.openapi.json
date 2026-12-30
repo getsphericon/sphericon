@@ -38350,6 +38350,8 @@
           "id",
           "subjectId",
           "email",
+          "emailVerifiedAt",
+          "emailVerifiedVia",
           "phone",
           "firstName",
           "lastName",
@@ -38391,6 +38393,28 @@
               }
             ],
             "description": "Email address"
+          },
+          "emailVerifiedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the email address was verified; null while it is not"
+          },
+          "emailVerifiedVia": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EmailVerifiedVia"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How the email address was verified; null while it is not"
           },
           "phone": {
             "anyOf": [
@@ -38617,6 +38641,8 @@
               "id": "1042",
               "subjectId": "user_8841",
               "email": "ann@example.com",
+              "emailVerifiedAt": "2026-03-02T08:15:00Z",
+              "emailVerifiedVia": "server",
               "phone": "+14155550100",
               "firstName": "Ann",
               "lastName": "Lee",
@@ -43351,6 +43377,11 @@
             }
           ]
         }
+      },
+      "EmailVerifiedVia": {
+        "type": "string",
+        "enum": ["person", "server", "import", "connection"],
+        "description": "How an email address was verified (ADR 0428). `person`: the person confirmed it from an email sent\nto it. `server`: the customer's server said so. `import`: an import said so. `connection`:\nsomebody vouched for the subscribers of a connected service."
       },
       "EndStep": {
         "type": "object",
@@ -56508,6 +56539,7 @@
           "city",
           "avatar",
           "tags",
+          "emailVerification",
           "customFields",
           "revision",
           "createdAt",
@@ -56615,6 +56647,17 @@
             },
             "description": "The labels the contact carries, ordered by name: a write sets the complete set, a new tag created on first use"
           },
+          "emailVerification": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SiteEmailVerification"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How and when the email address was verified; null while it is not, and without an address. The console does not write it (ADR 0428)"
+          },
           "customFields": {
             "anyOf": [
               {
@@ -56673,6 +56716,7 @@
           "city",
           "avatar",
           "tags",
+          "emailVerification",
           "customFields",
           "revision",
           "createdAt",
@@ -56775,6 +56819,17 @@
               "type": "string"
             },
             "description": "The labels the contact carries, ordered by name: a write sets the complete set, a new tag created on first use"
+          },
+          "emailVerification": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SiteEmailVerification"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How and when the email address was verified; null while it is not, and without an address. The console does not write it (ADR 0428)"
           },
           "customFields": {
             "anyOf": [
@@ -57905,6 +57960,7 @@
           "city",
           "avatar",
           "tags",
+          "emailVerification",
           "customFields",
           "revision",
           "createdAt",
@@ -58009,6 +58065,17 @@
               "type": "string"
             },
             "description": "The labels the contact carries, ordered by name: a write sets the complete set, a new tag created on first use"
+          },
+          "emailVerification": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SiteEmailVerification"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How and when the email address was verified; null while it is not, and without an address. The console does not write it (ADR 0428)"
           },
           "customFields": {
             "anyOf": [
@@ -58990,6 +59057,21 @@
           }
         },
         "description": "Reusable email template used by the site UI"
+      },
+      "SiteEmailVerification": {
+        "type": "object",
+        "required": ["via", "verifiedAt"],
+        "properties": {
+          "via": {
+            "$ref": "#/components/schemas/EmailVerifiedVia",
+            "description": "How it was verified"
+          },
+          "verifiedAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "When it was verified"
+          }
+        },
+        "description": "How and when a contact's email address was verified (ADR 0428). It says nothing about consent"
       },
       "SiteEngagementTrackingDefaultResource": {
         "type": "object",
@@ -67948,6 +68030,9 @@
           },
           "subjectId": {
             "description": "The resource's `subjectId` as read: taken and ignored"
+          },
+          "emailVerification": {
+            "description": "The resource's `emailVerification` as read: taken and ignored"
           },
           "revision": {
             "description": "The resource's `revision` as read: taken and ignored"

@@ -475,6 +475,8 @@
   revision: 1
   subject_id: user:export-subject
   email: export.subject@example.com
+  email_verified_at: '2026-02-02 00:00:00'
+  email_verified_via: server
   phone: '+14155550800'
   first_name: Eva
   last_name: Export
@@ -6744,6 +6746,29 @@
   revision: 1
   subject_id: mover-1
   email: mover@stark.test
+  workspace_id: 87
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Verified address (ADR 0428), in Stark: a Contact whose address the customer's server verified, and one who has a phone
+# too (contacts_email_verified_test.go of the external API and the site).
+- id: 2785051 # fixture: ContactVerified1
+  source: api
+  revision: 1
+  subject_id: verified-1
+  email: one@verified.example.com
+  email_verified_at: '2026-01-02 00:00:00'
+  email_verified_via: server
+  workspace_id: 87
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 2785052 # fixture: ContactVerified2
+  source: api
+  revision: 1
+  subject_id: verified-2
+  email: two@verified.example.com
+  email_verified_at: '2026-01-02 00:00:00'
+  email_verified_via: server
+  phone: '+14155572862'
   workspace_id: 87
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'

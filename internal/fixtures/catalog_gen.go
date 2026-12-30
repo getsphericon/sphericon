@@ -7941,6 +7941,16 @@ const (
 	ContactVehementVicEmail = "vic@vehement.test"
 	// ContactVehementVicID is from fixtures/contacts.
 	ContactVehementVicID = 7600
+	// ContactVerified1Email is from fixtures/contacts.
+	ContactVerified1Email = "one@verified.example.com"
+	// ContactVerified1ID is from fixtures/contacts.
+	ContactVerified1ID = 2785051
+	// ContactVerified2Email is from fixtures/contacts.
+	ContactVerified2Email = "two@verified.example.com"
+	// ContactVerified2ID is from fixtures/contacts.
+	ContactVerified2ID = 2785052
+	// ContactVerified2Phone is from fixtures/contacts.
+	ContactVerified2Phone = "+14155572862"
 	// ContactVouched1Email is from fixtures/contacts.
 	ContactVouched1Email = "old.vouch1@example.com"
 	// ContactVouched1ID is from fixtures/contacts.

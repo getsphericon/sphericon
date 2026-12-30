@@ -10,6 +10,7 @@ import { StatusIndicator } from '../../components/StatusIndicator.tsx'
 import type {
   ChannelConsent,
   ChannelState,
+  SiteEmailVerification,
   StandingOptOut,
 } from '../../generated/site-orval/models.ts'
 import {
@@ -17,9 +18,10 @@ import {
   useSiteConfirmationRequestsCreate,
 } from '../../generated/site-orval/site-consent/site-consent.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
-import { useOptOutVias } from '../../hooks/useConsentLabels.ts'
+import { useEmailVerifiedVias, useOptOutVias } from '../../hooks/useConsentLabels.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
+import { AttributeList } from './AttributeList.tsx'
 import { channelConsent, channelStateTypes } from './channelConsent.ts'
 import { ConfirmationList } from './ConfirmationList.tsx'
 import { ConsentHistory, PastConsent } from './ConsentHistory.tsx'
@@ -27,14 +29,19 @@ import type { ConsentNames } from './consentNames.tsx'
 import { OptOutMessageLink, SendingSourceName } from './consentNames.tsx'
 import { RecordOptOut } from './RecordOptOut.tsx'
 
-interface Props {
+interface ContactProps {
   workspaceId: string
   contactId: string
 }
 
+interface Props extends ContactProps {
+  // How and when the address was verified, a fact of the Contact; null while it is not (ADR 0428).
+  verification: SiteEmailVerification | null
+}
+
 // The Contact's email address as a Broadcast meets it (ADR 0141, ADR 0213), from the email entry of
-// the Contact's consent read: its Channel state, with why in a popover; its Confirmation; the
-// opt-outs that stand on it; the actions on the address, in the section's header; and its Consent
+// the Contact's consent read: its Channel state, with why in a popover; whether the address is
+// verified; its Confirmation, which is another fact; the opt-outs that stand on it; the actions on the address, in the section's header; and its Consent
 // history, closed, last. A Contact without an email address has no entry, and no section, unless the
 // facts of an address it had are kept: then the section shows that history alone. Each part is a
 // block of its own, stacked.
@@ -47,7 +54,7 @@ export function EmailSection(props: Props) {
   )
 }
 
-function EmailConsent({ workspaceId, contactId }: Props) {
+function EmailConsent({ workspaceId, contactId, verification }: Props) {
   const { t } = useTranslation()
   const consent = useSuspenseQuery(
     getSiteContactConsentsGetSuspenseQueryOptions(workspaceId, contactId),
@@ -79,6 +86,7 @@ function EmailConsent({ workspaceId, contactId }: Props) {
         </Group>
       </PageHeader>
       <EmailState email={email} />
+      <AddressVerification verification={verification} />
       {email.confirmation ? (
         <ConfirmationList
           confirmation={email.confirmation}
@@ -99,7 +107,7 @@ function ConfirmationRequestButton({
   workspaceId,
   contactId,
   address,
-}: Props & { address: string }) {
+}: ContactProps & { address: string }) {
   const actionFeedback = useMutationFeedback()
 
   const { t } = useTranslation()
@@ -139,6 +147,29 @@ function ConfirmationRequestButton({
     >
       {t(($) => $.contacts.confirmationRequest)}
     </Button>
+  )
+}
+
+// AddressVerification says whether the address was shown to be the person's, and how and when. There is
+// no way to mark it by hand: a Member sends the confirmation email.
+function AddressVerification({ verification }: Pick<Props, 'verification'>) {
+  const { t } = useTranslation()
+  const { formatDateTime } = useFormat()
+  const vias = useEmailVerifiedVias()
+  return (
+    <AttributeList
+      rows={[
+        {
+          label: t(($) => $.contacts.emailAddress),
+          value: verification
+            ? t(($) => $.contacts.emailVerified, {
+                how: vias[verification.via],
+                at: formatDateTime(verification.verifiedAt),
+              })
+            : t(($) => $.contacts.emailNotVerified),
+        },
+      ]}
+    />
   )
 }
 

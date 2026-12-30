@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/createdvia"
 
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/emailverifiedvia"
 )
 
 type Contact struct {
@@ -48,6 +49,17 @@ func (Contact) Fields() []ent.Field {
 			Immutable(),
 		field.String("email").
 			GoType(emailaddress.Address("")).
+			Optional().
+			Nillable(),
+		// When and how the email address was verified (GLOSSARY: Verified address, ADR 0428); both null
+		// while it is not. They are about the address the Contact holds now, so the contacts module
+		// writes them with it (emailverification.Standing).
+		field.Time("email_verified_at").
+			Optional().
+			Nillable().
+			Annotations(Attribute("a fact of the current address: a new address or the customer's server clears it, and no move is conditioned on it")),
+		field.Enum("email_verified_via").
+			GoType(emailverifiedvia.Via("")).
 			Optional().
 			Nillable(),
 		field.String("phone").

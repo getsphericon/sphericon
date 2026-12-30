@@ -1953,6 +1953,12 @@
     "title": "Audiencias publicitarias"
   },
   "consentLabels": {
+    "emailVerifiedVias": {
+      "connection": "Verificada por quien respondió por la conexión",
+      "import": "Verificada por una importación",
+      "person": "Verificada por la persona desde un correo",
+      "server": "Verificada por tu servidor"
+    },
     "provenances": {
       "carried": "Heredado de la dirección anterior",
       "double_opt_in": "Doble opt-in",
@@ -2585,11 +2591,13 @@
     "customFieldUnread": "Contiene {{value}}, que no es del tipo del campo",
     "detailsTitle": "Detalles",
     "didYouMean": "¿Quisiste decir {{suggestion}}?",
+    "emailAddress": "Dirección",
     "emailBrand": "Marca",
     "emailConfirmedAt": "Confirmado",
     "emailCounts": "Validez",
     "emailLoadError": "No se pudo cargar el consentimiento de correo",
     "emailNoConfirmation": "No hay ninguna confirmación registrada",
+    "emailNotVerified": "Sin verificar",
     "emailOnlyThePerson": "Solo la persona puede deshacer una baja",
     "emailOptedOutOfBroadcasts": "De baja de todas las campañas",
     "emailOptedOutOfEverything": "De baja de todo",
@@ -2610,6 +2618,7 @@
       "dismiss": "Conservar la dirección",
       "fix": "Cambiar el correo"
     },
+    "emailVerified": "{{how}}, {{at}}",
     "emailWording": "Texto del consentimiento",
     "emptyFields_one": "{{count, number}} campo vacío",
     "emptyFields_many": "{{count, number}} de campos vacíos",

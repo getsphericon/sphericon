@@ -1813,6 +1813,12 @@ export default interface Resources {
       "title": "Ad audiences"
     },
     "consentLabels": {
+      "emailVerifiedVias": {
+        "connection": "Verified on the word of whoever vouched for the connection",
+        "import": "Verified by an import",
+        "person": "Verified by the person from an email",
+        "server": "Verified by your server"
+      },
       "provenances": {
         "carried": "Carried from the previous address",
         "double_opt_in": "Double opt-in",
@@ -2439,11 +2445,13 @@ export default interface Resources {
       "customFieldsMayBeOverwritten": "The tracker and the API can change these values again after you save.",
       "detailsTitle": "Details",
       "didYouMean": "Did you mean {{suggestion}}?",
+      "emailAddress": "Address",
       "emailBrand": "Brand",
       "emailConfirmedAt": "Confirmed",
       "emailCounts": "Counts",
       "emailLoadError": "Failed to load the email consent",
       "emailNoConfirmation": "No confirmation recorded",
+      "emailNotVerified": "Not verified",
       "emailOnlyThePerson": "Only the person can undo an opt-out",
       "emailOptOutAt": "When",
       "emailOptOutMessage": "Message",
@@ -2464,6 +2472,7 @@ export default interface Resources {
         "dismiss": "Keep the address",
         "fix": "Change email address"
       },
+      "emailVerified": "{{how}}, {{at}}",
       "emailWording": "Consent wording",
       "emptyFields": "{{count, number}} empty field" | "{{count, number}} empty fields",
       "enrollmentEndedAt": "Ended at",

@@ -16,6 +16,18 @@ enum ContactCreatedVia {
   data_source,
 }
 
+/**
+ * How an email address was verified (ADR 0428). `person`: the person confirmed it from an email sent
+ * to it. `server`: the customer's server said so. `import`: an import said so. `connection`:
+ * somebody vouched for the subscribers of a connected service.
+ */
+enum EmailVerifiedVia {
+  person,
+  server,
+  `import`,
+  connection,
+}
+
 /** The contact itself */
 model ContactExportContact {
   /** Unique identifier */
@@ -27,6 +39,12 @@ model ContactExportContact {
 
   /** Email address */
   email: string | null;
+
+  /** When the email address was verified; null while it is not */
+  emailVerifiedAt: Timestamp | null;
+
+  /** How the email address was verified; null while it is not */
+  emailVerifiedVia: EmailVerifiedVia | null;
 
   /** Phone number */
   phone: string | null;
@@ -369,6 +387,8 @@ model ContactExportBroadcastRecipient {
     id: "1042",
     subjectId: "user_8841",
     email: "ann@example.com",
+    emailVerifiedAt: "2026-03-02T08:15:00Z",
+    emailVerifiedVia: EmailVerifiedVia.server,
     phone: "+14155550100",
     firstName: "Ann",
     lastName: "Lee",

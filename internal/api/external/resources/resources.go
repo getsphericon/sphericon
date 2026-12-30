@@ -101,6 +101,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/emailverifiedvia"
 	"github.com/getsphericon/sphericon/internal/vocabulary/entrypolicy"
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
@@ -415,6 +416,7 @@ func awaitedEvent(a automationstep.AwaitedEvent) (externalapi.AwaitedEvent, erro
 // goverter:extend nilStepID
 // goverter:extend nilSendCap
 // goverter:extend nilOptOutVia
+// goverter:extend nilEmailVerifiedVia
 // goverter:extend nilDestinationConfirmation
 // goverter:extend nilDestinationSuppression
 // goverter:extend nilOptOutMessage
@@ -747,15 +749,16 @@ type Converter interface {
 	CustomFieldUnreadCountToResource(source contacts.UnreadCount) externalapi.CustomFieldUnreadCount
 	// The counts of a Segment's unsaved rule: the Recipients are the Channel's, absent for none.
 	SegmentPreviewToResource(source segments.Counts) externalapi.PreviewSegmentResult
+	// goverter:map EmailVerifiedAt EmailVerified | timeSet
 	ContactToResource(source *ent.Contact) externalapi.ContactResource
 	// A Contact a read or an update answers: its Revision is the ETag (ADR 0222). The server-written headers (RateLimit, Sphericon-Version, Idempotent-Replayed) are not fields of the wrappers (openapi/ogen-server.jq).
 	// goverter:map Revision ETag | github.com/getsphericon/sphericon/internal/kernel/etag:Of
-	// goverter:map . Response
+	// goverter:map . Response | contactResource
 	ContactETagged(source *ent.Contact) externalapi.ContactsGetOKHeaders
 	// A Contact a create answers: where it is read and its Revision as the ETag.
 	// goverter:map Revision ETag | github.com/getsphericon/sphericon/internal/kernel/etag:Of
 	// goverter:map . Location | contactLocation
-	// goverter:map . Response
+	// goverter:map . Response | contactResource
 	ContactCreated(source *ent.Contact) externalapi.ContactResourceHeaders
 	ContactsToResources(source []*ent.Contact) []externalapi.ContactResource
 	// What a lookup by alias key answers: the Contact, or null.
@@ -1849,6 +1852,8 @@ type Converter interface {
 	// goverter:enum:transform value
 	ContactCreatedViaToResource(via createdvia.Via) externalapi.ContactCreatedVia
 	// goverter:enum:transform value
+	EmailVerifiedViaToResource(source emailverifiedvia.Via) externalapi.EmailVerifiedVia
+	// goverter:enum:transform value
 	OptOutViaToResource(source unsubscribevia.Via) externalapi.OptOutVia
 	// goverter:enum:transform value
 	HoldReasonToResource(source holdreason.Reason) externalapi.HoldReason
@@ -2805,6 +2810,10 @@ func nilConsentReturnVia(value string) externalapi.NilConsentReturnVia {
 	return externalapi.NewNilConsentReturnVia(via)
 }
 
+func nilEmailVerifiedVia(c Converter, v *emailverifiedvia.Via) externalapi.NilEmailVerifiedVia {
+	return convert.NilVia[externalapi.NilEmailVerifiedVia](v, c.EmailVerifiedViaToResource)
+}
+
 func nilOptOutVia(c Converter, v *unsubscribevia.Via) externalapi.NilOptOutVia {
 	return convert.NilVia[externalapi.NilOptOutVia](v, c.OptOutViaToResource)
 }
@@ -2849,6 +2858,11 @@ func automationLocation(id int64) string {
 
 // ruleLocation is where the Rule is read.
 func ruleLocation(id int64) string { return apilinks.RulesGet(convert.ID[string](id)).String() }
+
+// contactResource is the Contact inside an answer with headers.
+func contactResource(c Converter, source *ent.Contact) externalapi.ContactResource {
+	return c.ContactToResource(source)
+}
 
 // topicResource is a Topic as its resource, which the wrappers of an answer carry.
 func topicResource(c Converter, t *ent.Topic) externalapi.TopicResource {
@@ -3238,6 +3252,9 @@ func nilSuppressionResource(c Converter, v *ent.Suppression) externalapi.NilSupp
 	}
 	return externalapi.NewNilSuppressionResource(c.SuppressionToResource(v))
 }
+
+// timeSet derives a flag from the nullable timestamp that records it.
+func timeSet(t *time.Time) bool { return t != nil }
 
 // nilContactResource is null exactly when a lookup found no Contact.
 func nilContactResource(c Converter, v *ent.Contact) externalapi.NilContactResource {

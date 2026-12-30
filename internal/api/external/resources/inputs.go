@@ -58,6 +58,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/customerimportmode"
 	"github.com/getsphericon/sphericon/internal/vocabulary/customfieldtype"
 	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
+	"github.com/getsphericon/sphericon/internal/vocabulary/emailverifiedvia"
 	"github.com/getsphericon/sphericon/internal/vocabulary/entrypolicy"
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
 	"github.com/getsphericon/sphericon/internal/vocabulary/httpspec"
@@ -111,6 +112,7 @@ import (
 // goverter:extend nilDatePatch
 // goverter:extend nilEntityIDPatch
 // goverter:extend boolPatch
+// goverter:extend serverVerifiedIn
 // goverter:extend maxPerSecondPatch
 // goverter:extend maxPerDayPatch
 // goverter:extend buttonsPtrIn
@@ -1536,6 +1538,13 @@ func reportVersionIn(o externalapi.OptInt32) *int {
 		return nil
 	}
 	return new(int(v))
+}
+
+// serverVerifiedIn is what the customer's server says of a Contact's email address (ADR 0428): true
+// verifies it, false takes that back and an absent one says nothing.
+func serverVerifiedIn(o externalapi.OptBool) contacts.EmailVerified {
+	verified, said := o.Get()
+	return patch.Of(emailverifiedvia.Server, said, !verified)
 }
 
 // theAPIVouches is true: goverter has no constant for a field, and a write through the API is the

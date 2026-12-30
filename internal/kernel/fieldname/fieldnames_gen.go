@@ -148,6 +148,7 @@ const (
 	EditableSettings                              = "editableSettings"
 	Email                                         = "email"
 	EmailConsent                                  = "emailConsent"
+	EmailVerification                             = "emailVerification"
 	EmailVerified                                 = "emailVerified"
 	Emails                                        = "emails"
 	Enabled                                       = "enabled"

@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/createdvia"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/emailverifiedvia"
 )
 
 // Mutation represents an operation that mutates the Contact nodes in the graph.
@@ -26,6 +27,8 @@ type Mutation struct {
 	addrevision         *int64
 	subject_id          *string
 	email               *emailaddress.Address
+	email_verified_at   *time.Time
+	email_verified_via  *emailverifiedvia.Via
 	phone               *string
 	first_name          *string
 	last_name           *string
@@ -309,6 +312,70 @@ func (m *Mutation) EmailCleared() bool {
 func (m *Mutation) ResetEmail() {
 	m.email = nil
 	delete(m.clearedFields, FieldEmail)
+}
+
+// SetEmailVerifiedAt sets the "email_verified_at" field.
+func (m *Mutation) SetEmailVerifiedAt(t time.Time) {
+	m.email_verified_at = &t
+}
+
+// EmailVerifiedAt returns the value of the "email_verified_at" field in the mutation.
+func (m *Mutation) EmailVerifiedAt() (r time.Time, exists bool) {
+	v := m.email_verified_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearEmailVerifiedAt clears the value of the "email_verified_at" field.
+func (m *Mutation) ClearEmailVerifiedAt() {
+	m.email_verified_at = nil
+	m.clearedFields[FieldEmailVerifiedAt] = struct{}{}
+}
+
+// EmailVerifiedAtCleared returns if the "email_verified_at" field was cleared in this mutation.
+func (m *Mutation) EmailVerifiedAtCleared() bool {
+	_, ok := m.clearedFields[FieldEmailVerifiedAt]
+	return ok
+}
+
+// ResetEmailVerifiedAt resets all changes to the "email_verified_at" field.
+func (m *Mutation) ResetEmailVerifiedAt() {
+	m.email_verified_at = nil
+	delete(m.clearedFields, FieldEmailVerifiedAt)
+}
+
+// SetEmailVerifiedVia sets the "email_verified_via" field.
+func (m *Mutation) SetEmailVerifiedVia(e emailverifiedvia.Via) {
+	m.email_verified_via = &e
+}
+
+// EmailVerifiedVia returns the value of the "email_verified_via" field in the mutation.
+func (m *Mutation) EmailVerifiedVia() (r emailverifiedvia.Via, exists bool) {
+	v := m.email_verified_via
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearEmailVerifiedVia clears the value of the "email_verified_via" field.
+func (m *Mutation) ClearEmailVerifiedVia() {
+	m.email_verified_via = nil
+	m.clearedFields[FieldEmailVerifiedVia] = struct{}{}
+}
+
+// EmailVerifiedViaCleared returns if the "email_verified_via" field was cleared in this mutation.
+func (m *Mutation) EmailVerifiedViaCleared() bool {
+	_, ok := m.clearedFields[FieldEmailVerifiedVia]
+	return ok
+}
+
+// ResetEmailVerifiedVia resets all changes to the "email_verified_via" field.
+func (m *Mutation) ResetEmailVerifiedVia() {
+	m.email_verified_via = nil
+	delete(m.clearedFields, FieldEmailVerifiedVia)
 }
 
 // SetPhone sets the "phone" field.
@@ -1116,7 +1183,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 19)
+	fields := make([]string, 0, 21)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -1140,6 +1207,12 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.email != nil {
 		fields = append(fields, FieldEmail)
+	}
+	if m.email_verified_at != nil {
+		fields = append(fields, FieldEmailVerifiedAt)
+	}
+	if m.email_verified_via != nil {
+		fields = append(fields, FieldEmailVerifiedVia)
 	}
 	if m.phone != nil {
 		fields = append(fields, FieldPhone)
@@ -1198,6 +1271,10 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.UserID()
 	case FieldEmail:
 		return m.Email()
+	case FieldEmailVerifiedAt:
+		return m.EmailVerifiedAt()
+	case FieldEmailVerifiedVia:
+		return m.EmailVerifiedVia()
 	case FieldPhone:
 		return m.Phone()
 	case FieldFirstName:
@@ -1291,6 +1368,20 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetEmail(v)
+		return nil
+	case FieldEmailVerifiedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEmailVerifiedAt(v)
+		return nil
+	case FieldEmailVerifiedVia:
+		v, ok := value.(emailverifiedvia.Via)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEmailVerifiedVia(v)
 		return nil
 	case FieldPhone:
 		v, ok := value.(string)
@@ -1435,6 +1526,12 @@ func (m *Mutation) ClearedFields() []string {
 	if m.FieldCleared(FieldEmail) {
 		fields = append(fields, FieldEmail)
 	}
+	if m.FieldCleared(FieldEmailVerifiedAt) {
+		fields = append(fields, FieldEmailVerifiedAt)
+	}
+	if m.FieldCleared(FieldEmailVerifiedVia) {
+		fields = append(fields, FieldEmailVerifiedVia)
+	}
 	if m.FieldCleared(FieldPhone) {
 		fields = append(fields, FieldPhone)
 	}
@@ -1487,6 +1584,12 @@ func (m *Mutation) ClearField(name string) error {
 		return nil
 	case FieldEmail:
 		m.ClearEmail()
+		return nil
+	case FieldEmailVerifiedAt:
+		m.ClearEmailVerifiedAt()
+		return nil
+	case FieldEmailVerifiedVia:
+		m.ClearEmailVerifiedVia()
 		return nil
 	case FieldPhone:
 		m.ClearPhone()
@@ -1549,6 +1652,12 @@ func (m *Mutation) ResetField(name string) error {
 		return nil
 	case FieldEmail:
 		m.ResetEmail()
+		return nil
+	case FieldEmailVerifiedAt:
+		m.ResetEmailVerifiedAt()
+		return nil
+	case FieldEmailVerifiedVia:
+		m.ResetEmailVerifiedVia()
 		return nil
 	case FieldPhone:
 		m.ResetPhone()
