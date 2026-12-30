@@ -362,18 +362,23 @@ func identityHeldBy(ctx context.Context, tx *ent.Client, provider, subject strin
 	return nil
 }
 
-// unlinkIdentity removes one of the User's Linked identities and bumps the session epoch.
-// It is ErrIdentityNotFound for an identity that is not the User's and ErrLastSignIn when
-// the User would be left with no password and no other identity. The User row is locked, so
-// of two unlinks racing for the last two identities one is refused.
-func (a *Module) unlinkIdentity(ctx context.Context, userID, identityID int64) (*ent.User, error) {
+// unlinkIdentity removes one of the Linked identities of the User u and bumps the session epoch.
+// It is ErrIdentityProofRequired when the session epoch or the password moved off u, the ones the
+// session and the proof were checked against (RequireStillProven), ErrIdentityNotFound for an
+// identity that is not the User's and ErrLastSignIn when the User would be left with no password and
+// no other identity. The User row is locked, so of two unlinks racing for the last two identities
+// one is refused.
+func (a *Module) unlinkIdentity(ctx context.Context, u *ent.User, identityID int64) (*ent.User, error) {
 	var saved *ent.User
 	err := a.bus.WithinTx(ctx, func(tx *ent.Client) error {
-		u, err := a.LockIn(ctx, tx, userID)
+		held, err := a.LockIn(ctx, tx, u.ID)
 		if err != nil {
 			return err
 		}
-		own, err := tx.UserIdentity.Query().Where(useridentity.UserID(userID)).All(ctx)
+		if err := RequireStillProven(held, u); err != nil {
+			return err
+		}
+		own, err := tx.UserIdentity.Query().Where(useridentity.UserID(u.ID)).All(ctx)
 		if err != nil {
 			return err
 		}
@@ -381,7 +386,7 @@ func (a *Module) unlinkIdentity(ctx context.Context, userID, identityID int64) (
 		if i < 0 {
 			return ErrIdentityNotFound
 		}
-		if u.PasswordHash == "" && len(own) == 1 {
+		if held.PasswordHash == "" && len(own) == 1 {
 			return ErrLastSignIn
 		}
 		saved, err = a.unlinkIn(ctx, tx, own[i])

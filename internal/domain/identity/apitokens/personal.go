@@ -12,7 +12,10 @@ import (
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/user"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
+	"github.com/getsphericon/sphericon/internal/domain/identity/memberships/access"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
+	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
+	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events/identityevents"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
@@ -53,6 +56,9 @@ func GrantableScopes(role memberrole.Role) []tokenscope.PersonalScope {
 // Agent connection's are on the consent screen: the first one beyond caller's Role refuses the whole
 // token. It takes the proof of identity of in (users.Profile.ProveIdentity), which must still hold
 // where the token is written (users.RequireStillProven), and the owner is told by mail (ADR 0382).
+// There the User's row and then the Membership are read, both locked for share: a Membership without
+// access is workspaces.ErrNotFound, and its Role decides the scopes. The Role of caller only refuses
+// early, before the password is hashed.
 // It is returned with its Membership and that Membership's User, and its secret, shown once.
 func (m *Module) MintPersonal(ctx context.Context, s *ent.Scoped, caller *ent.Membership, in PersonalInput) (Minted, error) {
 	requested := lo.Map(in.Scopes, func(scope tokenscope.PersonalScope, _ int) string { return string(scope) })
@@ -83,7 +89,17 @@ func (m *Module) MintPersonal(ctx context.Context, s *ent.Scoped, caller *ent.Me
 		if err := users.RequireStillProven(held, in.User); err != nil {
 			return err
 		}
-		minted, err = mint(ctx, ts, newToken{name: name, scopes: scopes, expiresAt: expiresAt, owner: &caller.ID})
+		member, err := ts.Membership().Query().
+			Where(membership.ID(caller.ID), access.Active()).
+			ForShare().
+			Only(ctx)
+		if err != nil {
+			return db.NotFoundAs(err, workspaces.ErrNotFound)
+		}
+		if err := memberships.MayGrant(member.Role, scopes); err != nil {
+			return err
+		}
+		minted, err = mint(ctx, ts, newToken{name: name, scopes: scopes, expiresAt: expiresAt, owner: &member.ID})
 		if err != nil {
 			return err
 		}

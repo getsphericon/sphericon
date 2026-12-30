@@ -40,6 +40,27 @@ func TestLinkingAProviderAccountTheUserHoldsMailsNothing(t *testing.T) {
 	assert.Empty(t, env.SystemMail.Messages())
 }
 
+// An unlink lands only while the User's row still is the User the request proved.
+func TestAProviderAccountIsNotUnlinkedForASessionEndedSinceTheUserWasRead(t *testing.T) {
+	env := testhelper.Setup(t)
+	acc := testhelper.Module[*users.Module](env)
+	mary, err := acc.User(t.Context(), fixtures.MemberMaryID)
+	require.NoError(t, err)
+	// test writes: the sessions end between the read of the User and the unlink
+	require.NoError(t, acc.EndSessions(t.Context(), mary.ID))
+
+	// test writes: the unlink on the outdated User is the operation under test: its refusal is asserted
+	_, err = testhelper.Module[*users.Profile](env).UnlinkIdentity(t.Context(), mary, users.UnlinkInput{
+		ID: fixtures.MaryGoogleIdentityID, Proof: users.IdentityProof{Password: fixtures.MemberMaryPassword},
+	})
+
+	require.ErrorIs(t, err, users.ErrIdentityProofRequired)
+	held, err := acc.Identities(t.Context(), mary.ID)
+	require.NoError(t, err)
+	subjects := lo.Map(held, func(i *ent.UserIdentity, _ int) string { return i.Subject })
+	assert.Equal(t, []string{fixtures.MaryGoogleIdentitySubject}, subjects)
+}
+
 // A link lands only while the User has the session epoch of the session that asked for it.
 func TestAProviderAccountIsNotLinkedForASessionEndedSinceItAsked(t *testing.T) {
 	env := testhelper.Setup(t)

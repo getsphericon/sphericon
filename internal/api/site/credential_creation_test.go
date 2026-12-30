@@ -11,7 +11,9 @@ import (
 	"github.com/getsphericon/sphericon/ent/apitoken"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
+	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
+	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/tokenscope"
@@ -66,6 +68,49 @@ func TestAProofGivenBeforeAPasswordChangeMintsNothing(t *testing.T) {
 	})
 
 	require.ErrorIs(t, err, users.ErrIdentityProofRequired)
+}
+
+// A Personal token is minted only for a Membership that has access where the token is written.
+func TestAMembershipWithoutAccessMintsNothing(t *testing.T) {
+	env := testhelper.Setup(t)
+	proven := env.User(t, fixtures.AcmeDomainJoinerDeactivatedID)
+	caller, err := env.Unscoped.Membership.Get(t.Context(), fixtures.AcmeDomainJoinerDeactivatedMembershipID)
+	require.NoError(t, err)
+
+	// test writes: the mint for a Deactivated member is the operation under test: its refusal is asserted
+	_, err = testhelper.Module[*apitokens.Module](env).MintPersonal(t.Context(), env.Unscoped.Scoped(fixtures.AcmeID), caller, apitokens.PersonalInput{
+		Name: "no access", Scopes: []tokenscope.PersonalScope{tokenscope.PersonalScopeContactsRead},
+		User: proven, Proof: users.IdentityProof{Password: fixtures.AcmeDomainJoinerDeactivatedPassword},
+	})
+
+	require.ErrorIs(t, err, workspaces.ErrNotFound)
+	stored, err := env.Unscoped.APIToken.Query().Where(apitoken.Name("no access")).Exist(t.Context())
+	require.NoError(t, err)
+	assert.False(t, stored)
+}
+
+// The scopes are bounded by the Role as it stands where the token is written.
+func TestAPersonalTokenIsBoundedByTheStoredRole(t *testing.T) {
+	env := testhelper.Setup(t)
+	proven := env.User(t, fixtures.AdminAliceID)
+	caller, err := env.Unscoped.Membership.Get(t.Context(), fixtures.AcmeAdminMembershipID)
+	require.NoError(t, err)
+	// test writes: the Role is lowered between the read of the Membership and the mint
+	_, err = env.SiteActor(t, fixtures.OwnerJohnEmail).SiteMembershipsUpdate(t.Context(),
+		&siteapi.SiteUpdateMembershipInput{Role: siteapi.SiteMembershipRoleMember},
+		siteapi.SiteMembershipsUpdateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), MembershipID: idStr(fixtures.AcmeAdminMembershipID)})
+	require.NoError(t, err)
+
+	// test writes: the mint on the outdated Role is the operation under test: its refusal is asserted
+	_, err = testhelper.Module[*apitokens.Module](env).MintPersonal(t.Context(), env.Unscoped.Scoped(fixtures.AcmeID), caller, apitokens.PersonalInput{
+		Name: "lowered meanwhile", Scopes: []tokenscope.PersonalScope{tokenscope.PersonalScopeWebhooksRead},
+		User: proven, Proof: users.IdentityProof{Password: fixtures.AdminAlicePassword},
+	})
+
+	require.ErrorIs(t, err, memberships.Refusal(memberships.PermWebhooksManage))
+	stored, err := env.Unscoped.APIToken.Query().Where(apitoken.Name("lowered meanwhile")).Exist(t.Context())
+	require.NoError(t, err)
+	assert.False(t, stored)
 }
 
 func TestTheOwnerIsMailedAboutANewPersonalToken(t *testing.T) {
