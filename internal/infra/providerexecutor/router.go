@@ -673,6 +673,35 @@ func (r *Router) DeleteAdAudience(ctx context.Context, req *integrationv1.Delete
 	return ask(ctx, r, namedCall(req), providerexec.Executor.DeleteAdAudience, req)
 }
 
+// LoadWarehouseTable loads a table of a Warehouse feed through the executor selected for the Provider.
+func (r *Router) LoadWarehouseTable(ctx context.Context, target *integrationv1.WarehouseTableTarget, removals providerexec.WarehouseRemovalList, rows providerexec.WarehouseRowList) (*integrationv1.LoadWarehouseTableResponse, error) {
+	executor := r.executor(ctx, target.GetProviderId())
+	if executor == nil {
+		return nil, errUnavailable
+	}
+	return execute(ctx, &r.guard, warehouseCall(target), func(ctx context.Context, target *integrationv1.WarehouseTableTarget) (*integrationv1.LoadWarehouseTableResponse, error) {
+		return executor.LoadWarehouseTable(ctx, target, removals, rows)
+	}, target)
+}
+
+// SwapWarehouseTable puts a table loaded anew in the place of the present one through the executor
+// selected for the Provider.
+func (r *Router) SwapWarehouseTable(ctx context.Context, target *integrationv1.WarehouseTableTarget) (*integrationv1.SwapWarehouseTableResponse, error) {
+	executor := r.executor(ctx, target.GetProviderId())
+	if executor == nil {
+		return nil, errUnavailable
+	}
+	return execute(ctx, &r.guard, warehouseCall(target), executor.SwapWarehouseTable, target)
+}
+
+// warehouseCall is the call that writes a table of a Warehouse feed. The contract bounds it by the longest
+// call and not by the usual one, so it is never the test call of a paused Provider, as ReplaceAdAudience.
+func warehouseCall(target *integrationv1.WarehouseTableTarget) call {
+	operation := asking(target.GetProviderId(), credentialsUnlessOAuth(target.GetCredentials(), target.GetOauth()))
+	operation.timeout, operation.long = providerexec.MaxCallDuration, true
+	return operation
+}
+
 // Manifest is what the selected executor lists for the Provider id, nil when it does not list it, and
 // why it cannot run it: the zero Status for one it runs.
 func (r *Router) Manifest(ctx context.Context, id string) (*integrationv1.ProviderManifest, Status) {
