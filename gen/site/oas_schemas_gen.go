@@ -88692,6 +88692,7 @@ type SiteErrorCode string
 const (
 	SiteErrorCodeInvalidReference                 SiteErrorCode = "invalid_reference"
 	SiteErrorCodeSecondFactorRequired             SiteErrorCode = "second_factor_required"
+	SiteErrorCodePermissionRequired               SiteErrorCode = "permission_required"
 	SiteErrorCodeEmailVerificationRequired        SiteErrorCode = "email_verification_required"
 	SiteErrorCodeMigrationsPending                SiteErrorCode = "migrations_pending"
 	SiteErrorCodePostalAddressRequired            SiteErrorCode = "postal_address_required"
@@ -88708,6 +88709,7 @@ func (SiteErrorCode) AllValues() []SiteErrorCode {
 	return []SiteErrorCode{
 		SiteErrorCodeInvalidReference,
 		SiteErrorCodeSecondFactorRequired,
+		SiteErrorCodePermissionRequired,
 		SiteErrorCodeEmailVerificationRequired,
 		SiteErrorCodeMigrationsPending,
 		SiteErrorCodePostalAddressRequired,
@@ -88726,6 +88728,8 @@ func (s SiteErrorCode) MarshalText() ([]byte, error) {
 	case SiteErrorCodeInvalidReference:
 		return []byte(s), nil
 	case SiteErrorCodeSecondFactorRequired:
+		return []byte(s), nil
+	case SiteErrorCodePermissionRequired:
 		return []byte(s), nil
 	case SiteErrorCodeEmailVerificationRequired:
 		return []byte(s), nil
@@ -88758,6 +88762,9 @@ func (s *SiteErrorCode) UnmarshalText(data []byte) error {
 		return nil
 	case SiteErrorCodeSecondFactorRequired:
 		*s = SiteErrorCodeSecondFactorRequired
+		return nil
+	case SiteErrorCodePermissionRequired:
+		*s = SiteErrorCodePermissionRequired
 		return nil
 	case SiteErrorCodeEmailVerificationRequired:
 		*s = SiteErrorCodeEmailVerificationRequired

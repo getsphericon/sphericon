@@ -63,6 +63,13 @@ export function isSecondFactorRequiredError(error: unknown) {
   return hasSiteCode(error, 403, SiteErrorCode.second_factor_required)
 }
 
+// A 403 with code permission_required: the User's Role lacks a Permission the operation needs (ADR
+// 0061). A 403 for another reason, such as a wrong password or a proof of identity that ran out,
+// carries no such code.
+export function isPermissionRequiredError(error: unknown) {
+  return hasSiteCode(error, 403, SiteErrorCode.permission_required)
+}
+
 // A 503 problem with code migrations_pending: a development server's database has not run the
 // migrations its build needs (ADR 0033), and the error page offers to run them.
 export function isMigrationsPendingError(error: unknown) {

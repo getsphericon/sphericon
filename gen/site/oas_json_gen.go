@@ -140054,6 +140054,8 @@ func (s *SiteErrorCode) Decode(d *jx.Decoder) error {
 		*s = SiteErrorCodeInvalidReference
 	case SiteErrorCodeSecondFactorRequired:
 		*s = SiteErrorCodeSecondFactorRequired
+	case SiteErrorCodePermissionRequired:
+		*s = SiteErrorCodePermissionRequired
 	case SiteErrorCodeEmailVerificationRequired:
 		*s = SiteErrorCodeEmailVerificationRequired
 	case SiteErrorCodeMigrationsPending:

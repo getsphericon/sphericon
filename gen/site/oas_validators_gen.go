@@ -38417,6 +38417,8 @@ func (s SiteErrorCode) Validate() error {
 		return nil
 	case "second_factor_required":
 		return nil
+	case "permission_required":
+		return nil
 	case "email_verification_required":
 		return nil
 	case "migrations_pending":

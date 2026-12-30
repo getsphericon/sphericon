@@ -113,7 +113,7 @@ func TestConsentBoundsTheScopesByTheUsersRole(t *testing.T) {
 			_, err := mary.SiteOAuthConsent(t.Context(), &in)
 
 			refused := testhelper.SiteRefusal(t, err, http.StatusForbidden)
-			assert.NotEmpty(t, testhelper.SiteMessage(refused))
+			assert.Equal(t, siteapi.NewOptSiteErrorCode(siteapi.SiteErrorCodePermissionRequired), refused.Code)
 			issued, err := env.Unscoped.OAuthCode.Query().Where(oauthcode.MembershipID(fixtures.AcmeMemberMembershipID)).Exist(t.Context())
 			require.NoError(t, err)
 			assert.False(t, issued, "a refused consent issues no code")
@@ -350,35 +350,53 @@ func TestTheTwoFactorRequirementWithholdsAnAgentConnection(t *testing.T) {
 	assert.Equal(t, string(externalapi.ProblemCodeSecondFactorRequired), problem.Code)
 }
 
-// Approving takes the proof of identity; refusing takes none (ADR 0382).
+// Approving takes the proof of identity; refusing takes none (ADR 0382). A proof that is
+// missing or wrong is told apart from a Role that lacks a Permission: it carries no permission_required.
 func TestApprovingAnAgentConnectionTakesTheProofOfIdentity(t *testing.T) {
 	for name, tc := range map[string]struct {
-		password siteapi.OptString
-		refused  int
+		email        string
+		workspaceID  int64
+		membershipID int64
+		password     siteapi.OptString
+		refused      int
+		message      string
 	}{
-		"none":             {refused: http.StatusBadRequest},
-		"a wrong password": {password: siteapi.NewOptString("not-the-password"), refused: http.StatusForbidden},
+		"none": {
+			email: fixtures.OwnerJohnEmail, workspaceID: fixtures.AcmeID, membershipID: fixtures.AcmeOwnerMembershipID,
+			refused: http.StatusBadRequest, message: "current password is required",
+		},
+		"a wrong password": {
+			email: fixtures.OwnerJohnEmail, workspaceID: fixtures.AcmeID, membershipID: fixtures.AcmeOwnerMembershipID, password: siteapi.NewOptString("not-the-password"),
+			refused: http.StatusForbidden, message: "current password is incorrect",
+		},
+		"no password and no fresh proof": {
+			email: fixtures.ProviderOnlyOwnerPruEmail, workspaceID: fixtures.CyberdyneID, membershipID: fixtures.CyberdynePruMembershipID,
+			refused: http.StatusForbidden, message: "this step needs a fresh proof",
+		},
 	} {
 		t.Run(name, func(t *testing.T) {
 			env := testhelper.Setup(t)
-			john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+			approver := env.SiteActor(t, tc.email)
 			in := consentInput("contacts:read", false)
+			in.WorkspaceID = siteapi.NewOptEntityID(testhelper.EID[siteapi.EntityID](tc.workspaceID))
 			in.CurrentPassword = tc.password
 			codes := func() int {
-				n, err := env.Unscoped.OAuthCode.Query().Where(oauthcode.MembershipID(fixtures.AcmeOwnerMembershipID)).Count(t.Context())
+				n, err := env.Unscoped.OAuthCode.Query().Where(oauthcode.MembershipID(tc.membershipID)).Count(t.Context())
 				require.NoError(t, err)
 				return n
 			}
 			before := codes()
 
 			// test writes: the consent decision is the operation under test: its refusal is asserted
-			_, err := john.SiteOAuthConsent(t.Context(), &in)
+			_, err := approver.SiteOAuthConsent(t.Context(), &in)
 
-			testhelper.SiteRefusal(t, err, tc.refused)
+			refused := testhelper.SiteRefusal(t, err, tc.refused)
+			assert.Contains(t, testhelper.SiteMessage(refused), tc.message)
+			assert.NotEqual(t, siteapi.NewOptSiteErrorCode(siteapi.SiteErrorCodePermissionRequired), refused.Code)
 			assert.Equal(t, before, codes(), "no code without the proof")
 
 			// test writes: the denial is the operation under test: it takes no proof
-			_, err = john.SiteOAuthDenialsCreate(t.Context(), &siteapi.SiteOAuthDenialInput{
+			_, err = approver.SiteOAuthDenialsCreate(t.Context(), &siteapi.SiteOAuthDenialInput{
 				ClientID: in.ClientID, RedirectURI: in.RedirectURI, State: in.State, WorkspaceID: in.WorkspaceID,
 			})
 			require.NoError(t, err)

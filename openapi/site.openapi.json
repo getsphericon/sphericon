@@ -59060,6 +59060,7 @@
         "enum": [
           "invalid_reference",
           "second_factor_required",
+          "permission_required",
           "email_verification_required",
           "migrations_pending",
           "postal_address_required",

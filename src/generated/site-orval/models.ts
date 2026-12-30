@@ -14962,6 +14962,7 @@ export type SiteErrorCode = typeof SiteErrorCode[keyof typeof SiteErrorCode];
 export const SiteErrorCode = {
   invalid_reference: 'invalid_reference',
   second_factor_required: 'second_factor_required',
+  permission_required: 'permission_required',
   email_verification_required: 'email_verification_required',
   migrations_pending: 'migrations_pending',
   postal_address_required: 'postal_address_required',

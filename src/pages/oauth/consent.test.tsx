@@ -6,6 +6,7 @@ import {
   OrganizationRole,
   OrganizationTokenScope,
   SetupScope,
+  SiteErrorCode,
 } from '../../generated/site-orval/models.ts'
 import type {
   GrantableScope,
@@ -20,10 +21,12 @@ import {
   getSiteOAuthDenialsCreateUrl,
 } from '../../generated/site-orval/site-oauth/site-oauth.ts'
 import { getSitePasskeysListMockHandler } from '../../generated/site-orval/site-passkeys/site-passkeys.msw.ts'
+import { getSitePasskeysListUrl } from '../../generated/site-orval/site-passkeys/site-passkeys.ts'
 import { getSiteUserGetMeMockHandler } from '../../generated/site-orval/site-user/site-user.msw.ts'
 import { getSiteWorkspacesListMockHandler } from '../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { siteUser, workspace as workspacePayload } from '../../test/payloads.ts'
+import { readAgain } from '../../test/queryClients.ts'
 import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { siteRefusal } from '../../test/siteRefusal.ts'
@@ -235,7 +238,11 @@ test('a refused grant explains the role, not a generic error', async () => {
     getSiteWorkspacesListMockHandler([workspace]),
     describeHandler([]),
     http.post<PathParams, SiteOAuthConsentInput>(getSiteOAuthConsentUrl(), () =>
-      siteRefusal(403, { fields: {}, form: 'the role lacks the permission' }),
+      siteRefusal(403, {
+        code: SiteErrorCode.permission_required,
+        fields: {},
+        form: 'the role lacks the permission',
+      }),
     ),
   )
   const { screen } = await renderWithRouter(<OAuthConsent request={request} />)
@@ -246,6 +253,25 @@ test('a refused grant explains the role, not a generic error', async () => {
   await expect
     .element(screen.getByText(/Your role in this workspace does not allow granting some/))
     .toBeInTheDocument()
+})
+
+test('a workspace that withholds the user until they set up a second factor says so', async () => {
+  worker.use(
+    getSiteWorkspacesListMockHandler([workspace]),
+    describeHandler([]),
+    http.post<PathParams, SiteOAuthDenialInput>(getSiteOAuthDenialsCreateUrl(), () =>
+      siteRefusal(403, {
+        code: SiteErrorCode.second_factor_required,
+        fields: {},
+        form: 'this workspace requires a second factor',
+      }),
+    ),
+  )
+  const { screen } = await renderWithRouter(<OAuthConsent request={request} />)
+
+  await screen.getByRole('button', { name: 'Deny' }).click()
+
+  await expect.element(screen.getByText('this workspace requires a second factor')).toBeVisible()
 })
 
 test('offers and sends only the scopes the role in the chosen workspace may grant', async () => {
@@ -475,12 +501,12 @@ test('allowing sends the password, denying sends none', async () => {
   expect(decisions[1]).not.toHaveProperty('currentPassword')
 })
 
-test('a wrong password shows under its field, not as a refusal of the role', async () => {
+test('a wrong password shows what the server says, not a refusal of the role', async () => {
   worker.use(
     getSiteWorkspacesListMockHandler([workspace]),
     describeHandler([]),
     http.post<PathParams, SiteOAuthConsentInput>(getSiteOAuthConsentUrl(), () =>
-      siteRefusal(403, { fields: { currentPassword: 'the password is wrong' } }),
+      siteRefusal(403, { fields: {}, form: 'current password is incorrect' }),
     ),
   )
   const { screen } = await renderWithRouter(<OAuthConsent request={request} />)
@@ -488,7 +514,7 @@ test('a wrong password shows under its field, not as a refusal of the role', asy
   await screen.getByLabelText(/^Current password/).fill('wrong-password')
   await screen.getByRole('button', { name: 'Allow access' }).click()
 
-  await expect.element(screen.getByText('the password is wrong')).toBeVisible()
+  await expect.element(screen.getByText('current password is incorrect')).toBeVisible()
   await expect
     .element(screen.getByText(/Your role in this workspace does not allow granting some/))
     .not.toBeInTheDocument()
@@ -507,6 +533,59 @@ test('a User with no password whose proof is stale proves first and can still de
   await screen.getByRole('button', { name: 'Deny' }).click()
 
   await expect.poll(() => decisions).toMatchObject([{ denied: true }])
+})
+
+test('a proof that ran out before the approval is asked for again, and the choices stay', async () => {
+  let fresh = true
+  const decisions: unknown[] = []
+  worker.use(
+    getSiteWorkspacesListMockHandler([
+      workspace,
+      workspacePayload({ id: '102', name: 'Beta', postalAddress: null }),
+    ]),
+    describeHandler(['emails:send']),
+    http.get(getSitePasskeysListUrl(), () =>
+      HttpResponse.json({
+        items: [],
+        available: true,
+        passwordSet: false,
+        identityProofFresh: fresh,
+      }),
+    ),
+    http.post<PathParams, SiteOAuthConsentInput>(
+      getSiteOAuthConsentUrl(),
+      async ({ request: req }) => {
+        decisions.push(await req.json())
+        fresh = false
+        return siteRefusal(403, { fields: {}, form: 'this step needs a fresh proof' })
+      },
+      { once: true },
+    ),
+  )
+  const { screen } = await renderWithRouter(<OAuthConsent request={request} />)
+  await screen.getByRole('combobox', { name: 'Workspace' }).click()
+  await screen.getByRole('option', { name: 'Beta' }).click()
+  await screen.getByLabelText(/^Allow sending/).click()
+  await screen.getByRole('button', { name: 'Allow access' }).click()
+
+  await expect.element(screen.getByText('this step needs a fresh proof')).toBeVisible()
+  await expect.element(screen.getByText(/To allow access, first prove it is you/)).toBeVisible()
+  await expect
+    .element(screen.getByText(/Your role in this workspace does not allow granting some/))
+    .not.toBeInTheDocument()
+
+  worker.use(
+    http.post<PathParams, SiteOAuthConsentInput>(
+      getSiteOAuthConsentUrl(),
+      recording(decisions, { redirectUrl: '#done' }),
+    ),
+  )
+  fresh = true
+  await readAgain()
+  await screen.getByRole('button', { name: 'Allow access' }).click()
+
+  const chosen = { workspaceId: '102', allowSend: true }
+  await expect.poll(() => decisions).toMatchObject([chosen, chosen])
 })
 
 // The signed-in User with that role in an organization.
