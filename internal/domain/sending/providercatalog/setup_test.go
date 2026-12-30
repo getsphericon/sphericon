@@ -251,7 +251,7 @@ func TestAnAccountWithKeysIsSetUpByItsSchema(t *testing.T) {
 			m.DataSource, m.AdAudiences = nil, &integrationv1.AdAudienceDefinition{MinimumMembers: 1}
 		}), providercatalog.SetupAccountSchema},
 		"a database of a Warehouse feed":           {(&integrationstest.Warehouse{}).Manifest(), providercatalog.SetupAccountSchema},
-		"neither a Data source nor an Ad platform": {manifest(func(m *integrationv1.ProviderManifest) { m.DataSource = nil }), providercatalog.SetupUnsupportedProvider},
+		"neither a Data source nor an Ad platform": {manifest(func(m *integrationv1.ProviderManifest) { m.DataSource = nil }), providercatalog.SetupAccountSchema},
 		"a Data source":                            {manifest(func(*integrationv1.ProviderManifest) {}), providercatalog.SetupAccountSchema},
 		"a Provider that sends": {manifest(func(m *integrationv1.ProviderManifest) {
 			m.Capabilities = []integrationv1.Capability{integrationv1.Capability_CAPABILITY_EMAIL_SEND}

@@ -109,10 +109,9 @@ type Setup struct {
 	VersionsRead []uint32
 	Account      *Schema
 	DataSource   *integrationv1.DataSourceDefinition
-	// TakesData is a Provider the app writes the Workspace's data into: an Ad platform (ADR 0402) or a
-	// database of a Warehouse feed (ADR 0417).
-	TakesData   bool
-	AccountFree bool
+	// ConnectsAccount is a Provider whose account is connected and checked (connectsAccount).
+	ConnectsAccount bool
+	AccountFree     bool
 	// Keyed is an account whose settings hold a client ID and a secret of its own, for which the Provider
 	// issues the tokens its operations take (ADR 0401).
 	Keyed             bool
@@ -134,10 +133,6 @@ type Setup struct {
 	// is the sender itself, so no other account of the Provider, in any Workspace, has its identity.
 	SendersPerAccount SendersPerAccount
 }
-
-// Bound is whether an account of the Provider is known by the id its check answers: it gives the app data
-// or takes it, and sends no message.
-func (s Setup) Bound() bool { return s.DataSource != nil || s.TakesData }
 
 // Reads says the adapter takes settings saved in version: such an account is served as it is.
 func (s Setup) Reads(version uint32) bool { return slices.Contains(s.VersionsRead, version) }
@@ -192,7 +187,7 @@ func (s Setup) ValidateAccount(values map[string]string) error {
 		}
 		return nil
 	}
-	if s.DataSource == nil && values["signatureSecret"] != "" && !s.DeliveryCallbacks {
+	if !s.ConnectsAccount && values["signatureSecret"] != "" && !s.DeliveryCallbacks {
 		return ErrSetupUnsupported
 	}
 	err := s.Account.Validate(values)

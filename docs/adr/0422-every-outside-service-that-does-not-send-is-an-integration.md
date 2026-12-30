@@ -55,8 +55,9 @@ None has a section for ads and warehouses alone. Most set up sending apart, as w
 ### No kinds in the code
 
 - **One rule says whether an account can be connected and checked**: its Provider authorizes by OAuth or has an account
-  schema, and does not send. It is read from the manifest in one place. A flag in the manifest would repeat what is there
-  and could contradict it.
+  schema, and does not send. One that sends and also gives data or takes Ad audiences is connected and checked for those
+  too. The rule is read from the manifest in one place. A flag in the manifest would repeat what is there and could
+  contradict it.
 - **The guide of a Provider is taken from its manifest** when it is a page under `getsphericon.com/docs/integrations/`.
   Another address is not shown. `links.json` lists no Provider. It had to, and a Provider missing from it lost its guide
   in the console without a word, against ADR 0319. The integrations module checks that each guide answers. The site keeps
