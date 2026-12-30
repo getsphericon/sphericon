@@ -38,6 +38,9 @@ None has a section for ads and warehouses alone. Most set up sending apart, as w
   (imports, events, ad audiences, a warehouse feed). A row of a service with one Connection opens that Connection.
 - **The catalog is grouped by the Category in the manifest and has a search.** What a service does is a label on it and
   never a group, so a service that works in both directions is found once.
+- **The catalog is the second tab of the section**, `settings/integrations/catalog`, beside the services in use, and no
+  dialog: it is long, it is browsed, and a choice leaves for the page of the service. The header's
+  Add on the first tab opens it. Who may not manage Integrations has no such tab.
 - **A customer data platform is here too**, though it is connected by Keys and has no Connection. A service that is only
   a guide to the HTTP API is in the catalog and not in the list, since it has no state to show.
 

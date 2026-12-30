@@ -604,9 +604,9 @@ func WorkspacesWorkspaceIdSettingsIntegrations(workspaceId string) applink.Link 
 	return applink.NewEndpoint("/workspaces/{workspaceId}/settings/integrations").Link(workspaceId)
 }
 
-// WorkspacesWorkspaceIdSettingsIntegrationsNew is the link of the app's page /workspaces/$workspaceId/settings/integrations/new.
-func WorkspacesWorkspaceIdSettingsIntegrationsNew(workspaceId string) applink.Link {
-	return applink.NewEndpoint("/workspaces/{workspaceId}/settings/integrations/new").Link(workspaceId)
+// WorkspacesWorkspaceIdSettingsIntegrationsCatalog is the link of the app's page /workspaces/$workspaceId/settings/integrations/catalog.
+func WorkspacesWorkspaceIdSettingsIntegrationsCatalog(workspaceId string) applink.Link {
+	return applink.NewEndpoint("/workspaces/{workspaceId}/settings/integrations/catalog").Link(workspaceId)
 }
 
 // WorkspacesWorkspaceIdSettingsIntegrationsProviderId is the link of the app's page /workspaces/$workspaceId/settings/integrations/$providerId.

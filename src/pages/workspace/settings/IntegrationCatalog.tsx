@@ -7,15 +7,14 @@ import { useTranslation } from 'react-i18next'
 import { ChoiceLink } from '../../../components/ChoiceTile.tsx'
 import { NoMatchState } from '../../../components/DataTable.tsx'
 import { Icon } from '../../../components/Icon.tsx'
+import { MissingPermission } from '../../../components/MissingPermission.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
-import { RoutedDialog } from '../../../components/RoutedDialog.tsx'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
 import { StatusIndicator } from '../../../components/StatusIndicator.tsx'
 import type { ProviderCategory } from '../../../generated/site-orval/models.ts'
 import { getSiteConnectionsCatalogSuspenseQueryOptions } from '../../../generated/site-orval/site-connections/site-connections.ts'
 import { getSiteDataSourcesListSuspenseQueryOptions } from '../../../generated/site-orval/site-data-sources/site-data-sources.ts'
-import { Route as listRoute } from '../../../routes/workspaces/$workspaceId/settings/integrations.tsx'
-import { Route as newIntegrationRoute } from '../../../routes/workspaces/$workspaceId/settings/integrations/new.tsx'
+import { Route as catalogRoute } from '../../../routes/workspaces/$workspaceId/settings/integrations/catalog.tsx'
 import { catalogGroups } from '../../../utils/catalogGroups.ts'
 import { dataSourceLink } from '../../../utils/dataSourceLink.ts'
 import { isOneOf } from '../../../utils/oneOf.ts'
@@ -26,28 +25,24 @@ import { ChoiceGroup } from './ChoiceGroup.tsx'
 import { DataSourceLogo } from './DataSourceLogo.tsx'
 import { ServiceUseBadges } from './ServiceUseBadges.tsx'
 
-// The catalog of the outside services that do not send, over their list (ADR 0348, 0422). It only
-// picks: a choice opens the page of that service.
-export function IntegrationCatalogModal() {
+// The Catalog tab of Integrations: the outside services that do not send (ADR 0422). It only picks:
+// a choice opens the page of that service.
+export function IntegrationCatalog() {
   const { t } = useTranslation()
-  const { workspaceId } = newIntegrationRoute.useParams()
+  const { workspaceId } = catalogRoute.useParams()
   const { data: workspace } = useSuspenseQuery(workspaceOptions(workspaceId))
-  return (
-    <RoutedDialog
-      list={listRoute.to}
-      size="xl"
-      title={t(($) => $.settings.outsideServices.add)}
-      allowed={can(workspace, 'integrations:manage')}
+  if (!workspace) {
+    return null
+  }
+  return can(workspace, 'integrations:manage') ? (
+    <QueryBoundary
+      fallback={<BlockSkeleton />}
+      errorTitle={t(($) => $.settings.providerCatalog.loadError)}
     >
-      {() => (
-        <QueryBoundary
-          fallback={<BlockSkeleton />}
-          errorTitle={t(($) => $.settings.providerCatalog.loadError)}
-        >
-          <Services workspaceId={workspaceId} />
-        </QueryBoundary>
-      )}
-    </RoutedDialog>
+      <Services workspaceId={workspaceId} />
+    </QueryBoundary>
+  ) : (
+    <MissingPermission />
   )
 }
 
@@ -123,7 +118,7 @@ function Services({ workspaceId }: { workspaceId: string }) {
       />
       {groups.length === 0 && <NoMatchState onClear={clearSearch} />}
       {groups.map((group) => (
-        <ChoiceGroup key={group.id} title={group.title}>
+        <ChoiceGroup key={group.id} title={group.title} order={2}>
           {group.services.map(({ entry, description }) => (
             <ChoiceLink
               key={entry.providerId}

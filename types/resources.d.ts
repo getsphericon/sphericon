@@ -4925,6 +4925,10 @@ export default interface Resources {
         "platformDescription": "Receive events from {{platform}} through a webhook",
         "search": "Search integrations",
         "service": "Service",
+        "tabs": {
+          "catalog": "Catalog",
+          "connected": "Connected"
+        },
         "title": "Integrations",
         "unavailable": "This integration is unavailable",
         "usedFor": "Used for",

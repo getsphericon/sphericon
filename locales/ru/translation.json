@@ -5265,6 +5265,10 @@
       "platformDescription": "Получайте события из {{platform}} через вебхук",
       "search": "Поиск интеграций",
       "service": "Сервис",
+      "tabs": {
+        "catalog": "Каталог",
+        "connected": "Подключённые"
+      },
       "title": "Интеграции",
       "unavailable": "Эта интеграция недоступна",
       "usedFor": "Для чего",

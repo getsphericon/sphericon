@@ -58,7 +58,7 @@ test.each([
   ['/workspaces/101/analytics/results/new/x', 'Settings'],
   ['/workspaces/101/settings/data-sources/platforms/x', 'Back to workspace'],
   ['/workspaces/101/settings/data-sources/new/x', 'Back to workspace'],
-  ['/workspaces/101/settings/integrations/new/x', 'Back to workspace'],
+  ['/workspaces/101/settings/integrations/catalog/x', 'Back to workspace'],
   ['/workspaces/101/settings/integrations/segment/inputs/new/x', 'Back to workspace'],
   ['/workspaces/101/settings/integrations/segment/connections/new/x', 'Back to workspace'],
   ['/workspaces/101/settings/sending-providers/new/x', 'Back to workspace'],
