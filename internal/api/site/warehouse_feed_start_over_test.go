@@ -2,7 +2,6 @@ package site_test
 
 import (
 	"context"
-	"strconv"
 	"testing"
 	"time"
 
@@ -194,9 +193,7 @@ func TestSiteWarehouseFeedSaysWhyItLoadsEverythingAgain(t *testing.T) {
 // restamp gives the Event a stamp of another cluster, to which this one has yet to count.
 func (d *feedDriver) restamp(eventID int64) {
 	d.t.Helper()
-	// raw sql: only a dump keeps a stamp the server never counted: the application's hook overrides any value set
-	_, err := d.env.SQLDB.ExecContext(d.t.Context(), "UPDATE events SET written_xid = $1::text::xid8 WHERE id = $2", strconv.FormatUint(aheadOfAll, 10), eventID)
-	require.NoError(d.t, err)
+	d.env.StampEventWritten(d.t, eventID, aheadOfAll)
 }
 
 func TestSiteWarehouseFeedStartsOverAfterTheDatabaseWasRestored(t *testing.T) {

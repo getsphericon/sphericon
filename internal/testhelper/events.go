@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"slices"
+	"strconv"
 	"testing"
 
 	"github.com/riverqueue/river"
@@ -282,4 +283,13 @@ func (env *TestEnv) QueuedDeliveries(t *testing.T) []QueuedDelivery {
 			DeliveryID: kept.DeliveryID, EventName: kept.EventType, Body: kept.Body,
 		}
 	})
+}
+
+// StampEventWritten gives the stored Event the write stamp xid, as an Event that came with a dump of another
+// cluster has one this server never counted to.
+func (env *TestEnv) StampEventWritten(t *testing.T, eventID int64, xid uint64) {
+	t.Helper()
+	// raw sql: ent's hook stamps every write itself and overrides a value that is set
+	_, err := env.SQLDB.ExecContext(t.Context(), "UPDATE events SET written_xid = $1::text::xid8 WHERE id = $2", strconv.FormatUint(xid, 10), eventID)
+	require.NoError(t, err)
 }

@@ -81,8 +81,8 @@ func (s eventSchemas) contactAddress(key string, field eventSchema) (bool, error
 		if item.Ref != "" {
 			item = s.resolve(item.Ref)
 		}
-		for nested, value := range item.Properties {
-			found, err := s.contactAddress(nested, value)
+		for nested := range item.Properties {
+			found, err := s.contactAddress(nested, item.Properties[nested])
 			if found || err != nil {
 				return false, fmt.Errorf("property %q: an address inside a list is not supported: %q", key, nested)
 			}

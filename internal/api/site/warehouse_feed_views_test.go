@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages/engagement"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
@@ -152,7 +153,7 @@ func TestSiteWarehouseFeedViewCountsTheClicksTheReportCounts(t *testing.T) {
 	click(fixtures.OutboundMessageErasableBroadcastID, person)
 	click(fixtures.OutboundMessageBystanderID, scanner)
 	// The report reads the stamps the clicks' jobs write.
-	d.env.PerformEnqueuedJobs(t)
+	d.env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
 	d.settle()
 
 	d.started()
@@ -198,6 +199,7 @@ func TestSiteWarehouseFeedSendsTheNamesWholeInEveryRun(t *testing.T) {
 	broadcast, automation := int64(fixtures.BroadcastInitechID), int64(fixtures.AutomationInitechID)
 	// test writes: a rename and an archive while the feed runs are the subject
 	require.NoError(t, d.scope().Broadcast().UpdateOneID(broadcast).SetName("Renamed newsletter").Exec(t.Context()))
+	// test writes: the same of an Automation
 	require.NoError(t, d.scope().Automation().UpdateOneID(automation).SetName("Renamed automation").Exec(t.Context()))
 	require.NoError(t, d.scope().Broadcast().Archive(t.Context(), broadcast, time.Now()))
 	require.NoError(t, d.scope().Automation().Archive(t.Context(), automation, time.Now()))

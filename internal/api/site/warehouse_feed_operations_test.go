@@ -41,6 +41,7 @@ func feedChanges(client *siteapi.Client, workspace, connection siteapi.EntityID)
 				siteapi.SiteWarehouseFeedsUpdateParams{WorkspaceID: workspace, ConnectionID: connection})
 		}},
 		{"start over", func(ctx context.Context) (*siteapi.SiteWarehouseFeed, error) {
+			// test writes: each change of a feed is the operation under test: what it answers or its refusal is asserted
 			return client.SiteWarehouseFeedsStartOver(ctx, siteapi.SiteWarehouseFeedsStartOverParams{WorkspaceID: workspace, ConnectionID: connection})
 		}},
 		{"pause", func(ctx context.Context) (*siteapi.SiteWarehouseFeed, error) {
