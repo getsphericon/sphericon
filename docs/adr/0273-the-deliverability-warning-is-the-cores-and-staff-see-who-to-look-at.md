@@ -1,41 +1,34 @@
 ---
-status: accepted
 build: [2839, 2840]
 ---
 
 # The deliverability warning is the core's, and Staff see who to look at
 
-> Amends [[0011-deliverability-rate-metrics]] (the warning limits are core, the freeze stays EE),
-> [[0026-operator-console-and-abuse-detector]] (the detector freezes and no longer warns, and Staff see
-> three more signals) and [[0267-a-rejection-of-the-sender-is-its-own-bounce-and-suppresses-no-one]] (Staff
-> see a burst of Sender rejections; it still neither warns nor freezes).
-
 ## Context
 
-The Abuse detector has two tiers over 24 hours: it warns the owners and it freezes the Workspace (ADR 0026).
-Both exist only on a `saas` Instance with the `staff` feature. The warning is not policing. It tells a sender
-that their own domain is at risk, and a self-hosted sender has the same domain to lose and hears nothing.
+The Abuse detector freezes a Workspace on its rates over 24 hours, only on a `saas` Instance with the `staff`
+feature (ADR 0026). A warning is not policing. It tells a sender that their own domain is at risk, and a
+self-hosted sender has the same domain to lose.
 
-Both tiers start at 1,000 messages in 24 hours. A smaller sender never reaches that, and neither does a bad
-list mailed at 500 a day. Nothing but the two rates brings a Workspace to the attention of Staff.
+The freeze starts at 1,000 messages in 24 hours. A smaller sender never reaches that, and neither does a bad
+list mailed at 500 a day, so the two rates alone do not bring such a Workspace to the attention of Staff.
 
 ## Decisions
 
 ### One warning, in every install
 
-- **The warning is the core's, a `degraded` item of Needs attention**, per Sending domain. The one in EE
-  goes, and the owners get one email per episode, as they do today.
+- **The warning is the core's, a `degraded` item of Needs attention**, per Sending domain, and the owners get
+  one email per episode. It is computed from the rates, never stored.
 - **It reads the last 7 days.** The Bounce rate warns from 10 hard bounces that are at least 5% of what was
   sent. The Complaint rate warns at 0.1%, once 1,000 deliveries to providers that report complaints are
   counted, the floor below which it is undefined (ADR 0185).
-- **The limits are fixed**, as those of the other items over a rate are. The configuration variables of the
-  EE warning go.
+- **The limits are fixed**, as those of the other items over a rate are.
 - **It freezes nothing and holds nothing.**
 
-### The freeze stays as it is
+### The freeze is not the core's
 
-- **It is EE, on a `saas` Instance**, over 24 hours and from 1,000 messages, at its present limits, which stay
-  configurable. Freezing a Workspace is the platform's act against a sender it answers for.
+- **It is an Edition's, on a `saas` Instance**, over 24 hours and from 1,000 messages (ADR 0026). Freezing a
+  Workspace is the platform's act against a sender it answers for.
 
 ### Staff see three more signals
 
@@ -53,7 +46,9 @@ list mailed at 500 a day. Nothing but the two rates brings a Workspace to the at
 
 ## Considered options
 
-- **The warning stays in EE.** It leaves a self-hosted sender to learn of a bad list from their provider.
+- **The warning in the Abuse detector, beside the freeze.** We did this and dropped it: it left a self-hosted sender
+  to learn of a bad list from their provider.
+- **A stored warning state**: a second state of the Workspace beside `suspended`, for what is a function of the rates.
 - **A review state that holds sending until Staff decide.** Every honest newcomer would wait for a person.
 - **More signals**: list growth, a burst of Contacts at disposable domains, a new Sending domain on a large
   Workspace, a sign-in from an unusual place. Each needs a measure of its own and is mostly ordinary

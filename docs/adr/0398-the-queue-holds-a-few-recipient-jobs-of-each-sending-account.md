@@ -15,8 +15,7 @@ build: done
 > the pace.
 
 Amends [[0023-send-rate-limit-per-integration]] (pacing), [[0157-a-broadcast-may-be-scheduled-for-a-local-time-in-each-recipients-zone]]
-(when a Recipient's job is queued), [[0269-a-broadcast-that-bounces-too-much-is-held-until-a-person-continues-it]]
-(the wake) and [[0351-a-failing-provider-is-paused-and-never-takes-every-worker]] (the backlog).
+(when a Recipient's job is queued) and [[0351-a-failing-provider-is-paused-and-never-takes-every-worker]] (the backlog).
 
 ## Context
 

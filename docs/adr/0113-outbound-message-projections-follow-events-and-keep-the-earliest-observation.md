@@ -1,21 +1,12 @@
----
-status: accepted
----
-
 # Outbound message projections follow events and keep the earliest observation
-
-> **Amended by [[0120-engagement-tracking-is-consented-per-destination]]:** an observation is
-> accepted only while its Destination's Engagement tracking consent allows tracking, and a `denied`
-> removes the opens and clicks already kept on that Destination's messages.
 
 A recorded human open or click, and an email Delivery notice, cause the Outbound message's
 lasting report projection through an asynchronous consumer. The Event and the consumer's work
 commit together; the report may lag behind the Event. The Outbound message module owns the
 projection's implementation and its rules across all send surfaces and tracked Channels.
 
-This amends ADR 0053's requirement to stamp engagement in the publishing transaction. Keeping
-the Event projection synchronous preserves the facts read by Conditions, Rules and Automations;
-the delayed stamps serve reports and exports, rather than permission to send.
+Keeping the Event projection synchronous preserves the facts read by Conditions, Rules and Automations; the
+delayed stamps serve reports and exports, rather than permission to send.
 
 ## Decisions
 
@@ -26,6 +17,9 @@ the delayed stamps serve reports and exports, rather than permission to send.
   observation time. A later-handled earlier observation may move a timestamp earlier, without
   adding a second message to the count. Repeated handling leaves the result unchanged. A
   machine open or click remains an Event and sets no human engagement stamp.
+- **An observation is accepted only while tracking is allowed** by its Destination's Engagement tracking
+  consent. A `denied` removes the opens and clicks already kept on that Destination's messages
+  ([[0120-engagement-tracking-is-consented-per-destination]]).
 - **Accepted measurements survive Erasure anonymously.** Work accepted before Erasure still
   completes against the anonymous Outbound message record. This includes tracked Transactional
   sends without a Contact. Retain only the scoped delivery reference, kind of measurement and
@@ -49,6 +43,3 @@ the delayed stamps serve reports and exports, rather than permission to send.
   on scheduling or retries instead of the observations themselves.
 - **Purge pending measurement with the personal event.** It makes statistics lose an already
   accepted fact solely because Erasure happened before the projection was handled.
-
-The project is greenfield. Implement this model directly across the producers, consumers and
-tests; no compatibility path or data migration from an older behavior is required.

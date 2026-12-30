@@ -142,8 +142,7 @@ The send-gate remains **DKIM-only**, unchanged from ADR 0010 — a valid publish
 what lets a domain send. DMARC becomes a **distinct bulk-readiness signal** on the Sending domain:
 Gmail hard-requires a published DMARC record (at least `p=none`) for bulk senders, and a domain
 with valid aligned DKIM but **no** `_dmarc` record still fails that policy — the mail is
-**rejected (a 5xx → bounce, inflating the ADR 0011 bounce rate) or spam-foldered** (killing
-deliverability and engagement), and a bounce spike can trip auto-suspension. So a missing DMARC
+**rejected (a Sender rejection, ADR 0267) or spam-foldered** (killing deliverability and engagement). So a missing DMARC
 record raises a **prominent warning before the blast** but does **not** block sending. sphericon
 generates the suggested `_dmarc` TXT (`v=DMARC1; p=none; …`), checks its presence, and guides
 toward `quarantine`/`reject` over time — but never mandates the stricter policies, which live on

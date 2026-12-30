@@ -1,25 +1,13 @@
 ---
-status: accepted
 build: [1759, 1760, 1761, 1762, 1763]
 ---
 
 # Content checks flag placeholders, hidden text and no-reply senders, and not weight
 
-> **Revised before it was built:** Content checks are the lint's warnings; the ADR 0130 checks that
-> read the message are folded in; the preheader and its padding, mobile-only blocks, emoji, scripts'
-> joiners and flags are exempt; the sender rule applies where a message has a From; the preview text
-> rule is dropped until a message has a preview text to compare.
-
-> Amends [[0130-deliverability-is-observed-through-feedback-ids-gmails-postmaster-data-and-content-checks]]
-> (the list of Content checks) and [[0040-email-content-is-html-authored-in-an-embedded-editor]] (the
-> lint's warnings).
-
 ## Context
 
-The Content checks of ADR 0130 include "rendered HTML over 102 KB, which Gmail clips", and ADR 0040
-lists "weight" among the lint's warnings, while the lint itself does not check weight: no first-party
-source gives a size at which a mail client clips or penalizes a message. Mistakes that do reach
-recipients are not checked: the starter Templates link their buttons to `https://example.com`, an
+Email is checked before it is sent against fixed rules that warn and never block (ADR 0130). Some mistakes
+that reach recipients are easy to miss: the starter Templates link their buttons to `https://example.com`, an
 element hidden by inline style stays in the HTML and is read by filters and by AI summaries, invisible
 characters ride along in a pasted subject, a `noreply@` sender refuses the replies that signal a wanted
 message, and a preview text that repeats the subject wastes the line.
@@ -29,10 +17,9 @@ message, and a preview text that repeats the subject wastes the line.
 - **Content checks are the email lint's warnings**: one mechanism, run in the editor, by the MCP tool
   `email_lint`, on save of a Broadcast, an Automation and a Template, and at Schedule and Publish. They
   never block. The lint takes the message's sender beside its subject and body.
-- **The checks of ADR 0130 that read the message itself** are part of it: a message whose visible
-  content is images with no text; a link or an image not on `https`; a link through a URL shortener; an
-  image with no `alt` (already built).
-- **Added checks**:
+- **It checks how the message is made**: a message whose visible content is images with no text; a link or an
+  image not on `https`; a link through a URL shortener; an image with no `alt`.
+- **It checks what should not reach a recipient**:
   - a link or an image at a name reserved for examples and tests (RFC 2606 and RFC 6761: `example`,
     `example.com`, `example.net`, `example.org` and their subdomains, `.test`, `.invalid`,
     `.localhost`); a host that comes from a merge tag is decided per recipient and is not checked;
@@ -55,7 +42,8 @@ message, and a preview text that repeats the subject wastes the line.
   either, so the rule could never fire.
 - **Every starter Template and every export of the editor yields no finding**, its own preheader
   padding included: a check that fires on what the app itself produces is wrong.
-- **Weight is not checked**, and the 102 KB rule goes: a rule needs a first-party source.
+- **Weight is not checked**: a rule needs a first-party source, and none gives a size at which a mail client
+  clips or penalizes a message.
 - **Not checked either**: dark-mode colours, the size of tap targets, image weight and the number of
   columns. Each depends on the client that renders the message, and none has a first-party threshold.
 - **The Brand kit gains the business's website**, and the starter Templates link their buttons to it.

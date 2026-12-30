@@ -1,22 +1,16 @@
 ---
-status: accepted
 build: [2836]
 ---
 
 # A Broadcast that bounces too much is held until a person continues it
 
-> **Amended by [[0398-the-queue-holds-a-few-recipient-jobs-of-each-sending-account]]:** the wake puts the held Recipients back in the backlog and queues them
-> within the places of their account.
-
-> Amends [[0011-deliverability-rate-metrics]] (the core acts on hard bounces, within one Broadcast) and
-> [[0209-needs-attention-is-a-page-with-an-entry-in-the-navigation]] (a new reason of a held Broadcast).
-
 ## Context
 
-Nothing stops a Broadcast to a bad list once it has started. The Provider limit and the Send cap bound
-its speed and volume (ADR 0023, ADR 0067) and read no result. The Abuse detector runs hourly, judges
-nothing below 1,000 sends, stops the whole Workspace and exists only on a `saas` Instance (ADR 0026).
-A self-hosted Instance has nothing, though its own domain and provider account are what a bad list costs.
+Without a check of its own, nothing stops a Broadcast to a bad list once it has started. The Provider limit
+and the Send cap bound its speed and volume (ADR 0023, ADR 0067) and read no result. The Abuse detector runs
+hourly, judges nothing below 1,000 sends, stops the whole Workspace and exists only on a `saas` Instance (ADR
+0026). A self-hosted Instance has no detector, though its own domain and provider account are what a bad list
+costs.
 
 Within the first hour a send can be judged by its hard bounces only. Complaints come when people read
 their mail, Gmail reports none per message, and soft bounces are reported after the provider has retried
@@ -33,14 +27,15 @@ for hours. Hard bounces need few messages: a list that bounces at 5% is told fro
 - **Only a person lifts it.** The other reasons lift when their cause is gone; bounces that happened stay.
   A Member who may send Broadcasts either continues it or cancels it (ADR 0150). Continue is in the
   console only: `/api` and MCP show the reason and can cancel, and cannot continue, since the decision
-  rests on knowing the list.
+  rests on knowing the list. The Recipients left go back to the backlog and are queued within the places of
+  their account ([[0398-the-queue-holds-a-few-recipient-jobs-of-each-sending-account]]).
 - **A continued Broadcast is not held for its bounces again.** The person has seen the figure. The Abuse
   detector still reads the Bounce rate.
 - **It needs attention** as any held Broadcast does, with its hard bounces, what it has sent and what is
   left.
-- **The limits are the core's, the same in every install, and not configurable.** 5% is where the Abuse
-  detector warns. Ten bounces keep a small send from being held for two dead addresses. Both are our
-  choice, not a provider's figure.
+- **The limits are the core's, the same in every install, and not configurable.** 5% is where the
+  deliverability warning starts too (ADR 0273). Ten bounces keep a small send from being held for two dead
+  addresses. Both are our choice, not a provider's figure.
 - **Broadcasts only.** An Automation sends a few messages at a time, and holding it would stop everyone
   already in it for the bounces of those who entered last.
 
