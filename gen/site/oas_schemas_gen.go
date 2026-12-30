@@ -110548,7 +110548,8 @@ func (s *SiteWarehouseFeedInterval) UnmarshalText(data []byte) error {
 }
 
 // How far a table has come: `first` until the whole history is in it, then `following`. `again` while
-// the whole history is loaded into a new table beside it, which takes its place once it is full.
+// the whole history is loaded into a new table beside it, which takes its place once it is full. One
+// that was dropped is absent until then.
 // Ref: #/components/schemas/SiteWarehouseFeedLoadState
 type SiteWarehouseFeedLoadState string
 

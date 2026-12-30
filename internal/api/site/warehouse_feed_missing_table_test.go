@@ -3,7 +3,9 @@ package site_test
 import (
 	"context"
 	"testing"
+	"time"
 
+	"github.com/getsphericon/integrations"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -53,17 +55,31 @@ func TestSiteWarehouseFeedLoadsADroppedTableAnew(t *testing.T) {
 	}
 }
 
-func TestSiteWarehouseFeedWaitsForTheIntervalWhenATableIsDroppedAgainAtOnce(t *testing.T) {
-	d := newFeedDriver(t)
+// dropped is the Connection of a feed whose Events were dropped from its database, with their load due.
+func (d *feedDriver) dropped() siteapi.EntityID {
+	d.t.Helper()
 	connection := d.started()
 	d.settle()
 	d.clock.Advance(feedInterval)
 	d.database().Drop("events")
+	return connection
+}
+
+// droppedAgain is one whose Events were dropped once more, right after the load anew put them back.
+func (d *feedDriver) droppedAgain() siteapi.EntityID {
+	d.t.Helper()
+	connection := d.dropped()
 	for range 4 { // What finds it gone, every row, the last removals and the swap.
 		d.goesOn()
 	}
-	require.NotEmpty(t, d.rows())
+	require.NotEmpty(d.t, d.rows())
 	d.database().Drop("events")
+	return connection
+}
+
+func TestSiteWarehouseFeedWaitsForTheIntervalWhenATableIsDroppedAgainAtOnce(t *testing.T) {
+	d := newFeedDriver(t)
+	connection := d.droppedAgain()
 
 	out := d.step(t.Context())
 	require.NoError(t, out.Err)
@@ -90,8 +106,9 @@ func TestSiteWarehouseFeedMakesTheTableAfterALostFirstAnswer(t *testing.T) {
 			require.NoError(t, err)
 			d.env.DeleteJobs(t, warehousefeeds.LoadArgs{})
 			ctx, stop := context.WithCancel(t.Context())
+			defer stop()
 			d.warehouse.stop, d.warehouse.stopAfter = stop, 1
-			require.Error(t, d.step(ctx).Err)
+			require.ErrorIs(t, d.step(ctx).Err, context.Canceled)
 			meanwhile(d)
 
 			d.sweep(feedInterval)
@@ -136,4 +153,88 @@ func TestSiteWarehouseFeedTurnedOnAgainMakesADroppedTable(t *testing.T) {
 
 	assert.Equal(t, siteapi.SiteWarehouseFeedLoadStateFollowing, d.table(connection).State)
 	d.assertInStep()
+}
+
+func TestSiteWarehouseFeedLoadsADroppedTableNowWhenAskedDuringTheCallThatMissesIt(t *testing.T) {
+	d := newFeedDriver(t)
+	connection := d.droppedAgain()
+
+	out := d.loadDuring(func() {
+		d.clock.Advance(time.Second)
+		d.do("load now", connection)
+	})
+	require.NoError(t, out.Err)
+	assert.True(t, out.Yield, "the load that was asked for follows at once")
+	d.assertStartingOver(connection)
+	d.sweep(0)
+
+	d.assertInStep()
+	d.assertFollowing(connection)
+}
+
+func TestSiteWarehouseFeedLoadsNowATableThatWaitsForTheInterval(t *testing.T) {
+	d := newFeedDriver(t)
+	connection := d.droppedAgain()
+	require.NoError(t, d.step(t.Context()).Err)
+	require.Greater(t, time.Time(d.table(connection).NextLoadAt.Value), d.clock.Now())
+
+	d.do("load now", connection)
+	d.env.DeleteJobs(t, warehousefeeds.LoadArgs{})
+	d.goesOn()
+	assert.WithinDuration(t, d.clock.Now(), time.Time(d.table(connection).NextLoadAt.Value), time.Second, "it waits no more")
+	d.sweep(0)
+
+	d.assertInStep()
+	d.assertFollowing(connection)
+}
+
+func TestSiteWarehouseFeedStartedOverByHandStillSaysThatTheTableIsMissing(t *testing.T) {
+	d := newFeedDriver(t)
+	connection := d.dropped()
+	d.goesOn()
+
+	d.do("start over", connection)
+	d.assertStartingOver(connection)
+	assert.Equal(t, siteapi.SiteWarehouseFeedStartOverReasonByHand,
+		d.tableNamed(connection, siteapi.SiteWarehouseFeedTableNameTags).StartOverReason.Value)
+	d.work()
+
+	d.assertInStep()
+	d.assertFollowing(connection)
+}
+
+func TestSiteWarehouseFeedChangedDuringTheCallThatMissesATable(t *testing.T) {
+	for name, tc := range map[string]struct {
+		// during is what a Member does while the call runs, and after what they do once it is answered.
+		during string
+		after  func(d *feedDriver, connection siteapi.EntityID)
+	}{
+		"started over": {during: "start over", after: func(*feedDriver, siteapi.EntityID) {}},
+		"paused": {during: "pause", after: func(d *feedDriver, connection siteapi.EntityID) {
+			d.assertStartingOver(connection)
+			d.sweep(feedInterval)
+			require.Empty(d.t, d.rows(), "a paused feed loads nothing")
+			d.do("resume", connection)
+		}},
+		"turned off": {during: "turn off", after: func(d *feedDriver, connection siteapi.EntityID) {
+			d.sweep(feedInterval)
+			require.Empty(d.t, d.rows(), "a feed that is off loads nothing")
+			_, err := turnOnFeed(d.t, d.owner, d.initech, connection)
+			require.NoError(d.t, err)
+			require.Equal(d.t, siteapi.SiteWarehouseFeedLoadStateFirst, d.table(connection).State)
+		}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			d := newFeedDriver(t)
+			connection := d.dropped()
+
+			out := d.loadDuring(func() { d.do(tc.during, connection) })
+			require.NoError(t, out.Err)
+			tc.after(d, connection)
+			d.sweep(integrations.MaxCallDuration + 5*time.Minute)
+
+			d.assertInStep()
+			d.assertFollowing(connection)
+		})
+	}
 }

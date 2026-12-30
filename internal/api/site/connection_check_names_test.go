@@ -2,6 +2,7 @@ package site_test
 
 import (
 	"context"
+	"encoding/json"
 	"net/http"
 	"testing"
 
@@ -115,13 +116,17 @@ func TestSiteConnectionToSaveIsRefusedAtTheSettingThatIsWrong(t *testing.T) {
 	tests := []struct {
 		name, field, message string
 		issue                *v1.Issue
+		// recorded is the issue the Audit log has of the authorization that was not replaced.
+		recorded siteapi.ConnectionCheckIssue
 	}{
 		{"a setting", "authorization.database", "This value of Database does not work",
-			&v1.Issue{Kind: v1.IssueKind_ISSUE_KIND_SETUP_REQUIRED, Setting: "database"}},
+			&v1.Issue{Kind: v1.IssueKind_ISSUE_KIND_SETUP_REQUIRED, Setting: "database"}, siteapi.ConnectionCheckIssueSetupRequired},
 		{"a setting that is not known", "authorization", "cannot be used with these settings",
-			&v1.Issue{Kind: v1.IssueKind_ISSUE_KIND_SETUP_REQUIRED, Setting: "engine Ordinary"}},
-		{"an old server", "authorization", "does not work with this version", &v1.Issue{Kind: v1.IssueKind_ISSUE_KIND_UNSUPPORTED}},
-		{"a password", "authorization", "refused access with these credentials", &v1.Issue{Kind: v1.IssueKind_ISSUE_KIND_INVALID_CREDENTIALS}},
+			&v1.Issue{Kind: v1.IssueKind_ISSUE_KIND_SETUP_REQUIRED, Setting: "engine Ordinary"}, siteapi.ConnectionCheckIssueSetupRequired},
+		{"an old server", "authorization", "does not work with this version",
+			&v1.Issue{Kind: v1.IssueKind_ISSUE_KIND_UNSUPPORTED}, siteapi.ConnectionCheckIssueUnsupported},
+		{"a password", "authorization", "refused access with these credentials",
+			&v1.Issue{Kind: v1.IssueKind_ISSUE_KIND_INVALID_CREDENTIALS}, siteapi.ConnectionCheckIssueInvalidCredentials},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -145,6 +150,11 @@ func TestSiteConnectionToSaveIsRefusedAtTheSettingThatIsWrong(t *testing.T) {
 				problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 				assert.Contains(t, problem.Fields[tt.field], tt.message)
 			}
+			failures := env.AuditEntries(t, fixtures.AcmeID, "connection.setup_failed")
+			require.Equal(t, []string{string(connection)}, auditTargetIDs(failures))
+			diff, err := json.Marshal(failures[0].Diff)
+			require.NoError(t, err)
+			assert.JSONEq(t, `{"operation":{"to":"rotateAuthorization"},"issue":{"to":"`+string(tt.recorded)+`"}}`, string(diff))
 		})
 	}
 }

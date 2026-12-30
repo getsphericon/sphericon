@@ -21,14 +21,22 @@ export function feedStatus({
   return loading ? 'loading' : 'on'
 }
 
-/** The one state a table shows, by the same rule. One that is up to date shows none, only the time it has. */
+/**
+ * The one state a table shows, by the same rule. One that is up to date shows none, only the time it has. One is
+ * `waiting` whose load of everything again is to start later.
+ */
 export function tableStatus({
   state,
   stoppedAt,
   error,
-}: SiteWarehouseFeedTable): 'stopped' | 'failing' | SiteWarehouseFeedTable['state'] {
+  nextLoadAt,
+}: SiteWarehouseFeedTable): 'stopped' | 'failing' | 'waiting' | SiteWarehouseFeedTable['state'] {
   if (stoppedAt !== null) {
     return 'stopped'
   }
-  return error === null ? state : 'failing'
+  if (error !== null) {
+    return 'failing'
+  }
+  const later = nextLoadAt !== null && Date.parse(nextLoadAt) > Date.now()
+  return state === 'again' && later ? 'waiting' : state
 }

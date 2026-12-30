@@ -212,6 +212,17 @@ function TableStatus({ table, paused }: TableProps) {
             : t(($) => $.settings.warehouseFeed.startOver.loading)}
         </StatusIndicator>
       )
+    case 'waiting':
+      return (
+        <StatusIndicator
+          type={paused ? 'stopped' : 'pending'}
+          details={table.startOverReason ? [reasons[table.startOverReason]] : []}
+        >
+          {paused
+            ? t(($) => $.settings.warehouseFeed.startOver.loadingPaused)
+            : t(($) => $.settings.warehouseFeed.startOver.waiting)}
+        </StatusIndicator>
+      )
     case 'following':
       return null
   }
@@ -231,6 +242,12 @@ function TableState({ table, paused }: TableProps) {
       {table.error && table.nextLoadAt && !paused && (
         <Text size="sm">
           {t(($) => $.settings.warehouseFeed.triedAgain)} <RelativeTime value={table.nextLoadAt} />
+        </Text>
+      )}
+      {tableStatus(table) === 'waiting' && table.nextLoadAt && !paused && (
+        <Text size="sm">
+          {t(($) => $.settings.warehouseFeed.startOver.starts)}{' '}
+          <RelativeTime value={table.nextLoadAt} />
         </Text>
       )}
       {table.rowsSent !== null && (

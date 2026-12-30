@@ -43,6 +43,8 @@ test.each<[ReturnType<typeof tableStatus>, SiteWarehouseFeedTable]>([
   ['stopped', { ...stopped, state: 'again' }],
   ['failing', { ...failing, state: 'first' }],
   ['again', { ...loaded, state: 'again' }],
+  ['waiting', { ...loaded, state: 'again', nextLoadAt: '2999-01-01T00:00:00Z' }],
+  ['failing', { ...failing, state: 'again', nextLoadAt: '2999-01-01T00:00:00Z' }],
   ['following', loaded],
 ])('a table is %s when that is what to act on first', (shown, table) => {
   expect(tableStatus(table)).toBe(shown)

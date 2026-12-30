@@ -68320,7 +68320,7 @@
       "SiteWarehouseFeedLoadState": {
         "type": "string",
         "enum": ["first", "following", "again"],
-        "description": "How far a table has come: `first` until the whole history is in it, then `following`. `again` while the whole history is loaded into a new table beside it, which takes its place once it is full."
+        "description": "How far a table has come: `first` until the whole history is in it, then `following`. `again` while the whole history is loaded into a new table beside it, which takes its place once it is full. One that was dropped is absent until then."
       },
       "SiteWarehouseFeedSettings": {
         "type": "object",

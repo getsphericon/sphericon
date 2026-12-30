@@ -314,3 +314,18 @@ test('says that a table was dropped from the database and that reports miss it f
   await table.getByRole('button').click()
   await expect.element(screen.getByText('The table was no longer in your database')).toBeVisible()
 })
+
+test('says when everything is loaded again of a table that waits for it', async () => {
+  const nextLoadAt = new Date(Date.now() + 20 * 60_000).toISOString()
+  worker.use(
+    getSiteWarehouseFeedsGetMockHandler(
+      turnedOn({ state: 'again', startOverReason: 'table_missing', rowsSent: 0, nextLoadAt }),
+    ),
+  )
+  const screen = await open()
+
+  const table = settingOf(screen, 'Table events')
+  await expect.element(table).toMatchTextContent('Everything will be loaded again')
+  await expect.element(table).toMatchTextContent('starts in 20 minutes')
+  await expect.element(table).not.toMatchTextContent('is being loaded')
+})

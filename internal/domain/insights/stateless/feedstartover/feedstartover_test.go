@@ -4,6 +4,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"pgregory.net/rapid"
 
@@ -65,4 +66,36 @@ func TestATableGoesOnOnlyFromAPositionTheLogStillHas(t *testing.T) {
 		assert.True(rt, due || !dueBefore)
 		assert.Equal(rt, due, reason != "", "a table is loaded anew for a reason, and only then")
 	})
+}
+
+func TestTold(t *testing.T) {
+	for name, tc := range map[string]struct {
+		standing   *warehousefeedstate.StartOverReason
+		next, want warehousefeedstate.StartOverReason
+	}{
+		"the first reason":                   {next: warehousefeedstate.ByHand, want: warehousefeedstate.ByHand},
+		"a later one":                        {standing: lo.ToPtr(warehousefeedstate.StoodStill), next: warehousefeedstate.ByHand, want: warehousefeedstate.ByHand},
+		"by hand while the table is missing": {standing: lo.ToPtr(warehousefeedstate.TableMissing), next: warehousefeedstate.ByHand, want: warehousefeedstate.TableMissing},
+		"too late while it is missing":       {standing: lo.ToPtr(warehousefeedstate.TableMissing), next: warehousefeedstate.StoodStill, want: warehousefeedstate.TableMissing},
+		"the table goes missing":             {standing: lo.ToPtr(warehousefeedstate.ByHand), next: warehousefeedstate.TableMissing, want: warehousefeedstate.TableMissing},
+	} {
+		assert.Equal(t, tc.want, feedstartover.Told(tc.standing, tc.next), name)
+	}
+}
+
+func TestAtOnce(t *testing.T) {
+	read := time.Date(2026, 3, 1, 12, 0, 0, 0, time.UTC)
+	before := read.Add(-time.Minute)
+	for name, tc := range map[string]struct {
+		table feedstartover.Dropped
+		want  bool
+	}{
+		"up to date":                           {table: feedstartover.Dropped{Following: true, LastLoadedAt: &read, RemovalsReadAt: read}, want: true},
+		"during its first load":                {table: feedstartover.Dropped{RemovalsReadAt: read}, want: true},
+		"right after a load anew":              {table: feedstartover.Dropped{Following: true, LastLoadedAt: &before, RemovalsReadAt: read}},
+		"after one that cut the first short":   {table: feedstartover.Dropped{Following: true, RemovalsReadAt: read}},
+		"after one, with a load asked for now": {table: feedstartover.Dropped{Following: true, Asked: true, LastLoadedAt: &before, RemovalsReadAt: read}, want: true},
+	} {
+		assert.Equal(t, tc.want, feedstartover.AtOnce(tc.table), name)
+	}
 }

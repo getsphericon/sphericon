@@ -119,8 +119,10 @@ func feature[C comparable](account Account, status Feature[C], deliveryCallbacks
 }
 
 // rightName is a right as a service names it where rights are given: words of letters, such as `CREATE VIEW`,
-// `CREATE_TABLE` or `bigquery.tables.create`. Without digits, quotes and signs like @, : and / it can hold no
-// address, account or secret of a server's own message, and the names of rights need none of them.
+// `CREATE_TABLE` or `bigquery.tables.create`. It holds the shape and not the meaning: no digit, quote or sign like @,
+// : and / passes, so no email address, URL, port or IP address does, nor most messages of a server. A few plain words
+// do, and so does a host name of letters alone, which reads the same as a dotted right. That the names are rights is
+// the adapter's to keep.
 var rightName = regexp.MustCompile(`^[A-Za-z]+(?:[ ._][A-Za-z]+)*$`)
 
 const (

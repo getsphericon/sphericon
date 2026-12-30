@@ -5705,7 +5705,9 @@
           "stoodStill": "The feed did not load for so long that it can no longer tell what was deleted meanwhile",
           "tableMissing": "The table was no longer in your database"
         },
-        "title": "Start the Warehouse feed over"
+        "starts": "The load of everything again starts",
+        "title": "Start the Warehouse feed over",
+        "waiting": "Everything will be loaded again"
       },
       "state": "State",
       "table": "Table {{name}}",

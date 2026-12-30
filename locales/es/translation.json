@@ -5835,7 +5835,9 @@
           "stoodStill": "La copia estuvo tanto tiempo sin cargar que ya no puede saber qué se eliminó mientras tanto",
           "tableMissing": "La tabla ya no estaba en tu base de datos"
         },
-        "title": "Empezar de nuevo la copia"
+        "starts": "La nueva carga de todo empieza",
+        "title": "Empezar de nuevo la copia",
+        "waiting": "Todo se cargará de nuevo"
       },
       "state": "Estado",
       "table": "Tabla {{name}}",

@@ -244,7 +244,8 @@ func checkReport(
 // RequireCapability refuses a known denial. An inconclusive read-only probe leaves activation
 // available because Providers may lack a read-only operation for a permission they grant.
 func (r CheckReport) RequireCapability(capability providercatalog.Capability, field string) error {
-	for _, feature := range r.Features {
+	for i := range r.Features {
+		feature := &r.Features[i]
 		if feature.Capability != capability {
 			continue
 		}
@@ -258,8 +259,8 @@ func (r CheckReport) RequireCapability(capability providercatalog.Capability, fi
 
 // RequireVerifiedCapability also refuses an inconclusive probe, with ErrVerificationUnavailable.
 func (r CheckReport) RequireVerifiedCapability(capability providercatalog.Capability, field string) error {
-	for _, feature := range r.Features {
-		if feature.Capability == capability && feature.Availability == CheckUnknown {
+	for i := range r.Features {
+		if feature := &r.Features[i]; feature.Capability == capability && feature.Availability == CheckUnknown {
 			return ErrVerificationUnavailable
 		}
 	}
@@ -267,7 +268,7 @@ func (r CheckReport) RequireVerifiedCapability(capability providercatalog.Capabi
 }
 
 // refuseFeature says why the feature is unavailable, by the names the check gave.
-func (r CheckReport) refuseFeature(feature FeatureCheck, field string) error {
+func (r CheckReport) refuseFeature(feature *FeatureCheck, field string) error {
 	const text = "connections: account capability unavailable"
 	switch {
 	case feature.Setting != "":

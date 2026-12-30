@@ -13949,7 +13949,7 @@ export const SiteWarehouseFeedState = zod.enum(['running', 'paused']).describe('
 export type SiteWarehouseFeedState = zod.input<typeof SiteWarehouseFeedState>;
 export type SiteWarehouseFeedStateOutput = zod.output<typeof SiteWarehouseFeedState>;
 
-export const SiteWarehouseFeedLoadState = zod.enum(['first', 'following', 'again']).describe('How far a table has come: `first` until the whole history is in it, then `following`. `again` while the whole history is loaded into a new table beside it, which takes its place once it is full.');
+export const SiteWarehouseFeedLoadState = zod.enum(['first', 'following', 'again']).describe('How far a table has come: `first` until the whole history is in it, then `following`. `again` while the whole history is loaded into a new table beside it, which takes its place once it is full. One that was dropped is absent until then.');
 
 export type SiteWarehouseFeedLoadState = zod.input<typeof SiteWarehouseFeedLoadState>;
 export type SiteWarehouseFeedLoadStateOutput = zod.output<typeof SiteWarehouseFeedLoadState>;
