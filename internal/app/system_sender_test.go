@@ -9,6 +9,7 @@ import (
 	"time"
 
 	providerexec "github.com/getsphericon/integrations"
+	integrationexecutor "github.com/getsphericon/integrations/executor"
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/samber/do/v2"
 	"github.com/samber/lo"
@@ -196,7 +197,7 @@ func systemSenderContainer(t *testing.T, cfg *config.Config, fixture providerexe
 	t.Helper()
 	injector := app.Container(cfg)
 	t.Cleanup(func() { app.ReportShutdown(injector.ShutdownWithContext(context.WithoutCancel(t.Context()))) })
-	do.OverrideValue(injector, app.EmbeddedProviders(func(registry *providerexec.Registry) providerexec.Executor {
+	do.OverrideValue(injector, app.EmbeddedProviders(func(registry *integrationexecutor.Registry) providerexec.Executor {
 		require.NoError(t, registry.Register(fixture))
 		return registry
 	}))

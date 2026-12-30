@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	providerexec "github.com/getsphericon/integrations"
+	integrationexecutor "github.com/getsphericon/integrations/executor"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -42,7 +42,7 @@ func TestResolverEmailSender(t *testing.T) {
 	authorize := func(context.Context, *ent.Scoped, int64) (messaging.AccountAuthorization, error) {
 		return messaging.AccountAuthorization{Provider: "smtp"}, nil
 	}
-	resolver := messaging.NewResolver(env.Cipher, running(t, providerexec.NewRegistry()), authorize)
+	resolver := messaging.NewResolver(env.Cipher, running(t, integrationexecutor.NewRegistry()), authorize)
 
 	s := env.DB.Scoped(fixtures.AcmeID)
 	integ, err := integrations.NewRoutes().ForSend(ctx, s, channels.Email, nil)
@@ -56,7 +56,7 @@ func TestResolverEmailSender(t *testing.T) {
 // Without a selected Integration the Resolver has no sender to build.
 func TestResolverNoDefault(t *testing.T) {
 	env := testhelper.Setup(t)
-	resolver := messaging.NewResolver(newTestCipher(t), running(t, providerexec.NewRegistry()), noAccount)
+	resolver := messaging.NewResolver(newTestCipher(t), running(t, integrationexecutor.NewRegistry()), noAccount)
 
 	_, err := resolver.EmailSender(t.Context(), env.DB.Scoped(fixtures.GlobexID), nil)
 	require.ErrorIs(t, err, messaging.ErrNoProvider)
@@ -74,9 +74,9 @@ func TestResolverTellsAConfigurationThatBuildsNoSender(t *testing.T) {
 	unreadable, err := env.Cipher.Encrypt([]byte("not a configuration"))
 	require.NoError(t, err)
 
-	_, otherKey := messaging.NewResolver(newTestCipher(t), running(t, providerexec.NewRegistry()), noAccount).EmailSender(ctx, s, integ)
+	_, otherKey := messaging.NewResolver(newTestCipher(t), running(t, integrationexecutor.NewRegistry()), noAccount).EmailSender(ctx, s, integ)
 	integ.ConfigEncrypted = unreadable
-	_, unread := messaging.NewResolver(env.Cipher, running(t, providerexec.NewRegistry()), noAccount).EmailSender(ctx, s, integ)
+	_, unread := messaging.NewResolver(env.Cipher, running(t, integrationexecutor.NewRegistry()), noAccount).EmailSender(ctx, s, integ)
 
 	require.ErrorIs(t, otherKey, messaging.ErrUnusableConfig, "a configuration of another key")
 	require.ErrorIs(t, unread, messaging.ErrUnusableConfig, "a configuration the provider cannot read")
@@ -88,7 +88,7 @@ func noAccount(context.Context, *ent.Scoped, int64) (messaging.AccountAuthorizat
 }
 
 // running are the Providers of an Instance that runs those of registry.
-func running(t *testing.T, registry *providerexec.Registry) providerexecutor.Providers {
+func running(t *testing.T, registry *integrationexecutor.Registry) providerexecutor.Providers {
 	t.Helper()
 	router, err := providerexecutor.New(registry, nil, providerexecutor.Policy{Now: time.Now})
 	require.NoError(t, err)
@@ -109,7 +109,7 @@ func resolved(t *testing.T, provider providers.ID, sender messaging.EmailSender)
 	cipher := newTestCipher(t)
 	adapter := inbox.Adapter()
 	adapter.Manifest.ProviderId = string(provider)
-	executor := providerexec.NewRegistry()
+	executor := integrationexecutor.NewRegistry()
 	require.NoError(t, executor.Register(adapter))
 	builtIn := messaging.WithBuiltIn(func(*ent.Scoped, int64, messaging.GenericSenderConfig) (messaging.EmailSender, error) {
 		return sender, nil
@@ -122,7 +122,7 @@ func resolved(t *testing.T, provider providers.ID, sender messaging.EmailSender)
 
 func TestResolverBuildsTheBuiltInProviderSenderWithNoConnection(t *testing.T) {
 	cipher := newTestCipher(t)
-	executor := providerexec.NewRegistry()
+	executor := integrationexecutor.NewRegistry()
 	require.NoError(t, executor.Register(inbox.Adapter()))
 	row := stored(t, cipher, channels.Email, `{"providerId":"inbox","values":{"from":"news@example.com"}}`)
 	builtIn := messaging.WithBuiltIn(func(_ *ent.Scoped, _ int64, config messaging.GenericSenderConfig) (messaging.EmailSender, error) {
@@ -143,7 +143,7 @@ func TestResolverRefusesASenderOfAnotherProviderWithNoConnection(t *testing.T) {
 	cipher := newTestCipher(t)
 	row := stored(t, cipher, channels.SMS, `{"providerId":"vonage","address":"Example"}`)
 
-	_, err := messaging.NewResolver(cipher, running(t, providerexec.NewRegistry()), noAccount).SMSSender(t.Context(), nil, row)
+	_, err := messaging.NewResolver(cipher, running(t, integrationexecutor.NewRegistry()), noAccount).SMSSender(t.Context(), nil, row)
 
 	require.ErrorIs(t, err, messaging.ErrNoConnection)
 }
@@ -152,7 +152,7 @@ func TestResolverRefusesAnIntegrationOfAnotherChannel(t *testing.T) {
 	cipher := newTestCipher(t)
 	row := stored(t, cipher, channels.SMS, `{}`)
 
-	_, err := messaging.NewResolver(cipher, running(t, providerexec.NewRegistry()), noAccount).EmailSender(t.Context(), nil, row)
+	_, err := messaging.NewResolver(cipher, running(t, integrationexecutor.NewRegistry()), noAccount).EmailSender(t.Context(), nil, row)
 
 	require.ErrorContains(t, err, `of channel "sms" does not send on "email"`)
 }
@@ -165,7 +165,7 @@ func TestResolverRefusesANumberSavedWithoutItsAddress(t *testing.T) {
 		return messaging.AccountAuthorization{Provider: "vonage"}, nil
 	}
 
-	_, err := messaging.NewResolver(cipher, running(t, providerexec.NewRegistry()), account).SMSSender(t.Context(), nil, row)
+	_, err := messaging.NewResolver(cipher, running(t, integrationexecutor.NewRegistry()), account).SMSSender(t.Context(), nil, row)
 
 	require.ErrorIs(t, err, messaging.ErrUnusableConfig)
 }

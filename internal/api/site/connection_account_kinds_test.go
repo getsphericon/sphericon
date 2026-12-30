@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	providerexec "github.com/getsphericon/integrations"
+	integrationexecutor "github.com/getsphericon/integrations/executor"
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/getsphericon/integrations/integrationstest"
 	"github.com/getsphericon/integrations/providers/vonage"
@@ -37,7 +38,7 @@ func oauthDatabase() providerexec.Provider {
 	platform := &integrationstest.AdPlatform{}
 	manifest := platform.Manifest()
 	manifest.ProviderId, manifest.DisplayName = "fixture-oauth-database", "Example OAuth Database"
-	manifest.AdAudiences, manifest.DataSource = nil, &integrationv1.DataSourceDefinition{}
+	manifest.AdAudiences, manifest.AdSpend, manifest.DataSource = nil, nil, &integrationv1.DataSourceDefinition{}
 	return providerexec.Provider{Manifest: manifest, Connection: platform, OAuth: platform}
 }
 
@@ -52,7 +53,7 @@ func sendingFeed() providerexec.Provider {
 // relisted lists what a Registry does not register: a Provider with an account schema or OAuth and
 // no role at all, which stands for one whose only Capability is of a kind the app does not know yet,
 // and a Data source that sends, without the adapters of a sender.
-type relisted struct{ *providerexec.Registry }
+type relisted struct{ *integrationexecutor.Registry }
 
 func (r relisted) ListProviders(ctx context.Context) ([]*integrationv1.ProviderManifest, error) {
 	manifests, err := r.Registry.ListProviders(ctx)
@@ -70,7 +71,7 @@ func (r relisted) ListProviders(ctx context.Context) ([]*integrationv1.ProviderM
 // An account is connected and checked by what its Provider's manifest says of the account, whatever
 // the Provider does with it (ADR 0422).
 func TestSiteConnectsAndChecksEveryKindOfAccount(t *testing.T) {
-	registry := providerexec.NewRegistry()
+	registry := integrationexecutor.NewRegistry()
 	require.NoError(t, registry.Register(integrationstest.AccountFeed{}.Provider()))
 	require.NoError(t, registry.Register(integrationstest.AccountFeed{AccountFree: true}.Provider()))
 	require.NoError(t, registry.Register((&integrationstest.AdPlatform{}).Provider()))

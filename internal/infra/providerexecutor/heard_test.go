@@ -9,6 +9,7 @@ import (
 	"time"
 
 	providerexec "github.com/getsphericon/integrations"
+	integrationexecutor "github.com/getsphericon/integrations/executor"
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -85,7 +86,7 @@ func TestACallThatNeverLeftSaysNothingOfTheService(t *testing.T) {
 			}))
 		require.NoError(t, err)
 		defer func() { require.NoError(t, conn.Close()) }()
-		far := farExecutor{Executor: providerexec.NewRemote(conn), manifest: &integrationv1.ProviderManifest{ProviderId: "heard", DisplayName: "Heard"}}
+		far := farExecutor{Executor: integrationexecutor.NewRemote(conn), manifest: &integrationv1.ProviderManifest{ProviderId: "heard", DisplayName: "Heard"}}
 		router, err := providerexecutor.New(far, map[string]providerexec.Executor{}, providerexecutor.Policy{Now: time.Now})
 		require.NoError(t, err)
 		ctx, heard := providerexecutor.Listen(t.Context())

@@ -4,8 +4,8 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/getsphericon/integrations"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
+	integrationwarehouse "github.com/getsphericon/integrations/warehouse"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -44,7 +44,7 @@ func (d *feedDriver) tagNames() map[int64]string {
 // person's id as a Contact's or one of what names them.
 func (d *feedDriver) assertNobodyNamed(contactID int64, named []string) {
 	d.t.Helper()
-	columns := lo.SliceToMap(integrations.WarehouseTables(), func(table *v1.WarehouseTable) (string, string) {
+	columns := lo.SliceToMap(integrationwarehouse.Tables(), func(table *v1.WarehouseTable) (string, string) {
 		return table.GetName(), table.GetContactColumn()
 	})
 	tables := d.database().Tables()

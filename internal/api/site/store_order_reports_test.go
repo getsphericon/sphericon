@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	providerexec "github.com/getsphericon/integrations"
+	integrationexecutor "github.com/getsphericon/integrations/executor"
 	"github.com/getsphericon/integrations/integrationstest"
 	"github.com/getsphericon/integrations/providers/shopify"
 	"github.com/samber/lo"
@@ -113,7 +113,7 @@ type subscribedStore struct {
 func subscribeStore(t *testing.T) *subscribedStore {
 	t.Helper()
 	store := &standingStore{orders: map[string]standingOrder{}}
-	registry := providerexec.NewRegistry()
+	registry := integrationexecutor.NewRegistry()
 	require.NoError(t, registry.Register(shopify.New(&http.Client{Transport: connectionCheckTransport(func(req *http.Request) (*http.Response, error) {
 		return store.reply(t, req)
 	})})))
@@ -408,7 +408,7 @@ func TestOneCancellationFromTheAPIAndAStore(t *testing.T) {
 // An import can report an order before the Workspace knows its customer. Once it does, the order's
 // completion, refund and cancellation are recorded from the next import, as history, once.
 func TestImportedStoreOrderWaitsForItsCustomer(t *testing.T) {
-	registry := providerexec.NewRegistry()
+	registry := integrationexecutor.NewRegistry()
 	require.NoError(t, registry.Register((&integrationstest.ManagedSupportDesk{}).Provider()))
 	env := testhelper.Setup(t, testhelper.WithProviderExecutor(registry))
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)

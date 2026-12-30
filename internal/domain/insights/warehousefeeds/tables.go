@@ -4,8 +4,8 @@ import (
 	"context"
 	"maps"
 
-	providerexec "github.com/getsphericon/integrations"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
+	"github.com/getsphericon/integrations/warehouse"
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
@@ -20,7 +20,7 @@ import (
 )
 
 // definition is a table of a feed: what of the app goes into it. Its name, its columns and their types are
-// the contract's (providerexec.WarehouseTables). A new table is a constant of warehousefeedstate.Table, a
+// the contract's (warehouse.Tables). A new table is a constant of warehousefeedstate.Table, a
 // method of warehouserows.Converter and a definition here, which sets one of rows and whole.
 type definition struct {
 	// removed is what the log of removals calls a deleted row of the table.
@@ -65,7 +65,7 @@ func definitionOf(table warehousefeedstate.Table) definition {
 
 // contractOf is what the contract says of the table: its name, its columns and its keys.
 func contractOf(table warehousefeedstate.Table) *v1.WarehouseTable {
-	found, _ := lo.Find(providerexec.WarehouseTables(), func(t *v1.WarehouseTable) bool { return t.GetName() == string(table) })
+	found, _ := lo.Find(warehouse.Tables(), func(t *v1.WarehouseTable) bool { return t.GetName() == string(table) })
 	return found
 }
 

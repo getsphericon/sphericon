@@ -9,6 +9,7 @@ import (
 	"testing"
 
 	providerexec "github.com/getsphericon/integrations"
+	integrationexecutor "github.com/getsphericon/integrations/executor"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/getsphericon/integrations/providers/segment"
 	"github.com/stretchr/testify/assert"
@@ -23,7 +24,7 @@ import (
 // Live events (ADR 0381). The stub stands for an adapter that hands back more than the limit: the
 // Segment-format adapters refuse such a batch themselves, with a code.
 func TestMoreResultsThanTheLimitReadInTheInstancesLanguageInLiveEvents(t *testing.T) {
-	registry := providerexec.NewRegistry()
+	registry := integrationexecutor.NewRegistry()
 	require.NoError(t, registry.Register(segment.New()))
 	results := make([]*v1.EventSourceResult, providerexec.MaxEventSourceOperations+1)
 	for i := range results {
@@ -140,7 +141,7 @@ func ignored(code v1.EventSourceIgnoreCode) *v1.EventSourceResult {
 // stubbed is an env of the Instance in locale whose adapter answers results to whatever it is sent.
 func stubbed(t *testing.T, locale string, results []*v1.EventSourceResult) *testhelper.TestEnv {
 	t.Helper()
-	registry := providerexec.NewRegistry()
+	registry := integrationexecutor.NewRegistry()
 	require.NoError(t, registry.Register(segment.New()))
 	return setup(t, testhelper.WithLocale(t, locale),
 		testhelper.WithProviderExecutor(normalizedAdapter{Registry: registry, results: results}))

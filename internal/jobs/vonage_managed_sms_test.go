@@ -8,7 +8,7 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 
-	providerexec "github.com/getsphericon/integrations"
+	integrationexecutor "github.com/getsphericon/integrations/executor"
 	"github.com/getsphericon/integrations/providers/vonage"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
@@ -48,7 +48,7 @@ func TestVonageBroadcastKeepsManagedAttributionAfterDefaultChanges(t *testing.T)
 				assert.NoError(t, json.NewEncoder(w).Encode(map[string]string{"message_uuid": providerMessageID}))
 			}))
 			t.Cleanup(server.Close)
-			executor := providerexec.NewRegistry()
+			executor := integrationexecutor.NewRegistry()
 			require.NoError(t, executor.Register(vonage.New(vonageClient(server), server.URL)))
 			env := testhelper.Setup(t, testhelper.WithProviderExecutor(executor))
 			ctx := t.Context()

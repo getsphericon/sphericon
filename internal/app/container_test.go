@@ -9,6 +9,7 @@ import (
 	"time"
 
 	providerexec "github.com/getsphericon/integrations"
+	integrationexecutor "github.com/getsphericon/integrations/executor"
 	sharedsmtp "github.com/getsphericon/integrations/providers/smtp"
 	"github.com/samber/do/v2"
 	"github.com/samber/lo"
@@ -89,12 +90,12 @@ func TestSystemSMTPAndTestInboxWorkDuringAWorkspaceExecutorOutage(t *testing.T) 
 	cfg.SystemEmailProvider = providers.ID("smtp")
 	cfg.SystemEmailFrom = "system@example.com"
 
-	embedded := providerexec.NewRegistry()
+	embedded := integrationexecutor.NewRegistry()
 	require.NoError(t, embedded.Register(sharedsmtp.New(sharedsmtp.Connection{}, true)))
 	remote, err := grpc.NewClient("passthrough:///outage", grpc.WithTransportCredentials(insecure.NewCredentials()))
 	require.NoError(t, err)
 	require.NoError(t, remote.Close())
-	router, err := providerexecutor.New(embedded, map[string]providerexec.Executor{"remote": providerexec.NewRemote(remote)},
+	router, err := providerexecutor.New(embedded, map[string]providerexec.Executor{"remote": integrationexecutor.NewRemote(remote)},
 		providerexecutor.Policy{Now: time.Now, Routes: map[string]string{sharedsmtp.ID: "remote"}})
 	require.NoError(t, err)
 	injector := app.Container(cfg)

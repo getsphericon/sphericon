@@ -6,7 +6,7 @@ import (
 	"net/http"
 	"testing"
 
-	providerexec "github.com/getsphericon/integrations"
+	integrationexecutor "github.com/getsphericon/integrations/executor"
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/getsphericon/integrations/providers/vonage"
 	"github.com/stretchr/testify/assert"
@@ -20,7 +20,7 @@ import (
 // verdictExecutor is a Provider registry whose connection check answers by the secret it is given:
 // "wrong-secret" is refused, and any other secret gets the verdict the test sets.
 type verdictExecutor struct {
-	*providerexec.Registry
+	*integrationexecutor.Registry
 
 	verdict func() (*integrationv1.CheckConnectionResponse, error)
 	checked []string
@@ -42,7 +42,7 @@ func (e *verdictExecutor) CheckConnection(_ context.Context, req *integrationv1.
 
 func newVerdictExecutor(t *testing.T) *verdictExecutor {
 	t.Helper()
-	registry := providerexec.NewRegistry()
+	registry := integrationexecutor.NewRegistry()
 	require.NoError(t, registry.Register(vonage.New(&http.Client{}, "")))
 	return &verdictExecutor{Registry: registry}
 }

@@ -233,9 +233,8 @@ what a Member turned on, how far each table was loaded, and the job that makes o
 lock, so an answer moves only the position of a feed that still runs or was paused meanwhile. A table of the feed
 is a constant of `warehousefeedstate.Table`, a method of the goverter converter `warehouserows` and a case of
 `definitionOf`, which follows it by the write stamp or, a small table of names, sends it whole in each run; its
-columns are the contract's
-(`integrations.WarehouseTables`). What a failed load leads to is the rule `insights/stateless/feedretry`; the loads are
-Sync runs, which `connections` keeps (`Module.RecordFeedCall`), and a new authorization of the Connection gives a stopped
+columns are the contract's (`warehouse.Tables` of the integrations module). What a failed load leads to is the
+rule `insights/stateless/feedretry`; the loads are Sync runs, which `connections` keeps (`Module.RecordFeedCall`), and a new authorization of the Connection gives a stopped
 table another try (`connections.AuthorizedArgs`, `Module.GoOn`). When a table can no longer go on from its positions is
 the rule `insights/stateless/feedstartover`: it is then loaded anew beside the present one and swapped in (`startover.go`), as
 it is when a Member asks for it (`Module.StartOver`). It holds no raw client: `analyticsstore.Removals` reads the log, which belongs to no Workspace.

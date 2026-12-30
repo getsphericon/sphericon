@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/getsphericon/integrations"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
+	integrationwarehouse "github.com/getsphericon/integrations/warehouse"
 	"github.com/samber/lo"
 	"github.com/shopspring/decimal"
 	"github.com/stretchr/testify/assert"
@@ -212,7 +212,7 @@ func TestSiteWarehouseFeedKeepsTheRevenueOfAnErasedBuyer(t *testing.T) {
 		assert.Greater(t, row["version"], before[i]["version"])
 	}
 	// No table of the database names the person, whichever the feed has.
-	for _, table := range lo.Filter(integrations.WarehouseTables(), func(table *v1.WarehouseTable, _ int) bool {
+	for _, table := range lo.Filter(integrationwarehouse.Tables(), func(table *v1.WarehouseTable, _ int) bool {
 		return table.GetContactColumn() != ""
 	}) {
 		for _, row := range f.database().Rows(table.GetName()) {

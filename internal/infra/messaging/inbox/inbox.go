@@ -16,6 +16,7 @@ import (
 	"strings"
 
 	providerexec "github.com/getsphericon/integrations"
+	integrationexecutor "github.com/getsphericon/integrations/executor"
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"golang.org/x/net/html"
 
@@ -58,7 +59,7 @@ func Adapter() providerexec.Provider {
 	return providerexec.Provider{
 		Manifest: manifest(),
 		// The empty Registry answers a send that did reach the executor as unsupported.
-		Email: providerexec.NewRegistry(),
+		Email: integrationexecutor.NewRegistry(),
 	}
 }
 

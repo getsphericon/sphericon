@@ -11,6 +11,7 @@ import (
 	"time"
 
 	providerexec "github.com/getsphericon/integrations"
+	integrationexecutor "github.com/getsphericon/integrations/executor"
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
 
 	"github.com/getsphericon/sphericon/config"
@@ -31,7 +32,7 @@ type SystemSender struct {
 // NewSystemSender builds the operator's sender and validates its settings against the selected catalog.
 // now is the clock its pauses run on.
 func NewSystemSender(ctx context.Context, cfg *config.Config, now Clock) (SystemSender, error) {
-	return newSystemSender(ctx, cfg, func(registry *providerexec.Registry) providerexec.Executor { return registry }, now)
+	return newSystemSender(ctx, cfg, func(registry *integrationexecutor.Registry) providerexec.Executor { return registry }, now)
 }
 
 // Shutdown closes an explicitly configured remote System sender connection.
@@ -121,7 +122,7 @@ func buildSystemSender(ctx context.Context, cfg *config.Config, executor provide
 	discoverCtx, cancel := context.WithTimeout(ctx, 3*time.Second)
 	defer cancel()
 	manifests, err := executor.ListProviders(discoverCtx)
-	if errors.Is(err, providerexec.ErrIncompatibleProtocol) {
+	if errors.Is(err, integrationexecutor.ErrIncompatibleProtocol) {
 		return systemEmailSender{}, fmt.Errorf("%w: System sender executor %q: %w", messaging.ErrSenderConfiguration, source, err)
 	}
 	if err != nil {

@@ -5,7 +5,7 @@ import (
 	"net/http"
 	"testing"
 
-	providerexec "github.com/getsphericon/integrations"
+	integrationexecutor "github.com/getsphericon/integrations/executor"
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/getsphericon/integrations/providers/vonage"
 	"github.com/stretchr/testify/assert"
@@ -18,7 +18,7 @@ import (
 )
 
 // smsAccountExecutor is a Provider registry whose connection check finds an account able to send SMS.
-type smsAccountExecutor struct{ *providerexec.Registry }
+type smsAccountExecutor struct{ *integrationexecutor.Registry }
 
 func (smsAccountExecutor) CheckConnection(context.Context, *integrationv1.CheckConnectionRequest) (*integrationv1.CheckConnectionResponse, error) {
 	return &integrationv1.CheckConnectionResponse{
@@ -32,7 +32,7 @@ func (smsAccountExecutor) CheckConnection(context.Context, *integrationv1.CheckC
 // POST /connections/{connectionId}/checks answers what the saved account can do and records nothing:
 // the Connection reads the same afterwards and no Audit entry is written.
 func TestExternalConnectionCheckAnswersTheCapabilitiesAndRecordsNothing(t *testing.T) {
-	registry := providerexec.NewRegistry()
+	registry := integrationexecutor.NewRegistry()
 	require.NoError(t, registry.Register(vonage.New(&http.Client{}, "")))
 	env := testhelper.Setup(t, testhelper.WithProviderExecutor(smsAccountExecutor{registry}))
 	id := entityIDString(fixtures.ConnectionAcmeVonageID)

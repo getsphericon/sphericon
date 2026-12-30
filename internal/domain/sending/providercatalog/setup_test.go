@@ -9,6 +9,7 @@ import (
 	"time"
 
 	providerexec "github.com/getsphericon/integrations"
+	integrationexecutor "github.com/getsphericon/integrations/executor"
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/getsphericon/integrations/integrationstest"
 	"github.com/getsphericon/integrations/providers/onesignal"
@@ -26,7 +27,7 @@ import (
 )
 
 type executorFixture struct {
-	providerexec.Registry
+	integrationexecutor.Registry
 
 	manifest *integrationv1.ProviderManifest
 }
@@ -99,8 +100,8 @@ func TestSMSSenderUsesTheSchemaIdentity(t *testing.T) {
 
 func TestDiscoveryDeadlineKeepsLastCatalogVisible(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
-		remote := &slowCatalog{Executor: providerexec.NewRegistry()}
-		router, err := providerexecutor.New(providerexec.NewRegistry(), map[string]providerexec.Executor{"remote": remote}, providerexecutor.Policy{Now: time.Now, Routes: map[string]string{"vonage": "remote"}})
+		remote := &slowCatalog{Executor: integrationexecutor.NewRegistry()}
+		router, err := providerexecutor.New(integrationexecutor.NewRegistry(), map[string]providerexec.Executor{"remote": remote}, providerexecutor.Policy{Now: time.Now, Routes: map[string]string{"vonage": "remote"}})
 		require.NoError(t, err)
 		catalog := providercatalog.New(router)
 		read := func() providercatalog.Entry {

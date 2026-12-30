@@ -12,6 +12,7 @@ import (
 	"time"
 
 	providerexec "github.com/getsphericon/integrations"
+	integrationexecutor "github.com/getsphericon/integrations/executor"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/getsphericon/integrations/integrationstest"
 	"github.com/go-faster/jx"
@@ -103,7 +104,7 @@ func setupDeskReleases(t *testing.T, execution string, first func(*v1.DataSource
 	windows := &[]string{}
 	start := func(change func(*v1.DataSourceDefinition)) *providerexecutor.Router {
 		t.Helper()
-		registry := providerexec.NewRegistry()
+		registry := integrationexecutor.NewRegistry()
 		require.NoError(t, registry.Register(releasedDesk{hookedDesk: desk, mail: mail, change: change, windows: windows}.Provider()))
 		return releasedRouter(t, registry, execution, integrationstest.SupportDeskProviderID, cache)
 	}

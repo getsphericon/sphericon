@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	providerexec "github.com/getsphericon/integrations"
+	integrationexecutor "github.com/getsphericon/integrations/executor"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 	provider "github.com/getsphericon/integrations/providers/telegram"
 	"github.com/stretchr/testify/require"
@@ -41,7 +41,7 @@ const (
 // of the bot: the fakes when replaying, the real ones while recording.
 type recording struct {
 	bot         messaging.TelegramBot
-	executor    *providerexec.Registry
+	executor    *integrationexecutor.Registry
 	token       string
 	chatID      string
 	botID       int64

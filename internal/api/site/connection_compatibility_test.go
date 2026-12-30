@@ -10,6 +10,7 @@ import (
 	"time"
 
 	providerexec "github.com/getsphericon/integrations"
+	integrationexecutor "github.com/getsphericon/integrations/executor"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/getsphericon/integrations/integrationstest"
 	"github.com/getsphericon/integrations/providers/vonage"
@@ -57,7 +58,7 @@ func (p migrationVonage) MigrateSettings(_ context.Context, req *v1.MigrateSetti
 
 // newerExecutor is an executor whose Providers have capabilities this build has no name for.
 type newerExecutor struct {
-	*providerexec.Registry
+	*integrationexecutor.Registry
 
 	newer []v1.Capability
 }
@@ -110,9 +111,9 @@ func TestProviderExecutorChecksEveryStoredUseBeforeActivating(t *testing.T) {
 	adapter := vonage.New(nil, "")
 	activate := func(candidate providerexec.Provider, newer ...v1.Capability) providerexecutor.Status {
 		t.Helper()
-		remote := providerexec.NewRegistry()
+		remote := integrationexecutor.NewRegistry()
 		require.NoError(t, remote.Register(candidate))
-		router, err := providerexecutor.New(providerexec.NewRegistry(), map[string]providerexec.Executor{"new": newerExecutor{remote, newer}}, providerexecutor.Policy{
+		router, err := providerexecutor.New(integrationexecutor.NewRegistry(), map[string]providerexec.Executor{"new": newerExecutor{remote, newer}}, providerexecutor.Policy{
 			Now:    time.Now,
 			Routes: map[string]string{"vonage": "new"}, CheckCompatibility: connections.CheckManifest,
 		})
@@ -234,7 +235,7 @@ func TestProviderExecutorActivatesASavedAccountFreeSource(t *testing.T) {
 // A Built-in provider has no account, so a manifest that sends email with no account schema holds
 // nothing back: the Test inbox activates.
 func TestProviderExecutorActivatesABuiltInProviderWithNoAccountSchema(t *testing.T) {
-	registry := providerexec.NewRegistry()
+	registry := integrationexecutor.NewRegistry()
 	require.NoError(t, registry.Register(inbox.Adapter()))
 	router, err := providerexecutor.New(registry, nil, providerexecutor.Policy{Now: time.Now, CheckCompatibility: connections.CheckManifest})
 	require.NoError(t, err)
@@ -256,7 +257,7 @@ func TestProviderExecutorSwitchChecksStoredEmailSettings(t *testing.T) {
 	original := integrationstest.NewEmail(providerID, senderSchema, false)
 	ctx := t.Context()
 	cache := filepath.Join(t.TempDir(), "catalog.json")
-	local := providerexec.NewRegistry()
+	local := integrationexecutor.NewRegistry()
 	require.NoError(t, local.Register(original.Provider()))
 	initial, err := providerexecutor.New(local, nil, providerexecutor.Policy{Now: time.Now, CachePath: cache})
 	require.NoError(t, err)
@@ -286,7 +287,7 @@ func TestProviderExecutorSwitchChecksStoredEmailSettings(t *testing.T) {
 
 	switchTo := func(route string, provider providerexec.Provider) {
 		t.Helper()
-		remote := providerexec.NewRegistry()
+		remote := integrationexecutor.NewRegistry()
 		require.NoError(t, remote.Register(provider))
 		active.Router, err = providerexecutor.New(local, map[string]providerexec.Executor{"remote": integrationstest.Remote(t, remote)},
 			providerexecutor.Policy{Now: time.Now, Routes: map[string]string{providerID: route}, CachePath: cache, CheckCompatibility: connections.CheckManifest})
@@ -405,7 +406,7 @@ func connectionStopsAlone(t *testing.T, execution string) {
 	cache := filepath.Join(t.TempDir(), "catalog.json")
 	start := func(adapter keyedEmail) *providerexecutor.Router {
 		t.Helper()
-		registry := providerexec.NewRegistry()
+		registry := integrationexecutor.NewRegistry()
 		require.NoError(t, registry.Register(adapter.Provider()))
 		return releasedRouter(t, registry, execution, providerID, cache)
 	}
@@ -529,7 +530,7 @@ func connectionStopsAlone(t *testing.T, execution string) {
 
 // releasedRouter is the router of one release over registry, run embedded or behind the executor
 // execution names, keeping the catalog at cache.
-func releasedRouter(t *testing.T, registry *providerexec.Registry, execution, providerID, cache string) *providerexecutor.Router {
+func releasedRouter(t *testing.T, registry *integrationexecutor.Registry, execution, providerID, cache string) *providerexecutor.Router {
 	t.Helper()
 	policy := providerexecutor.Policy{Now: time.Now, CachePath: cache, CheckCompatibility: connections.CheckManifest}
 	var router *providerexecutor.Router
@@ -538,7 +539,7 @@ func releasedRouter(t *testing.T, registry *providerexec.Registry, execution, pr
 		router, err = providerexecutor.New(registry, nil, policy)
 	} else {
 		policy.Routes = map[string]string{providerID: execution}
-		router, err = providerexecutor.New(providerexec.NewRegistry(),
+		router, err = providerexecutor.New(integrationexecutor.NewRegistry(),
 			map[string]providerexec.Executor{execution: integrationstest.Remote(t, registry)}, policy)
 	}
 	require.NoError(t, err)

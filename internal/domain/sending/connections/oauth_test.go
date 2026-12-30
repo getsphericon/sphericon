@@ -9,7 +9,7 @@ import (
 	"net/url"
 	"testing"
 
-	providerexec "github.com/getsphericon/integrations"
+	integrationexecutor "github.com/getsphericon/integrations/executor"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/getsphericon/integrations/providers/shopify"
 	"github.com/stretchr/testify/require"
@@ -21,7 +21,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-type storeExecutor struct{ *providerexec.Registry }
+type storeExecutor struct{ *integrationexecutor.Registry }
 
 func (e storeExecutor) OAuth(ctx context.Context, req *v1.OAuthRequest) (*v1.OAuthResponse, error) {
 	if req.GetExchange() == nil {
@@ -33,7 +33,7 @@ func (e storeExecutor) OAuth(ctx context.Context, req *v1.OAuthRequest) (*v1.OAu
 }
 
 func TestTwoAuthorizationsCannotClaimTheSameStore(t *testing.T) {
-	registry := providerexec.NewRegistry()
+	registry := integrationexecutor.NewRegistry()
 	require.NoError(t, registry.Register(shopify.New(nil)))
 	secret := rand.Text()
 	env := testhelper.Setup(t, testhelper.WithProviderExecutor(storeExecutor{registry}), testhelper.WithConfig(func(cfg *config.Config) {

@@ -10,6 +10,7 @@ import (
 	"time"
 
 	providerexec "github.com/getsphericon/integrations"
+	integrationexecutor "github.com/getsphericon/integrations/executor"
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -113,7 +114,7 @@ func overGRPC(t *testing.T, executor providerexec.Executor) providerexec.Executo
 	t.Helper()
 	listener := bufconn.Listen(1 << 16)
 	server := grpc.NewServer()
-	providerexec.RegisterServer(server, executor)
+	integrationexecutor.RegisterServer(server, executor)
 	done := make(chan error, 1)
 	go func() { done <- server.Serve(listener) }()
 	t.Cleanup(func() {
@@ -124,7 +125,7 @@ func overGRPC(t *testing.T, executor providerexec.Executor) providerexec.Executo
 		grpc.WithContextDialer(func(ctx context.Context, _ string) (net.Conn, error) { return listener.DialContext(ctx) }))
 	require.NoError(t, err)
 	t.Cleanup(func() { require.NoError(t, conn.Close()) })
-	return providerexec.NewRemote(conn)
+	return integrationexecutor.NewRemote(conn)
 }
 
 type paused struct {

@@ -6,6 +6,7 @@ import (
 	"time"
 
 	providerexec "github.com/getsphericon/integrations"
+	integrationexecutor "github.com/getsphericon/integrations/executor"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/getsphericon/integrations/integrationstest"
 	"github.com/stretchr/testify/assert"
@@ -61,11 +62,11 @@ func TestSendThroughUnusableSettingsIsHeldBeforeTheyAreJudged(t *testing.T) {
 				adapter := keyedEmail{Email: integrationstest.NewEmail(providerID, senderSchema, false), mu: &sync.Mutex{}, to: &[]string{}}
 				active := &switchingRouter{}
 				release := func(version uint32) {
-					registry := providerexec.NewRegistry()
+					registry := integrationexecutor.NewRegistry()
 					require.NoError(t, registry.Register(renumberedEmail{keyedEmail: adapter, version: version}.Provider()))
 					local, remotes, policy := registry, map[string]providerexec.Executor{}, providerexecutor.Policy{Now: time.Now}
 					if execution != providerexecutor.Embedded {
-						local, remotes = providerexec.NewRegistry(), map[string]providerexec.Executor{execution: integrationstest.Remote(t, registry)}
+						local, remotes = integrationexecutor.NewRegistry(), map[string]providerexec.Executor{execution: integrationstest.Remote(t, registry)}
 						policy.Routes = map[string]string{providerID: execution}
 					}
 					router, err := providerexecutor.New(local, remotes, policy)

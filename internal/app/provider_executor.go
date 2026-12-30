@@ -12,6 +12,7 @@ import (
 
 	providerexec "github.com/getsphericon/integrations"
 	"github.com/getsphericon/integrations/catalog"
+	integrationexecutor "github.com/getsphericon/integrations/executor"
 	"go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc"
 	"go.opentelemetry.io/otel/propagation"
 	"google.golang.org/grpc"
@@ -67,7 +68,7 @@ func newProviderExecutor(cfg *config.Config, check providerexecutor.Compatibilit
 	return router, nil
 }
 
-func newEmbeddedCatalog(cfg *config.Config) (*providerexec.Registry, error) {
+func newEmbeddedCatalog(cfg *config.Config) (*integrationexecutor.Registry, error) {
 	embedded, err := catalog.New(catalog.Options{
 		// Adapter request URLs can contain account credentials and fixture destinations.
 		HTTPClient:      httptelemetry.New(httptelemetry.WithoutDestination()),
@@ -121,5 +122,5 @@ func newRemoteProviderExecutor(cfg config.RemoteExecutor) (remoteProviderExecuto
 	if err != nil {
 		return remoteProviderExecutor{}, fmt.Errorf("configure gRPC client: %w", err)
 	}
-	return remoteProviderExecutor{Executor: providerexec.NewRemote(conn), conn: conn}, nil
+	return remoteProviderExecutor{Executor: integrationexecutor.NewRemote(conn), conn: conn}, nil
 }

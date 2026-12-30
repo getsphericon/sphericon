@@ -10,6 +10,7 @@ import (
 	"time"
 
 	providerexec "github.com/getsphericon/integrations"
+	integrationexecutor "github.com/getsphericon/integrations/executor"
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/getsphericon/integrations/integrationstest"
 	"github.com/getsphericon/integrations/providers/ses"
@@ -26,7 +27,7 @@ func TestExecutorSendsReportQuotaInBothModes(t *testing.T) {
 	emailEndpoint := quotaFixtureHTTP(t, http.StatusTooManyRequests,
 		"TooManyRequestsException", `{"message":"Daily message quota exceeded: private provider detail"}`)
 	smsEndpoint := quotaFixtureHTTP(t, http.StatusPaymentRequired, "", `{"detail":"private provider detail"}`)
-	registry := providerexec.NewRegistry()
+	registry := integrationexecutor.NewRegistry()
 	require.NoError(t, registry.Register(ses.New(emailEndpoint.Client())))
 	require.NoError(t, registry.Register(vonage.New(smsEndpoint.Client(), smsEndpoint.URL)))
 
@@ -61,7 +62,7 @@ func TestExecutorSendsReportQuotaInBothModes(t *testing.T) {
 
 // scriptedExecutor answers every operation as the test says.
 type scriptedExecutor struct {
-	providerexec.Registry
+	integrationexecutor.Registry
 
 	sms       *integrationv1.SendSMSResponse
 	smsErr    error
@@ -210,7 +211,7 @@ func quotaFixtureHTTP(t *testing.T, status int, code, body string) *httptest.Ser
 func TestProbeOfAProviderWithoutAnAccountCheckSaysSo(t *testing.T) {
 	provider := ses.New(nil)
 	provider.Connection = nil
-	registry := providerexec.NewRegistry()
+	registry := integrationexecutor.NewRegistry()
 	require.NoError(t, registry.Register(provider))
 	for mode, executor := range map[string]providerexec.Executor{"embedded": registry, "remote": integrationstest.Remote(t, registry)} {
 		sender := messaging.ExecutorEmailSender{

@@ -10,6 +10,7 @@ import (
 	"time"
 
 	providerexec "github.com/getsphericon/integrations"
+	integrationexecutor "github.com/getsphericon/integrations/executor"
 	"github.com/getsphericon/integrations/integrationstest"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -24,7 +25,7 @@ func TestNotificationReferenceJourney(t *testing.T) {
 	for mode, executor := range map[string]func(*testing.T, providerexec.Provider) testhelper.Option{
 		"embedded": func(t *testing.T, desk providerexec.Provider) testhelper.Option {
 			t.Helper()
-			registry := providerexec.NewRegistry()
+			registry := integrationexecutor.NewRegistry()
 			require.NoError(t, registry.Register(desk))
 			return testhelper.WithProviderExecutor(registry)
 		},

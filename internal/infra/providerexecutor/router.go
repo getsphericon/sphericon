@@ -16,6 +16,7 @@ import (
 	"time"
 
 	providerexec "github.com/getsphericon/integrations"
+	integrationexecutor "github.com/getsphericon/integrations/executor"
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"google.golang.org/protobuf/proto"
 
@@ -350,7 +351,7 @@ func (r *Router) discover(ctx context.Context) map[string]discovery {
 			items, err := executor.ListProviders(ctx)
 			observation := result{source: name}
 			switch {
-			case errors.Is(err, providerexec.ErrIncompatibleProtocol):
+			case errors.Is(err, integrationexecutor.ErrIncompatibleProtocol):
 				observation.status = UpgradeRequired
 				slog.WarnContext(ctx, "incompatible Provider executor RPC protocol", "executor", name)
 			case err == nil:
@@ -724,6 +725,11 @@ func (r *Router) ReadAdAudience(ctx context.Context, req *integrationv1.ReadAdAu
 // DeleteAdAudience deletes a list through the executor selected for the Provider.
 func (r *Router) DeleteAdAudience(ctx context.Context, req *integrationv1.DeleteAdAudienceRequest) (*integrationv1.DeleteAdAudienceResponse, error) {
 	return ask(ctx, r, namedCall(req), providerexec.Executor.DeleteAdAudience, req)
+}
+
+// ReadAdSpend reads a page of what an ad account spent through the executor selected for the Provider.
+func (r *Router) ReadAdSpend(ctx context.Context, req *integrationv1.ReadAdSpendRequest) (*integrationv1.ReadAdSpendResponse, error) {
+	return ask(ctx, r, namedCall(req), providerexec.Executor.ReadAdSpend, req)
 }
 
 // Manifest is what the selected executor lists for the Provider id, nil when it does not list it, and

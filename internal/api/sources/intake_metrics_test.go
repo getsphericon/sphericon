@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	providerexec "github.com/getsphericon/integrations"
 	"github.com/getsphericon/integrations/examples/examplecdp"
+	integrationexecutor "github.com/getsphericon/integrations/executor"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -109,7 +109,7 @@ func TestAnOversizedEventSourceBodyIsCountedAsInvalid(t *testing.T) {
 }
 
 func TestAnUnfamiliarEventSourceUsesTheSharedMetricSeries(t *testing.T) {
-	registry := providerexec.NewRegistry()
+	registry := integrationexecutor.NewRegistry()
 	require.NoError(t, registry.Register(examplecdp.New()))
 	env := setup(t, testhelper.WithProviderExecutor(registry))
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)

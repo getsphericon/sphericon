@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	providerexec "github.com/getsphericon/integrations"
+	integrationexecutor "github.com/getsphericon/integrations/executor"
 	"github.com/getsphericon/integrations/providers/vonage"
 	"github.com/stretchr/testify/require"
 
@@ -28,7 +28,7 @@ func TestProviderAccountRefusalsAreDefinite(t *testing.T) {
 				w.WriteHeader(tc.status)
 			}))
 			t.Cleanup(server.Close)
-			registry := providerexec.NewRegistry()
+			registry := integrationexecutor.NewRegistry()
 			require.NoError(t, registry.Register(vonage.New(server.Client(), server.URL)))
 			router, err := providerexecutor.New(registry, nil, providerexecutor.Policy{Now: time.Now})
 			require.NoError(t, err)

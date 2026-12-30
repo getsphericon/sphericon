@@ -5,7 +5,7 @@ import (
 	"net/http"
 	"testing"
 
-	providerexec "github.com/getsphericon/integrations"
+	integrationexecutor "github.com/getsphericon/integrations/executor"
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/getsphericon/integrations/providers/vonage"
 	"github.com/stretchr/testify/assert"
@@ -17,7 +17,7 @@ import (
 )
 
 // rejectingExecutor is a Provider registry whose connection check refuses the secret "wrong-secret".
-type rejectingExecutor struct{ *providerexec.Registry }
+type rejectingExecutor struct{ *integrationexecutor.Registry }
 
 func (e rejectingExecutor) CheckConnection(_ context.Context, req *integrationv1.CheckConnectionRequest) (*integrationv1.CheckConnectionResponse, error) {
 	if req.GetCredentials()["apiSecret"] == "wrong-secret" {
@@ -29,7 +29,7 @@ func (e rejectingExecutor) CheckConnection(_ context.Context, req *integrationv1
 }
 
 func TestExternalConnectionRefusesCredentialsTheProviderRejects(t *testing.T) {
-	registry := providerexec.NewRegistry()
+	registry := integrationexecutor.NewRegistry()
 	require.NoError(t, registry.Register(vonage.New(&http.Client{}, "")))
 	env := testhelper.Setup(t, testhelper.WithProviderExecutor(rejectingExecutor{registry}))
 	c := env.ExternalWithToken(t, env.ScopedBearer(t, apitokens.Scopes...))

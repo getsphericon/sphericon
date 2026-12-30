@@ -10,6 +10,7 @@ import (
 	"time"
 
 	providerexec "github.com/getsphericon/integrations"
+	integrationexecutor "github.com/getsphericon/integrations/executor"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/getsphericon/integrations/integrationstest"
 	"github.com/samber/lo"
@@ -51,7 +52,7 @@ func (f *interruptedCustomerFeed) ReadImportPage(ctx context.Context, req *v1.Re
 func TestSiteCustomerStreamResumes(t *testing.T) {
 	for name, remote := range map[string]bool{"embedded": false, "remote": true} {
 		t.Run(name, func(t *testing.T) {
-			registry := providerexec.NewRegistry()
+			registry := integrationexecutor.NewRegistry()
 			require.NoError(t, registry.Register((&interruptedCustomerFeed{}).Provider()))
 			env := testhelper.Setup(t, testhelper.WithProviderExecutor(accountCapabilityExecutor(t, registry, remote)))
 			owner := env.SiteActor(t, fixtures.OwnerJohnEmail)

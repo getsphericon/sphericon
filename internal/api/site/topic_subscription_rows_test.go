@@ -10,6 +10,7 @@ import (
 	"time"
 
 	providerexec "github.com/getsphericon/integrations"
+	integrationexecutor "github.com/getsphericon/integrations/executor"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/getsphericon/integrations/integrationstest"
 	"github.com/stretchr/testify/assert"
@@ -112,7 +113,7 @@ func subscriptionExecution(t *testing.T, adapter providerexec.Provider, mode str
 	if mode == "remote" {
 		return testhelper.ConfiguredProviderExecution(t, adapter)
 	}
-	registry := providerexec.NewRegistry()
+	registry := integrationexecutor.NewRegistry()
 	require.NoError(t, registry.Register(adapter))
 	return testhelper.WithProviderExecutor(registry)
 }

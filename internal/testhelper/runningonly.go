@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	providerexec "github.com/getsphericon/integrations"
+	integrationexecutor "github.com/getsphericon/integrations/executor"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/stretchr/testify/require"
 
@@ -15,7 +15,7 @@ import (
 
 // listing is an executor that declares a manifest and answers nothing else.
 type listing struct {
-	providerexec.Registry
+	integrationexecutor.Registry
 
 	manifest *v1.ProviderManifest
 }

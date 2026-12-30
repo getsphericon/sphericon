@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	providerexec "github.com/getsphericon/integrations"
+	integrationexecutor "github.com/getsphericon/integrations/executor"
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -23,7 +24,7 @@ type sealedSenderProvider struct{}
 
 func (p sealedSenderProvider) Provider() providerexec.Provider {
 	// An empty Registry answers what no test asks of it as unsupported.
-	return providerexec.Provider{Manifest: p.Manifest(), Connection: p, Email: providerexec.NewRegistry()}
+	return providerexec.Provider{Manifest: p.Manifest(), Connection: p, Email: integrationexecutor.NewRegistry()}
 }
 
 func (sealedSenderProvider) Manifest() *integrationv1.ProviderManifest {
@@ -52,7 +53,7 @@ func (sealedSenderProvider) CheckConnection(context.Context, *integrationv1.Chec
 // A sender's secret (`writeOnly` in the use schema) is never read back, and an edit that leaves it
 // blank keeps the saved one.
 func TestSiteSenderSecretIsKeptAndNeverRead(t *testing.T) {
-	registry := providerexec.NewRegistry()
+	registry := integrationexecutor.NewRegistry()
 	require.NoError(t, registry.Register(sealedSenderProvider{}.Provider()))
 	env := testhelper.Setup(t, testhelper.WithProviderExecutor(registry))
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)

@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	providerexec "github.com/getsphericon/integrations"
+	integrationexecutor "github.com/getsphericon/integrations/executor"
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/getsphericon/integrations/integrationstest"
 	"github.com/samber/lo"
@@ -454,7 +454,7 @@ func TestTheLinkOfAnAdPlatformIsToItsPageAmongTheIntegrations(t *testing.T) {
 
 // roleless lists the Ad platform with no role at all, as one whose only Capability the app does not
 // know yet.
-type roleless struct{ *providerexec.Registry }
+type roleless struct{ *integrationexecutor.Registry }
 
 func (r roleless) ListProviders(ctx context.Context) ([]*integrationv1.ProviderManifest, error) {
 	manifests, err := r.Registry.ListProviders(ctx)
@@ -465,7 +465,7 @@ func (r roleless) ListProviders(ctx context.Context) ([]*integrationv1.ProviderM
 }
 
 func TestTheLinkOfAnAccountWithNoRoleIsToItsPageAmongTheIntegrations(t *testing.T) {
-	registry := providerexec.NewRegistry()
+	registry := integrationexecutor.NewRegistry()
 	require.NoError(t, registry.Register((&integrationstest.AdPlatform{}).Provider()))
 	env := testhelper.Setup(t, testhelper.WithProviderExecutor(roleless{registry}))
 	s := env.DB.Scoped(fixtures.DoomedID)
@@ -480,7 +480,7 @@ func TestTheLinkOfAnAccountWithNoRoleIsToItsPageAmongTheIntegrations(t *testing.
 // The catalog says nothing of a Provider it no longer lists, so the page is by the Connection's own
 // senders, one turned off included.
 func TestTheLinkOfAnAccountWhoseProviderIsNotListedIsByItsSenders(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.WithProviderExecutor(providerexec.NewRegistry()))
+	env := testhelper.Setup(t, testhelper.WithProviderExecutor(integrationexecutor.NewRegistry()))
 	acme, doomed := env.DB.Scoped(fixtures.AcmeID), env.DB.Scoped(fixtures.DoomedID)
 	sending := accountOf(t, acme, fixtures.IntegrationAcmeSesNoAdapterID)
 

@@ -12,6 +12,7 @@ import (
 	"time"
 
 	providerexec "github.com/getsphericon/integrations"
+	integrationexecutor "github.com/getsphericon/integrations/executor"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/riverqueue/river"
 	"github.com/riverqueue/river/riverdriver/riverdatabasesql"
@@ -242,7 +243,7 @@ func Container(cfg *config.Config) *do.RootScope {
 	do.ProvideValue(injector, buildinfo.Current())
 	do.ProvideValue(injector, SigninEndpoints{})
 	do.ProvideValue(injector, TurnstileVerifyURL(botcheck.TurnstileVerifyURL))
-	do.ProvideValue(injector, EmbeddedProviders(func(r *providerexec.Registry) providerexec.Executor { return r }))
+	do.ProvideValue(injector, EmbeddedProviders(func(r *integrationexecutor.Registry) providerexec.Executor { return r }))
 	do.ProvideValue[integrations.Confirmer](injector, integrations.NewWebConfirmer())
 	return injector
 }
@@ -255,7 +256,7 @@ func Container(cfg *config.Config) *do.RootScope {
 // side: overriding the Executor itself, as WithProviderExecutor does, drops the router's catalog
 // and compatibility handling that every default test runs through, and rebuilding the embedded
 // registry in the harness would restate newProviderExecutor's registrations.
-type EmbeddedProviders func(*providerexec.Registry) providerexec.Executor
+type EmbeddedProviders func(*integrationexecutor.Registry) providerexec.Executor
 
 // Clock is the one clock of the Instance: every module that reads the time reads this one.
 type Clock func() time.Time

@@ -10,6 +10,7 @@ import (
 	"time"
 
 	providerexec "github.com/getsphericon/integrations"
+	integrationexecutor "github.com/getsphericon/integrations/executor"
 	"github.com/getsphericon/integrations/integrationstest"
 	"github.com/go-faster/jx"
 	"github.com/samber/lo"
@@ -35,7 +36,7 @@ import (
 // executorCopies are the copies a and b of one remote executor, which a test stops and starts.
 type executorCopies struct {
 	t        *testing.T
-	registry *providerexec.Registry
+	registry *integrationexecutor.Registry
 
 	mu        sync.Mutex
 	listeners map[string]*bufconn.Listener
@@ -48,7 +49,7 @@ var copyNames = []string{"a", "b"}
 func (c *executorCopies) start(name string) {
 	c.t.Helper()
 	listener, server, checks := bufconn.Listen(1<<16), grpc.NewServer(), health.NewServer()
-	providerexec.RegisterServer(server, c.registry)
+	integrationexecutor.RegisterServer(server, c.registry)
 	healthpb.RegisterHealthServer(server, checks)
 	done := make(chan error, 1)
 	go func() { done <- server.Serve(listener) }()
@@ -87,7 +88,7 @@ func (c *executorCopies) client() providerexec.Executor {
 		}))
 	require.NoError(c.t, err)
 	c.t.Cleanup(func() { require.NoError(c.t, conn.Close()) })
-	return providerexec.NewRemote(conn)
+	return integrationexecutor.NewRemote(conn)
 }
 
 // Copies of a remote executor restarted one after the other may leave a moment with no copy to take
@@ -95,14 +96,14 @@ func (c *executorCopies) client() providerexec.Executor {
 func TestSendsWaitOutCopiesRestartedOneAfterTheOther(t *testing.T) {
 	apps := newVersionedApps(t, false)
 	adapter := integrationstest.NewVersionedMail(1)
-	copies := &executorCopies{t: t, registry: providerexec.NewRegistry(), listeners: map[string]*bufconn.Listener{}, servers: map[string]*grpc.Server{}}
+	copies := &executorCopies{t: t, registry: integrationexecutor.NewRegistry(), listeners: map[string]*bufconn.Listener{}, servers: map[string]*grpc.Server{}}
 	require.NoError(t, copies.registry.Register(adapter.Provider()))
 	for _, name := range copyNames {
 		copies.start(name)
 	}
 	// The pauses of the breakers run on a clock the test moves past them.
 	var later atomic.Int64
-	router, err := providerexecutor.New(providerexec.NewRegistry(), map[string]providerexec.Executor{"remote": copies.client()},
+	router, err := providerexecutor.New(integrationexecutor.NewRegistry(), map[string]providerexec.Executor{"remote": copies.client()},
 		providerexecutor.Policy{
 			Routes: map[string]string{integrationstest.VersionedMailProviderID: "remote"},
 			Now:    func() time.Time { return time.Now().Add(time.Duration(later.Load())) },

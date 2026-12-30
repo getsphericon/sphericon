@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	providerexec "github.com/getsphericon/integrations"
+	integrationexecutor "github.com/getsphericon/integrations/executor"
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/getsphericon/integrations/providers/shopify"
 	"github.com/stretchr/testify/require"
@@ -35,7 +35,7 @@ func TestDirectBusinessHookRejectsUnrelatedVerifiedResults(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			response.Outcome = integrationv1.CallbackOutcome_CALLBACK_OUTCOME_VERIFIED
-			registry := providerexec.NewRegistry()
+			registry := integrationexecutor.NewRegistry()
 			require.NoError(t, registry.Register(shopify.New(nil)))
 			env := testhelper.Setup(t, testhelper.WithProviderExecutor(testhelper.VerifiedAs{Registry: registry, Response: response}),
 				testhelper.WithConfig(func(cfg *config.Config) {

@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	providerexec "github.com/getsphericon/integrations"
+	integrationexecutor "github.com/getsphericon/integrations/executor"
 	"github.com/getsphericon/integrations/providers/ses"
 	"github.com/riverqueue/river"
 	"github.com/riverqueue/river/rivertype"
@@ -38,7 +38,7 @@ func sesReplying(t *testing.T, reply sesReply) messaging.EmailSender {
 	}))
 	t.Cleanup(srv.Close)
 
-	registry := providerexec.NewRegistry()
+	registry := integrationexecutor.NewRegistry()
 	require.NoError(t, registry.Register(ses.NewWithHTTPClient(srv.Client())))
 	return messaging.ExecutorEmailSender{
 		Address:  "noreply@acme.com",

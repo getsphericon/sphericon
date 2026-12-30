@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	providerexec "github.com/getsphericon/integrations"
+	integrationexecutor "github.com/getsphericon/integrations/executor"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/getsphericon/integrations/providers/rudderstack"
 	"github.com/getsphericon/integrations/providers/segment"
@@ -21,7 +21,7 @@ import (
 )
 
 type normalizedAdapter struct {
-	*providerexec.Registry
+	*integrationexecutor.Registry
 
 	results []*v1.EventSourceResult
 }
@@ -31,7 +31,7 @@ func (adapter normalizedAdapter) NormalizeEventSource(context.Context, *v1.Norma
 }
 
 func TestAppRefusesBlankIDsFromAnAdapter(t *testing.T) {
-	registry := providerexec.NewRegistry()
+	registry := integrationexecutor.NewRegistry()
 	require.NoError(t, registry.Register(segment.New()))
 	adapter := normalizedAdapter{Registry: registry, results: []*v1.EventSourceResult{
 		{MessageId: " \t", UserId: "user-1", Operation: &v1.EventSourceResult_Track{
@@ -59,7 +59,7 @@ func TestAppRefusesBlankIDsFromAnAdapter(t *testing.T) {
 }
 
 func TestMalformedAdapterResultInterruptsAfterTheAppliedPrefix(t *testing.T) {
-	registry := providerexec.NewRegistry()
+	registry := integrationexecutor.NewRegistry()
 	require.NoError(t, registry.Register(segment.New()))
 	adapter := normalizedAdapter{Registry: registry, results: []*v1.EventSourceResult{
 		{MessageId: "valid-prefix", UserId: "user-1", Operation: &v1.EventSourceResult_Track{
@@ -87,7 +87,7 @@ func TestMalformedAdapterResultInterruptsAfterTheAppliedPrefix(t *testing.T) {
 }
 
 type transitioningAdapter struct {
-	*providerexec.Registry
+	*integrationexecutor.Registry
 
 	transition func(context.Context) error
 }
@@ -100,7 +100,7 @@ func (a transitioningAdapter) NormalizeEventSource(ctx context.Context, req *v1.
 }
 
 func TestIdentifyUsesTrustAfterAnInputIsDowngradedDuringNormalization(t *testing.T) {
-	registry := providerexec.NewRegistry()
+	registry := integrationexecutor.NewRegistry()
 	require.NoError(t, registry.Register(rudderstack.New()))
 	var env *testhelper.TestEnv
 	adapter := transitioningAdapter{Registry: registry, transition: func(ctx context.Context) error {
@@ -122,7 +122,7 @@ func TestIdentifyUsesTrustAfterAnInputIsDowngradedDuringNormalization(t *testing
 }
 
 func TestADeliveryItsSenderDidNotWaitForSaysSo(t *testing.T) {
-	registry := providerexec.NewRegistry()
+	registry := integrationexecutor.NewRegistry()
 	require.NoError(t, registry.Register(segment.New()))
 	ctx, leave := context.WithCancel(t.Context())
 	defer leave()
@@ -147,7 +147,7 @@ func TestADeliveryItsSenderDidNotWaitForSaysSo(t *testing.T) {
 }
 
 func TestTrackRefusesAKeyRevokedDuringNormalization(t *testing.T) {
-	registry := providerexec.NewRegistry()
+	registry := integrationexecutor.NewRegistry()
 	require.NoError(t, registry.Register(segment.New()))
 	var env *testhelper.TestEnv
 	adapter := transitioningAdapter{Registry: registry, transition: func(ctx context.Context) error {

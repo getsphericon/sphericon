@@ -12,6 +12,7 @@ import (
 	"go.uber.org/goleak"
 
 	providerexec "github.com/getsphericon/integrations"
+	integrationexecutor "github.com/getsphericon/integrations/executor"
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -65,7 +66,7 @@ func TestRouterKeepsTheSelectedExecutorAcrossCatalogChangesAndRestarts(t *testin
 	require.NotErrorIs(t, err, providerexecutor.ErrNotOffered, "an executor that is down comes back")
 
 	remote.offline = false
-	remote.catalogError = providerexec.ErrIncompatibleProtocol
+	remote.catalogError = integrationexecutor.ErrIncompatibleProtocol
 	router = newRouter()
 	catalog, err = router.ListProviders(t.Context())
 	require.NoError(t, err)
@@ -98,7 +99,7 @@ func manifest(name string, version uint32, maturity integrationv1.Maturity) *int
 }
 
 type fixtureExecutor struct {
-	providerexec.Registry
+	integrationexecutor.Registry
 
 	manifest     *integrationv1.ProviderManifest
 	offline      bool
@@ -186,7 +187,7 @@ func TestRouterSendsAMobilePushOnlyThroughAnAvailableExecutor(t *testing.T) {
 	assert.Equal(t, accepted, response.GetOutcome())
 
 	executor.offline = true
-	router, err = providerexecutor.New(providerexec.NewRegistry(), map[string]providerexec.Executor{"push": executor}, providerexecutor.Policy{
+	router, err = providerexecutor.New(integrationexecutor.NewRegistry(), map[string]providerexec.Executor{"push": executor}, providerexecutor.Policy{
 		Now: time.Now, Routes: map[string]string{"vonage": "push"},
 	})
 	require.NoError(t, err)
@@ -197,7 +198,7 @@ func TestRouterSendsAMobilePushOnlyThroughAnAvailableExecutor(t *testing.T) {
 
 // A read has no outcome to carry the refusal, so the caller gets an error rather than an empty answer.
 func TestRouterFailsAReadWithoutAnExecutor(t *testing.T) {
-	router, err := providerexecutor.New(providerexec.NewRegistry(), nil, providerexecutor.Policy{Now: time.Now})
+	router, err := providerexecutor.New(integrationexecutor.NewRegistry(), nil, providerexecutor.Policy{Now: time.Now})
 	require.NoError(t, err)
 	options, err := router.ListOptions(t.Context(), &integrationv1.ListOptionsRequest{ProviderId: "vonage"})
 	require.ErrorContains(t, err, "provider executor unavailable")

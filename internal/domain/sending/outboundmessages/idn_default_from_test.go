@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	providerexec "github.com/getsphericon/integrations"
+	integrationexecutor "github.com/getsphericon/integrations/executor"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"golang.org/x/net/idna"
@@ -57,7 +57,7 @@ func TestAnEmailIntegrationWithAUnicodeDefaultFromSendsTheASCIIFromSigned(t *tes
 	var address emailaddress.Address
 	require.NoError(t, address.UnmarshalText([]byte("Info@"+unicode)))
 	sender := messaging.ExecutorEmailSender{
-		Address: address, Name: "Acme", Executor: providerexec.NewRegistry(),
+		Address: address, Name: "Acme", Executor: integrationexecutor.NewRegistry(),
 		Authorization: messaging.AccountAuthorization{Provider: providers.ID("example-relay")},
 	}
 	var wires []messaging.Wire
