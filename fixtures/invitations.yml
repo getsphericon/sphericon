@@ -256,3 +256,13 @@
   expires_at: '{{daysAhead 7}}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
+# Invited to Frozen alone, which is suspended: the Invitation is pending and admits nobody
+# (PendingSignupInvitedToFrozen began from it).
+- id: 7321 # fixture: InvitationFrozenInvitee
+  organization_id: 902000
+  email: frozen.invitee@gmail.com
+  token_hash: '{{ secretHash "inv_fixture_token_frozen_invitee" }}'
+  invited_by: 902000
+  expires_at: '{{daysAhead 7}}'
+  created_at: '{{daysAgo 4}}'
+  updated_at: '{{daysAgo 4}}'

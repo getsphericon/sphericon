@@ -40,8 +40,8 @@ func NewPendingSignup(accounts *users.Module, invited *users.InvitedAccounts, li
 // (ADR 0055), unless the sign-up accepts an Invitation. The sign-in it ends is
 // recorded as `user.login` by the provider, as SignInWithProvider records one; an entry that fails
 // is logged and does not undo the sign-up. It returns the User and the pending sign-up it came
-// from. users.ErrPendingSignupGone when the pending sign-up is no longer open, its Invitation no
-// longer pending, or its address or provider account was taken meanwhile; nothing is written then.
+// from. users.ErrPendingSignupGone when the pending sign-up is no longer open, its Invitation admits
+// nobody any more, or its address or provider account was taken meanwhile; nothing is written then.
 func (m *PendingSignup) CompletePendingSignup(ctx context.Context, reference string, answers []consentanswers.Answer) (*SignupCompleted, error) {
 	pending, err := m.links.PendingSignup(ctx, reference)
 	if err != nil {

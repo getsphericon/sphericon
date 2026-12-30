@@ -12695,6 +12695,12 @@ const (
 	InvitationAcmeVictimGmailID = 7313
 	// InvitationAcmeVictimGmailToken is from fixtures/invitations.
 	InvitationAcmeVictimGmailToken = "inv_fixture_token_acme_victim_gmail"
+	// InvitationFrozenInviteeEmail is from fixtures/invitations.
+	InvitationFrozenInviteeEmail = "frozen.invitee@gmail.com"
+	// InvitationFrozenInviteeID is from fixtures/invitations.
+	InvitationFrozenInviteeID = 7321
+	// InvitationFrozenInviteeToken is from fixtures/invitations.
+	InvitationFrozenInviteeToken = "inv_fixture_token_frozen_invitee"
 	// InvitationGlobexColleagueEmail is from fixtures/invitations.
 	InvitationGlobexColleagueEmail = "colleague@acme.com"
 	// InvitationGlobexColleagueID is from fixtures/invitations.
@@ -14869,6 +14875,16 @@ const (
 	PendingSignupExpiredProvider = "google"
 	// PendingSignupExpiredSubject is from fixtures/pending_signups.
 	PendingSignupExpiredSubject = "google-subject-of-a-gone-visitor"
+	// PendingSignupInvitedToFrozenEmail is from fixtures/pending_signups.
+	PendingSignupInvitedToFrozenEmail = "frozen.invitee@gmail.com"
+	// PendingSignupInvitedToFrozenID is from fixtures/pending_signups.
+	PendingSignupInvitedToFrozenID = 3
+	// PendingSignupInvitedToFrozenName is from fixtures/pending_signups.
+	PendingSignupInvitedToFrozenName = "Frozen Invitee"
+	// PendingSignupInvitedToFrozenProvider is from fixtures/pending_signups.
+	PendingSignupInvitedToFrozenProvider = "google"
+	// PendingSignupInvitedToFrozenSubject is from fixtures/pending_signups.
+	PendingSignupInvitedToFrozenSubject = "google-subject-of-a-frozen-invitee"
 	// PendingSignupOpenEmail is from fixtures/pending_signups.
 	PendingSignupOpenEmail = "deciding.visitor@gmail.com"
 	// PendingSignupOpenID is from fixtures/pending_signups.

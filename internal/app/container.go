@@ -773,7 +773,7 @@ var identityPackage = do.Package(
 		return users.NewProfile(do.MustInvoke[*users.Module](i), prover), nil
 	}),
 	do.Lazy(func(i do.Injector) (*users.Joining, error) {
-		return users.NewJoining(do.MustInvoke[*events.Bus](i), do.MustInvoke[*memberships.Module](i), do.MustInvoke[*joindomains.Module](i), do.MustInvoke[*joinlinks.Module](i), do.MustInvoke[*signupswitch.Module](i)), nil
+		return users.NewJoining(do.MustInvoke[*events.Bus](i), do.MustInvoke[*memberships.Module](i), do.MustInvoke[*joindomains.Module](i), do.MustInvoke[*joinlinks.Module](i), do.MustInvoke[*invitations.Module](i), do.MustInvoke[*signupswitch.Module](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*users.InvitedAccounts, error) {
 		return users.NewInvitedAccounts(do.MustInvoke[*users.Module](i), do.MustInvoke[*invitations.Module](i), do.MustInvoke[*memberships.Module](i)), nil

@@ -5,6 +5,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/domain/identity/invitations"
 	"github.com/getsphericon/sphericon/internal/domain/identity/joindomains"
 	"github.com/getsphericon/sphericon/internal/domain/identity/joinlinks"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
@@ -24,7 +25,7 @@ import (
 // self-hosted Mode, which no Staff member has set, closes it while the Instance has Users, so the
 // tests read a closed switch and write none.
 func usersOnClosedSignUp(env *testhelper.TestEnv) *users.Module {
-	joins := users.NewJoining(env.Bus, testhelper.Module[*memberships.Module](env), testhelper.Module[*joindomains.Module](env), testhelper.Module[*joinlinks.Module](env), signupswitch.New(env.DB, false))
+	joins := users.NewJoining(env.Bus, testhelper.Module[*memberships.Module](env), testhelper.Module[*joindomains.Module](env), testhelper.Module[*joinlinks.Module](env), testhelper.Module[*invitations.Module](env), signupswitch.New(env.DB, false))
 	return users.New(env.DB, env.Bus, testhelper.Passwords(), testhelper.ConsentRecords(env.DB, env.Bus), joins, time.Now)
 }
 
