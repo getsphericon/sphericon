@@ -155,6 +155,19 @@ func TestTheThirdNotifyOfAnHourIsSkippedAtTheCap(t *testing.T) {
 	assert.False(t, gone, "and stops showing it an hour later")
 }
 
+// The email is no plain string to Go, and is text of the Contact's like any other.
+func TestTheContactsEmailIsInertInTheNotice(t *testing.T) {
+	env := testhelper.Setup(t)
+	notifyRule(t, env, notifyMembers[:1], "Write to {{ email }}")
+	contactID := notifyContact(t, env, "lead@example.org", "Lena")
+
+	fireNotify(t, env, contactID, "evt-1", nil)
+
+	got := env.SystemMail.To(ownerAddress)
+	require.NotEmpty(t, got)
+	assert.Contains(t, got[0].Text, "Write to lead[at]example[.]org")
+}
+
 // A Notify whose text goes past the render's budget with this Contact's data is skipped, as a Step's
 // is, and the Firing is done: missing data never fails a flow.
 func TestARulesNotifyWhoseTextCannotBeRenderedWithTheContactsDataIsSkipped(t *testing.T) {
