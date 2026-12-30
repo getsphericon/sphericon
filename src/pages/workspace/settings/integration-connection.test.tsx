@@ -210,8 +210,8 @@ test.each([
 
     await expect.element(screen.getByRole('heading', { name: 'Brand account' })).toBeVisible()
     await expect
-      .element(screen.getByRole('link', { name: 'Data sources' }))
-      .toHaveAttribute('href', '/workspaces/101/settings/data-sources')
+      .element(screen.getByRole('link', { name: 'Integrations' }))
+      .toHaveAttribute('href', '/workspaces/101/settings/integrations')
     await expect
       .element(screen.getByRole('link', { name: 'Example Lead Ads' }))
       .toHaveAttribute('href', '/workspaces/101/settings/integrations/example-lead-ads')

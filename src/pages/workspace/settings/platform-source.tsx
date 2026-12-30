@@ -37,13 +37,13 @@ import {
 import { useConfirmation } from '../../../hooks/useConfirmation.tsx'
 import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
 import { Route as liveEventsRoute } from '../../../routes/workspaces/$workspaceId/live-events.tsx'
-import { Route as dataSourcesRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources.tsx'
+import { Route as integrationsRoute } from '../../../routes/workspaces/$workspaceId/settings/integrations.tsx'
 import { Route as platformRoute } from '../../../routes/workspaces/$workspaceId/settings/integrations_/$providerId.tsx'
 import { Route as inputRoute } from '../../../routes/workspaces/$workspaceId/settings/integrations_/$providerId/inputs/$inputId.tsx'
 import { Route as newInputRoute } from '../../../routes/workspaces/$workspaceId/settings/integrations_/$providerId/inputs/new.tsx'
 import { integrationEntry } from '../../../utils/catalogEntry.ts'
-import { dataSourceKind } from '../../../utils/dataSourceLink.ts'
 import { can } from '../../../utils/permissions.ts'
+import { isGuide } from '../../../utils/serviceUses.ts'
 import { workspaceOptions } from '../../../utils/workspace.ts'
 import { ApiEventAuthentication } from './ApiEventAuthentication.tsx'
 import { ApiEventSample } from './ApiEventSample.tsx'
@@ -190,7 +190,7 @@ function takesAccounts(entry: SiteProviderCatalogEntry) {
     source.receiveEvents?.mode === 'direct' ||
     source.importStreams.length > 0 ||
     source.subscriptionTopics.length > 0 ||
-    (dataSourceKind(entry) !== 'guide' && entry.setupKind === 'oauth')
+    (!isGuide(entry) && entry.setupKind === 'oauth')
   )
 }
 
@@ -333,7 +333,7 @@ function DataSourceInstructions({
   return (
     <>
       <ProviderGuide entry={entry} />
-      {entry && dataSourceKind(entry) === 'guide' && (
+      {entry && isGuide(entry) && (
         <>
           <ApiEventAuthentication workspaceId={workspace.id} />
           <ApiEventSample format="http" apiUrl={workspace.apiUrl} />
@@ -490,8 +490,8 @@ function PlatformHeader({
     <PageHeader
       title={entry?.displayName ?? platform}
       trail={
-        <AnchorLink to={dataSourcesRoute.to} params={{ workspaceId }}>
-          {t(($) => $.settings.dataSources.title)}
+        <AnchorLink to={integrationsRoute.to} params={{ workspaceId }}>
+          {t(($) => $.settings.outsideServices.title)}
         </AnchorLink>
       }
       leftSection={<DataSourceLogo entry={entry} workspaceId={workspaceId} />}

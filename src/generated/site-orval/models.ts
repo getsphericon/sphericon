@@ -16633,7 +16633,7 @@ export interface SiteDataSourceDefinition {
 }
 
 /**
- * Observable activity and configuration across the current connections of one service.
+ * Observable activity and configuration across the current Connections and Event source inputs of one outside service.
  */
 export interface SiteDataSourceSummary {
   providerId: string;
@@ -19809,6 +19809,8 @@ export interface SiteProviderCatalogEntry {
   useSchemas: SiteProviderCatalogEntryUseSchemas;
   /** The Channels the Provider sends on, as its use schemas say: what its accounts can send, whether or not any sender exists yet. */
   sendingChannels: IntegrationChannel[];
+  /** Whether the Provider sends messages, on a Channel the app has or not. One that does is among the Sending providers, any other among the outside services (ADR 0422). */
+  sends: boolean;
   sendersPerAccount: ProviderSendersPerAccount;
   /** The Provider's word for an account, singular. */
   accountNoun: string;

@@ -1167,7 +1167,9 @@ type Invoker interface {
 	SiteCustomFieldsUpdate(ctx context.Context, request *SiteUpdateCustomFieldInput, params SiteCustomFieldsUpdateParams, options ...RequestOption) (*SiteCustomFieldResource, error)
 	// SiteDataSourcesList invokes SiteDataSources_list operation.
 	//
-	// Read the summaries of configured services in the Workspace.
+	// Read the summaries of the outside services in use in the Workspace: every one that sends no
+	// messages, whatever else it does, and an account whose Provider the catalog no longer lists and which
+	// has no sender (ADR 0422).
 	//
 	// GET /workspaces/{workspaceId}/data-sources
 	SiteDataSourcesList(ctx context.Context, params SiteDataSourcesListParams, options ...RequestOption) ([]SiteDataSourceSummary, error)
@@ -30527,7 +30529,9 @@ func (c *Client) sendSiteCustomFieldsUpdate(ctx context.Context, request *SiteUp
 
 // SiteDataSourcesList invokes SiteDataSources_list operation.
 //
-// Read the summaries of configured services in the Workspace.
+// Read the summaries of the outside services in use in the Workspace: every one that sends no
+// messages, whatever else it does, and an account whose Provider the catalog no longer lists and which
+// has no sender (ADR 0422).
 //
 // GET /workspaces/{workspaceId}/data-sources
 func (c *Client) SiteDataSourcesList(ctx context.Context, params SiteDataSourcesListParams, options ...RequestOption) ([]SiteDataSourceSummary, error) {

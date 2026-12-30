@@ -85021,7 +85021,8 @@ func (s *SiteDataSourceDefinition) SetImportStreams(val []SiteImportStream) {
 	s.ImportStreams = val
 }
 
-// Observable activity and configuration across the current connections of one service.
+// Observable activity and configuration across the current Connections and Event source inputs of one
+// outside service.
 // Ref: #/components/schemas/SiteDataSourceSummary
 type SiteDataSourceSummary struct {
 	ProviderID      string `json:"providerId"`
@@ -96928,7 +96929,10 @@ type SiteProviderCatalogEntry struct {
 	UseSchemas SiteProviderCatalogEntryUseSchemas `json:"useSchemas"`
 	// The Channels the Provider sends on, as its use schemas say: what its accounts can send, whether or
 	// not any sender exists yet.
-	SendingChannels   []IntegrationChannel      `json:"sendingChannels"`
+	SendingChannels []IntegrationChannel `json:"sendingChannels"`
+	// Whether the Provider sends messages, on a Channel the app has or not. One that does is among the
+	// Sending providers, any other among the outside services (ADR 0422).
+	Sends             bool                      `json:"sends"`
 	SendersPerAccount ProviderSendersPerAccount `json:"sendersPerAccount"`
 	// The Provider's word for an account, singular.
 	AccountNoun       string `json:"accountNoun"`
@@ -97031,6 +97035,11 @@ func (s *SiteProviderCatalogEntry) GetUseSchemas() SiteProviderCatalogEntryUseSc
 // GetSendingChannels returns the value of SendingChannels.
 func (s *SiteProviderCatalogEntry) GetSendingChannels() []IntegrationChannel {
 	return s.SendingChannels
+}
+
+// GetSends returns the value of Sends.
+func (s *SiteProviderCatalogEntry) GetSends() bool {
+	return s.Sends
 }
 
 // GetSendersPerAccount returns the value of SendersPerAccount.
@@ -97186,6 +97195,11 @@ func (s *SiteProviderCatalogEntry) SetUseSchemas(val SiteProviderCatalogEntryUse
 // SetSendingChannels sets the value of SendingChannels.
 func (s *SiteProviderCatalogEntry) SetSendingChannels(val []IntegrationChannel) {
 	s.SendingChannels = val
+}
+
+// SetSends sets the value of Sends.
+func (s *SiteProviderCatalogEntry) SetSends(val bool) {
+	s.Sends = val
 }
 
 // SetSendersPerAccount sets the value of SendersPerAccount.

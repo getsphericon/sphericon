@@ -10128,7 +10128,7 @@ export const SiteDataSourceSummary = zod.object({
   "lastActivityAt": zod.union([Timestamp,zod.null()]).describe('Latest observed delivery or synchronization, including from paused connections.'),
   "canViewLiveEvents": zod.boolean().describe('Whether the configured Event source can be inspected in Live Events.'),
   "connectionActivity": zod.array(SiteConnectionActivity)
-}).describe('Observable activity and configuration across the current connections of one service.');
+}).describe('Observable activity and configuration across the current Connections and Event source inputs of one outside service.');
 
 export type SiteDataSourceSummary = zod.input<typeof SiteDataSourceSummary>;
 export type SiteDataSourceSummaryOutput = zod.output<typeof SiteDataSourceSummary>;
@@ -12120,6 +12120,7 @@ export const SiteProviderCatalogEntry = zod.object({
   "accountSchema": zod.string(),
   "useSchemas": zod.record(zod.string(), zod.string()).describe('The JSON Schema of a sender\'s fields for each sending Capability the Provider offers, keyed by Capability.'),
   "sendingChannels": zod.array(IntegrationChannel).describe('The Channels the Provider sends on, as its use schemas say: what its accounts can send, whether or not any sender exists yet.'),
+  "sends": zod.boolean().describe('Whether the Provider sends messages, on a Channel the app has or not. One that does is among the Sending providers, any other among the outside services (ADR 0422).'),
   "sendersPerAccount": ProviderSendersPerAccount,
   "accountNoun": zod.string().describe('The Provider\'s word for an account, singular.'),
   "accountNounPlural": zod.string(),
@@ -18077,7 +18078,7 @@ export const SiteCustomFieldsUnreadCountResponse = CustomFieldUnreadCount
 
 
 /**
- * Read the summaries of configured services in the Workspace.
+ * Read the summaries of the outside services in use in the Workspace: every one that sends no messages, whatever else it does, and an account whose Provider the catalog no longer lists and which has no sender (ADR 0422).
  */
 export const SiteDataSourcesListParams = zod.object({
   "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)')

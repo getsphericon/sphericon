@@ -23,7 +23,7 @@ type Connection struct {
 // not list.
 type Provider struct {
 	Listed bool
-	// Sends is that it sends on some Channel.
+	// Sends is that it sends messages, on a Channel of the app or not.
 	Sends bool
 }
 

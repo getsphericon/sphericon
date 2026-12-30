@@ -79,6 +79,7 @@ export default interface Resources {
       "timelineTitle": "Activity over the last 30 days"
     },
     "adAudiences": {
+      "connectPlatform": "Connect ad platform",
       "connection": "Connection",
       "deletedUser": "A deleted user",
       "empty": "No ad audiences",
@@ -117,7 +118,6 @@ export default interface Resources {
       "nextSync": "Next sync",
       "noConnections": "No ad platform connections",
       "noConnectionsHint": "Connect an ad platform to keep a list of this segment’s people there",
-      "openAdPlatforms": "Open ad platforms",
       "openConnection": "Open connection",
       "peopleSent": "People sent",
       "retryDeletion": "Try deleting again",
@@ -3565,16 +3565,16 @@ export default interface Resources {
       }
     },
     "pageConcepts": {
-      "adPlatforms": "An ad platform is where you run ads and keep lists of who should see them",
       "automations": "An automation is a sequence an event or a date starts, such as a welcome series",
       "brandKit": "The logo, colors, fonts and footer that a new email starts with",
       "broadcasts": "A broadcast is a message sent once to an audience, such as a product launch",
       "capturedMessages": "A captured message is an email that a test inbox kept instead of delivering it",
       "contacts": "A contact is a person your workspace knows, such as a subscriber or a visitor",
       "customFields": "A custom field is a detail of a contact that you define, such as \"Plan\"",
-      "dataSources": "A data source brings customer data in, such as your website, a store or a CRM",
+      "dataSources": "A data source brings customer data in, such as your website, app or server",
       "domains": "A sending domain is the domain your email comes from, such as example.com",
       "enrollments": "An enrollment is one contact's way through an automation, step by step",
+      "integrations": "An integration is an outside service that gives or takes data, such as a CRM",
       "liveEvents": "What your data sources send, as it arrives, such as a page view or an order",
       "messages": "A message is an email, text or Telegram message the workspace sent or skipped",
       "onsiteForms": "An on-site form is shown on your website, such as a popup that collects emails",
@@ -4078,14 +4078,6 @@ export default interface Resources {
       }
     },
     "settings": {
-      "adPlatforms": {
-        "add": "Add ad platform",
-        "empty": "No ad platform connections",
-        "none": "This instance has no ad platform",
-        "paused": "Nothing is synced while the connection is paused. People who left a segment or unsubscribed stay in the lists at the platform.",
-        "platform": "Platform",
-        "title": "Ad platforms"
-      },
       "agentConnections": {
         "agent": "Agent",
         "created": "Connected",
@@ -4264,6 +4256,7 @@ export default interface Resources {
         "pauseDescription": "Pausing suspends these uses until you resume the connection.",
         "pauseError": "Failed to change the connection’s status",
         "paused": "Paused",
+        "pausedAdAudiences": "Nothing is synced while the connection is paused. People who left a segment or unsubscribed stay in the lists at the platform.",
         "remove": "Delete connection",
         "replaceCredentials": "Replace credentials",
         "resume": "Resume uses",
@@ -4381,7 +4374,6 @@ export default interface Resources {
         "apiSampleInstructions": "Replace WORKSPACE_API_TOKEN with your token and run this command from your server.",
         "apiSampleRequest": "Sample request",
         "apiSampleVerification": "Use a test contact to try the sample. Check each result for accepted, then look for setup.test in Workspace Activity.",
-        "attentionCount": "{{count, number}} needs attention" | "{{count, number}} need attention",
         "authentication": "Authentication",
         "backend": "Backend",
         "backendDescription": "Send customer events from your server with the SDK for your language.",
@@ -4391,7 +4383,6 @@ export default interface Resources {
           "source": "Source",
           "status": "Status"
         },
-        "connected": "Connected",
         "consent": "Consent",
         "copySampleCode": "Copy sample code",
         "copySampleRequest": "Copy sample request",
@@ -4400,23 +4391,20 @@ export default interface Resources {
         "csvImportDescription": "Upload a CSV file, map its columns and import Contacts",
         "csvImportPermission": "Requires permission to import Contacts",
         "custom": "Custom sources",
-        "enabledCount": "{{enabled, number}} of {{total, number}} enabled",
-        "externalServices": "External services",
         "formsDescription": "Create an on-site form to collect sign-ups. Publishing requires permission to publish forms.",
         "httpApi": "HTTP API",
         "httpApiDescription": "Send customer events from your server with the HTTP API.",
         "httpApiGuide": "Read the API guide",
         "httpApiHint": "Send events from your server or any other application",
         "installation": "Installation",
+        "integrationsHint": "Connect a store, a CRM or another outside service in <integrations>Integrations</integrations>",
         "lastActivity": "Last activity",
-        "loadError": "Failed to load the data sources",
         "mobileApp": "Mobile app",
         "mobileAuthentication": "Mobile collection uses a public collect key to route events to this Workspace. Anyone who can unpack your app can read the key. Verifying a person’s identity requires separate proof, such as a signed identity token from your server.",
         "mobileDescription": "Send events from an iOS, Android or other mobile app",
         "mobileInstructions": "Send events from your app over HTTPS with the public collect key. Use a stable visitor ID generated by your app and send only when your app has the required consent. Keep Workspace API tokens and identity signing secrets on your server.",
         "mobileTestInstructions": "Run this sample from your terminal or send the same headers and JSON from your app. Open Live Events to look for the sample action under Browser events.",
         "openSetup": "Open setup",
-        "platformDescription": "Receive events from {{platform}} through a webhook",
         "sdkDocs": "{{language}} SDK documentation",
         "sdkInstall": "Install",
         "sdkInstallInstructions": "The SDKs are not in package registries yet: their documentation says how to add one to your project.",
@@ -4437,8 +4425,7 @@ export default interface Resources {
         "websiteReceiving": "Receiving events",
         "workflowMapping": "From another application or workflow tool, send an authenticated POST request to the URL below. Map each customer's identifier to subjectId, the action name to action, and any extra data to properties. Use a unique Idempotency-Key for each batch and reuse it when retrying the same batch.",
         "workflowSampleInstructions": "Set the method, URL and headers on your HTTP action. Use your saved token in place of WORKSPACE_API_TOKEN and map your workflow fields into the JSON body.",
-        "workflowSetup": "Send events from an external workflow",
-        "workflows": "Workflow tools"
+        "workflowSetup": "Send events from an external workflow"
       },
       "editName": "Edit workspace name",
       "editPostalAddress": "Edit postal address",
@@ -4822,6 +4809,26 @@ export default interface Resources {
         "team": "Team",
         "trackingIdentity": "Identity",
         "webhooks": "Webhooks"
+      },
+      "outsideServices": {
+        "add": "Add integration",
+        "attentionCount": "{{count, number}} needs attention" | "{{count, number}} need attention",
+        "connected": "Connected",
+        "empty": "No integrations",
+        "enabledCount": "{{enabled, number}} of {{total, number}} enabled",
+        "externalServices": "External services",
+        "loadError": "Failed to load the integrations",
+        "none": "This instance has no integrations",
+        "platformDescription": "Receive events from {{platform}} through a webhook",
+        "service": "Service",
+        "title": "Integrations",
+        "usedFor": "Used for",
+        "uses": {
+          "adAudiences": "Ad audiences",
+          "events": "Events",
+          "imports": "Imports"
+        },
+        "workflows": "Workflow tools"
       },
       "personalTokens": {
         "add": "Add personal token",
@@ -5261,7 +5268,7 @@ export default interface Resources {
         "oauthRequired": "Authorize the account to grant access.",
         "oauthSaved": "The Connection has a saved authorization.",
         "open": "Open the connection",
-        "return": "Back to Data sources",
+        "return": "Back to Integrations",
         "setupUnavailable": "This service cannot be connected now",
         "topicCallbackVerification": "Sphericon verifies callbacks from {{provider}} and matches each event to the authorized account.",
         "waitingDeliveries": "{{count, number}} delivery is waiting for the connection to resume." | "{{count, number}} deliveries are waiting for the connection to resume."

@@ -439,6 +439,7 @@ export function siteProvider(entry: Partial<SiteProviderCatalogEntry>): SiteProv
     setupKind: 'accountSchema',
     logoHash: '',
     sendingChannels: sendingChannelsOf(entry.capabilities ?? []),
+    sends: (entry.capabilities?.length ?? 0) > 0,
     ...entry,
   }
 }

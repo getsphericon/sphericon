@@ -53,7 +53,6 @@ test('Website highlights Data sources in Settings', async () => {
     .toHaveAttribute('aria-current', 'page')
 })
 
-// A service's pages have no section of their own in the menu yet: their way back is Data sources.
 test.each([
   {
     page: 'the page of a service',
@@ -67,11 +66,11 @@ test.each([
       connectionId: '8',
     }),
   },
-])('$page highlights Data sources in Settings', async ({ mount }) => {
+])('$page highlights Integrations in Settings', async ({ mount }) => {
   const { screen } = await renderWithRouter(<SettingsNavbar workspaceId="1" />, mount)
 
   await expect
-    .element(screen.getByRole('link', { name: 'Data sources', exact: true }))
+    .element(screen.getByRole('link', { name: 'Integrations', exact: true }))
     .toHaveAttribute('aria-current', 'page')
 })
 

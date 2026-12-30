@@ -534,16 +534,6 @@ func WorkspacesWorkspaceIdSettings(workspaceId string) applink.Link {
 	return applink.NewEndpoint("/workspaces/{workspaceId}/settings").Link(workspaceId)
 }
 
-// WorkspacesWorkspaceIdSettingsAdPlatforms is the link of the app's page /workspaces/$workspaceId/settings/ad-platforms.
-func WorkspacesWorkspaceIdSettingsAdPlatforms(workspaceId string) applink.Link {
-	return applink.NewEndpoint("/workspaces/{workspaceId}/settings/ad-platforms").Link(workspaceId)
-}
-
-// WorkspacesWorkspaceIdSettingsAdPlatformsNew is the link of the app's page /workspaces/$workspaceId/settings/ad-platforms/new.
-func WorkspacesWorkspaceIdSettingsAdPlatformsNew(workspaceId string) applink.Link {
-	return applink.NewEndpoint("/workspaces/{workspaceId}/settings/ad-platforms/new").Link(workspaceId)
-}
-
 // WorkspacesWorkspaceIdSettingsAiAgents is the link of the app's page /workspaces/$workspaceId/settings/ai-agents.
 func WorkspacesWorkspaceIdSettingsAiAgents(workspaceId string) applink.Link {
 	return applink.NewEndpoint("/workspaces/{workspaceId}/settings/ai-agents").Link(workspaceId)
@@ -607,6 +597,16 @@ func WorkspacesWorkspaceIdSettingsDomains(workspaceId string) applink.Link {
 // WorkspacesWorkspaceIdSettingsDomainsNew is the link of the app's page /workspaces/$workspaceId/settings/domains/new.
 func WorkspacesWorkspaceIdSettingsDomainsNew(workspaceId string) applink.Link {
 	return applink.NewEndpoint("/workspaces/{workspaceId}/settings/domains/new").Link(workspaceId)
+}
+
+// WorkspacesWorkspaceIdSettingsIntegrations is the link of the app's page /workspaces/$workspaceId/settings/integrations.
+func WorkspacesWorkspaceIdSettingsIntegrations(workspaceId string) applink.Link {
+	return applink.NewEndpoint("/workspaces/{workspaceId}/settings/integrations").Link(workspaceId)
+}
+
+// WorkspacesWorkspaceIdSettingsIntegrationsNew is the link of the app's page /workspaces/$workspaceId/settings/integrations/new.
+func WorkspacesWorkspaceIdSettingsIntegrationsNew(workspaceId string) applink.Link {
+	return applink.NewEndpoint("/workspaces/{workspaceId}/settings/integrations/new").Link(workspaceId)
 }
 
 // WorkspacesWorkspaceIdSettingsIntegrationsProviderId is the link of the app's page /workspaces/$workspaceId/settings/integrations/$providerId.

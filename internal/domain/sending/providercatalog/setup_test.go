@@ -11,6 +11,8 @@ import (
 	providerexec "github.com/getsphericon/integrations"
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/getsphericon/integrations/integrationstest"
+	"github.com/getsphericon/integrations/providers/onesignal"
+	"github.com/getsphericon/integrations/providers/segment"
 	"github.com/getsphericon/integrations/providers/ses"
 	"github.com/getsphericon/integrations/providers/vonage"
 	"github.com/samber/lo"
@@ -272,6 +274,37 @@ func TestAnAccountWithKeysIsSetUpByItsSchema(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			_, status := providercatalog.ManifestSetup(tc.manifest)
 			require.Equal(t, tc.status, status)
+		})
+	}
+}
+
+// What sends is among the Sending providers and not among the integrations (ADR 0422), so the catalog
+// says so of a Provider the app cannot send through as well: one of a Channel the app does not have,
+// and one whose setup it cannot take.
+func TestTheCatalogSaysWhichProvidersSend(t *testing.T) {
+	for name, tc := range map[string]struct {
+		manifest *integrationv1.ProviderManifest
+		sends    bool
+	}{
+		"text messages":      {vonage.New(nil, "").Manifest, true},
+		"push notifications": {onesignal.New(nil).Manifest, true},
+		"WhatsApp without its templates": {&integrationv1.ProviderManifest{
+			ProviderId: "fixture-whatsapp", DisplayName: "Fixture WhatsApp", SettingsVersion: 1, SettingsVersionsRead: []uint32{1},
+			Capabilities: []integrationv1.Capability{integrationv1.Capability_CAPABILITY_WHATSAPP_SEND},
+		}, true},
+		"a setup of a later release": {&integrationv1.ProviderManifest{
+			ProviderId: "fixture-email", DisplayName: "Fixture email", SettingsVersion: 1, SettingsVersionsRead: []uint32{1},
+			Capabilities:         []integrationv1.Capability{integrationv1.Capability_CAPABILITY_EMAIL_SEND, 100},
+			RequiredCapabilities: []integrationv1.Capability{100},
+		}, true},
+		"an Ad platform":           {(&integrationstest.AdPlatform{}).Manifest(), false},
+		"a customer data platform": {segment.New().Manifest, false},
+	} {
+		t.Run(name, func(t *testing.T) {
+			entries, err := catalogOf(t, tc.manifest).Entries(t.Context())
+			require.NoError(t, err)
+			sends := lo.Map(entries, func(e providercatalog.Entry, _ int) bool { return e.Sends })
+			require.Equal(t, []bool{tc.sends}, sends)
 		})
 	}
 }

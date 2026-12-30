@@ -40,7 +40,7 @@ import { useConnectionPage } from '../../hooks/useConnectionPage.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { useProviderEntry } from '../../hooks/useProviderEntry.ts'
-import { Route as adPlatformsRoute } from '../../routes/workspaces/$workspaceId/settings/ad-platforms.tsx'
+import { Route as newIntegrationRoute } from '../../routes/workspaces/$workspaceId/settings/integrations/new.tsx'
 import { adAudienceActions, listIsStale } from '../../utils/adAudienceStatus.ts'
 import { can } from '../../utils/permissions.ts'
 import { AdAudienceStatementForm } from './AdAudienceStatementForm.tsx'
@@ -114,8 +114,8 @@ export function SegmentAds({
           >
             {can(workspace, 'integrations:manage') && (
               <EmptyState.Actions>
-                <ButtonLink variant="default" to={adPlatformsRoute.to} params={{ workspaceId }}>
-                  {t(($) => $.adAudiences.openAdPlatforms)}
+                <ButtonLink variant="default" to={newIntegrationRoute.to} params={{ workspaceId }}>
+                  {t(($) => $.adAudiences.connectPlatform)}
                 </ButtonLink>
               </EmptyState.Actions>
             )}

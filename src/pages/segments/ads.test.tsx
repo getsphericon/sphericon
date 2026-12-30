@@ -246,14 +246,14 @@ test('an archived Segment keeps its Ad audiences and offers no new one and no ne
     .not.toBeInTheDocument()
 })
 
-test('with no Connection to an Ad platform, who may add one is sent to their page', async () => {
+test('with no Connection to an Ad platform, who may add one is sent to the catalog', async () => {
   serve({ items: [], connections: [] })
   const { screen } = await render()
 
   await expect.element(screen.getByText('No ad platform connections')).toBeVisible()
   await expect
-    .element(screen.getByRole('link', { name: 'Open ad platforms' }))
-    .toHaveAttribute('href', '/workspaces/101/settings/ad-platforms')
+    .element(screen.getByRole('link', { name: 'Connect ad platform' }))
+    .toHaveAttribute('href', '/workspaces/101/settings/integrations/new')
   await expectAccessible()
 })
 

@@ -46,6 +46,11 @@ test.each([
     page: SENDING,
   },
   {
+    name: 'one that sends on a channel the app does not have',
+    provider: siteProvider({ sends: true }),
+    page: SENDING,
+  },
+  {
     name: 'a data source and ad platform',
     provider: siteProvider({ dataSource: SHOPIFY_DATA_SOURCE, adAudiences }),
     page: INTEGRATION,

@@ -27,6 +27,7 @@ export default defineConfig({
       'broadcasts.createTitles.*',
       'capturedMessages.surfaces.*',
       'channelStates.*',
+      'settings.outsideServices.uses.*',
       'settings.providerCatalog.problems.*',
       'settings.streamImport.reconciliation.*',
       'settings.streamImport.runs.actions.*',

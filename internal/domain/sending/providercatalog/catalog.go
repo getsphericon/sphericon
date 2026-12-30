@@ -122,7 +122,10 @@ type Entry struct {
 	UseSchemas map[Capability]string
 	// SendingChannels are the Channels the Provider sends on, in the Channels' order: the ones its use
 	// schemas are for.
-	SendingChannels   []channels.Channel
+	SendingChannels []channels.Channel
+	// Sends is a Provider that sends messages, whether or not the app can send through it: one is among
+	// the Sending providers, and any other among the integrations (ADR 0422).
+	Sends             bool
 	SendersPerAccount SendersPerAccount
 	AccountNoun       string
 	AccountNounPlural string
@@ -427,6 +430,7 @@ func (m *Module) entry(ctx context.Context, observation providerexecutor.Observa
 		AccountSchema:       accountJSON,
 		UseSchemas:          uses,
 		SendingChannels:     sendingChannels(uses),
+		Sends:               sends(manifest),
 		SendersPerAccount:   sendersPerAccount,
 		AccountNoun:         noun,
 		AccountNounPlural:   nounPlural,
@@ -815,10 +819,12 @@ func connectsAccount(manifest *integrationv1.ProviderManifest) bool {
 	return authorizes && !onlySends
 }
 
-// sends is whether the Provider offers a sending Capability: what it sends is its Capabilities', not its id's.
+// sends is whether the Provider declares a sending Capability: what it sends is its Capabilities', not
+// its id's. A Channel the app does not send on counts too, since its Provider is no outside service
+// that only gives or takes data.
 func sends(manifest *integrationv1.ProviderManifest) bool {
-	return slices.ContainsFunc(sendingCapabilities, func(capability integrationv1.Capability) bool {
-		return slices.Contains(capabilitiesOf(manifest), capability)
+	return slices.ContainsFunc(manifest.GetCapabilities(), func(capability integrationv1.Capability) bool {
+		return capability == integrationv1.Capability_CAPABILITY_MOBILE_PUSH_SEND || slices.Contains(sendingCapabilities, capability)
 	})
 }
 

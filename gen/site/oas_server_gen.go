@@ -1087,7 +1087,9 @@ type Handler interface {
 	SiteCustomFieldsUpdate(ctx context.Context, req *SiteUpdateCustomFieldInput, params SiteCustomFieldsUpdateParams) (*SiteCustomFieldResource, error)
 	// SiteDataSourcesList implements SiteDataSources_list operation.
 	//
-	// Read the summaries of configured services in the Workspace.
+	// Read the summaries of the outside services in use in the Workspace: every one that sends no
+	// messages, whatever else it does, and an account whose Provider the catalog no longer lists and which
+	// has no sender (ADR 0422).
 	//
 	// GET /workspaces/{workspaceId}/data-sources
 	SiteDataSourcesList(ctx context.Context, params SiteDataSourcesListParams) ([]SiteDataSourceSummary, error)

@@ -22,7 +22,7 @@ the ticket the marker names. A screen that departs from a rule says so in its pu
 
 Give each distinct settings screen a static route and its own page component, named for its
 sidebar entry (ADR 0297), such as `settings/sending-providers`, `settings/domains`,
-`settings/data-sources` and `settings/ai-agents`.
+`settings/data-sources`, `settings/integrations` and `settings/ai-agents`.
 Use a path parameter when the same page displays different records, as in `contacts/$contactId`.
 Use search parameters for filters and pagination within a page. A search parameter at its default
 stays out of the URL: a page opened from a link or by hand keeps a bare URL, a URL that names the

@@ -155,7 +155,7 @@ func (m *ConnectionNotices) now(ctx context.Context, s *ent.Scoped, c sendingeve
 	}
 	var provider connectionpage.Provider
 	if entry, listed := lo.Find(entries, func(e providercatalog.Entry) bool { return e.ProviderID == c.ProviderID }); listed {
-		provider = connectionpage.Provider{Listed: true, Sends: len(entry.SendingChannels) > 0}
+		provider = connectionpage.Provider{Listed: true, Sends: entry.Sends}
 	}
 	hasSender, err := hasSender(ctx, s, c.ConnectionID, 0)
 	if err != nil {

@@ -7,7 +7,7 @@ import { PageHeader } from '../../components/PageHeader.tsx'
 import { ButtonLink } from '../../components/RouterLink.tsx'
 import { useSiteConnectionsCreateOAuthAttemptCompletion } from '../../generated/site-orval/site-connections/site-connections.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
-import { Route as dataSourcesRoute } from '../../routes/workspaces/$workspaceId/settings/data-sources.tsx'
+import { Route as integrationsRoute } from '../../routes/workspaces/$workspaceId/settings/integrations.tsx'
 import { dataSourceLink, integrationConnectionLink } from '../../utils/dataSourceLink.ts'
 import { clearOAuthDraft, readOAuthDraft } from '../../utils/oauthDraft.ts'
 import { oauthOrigin } from '../../utils/oauthOrigin.ts'
@@ -46,7 +46,7 @@ export function ProviderOAuthPage() {
     const connectionId = finish.data?.id ?? origin?.connectionId
     if (!providerId) {
       return (
-        <ButtonLink to={dataSourcesRoute.to} params={{ workspaceId: id }} variant="default">
+        <ButtonLink to={integrationsRoute.to} params={{ workspaceId: id }} variant="default">
           {t(($) => $.settings.store.return)}
         </ButtonLink>
       )

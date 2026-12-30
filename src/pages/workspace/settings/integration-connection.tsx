@@ -14,7 +14,7 @@ import {
   getSiteConnectionsCatalogSuspenseQueryOptions,
   getSiteConnectionsGetSuspenseQueryOptions,
 } from '../../../generated/site-orval/site-connections/site-connections.ts'
-import { Route as dataSourcesRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources.tsx'
+import { Route as integrationsRoute } from '../../../routes/workspaces/$workspaceId/settings/integrations.tsx'
 import { Route as connectionRoute } from '../../../routes/workspaces/$workspaceId/settings/integrations_/$providerId_/connections/$connectionId.tsx'
 import { hasErrorStatus } from '../../../utils/apiErrors.ts'
 import { catalogEntry } from '../../../utils/catalogEntry.ts'
@@ -64,8 +64,8 @@ function IntegrationConnection() {
       workspaceId={workspaceId}
       title={connection.name}
       trail={[
-        <AnchorLink key="list" to={dataSourcesRoute.to} params={{ workspaceId }}>
-          {t(($) => $.settings.dataSources.title)}
+        <AnchorLink key="list" to={integrationsRoute.to} params={{ workspaceId }}>
+          {t(($) => $.settings.outsideServices.title)}
         </AnchorLink>,
         <AnchorLink key="service" {...service}>
           {provider?.displayName ?? providerId}
@@ -127,7 +127,7 @@ function PausedNotice({
             {t(($) => $.settings.store.waitingDeliveries, { count: connection.waitingDeliveries })}
           </Text>
         )}
-        {provider?.adAudiences && <Text>{t(($) => $.settings.adPlatforms.paused)}</Text>}
+        {provider?.adAudiences && <Text>{t(($) => $.settings.connections.pausedAdAudiences)}</Text>}
       </Stack>
     </Alert>
   )

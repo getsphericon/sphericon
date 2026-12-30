@@ -8,7 +8,7 @@ import type {
 import { Route as providerRoute } from '../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId.tsx'
 import { Route as accountRoute } from '../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/$accountId.tsx'
 import { integrationConnectionLink } from '../../utils/dataSourceLink.ts'
-import { connectionIdOf, sendingChannels } from './providerGroups.ts'
+import { connectionIdOf } from './providerGroups.ts'
 
 // Where a sender is looked after: the page of the account it sends through, or, for a Built-in
 // provider's sender, which has no account, the Provider's page. A sender has no page of its own: its
@@ -33,9 +33,7 @@ export function connectionPageLink(
     senders,
   }: { provider: SiteProviderCatalogEntry | undefined; senders: SiteIntegrationResource[] },
 ) {
-  const sends = provider
-    ? sendingChannels(provider).length > 0
-    : senders.some((sender) => connectionIdOf(sender) === id)
+  const sends = provider ? provider.sends : senders.some((sender) => connectionIdOf(sender) === id)
   return sends
     ? linkOptions({ to: accountRoute.to, params: { workspaceId, providerId, accountId: id } })
     : linkOptions(integrationConnectionLink(workspaceId, providerId, id))

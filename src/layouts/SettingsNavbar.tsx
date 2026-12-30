@@ -1,5 +1,6 @@
 import { Stack } from '@mantine/core'
 import {
+  IconApps,
   IconArrowLeft,
   IconHistory,
   IconKey,
@@ -8,7 +9,6 @@ import {
   IconRobot,
   IconSettings,
   IconShieldLock,
-  IconSpeakerphone,
   IconUsers,
   IconWorldWww,
 } from '@tabler/icons-react'
@@ -18,13 +18,12 @@ import { useTranslation } from 'react-i18next'
 import { Icon } from '../components/Icon.tsx'
 import { Route as overviewRoute } from '../routes/workspaces/$workspaceId/index.tsx'
 import { Route as generalRoute } from '../routes/workspaces/$workspaceId/settings/_general/index.tsx'
-import { Route as adPlatformsRoute } from '../routes/workspaces/$workspaceId/settings/ad-platforms.tsx'
 import { Route as aiAgentsRoute } from '../routes/workspaces/$workspaceId/settings/ai-agents.tsx'
 import { Route as apiKeysRoute } from '../routes/workspaces/$workspaceId/settings/api-keys.tsx'
 import { Route as auditLogRoute } from '../routes/workspaces/$workspaceId/settings/audit-log.tsx'
 import { Route as dataSourcesRoute } from '../routes/workspaces/$workspaceId/settings/data-sources.tsx'
 import { Route as domainsRoute } from '../routes/workspaces/$workspaceId/settings/domains.tsx'
-import { Route as integrationRoute } from '../routes/workspaces/$workspaceId/settings/integrations_/$providerId.tsx'
+import { Route as integrationsRoute } from '../routes/workspaces/$workspaceId/settings/integrations.tsx'
 import { Route as privacyRoute } from '../routes/workspaces/$workspaceId/settings/privacy.tsx'
 import { Route as securityRoute } from '../routes/workspaces/$workspaceId/settings/security.tsx'
 import { Route as sendingProvidersRoute } from '../routes/workspaces/$workspaceId/settings/sending-providers.tsx'
@@ -68,13 +67,11 @@ export function SettingsNavbar({ workspaceId }: { workspaceId: string }) {
       route: dataSourcesRoute,
       label: t(($) => $.settings.dataSources.title),
       icon: <Icon icon={resourceIcons.dataSource} />,
-      // The page of a service leads back here until the Integrations section exists (ADR 0422).
-      covers: integrationRoute,
     },
     {
-      route: adPlatformsRoute,
-      label: t(($) => $.settings.adPlatforms.title),
-      icon: <Icon icon={IconSpeakerphone} />,
+      route: integrationsRoute,
+      label: t(($) => $.settings.outsideServices.title),
+      icon: <Icon icon={IconApps} />,
     },
     {
       route: aiAgentsRoute,

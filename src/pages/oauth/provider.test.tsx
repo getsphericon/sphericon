@@ -49,10 +49,10 @@ test.each([
     href: SERVICE,
   },
   {
-    name: 'whose state does not say where it began leads to Data sources',
+    name: 'whose state does not say where it began leads to Integrations',
     state: '101.attempt',
-    link: 'Back to Data sources',
-    href: '/workspaces/101/settings/data-sources',
+    link: 'Back to Integrations',
+    href: '/workspaces/101/settings/integrations',
   },
 ])('a refused authorization $name', async ({ state, link, href }) => {
   const { screen } = await renderWithRouter(
