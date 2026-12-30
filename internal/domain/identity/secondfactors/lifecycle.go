@@ -181,7 +181,8 @@ func (m *Module) move(ctx context.Context, tx *ent.Client, before snapshot, c ch
 }
 
 // writeFirst is the change of a User who never enrolled: Start creates the factor row with the
-// first enrollment identity (false when a concurrent first Start got there first), and a Reset
+// first enrollment identity (a concurrent first Start waits for the User row, so it finds the factor
+// this one stored; false, a stale change, if a row is there all the same), and a Reset
 // (of a User who holds only Passkeys) has no factor row to write.
 func writeFirst(ctx context.Context, tx *ent.Client, userID int64, c change, out *snapshot) (bool, error) {
 	if c.trigger != factorStart {

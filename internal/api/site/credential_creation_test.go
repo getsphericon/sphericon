@@ -67,7 +67,7 @@ func TestAProofGivenBeforeAPasswordChangeMintsNothing(t *testing.T) {
 		User: proven, Proof: users.IdentityProof{Password: fixtures.OwnerJohnPassword},
 	})
 
-	require.ErrorIs(t, err, users.ErrIdentityProofRequired)
+	require.ErrorIs(t, err, users.ErrSessionEnded)
 }
 
 // A Personal token is minted only for a Membership that has access where the token is written.

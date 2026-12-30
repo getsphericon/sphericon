@@ -266,7 +266,8 @@ var (
 	ErrIdentityInUse = validation.Conflict("users: the provider account is linked to another user", i18n.ErrorsIdentityInUse)
 	// ErrIdentityNotFound is an identity that is not the User's.
 	ErrIdentityNotFound = validation.NotFound("users: no such linked identity", i18n.ErrorsLinkedIdentityNotFound)
-	// ErrSessionEnded is a link asked for by a session that has ended since.
+	// ErrSessionEnded is a link, or a step under a proof of identity (Profile.WithinProvenTx), asked
+	// for by a session that has ended since.
 	ErrSessionEnded = validation.Unauthorized("users: the session ended", i18n.ErrorsUnauthorized)
 	// ErrLastSignIn is an unlink that would leave the User with no way to sign in.
 	ErrLastSignIn = validation.Conflict("users: the identity is the user's last way to sign in", i18n.ErrorsLinkedIdentityLastSignIn)
@@ -362,37 +363,23 @@ func identityHeldBy(ctx context.Context, tx *ent.Client, provider, subject strin
 	return nil
 }
 
-// unlinkIdentity removes one of the Linked identities of the User u and bumps the session epoch.
-// It is ErrIdentityProofRequired when the session epoch or the password moved off u, the ones the
-// session and the proof were checked against (RequireStillProven), ErrIdentityNotFound for an
-// identity that is not the User's and ErrLastSignIn when the User would be left with no password and
-// no other identity. The User row is locked, so of two unlinks racing for the last two identities
-// one is refused.
-func (a *Module) unlinkIdentity(ctx context.Context, u *ent.User, identityID int64) (*ent.User, error) {
-	var saved *ent.User
-	err := a.bus.WithinTx(ctx, func(tx *ent.Client) error {
-		held, err := a.LockIn(ctx, tx, u.ID)
-		if err != nil {
-			return err
-		}
-		if err := RequireStillProven(held, u); err != nil {
-			return err
-		}
-		own, err := tx.UserIdentity.Query().Where(useridentity.UserID(u.ID)).All(ctx)
-		if err != nil {
-			return err
-		}
-		i := slices.IndexFunc(own, func(id *ent.UserIdentity) bool { return id.ID == identityID })
-		if i < 0 {
-			return ErrIdentityNotFound
-		}
-		if held.PasswordHash == "" && len(own) == 1 {
-			return ErrLastSignIn
-		}
-		saved, err = a.unlinkIn(ctx, tx, own[i])
-		return err
-	})
-	return saved, err
+// unlinkIdentityIn removes one of the Linked identities of the User held, whose row the transaction tx
+// locked, and bumps the session epoch. It is ErrIdentityNotFound for an identity that is not the
+// User's and ErrLastSignIn when the User would be left with no password and no other identity: under
+// the lock, so of two unlinks racing for the last two identities one is refused.
+func (a *Module) unlinkIdentityIn(ctx context.Context, tx *ent.Client, held *ent.User, identityID int64) (*ent.User, error) {
+	own, err := tx.UserIdentity.Query().Where(useridentity.UserID(held.ID)).All(ctx)
+	if err != nil {
+		return nil, err
+	}
+	i := slices.IndexFunc(own, func(id *ent.UserIdentity) bool { return id.ID == identityID })
+	if i < 0 {
+		return nil, ErrIdentityNotFound
+	}
+	if held.PasswordHash == "" && len(own) == 1 {
+		return nil, ErrLastSignIn
+	}
+	return a.unlinkIn(ctx, tx, own[i])
 }
 
 // HolderLink is what LinkToHolderIn made: the User as it stands afterwards, and whether the
@@ -505,7 +492,7 @@ func (a *Module) takeOverIn(ctx context.Context, tx *ent.Client, holderID int64,
 }
 
 // UndoLink removes one Linked identity of a User and ends every session of the User: the
-// "this was not me" answer to a link (ADR 0048, ADR 0176). Unlike unlinkIdentity it is not
+// "this was not me" answer to a link (ADR 0048, ADR 0176). Unlike unlinkIdentityIn it is not
 // refused when the identity is the User's last way in (a never-proven address lost its
 // password at a link at sign-in; the reset flow gives it back). It reports false, and changes
 // nothing, when the identity is already gone (a link followed twice).

@@ -495,7 +495,7 @@ func (a *Module) CreateVerifiedIn(ctx context.Context, tx *ent.Client, n NewUser
 	return u, a.consents.Write(ctx, tx, u.ID, n.Consents)
 }
 
-// profileWrite is what updateProfile writes: a nil Name, PasswordHash, Timezone or RegionalFormat
+// profileWrite is what saveProfile writes: a nil Name, PasswordHash, Timezone or RegionalFormat
 // leaves that field unchanged, ClearTimezone clears the User time zone and ClearRegionalFormat
 // the Regional format.
 type profileWrite struct {
@@ -503,32 +503,33 @@ type profileWrite struct {
 	ClearTimezone, ClearRegionalFormat           bool
 }
 
-// updateProfile writes w, its name checked by the caller, to the User and returns the stored User.
-// A password change bumps the session epoch, ending every session issued before it (ADR 0020), and
-// is recorded as an Audit entry in every Workspace the User belongs to, in the same transaction.
-func (a *Module) updateProfile(ctx context.Context, before *ent.User, w profileWrite) (*ent.User, error) {
+// saveProfile writes w, its name checked by the caller, to the User u and returns the stored User. A
+// new password, whose current one the caller has just proven, is written only while that proof holds
+// (withinStillProvenTx). It bumps the session epoch, ending every session issued before it (ADR
+// 0020), and is recorded as an Audit entry in every Workspace the User belongs to, in the same
+// transaction.
+func (a *Profile) saveProfile(ctx context.Context, u *ent.User, w profileWrite) (*ent.User, error) {
 	var saved *ent.User
-	err := a.bus.WithinTx(ctx, func(tx *ent.Client) error {
+	if w.PasswordHash == nil {
+		err := a.users.bus.WithinTx(ctx, func(tx *ent.Client) error {
+			var err error
+			saved, err = a.users.updateProfileIn(ctx, tx, u.ID, w)
+			return err
+		})
+		return saved, err
+	}
+	err := a.withinStillProvenTx(ctx, u, func(tx *ent.Client, held *ent.User) error {
 		var err error
-		if w.PasswordHash != nil {
-			held, err := a.LockIn(ctx, tx, before.ID)
-			if err != nil {
-				return err
-			}
-			if held.SessionEpoch != before.SessionEpoch || held.PasswordHash != before.PasswordHash {
-				return ErrIdentityProofRequired
-			}
-		}
-		saved, err = a.updateProfileIn(ctx, tx, before.ID, w)
-		if err != nil || w.PasswordHash == nil {
+		saved, err = a.users.updateProfileIn(ctx, tx, held.ID, w)
+		if err != nil {
 			return err
 		}
-		return a.bus.PublishIn(ctx, tx, &identityevents.PasswordChanged{UserID: saved.ID, Email: saved.Email.String()})
+		return a.users.bus.PublishIn(ctx, tx, &identityevents.PasswordChanged{UserID: saved.ID, Email: saved.Email.String()})
 	})
 	return saved, err
 }
 
-// updateProfileIn is updateProfile's write on the transaction tx, the name already checked.
+// updateProfileIn is saveProfile's write on the transaction tx, the name already checked.
 func (a *Module) updateProfileIn(ctx context.Context, tx *ent.Client, id int64, w profileWrite) (*ent.User, error) {
 	upd := tx.User.UpdateOneID(id).SetNillableName(w.Name).SetNillableTimezone(w.Timezone).SetNillableRegionalFormat(w.RegionalFormat)
 	if w.ClearTimezone {
@@ -600,9 +601,20 @@ func (a *Module) EndSessions(ctx context.Context, id int64) error {
 }
 
 // LockIn reads the User userID on the transaction tx and locks its row until the transaction
-// ends, so a change of its session epoch or password waits for it.
+// ends, so a change of its session epoch or password waits for it. The lock is FOR UPDATE, the one a
+// deletion of the User and a change of their email (a unique column) need: it also waits for a
+// transaction that stored a row referring to the User or holds them (HoldIn). LockForChangeIn is
+// enough for a change that is neither.
 func (a *Module) LockIn(ctx context.Context, tx *ent.Client, userID int64) (*ent.User, error) {
 	return tx.User.Query().Where(user.ID(userID)).ForUpdate().Only(ctx)
+}
+
+// LockForChangeIn is LockIn for a change that keeps the User: the lock is FOR NO KEY UPDATE, the one an
+// update of the row takes. Every change of the session epoch or the password waits for it, and a
+// transaction that only refers to the User or holds them against a deletion (HoldIn) does not.
+func (a *Module) LockForChangeIn(ctx context.Context, tx *ent.Client, userID int64) (*ent.User, error) {
+	return tx.User.Query().Where(user.ID(userID)).
+		ForUpdate(func(o *entsql.LockOptions) { o.Strength = entsql.LockNoKeyUpdate }).Only(ctx)
 }
 
 // BumpSessionEpochIn ends the User's sessions on the transaction tx (a Passkey change).

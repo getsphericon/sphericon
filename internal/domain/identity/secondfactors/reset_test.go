@@ -22,7 +22,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
-	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/teammembers"
 	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
@@ -301,31 +300,38 @@ func TestLifecycleResetNeverReusesAnEnrollmentIdentity(t *testing.T) {
 	require.ErrorIs(t, err, secondfactors.ErrEnrollmentChanged)
 }
 
+// A confirmation queued behind a reset finds the sessions it was asked on ended by it.
 func TestLifecycleConfirmationCannotUndoAReset(t *testing.T) {
 	r := newFactorRace(t)
-	first, err := r.self.StartEnrollment(t.Context(), r.client.User.GetX(t.Context(), fixtures.OwnerJohnID), users.IdentityProof{Password: fixtures.OwnerJohnPassword})
+	john := r.client.User.GetX(t.Context(), fixtures.OwnerJohnID)
+	proof := users.IdentityProof{Password: fixtures.OwnerJohnPassword}
+	first, err := r.self.StartEnrollment(t.Context(), john, proof)
 	require.NoError(t, err)
-	ready, release := r.pause(t, endsSessions)
-	code, err := totp.GenerateCode(first.Secret, r.now)
-	require.NoError(t, err)
-	result := make(chan error, 1)
-	go func() {
-		_, err := r.self.ConfirmEnrollment(t.Context(), r.client.User.GetX(t.Context(), fixtures.OwnerJohnID), secondfactors.ConfirmInput{EnrollmentID: first.ID, Code: code, Proof: users.IdentityProof{Password: fixtures.OwnerJohnPassword}})
-		result <- err
-	}()
-	testhelper.Receive(t, ready, "confirmation checked the secret before reset")
-	err = r.factors.ResetByStaff(t.Context(), fixtures.OwnerJohnEmail)
-	require.NoError(t, err)
-	release()
+	code := enrollmentCode(t, first.Secret, r.now)
+	ready, release := r.pause(t, clearsFactor)
+	reset := make(chan error, 1)
+	go func() { reset <- r.factors.ResetByStaff(t.Context(), fixtures.OwnerJohnEmail) }()
+	testhelper.Receive(t, ready, "the reset ended John's sessions and holds the User row")
 
-	stale := testhelper.Receive(t, result, "confirmation after reset finished")
+	errs := r.env.QueueBehind(t, release, testhelper.Writer{Name: "a confirmation", Run: func() error {
+		_, err := r.self.ConfirmEnrollment(t.Context(), john, secondfactors.ConfirmInput{EnrollmentID: first.ID, Code: code, Proof: proof})
+		return err
+	}})
 
-	require.ErrorIs(t, stale, lifecycle.ErrInvalidTransition)
+	done := testhelper.Receive(t, reset, "the reset finished")
+	require.NoError(t, done)
+	require.ErrorIs(t, errs["a confirmation"], users.ErrSessionEnded)
 	status, err := r.factors.Status(t.Context(), fixtures.OwnerJohnID)
 	require.NoError(t, err)
 	assert.False(t, status.Enabled)
 	assert.False(t, status.Pending)
 	assert.Zero(t, status.RecoveryCodesRemaining)
+}
+
+// clearsFactor is the factor's write of a reset, after the bump of the User's session epoch.
+func clearsFactor(m ent.Mutation) bool {
+	f, ok := m.(*ent.SecondFactorMutation)
+	return ok && f.SecretEncryptedCleared()
 }
 
 // A regeneration spends its code with the User row locked, so it runs before a reset or after it: after
@@ -338,7 +344,7 @@ func TestLifecycleRegenerationCannotRecreateCodesAfterReset(t *testing.T) {
 
 	_, stale := r.self.RegenerateRecoveryCodes(t.Context(), before, secondfactors.CodeInput{Proof: users.IdentityProof{Password: fixtures.SecondFactorSamPassword}, Code: fixtures.SecondFactorSamRecoveryCode})
 
-	require.ErrorIs(t, stale, users.ErrIdentityProofRequired)
+	require.ErrorIs(t, stale, users.ErrSessionEnded)
 	f, err := r.client.SecondFactor.Query().Where(secondfactor.UserID(fixtures.SecondFactorSamID)).Only(t.Context())
 	require.NoError(t, err)
 	assert.Empty(t, f.SecretEncrypted)
@@ -347,24 +353,68 @@ func TestLifecycleRegenerationCannotRecreateCodesAfterReset(t *testing.T) {
 	assert.Empty(t, codes)
 }
 
-// A reset of a User who holds only Passkeys has no factor row to write, so its conditional write is
-// the bump of the User's session epoch alone: a reset that checked the User before another reset
-// moved it fails rather than ending their sessions a second time.
-func TestLifecycleAStaleResetOfPasskeysAloneCannotWriteAgain(t *testing.T) {
+// A reset queued behind a confirmation waits for it and clears the factor it confirmed.
+func TestLifecycleAResetQueuedBehindAConfirmationClearsItsFactor(t *testing.T) {
 	r := newFactorRace(t)
+	paz := r.client.User.GetX(t.Context(), fixtures.PendingPazID)
+	code := enrollmentCode(t, fixtures.PendingPazSecondFactorTotpSecret, r.now)
 	ready, release := r.pause(t, endsSessions)
-	result := make(chan error, 1)
+	confirmed := make(chan error, 1)
 	go func() {
-		result <- r.factors.ResetByStaff(t.Context(), fixtures.PasskeyPatEmail)
+		_, err := r.self.ConfirmEnrollment(t.Context(), paz, secondfactors.ConfirmInput{EnrollmentID: 1, Code: code, Proof: users.IdentityProof{Password: fixtures.PendingPazPassword}})
+		confirmed <- err
 	}()
-	testhelper.Receive(t, ready, "the first reset checked Pat's Passkeys")
-	before := r.client.User.GetX(t.Context(), fixtures.PasskeyPatID)
-	require.NoError(t, r.factors.ResetByStaff(t.Context(), fixtures.PasskeyPatEmail))
+	testhelper.Receive(t, ready, "the confirmation holds the User row")
+
+	errs := r.env.QueueBehind(t, release, testhelper.Writer{Name: "a reset", Run: func() error {
+		return r.factors.ResetByStaff(t.Context(), fixtures.PendingPazEmail)
+	}})
+
+	confirmation := testhelper.Receive(t, confirmed, "the confirmation finished")
+	require.NoError(t, confirmation)
+	require.NoError(t, errs["a reset"])
+	status, err := r.factors.Status(t.Context(), fixtures.PendingPazID)
+	require.NoError(t, err)
+	assert.Equal(t, secondfactors.Status{}, status)
+}
+
+// A transaction that holds the User against a deletion may itself wait for a Membership a reset
+// holds, so a reset does not wait for it.
+func TestAResetDoesNotWaitForATransactionThatHoldsTheUser(t *testing.T) {
+	r := newFactorRace(t)
+	release := r.env.HoldOpen(t, r.env.Unscoped.Scoped(fixtures.GlobexID), func(ts *ent.Scoped) error {
+		_, err := testhelper.Module[*users.Module](r.env).HoldIn(t.Context(), ts, fixtures.SecondFactorSamID)
+		return err
+	})
+	reset := make(chan error, 1)
+
+	go func() { reset <- r.factors.ResetByStaff(t.Context(), fixtures.SecondFactorSamEmail) }()
+
+	done := testhelper.Receive(t, reset, "the reset finishes while the User is held")
 	release()
+	require.NoError(t, done)
+	status, err := r.factors.Status(t.Context(), fixtures.SecondFactorSamID)
+	require.NoError(t, err)
+	assert.False(t, status.Enabled)
+}
 
-	stale := testhelper.Receive(t, result, "the first reset finished")
+// A reset of a User who holds only Passkeys has no factor row to write. One queued behind another
+// waits on the User row and finds nothing left to clear, so the sessions do not end a second time.
+func TestLifecycleAResetOfPasskeysAloneQueuedBehindAnotherChangesNothing(t *testing.T) {
+	r := newFactorRace(t)
+	before := r.client.User.GetX(t.Context(), fixtures.PasskeyPatID)
+	ready, release := r.pause(t, endsSessions)
+	first := make(chan error, 1)
+	go func() { first <- r.factors.ResetByStaff(t.Context(), fixtures.PasskeyPatEmail) }()
+	testhelper.Receive(t, ready, "the first reset checked Pat's Passkeys and holds the User row")
 
-	require.ErrorIs(t, stale, lifecycle.ErrInvalidTransition)
+	errs := r.env.QueueBehind(t, release, testhelper.Writer{Name: "a second reset", Run: func() error {
+		return r.factors.ResetByStaff(t.Context(), fixtures.PasskeyPatEmail)
+	}})
+
+	done := testhelper.Receive(t, first, "the first reset finished")
+	require.NoError(t, done)
+	require.ErrorIs(t, errs["a second reset"], secondfactors.ErrNothingToReset)
 	assert.Equal(t, before.SessionEpoch+1, r.client.User.GetX(t.Context(), fixtures.PasskeyPatID).SessionEpoch, "the sessions end once")
 	held, err := r.client.Passkey.Query().Where(passkey.UserID(fixtures.PasskeyPatID)).Exist(t.Context())
 	require.NoError(t, err)

@@ -7,7 +7,9 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/identity/login"
+	"github.com/getsphericon/sphericon/internal/domain/identity/sessions"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
+	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
@@ -45,7 +47,7 @@ func NewProfile(users *Module, prover *login.Module[*ent.User]) *Profile {
 // refusal otherwise (a wrong password, or, while the throttle's delay runs, the delay even for a
 // right password). The login module is built over the Login throttle, which this module does not
 // hold, so the composition root hands it to New. Every step that asks for the current password
-// takes it (ProveIdentity, ChangeProfile, Requests.EmailChange).
+// takes it (proveIdentity, ChangeProfile, Requests.EmailChange).
 func (a *Profile) provePassword(ctx context.Context, u *ent.User, password string) error {
 	return a.prover.ProvePassword(ctx, login.ProvePasswordInput{Address: u.Email.String(), PasswordHash: u.PasswordHash, Password: password})
 }
@@ -114,16 +116,15 @@ func (p IdentityProof) StandingOf(u *ent.User, now time.Time) (passwordSet, proo
 	return u.PasswordHash != "", p.StandsInFor(u, now)
 }
 
-// ProveIdentity is the proof the steps that ask for the password need (ADR 0020, ADR 0048). A
+// proveIdentity is the proof the steps that ask for the password need (ADR 0020, ADR 0048). A
 // User with a password proves it the way a login does (provePassword, ADR 0025): while the account's
 // Login throttle delay runs it fails even for the right password, a wrong password counts as a
 // failure of the account, and a right one does not reset the counter (only a completed login
 // does, else a session holder could clear a run of second-step guesses). A User with no password
 // proves instead a Sign-in provider login or a Passkey check recent enough (IdentityProof.FreshAt
 // on the module's clock), carried by the session; there is nothing to guess, so nothing is counted, and without
-// one the step is refused with ErrIdentityProofRequired. A step proves before its transaction,
-// so a refused proof is counted whatever the step would have decided.
-func (a *Profile) ProveIdentity(ctx context.Context, u *ent.User, proof IdentityProof) error {
+// one the step is refused with ErrIdentityProofRequired.
+func (a *Profile) proveIdentity(ctx context.Context, u *ent.User, proof IdentityProof) error {
 	if u.PasswordHash != "" {
 		return a.provePassword(ctx, u, proof.Password)
 	}
@@ -133,37 +134,64 @@ func (a *Profile) ProveIdentity(ctx context.Context, u *ent.User, proof Identity
 	return ErrIdentityProofRequired
 }
 
-// RequireStillProven refuses with ErrIdentityProofRequired a step the User u proved their identity for
-// once held, the row as the step's transaction locked it, has moved off the session epoch or the
-// password of u: a password change, a reset or a sign-out everywhere since ended the session the
-// proof was given on.
-func RequireStillProven(held, u *ent.User) error {
-	if held.SessionEpoch != u.SessionEpoch || held.PasswordHash != u.PasswordHash {
-		return ErrIdentityProofRequired
-	}
-	return nil
-}
-
-// CodeStep is a step that takes a Second factor code after the proof of identity: Check verifies the
-// code and applies the step, and returns Wrong for a wrong code.
-type CodeStep struct {
+// ProvenStep is a step under a proof of identity: the proof the User offers, and Run, which does the
+// step's work on the transaction tx. held is the User as tx locked their row, to the end of tx.
+type ProvenStep struct {
 	Proof IdentityProof
-	Wrong error
-	Check func() error
+	Run   func(tx *ent.Client, held *ent.User) error
 }
 
-// ProveWithCode is ProveIdentity for a step that then takes a Second factor code: a wrong one counts
-// on the account's Login throttle as a wrong password does (ADR 0025). The throttle is consulted
-// first, also for a User with no password, so a code cannot be guessed past its budget.
-func (a *Profile) ProveWithCode(ctx context.Context, u *ent.User, in CodeStep) error {
+// WithinProvenTx runs a step that takes the User u's proof of identity: another package has no other
+// way to prove an identity for a step. (A change that takes the password alone, ChangeProfile and
+// Requests.EmailChange, proves that, and User deletion has a rule of its own,
+// IdentityProof.RequireFreshForDeletion.)
+//
+// It proves the identity first (proveIdentity), before the transaction, so no password is hashed
+// under a lock and a refused proof is counted whatever the step would have decided. Then it runs the
+// step in a transaction of the bus, over the row of u, locked and still as it was proven
+// (withinStillProvenTx). A step in a Workspace binds its scope to tx (events.Bus.JoinIn).
+func (a *Profile) WithinProvenTx(ctx context.Context, u *ent.User, step ProvenStep) error {
+	if err := a.proveIdentity(ctx, u, step.Proof); err != nil {
+		return err
+	}
+	return a.withinStillProvenTx(ctx, u, step.Run)
+}
+
+// withinStillProvenTx runs run in a transaction that holds the row of the User u, whose identity was
+// just proven. It refuses with ErrSessionEnded once the row is gone or has moved off the session epoch
+// of u: a password change, a reset or a sign-out everywhere since ended the session the proof was given
+// on. The epoch alone tells, since every change of a password moves it (ADR 0020).
+func (a *Profile) withinStillProvenTx(ctx context.Context, u *ent.User, run func(tx *ent.Client, held *ent.User) error) error {
+	return a.users.bus.WithinTx(ctx, func(tx *ent.Client) error {
+		held, err := a.users.LockForChangeIn(ctx, tx, u.ID)
+		if err != nil {
+			return db.NotFoundAs(err, ErrSessionEnded)
+		}
+		if !sessions.Current(held, sessions.Epoch(u)) {
+			return ErrSessionEnded
+		}
+		return run(tx, held)
+	})
+}
+
+// CodeStep is a ProvenStep that also takes a Second factor code: Run verifies the code and applies
+// the step, and returns Wrong for a wrong code.
+type CodeStep struct {
+	ProvenStep
+
+	Wrong error
+}
+
+// WithinCodeProvenTx is WithinProvenTx for a step that also takes a Second factor code: a wrong one
+// counts on the account's Login throttle as a wrong password does (ADR 0025), once the step's
+// transaction has rolled back. The throttle is consulted first, also for a User with no password, so a
+// code cannot be guessed past its budget.
+func (a *Profile) WithinCodeProvenTx(ctx context.Context, u *ent.User, step CodeStep) error {
 	if err := a.prover.CheckThrottle(ctx, u.Email.String()); err != nil {
 		return err
 	}
-	if err := a.ProveIdentity(ctx, u, in.Proof); err != nil {
-		return err
-	}
-	err := in.Check()
-	if errors.Is(err, in.Wrong) {
+	err := a.WithinProvenTx(ctx, u, step.ProvenStep)
+	if errors.Is(err, step.Wrong) {
 		if cerr := a.prover.CountFailure(ctx, u.Email.String()); cerr != nil {
 			return cerr
 		}
@@ -178,13 +206,15 @@ type UnlinkInput struct {
 }
 
 // UnlinkIdentity removes one of the Linked identities of the User u once they prove their identity
-// with in.Proof (ProveIdentity), and bumps the session epoch (Module.unlinkIdentity). The proof must
-// still hold where the identity is removed (RequireStillProven).
+// with in.Proof (WithinProvenTx), and bumps the session epoch (Module.unlinkIdentityIn).
 func (a *Profile) UnlinkIdentity(ctx context.Context, u *ent.User, in UnlinkInput) (*ent.User, error) {
-	if err := a.ProveIdentity(ctx, u, in.Proof); err != nil {
-		return nil, err
-	}
-	return a.users.unlinkIdentity(ctx, u, in.ID)
+	var saved *ent.User
+	err := a.WithinProvenTx(ctx, u, ProvenStep{Proof: in.Proof, Run: func(tx *ent.Client, held *ent.User) error {
+		var err error
+		saved, err = a.users.unlinkIdentityIn(ctx, tx, held, in.ID)
+		return err
+	}})
+	return saved, err
 }
 
 // ErrNewEmailSame refuses an email change to the address the User already has.
@@ -264,7 +294,7 @@ func (a *Profile) ChangeProfile(ctx context.Context, u *ent.User, c ProfileChang
 	if w == (profileWrite{}) {
 		return ProfileChanged{User: u}, nil
 	}
-	saved, err := a.users.updateProfile(ctx, u, w)
+	saved, err := a.saveProfile(ctx, u, w)
 	if err != nil {
 		return ProfileChanged{}, err
 	}

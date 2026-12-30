@@ -103,32 +103,23 @@ func factorOf(ctx context.Context, client *ent.Client, userID int64) (*ent.Secon
 	return f, err
 }
 
-// snapshotIn reads what a change checks on the transaction tx: the User and its factor row.
-func snapshotIn(ctx context.Context, tx *ent.Client, userID int64) (snapshot, error) {
-	u, err := tx.User.Get(ctx, userID)
-	if err != nil {
-		return snapshot{}, err
-	}
-	f, err := factorOf(ctx, tx, userID)
+// snapshotOf is what a change checks on the transaction tx: the User u as tx read it, and its factor
+// row.
+func snapshotOf(ctx context.Context, tx *ent.Client, u *ent.User) (snapshot, error) {
+	f, err := factorOf(ctx, tx, u.ID)
 	return snapshot{User: u, Factor: f}, err
 }
 
-// provenBy refuses a change the User u asked for whose stored row, as before read it, has moved off
-// the session epoch or password of u, the ones the session and the proof of identity were checked
-// against (ADR 0020): users.ErrIdentityProofRequired. A change that writes the User row (move) then
-// takes it only as before read it.
-func provenBy(before snapshot, u *ent.User) error {
-	return users.RequireStillProven(before.User, u)
-}
-
-// lockedIn locks the User row, then reads its factor (the lock order every change keeps).
+// lockedIn is snapshotOf of the User userID over their locked row (the lock order every change keeps).
+// The lock is the one the changes themselves take on the row (users.Module.LockForChangeIn): a stronger
+// one would wait for a transaction that holds the User against a deletion, which may itself wait for a
+// Membership a reset holds.
 func (m *Module) lockedIn(ctx context.Context, tx *ent.Client, userID int64) (snapshot, error) {
-	u, err := m.users.LockIn(ctx, tx, userID)
+	u, err := m.users.LockForChangeIn(ctx, tx, userID)
 	if err != nil {
 		return snapshot{}, err
 	}
-	f, err := factorOf(ctx, tx, userID)
-	return snapshot{User: u, Factor: f}, err
+	return snapshotOf(ctx, tx, u)
 }
 
 // Active reports whether the User has a confirmed Second factor. A pending enrollment is not one.
@@ -186,20 +177,14 @@ func NewSelfService(factors *Module, profile *users.Profile) *SelfService {
 }
 
 // StartEnrollment creates a pending secret for the User u once they prove their identity
-// (users.Profile.ProveIdentity: a hijacked session alone cannot enroll a factor of its own),
+// (users.Profile.WithinProvenTx: a hijacked session alone cannot enroll a factor of its own),
 // replacing an earlier pending one. ErrAlreadyActive when a Second factor is active: replacing it
 // takes disabling it first (password and a current code).
 func (m *SelfService) StartEnrollment(ctx context.Context, u *ent.User, proof users.IdentityProof) (*Enrollment, error) {
-	if err := m.profile.ProveIdentity(ctx, u, proof); err != nil {
-		return nil, err
-	}
 	var enrollment *Enrollment
-	err := m.factors.bus.WithinTx(ctx, func(tx *ent.Client) error {
-		before, err := snapshotIn(ctx, tx, u.ID)
+	err := m.profile.WithinProvenTx(ctx, u, users.ProvenStep{Proof: proof, Run: func(tx *ent.Client, held *ent.User) error {
+		before, err := snapshotOf(ctx, tx, held)
 		if err != nil {
-			return err
-		}
-		if err := provenBy(before, u); err != nil {
 			return err
 		}
 		key, err := totp.New(users.Issuer, before.User.Email.String())
@@ -216,7 +201,7 @@ func (m *SelfService) StartEnrollment(ctx context.Context, u *ent.User, proof us
 		}
 		enrollment = &Enrollment{ID: moved.Factor.Generation, Secret: key.Secret, URI: key.URI}
 		return nil
-	})
+	}})
 	return enrollment, err
 }
 
@@ -229,22 +214,16 @@ type ConfirmInput struct {
 }
 
 // ConfirmEnrollment activates the pending secret of the User u, once they prove their identity
-// with in.Proof (users.Profile.ProveIdentity), when in.Code is a current code for it. It issues the Recovery codes (returned once), bumps the session epoch and
+// with in.Proof (users.Profile.WithinProvenTx), when in.Code is a current code for it. It issues the Recovery codes (returned once), bumps the session epoch and
 // records `user.second_factor_enroll`, all in one transaction, and returns the
 // stored User for reissuing the acting session with the codes. ErrNoPending without a pending
 // enrollment, ErrAlreadyActive with an active factor, ErrEnrollmentChanged when in.EnrollmentID is
 // not the pending one, ErrInvalidCode on a wrong code.
 func (m *SelfService) ConfirmEnrollment(ctx context.Context, u *ent.User, in ConfirmInput) (*CodesIssued, error) {
-	if err := m.profile.ProveIdentity(ctx, u, in.Proof); err != nil {
-		return nil, err
-	}
 	var issued *CodesIssued
-	err := m.factors.bus.WithinTx(ctx, func(tx *ent.Client) error {
-		before, err := snapshotIn(ctx, tx, u.ID)
+	err := m.profile.WithinProvenTx(ctx, u, users.ProvenStep{Proof: in.Proof, Run: func(tx *ent.Client, held *ent.User) error {
+		before, err := snapshotOf(ctx, tx, held)
 		if err != nil {
-			return err
-		}
-		if err := provenBy(before, u); err != nil {
 			return err
 		}
 		c := change{trigger: factorConfirm, stale: before.Factor != nil && before.Factor.Generation != in.EnrollmentID, at: m.factors.now()}
@@ -257,7 +236,7 @@ func (m *SelfService) ConfirmEnrollment(ctx context.Context, u *ent.User, in Con
 		}
 		issued, err = m.factors.issueCodes(ctx, tx, before, c, auditaction.UserSecondFactorEnroll)
 		return err
-	})
+	}})
 	return issued, err
 }
 
@@ -284,26 +263,21 @@ func (m *SelfService) RegenerateRecoveryCodes(ctx context.Context, u *ent.User, 
 
 // confirmed runs the change t of the User's active Second factor in one transaction, once they
 // prove their identity with in.Proof and in.Code verifies, a wrong one counted on the Login throttle
-// (users.Profile.ProveWithCode). apply gets the User and the factor as the spent code left them.
+// (users.Profile.WithinCodeProvenTx). apply gets the User and the factor as the spent code left them.
 func (m *SelfService) confirmed(ctx context.Context, u *ent.User, in CodeInput, t trigger, apply func(tx *ent.Client, verified snapshot) error) error {
-	return m.profile.ProveWithCode(ctx, u, users.CodeStep{Proof: in.Proof, Wrong: ErrInvalidCode, Check: func() error {
-		return m.factors.bus.WithinTx(ctx, func(tx *ent.Client) error {
-			before, err := m.factors.lockedIn(ctx, tx, u.ID)
-			if err != nil {
-				return err
-			}
-			if err := provenBy(before, u); err != nil {
-				return err
-			}
-			if err := decide(ctx, before.Factor, change{trigger: t}); err != nil {
-				return err
-			}
-			_, verified, err := m.factors.verify(ctx, tx, before, in.Code)
-			if err != nil {
-				return err
-			}
-			return apply(tx, verified)
-		})
+	return m.profile.WithinCodeProvenTx(ctx, u, users.CodeStep{Proof: in.Proof, Wrong: ErrInvalidCode, Run: func(tx *ent.Client, held *ent.User) error {
+		before, err := snapshotOf(ctx, tx, held)
+		if err != nil {
+			return err
+		}
+		if err := decide(ctx, before.Factor, change{trigger: t}); err != nil {
+			return err
+		}
+		_, verified, err := m.factors.verify(ctx, tx, before, in.Code)
+		if err != nil {
+			return err
+		}
+		return apply(tx, verified)
 	}})
 }
 

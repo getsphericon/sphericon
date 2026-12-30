@@ -116,7 +116,7 @@ func (m *Module) ClearFactorAndPasskeysIn(ctx context.Context, tx *ent.Client, u
 // confirmed since with its Recovery codes, else the Recovery codes generated since, and the
 // Passkeys registered since. The caller ends the User's sessions.
 func (m *Module) ClearAddedSinceIn(ctx context.Context, tx *ent.Client, userID int64, since time.Time) error {
-	before, err := snapshotIn(ctx, tx, userID)
+	before, err := m.lockedIn(ctx, tx, userID)
 	if err != nil {
 		return err
 	}
@@ -137,10 +137,12 @@ func (m *Module) ClearAddedSinceIn(ctx context.Context, tx *ent.Client, userID i
 // resetIn clears the User's factor (a pending enrollment included), Recovery codes and Passkeys on
 // the transaction tx and returns the User with its session epoch bumped. A User without a factor
 // row (one who holds only Passkeys) still has the epoch bumped; one who holds neither is
-// ErrNothingToReset, which the factor's table names. The factor's move comes first, the
-// lock order of every change of the factor: the User row, the factor row, then the codes.
+// ErrNothingToReset, which the factor's table names. The User row is locked before the factor is
+// read, so a change of the factor in flight is waited for and what it stored is cleared too. The
+// factor's move comes first, the lock order of every change of the factor: the User row, the factor
+// row, then the codes.
 func (m *Module) resetIn(ctx context.Context, tx *ent.Client, userID int64) (*ent.User, error) {
-	before, err := snapshotIn(ctx, tx, userID)
+	before, err := m.lockedIn(ctx, tx, userID)
 	if err != nil {
 		return nil, err
 	}

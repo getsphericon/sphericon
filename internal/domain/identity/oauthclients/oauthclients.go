@@ -36,12 +36,10 @@ import (
 	"github.com/getsphericon/sphericon/ent/oauthcode"
 	"github.com/getsphericon/sphericon/ent/organizationoauthcode"
 	"github.com/getsphericon/sphericon/ent/predicate"
-	"github.com/getsphericon/sphericon/ent/user"
 	"github.com/getsphericon/sphericon/internal/domain/identity/admission"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships/access"
 	"github.com/getsphericon/sphericon/internal/domain/identity/organizations"
-	"github.com/getsphericon/sphericon/internal/domain/identity/sessions"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/infra/db"
@@ -73,9 +71,6 @@ var (
 	// 5.2, invalid_grant). A refresh token's refusal (internal/domain/identity/apitokens) is one too.
 	ErrInvalidGrant = validation.InvalidReference("oauthclients: invalid grant", i18n.ErrorsOauthGrantInvalid)
 )
-
-// ErrSessionEnded refuses an approval made on a session that ended before its code was stored.
-var ErrSessionEnded = validation.Unauthorized("oauthclients: the session ended", i18n.ErrorsUnauthorized)
 
 var errUnknownCode = InvalidGrant("unknown or expired code")
 
@@ -170,7 +165,7 @@ type Decision struct {
 	Scope          string
 	Admission      admission.Request
 	Consent        bool
-	// Proof is the proof of identity the User offers to approve (users.Profile.ProveIdentity). A
+	// Proof is the proof of identity the User offers to approve (users.Profile.WithinProvenTx). A
 	// denial takes none.
 	Proof     users.IdentityProof
 	AllowSend bool
@@ -212,11 +207,12 @@ func (s *Module) Describe(ctx context.Context, a Authorization) (*Request, error
 // operation of a Workspace: workspaces.ErrNotFound for a Workspace the User is no member of (or
 // none named), then the refusals of the admission. Any member may consent, but only the scopes
 // their Role may grant (memberships.MayGrant). An approval takes the User's proof of identity
-// (users.Profile.ProveIdentity, ADR 0382); a denial takes none.
+// (users.Profile.WithinProvenTx, ADR 0382); a denial takes none.
 //
 // The client is loaded first, since a metadata client is fetched from a server of its own, so
 // nothing is checked about the User before a wait of its choosing. The code is stored in a
-// transaction that reads the User and the Membership again (storeCode).
+// transaction that reads the User and the Membership again (storeCode): users.ErrSessionEnded once
+// the session ended since.
 func (s *Module) Decide(ctx context.Context, d Decision) (string, error) {
 	if d.OrganizationID != 0 {
 		if d.Admission.WorkspaceID != 0 {
@@ -254,11 +250,8 @@ func (s *Module) Decide(ctx context.Context, d Decision) (string, error) {
 	if d.AllowSetup {
 		granted = append(granted, setup...)
 	}
-	if err := s.profile.ProveIdentity(ctx, d.Admission.User, d.Proof); err != nil {
-		return "", err
-	}
 	code := credentials.GenerateTokenSecret()
-	err = s.storeCode(ctx, admitted, d.Admission.User, func(ts *ent.Scoped, member *ent.Membership) error {
+	err = s.storeCode(ctx, d, admitted, func(ts *ent.Scoped, member *ent.Membership) error {
 		// Any member may consent, but only the scopes their Role may grant (ADR 0061): the consent
 		// screen offers no other, and the first one beyond the Role refuses the whole decision.
 		if err := memberships.MayGrant(member.Role, granted); err != nil {
@@ -303,16 +296,10 @@ func (s *Module) decideOrganization(ctx context.Context, d Decision) (string, er
 	if !ValidPKCE(d.CodeChallenge) {
 		return "", ErrInvalidRequest.With(i18n.Raw("code_challenge must be a PKCE S256 challenge"))
 	}
-	if err := s.profile.ProveIdentity(ctx, u, d.Proof); err != nil {
-		return "", err
-	}
 	code := credentials.GenerateTokenSecret()
-	err = s.bus.WithinTx(ctx, func(tx *ent.Client) error {
+	err = s.profile.WithinProvenTx(ctx, u, users.ProvenStep{Proof: d.Proof, Run: func(tx *ent.Client, _ *ent.User) error {
 		unscoped, err := s.bus.UnscopedIn(tx)
 		if err != nil {
-			return err
-		}
-		if err := requireSession(ctx, unscoped, u); err != nil {
 			return err
 		}
 		// The loss of the role, which deletes the codes, and the deletion of the Organization wait.
@@ -334,41 +321,22 @@ func (s *Module) decideOrganization(ctx context.Context, d Decision) (string, er
 			SetCodeChallenge(d.CodeChallenge).
 			SetExpiresAt(s.now().Add(codeTTL)).
 			Exec(ctx)
-	})
+	}})
 	if err != nil {
 		return "", err
 	}
 	return s.RedirectWith(d.RedirectURI, url.Values{"code": {code}}, d.State)
 }
 
-// requireSession locks the row of the User u for share and refuses a session that has ended since
-// u was loaded (ErrSessionEnded) and a proof of identity that no longer holds against the row
-// (users.RequireStillProven). A first proof of the address (ADR 0170) either commits first, and no
-// code is stored, or waits and then deletes it.
-func requireSession(ctx context.Context, unscoped *ent.Unscoped, u *ent.User) error {
-	held, err := unscoped.User.Query().Where(user.ID(u.ID)).ForShare().Only(ctx)
-	if err != nil {
-		return db.NotFoundAs(err, ErrSessionEnded)
-	}
-	if !sessions.Current(held, u.SessionEpoch) {
-		return ErrSessionEnded
-	}
-	return users.RequireStillProven(held, u)
-}
-
-// storeCode runs write, the insert of a code approved by the User u, in one transaction with the
-// check of who approved it. It reads the User's row and then the Membership, both locked for share,
-// and refuses a session that has ended since u was loaded (ErrSessionEnded), a proof of identity that
-// no longer holds against the row (users.RequireStillProven) and a Membership that no
-// longer has access (workspaces.ErrNotFound). A first proof of the address (ADR 0170) or a
-// Deactivation either commits first, and no code is stored, or waits and then deletes it.
-func (s *Module) storeCode(ctx context.Context, admitted admission.Admitted, u *ent.User, write func(ts *ent.Scoped, member *ent.Membership) error) error {
-	return s.bus.WithinScopedTx(ctx, admitted.Scoped, func(ts *ent.Scoped) error {
-		unscoped, err := s.bus.UnscopedIn(ts)
+// storeCode runs write, the insert of a code d approves, in one transaction with the check of who
+// approved it: the proof of the User of d, which must still hold (users.Profile.WithinProvenTx), and,
+// under the lock of the User's row, the Membership, locked for share, refused once it has no access
+// (workspaces.ErrNotFound). A first proof of the address (ADR 0170) or a Deactivation either commits
+// first, and no code is stored, or waits and then deletes it.
+func (s *Module) storeCode(ctx context.Context, d Decision, admitted admission.Admitted, write func(ts *ent.Scoped, member *ent.Membership) error) error {
+	return s.profile.WithinProvenTx(ctx, d.Admission.User, users.ProvenStep{Proof: d.Proof, Run: func(tx *ent.Client, _ *ent.User) error {
+		ts, err := s.bus.JoinIn(tx, admitted.Scoped)
 		if err != nil {
-			return err
-		}
-		if err := requireSession(ctx, unscoped, u); err != nil {
 			return err
 		}
 		member, err := ts.Membership().Query().
@@ -379,7 +347,7 @@ func (s *Module) storeCode(ctx context.Context, admitted admission.Admitted, u *
 			return db.NotFoundAs(err, workspaces.ErrNotFound)
 		}
 		return write(ts, member)
-	})
+	}})
 }
 
 // Client loads a registered client, or the client a metadata client_id names, and checks

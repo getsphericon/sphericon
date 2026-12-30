@@ -18,14 +18,13 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
 // A Passkey removal and a Second factor reset of one User both write the User row and the User's
 // Passkeys. Each takes the User row first, so the reset waits for the removal instead of
-// deadlocking with it: the removal commits, and the reset, which checked the User before the
-// removal moved it, fails as stale.
+// deadlocking with it: the removal commits, and the reset, which reads what Pat holds after it, finds
+// nothing left to clear.
 func TestARemovalAndAResetOfOneUserQueueOnTheUserRow(t *testing.T) {
 	r := newRace(t)
 	ready, release := pauseFirst(t, r.client, bumpsEpoch)
@@ -46,10 +45,10 @@ func TestARemovalAndAResetOfOneUserQueueOnTheUserRow(t *testing.T) {
 	release()
 
 	removal := testhelper.Receive(t, removed, "the removal finished")
-	stale := testhelper.Receive(t, reset, "the reset finished")
+	late := testhelper.Receive(t, reset, "the reset finished")
 
 	require.NoError(t, removal)
-	require.ErrorIs(t, stale, lifecycle.ErrInvalidTransition)
+	require.ErrorIs(t, late, secondfactors.ErrNothingToReset)
 	held, err := r.client.Passkey.Query().Where(passkey.UserID(fixtures.PasskeyPatID)).Exist(t.Context())
 	require.NoError(t, err)
 	assert.False(t, held)
@@ -76,7 +75,7 @@ func TestTwoRemovalsCannotTakeAPasswordlessUsersLastTwoPasskeys(t *testing.T) {
 
 	err := testhelper.Receive(t, first, "the first removal finished")
 	require.NoError(t, err)
-	require.ErrorIs(t, errs["second removal"], users.ErrIdentityProofRequired)
+	require.ErrorIs(t, errs["second removal"], users.ErrSessionEnded)
 	err = remove(fixtures.PasskeyRueKeyID)
 	require.ErrorIs(t, err, passkeys.ErrLastSignIn)
 	left, err := r.client.Passkey.Query().Where(passkey.UserID(fixtures.PasskeyPairRueID)).IDs(t.Context())

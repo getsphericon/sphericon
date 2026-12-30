@@ -18,7 +18,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -47,6 +46,7 @@ func TestAPendingEnrollmentCannotVerifyRegenerateOrDisable(t *testing.T) {
 // factorRace is the Second factors of a committed env, whose transactions wait side by side, on a
 // clock that stands still, built over the env's Users.
 type factorRace struct {
+	env     *testhelper.TestEnv
 	client  *ent.Client
 	bus     *events.Bus
 	factors *secondfactors.Module
@@ -60,11 +60,11 @@ func newFactorRace(t *testing.T) factorRace {
 	clock := func() time.Time { return now }
 	env := testhelper.Setup(t, testhelper.Committed(), testhelper.WithClock(clock))
 	factors := secondfactors.New(env.DB, env.Bus, env.Cipher, testhelper.Module[*users.Module](env), testhelper.Module[*passkeys.Module](env), clock)
-	return factorRace{client: env.DB, bus: env.Bus, now: now, factors: factors, self: secondfactors.NewSelfService(factors, testhelper.Module[*users.Profile](env))}
+	return factorRace{env: env, client: env.DB, bus: env.Bus, now: now, factors: factors, self: secondfactors.NewSelfService(factors, testhelper.Module[*users.Profile](env))}
 }
 
-// pause holds the first write matches selects, after its operation loaded and checked the User
-// and the factor and before the write takes any lock, until unblock.
+// pause holds the first write matches selects, after its operation locked the User row
+// and checked the User and the factor, until unblock.
 func (r factorRace) pause(t *testing.T, matches func(ent.Mutation) bool) (paused <-chan struct{}, unblock func()) {
 	t.Helper()
 	ready, resume := make(chan struct{}, 1), make(chan struct{})
@@ -129,50 +129,60 @@ func enrollmentCode(t *testing.T, secret string, at time.Time) string {
 	return code
 }
 
+// A Start queued behind a confirmation finds the sessions it was asked on ended by it.
 func TestLifecycleAnOlderStartCannotReplaceAConfirmedFactor(t *testing.T) {
 	r := newFactorRace(t)
-	first, err := r.self.StartEnrollment(t.Context(), r.client.User.GetX(t.Context(), fixtures.OwnerJohnID), users.IdentityProof{Password: fixtures.OwnerJohnPassword})
+	john := r.client.User.GetX(t.Context(), fixtures.OwnerJohnID)
+	proof := users.IdentityProof{Password: fixtures.OwnerJohnPassword}
+	first, err := r.self.StartEnrollment(t.Context(), john, proof)
 	require.NoError(t, err)
-	ready, release := r.pause(t, startsEnrollment)
-	result := make(chan error, 1)
-	go func() {
-		_, err := r.self.StartEnrollment(t.Context(), r.client.User.GetX(t.Context(), fixtures.OwnerJohnID), users.IdentityProof{Password: fixtures.OwnerJohnPassword})
-		result <- err
-	}()
-	testhelper.Receive(t, ready, "replacement enrollment reached its conditional write")
 	code := enrollmentCode(t, first.Secret, r.now)
-	_, err = r.self.ConfirmEnrollment(t.Context(), r.client.User.GetX(t.Context(), fixtures.OwnerJohnID), secondfactors.ConfirmInput{EnrollmentID: first.ID, Code: code, Proof: users.IdentityProof{Password: fixtures.OwnerJohnPassword}})
-	require.NoError(t, err)
-	release()
+	ready, release := r.pause(t, endsSessions)
+	confirmed := make(chan error, 1)
+	go func() {
+		_, err := r.self.ConfirmEnrollment(t.Context(), john, secondfactors.ConfirmInput{EnrollmentID: first.ID, Code: code, Proof: proof})
+		confirmed <- err
+	}()
+	testhelper.Receive(t, ready, "the confirmation holds the User row")
 
-	stale := testhelper.Receive(t, result, "older Start finished")
+	errs := r.env.QueueBehind(t, release, testhelper.Writer{Name: "an older start", Run: func() error {
+		_, err := r.self.StartEnrollment(t.Context(), john, proof)
+		return err
+	}})
 
-	require.ErrorIs(t, stale, lifecycle.ErrInvalidTransition)
+	confirmation := testhelper.Receive(t, confirmed, "the confirmation finished")
+	require.NoError(t, confirmation)
+	require.ErrorIs(t, errs["an older start"], users.ErrSessionEnded)
 	status, err := r.factors.Status(t.Context(), fixtures.OwnerJohnID)
 	require.NoError(t, err)
 	assert.True(t, status.Enabled)
 	assert.False(t, status.Pending)
 }
 
+// A confirmation queued behind a Start finds the enrollment its code is for replaced.
 func TestLifecycleConfirmationCannotActivateAReplacementSecret(t *testing.T) {
 	r := newFactorRace(t)
-	first, err := r.self.StartEnrollment(t.Context(), r.client.User.GetX(t.Context(), fixtures.OwnerJohnID), users.IdentityProof{Password: fixtures.OwnerJohnPassword})
+	john := r.client.User.GetX(t.Context(), fixtures.OwnerJohnID)
+	proof := users.IdentityProof{Password: fixtures.OwnerJohnPassword}
+	first, err := r.self.StartEnrollment(t.Context(), john, proof)
 	require.NoError(t, err)
-	ready, release := r.pause(t, endsSessions)
 	code := enrollmentCode(t, first.Secret, r.now)
-	result := make(chan error, 1)
+	ready, release := r.pause(t, startsEnrollment)
+	restarted := make(chan error, 1)
 	go func() {
-		_, err := r.self.ConfirmEnrollment(t.Context(), r.client.User.GetX(t.Context(), fixtures.OwnerJohnID), secondfactors.ConfirmInput{EnrollmentID: first.ID, Code: code, Proof: users.IdentityProof{Password: fixtures.OwnerJohnPassword}})
-		result <- err
+		_, err := r.self.StartEnrollment(t.Context(), john, proof)
+		restarted <- err
 	}()
-	testhelper.Receive(t, ready, "confirmation checked the original secret")
-	_, err = r.self.StartEnrollment(t.Context(), r.client.User.GetX(t.Context(), fixtures.OwnerJohnID), users.IdentityProof{Password: fixtures.OwnerJohnPassword})
-	require.NoError(t, err)
-	release()
+	testhelper.Receive(t, ready, "the replacement enrollment holds the User row")
 
-	stale := testhelper.Receive(t, result, "old confirmation finished")
+	errs := r.env.QueueBehind(t, release, testhelper.Writer{Name: "the old confirmation", Run: func() error {
+		_, err := r.self.ConfirmEnrollment(t.Context(), john, secondfactors.ConfirmInput{EnrollmentID: first.ID, Code: code, Proof: proof})
+		return err
+	}})
 
-	require.ErrorIs(t, stale, lifecycle.ErrInvalidTransition)
+	replacement := testhelper.Receive(t, restarted, "the replacement enrollment finished")
+	require.NoError(t, replacement)
+	require.ErrorIs(t, errs["the old confirmation"], secondfactors.ErrEnrollmentChanged)
 	status, err := r.factors.Status(t.Context(), fixtures.OwnerJohnID)
 	require.NoError(t, err)
 	assert.False(t, status.Enabled)
