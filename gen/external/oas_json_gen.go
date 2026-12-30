@@ -134152,10 +134152,18 @@ func (s *WarehouseFeedTableName) Decode(d *jx.Decoder) error {
 	switch WarehouseFeedTableName(v) {
 	case WarehouseFeedTableNameEvents:
 		*s = WarehouseFeedTableNameEvents
+	case WarehouseFeedTableNameContacts:
+		*s = WarehouseFeedTableNameContacts
+	case WarehouseFeedTableNameTags:
+		*s = WarehouseFeedTableNameTags
 	case WarehouseFeedTableNameOrders:
 		*s = WarehouseFeedTableNameOrders
 	case WarehouseFeedTableNameOrderMovements:
 		*s = WarehouseFeedTableNameOrderMovements
+	case WarehouseFeedTableNameBroadcasts:
+		*s = WarehouseFeedTableNameBroadcasts
+	case WarehouseFeedTableNameAutomations:
+		*s = WarehouseFeedTableNameAutomations
 	default:
 		*s = WarehouseFeedTableName(v)
 	}

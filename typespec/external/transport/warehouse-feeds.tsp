@@ -17,6 +17,8 @@ enum WarehouseFeedTableName {
   tags,
   orders,
   order_movements,
+  broadcasts,
+  automations,
 }
 
 /** How far a table has come: `first` until the whole history is in it, then `following`. */

@@ -79815,7 +79815,15 @@
       },
       "WarehouseFeedTableName": {
         "type": "string",
-        "enum": ["events", "orders", "order_movements"],
+        "enum": [
+          "events",
+          "contacts",
+          "tags",
+          "orders",
+          "order_movements",
+          "broadcasts",
+          "automations"
+        ],
         "description": "A table of a Warehouse feed, by the name it has in the customer's database."
       },
       "WebhookAttemptOrigin": {
