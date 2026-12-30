@@ -12,7 +12,8 @@ time. Editing an active Automation's steps moved the step an in-flight Enrollmen
   nothing refers to is deleted outright, and the Audit log is its trace. Which kind is which is in
   [[0100-archive-is-not-discard]].
 - **Facts are neither archived nor discarded**: an Event, an Outbound message, an Audit entry, a Suppression.
-  They are not deleted by age either ([[0215-facts-are-never-deleted-by-age]]). An Erasure removes them, and a
+  They are not deleted
+  by age either ([[0215-facts-are-never-deleted-by-age]]), but for an Edition's retention of the Audit log. An Erasure removes them, and a
   refusal of Engagement tracking removes the opens and clicks it covers
   ([[0120-engagement-tracking-is-consented-per-destination]]).
 - **A Suppression is lifted, not deleted.** The row stays with the moment it was lifted, and refuses nothing.
@@ -22,8 +23,9 @@ time. Editing an active Automation's steps moved the step an in-flight Enrollmen
   no `Delete`. Only list queries hide such a row. A read by id sees it, because it is still addressed: a sent
   Broadcast's report is viewed, tracking and provider callbacks arrive for it, an Erasure has to reach it.
   Physical removal is for the erasure of a Workspace.
-- **What will still send blocks a removal; nothing cascades.** The answer is 409, naming what uses the row
-  ([[0099-live-use-is-what-will-still-send-and-upkeep-skips-a-deleted-row]]). Use is not only an id column: a Broadcast that
+- **What uses a row blocks its removal; nothing cascades.** The answer is 409, naming what uses it: work that
+  will still send ([[0099-live-use-is-what-will-still-send-and-upkeep-skips-a-deleted-row]]), or a definition
+  that names it. Use is not only an id column: a Broadcast that
   names no sender uses its Channel's default, and a Sending domain is used through a From address.
 - **An Automation's steps are versioned, and an Enrollment stays on the version it began on**
   ([[0065-a-live-automation-or-rule-changes-only-by-publish]]).

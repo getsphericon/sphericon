@@ -15,8 +15,7 @@ recording an Event stays authoring or ingest.
 
 ## Decisions
 
-- **Every edit writes a draft; Publish makes it live.** A version holds the whole definition: an Automation's
-  Trigger, sender and Steps; a Rule's Trigger events, Condition and Actions. An object has at most one live
+- **Every edit writes a draft; Publish makes it live.** A version holds the whole definition: an Automation's Trigger and Steps; a Rule's Trigger events, Condition and Actions. An object has at most one live
   version and one draft. An edit writes the draft, rewritten in place until it is published; a live version is
   never rewritten, even when no Enrollment stands on it yet. The name and archiving stay on the object,
   outside the version.

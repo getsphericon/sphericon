@@ -25,8 +25,7 @@ message to the Contact or a sequence stays an Automation. The Rule belongs to th
   caused by that Automation, and the Automation's own bounds hold it
   ([[0127-an-automation-may-enroll-a-contact-again-one-enrollment-at-a-time]]).
 - **Rules for one Event are independent**, with no order between them.
-- **At most once per Event, executed off the bus.** The bus consumer stores the Event's row and queues an
-  evaluation, so a Condition that counts the Trigger event's action counts this Event too. For each Rule whose
+- **At most once per Event, executed off the bus.** The bus consumer queues an evaluation of the stored Event, so a Condition that counts the Trigger event's action counts this Event too. For each Rule whose
   Condition holds, the evaluation writes a **Firing**, unique on the Rule and the Event, and queues its
   Actions in the same transaction, so a redelivered Event does nothing twice. A Rule whose Condition is false
   leaves no Firing.
