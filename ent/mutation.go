@@ -10355,6 +10355,23 @@ func (m *ConnectionImportStreamMutation) OldImportState(ctx context.Context) (v 
 	return oldValue.ImportState, nil
 }
 
+// OldImportStartedAt returns the old "import_started_at" field's value of the ConnectionImportStream entity.
+// If the ConnectionImportStream object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ConnectionImportStreamMutation) OldImportStartedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldImportStartedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldImportStartedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldImportStartedAt: %w", err)
+	}
+	return oldValue.ImportStartedAt, nil
+}
+
 // OldProgress returns the old "progress" field's value of the ConnectionImportStream entity.
 // If the ConnectionImportStream object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -10478,6 +10495,8 @@ func (m *ConnectionImportStreamMutation) OldField(ctx context.Context, name stri
 		return m.OldSettings(ctx)
 	case connectionimportstream.FieldImportState:
 		return m.OldImportState(ctx)
+	case connectionimportstream.FieldImportStartedAt:
+		return m.OldImportStartedAt(ctx)
 	case connectionimportstream.FieldProgress:
 		return m.OldProgress(ctx)
 	case connectionimportstream.FieldCheckpoint:

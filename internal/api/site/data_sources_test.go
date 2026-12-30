@@ -5,6 +5,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/getsphericon/integrations/integrationstest"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -90,4 +91,32 @@ func TestSiteDataSourcesCountsStalledInputsAfterTheQuietNoticeExpires(t *testing
 
 func dataSourceProviderID(summary siteapi.SiteDataSourceSummary, _ int) string {
 	return summary.ProviderID
+}
+
+// An ad service shows Ad audiences while one is on, and nothing while none is.
+func TestSiteDataSourcesSayAdAudiencesOnlyWhileOneIsOn(t *testing.T) {
+	d := newAdDriver(t)
+	connection := d.connect()
+	uses := func() []siteapi.ServiceUse {
+		t.Helper()
+		rows, err := d.owner.SiteDataSourcesList(t.Context(), siteapi.SiteDataSourcesListParams{WorkspaceID: d.acme})
+		require.NoError(t, err)
+		row, found := lo.Find(rows, func(s siteapi.SiteDataSourceSummary) bool { return s.ProviderID == integrationstest.AdPlatformID })
+		require.True(t, found)
+		return row.Uses
+	}
+	connected := uses()
+	assert.Empty(t, connected)
+
+	// test writes: turning an Ad audience on and off is what the list follows.
+	turned, err := d.turnOn(fixtures.SegmentActiveID, connection)
+	require.NoError(t, err)
+	on := uses()
+	assert.Equal(t, []siteapi.ServiceUse{siteapi.ServiceUseAdAudiences}, on)
+
+	workspace, segmentID, id := key(d, fixtures.SegmentActiveID, turned.ID)
+	require.NoError(t, d.owner.SiteAdAudiencesTurnOff(t.Context(),
+		siteapi.SiteAdAudiencesTurnOffParams{WorkspaceID: workspace, SegmentID: segmentID, AdAudienceID: id}))
+	off := uses()
+	assert.Empty(t, off)
 }

@@ -113,6 +113,7 @@ const CATALOG: SiteProviderCatalogEntry[] = [leadAds, neither, workflow, push, S
 function summary(overrides: Partial<SiteDataSourceSummary>): SiteDataSourceSummary {
   return {
     providerId: leadAds.providerId,
+    uses: [],
     connectionCount: 1,
     enabledCount: 1,
     attentionCount: 0,
@@ -189,7 +190,11 @@ test.each(SCREENS)(
   async ({ width, height }) => {
     await browser.viewport(width, height)
     serve([
-      summary({ connectionActivity: [activity(45)], lastActivityAt: '2026-01-03T00:00:00Z' }),
+      summary({
+        uses: ['imports'],
+        connectionActivity: [activity(45)],
+        lastActivityAt: '2026-01-03T00:00:00Z',
+      }),
       summary({ providerId: neither.providerId, connectionActivity: [activity(46)] }),
     ])
 
@@ -200,8 +205,8 @@ test.each(SCREENS)(
       .toBeVisible()
     const leads = screen.getByRole('row', { name: /Example Lead Ads/ })
     await expect.element(leads.getByText('Imports', { exact: true })).toBeInTheDocument()
-    await expect.element(leads.getByText('Ad audiences', { exact: true })).toBeInTheDocument()
-    await expect.element(leads.getByText('Events', { exact: true })).not.toBeInTheDocument()
+    // The catalog offers Ad audiences too, and none is on.
+    await expect.element(leads.getByText('Ad audiences', { exact: true })).not.toBeInTheDocument()
     await expect
       .element(leads.getByRole('time'))
       .toHaveAttribute('datetime', '2026-01-03T00:00:00Z')

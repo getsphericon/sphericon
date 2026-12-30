@@ -489,5 +489,6 @@ func TestSiteDataSourcesListsAConnectionThatTakesAWarehouseFeed(t *testing.T) {
 	summary, found := lo.Find(rows, func(s siteapi.SiteDataSourceSummary) bool { return s.ProviderID == integrationstest.WarehouseID })
 	require.True(t, found)
 	assert.EqualValues(t, 1, summary.ConnectionCount)
+	assert.Equal(t, []siteapi.ServiceUse{siteapi.ServiceUseWarehouseFeed}, summary.Uses)
 	assert.WithinDuration(t, d.clock.Now(), time.Time(summary.LastActivityAt.Value), time.Minute)
 }

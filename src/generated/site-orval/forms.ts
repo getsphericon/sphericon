@@ -7796,6 +7796,11 @@ export const SendingWindowWeek = zod.object({
 export type SendingWindowWeek = zod.input<typeof SendingWindowWeek>;
 export type SendingWindowWeekOutput = zod.output<typeof SendingWindowWeek>;
 
+export const ServiceUse = zod.enum(['imports', 'events', 'adAudiences', 'warehouseFeed']).describe('Something the Workspace does with an outside service that sends no messages.');
+
+export type ServiceUse = zod.input<typeof ServiceUse>;
+export type ServiceUseOutput = zod.output<typeof ServiceUse>;
+
 export const SetFieldValueKind = zod.enum(['literal', 'clear', 'property']).describe('How a set_field of the console gets its value, as the contract\'s `SetFieldValue` is discriminated');
 
 export type SetFieldValueKind = zod.input<typeof SetFieldValueKind>;
@@ -10186,6 +10191,7 @@ export type SiteDataSourceDefinitionOutput = zod.output<typeof SiteDataSourceDef
 
 export const SiteDataSourceSummary = zod.object({
   "providerId": zod.string(),
+  "uses": zod.array(ServiceUse).describe('The uses that are on in the Workspace. What the service could do is in the catalog.'),
   "connectionCount": zod.int(),
   "enabledCount": zod.int(),
   "attentionCount": zod.int(),

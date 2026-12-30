@@ -3,6 +3,7 @@ package connections
 import (
 	"cmp"
 	"context"
+	"errors"
 	"time"
 
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
@@ -11,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connectionimportstream"
 	"github.com/getsphericon/sphericon/internal/infra/db"
+	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/vocabulary/customerimportmode"
 	"github.com/getsphericon/sphericon/internal/vocabulary/importstream"
 )
@@ -135,4 +137,20 @@ func reconciliations(ctx context.Context, s *ent.Scoped, connectionID int64) (ma
 	return lo.SliceToMap(rows, func(row *ent.ConnectionImportStream) (string, importstream.Reconciliation) {
 		return row.StreamID, *row.Reconciliation
 	}), nil
+}
+
+// markImportStarted records when a run of the import of a stream that has a row was first started.
+func markImportStarted(ctx context.Context, s *ent.Scoped, connectionID int64, streamID string, at time.Time) error {
+	err := lifecycle.Latch(ctx, func(ctx context.Context) (bool, error) {
+		n, err := s.ConnectionImportStream().Update().Where(
+			connectionimportstream.ConnectionID(connectionID), connectionimportstream.StreamID(streamID),
+			connectionimportstream.ImportStartedAtIsNil(),
+		).SetImportStartedAt(at).Save(ctx)
+		return n == 1, err
+	})
+	// A later start finds it recorded.
+	if errors.Is(err, lifecycle.ErrInvalidTransition) {
+		return nil
+	}
+	return err
 }

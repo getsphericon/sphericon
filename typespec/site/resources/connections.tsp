@@ -622,9 +622,28 @@ model SiteCreateConnectionInput {
   sender?: FirstSenderInput;
 }
 
+/** Something the Workspace does with an outside service that sends no messages. */
+enum ServiceUse {
+  /** An import of the service was started. */
+  imports,
+
+  /** An Event source input is on, or a Connection's event reception is set up or has a topic subscription. */
+  events,
+
+  /** An Ad audience is not turned off. */
+  adAudiences,
+
+  /** A Warehouse feed exists. */
+  warehouseFeed,
+}
+
 /** Observable activity and configuration across the current Connections and Event source inputs of one outside service. */
 model SiteDataSourceSummary {
   providerId: string;
+
+  /** The uses that are on in the Workspace. What the service could do is in the catalog. */
+  uses: ServiceUse[];
+
   connectionCount: int32;
   enabledCount: int32;
   attentionCount: int32;

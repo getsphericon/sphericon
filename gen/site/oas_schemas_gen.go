@@ -72912,6 +72912,63 @@ func (s *SentByLeafKind) UnmarshalText(data []byte) error {
 	}
 }
 
+// Something the Workspace does with an outside service that sends no messages.
+// Ref: #/components/schemas/ServiceUse
+type ServiceUse string
+
+const (
+	ServiceUseImports       ServiceUse = "imports"
+	ServiceUseEvents        ServiceUse = "events"
+	ServiceUseAdAudiences   ServiceUse = "adAudiences"
+	ServiceUseWarehouseFeed ServiceUse = "warehouseFeed"
+)
+
+// AllValues returns all ServiceUse values.
+func (ServiceUse) AllValues() []ServiceUse {
+	return []ServiceUse{
+		ServiceUseImports,
+		ServiceUseEvents,
+		ServiceUseAdAudiences,
+		ServiceUseWarehouseFeed,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ServiceUse) MarshalText() ([]byte, error) {
+	switch s {
+	case ServiceUseImports:
+		return []byte(s), nil
+	case ServiceUseEvents:
+		return []byte(s), nil
+	case ServiceUseAdAudiences:
+		return []byte(s), nil
+	case ServiceUseWarehouseFeed:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ServiceUse) UnmarshalText(data []byte) error {
+	switch ServiceUse(data) {
+	case ServiceUseImports:
+		*s = ServiceUseImports
+		return nil
+	case ServiceUseEvents:
+		*s = ServiceUseEvents
+		return nil
+	case ServiceUseAdAudiences:
+		*s = ServiceUseAdAudiences
+		return nil
+	case ServiceUseWarehouseFeed:
+		*s = ServiceUseWarehouseFeed
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // A Set field that removes the Custom field's value from the Contact.
 // Ref: #/components/schemas/SetFieldClear
 type SetFieldClear struct {
@@ -85638,10 +85695,12 @@ func (s *SiteDataSourceDefinition) SetImportStreams(val []SiteImportStream) {
 // outside service.
 // Ref: #/components/schemas/SiteDataSourceSummary
 type SiteDataSourceSummary struct {
-	ProviderID      string `json:"providerId"`
-	ConnectionCount int32  `json:"connectionCount"`
-	EnabledCount    int32  `json:"enabledCount"`
-	AttentionCount  int32  `json:"attentionCount"`
+	ProviderID string `json:"providerId"`
+	// The uses that are on in the Workspace. What the service could do is in the catalog.
+	Uses            []ServiceUse `json:"uses"`
+	ConnectionCount int32        `json:"connectionCount"`
+	EnabledCount    int32        `json:"enabledCount"`
+	AttentionCount  int32        `json:"attentionCount"`
 	// The Connections whose status is `needs_setup`.
 	NeedsSetupCount int32 `json:"needsSetupCount"`
 	Disabled        bool  `json:"disabled"`
@@ -85655,6 +85714,11 @@ type SiteDataSourceSummary struct {
 // GetProviderID returns the value of ProviderID.
 func (s *SiteDataSourceSummary) GetProviderID() string {
 	return s.ProviderID
+}
+
+// GetUses returns the value of Uses.
+func (s *SiteDataSourceSummary) GetUses() []ServiceUse {
+	return s.Uses
 }
 
 // GetConnectionCount returns the value of ConnectionCount.
@@ -85700,6 +85764,11 @@ func (s *SiteDataSourceSummary) GetConnectionActivity() []SiteConnectionActivity
 // SetProviderID sets the value of ProviderID.
 func (s *SiteDataSourceSummary) SetProviderID(val string) {
 	s.ProviderID = val
+}
+
+// SetUses sets the value of Uses.
+func (s *SiteDataSourceSummary) SetUses(val []ServiceUse) {
+	s.Uses = val
 }
 
 // SetConnectionCount sets the value of ConnectionCount.

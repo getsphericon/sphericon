@@ -37,6 +37,8 @@ type ConnectionImportStream struct {
 	Settings importstream.Settings `json:"-"`
 	// ImportState holds the value of the "import_state" field.
 	ImportState importstream.Phase `json:"import_state,omitempty"`
+	// ImportStartedAt holds the value of the "import_started_at" field.
+	ImportStartedAt *time.Time `json:"import_started_at,omitempty"`
 	// Progress holds the value of the "progress" field.
 	Progress importstream.Progress `json:"progress,omitempty"`
 	// Checkpoint holds the value of the "checkpoint" field.
@@ -99,7 +101,7 @@ func (*ConnectionImportStream) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullInt64)
 		case connectionimportstream.FieldStreamID, connectionimportstream.FieldDisplayName, connectionimportstream.FieldImportState:
 			values[i] = new(sql.NullString)
-		case connectionimportstream.FieldCreatedAt, connectionimportstream.FieldUpdatedAt, connectionimportstream.FieldOccurredBefore, connectionimportstream.FieldReconcileAt:
+		case connectionimportstream.FieldCreatedAt, connectionimportstream.FieldUpdatedAt, connectionimportstream.FieldImportStartedAt, connectionimportstream.FieldOccurredBefore, connectionimportstream.FieldReconcileAt:
 			values[i] = new(sql.NullTime)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -171,6 +173,13 @@ func (_m *ConnectionImportStream) assignValues(columns []string, values []any) e
 				return fmt.Errorf("unexpected type %T for field import_state", values[i])
 			} else if value.Valid {
 				_m.ImportState = importstream.Phase(value.String)
+			}
+		case connectionimportstream.FieldImportStartedAt:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field import_started_at", values[i])
+			} else if value.Valid {
+				_m.ImportStartedAt = new(time.Time)
+				*_m.ImportStartedAt = value.Time
 			}
 		case connectionimportstream.FieldProgress:
 			if value, ok := values[i].(*[]byte); !ok {
@@ -282,6 +291,11 @@ func (_m *ConnectionImportStream) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("import_state=")
 	builder.WriteString(fmt.Sprintf("%v", _m.ImportState))
+	builder.WriteString(", ")
+	if v := _m.ImportStartedAt; v != nil {
+		builder.WriteString("import_started_at=")
+		builder.WriteString(v.Format(time.ANSIC))
+	}
 	builder.WriteString(", ")
 	builder.WriteString("progress=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Progress))

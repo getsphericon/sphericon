@@ -16,6 +16,7 @@ import { ROW_LOGO } from '../../../components/rowLogo.ts'
 import { TableSkeleton } from '../../../components/Skeletons.tsx'
 import { StatusIndicator } from '../../../components/StatusIndicator.tsx'
 import type {
+  ServiceUse,
   SiteDataSourceSummary,
   SiteWorkspaceResource,
 } from '../../../generated/site-orval/models.ts'
@@ -27,8 +28,6 @@ import { Route as newIntegrationRoute } from '../../../routes/workspaces/$worksp
 import { catalogEntry } from '../../../utils/catalogEntry.ts'
 import { dataSourceLink, integrationConnectionLink } from '../../../utils/dataSourceLink.ts'
 import { can } from '../../../utils/permissions.ts'
-import { serviceUses } from '../../../utils/serviceUses.ts'
-import type { ServiceUse } from '../../../utils/serviceUses.ts'
 import { DataSourceLogo } from './DataSourceLogo.tsx'
 import { ServiceUseBadges } from './ServiceUseBadges.tsx'
 import { SettingsFrame } from './SettingsFrame.tsx'
@@ -130,7 +129,7 @@ function IntegrationsTable({ workspace }: { workspace: SiteWorkspaceResource }) 
         {
           id: 'uses',
           header: t(($) => $.settings.outsideServices.usedFor),
-          cell: ({ row }) => <ServiceUses uses={serviceUses(row.original.entry)} />,
+          cell: ({ row }) => <ServiceUses uses={row.original.summary.uses} />,
         },
         {
           id: 'connections',

@@ -2054,6 +2054,8 @@ type Converter interface {
 	// goverter:enum:transform value
 	ConnectionStatusToResource(source connectionstatus.Status) siteapi.ConnectionStatus
 	// goverter:enum:transform value
+	ServiceUseToResource(source datasources.Use) siteapi.ServiceUse
+	// goverter:enum:transform value
 	ConnectionTroubleToResource(source connectionstatus.Trouble) siteapi.ConnectionTrouble
 	// goverter:enum:transform value
 	ConnectionStandingWarningToResource(source providerlimit.StandingWarning) siteapi.ConnectionStandingWarning

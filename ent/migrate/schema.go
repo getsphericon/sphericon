@@ -1570,6 +1570,7 @@ var (
 		{Name: "display_name", Type: field.TypeString},
 		{Name: "settings", Type: field.TypeJSON},
 		{Name: "import_state", Type: field.TypeEnum, Enums: []string{"idle", "in_progress", "paused", "complete", "failed"}},
+		{Name: "import_started_at", Type: field.TypeTime, Nullable: true},
 		{Name: "progress", Type: field.TypeJSON},
 		{Name: "checkpoint", Type: field.TypeBytes, Nullable: true},
 		{Name: "occurred_before", Type: field.TypeTime, Nullable: true},
@@ -1587,13 +1588,13 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "connection_import_streams_connections_import_streams",
-				Columns:    []*schema.Column{ConnectionImportStreamsColumns[13]},
+				Columns:    []*schema.Column{ConnectionImportStreamsColumns[14]},
 				RefColumns: []*schema.Column{ConnectionsColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
 			{
 				Symbol:     "connection_import_streams_workspaces_connection_import_streams",
-				Columns:    []*schema.Column{ConnectionImportStreamsColumns[14]},
+				Columns:    []*schema.Column{ConnectionImportStreamsColumns[15]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -1602,7 +1603,7 @@ var (
 			{
 				Name:    "connectionimportstream_workspace_id_connection_id_stream_id",
 				Unique:  true,
-				Columns: []*schema.Column{ConnectionImportStreamsColumns[14], ConnectionImportStreamsColumns[13], ConnectionImportStreamsColumns[3]},
+				Columns: []*schema.Column{ConnectionImportStreamsColumns[15], ConnectionImportStreamsColumns[14], ConnectionImportStreamsColumns[3]},
 			},
 		},
 	}

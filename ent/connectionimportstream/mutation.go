@@ -23,6 +23,7 @@ type Mutation struct {
 	display_name      *string
 	settings          *importstream.Settings
 	import_state      *importstream.Phase
+	import_started_at *time.Time
 	progress          *importstream.Progress
 	checkpoint        *[]byte
 	occurred_before   *time.Time
@@ -202,6 +203,38 @@ func (m *Mutation) ImportState() (r importstream.Phase, exists bool) {
 // ResetImportState resets all changes to the "import_state" field.
 func (m *Mutation) ResetImportState() {
 	m.import_state = nil
+}
+
+// SetImportStartedAt sets the "import_started_at" field.
+func (m *Mutation) SetImportStartedAt(t time.Time) {
+	m.import_started_at = &t
+}
+
+// ImportStartedAt returns the value of the "import_started_at" field in the mutation.
+func (m *Mutation) ImportStartedAt() (r time.Time, exists bool) {
+	v := m.import_started_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearImportStartedAt clears the value of the "import_started_at" field.
+func (m *Mutation) ClearImportStartedAt() {
+	m.import_started_at = nil
+	m.clearedFields[FieldImportStartedAt] = struct{}{}
+}
+
+// ImportStartedAtCleared returns if the "import_started_at" field was cleared in this mutation.
+func (m *Mutation) ImportStartedAtCleared() bool {
+	_, ok := m.clearedFields[FieldImportStartedAt]
+	return ok
+}
+
+// ResetImportStartedAt resets all changes to the "import_started_at" field.
+func (m *Mutation) ResetImportStartedAt() {
+	m.import_started_at = nil
+	delete(m.clearedFields, FieldImportStartedAt)
 }
 
 // SetProgress sets the "progress" field.
@@ -478,7 +511,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 14)
+	fields := make([]string, 0, 15)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -502,6 +535,9 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.import_state != nil {
 		fields = append(fields, FieldImportState)
+	}
+	if m.import_started_at != nil {
+		fields = append(fields, FieldImportStartedAt)
 	}
 	if m.progress != nil {
 		fields = append(fields, FieldProgress)
@@ -545,6 +581,8 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.Settings()
 	case FieldImportState:
 		return m.ImportState()
+	case FieldImportStartedAt:
+		return m.ImportStartedAt()
 	case FieldProgress:
 		return m.Progress()
 	case FieldCheckpoint:
@@ -628,6 +666,13 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetImportState(v)
+		return nil
+	case FieldImportStartedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetImportStartedAt(v)
 		return nil
 	case FieldProgress:
 		v, ok := value.(importstream.Progress)
@@ -716,6 +761,9 @@ func (m *Mutation) AddField(name string, value ent.Value) error {
 // mutation.
 func (m *Mutation) ClearedFields() []string {
 	var fields []string
+	if m.FieldCleared(FieldImportStartedAt) {
+		fields = append(fields, FieldImportStartedAt)
+	}
 	if m.FieldCleared(FieldCheckpoint) {
 		fields = append(fields, FieldCheckpoint)
 	}
@@ -742,6 +790,9 @@ func (m *Mutation) FieldCleared(name string) bool {
 // error if the field is not defined in the schema.
 func (m *Mutation) ClearField(name string) error {
 	switch name {
+	case FieldImportStartedAt:
+		m.ClearImportStartedAt()
+		return nil
 	case FieldCheckpoint:
 		m.ClearCheckpoint()
 		return nil
@@ -785,6 +836,9 @@ func (m *Mutation) ResetField(name string) error {
 		return nil
 	case FieldImportState:
 		m.ResetImportState()
+		return nil
+	case FieldImportStartedAt:
+		m.ResetImportStartedAt()
 		return nil
 	case FieldProgress:
 		m.ResetProgress()

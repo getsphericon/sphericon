@@ -51171,6 +51171,11 @@
         "description": "A test of what sent the message a message's sent, delivery or engagement System event is about\n(ADR 0153, ADR 0180): the Broadcast or the Automation named by its id, archived or not, which the\nEvent carries as its `broadcastId` or `automationId`. A filter of any other action refuses it, and\nso does one that names a Broadcast or Automation the Workspace does not have.",
         "additionalProperties": false
       },
+      "ServiceUse": {
+        "type": "string",
+        "enum": ["imports", "events", "adAudiences", "warehouseFeed"],
+        "description": "Something the Workspace does with an outside service that sends no messages."
+      },
       "SetFieldAction": {
         "type": "object",
         "required": ["type", "field", "value"],
@@ -57556,6 +57561,7 @@
         "type": "object",
         "required": [
           "providerId",
+          "uses",
           "connectionCount",
           "enabledCount",
           "attentionCount",
@@ -57568,6 +57574,13 @@
         "properties": {
           "providerId": {
             "type": "string"
+          },
+          "uses": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ServiceUse"
+            },
+            "description": "The uses that are on in the Workspace. What the service could do is in the catalog."
           },
           "connectionCount": {
             "type": "integer",

@@ -186,6 +186,7 @@ test('the accounts of a service are listed with their activity, each leading to 
     getSiteDataSourcesListMockHandler([
       {
         providerId: provider.providerId,
+        uses: [],
         connectionCount: 2,
         enabledCount: 1,
         attentionCount: 0,

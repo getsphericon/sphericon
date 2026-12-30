@@ -29,11 +29,27 @@ func New(catalog *providercatalog.Module, inputs *eventsources.Module, accounts 
 	return &UseCase{catalog: catalog, inputs: inputs, connections: accounts, feeds: feeds}
 }
 
+// Use is something the Workspace does with a service.
+type Use string
+
+const (
+	// UseImports: an import of the service was started.
+	UseImports Use = "imports"
+	// UseEvents: an Event source input is on, or a Connection's reception is set up or has a topic subscription.
+	UseEvents Use = "events"
+	// UseAdAudiences: an Ad audience is not turned off.
+	UseAdAudiences Use = "adAudiences"
+	// UseWarehouseFeed: a Warehouse feed exists.
+	UseWarehouseFeed Use = "warehouseFeed"
+)
+
 type Summary struct {
 	datasourcehealth.Totals
 
-	ProviderID         providers.ID
-	CanViewLiveEvents  bool
+	ProviderID        providers.ID
+	CanViewLiveEvents bool
+	// Uses are those that are on, in the order of the constants.
+	Uses               []Use
 	ConnectionActivity []connections.ConnectionActivity
 }
 
@@ -54,6 +70,13 @@ func (u *UseCase) List(ctx context.Context, s *ent.Scoped) ([]Summary, error) {
 	stalledIDs := lo.SliceToMap(stalled, func(in eventsources.InputView) (int64, bool) { return in.InputID, true })
 	entries := lo.KeyBy(catalog, func(e providercatalog.Entry) providers.ID { return e.ProviderID })
 	grouped := make(map[providers.ID]Summary)
+	on := make(map[providers.ID]map[Use]bool)
+	turnOn := func(id providers.ID, use Use, is bool) {
+		if on[id] == nil {
+			on[id] = make(map[Use]bool)
+		}
+		on[id][use] = on[id][use] || is
+	}
 	for i := range inputs {
 		input := &inputs[i]
 		id := providers.ID(input.Platform)
@@ -64,6 +87,7 @@ func (u *UseCase) List(ctx context.Context, s *ent.Scoped) ([]Summary, error) {
 		summary := grouped[id]
 		summary.ProviderID = id
 		summary.CanViewLiveEvents = true
+		turnOn(id, UseEvents, input.Enabled)
 		// Only an input that is on can need attention.
 		summary.Add(input.Enabled, input.Enabled && (!entry.EventSourceAvailable() || input.KeyPrefix == nil || stalledIDs[input.InputID]), input.LastDeliveredAt)
 		grouped[id] = summary
@@ -82,7 +106,15 @@ func (u *UseCase) List(ctx context.Context, s *ent.Scoped) ([]Summary, error) {
 		return nil, err
 	}
 	failingIDs := lo.SliceToMap(failing, func(f warehousefeeds.Failing) (int64, bool) { return f.ConnectionID, true })
+	feeds, err := u.feeds.Connections(ctx, s)
+	if err != nil {
+		return nil, err
+	}
 	for _, connection := range activity {
+		turnOn(connection.ProviderID, UseImports, connection.Imports)
+		turnOn(connection.ProviderID, UseEvents, connection.Events)
+		turnOn(connection.ProviderID, UseAdAudiences, connection.AdAudiences)
+		turnOn(connection.ProviderID, UseWarehouseFeed, feeds[connection.ConnectionID])
 		connection.NeedsAttention = connection.NeedsAttention || failingIDs[connection.ConnectionID]
 		connection.LastActivityAt = datasourcehealth.LastActivity(connection.LastActivityAt, loads[connection.ConnectionID])
 		summary := grouped[connection.ProviderID]
@@ -95,5 +127,10 @@ func (u *UseCase) List(ctx context.Context, s *ent.Scoped) ([]Summary, error) {
 		grouped[connection.ProviderID] = summary
 	}
 
-	return lo.Map(slices.Sorted(maps.Keys(grouped)), func(id providers.ID, _ int) Summary { return grouped[id] }), nil
+	order := []Use{UseImports, UseEvents, UseAdAudiences, UseWarehouseFeed}
+	return lo.Map(slices.Sorted(maps.Keys(grouped)), func(id providers.ID, _ int) Summary {
+		summary := grouped[id]
+		summary.Uses = lo.Filter(order, func(use Use, _ int) bool { return on[id][use] })
+		return summary
+	}), nil
 }
