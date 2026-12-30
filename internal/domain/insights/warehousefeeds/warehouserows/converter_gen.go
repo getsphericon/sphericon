@@ -81,7 +81,7 @@ func (c *ConverterImpl) Contact(source *ent.Contact) (*v1.WarehouseContact, erro
 			xstring10 := *(*source).Avatar
 			integrationv1WarehouseContact.Avatar = &xstring10
 		}
-		integrationv1WarehouseContact.Source = string((*source).CreatedVia)
+		integrationv1WarehouseContact.CreatedVia = string((*source).CreatedVia)
 		xstring11, err := object((*source).CustomFields)
 		if err != nil {
 			return nil, err
