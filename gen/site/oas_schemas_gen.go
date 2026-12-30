@@ -28445,11 +28445,12 @@ type EmailDeliveryEventProperties struct {
 	StatusCode        OptString     `json:"statusCode"`
 	Provider          OptString     `json:"provider"`
 	SendingDomain     OptString     `json:"sendingDomain"`
-	Reason            OptString     `json:"reason"`
 	ProviderMessageID OptString     `json:"providerMessageId"`
 	Surface           OptString     `json:"surface"`
 	SendingSource     OptString     `json:"sendingSource"`
 	Captured          OptBool       `json:"captured"`
+	// What the provider or the receiving server answered, in its own words.
+	Reason OptString `json:"reason"`
 }
 
 // GetBroadcastID returns the value of BroadcastID.
@@ -28502,11 +28503,6 @@ func (s *EmailDeliveryEventProperties) GetSendingDomain() OptString {
 	return s.SendingDomain
 }
 
-// GetReason returns the value of Reason.
-func (s *EmailDeliveryEventProperties) GetReason() OptString {
-	return s.Reason
-}
-
 // GetProviderMessageID returns the value of ProviderMessageID.
 func (s *EmailDeliveryEventProperties) GetProviderMessageID() OptString {
 	return s.ProviderMessageID
@@ -28525,6 +28521,11 @@ func (s *EmailDeliveryEventProperties) GetSendingSource() OptString {
 // GetCaptured returns the value of Captured.
 func (s *EmailDeliveryEventProperties) GetCaptured() OptBool {
 	return s.Captured
+}
+
+// GetReason returns the value of Reason.
+func (s *EmailDeliveryEventProperties) GetReason() OptString {
+	return s.Reason
 }
 
 // SetBroadcastID sets the value of BroadcastID.
@@ -28577,11 +28578,6 @@ func (s *EmailDeliveryEventProperties) SetSendingDomain(val OptString) {
 	s.SendingDomain = val
 }
 
-// SetReason sets the value of Reason.
-func (s *EmailDeliveryEventProperties) SetReason(val OptString) {
-	s.Reason = val
-}
-
 // SetProviderMessageID sets the value of ProviderMessageID.
 func (s *EmailDeliveryEventProperties) SetProviderMessageID(val OptString) {
 	s.ProviderMessageID = val
@@ -28600,6 +28596,11 @@ func (s *EmailDeliveryEventProperties) SetSendingSource(val OptString) {
 // SetCaptured sets the value of Captured.
 func (s *EmailDeliveryEventProperties) SetCaptured(val OptBool) {
 	s.Captured = val
+}
+
+// SetReason sets the value of Reason.
+func (s *EmailDeliveryEventProperties) SetReason(val OptString) {
+	s.Reason = val
 }
 
 // The public details of a System event. The containing history row supplies identity and time.
@@ -38375,25 +38376,26 @@ func (s *MessageDeliveryChannel) UnmarshalText(data []byte) error {
 
 // Ref: #/components/schemas/MessageDeliveryEventProperties
 type MessageDeliveryEventProperties struct {
-	BroadcastID       OptInt64               `json:"broadcastId"`
-	AutomationID      OptInt64               `json:"automationId"`
-	OutboundMessageID OptInt64               `json:"outboundMessageId"`
-	AutomationVersion OptInt32               `json:"automationVersion"`
-	AutomationStepID  OptString              `json:"automationStepId"`
-	EnrollmentID      OptInt64               `json:"enrollmentId"`
-	BounceKind        OptBounceKind          `json:"bounceKind"`
-	StatusCode        OptString              `json:"statusCode"`
-	Provider          OptString              `json:"provider"`
-	SendingDomain     OptString              `json:"sendingDomain"`
-	Reason            OptString              `json:"reason"`
-	ProviderMessageID OptString              `json:"providerMessageId"`
-	Surface           OptString              `json:"surface"`
-	SendingSource     OptString              `json:"sendingSource"`
-	Captured          OptBool                `json:"captured"`
-	Channel           MessageDeliveryChannel `json:"channel"`
-	Destination       OptString              `json:"destination"`
-	IntegrationID     OptInt64               `json:"integrationId"`
-	ErrorCode         OptString              `json:"errorCode"`
+	BroadcastID       OptInt64      `json:"broadcastId"`
+	AutomationID      OptInt64      `json:"automationId"`
+	OutboundMessageID OptInt64      `json:"outboundMessageId"`
+	AutomationVersion OptInt32      `json:"automationVersion"`
+	AutomationStepID  OptString     `json:"automationStepId"`
+	EnrollmentID      OptInt64      `json:"enrollmentId"`
+	BounceKind        OptBounceKind `json:"bounceKind"`
+	StatusCode        OptString     `json:"statusCode"`
+	Provider          OptString     `json:"provider"`
+	SendingDomain     OptString     `json:"sendingDomain"`
+	ProviderMessageID OptString     `json:"providerMessageId"`
+	Surface           OptString     `json:"surface"`
+	SendingSource     OptString     `json:"sendingSource"`
+	Captured          OptBool       `json:"captured"`
+	// What the provider or the receiving server answered, in its own words.
+	Reason        OptString              `json:"reason"`
+	Channel       MessageDeliveryChannel `json:"channel"`
+	Destination   OptString              `json:"destination"`
+	IntegrationID OptInt64               `json:"integrationId"`
+	ErrorCode     OptString              `json:"errorCode"`
 }
 
 // GetBroadcastID returns the value of BroadcastID.
@@ -38446,11 +38448,6 @@ func (s *MessageDeliveryEventProperties) GetSendingDomain() OptString {
 	return s.SendingDomain
 }
 
-// GetReason returns the value of Reason.
-func (s *MessageDeliveryEventProperties) GetReason() OptString {
-	return s.Reason
-}
-
 // GetProviderMessageID returns the value of ProviderMessageID.
 func (s *MessageDeliveryEventProperties) GetProviderMessageID() OptString {
 	return s.ProviderMessageID
@@ -38469,6 +38466,11 @@ func (s *MessageDeliveryEventProperties) GetSendingSource() OptString {
 // GetCaptured returns the value of Captured.
 func (s *MessageDeliveryEventProperties) GetCaptured() OptBool {
 	return s.Captured
+}
+
+// GetReason returns the value of Reason.
+func (s *MessageDeliveryEventProperties) GetReason() OptString {
+	return s.Reason
 }
 
 // GetChannel returns the value of Channel.
@@ -38541,11 +38543,6 @@ func (s *MessageDeliveryEventProperties) SetSendingDomain(val OptString) {
 	s.SendingDomain = val
 }
 
-// SetReason sets the value of Reason.
-func (s *MessageDeliveryEventProperties) SetReason(val OptString) {
-	s.Reason = val
-}
-
 // SetProviderMessageID sets the value of ProviderMessageID.
 func (s *MessageDeliveryEventProperties) SetProviderMessageID(val OptString) {
 	s.ProviderMessageID = val
@@ -38564,6 +38561,11 @@ func (s *MessageDeliveryEventProperties) SetSendingSource(val OptString) {
 // SetCaptured sets the value of Captured.
 func (s *MessageDeliveryEventProperties) SetCaptured(val OptBool) {
 	s.Captured = val
+}
+
+// SetReason sets the value of Reason.
+func (s *MessageDeliveryEventProperties) SetReason(val OptString) {
+	s.Reason = val
 }
 
 // SetChannel sets the value of Channel.
@@ -39819,12 +39821,226 @@ func (s *MessageUnconfirmedHistoryEventAction) UnmarshalText(data []byte) error 
 	}
 }
 
+// Ref: #/components/schemas/MessageUndeliveredEventProperties
+type MessageUndeliveredEventProperties struct {
+	BroadcastID       OptInt64               `json:"broadcastId"`
+	AutomationID      OptInt64               `json:"automationId"`
+	OutboundMessageID OptInt64               `json:"outboundMessageId"`
+	AutomationVersion OptInt32               `json:"automationVersion"`
+	AutomationStepID  OptString              `json:"automationStepId"`
+	EnrollmentID      OptInt64               `json:"enrollmentId"`
+	BounceKind        OptBounceKind          `json:"bounceKind"`
+	StatusCode        OptString              `json:"statusCode"`
+	Provider          OptString              `json:"provider"`
+	SendingDomain     OptString              `json:"sendingDomain"`
+	ProviderMessageID OptString              `json:"providerMessageId"`
+	Surface           OptString              `json:"surface"`
+	SendingSource     OptString              `json:"sendingSource"`
+	Captured          OptBool                `json:"captured"`
+	Channel           MessageDeliveryChannel `json:"channel"`
+	Destination       OptString              `json:"destination"`
+	IntegrationID     OptInt64               `json:"integrationId"`
+	ErrorCode         OptString              `json:"errorCode"`
+	// What the provider's code says of the refusal, as one of a few words of ours.
+	Reason OptString `json:"reason"`
+}
+
+// GetBroadcastID returns the value of BroadcastID.
+func (s *MessageUndeliveredEventProperties) GetBroadcastID() OptInt64 {
+	return s.BroadcastID
+}
+
+// GetAutomationID returns the value of AutomationID.
+func (s *MessageUndeliveredEventProperties) GetAutomationID() OptInt64 {
+	return s.AutomationID
+}
+
+// GetOutboundMessageID returns the value of OutboundMessageID.
+func (s *MessageUndeliveredEventProperties) GetOutboundMessageID() OptInt64 {
+	return s.OutboundMessageID
+}
+
+// GetAutomationVersion returns the value of AutomationVersion.
+func (s *MessageUndeliveredEventProperties) GetAutomationVersion() OptInt32 {
+	return s.AutomationVersion
+}
+
+// GetAutomationStepID returns the value of AutomationStepID.
+func (s *MessageUndeliveredEventProperties) GetAutomationStepID() OptString {
+	return s.AutomationStepID
+}
+
+// GetEnrollmentID returns the value of EnrollmentID.
+func (s *MessageUndeliveredEventProperties) GetEnrollmentID() OptInt64 {
+	return s.EnrollmentID
+}
+
+// GetBounceKind returns the value of BounceKind.
+func (s *MessageUndeliveredEventProperties) GetBounceKind() OptBounceKind {
+	return s.BounceKind
+}
+
+// GetStatusCode returns the value of StatusCode.
+func (s *MessageUndeliveredEventProperties) GetStatusCode() OptString {
+	return s.StatusCode
+}
+
+// GetProvider returns the value of Provider.
+func (s *MessageUndeliveredEventProperties) GetProvider() OptString {
+	return s.Provider
+}
+
+// GetSendingDomain returns the value of SendingDomain.
+func (s *MessageUndeliveredEventProperties) GetSendingDomain() OptString {
+	return s.SendingDomain
+}
+
+// GetProviderMessageID returns the value of ProviderMessageID.
+func (s *MessageUndeliveredEventProperties) GetProviderMessageID() OptString {
+	return s.ProviderMessageID
+}
+
+// GetSurface returns the value of Surface.
+func (s *MessageUndeliveredEventProperties) GetSurface() OptString {
+	return s.Surface
+}
+
+// GetSendingSource returns the value of SendingSource.
+func (s *MessageUndeliveredEventProperties) GetSendingSource() OptString {
+	return s.SendingSource
+}
+
+// GetCaptured returns the value of Captured.
+func (s *MessageUndeliveredEventProperties) GetCaptured() OptBool {
+	return s.Captured
+}
+
+// GetChannel returns the value of Channel.
+func (s *MessageUndeliveredEventProperties) GetChannel() MessageDeliveryChannel {
+	return s.Channel
+}
+
+// GetDestination returns the value of Destination.
+func (s *MessageUndeliveredEventProperties) GetDestination() OptString {
+	return s.Destination
+}
+
+// GetIntegrationID returns the value of IntegrationID.
+func (s *MessageUndeliveredEventProperties) GetIntegrationID() OptInt64 {
+	return s.IntegrationID
+}
+
+// GetErrorCode returns the value of ErrorCode.
+func (s *MessageUndeliveredEventProperties) GetErrorCode() OptString {
+	return s.ErrorCode
+}
+
+// GetReason returns the value of Reason.
+func (s *MessageUndeliveredEventProperties) GetReason() OptString {
+	return s.Reason
+}
+
+// SetBroadcastID sets the value of BroadcastID.
+func (s *MessageUndeliveredEventProperties) SetBroadcastID(val OptInt64) {
+	s.BroadcastID = val
+}
+
+// SetAutomationID sets the value of AutomationID.
+func (s *MessageUndeliveredEventProperties) SetAutomationID(val OptInt64) {
+	s.AutomationID = val
+}
+
+// SetOutboundMessageID sets the value of OutboundMessageID.
+func (s *MessageUndeliveredEventProperties) SetOutboundMessageID(val OptInt64) {
+	s.OutboundMessageID = val
+}
+
+// SetAutomationVersion sets the value of AutomationVersion.
+func (s *MessageUndeliveredEventProperties) SetAutomationVersion(val OptInt32) {
+	s.AutomationVersion = val
+}
+
+// SetAutomationStepID sets the value of AutomationStepID.
+func (s *MessageUndeliveredEventProperties) SetAutomationStepID(val OptString) {
+	s.AutomationStepID = val
+}
+
+// SetEnrollmentID sets the value of EnrollmentID.
+func (s *MessageUndeliveredEventProperties) SetEnrollmentID(val OptInt64) {
+	s.EnrollmentID = val
+}
+
+// SetBounceKind sets the value of BounceKind.
+func (s *MessageUndeliveredEventProperties) SetBounceKind(val OptBounceKind) {
+	s.BounceKind = val
+}
+
+// SetStatusCode sets the value of StatusCode.
+func (s *MessageUndeliveredEventProperties) SetStatusCode(val OptString) {
+	s.StatusCode = val
+}
+
+// SetProvider sets the value of Provider.
+func (s *MessageUndeliveredEventProperties) SetProvider(val OptString) {
+	s.Provider = val
+}
+
+// SetSendingDomain sets the value of SendingDomain.
+func (s *MessageUndeliveredEventProperties) SetSendingDomain(val OptString) {
+	s.SendingDomain = val
+}
+
+// SetProviderMessageID sets the value of ProviderMessageID.
+func (s *MessageUndeliveredEventProperties) SetProviderMessageID(val OptString) {
+	s.ProviderMessageID = val
+}
+
+// SetSurface sets the value of Surface.
+func (s *MessageUndeliveredEventProperties) SetSurface(val OptString) {
+	s.Surface = val
+}
+
+// SetSendingSource sets the value of SendingSource.
+func (s *MessageUndeliveredEventProperties) SetSendingSource(val OptString) {
+	s.SendingSource = val
+}
+
+// SetCaptured sets the value of Captured.
+func (s *MessageUndeliveredEventProperties) SetCaptured(val OptBool) {
+	s.Captured = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *MessageUndeliveredEventProperties) SetChannel(val MessageDeliveryChannel) {
+	s.Channel = val
+}
+
+// SetDestination sets the value of Destination.
+func (s *MessageUndeliveredEventProperties) SetDestination(val OptString) {
+	s.Destination = val
+}
+
+// SetIntegrationID sets the value of IntegrationID.
+func (s *MessageUndeliveredEventProperties) SetIntegrationID(val OptInt64) {
+	s.IntegrationID = val
+}
+
+// SetErrorCode sets the value of ErrorCode.
+func (s *MessageUndeliveredEventProperties) SetErrorCode(val OptString) {
+	s.ErrorCode = val
+}
+
+// SetReason sets the value of Reason.
+func (s *MessageUndeliveredEventProperties) SetReason(val OptString) {
+	s.Reason = val
+}
+
 // The public details of a System event. The containing history row supplies identity and time.
 // Ref: #/components/schemas/MessageUndeliveredHistoryEvent
 type MessageUndeliveredHistoryEvent struct {
 	Action     MessageUndeliveredHistoryEventAction  `json:"action"`
 	Channel    MessageUndeliveredHistoryEventChannel `json:"channel"`
-	Properties MessageDeliveryEventProperties        `json:"properties"`
+	Properties MessageUndeliveredEventProperties     `json:"properties"`
 	// True when Erasure has removed the identity and personal properties.
 	Redacted OptBool `json:"redacted"`
 }
@@ -39840,7 +40056,7 @@ func (s *MessageUndeliveredHistoryEvent) GetChannel() MessageUndeliveredHistoryE
 }
 
 // GetProperties returns the value of Properties.
-func (s *MessageUndeliveredHistoryEvent) GetProperties() MessageDeliveryEventProperties {
+func (s *MessageUndeliveredHistoryEvent) GetProperties() MessageUndeliveredEventProperties {
 	return s.Properties
 }
 
@@ -39860,7 +40076,7 @@ func (s *MessageUndeliveredHistoryEvent) SetChannel(val MessageUndeliveredHistor
 }
 
 // SetProperties sets the value of Properties.
-func (s *MessageUndeliveredHistoryEvent) SetProperties(val MessageDeliveryEventProperties) {
+func (s *MessageUndeliveredHistoryEvent) SetProperties(val MessageUndeliveredEventProperties) {
 	s.Properties = val
 }
 

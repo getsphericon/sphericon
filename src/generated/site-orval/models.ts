@@ -6867,6 +6867,25 @@ export interface ChannelConsent {
   history: DestinationConsentHistory[];
 }
 
+/**
+ * Channels whose providers report final delivery.
+ */
+export type MessageDeliveryChannel = typeof MessageDeliveryChannel[keyof typeof MessageDeliveryChannel];
+
+
+export const MessageDeliveryChannel = {
+  email: 'email',
+  sms: 'sms',
+  whatsapp: 'whatsapp',
+} as const;
+
+export interface ChannelDeliveryEventProperties {
+  channel: MessageDeliveryChannel;
+  destination?: string;
+  integrationId?: number;
+  errorCode?: string;
+}
+
 export interface ChannelSentEventProperties {
   broadcastId?: number;
   automationId?: number;
@@ -9762,6 +9781,23 @@ export interface DateOccurrenceInput {
   localTime: LocalTime;
 }
 
+export interface DeliveryNoticeEventProperties {
+  broadcastId?: number;
+  automationId?: number;
+  outboundMessageId?: number;
+  automationVersion?: number;
+  automationStepId?: string;
+  enrollmentId?: number;
+  bounceKind?: BounceKind;
+  statusCode?: string;
+  provider?: string;
+  sendingDomain?: string;
+  providerMessageId?: string;
+  surface?: string;
+  sendingSource?: string;
+  captured?: boolean;
+}
+
 /**
  * The proof of a domain by DNS, shared by the Sending domain and the Join domain. What `verifiedAt` keeps once the proof is lost is each resource's own; the resource says it.
  */
@@ -9891,11 +9927,12 @@ export interface EmailDeliveryEventProperties {
   statusCode?: string;
   provider?: string;
   sendingDomain?: string;
-  reason?: string;
   providerMessageId?: string;
   surface?: string;
   sendingSource?: string;
   captured?: boolean;
+  /** What the provider or the receiving server answered, in its own words */
+  reason?: string;
 }
 
 /**
@@ -11178,18 +11215,6 @@ export const MessageDeliveredHistoryEventAction = {
   messagedelivered: 'message.delivered',
 } as const;
 
-/**
- * Channels whose providers report final delivery.
- */
-export type MessageDeliveryChannel = typeof MessageDeliveryChannel[keyof typeof MessageDeliveryChannel];
-
-
-export const MessageDeliveryChannel = {
-  email: 'email',
-  sms: 'sms',
-  whatsapp: 'whatsapp',
-} as const;
-
 export interface MessageDeliveryEventProperties {
   broadcastId?: number;
   automationId?: number;
@@ -11201,11 +11226,12 @@ export interface MessageDeliveryEventProperties {
   statusCode?: string;
   provider?: string;
   sendingDomain?: string;
-  reason?: string;
   providerMessageId?: string;
   surface?: string;
   sendingSource?: string;
   captured?: boolean;
+  /** What the provider or the receiving server answered, in its own words */
+  reason?: string;
   channel: MessageDeliveryChannel;
   destination?: string;
   integrationId?: number;
@@ -11388,6 +11414,29 @@ export interface MessageUnconfirmedHistoryEvent {
   redacted?: boolean;
 }
 
+export interface MessageUndeliveredEventProperties {
+  broadcastId?: number;
+  automationId?: number;
+  outboundMessageId?: number;
+  automationVersion?: number;
+  automationStepId?: string;
+  enrollmentId?: number;
+  bounceKind?: BounceKind;
+  statusCode?: string;
+  provider?: string;
+  sendingDomain?: string;
+  providerMessageId?: string;
+  surface?: string;
+  sendingSource?: string;
+  captured?: boolean;
+  channel: MessageDeliveryChannel;
+  destination?: string;
+  integrationId?: number;
+  errorCode?: string;
+  /** What the provider's code says of the refusal, as one of a few words of ours */
+  reason?: string;
+}
+
 export type MessageUndeliveredHistoryEventAction = typeof MessageUndeliveredHistoryEventAction[keyof typeof MessageUndeliveredHistoryEventAction];
 
 
@@ -11409,7 +11458,7 @@ export const MessageUndeliveredHistoryEventChannel = {
 export interface MessageUndeliveredHistoryEvent {
   action: MessageUndeliveredHistoryEventAction;
   channel: MessageUndeliveredHistoryEventChannel;
-  properties: MessageDeliveryEventProperties;
+  properties: MessageUndeliveredEventProperties;
   /** True when Erasure has removed the identity and personal properties. */
   redacted?: boolean;
 }

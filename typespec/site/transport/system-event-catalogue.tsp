@@ -237,7 +237,7 @@ enum BounceKind {
   sender,
 }
 
-model EmailDeliveryEventProperties {
+model DeliveryNoticeEventProperties {
   ...MessageReferenceEventProperties;
   ...AutomationMessageEventProperties;
   enrollmentId?: int64;
@@ -245,11 +245,18 @@ model EmailDeliveryEventProperties {
   statusCode?: string;
   provider?: string;
   sendingDomain?: string;
-  reason?: string;
   providerMessageId?: string;
   surface?: string;
   sendingSource?: string;
   captured?: boolean;
+}
+
+model EmailDeliveryEventProperties {
+  ...DeliveryNoticeEventProperties;
+
+  /** What the provider or the receiving server answered, in its own words */
+  @contactAddress
+  reason?: string;
 }
 
 model EmailOptOutEventProperties {
@@ -278,8 +285,7 @@ enum MessageDeliveryChannel {
   whatsapp,
 }
 
-model MessageDeliveryEventProperties {
-  ...EmailDeliveryEventProperties;
+model ChannelDeliveryEventProperties {
   channel: MessageDeliveryChannel;
 
   @contactAddress
@@ -287,6 +293,19 @@ model MessageDeliveryEventProperties {
 
   integrationId?: int64;
   errorCode?: string;
+}
+
+model MessageDeliveryEventProperties {
+  ...EmailDeliveryEventProperties;
+  ...ChannelDeliveryEventProperties;
+}
+
+model MessageUndeliveredEventProperties {
+  ...DeliveryNoticeEventProperties;
+  ...ChannelDeliveryEventProperties;
+
+  /** What the provider's code says of the refusal, as one of a few words of ours */
+  reason?: string;
 }
 
 @systemEvent(messageDeliveredPolicy)
@@ -300,7 +319,7 @@ model MessageDeliveredHistoryEvent is SystemEventOf<
 model MessageUndeliveredHistoryEvent is SystemEventOf<
   SystemEventAction.messageUndelivered,
   "sms" | "whatsapp",
-  MessageDeliveryEventProperties
+  MessageUndeliveredEventProperties
 >;
 
 model MessageClickEventProperties {

@@ -105,6 +105,12 @@ func TestSiteWarehouseFeedSendsNoAddressOrPhoneOfASystemEvent(t *testing.T) {
 	recorded(systemevent.MessageClicked, map[string]any{"destination": email})
 	recorded(systemevent.TelegramUnsubscribed, map[string]any{"destination": telegramUser})
 	recorded(systemevent.WhatsappNumberChanged, map[string]any{"oldPhone": oldPhone, "newPhone": newPhone})
+	bounced := recorded(systemevent.EmailBounced, map[string]any{
+		"bounceKind": "hard", "statusCode": "5.1.1", "reason": "550 5.1.1 <" + email + ">: user unknown",
+	})
+	recorded(systemevent.EmailDelayed, map[string]any{"reason": "451 4.7.1 " + email + " is greylisted"})
+	recorded(systemevent.EmailDropped, map[string]any{"reason": "on the suppression list: " + email})
+	refused := recorded(systemevent.MessageUndelivered, map[string]any{"reason": "dead_number", "errorCode": "30005"})
 	own := recorded("account.invited", map[string]any{"email": "invited@example.com"})
 	d.settle()
 
@@ -119,6 +125,10 @@ func TestSiteWarehouseFeedSendsNoAddressOrPhoneOfASystemEvent(t *testing.T) {
 	rows := d.rowsByID("events")
 	kept, _ := rows[sent]["properties"].(json.RawMessage)
 	assert.JSONEq(t, `{"surface":"said"}`, string(kept))
+	diagnosed, _ := rows[bounced]["properties"].(json.RawMessage)
+	assert.JSONEq(t, `{"bounceKind":"hard","statusCode":"5.1.1"}`, string(diagnosed))
+	coded, _ := rows[refused]["properties"].(json.RawMessage)
+	assert.JSONEq(t, `{"reason":"dead_number","errorCode":"30005"}`, string(coded), "a code of ours quotes nobody")
 	custom, _ := rows[own]["properties"].(json.RawMessage)
 	assert.JSONEq(t, `{"email":"invited@example.com"}`, string(custom), "a customer's own event goes whole")
 }

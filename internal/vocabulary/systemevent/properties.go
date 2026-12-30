@@ -21,7 +21,8 @@ const (
 type Property struct {
 	Key  string
 	Type PropertyType
-	// ContactAddress says the property holds a person's address or phone (@contactAddress).
+	// ContactAddress says the property holds a person's address or phone, or the free text of a provider or a
+	// server, which may quote one (@contactAddress).
 	ContactAddress bool
 }
 
@@ -29,7 +30,7 @@ type Property struct {
 func PropertiesOf(action string) []Property { return properties[action] }
 
 // HoldsContactAddress reports whether the property of the action's Events holds a person's address or
-// phone. It is false for every property of a customer's own action.
+// phone, or free text that may quote one (Property.ContactAddress). It is false for every property of a customer's own action.
 func HoldsContactAddress(action, key string) bool {
 	return slices.ContainsFunc(properties[action], func(p Property) bool { return p.Key == key && p.ContactAddress })
 }

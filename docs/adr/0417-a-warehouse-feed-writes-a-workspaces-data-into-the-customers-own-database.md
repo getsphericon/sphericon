@@ -66,7 +66,8 @@ The tables, their columns and their names are the same in every database.
 - **`events` is one table for every action.** The Contact, the Broadcast, the Automation and the Channel are typed
   columns, and the other properties are one JSON column. An open or a click made by software is there, marked
   `machine`. An Event about a message a Test inbox captured is not sent. The copies of the address and the phone that
-  an Event keeps for debugging are not sent either.
+  an Event keeps for debugging are not sent either, nor what a provider or a receiving server answered in its own
+  words, since it may quote the address. The kind of a bounce and the codes are sent.
 - **Each System event has a view with ordinary columns**, such as `message_clicked`, generated from the System event
   catalogue. An analyst works as with a table for each event, and a BI tool that reads JSON poorly sees typed columns.
   The views leave out what software opened or clicked, so that a count agrees with the app's.

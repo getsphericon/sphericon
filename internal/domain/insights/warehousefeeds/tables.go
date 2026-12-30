@@ -93,7 +93,8 @@ func eventRows(ctx context.Context, s *ent.Scoped, span analyticsstore.Span) ([]
 	out := make([]record, len(events))
 	for i, e := range events {
 		e.Properties = properties[e.ID]
-		// A System event keeps copies of the address and the phone, which go in `contacts` alone (ADR 0417).
+		// A System event keeps copies of the address and the phone, which go in `contacts` alone (ADR 0417), and
+		// what a server answered, which may quote them.
 		// A customer's own event goes with all its properties.
 		maps.DeleteFunc(e.Properties, func(key string, _ any) bool { return systemevent.HoldsContactAddress(e.Action, key) })
 		row, err := rowsOf.Event(e)

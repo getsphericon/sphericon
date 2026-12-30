@@ -3972,6 +3972,21 @@ export const ChannelConsent = zod.object({
 export type ChannelConsent = zod.input<typeof ChannelConsent>;
 export type ChannelConsentOutput = zod.output<typeof ChannelConsent>;
 
+export const MessageDeliveryChannel = zod.enum(['email', 'sms', 'whatsapp']).describe('Channels whose providers report final delivery.');
+
+export type MessageDeliveryChannel = zod.input<typeof MessageDeliveryChannel>;
+export type MessageDeliveryChannelOutput = zod.output<typeof MessageDeliveryChannel>;
+
+export const ChannelDeliveryEventProperties = zod.object({
+  "channel": MessageDeliveryChannel,
+  "destination": zod.string().exactOptional(),
+  "integrationId": zod.int().exactOptional(),
+  "errorCode": zod.string().exactOptional()
+});
+
+export type ChannelDeliveryEventProperties = zod.input<typeof ChannelDeliveryEventProperties>;
+export type ChannelDeliveryEventPropertiesOutput = zod.output<typeof ChannelDeliveryEventProperties>;
+
 export const ChannelSentEventProperties = zod.object({
   "broadcastId": zod.int().exactOptional(),
   "automationId": zod.int().exactOptional(),
@@ -5722,6 +5737,26 @@ export const DateOccurrenceInput = zod.object({
 export type DateOccurrenceInput = zod.input<typeof DateOccurrenceInput>;
 export type DateOccurrenceInputOutput = zod.output<typeof DateOccurrenceInput>;
 
+export const DeliveryNoticeEventProperties = zod.object({
+  "broadcastId": zod.int().exactOptional(),
+  "automationId": zod.int().exactOptional(),
+  "outboundMessageId": zod.int().exactOptional(),
+  "automationVersion": zod.int().exactOptional(),
+  "automationStepId": zod.string().exactOptional(),
+  "enrollmentId": zod.int().exactOptional(),
+  "bounceKind": BounceKind.exactOptional(),
+  "statusCode": zod.string().exactOptional(),
+  "provider": zod.string().exactOptional(),
+  "sendingDomain": zod.string().exactOptional(),
+  "providerMessageId": zod.string().exactOptional(),
+  "surface": zod.string().exactOptional(),
+  "sendingSource": zod.string().exactOptional(),
+  "captured": zod.boolean().exactOptional()
+});
+
+export type DeliveryNoticeEventProperties = zod.input<typeof DeliveryNoticeEventProperties>;
+export type DeliveryNoticeEventPropertiesOutput = zod.output<typeof DeliveryNoticeEventProperties>;
+
 export const DnsProof = zod.object({
   "verified": zod.boolean().describe('Whether the domain is verified now: its DNS record was found'),
   "lastCheckedAt": zod.union([Timestamp,zod.null()]).describe('When the DNS record was most recently checked (null = never)'),
@@ -5811,11 +5846,11 @@ export const EmailDeliveryEventProperties = zod.object({
   "statusCode": zod.string().exactOptional(),
   "provider": zod.string().exactOptional(),
   "sendingDomain": zod.string().exactOptional(),
-  "reason": zod.string().exactOptional(),
   "providerMessageId": zod.string().exactOptional(),
   "surface": zod.string().exactOptional(),
   "sendingSource": zod.string().exactOptional(),
-  "captured": zod.boolean().exactOptional()
+  "captured": zod.boolean().exactOptional(),
+  "reason": zod.string().exactOptional().describe('What the provider or the receiving server answered, in its own words')
 });
 
 export type EmailDeliveryEventProperties = zod.input<typeof EmailDeliveryEventProperties>;
@@ -6592,11 +6627,6 @@ export const MessageClickedHistoryEvent = zod.object({
 export type MessageClickedHistoryEvent = zod.input<typeof MessageClickedHistoryEvent>;
 export type MessageClickedHistoryEventOutput = zod.output<typeof MessageClickedHistoryEvent>;
 
-export const MessageDeliveryChannel = zod.enum(['email', 'sms', 'whatsapp']).describe('Channels whose providers report final delivery.');
-
-export type MessageDeliveryChannel = zod.input<typeof MessageDeliveryChannel>;
-export type MessageDeliveryChannelOutput = zod.output<typeof MessageDeliveryChannel>;
-
 export const MessageDeliveryEventProperties = zod.object({
   "broadcastId": zod.int().exactOptional(),
   "automationId": zod.int().exactOptional(),
@@ -6608,11 +6638,11 @@ export const MessageDeliveryEventProperties = zod.object({
   "statusCode": zod.string().exactOptional(),
   "provider": zod.string().exactOptional(),
   "sendingDomain": zod.string().exactOptional(),
-  "reason": zod.string().exactOptional(),
   "providerMessageId": zod.string().exactOptional(),
   "surface": zod.string().exactOptional(),
   "sendingSource": zod.string().exactOptional(),
   "captured": zod.boolean().exactOptional(),
+  "reason": zod.string().exactOptional().describe('What the provider or the receiving server answered, in its own words'),
   "channel": MessageDeliveryChannel,
   "destination": zod.string().exactOptional(),
   "integrationId": zod.int().exactOptional(),
@@ -6734,10 +6764,35 @@ export const MessageUnconfirmedHistoryEvent = zod.object({
 export type MessageUnconfirmedHistoryEvent = zod.input<typeof MessageUnconfirmedHistoryEvent>;
 export type MessageUnconfirmedHistoryEventOutput = zod.output<typeof MessageUnconfirmedHistoryEvent>;
 
+export const MessageUndeliveredEventProperties = zod.object({
+  "broadcastId": zod.int().exactOptional(),
+  "automationId": zod.int().exactOptional(),
+  "outboundMessageId": zod.int().exactOptional(),
+  "automationVersion": zod.int().exactOptional(),
+  "automationStepId": zod.string().exactOptional(),
+  "enrollmentId": zod.int().exactOptional(),
+  "bounceKind": BounceKind.exactOptional(),
+  "statusCode": zod.string().exactOptional(),
+  "provider": zod.string().exactOptional(),
+  "sendingDomain": zod.string().exactOptional(),
+  "providerMessageId": zod.string().exactOptional(),
+  "surface": zod.string().exactOptional(),
+  "sendingSource": zod.string().exactOptional(),
+  "captured": zod.boolean().exactOptional(),
+  "channel": MessageDeliveryChannel,
+  "destination": zod.string().exactOptional(),
+  "integrationId": zod.int().exactOptional(),
+  "errorCode": zod.string().exactOptional(),
+  "reason": zod.string().exactOptional().describe('What the provider\'s code says of the refusal, as one of a few words of ours')
+});
+
+export type MessageUndeliveredEventProperties = zod.input<typeof MessageUndeliveredEventProperties>;
+export type MessageUndeliveredEventPropertiesOutput = zod.output<typeof MessageUndeliveredEventProperties>;
+
 export const MessageUndeliveredHistoryEvent = zod.object({
   "action": zod.enum(['message.undelivered']),
   "channel": zod.enum(['sms', 'whatsapp']),
-  "properties": MessageDeliveryEventProperties,
+  "properties": MessageUndeliveredEventProperties,
   "redacted": zod.boolean().exactOptional().describe('True when Erasure has removed the identity and personal properties.')
 }).describe('The public details of a System event. The containing history row supplies identity and time.');
 

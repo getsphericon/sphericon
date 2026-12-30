@@ -22,8 +22,9 @@ extern dec mcp(
 extern dec untrusted(target: Reflection.ModelProperty);
 
 /**
- * The property of a System event holds a person's address or phone, as `x-contact-address`: a
- * Warehouse feed leaves it out, since those go in its `contacts` table alone (ADR 0417)
+ * The property of a System event holds a person's address or phone, or the free text of a provider or a
+ * server, which may quote one, as `x-contact-address`: a Warehouse feed leaves it out, since those go in
+ * its `contacts` table alone (ADR 0417)
  */
 extern dec contactAddress(target: Reflection.ModelProperty);
 

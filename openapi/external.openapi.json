@@ -50588,6 +50588,26 @@
         },
         "description": "A Contact's consent on one Channel it has, or had, a Destination on"
       },
+      "ChannelDeliveryEventProperties": {
+        "type": "object",
+        "required": ["channel"],
+        "properties": {
+          "channel": {
+            "$ref": "#/components/schemas/MessageDeliveryChannel"
+          },
+          "destination": {
+            "type": "string",
+            "x-contact-address": true
+          },
+          "integrationId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "errorCode": {
+            "type": "string"
+          }
+        }
+      },
       "ChannelSentEventProperties": {
         "type": "object",
         "required": ["destination"],
@@ -56917,6 +56937,58 @@
         },
         "description": "How many sends wait now for one cause"
       },
+      "DeliveryNoticeEventProperties": {
+        "type": "object",
+        "properties": {
+          "broadcastId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "automationId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "outboundMessageId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "automationVersion": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "automationStepId": {
+            "type": "string"
+          },
+          "enrollmentId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "bounceKind": {
+            "$ref": "#/components/schemas/BounceKind"
+          },
+          "statusCode": {
+            "type": "string"
+          },
+          "provider": {
+            "type": "string"
+          },
+          "sendingDomain": {
+            "type": "string"
+          },
+          "providerMessageId": {
+            "type": "string"
+          },
+          "surface": {
+            "type": "string"
+          },
+          "sendingSource": {
+            "type": "string"
+          },
+          "captured": {
+            "type": "boolean"
+          }
+        }
+      },
       "DestinationConfirmation": {
         "type": "object",
         "required": ["provenance", "wording", "source", "brand", "confirmedAt", "captured"],
@@ -58295,9 +58367,6 @@
           "sendingDomain": {
             "type": "string"
           },
-          "reason": {
-            "type": "string"
-          },
           "providerMessageId": {
             "type": "string"
           },
@@ -58309,6 +58378,11 @@
           },
           "captured": {
             "type": "boolean"
+          },
+          "reason": {
+            "type": "string",
+            "description": "What the provider or the receiving server answered, in its own words",
+            "x-contact-address": true
           }
         }
       },
@@ -64525,9 +64599,6 @@
           "sendingDomain": {
             "type": "string"
           },
-          "reason": {
-            "type": "string"
-          },
           "providerMessageId": {
             "type": "string"
           },
@@ -64539,6 +64610,11 @@
           },
           "captured": {
             "type": "boolean"
+          },
+          "reason": {
+            "type": "string",
+            "description": "What the provider or the receiving server answered, in its own words",
+            "x-contact-address": true
           },
           "channel": {
             "$ref": "#/components/schemas/MessageDeliveryChannel"
@@ -66260,6 +66336,77 @@
         },
         "description": "One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a delivery by its `type`."
       },
+      "MessageUndeliveredEventProperties": {
+        "type": "object",
+        "required": ["channel"],
+        "properties": {
+          "broadcastId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "automationId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "outboundMessageId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "automationVersion": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "automationStepId": {
+            "type": "string"
+          },
+          "enrollmentId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "bounceKind": {
+            "$ref": "#/components/schemas/BounceKind"
+          },
+          "statusCode": {
+            "type": "string"
+          },
+          "provider": {
+            "type": "string"
+          },
+          "sendingDomain": {
+            "type": "string"
+          },
+          "providerMessageId": {
+            "type": "string"
+          },
+          "surface": {
+            "type": "string"
+          },
+          "sendingSource": {
+            "type": "string"
+          },
+          "captured": {
+            "type": "boolean"
+          },
+          "channel": {
+            "$ref": "#/components/schemas/MessageDeliveryChannel"
+          },
+          "destination": {
+            "type": "string",
+            "x-contact-address": true
+          },
+          "integrationId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string",
+            "description": "What the provider's code says of the refusal, as one of a few words of ours"
+          }
+        }
+      },
       "MessageUndeliveredHistoryEvent": {
         "type": "object",
         "required": ["action", "channel", "properties"],
@@ -66273,7 +66420,7 @@
             "enum": ["sms", "whatsapp"]
           },
           "properties": {
-            "$ref": "#/components/schemas/MessageDeliveryEventProperties"
+            "$ref": "#/components/schemas/MessageUndeliveredEventProperties"
           },
           "redacted": {
             "type": "boolean",
