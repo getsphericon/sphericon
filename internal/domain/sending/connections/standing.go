@@ -181,9 +181,10 @@ func (m *Module) SetReportedRate(ctx context.Context, s *ent.Scoped, id int64, p
 // it reported, its enforcement and sandbox, when they were read and when a read failed, and its
 // refusal of the old credentials. The Integrations through it are tried at the next send, and the
 // read the save schedules says what the new account allows. What was told of the old account, a
-// silence or a stop, is forgotten with it: its Owner knows. The write moves the state's updated_at
-// even where nothing was set, so a late refusal of the credentials it replaced misses
-// (RecordRefused). What waits for the new authorization goes on after it (AuthorizedArgs).
+// silence or a stop, is forgotten with it: its Owner knows. Its topic subscriptions are due to be
+// applied again (makeSubscriptionsDue). The write moves the state's updated_at even where nothing was
+// set, so a late refusal of the credentials it replaced misses (RecordRefused). What waits for the new
+// authorization goes on after it (AuthorizedArgs).
 func (m *Module) RenewCredentials(ctx context.Context, s *ent.Scoped, id int64) error {
 	before, err := lockState(ctx, s, id)
 	if err != nil {
@@ -205,6 +206,9 @@ func (m *Module) RenewCredentials(ctx context.Context, s *ent.Scoped, id int64) 
 		return err
 	}
 	if err := restoreSettings(ctx, s, id); err != nil {
+		return err
+	}
+	if err := makeSubscriptionsDue(ctx, s, id); err != nil {
 		return err
 	}
 	read, err := readState(ctx, s, id)

@@ -13,7 +13,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/connectionproviderstate"
 	"github.com/getsphericon/sphericon/ent/connectiontopicsubscription"
-	"github.com/getsphericon/sphericon/internal/domain/sending/providerfeatures"
 	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
@@ -171,19 +170,24 @@ func (m *Module) recordReapply(ctx context.Context, s *ent.Scoped, account Accou
 	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked) error {
 		ts := l.Scope()
 		if answer.held == nil && answer.issue != IssueTemporarilyUnavailable {
-			_, err := m.recordTopicAnswer(ctx, ts, sent, answer, providerfeatures.ReconciledStreams(account.definition))
+			_, err := m.recordTopicAnswer(ctx, ts, sent, answer, account)
 			return err
 		}
 		current, err := topicRow(ctx, ts, sent.ConnectionID, sent.TopicID)
 		if err != nil || current == nil {
 			return err
 		}
+		replaced, err := authorizationReplaced(ctx, ts, sent.ConnectionID, account)
+		if err != nil {
+			return err
+		}
 		if err := m.keepMadeSettings(ctx, ts, current, sent, answer.made); err != nil || current.Operation != sent.Operation {
 			return err
 		}
 		update := ts.ConnectionTopicSubscription().UpdateOneID(current.ID).ClearOperation().ClearLeaseEndsAt()
-		// A call that was put off stays due: its job waits and asks again.
-		if answer.held == nil {
+		// A call that was put off stays due: its job waits and asks again. So does one made with an
+		// authorization replaced meanwhile.
+		if answer.held == nil && !replaced {
 			update.SetReapplyAt(m.now().Add(wait))
 		}
 		return update.Exec(ctx)
@@ -191,7 +195,32 @@ func (m *Module) recordReapply(ctx context.Context, s *ent.Scoped, account Accou
 	return errors.Join(answer.held, err)
 }
 
-// postponeReapply leaves the subscription as it is and asks again after wait.
+// postponeReapply leaves the subscription as it is and asks again after wait. One written since row was
+// read stays as that write left it, which a replaced authorization made due (makeSubscriptionsDue).
 func (m *Module) postponeReapply(ctx context.Context, s *ent.Scoped, row *ent.ConnectionTopicSubscription, wait time.Duration) error {
-	return s.ConnectionTopicSubscription().UpdateOneID(row.ID).SetReapplyAt(m.now().Add(wait)).Exec(ctx)
+	return s.ConnectionTopicSubscription().Update().
+		Where(connectiontopicsubscription.ID(row.ID), connectiontopicsubscription.UpdatedAtEQ(row.UpdatedAt)).
+		SetReapplyAt(m.now().Add(wait)).Exec(ctx)
+}
+
+// makeSubscriptionsDue makes the subscriptions of the Connection id due, on the transaction s that
+// replaces its authorization: a service may sign its deliveries with the account's own key, which only
+// the next answer brings. The job asks for those in effect, so a service that does not answer keeps no
+// authorization from being saved.
+func makeSubscriptionsDue(ctx context.Context, s *ent.Scoped, id int64) error {
+	return s.ConnectionTopicSubscription().Update().
+		Where(connectiontopicsubscription.ConnectionID(id)).ClearReapplyAt().Exec(ctx)
+}
+
+// authorizationReplaced reports whether the Connection id has another authorization than account, which
+// the Provider was asked with: its answer may name the old key, so the subscription stays due
+// (makeSubscriptionsDue). It holds the Connection's row to the end of the transaction of s, so a
+// replacement is either seen or waits, and it comes before a write of the subscription: a replacement
+// takes the two rows in that order.
+func authorizationReplaced(ctx context.Context, s *ent.Scoped, id int64, account AccountBinding) (bool, error) {
+	row, err := lockConnection(ctx, s, id)
+	if err != nil {
+		return false, err
+	}
+	return !account.heldBy(row), nil
 }
