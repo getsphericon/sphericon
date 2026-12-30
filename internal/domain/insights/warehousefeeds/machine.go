@@ -40,12 +40,15 @@ type hindrance struct {
 // moveFeed moves the feed, or answers that nothing moved: a feed that stands where the trigger leads stays as it
 // is, and so does one that a load is asked of.
 func moveFeed(ctx context.Context, s *ent.Scoped, row *ent.WarehouseFeed, on trigger, by hindrance) (moved bool, err error) {
-	m, _ := lifecycle.Loaded(row.FeedState, func(ctx context.Context, from, to warehousefeedstate.State) (bool, error) {
-		n, err := s.WarehouseFeed().Update().Where(warehousefeed.ID(row.ID), warehousefeed.FeedStateEQ(from)).
-			SetFeedState(to).Save(ctx)
-		moved = n == 1
-		return moved, err
-	})
+	storage := lifecycle.Storage[warehousefeedstate.State]{
+		Write: func(ctx context.Context, from, to warehousefeedstate.State) (bool, error) {
+			n, err := s.WarehouseFeed().Update().Where(warehousefeed.ID(row.ID), warehousefeed.FeedStateEQ(from)).
+				SetFeedState(to).Save(ctx)
+			moved = n == 1
+			return moved, err
+		},
+	}
+	m, _ := lifecycle.Loaded(row.FeedState, storage.Write)
 	refusals := lifecycle.Refusing(m)
 	m.Configure(warehousefeedstate.FeedRunning).
 		Permit(triggerPause, warehousefeedstate.FeedPaused).
