@@ -233,7 +233,9 @@ what a Member turned on, how far each table was loaded, and the job that makes o
 converter `warehouserows` and a case of `definitionOf`; its columns are the contract's
 (`integrations.WarehouseTables`). What a failed load leads to is the rule `insights/stateless/feedretry`; the loads are
 Sync runs, which `connections` keeps (`Module.RecordFeedCall`), and a new authorization of the Connection gives a stopped
-table another try (`connections.AuthorizedArgs`, `Module.GoOn`). It holds no raw client: `analyticsstore.Removals` reads the log, which belongs to no Workspace.
+table another try (`connections.AuthorizedArgs`, `Module.GoOn`). When a table can no longer go on from its positions is
+the rule `insights/stateless/feedstartover`: it is then loaded anew beside the present one and swapped in (`startover.go`), as
+it is when a Member asks for it (`Module.StartOver`). It holds no raw client: `analyticsstore.Removals` reads the log, which belongs to no Workspace.
 Besides the tiers, `internal/` holds the drivers, the wiring (with `internal/healthcheck`, the
 image's HEALTHCHECK command), the packages of the repository's own commands (component `tools`:
 `contractcopy`, `upgradecheck`, `scopegen`, `goverterenum`, `entgen` (the rules of

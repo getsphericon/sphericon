@@ -20,7 +20,8 @@ var xid8 = map[string]string{dialect.Postgres: "xid8"}
 // loaded next. A call takes what was written after the position of the table and before the oldest transaction
 // still running, in the order of the write stamp and then of the id: first the removals, then the rows. Each
 // has a position of its own, the stamp and the id of the last one the database took, moved after every call,
-// so that a load cut short goes on from there.
+// so that a load cut short goes on from there. The first load, and one that starts over, takes every row there
+// is instead, and what follows it goes on from history_xid.
 type WarehouseFeedTable struct {
 	ent.Schema
 }
@@ -50,6 +51,18 @@ func (WarehouseFeedTable) Fields() []ent.Field {
 		// The last row the database took.
 		field.Uint64("loaded_xid").SchemaType(xid8),
 		field.Int64("loaded_last").NonNegative(),
+		// The oldest transaction running when the load of the whole history began. What was written since is
+		// read again after it.
+		field.Uint64("history_xid").SchemaType(xid8),
+		field.Time("removed_at").
+			Annotations(Attribute("the moment up to which the table took the removals: past their retention it starts over")),
+		// The PostgreSQL cluster whose transactions the positions count (postgres.Cluster). A database restored
+		// from a dump into another one keeps the positions and counts from a number of its own.
+		field.Int64("cluster"),
+		// Why the table is loaded anew, null while it is not.
+		field.Enum("start_over_reason").GoType(warehousefeedstate.StartOverReason("")).Optional().Nillable(),
+		// The name of the load anew that is under way, new for each. Empty while the next call is to begin one.
+		field.String("reload").Optional(),
 		// When the load under way goes on, or the next one starts.
 		field.Time("next_load_at").
 			Annotations(Attribute("when the next call is due")),

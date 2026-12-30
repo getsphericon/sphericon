@@ -787,6 +787,7 @@
     "userSecondFactorReset": "Autenticación en dos pasos restablecida",
     "userSignOutEverywhere": "Sesión cerrada en todas partes",
     "warehouseFeedEnable": "Exportación a un almacén de datos activada",
+    "warehouseFeedStartOver": "Exportación a un almacén de datos empezada de nuevo",
     "webhookEndpointCreate": "Endpoint de webhook creado",
     "webhookEndpointDelete": "Endpoint de webhook eliminado",
     "webhookEndpointTest": "Evento de prueba enviado a un endpoint de webhook",
@@ -5730,6 +5731,19 @@
         "rows": "Filas enviadas",
         "table": "Tabla",
         "title": "Cargas recientes"
+      },
+      "startOver": {
+        "action": "Empezar de nuevo",
+        "description": "Todo se carga otra vez en tablas nuevas junto a las actuales, así que tu base de datos necesita espacio para una segunda copia. Las tablas actuales se pueden seguir leyendo y se sustituyen en cuanto las nuevas están completas. Después, reconstruye las vistas materializadas que hayas creado sobre ellas.",
+        "error": "No se pudo empezar de nuevo la exportación",
+        "loading": "Todo se está cargando de nuevo",
+        "meanwhile": "Hasta que termine, los informes muestran los datos anteriores.",
+        "reasons": {
+          "byHand": "Un miembro empezó de nuevo la exportación.",
+          "databaseMoved": "La base de datos de esta instancia se trasladó a otro servidor.",
+          "stoodStill": "La exportación estuvo tanto tiempo sin cargar que ya no puede saber qué se eliminó mientras tanto."
+        },
+        "title": "Empezar de nuevo la exportación"
       },
       "table": "Tabla {{name}}",
       "title": "Exportación al almacén de datos",

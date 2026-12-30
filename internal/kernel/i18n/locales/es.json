@@ -578,6 +578,7 @@
   "errors.ad_audience_stopped": "la plataforma ya no tiene esta lista: vuelve a activar la audiencia publicitaria",
   "errors.ad_audience_connection": "elige una conexión con una plataforma publicitaria",
   "errors.warehouse_feed_turned_on": "la exportación ya está activada en esta conexión",
+  "errors.warehouse_feed_not_turned_on": "la exportación no está activada en esta conexión",
   "errors.warehouse_feed_foreign_tables": "la base de datos ya tiene tablas con los nombres que usa la exportación. Crea una base de datos solo para la exportación y conéctala",
   "errors.warehouse_feed_not_offered": "esta conexión no admite la exportación a un almacén de datos",
   "errors.segment_revision_changed": "el segmento cambió desde que se abrió",

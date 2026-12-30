@@ -111,7 +111,12 @@ func (m *Module) TurnOn(ctx context.Context, s *ent.Scoped, in TurnOnInput) (Fee
 	if err := m.requireOwnPlace(ctx, s, in.ConnectionID); err != nil {
 		return Feed{}, err
 	}
+	cluster, err := m.removals.Cluster(ctx)
+	if err != nil {
+		return Feed{}, err
+	}
 	// Nothing is in the tables yet, so that no earlier removal concerns them.
+	now := m.now()
 	start, err := m.removals.Horizon(ctx)
 	if err != nil {
 		return Feed{}, err
@@ -136,7 +141,8 @@ func (m *Module) TurnOn(ctx context.Context, s *ent.Scoped, in TurnOnInput) (Fee
 		for _, name := range in.tables() {
 			table, err := ts.WarehouseFeedTable().Create().SetFeedID(feed.ID).SetTableName(name).
 				SetLoadState(warehousefeedstate.LoadFirst).SetNextLoadAt(m.now()).
-				SetRemovedXid(start).SetRemovedLast(0).SetLoadedXid(0).SetLoadedLast(0).
+				SetCluster(cluster).SetHistoryXid(start).
+				SetRemovedXid(start).SetRemovedLast(0).SetRemovedAt(now).SetLoadedXid(0).SetLoadedLast(0).
 				Save(ctx)
 			if err != nil {
 				return err

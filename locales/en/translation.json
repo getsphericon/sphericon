@@ -743,6 +743,7 @@
     "userSecondFactorReset": "Reset two-factor authentication",
     "userSignOutEverywhere": "Signed out everywhere",
     "warehouseFeedEnable": "Turned a Warehouse feed on",
+    "warehouseFeedStartOver": "Started a Warehouse feed over",
     "webhookEndpointCreate": "Created a webhook endpoint",
     "webhookEndpointDelete": "Deleted a webhook endpoint",
     "webhookEndpointTest": "Sent a test event to a webhook endpoint",
@@ -5601,6 +5602,19 @@
         "rows": "Rows sent",
         "table": "Table",
         "title": "Recent loads"
+      },
+      "startOver": {
+        "action": "Start over",
+        "description": "Everything is loaded again into new tables beside the present ones, so your database needs room for a second copy. The present tables stay readable and are replaced as soon as the new ones are full. Rebuild any materialized views you made over them afterwards.",
+        "error": "Could not start the Warehouse feed over",
+        "loading": "Everything is being loaded again",
+        "meanwhile": "Until that is done, reports show the data from before.",
+        "reasons": {
+          "byHand": "A member started the feed over.",
+          "databaseMoved": "This instance’s own database moved to another server.",
+          "stoodStill": "The feed did not load for so long that it can no longer tell what was deleted meanwhile."
+        },
+        "title": "Start the Warehouse feed over"
       },
       "table": "Table {{name}}",
       "title": "Warehouse feed",

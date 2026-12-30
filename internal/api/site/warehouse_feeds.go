@@ -22,6 +22,11 @@ func (h *Handlers) SiteWarehouseFeedsTurnOn(ctx context.Context, req *siteapi.Si
 	return warehouseFeedAnswer(h.WarehouseFeeds.TurnOn(ctx, workspaceScope(ctx), in))
 }
 
+// SiteWarehouseFeedsStartOver has every table of the feed loaded anew.
+func (h *Handlers) SiteWarehouseFeedsStartOver(ctx context.Context, params siteapi.SiteWarehouseFeedsStartOverParams) (*siteapi.SiteWarehouseFeed, error) {
+	return warehouseFeedAnswer(h.WarehouseFeeds.StartOver(ctx, workspaceScope(ctx), resources.EntityKey(params.ConnectionID)))
+}
+
 // SiteWarehouseFeedsListSyncRuns lists the loads of a table of the feed, for any Member.
 func (h *Handlers) SiteWarehouseFeedsListSyncRuns(ctx context.Context, params siteapi.SiteWarehouseFeedsListSyncRunsParams) (*siteapi.SiteWarehouseFeedsListSyncRunsOK, error) {
 	table := connections.FeedTable{ConnectionID: resources.EntityKey(params.ConnectionID), Table: inputs.WarehouseFeedTable(params.Table)}

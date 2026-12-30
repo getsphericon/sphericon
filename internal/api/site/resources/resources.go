@@ -1180,10 +1180,17 @@ type Converter interface {
 	WarehouseFeedIntervalToResource(source warehousefeedstate.Interval) siteapi.SiteWarehouseFeedInterval
 	// goverter:enum:transform value
 	WarehouseFeedTableNameToResource(source warehousefeedstate.Table) siteapi.SiteWarehouseFeedTableName
+	// A Member sees one load anew, whichever step it is at.
+	//
 	// goverter:enum:transform value
+	// goverter:enum:map LoadClosing SiteWarehouseFeedLoadStateAgain
+	// goverter:enum:map LoadSwapping SiteWarehouseFeedLoadStateAgain
 	WarehouseFeedLoadStateToResource(source warehousefeedstate.LoadState) siteapi.SiteWarehouseFeedLoadState
+	// goverter:enum:transform value
+	WarehouseFeedStartOverReasonToResource(source warehousefeedstate.StartOverReason) siteapi.SiteWarehouseFeedStartOverReason
 	// goverter:map TableName Name
 	// goverter:map LoadState State
+	// goverter:map StartOverReason | nilStartOverReason
 	// goverter:map LastLoadedAt | nilTimestamp
 	// goverter:map . NextLoadAt | nextLoadAt
 	// goverter:map StoppedAt | nilTimestamp

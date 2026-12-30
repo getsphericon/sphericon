@@ -194,6 +194,15 @@ func SafeHorizon(ctx context.Context, q Queryer) (uint64, error) {
 	return xid, nil
 }
 
+// Cluster is the system identifier of the server's cluster, which initdb makes up: a standby, a failover and a
+// restored base backup keep it, and with it the count of transactions. A dump restored elsewhere meets another
+// one, and so does pg_upgrade, which does carry the count over. Every role may read it: Postgres grants
+// pg_control_system() to PUBLIC.
+func Cluster(ctx context.Context, q Queryer) (int64, error) {
+	// raw sql: pg_control_system is a server function; ent has none.
+	return queryOne[int64](ctx, q, "SELECT system_identifier FROM pg_control_system()", "the cluster's system identifier")
+}
+
 // ServerMajor is the major version of the Postgres server (server_version_num is
 // major*10000+minor from version 10 on).
 func ServerMajor(ctx context.Context, q Queryer) (int, error) {

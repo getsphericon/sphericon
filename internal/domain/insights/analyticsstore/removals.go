@@ -51,6 +51,9 @@ func (r *Removals) Horizon(ctx context.Context) (uint64, error) {
 	return postgres.SafeHorizon(ctx, r.unscoped)
 }
 
+// Cluster names the PostgreSQL cluster whose transactions a Mark counts: Marks of two clusters do not compare.
+func (r *Removals) Cluster(ctx context.Context) (int64, error) { return postgres.Cluster(ctx, r.unscoped) }
+
 // List is the removals of the kinds in the span from the Workspace of s, in the order they were written.
 func (r *Removals) List(ctx context.Context, s *ent.Scoped, span Span, kinds []analyticsremovalkind.Kind) ([]*ent.AnalyticsRemoval, error) {
 	return r.unscoped.AnalyticsRemoval.Query().

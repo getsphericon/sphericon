@@ -580,6 +580,7 @@
   "errors.ad_audience_stopped": "на платформе больше нет этого списка: включите рекламную аудиторию снова",
   "errors.ad_audience_connection": "выберите подключение к рекламной платформе",
   "errors.warehouse_feed_turned_on": "выгрузка в этом подключении уже включена",
+  "errors.warehouse_feed_not_turned_on": "выгрузка в этом подключении не включена",
   "errors.warehouse_feed_foreign_tables": "в базе уже есть таблицы с именами, которые использует выгрузка. Создайте отдельную базу только для выгрузки и подключите её",
   "errors.warehouse_feed_not_offered": "это подключение не поддерживает выгрузку в хранилище данных",
   "errors.segment_revision_changed": "сегмент изменился после того, как его открыли",
