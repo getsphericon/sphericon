@@ -1,0 +1,31 @@
+# The config of check:licenses. The licenses that are allowed are in the task (mise/tasks/check/licenses);
+# here is what stands apart, each package with its reason.
+
+# This check asks about licenses alone: vulnerabilities are check:osv's, whose answer changes with no change
+# of ours.
+[[PackageOverrides]]
+vulnerability.ignore = true
+
+[[PackageOverrides]]
+name = "(https://)?github\\.com/getsphericon/.*"
+nameIsRegex = true
+license.ignore = true
+reason = "Our own modules and SDKs; ent is our fork of an Apache-2.0 project"
+
+[[PackageOverrides]]
+name = "github.com/altcha-org/altcha-lib-go/v2"
+ecosystem = "Go"
+license.override = ["MIT"]
+reason = "MIT by LICENSE.txt at the root of its repository, which the module of the v2 folder leaves out"
+
+[[PackageOverrides]]
+name = "github.com/vladopajic/go-test-coverage/v2"
+ecosystem = "Go"
+license.ignore = true
+reason = "GPL-3.0. A program that check:coverage runs, never linked into ours nor shipped"
+
+[[PackageOverrides]]
+name = "github.com/golang/freetype"
+ecosystem = "Go"
+license.override = ["FTL"]
+reason = "The FreeType License or the GPL, at our choice. Only go-test-coverage links it"

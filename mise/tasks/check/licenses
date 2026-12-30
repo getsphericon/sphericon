@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+#MISE description = "Every locked dependency has a license that ours allows (osv-scanner, network: deps.dev; CI runs it when a lockfile changes, not part of check)"
+
+# A dependency linked into the binary or the console is distributed under the Elastic License 2.0 (LICENSING.md),
+# which a GPL or AGPL one does not permit. The list holds permissive licenses and MPL-2.0, whose terms stay with
+# its own files. A package under another license is replaced, or gets an entry with its reason in
+# mise/osv-licenses.toml; UNKNOWN means that deps.dev names none, so read the package's own repository.
+set -euo pipefail
+allowed=(
+  0BSD Apache-2.0 BlueOak-1.0.0 BSD-2-Clause BSD-3-Clause CC-BY-4.0 CC0-1.0 FTL ISC MIT MIT-0 MPL-2.0
+  PostgreSQL Python-2.0 Unicode-DFS-2016 Unlicense
+)
+files=()
+while IFS= read -r -d '' f; do files+=("$f"); done < <(git ls-files -z -- go.mod '*/go.mod' pnpm-lock.yaml '*/pnpm-lock.yaml')
+osv-scanner scan source --no-call-analysis=go --config mise/osv-licenses.toml \
+  --licenses="$(IFS=,; echo "${allowed[*]}")" "${files[@]}"

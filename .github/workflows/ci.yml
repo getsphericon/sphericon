@@ -77,6 +77,7 @@ jobs:
       e2e: ${{ steps.release.outputs.full == 'true' || steps.push.outputs.all == 'true' || (steps.release.outputs.release != 'true' && (steps.parts.outputs.e2e == 'true' || (github.event_name == 'push' && steps.filter.outputs.backend == 'true'))) }}
       provider: ${{ steps.release.outputs.full == 'true' || steps.push.outputs.all == 'true' || (steps.release.outputs.release != 'true' && (steps.parts.outputs.provider == 'true' || (github.event_name == 'push' && steps.filter.outputs.backend == 'true'))) }}
       sdks: ${{ steps.release.outputs.full == 'true' || steps.push.outputs.all == 'true' || (steps.release.outputs.release != 'true' && steps.parts.outputs.sdks == 'true') }}
+      licenses: ${{ steps.release.outputs.full == 'true' || steps.push.outputs.all == 'true' || (steps.release.outputs.release != 'true' && steps.parts.outputs.licenses == 'true') }}
       # Whether the checks job regenerates the code: for any change but one to Markdown alone, which no
       # generator reads.
       generated: ${{ steps.release.outputs.full == 'true' || steps.push.outputs.all == 'true' || (steps.release.outputs.release != 'true' && (steps.filter.outputs.generated == 'true' || steps.parts.outputs.generated == 'true')) }}
@@ -144,6 +145,11 @@ jobs:
               - 'mise/tasks.toml'
               - 'mise/tasks/**'
               - '.github/**'
+            licenses:
+              - '**/go.mod'
+              - '**/pnpm-lock.yaml'
+              - 'mise/osv-licenses.toml'
+              - 'mise/tasks/check/licenses'
             # On a pull request these three run for a change to what they themselves are.
             arch:
               - 'easement.yml'
@@ -303,6 +309,11 @@ jobs:
             range="${BASE:+$BASE..}HEAD"
           fi
           SPHERICON_SECRET_SCAN_RANGE="$range" mise run check:lint
+
+      # A license changes only with a lockfile, and the check asks deps.dev: no other change waits for it.
+      - name: Check the licenses of the dependencies
+        if: needs.changes.outputs.licenses == 'true'
+        run: mise run check:licenses
 
   # golangci-lint with our analyzers (check:go), on a change to the Go side only.
   lint-go:
