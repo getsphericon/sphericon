@@ -5698,10 +5698,12 @@
         "loading": "Everything is being loaded again",
         "loadingPaused": "The load of everything again waits until the feed is resumed",
         "meanwhile": "Until that is done, reports show the data from before",
+        "meanwhileMissing": "Until that is done, reports find no such table",
         "reasons": {
           "byHand": "A member started the feed over",
           "databaseMoved": "This instance’s own database was moved to another server or restored from a backup",
-          "stoodStill": "The feed did not load for so long that it can no longer tell what was deleted meanwhile"
+          "stoodStill": "The feed did not load for so long that it can no longer tell what was deleted meanwhile",
+          "tableMissing": "The table was no longer in your database"
         },
         "title": "Start the Warehouse feed over"
       },

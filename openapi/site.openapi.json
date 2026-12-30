@@ -68347,8 +68347,8 @@
       },
       "SiteWarehouseFeedStartOverReason": {
         "type": "string",
-        "enum": ["stood_still", "database_moved", "by_hand"],
-        "description": "Why a table is loaded anew: it stood still for longer than deletions are remembered, the Instance's own database was moved to another server or restored from a backup, or a Member asked for it."
+        "enum": ["stood_still", "database_moved", "table_missing", "by_hand"],
+        "description": "Why a table is loaded anew: it stood still for longer than deletions are remembered, the Instance's own database was moved to another server or restored from a backup, the table was dropped from the customer's database, or a Member asked for it."
       },
       "SiteWarehouseFeedState": {
         "type": "string",

@@ -189842,6 +189842,8 @@ func (s *SiteWarehouseFeedStartOverReason) Decode(d *jx.Decoder) error {
 		*s = SiteWarehouseFeedStartOverReasonStoodStill
 	case SiteWarehouseFeedStartOverReasonDatabaseMoved:
 		*s = SiteWarehouseFeedStartOverReasonDatabaseMoved
+	case SiteWarehouseFeedStartOverReasonTableMissing:
+		*s = SiteWarehouseFeedStartOverReasonTableMissing
 	case SiteWarehouseFeedStartOverReasonByHand:
 		*s = SiteWarehouseFeedStartOverReasonByHand
 	default:

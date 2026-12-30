@@ -164,6 +164,7 @@ function useStartOverReasons(): Record<SiteWarehouseFeedStartOverReason, string>
   return {
     stood_still: t(($) => $.settings.warehouseFeed.startOver.reasons.stoodStill),
     database_moved: t(($) => $.settings.warehouseFeed.startOver.reasons.databaseMoved),
+    table_missing: t(($) => $.settings.warehouseFeed.startOver.reasons.tableMissing),
     by_hand: t(($) => $.settings.warehouseFeed.startOver.reasons.byHand),
   }
 }
@@ -244,7 +245,11 @@ function TableState({ table, paused }: TableProps) {
         </Text>
       )}
       {table.startOverReason && (
-        <Text size="sm">{t(($) => $.settings.warehouseFeed.startOver.meanwhile)}</Text>
+        <Text size="sm">
+          {table.startOverReason === 'table_missing'
+            ? t(($) => $.settings.warehouseFeed.startOver.meanwhileMissing)
+            : t(($) => $.settings.warehouseFeed.startOver.meanwhile)}
+        </Text>
       )}
     </Stack>
   )

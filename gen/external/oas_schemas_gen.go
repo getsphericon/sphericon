@@ -81531,13 +81531,15 @@ func (s *WarehouseFeedSettings) SetTables(val []WarehouseFeedTable) {
 }
 
 // Why a table is loaded anew: it stood still for longer than deletions are remembered, the Instance's
-// own database was moved to another server or restored from a backup, or somebody asked for it.
+// own database was moved to another server or restored from a backup, the table was dropped from the
+// customer's database, or somebody asked for it.
 // Ref: #/components/schemas/WarehouseFeedStartOverReason
 type WarehouseFeedStartOverReason string
 
 const (
 	WarehouseFeedStartOverReasonStoodStill    WarehouseFeedStartOverReason = "stood_still"
 	WarehouseFeedStartOverReasonDatabaseMoved WarehouseFeedStartOverReason = "database_moved"
+	WarehouseFeedStartOverReasonTableMissing  WarehouseFeedStartOverReason = "table_missing"
 	WarehouseFeedStartOverReasonByHand        WarehouseFeedStartOverReason = "by_hand"
 )
 
@@ -81546,6 +81548,7 @@ func (WarehouseFeedStartOverReason) AllValues() []WarehouseFeedStartOverReason {
 	return []WarehouseFeedStartOverReason{
 		WarehouseFeedStartOverReasonStoodStill,
 		WarehouseFeedStartOverReasonDatabaseMoved,
+		WarehouseFeedStartOverReasonTableMissing,
 		WarehouseFeedStartOverReasonByHand,
 	}
 }
@@ -81556,6 +81559,8 @@ func (s WarehouseFeedStartOverReason) MarshalText() ([]byte, error) {
 	case WarehouseFeedStartOverReasonStoodStill:
 		return []byte(s), nil
 	case WarehouseFeedStartOverReasonDatabaseMoved:
+		return []byte(s), nil
+	case WarehouseFeedStartOverReasonTableMissing:
 		return []byte(s), nil
 	case WarehouseFeedStartOverReasonByHand:
 		return []byte(s), nil
@@ -81572,6 +81577,9 @@ func (s *WarehouseFeedStartOverReason) UnmarshalText(data []byte) error {
 		return nil
 	case WarehouseFeedStartOverReasonDatabaseMoved:
 		*s = WarehouseFeedStartOverReasonDatabaseMoved
+		return nil
+	case WarehouseFeedStartOverReasonTableMissing:
+		*s = WarehouseFeedStartOverReasonTableMissing
 		return nil
 	case WarehouseFeedStartOverReasonByHand:
 		*s = WarehouseFeedStartOverReasonByHand

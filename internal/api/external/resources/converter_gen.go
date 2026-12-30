@@ -6805,6 +6805,8 @@ func (c *ConverterImpl) WarehouseFeedStartOverReasonToResource(source warehousef
 		externalapiWarehouseFeedStartOverReason = external.WarehouseFeedStartOverReasonDatabaseMoved
 	case warehousefeedstate.StoodStill:
 		externalapiWarehouseFeedStartOverReason = external.WarehouseFeedStartOverReasonStoodStill
+	case warehousefeedstate.TableMissing:
+		externalapiWarehouseFeedStartOverReason = external.WarehouseFeedStartOverReasonTableMissing
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}

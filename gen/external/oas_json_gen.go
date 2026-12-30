@@ -134055,6 +134055,8 @@ func (s *WarehouseFeedStartOverReason) Decode(d *jx.Decoder) error {
 		*s = WarehouseFeedStartOverReasonStoodStill
 	case WarehouseFeedStartOverReasonDatabaseMoved:
 		*s = WarehouseFeedStartOverReasonDatabaseMoved
+	case WarehouseFeedStartOverReasonTableMissing:
+		*s = WarehouseFeedStartOverReasonTableMissing
 	case WarehouseFeedStartOverReasonByHand:
 		*s = WarehouseFeedStartOverReasonByHand
 	default:

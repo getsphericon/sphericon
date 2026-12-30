@@ -110649,13 +110649,15 @@ func (s *SiteWarehouseFeedSettings) SetTables(val []SiteWarehouseFeedTable) {
 }
 
 // Why a table is loaded anew: it stood still for longer than deletions are remembered, the Instance's
-// own database was moved to another server or restored from a backup, or a Member asked for it.
+// own database was moved to another server or restored from a backup, the table was dropped from the
+// customer's database, or a Member asked for it.
 // Ref: #/components/schemas/SiteWarehouseFeedStartOverReason
 type SiteWarehouseFeedStartOverReason string
 
 const (
 	SiteWarehouseFeedStartOverReasonStoodStill    SiteWarehouseFeedStartOverReason = "stood_still"
 	SiteWarehouseFeedStartOverReasonDatabaseMoved SiteWarehouseFeedStartOverReason = "database_moved"
+	SiteWarehouseFeedStartOverReasonTableMissing  SiteWarehouseFeedStartOverReason = "table_missing"
 	SiteWarehouseFeedStartOverReasonByHand        SiteWarehouseFeedStartOverReason = "by_hand"
 )
 
@@ -110664,6 +110666,7 @@ func (SiteWarehouseFeedStartOverReason) AllValues() []SiteWarehouseFeedStartOver
 	return []SiteWarehouseFeedStartOverReason{
 		SiteWarehouseFeedStartOverReasonStoodStill,
 		SiteWarehouseFeedStartOverReasonDatabaseMoved,
+		SiteWarehouseFeedStartOverReasonTableMissing,
 		SiteWarehouseFeedStartOverReasonByHand,
 	}
 }
@@ -110674,6 +110677,8 @@ func (s SiteWarehouseFeedStartOverReason) MarshalText() ([]byte, error) {
 	case SiteWarehouseFeedStartOverReasonStoodStill:
 		return []byte(s), nil
 	case SiteWarehouseFeedStartOverReasonDatabaseMoved:
+		return []byte(s), nil
+	case SiteWarehouseFeedStartOverReasonTableMissing:
 		return []byte(s), nil
 	case SiteWarehouseFeedStartOverReasonByHand:
 		return []byte(s), nil
@@ -110690,6 +110695,9 @@ func (s *SiteWarehouseFeedStartOverReason) UnmarshalText(data []byte) error {
 		return nil
 	case SiteWarehouseFeedStartOverReasonDatabaseMoved:
 		*s = SiteWarehouseFeedStartOverReasonDatabaseMoved
+		return nil
+	case SiteWarehouseFeedStartOverReasonTableMissing:
+		*s = SiteWarehouseFeedStartOverReasonTableMissing
 		return nil
 	case SiteWarehouseFeedStartOverReasonByHand:
 		*s = SiteWarehouseFeedStartOverReasonByHand

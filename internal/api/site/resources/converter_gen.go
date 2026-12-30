@@ -10409,6 +10409,8 @@ func (c *ConverterImpl) WarehouseFeedStartOverReasonToResource(source warehousef
 		siteapiSiteWarehouseFeedStartOverReason = site.SiteWarehouseFeedStartOverReasonDatabaseMoved
 	case warehousefeedstate.StoodStill:
 		siteapiSiteWarehouseFeedStartOverReason = site.SiteWarehouseFeedStartOverReasonStoodStill
+	case warehousefeedstate.TableMissing:
+		siteapiSiteWarehouseFeedStartOverReason = site.SiteWarehouseFeedStartOverReasonTableMissing
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}

@@ -13954,7 +13954,7 @@ export const SiteWarehouseFeedLoadState = zod.enum(['first', 'following', 'again
 export type SiteWarehouseFeedLoadState = zod.input<typeof SiteWarehouseFeedLoadState>;
 export type SiteWarehouseFeedLoadStateOutput = zod.output<typeof SiteWarehouseFeedLoadState>;
 
-export const SiteWarehouseFeedStartOverReason = zod.enum(['stood_still', 'database_moved', 'by_hand']).describe('Why a table is loaded anew: it stood still for longer than deletions are remembered, the Instance\'s own database was moved to another server or restored from a backup, or a Member asked for it.');
+export const SiteWarehouseFeedStartOverReason = zod.enum(['stood_still', 'database_moved', 'table_missing', 'by_hand']).describe('Why a table is loaded anew: it stood still for longer than deletions are remembered, the Instance\'s own database was moved to another server or restored from a backup, the table was dropped from the customer\'s database, or a Member asked for it.');
 
 export type SiteWarehouseFeedStartOverReason = zod.input<typeof SiteWarehouseFeedStartOverReason>;
 export type SiteWarehouseFeedStartOverReasonOutput = zod.output<typeof SiteWarehouseFeedStartOverReason>;

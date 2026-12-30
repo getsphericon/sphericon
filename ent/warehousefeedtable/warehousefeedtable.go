@@ -166,7 +166,7 @@ func LoadStateValidator(ls warehousefeedstate.LoadState) error {
 // StartOverReasonValidator is a validator for the "start_over_reason" field enum values. It is called by the builders before save.
 func StartOverReasonValidator(sor warehousefeedstate.StartOverReason) error {
 	switch sor {
-	case "stood_still", "database_moved", "by_hand":
+	case "stood_still", "database_moved", "table_missing", "by_hand":
 		return nil
 	default:
 		return fmt.Errorf("warehousefeedtable: invalid enum value for start_over_reason field: %q", sor)

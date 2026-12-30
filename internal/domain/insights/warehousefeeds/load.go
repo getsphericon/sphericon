@@ -105,7 +105,9 @@ type answer struct {
 	code syncrun.ErrorCode
 	// incomplete says the database lacks a part of the load anew, so that it has to begin again.
 	incomplete bool
-	load       *load
+	// missing says the database lacks the present table, which an earlier load made.
+	missing bool
+	load    *load
 }
 
 // Load makes the call due for the table, if one is, and yields while more is to be loaded. A call that
@@ -122,6 +124,9 @@ func (m *Module) Load(ctx context.Context, s *ent.Scoped, tableID int64) jobrun.
 	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), recordTimeout)
 	defer cancel()
 	switch {
+	case result.missing:
+		again, err := m.startOverMissing(ctx, s, c)
+		return jobrun.Outcome{Err: err, Yield: again && err == nil}
 	case result.code != "":
 		if result.incomplete {
 			// The next call begins the load anew again, under another name.
@@ -258,6 +263,8 @@ func (m *Module) loadAs(ctx context.Context, s *ent.Scoped, c *claim, target *v1
 	if target.Reload = l.part(c.row.Reload); target.GetReload() != nil {
 		// The views stay over the present table until the swap, which names them.
 		target.Views = nil
+	} else {
+		target.Continues = l.continues()
 	}
 	// The deadline is set before the lease, so the lease ends later however long either takes.
 	ctx, cancel := context.WithTimeout(ctx, callLimit)
@@ -266,7 +273,10 @@ func (m *Module) loadAs(ctx context.Context, s *ent.Scoped, c *claim, target *v1
 		return answer{}, err
 	}
 	response, err := m.executor.LoadWarehouseTable(ctx, target, l.removals(), l.rows(ctx, s))
-	return c.heard(response, l, err)
+	result, err := c.heard(response, l, err)
+	// To a call that continues nothing it is a refusal like any other: a load anew would mend nothing.
+	result.missing = target.GetContinues() && response.GetMissingTable()
+	return result, err
 }
 
 // heard is what the database answered to the call that hands l over, or that nothing was heard of it.

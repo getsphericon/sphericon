@@ -32,10 +32,11 @@ enum SiteWarehouseFeedLoadState {
   again,
 }
 
-/** Why a table is loaded anew: it stood still for longer than deletions are remembered, the Instance's own database was moved to another server or restored from a backup, or a Member asked for it. */
+/** Why a table is loaded anew: it stood still for longer than deletions are remembered, the Instance's own database was moved to another server or restored from a backup, the table was dropped from the customer's database, or a Member asked for it. */
 enum SiteWarehouseFeedStartOverReason {
   stood_still,
   database_moved,
+  table_missing,
   by_hand,
 }
 

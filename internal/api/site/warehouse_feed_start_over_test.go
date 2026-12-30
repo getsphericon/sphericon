@@ -463,9 +463,6 @@ func TestSiteWarehouseFeedMakesADroppedTableAgainByHand(t *testing.T) {
 	d := newFeedDriver(t)
 	connection := d.started()
 	d.database().Drop("events")
-	added := d.record(plain)
-	d.nextLoad()
-	require.Equal(t, []int64{added.ID}, lo.Keys(d.rows()), "the feed alone does not notice")
 
 	for _, table := range d.do("start over", connection).Value.Tables {
 		assert.Equal(t, siteapi.SiteWarehouseFeedLoadStateAgain, table.State, table.Name)

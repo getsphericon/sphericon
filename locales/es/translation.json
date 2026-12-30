@@ -5828,10 +5828,12 @@
         "loading": "Todo se está cargando de nuevo",
         "loadingPaused": "La nueva carga de todo espera a que se reanude la copia",
         "meanwhile": "Hasta que termine, los informes muestran los datos anteriores",
+        "meanwhileMissing": "Hasta que termine, los informes no encontrarán esa tabla",
         "reasons": {
           "byHand": "Un miembro empezó de nuevo la copia",
           "databaseMoved": "La base de datos de esta instancia se trasladó a otro servidor o se restauró desde una copia de seguridad",
-          "stoodStill": "La copia estuvo tanto tiempo sin cargar que ya no puede saber qué se eliminó mientras tanto"
+          "stoodStill": "La copia estuvo tanto tiempo sin cargar que ya no puede saber qué se eliminó mientras tanto",
+          "tableMissing": "La tabla ya no estaba en tu base de datos"
         },
         "title": "Empezar de nuevo la copia"
       },

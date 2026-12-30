@@ -92,6 +92,33 @@ func (m *Module) turnOnAgain(ctx context.Context, s *ent.Scoped, table *ent.Ware
 	})
 }
 
+// startOverMissing has a table that the customer dropped loaded anew, since going on would fill a new one with the
+// changes alone. It is no failure, and the load anew begins at once. Only a table that is dropped before it caught
+// up, as after a load anew, waits for the interval: whatever drops it each time does not have the whole history sent
+// without a pause.
+func (m *Module) startOverMissing(ctx context.Context, s *ent.Scoped, c *claim) (atOnce bool, err error) {
+	err = m.settle(ctx, s, c, func(ts *ent.Scoped, row *ent.WarehouseFeedTable) error {
+		if err := m.connections.StopFeedRun(ctx, ts, c.table()); err != nil {
+			return err
+		}
+		if err := m.askToStartOver(ctx, ts, row, warehousefeedstate.TableMissing); err != nil {
+			return err
+		}
+		update := ts.WarehouseFeedTable().UpdateOneID(row.ID).ClearLeaseEndsAt()
+		if atOnce = !catchingUp(row); !atOnce {
+			update.SetNextLoadAt(m.now().Add(row.Edges.Feed.LoadInterval.Duration()))
+		}
+		return update.Exec(ctx)
+	})
+	return atOnce && err == nil, err
+}
+
+// catchingUp says whether the table lacks some of what was there when its last call was made, as it does after the
+// swap of a load anew: that moves no last_loaded_at, and the call before it read the removals.
+func catchingUp(row *ent.WarehouseFeedTable) bool {
+	return row.LoadState == warehousefeedstate.LoadFollowing && (row.LastLoadedAt == nil || row.LastLoadedAt.Before(row.RemovalsReadAt))
+}
+
 // beginAfresh makes the table due now, forgets its failures and takes it from the job that has it.
 func (m *Module) beginAfresh(
 	ctx context.Context, s *ent.Scoped, table *ent.WarehouseFeedTable, change func(update *ent.WarehouseFeedTableScopedUpdateOne),
@@ -209,6 +236,13 @@ func takesHistory(state warehousefeedstate.LoadState) bool {
 	case warehousefeedstate.LoadFollowing, warehousefeedstate.LoadClosing, warehousefeedstate.LoadSwapping:
 	}
 	return false
+}
+
+// continues says whether an earlier load of the table was answered, so that it has to stand. A feed that was just
+// turned on, for the first time or again, has taken no row yet, and neither has one whose first answer was lost: the
+// table may stand or not, and either way every row is still to come.
+func (l *load) continues() bool {
+	return l.state == warehousefeedstate.LoadFollowing || l.loadedTo != analyticsstore.Mark{}
 }
 
 // part names the part of the load anew that the call is, nil for a load of the present table.
