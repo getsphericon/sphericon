@@ -356,6 +356,8 @@ var (
 	ErrorsConfirmationNotFound                            = ID{key: "errors.confirmation_not_found"}
 	ErrorsConfirmationRequestSuppressed                   = ID{key: "errors.confirmation_request_suppressed"}
 	ErrorsConfirmationRequestUnsubscribedEverything       = ID{key: "errors.confirmation_request_unsubscribed_everything"}
+	ErrorsConnectionAccountSetup                          = ID{key: "errors.connection_account_setup"}
+	ErrorsConnectionAccountUnsupported                    = ID{key: "errors.connection_account_unsupported"}
 	ErrorsConnectionAuthorizationRejected                 = ID{key: "errors.connection_authorization_rejected"}
 	ErrorsConnectionCapabilityPermission                  = ID{key: "errors.connection_capability_permission"}
 	ErrorsConnectionCapabilitySetup                       = ID{key: "errors.connection_capability_setup"}
@@ -363,6 +365,7 @@ var (
 	ErrorsConnectionIdentityTaken                         = ID{key: "errors.connection_identity_taken"}
 	ErrorsConnectionInUse                                 = ID{key: "errors.connection_in_use"}
 	ErrorsConnectionManagedAction                         = ID{key: "errors.connection_managed_action"}
+	ErrorsConnectionMissingRights                         = ID{key: "errors.connection_missing_rights"}
 	ErrorsConnectionNotFound                              = ID{key: "errors.connection_not_found"}
 	ErrorsConnectionOauthAccountTaken                     = ID{key: "errors.connection_oauth_account_taken"}
 	ErrorsConnectionOauthCallback                         = ID{key: "errors.connection_oauth_callback"}
@@ -371,6 +374,7 @@ var (
 	ErrorsConnectionRequestRefused                        = ID{key: "errors.connection_request_refused"}
 	ErrorsConnectionRevisionChanged                       = ID{key: "errors.connection_revision_changed"}
 	ErrorsConnectionSenderRequired                        = ID{key: "errors.connection_sender_required"}
+	ErrorsConnectionSettingWrong                          = ID{key: "errors.connection_setting_wrong"}
 	ErrorsConnectionSettingsChanged                       = ID{key: "errors.connection_settings_changed"}
 	ErrorsConnectionSettingsUnusable                      = ID{key: "errors.connection_settings_unusable"}
 	ErrorsConnectionTokenLimit                            = ID{key: "errors.connection_token_limit"}

@@ -549,12 +549,15 @@ type Converter interface {
 	ConnectionToResource(source connections.Account) externalapi.ConnectionResource
 	// goverter:map AccountBalance | connectionAccountBalance
 	// goverter:map Issue | optCheckIssue
+	// goverter:map Setting | optNonEmpty
 	ConnectionCheckReport(source connections.CheckReport) *externalapi.ConnectionCheck
 	// goverter:map Issue | optCheckIssue
 	ConnectionSenderCheckToResource(source connections.SenderCheck) externalapi.ConnectionSenderCheck
 	// goverter:map Issue | optCheckIssue
 	// goverter:map HookState | optHookState
 	// goverter:map ForeignTables | optForeignTables
+	// goverter:map MissingRights | optMissingRights
+	// goverter:map Setting | optNonEmpty
 	ConnectionFeatureCheckToResource(source connections.FeatureCheck) externalapi.ConnectionFeatureCheck
 	// goverter:enum:transform value
 	ConnectionCheckStateToResource(source connections.CheckState) externalapi.ConnectionCheckState
@@ -3396,6 +3399,14 @@ func optForeignTables(c Converter, tables []warehousefeedstate.Table) []external
 	return lo.Map(tables, func(table warehousefeedstate.Table, _ int) externalapi.WarehouseFeedTableName {
 		return c.WarehouseFeedTableNameToResource(table)
 	})
+}
+
+// optMissingRights is absent for a feature whose account lacks no right that is known by name.
+func optMissingRights(rights []string) []string {
+	if len(rights) == 0 {
+		return nil
+	}
+	return rights
 }
 
 // optHookState is the state of a feature's delivery callbacks, absent for a feature without them.

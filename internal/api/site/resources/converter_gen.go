@@ -2686,6 +2686,7 @@ func (c *ConverterImpl) ConnectionCheckReport(source connections.CheckReport) *s
 	var siteapiConnectionCheck site.ConnectionCheck
 	siteapiConnectionCheck.Access = c.ConnectionCheckStateToResource(source.Access)
 	siteapiConnectionCheck.Issue = optCheckIssue(c, source.Issue)
+	siteapiConnectionCheck.Setting = optNonEmpty(source.Setting)
 	siteapiConnectionCheck.Permissions = make([]site.ConnectionPermissionCheck, len(source.Permissions))
 	for i := 0; i < len(source.Permissions); i++ {
 		siteapiConnectionCheck.Permissions[i] = c.connectionsPermissionCheckToSiteapiConnectionPermissionCheck(source.Permissions[i])
@@ -2859,6 +2860,8 @@ func (c *ConverterImpl) ConnectionFeatureCheckToResource(source accountcheck.Fea
 	siteapiConnectionFeatureCheck.Capability = c.ProviderCapabilityToResource(source.Capability)
 	siteapiConnectionFeatureCheck.Availability = c.ConnectionCheckStateToResource(source.Availability)
 	siteapiConnectionFeatureCheck.Issue = optCheckIssue(c, source.Issue)
+	siteapiConnectionFeatureCheck.Setting = optNonEmpty(source.Setting)
+	siteapiConnectionFeatureCheck.MissingRights = optMissingRights(source.MissingRights)
 	siteapiConnectionFeatureCheck.HookState = optHookState(c, source.HookState)
 	siteapiConnectionFeatureCheck.ForeignTables = optForeignTables(c, source.ForeignTables)
 	return siteapiConnectionFeatureCheck

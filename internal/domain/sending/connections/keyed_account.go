@@ -261,7 +261,7 @@ func (m *Module) checkKeyed(ctx context.Context, s *ent.Scoped, account OpenedAc
 	if err != nil {
 		return CheckReport{}, err
 	}
-	result := checkReport(inspection.Report, account.Setup.AccountCapabilities, false)
+	result := checkReport(inspection.Report, account.Setup.Account, account.Setup.AccountCapabilities, false)
 	addResourceChecks(&result, inspection.Report, account.Setup.DataSource)
 	return result, nil
 }

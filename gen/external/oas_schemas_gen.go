@@ -20103,7 +20103,9 @@ func (s *ConnectionAccountBalance) SetCurrency(val string) {
 type ConnectionCheck struct {
 	Access ConnectionCheckState `json:"access"`
 	// Absent when the check found nothing in the account's way.
-	Issue       OptConnectionCheckIssue     `json:"issue"`
+	Issue OptConnectionCheckIssue `json:"issue"`
+	// The property of the account schema that is wrong; only beside `setupRequired`, when known.
+	Setting     OptString                   `json:"setting"`
 	Permissions []ConnectionPermissionCheck `json:"permissions"`
 	Features    []ConnectionFeatureCheck    `json:"features"`
 	// What the check found wrong with a setting, by code and property.
@@ -20123,6 +20125,11 @@ func (s *ConnectionCheck) GetAccess() ConnectionCheckState {
 // GetIssue returns the value of Issue.
 func (s *ConnectionCheck) GetIssue() OptConnectionCheckIssue {
 	return s.Issue
+}
+
+// GetSetting returns the value of Setting.
+func (s *ConnectionCheck) GetSetting() OptString {
+	return s.Setting
 }
 
 // GetPermissions returns the value of Permissions.
@@ -20158,6 +20165,11 @@ func (s *ConnectionCheck) SetAccess(val ConnectionCheckState) {
 // SetIssue sets the value of Issue.
 func (s *ConnectionCheck) SetIssue(val OptConnectionCheckIssue) {
 	s.Issue = val
+}
+
+// SetSetting sets the value of Setting.
+func (s *ConnectionCheck) SetSetting(val OptString) {
+	s.Setting = val
 }
 
 // SetPermissions sets the value of Permissions.
@@ -20353,6 +20365,11 @@ type ConnectionFeatureCheck struct {
 	Availability ConnectionCheckState `json:"availability"`
 	// Absent when the check found nothing in the feature's way.
 	Issue OptConnectionCheckIssue `json:"issue"`
+	// The property of the account schema that is wrong; only beside `setupRequired`, when known.
+	Setting OptString `json:"setting"`
+	// The rights the account lacks, as the service names them, such as `CREATE VIEW`; only beside
+	// `permissionDenied`, when known.
+	MissingRights []string `json:"missingRights"`
 	// Present for delivery callbacks only.
 	HookState OptConnectionHookState `json:"hookState"`
 	// The tables of a Warehouse feed whose names are taken in the database by tables the feed did not
@@ -20373,6 +20390,16 @@ func (s *ConnectionFeatureCheck) GetAvailability() ConnectionCheckState {
 // GetIssue returns the value of Issue.
 func (s *ConnectionFeatureCheck) GetIssue() OptConnectionCheckIssue {
 	return s.Issue
+}
+
+// GetSetting returns the value of Setting.
+func (s *ConnectionFeatureCheck) GetSetting() OptString {
+	return s.Setting
+}
+
+// GetMissingRights returns the value of MissingRights.
+func (s *ConnectionFeatureCheck) GetMissingRights() []string {
+	return s.MissingRights
 }
 
 // GetHookState returns the value of HookState.
@@ -20398,6 +20425,16 @@ func (s *ConnectionFeatureCheck) SetAvailability(val ConnectionCheckState) {
 // SetIssue sets the value of Issue.
 func (s *ConnectionFeatureCheck) SetIssue(val OptConnectionCheckIssue) {
 	s.Issue = val
+}
+
+// SetSetting sets the value of Setting.
+func (s *ConnectionFeatureCheck) SetSetting(val OptString) {
+	s.Setting = val
+}
+
+// SetMissingRights sets the value of MissingRights.
+func (s *ConnectionFeatureCheck) SetMissingRights(val []string) {
+	s.MissingRights = val
 }
 
 // SetHookState sets the value of HookState.

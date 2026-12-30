@@ -1092,6 +1092,7 @@ type Converter interface {
 	ConnectionOAuthMetadataToResource(source *connections.OAuthMetadata) siteapi.ConnectionOAuthMetadata
 	// goverter:map AccountBalance | connectionAccountBalance
 	// goverter:map Issue | optCheckIssue
+	// goverter:map Setting | optNonEmpty
 	ConnectionCheckReport(source connections.CheckReport) *siteapi.ConnectionCheck
 	// goverter:map ID ID
 	// goverter:map Issue | optCheckIssue
@@ -1101,6 +1102,8 @@ type Converter interface {
 	// goverter:map Issue | optCheckIssue
 	// goverter:map HookState | optHookState
 	// goverter:map ForeignTables | optForeignTables
+	// goverter:map MissingRights | optMissingRights
+	// goverter:map Setting | optNonEmpty
 	ConnectionFeatureCheckToResource(source connections.FeatureCheck) siteapi.ConnectionFeatureCheck
 	// goverter:enum:transform value
 	ConnectionCheckStateToResource(source connections.CheckState) siteapi.ConnectionCheckState
@@ -4259,6 +4262,14 @@ func previewWhatsApp(c Converter, in *outboundmessages.PreviewWhatsAppMessage) s
 // optCheckIssue is the issue a check found, absent for none.
 func optCheckIssue(c Converter, issue connections.CheckIssue) siteapi.OptConnectionCheckIssue {
 	return convert.OptVia[siteapi.OptConnectionCheckIssue](lo.EmptyableToPtr(issue), c.ConnectionCheckIssueToResource)
+}
+
+// optMissingRights is absent for a feature whose account lacks no right that is known by name.
+func optMissingRights(rights []string) []string {
+	if len(rights) == 0 {
+		return nil
+	}
+	return rights
 }
 
 // optHookState is the state of a feature's delivery callbacks, absent for a feature without them.

@@ -47,6 +47,9 @@ var (
 	// errAuthorizationRejected is the refusal of credentials the Provider's check rejected when they
 	// were to be saved (ADR 0299).
 	errAuthorizationRejected = validation.RefuseField(fieldname.Authorization, "connections: authorization rejected by the provider", i18n.ErrorsConnectionAuthorizationRejected)
+	// errAccountSetup and errAccountUnsupported refuse an account to be saved for what is not its credentials.
+	errAccountSetup       = validation.RefuseField(fieldname.Authorization, "connections: account not set up", i18n.ErrorsConnectionAccountSetup)
+	errAccountUnsupported = validation.RefuseField(fieldname.Authorization, "connections: account unsupported", i18n.ErrorsConnectionAccountUnsupported)
 	// ErrVerificationUnavailable is an executor or a Provider that did not answer.
 	ErrVerificationUnavailable = validation.Unavailable("connections: authorization verification unavailable", i18n.ErrorsConnectionVerificationUnavailable)
 	// errRequestRefused is a Provider that refused the question and said nothing of the account. It is of
@@ -388,8 +391,12 @@ func (m *Module) PrepareUpdate(ctx context.Context, s *ent.Scoped, id int64, inp
 	account.ID, account.AccountID, account.sealed = id, current.ProviderAccountID, current.AuthorizationEncrypted
 	report, err := m.checkEdited(ctx, s, account, previous)
 	if err != nil {
+		issue := report.Issue
 		if errors.Is(err, errAuthorizationRejected) {
-			if failure := m.recordConnectionSetupIssue(ctx, s, id, "rotateAuthorization", IssueInvalidCredentials); failure != nil {
+			issue = IssueInvalidCredentials
+		}
+		if issue != "" {
+			if failure := m.recordConnectionSetupIssue(ctx, s, id, "rotateAuthorization", issue); failure != nil {
 				return nil, failure
 			}
 		}

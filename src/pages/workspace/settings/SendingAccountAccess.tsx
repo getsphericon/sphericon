@@ -80,7 +80,7 @@ export function SendingAccountAccess({
             )}
           />
         )}
-        {report && <ConnectionCheckReport report={report} source={provider?.dataSource} />}
+        {report && <ConnectionCheckReport report={report} provider={provider} />}
         {/* A check that did not answer, or that this Member may not run, has no report to say so. */}
         {!report &&
           !checking &&

@@ -49,6 +49,9 @@ func (m *Module) OAuthSetup(ctx context.Context, provider providers.ID) (OAuthSe
 	return OAuthSettings{Manifest: observation.Manifest, App: app, account: reading.settings.Account}, nil
 }
 
+// AccountSchema is the schema of the settings an authorization starts with.
+func (s OAuthSettings) AccountSchema() *Schema { return s.account }
+
 // AccountProperty is the property of the account schema that identifies the account.
 func (s OAuthSettings) AccountProperty() string { return oauthAccountField(s.account) }
 

@@ -69,7 +69,7 @@ export function ConnectionCheckModal({
         )}
         {report && (
           <DataList aria-live="polite">
-            <ConnectionCheckReport report={report} source={entry?.dataSource} />
+            <ConnectionCheckReport report={report} provider={entry} />
           </DataList>
         )}
         {entry?.setup === ProviderSetup.oauth && permissionDenied && (

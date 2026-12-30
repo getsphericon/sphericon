@@ -4,6 +4,7 @@ import { page as browser, userEvent } from 'vitest/browser'
 
 import { BusinessOperationLeftOut } from '../../../generated/site-orval/models.ts'
 import type {
+  ConnectionCheck,
   ConnectionDetails,
   Permission,
   SiteAdAudienceResource,
@@ -1510,4 +1511,86 @@ test('a database that takes a Warehouse feed shows it, and whose tables stand in
   await screen.getByRole('menuitem', { name: 'Test connection' }).click()
   const check = screen.getByRole('dialog', { name: 'Test connection' })
   await expect.element(check.getByText(/tables with these names: events\./)).toBeVisible()
+})
+
+test.for<{ name: string; found: Partial<ConnectionCheck>; said: RegExp }>([
+  {
+    name: 'the rights it lacks',
+    found: {
+      features: [
+        {
+          capability: 'warehouseFeed',
+          availability: 'unavailable',
+          issue: 'permissionDenied',
+          missingRights: ['CREATE VIEW', 'DROP TABLE'],
+        },
+      ],
+    },
+    said: /lacks these rights: CREATE VIEW and DROP TABLE\./,
+  },
+  {
+    name: 'the setting it cannot use, by its title',
+    found: {
+      features: [
+        {
+          capability: 'warehouseFeed',
+          availability: 'unavailable',
+          issue: 'setupRequired',
+          setting: 'database',
+        },
+      ],
+    },
+    said: /value of “Database name” does not work/,
+  },
+  {
+    name: 'a setup that is not finished, with nothing about callbacks',
+    found: {
+      features: [
+        { capability: 'warehouseFeed', availability: 'unavailable', issue: 'setupRequired' },
+      ],
+    },
+    said: /setup is not finished/,
+  },
+  {
+    name: 'the setting that keeps the account closed',
+    found: { access: 'unavailable', issue: 'setupRequired', setting: 'database' },
+    said: /value of “Database name” does not work/,
+  },
+  {
+    name: 'a server the app does not work with',
+    found: { access: 'unavailable', issue: 'unsupported' },
+    said: /does not work with this version of the service/,
+  },
+])('Test connection of a database names $name', async ({ found, said }) => {
+  const reports = siteProvider({
+    providerId: 'example-warehouse',
+    displayName: 'Example Warehouse',
+    capabilities: ['warehouseFeed'],
+    accountSchema: JSON.stringify({
+      type: 'object',
+      properties: { database: { type: 'string', title: 'Database name' } },
+    }),
+    sends: false,
+    takesConnections: true,
+  })
+  worker.use(
+    getSiteConnectionsCatalogMockHandler([reports]),
+    getSiteWorkspacesListMockHandler([workspace({ permissions: ['integrations:manage'] })]),
+    getSiteConnectionsListMockHandler([{ ...store, providerId: reports.providerId }]),
+    getSiteConnectionsGetMockHandler({ ...store, providerId: reports.providerId }),
+    getSiteWarehouseFeedsGetMockHandler({ feed: null }),
+    getSiteConnectionsCheckMockHandler({
+      access: 'available',
+      permissions: [],
+      warnings: [],
+      features: [],
+      ...found,
+    }),
+  )
+
+  const { screen } = await openStore(reports.providerId)
+  await openStoreActions(screen)
+  await screen.getByRole('menuitem', { name: 'Test connection' }).click()
+  const check = screen.getByRole('dialog', { name: 'Test connection' })
+  await expect.element(check.getByText(said)).toBeVisible()
 })

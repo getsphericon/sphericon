@@ -1,6 +1,7 @@
 package providercatalog
 
 import (
+	"cmp"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -409,15 +410,11 @@ func (s *Schema) Refuse(name string, id i18n.ID) *validation.FieldsError {
 	return form
 }
 
-// field is the arguments a message about the property name is worded with: its title, or its key
-// where the manifest gives none.
-func (s *Schema) field(name string) map[string]any {
-	label := s.Properties[name].Title
-	if label == "" {
-		label = name
-	}
-	return map[string]any{"Field": label}
-}
+// field is the arguments a message about the property name is worded with.
+func (s *Schema) field(name string) map[string]any { return map[string]any{"Field": s.TitleOf(name)} }
+
+// TitleOf is the title of the property name, or its key where the manifest gives none.
+func (s *Schema) TitleOf(name string) string { return cmp.Or(s.Properties[name].Title, name) }
 
 // collectRefusals words each leaf of the validator's errors for the field it is at, from its kind
 // alone: the validator's own text names the value, which an error never carries. A leaf at no field

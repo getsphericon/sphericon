@@ -36572,6 +36572,10 @@
             "$ref": "#/components/schemas/ConnectionCheckIssue",
             "description": "Absent when the check found nothing in the account's way."
           },
+          "setting": {
+            "type": "string",
+            "description": "The property of the account schema that is wrong; only beside `setupRequired`, when known."
+          },
           "permissions": {
             "type": "array",
             "items": {
@@ -36828,6 +36832,17 @@
           "issue": {
             "$ref": "#/components/schemas/ConnectionCheckIssue",
             "description": "Absent when the check found nothing in the feature's way."
+          },
+          "setting": {
+            "type": "string",
+            "description": "The property of the account schema that is wrong; only beside `setupRequired`, when known."
+          },
+          "missingRights": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The rights the account lacks, as the service names them, such as `CREATE VIEW`; only beside `permissionDenied`, when known."
           },
           "hookState": {
             "$ref": "#/components/schemas/ConnectionHookState",

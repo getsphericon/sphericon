@@ -7043,6 +7043,10 @@ export interface ConnectionFeatureCheck {
   availability: ConnectionCheckState;
   /** Absent when the check found nothing in the feature's way. */
   issue?: ConnectionCheckIssue;
+  /** The property of the account schema that is wrong; only beside `setupRequired`, when known. */
+  setting?: string;
+  /** The rights the account lacks, as the service names them, such as `CREATE VIEW`; only beside `permissionDenied`, when known. */
+  missingRights?: string[];
   /** Present for delivery callbacks only. */
   hookState?: ConnectionHookState;
   /** The tables of a Warehouse feed whose names are taken in the database by tables the feed did not make: it needs a database of its own. Present for a Warehouse feed only. */
@@ -7099,6 +7103,8 @@ export interface ConnectionCheck {
   access: ConnectionCheckState;
   /** Absent when the check found nothing in the account's way. */
   issue?: ConnectionCheckIssue;
+  /** The property of the account schema that is wrong; only beside `setupRequired`, when known. */
+  setting?: string;
   permissions: ConnectionPermissionCheck[];
   features: ConnectionFeatureCheck[];
   importStreams?: ConnectionResourceAccess[];
