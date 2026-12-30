@@ -1,7 +1,7 @@
 import type { AnyFormApi } from '@tanstack/react-form'
 
 // submitForm is every write of a form: its `handleSubmit`, the action named in the submit's meta
-// (ADR 0228). A refusal of the last write is the field errors its async validator returned
+// (ADR 0205). A refusal of the last write is the field errors its async validator returned
 // (`refusedBy`), and TanStack Form takes those off a field only at the form's own validation,
 // which `handleSubmit` reaches after it has stopped at a field that still holds one: a list refused
 // as a whole (`entries`) changes through its rows, which are fields of their own, so its Save would

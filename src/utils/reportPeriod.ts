@@ -11,7 +11,7 @@ export type ReportPeriod = { range: SiteAnalyticsRange } | { from: string; to: s
 // The period of the analytics section when its URL names none.
 export const DEFAULT_ANALYTICS_RANGE = SiteAnalyticsRange['7d']
 
-// The one period the Workspace overview shows (ADR 0394): any other dates are read in the analytics
+// The one period the Workspace overview shows (ADR 0377): any other dates are read in the analytics
 // section.
 export const OVERVIEW_PERIOD = { range: SiteAnalyticsRange['30d'] } as const satisfies ReportPeriod
 

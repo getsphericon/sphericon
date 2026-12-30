@@ -14,7 +14,7 @@ build: done
 
 ## Context
 
-Whoever sends an Invitation is shown its link ([[0158-an-invitation-verifies-an-address-without-proving-it]]),
+Whoever sends an Invitation is shown its link ([[0158-an-invitation-link-verifies-an-address-but-proves-nothing]]),
 so the link stays with them after they lose access. An admin who was Deactivated could open an unused
 one within its 7 days and come back as another User, an admin again if they had invited one. The Join link ended with its creator's
 access, but not when their Role was lowered, and kept admitting people for up to 30 days.

@@ -25,7 +25,7 @@ export function SenderModal() {
   const { t } = useTranslation()
   const { workspaceId, providerId, accountId, senderId } = Route.useParams()
   const navigate = Route.useNavigate()
-  // Past the form's leave guard: the modal has asked (ADR 0372).
+  // Past the form's leave guard: the modal has asked.
   const close = () =>
     void navigate({
       to: accountRoute.to,

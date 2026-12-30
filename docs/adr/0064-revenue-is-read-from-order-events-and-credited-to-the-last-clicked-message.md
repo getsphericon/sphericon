@@ -16,12 +16,6 @@ status: accepted
 > someone the Workspace does not know creates their Contact, as a claim without consent; an Order of a
 > Backfill still creates none.
 
-> **Amended by [[0394-the-overview-shows-the-last-30-days-and-the-analytics-summary-any-dates]]:** the overview
-> shows the revenue of the last 30 days, and the analytics' Summary over any dates.
-
-> **Amended by [[0377-a-report-in-the-console-is-read-over-any-dates]]:** the overview
-> shows revenue over any dates, of which the last 7, 30 and 90 days are presets.
-
 > **Amended by [[0355-orders-are-read-only-from-what-the-shops-server-reports]]:** an order Event of
 > the tracker is an ordinary Event; Orders are read only from the external API, an Event source and a
 > Connection.
@@ -171,8 +165,8 @@ Sphericon's.
   on them. Every movement of an Order goes to the Broadcast
   or Automation the Order is credited to, on the day of the movement. Late source facts can refine
   a figure already shown for a past day; there is no promise of a closed accounting period.
-- **The overview and the reports say what they count.** The overview shows revenue for 7, 30 or 90 Report
-  days (30 by default) in the Workspace time zone and the share of it credited to messages, labelled as the revenue of the orders the Workspace sent in, not of its
+- **The overview and the reports say what they count.** The overview shows the revenue of the last 30 Report
+  days, and the analytics' Summary that of any dates (ADR 0377), in the Workspace time zone and the share of it credited to messages, labelled as the revenue of the orders the Workspace sent in, not of its
   shop. A Broadcast and an Automation show orders and revenue; the denominator of any per-recipient
   figure is the same messages' tracked count (ADR 0191).
 
@@ -218,3 +212,5 @@ has no shop connection, only the Events, so the Events now carry it.
 - **The overview's revenue is read from one snapshot.** Its total, its credited part, its days and
   the period before are read in one read-only repeatable-read transaction, so an Order that commits
   during the read is in all of them or in none, and the credited part never exceeds the total.
+- **Revenue is shown from the first Order on**, whatever the Reporting currency: a Workspace that sells nothing sees no
+  empty revenue figure.

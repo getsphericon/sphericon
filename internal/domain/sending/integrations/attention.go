@@ -101,7 +101,12 @@ func (m *Attention) NumberlessMessages(ctx context.Context, s *ent.Scoped) ([]*e
 
 // SilentIngestHooks reads enabled email Integrations that report deliveries but received no
 // notice in the last seven days, despite having sent at least 20 emails from seven days ago
-// through 24 hours ago (ADR 0284).
+// through 24 hours ago. Such a sender's mail goes out while its bounces are lost, so its rates look
+// perfect. The limits are fixed and ours: a day is longer than providers take to report a delivery.
+// A source that reports only bounces is not judged, as its silence is good news, and neither is SMS,
+// where a delivery report depends on the carrier. The provider is not asked whether the subscription
+// exists: the credentials may not have the right, and a confirmed subscription may deliver nothing.
+// Nor is a fall against the past looked for: it misses the hook that never worked, the commonest case.
 func (m *Attention) SilentIngestHooks(ctx context.Context, s *ent.Scoped) ([]*ent.Integration, error) {
 	const minimumSends = 20
 	now := m.now()

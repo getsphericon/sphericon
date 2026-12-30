@@ -6,8 +6,7 @@ build: [3414, 3418, 3419, 3420, 3421, 3422, 3423, 3424, 3425, 3426]
 # The console uses the generated query and form interfaces directly
 
 > Builds on [[0333-orval-generates-the-console-client]],
-> [[0205-a-console-form-is-a-tanstack-form-and-its-save-blocks]] and
-> [[0228-a-form-shows-its-errors-after-its-first-submit]].
+> [[0205-a-console-form-is-a-tanstack-form-and-its-save-blocks]].
 
 A generic mutation hook currently coordinates cache updates, field errors, notifications and
 navigation. A single save can put the same refusal through two handlers. Give each concern

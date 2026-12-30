@@ -398,7 +398,7 @@ func (r *Revenues) CohortCreditedToAutomation(ctx context.Context, s *ent.Scoped
 }
 
 // CohortPerRecipient is the Revenue per recipient of a send cohort that is no Broadcast's or
-// Automation's, a Channel's on the overview (ADR 0262): what a Revenue per recipient counts of the
+// Automation's, a Channel's on the overview (ADR 0191): what a Revenue per recipient counts of the
 // credits earned by clicks of the cohort (cohort, selected by the owner of the messages), whenever
 // their Movements are dated, over its tracked messages t. The cohort's credits are summed as one
 // group: every Order a Scoped read selects is its Workspace's.

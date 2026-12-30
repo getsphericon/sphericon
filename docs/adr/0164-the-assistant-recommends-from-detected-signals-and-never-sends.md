@@ -9,7 +9,7 @@ build: [2805]
 > by a signal, never an observation alone. What is broken is an item of Needs attention, which has its
 > own page, and a figure that moved is its report's; neither is a Recommendation. So the detector of
 > Needs attention items is gone, and a Trigger that went quiet is an item of Needs attention
-> (ADR 0073), not a detector. Two detectors remain, each with a proposal that needs no model: a Segment
+> (ADR 0209), not a detector. Two detectors remain, each with a proposal that needs no model: a Segment
 > the assistant writes. The assistant as an Author with no Member is built with them, not with the
 > model, and `accepted` is part 1's.
 >
@@ -34,7 +34,7 @@ definitions and figures but never a Contact, and fills a draft the Member saves.
 Workspace's figures unasked, so a segment going cold, or a list carrying Contacts who have not clicked
 for half a year, is noticed only by someone who looks.
 
-What is broken already has a place: Needs attention (ADR 0073, ADR 0209), a live read of facts with
+What is broken already has a place: Needs attention (ADR 0209), a live read of facts with
 no state, which a Member cannot dismiss. A Recommendation that repeated an item would put the same
 fact in two places with two lifecycles. A figure that moved is a report's: "clicks fell" asks a
 Member to work out what to do, which is what a Recommendation should save them.
@@ -107,7 +107,7 @@ Protection a click, not an open, is the signal to read.
   again at most once a month.
 - **What is broken is not a detector.** An item of Needs attention stays on its page. Help with an
   item from the model is an inline intent on it (ADR 0139), not a Recommendation.
-- **A Trigger that went quiet is a degraded item of Needs attention** (ADR 0073), read live like
+- **A Trigger that went quiet is a degraded item of Needs attention** (ADR 0209), read live like
   every item: a live Automation whose Trigger is an Event matcher, which matched no Event in the last
   7 days after at least 10 in the 28 days before. A match counts whether it enrolled or was skipped,
   read from the Enrollments begun by an Event and from the skipped entries, so an audience used up by
@@ -153,7 +153,7 @@ Protection a click, not an open, is the signal to read.
 - Recommendations, their two detectors and the Segments they write, the Workspace's limit, and,
   with the model, its switch, level and report.
 - The assistant is an Author with no Member before the model is (ADR 0139).
-- Needs attention gains a Trigger that went quiet (ADR 0073).
+- Needs attention gains a Trigger that went quiet (ADR 0209).
 - Glossary: **Recommendation**.
 
 ## Rejected

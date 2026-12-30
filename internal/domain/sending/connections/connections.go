@@ -45,7 +45,7 @@ var (
 	errDifferentAccount    = validation.Conflict("connections: replacement account differs", i18n.ErrorsConnectionDifferentAccount)
 	errReplacementRejected = validation.Conflict("connections: replacement authorization rejected", i18n.ErrorsConnectionReplacementRejected)
 	// errAuthorizationRejected is the refusal of credentials the Provider's check rejected when they
-	// were to be saved (ADR 0299).
+	// were to be saved (ADR 0298).
 	errAuthorizationRejected = validation.RefuseField(fieldname.Authorization, "connections: authorization rejected by the provider", i18n.ErrorsConnectionAuthorizationRejected)
 	// errAccountSetup and errAccountUnsupported refuse an account to be saved for what is not its credentials.
 	errAccountSetup       = validation.RefuseField(fieldname.Authorization, "connections: account not set up", i18n.ErrorsConnectionAccountSetup)

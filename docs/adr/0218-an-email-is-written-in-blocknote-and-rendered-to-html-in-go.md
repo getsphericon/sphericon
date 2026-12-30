@@ -22,8 +22,7 @@ terms: [Email block]
 > editor's export run in goja; `@react-email/editor`) and the schema its point 4 gives an agent.
 > Amends [[0216-an-email-is-always-written-as-the-editors-document]]: the editor's document is
 > BlockNote's. Supersedes [[0217-an-email-document-holds-its-blocks-in-the-editors-container]]: a
-> BlockNote document has no container. Amends [[0201-a-third-party-component-mantine-cannot-style-gets-a-css-module]]:
-> the Inspector it was written for goes, the rule stays. Amends point 6 of ADR 0040: the editor offers
+> BlockNote document has no container. Amends point 6 of ADR 0040: the editor offers
 > BlockNote's named colors, and the Brand kit sets the style a message starts with. Amends point 7 of
 > ADR 0040: the lint warns of no value outside the Brand kit.
 
@@ -33,7 +32,7 @@ ADR 0040 chose `@react-email/editor` and rendered its document by running the ed
 inside the Go binary in goja. The render works, at a cost the ADR accepted: a 2.7 MB script with
 runtime shims tied to the editor's version, 70 to 120 MB of memory, 3 to 4 s before the first save
 after a start, and a runtime that does not recover after a time limit stops it. The editor itself is
-hard to use, and its Inspector needed the exception of ADR 0201.
+hard to use, and its Inspector needed a CSS module of its own.
 
 What a Member wants is a Notion-like editor: blocks inserted with `/`, a handle to drag a block or
 add one beside it, a menu on the block, a toolbar on selected text. Prior art splits in two: editors
@@ -90,7 +89,7 @@ read in a browser at desktop and phone widths.
    message's fonts are its style's.
 8. **The editor's canvas is always light**, like the email it shows; BlockNote's menus follow the
    app's scheme; if BlockNote cannot tell the two apart, the whole editor stays light. Its colors come from Mantine's variables through BlockNote's theme; the app's font
-   takes one rule of a CSS module (ADR 0201), since BlockNote sets its own.
+   takes one rule of a CSS module (`CODING_STANDARDS.md`), since BlockNote sets its own.
 9. **An agent writes `Block[]`**, from the JSON Schema `email_schema` returns, which we write: BlockNote
    publishes none. It is the one definition of a document and of a style: the server validates a
    write by the same two schemas (draft 2020-12), with a JSON Schema validator, and each violation

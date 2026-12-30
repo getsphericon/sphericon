@@ -25,7 +25,7 @@ func firstSender(values siteapi.SiteSenderValues) siteapi.OptFirstSenderInput {
 }
 
 // An account of a Provider the app has never heard of is saved with its first sender in one request
-// (ADR 0319, ADR 0299 as amended): a refusal of its authorization or of its sender saves nothing.
+// (ADR 0298, ADR 0319): a refusal of its authorization or of its sender saves nothing.
 func TestSiteConnectionCreatesWithItsFirstSender(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithProviderExecutor(testhelper.FixtureSendingExecutor(t)))
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)

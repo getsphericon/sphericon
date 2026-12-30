@@ -8,8 +8,6 @@ terms: [Revenue per recipient]
 
 > **Amended by [[0405-money-is-an-exact-decimal-in-the-currencys-main-unit]]:** the revenue is a decimal string and the value a number, both in the main unit of the Reporting currency.
 
-> **Amended by [[0262-the-overviews-channels-lead-with-revenue-and-its-revenue-per-recipient]]:** the overview shows the figure per Channel, over each Channel's send cohort; only its totals row has none.
-
 > **Amended by [[0215-facts-are-never-deleted-by-age]]:** there is no Withdrawal tombstone: the withdrawal stays on the Outbound message, which is never deleted by age.
 
 > Amends [[0064-revenue-is-read-from-order-events-and-credited-to-the-last-clicked-message]] (the
@@ -59,8 +57,11 @@ read what a Broadcast earned.
   counts, and every numerator (a Broadcast's, an Automation's, a period's, a Step's) reads only it;
   a static check refuses a per-recipient amount built otherwise.
 - **Where** (amended below: the reports only, no list): a Broadcast's report and list, an Automation's report (whole history, each period, each
-  Step) and list. The external Broadcast report also gains its orders and revenue. The overview of a
-  Workspace shows none: it sums every send, and a per-message average there would judge nothing.
+  Step) and list. The external Broadcast report also gains its orders and revenue. The overview shows
+  it in each Channel's row, since revenue alone does not compare Channels: email sends thousands of messages where SMS
+  sends tens. It is the revenue credited to clicks of the Channel's send cohort of the period, whenever it was paid, over
+  the same messages, while the revenue beside it is what the period's Movements credited. The row of totals has none: an
+  average over several Channels moves with their mix.
 - **Only this figure.** The average order value follows from the orders and revenue already shown;
   an order rate waits for an ask.
 

@@ -66,7 +66,7 @@ type ChannelResults struct {
 	// Reachable is the Contacts a marketing Broadcast on the Channel would reach now, the Current of
 	// Subscribed people.
 	Reachable int
-	// RevenuePerRecipient is of the messages sent in the period (ADR 0262), and
+	// RevenuePerRecipient is of the messages sent in the period (ADR 0191), and
 	// PreviousRevenuePerRecipient of those sent in the one before it.
 	RevenuePerRecipient, PreviousRevenuePerRecipient orders.PerRecipient
 	Email                                            Compared[EmailFigures]

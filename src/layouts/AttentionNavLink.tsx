@@ -8,7 +8,7 @@ import { Route as attentionRoute } from '../routes/workspaces/$workspaceId/atten
 import { WorkspaceNavLink } from './WorkspaceNavLink.tsx'
 
 // AttentionBadge is how many rows Needs attention holds, in one yellow badge whatever their severity,
-// and nothing while it holds none (ADR 0275).
+// and nothing while it holds none (ADR 0209).
 function AttentionBadge({ workspaceId }: { workspaceId: string }) {
   const count = useAttentionCount(workspaceId)
   return count === 0 ? null : (

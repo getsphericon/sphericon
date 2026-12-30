@@ -9,7 +9,7 @@ build: [2836]
 > within the places of their account.
 
 > Amends [[0011-deliverability-rate-metrics]] (the core acts on hard bounces, within one Broadcast) and
-> [[0073-the-overview-leads-with-what-needs-attention]] (a new reason of a held Broadcast).
+> [[0209-needs-attention-is-a-page-with-an-entry-in-the-navigation]] (a new reason of a held Broadcast).
 
 ## Context
 

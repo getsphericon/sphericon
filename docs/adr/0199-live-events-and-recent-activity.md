@@ -1,37 +1,28 @@
 ---
-status: accepted
 build: [2000]
 terms: [Live Events, Recent activity]
 ---
 
 # Live Events and Recent activity
 
-> **Amended by [[0423-the-menu-keeps-one-place-for-each-thing-and-a-channel-adds-no-entry]]:** Live Events is under Activity with Messages, and Recent activity is a tab of
-> People in Analytics.
+A developer checks what reached the Workspace. A marketer checks which Contacts acted. The same purchase can arrive twice
+today and belong to yesterday's report, so one list cannot answer both. The two are separate views, each with its own
+clock. The menu has them apart too (ADR 0423): Live Events is under Activity, Recent
+activity is among the reports.
 
-A developer checks what reached the Workspace. A marketer checks which Contacts acted.
-The same purchase can arrive twice today and belong to yesterday's report.
+**Live Events** debugs incoming browser and server tracking, including Identify and Backfill.
 
-**Live Events** is the standalone entry in Workspace navigation for debugging incoming
-browser and server tracking, including Identify and Backfill. Workspace Members can inspect
-the last 24 hours of attempts, newest receipt first, and pause updates to inspect a payload.
-Show each item in a batch with its outcome and request association. Show retries individually
-and identify recognized duplicates. When the Workspace is known but the body cannot be parsed,
-show one request error and discard the body. Provider delivery callbacks belong to message history.
+- It shows the last 24 hours of attempts, newest receipt first: every item of a batch with its outcome, each retry
+  on its own, and the recognized duplicates marked. Provider delivery callbacks are not here, they belong to message history.
+- It shows the submitted JSON and the reasons of a rejection. Authorization headers and tokens are never stored; for an
+  identity token only its presence and the outcome of its verification are. When the Workspace is known but the body cannot
+  be parsed, there is one request error and the body is discarded.
+- Erasure removes the attempts attributable to the Contact, rejected ones included.
 
-Show submitted JSON and rejection reasons. Omit authorization headers and tokens from storage.
-For an identity token, expose its presence and verification outcome. Support filtering by source,
-action or Identify, and outcome, and lookup by visitorId, subjectId or clientEventId.
-Erasure removes attempts attributable to the Contact, including rejected attempts.
+**Recent activity** shows, for a Report day, each Contact once with their latest qualifying action, most recent first.
 
-**Recent activity** moves under Analytics. The top-level Activity entry is replaced by Live Events.
-For the chosen Report day, show each Contact once with their latest qualifying action and its time,
-most recent first. Selecting the Contact opens its existing history. This view needs neither an
-action count nor a separate details screen.
-
-Use occurrence time in the Workspace time zone. Identify can attribute earlier anonymous actions
-to the Contact on their original days. Count recognized human actions such as a purchase,
-page visit, form click, close or submission, email open, message link click, reply or unsubscribe.
-Apply the existing Machine engagement classification to opens and clicks. Automatic form displays,
-message delivery, Identify itself, subsequent store updates to an order and arbitrary custom
-actions do not qualify. A purchase keeps its time even when reported later by the shop's server.
+- It goes by the time the action occurred, in the Workspace time zone. A purchase keeps its time when the shop's server
+  reports it later, and Identify can attribute earlier anonymous actions to the Contact on their original days.
+- Only recognized human actions count: a purchase, a page visit, a form click, close or submission, an email open, a click
+  on a message link, a reply, an unsubscribe. Machine engagement is told apart as in every report. An automatic form
+  display, a delivery, Identify itself, a store's later update of an order and an arbitrary custom action do not count.

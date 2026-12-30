@@ -8108,7 +8108,7 @@ export const SiteAnalyticsChannelFigures = zod.object({
   "clicked": zod.int().describe('Tracked messages sent in the period that were clicked'),
   "clickRate": zod.number().describe('Clicked ÷ tracked (0–1)'),
   "unsubscribed": zod.int().describe('People who unsubscribed from the Channel in the period (`<channel>.unsubscribed`)'),
-  "revenuePerRecipient": RevenuePerRecipient.describe('What the send cohort earned (ADR 0262): the revenue credited to clicks of the tracked messages sent in the period, whenever it was paid, over the same messages')
+  "revenuePerRecipient": RevenuePerRecipient.describe('What the send cohort earned (ADR 0191): the revenue credited to clicks of the tracked messages sent in the period, whenever it was paid, over the same messages')
 }).describe('What every Channel has of one period (ADR 0211). The click rate is the Channel\'s own, never\npooled with another Channel\'s.');
 
 export type SiteAnalyticsChannelFigures = zod.input<typeof SiteAnalyticsChannelFigures>;

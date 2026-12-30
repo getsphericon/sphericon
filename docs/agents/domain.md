@@ -38,9 +38,31 @@ Multi-context repo (presence of `GLOSSARY-MAP.md` at the root):
         └── docs/adr/
 ```
 
+## When to write an ADR, and what it says
+
+Write one only when all three hold:
+
+1. **It is hard to reverse.**
+2. **It surprises without its context**: a reader would wonder why it was done this way.
+3. **It was a real trade-off**: there were alternatives, and one was picked for a reason.
+
+Otherwise there is no ADR. A rule goes where it is followed: `docs/standards/`, `docs/architecture/`, an `AGENTS.md`, or a
+comment in the code. An ADR that turns out to fail the three is deleted, and what still holds of it moves there.
+
+An ADR says what holds now and why, with the options that were rejected. What the code shows (names, columns, layouts,
+lists of kinds) is left to the code.
+
+- **A part that changes is rewritten in place**, with no "Amended by" note, in the change that changes it.
+- **A decision that is reversed gets a new ADR**, which names the dropped approach in its Considered options ("We did this and
+  dropped it: …"). The old one is deleted in the same change, and every reference to it is moved.
+- **A number never changes and is never given to another decision**, since code cites ADRs by number. git keeps the history.
+- **There is no `status:`.** An ADR that is here holds.
+
+Older ADRs still carry a `status:` and "Amended by" notes. Fold them into the text of an ADR you change.
+
 ## An ADR says whether it is built
 
-An ADR's front matter carries `build:` beside `status:`:
+An ADR's front matter carries `build:`:
 
 - `none`: not built, and no ticket builds it yet;
 - `[1456, 1457]`: the tickets that build it;

@@ -19,7 +19,7 @@ import { ReportEmptyState } from './ReportEmptyState.tsx'
 import { ResultSummary } from './resultSummary.tsx'
 
 // SummaryPage is the Summary report: one Result of the Workspace's list (ADR 0404), the Channels
-// side by side and the revenue, over any dates (ADR 0394). The overview shows the same figures for its last 30 days and links here for the others.
+// side by side and the revenue, over any dates (ADR 0377). The overview shows the same figures for its last 30 days and links here for the others.
 export function SummaryPage() {
   const { t } = useTranslation()
   return (

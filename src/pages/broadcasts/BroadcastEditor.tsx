@@ -204,7 +204,7 @@ export function BroadcastEditor({
 
   const toReport = async () => navigate({ to: report, params: { workspaceId, broadcastId } })
   // The Broadcast's Send and the review of each delivery are writes of its form, the form's submits
-  // (ADR 0228): a refusal of either shows at the field it names, as a refused Save does.
+  // (ADR 0205): a refusal of either shows at the field it names, as a refused Save does.
   const review = useMutation({
     // A read made afresh: a read stays fresh for a while (src/queryClient.ts), and someone may
     // have written since. It stores nothing.

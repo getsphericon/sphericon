@@ -5,7 +5,7 @@ build: [3414, 3421, 3422, 3423, 3424, 3425, 3426]
 
 # Orval generates the console client
 
-> Applies [[0252-the-libraries-defaults-win-over-cloudscape]] to API clients and
+> Applies [[0091-ui-patterns-follow-cloudscape-rendered-in-mantine]] to API clients and
 > [[0331-each-surface-owns-its-transport-contract]] to their generation.
 
 The console needs the same operation in a route loader, a page and a browser test. Maintaining

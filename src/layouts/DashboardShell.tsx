@@ -26,7 +26,7 @@ const NAVBAR_SIZES_KEY = 'sphericon-navbar-sizes'
 
 // SidebarToggle is the burger that opens the sidebar over the page on a narrow viewport. A hidden
 // sidebar hides its count of what needs attention, so the button then carries a dot, and its name
-// says the count (ADR 0275).
+// says the count (ADR 0209).
 function SidebarToggle({
   opened,
   onClick,
@@ -53,7 +53,7 @@ function SidebarToggle({
 // reads from the top: what its pages are of (`context`, the Workspace's menu; the app's name where
 // there is none), their navigation, which scrolls, and at the foot the person (`person`, their
 // menu). It is set apart by its surface, with no lines. The header, beside it, keeps the path from
-// `home` to the page (PageHeader's `trail`, ADR 0395), the help menu and the color scheme, all muted:
+// `home` to the page (PageHeader's `trail`), the help menu and the color scheme, all muted:
 // they serve the page and never compete with it. On a narrow viewport the sidebar covers the page behind a burger in the
 // header, so it holds one of its own to close it (Mantine's alt layout); it also closes whenever the
 // route changes. On a wider one it is always shown, and its edge drags to another width (Mantine's
@@ -70,7 +70,7 @@ export function DashboardShell({
 }: {
   /** What the pages apply to (the Workspace's menu), at the top of the sidebar. */
   context?: ReactNode
-  /** The link to the page the others are under, first in the path to each of them (ADR 0395). */
+  /** The link to the page the others are under, first in the path to each of them. */
   home?: ReactElement | undefined
   sidebar: ReactNode
   /** The signed-in person's menu, at the foot of the sidebar. */

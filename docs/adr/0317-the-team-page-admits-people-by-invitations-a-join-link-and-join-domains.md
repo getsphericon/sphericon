@@ -16,8 +16,7 @@ build: [3312]
 > a Join link ends when its creator is Deactivated or removed, and a Join domain's notices move
 > only when the switch is turned on.
 
-Amends [[0051-a-workspace-admits-users-by-a-verified-join-domain]],
-[[0220-the-settings-sidebar-is-flat-and-ordered-by-first-setup]] and
+Amends [[0051-a-workspace-admits-users-by-a-verified-join-domain]] and
 [[0237-sign-up-follows-the-mode-and-a-bot-check-guards-what-anyone-can-trigger]].
 
 An Owner bringing a team in met three gaps. The Team page invited one address at a time. Nothing
@@ -32,8 +31,8 @@ Brevo and Linear for the bulk invite.
 - **The Team page has three tabs: Members, Invitations and Access.** Access holds the Join link,
   for `members:manage`, and the Join domains with the Domain join switch, for
   `join_domains:manage`, as Mattermost's Team Settings > Access holds its invite code and allowed
-  domains. Security keeps the Two-factor requirement only. ADR 0220's "the Join domain stays on
-  Security" is reversed: a Join domain admits people, and Team is where an Owner looks for who gets
+  domains. Security keeps the Two-factor requirement only. The Join domain was on
+  Security, and is no longer: it admits people, and Team is where an Owner looks for who gets
   in. No product we read links its members page to its domain setting; we put both on one page
   instead.
 - **One invite takes several addresses and one Role.** The invite form takes addresses separated by

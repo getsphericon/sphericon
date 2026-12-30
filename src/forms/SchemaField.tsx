@@ -45,7 +45,7 @@ const widgets = { examples: ExamplesWidget, [OPTIONS_WIDGET]: OptionsWidget }
 // the schema describes, as it is sent (ADR 0206). `names` draws some of the properties (a part: the
 // fields up front, the ones under Advanced settings). The field's own submit validator
 // (`useSchemaParts`) makes RJSF validate and show its errors; after the step's first submit each
-// change validates (ADR 0228); the server's refusals come in as `extraErrors`, which the field's
+// change validates (ADR 0205); the server's refusals come in as `extraErrors`, which the field's
 // next change takes off.
 export function SchemaField(props: SchemaFieldProps) {
   const { t } = useTranslation()
@@ -105,7 +105,7 @@ function SchemaPart({
   // Work-around for TanStack Form, not RJSF: a submit stops at the fields the step's own schema
   // refuses before it runs this field's validator, so the first submit would show the errors of
   // the other fields and none of these. The submit is counted before it stops, so each one has
-  // the form show its errors, as the submit does of every field (ADR 0228). Drop it when TanStack
+  // the form show its errors, as the submit does of every field (ADR 0205). Drop it when TanStack
   // Form runs a field's submit validators even when the form's own validator refused (re-check
   // at each @tanstack/react-form bump).
   useEffect(() => {

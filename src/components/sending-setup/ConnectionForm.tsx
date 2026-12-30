@@ -16,7 +16,7 @@ import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { ProviderHeader } from './ProviderHeader.tsx'
 
 // ConnectionForm changes an account's name and credentials. An account is made on its Provider's
-// page (ADR 0299), by ConnectProviderForm.
+// page (ADR 0298), by ConnectProviderForm.
 interface ConnectionFormProps {
   workspaceId: string
   accountSchema: string | undefined

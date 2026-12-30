@@ -31,7 +31,7 @@ errors. Once the account is saved, return a typed result:
 
 A Provider that lists available numbers only after authorization requires a choice
 between saves. Save the account and open its new-sender page. An unanswered check of
-credentials still follows ADR 0299. An uncertain change to a webhook has a different
+credentials still follows ADR 0298. An uncertain change to a webhook has a different
 consequence because repeating it can discard incoming updates.
 
 ## Recover the result of the same submission
@@ -56,7 +56,7 @@ Connection must leave its ID recoverable. The sender and its result have the sam
 requirement. Caching the HTTP response after either commit leaves a gap. Keep credentials
 and raw Provider replies out of the retry record.
 
-This qualifies ADR 0299's rule on stored state. The saved resources still determine
+This qualifies ADR 0298's rule on stored state. The saved resources still determine
 what remains to set up. Only the outcome of a particular submission needs a separate
 record. That extra persistence buys safe local retries. A local commit cannot establish
 whether a remote Provider applied a change whose answer was lost.

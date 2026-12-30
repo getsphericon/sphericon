@@ -9,7 +9,7 @@ terms: [Event source input]
 A website reports a visit through Segment. A backend later identifies the same visitor through
 Segment. Splitting the two feeds into separate Event sources would lose the link between the
 visit and the Contact. Trusting the entire platform would give the browser the backend's authority
-to change that Contact. This amends ADRs 0073, 0100, 0164, 0236, 0258, 0260, 0265, 0295 and 0297.
+to change that Contact. This amends ADRs 0100, 0164, 0209, 0236, 0258, 0260, 0265, 0295 and 0297.
 
 ## One source, independently authorized inputs
 

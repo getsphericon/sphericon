@@ -7,7 +7,7 @@ build: [2209, 2210, 2211, 2212, 2213, 2214, 2215, 2216]
 
 > **Amended by [[0423-the-menu-keeps-one-place-for-each-thing-and-a-channel-adds-no-entry]]:** the Channel reports share one entry of the menu, Channels, with a tab for each.
 
-> **Amended by [[0394-the-overview-shows-the-last-30-days-and-the-analytics-summary-any-dates]]:**
+> **Amended by [[0377-a-report-in-the-console-is-read-over-any-dates]]:**
 > the section opens on its Summary, which has the Channels table and the revenue over any dates.
 
 > **Amended by [[0370-an-agent-reads-the-workspaces-results-in-one-overview-over-dates-it-names]]:** `/api`
@@ -22,14 +22,13 @@ build: [2209, 2210, 2211, 2212, 2213, 2214, 2215, 2216]
 > **Amended by [[0286-an-automations-report-is-per-channel-and-per-step]]:**
 > the report of an Automation is per Channel and per Step.
 
-> **Amended by [[0262-the-overviews-channels-lead-with-revenue-and-its-revenue-per-recipient]]:** the Channels table leads with revenue and Revenue per recipient, and shows no tracked column.
+> **Amended by [[0191-revenue-per-recipient-is-attributed-revenue-over-the-same-tracked-messages]]:** the Channels table leads with revenue and Revenue per recipient, and shows no tracked column.
 
 > **Amended by [[0215-facts-are-never-deleted-by-age]]:** every Event is kept, so the flow does not rest on a kept list.
 
 > Applies [[0210-a-broadcasts-pages-and-contract-are-per-channel]] to the analytics section and the
-> Workspace overview. Amends [[0053-delivery-and-engagement-events-cover-every-send]] and
-> [[0073-the-overview-leads-with-what-needs-attention]] (the overview's open and click rates become
-> a Channel's), [[0011-deliverability-rate-metrics]] (the overview no longer shows the Sending
+> Workspace overview. Amends [[0053-delivery-and-engagement-events-cover-every-send]] (the overview's open and click
+> rates become a Channel's), [[0011-deliverability-rate-metrics]] (the overview no longer shows the Sending
 > domains' rates) and [[0077-consent-on-the-new-channels]] (a Telegram return by `/start` records
 > an Event, and the SMS and Telegram consent Events are kept).
 
@@ -77,10 +76,10 @@ click-to-open can exceed 1 (#2206, fixed on its own by restricting the cohort to
   not with how the messages did, so it cannot be compared across periods. Counts may be summed.
 - **The overview shows what every Channel has**: sent, clicked, unsubscribed and Revenue. It is a
   table with a row per Channel and a row of totals that carries counts and no rate. A row holds
-  sent, every message of the Channel through every surface (ADR 0073); tracked, its send cohort;
+  sent, every message of the Channel through every surface; tracked, its send cohort;
   clicked; the click rate, clicked over tracked; and unsubscribed. A Channel has a row when it has an Integration or sent in the
   period or in the one before it, so a Channel that stopped sending keeps its row and its sends
-  count in the previous totals. The previous period stays beside every figure (ADR 0073). Its daily series is the sent of
+  count in the previous totals. The previous period stays beside every figure (ADR 0377). Its daily series is the sent of
   each Channel per Report day, stacked, with the clicked. Delivered is not among the shared figures,
   since Telegram has none; a delivery failure is the report of the Channel that has one.
 - **The overview drops what belongs to one Channel.** The Sending domains' rates leave it for the

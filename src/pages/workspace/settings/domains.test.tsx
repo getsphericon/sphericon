@@ -80,7 +80,7 @@ function trackingDomain(over: Partial<TrackingDomainResource> = {}): TrackingDom
   }
 }
 
-// Domains holds the DNS records of one sitting at the registrar (ADR 0220): the Sending domains and
+// Domains holds the DNS records of one sitting at the registrar (ADR 0423): the Sending domains and
 // the Tracking domain, each a section of its own.
 test('shows the Sending domains and the Tracking domain', async () => {
   serveTrackingDomains([trackingDomain({ servingState: 'dns_verified' })])
