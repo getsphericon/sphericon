@@ -744,7 +744,7 @@ type Inputs interface {
 	// goverter:map . Attributes
 	ContactCreate(source *siteapi.SiteCreateContactInput) contacts.CreateInput
 	// A new Contact of the fields the console edits (ADR 0203): an empty text or a null is not given.
-	// goverter:ignore SubjectID CustomFields
+	// goverter:ignore SubjectID CustomFields EmailVerified
 	// goverter:map Email | emptyNil
 	// goverter:map Phone | emptyNil
 	// goverter:map FirstName | emptyNil
@@ -758,9 +758,9 @@ type Inputs interface {
 	ContactAttributes(source siteapi.SiteCreateContactInput) contacts.Attributes
 	// An update writes the fields the console edits whole (ADR 0203): an empty text or a null clears
 	// one, and the tags are the complete set. Of the custom fields it takes the changed ones alone
-	// (ADR 0415), and the subject id is kept.
+	// (ADR 0415), and the subject id is kept. A Member says nothing of whether the address is verified (ADR 0428).
 	// goverter:map . Core
-	// goverter:ignore SubjectID CustomFields Origin
+	// goverter:ignore SubjectID CustomFields Origin EmailVerified
 	// goverter:map CustomFields CustomFieldEdits | nilObjectIn
 	// goverter:map Email | emptyClears
 	// goverter:map Phone | emptyClears

@@ -64,6 +64,15 @@ model SiteContactFieldsAsIs {
   ...SiteContactFields;
 }
 
+/** How and when a contact's email address was verified (ADR 0428). It says nothing about consent */
+model SiteEmailVerification {
+  /** How it was verified */
+  via: EmailVerifiedVia;
+
+  /** When it was verified */
+  verifiedAt: Timestamp;
+}
+
 /** Contact resource used by the site UI */
 @resource("contacts")
 @segment("contacts")
@@ -78,6 +87,9 @@ model SiteContactResource {
   subjectId: string | null;
 
   ...SiteContactFieldsAsIs;
+
+  /** How and when the email address was verified; null while it is not, and without an address. The console does not write it (ADR 0428) */
+  emailVerification: SiteEmailVerification | null;
 
   /** Typed custom field values keyed by the field's machine key. The tracker and /api write them, and an update the ones a Member changed */
   customFields: JsonObject | null;

@@ -109,6 +109,43 @@ test('a suppressed address says in its details why and since when', async () => 
   await expect.element(details.getByText(/^Since .*2026/)).toBeInTheDocument()
 })
 
+test('a verified address says how and when, apart from a consent nobody recorded', async () => {
+  serveContactChannels({
+    ...ADA,
+    emailVerification: { via: 'server', verifiedAt: TIMESTAMPS.createdAt },
+  })
+  worker.use(emailConsent({ confirmation: null }))
+
+  const { screen } = await renderChannels()
+
+  await expect
+    .element(settingOf(screen, 'Address'))
+    .toHaveTextContent(`Verified by your server, ${formatDateTime(TIMESTAMPS.createdAt, 'en')}`)
+  await expect.element(screen.getByText('No confirmation recorded')).toBeInTheDocument()
+})
+
+test('an address with a recorded consent can still be not verified', async () => {
+  worker.use(
+    emailConsent({
+      confirmation: {
+        provenance: 'imported',
+        wording: null,
+        source: null,
+        brand: null,
+        confirmedAt: TIMESTAMPS.createdAt,
+        captured: false,
+      },
+    }),
+  )
+
+  const { screen } = await renderChannels()
+
+  await expect.element(settingOf(screen, 'Address')).toHaveTextContent('Not verified')
+  await expect
+    .element(settingOf(screen, 'Confirmed'))
+    .toHaveTextContent(formatDateTime(TIMESTAMPS.createdAt, 'en'))
+})
+
 test('the Confirmation shows how and when, and its evidence when it carries some', async () => {
   worker.use(
     emailConsent({

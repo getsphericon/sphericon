@@ -7817,6 +7817,21 @@ export interface ContactExportConfirmation {
 }
 
 /**
+ * How an email address was verified (ADR 0428). `person`: the person confirmed it from an email sent
+ * to it. `server`: the customer's server said so. `import`: an import said so. `connection`:
+ * somebody vouched for the subscribers of a connected service.
+ */
+export type EmailVerifiedVia = typeof EmailVerifiedVia[keyof typeof EmailVerifiedVia];
+
+
+export const EmailVerifiedVia = {
+  person: 'person',
+  server: 'server',
+  import: 'import',
+  connection: 'connection',
+} as const;
+
+/**
  * The contact itself
  */
 export interface ContactExportContact {
@@ -7826,6 +7841,10 @@ export interface ContactExportContact {
   subjectId: string | null;
   /** Email address */
   email: string | null;
+  /** When the email address was verified; null while it is not */
+  emailVerifiedAt: Timestamp | null;
+  /** How the email address was verified; null while it is not */
+  emailVerifiedVia: EmailVerifiedVia | null;
   /** Phone number */
   phone: string | null;
   /** Given name */
@@ -15806,6 +15825,16 @@ export interface SiteContactImportPreview {
 }
 
 /**
+ * How and when a contact's email address was verified (ADR 0428). It says nothing about consent
+ */
+export interface SiteEmailVerification {
+  /** How it was verified */
+  via: EmailVerifiedVia;
+  /** When it was verified */
+  verifiedAt: Timestamp;
+}
+
+/**
  * A contact as the site's list shows it: with its `ChannelState` on each Channel (ADR 0213), which the list filters by
  */
 export interface SiteContactListItem {
@@ -15856,6 +15885,8 @@ export interface SiteContactListItem {
   avatar: string;
   /** The labels the contact carries, ordered by name: a write sets the complete set, a new tag created on first use */
   tags: string[];
+  /** How and when the email address was verified; null while it is not, and without an address. The console does not write it (ADR 0428) */
+  emailVerification: SiteEmailVerification | null;
   /** Typed custom field values keyed by the field's machine key. The tracker and /api write them, and an update the ones a Member changed */
   customFields: JsonObject | null;
   /** The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored (ADR 0205). Every write of the contact moves it: an update, an Identify or import that changes it, a tag applied or removed */
@@ -15925,6 +15956,8 @@ export interface SiteContactResource {
   avatar: string;
   /** The labels the contact carries, ordered by name: a write sets the complete set, a new tag created on first use */
   tags: string[];
+  /** How and when the email address was verified; null while it is not, and without an address. The console does not write it (ADR 0428) */
+  emailVerification: SiteEmailVerification | null;
   /** Typed custom field values keyed by the field's machine key. The tracker and /api write them, and an update the ones a Member changed */
   customFields: JsonObject | null;
   /** The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored (ADR 0205). Every write of the contact moves it: an update, an Identify or import that changes it, a tag applied or removed */
@@ -16823,6 +16856,8 @@ export interface SiteCreatedContact {
   avatar: string;
   /** The labels the contact carries, ordered by name: a write sets the complete set, a new tag created on first use */
   tags: string[];
+  /** How and when the email address was verified; null while it is not, and without an address. The console does not write it (ADR 0428) */
+  emailVerification: SiteEmailVerification | null;
   /** Typed custom field values keyed by the field's machine key. The tracker and /api write them, and an update the ones a Member changed */
   customFields: JsonObject | null;
   /** The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored (ADR 0205). Every write of the contact moves it: an update, an Identify or import that changes it, a tag applied or removed */
@@ -22257,6 +22292,8 @@ export interface SiteUpdateContactInput {
   id?: unknown;
   /** The resource's `subjectId` as read: taken and ignored */
   subjectId?: unknown;
+  /** The resource's `emailVerification` as read: taken and ignored */
+  emailVerification?: unknown;
   /** The resource's `revision` as read: taken and ignored */
   revision?: unknown;
   /** The resource's `createdAt` as read: taken and ignored */

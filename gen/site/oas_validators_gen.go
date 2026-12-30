@@ -9522,6 +9522,24 @@ func (s *ContactExportContact) Validate() error {
 		})
 	}
 	if err := func() error {
+		if value, ok := s.EmailVerifiedVia.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "emailVerifiedVia",
+			Error: err,
+		})
+	}
+	if err := func() error {
 		if err := s.CreatedVia.Validate(); err != nil {
 			return err
 		}
@@ -15923,6 +15941,21 @@ func (s EmailUnsubscribedHistoryEventAction) Validate() error {
 func (s EmailUnsubscribedHistoryEventChannel) Validate() error {
 	switch s {
 	case "email":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s EmailVerifiedVia) Validate() error {
+	switch s {
+	case "person":
+		return nil
+	case "server":
+		return nil
+	case "import":
+		return nil
+	case "connection":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
@@ -34288,6 +34321,24 @@ func (s *SiteContactListItem) Validate() error {
 		})
 	}
 	if err := func() error {
+		if value, ok := s.EmailVerification.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "emailVerification",
+			Error: err,
+		})
+	}
+	if err := func() error {
 		if err := s.Revision.Validate(); err != nil {
 			return err
 		}
@@ -34529,6 +34580,24 @@ func (s *SiteContactResource) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "tags",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.EmailVerification.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "emailVerification",
 			Error: err,
 		})
 	}
@@ -36915,6 +36984,24 @@ func (s *SiteCreatedContact) Validate() error {
 		})
 	}
 	if err := func() error {
+		if value, ok := s.EmailVerification.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "emailVerification",
+			Error: err,
+		})
+	}
+	if err := func() error {
 		if err := s.Revision.Validate(); err != nil {
 			return err
 		}
@@ -38225,6 +38312,29 @@ func (s *SiteEmailTemplateResource) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "revision",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s *SiteEmailVerification) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Via.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "via",
 			Error: err,
 		})
 	}

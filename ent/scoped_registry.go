@@ -2890,6 +2890,12 @@ func ScopedEntities() []*ScopedEntity {
 				if src.Email != nil {
 					b.SetEmail(*src.Email)
 				}
+				if src.EmailVerifiedAt != nil {
+					b.SetEmailVerifiedAt(*src.EmailVerifiedAt)
+				}
+				if src.EmailVerifiedVia != nil {
+					b.SetEmailVerifiedVia(*src.EmailVerifiedVia)
+				}
 				if src.Phone != nil {
 					b.SetPhone(*src.Phone)
 				}

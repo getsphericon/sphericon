@@ -2869,6 +2869,16 @@
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   api_version: "RAW='2026-12-10'"
+# Stark: the token that exports a Contact with a Verified address (ADR 0428).
+- id: 949101 # key: [87, "", 0, "", ["contacts:export"]]
+  name: 'scoped contacts:export'
+  prefix: sc0000949101
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000949101"}}'
+  scopes: '["contacts:export"]'
+  workspace_id: 87
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 # Bounced: the token that reads its Needs attention report.
 - id: 949200 # key: [903500, "", 0, "", ["attention:read"]]
   name: 'scoped attention:read'

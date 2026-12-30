@@ -21,6 +21,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/tag"
 	"github.com/getsphericon/sphericon/ent/visitor"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/emailverifiedvia"
 )
 
 // ContactUpdate is the builder for updating Contact entities.
@@ -122,6 +123,46 @@ func (_u *ContactUpdate) SetNillableEmail(v *emailaddress.Address) *ContactUpdat
 // ClearEmail clears the value of the "email" field.
 func (_u *ContactUpdate) ClearEmail() *ContactUpdate {
 	_u.mutation.ClearEmail()
+	return _u
+}
+
+// SetEmailVerifiedAt sets the "email_verified_at" field.
+func (_u *ContactUpdate) SetEmailVerifiedAt(v time.Time) *ContactUpdate {
+	_u.mutation.SetEmailVerifiedAt(v)
+	return _u
+}
+
+// SetNillableEmailVerifiedAt sets the "email_verified_at" field if the given value is not nil.
+func (_u *ContactUpdate) SetNillableEmailVerifiedAt(v *time.Time) *ContactUpdate {
+	if v != nil {
+		_u.SetEmailVerifiedAt(*v)
+	}
+	return _u
+}
+
+// ClearEmailVerifiedAt clears the value of the "email_verified_at" field.
+func (_u *ContactUpdate) ClearEmailVerifiedAt() *ContactUpdate {
+	_u.mutation.ClearEmailVerifiedAt()
+	return _u
+}
+
+// SetEmailVerifiedVia sets the "email_verified_via" field.
+func (_u *ContactUpdate) SetEmailVerifiedVia(v emailverifiedvia.Via) *ContactUpdate {
+	_u.mutation.SetEmailVerifiedVia(v)
+	return _u
+}
+
+// SetNillableEmailVerifiedVia sets the "email_verified_via" field if the given value is not nil.
+func (_u *ContactUpdate) SetNillableEmailVerifiedVia(v *emailverifiedvia.Via) *ContactUpdate {
+	if v != nil {
+		_u.SetEmailVerifiedVia(*v)
+	}
+	return _u
+}
+
+// ClearEmailVerifiedVia clears the value of the "email_verified_via" field.
+func (_u *ContactUpdate) ClearEmailVerifiedVia() *ContactUpdate {
+	_u.mutation.ClearEmailVerifiedVia()
 	return _u
 }
 
@@ -617,6 +658,11 @@ func (_u *ContactUpdate) check() error {
 			return &ValidationError{Name: "revision", err: fmt.Errorf(`ent: validator failed for field "Contact.revision": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.EmailVerifiedVia(); ok {
+		if err := contact.EmailVerifiedViaValidator(v); err != nil {
+			return &ValidationError{Name: "email_verified_via", err: fmt.Errorf(`ent: validator failed for field "Contact.email_verified_via": %w`, err)}
+		}
+	}
 	if _u.mutation.WorkspaceCleared() && len(_u.mutation.WorkspaceIDs()) > 0 {
 		return errors.New(`ent: clearing a required unique edge "Contact.workspace"`)
 	}
@@ -667,6 +713,18 @@ func (_u *ContactUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if _u.mutation.EmailCleared() {
 		_spec.ClearField(contact.FieldEmail, field.TypeString)
+	}
+	if value, ok := _u.mutation.EmailVerifiedAt(); ok {
+		_spec.SetField(contact.FieldEmailVerifiedAt, field.TypeTime, value)
+	}
+	if _u.mutation.EmailVerifiedAtCleared() {
+		_spec.ClearField(contact.FieldEmailVerifiedAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.EmailVerifiedVia(); ok {
+		_spec.SetField(contact.FieldEmailVerifiedVia, field.TypeEnum, value)
+	}
+	if _u.mutation.EmailVerifiedViaCleared() {
+		_spec.ClearField(contact.FieldEmailVerifiedVia, field.TypeEnum)
 	}
 	if value, ok := _u.mutation.Phone(); ok {
 		_spec.SetField(contact.FieldPhone, field.TypeString, value)
@@ -1150,6 +1208,46 @@ func (_u *ContactUpdateOne) SetNillableEmail(v *emailaddress.Address) *ContactUp
 // ClearEmail clears the value of the "email" field.
 func (_u *ContactUpdateOne) ClearEmail() *ContactUpdateOne {
 	_u.mutation.ClearEmail()
+	return _u
+}
+
+// SetEmailVerifiedAt sets the "email_verified_at" field.
+func (_u *ContactUpdateOne) SetEmailVerifiedAt(v time.Time) *ContactUpdateOne {
+	_u.mutation.SetEmailVerifiedAt(v)
+	return _u
+}
+
+// SetNillableEmailVerifiedAt sets the "email_verified_at" field if the given value is not nil.
+func (_u *ContactUpdateOne) SetNillableEmailVerifiedAt(v *time.Time) *ContactUpdateOne {
+	if v != nil {
+		_u.SetEmailVerifiedAt(*v)
+	}
+	return _u
+}
+
+// ClearEmailVerifiedAt clears the value of the "email_verified_at" field.
+func (_u *ContactUpdateOne) ClearEmailVerifiedAt() *ContactUpdateOne {
+	_u.mutation.ClearEmailVerifiedAt()
+	return _u
+}
+
+// SetEmailVerifiedVia sets the "email_verified_via" field.
+func (_u *ContactUpdateOne) SetEmailVerifiedVia(v emailverifiedvia.Via) *ContactUpdateOne {
+	_u.mutation.SetEmailVerifiedVia(v)
+	return _u
+}
+
+// SetNillableEmailVerifiedVia sets the "email_verified_via" field if the given value is not nil.
+func (_u *ContactUpdateOne) SetNillableEmailVerifiedVia(v *emailverifiedvia.Via) *ContactUpdateOne {
+	if v != nil {
+		_u.SetEmailVerifiedVia(*v)
+	}
+	return _u
+}
+
+// ClearEmailVerifiedVia clears the value of the "email_verified_via" field.
+func (_u *ContactUpdateOne) ClearEmailVerifiedVia() *ContactUpdateOne {
+	_u.mutation.ClearEmailVerifiedVia()
 	return _u
 }
 
@@ -1658,6 +1756,11 @@ func (_u *ContactUpdateOne) check() error {
 			return &ValidationError{Name: "revision", err: fmt.Errorf(`ent: validator failed for field "Contact.revision": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.EmailVerifiedVia(); ok {
+		if err := contact.EmailVerifiedViaValidator(v); err != nil {
+			return &ValidationError{Name: "email_verified_via", err: fmt.Errorf(`ent: validator failed for field "Contact.email_verified_via": %w`, err)}
+		}
+	}
 	if _u.mutation.WorkspaceCleared() && len(_u.mutation.WorkspaceIDs()) > 0 {
 		return errors.New(`ent: clearing a required unique edge "Contact.workspace"`)
 	}
@@ -1725,6 +1828,18 @@ func (_u *ContactUpdateOne) sqlSave(ctx context.Context) (_node *Contact, err er
 	}
 	if _u.mutation.EmailCleared() {
 		_spec.ClearField(contact.FieldEmail, field.TypeString)
+	}
+	if value, ok := _u.mutation.EmailVerifiedAt(); ok {
+		_spec.SetField(contact.FieldEmailVerifiedAt, field.TypeTime, value)
+	}
+	if _u.mutation.EmailVerifiedAtCleared() {
+		_spec.ClearField(contact.FieldEmailVerifiedAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.EmailVerifiedVia(); ok {
+		_spec.SetField(contact.FieldEmailVerifiedVia, field.TypeEnum, value)
+	}
+	if _u.mutation.EmailVerifiedViaCleared() {
+		_spec.ClearField(contact.FieldEmailVerifiedVia, field.TypeEnum)
 	}
 	if value, ok := _u.mutation.Phone(); ok {
 		_spec.SetField(contact.FieldPhone, field.TypeString, value)

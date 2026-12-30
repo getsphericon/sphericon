@@ -18928,6 +18928,10 @@ type ContactExportContact struct {
 	SubjectID NilString `json:"subjectId"`
 	// Email address.
 	Email NilString `json:"email"`
+	// When the email address was verified; null while it is not.
+	EmailVerifiedAt NilTimestamp `json:"emailVerifiedAt"`
+	// How the email address was verified; null while it is not.
+	EmailVerifiedVia NilEmailVerifiedVia `json:"emailVerifiedVia"`
 	// Phone number.
 	Phone NilString `json:"phone"`
 	// Given name.
@@ -18969,6 +18973,16 @@ func (s *ContactExportContact) GetSubjectID() NilString {
 // GetEmail returns the value of Email.
 func (s *ContactExportContact) GetEmail() NilString {
 	return s.Email
+}
+
+// GetEmailVerifiedAt returns the value of EmailVerifiedAt.
+func (s *ContactExportContact) GetEmailVerifiedAt() NilTimestamp {
+	return s.EmailVerifiedAt
+}
+
+// GetEmailVerifiedVia returns the value of EmailVerifiedVia.
+func (s *ContactExportContact) GetEmailVerifiedVia() NilEmailVerifiedVia {
+	return s.EmailVerifiedVia
 }
 
 // GetPhone returns the value of Phone.
@@ -19049,6 +19063,16 @@ func (s *ContactExportContact) SetSubjectID(val NilString) {
 // SetEmail sets the value of Email.
 func (s *ContactExportContact) SetEmail(val NilString) {
 	s.Email = val
+}
+
+// SetEmailVerifiedAt sets the value of EmailVerifiedAt.
+func (s *ContactExportContact) SetEmailVerifiedAt(val NilTimestamp) {
+	s.EmailVerifiedAt = val
+}
+
+// SetEmailVerifiedVia sets the value of EmailVerifiedVia.
+func (s *ContactExportContact) SetEmailVerifiedVia(val NilEmailVerifiedVia) {
+	s.EmailVerifiedVia = val
 }
 
 // SetPhone sets the value of Phone.
@@ -30185,6 +30209,65 @@ func (s *EmailUnsubscribedHistoryEventChannel) UnmarshalText(data []byte) error 
 	switch EmailUnsubscribedHistoryEventChannel(data) {
 	case EmailUnsubscribedHistoryEventChannelEmail:
 		*s = EmailUnsubscribedHistoryEventChannelEmail
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// How an email address was verified (ADR 0428). `person`: the person confirmed it from an email sent
+// to it. `server`: the customer's server said so. `import`: an import said so. `connection`: somebody
+// vouched for the subscribers of a connected service.
+// Ref: #/components/schemas/EmailVerifiedVia
+type EmailVerifiedVia string
+
+const (
+	EmailVerifiedViaPerson     EmailVerifiedVia = "person"
+	EmailVerifiedViaServer     EmailVerifiedVia = "server"
+	EmailVerifiedViaImport     EmailVerifiedVia = "import"
+	EmailVerifiedViaConnection EmailVerifiedVia = "connection"
+)
+
+// AllValues returns all EmailVerifiedVia values.
+func (EmailVerifiedVia) AllValues() []EmailVerifiedVia {
+	return []EmailVerifiedVia{
+		EmailVerifiedViaPerson,
+		EmailVerifiedViaServer,
+		EmailVerifiedViaImport,
+		EmailVerifiedViaConnection,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s EmailVerifiedVia) MarshalText() ([]byte, error) {
+	switch s {
+	case EmailVerifiedViaPerson:
+		return []byte(s), nil
+	case EmailVerifiedViaServer:
+		return []byte(s), nil
+	case EmailVerifiedViaImport:
+		return []byte(s), nil
+	case EmailVerifiedViaConnection:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *EmailVerifiedVia) UnmarshalText(data []byte) error {
+	switch EmailVerifiedVia(data) {
+	case EmailVerifiedViaPerson:
+		*s = EmailVerifiedViaPerson
+		return nil
+	case EmailVerifiedViaServer:
+		*s = EmailVerifiedViaServer
+		return nil
+	case EmailVerifiedViaImport:
+		*s = EmailVerifiedViaImport
+		return nil
+	case EmailVerifiedViaConnection:
+		*s = EmailVerifiedViaConnection
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -43036,6 +43119,72 @@ func (o NilEmailReturnEventProperties) Ptr() *EmailReturnEventProperties {
 	return &v
 }
 
+// NewNilEmailVerifiedVia returns new NilEmailVerifiedVia with value set to v.
+func NewNilEmailVerifiedVia(v EmailVerifiedVia) NilEmailVerifiedVia {
+	return NilEmailVerifiedVia{
+		Value: v,
+	}
+}
+
+// NilEmailVerifiedVia is nullable EmailVerifiedVia.
+type NilEmailVerifiedVia struct {
+	Value EmailVerifiedVia
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilEmailVerifiedVia) SetTo(v EmailVerifiedVia) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilEmailVerifiedVia) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilEmailVerifiedVia) SetToNull() {
+	o.Null = true
+	var v EmailVerifiedVia
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilEmailVerifiedVia) Get() (v EmailVerifiedVia, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilEmailVerifiedVia) Or(d EmailVerifiedVia) EmailVerifiedVia {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilEmailVerifiedViaFromPtr returns new NilEmailVerifiedVia with value set to *v.
+//
+// A nil v is null.
+func NewNilEmailVerifiedViaFromPtr(v *EmailVerifiedVia) NilEmailVerifiedVia {
+	if v == nil {
+		return NilEmailVerifiedVia{
+			Null: true,
+		}
+	}
+	return NewNilEmailVerifiedVia(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilEmailVerifiedVia) Ptr() *EmailVerifiedVia {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewNilEngagementTrackingProvenance returns new NilEngagementTrackingProvenance with value set to v.
 func NewNilEngagementTrackingProvenance(v EngagementTrackingProvenance) NilEngagementTrackingProvenance {
 	return NilEngagementTrackingProvenance{
@@ -46197,6 +46346,72 @@ func NewNilSiteConsentStatementFromPtr(v *SiteConsentStatement) NilSiteConsentSt
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is null.
 func (o NilSiteConsentStatement) Ptr() *SiteConsentStatement {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewNilSiteEmailVerification returns new NilSiteEmailVerification with value set to v.
+func NewNilSiteEmailVerification(v SiteEmailVerification) NilSiteEmailVerification {
+	return NilSiteEmailVerification{
+		Value: v,
+	}
+}
+
+// NilSiteEmailVerification is nullable SiteEmailVerification.
+type NilSiteEmailVerification struct {
+	Value SiteEmailVerification
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilSiteEmailVerification) SetTo(v SiteEmailVerification) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilSiteEmailVerification) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilSiteEmailVerification) SetToNull() {
+	o.Null = true
+	var v SiteEmailVerification
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilSiteEmailVerification) Get() (v SiteEmailVerification, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilSiteEmailVerification) Or(d SiteEmailVerification) SiteEmailVerification {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilSiteEmailVerificationFromPtr returns new NilSiteEmailVerification with value set to *v.
+//
+// A nil v is null.
+func NewNilSiteEmailVerificationFromPtr(v *SiteEmailVerification) NilSiteEmailVerification {
+	if v == nil {
+		return NilSiteEmailVerification{
+			Null: true,
+		}
+	}
+	return NewNilSiteEmailVerification(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilSiteEmailVerification) Ptr() *SiteEmailVerification {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -84260,6 +84475,9 @@ type SiteContactListItem struct {
 	// The labels the contact carries, ordered by name: a write sets the complete set, a new tag created on
 	// first use.
 	Tags []string `json:"tags"`
+	// How and when the email address was verified; null while it is not, and without an address. The
+	// console does not write it (ADR 0428).
+	EmailVerification NilSiteEmailVerification `json:"emailVerification"`
 	// Typed custom field values keyed by the field's machine key. The tracker and /api write them, and an
 	// update the ones a Member changed.
 	CustomFields NilJSONObject `json:"customFields"`
@@ -84344,6 +84562,11 @@ func (s *SiteContactListItem) GetAvatar() string {
 // GetTags returns the value of Tags.
 func (s *SiteContactListItem) GetTags() []string {
 	return s.Tags
+}
+
+// GetEmailVerification returns the value of EmailVerification.
+func (s *SiteContactListItem) GetEmailVerification() NilSiteEmailVerification {
+	return s.EmailVerification
 }
 
 // GetCustomFields returns the value of CustomFields.
@@ -84451,6 +84674,11 @@ func (s *SiteContactListItem) SetTags(val []string) {
 	s.Tags = val
 }
 
+// SetEmailVerification sets the value of EmailVerification.
+func (s *SiteContactListItem) SetEmailVerification(val NilSiteEmailVerification) {
+	s.EmailVerification = val
+}
+
 // SetCustomFields sets the value of CustomFields.
 func (s *SiteContactListItem) SetCustomFields(val NilJSONObject) {
 	s.CustomFields = val
@@ -84525,6 +84753,9 @@ type SiteContactResource struct {
 	// The labels the contact carries, ordered by name: a write sets the complete set, a new tag created on
 	// first use.
 	Tags []string `json:"tags"`
+	// How and when the email address was verified; null while it is not, and without an address. The
+	// console does not write it (ADR 0428).
+	EmailVerification NilSiteEmailVerification `json:"emailVerification"`
 	// Typed custom field values keyed by the field's machine key. The tracker and /api write them, and an
 	// update the ones a Member changed.
 	CustomFields NilJSONObject `json:"customFields"`
@@ -84601,6 +84832,11 @@ func (s *SiteContactResource) GetAvatar() string {
 // GetTags returns the value of Tags.
 func (s *SiteContactResource) GetTags() []string {
 	return s.Tags
+}
+
+// GetEmailVerification returns the value of EmailVerification.
+func (s *SiteContactResource) GetEmailVerification() NilSiteEmailVerification {
+	return s.EmailVerification
 }
 
 // GetCustomFields returns the value of CustomFields.
@@ -84686,6 +84922,11 @@ func (s *SiteContactResource) SetAvatar(val string) {
 // SetTags sets the value of Tags.
 func (s *SiteContactResource) SetTags(val []string) {
 	s.Tags = val
+}
+
+// SetEmailVerification sets the value of EmailVerification.
+func (s *SiteContactResource) SetEmailVerification(val NilSiteEmailVerification) {
+	s.EmailVerification = val
 }
 
 // SetCustomFields sets the value of CustomFields.
@@ -86590,6 +86831,9 @@ type SiteCreatedContact struct {
 	// The labels the contact carries, ordered by name: a write sets the complete set, a new tag created on
 	// first use.
 	Tags []string `json:"tags"`
+	// How and when the email address was verified; null while it is not, and without an address. The
+	// console does not write it (ADR 0428).
+	EmailVerification NilSiteEmailVerification `json:"emailVerification"`
 	// Typed custom field values keyed by the field's machine key. The tracker and /api write them, and an
 	// update the ones a Member changed.
 	CustomFields NilJSONObject `json:"customFields"`
@@ -86670,6 +86914,11 @@ func (s *SiteCreatedContact) GetAvatar() string {
 // GetTags returns the value of Tags.
 func (s *SiteCreatedContact) GetTags() []string {
 	return s.Tags
+}
+
+// GetEmailVerification returns the value of EmailVerification.
+func (s *SiteCreatedContact) GetEmailVerification() NilSiteEmailVerification {
+	return s.EmailVerification
 }
 
 // GetCustomFields returns the value of CustomFields.
@@ -86765,6 +87014,11 @@ func (s *SiteCreatedContact) SetAvatar(val string) {
 // SetTags sets the value of Tags.
 func (s *SiteCreatedContact) SetTags(val []string) {
 	s.Tags = val
+}
+
+// SetEmailVerification sets the value of EmailVerification.
+func (s *SiteCreatedContact) SetEmailVerification(val NilSiteEmailVerification) {
+	s.EmailVerification = val
 }
 
 // SetCustomFields sets the value of CustomFields.
@@ -88560,6 +88814,35 @@ func (s *SiteEmailTemplateResource) SetCreatedAt(val Timestamp) {
 // SetUpdatedAt sets the value of UpdatedAt.
 func (s *SiteEmailTemplateResource) SetUpdatedAt(val Timestamp) {
 	s.UpdatedAt = val
+}
+
+// How and when a contact's email address was verified (ADR 0428). It says nothing about consent.
+// Ref: #/components/schemas/SiteEmailVerification
+type SiteEmailVerification struct {
+	// How it was verified.
+	Via EmailVerifiedVia `json:"via"`
+	// When it was verified.
+	VerifiedAt Timestamp `json:"verifiedAt"`
+}
+
+// GetVia returns the value of Via.
+func (s *SiteEmailVerification) GetVia() EmailVerifiedVia {
+	return s.Via
+}
+
+// GetVerifiedAt returns the value of VerifiedAt.
+func (s *SiteEmailVerification) GetVerifiedAt() Timestamp {
+	return s.VerifiedAt
+}
+
+// SetVia sets the value of Via.
+func (s *SiteEmailVerification) SetVia(val EmailVerifiedVia) {
+	s.Via = val
+}
+
+// SetVerifiedAt sets the value of VerifiedAt.
+func (s *SiteEmailVerification) SetVerifiedAt(val Timestamp) {
+	s.VerifiedAt = val
 }
 
 // The Workspace's Engagement tracking default (ADR 0120).
@@ -108643,6 +108926,8 @@ type SiteUpdateContactInput struct {
 	ID jx.Raw `json:"id"`
 	// The resource's `subjectId` as read: taken and ignored.
 	SubjectID jx.Raw `json:"subjectId"`
+	// The resource's `emailVerification` as read: taken and ignored.
+	EmailVerification jx.Raw `json:"emailVerification"`
 	// The resource's `revision` as read: taken and ignored.
 	Revision jx.Raw `json:"revision"`
 	// The resource's `createdAt` as read: taken and ignored.
@@ -108719,6 +109004,11 @@ func (s *SiteUpdateContactInput) GetID() jx.Raw {
 // GetSubjectID returns the value of SubjectID.
 func (s *SiteUpdateContactInput) GetSubjectID() jx.Raw {
 	return s.SubjectID
+}
+
+// GetEmailVerification returns the value of EmailVerification.
+func (s *SiteUpdateContactInput) GetEmailVerification() jx.Raw {
+	return s.EmailVerification
 }
 
 // GetRevision returns the value of Revision.
@@ -108804,6 +109094,11 @@ func (s *SiteUpdateContactInput) SetID(val jx.Raw) {
 // SetSubjectID sets the value of SubjectID.
 func (s *SiteUpdateContactInput) SetSubjectID(val jx.Raw) {
 	s.SubjectID = val
+}
+
+// SetEmailVerification sets the value of EmailVerification.
+func (s *SiteUpdateContactInput) SetEmailVerification(val jx.Raw) {
+	s.EmailVerification = val
 }
 
 // SetRevision sets the value of Revision.

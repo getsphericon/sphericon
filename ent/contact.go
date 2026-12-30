@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/vocabulary/createdvia"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/emailverifiedvia"
 )
 
 // Contact is the model entity for the Contact schema.
@@ -38,6 +39,10 @@ type Contact struct {
 	UserID *int64 `json:"user_id,omitempty"`
 	// Email holds the value of the "email" field.
 	Email *emailaddress.Address `json:"email,omitempty"`
+	// EmailVerifiedAt holds the value of the "email_verified_at" field.
+	EmailVerifiedAt *time.Time `json:"email_verified_at,omitempty"`
+	// EmailVerifiedVia holds the value of the "email_verified_via" field.
+	EmailVerifiedVia *emailverifiedvia.Via `json:"email_verified_via,omitempty"`
 	// Phone holds the value of the "phone" field.
 	Phone *string `json:"phone,omitempty"`
 	// FirstName holds the value of the "first_name" field.
@@ -196,9 +201,9 @@ func (*Contact) scanValues(columns []string) ([]any, error) {
 			values[i] = new([]byte)
 		case contact.FieldID, contact.FieldWrittenXid, contact.FieldWorkspaceID, contact.FieldRevision, contact.FieldUserID:
 			values[i] = new(sql.NullInt64)
-		case contact.FieldSubjectID, contact.FieldEmail, contact.FieldPhone, contact.FieldFirstName, contact.FieldLastName, contact.FieldTimeZone, contact.FieldCountry, contact.FieldLocale, contact.FieldCity, contact.FieldAvatar, contact.FieldCreatedVia:
+		case contact.FieldSubjectID, contact.FieldEmail, contact.FieldEmailVerifiedVia, contact.FieldPhone, contact.FieldFirstName, contact.FieldLastName, contact.FieldTimeZone, contact.FieldCountry, contact.FieldLocale, contact.FieldCity, contact.FieldAvatar, contact.FieldCreatedVia:
 			values[i] = new(sql.NullString)
-		case contact.FieldCreatedAt, contact.FieldUpdatedAt, contact.FieldBirthday:
+		case contact.FieldCreatedAt, contact.FieldUpdatedAt, contact.FieldEmailVerifiedAt, contact.FieldBirthday:
 			values[i] = new(sql.NullTime)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -271,6 +276,20 @@ func (_m *Contact) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.Email = new(emailaddress.Address)
 				*_m.Email = emailaddress.Address(value.String)
+			}
+		case contact.FieldEmailVerifiedAt:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field email_verified_at", values[i])
+			} else if value.Valid {
+				_m.EmailVerifiedAt = new(time.Time)
+				*_m.EmailVerifiedAt = value.Time
+			}
+		case contact.FieldEmailVerifiedVia:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field email_verified_via", values[i])
+			} else if value.Valid {
+				_m.EmailVerifiedVia = new(emailverifiedvia.Via)
+				*_m.EmailVerifiedVia = emailverifiedvia.Via(value.String)
 			}
 		case contact.FieldPhone:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -462,6 +481,16 @@ func (_m *Contact) String() string {
 	builder.WriteString(", ")
 	if v := _m.Email; v != nil {
 		builder.WriteString("email=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
+	builder.WriteString(", ")
+	if v := _m.EmailVerifiedAt; v != nil {
+		builder.WriteString("email_verified_at=")
+		builder.WriteString(v.Format(time.ANSIC))
+	}
+	builder.WriteString(", ")
+	if v := _m.EmailVerifiedVia; v != nil {
+		builder.WriteString("email_verified_via=")
 		builder.WriteString(fmt.Sprintf("%v", *v))
 	}
 	builder.WriteString(", ")

@@ -78,8 +78,7 @@ func (m *Module) PrepareReachable(ctx context.Context, emails []string) Reachabl
 		in = in.normalized()
 		err := admitAddress(ctx, s, in.Email, mail)
 		if errors.Is(err, ErrEmailDomainNoMail) {
-			in.Email = nil
-			return in, nil
+			return in.withoutEmail(), nil
 		}
 		return in, err
 	}

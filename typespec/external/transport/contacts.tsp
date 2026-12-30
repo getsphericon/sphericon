@@ -24,11 +24,14 @@ model CreateContactInput {
   /** The customer's own user id — an alias key */
   subjectId?: string | null;
 
-  /** Email address — optional; any alias key may be absent */
+  /** Email address — an alias key; each is optional */
   email?: EmailAddress | null;
 
-  /** Phone number — an alias key, stored in E.164 (`+14155550100`). A number without a country code
-   * is read with the contact's `country`; one that does not parse is refused on `phone` */
+  /** Your site verified that the `email` is the person's, which is no consent. Refused without one */
+  emailVerified?: boolean;
+
+  /** Phone number — an alias key, stored in E.164 (`+14155550100`). Without a country code it is
+   * read with the contact's `country`; refused on `phone` if it does not parse */
   phone?: string | null;
 
   /** First name */
@@ -37,13 +40,13 @@ model CreateContactInput {
   /** Last name */
   lastName?: ContactName | null;
 
-  /** IANA time zone identifier */
+  /** IANA time zone */
   timeZone?: TimeZoneName | null;
 
   /** ISO 3166-1 alpha-2 country code */
   country?: CountryCode | null;
 
-  /** BCP 47 language tag of the language the contact reads in */
+  /** BCP 47 tag of the contact's language */
   locale?: LocaleTag | null;
 
   /** Date of birth */
@@ -52,14 +55,13 @@ model CreateContactInput {
   /** City */
   city?: ContactCity | null;
 
-  /** https URL of the contact's photo */
+  /** https URL of the photo */
   avatar?: ImageUrl | null;
 
-  /** Typed custom field values keyed by the field's machine key. A new key's first value sets the
-   * field's type: a boolean, a number, a date (an ISO string: `2026-01-15T10:00:00Z`,
-   * `2026-01-15T10:00:00` or `2026-01-15`, the last two read in the Workspace time zone) or text.
-   * Send a date without time as a `YYYY-MM-DD` string, not a JavaScript `Date`: that serializes
-   * as UTC and lands on the previous day east of UTC */
+  /** Custom field values by machine key. A new key's first value sets its type: a boolean,
+   * a number, a date (`2026-01-15T10:00:00Z`, or `2026-01-15T10:00:00` and `2026-01-15` in the
+   * Workspace time zone) or text. Send a date without time as `YYYY-MM-DD`, not a JavaScript
+   * `Date`, which may shift the day */
   customFields?: JsonObject | null;
 }
 
@@ -73,8 +75,12 @@ model UpdateContactInput {
   /** Email address — an alias key */
   email?: EmailAddress | null;
 
-  /** Phone number — an alias key, stored in E.164 (`+14155550100`). A number without a country code
-   * is read with the contact's `country`; one that does not parse is refused on `phone` */
+  /** `true`: your site verified that the email is the person's, which is no consent; `false` takes it
+   * back. A new `email` starts unverified. Refused when the contact has no email */
+  emailVerified?: boolean;
+
+  /** Phone number — an alias key, stored in E.164 (`+14155550100`). Without a country code it is
+   * read with the contact's `country`; refused on `phone` if it does not parse */
   phone?: string | null;
 
   /** First name */
@@ -83,13 +89,13 @@ model UpdateContactInput {
   /** Last name */
   lastName?: ContactName | null;
 
-  /** IANA time zone identifier */
+  /** IANA time zone */
   timeZone?: TimeZoneName | null;
 
   /** ISO 3166-1 alpha-2 country code */
   country?: CountryCode | null;
 
-  /** BCP 47 language tag of the language the contact reads in */
+  /** BCP 47 tag of the contact's language */
   locale?: LocaleTag | null;
 
   /** Date of birth */
@@ -98,13 +104,12 @@ model UpdateContactInput {
   /** City */
   city?: ContactCity | null;
 
-  /** https URL of the contact's photo */
+  /** https URL of the photo */
   avatar?: ImageUrl | null;
 
-  /** Typed custom field values keyed by the field's machine key. A new key's first value sets the
-   * field's type: a boolean, a number, a date (an ISO string: `2026-01-15T10:00:00Z`,
-   * `2026-01-15T10:00:00` or `2026-01-15`, the last two read in the Workspace time zone) or text.
-   * Send a date without time as a `YYYY-MM-DD` string, not a JavaScript `Date`: that serializes
-   * as UTC and lands on the previous day east of UTC */
+  /** Custom field values by machine key. A new key's first value sets its type: a boolean,
+   * a number, a date (`2026-01-15T10:00:00Z`, or `2026-01-15T10:00:00` and `2026-01-15` in the
+   * Workspace time zone) or text. Send a date without time as `YYYY-MM-DD`, not a JavaScript
+   * `Date`, which may shift the day */
   customFields?: JsonObject | null;
 }

@@ -11990,6 +11990,24 @@ func (s *ContactExportContact) Validate() error {
 		})
 	}
 	if err := func() error {
+		if value, ok := s.EmailVerifiedVia.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "emailVerifiedVia",
+			Error: err,
+		})
+	}
+	if err := func() error {
 		if err := s.CreatedVia.Validate(); err != nil {
 			return err
 		}
@@ -17839,6 +17857,21 @@ func (s EmailStepInputType) Validate() error {
 func (s EmailStepType) Validate() error {
 	switch s {
 	case "email":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s EmailVerifiedVia) Validate() error {
+	switch s {
+	case "person":
+		return nil
+	case "server":
+		return nil
+	case "import":
+		return nil
+	case "connection":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)

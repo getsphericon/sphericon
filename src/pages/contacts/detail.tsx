@@ -291,7 +291,11 @@ export function ContactChannelsPage() {
               },
             ]}
           />
-          <EmailSection workspaceId={params.workspaceId} contactId={params.contactId} />
+          <EmailSection
+            workspaceId={params.workspaceId}
+            contactId={params.contactId}
+            verification={contact.emailVerification}
+          />
 
           <TrackingSection workspaceId={params.workspaceId} contactId={params.contactId} />
 

@@ -55,6 +55,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/emailverifiedvia"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 )
 
@@ -119,6 +120,8 @@ type Attributes struct {
 	// Country is an ISO 3166-1 alpha-2 code and Locale a BCP 47 tag, both stored canonical.
 	Country, Locale, City, Avatar *string
 	Birthday                      *time.Time
+	// EmailVerified is what the write says of Email, which starts out not verified (ADR 0428).
+	EmailVerified EmailVerified
 	// CustomFields are declared by use (ADR 0006) and stored typed.
 	CustomFields map[string]any
 }
@@ -156,7 +159,10 @@ type UpdateInput struct {
 	Origin createdvia.Via
 
 	SubjectID, Email, Phone patch.Field[string]
-	CustomFields            patch.Field[map[string]any]
+	// EmailVerified is what the edit says of the address the Contact holds after it (ADR 0428). An
+	// edit that changes the address and says nothing leaves the new one not verified.
+	EmailVerified EmailVerified
+	CustomFields  patch.Field[map[string]any]
 	// CustomFieldEdits are the values a Member changed in the console, by key (ADR 0415,
 	// editedFields): nil or a blank text clears one, and a key left out keeps its value.
 	CustomFieldEdits map[string]any
@@ -170,7 +176,11 @@ type UpdateInput struct {
 type UpsertInput struct {
 	Core
 
-	SubjectID, Email, Phone        *string
+	SubjectID, Email, Phone *string
+	// EmailVerified is what the write says of the address it names, else of the one the Contact
+	// holds (ADR 0428). It goes with an Email the write leaves out, and a Contact whose address
+	// stays another one is not touched by it.
+	EmailVerified                  EmailVerified
 	GuessedTimeZone, GuessedLocale *string
 	CustomFields                   map[string]any
 	// Traits are a write's raw traits, split by the module into the core attributes they assert and
@@ -184,8 +194,9 @@ type UpsertInput struct {
 
 	// Claimed marks an assertion nobody proved: an Identify through the public collect key
 	// without the customer's proof (ADR 0171). Its keys still resolve or create the Contact, and
-	// a Contact it creates gets everything; a Contact that exists gains no alias key and only the
-	// attributes and Custom fields it has no value of, never a replaced or cleared one.
+	// a Contact it creates gets everything but a Verified address (EmailVerified is dropped, ADR 0428);
+	// a Contact that exists gains no alias key and only the attributes and Custom fields it has no
+	// value of, never a replaced or cleared one.
 	Claimed bool
 
 	// VouchedKeys marks a write the customer's server vouches for: an Identify through a
@@ -304,6 +315,11 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, via createdvia.Via, 
 	if attrs.Phone, err = e164(attrs.Phone, attrs.Country); err != nil {
 		return Creation{}, err
 	}
+	email := emailOf(attrs.Email)
+	verified, err := m.verification(nil, email, attrs.EmailVerified)
+	if err != nil {
+		return Creation{}, err
+	}
 	var c *ent.Contact
 	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
 		typed, err := m.EnsureCustomFields(ctx, ts, attrs.CustomFields)
@@ -312,7 +328,7 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, via createdvia.Via, 
 		}
 		q := ts.Contact().Create().
 			SetNillableSubjectID(attrs.SubjectID).
-			SetNillableEmail(emailOf(attrs.Email)).
+			SetNillableEmail(email).
 			SetNillablePhone(attrs.Phone).
 			SetNillableFirstName(attrs.FirstName).
 			SetNillableLastName(attrs.LastName).
@@ -323,6 +339,7 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, via createdvia.Via, 
 			SetNillableCity(attrs.City).
 			SetNillableAvatar(attrs.Avatar).
 			SetCreatedVia(via)
+		createVerification(q, verified)
 		if len(typed) > 0 {
 			q = q.SetCustomFields(typed)
 		}
@@ -375,9 +392,15 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 		if err != nil {
 			return err
 		}
+		email := emailPatch(in.Email)
+		verified, err := m.verification(before, email.Over(before.Email), in.EmailVerified)
+		if err != nil {
+			return err
+		}
 		q := ts.Contact().EditAt(id, in.Revision).Refusing(ErrNotFound, ErrRevisionChanged)
 		in.SubjectID.Apply(q.SetSubjectID, q.ClearSubjectID)
-		emailPatch(in.Email).Apply(q.SetEmail, q.ClearEmail)
+		email.Apply(q.SetEmail, q.ClearEmail)
+		writeVerification(q, before, verified)
 		phone.Apply(q.SetPhone, q.ClearPhone)
 		applyCore(q, in.Core)
 		if fields, ok := in.CustomFields.Get(); ok {
@@ -577,6 +600,9 @@ func (m *Module) upsertIn(ctx context.Context, s *ent.Scoped, via createdvia.Via
 	if err != nil {
 		return Result{}, err
 	}
+	if in.Claimed {
+		in.EmailVerified = patch.Keep[emailverifiedvia.Via]()
+	}
 	phone, err := upsertedPhone(ctx, s, in)
 	phoneLeftOut := in.LeavesOutBadPhone && validation.IsRefusal(err) && (lo.FromPtr(in.SubjectID) != "" || in.Email != nil)
 	if err != nil && !phoneLeftOut {
@@ -624,11 +650,17 @@ func (m *Module) upsertIn(ctx context.Context, s *ent.Scoped, via createdvia.Via
 		return res, nil
 	}
 
+	email := emailOf(in.Email)
+	verified, err := m.verification(nil, email, in.EmailVerified)
+	if err != nil {
+		return Result{}, err
+	}
 	q := s.Contact().Create().
 		SetNillableSubjectID(in.SubjectID).
-		SetNillableEmail(emailOf(in.Email)).
+		SetNillableEmail(email).
 		SetNillablePhone(in.Phone).
 		SetCreatedVia(via)
+	createVerification(q, verified)
 	createCore(q, in.withGuesses(nil, nil))
 	if len(typed) > 0 {
 		q.SetCustomFields(typed)
@@ -802,7 +834,12 @@ func (w contactWrite) enrich(ctx context.Context, s *ent.Scoped, id int64, in Up
 	}
 	for {
 		core := in.withGuesses(existing.TimeZone, existing.Locale)
-		if !enriches(existing, in, core, typed) {
+		email, said := in.emailOver(existing)
+		verified, err := w.module.verification(existing, email, said)
+		if err != nil {
+			return nil, left, err
+		}
+		if !enriches(existing, in, core, typed) && optional.Equal(VerificationOf(existing), verified) {
 			return existing, left, nil
 		}
 		q := s.Contact().UpdateOneID(existing.ID)
@@ -815,6 +852,7 @@ func (w contactWrite) enrich(ctx context.Context, s *ent.Scoped, id int64, in Up
 		if existing.Phone == nil || in.replaces(existing) {
 			q.SetNillablePhone(in.Phone)
 		}
+		writeVerification(q, existing, verified)
 		applyCore(q, core)
 		if len(typed) > 0 {
 			q.SetCustomFields(lo.Assign(existing.CustomFields, typed))
@@ -823,7 +861,7 @@ func (w contactWrite) enrich(ctx context.Context, s *ent.Scoped, id int64, in Up
 		replacesEmail, replacesPhone := in.replacedKeys(existing)
 		switch {
 		case errors.Is(err, ErrEmailTaken) && replacesEmail:
-			in.Email, left.email = nil, true
+			in, left.email = in.withoutEmail(), true
 		case errors.Is(err, ErrPhoneTaken) && replacesPhone:
 			in.Phone, left.phone = nil, true
 		default:
@@ -854,7 +892,8 @@ func (in UpsertInput) replacedKeys(existing *ent.Contact) (email, phone bool) {
 // would hand the Contact's mail or messages to whoever claimed it, and only the core attributes
 // existing has no value of.
 func (in UpsertInput) claimedOver(existing *ent.Contact) UpsertInput {
-	in.SubjectID, in.Email, in.Phone = nil, nil, nil
+	in = in.withoutEmail()
+	in.SubjectID, in.Phone = nil, nil
 	in.Core = Core{
 		FirstName: fillOnly(in.FirstName, existing.FirstName),
 		LastName:  fillOnly(in.LastName, existing.LastName),
@@ -1052,7 +1091,7 @@ func rankedKeys(ctx context.Context, s *ent.Scoped, in UpsertInput) (UpsertInput
 			in.SubjectID = nil
 		}
 		if a.Email != nil && lo.FromPtr(other.Email).String() == *a.Email {
-			in.Email = nil
+			in = in.withoutEmail()
 		}
 		if a.Phone != nil && lo.FromPtr(other.Phone) == *a.Phone {
 			in.Phone = nil
