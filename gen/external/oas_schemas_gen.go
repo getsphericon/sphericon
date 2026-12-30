@@ -20357,7 +20357,7 @@ type ConnectionFeatureCheck struct {
 	HookState OptConnectionHookState `json:"hookState"`
 	// The tables of a Warehouse feed whose names are taken in the database by tables the feed did not
 	// make: it needs a database of its own. Present for a Warehouse feed only.
-	ForeignTables []string `json:"foreignTables"`
+	ForeignTables []WarehouseFeedTableName `json:"foreignTables"`
 }
 
 // GetCapability returns the value of Capability.
@@ -20381,7 +20381,7 @@ func (s *ConnectionFeatureCheck) GetHookState() OptConnectionHookState {
 }
 
 // GetForeignTables returns the value of ForeignTables.
-func (s *ConnectionFeatureCheck) GetForeignTables() []string {
+func (s *ConnectionFeatureCheck) GetForeignTables() []WarehouseFeedTableName {
 	return s.ForeignTables
 }
 
@@ -20406,7 +20406,7 @@ func (s *ConnectionFeatureCheck) SetHookState(val OptConnectionHookState) {
 }
 
 // SetForeignTables sets the value of ForeignTables.
-func (s *ConnectionFeatureCheck) SetForeignTables(val []string) {
+func (s *ConnectionFeatureCheck) SetForeignTables(val []WarehouseFeedTableName) {
 	s.ForeignTables = val
 }
 
@@ -45486,6 +45486,72 @@ func NewNilWarehouseFeedSettingsFromPtr(v *WarehouseFeedSettings) NilWarehouseFe
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is null.
 func (o NilWarehouseFeedSettings) Ptr() *WarehouseFeedSettings {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewNilWarehouseFeedStartOverReason returns new NilWarehouseFeedStartOverReason with value set to v.
+func NewNilWarehouseFeedStartOverReason(v WarehouseFeedStartOverReason) NilWarehouseFeedStartOverReason {
+	return NilWarehouseFeedStartOverReason{
+		Value: v,
+	}
+}
+
+// NilWarehouseFeedStartOverReason is nullable WarehouseFeedStartOverReason.
+type NilWarehouseFeedStartOverReason struct {
+	Value WarehouseFeedStartOverReason
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilWarehouseFeedStartOverReason) SetTo(v WarehouseFeedStartOverReason) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilWarehouseFeedStartOverReason) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilWarehouseFeedStartOverReason) SetToNull() {
+	o.Null = true
+	var v WarehouseFeedStartOverReason
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilWarehouseFeedStartOverReason) Get() (v WarehouseFeedStartOverReason, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilWarehouseFeedStartOverReason) Or(d WarehouseFeedStartOverReason) WarehouseFeedStartOverReason {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilWarehouseFeedStartOverReasonFromPtr returns new NilWarehouseFeedStartOverReason with value set to *v.
+//
+// A nil v is null.
+func NewNilWarehouseFeedStartOverReasonFromPtr(v *WarehouseFeedStartOverReason) NilWarehouseFeedStartOverReason {
+	if v == nil {
+		return NilWarehouseFeedStartOverReason{
+			Null: true,
+		}
+	}
+	return NewNilWarehouseFeedStartOverReason(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilWarehouseFeedStartOverReason) Ptr() *WarehouseFeedStartOverReason {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -81427,6 +81493,57 @@ func (s *WarehouseFeedSettings) SetTables(val []WarehouseFeedTable) {
 	s.Tables = val
 }
 
+// Why a table is loaded anew: it stood still for longer than deletions are remembered, the Instance's
+// own database was moved to another server or restored from a backup, or somebody asked for it.
+// Ref: #/components/schemas/WarehouseFeedStartOverReason
+type WarehouseFeedStartOverReason string
+
+const (
+	WarehouseFeedStartOverReasonStoodStill    WarehouseFeedStartOverReason = "stood_still"
+	WarehouseFeedStartOverReasonDatabaseMoved WarehouseFeedStartOverReason = "database_moved"
+	WarehouseFeedStartOverReasonByHand        WarehouseFeedStartOverReason = "by_hand"
+)
+
+// AllValues returns all WarehouseFeedStartOverReason values.
+func (WarehouseFeedStartOverReason) AllValues() []WarehouseFeedStartOverReason {
+	return []WarehouseFeedStartOverReason{
+		WarehouseFeedStartOverReasonStoodStill,
+		WarehouseFeedStartOverReasonDatabaseMoved,
+		WarehouseFeedStartOverReasonByHand,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s WarehouseFeedStartOverReason) MarshalText() ([]byte, error) {
+	switch s {
+	case WarehouseFeedStartOverReasonStoodStill:
+		return []byte(s), nil
+	case WarehouseFeedStartOverReasonDatabaseMoved:
+		return []byte(s), nil
+	case WarehouseFeedStartOverReasonByHand:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *WarehouseFeedStartOverReason) UnmarshalText(data []byte) error {
+	switch WarehouseFeedStartOverReason(data) {
+	case WarehouseFeedStartOverReasonStoodStill:
+		*s = WarehouseFeedStartOverReasonStoodStill
+		return nil
+	case WarehouseFeedStartOverReasonDatabaseMoved:
+		*s = WarehouseFeedStartOverReasonDatabaseMoved
+		return nil
+	case WarehouseFeedStartOverReasonByHand:
+		*s = WarehouseFeedStartOverReasonByHand
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // Whether a Warehouse feed loads: `paused` when a Member paused it, and while its Connection is
 // paused.
 // Ref: #/components/schemas/WarehouseFeedState
@@ -81477,6 +81594,8 @@ func (s *WarehouseFeedState) UnmarshalText(data []byte) error {
 type WarehouseFeedTable struct {
 	Name  WarehouseFeedTableName `json:"name"`
 	State WarehouseFeedLoadState `json:"state"`
+	// Why everything is loaded again; null unless the state is `again`.
+	StartOverReason NilWarehouseFeedStartOverReason `json:"startOverReason"`
 	// The table has everything written up to this time; null until the first load ends.
 	LastLoadedAt NilTimestamp `json:"lastLoadedAt"`
 	// When the load of the interval goes on or the next one starts, or a failed one is tried again; null
@@ -81498,6 +81617,11 @@ func (s *WarehouseFeedTable) GetName() WarehouseFeedTableName {
 // GetState returns the value of State.
 func (s *WarehouseFeedTable) GetState() WarehouseFeedLoadState {
 	return s.State
+}
+
+// GetStartOverReason returns the value of StartOverReason.
+func (s *WarehouseFeedTable) GetStartOverReason() NilWarehouseFeedStartOverReason {
+	return s.StartOverReason
 }
 
 // GetLastLoadedAt returns the value of LastLoadedAt.
@@ -81528,6 +81652,11 @@ func (s *WarehouseFeedTable) SetName(val WarehouseFeedTableName) {
 // SetState sets the value of State.
 func (s *WarehouseFeedTable) SetState(val WarehouseFeedLoadState) {
 	s.State = val
+}
+
+// SetStartOverReason sets the value of StartOverReason.
+func (s *WarehouseFeedTable) SetStartOverReason(val NilWarehouseFeedStartOverReason) {
+	s.StartOverReason = val
 }
 
 // SetLastLoadedAt sets the value of LastLoadedAt.

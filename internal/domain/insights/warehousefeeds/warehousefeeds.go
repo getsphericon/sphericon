@@ -74,6 +74,8 @@ type Feed struct {
 	TurnedOn bool
 	Interval warehousefeedstate.Interval
 	Tables   []*ent.WarehouseFeedTable
+	// RowsSent is how many rows went so far of each table whose whole history is being loaded.
+	RowsSent map[warehousefeedstate.Table]int64
 	// Paused says that nothing is loaded: a Member paused the feed, or its Connection.
 	Paused bool
 	// Loading says that a load is under way or about to start.
@@ -97,10 +99,23 @@ func (m *Module) Get(ctx context.Context, s *ent.Scoped, connectionID int64) (Fe
 	}
 	loading, err := s.WarehouseFeedTable().Query().
 		Where(warehousefeedtable.FeedID(row.ID), wanted(m.now()), loadable()).Exist(ctx)
+	if err != nil {
+		return Feed{}, err
+	}
+	sent := map[warehousefeedstate.Table]int64{}
+	for _, table := range row.Edges.Tables {
+		if table.LoadState == warehousefeedstate.LoadFollowing {
+			continue
+		}
+		sent[table.TableName], err = m.connections.FeedRowsSent(ctx, s, connections.FeedTable{ConnectionID: connectionID, Table: table.TableName})
+		if err != nil {
+			return Feed{}, err
+		}
+	}
 	return Feed{
-		TurnedOn: true, Interval: row.LoadInterval, Tables: row.Edges.Tables,
+		TurnedOn: true, Interval: row.LoadInterval, Tables: row.Edges.Tables, RowsSent: sent,
 		Paused: account.Paused || row.FeedState == warehousefeedstate.FeedPaused, Loading: loading,
-	}, err
+	}, nil
 }
 
 // LastLoads is when a table of each Connection's feed was last loaded whole, for those that were.

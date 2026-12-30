@@ -7,12 +7,12 @@ import (
 	"slices"
 	"strconv"
 
-	providerexec "github.com/getsphericon/integrations"
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/vocabulary/syncrun"
+	"github.com/getsphericon/sphericon/internal/vocabulary/warehousefeedstate"
 )
 
 // WarehouseFeedName is what marks the tables of the Connection's Warehouse feed in the customer's database
@@ -36,11 +36,11 @@ func (m *Module) checkedFeed(ctx context.Context, s *ent.Scoped, connectionID in
 	return m.WarehouseFeedName(ctx, s, connectionID)
 }
 
-// foreignTables are those a check named, less any name that is no table of the contract: nothing else an
-// adapter writes there is shown.
-func foreignTables(feature *integrationv1.FeatureCheck) []string {
-	known := lo.Map(providerexec.WarehouseTables(), func(table *integrationv1.WarehouseTable, _ int) string { return table.GetName() })
-	return lo.Intersect(known, feature.GetForeignTables())
+// foreignTables are those a check named, less any name that is no table of a feed: nothing else an adapter
+// writes there is shown.
+func foreignTables(feature *integrationv1.FeatureCheck) []warehousefeedstate.Table {
+	named := lo.Intersect(warehousefeedstate.Table("").Values(), feature.GetForeignTables())
+	return lo.Map(named, func(name string, _ int) warehousefeedstate.Table { return warehousefeedstate.Table(name) })
 }
 
 // IssueCode is FailureCode of the issue a Provider answered.

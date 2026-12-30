@@ -4006,8 +4006,8 @@ func (UnimplementedHandler) SiteWarehouseFeedsListSyncRuns(ctx context.Context, 
 
 // SiteWarehouseFeedsLoad implements SiteWarehouseFeeds_load operation.
 //
-// Load what changed now, beside the interval, which stays as it is. While a load is under way it is
-// the load asked for. Refused while the feed or its Connection is paused.
+// Load what changed now, beside the interval, which stays as it is. A load under way is followed by
+// another. Refused while the feed or its Connection is paused.
 //
 // POST /workspaces/{workspaceId}/connections/{connectionId}/warehouse-feed/load
 func (UnimplementedHandler) SiteWarehouseFeedsLoad(ctx context.Context, params SiteWarehouseFeedsLoadParams) (r *SiteWarehouseFeed, _ error) {

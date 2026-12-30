@@ -408,7 +408,7 @@ func TestSiteWarehouseFeedLeavesATableOfSomebodyElsesAlone(t *testing.T) {
 		return f.Capability == siteapi.ProviderCapabilityWarehouseFeed
 	})
 	require.True(t, found)
-	assert.Equal(t, []string{"events"}, feature.ForeignTables)
+	assert.Equal(t, []siteapi.SiteWarehouseFeedTableName{siteapi.SiteWarehouseFeedTableNameEvents}, feature.ForeignTables)
 
 	_, err = turnOnFeed(t, d.owner, d.initech, connection)
 	refused := testhelper.SiteRefusal(t, err, http.StatusConflict)

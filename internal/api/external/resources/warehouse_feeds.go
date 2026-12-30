@@ -5,6 +5,7 @@ import (
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/insights/warehousefeeds"
 	"github.com/getsphericon/sphericon/internal/vocabulary/syncrun"
+	"github.com/getsphericon/sphericon/internal/vocabulary/warehousefeedstate"
 )
 
 // WarehouseFeed is the Warehouse feed of a Connection as the contract shows it, null while none is turned on.
@@ -36,4 +37,12 @@ func nilSyncRunErrorCode(c Converter, code *syncrun.ErrorCode) externalapi.NilSy
 		return externalapi.NilSyncRunErrorCode{Null: true}
 	}
 	return externalapi.NewNilSyncRunErrorCode(c.SyncRunErrorCodeToResource(*code))
+}
+
+// nilStartOverReason is null for a table that is not loaded anew.
+func nilStartOverReason(c Converter, reason *warehousefeedstate.StartOverReason) externalapi.NilWarehouseFeedStartOverReason {
+	if reason == nil {
+		return externalapi.NilWarehouseFeedStartOverReason{Null: true}
+	}
+	return externalapi.NewNilWarehouseFeedStartOverReason(c.WarehouseFeedStartOverReasonToResource(*reason))
 }

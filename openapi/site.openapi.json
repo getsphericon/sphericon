@@ -13513,7 +13513,7 @@
     "/workspaces/{workspaceId}/connections/{connectionId}/warehouse-feed/load": {
       "post": {
         "operationId": "SiteWarehouseFeeds_load",
-        "description": "Load what changed now, beside the interval, which stays as it is. While a load is under way it is\nthe load asked for. Refused while the feed or its Connection is paused.",
+        "description": "Load what changed now, beside the interval, which stays as it is. A load under way is\nfollowed by another. Refused while the feed or its Connection is paused.",
         "parameters": [
           {
             "$ref": "#/components/parameters/ConnectionResourceKey.workspaceId"
@@ -36733,7 +36733,7 @@
           "foreignTables": {
             "type": "array",
             "items": {
-              "type": "string"
+              "$ref": "#/components/schemas/SiteWarehouseFeedTableName"
             },
             "description": "The tables of a Warehouse feed whose names are taken in the database by tables the feed did not make: it needs a database of its own. Present for a Warehouse feed only."
           }
@@ -68187,6 +68187,7 @@
           "name",
           "state",
           "startOverReason",
+          "rowsSent",
           "lastLoadedAt",
           "nextLoadAt",
           "error",
@@ -68209,6 +68210,18 @@
               }
             ],
             "description": "Why everything is loaded again; null unless the state is `again`."
+          },
+          "rowsSent": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "format": "int64"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How many rows went so far while the whole history is loaded; null for a table that follows."
           },
           "lastLoadedAt": {
             "anyOf": [

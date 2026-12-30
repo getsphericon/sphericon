@@ -404,8 +404,8 @@ export const useSiteWarehouseFeedsUpdate = <TError = globalThis.Error & { info?:
 }
 
 /**
- * Load what changed now, beside the interval, which stays as it is. While a load is under way it is
- * the load asked for. Refused while the feed or its Connection is paused.
+ * Load what changed now, beside the interval, which stays as it is. A load under way is
+ * followed by another. Refused while the feed or its Connection is paused.
  * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  */
@@ -482,8 +482,8 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 workspaceId: string;connectionId: string}
 
     /**
- * Load what changed now, beside the interval, which stays as it is. While a load is under way it is
- * the load asked for. Refused while the feed or its Connection is paused.
+ * Load what changed now, beside the interval, which stays as it is. A load under way is
+ * followed by another. Refused while the feed or its Connection is paused.
  */
 export const useSiteWarehouseFeedsLoad = <TError = globalThis.Error & { info?: SiteError; status?: number },
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteWarehouseFeedsLoad>>, TError,SiteWarehouseFeedsLoadMutationVariables, TContext>, fetch?: RequestInit}

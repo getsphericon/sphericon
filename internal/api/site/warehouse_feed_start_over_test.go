@@ -298,6 +298,39 @@ func TestSiteWarehouseFeedKeepsTheOldTableReadableUntilTheSwap(t *testing.T) {
 	d.assertFollowing(connection)
 }
 
+func TestSiteWarehouseFeedSaysHowManyRowsWentSoFar(t *testing.T) {
+	d := newFeedDriver(t)
+	connection := d.startedOver()
+	assert.Equal(t, siteapi.NewNilInt64(0), d.table(connection).RowsSent)
+
+	d.goesOn()
+	latest, _ := lo.First(d.runs(d.owner, connection))
+	require.Positive(t, latest.Counts.Processed)
+	assert.Equal(t, siteapi.NewNilInt64(latest.Counts.Processed), d.table(connection).RowsSent)
+
+	d.away()
+	require.NoError(t, d.step(t.Context()).Err)
+	d.back()
+	d.clock.Advance(5 * time.Minute)
+	d.goesOn()
+	assert.Equal(t, siteapi.NewNilInt64(latest.Counts.Processed), d.table(connection).RowsSent, "a failure takes back nothing that went")
+
+	d.goesOn()
+	assert.True(t, d.table(connection).RowsSent.Null, "the new table is in place")
+}
+
+func TestSiteWarehouseFeedCountsFromZeroWhenItStartsOverDuringALoad(t *testing.T) {
+	d := newFeedDriver(t)
+	connection := d.startedOver()
+	d.goesOn()
+	require.Positive(t, d.table(connection).RowsSent.Value)
+
+	d.do("start over", connection)
+	assert.Equal(t, siteapi.NewNilInt64(0), d.table(connection).RowsSent)
+	latest, _ := lo.First(d.runs(d.owner, connection))
+	assert.Equal(t, siteapi.SyncRunStateStopped, latest.RunState)
+}
+
 func TestSiteWarehouseFeedDoesNotMissAnEventCommittedBehindALoadAnew(t *testing.T) {
 	d := newFeedDriver(t)
 	d.startedOver()

@@ -483,7 +483,7 @@ model ConnectionFeatureCheck {
   hookState?: ConnectionHookState;
 
   /** The tables of a Warehouse feed whose names are taken in the database by tables the feed did not make: it needs a database of its own. Present for a Warehouse feed only. */
-  foreignTables?: string[];
+  foreignTables?: WarehouseFeedTableName[];
 }
 
 model ConnectionAccountBalance {

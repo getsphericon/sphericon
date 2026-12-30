@@ -5,6 +5,8 @@ import (
 	"errors"
 	"time"
 
+	"github.com/samber/lo"
+
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connectionsyncrun"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
@@ -76,7 +78,25 @@ func (m *Module) RecordFeedCall(ctx context.Context, s *ent.Scoped, of FeedTable
 	})
 }
 
-// StopFeedRun ends the table's load that is under way short of its end, in the transaction of s that ends its feed.
+// FeedRowsSent is how many rows of the table the customer's database took since the last load of it that came to an
+// end: a failed one goes on with the next try.
+func (m *Module) FeedRowsSent(ctx context.Context, s *ent.Scoped, of FeedTable) (int64, error) {
+	ended, err := runsOf(s, of.target(), syncrun.WarehouseFeed).
+		Where(connectionsyncrun.RunStateIn(syncrun.Succeeded, syncrun.Stopped)).
+		Order(ent.Desc(connectionsyncrun.FieldID)).First(ctx)
+	since := runsOf(s, of.target(), syncrun.WarehouseFeed)
+	switch {
+	case err == nil:
+		since.Where(connectionsyncrun.IDGT(ended.ID))
+	case !ent.IsNotFound(err):
+		return 0, err
+	}
+	runs, err := since.All(ctx)
+	return lo.SumBy(runs, func(run *ent.ConnectionSyncRun) int64 { return run.Processed }), err
+}
+
+// StopFeedRun ends the table's load that is under way short of its end, in the transaction of s that ends its feed
+// or starts the table over.
 func (m *Module) StopFeedRun(ctx context.Context, s *ent.Scoped, of FeedTable) error {
 	return stopRun(ctx, s, of.target(), syncrun.WarehouseFeed, m.now())
 }

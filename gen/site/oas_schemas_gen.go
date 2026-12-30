@@ -15987,7 +15987,7 @@ type ConnectionFeatureCheck struct {
 	HookState OptConnectionHookState `json:"hookState"`
 	// The tables of a Warehouse feed whose names are taken in the database by tables the feed did not
 	// make: it needs a database of its own. Present for a Warehouse feed only.
-	ForeignTables []string `json:"foreignTables"`
+	ForeignTables []SiteWarehouseFeedTableName `json:"foreignTables"`
 }
 
 // GetCapability returns the value of Capability.
@@ -16011,7 +16011,7 @@ func (s *ConnectionFeatureCheck) GetHookState() OptConnectionHookState {
 }
 
 // GetForeignTables returns the value of ForeignTables.
-func (s *ConnectionFeatureCheck) GetForeignTables() []string {
+func (s *ConnectionFeatureCheck) GetForeignTables() []SiteWarehouseFeedTableName {
 	return s.ForeignTables
 }
 
@@ -16036,7 +16036,7 @@ func (s *ConnectionFeatureCheck) SetHookState(val OptConnectionHookState) {
 }
 
 // SetForeignTables sets the value of ForeignTables.
-func (s *ConnectionFeatureCheck) SetForeignTables(val []string) {
+func (s *ConnectionFeatureCheck) SetForeignTables(val []SiteWarehouseFeedTableName) {
 	s.ForeignTables = val
 }
 
@@ -110468,6 +110468,8 @@ type SiteWarehouseFeedTable struct {
 	State SiteWarehouseFeedLoadState `json:"state"`
 	// Why everything is loaded again; null unless the state is `again`.
 	StartOverReason NilSiteWarehouseFeedStartOverReason `json:"startOverReason"`
+	// How many rows went so far while the whole history is loaded; null for a table that follows.
+	RowsSent NilInt64 `json:"rowsSent"`
 	// The table has everything written up to this time; null until the first load ends.
 	LastLoadedAt NilTimestamp `json:"lastLoadedAt"`
 	// When the load of the interval goes on or the next one starts, or a failed one is tried again; null
@@ -110494,6 +110496,11 @@ func (s *SiteWarehouseFeedTable) GetState() SiteWarehouseFeedLoadState {
 // GetStartOverReason returns the value of StartOverReason.
 func (s *SiteWarehouseFeedTable) GetStartOverReason() NilSiteWarehouseFeedStartOverReason {
 	return s.StartOverReason
+}
+
+// GetRowsSent returns the value of RowsSent.
+func (s *SiteWarehouseFeedTable) GetRowsSent() NilInt64 {
+	return s.RowsSent
 }
 
 // GetLastLoadedAt returns the value of LastLoadedAt.
@@ -110529,6 +110536,11 @@ func (s *SiteWarehouseFeedTable) SetState(val SiteWarehouseFeedLoadState) {
 // SetStartOverReason sets the value of StartOverReason.
 func (s *SiteWarehouseFeedTable) SetStartOverReason(val NilSiteWarehouseFeedStartOverReason) {
 	s.StartOverReason = val
+}
+
+// SetRowsSent sets the value of RowsSent.
+func (s *SiteWarehouseFeedTable) SetRowsSent(val NilInt64) {
+	s.RowsSent = val
 }
 
 // SetLastLoadedAt sets the value of LastLoadedAt.

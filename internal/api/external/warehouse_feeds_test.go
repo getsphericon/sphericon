@@ -78,6 +78,13 @@ func feedOperations(id externalapi.EntityID) []feedOperation {
 			// test writes: each change of a feed is the operation under test: what it answers or its refusal is asserted
 			return client.SiteWarehouseFeedsResume(ctx, siteapi.SiteWarehouseFeedsResumeParams{WorkspaceID: workspace, ConnectionID: connection})
 		}},
+		{"start over", func(ctx context.Context, client *externalapi.Client) (*externalapi.WarehouseFeed, error) {
+			// test writes: each change of a feed is the operation under test: what it answers or its refusal is asserted
+			return client.WarehouseFeedsStartOver(ctx, externalapi.WarehouseFeedsStartOverParams{ConnectionID: id})
+		}, func(ctx context.Context, client *siteapi.Client) (*siteapi.SiteWarehouseFeed, error) {
+			// test writes: each change of a feed is the operation under test: what it answers or its refusal is asserted
+			return client.SiteWarehouseFeedsStartOver(ctx, siteapi.SiteWarehouseFeedsStartOverParams{WorkspaceID: workspace, ConnectionID: connection})
+		}},
 		{"turn off", func(ctx context.Context, client *externalapi.Client) (*externalapi.WarehouseFeed, error) {
 			// test writes: each change of a feed is the operation under test: what it answers or its refusal is asserted
 			return client.WarehouseFeedsTurnOff(ctx, externalapi.WarehouseFeedsTurnOffParams{ConnectionID: id})
@@ -118,6 +125,12 @@ func TestAScriptRunsAWarehouseFeed(t *testing.T) {
 		"resume": func(feed externalapi.NilWarehouseFeedSettings) {
 			assert.Equal(t, externalapi.WarehouseFeedStateRunning, feed.Value.State)
 		},
+		"start over": func(feed externalapi.NilWarehouseFeedSettings) {
+			for _, table := range feed.Value.Tables {
+				assert.Equal(t, externalapi.WarehouseFeedLoadStateAgain, table.State, table.Name)
+				assert.Equal(t, externalapi.WarehouseFeedStartOverReasonByHand, table.StartOverReason.Value, table.Name)
+			}
+		},
 		"turn off": func(feed externalapi.NilWarehouseFeedSettings) {
 			assert.True(t, feed.Null)
 			assert.NotEmpty(t, database.Database(feedDatabase).Rows("events"), "the customer keeps the tables")
@@ -134,6 +147,12 @@ func TestAScriptRunsAWarehouseFeed(t *testing.T) {
 			require.True(t, found)
 			assert.Equal(t, externalapi.SyncRunKindWarehouseFeed, latest.Kind)
 			assert.Equal(t, externalapi.SyncRunStateSucceeded, latest.RunState)
+		},
+		"start over": func() {
+			for _, table := range read().Value.Tables {
+				assert.Equal(t, externalapi.WarehouseFeedLoadStateFollowing, table.State, table.Name)
+				assert.True(t, table.StartOverReason.Null, table.Name)
+			}
 		},
 	}
 	for _, operation := range feedOperations(connection) {
@@ -174,17 +193,19 @@ func TestAScriptIsRefusedAWarehouseFeedAsAMemberIs(t *testing.T) {
 		require.NoError(t, err, name)
 	}
 
-	for _, name := range []string{"load now", "change the interval", "pause", "resume", "turn off"} {
+	for _, name := range []string{"load now", "change the interval", "pause", "resume", "start over", "turn off"} {
 		refused(name)
 	}
 	do("turn on")
 	refused("turn on")
 	do("pause")
 	refused("load now")
+	refused("start over")
 	do("resume")
 	// test writes: a paused Connection, whose feed is paused with it
 	_, err := client.ConnectionsPause(ctx, externalapi.ConnectionsPauseParams{ConnectionID: connection})
 	require.NoError(t, err)
 	refused("load now")
+	refused("start over")
 	refused("resume")
 }

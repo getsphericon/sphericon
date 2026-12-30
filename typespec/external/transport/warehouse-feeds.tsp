@@ -28,6 +28,13 @@ enum WarehouseFeedLoadState {
   again,
 }
 
+/** Why a table is loaded anew: it stood still for longer than deletions are remembered, the Instance's own database was moved to another server or restored from a backup, or somebody asked for it. */
+enum WarehouseFeedStartOverReason {
+  stood_still,
+  database_moved,
+  by_hand,
+}
+
 /** Whether a Warehouse feed loads: `paused` when a Member paused it, and while its Connection is paused. */
 enum WarehouseFeedState {
   running,
@@ -39,6 +46,9 @@ enum WarehouseFeedState {
 model WarehouseFeedTable {
   name: WarehouseFeedTableName;
   state: WarehouseFeedLoadState;
+
+  /** Why everything is loaded again; null unless the state is `again`. */
+  startOverReason: WarehouseFeedStartOverReason | null;
 
   /** The table has everything written up to this time; null until the first load ends. */
   lastLoadedAt: Timestamp | null;
@@ -56,6 +66,7 @@ model WarehouseFeedTable {
 const exampleWarehouseFeedTable = #{
   name: WarehouseFeedTableName.events,
   state: WarehouseFeedLoadState.following,
+  startOverReason: null,
   lastLoadedAt: "2026-01-02T09:00:00Z",
   nextLoadAt: "2026-01-02T12:00:00Z",
   error: null,

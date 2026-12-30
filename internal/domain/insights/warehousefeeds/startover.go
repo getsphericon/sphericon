@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/warehousefeedtable"
 	"github.com/getsphericon/sphericon/internal/domain/insights/analyticsstore"
 	"github.com/getsphericon/sphericon/internal/domain/insights/stateless/feedstartover"
+	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/warehousefeedstate"
@@ -50,6 +51,10 @@ func (m *Module) StartOver(ctx context.Context, s *ent.Scoped, connectionID int6
 			return nil, err
 		}
 		for _, table := range tables {
+			// The load it cuts short ends here, so that the rows of the new one are counted from none.
+			if err := m.connections.StopFeedRun(ctx, ts, connections.FeedTable{ConnectionID: connectionID, Table: table.TableName}); err != nil {
+				return nil, err
+			}
 			if err := m.askToStartOver(ctx, ts, table, warehousefeedstate.ByHand); err != nil {
 				return nil, err
 			}

@@ -26185,7 +26185,7 @@ func (s *ConnectionFeatureCheck) encodeFields(e *jx.Encoder) {
 			e.FieldStart("foreignTables")
 			e.ArrStart()
 			for _, elem := range s.ForeignTables {
-				e.Str(elem)
+				elem.Encode(e)
 			}
 			e.ArrEnd()
 		}
@@ -26251,12 +26251,10 @@ func (s *ConnectionFeatureCheck) Decode(d *jx.Decoder) error {
 			}
 		case "foreignTables":
 			if err := func() error {
-				s.ForeignTables = make([]string, 0)
+				s.ForeignTables = make([]SiteWarehouseFeedTableName, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
-					var elem string
-					v, err := d.Str()
-					elem = string(v)
-					if err != nil {
+					var elem SiteWarehouseFeedTableName
+					if err := elem.Decode(d); err != nil {
 						return err
 					}
 					s.ForeignTables = append(s.ForeignTables, elem)
@@ -189618,6 +189616,10 @@ func (s *SiteWarehouseFeedTable) encodeFields(e *jx.Encoder) {
 		s.StartOverReason.Encode(e)
 	}
 	{
+		e.FieldStart("rowsSent")
+		s.RowsSent.Encode(e)
+	}
+	{
 		e.FieldStart("lastLoadedAt")
 		s.LastLoadedAt.Encode(e)
 	}
@@ -189635,14 +189637,15 @@ func (s *SiteWarehouseFeedTable) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSiteWarehouseFeedTable = [7]string{
+var jsonFieldsNameOfSiteWarehouseFeedTable = [8]string{
 	0: "name",
 	1: "state",
 	2: "startOverReason",
-	3: "lastLoadedAt",
-	4: "nextLoadAt",
-	5: "error",
-	6: "stoppedAt",
+	3: "rowsSent",
+	4: "lastLoadedAt",
+	5: "nextLoadAt",
+	6: "error",
+	7: "stoppedAt",
 }
 
 // Decode decodes SiteWarehouseFeedTable from json.
@@ -189684,8 +189687,18 @@ func (s *SiteWarehouseFeedTable) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"startOverReason\"")
 			}
-		case "lastLoadedAt":
+		case "rowsSent":
 			requiredBitSet[0] |= 1 << 3
+			if err := func() error {
+				if err := s.RowsSent.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"rowsSent\"")
+			}
+		case "lastLoadedAt":
+			requiredBitSet[0] |= 1 << 4
 			if err := func() error {
 				if err := s.LastLoadedAt.Decode(d); err != nil {
 					return err
@@ -189695,7 +189708,7 @@ func (s *SiteWarehouseFeedTable) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"lastLoadedAt\"")
 			}
 		case "nextLoadAt":
-			requiredBitSet[0] |= 1 << 4
+			requiredBitSet[0] |= 1 << 5
 			if err := func() error {
 				if err := s.NextLoadAt.Decode(d); err != nil {
 					return err
@@ -189705,7 +189718,7 @@ func (s *SiteWarehouseFeedTable) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"nextLoadAt\"")
 			}
 		case "error":
-			requiredBitSet[0] |= 1 << 5
+			requiredBitSet[0] |= 1 << 6
 			if err := func() error {
 				if err := s.Error.Decode(d); err != nil {
 					return err
@@ -189715,7 +189728,7 @@ func (s *SiteWarehouseFeedTable) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"error\"")
 			}
 		case "stoppedAt":
-			requiredBitSet[0] |= 1 << 6
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				if err := s.StoppedAt.Decode(d); err != nil {
 					return err
@@ -189734,7 +189747,7 @@ func (s *SiteWarehouseFeedTable) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b01111111,
+		0b11111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.

@@ -7022,6 +7022,22 @@ export const ConnectionHookState = {
   verified: 'verified',
 } as const;
 
+/**
+ * A table of a Warehouse feed, by the name it has in the customer's database.
+ */
+export type SiteWarehouseFeedTableName = typeof SiteWarehouseFeedTableName[keyof typeof SiteWarehouseFeedTableName];
+
+
+export const SiteWarehouseFeedTableName = {
+  events: 'events',
+  contacts: 'contacts',
+  tags: 'tags',
+  orders: 'orders',
+  order_movements: 'order_movements',
+  broadcasts: 'broadcasts',
+  automations: 'automations',
+} as const;
+
 export interface ConnectionFeatureCheck {
   capability: ProviderCapability;
   availability: ConnectionCheckState;
@@ -7030,7 +7046,7 @@ export interface ConnectionFeatureCheck {
   /** Present for delivery callbacks only. */
   hookState?: ConnectionHookState;
   /** The tables of a Warehouse feed whose names are taken in the database by tables the feed did not make: it needs a database of its own. Present for a Warehouse feed only. */
-  foreignTables?: string[];
+  foreignTables?: SiteWarehouseFeedTableName[];
 }
 
 export interface ConnectionResourceAccess {
@@ -22673,22 +22689,6 @@ export const SiteWarehouseFeedState = {
 } as const;
 
 /**
- * A table of a Warehouse feed, by the name it has in the customer's database.
- */
-export type SiteWarehouseFeedTableName = typeof SiteWarehouseFeedTableName[keyof typeof SiteWarehouseFeedTableName];
-
-
-export const SiteWarehouseFeedTableName = {
-  events: 'events',
-  contacts: 'contacts',
-  tags: 'tags',
-  orders: 'orders',
-  order_movements: 'order_movements',
-  broadcasts: 'broadcasts',
-  automations: 'automations',
-} as const;
-
-/**
  * How far a table has come: `first` until the whole history is in it, then `following`. `again` while the whole history is loaded into a new table beside it, which takes its place once it is full.
  */
 export type SiteWarehouseFeedLoadState = typeof SiteWarehouseFeedLoadState[keyof typeof SiteWarehouseFeedLoadState];
@@ -22737,6 +22737,8 @@ export interface SiteWarehouseFeedTable {
   state: SiteWarehouseFeedLoadState;
   /** Why everything is loaded again; null unless the state is `again`. */
   startOverReason: SiteWarehouseFeedStartOverReason | null;
+  /** How many rows went so far while the whole history is loaded; null for a table that follows. */
+  rowsSent: number | null;
   /** The table has everything written up to this time; null until the first load ends. */
   lastLoadedAt: Timestamp | null;
   /** When the load of the interval goes on or the next one starts, or a failed one is tried again; null for a table that stopped. A load a Member asked for does not move it. */

@@ -1702,8 +1702,8 @@ type Handler interface {
 	WarehouseFeedsListSyncRuns(ctx context.Context, params WarehouseFeedsListSyncRunsParams) (*SyncRunPage, error)
 	// WarehouseFeedsLoad implements WarehouseFeeds_load operation.
 	//
-	// Load what changed now, beside the interval, which stays as it is. While a load is under way it is
-	// the load asked for. Refused with `409` while the feed or its Connection is paused.
+	// Load what changed now, beside the interval, which stays as it is. A load under way is followed by
+	// another. Refused with `409` while the feed or its Connection is paused.
 	//
 	// POST /connections/{connectionId}/warehouse-feed/load
 	WarehouseFeedsLoad(ctx context.Context, params WarehouseFeedsLoadParams) (*WarehouseFeed, error)
@@ -1721,6 +1721,14 @@ type Handler interface {
 	//
 	// POST /connections/{connectionId}/warehouse-feed/resume
 	WarehouseFeedsResume(ctx context.Context, params WarehouseFeedsResumeParams) (*WarehouseFeed, error)
+	// WarehouseFeedsStartOver implements WarehouseFeeds_startOver operation.
+	//
+	// Load every table again from the start, each into a new table beside the present one, which stays
+	// readable until the new one is full and takes its place. The database needs room for both. Refused
+	// with `409` while the feed or its Connection is paused.
+	//
+	// POST /connections/{connectionId}/warehouse-feed/start-over
+	WarehouseFeedsStartOver(ctx context.Context, params WarehouseFeedsStartOverParams) (*WarehouseFeed, error)
 	// WarehouseFeedsTurnOff implements WarehouseFeeds_turnOff operation.
 	//
 	// End the feed. Its tables stay in the customer's database as they are, and no Erasure reaches them

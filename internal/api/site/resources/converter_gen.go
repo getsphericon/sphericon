@@ -2860,7 +2860,7 @@ func (c *ConverterImpl) ConnectionFeatureCheckToResource(source accountcheck.Fea
 	siteapiConnectionFeatureCheck.Availability = c.ConnectionCheckStateToResource(source.Availability)
 	siteapiConnectionFeatureCheck.Issue = optCheckIssue(c, source.Issue)
 	siteapiConnectionFeatureCheck.HookState = optHookState(c, source.HookState)
-	siteapiConnectionFeatureCheck.ForeignTables = optForeignTables(source.ForeignTables)
+	siteapiConnectionFeatureCheck.ForeignTables = optForeignTables(c, source.ForeignTables)
 	return siteapiConnectionFeatureCheck
 }
 func (c *ConverterImpl) ConnectionHookStateToResource(source accountcheck.HookState) site.ConnectionHookState {
@@ -10428,12 +10428,13 @@ func (c *ConverterImpl) WarehouseFeedTableNameToResource(source warehousefeedsta
 	}
 	return siteapiSiteWarehouseFeedTableName
 }
-func (c *ConverterImpl) WarehouseFeedTableToResource(source *ent.WarehouseFeedTable) site.SiteWarehouseFeedTable {
+func (c *ConverterImpl) WarehouseFeedTableToResource(source *ent.WarehouseFeedTable, context map[warehousefeedstate.Table]int64) site.SiteWarehouseFeedTable {
 	var siteapiSiteWarehouseFeedTable site.SiteWarehouseFeedTable
 	if source != nil {
 		siteapiSiteWarehouseFeedTable.Name = c.WarehouseFeedTableNameToResource((*source).TableName)
 		siteapiSiteWarehouseFeedTable.State = c.WarehouseFeedLoadStateToResource((*source).LoadState)
 		siteapiSiteWarehouseFeedTable.StartOverReason = nilStartOverReason(c, (*source).StartOverReason)
+		siteapiSiteWarehouseFeedTable.RowsSent = nilRowsSent((*source).TableName, context)
 		siteapiSiteWarehouseFeedTable.LastLoadedAt = nilTimestamp((*source).LastLoadedAt)
 		siteapiSiteWarehouseFeedTable.NextLoadAt = nextLoadAt(source)
 		siteapiSiteWarehouseFeedTable.Error = nilSyncRunErrorCode(c, (*source).ErrorCode)
@@ -10441,14 +10442,14 @@ func (c *ConverterImpl) WarehouseFeedTableToResource(source *ent.WarehouseFeedTa
 	}
 	return siteapiSiteWarehouseFeedTable
 }
-func (c *ConverterImpl) WarehouseFeedToResource(source warehousefeeds.Feed) site.SiteWarehouseFeedSettings {
+func (c *ConverterImpl) WarehouseFeedToResource(source warehousefeeds.Feed, context map[warehousefeedstate.Table]int64) site.SiteWarehouseFeedSettings {
 	var siteapiSiteWarehouseFeedSettings site.SiteWarehouseFeedSettings
 	siteapiSiteWarehouseFeedSettings.State = warehouseFeedState(source.Paused)
 	siteapiSiteWarehouseFeedSettings.Loading = source.Loading
 	siteapiSiteWarehouseFeedSettings.Interval = c.WarehouseFeedIntervalToResource(source.Interval)
 	siteapiSiteWarehouseFeedSettings.Tables = make([]site.SiteWarehouseFeedTable, len(source.Tables))
 	for i := 0; i < len(source.Tables); i++ {
-		siteapiSiteWarehouseFeedSettings.Tables[i] = c.WarehouseFeedTableToResource(source.Tables[i])
+		siteapiSiteWarehouseFeedSettings.Tables[i] = c.WarehouseFeedTableToResource(source.Tables[i], context)
 	}
 	return siteapiSiteWarehouseFeedSettings
 }

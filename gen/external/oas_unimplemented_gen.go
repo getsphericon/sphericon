@@ -2343,8 +2343,8 @@ func (UnimplementedHandler) WarehouseFeedsListSyncRuns(ctx context.Context, para
 
 // WarehouseFeedsLoad implements WarehouseFeeds_load operation.
 //
-// Load what changed now, beside the interval, which stays as it is. While a load is under way it is
-// the load asked for. Refused with `409` while the feed or its Connection is paused.
+// Load what changed now, beside the interval, which stays as it is. A load under way is followed by
+// another. Refused with `409` while the feed or its Connection is paused.
 //
 // POST /connections/{connectionId}/warehouse-feed/load
 func (UnimplementedHandler) WarehouseFeedsLoad(ctx context.Context, params WarehouseFeedsLoadParams) (r *WarehouseFeed, _ error) {
@@ -2368,6 +2368,17 @@ func (UnimplementedHandler) WarehouseFeedsPause(ctx context.Context, params Ware
 //
 // POST /connections/{connectionId}/warehouse-feed/resume
 func (UnimplementedHandler) WarehouseFeedsResume(ctx context.Context, params WarehouseFeedsResumeParams) (r *WarehouseFeed, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// WarehouseFeedsStartOver implements WarehouseFeeds_startOver operation.
+//
+// Load every table again from the start, each into a new table beside the present one, which stays
+// readable until the new one is full and takes its place. The database needs room for both. Refused
+// with `409` while the feed or its Connection is paused.
+//
+// POST /connections/{connectionId}/warehouse-feed/start-over
+func (UnimplementedHandler) WarehouseFeedsStartOver(ctx context.Context, params WarehouseFeedsStartOverParams) (r *WarehouseFeed, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

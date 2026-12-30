@@ -599,8 +599,11 @@ type Converter interface {
 	// goverter:enum:map LoadClosing WarehouseFeedLoadStateAgain
 	// goverter:enum:map LoadSwapping WarehouseFeedLoadStateAgain
 	WarehouseFeedLoadStateToResource(source warehousefeedstate.LoadState) externalapi.WarehouseFeedLoadState
+	// goverter:enum:transform value
+	WarehouseFeedStartOverReasonToResource(source warehousefeedstate.StartOverReason) externalapi.WarehouseFeedStartOverReason
 	// goverter:map TableName Name
 	// goverter:map LoadState State
+	// goverter:map StartOverReason | nilStartOverReason
 	// goverter:map LastLoadedAt | nilTimestamp
 	// goverter:map . NextLoadAt | nextLoadAt
 	// goverter:map StoppedAt | nilTimestamp
@@ -3386,11 +3389,13 @@ func optCheckIssue(c Converter, issue connections.CheckIssue) externalapi.OptCon
 }
 
 // optForeignTables is absent for a feature that is no Warehouse feed, and for a feed with a place of its own.
-func optForeignTables(names []string) []string {
-	if len(names) == 0 {
+func optForeignTables(c Converter, tables []warehousefeedstate.Table) []externalapi.WarehouseFeedTableName {
+	if len(tables) == 0 {
 		return nil
 	}
-	return names
+	return lo.Map(tables, func(table warehousefeedstate.Table, _ int) externalapi.WarehouseFeedTableName {
+		return c.WarehouseFeedTableNameToResource(table)
+	})
 }
 
 // optHookState is the state of a feature's delivery callbacks, absent for a feature without them.

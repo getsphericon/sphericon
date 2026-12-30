@@ -2837,8 +2837,8 @@ type Handler interface {
 	SiteWarehouseFeedsListSyncRuns(ctx context.Context, params SiteWarehouseFeedsListSyncRunsParams) (*SiteWarehouseFeedsListSyncRunsOK, error)
 	// SiteWarehouseFeedsLoad implements SiteWarehouseFeeds_load operation.
 	//
-	// Load what changed now, beside the interval, which stays as it is. While a load is under way it is
-	// the load asked for. Refused while the feed or its Connection is paused.
+	// Load what changed now, beside the interval, which stays as it is. A load under way is followed by
+	// another. Refused while the feed or its Connection is paused.
 	//
 	// POST /workspaces/{workspaceId}/connections/{connectionId}/warehouse-feed/load
 	SiteWarehouseFeedsLoad(ctx context.Context, params SiteWarehouseFeedsLoadParams) (*SiteWarehouseFeed, error)

@@ -13,7 +13,7 @@ func WarehouseFeed(c Converter, feed warehousefeeds.Feed) *siteapi.SiteWarehouse
 	if !feed.TurnedOn {
 		return &siteapi.SiteWarehouseFeed{Feed: siteapi.NilSiteWarehouseFeedSettings{Null: true}}
 	}
-	return &siteapi.SiteWarehouseFeed{Feed: siteapi.NewNilSiteWarehouseFeedSettings(c.WarehouseFeedToResource(feed))}
+	return &siteapi.SiteWarehouseFeed{Feed: siteapi.NewNilSiteWarehouseFeedSettings(c.WarehouseFeedToResource(feed, feed.RowsSent))}
 }
 
 func warehouseFeedState(paused bool) siteapi.SiteWarehouseFeedState {
@@ -45,4 +45,12 @@ func nilStartOverReason(c Converter, reason *warehousefeedstate.StartOverReason)
 		return siteapi.NilSiteWarehouseFeedStartOverReason{Null: true}
 	}
 	return siteapi.NewNilSiteWarehouseFeedStartOverReason(c.WarehouseFeedStartOverReasonToResource(*reason))
+}
+
+// nilRowsSent is null for a table whose whole history is not being loaded.
+//
+// goverter:context rowsSent
+func nilRowsSent(table warehousefeedstate.Table, rowsSent map[warehousefeedstate.Table]int64) siteapi.NilInt64 {
+	sent, loading := rowsSent[table]
+	return siteapi.NilInt64{Value: sent, Null: !loading}
 }

@@ -6,6 +6,8 @@ import (
 	"math"
 
 	"github.com/samber/lo"
+
+	"github.com/getsphericon/sphericon/internal/vocabulary/warehousefeedstate"
 )
 
 // CheckState is whether an account check found the account, a permission or a feature available.
@@ -48,7 +50,7 @@ type Feature[C comparable] struct {
 	Issue        CheckIssue
 	HookState    HookState
 	// ForeignTables are the tables of a Warehouse feed whose names somebody else's tables have.
-	ForeignTables []string
+	ForeignTables []warehousefeedstate.Table
 }
 
 // Features intersects declared capabilities with reported availability. A

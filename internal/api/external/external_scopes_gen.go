@@ -218,6 +218,7 @@ var ExternalOperationScopes = map[externalapi.OperationName][]apitokens.Scope{
 	externalapi.WarehouseFeedsLoadOperation:                 {apitokens.ScopeIntegrationsWrite},
 	externalapi.WarehouseFeedsPauseOperation:                {apitokens.ScopeIntegrationsWrite},
 	externalapi.WarehouseFeedsResumeOperation:               {apitokens.ScopeIntegrationsWrite},
+	externalapi.WarehouseFeedsStartOverOperation:            {apitokens.ScopeIntegrationsWrite},
 	externalapi.WarehouseFeedsTurnOffOperation:              {apitokens.ScopeIntegrationsWrite},
 	externalapi.WarehouseFeedsTurnOnOperation:               {apitokens.ScopeIntegrationsWrite},
 	externalapi.WarehouseFeedsUpdateOperation:               {apitokens.ScopeIntegrationsWrite},

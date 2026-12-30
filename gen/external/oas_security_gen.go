@@ -251,6 +251,7 @@ var operationRolesBearerAuth = map[string][]string{
 	WarehouseFeedsLoadOperation:                 []string{},
 	WarehouseFeedsPauseOperation:                []string{},
 	WarehouseFeedsResumeOperation:               []string{},
+	WarehouseFeedsStartOverOperation:            []string{},
 	WarehouseFeedsTurnOffOperation:              []string{},
 	WarehouseFeedsTurnOnOperation:               []string{},
 	WarehouseFeedsUpdateOperation:               []string{},

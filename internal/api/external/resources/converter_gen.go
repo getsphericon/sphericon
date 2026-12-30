@@ -2432,7 +2432,7 @@ func (c *ConverterImpl) ConnectionFeatureCheckToResource(source accountcheck.Fea
 	externalapiConnectionFeatureCheck.Availability = c.ConnectionCheckStateToResource(source.Availability)
 	externalapiConnectionFeatureCheck.Issue = optCheckIssue(c, source.Issue)
 	externalapiConnectionFeatureCheck.HookState = optHookState(c, source.HookState)
-	externalapiConnectionFeatureCheck.ForeignTables = optForeignTables(source.ForeignTables)
+	externalapiConnectionFeatureCheck.ForeignTables = optForeignTables(c, source.ForeignTables)
 	return externalapiConnectionFeatureCheck
 }
 func (c *ConverterImpl) ConnectionHookStateToResource(source accountcheck.HookState) external.ConnectionHookState {
@@ -6793,6 +6793,20 @@ func (c *ConverterImpl) WarehouseFeedLoadStateToResource(source warehousefeedsta
 	}
 	return externalapiWarehouseFeedLoadState
 }
+func (c *ConverterImpl) WarehouseFeedStartOverReasonToResource(source warehousefeedstate.StartOverReason) external.WarehouseFeedStartOverReason {
+	var externalapiWarehouseFeedStartOverReason external.WarehouseFeedStartOverReason
+	switch source {
+	case warehousefeedstate.ByHand:
+		externalapiWarehouseFeedStartOverReason = external.WarehouseFeedStartOverReasonByHand
+	case warehousefeedstate.DatabaseMoved:
+		externalapiWarehouseFeedStartOverReason = external.WarehouseFeedStartOverReasonDatabaseMoved
+	case warehousefeedstate.StoodStill:
+		externalapiWarehouseFeedStartOverReason = external.WarehouseFeedStartOverReasonStoodStill
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return externalapiWarehouseFeedStartOverReason
+}
 func (c *ConverterImpl) WarehouseFeedTableNameToResource(source warehousefeedstate.Table) external.WarehouseFeedTableName {
 	var externalapiWarehouseFeedTableName external.WarehouseFeedTableName
 	switch source {
@@ -6820,6 +6834,7 @@ func (c *ConverterImpl) WarehouseFeedTableToResource(source *ent.WarehouseFeedTa
 	if source != nil {
 		externalapiWarehouseFeedTable.Name = c.WarehouseFeedTableNameToResource((*source).TableName)
 		externalapiWarehouseFeedTable.State = c.WarehouseFeedLoadStateToResource((*source).LoadState)
+		externalapiWarehouseFeedTable.StartOverReason = nilStartOverReason(c, (*source).StartOverReason)
 		externalapiWarehouseFeedTable.LastLoadedAt = nilTimestamp((*source).LastLoadedAt)
 		externalapiWarehouseFeedTable.NextLoadAt = nextLoadAt(source)
 		externalapiWarehouseFeedTable.Error = nilSyncRunErrorCode(c, (*source).ErrorCode)

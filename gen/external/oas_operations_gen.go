@@ -221,6 +221,7 @@ const (
 	WarehouseFeedsLoadOperation                 OperationName = "WarehouseFeedsLoad"
 	WarehouseFeedsPauseOperation                OperationName = "WarehouseFeedsPause"
 	WarehouseFeedsResumeOperation               OperationName = "WarehouseFeedsResume"
+	WarehouseFeedsStartOverOperation            OperationName = "WarehouseFeedsStartOver"
 	WarehouseFeedsTurnOffOperation              OperationName = "WarehouseFeedsTurnOff"
 	WarehouseFeedsTurnOnOperation               OperationName = "WarehouseFeedsTurnOn"
 	WarehouseFeedsUpdateOperation               OperationName = "WarehouseFeedsUpdate"

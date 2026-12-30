@@ -43,6 +43,11 @@ func (h *Handlers) WarehouseFeedsResume(ctx context.Context, params externalapi.
 	return warehouseFeedAnswer(h.WarehouseFeeds.Resume(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ConnectionID)))
 }
 
+// WarehouseFeedsStartOver has every table of the feed loaded anew.
+func (h *Handlers) WarehouseFeedsStartOver(ctx context.Context, params externalapi.WarehouseFeedsStartOverParams) (*externalapi.WarehouseFeed, error) {
+	return warehouseFeedAnswer(h.WarehouseFeeds.StartOver(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ConnectionID)))
+}
+
 // WarehouseFeedsTurnOff ends the feed and leaves the customer the tables.
 func (h *Handlers) WarehouseFeedsTurnOff(ctx context.Context, params externalapi.WarehouseFeedsTurnOffParams) (*externalapi.WarehouseFeed, error) {
 	return warehouseFeedAnswer(h.WarehouseFeeds.TurnOff(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ConnectionID)))

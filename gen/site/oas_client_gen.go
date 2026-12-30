@@ -2917,8 +2917,8 @@ type Invoker interface {
 	SiteWarehouseFeedsListSyncRuns(ctx context.Context, params SiteWarehouseFeedsListSyncRunsParams, options ...RequestOption) (*SiteWarehouseFeedsListSyncRunsOK, error)
 	// SiteWarehouseFeedsLoad invokes SiteWarehouseFeeds_load operation.
 	//
-	// Load what changed now, beside the interval, which stays as it is. While a load is under way it is
-	// the load asked for. Refused while the feed or its Connection is paused.
+	// Load what changed now, beside the interval, which stays as it is. A load under way is followed by
+	// another. Refused while the feed or its Connection is paused.
 	//
 	// POST /workspaces/{workspaceId}/connections/{connectionId}/warehouse-feed/load
 	SiteWarehouseFeedsLoad(ctx context.Context, params SiteWarehouseFeedsLoadParams, options ...RequestOption) (*SiteWarehouseFeed, error)
@@ -74345,8 +74345,8 @@ func (c *Client) sendSiteWarehouseFeedsListSyncRuns(ctx context.Context, params 
 
 // SiteWarehouseFeedsLoad invokes SiteWarehouseFeeds_load operation.
 //
-// Load what changed now, beside the interval, which stays as it is. While a load is under way it is
-// the load asked for. Refused while the feed or its Connection is paused.
+// Load what changed now, beside the interval, which stays as it is. A load under way is followed by
+// another. Refused while the feed or its Connection is paused.
 //
 // POST /workspaces/{workspaceId}/connections/{connectionId}/warehouse-feed/load
 func (c *Client) SiteWarehouseFeedsLoad(ctx context.Context, params SiteWarehouseFeedsLoadParams, options ...RequestOption) (*SiteWarehouseFeed, error) {

@@ -81,6 +81,7 @@ var idempotent = map[externalapi.OperationName]struct{}{
 	externalapi.WarehouseFeedsLoadOperation:               {},
 	externalapi.WarehouseFeedsPauseOperation:              {},
 	externalapi.WarehouseFeedsResumeOperation:             {},
+	externalapi.WarehouseFeedsStartOverOperation:          {},
 	externalapi.WarehouseFeedsTurnOffOperation:            {},
 	externalapi.WarehouseFeedsTurnOnOperation:             {},
 	externalapi.WebhookRedeliveriesCreateOperation:        {},

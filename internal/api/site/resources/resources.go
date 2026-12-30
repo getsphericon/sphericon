@@ -1192,13 +1192,16 @@ type Converter interface {
 	// goverter:map TableName Name
 	// goverter:map LoadState State
 	// goverter:map StartOverReason | nilStartOverReason
+	// goverter:context rowsSent
+	// goverter:map TableName RowsSent | nilRowsSent
 	// goverter:map LastLoadedAt | nilTimestamp
 	// goverter:map . NextLoadAt | nextLoadAt
 	// goverter:map StoppedAt | nilTimestamp
 	// goverter:map ErrorCode Error | nilSyncRunErrorCode
-	WarehouseFeedTableToResource(source *ent.WarehouseFeedTable) siteapi.SiteWarehouseFeedTable
+	WarehouseFeedTableToResource(source *ent.WarehouseFeedTable, rowsSent map[warehousefeedstate.Table]int64) siteapi.SiteWarehouseFeedTable
+	// goverter:context rowsSent
 	// goverter:map Paused State | warehouseFeedState
-	WarehouseFeedToResource(source warehousefeeds.Feed) siteapi.SiteWarehouseFeedSettings
+	WarehouseFeedToResource(source warehousefeeds.Feed, rowsSent map[warehousefeedstate.Table]int64) siteapi.SiteWarehouseFeedSettings
 	// goverter:enum:transform value
 	ConnectionDeleteBlockerToResource(source connections.DeleteBlocker) siteapi.ConnectionDeleteBlocker
 	// goverter:map DeleteBlockedBy | connectionDeleteBlocker
@@ -4256,11 +4259,13 @@ func optHookState(c Converter, state connections.HookState) siteapi.OptConnectio
 }
 
 // optForeignTables is absent for a feature that is no Warehouse feed, and for a feed with a place of its own.
-func optForeignTables(names []string) []string {
-	if len(names) == 0 {
+func optForeignTables(c Converter, tables []warehousefeedstate.Table) []siteapi.SiteWarehouseFeedTableName {
+	if len(tables) == 0 {
 		return nil
 	}
-	return names
+	return lo.Map(tables, func(table warehousefeedstate.Table, _ int) siteapi.SiteWarehouseFeedTableName {
+		return c.WarehouseFeedTableNameToResource(table)
+	})
 }
 
 // optStepSkipReason is absent for a Step that was not skipped, and for a stored reason the closed

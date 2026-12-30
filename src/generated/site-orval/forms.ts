@@ -4072,12 +4072,17 @@ export const ConnectionHookState = zod.enum(['setupRequired', 'configured', 'ver
 export type ConnectionHookState = zod.input<typeof ConnectionHookState>;
 export type ConnectionHookStateOutput = zod.output<typeof ConnectionHookState>;
 
+export const SiteWarehouseFeedTableName = zod.enum(['events', 'contacts', 'tags', 'orders', 'order_movements', 'broadcasts', 'automations']).describe('A table of a Warehouse feed, by the name it has in the customer\'s database.');
+
+export type SiteWarehouseFeedTableName = zod.input<typeof SiteWarehouseFeedTableName>;
+export type SiteWarehouseFeedTableNameOutput = zod.output<typeof SiteWarehouseFeedTableName>;
+
 export const ConnectionFeatureCheck = zod.object({
   "capability": ProviderCapability,
   "availability": ConnectionCheckState,
   "issue": ConnectionCheckIssue.exactOptional().describe('Absent when the check found nothing in the feature\'s way.'),
   "hookState": ConnectionHookState.exactOptional().describe('Present for delivery callbacks only.'),
-  "foreignTables": zod.array(zod.string()).exactOptional().describe('The tables of a Warehouse feed whose names are taken in the database by tables the feed did not make: it needs a database of its own. Present for a Warehouse feed only.')
+  "foreignTables": zod.array(SiteWarehouseFeedTableName).exactOptional().describe('The tables of a Warehouse feed whose names are taken in the database by tables the feed did not make: it needs a database of its own. Present for a Warehouse feed only.')
 });
 
 export type ConnectionFeatureCheck = zod.input<typeof ConnectionFeatureCheck>;
@@ -13916,11 +13921,6 @@ export const SiteWarehouseFeedState = zod.enum(['running', 'paused']).describe('
 export type SiteWarehouseFeedState = zod.input<typeof SiteWarehouseFeedState>;
 export type SiteWarehouseFeedStateOutput = zod.output<typeof SiteWarehouseFeedState>;
 
-export const SiteWarehouseFeedTableName = zod.enum(['events', 'contacts', 'tags', 'orders', 'order_movements', 'broadcasts', 'automations']).describe('A table of a Warehouse feed, by the name it has in the customer\'s database.');
-
-export type SiteWarehouseFeedTableName = zod.input<typeof SiteWarehouseFeedTableName>;
-export type SiteWarehouseFeedTableNameOutput = zod.output<typeof SiteWarehouseFeedTableName>;
-
 export const SiteWarehouseFeedLoadState = zod.enum(['first', 'following', 'again']).describe('How far a table has come: `first` until the whole history is in it, then `following`. `again` while the whole history is loaded into a new table beside it, which takes its place once it is full.');
 
 export type SiteWarehouseFeedLoadState = zod.input<typeof SiteWarehouseFeedLoadState>;
@@ -13940,6 +13940,7 @@ export const SiteWarehouseFeedTable = zod.object({
   "name": SiteWarehouseFeedTableName,
   "state": SiteWarehouseFeedLoadState,
   "startOverReason": zod.union([SiteWarehouseFeedStartOverReason,zod.null()]).describe('Why everything is loaded again; null unless the state is `again`.'),
+  "rowsSent": zod.union([zod.int(),zod.null()]).describe('How many rows went so far while the whole history is loaded; null for a table that follows.'),
   "lastLoadedAt": zod.union([Timestamp,zod.null()]).describe('The table has everything written up to this time; null until the first load ends.'),
   "nextLoadAt": zod.union([Timestamp,zod.null()]).describe('When the load of the interval goes on or the next one starts, or a failed one is tried again; null for a table that stopped. A load a Member asked for does not move it.'),
   "error": zod.union([SyncRunErrorCode,zod.null()]).describe('Why the last load failed; null once one succeeds. It is tried again after a pause that grows with the failures in a row, up to the interval of the feed.'),
@@ -17478,8 +17479,8 @@ export const SiteWarehouseFeedsUpdateResponse = SiteWarehouseFeed
 
 
 /**
- * Load what changed now, beside the interval, which stays as it is. While a load is under way it is
- * the load asked for. Refused while the feed or its Connection is paused.
+ * Load what changed now, beside the interval, which stays as it is. A load under way is
+ * followed by another. Refused while the feed or its Connection is paused.
  */
 export const SiteWarehouseFeedsLoadParams = zod.object({
   "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),

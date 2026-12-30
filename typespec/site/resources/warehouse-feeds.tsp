@@ -53,6 +53,9 @@ model SiteWarehouseFeedTable {
   /** Why everything is loaded again; null unless the state is `again`. */
   startOverReason: SiteWarehouseFeedStartOverReason | null;
 
+  /** How many rows went so far while the whole history is loaded; null for a table that follows. */
+  rowsSent: int64 | null;
+
   /** The table has everything written up to this time; null until the first load ends. */
   lastLoadedAt: Timestamp | null;
 
@@ -130,8 +133,8 @@ namespace SiteWarehouseFeeds {
   ): SiteWarehouseFeed | SiteErrorResponse;
 
   /**
-   * Load what changed now, beside the interval, which stays as it is. While a load is under way it is
-   * the load asked for. Refused while the feed or its Connection is paused.
+   * Load what changed now, beside the interval, which stays as it is. A load under way is
+   * followed by another. Refused while the feed or its Connection is paused.
    */
   @action("warehouse-feed/load")
   @post

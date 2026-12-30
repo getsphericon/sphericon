@@ -45,7 +45,7 @@ namespace WarehouseFeeds {
     ...MergePatchBody<UpdateWarehouseFeedInput>,
   ): RateLimited<WarehouseFeed> | ApiProblem;
 
-  /** Load what changed now, beside the interval, which stays as it is. While a load is under way it is the load asked for. Refused with `409` while the feed or its Connection is paused. */
+  /** Load what changed now, beside the interval, which stays as it is. A load under way is followed by another. Refused with `409` while the feed or its Connection is paused. */
   @summary("Load a Warehouse feed now")
   @action("warehouse-feed/load")
   @post
@@ -75,6 +75,18 @@ namespace WarehouseFeeds {
   @requiresScopes(#[ApiTokenScope.integrationsWrite])
   @effect(Effect.change)
   op resume(
+    ...IdempotencyKeyHeader,
+    ...ResourceParameters<ConnectionResource>,
+  ): RateLimited<WarehouseFeed> | ApiProblem;
+
+  /** Load every table again from the start, each into a new table beside the present one, which stays readable until the new one is full and takes its place. The database needs room for both. Refused with `409` while the feed or its Connection is paused. */
+  @summary("Start a Warehouse feed over")
+  @action("warehouse-feed/start-over")
+  @post
+  @autoRoute
+  @requiresScopes(#[ApiTokenScope.integrationsWrite])
+  @effect(Effect.change)
+  op startOver(
     ...IdempotencyKeyHeader,
     ...ResourceParameters<ConnectionResource>,
   ): RateLimited<WarehouseFeed> | ApiProblem;
