@@ -386,8 +386,9 @@ func Queues() map[string]river.QueueConfig {
 		jobkind.QueueAdAudiences: {MaxWorkers: 2},
 		// A customer's database that hangs holds its worker for a whole call, so there are more of these
 		// than a few such databases. A load holds no connection while the database works: it takes one for
-		// each page it reads.
-		jobkind.QueueWarehouseFeeds: {MaxWorkers: 8},
+		// each page it reads. A load of several calls, and a table that waited for its turn, go on with a job
+		// put back in the queue, which no notification tells of: hence the poll.
+		jobkind.QueueWarehouseFeeds: {MaxWorkers: 8, FetchPollInterval: time.Second},
 		contacts.QueueTags:          {MaxWorkers: 2},
 		// The runs that credit a Result over the past (ADR 0404): few, so they hold up nothing else.
 		workspaceresults.QueueRecounts: {MaxWorkers: 2},

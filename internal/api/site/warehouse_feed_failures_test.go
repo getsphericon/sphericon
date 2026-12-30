@@ -235,11 +235,13 @@ func TestSiteWarehouseFeedForgetsARefusalOfTheOldAuthorization(t *testing.T) {
 	d := newFeedDriver(t)
 	connection := d.started()
 	added := d.record(plain)
-	d.warehouse.during = func() {
+	d.settle()
+	d.clock.Advance(feedInterval)
+	out := d.loadDuring(func() {
 		d.authorizeAgain(connection)
 		d.refuse(v1.IssueKind_ISSUE_KIND_INVALID_CREDENTIALS)
-	}
-	d.nextLoad()
+	})
+	require.NoError(t, out.Err)
 	table := d.table(connection)
 	assert.True(t, table.StoppedAt.Null)
 	assert.True(t, table.Error.Null)

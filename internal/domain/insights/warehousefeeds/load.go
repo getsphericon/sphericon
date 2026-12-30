@@ -140,6 +140,10 @@ func (m *Module) Load(ctx context.Context, s *ent.Scoped, tableID int64) jobrun.
 			callErr = errors.Join(callErr, m.release(ctx, s, c, 0))
 		}
 		return jobrun.Outcome{Err: errors.Join(stopped, callErr)}
+	case errors.Is(callErr, providerexecutor.ErrSaturated):
+		// The calls of the feed's other tables take the account. This one stays due, so that it keeps its turn, and is
+		// called when one of them ends (callNext); its own job asks again in case none tells it.
+		return jobrun.Outcome{Err: errors.Join(callErr, giveBack(s, c).Exec(ctx))}
 	case !c.handed:
 		wait, held := providerexecutor.Postponed(callErr)
 		if err := m.release(ctx, s, c, wait); err != nil {
@@ -504,7 +508,7 @@ func (m *Module) schedule(update *ent.WarehouseFeedTableScopedUpdate, row *ent.W
 }
 
 // settle records what became of the call with the row as it is now, since a Member may have changed the feed
-// meanwhile, and holds the row to the end. A feed turned off, or one whose Connection was deleted, has no
+// meanwhile, and holds the row to the end. The tables that waited for the call to end are called then. A feed turned off, or one whose Connection was deleted, has no
 // position to move any more, and one turned on again has another load, as a table another job took has: record
 // is not called then, and the table is only given back.
 func (m *Module) settle(ctx context.Context, s *ent.Scoped, c *claim, record func(ts *ent.Scoped, row *ent.WarehouseFeedTable) error) error {
@@ -524,14 +528,22 @@ func (m *Module) settle(ctx context.Context, s *ent.Scoped, c *claim, record fun
 		case err != nil:
 			return err
 		}
-		return record(ts, row)
+		if err := record(ts, row); err != nil {
+			return err
+		}
+		return m.callNext(ctx, ts, row)
 	})
+}
+
+// giveBack ends the claim and leaves the table as it was.
+func giveBack(s *ent.Scoped, c *claim) *ent.WarehouseFeedTableScopedUpdate {
+	return claimed(s, c).ClearLeaseEndsAt().ClearOperation()
 }
 
 // release gives the table back as it was, its load due after wait.
 func (m *Module) release(ctx context.Context, s *ent.Scoped, c *claim, wait time.Duration) error {
 	at := m.now().Add(wait)
-	update := claimed(s, c).ClearLeaseEndsAt().ClearOperation()
+	update := giveBack(s, c)
 	if c.row.ExtraLoadAt != nil {
 		update.SetExtraLoadAt(at)
 	}

@@ -106,6 +106,38 @@ func wanted(now time.Time) predicate.WarehouseFeedTable {
 	)
 }
 
+// loading is a table with a load under way, about to start, or put off for a while: one that waits for its turn, or
+// that a Member asked for of a server that asked to be left alone. One that failed is told of as failing.
+func loading(now time.Time) predicate.WarehouseFeedTable {
+	return warehousefeedtable.And(
+		warehousefeedtable.StoppedAtIsNil(),
+		warehousefeedtable.Or(
+			wanted(now),
+			warehousefeedtable.ExtraLoadAtNotNil(),
+			warehousefeedtable.And(warehousefeedtable.FailingSinceIsNil(), warehousefeedtable.Or(
+				warehousefeedtable.LoadStateEQ(warehousefeedstate.LoadFirst), warehousefeedtable.ReloadNEQ(""),
+			)),
+		),
+	)
+}
+
+// tablesAtOnce is how many tables of a feed are loaded at once: the calls that a process makes at once to one
+// account (maxCallsPerAccount of internal/infra/providerexecutor).
+const tablesAtOnce = 2
+
+// callNext has the tables of the feed that wait for their turn called, now that the call of row has ended, those
+// that waited longest first. It is as many as are loaded at once, since two calls may end together and name the same
+// ones; one that finds no place goes on waiting.
+func (m *Module) callNext(ctx context.Context, s *ent.Scoped, row *ent.WarehouseFeedTable) error {
+	ids, err := s.WarehouseFeedTable().Query().
+		Where(warehousefeedtable.FeedID(row.FeedID), warehousefeedtable.IDNEQ(row.ID), m.due(), loadable()).
+		Order(ent.Asc(warehousefeedtable.FieldNextLoadAt, warehousefeedtable.FieldID)).Limit(tablesAtOnce).IDs(ctx)
+	if err != nil || len(ids) == 0 {
+		return err
+	}
+	return m.enqueue(ctx, s, ids...)
+}
+
 // loadable is a table of a running feed, in a live Workspace, whose Connection takes calls.
 func loadable() predicate.WarehouseFeedTable {
 	return warehousefeedtable.HasFeedWith(warehousefeed.FeedStateEQ(warehousefeedstate.FeedRunning), warehousefeed.HasConnectionWith(
