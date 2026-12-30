@@ -82,9 +82,11 @@ const VIEWPORT = { width: window.innerWidth, height: window.innerHeight }
 afterEach(async () => {
   await cleanup()
   // Playwright's pointer stays where the last test left it. A hover (a tooltip's) would then
-  // open on whatever the next test renders under it, so the pointer goes back to the corner.
+  // open on whatever the next test renders under it, and a link would load its page ahead, so the
+  // pointer goes back to the corner. `unhover` leaves it in the middle of the body, where a wider
+  // page has its menu.
   // Forced: the body needs no actionability checks, which cost a round trip each.
-  await userEvent.unhover(document.body, { force: true })
+  await userEvent.hover(document.body, { force: true, position: { x: 0, y: 0 } })
   if (window.innerWidth !== VIEWPORT.width || window.innerHeight !== VIEWPORT.height) {
     await page.viewport(VIEWPORT.width, VIEWPORT.height)
   }
