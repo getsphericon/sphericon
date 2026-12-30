@@ -8,21 +8,24 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/connectionpage"
 )
 
+// The console's cases are the same (src/components/sending-setup/senderLink.test.ts).
 func TestOfIsThePageTheConsoleLooksAfterTheConnectionOn(t *testing.T) {
-	connection := connectionpage.Connection{WorkspaceID: 1, ConnectionID: 7, ProviderID: "example"}
-	const account = "/workspaces/1/settings/sending-providers/example/accounts/7"
+	const (
+		account     = "/workspaces/1/settings/sending-providers/example/accounts/7"
+		integration = "/workspaces/1/settings/integrations/example/connections/7"
+	)
 	for name, tc := range map[string]struct {
-		provider connectionpage.Provider
-		want     string
+		provider  connectionpage.Provider
+		hasSender bool
+		want      string
 	}{
-		"one that sends":                   {connectionpage.Provider{Sends: true}, account},
-		"one that sends and brings events": {connectionpage.Provider{Sends: true, Adapter: true, AdAudiences: true}, account},
-		"a data source":                    {connectionpage.Provider{Adapter: true}, "/workspaces/1/settings/integrations/example/connections/7"},
-		"a data source and ad platform":    {connectionpage.Provider{Adapter: true, AdAudiences: true}, "/workspaces/1/settings/integrations/example/connections/7"},
-		"an ad platform":                   {connectionpage.Provider{AdAudiences: true}, "/workspaces/1/settings/ad-platforms/7"},
-		"one the catalog does not list":    {connectionpage.Provider{}, account},
+		"one that sends":                            {connectionpage.Provider{Listed: true, Sends: true}, false, account},
+		"one that does not send":                    {connectionpage.Provider{Listed: true}, false, integration},
+		"one not listed, with a sender":             {connectionpage.Provider{}, true, account},
+		"one not listed, with no sender of its own": {connectionpage.Provider{}, false, integration},
 	} {
 		t.Run(name, func(t *testing.T) {
+			connection := connectionpage.Connection{WorkspaceID: 1, ConnectionID: 7, ProviderID: "example", HasSender: tc.hasSender}
 			assert.Equal(t, tc.want, connectionpage.Of(connection, tc.provider).String())
 		})
 	}

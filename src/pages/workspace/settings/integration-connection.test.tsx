@@ -1,10 +1,11 @@
 import { http, HttpResponse } from 'msw'
 import { beforeEach, expect, test } from 'vitest'
-import { userEvent } from 'vitest/browser'
+import { page as browser, userEvent } from 'vitest/browser'
 
 import { BusinessOperationLeftOut } from '../../../generated/site-orval/models.ts'
 import type {
   ConnectionDetails,
+  Permission,
   SiteStartConnectionOAuthInput,
   SiteProviderCatalogEntry,
   SiteReception,
@@ -38,12 +39,8 @@ import {
   getSiteConnectionsRetryBusinessEventDeliveryUrl,
   getSiteConnectionsAcknowledgeBusinessEventDeliveryUrl,
 } from '../../../generated/site-orval/site-connections/site-connections.ts'
-import { getSiteDataSourcesListMockHandler } from '../../../generated/site-orval/site-data-sources/site-data-sources.msw.ts'
-import { getSiteEventSourcesListMockHandler } from '../../../generated/site-orval/site-event-sources/site-event-sources.msw.ts'
 import { getSiteWorkspacesListMockHandler } from '../../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
-import { Route as platformRoute } from '../../../routes/workspaces/$workspaceId/settings/integrations_/$providerId.tsx'
-import { Route as connectionRoute } from '../../../routes/workspaces/$workspaceId/settings/integrations_/$providerId/connections/$connectionId.tsx'
-import { Route as newConnectionRoute } from '../../../routes/workspaces/$workspaceId/settings/integrations_/$providerId/connections/new.tsx'
+import { Route as connectionRoute } from '../../../routes/workspaces/$workspaceId/settings/integrations_/$providerId_/connections/$connectionId.tsx'
 import { answerOf, inTurn } from '../../../test/answers.ts'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import {
@@ -58,12 +55,12 @@ import {
 import { idle } from '../../../test/queryClients.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { requestGate } from '../../../test/requestGate.ts'
-import { routeMount } from '../../../test/routeMount.ts'
+import { routeMount, withSearch } from '../../../test/routeMount.ts'
+import { refusedStanding } from '../../../test/sendingProviders.ts'
 import { settingOf } from '../../../test/settings.ts'
 import { siteRefusal } from '../../../test/siteRefusal.ts'
 import { worker } from '../../../test/worker.ts'
-import { PlatformSourcePage } from './platform-source.tsx'
-import { NewStoreConnectionModal, StoreConnectionModal } from './StoreConnections.tsx'
+import { IntegrationConnectionPage } from './integration-connection.tsx'
 
 const store: ConnectionDetails = {
   id: testId(45),
@@ -150,23 +147,159 @@ test('a paused store says how many deliveries wait for its resume', async () => 
 })
 
 async function openStore(providerId = store.providerId, urlPage?: string) {
-  worker.use(getSiteDataSourcesListMockHandler([]), getSiteEventSourcesListMockHandler([]))
-  return renderWithRouter(<PlatformSourcePage />, {
-    ...routeMount(platformRoute, { workspaceId: '101', providerId }),
-    destinations: [
-      { route: connectionRoute, ui: <StoreConnectionModal /> },
-      { route: newConnectionRoute, ui: <NewStoreConnectionModal /> },
-    ],
-    initialPath: `/workspaces/101/settings/integrations/${providerId}/connections/${store.id}${urlPage ? `?page=${urlPage}` : ''}`,
+  const mount = routeMount(connectionRoute, {
+    workspaceId: '101',
+    providerId,
+    connectionId: store.id,
   })
+  return renderWithRouter(
+    <IntegrationConnectionPage />,
+    urlPage ? withSearch(mount, { page: urlPage }) : mount,
+  )
 }
 
 async function openStoreActions(screen: Awaited<ReturnType<typeof openStore>>['screen']) {
-  await screen
-    .getByRole('dialog', { name: 'Test store' })
-    .getByRole('button', { name: 'More actions' })
-    .click()
+  await screen.getByRole('button', { name: 'Account actions' }).click()
 }
+
+// A service that supplies leads and takes audiences: one account, one page (ADR 0422).
+const leadAds: SiteProviderCatalogEntry = {
+  ...SHOPIFY_SETUP_PROVIDER,
+  providerId: 'example-lead-ads',
+  displayName: 'Example Lead Ads',
+  adAudiences: { minimumMembers: 100 },
+  dataSource: {
+    receiveEvents: { mode: 'direct', accountConsentForms: false, settingsSchema: '' },
+    subscriptionTopics: [{ id: 'orders', displayName: 'Leads', parametersSchema: '' }],
+    importStreams: SHOPIFY_DATA_SOURCE.importStreams,
+  },
+}
+
+const leadAccount: ConnectionDetails = {
+  ...store,
+  name: 'Brand account',
+  providerId: leadAds.providerId,
+}
+
+function serveLeadAds(permissions: Permission[], account: Partial<ConnectionDetails> = {}) {
+  worker.use(
+    getSiteConnectionsCatalogMockHandler([leadAds]),
+    getSiteWorkspacesListMockHandler([workspace({ permissions })]),
+    getSiteConnectionsGetMockHandler({ ...leadAccount, ...account }),
+    getSiteConnectionsListTopicSubscriptionsMockHandler([
+      { ...inactiveOrderTopic, displayName: 'Leads' },
+    ]),
+    getSiteConnectionsListBusinessEventDeliveriesMockHandler(page([])),
+  )
+}
+
+test.each([
+  { screenName: 'a desktop', width: 1280, height: 900 },
+  { screenName: 'a phone', width: 390, height: 844 },
+])(
+  'an account that supplies leads and takes audiences has all of it on one page, on $screenName',
+  async ({ width, height }) => {
+    await browser.viewport(width, height)
+    serveLeadAds(['integrations:manage'])
+
+    const { screen } = await openStore(leadAds.providerId)
+
+    await expect.element(screen.getByRole('heading', { name: 'Brand account' })).toBeVisible()
+    await expect
+      .element(screen.getByRole('link', { name: 'Data sources' }))
+      .toHaveAttribute('href', '/workspaces/101/settings/data-sources')
+    await expect
+      .element(screen.getByRole('link', { name: 'Example Lead Ads' }))
+      .toHaveAttribute('href', '/workspaces/101/settings/integrations/example-lead-ads')
+    await expect.element(screen.getByRole('heading', { name: 'Direct callbacks' })).toBeVisible()
+    await expect.element(screen.getByRole('button', { name: 'Subscribe' })).toBeVisible()
+    await expect.element(screen.getByRole('heading', { name: 'Data sync' })).toBeVisible()
+    await expect.element(screen.getByRole('button', { name: 'Reauthorize' })).toBeVisible()
+    await expectAccessible()
+  },
+)
+
+test('a Member who cannot manage integrations sees the state and none of the actions', async () => {
+  serveLeadAds([], { status: 'provider_refused', standing: refusedStanding })
+
+  const { screen } = await openStore(leadAds.providerId)
+
+  await expect.element(screen.getByText('Access refused')).toBeVisible()
+  await expect
+    .element(screen.getByRole('alert').filter({ hasText: 'Credentials refused' }))
+    .toBeVisible()
+  await expect.element(screen.getByText('Account example-store.myshopify.com')).toBeVisible()
+  await expect.element(screen.getByRole('button', { name: 'Reauthorize' })).not.toBeInTheDocument()
+  await expect.element(screen.getByRole('button', { name: 'Subscribe' })).not.toBeInTheDocument()
+  await openStoreActions(screen)
+  await expect.element(screen.getByRole('menuitem', { name: 'Review uses' })).toBeVisible()
+  const items = screen.getByRole('menuitem').elements()
+  expect(items.map((item) => item.textContent)).toEqual(['Review uses'])
+  await expectAccessible()
+})
+
+test('a paused account that takes audiences says that people who left stay in the lists', async () => {
+  serveLeadAds(['integrations:manage'], { paused: true, status: 'paused' })
+
+  const { screen } = await openStore(leadAds.providerId)
+
+  await expect.element(screen.getByText(/stay in the lists at the platform/)).toBeVisible()
+})
+
+test('an account whose Provider has no role yet has its page, its check and its authorization', async () => {
+  const { dataSource: _dataSource, ...noRole } = SHOPIFY_SETUP_PROVIDER
+  worker.use(
+    getSiteConnectionsCatalogMockHandler([
+      { ...noRole, providerId: 'example-database', displayName: 'Example Database' },
+    ]),
+    getSiteWorkspacesListMockHandler([workspace({ permissions: ['integrations:manage'] })]),
+    getSiteConnectionsGetMockHandler({ ...leadAccount, providerId: 'example-database' }),
+  )
+
+  const { screen } = await openStore('example-database')
+
+  await expect.element(screen.getByRole('heading', { name: 'Brand account' })).toBeVisible()
+  await expect.element(screen.getByRole('button', { name: 'Reauthorize' })).toBeVisible()
+  await openStoreActions(screen)
+  await expect.element(screen.getByRole('menuitem', { name: 'Test connection' })).toBeVisible()
+  await expectAccessible()
+})
+
+test('an account whose Provider is no longer listed can still be looked after and deleted', async () => {
+  worker.use(
+    getSiteConnectionsCatalogMockHandler([]),
+    getSiteWorkspacesListMockHandler([workspace({ permissions: ['integrations:manage'] })]),
+    getSiteConnectionsGetMockHandler({ ...leadAccount, providerId: 'retired-service' }),
+    getSiteConnectionsDependenciesMockHandler({
+      senders: [],
+      topicSubscriptions: false,
+      adAudiences: false,
+      discardedDeliveries: 0,
+      deleteBlockedBy: null,
+    }),
+  )
+
+  const { screen } = await openStore('retired-service')
+
+  await expect.element(screen.getByRole('heading', { name: 'Brand account' })).toBeVisible()
+  await expect.element(screen.getByRole('link', { name: 'retired-service' })).toBeVisible()
+  await expectAccessible()
+  await openStoreActions(screen)
+  await screen.getByRole('menuitem', { name: 'Review uses' }).click()
+  await expect
+    .element(
+      screen.getByRole('dialog', { name: 'Review uses' }).getByRole('button', { name: /^Delete/ }),
+    )
+    .toBeVisible()
+})
+
+test('a Connection of another service is not found under this one', async () => {
+  serveLeadAds(['integrations:manage'])
+
+  const { screen } = await openStore('another-service')
+
+  await expect.element(screen.getByRole('heading', { name: 'Page not found' })).toBeVisible()
+})
 
 test("a store that needs attention names each of its troubles in the status's details", async () => {
   const troubled: ConnectionDetails = {
@@ -183,8 +316,7 @@ test("a store that needs attention names each of its troubles in the status's de
   )
 
   const { screen } = await openStore()
-  const dialog = screen.getByRole('dialog', { name: 'Test store' })
-  await dialog.getByRole('button', { name: 'Needs attention' }).click()
+  await screen.getByRole('button', { name: 'Needs attention' }).click()
   await expect.element(screen.getByText('An event delivery needs settling.')).toBeVisible()
   await expect
     .element(screen.getByText('The service no longer offers a subscription or import.'))
@@ -260,7 +392,7 @@ test('starts live order delivery independently and resumes a failed historical i
   )
 
   const { screen } = await openStore()
-  await expect.element(screen.getByRole('dialog', { name: 'Test store' })).toBeVisible()
+  await expect.element(screen.getByRole('heading', { name: 'Test store' })).toBeVisible()
   await expect.element(screen.getByRole('heading', { name: 'Authentication' })).toBeVisible()
   await expect.element(screen.getByText('read_orders', { exact: true })).toBeVisible()
   await expect.element(screen.getByRole('button', { name: 'Reauthorize' })).toBeVisible()
@@ -272,9 +404,7 @@ test('starts live order delivery independently and resumes a failed historical i
   await expect.element(check.getByText('Unavailable')).not.toBeInTheDocument()
   await userEvent.keyboard('{Escape}')
   await screen.getByRole('button', { name: 'Subscribe' }).click()
-  await expect
-    .element(screen.getByRole('dialog', { name: 'Test store' }).getByText('Subscribed'))
-    .toBeVisible()
+  await expect.element(screen.getByText('Subscribed')).toBeVisible()
   await screen.getByRole('button', { name: 'Orders', exact: true }).click()
   await expect.element(screen.getByText('12 orders processed.')).toBeVisible()
 
@@ -283,9 +413,7 @@ test('starts live order delivery independently and resumes a failed historical i
   await expect.element(screen.getByText('16 orders processed.')).toBeVisible()
   await expectAccessible()
   await userEvent.keyboard('{Escape}')
-  await expect
-    .element(screen.getByRole('dialog', { name: 'Test store' }).getByText('Subscribed'))
-    .toBeVisible()
+  await expect.element(screen.getByText('Subscribed')).toBeVisible()
   await expectAccessible()
 })
 
@@ -445,16 +573,6 @@ test('a store the catalog declares by capabilities and setup gets the same scree
   await expect.element(screen.getByRole('button', { name: 'Subscribe' })).toBeVisible()
   await openStoreActions(screen)
   await expect.element(screen.getByRole('menuitem', { name: 'Revoke authorization' })).toBeVisible()
-  await userEvent.keyboard('{Escape}')
-  await screen
-    .getByRole('dialog', { name: 'Test store' })
-    .getByRole('button', { name: 'Close' })
-    .click()
-  await screen.getByRole('link', { name: 'Add store connection' }).click()
-  const add = screen.getByRole('dialog', { name: 'Add store connection' })
-  await expect.element(add.getByRole('textbox', { name: 'store' })).toBeVisible()
-  await expect.element(add.getByText('Enter your account slug.')).toBeVisible()
-  await expect.element(add.getByRole('button', { name: 'Continue to authorization' })).toBeVisible()
 })
 
 test('a store whose setup is not OAuth offers no revoke and no callback verification copy', async () => {
@@ -997,7 +1115,7 @@ test("pages a store's deliveries by number, the page in the URL, with the total"
 
   await expect.element(screen.getByText('order.refunded')).toBeVisible()
   const path = `/workspaces/101/settings/integrations/shopify/connections/${store.id}`
-  await expect.element(screen.getByRole('dialog', { name: 'Test store' })).toBeVisible()
+  await expect.element(screen.getByRole('heading', { name: 'Test store' })).toBeVisible()
   expect(router.state.location.href).toBe(`${path}?page=2`)
   expect(asked).toContainEqual(['2', '25'])
   await screen.getByRole('button', { name: 'Previous page' }).click()
@@ -1098,9 +1216,6 @@ test("Test connection shows a store's streams and topics, and keeps an unavailab
   await expect.element(topic.getByText('Available', { exact: true })).toBeVisible()
   await expectAccessible()
   await userEvent.keyboard('{Escape}')
-  // The store's dialog closed and opened again still knows what the check found.
-  await userEvent.keyboard('{Escape}')
-  await screen.getByRole('link', { name: 'Test store' }).click()
   await screen.getByRole('button', { name: 'Orders', exact: true }).click()
   await expect.element(screen.getByRole('button', { name: 'Resume import' })).toBeDisabled()
 })

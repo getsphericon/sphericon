@@ -1,0 +1,134 @@
+import { Alert, Badge, Stack, Text } from '@mantine/core'
+import { useSuspenseQueries } from '@tanstack/react-query'
+import { useTranslation } from 'react-i18next'
+
+import { NotFoundPage } from '../../../components/NotFoundPage.tsx'
+import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
+import { AnchorLink } from '../../../components/RouterLink.tsx'
+import { PageSkeleton } from '../../../components/Skeletons.tsx'
+import type {
+  ConnectionDetails,
+  SiteProviderCatalogEntry,
+} from '../../../generated/site-orval/models.ts'
+import {
+  getSiteConnectionsCatalogSuspenseQueryOptions,
+  getSiteConnectionsGetSuspenseQueryOptions,
+} from '../../../generated/site-orval/site-connections/site-connections.ts'
+import { Route as dataSourcesRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources.tsx'
+import { Route as connectionRoute } from '../../../routes/workspaces/$workspaceId/settings/integrations_/$providerId_/connections/$connectionId.tsx'
+import { hasErrorStatus } from '../../../utils/apiErrors.ts'
+import { catalogEntry } from '../../../utils/catalogEntry.ts'
+import { dataSourceLink } from '../../../utils/dataSourceLink.ts'
+import { can } from '../../../utils/permissions.ts'
+import { AccountStanding } from './connection/AccountStanding.tsx'
+import { ConnectionAccountSettings } from './connection/ConnectionAccountSettings.tsx'
+import { ConnectionAuthentication } from './connection/ConnectionAuthentication.tsx'
+import { ConnectionStatusIndicator } from './connection/ConnectionStatusIndicator.tsx'
+import { ConnectionBlocks } from './ConnectionBlocks.tsx'
+import { DataSourceLogo } from './DataSourceLogo.tsx'
+import { SettingsFrame } from './SettingsFrame.tsx'
+
+// The page of a Connection that does not send, whatever it is for (ADR 0422): its account, then what
+// it is used for.
+export function IntegrationConnectionPage() {
+  const { t } = useTranslation()
+  return (
+    <QueryBoundary
+      fallback={<PageSkeleton />}
+      errorTitle={t(($) => $.settings.connections.loadError)}
+      renderError={(error) => (hasErrorStatus(error, [404]) ? <NotFoundPage /> : undefined)}
+    >
+      <IntegrationConnection />
+    </QueryBoundary>
+  )
+}
+
+function IntegrationConnection() {
+  const { t } = useTranslation()
+  const { workspaceId, providerId, connectionId } = connectionRoute.useParams()
+  const navigate = connectionRoute.useNavigate()
+  const [{ data: connection }, { data: catalog }] = useSuspenseQueries({
+    queries: [
+      getSiteConnectionsGetSuspenseQueryOptions(workspaceId, connectionId),
+      getSiteConnectionsCatalogSuspenseQueryOptions(workspaceId),
+    ],
+  })
+  if (connection.providerId !== providerId) {
+    return <NotFoundPage />
+  }
+  // The catalog may no longer list the Provider: the account is still looked after here.
+  const provider = catalogEntry(catalog, providerId)
+  const service = dataSourceLink(workspaceId, providerId)
+  return (
+    <SettingsFrame
+      workspaceId={workspaceId}
+      title={connection.name}
+      trail={[
+        <AnchorLink key="list" to={dataSourcesRoute.to} params={{ workspaceId }}>
+          {t(($) => $.settings.dataSources.title)}
+        </AnchorLink>,
+        <AnchorLink key="service" {...service}>
+          {provider?.displayName ?? providerId}
+        </AnchorLink>,
+      ]}
+      logo={<DataSourceLogo entry={provider} workspaceId={workspaceId} />}
+      renderStatus={() => (
+        <>
+          <ConnectionStatusIndicator connection={connection} />
+          {connection.managed && (
+            <Badge variant="light">{t(($) => $.settings.connections.managed)}</Badge>
+          )}
+        </>
+      )}
+      renderAdd={(workspace) => (
+        <ConnectionAccountSettings
+          workspaceId={workspaceId}
+          connection={connection}
+          entry={provider}
+          canManage={can(workspace, 'integrations:manage')}
+          onDelete={() => void navigate(service)}
+        />
+      )}
+    >
+      {(workspace) => (
+        <Stack gap="xl">
+          <AccountStanding
+            standing={connection.standing}
+            sendQuotaPermission={provider?.sendQuotaPermission}
+          />
+          {connection.paused && <PausedNotice connection={connection} provider={provider} />}
+          <ConnectionAuthentication connection={connection} entry={provider} />
+          <ConnectionBlocks
+            workspace={workspace}
+            connection={connection}
+            provider={provider}
+            canManage={can(workspace, 'integrations:manage')}
+          />
+        </Stack>
+      )}
+    </SettingsFrame>
+  )
+}
+
+function PausedNotice({
+  connection,
+  provider,
+}: {
+  connection: ConnectionDetails
+  provider: SiteProviderCatalogEntry | undefined
+}) {
+  const { t } = useTranslation()
+  return (
+    <Alert>
+      <Stack gap="xs">
+        <Text>{t(($) => $.settings.store.connectionPaused)}</Text>
+        {connection.waitingDeliveries > 0 && (
+          <Text>
+            {t(($) => $.settings.store.waitingDeliveries, { count: connection.waitingDeliveries })}
+          </Text>
+        )}
+        {provider?.adAudiences && <Text>{t(($) => $.settings.adPlatforms.paused)}</Text>}
+      </Stack>
+    </Alert>
+  )
+}

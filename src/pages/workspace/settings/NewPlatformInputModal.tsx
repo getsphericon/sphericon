@@ -23,7 +23,7 @@ import {
 import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
 import { Route as platformRoute } from '../../../routes/workspaces/$workspaceId/settings/integrations_/$providerId.tsx'
 import { Route as newRoute } from '../../../routes/workspaces/$workspaceId/settings/integrations_/$providerId/inputs/new.tsx'
-import { dataSourceEntry } from '../../../utils/catalogEntry.ts'
+import { integrationEntry } from '../../../utils/catalogEntry.ts'
 import { can } from '../../../utils/permissions.ts'
 import { workspaceOptions } from '../../../utils/workspace.ts'
 import { ProviderSetupNotice } from './ProviderSetupNotice.tsx'
@@ -82,7 +82,7 @@ function NewPlatformInput({
   const { data: catalog } = useSuspenseQuery(
     getSiteConnectionsCatalogSuspenseQueryOptions(workspaceId),
   )
-  const entry = dataSourceEntry(catalog, platform)
+  const entry = integrationEntry(catalog, platform)
   const defaultValues: SiteCreateEventSourceInput = { name: '', serverOnly: false }
   const form = useAppForm({
     defaultValues,

@@ -1,7 +1,7 @@
-import { EmptyState, Group, SimpleGrid, Stack, Alert } from '@mantine/core'
+import { Alert, EmptyState, Group, SimpleGrid } from '@mantine/core'
 import { IconSpeakerphone } from '@tabler/icons-react'
 import { useSuspenseQueries, useSuspenseQuery } from '@tanstack/react-query'
-import { linkOptions, Outlet } from '@tanstack/react-router'
+import { Outlet } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
 import { ChoiceLink } from '../../../components/ChoiceTile.tsx'
@@ -11,22 +11,24 @@ import { ProviderLogo } from '../../../components/ProviderLogo.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { RoutedDialog } from '../../../components/RoutedDialog.tsx'
 import { RowLink } from '../../../components/RowLink.tsx'
+import { connectionPageLink } from '../../../components/sending-setup/senderLink.ts'
 import { BlockSkeleton, TableSkeleton } from '../../../components/Skeletons.tsx'
-import type { SiteWorkspaceResource } from '../../../generated/site-orval/models.ts'
+import type {
+  ConnectionResource,
+  SiteProviderCatalogEntry,
+  SiteWorkspaceResource,
+} from '../../../generated/site-orval/models.ts'
 import {
   getSiteConnectionsCatalogSuspenseQueryOptions,
   getSiteConnectionsListSuspenseQueryOptions,
 } from '../../../generated/site-orval/site-connections/site-connections.ts'
 import { Route as listRoute } from '../../../routes/workspaces/$workspaceId/settings/ad-platforms.tsx'
 import { Route as newRoute } from '../../../routes/workspaces/$workspaceId/settings/ad-platforms/new.tsx'
-import { Route as newConnectionRoute } from '../../../routes/workspaces/$workspaceId/settings/ad-platforms/new_.$providerId.tsx'
-import { Route as connectionRoute } from '../../../routes/workspaces/$workspaceId/settings/ad-platforms_/$connectionId.tsx'
+import { Route as newConnectionRoute } from '../../../routes/workspaces/$workspaceId/settings/integrations_/$providerId/connections/new.tsx'
 import { catalogEntry } from '../../../utils/catalogEntry.ts'
 import { can } from '../../../utils/permissions.ts'
 import { workspaceOptions } from '../../../utils/workspace.ts'
 import { ConnectionStatusIndicator } from './connection/ConnectionStatusIndicator.tsx'
-import { NewAccountConnection } from './connection/NewAccountConnection.tsx'
-import { ProviderSetupNotice } from './ProviderSetupNotice.tsx'
 import { SettingsFrame } from './SettingsFrame.tsx'
 
 // Settings → Ad platforms: the Workspace's Connections to Ad platforms (ADR 0402).
@@ -80,13 +82,18 @@ function ConnectionsTable({ workspace }: { workspace: SiteWorkspaceResource }) {
     const entry = catalogEntry(catalog, connection.providerId)
     return entry?.adAudiences ? [{ connection, entry }] : []
   })
-  const link = (connectionId: string) =>
-    linkOptions({ to: connectionRoute.to, params: { workspaceId, connectionId } })
+  const link = ({
+    connection,
+    entry,
+  }: {
+    connection: ConnectionResource
+    entry: SiteProviderCatalogEntry
+  }) => connectionPageLink(workspaceId, connection, { provider: entry, senders: [] })
   return (
     <DataTable
       data={rows}
       getRowId={({ connection }) => connection.id}
-      rowClick={{ link: ({ connection }) => link(connection.id) }}
+      rowClick={{ link }}
       refreshQueryKey={options.queryKey}
       refreshAlsoQueryKeys={[catalogOptions.queryKey]}
       emptyState={
@@ -109,7 +116,7 @@ function ConnectionsTable({ workspace }: { workspace: SiteWorkspaceResource }) {
           header: t(($) => $.settings.connections.name),
           accessorFn: ({ connection }) => connection.name,
           cell: ({ row: { original } }) => (
-            <RowLink link={link(original.connection.id)}>{original.connection.name}</RowLink>
+            <RowLink link={link(original)}>{original.connection.name}</RowLink>
           ),
         },
         {
@@ -141,7 +148,7 @@ function ConnectionsTable({ workspace }: { workspace: SiteWorkspaceResource }) {
 }
 
 // The Ad platforms a Connection can be added to, over the list (ADR 0348). It only picks: a choice
-// opens that platform's form.
+// opens the dialog of a new Connection over that platform's page.
 export function AdPlatformCatalogModal() {
   const { t } = useTranslation()
   const { workspaceId } = newRoute.useParams()
@@ -189,71 +196,5 @@ function AdPlatformChoices({ workspaceId }: { workspaceId: string }) {
         />
       ))}
     </SimpleGrid>
-  )
-}
-
-// The dialog of a new Connection to one Ad platform, or why the Instance offers none.
-export function NewAdPlatformConnectionModal() {
-  const { t } = useTranslation()
-  const { workspaceId, providerId } = newConnectionRoute.useParams()
-  const { data: workspace } = useSuspenseQuery(workspaceOptions(workspaceId))
-  return (
-    <RoutedDialog
-      list={listRoute.to}
-      title={t(($) => $.settings.adPlatforms.add)}
-      allowed={can(workspace, 'integrations:manage')}
-    >
-      {(close) => (
-        <QueryBoundary
-          fallback={<BlockSkeleton />}
-          errorTitle={t(($) => $.settings.providerCatalog.loadError)}
-        >
-          <NewConnection
-            workspaceId={workspaceId}
-            providerId={providerId}
-            onCancel={() => close()}
-          />
-        </QueryBoundary>
-      )}
-    </RoutedDialog>
-  )
-}
-
-function NewConnection({
-  workspaceId,
-  providerId,
-  onCancel,
-}: {
-  workspaceId: string
-  providerId: string
-  onCancel: () => void
-}) {
-  const navigate = newConnectionRoute.useNavigate()
-  const { data: catalog } = useSuspenseQuery(
-    getSiteConnectionsCatalogSuspenseQueryOptions(workspaceId),
-  )
-  const entry = catalog.find((found) => found.providerId === providerId && found.adAudiences)
-  if (!entry?.canAuthorizeAccount && !entry?.canCreateConnection) {
-    return (
-      <Stack>
-        <ProviderSetupNotice entry={entry} task="adPlatform" />
-      </Stack>
-    )
-  }
-  return (
-    <NewAccountConnection
-      workspaceId={workspaceId}
-      provider={entry}
-      page="adPlatforms"
-      onCancel={onCancel}
-      onSaved={(connectionId) =>
-        void navigate({
-          to: connectionRoute.to,
-          params: { workspaceId, connectionId },
-          replace: true,
-          ignoreBlocker: true,
-        })
-      }
-    />
   )
 }

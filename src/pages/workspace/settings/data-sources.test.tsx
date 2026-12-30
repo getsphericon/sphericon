@@ -379,7 +379,7 @@ test('a source with forwarded events and account operations shows both setup sec
   await userEvent.keyboard('{Enter}')
 
   await expect.element(screen.getByRole('heading', { name: 'Segment' })).toBeVisible()
-  await expect.element(screen.getByRole('heading', { name: 'Store connections' })).toBeVisible()
+  await expect.element(screen.getByRole('heading', { name: 'Accounts' })).toBeVisible()
   await expect.element(screen.getByRole('heading', { name: 'Authentication' })).toBeVisible()
   expect(router.state.location.pathname).toBe(destination)
   expect(router.state.location.search).toEqual({})

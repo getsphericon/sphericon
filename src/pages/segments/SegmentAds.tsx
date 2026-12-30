@@ -36,11 +36,11 @@ import {
   useSiteAdAudiencesTurnOff,
 } from '../../generated/site-orval/site-ad-audiences/site-ad-audiences.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
+import { useConnectionPage } from '../../hooks/useConnectionPage.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { useProviderEntry } from '../../hooks/useProviderEntry.ts'
 import { Route as adPlatformsRoute } from '../../routes/workspaces/$workspaceId/settings/ad-platforms.tsx'
-import { Route as connectionRoute } from '../../routes/workspaces/$workspaceId/settings/ad-platforms_/$connectionId.tsx'
 import { can } from '../../utils/permissions.ts'
 import { AdAudienceStatementForm } from './AdAudienceStatementForm.tsx'
 import {
@@ -193,6 +193,14 @@ function AdAudienceCard({
   const { formatNumber, formatDateTime, formatZonedDateTime } = useFormat()
   const { workspaceId } = segment
   const entry = useProviderEntry(workspaceId, audience.providerId)
+  const opensConnection = canOpenConnection && needsConnection(audience)
+  const connectionPage = useConnectionPage(
+    workspaceId,
+    opensConnection,
+  )({
+    id: audience.connectionId,
+    providerId: audience.providerId,
+  })
   const provider = audience.providerName
   const status = adAudienceStatus(audience)
   const explanation = adAudienceExplanation(audience)
@@ -257,13 +265,9 @@ function AdAudienceCard({
               ` ${t(($) => $.adAudiences.listHolds, { version: audience.segmentVersion })}`}
           </Text>
         )}
-        {canOpenConnection && needsConnection(audience) && (
+        {opensConnection && connectionPage && (
           <Group>
-            <ButtonLink
-              variant="default"
-              to={connectionRoute.to}
-              params={{ workspaceId, connectionId: audience.connectionId }}
-            >
+            <ButtonLink variant="default" {...connectionPage}>
               {t(($) => $.adAudiences.openConnection)}
             </ButtonLink>
           </Group>

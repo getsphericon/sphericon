@@ -9,7 +9,10 @@ import type {
   SiteUpdateEventSourceInput,
 } from '../../../generated/site-orval/models.ts'
 import { getSiteAttentionGetMockHandler } from '../../../generated/site-orval/site-attention/site-attention.msw.ts'
-import { getSiteConnectionsCatalogMockHandler } from '../../../generated/site-orval/site-connections/site-connections.msw.ts'
+import {
+  getSiteConnectionsCatalogMockHandler,
+  getSiteConnectionsListMockHandler,
+} from '../../../generated/site-orval/site-connections/site-connections.msw.ts'
 import { getSiteEventSourcesListMockHandler } from '../../../generated/site-orval/site-event-sources/site-event-sources.msw.ts'
 import {
   getSiteEventSourcesAddInputUrl,
@@ -101,6 +104,7 @@ beforeEach(() => {
   worker.use(
     getSiteWorkspacesListMockHandler([workspace({ permissions: ['event_sources:manage'] })]),
     getSiteAttentionGetMockHandler({ items: [] }),
+    getSiteConnectionsListMockHandler([]),
     getSiteConnectionsCatalogMockHandler([
       segmentEntry(),
       sourceEntry(

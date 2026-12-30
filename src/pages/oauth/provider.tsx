@@ -7,26 +7,10 @@ import { PageHeader } from '../../components/PageHeader.tsx'
 import { ButtonLink } from '../../components/RouterLink.tsx'
 import { useSiteConnectionsCreateOAuthAttemptCompletion } from '../../generated/site-orval/site-connections/site-connections.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
-import { useProviderEntry } from '../../hooks/useProviderEntry.ts'
-import { Route as adPlatformsRoute } from '../../routes/workspaces/$workspaceId/settings/ad-platforms.tsx'
 import { Route as dataSourcesRoute } from '../../routes/workspaces/$workspaceId/settings/data-sources.tsx'
-import { dataSourceLink, storeConnectionLink } from '../../utils/dataSourceLink.ts'
-import { clearStoreOAuth, readStoreOAuth } from '../../utils/storeOAuth.ts'
-import type { AccountPage } from '../../utils/storeOAuth.ts'
-
-// Whether the return leads to Ad platforms rather than to the service's page. A tab that could
-// not keep where it left from asks the catalog what the account is for.
-function useReturnsToAdPlatforms(
-  workspaceId: string | undefined,
-  {
-    page,
-    providerId,
-    unkept,
-  }: { page: AccountPage | undefined; providerId: string | undefined; unkept: boolean },
-) {
-  const entry = useProviderEntry(workspaceId ?? '', providerId ?? '', unkept)
-  return page === 'adPlatforms' || Boolean(entry?.adAudiences && !entry.dataSource)
-}
+import { dataSourceLink, integrationConnectionLink } from '../../utils/dataSourceLink.ts'
+import { clearOAuthDraft, readOAuthDraft } from '../../utils/oauthDraft.ts'
+import { oauthOrigin } from '../../utils/oauthOrigin.ts'
 
 export function ProviderOAuthPage() {
   const actionFeedback = useMutationFeedback()
@@ -37,19 +21,13 @@ export function ProviderOAuthPage() {
   const [callbackQuery] = useState(() => history.location.search.slice(1))
   const query = new URLSearchParams(callbackQuery)
   const state = query.get('state')
-  // The prefix routes the callback. The Site API verifies the complete state within that Workspace.
-  const workspaceId = state?.match(/^([1-9][0-9]*)\./)?.[1]
-  // Read once: saving the authorization clears what the tab keeps, and the return still leads
-  // where the attempt left from.
-  const [pending] = useState(() => {
-    const attempt = workspaceId ? readStoreOAuth(workspaceId) : undefined
-    return attempt?.state === state ? attempt : undefined
-  })
+  const origin = oauthOrigin(state)
+  const workspaceId = origin?.workspaceId
   const finish = useSiteConnectionsCreateOAuthAttemptCompletion({
     mutation: {
       onSuccess: (_result, request) => {
-        if (pending) {
-          clearStoreOAuth(request.workspaceId)
+        if (readOAuthDraft(request.workspaceId)?.state === state) {
+          clearOAuthDraft(request.workspaceId)
         }
       },
       onError: (error) =>
@@ -59,44 +37,27 @@ export function ProviderOAuthPage() {
         ),
     },
   })
-  const providerId = finish.data?.providerId ?? pending?.providerId
-  const adPlatform = useReturnsToAdPlatforms(workspaceId, {
-    page: pending?.page,
-    providerId,
-    unkept: !pending && finish.data !== undefined,
-  })
   const interrupted = query.has('error') || finish.isError
 
+  // Back to the page the authorization was started from: the Connection, or for a new one its
+  // service until it is saved.
   function returnLink(id: string) {
-    const params = { workspaceId: id }
-    if (adPlatform) {
+    const providerId = finish.data?.providerId ?? origin?.providerId
+    const connectionId = finish.data?.id ?? origin?.connectionId
+    if (!providerId) {
       return (
-        <ButtonLink to={adPlatformsRoute.to} params={params} variant="default">
-          {t(($) => $.settings.adPlatforms.return)}
+        <ButtonLink to={dataSourcesRoute.to} params={{ workspaceId: id }} variant="default">
+          {t(($) => $.settings.store.return)}
         </ButtonLink>
       )
     }
-    // A saved authorization is of a Connection, which has an address over its service's page.
-    if (finish.data) {
-      return (
-        <ButtonLink
-          {...storeConnectionLink(id, finish.data.providerId, finish.data.id)}
-          variant="default"
-        >
-          {t(($) => $.settings.store.open)}
-        </ButtonLink>
-      )
-    }
-    if (providerId) {
-      return (
-        <ButtonLink {...dataSourceLink(id, providerId)} variant="default">
-          {t(($) => $.settings.store.continue)}
-        </ButtonLink>
-      )
-    }
-    return (
-      <ButtonLink to={dataSourcesRoute.to} params={params} variant="default">
-        {t(($) => $.settings.store.return)}
+    return connectionId ? (
+      <ButtonLink {...integrationConnectionLink(id, providerId, connectionId)} variant="default">
+        {t(($) => $.settings.store.open)}
+      </ButtonLink>
+    ) : (
+      <ButtonLink {...dataSourceLink(id, providerId)} variant="default">
+        {t(($) => $.settings.store.continue)}
       </ButtonLink>
     )
   }

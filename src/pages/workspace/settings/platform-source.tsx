@@ -1,7 +1,7 @@
 import { Alert, Box, Code, EmptyState, Group, Stack, Switch, Text, Title } from '@mantine/core'
 import { IconEye, IconPencil } from '@tabler/icons-react'
-import { queryOptions, useSuspenseQueries } from '@tanstack/react-query'
-import { linkOptions, Outlet, useMatch } from '@tanstack/react-router'
+import { queryOptions, useSuspenseQueries, useSuspenseQuery } from '@tanstack/react-query'
+import { linkOptions, Outlet } from '@tanstack/react-router'
 import type { LinkOptions } from '@tanstack/react-router'
 import { useState } from 'react'
 import type { ReactNode } from 'react'
@@ -26,7 +26,10 @@ import type {
   SiteWorkspaceResource,
 } from '../../../generated/site-orval/models.ts'
 import { getSiteAttentionGetSuspenseQueryOptions } from '../../../generated/site-orval/site-attention/site-attention.ts'
-import { getSiteConnectionsCatalogSuspenseQueryOptions } from '../../../generated/site-orval/site-connections/site-connections.ts'
+import {
+  getSiteConnectionsCatalogSuspenseQueryOptions,
+  getSiteConnectionsListSuspenseQueryOptions,
+} from '../../../generated/site-orval/site-connections/site-connections.ts'
 import {
   getSiteEventSourcesListSuspenseQueryOptions,
   useSiteEventSourcesUpdate,
@@ -36,10 +39,9 @@ import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
 import { Route as liveEventsRoute } from '../../../routes/workspaces/$workspaceId/live-events.tsx'
 import { Route as dataSourcesRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources.tsx'
 import { Route as platformRoute } from '../../../routes/workspaces/$workspaceId/settings/integrations_/$providerId.tsx'
-import { Route as connectionRoute } from '../../../routes/workspaces/$workspaceId/settings/integrations_/$providerId/connections/$connectionId.tsx'
 import { Route as inputRoute } from '../../../routes/workspaces/$workspaceId/settings/integrations_/$providerId/inputs/$inputId.tsx'
 import { Route as newInputRoute } from '../../../routes/workspaces/$workspaceId/settings/integrations_/$providerId/inputs/new.tsx'
-import { dataSourceEntry } from '../../../utils/catalogEntry.ts'
+import { integrationEntry } from '../../../utils/catalogEntry.ts'
 import { dataSourceKind } from '../../../utils/dataSourceLink.ts'
 import { can } from '../../../utils/permissions.ts'
 import { workspaceOptions } from '../../../utils/workspace.ts'
@@ -49,12 +51,12 @@ import { DataSourceLogo } from './DataSourceLogo.tsx'
 import { EventSourceInputActions } from './EventSourceInputActions.tsx'
 import type { EventSourceInputPath } from './EventSourceInputActions.tsx'
 import { EventSourceStatus } from './EventSourceStatus.tsx'
+import { IntegrationConnections } from './IntegrationConnections.tsx'
 import { IssuedInputKeyProvider } from './IssuedInputKey.tsx'
 import { PlatformInputNameAction } from './PlatformInputNameAction.tsx'
 import { PlatformSetup, PlatformTestEndpoints } from './PlatformSetup.tsx'
 import { PreviousKeyMetadata } from './PreviousKeyMetadata.tsx'
 import { ProviderSetupNotice } from './ProviderSetupNotice.tsx'
-import { StoreConnections } from './StoreConnections.tsx'
 import { useShowIssuedKey } from './useShowIssuedKey.ts'
 
 export function PlatformSourcePage() {
@@ -97,7 +99,7 @@ function usePlatform({ workspaceId, platform }: PlatformAddress) {
       }),
     ],
   })
-  const entry = dataSourceEntry(catalog, platform)
+  const entry = integrationEntry(catalog, platform)
   const inputs = sources.filter((candidate) => candidate.platform === platform)
   return { workspace, entry, inputs }
 }
@@ -105,7 +107,12 @@ function usePlatform({ workspaceId, platform }: PlatformAddress) {
 function PlatformSource({ workspaceId, platform }: PlatformAddress) {
   const { t } = useTranslation()
   const { workspace, entry, inputs } = usePlatform({ workspaceId, platform })
-  if (!workspace || (!entry && inputs.length === 0)) {
+  const { data: connections } = useSuspenseQuery(
+    getSiteConnectionsListSuspenseQueryOptions(workspaceId),
+  )
+  // What was connected stays in reach when the catalog no longer lists its Provider.
+  const connected = connections.some(({ providerId }) => providerId === platform)
+  if (!workspace || (!entry && inputs.length === 0 && !connected)) {
     return <Alert>{t(($) => $.settings.eventSources.platformNotFound)}</Alert>
   }
   return (
@@ -116,6 +123,7 @@ function PlatformSource({ workspaceId, platform }: PlatformAddress) {
       inputs={inputs}
       canManage={can(workspace, 'event_sources:manage')}
       workspace={workspace}
+      connected={connected}
     />
   )
 }
@@ -127,7 +135,9 @@ function PlatformOverview({
   inputs,
   canManage,
   workspace,
-}: PlatformProps & { workspace: SiteWorkspaceResource }) {
+  connected,
+}: PlatformProps & { workspace: SiteWorkspaceResource; connected: boolean }) {
+  const { t } = useTranslation()
   const available = entry?.eventSourceSetup === 'eventSource'
   const reception = entry?.dataSource?.receiveEvents
   const forwarded = reception?.mode === 'forwarded' || inputs.length > 0
@@ -151,7 +161,12 @@ function PlatformOverview({
             available={available}
           />
         )}
-        <PlatformStores workspace={workspace} entry={entry} hasInputs={inputs.length > 0} />
+        {(connected || (entry && takesAccounts(entry))) && (
+          <Stack gap="xs">
+            <PageHeader order={2} title={t(($) => $.settings.store.connections)} />
+            <IntegrationConnections workspace={workspace} providerId={platform} provider={entry} />
+          </Stack>
+        )}
         <DataSourceInstructions
           entry={entry}
           workspace={workspace}
@@ -164,37 +179,18 @@ function PlatformOverview({
   )
 }
 
-// The store connections of a platform that has accounts of its own.
-function PlatformStores({
-  workspace,
-  entry,
-  hasInputs,
-}: Pick<PlatformProps, 'entry'> & { workspace: SiteWorkspaceResource; hasInputs: boolean }) {
-  const { t } = useTranslation()
-  // The table stays under the dialog of a Connection, so closing finds its row.
-  const connectionOpen = useMatch({ from: connectionRoute.id, shouldThrow: false }) !== undefined
-  if (!entry || !hasAccounts(entry, hasInputs, connectionOpen)) {
-    return null
-  }
+// Whether a service is connected by an account of its own: one can be added now, or it is there for
+// what an account does, though something holds the setup back.
+function takesAccounts(entry: SiteProviderCatalogEntry) {
+  const source = entry.dataSource
   return (
-    <Stack gap="xs">
-      <PageHeader order={2} title={t(($) => $.settings.store.connections)} />
-      <StoreConnections workspace={workspace} provider={entry} />
-    </Stack>
-  )
-}
-
-function hasAccounts(entry: SiteProviderCatalogEntry, hasInputs: boolean, connectionOpen: boolean) {
-  if (dataSourceKind(entry) === 'guide') {
-    return false
-  }
-  const reception = entry.dataSource?.receiveEvents
-  return Boolean(
-    entry.setupKind === 'oauth' ||
-    reception?.mode === 'direct' ||
-    entry.dataSource?.importStreams.length ||
-    entry.dataSource?.subscriptionTopics.length ||
-    connectionOpen,
+    entry.canAuthorizeAccount === true ||
+    entry.canCreateConnection === true ||
+    source === undefined ||
+    source.receiveEvents?.mode === 'direct' ||
+    source.importStreams.length > 0 ||
+    source.subscriptionTopics.length > 0 ||
+    (dataSourceKind(entry) !== 'guide' && entry.setupKind === 'oauth')
   )
 }
 

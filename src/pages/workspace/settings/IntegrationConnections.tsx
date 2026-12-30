@@ -1,4 +1,4 @@
-import { Alert, EmptyState, Stack } from '@mantine/core'
+import { EmptyState, Stack } from '@mantine/core'
 import { IconPencil } from '@tabler/icons-react'
 import { useSuspenseQueries, useSuspenseQuery } from '@tanstack/react-query'
 import { linkOptions } from '@tanstack/react-router'
@@ -25,23 +25,21 @@ import {
 } from '../../../generated/site-orval/site-connections/site-connections.ts'
 import { getSiteDataSourcesListSuspenseQueryOptions } from '../../../generated/site-orval/site-data-sources/site-data-sources.ts'
 import { Route as platformRoute } from '../../../routes/workspaces/$workspaceId/settings/integrations_/$providerId.tsx'
-import { Route as connectionRoute } from '../../../routes/workspaces/$workspaceId/settings/integrations_/$providerId/connections/$connectionId.tsx'
 import { Route as newRoute } from '../../../routes/workspaces/$workspaceId/settings/integrations_/$providerId/connections/new.tsx'
-import { dataSourceEntry } from '../../../utils/catalogEntry.ts'
-import { storeConnectionLink } from '../../../utils/dataSourceLink.ts'
+import { integrationEntry } from '../../../utils/catalogEntry.ts'
+import { integrationConnectionLink } from '../../../utils/dataSourceLink.ts'
 import { can } from '../../../utils/permissions.ts'
 import { workspaceOptions } from '../../../utils/workspace.ts'
 import { ConnectionStatusIndicator } from './connection/ConnectionStatusIndicator.tsx'
 import { NewAccountConnection } from './connection/NewAccountConnection.tsx'
 import { ProviderSetupNotice } from './ProviderSetupNotice.tsx'
-import { StoreConnectionDetails } from './StoreConnectionDetails.tsx'
 
-// The dialog of a new store connection over its platform's page, at an address of its own
-// (ADR 0348). A return from the store's OAuth page lands on the platform, and the next opening
-// starts from the draft kept in this tab.
-export function NewStoreConnectionModal() {
+// The dialog of a new Connection over the page of its service, at an address of its own (ADR 0348). A
+// return from the Provider's OAuth page lands on the service, and the next opening starts from the
+// draft kept in this tab.
+export function NewConnectionModal() {
   const { t } = useTranslation()
-  const { workspaceId, providerId: platform } = newRoute.useParams()
+  const { workspaceId, providerId } = newRoute.useParams()
   const { data: workspace } = useSuspenseQuery(workspaceOptions(workspaceId))
   return (
     <RoutedDialog
@@ -54,9 +52,9 @@ export function NewStoreConnectionModal() {
           fallback={<BlockSkeleton />}
           errorTitle={t(($) => $.settings.providerCatalog.loadError)}
         >
-          <NewStoreConnection
+          <NewConnection
             workspaceId={workspaceId}
-            platform={platform}
+            providerId={providerId}
             onCancel={() => close()}
           />
         </QueryBoundary>
@@ -65,24 +63,24 @@ export function NewStoreConnectionModal() {
   )
 }
 
-// The setup the platform's Provider offers, or why it offers none.
-function NewStoreConnection({
+// The setup the Provider offers, or why it offers none.
+function NewConnection({
   workspaceId,
-  platform,
+  providerId,
   onCancel,
 }: {
   workspaceId: string
-  platform: string
+  providerId: string
   onCancel: () => void
 }) {
   const navigate = newRoute.useNavigate()
   const { data: catalog } = useSuspenseQuery(
     getSiteConnectionsCatalogSuspenseQueryOptions(workspaceId),
   )
-  const provider = dataSourceEntry(catalog, platform)
+  const provider = integrationEntry(catalog, providerId)
 
   if (!provider?.canAuthorizeAccount && !provider?.canCreateConnection) {
-    return <ProviderSetupNotice entry={provider} task="store" />
+    return <ProviderSetupNotice entry={provider} task="connection" />
   }
   return (
     <NewAccountConnection
@@ -91,9 +89,8 @@ function NewStoreConnection({
       onCancel={onCancel}
       onSaved={(id) =>
         void navigate({
-          ...storeConnectionLink(workspaceId, platform, id),
+          ...integrationConnectionLink(workspaceId, providerId, id),
           replace: true,
-          resetScroll: false,
           ignoreBlocker: true,
         })
       }
@@ -101,74 +98,27 @@ function NewStoreConnection({
   )
 }
 
-// The dialog of a store connection over its platform's page, at an address of its own
-// (ADR 0348). A Connection of another platform, or one that is gone, is not found.
-export function StoreConnectionModal() {
-  const { t } = useTranslation()
-  return (
-    <QueryBoundary fallback={null} errorTitle={t(($) => $.settings.connections.loadError)}>
-      <StoreConnectionDialog />
-    </QueryBoundary>
-  )
-}
-
-function StoreConnectionDialog() {
-  const { t } = useTranslation()
-  const { workspaceId, providerId: platform, connectionId } = connectionRoute.useParams()
-  const [{ data: workspace }, { data: catalog }, { data: connections }] = useSuspenseQueries({
-    queries: [
-      workspaceOptions(workspaceId),
-      getSiteConnectionsCatalogSuspenseQueryOptions(workspaceId),
-      getSiteConnectionsListSuspenseQueryOptions(workspaceId),
-    ],
-  })
-  const provider = dataSourceEntry(catalog, platform)
-  const store = connections.find(
-    ({ id, providerId }) => id === connectionId && providerId === provider?.providerId,
-  )
-  return (
-    <RoutedDialog
-      list={platformRoute.to}
-      size="xl"
-      title={store?.name ?? t(($) => $.settings.eventSources.connectionSettings)}
-      ownSearch={['page']}
-      returnFocus
-    >
-      {(close) =>
-        workspace && provider && store ? (
-          <StoreConnectionDetails
-            key={store.id}
-            workspace={workspace}
-            provider={provider}
-            connectionId={store.id}
-            onDelete={() => close({ replace: true })}
-          />
-        ) : (
-          <Alert>{t(($) => $.settings.store.connectionNotFound)}</Alert>
-        )
-      }
-    </RoutedDialog>
-  )
-}
-
-interface StoreConnectionsProps {
+interface IntegrationConnectionsProps {
   workspace: SiteWorkspaceResource
-  provider: SiteProviderCatalogEntry
+  providerId: string
+  // Undefined for a Provider the catalog does not list.
+  provider: SiteProviderCatalogEntry | undefined
 }
 
-export function StoreConnections(props: StoreConnectionsProps) {
+// The accounts of a service, each a Connection with a page of its own.
+export function IntegrationConnections(props: IntegrationConnectionsProps) {
   const { t } = useTranslation()
   return (
     <QueryBoundary
       fallback={<BlockSkeleton />}
       errorTitle={t(($) => $.settings.connections.loadError)}
     >
-      <StoreConnectionTable {...props} />
+      <ConnectionTable {...props} />
     </QueryBoundary>
   )
 }
 
-function StoreConnectionTable({ workspace, provider }: StoreConnectionsProps) {
+function ConnectionTable({ workspace, providerId, provider }: IntegrationConnectionsProps) {
   const { t } = useTranslation()
   const options = getSiteConnectionsListSuspenseQueryOptions(workspace.id)
   const activityOptions = getSiteDataSourcesListSuspenseQueryOptions(workspace.id)
@@ -177,20 +127,17 @@ function StoreConnectionTable({ workspace, provider }: StoreConnectionsProps) {
   })
   const activity = new Map(
     summaries
-      .find(({ providerId }) => providerId === provider.providerId)
+      .find((summary) => summary.providerId === providerId)
       ?.connectionActivity.map(({ connectionId: id, lastActivityAt }) => [id, lastActivityAt]),
   )
-  const stores = data.filter(({ providerId }) => providerId === provider.providerId)
-  const link = (store: ConnectionResource) =>
-    linkOptions({
-      ...storeConnectionLink(workspace.id, provider.providerId, store.id),
-      resetScroll: false,
-    })
-  const canAdd = provider.canAuthorizeAccount || provider.canCreateConnection
+  const connections = data.filter((connection) => connection.providerId === providerId)
+  const link = ({ id }: ConnectionResource) =>
+    linkOptions(integrationConnectionLink(workspace.id, providerId, id))
+  const canAdd = provider?.canAuthorizeAccount || provider?.canCreateConnection
   const addLabel = t(($) => $.settings.store.addConnection)
   const addLink = {
     to: newRoute.to,
-    params: { workspaceId: workspace.id, providerId: provider.providerId },
+    params: { workspaceId: workspace.id, providerId },
     search: true,
     resetScroll: false,
   } as const
@@ -199,14 +146,14 @@ function StoreConnectionTable({ workspace, provider }: StoreConnectionsProps) {
     <Stack>
       <DataTable
         attributes={{ table: { 'aria-label': t(($) => $.settings.store.connections) } }}
-        data={stores}
-        getRowId={(store) => store.id}
+        data={connections}
+        getRowId={({ id }) => id}
         rowClick={{ link }}
         search={false}
         refreshQueryKey={options.queryKey}
         refreshAlsoQueryKeys={[activityOptions.queryKey]}
         tableActions={
-          stores.length > 0 &&
+          connections.length > 0 &&
           canAdd && <AddButtonLink variant="default" label={addLabel} {...addLink} />
         }
         emptyState={
@@ -224,8 +171,8 @@ function StoreConnectionTable({ workspace, provider }: StoreConnectionsProps) {
           {
             accessorKey: 'name',
             header: t(($) => $.settings.connections.name),
-            cell: ({ row: { original: store } }) => (
-              <RowLink link={link(store)}>{store.name}</RowLink>
+            cell: ({ row: { original } }) => (
+              <RowLink link={link(original)}>{original.name}</RowLink>
             ),
           },
           {
@@ -243,17 +190,15 @@ function StoreConnectionTable({ workspace, provider }: StoreConnectionsProps) {
           {
             id: 'status',
             header: t(($) => $.settings.dataSources.columns.status),
-            cell: ({ row: { original: store } }) => (
-              <ConnectionStatusIndicator connection={store} />
-            ),
+            cell: ({ row: { original } }) => <ConnectionStatusIndicator connection={original} />,
           },
           {
             id: 'actions',
             header: t(($) => $.table.actions),
             meta: { type: 'actions' },
-            cell: ({ row: { original: store } }) => (
+            cell: ({ row: { original } }) => (
               <RowActionsMenu>
-                <MenuItemLink leftSection={<Icon icon={IconPencil} />} {...link(store)}>
+                <MenuItemLink leftSection={<Icon icon={IconPencil} />} {...link(original)}>
                   {t(($) => $.settings.eventSources.connectionSettings)}
                 </MenuItemLink>
               </RowActionsMenu>
@@ -261,7 +206,7 @@ function StoreConnectionTable({ workspace, provider }: StoreConnectionsProps) {
           },
         ]}
       />
-      {!canAdd && <ProviderSetupNotice entry={provider} task="store" />}
+      {!canAdd && <ProviderSetupNotice entry={provider} task="connection" />}
     </Stack>
   )
 }

@@ -10,7 +10,7 @@ import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { AnchorLink } from '../../components/RouterLink.tsx'
 import type { WorkspacePage } from '../../components/RouterLink.tsx'
-import { connectionPageLink, senderPageLink } from '../../components/sending-setup/senderLink.ts'
+import { senderPageLink } from '../../components/sending-setup/senderLink.ts'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
 import { HoldReason } from '../../generated/site-orval/models.ts'
 import type {
@@ -24,6 +24,7 @@ import {
 } from '../../generated/site-orval/site-connections/site-connections.ts'
 import { getSiteIntegrationsListQueryOptions } from '../../generated/site-orval/site-integrations/site-integrations.ts'
 import { useAttentionRows } from '../../hooks/useAttentionRows.ts'
+import { useConnectionPage } from '../../hooks/useConnectionPage.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { Route as attentionRoute } from '../../routes/workspaces/$workspaceId/attention.tsx'
 import { Route as automationReportRoute } from '../../routes/workspaces/$workspaceId/automations_/$automationId/report.tsx'
@@ -278,8 +279,7 @@ function AttentionRows({ workspaceId }: { workspaceId: string }) {
     rows.some((row) => row.items.some((item) => item.subject?.type === type))
   const { data: catalog } = useQuery({
     ...getSiteConnectionsCatalogQueryOptions(workspaceId),
-    enabled:
-      hasSubject('connection') || rows.some((row) => row.items[0].kind === 'eventSourceQuiet'),
+    enabled: rows.some((row) => row.items[0].kind === 'eventSourceQuiet'),
   })
   const { data: senders = [] } = useQuery({
     ...getSiteIntegrationsListQueryOptions(workspaceId),
@@ -293,14 +293,10 @@ function AttentionRows({ workspaceId }: { workspaceId: string }) {
     ...getSiteConnectionsListQueryOptions(workspaceId),
     enabled: hasSubject('connection'),
   })
+  const pageOf = useConnectionPage(workspaceId, hasSubject('connection'))
   const connectionPage = (connectionId: string) => {
     const record = connections.find(({ id }) => id === connectionId)
-    // Which page it is depends on what its Provider does, so there is no link before that is known.
-    return (
-      record &&
-      catalog &&
-      connectionPageLink(workspaceId, record, catalogEntry(catalog, record.providerId))
-    )
+    return record && pageOf(record)
   }
   const [first] = rows
   if (!first) {

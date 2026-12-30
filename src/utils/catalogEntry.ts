@@ -9,7 +9,9 @@ export function catalogEntry(
   return catalog?.find((entry) => entry.providerId === providerId)
 }
 
-// The entry of a Provider that is a Data source, such as the platform of a source's page.
-export function dataSourceEntry(catalog: SiteProviderCatalogEntry[], providerId: string) {
-  return catalog.find((entry) => entry.providerId === providerId && entry.dataSource !== undefined)
+// The entry of a Provider with a page among the integrations: any but one that only sends, whose page
+// is among the Sending providers.
+export function integrationEntry(catalog: SiteProviderCatalogEntry[], providerId: string) {
+  const entry = catalogEntry(catalog, providerId)
+  return entry?.dataSource || entry?.sendingChannels.length === 0 ? entry : undefined
 }

@@ -10,15 +10,13 @@ import {
   ConnectionSettings as zConnectionSettings,
   SiteStartConnectionOAuthInput as zSiteStartConnectionOAuthInput,
 } from '../../../../generated/site-orval/forms.ts'
-import type { AccountPage } from '../../../../utils/storeOAuth.ts'
+import type { OAuthDraft } from '../../../../utils/oauthDraft.ts'
 import { accountProperty } from './accountProperty.ts'
 import { useStartAuthorization } from './useStartAuthorization.ts'
-import type { AuthorizationDraft } from './useStartAuthorization.ts'
 
 export function OAuthConnectionForm({
   onCancel,
   draft,
-  page,
   workspaceId,
   providerId,
   accountSchema,
@@ -26,9 +24,7 @@ export function OAuthConnectionForm({
   keepSettings = false,
 }: {
   onCancel?: () => void
-  draft?: AuthorizationDraft | undefined
-  // Where the return from the Provider leads.
-  page?: AccountPage | undefined
+  draft?: OAuthDraft | undefined
   workspaceId: string
   providerId: string
   accountSchema: string
@@ -56,7 +52,7 @@ export function OAuthConnectionForm({
         refusedBy(formApi, submit(value.name, value.authorization)),
     },
   })
-  const authorization = useStartAuthorization({ workspaceId, page, form })
+  const authorization = useStartAuthorization({ workspaceId, form })
   async function submit(name: string, values: Record<string, string>) {
     await authorization.startAndWait(
       {

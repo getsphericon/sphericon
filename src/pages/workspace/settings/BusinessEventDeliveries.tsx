@@ -14,7 +14,7 @@ import {
 } from '../../../generated/site-orval/site-connections/site-connections.ts'
 import { useConfirmation } from '../../../hooks/useConfirmation.tsx'
 import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
-import { Route as connectionRoute } from '../../../routes/workspaces/$workspaceId/settings/integrations_/$providerId/connections/$connectionId.tsx'
+import { Route as connectionRoute } from '../../../routes/workspaces/$workspaceId/settings/integrations_/$providerId_/connections/$connectionId.tsx'
 import { withPage } from '../../../searchSchemas.ts'
 import { businessEventDeliveriesListParams } from '../../../utils/listParams.ts'
 
@@ -28,7 +28,7 @@ export function BusinessEventDeliveries({
   canRetry: boolean
 }) {
   const actionFeedback = useMutationFeedback()
-  // The page of the deliveries is in the address of the Connection's dialog (ADR 0342).
+  // The page of the deliveries is in the address of the Connection's page (ADR 0342).
   const { page } = connectionRoute.useSearch()
   const navigate = connectionRoute.useNavigate()
 

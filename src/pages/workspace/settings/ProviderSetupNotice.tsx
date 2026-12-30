@@ -7,8 +7,8 @@ import type {
   SiteProviderCatalogEntry,
 } from '../../../generated/site-orval/models.ts'
 
-// What asks why a Provider cannot be set up: a store, an Event source input or an Ad platform.
-type SetupTask = 'store' | 'eventSource' | 'adPlatform'
+// What asks why a Provider cannot be set up: a Connection to it, or an Event source input.
+type SetupTask = 'connection' | 'eventSource'
 
 export function ProviderSetupNotice({
   entry,
@@ -24,9 +24,8 @@ function useSetupAnswer(entry: SiteProviderCatalogEntry | undefined, task: Setup
   const { t } = useTranslation()
   const unsupported = useUnsupportedMessage()
   const unavailable = {
-    store: t(($) => $.settings.store.setupUnavailable),
+    connection: t(($) => $.settings.store.setupUnavailable),
     eventSource: t(($) => $.settings.eventSources.executorUnavailable),
-    adPlatform: t(($) => $.settings.adPlatforms.setupUnavailable),
   }[task]
   // A Provider that offers no Event source says nothing of one.
   const noEventSource = t(($) => $.settings.eventSources.platformNotFound)
@@ -46,8 +45,9 @@ function useSetupAnswer(entry: SiteProviderCatalogEntry | undefined, task: Setup
     unsupportedProvider: unsupported(entry?.unsupported, 'long'),
     oauthNotConfigured: t(($) => $.settings.store.oauthNotConfigured),
     upgradeRequired: t(($) => $.settings.providerCatalog.upgradeRequired),
-    executorUnavailable:
-      task === 'store' ? t(($) => $.settings.store.executorUnavailable) : unavailable,
+    executorUnavailable: forEventSource
+      ? unavailable
+      : t(($) => $.settings.store.executorUnavailable),
     unavailable,
     executorUnconfigured: unavailable,
     restricted: unavailable,

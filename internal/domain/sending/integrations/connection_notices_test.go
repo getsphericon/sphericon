@@ -3,9 +3,12 @@ package integrations_test
 import (
 	"context"
 	"errors"
+	"fmt"
 	"strings"
 	"testing"
 
+	providerexec "github.com/getsphericon/integrations"
+	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/getsphericon/integrations/integrationstest"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
@@ -425,7 +428,7 @@ func holdState(t *testing.T, env *testhelper.TestEnv, id int64) (release func())
 }
 
 // The Notice leads where the console's Needs attention does: an account that sends nothing is looked
-// after among the Integrations or the Ad platforms.
+// after among the integrations, whatever it is for.
 func TestTheLinkOfADataSourceIsToItsPageAmongTheIntegrations(t *testing.T) {
 	env := testhelper.Setup(t)
 	s := env.DB.Scoped(fixtures.AcmeID)
@@ -437,7 +440,7 @@ func TestTheLinkOfADataSourceIsToItsPageAmongTheIntegrations(t *testing.T) {
 	assert.Contains(t, msgs[0].Text, env.AppURL+"/workspaces/1/settings/integrations/shopify/connections/985002\n")
 }
 
-func TestTheLinkOfAnAdPlatformIsToItsPageAmongTheAdPlatforms(t *testing.T) {
+func TestTheLinkOfAnAdPlatformIsToItsPageAmongTheIntegrations(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithEmbeddedProvider((&integrationstest.AdPlatform{}).Provider()))
 	s := env.DB.Scoped(fixtures.DoomedID)
 
@@ -446,7 +449,47 @@ func TestTheLinkOfAnAdPlatformIsToItsPageAmongTheAdPlatforms(t *testing.T) {
 	msgs := env.SystemMail.Messages()
 	to := testhelper.MailRecipients(msgs)
 	require.ElementsMatch(t, []string{fixtures.DoomedOwnerEmail, fixtures.DoomedCoOwnerEmail}, to)
-	assert.Contains(t, msgs[0].Text, env.AppURL+"/workspaces/902100/settings/ad-platforms/4062001\n")
+	assert.Contains(t, msgs[0].Text, env.AppURL+"/workspaces/902100/settings/integrations/fixture-ad-platform/connections/4062001\n")
+}
+
+// roleless lists the Ad platform with no role at all, as one whose only Capability the app does not
+// know yet.
+type roleless struct{ *providerexec.Registry }
+
+func (r roleless) ListProviders(ctx context.Context) ([]*integrationv1.ProviderManifest, error) {
+	manifests, err := r.Registry.ListProviders(ctx)
+	for _, manifest := range manifests {
+		manifest.AdAudiences = nil
+	}
+	return manifests, err
+}
+
+func TestTheLinkOfAnAccountWithNoRoleIsToItsPageAmongTheIntegrations(t *testing.T) {
+	registry := providerexec.NewRegistry()
+	require.NoError(t, registry.Register((&integrationstest.AdPlatform{}).Provider()))
+	env := testhelper.Setup(t, testhelper.WithProviderExecutor(roleless{registry}))
+	s := env.DB.Scoped(fixtures.DoomedID)
+
+	judged(t, env, s, fixtures.ConnectionDoomedAdsID, unreadable)
+
+	msgs := env.SystemMail.Messages()
+	require.NotEmpty(t, msgs)
+	assert.Contains(t, msgs[0].Text, env.AppURL+"/workspaces/902100/settings/integrations/fixture-ad-platform/connections/4062001\n")
+}
+
+// The catalog says nothing of a Provider it no longer lists, so the page is by the Connection's own
+// senders, one turned off included.
+func TestTheLinkOfAnAccountWhoseProviderIsNotListedIsByItsSenders(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.WithProviderExecutor(providerexec.NewRegistry()))
+	acme, doomed := env.DB.Scoped(fixtures.AcmeID), env.DB.Scoped(fixtures.DoomedID)
+	sending := accountOf(t, acme, fixtures.IntegrationAcmeSesNoAdapterID)
+
+	judged(t, env, acme, sending, unreadable)
+	judged(t, env, doomed, fixtures.ConnectionDoomedAdsID, unreadable)
+
+	texts := strings.Join(lo.Map(env.SystemMail.Messages(), func(m messaging.EmailMessage, _ int) string { return m.Text }), "\n")
+	assert.Contains(t, texts, fmt.Sprintf("%s/workspaces/1/settings/sending-providers/ses/accounts/%d\n", env.AppURL, sending))
+	assert.Contains(t, texts, env.AppURL+"/workspaces/902100/settings/integrations/fixture-ad-platform/connections/4062001\n")
 }
 
 func TestAConnectionThatSendsNothingIsNotSaidToHaveStoppedSending(t *testing.T) {

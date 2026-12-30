@@ -6,7 +6,10 @@ import type {
   SiteEventSourceResource,
   SiteTrackingAttempt,
 } from '../../../generated/site-orval/models.ts'
-import { getSiteConnectionsCatalogMockHandler } from '../../../generated/site-orval/site-connections/site-connections.msw.ts'
+import {
+  getSiteConnectionsCatalogMockHandler,
+  getSiteConnectionsListMockHandler,
+} from '../../../generated/site-orval/site-connections/site-connections.msw.ts'
 import { getSiteEventSourcesListMockHandler } from '../../../generated/site-orval/site-event-sources/site-event-sources.msw.ts'
 import { getSiteWorkspacesListMockHandler } from '../../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { Route as liveRoute } from '../../../routes/workspaces/$workspaceId/live-events.tsx'
@@ -79,6 +82,7 @@ test('follows the selected input to Live Events and keeps it on refresh', async 
   worker.use(
     getSiteWorkspacesListMockHandler([workspace()]),
     getSiteConnectionsCatalogMockHandler([]),
+    getSiteConnectionsListMockHandler([]),
     getSiteEventSourcesListMockHandler([website, backend]),
     http.get<{ workspaceId: string }>(getSiteLiveEventsListUrl(':workspaceId'), ({ request }) =>
       HttpResponse.json(page(answerOf(attempts, new URL(request.url).searchParams.get('inputId')))),

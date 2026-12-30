@@ -1,0 +1,108 @@
+import { Button, Group, Modal, Stack, Title } from '@mantine/core'
+import { useDisclosure } from '@mantine/hooks'
+import { useTranslation } from 'react-i18next'
+
+import type {
+  ConnectionDetails,
+  SiteImportStream,
+  SiteProviderCatalogEntry,
+  SiteWorkspaceResource,
+} from '../../../generated/site-orval/models.ts'
+import { can } from '../../../utils/permissions.ts'
+import { importStreamUnavailable, useConnectionCheck } from './connection/useAccountAccess.ts'
+import { DirectReception } from './DirectReception.tsx'
+import { StreamImport } from './StreamImport.tsx'
+import { TopicSubscriptions } from './TopicSubscriptions.tsx'
+
+export interface ConnectionBlockProps {
+  workspace: SiteWorkspaceResource
+  connection: ConnectionDetails
+  // Undefined for a Provider the catalog does not list.
+  provider: SiteProviderCatalogEntry | undefined
+  canManage: boolean
+}
+
+// What a Connection is used for, under its account: a block for each Capability in use (ADR 0422).
+// Each block decides by itself whether it is shown, so a new Capability adds one here and nothing
+// else on the page.
+export function ConnectionBlocks(props: ConnectionBlockProps) {
+  return (
+    <>
+      <EventReception {...props} />
+      <EventSubscriptions {...props} />
+      <Imports {...props} />
+    </>
+  )
+}
+
+function EventReception({ workspace, connection, provider, canManage }: ConnectionBlockProps) {
+  const reception = provider?.dataSource?.receiveEvents
+  if (!canManage || reception?.mode !== 'direct') {
+    return null
+  }
+  return (
+    <DirectReception
+      workspaceId={workspace.id}
+      connectionId={connection.id}
+      settingsSchema={reception.settingsSchema}
+      consentForms={reception.consentForms ?? []}
+      accountConsentForms={reception.accountConsentForms}
+      showHistory={Boolean(provider?.dataSource?.subscriptionTopics.length)}
+      canConfigure={!connection.managed || connection.canChangeAuthorization}
+    />
+  )
+}
+
+function EventSubscriptions({ workspace, connection, provider, canManage }: ConnectionBlockProps) {
+  if (!canManage || !provider?.dataSource?.subscriptionTopics.length) {
+    return null
+  }
+  return <TopicSubscriptions workspaceId={workspace.id} connectionId={connection.id} />
+}
+
+function Imports({ workspace, connection, provider, canManage }: ConnectionBlockProps) {
+  const { t } = useTranslation()
+  const check = useConnectionCheck({ workspaceId: workspace.id, connection })
+  const report = check.failed ? undefined : check.report
+  const streams = provider?.dataSource?.importStreams ?? []
+  if (streams.length === 0) {
+    return null
+  }
+  return (
+    <Stack>
+      <Title order={2}>{t(($) => $.settings.store.dataSync)}</Title>
+      {streams.map((stream) => (
+        <ImportStreamControl
+          key={stream.id}
+          connectionId={connection.id}
+          workspaceId={workspace.id}
+          stream={stream}
+          canManage={
+            canManage && (stream.reader !== 'customers' || can(workspace, 'contacts:import'))
+          }
+          unavailable={connection.paused || importStreamUnavailable(report, stream.id)}
+        />
+      ))}
+    </Stack>
+  )
+}
+
+function ImportStreamControl(props: {
+  connectionId: string
+  workspaceId: string
+  stream: SiteImportStream
+  canManage: boolean
+  unavailable: boolean
+}) {
+  const [opened, { open, close }] = useDisclosure()
+  return (
+    <Group>
+      <Button variant="default" onClick={open}>
+        {props.stream.displayName}
+      </Button>
+      <Modal opened={opened} onClose={close} title={props.stream.displayName}>
+        <StreamImport {...props} />
+      </Modal>
+    </Group>
+  )
+}

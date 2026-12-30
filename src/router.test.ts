@@ -46,7 +46,6 @@ import { Route as importContactsRoute } from './routes/workspaces/$workspaceId/c
 import { Route as newOnsiteFormRoute } from './routes/workspaces/$workspaceId/onsite-forms/new.tsx'
 import { Route as workspaceRoute } from './routes/workspaces/$workspaceId/route.tsx'
 import { Route as newAdPlatformRoute } from './routes/workspaces/$workspaceId/settings/ad-platforms/new.tsx'
-import { Route as newAdConnectionRoute } from './routes/workspaces/$workspaceId/settings/ad-platforms/new_.$providerId.tsx'
 import { Route as newApiTokenRoute } from './routes/workspaces/$workspaceId/settings/api-keys/api-tokens/new.tsx'
 import { Route as newPersonalTokenRoute } from './routes/workspaces/$workspaceId/settings/api-keys/personal-tokens/new.tsx'
 import { Route as dataSourcesRoute } from './routes/workspaces/$workspaceId/settings/data-sources.tsx'
@@ -360,7 +359,6 @@ test('a user with no Organization to name is never sent to the screen', async ()
 test.each([
   { address: 'data-sources/new', route: newDataSourceRoute },
   { address: 'ad-platforms/new', route: newAdPlatformRoute },
-  { address: 'ad-platforms/new/fixture-ad-platform', route: newAdConnectionRoute },
   { address: 'domains/new', route: newSendingDomainRoute },
   { address: 'team/invitations/new', route: newTeamInvitationRoute },
   { address: 'team/access/join-domains/new', route: newJoinDomainRoute },

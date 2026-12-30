@@ -14,7 +14,6 @@ import { Route as attentionRoute } from '../../routes/workspaces/$workspaceId/at
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import {
   FORWARDED_DATA_SOURCE,
-  SHOPIFY_SETUP_PROVIDER,
   genericEmailConfig,
   attentionItem,
   emailIntegration,
@@ -39,6 +38,7 @@ beforeEach(() => {
     getSiteConnectionsCatalogMockHandler([
       siteProvider({ providerId: 'smtp', capabilities: ['emailSend'] }),
     ]),
+    getSiteIntegrationsListMockHandler([]),
   )
 })
 
@@ -233,17 +233,24 @@ test('a refused connection links to the page that saves its credentials', async 
   expect(linkTarget(link.element())).toEqual(accountTarget)
 })
 
-test('a connection that sends nothing links to its page among the data sources or the ad platforms', async () => {
-  const store = connection(52, 'fixture-store', { name: 'Store' })
+test('a Connection links to its page by whether it sends, its Provider listed or not', async () => {
   const ads = connection(53, 'fixture-ad-platform', { name: 'Ads' })
+  const retired = connection(54, 'retired-store', { name: 'Old store' })
+  const retiredSender = connection(55, 'retired-relay', { name: 'Old relay' })
+  const accounts = [sendingAccount, ads, retired, retiredSender]
   worker.use(
-    getSiteConnectionsListMockHandler([store, ads]),
+    getSiteConnectionsListMockHandler(accounts),
     getSiteConnectionsCatalogMockHandler([
-      { ...SHOPIFY_SETUP_PROVIDER, providerId: 'fixture-store' },
+      siteProvider({ providerId: 'smtp', capabilities: ['emailSend'] }),
       siteProvider({ providerId: 'fixture-ad-platform', adAudiences: { minimumMembers: 100 } }),
     ]),
+    getSiteIntegrationsListMockHandler([
+      emailIntegration(testId(1), 'Receipts', {
+        config: genericEmailConfig(retiredSender.id, 'receipts@example.com'),
+      }),
+    ]),
     getSiteAttentionGetMockHandler({
-      items: [store, ads].map(({ id, name }) =>
+      items: accounts.map(({ id, name }) =>
         attentionItem({ kind: 'connectionSettingsUnusable', severity: 'blocked' }, id, name),
       ),
     }),
@@ -251,15 +258,28 @@ test('a connection that sends nothing links to its page among the data sources o
 
   const { screen } = await renderWithRouter(<AttentionPage />, mount)
 
-  const storeLink = screen.getByRole('link', { name: 'Store' })
-  await expect.element(storeLink).toBeVisible()
-  expect(linkTarget(storeLink.element())).toEqual({
-    path: `/workspaces/101/settings/integrations/fixture-store/connections/${store.id}`,
+  const page = async (name: string) => {
+    const link = screen.getByRole('link', { name })
+    await expect.element(link).toBeVisible()
+    return linkTarget(link.element())
+  }
+  const settings = '/workspaces/101/settings'
+  expect(await page('Marketing relay')).toEqual({
+    path: `${settings}/sending-providers/smtp/accounts/50`,
     search: {},
   })
-  await expect
-    .element(screen.getByRole('link', { name: 'Ads' }))
-    .toHaveAttribute('href', `/workspaces/101/settings/ad-platforms/${ads.id}`)
+  expect(await page('Ads')).toEqual({
+    path: `${settings}/integrations/fixture-ad-platform/connections/53`,
+    search: {},
+  })
+  expect(await page('Old store')).toEqual({
+    path: `${settings}/integrations/retired-store/connections/54`,
+    search: {},
+  })
+  expect(await page('Old relay')).toEqual({
+    path: `${settings}/sending-providers/retired-relay/accounts/55`,
+    search: {},
+  })
 })
 
 // An item of the Connection 50 about one of the streams or topics its adapter no longer offers.

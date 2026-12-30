@@ -5,11 +5,10 @@ import type {
   SiteIntegrationResource,
   SiteProviderCatalogEntry,
 } from '../../generated/site-orval/models.ts'
-import { Route as adPlatformRoute } from '../../routes/workspaces/$workspaceId/settings/ad-platforms_/$connectionId.tsx'
 import { Route as providerRoute } from '../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId.tsx'
 import { Route as accountRoute } from '../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/$accountId.tsx'
-import { dataSourceKind, storeConnectionLink } from '../../utils/dataSourceLink.ts'
-import { connectionIdOf } from './providerGroups.ts'
+import { integrationConnectionLink } from '../../utils/dataSourceLink.ts'
+import { connectionIdOf, sendingChannels } from './providerGroups.ts'
 
 // Where a sender is looked after: the page of the account it sends through, or, for a Built-in
 // provider's sender, which has no account, the Provider's page. A sender has no page of its own: its
@@ -22,20 +21,22 @@ export function senderPageLink(workspaceId: string, sender: SiteIntegrationResou
     : linkOptions({ to: accountRoute.to, params: { workspaceId, providerId, accountId } })
 }
 
-// Where a Connection is looked after: its own page, where what its provider says of the account is
-// shown (ADR 0327). An account that sends nothing has it among the Integrations or the Ad platforms.
+// Where a Connection is looked after: an account that sends has a page among the Sending providers,
+// any other among the integrations. A Provider sends by what the catalog says of it, and one the
+// catalog no longer lists by whether the Connection has a sender (one of `senders`). The server's
+// Notices follow the same rule (internal/domain/sending/stateless/connectionpage).
 export function connectionPageLink(
   workspaceId: string,
-  { id, providerId }: ConnectionResource,
-  provider?: SiteProviderCatalogEntry,
+  { id, providerId }: Pick<ConnectionResource, 'id' | 'providerId'>,
+  {
+    provider,
+    senders,
+  }: { provider: SiteProviderCatalogEntry | undefined; senders: SiteIntegrationResource[] },
 ) {
-  if (provider?.sendingChannels.length === 0) {
-    if (dataSourceKind(provider) === 'adapter') {
-      return linkOptions(storeConnectionLink(workspaceId, providerId, id))
-    }
-    if (provider.adAudiences) {
-      return linkOptions({ to: adPlatformRoute.to, params: { workspaceId, connectionId: id } })
-    }
-  }
-  return linkOptions({ to: accountRoute.to, params: { workspaceId, providerId, accountId: id } })
+  const sends = provider
+    ? sendingChannels(provider).length > 0
+    : senders.some((sender) => connectionIdOf(sender) === id)
+  return sends
+    ? linkOptions({ to: accountRoute.to, params: { workspaceId, providerId, accountId: id } })
+    : linkOptions(integrationConnectionLink(workspaceId, providerId, id))
 }
