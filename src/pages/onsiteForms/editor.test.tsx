@@ -740,3 +740,40 @@ test('asks an embedded form for its Placement and offers it no trigger', async (
   await browser.getByRole('button', { name: 'Save draft' }).click()
   await expect.element(browser.getByRole('textbox', { name: 'Placement name' })).toBeInvalid()
 })
+
+test('Add and the editor pass the accessibility check on a phone', async () => {
+  await browser.viewport(390, 844)
+  const stored: SiteOnsiteFormDetail = {
+    ...detail,
+    format: 'bar',
+    purpose: 'notice',
+    definition: {
+      segmentVersion: null,
+      audience: 'everyone',
+      content: popup({ heading: 'Autumn sale' }),
+    },
+  }
+  worker.use(
+    getSiteBrandKitGetMockHandler(UNSAVED_BRAND_KIT),
+    http.get<{ workspaceId: string }>(getSiteOnsiteFormsListUrl(':workspaceId'), () =>
+      HttpResponse.json(page([])),
+    ),
+    getSiteOnsiteFormsGetMockHandler(() => stored),
+  )
+  const { screen } = await renderWithRouter(
+    <NewOnsiteFormModal />,
+    routeMount(newRoute, { workspaceId }),
+  )
+  const create = browser.getByRole('dialog', { name: 'Create on-site form' })
+  await expect.element(create.getByRole('radio', { name: 'Banner' })).toBeVisible()
+  await expectAccessible()
+  await screen.unmount()
+
+  await renderWithRouter(
+    <OnsiteFormEditorPage />,
+    routeMount(editRoute, { workspaceId, onsiteFormId: detail.id }),
+  )
+  const canvas = browser.frameLocator(browser.getByTitle('Form canvas'))
+  await expect.element(canvas.getByText('Autumn sale')).toBeVisible()
+  await expectAccessible()
+})
