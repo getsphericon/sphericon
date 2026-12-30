@@ -110604,7 +110604,7 @@ func (s *SiteWarehouseFeedLoadState) UnmarshalText(data []byte) error {
 // Ref: #/components/schemas/SiteWarehouseFeedSettings
 type SiteWarehouseFeedSettings struct {
 	State SiteWarehouseFeedState `json:"state"`
-	// Whether a load is under way or about to start.
+	// Whether a load is under way, about to start or put off for a while.
 	Loading  bool                      `json:"loading"`
 	Interval SiteWarehouseFeedInterval `json:"interval"`
 	Tables   []SiteWarehouseFeedTable  `json:"tables"`

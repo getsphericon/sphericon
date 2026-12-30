@@ -13980,7 +13980,7 @@ export type SiteWarehouseFeedTableOutput = zod.output<typeof SiteWarehouseFeedTa
 
 export const SiteWarehouseFeedSettings = zod.object({
   "state": SiteWarehouseFeedState,
-  "loading": zod.boolean().describe('Whether a load is under way or about to start.'),
+  "loading": zod.boolean().describe('Whether a load is under way, about to start or put off for a while.'),
   "interval": SiteWarehouseFeedInterval,
   "tables": zod.array(SiteWarehouseFeedTable)
 }).describe('A Warehouse feed that is turned on (ADR 0417).');

@@ -68332,7 +68332,7 @@
           },
           "loading": {
             "type": "boolean",
-            "description": "Whether a load is under way or about to start."
+            "description": "Whether a load is under way, about to start or put off for a while."
           },
           "interval": {
             "$ref": "#/components/schemas/SiteWarehouseFeedInterval"

@@ -81492,7 +81492,7 @@ func (s *WarehouseFeedLoadState) UnmarshalText(data []byte) error {
 // Ref: #/components/schemas/WarehouseFeedSettings
 type WarehouseFeedSettings struct {
 	State WarehouseFeedState `json:"state"`
-	// Whether a load is under way or about to start.
+	// Whether a load is under way, about to start or put off for a while.
 	Loading  bool                  `json:"loading"`
 	Interval WarehouseFeedInterval `json:"interval"`
 	Tables   []WarehouseFeedTable  `json:"tables"`

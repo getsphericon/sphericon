@@ -74,7 +74,7 @@ model SiteWarehouseFeedTable {
 model SiteWarehouseFeedSettings {
   state: SiteWarehouseFeedState;
 
-  /** Whether a load is under way or about to start. */
+  /** Whether a load is under way, about to start or put off for a while. */
   loading: boolean;
 
   interval: SiteWarehouseFeedInterval;
