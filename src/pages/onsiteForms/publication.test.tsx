@@ -29,6 +29,7 @@ const form: SiteOnsiteFormDetail = {
   id: '200',
   name: 'Newsletter signup',
   format: 'popup',
+  purpose: 'capture',
   activityState: 'active',
   liveVersion: 1,
   draftVersion: 2,

@@ -58031,6 +58031,71 @@ func (o OptSiteOnsiteFormURLRule) Ptr() *SiteOnsiteFormURLRule {
 	return &v
 }
 
+// NewOptSiteOnsiteFormsSort returns new OptSiteOnsiteFormsSort with value set to v.
+func NewOptSiteOnsiteFormsSort(v SiteOnsiteFormsSort) OptSiteOnsiteFormsSort {
+	return OptSiteOnsiteFormsSort{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptSiteOnsiteFormsSort is optional SiteOnsiteFormsSort.
+type OptSiteOnsiteFormsSort struct {
+	Value SiteOnsiteFormsSort
+	Set   bool
+}
+
+// IsSet returns true if OptSiteOnsiteFormsSort was set.
+func (o OptSiteOnsiteFormsSort) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptSiteOnsiteFormsSort) Reset() {
+	var v SiteOnsiteFormsSort
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptSiteOnsiteFormsSort) SetTo(v SiteOnsiteFormsSort) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptSiteOnsiteFormsSort) Get() (v SiteOnsiteFormsSort, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptSiteOnsiteFormsSort) Or(d SiteOnsiteFormsSort) SiteOnsiteFormsSort {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptSiteOnsiteFormsSortFromPtr returns new OptSiteOnsiteFormsSort with value set to *v.
+//
+// A nil v is not set.
+func NewOptSiteOnsiteFormsSortFromPtr(v *SiteOnsiteFormsSort) OptSiteOnsiteFormsSort {
+	if v == nil {
+		return OptSiteOnsiteFormsSort{}
+	}
+	return NewOptSiteOnsiteFormsSort(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptSiteOnsiteFormsSort) Ptr() *SiteOnsiteFormsSort {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptSiteOptionalConsentDecision returns new OptSiteOptionalConsentDecision with value set to v.
 func NewOptSiteOptionalConsentDecision(v SiteOptionalConsentDecision) OptSiteOptionalConsentDecision {
 	return OptSiteOptionalConsentDecision{
@@ -92392,8 +92457,10 @@ type SiteOnsiteFormDetail struct {
 	// The published version number, or null before the first publication.
 	LiveVersion NilInt32 `json:"liveVersion"`
 	// The unpublished version number, or null when there are no draft changes.
-	DraftVersion NilInt32                            `json:"draftVersion"`
-	Definition   OptSiteOnsiteFormEditableDefinition `json:"definition"`
+	DraftVersion NilInt32 `json:"draftVersion"`
+	// What the live version does, or the draft of a form never published.
+	Purpose    SiteOnsiteFormPurpose               `json:"purpose"`
+	Definition OptSiteOnsiteFormEditableDefinition `json:"definition"`
 	// The segment version the live version pinned, which the draft's own `segmentVersion` (null until it
 	// is published) hides; null while nothing is published or its audience selects no segment.
 	LiveSegment NilSiteOnsiteFormLiveSegment `json:"liveSegment"`
@@ -92437,6 +92504,11 @@ func (s *SiteOnsiteFormDetail) GetLiveVersion() NilInt32 {
 // GetDraftVersion returns the value of DraftVersion.
 func (s *SiteOnsiteFormDetail) GetDraftVersion() NilInt32 {
 	return s.DraftVersion
+}
+
+// GetPurpose returns the value of Purpose.
+func (s *SiteOnsiteFormDetail) GetPurpose() SiteOnsiteFormPurpose {
+	return s.Purpose
 }
 
 // GetDefinition returns the value of Definition.
@@ -92487,6 +92559,11 @@ func (s *SiteOnsiteFormDetail) SetLiveVersion(val NilInt32) {
 // SetDraftVersion sets the value of DraftVersion.
 func (s *SiteOnsiteFormDetail) SetDraftVersion(val NilInt32) {
 	s.DraftVersion = val
+}
+
+// SetPurpose sets the value of Purpose.
+func (s *SiteOnsiteFormDetail) SetPurpose(val SiteOnsiteFormPurpose) {
+	s.Purpose = val
 }
 
 // SetDefinition sets the value of Definition.
@@ -92957,6 +93034,10 @@ type SiteOnsiteFormListItem struct {
 	LiveVersion NilInt32 `json:"liveVersion"`
 	// The unpublished version number, or null when there are no draft changes.
 	DraftVersion NilInt32 `json:"draftVersion"`
+	// What the live version does, or the draft of a form never published.
+	Purpose SiteOnsiteFormPurpose `json:"purpose"`
+	// The On-site priority of the live version, or of the draft of a form never published.
+	Priority SiteOnsiteFormPriority `json:"priority"`
 	// Recorded views over the last 30 Report days.
 	Views int64 `json:"views"`
 	// Period submits divided by period views, or null when there are no recorded views.
@@ -93003,6 +93084,16 @@ func (s *SiteOnsiteFormListItem) GetLiveVersion() NilInt32 {
 // GetDraftVersion returns the value of DraftVersion.
 func (s *SiteOnsiteFormListItem) GetDraftVersion() NilInt32 {
 	return s.DraftVersion
+}
+
+// GetPurpose returns the value of Purpose.
+func (s *SiteOnsiteFormListItem) GetPurpose() SiteOnsiteFormPurpose {
+	return s.Purpose
+}
+
+// GetPriority returns the value of Priority.
+func (s *SiteOnsiteFormListItem) GetPriority() SiteOnsiteFormPriority {
+	return s.Priority
 }
 
 // GetViews returns the value of Views.
@@ -93058,6 +93149,16 @@ func (s *SiteOnsiteFormListItem) SetLiveVersion(val NilInt32) {
 // SetDraftVersion sets the value of DraftVersion.
 func (s *SiteOnsiteFormListItem) SetDraftVersion(val NilInt32) {
 	s.DraftVersion = val
+}
+
+// SetPurpose sets the value of Purpose.
+func (s *SiteOnsiteFormListItem) SetPurpose(val SiteOnsiteFormPurpose) {
+	s.Purpose = val
+}
+
+// SetPriority sets the value of Priority.
+func (s *SiteOnsiteFormListItem) SetPriority(val SiteOnsiteFormPriority) {
+	s.Priority = val
 }
 
 // SetViews sets the value of Views.
@@ -93164,6 +93265,49 @@ func (s *SiteOnsiteFormPriority) UnmarshalText(data []byte) error {
 		return nil
 	case SiteOnsiteFormPriorityLow:
 		*s = SiteOnsiteFormPriorityLow
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// What an On-site form's content does, read from its blocks.
+// Ref: #/components/schemas/SiteOnsiteFormPurpose
+type SiteOnsiteFormPurpose string
+
+const (
+	SiteOnsiteFormPurposeCapture SiteOnsiteFormPurpose = "capture"
+	SiteOnsiteFormPurposeNotice  SiteOnsiteFormPurpose = "notice"
+)
+
+// AllValues returns all SiteOnsiteFormPurpose values.
+func (SiteOnsiteFormPurpose) AllValues() []SiteOnsiteFormPurpose {
+	return []SiteOnsiteFormPurpose{
+		SiteOnsiteFormPurposeCapture,
+		SiteOnsiteFormPurposeNotice,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SiteOnsiteFormPurpose) MarshalText() ([]byte, error) {
+	switch s {
+	case SiteOnsiteFormPurposeCapture:
+		return []byte(s), nil
+	case SiteOnsiteFormPurposeNotice:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SiteOnsiteFormPurpose) UnmarshalText(data []byte) error {
+	switch SiteOnsiteFormPurpose(data) {
+	case SiteOnsiteFormPurposeCapture:
+		*s = SiteOnsiteFormPurposeCapture
+		return nil
+	case SiteOnsiteFormPurposeNotice:
+		*s = SiteOnsiteFormPurposeNotice
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -93517,6 +93661,42 @@ func (s *SiteOnsiteFormsListOK) SetTotalItems(val int32) {
 // SetTotalPages sets the value of TotalPages.
 func (s *SiteOnsiteFormsListOK) SetTotalPages(val int32) {
 	s.TotalPages = val
+}
+
+// What the On-site form list is ordered by.
+// Ref: #/components/schemas/SiteOnsiteFormsSort
+type SiteOnsiteFormsSort string
+
+const (
+	SiteOnsiteFormsSortPriority SiteOnsiteFormsSort = "priority"
+)
+
+// AllValues returns all SiteOnsiteFormsSort values.
+func (SiteOnsiteFormsSort) AllValues() []SiteOnsiteFormsSort {
+	return []SiteOnsiteFormsSort{
+		SiteOnsiteFormsSortPriority,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SiteOnsiteFormsSort) MarshalText() ([]byte, error) {
+	switch s {
+	case SiteOnsiteFormsSortPriority:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SiteOnsiteFormsSort) UnmarshalText(data []byte) error {
+	switch SiteOnsiteFormsSort(data) {
+	case SiteOnsiteFormsSortPriority:
+		*s = SiteOnsiteFormsSortPriority
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
 }
 
 // An optional consent in effect, with the User's current answer to it (ADR 0062), at the version the

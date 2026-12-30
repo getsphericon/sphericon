@@ -21589,6 +21589,15 @@
           },
           {
             "$ref": "#/components/parameters/SiteListSearch"
+          },
+          {
+            "$ref": "#/components/parameters/SiteOnsiteFormsListFilter.purpose"
+          },
+          {
+            "$ref": "#/components/parameters/SiteOnsiteFormsListFilter.sort"
+          },
+          {
+            "$ref": "#/components/parameters/SiteOnsiteFormsListFilter.direction"
           }
         ],
         "responses": {
@@ -31080,6 +31089,38 @@
         "schema": {
           "$ref": "#/components/schemas/EntityId"
         }
+      },
+      "SiteOnsiteFormsListFilter.direction": {
+        "name": "direction",
+        "in": "query",
+        "required": false,
+        "description": "The direction of the order by priority; the default is desc, the high ones first.",
+        "schema": {
+          "$ref": "#/components/schemas/SortDirection"
+        },
+        "explode": false
+      },
+      "SiteOnsiteFormsListFilter.purpose": {
+        "name": "purpose",
+        "in": "query",
+        "required": false,
+        "description": "Keeps the forms with one of these purposes; every form when absent.",
+        "schema": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/SiteOnsiteFormPurpose"
+          }
+        }
+      },
+      "SiteOnsiteFormsListFilter.sort": {
+        "name": "sort",
+        "in": "query",
+        "required": false,
+        "description": "What the list is ordered by; the default is the id, the newest first.",
+        "schema": {
+          "$ref": "#/components/schemas/SiteOnsiteFormsSort"
+        },
+        "explode": false
       },
       "SitePersonalTokenResourceKey.personalTokenId": {
         "name": "personalTokenId",
@@ -60479,6 +60520,7 @@
           "archivedAt",
           "liveVersion",
           "draftVersion",
+          "purpose",
           "liveSegment"
         ],
         "properties": {
@@ -60531,6 +60573,10 @@
               }
             ],
             "description": "The unpublished version number, or null when there are no draft changes."
+          },
+          "purpose": {
+            "$ref": "#/components/schemas/SiteOnsiteFormPurpose",
+            "description": "What the live version does, or the draft of a form never published."
           },
           "definition": {
             "$ref": "#/components/schemas/SiteOnsiteFormEditableDefinition"
@@ -60705,6 +60751,8 @@
           "archivedAt",
           "liveVersion",
           "draftVersion",
+          "purpose",
+          "priority",
           "views",
           "submitRate",
           "newContacts"
@@ -60760,6 +60808,14 @@
             ],
             "description": "The unpublished version number, or null when there are no draft changes."
           },
+          "purpose": {
+            "$ref": "#/components/schemas/SiteOnsiteFormPurpose",
+            "description": "What the live version does, or the draft of a form never published."
+          },
+          "priority": {
+            "$ref": "#/components/schemas/SiteOnsiteFormPriority",
+            "description": "The On-site priority of the live version, or of the draft of a form never published."
+          },
           "views": {
             "type": "integer",
             "format": "int64",
@@ -60813,6 +60869,11 @@
         "type": "string",
         "enum": ["high", "normal", "low"],
         "description": "Which of the qualifying On-site forms takes precedence. Defaults to normal."
+      },
+      "SiteOnsiteFormPurpose": {
+        "type": "string",
+        "enum": ["capture", "notice"],
+        "description": "What an On-site form's content does, read from its blocks."
       },
       "SiteOnsiteFormReadEntryCampaign": {
         "type": "object",
@@ -60913,7 +60974,8 @@
           "activityState",
           "archivedAt",
           "liveVersion",
-          "draftVersion"
+          "draftVersion",
+          "purpose"
         ],
         "properties": {
           "id": {
@@ -60965,6 +61027,10 @@
               }
             ],
             "description": "The unpublished version number, or null when there are no draft changes."
+          },
+          "purpose": {
+            "$ref": "#/components/schemas/SiteOnsiteFormPurpose",
+            "description": "What the live version does, or the draft of a form never published."
           }
         },
         "description": "Publication state without the versioned definitions."
@@ -60986,6 +61052,11 @@
           }
         },
         "additionalProperties": false
+      },
+      "SiteOnsiteFormsSort": {
+        "type": "string",
+        "enum": ["priority"],
+        "description": "What the On-site form list is ordered by."
       },
       "SiteOptionalConsent": {
         "type": "object",

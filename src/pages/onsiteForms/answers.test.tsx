@@ -24,6 +24,7 @@ test('edits the first name label and engagement permission statement in the popu
     id: '200',
     name: 'Email signup',
     format: 'popup',
+    purpose: 'capture',
     activityState: 'inactive',
     liveVersion: null,
     draftVersion: 1,

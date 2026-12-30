@@ -607,6 +607,7 @@ var (
 	ErrorsOnsiteFormObservationKindInvalid                = ID{key: "errors.onsite_form.observation_kind_invalid"}
 	ErrorsOnsiteFormObservationStepInvalid                = ID{key: "errors.onsite_form.observation_step_invalid"}
 	ErrorsOnsiteFormOnce                                  = ID{key: "errors.onsite_form.once"}
+	ErrorsOnsiteFormPlacement                             = ID{key: "errors.onsite_form.placement"}
 	ErrorsOnsiteFormPlainText                             = ID{key: "errors.onsite_form.plain_text"}
 	ErrorsOnsiteFormPreviewGone                           = ID{key: "errors.onsite_form.preview_gone"}
 	ErrorsOnsiteFormPreviewInvalid                        = ID{key: "errors.onsite_form.preview_invalid"}

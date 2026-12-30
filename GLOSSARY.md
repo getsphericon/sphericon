@@ -2788,8 +2788,9 @@ _Avoid_: Rekey, key migration
 
 **On-site form**:
 A popup, slide-in, bar or embedded form that the first-party tracker shows on the customer's site.
-It captures Contacts and their consent or displays a notice without asking for input. It is a
-**Versioned definition**. Its live version holds the content, Display rules, audience, frequency,
+It captures Contacts and their consent or displays a notice without asking for input. The console
+calls one whose content has no answer control (a field, a checkbox or a submit button) a
+**banner**; a popup is never one. It is a **Versioned definition**. Its live version holds the content, Display rules, audience, frequency,
 Placement and schedule. The name, Format and status stay on the form. Display rules can select
 known Contacts or use Segment membership. Everyone who sees a given version sees the same
 content, without merge tags. An On-site form is outside the Channel model. Showing a form

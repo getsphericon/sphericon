@@ -25,10 +25,12 @@ function sheetFor(doc: Document): CSSStyleSheet {
     .form-extra { position: absolute; left: -10000px; }
     .form-url-button { display: inline-block; padding: 2px 8px; }
     .form-url-button, button[type="submit"] { background: var(--sph-accent); color: var(--sph-accent-text); }
-    dialog[data-format="slide-in"] { position: fixed; inset: auto 16px 16px auto; margin: 0; }
-    dialog[data-format="bar"] { position: fixed; inset: 0 0 auto; width: auto; margin: 0; }
+    /* What is fixed to the window stands over the site's own header: a dialog shown without its modal
+       state takes no place in the top layer. */
+    dialog[data-format="slide-in"] { position: fixed; inset: auto 16px 16px auto; margin: 0; z-index: 2147483647; }
+    dialog[data-format="bar"] { position: fixed; inset: 0 0 auto; width: auto; margin: 0; z-index: 2147483647; }
     dialog[data-format="embedded"] { position: static; margin: 0; }
-    [data-teaser] { position: fixed; inset: auto 16px 16px auto; }
+    [data-teaser] { position: fixed; inset: auto 16px 16px auto; z-index: 2147483647; }
   `)
   sheets.set(doc, sheet)
   return sheet

@@ -1915,6 +1915,14 @@ func (c *InputsImpl) OnsiteFormList(source site.SiteOnsiteFormsListParams) onsit
 	// onsiteformsListInput.Page: ignore
 	onsiteformsListInput.Search = stringIn(source.Search)
 	onsiteformsListInput.Archived = boolIn(source.Archived)
+	if source.Purpose != nil {
+		onsiteformsListInput.Purposes = make([]onsiteformdef.Purpose, len(source.Purpose))
+		for i := 0; i < len(source.Purpose); i++ {
+			onsiteformsListInput.Purposes[i] = c.OnsiteFormPurpose(source.Purpose[i])
+		}
+	}
+	onsiteformsListInput.Sort = onsiteFormsSortIn(c, source.Sort)
+	onsiteformsListInput.Direction = sortDirectionIn(c, source.Direction)
 	return onsiteformsListInput
 }
 func (c *InputsImpl) OnsiteFormPriority(source site.SiteOnsiteFormPriority) onsiteformdef.Priority {
@@ -1930,6 +1938,18 @@ func (c *InputsImpl) OnsiteFormPriority(source site.SiteOnsiteFormPriority) onsi
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return onsiteformdefPriority
+}
+func (c *InputsImpl) OnsiteFormPurpose(source site.SiteOnsiteFormPurpose) onsiteformdef.Purpose {
+	var onsiteformdefPurpose onsiteformdef.Purpose
+	switch source {
+	case site.SiteOnsiteFormPurposeCapture:
+		onsiteformdefPurpose = onsiteformdef.PurposeCapture
+	case site.SiteOnsiteFormPurposeNotice:
+		onsiteformdefPurpose = onsiteformdef.PurposeNotice
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return onsiteformdefPurpose
 }
 func (c *InputsImpl) OnsiteFormURLMatch(source site.SiteOnsiteFormURLMatch) onsiteformdef.URLMatch {
 	var onsiteformdefURLMatch onsiteformdef.URLMatch
@@ -1958,6 +1978,16 @@ func (c *InputsImpl) OnsiteFormVisit(source site.FormVisitKind) onsiteformdef.Vi
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return onsiteformdefVisit
+}
+func (c *InputsImpl) OnsiteFormsSort(source site.SiteOnsiteFormsSort) onsiteforms.Sort {
+	var onsiteformsSort onsiteforms.Sort
+	switch source {
+	case site.SiteOnsiteFormsSortPriority:
+		onsiteformsSort = onsiteforms.SortPriority
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return onsiteformsSort
 }
 func (c *InputsImpl) OptionalConsentAcceptance(source *site.SiteOptionalConsentAcceptance) consentrecords.SetOptionalConsentInput {
 	var consentrecordsSetOptionalConsentInput consentrecords.SetOptionalConsentInput

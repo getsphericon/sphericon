@@ -317,11 +317,15 @@ export const liveEventsListParams = (
 })
 
 export const onsiteFormsListParams = (
-  search: Archivable & TextSearch,
+  search: Archivable &
+    Filters<Pick<SiteOnsiteFormsListParams, 'search' | 'purpose' | 'sort' | 'direction'>>,
 ): SiteOnsiteFormsListParams => ({
   ...paging(search),
   ...(search.archived && { archived: true }),
   ...searched(search),
+  ...(search.purpose && { purpose: search.purpose }),
+  ...(search.sort && { sort: search.sort }),
+  ...(search.direction && { direction: search.direction }),
 })
 
 // The size of a page of an Audit log, of a Workspace's (/ui) or in the Staff console.

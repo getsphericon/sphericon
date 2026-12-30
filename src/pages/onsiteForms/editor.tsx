@@ -30,6 +30,7 @@ import {
 import type {
   SiteOnsiteFormDetail,
   SiteOnsiteFormEditableDefinition,
+  SiteOnsiteFormFormat,
 } from '../../generated/site-orval/models.ts'
 import {
   getSiteOnsiteFormsGetSuspenseQueryOptions,
@@ -42,7 +43,14 @@ import { Route as detailRoute } from '../../routes/workspaces/$workspaceId/onsit
 import { isOneOf } from '../../utils/oneOf.ts'
 import { canvasConfig, canvasOverrides, canvasPlugins } from './canvas.tsx'
 import { DisplayRules } from './DisplayRules.tsx'
-import { CanvasFieldError, CanvasStep, documentErrors, stepLabel } from './document.ts'
+import {
+  asksSignup,
+  CanvasFieldError,
+  CanvasFormat,
+  CanvasStep,
+  documentErrors,
+  stepLabel,
+} from './document.ts'
 import { formDraftSaveKey } from './mutations.ts'
 import { PreviewSavedDraft } from './preview.tsx'
 import { FormPublication } from './publication.tsx'
@@ -87,7 +95,7 @@ function EditorContent() {
   }, [config, definition])
   return (
     <Stack>
-      {form.format === 'popup' && !form.archivedAt && definition && document ? (
+      {!form.archivedAt && definition && document ? (
         <DraftEditor
           key={form.id}
           form={form}
@@ -148,8 +156,8 @@ function DraftEditor({
     validators: {
       onDynamic: ({ value }) => {
         const issues = [
-          ...documentErrors(t, value.definition.content),
-          ...displayRulesErrors(value.definition),
+          ...documentErrors(t, form.format, value.definition.content),
+          ...displayRulesErrors(form.format, value.definition),
         ]
         return issues.length > 0 ? { fields: { definition: issues } } : undefined
       },
@@ -195,6 +203,10 @@ function DraftEditor({
       <draft.AppField name="definition">
         {(field) => {
           const issues = refusalsAt({ definition: field.state.meta }, 'definition')
+          // A banner has one screen: it sends nothing, so it has nothing to thank for.
+          const { content } = field.state.value
+          const hasSteps = asksSignup(form.format, content) || content.root.props.success.length > 0
+          const shownStep = hasSteps ? step : FormStep.capture
           function canvasError(id: string, prop: string) {
             const slots = field.state.value.content.root.props
             for (const stepKey of Object.values(FormStep)) {
@@ -234,19 +246,21 @@ function DraftEditor({
                         revision={saved.revision}
                       />
                     )}
-                    <SegmentedControl
-                      aria-label={t(($) => $.onsiteForms.step)}
-                      value={step}
-                      onChange={(value) => {
-                        if (isOneOf(Object.values(FormStep), value)) {
-                          setStep(value)
-                        }
-                      }}
-                      data={Object.values(FormStep).map((value) => ({
-                        value,
-                        label: stepLabel(t, value),
-                      }))}
-                    />
+                    {hasSteps && (
+                      <SegmentedControl
+                        aria-label={t(($) => $.onsiteForms.step)}
+                        value={shownStep}
+                        onChange={(value) => {
+                          if (isOneOf(Object.values(FormStep), value)) {
+                            setStep(value)
+                          }
+                        }}
+                        data={Object.values(FormStep).map((value) => ({
+                          value,
+                          label: stepLabel(t, value),
+                        }))}
+                      />
+                    )}
                   </Group>
                   {issues
                     .filter(
@@ -265,6 +279,7 @@ function DraftEditor({
                       <Accordion.Control>{t(($) => $.onsiteForms.display.title)}</Accordion.Control>
                       <Accordion.Panel>
                         <DisplayRules
+                          format={form.format}
                           workspaceId={workspaceId}
                           liveSegment={form.liveSegment}
                           definition={field.state.value}
@@ -281,23 +296,25 @@ function DraftEditor({
               </SaveForm>
               <Box inert={save.isPending}>
                 <CanvasFieldError value={canvasError}>
-                  <CanvasStep value={step}>
-                    <Puck
-                      key={saved.revision}
-                      config={config}
-                      headerTitle={t(($) => $.onsiteForms.resourceName)}
-                      data={saved.definition.content}
-                      plugins={canvasPlugins}
-                      overrides={canvasOverrides}
-                      height="70vh"
-                      viewports={viewports}
-                      onChange={(data) => {
-                        if (isFormDocument(data)) {
-                          field.handleChange({ ...field.state.value, content: data })
-                        }
-                      }}
-                    />
-                  </CanvasStep>
+                  <CanvasFormat value={form.format}>
+                    <CanvasStep value={shownStep}>
+                      <Puck
+                        key={saved.revision}
+                        config={config}
+                        headerTitle={t(($) => $.onsiteForms.resourceName)}
+                        data={saved.definition.content}
+                        plugins={canvasPlugins}
+                        overrides={canvasOverrides}
+                        height="70vh"
+                        viewports={viewports}
+                        onChange={(data) => {
+                          if (isFormDocument(data)) {
+                            field.handleChange({ ...field.state.value, content: data })
+                          }
+                        }}
+                      />
+                    </CanvasStep>
+                  </CanvasFormat>
                 </CanvasFieldError>
               </Box>
               <Group justify="flex-end">
@@ -342,10 +359,17 @@ function writable(definition: SiteOnsiteFormEditableDefinition) {
   return omit(definition, ['segmentVersion'])
 }
 
-function displayRulesErrors(definition: SiteOnsiteFormEditableDefinition) {
+function displayRulesErrors(
+  format: SiteOnsiteFormFormat,
+  definition: SiteOnsiteFormEditableDefinition,
+) {
   const parsed = displayRules.safeParse(writable(definition))
-  return (parsed.error?.issues ?? []).map(({ path, message }) => ({
+  const issues = (parsed.error?.issues ?? []).map(({ path, message }) => ({
     path: path.join('.'),
     message,
   }))
+  if (format === 'embedded' && !definition.placement?.trim()) {
+    issues.push({ path: 'placement', message: i18n.t(($) => $.onsiteForms.placementRequired) })
+  }
+  return issues
 }

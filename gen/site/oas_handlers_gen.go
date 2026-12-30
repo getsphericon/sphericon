@@ -46566,6 +46566,18 @@ func (s *Server) handleSiteOnsiteFormsListRequest(args [1]string, argsEscaped bo
 					Name: "search",
 					In:   "query",
 				}: params.Search,
+				{
+					Name: "purpose",
+					In:   "query",
+				}: params.Purpose,
+				{
+					Name: "sort",
+					In:   "query",
+				}: params.Sort,
+				{
+					Name: "direction",
+					In:   "query",
+				}: params.Direction,
 			},
 			ParamsStruct: params,
 			Raw:          r,
