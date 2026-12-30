@@ -93,6 +93,20 @@ func (_u *WarehouseFeedTableUpdate) AddRemovedLast(v int64) *WarehouseFeedTableU
 	return _u
 }
 
+// SetRemovalsReadAt sets the "removals_read_at" field.
+func (_u *WarehouseFeedTableUpdate) SetRemovalsReadAt(v time.Time) *WarehouseFeedTableUpdate {
+	_u.mutation.SetRemovalsReadAt(v)
+	return _u
+}
+
+// SetNillableRemovalsReadAt sets the "removals_read_at" field if the given value is not nil.
+func (_u *WarehouseFeedTableUpdate) SetNillableRemovalsReadAt(v *time.Time) *WarehouseFeedTableUpdate {
+	if v != nil {
+		_u.SetRemovalsReadAt(*v)
+	}
+	return _u
+}
+
 // SetLoadedXid sets the "loaded_xid" field.
 func (_u *WarehouseFeedTableUpdate) SetLoadedXid(v uint64) *WarehouseFeedTableUpdate {
 	_u.mutation.ResetLoadedXid()
@@ -146,6 +160,26 @@ func (_u *WarehouseFeedTableUpdate) SetNillableNextLoadAt(v *time.Time) *Warehou
 	if v != nil {
 		_u.SetNextLoadAt(*v)
 	}
+	return _u
+}
+
+// SetExtraLoadAt sets the "extra_load_at" field.
+func (_u *WarehouseFeedTableUpdate) SetExtraLoadAt(v time.Time) *WarehouseFeedTableUpdate {
+	_u.mutation.SetExtraLoadAt(v)
+	return _u
+}
+
+// SetNillableExtraLoadAt sets the "extra_load_at" field if the given value is not nil.
+func (_u *WarehouseFeedTableUpdate) SetNillableExtraLoadAt(v *time.Time) *WarehouseFeedTableUpdate {
+	if v != nil {
+		_u.SetExtraLoadAt(*v)
+	}
+	return _u
+}
+
+// ClearExtraLoadAt clears the value of the "extra_load_at" field.
+func (_u *WarehouseFeedTableUpdate) ClearExtraLoadAt() *WarehouseFeedTableUpdate {
+	_u.mutation.ClearExtraLoadAt()
 	return _u
 }
 
@@ -403,6 +437,9 @@ func (_u *WarehouseFeedTableUpdate) sqlSave(ctx context.Context) (_node int, err
 	if value, ok := _u.mutation.AddedRemovedLast(); ok {
 		_spec.AddField(warehousefeedtable.FieldRemovedLast, field.TypeInt64, value)
 	}
+	if value, ok := _u.mutation.RemovalsReadAt(); ok {
+		_spec.SetField(warehousefeedtable.FieldRemovalsReadAt, field.TypeTime, value)
+	}
 	if value, ok := _u.mutation.LoadedXid(); ok {
 		_spec.SetField(warehousefeedtable.FieldLoadedXid, field.TypeUint64, value)
 	}
@@ -417,6 +454,12 @@ func (_u *WarehouseFeedTableUpdate) sqlSave(ctx context.Context) (_node int, err
 	}
 	if value, ok := _u.mutation.NextLoadAt(); ok {
 		_spec.SetField(warehousefeedtable.FieldNextLoadAt, field.TypeTime, value)
+	}
+	if value, ok := _u.mutation.ExtraLoadAt(); ok {
+		_spec.SetField(warehousefeedtable.FieldExtraLoadAt, field.TypeTime, value)
+	}
+	if _u.mutation.ExtraLoadAtCleared() {
+		_spec.ClearField(warehousefeedtable.FieldExtraLoadAt, field.TypeTime)
 	}
 	if value, ok := _u.mutation.LastLoadedAt(); ok {
 		_spec.SetField(warehousefeedtable.FieldLastLoadedAt, field.TypeTime, value)
@@ -544,6 +587,20 @@ func (_u *WarehouseFeedTableUpdateOne) AddRemovedLast(v int64) *WarehouseFeedTab
 	return _u
 }
 
+// SetRemovalsReadAt sets the "removals_read_at" field.
+func (_u *WarehouseFeedTableUpdateOne) SetRemovalsReadAt(v time.Time) *WarehouseFeedTableUpdateOne {
+	_u.mutation.SetRemovalsReadAt(v)
+	return _u
+}
+
+// SetNillableRemovalsReadAt sets the "removals_read_at" field if the given value is not nil.
+func (_u *WarehouseFeedTableUpdateOne) SetNillableRemovalsReadAt(v *time.Time) *WarehouseFeedTableUpdateOne {
+	if v != nil {
+		_u.SetRemovalsReadAt(*v)
+	}
+	return _u
+}
+
 // SetLoadedXid sets the "loaded_xid" field.
 func (_u *WarehouseFeedTableUpdateOne) SetLoadedXid(v uint64) *WarehouseFeedTableUpdateOne {
 	_u.mutation.ResetLoadedXid()
@@ -597,6 +654,26 @@ func (_u *WarehouseFeedTableUpdateOne) SetNillableNextLoadAt(v *time.Time) *Ware
 	if v != nil {
 		_u.SetNextLoadAt(*v)
 	}
+	return _u
+}
+
+// SetExtraLoadAt sets the "extra_load_at" field.
+func (_u *WarehouseFeedTableUpdateOne) SetExtraLoadAt(v time.Time) *WarehouseFeedTableUpdateOne {
+	_u.mutation.SetExtraLoadAt(v)
+	return _u
+}
+
+// SetNillableExtraLoadAt sets the "extra_load_at" field if the given value is not nil.
+func (_u *WarehouseFeedTableUpdateOne) SetNillableExtraLoadAt(v *time.Time) *WarehouseFeedTableUpdateOne {
+	if v != nil {
+		_u.SetExtraLoadAt(*v)
+	}
+	return _u
+}
+
+// ClearExtraLoadAt clears the value of the "extra_load_at" field.
+func (_u *WarehouseFeedTableUpdateOne) ClearExtraLoadAt() *WarehouseFeedTableUpdateOne {
+	_u.mutation.ClearExtraLoadAt()
 	return _u
 }
 
@@ -884,6 +961,9 @@ func (_u *WarehouseFeedTableUpdateOne) sqlSave(ctx context.Context) (_node *Ware
 	if value, ok := _u.mutation.AddedRemovedLast(); ok {
 		_spec.AddField(warehousefeedtable.FieldRemovedLast, field.TypeInt64, value)
 	}
+	if value, ok := _u.mutation.RemovalsReadAt(); ok {
+		_spec.SetField(warehousefeedtable.FieldRemovalsReadAt, field.TypeTime, value)
+	}
 	if value, ok := _u.mutation.LoadedXid(); ok {
 		_spec.SetField(warehousefeedtable.FieldLoadedXid, field.TypeUint64, value)
 	}
@@ -898,6 +978,12 @@ func (_u *WarehouseFeedTableUpdateOne) sqlSave(ctx context.Context) (_node *Ware
 	}
 	if value, ok := _u.mutation.NextLoadAt(); ok {
 		_spec.SetField(warehousefeedtable.FieldNextLoadAt, field.TypeTime, value)
+	}
+	if value, ok := _u.mutation.ExtraLoadAt(); ok {
+		_spec.SetField(warehousefeedtable.FieldExtraLoadAt, field.TypeTime, value)
+	}
+	if _u.mutation.ExtraLoadAtCleared() {
+		_spec.ClearField(warehousefeedtable.FieldExtraLoadAt, field.TypeTime)
 	}
 	if value, ok := _u.mutation.LastLoadedAt(); ok {
 		_spec.SetField(warehousefeedtable.FieldLastLoadedAt, field.TypeTime, value)

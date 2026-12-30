@@ -11,9 +11,10 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/warehousefeedstate"
 )
 
-// WarehouseFeed is a Warehouse feed that is turned on (ADR 0417): the Workspace's data goes into the
-// database a Connection names. What each of its tables has taken is a row of its own
-// (WarehouseFeedTable), so that one that fails does not stop the others.
+// WarehouseFeed is the Warehouse feed of a Connection (ADR 0417): the Workspace's data goes into the
+// database the Connection names. What each of its tables has taken is a row of its own
+// (WarehouseFeedTable), so that one that fails does not stop the others. A feed that is turned off keeps
+// its rows, as the customer keeps the tables: turned on again, it still knows which removals they lack.
 type WarehouseFeed struct {
 	ent.Schema
 }
@@ -31,6 +32,10 @@ func (WarehouseFeed) Mixin() []ent.Mixin {
 func (WarehouseFeed) Fields() []ent.Field {
 	return []ent.Field{
 		field.Int64("connection_id").Unique().Immutable(),
+		// What a Member last asked of it. Its Connection may hold the loads besides.
+		field.Enum("feed_state").
+			GoType(warehousefeedstate.State("")).
+			Annotations(Machine()),
 		// How often its tables are loaded.
 		field.Enum("load_interval").GoType(warehousefeedstate.Interval("")),
 	}

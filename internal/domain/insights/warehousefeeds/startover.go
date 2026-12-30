@@ -4,20 +4,18 @@ import (
 	"context"
 	"crypto/rand"
 	"errors"
+	"log/slog"
 	"math"
-	"strconv"
 
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
+	"github.com/samber/lo"
 	"google.golang.org/protobuf/reflect/protoreflect"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/warehousefeed"
 	"github.com/getsphericon/sphericon/ent/warehousefeedtable"
 	"github.com/getsphericon/sphericon/internal/domain/insights/analyticsstore"
 	"github.com/getsphericon/sphericon/internal/domain/insights/stateless/feedstartover"
-	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/kernel/i18n"
-	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/warehousefeedstate"
 )
@@ -33,78 +31,95 @@ import (
 // What was written since the load began is read once more after the swap, from history_xid on. So a row that a
 // late commit put behind the place the load had reached is not missed.
 
-// ErrNotTurnedOn: the Connection has no feed.
-var ErrNotTurnedOn = validation.Conflict("warehousefeeds: the feed is not turned on", i18n.ErrorsWarehouseFeedNotTurnedOn)
-
 // everything is above every transaction: a row restored from a dump may have a stamp that this cluster has not
 // counted to yet, and a load of the whole history takes it all the same.
 const everything uint64 = math.MaxInt64
 
 // StartOver has every table of the feed of the Connection loaded anew, for a Member. One that stopped at a
-// failure is tried again by it.
+// failure is tried again by it. It is refused where a load asked for now is.
 func (m *Module) StartOver(ctx context.Context, s *ent.Scoped, connectionID int64) (Feed, error) {
-	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
-		account, err := m.connections.Get(ctx, ts, connectionID)
-		if err != nil {
-			return err
+	return m.change(ctx, s, connectionID, func(ts *ent.Scoped, account *ent.Connection, row *ent.WarehouseFeed) (*change, error) {
+		if err := requireRunning(account, row); err != nil {
+			return nil, err
 		}
-		feed, err := ts.WarehouseFeed().Query().Where(warehousefeed.ConnectionID(account.ID)).Only(ctx)
-		if ent.IsNotFound(err) {
-			return ErrNotTurnedOn
-		}
-		if err != nil {
-			return err
-		}
-		rows, err := ts.WarehouseFeedTable().Query().Where(warehousefeedtable.FeedID(feed.ID)).
+		tables, err := ts.WarehouseFeedTable().Query().Where(warehousefeedtable.FeedID(row.ID)).
 			Order(ent.Asc(warehousefeedtable.FieldID)).ForUpdate().All(ctx)
 		if err != nil {
-			return err
+			return nil, err
 		}
-		for _, row := range rows {
-			if err := m.askToStartOver(ctx, ts, row); err != nil {
-				return err
+		for _, table := range tables {
+			if err := m.askToStartOver(ctx, ts, table, warehousefeedstate.ByHand); err != nil {
+				return nil, err
 			}
 		}
-		return m.bus.RecordAuditIn(ctx, ts, &events.AuditEntry{
-			WorkspaceID: ts.WorkspaceID(), Actor: ts.Actor(), Action: auditaction.WarehouseFeedStartOver, TargetName: account.Name,
-			TargetType: warehousefeed.Label, TargetID: strconv.FormatInt(feed.ID, 10),
-		})
+		return &change{action: auditaction.WarehouseFeedStartOver}, m.enqueueAll(ctx, ts, row)
 	})
-	if err != nil {
-		return Feed{}, err
-	}
-	return m.Get(ctx, s, connectionID)
 }
 
-// askToStartOver has the next call begin the load anew. A call in flight ends first, and its answer moves
-// nothing (unmoved).
-func (m *Module) askToStartOver(ctx context.Context, s *ent.Scoped, row *ent.WarehouseFeedTable) error {
-	err := moveLoad(ctx, s, row, triggerStartOver, func(update *ent.WarehouseFeedTableScopedUpdate) {
-		update.SetStartOverReason(warehousefeedstate.ByHand).ClearReload()
+// askToStartOver has the next call begin the load anew. A call that was under way keeps its lease, so that
+// nothing it still writes comes after that, and its answer moves nothing.
+func (m *Module) askToStartOver(ctx context.Context, s *ent.Scoped, table *ent.WarehouseFeedTable, reason warehousefeedstate.StartOverReason) error {
+	err := moveLoad(ctx, s, table, triggerStartOver, func(update *ent.WarehouseFeedTableScopedUpdate) {
+		update.SetStartOverReason(reason).ClearReload()
 	})
 	if err != nil {
 		return err
 	}
-	return m.goOn(ctx, s, row)
+	return m.beginAfresh(ctx, s, table, func(*ent.WarehouseFeedTableScopedUpdateOne) {})
+}
+
+// turnOnAgain has the whole history loaded into a table that stands in the customer's database since the feed
+// was turned off. The removals go on from where they were: what was deleted here meanwhile is taken out of
+// the table before its rows are sent again. Where they are not known any more, the first call finds that and
+// loads the table anew (startOverIfDue). A load anew that was under way begins again: the table that stands
+// took no removal since it began. start is the horizon from before.
+func (m *Module) turnOnAgain(ctx context.Context, s *ent.Scoped, table *ent.WarehouseFeedTable, start uint64) error {
+	if loadsAnew(table.LoadState) {
+		return m.askToStartOver(ctx, s, table, lo.FromPtrOr(table.StartOverReason, warehousefeedstate.ByHand))
+	}
+	if err := moveLoad(ctx, s, table, triggerTurnOn, func(*ent.WarehouseFeedTableScopedUpdate) {}); err != nil {
+		return err
+	}
+	return m.beginAfresh(ctx, s, table, func(update *ent.WarehouseFeedTableScopedUpdateOne) {
+		update.SetLoadedXid(0).SetLoadedLast(0).SetHistoryXid(start).ClearLastLoadedAt()
+	})
+}
+
+// beginAfresh makes the table due now, forgets its failures and takes it from the job that has it.
+func (m *Module) beginAfresh(
+	ctx context.Context, s *ent.Scoped, table *ent.WarehouseFeedTable, change func(update *ent.WarehouseFeedTableScopedUpdateOne),
+) error {
+	if err := m.moveStop(ctx, s, table, triggerGoOn); err != nil {
+		return err
+	}
+	update := s.WarehouseFeedTable().UpdateOneID(table.ID).SetNextLoadAt(m.now()).SetFailures(0).
+		ClearExtraLoadAt().ClearErrorCode().ClearFailingSince().ClearOperation()
+	change(update)
+	return update.Exec(ctx)
 }
 
 // startOverIfDue begins the load anew of the claimed table when one was asked for, was lost, or is the only way
 // on (feedstartover.Reason). It is asked before every call, so that a load anew that itself stood still for too
 // long begins again too.
 func (m *Module) startOverIfDue(ctx context.Context, s *ent.Scoped, c *claim) error {
-	cluster, err := m.removals.Cluster(ctx)
+	cluster, now := m.cluster(ctx), m.now()
+	counted, err := m.removals.Stamp(ctx)
 	if err != nil {
 		return err
 	}
-	now := m.now()
+	// The position among the rows is not asked: a load of the whole history passes stamps of another cluster,
+	// which may lie ahead of this one's count.
 	reason, due := feedstartover.Reason(
-		feedstartover.Position{RemovedAt: c.row.RemovedAt, Cluster: c.row.Cluster},
-		feedstartover.Log{Now: now, Kept: analyticsstore.Retention, Cluster: cluster},
+		feedstartover.Position{RemovalsReadAt: c.row.RemovalsReadAt, XID: c.row.RemovedXid, Cluster: c.row.Cluster},
+		feedstartover.Log{Now: now, Kept: analyticsstore.Retention, XID: counted, Cluster: cluster},
 	)
 	if asked := c.row.StartOverReason; asked != nil && c.row.Reload == "" {
 		reason, due = *asked, true
 	}
 	if !due {
+		if c.row.Cluster == 0 && cluster != 0 {
+			return claimed(s, c).SetCluster(cluster).Exec(ctx)
+		}
 		return nil
 	}
 	// The horizon comes before the first row is read: what was removed below it is in no row, and what is
@@ -116,13 +131,30 @@ func (m *Module) startOverIfDue(ctx context.Context, s *ent.Scoped, c *claim) er
 	err = moveLoad(ctx, s, c.row, triggerStartOver, func(update *ent.WarehouseFeedTableScopedUpdate) {
 		update.Where(warehousefeedtable.Operation(c.operation)).
 			SetStartOverReason(reason).SetReload(rand.Text()).SetCluster(cluster).SetHistoryXid(start).
-			SetRemovedXid(start).SetRemovedLast(0).SetRemovedAt(now).SetLoadedXid(0).SetLoadedLast(0)
+			SetRemovedXid(start).SetRemovedLast(0).SetRemovalsReadAt(now).SetLoadedXid(0).SetLoadedLast(0)
 	})
+	if errors.Is(err, lifecycle.ErrInvalidTransition) {
+		return errHeld // A Member started the table over, or turned its feed off and on, since it was claimed.
+	}
 	if err != nil {
 		return err
 	}
 	c.row, err = claimedRow(ctx, s, c.row.ID, c.operation)
+	if ent.IsNotFound(err) {
+		return errHeld
+	}
 	return err
+}
+
+// cluster is the cluster the log of removals is read from, or 0 when the server does not name it: the feed goes
+// on without that one sign of a move.
+func (m *Module) cluster(ctx context.Context) int64 {
+	cluster, err := m.removals.Cluster(ctx)
+	if err != nil {
+		slog.WarnContext(ctx, "warehouse feed: read the identity of the PostgreSQL cluster", "error", err)
+		return 0
+	}
+	return cluster
 }
 
 // loadsAnew says whether the calls of the table go to a new one beside it.
@@ -169,15 +201,6 @@ func (m *Module) swap(ctx context.Context, s *ent.Scoped, c *claim, target *v1.W
 	}
 	response, err := m.executor.SwapWarehouseTable(ctx, target)
 	return c.heard(response, loadOf(c.row), err)
-}
-
-// unmoved is an update of the table only while the claim stands and nobody has asked to start it over since.
-func unmoved(s *ent.Scoped, c *claim) *ent.WarehouseFeedTableScopedUpdate {
-	reload := warehousefeedtable.ReloadIsNil()
-	if c.row.Reload != "" {
-		reload = warehousefeedtable.Reload(c.row.Reload)
-	}
-	return claimed(s, c).Where(warehousefeedtable.LoadStateEQ(c.row.LoadState), reload)
 }
 
 // lowestVersion gives the row the version that every later change of it beats. Its stamp is not below the oldest

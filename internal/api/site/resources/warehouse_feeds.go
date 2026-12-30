@@ -10,10 +10,17 @@ import (
 
 // WarehouseFeed is the Warehouse feed of a Connection as the contract shows it, null while none is turned on.
 func WarehouseFeed(c Converter, feed warehousefeeds.Feed) *siteapi.SiteWarehouseFeed {
-	if feed.Row == nil {
+	if !feed.TurnedOn {
 		return &siteapi.SiteWarehouseFeed{Feed: siteapi.NilSiteWarehouseFeedSettings{Null: true}}
 	}
-	return &siteapi.SiteWarehouseFeed{Feed: siteapi.NewNilSiteWarehouseFeedSettings(c.WarehouseFeedToResource(feed.Row))}
+	return &siteapi.SiteWarehouseFeed{Feed: siteapi.NewNilSiteWarehouseFeedSettings(c.WarehouseFeedToResource(feed))}
+}
+
+func warehouseFeedState(paused bool) siteapi.SiteWarehouseFeedState {
+	if paused {
+		return siteapi.SiteWarehouseFeedStatePaused
+	}
+	return siteapi.SiteWarehouseFeedStateRunning
 }
 
 // nextLoadAt is null for a table that stopped: nothing loads it until someone acts.

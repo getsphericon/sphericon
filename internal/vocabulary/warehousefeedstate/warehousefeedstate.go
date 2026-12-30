@@ -8,6 +8,26 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/closedset"
 )
 
+// State is what a Member last asked of a feed.
+//
+// It is a closed enum (rule 19 of docs/standards/review-rules.md).
+type State string
+
+const (
+	// FeedRunning is a feed whose tables are loaded at its interval.
+	FeedRunning State = "running"
+	// FeedPaused is a feed that loads nothing until it is resumed, and then goes on from where it was.
+	FeedPaused State = "paused"
+	// FeedOff is a feed that is turned off. The customer keeps its tables, so what was removed from them is
+	// kept too, for the case that it is turned on again.
+	FeedOff State = "off"
+)
+
+var states = closedset.Order[State]{FeedRunning: 0, FeedPaused: 1, FeedOff: 2}
+
+// Values is every State, as an ent enum column takes them.
+func (State) Values() []string { return states.Values() }
+
 // Interval is how often a feed loads its tables.
 //
 // It is a closed enum (rule 19 of docs/standards/review-rules.md).
@@ -102,7 +122,8 @@ type StartOverReason string
 const (
 	// StoodStill is a table that took no removals for longer than they are kept.
 	StoodStill StartOverReason = "stood_still"
-	// DatabaseMoved is an Instance whose own database came to another PostgreSQL cluster from a dump.
+	// DatabaseMoved is an Instance whose own database was restored: in another PostgreSQL cluster, or from a
+	// backup of an earlier point.
 	DatabaseMoved StartOverReason = "database_moved"
 	// ByHand is a Member who asked for it.
 	ByHand StartOverReason = "by_hand"

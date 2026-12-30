@@ -69,22 +69,38 @@ func New(deps Deps) *Module {
 	}
 }
 
-// Feed is the Warehouse feed of a Connection as it reads. Row is nil while none is turned on, and has its
-// tables loaded otherwise.
-type Feed struct{ Row *ent.WarehouseFeed }
+// Feed is the Warehouse feed of a Connection as it reads. The rest is empty while none is turned on.
+type Feed struct {
+	TurnedOn bool
+	Interval warehousefeedstate.Interval
+	Tables   []*ent.WarehouseFeedTable
+	// Paused says that nothing is loaded: a Member paused the feed, or its Connection.
+	Paused bool
+	// Loading says that a load is under way or about to start.
+	Loading bool
+}
 
 // Get is the feed of the Connection, or connections.ErrNotFound.
 func (m *Module) Get(ctx context.Context, s *ent.Scoped, connectionID int64) (Feed, error) {
-	if _, err := m.connections.Get(ctx, s, connectionID); err != nil {
+	account, err := m.connections.Get(ctx, s, connectionID)
+	if err != nil {
 		return Feed{}, err
 	}
-	row, err := s.WarehouseFeed().Query().Where(warehousefeed.ConnectionID(connectionID)).
+	row, err := s.WarehouseFeed().Query().Where(turnedOn(connectionID)).
 		WithTables(func(q *ent.WarehouseFeedTableQuery) { q.Order(ent.Asc(warehousefeedtable.FieldID)) }).
 		Only(ctx)
 	if ent.IsNotFound(err) {
 		return Feed{}, nil
 	}
-	return Feed{Row: row}, err
+	if err != nil {
+		return Feed{}, err
+	}
+	loading, err := s.WarehouseFeedTable().Query().
+		Where(warehousefeedtable.FeedID(row.ID), wanted(m.now()), loadable()).Exist(ctx)
+	return Feed{
+		TurnedOn: true, Interval: row.LoadInterval, Tables: row.Edges.Tables,
+		Paused: account.Paused || row.FeedState == warehousefeedstate.FeedPaused, Loading: loading,
+	}, err
 }
 
 // LastLoads is when a table of each Connection's feed was last loaded whole, for those that were.
@@ -106,17 +122,15 @@ type TurnOnInput struct {
 }
 
 // TurnOn starts the feed of the Connection with the whole history. The database is checked first: one that
-// holds a table of the same name the feed did not make is refused, and so is one that does not answer.
+// holds a table of the same name the feed did not make is refused, and so is one that does not answer. A feed
+// that was turned off loads everything once more into its own tables (turnOnAgain).
 func (m *Module) TurnOn(ctx context.Context, s *ent.Scoped, in TurnOnInput) (Feed, error) {
 	if err := m.requireOwnPlace(ctx, s, in.ConnectionID); err != nil {
 		return Feed{}, err
 	}
-	cluster, err := m.removals.Cluster(ctx)
-	if err != nil {
-		return Feed{}, err
-	}
-	// Nothing is in the tables yet, so that no earlier removal concerns them.
-	now := m.now()
+	cluster := m.cluster(ctx)
+	// Nothing is in a table the feed never had, so that no earlier removal concerns it.
+	readAt := m.now()
 	start, err := m.removals.Horizon(ctx)
 	if err != nil {
 		return Feed{}, err
@@ -127,23 +141,22 @@ func (m *Module) TurnOn(ctx context.Context, s *ent.Scoped, in TurnOnInput) (Fee
 		if err != nil {
 			return err
 		}
-		turnedOn, err := ts.WarehouseFeed().Query().Where(warehousefeed.ConnectionID(account.ID)).Exist(ctx)
+		feed, err := m.start(ctx, ts, in)
 		if err != nil {
 			return err
 		}
-		if turnedOn {
-			return ErrTurnedOn
-		}
-		feed, err := ts.WarehouseFeed().Create().SetConnectionID(account.ID).SetLoadInterval(in.Interval).Save(ctx)
-		if err != nil {
-			return err
-		}
+		stand := lo.KeyBy(feed.Edges.Tables, func(table *ent.WarehouseFeedTable) warehousefeedstate.Table { return table.TableName })
 		for _, name := range in.tables() {
-			table, err := ts.WarehouseFeedTable().Create().SetFeedID(feed.ID).SetTableName(name).
-				SetLoadState(warehousefeedstate.LoadFirst).SetNextLoadAt(m.now()).
-				SetCluster(cluster).SetHistoryXid(start).
-				SetRemovedXid(start).SetRemovedLast(0).SetRemovedAt(now).SetLoadedXid(0).SetLoadedLast(0).
-				Save(ctx)
+			table := stand[name]
+			if table != nil {
+				err = m.turnOnAgain(ctx, ts, table, start)
+			} else {
+				table, err = ts.WarehouseFeedTable().Create().SetFeedID(feed.ID).SetTableName(name).
+					SetLoadState(warehousefeedstate.LoadFirst).SetNextLoadAt(m.now()).
+					SetCluster(cluster).SetHistoryXid(start).
+					SetRemovedXid(start).SetRemovedLast(0).SetRemovalsReadAt(readAt).SetLoadedXid(0).SetLoadedLast(0).
+					Save(ctx)
+			}
 			if err != nil {
 				return err
 			}
@@ -151,12 +164,32 @@ func (m *Module) TurnOn(ctx context.Context, s *ent.Scoped, in TurnOnInput) (Fee
 				return err
 			}
 		}
-		return m.record(ctx, ts, auditaction.WarehouseFeedEnable, account, feed)
+		return m.record(ctx, ts, account, feed, &change{
+			action: auditaction.WarehouseFeedEnable, diff: map[string]any{diffInterval: events.Became(string(in.Interval))},
+		})
 	})
 	if err != nil {
 		return Feed{}, err
 	}
 	return m.Get(ctx, s, in.ConnectionID)
+}
+
+// start makes the feed run, with the tables it had when it was turned off.
+func (m *Module) start(ctx context.Context, s *ent.Scoped, in TurnOnInput) (*ent.WarehouseFeed, error) {
+	row, err := s.WarehouseFeed().Query().Where(warehousefeed.ConnectionID(in.ConnectionID)).WithTables().Only(ctx)
+	switch {
+	case ent.IsNotFound(err):
+		return s.WarehouseFeed().Create().SetConnectionID(in.ConnectionID).
+			SetFeedState(warehousefeedstate.FeedRunning).SetLoadInterval(in.Interval).Save(ctx)
+	case err != nil:
+		return nil, err
+	case row.FeedState != warehousefeedstate.FeedOff:
+		return nil, ErrTurnedOn
+	}
+	if err := moveFeed(ctx, s, row, triggerTurnOn); err != nil {
+		return nil, err
+	}
+	return row, s.WarehouseFeed().UpdateOneID(row.ID).SetLoadInterval(in.Interval).Exec(ctx)
 }
 
 // tables are those of a feed: every one the app has.
@@ -194,10 +227,9 @@ func (m *Module) requireOwnPlace(ctx context.Context, s *ent.Scoped, connectionI
 
 const diffInterval = "interval"
 
-func (m *Module) record(ctx context.Context, s *ent.Scoped, action auditaction.Action, account *ent.Connection, feed *ent.WarehouseFeed) error {
+func (m *Module) record(ctx context.Context, s *ent.Scoped, account *ent.Connection, feed *ent.WarehouseFeed, made *change) error {
 	return m.bus.RecordAuditIn(ctx, s, &events.AuditEntry{
-		WorkspaceID: s.WorkspaceID(), Actor: s.Actor(), Action: action, TargetName: account.Name,
-		TargetType: warehousefeed.Label, TargetID: strconv.FormatInt(feed.ID, 10),
-		Diff: map[string]any{diffInterval: events.Became(string(feed.LoadInterval))},
+		WorkspaceID: s.WorkspaceID(), Actor: s.Actor(), Action: made.action, TargetName: account.Name,
+		TargetType: warehousefeed.Label, TargetID: strconv.FormatInt(feed.ID, 10), Diff: made.diff,
 	})
 }

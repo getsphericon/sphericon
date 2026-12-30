@@ -383,7 +383,7 @@ func TestExplicitAuditPathsAreAllListed(t *testing.T) {
 	require.NoError(t, err)
 
 	walkAdAudience(t, env, owner)    // ad_audience.enable, .take_version, .turn_off, .leave
-	walkWarehouseFeed(t, owner)      // warehouse_feed.enable
+	walkWarehouseFeed(t, owner)      // warehouse_feed.enable, .start_over, .pause, .resume, .update, .turn_off
 	eraseSegmentAndSelection(t, env) // segment.erasure, contact.erasure
 
 	// test writes: arming the fixture email Broadcast produces a Workspace arming Audit entry

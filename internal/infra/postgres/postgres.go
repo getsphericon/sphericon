@@ -195,9 +195,9 @@ func SafeHorizon(ctx context.Context, q Queryer) (uint64, error) {
 }
 
 // Cluster is the system identifier of the server's cluster, which initdb makes up: a standby, a failover and a
-// restored base backup keep it, and with it the count of transactions. A dump restored elsewhere meets another
-// one, and so does pg_upgrade, which does carry the count over. Every role may read it: Postgres grants
-// pg_control_system() to PUBLIC.
+// restored base backup keep it. A dump restored elsewhere meets another one, and so does pg_upgrade, whose new
+// cluster comes from initdb and takes over only the count of transactions. Every role may read it, unless an
+// administrator took that from PUBLIC.
 func Cluster(ctx context.Context, q Queryer) (int64, error) {
 	// raw sql: pg_control_system is a server function; ent has none.
 	return queryOne[int64](ctx, q, "SELECT system_identifier FROM pg_control_system()", "the cluster's system identifier")

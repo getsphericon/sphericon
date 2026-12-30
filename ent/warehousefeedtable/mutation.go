@@ -26,11 +26,13 @@ type Mutation struct {
 	addremoved_xid   *int64
 	removed_last     *int64
 	addremoved_last  *int64
+	removals_read_at *time.Time
 	loaded_xid       *uint64
 	addloaded_xid    *int64
 	loaded_last      *int64
 	addloaded_last   *int64
 	next_load_at     *time.Time
+	extra_load_at    *time.Time
 	last_loaded_at   *time.Time
 	error_code       *syncrun.ErrorCode
 	failures         *int
@@ -253,6 +255,25 @@ func (m *Mutation) ResetRemovedLast() {
 	m.addremoved_last = nil
 }
 
+// SetRemovalsReadAt sets the "removals_read_at" field.
+func (m *Mutation) SetRemovalsReadAt(t time.Time) {
+	m.removals_read_at = &t
+}
+
+// RemovalsReadAt returns the value of the "removals_read_at" field in the mutation.
+func (m *Mutation) RemovalsReadAt() (r time.Time, exists bool) {
+	v := m.removals_read_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetRemovalsReadAt resets all changes to the "removals_read_at" field.
+func (m *Mutation) ResetRemovalsReadAt() {
+	m.removals_read_at = nil
+}
+
 // SetLoadedXid sets the "loaded_xid" field.
 func (m *Mutation) SetLoadedXid(u uint64) {
 	m.loaded_xid = &u
@@ -348,6 +369,38 @@ func (m *Mutation) NextLoadAt() (r time.Time, exists bool) {
 // ResetNextLoadAt resets all changes to the "next_load_at" field.
 func (m *Mutation) ResetNextLoadAt() {
 	m.next_load_at = nil
+}
+
+// SetExtraLoadAt sets the "extra_load_at" field.
+func (m *Mutation) SetExtraLoadAt(t time.Time) {
+	m.extra_load_at = &t
+}
+
+// ExtraLoadAt returns the value of the "extra_load_at" field in the mutation.
+func (m *Mutation) ExtraLoadAt() (r time.Time, exists bool) {
+	v := m.extra_load_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearExtraLoadAt clears the value of the "extra_load_at" field.
+func (m *Mutation) ClearExtraLoadAt() {
+	m.extra_load_at = nil
+	m.clearedFields[FieldExtraLoadAt] = struct{}{}
+}
+
+// ExtraLoadAtCleared returns if the "extra_load_at" field was cleared in this mutation.
+func (m *Mutation) ExtraLoadAtCleared() bool {
+	_, ok := m.clearedFields[FieldExtraLoadAt]
+	return ok
+}
+
+// ResetExtraLoadAt resets all changes to the "extra_load_at" field.
+func (m *Mutation) ResetExtraLoadAt() {
+	m.extra_load_at = nil
+	delete(m.clearedFields, FieldExtraLoadAt)
 }
 
 // SetLastLoadedAt sets the "last_loaded_at" field.
@@ -669,7 +722,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 18)
+	fields := make([]string, 0, 20)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -694,6 +747,9 @@ func (m *Mutation) Fields() []string {
 	if m.removed_last != nil {
 		fields = append(fields, FieldRemovedLast)
 	}
+	if m.removals_read_at != nil {
+		fields = append(fields, FieldRemovalsReadAt)
+	}
 	if m.loaded_xid != nil {
 		fields = append(fields, FieldLoadedXid)
 	}
@@ -702,6 +758,9 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.next_load_at != nil {
 		fields = append(fields, FieldNextLoadAt)
+	}
+	if m.extra_load_at != nil {
+		fields = append(fields, FieldExtraLoadAt)
 	}
 	if m.last_loaded_at != nil {
 		fields = append(fields, FieldLastLoadedAt)
@@ -748,12 +807,16 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.RemovedXid()
 	case FieldRemovedLast:
 		return m.RemovedLast()
+	case FieldRemovalsReadAt:
+		return m.RemovalsReadAt()
 	case FieldLoadedXid:
 		return m.LoadedXid()
 	case FieldLoadedLast:
 		return m.LoadedLast()
 	case FieldNextLoadAt:
 		return m.NextLoadAt()
+	case FieldExtraLoadAt:
+		return m.ExtraLoadAt()
 	case FieldLastLoadedAt:
 		return m.LastLoadedAt()
 	case FieldErrorCode:
@@ -840,6 +903,13 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetRemovedLast(v)
 		return nil
+	case FieldRemovalsReadAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRemovalsReadAt(v)
+		return nil
 	case FieldLoadedXid:
 		v, ok := value.(uint64)
 		if !ok {
@@ -860,6 +930,13 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetNextLoadAt(v)
+		return nil
+	case FieldExtraLoadAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetExtraLoadAt(v)
 		return nil
 	case FieldLastLoadedAt:
 		v, ok := value.(time.Time)
@@ -1003,6 +1080,9 @@ func (m *Mutation) AddField(name string, value ent.Value) error {
 // mutation.
 func (m *Mutation) ClearedFields() []string {
 	var fields []string
+	if m.FieldCleared(FieldExtraLoadAt) {
+		fields = append(fields, FieldExtraLoadAt)
+	}
 	if m.FieldCleared(FieldLastLoadedAt) {
 		fields = append(fields, FieldLastLoadedAt)
 	}
@@ -1035,6 +1115,9 @@ func (m *Mutation) FieldCleared(name string) bool {
 // error if the field is not defined in the schema.
 func (m *Mutation) ClearField(name string) error {
 	switch name {
+	case FieldExtraLoadAt:
+		m.ClearExtraLoadAt()
+		return nil
 	case FieldLastLoadedAt:
 		m.ClearLastLoadedAt()
 		return nil
@@ -1085,6 +1168,9 @@ func (m *Mutation) ResetField(name string) error {
 	case FieldRemovedLast:
 		m.ResetRemovedLast()
 		return nil
+	case FieldRemovalsReadAt:
+		m.ResetRemovalsReadAt()
+		return nil
 	case FieldLoadedXid:
 		m.ResetLoadedXid()
 		return nil
@@ -1093,6 +1179,9 @@ func (m *Mutation) ResetField(name string) error {
 		return nil
 	case FieldNextLoadAt:
 		m.ResetNextLoadAt()
+		return nil
+	case FieldExtraLoadAt:
+		m.ResetExtraLoadAt()
 		return nil
 	case FieldLastLoadedAt:
 		m.ResetLastLoadedAt()
