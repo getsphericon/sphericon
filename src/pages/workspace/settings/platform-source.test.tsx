@@ -1151,3 +1151,15 @@ test("a platform's page and its dialogs are read on a phone", async () => {
   await expect.element(input.getByText('Key starting omes_abcdefghij12')).toBeVisible()
   await expectAccessible()
 })
+
+test('an input the platform does not have is said inside the dialog, over its list', async () => {
+  worker.use(getSiteEventSourcesListMockHandler([segment]))
+  const { screen } = await renderPlatform('segment', testId(99))
+
+  await expect
+    .element(screen.getByRole('dialog').getByText('This Event source is unavailable.'))
+    .toBeVisible()
+  await expect
+    .element(screen.getByRole('table', { name: 'Connections', includeHidden: true }))
+    .toBeInTheDocument()
+})

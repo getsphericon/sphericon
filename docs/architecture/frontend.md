@@ -46,6 +46,14 @@ orders or pages the screen, or carries a one-time value from outside (a mailed t
 Add opens is a child route ending in `/new`, drawn in the list's `<Outlet />`; a tab with an address is
 a path.
 
+**An unknown address is answered by the route of a menu**, never by the page under it. The routes
+that own one set `notFoundComponent: NotFoundPage`: a Workspace, its settings, an Organization and the
+Staff console's signed-in part. The router gives an unmatched address to the nearest route that sets
+it, so the not-found page takes the page's place and the menu stays. Without one it takes the nearest
+route with child routes, which for a list with dialogs is the list itself, and its `<Outlet />` draws
+the not-found page under the list. So a list needs nothing of its own; a new shell with such a list
+under it sets the option on its route.
+
 **A routed dialog** is `RoutedDialog` (`src/components/`): a Mantine `Modal`, always opened, that
 closes to its list through `useCloseDialog` and shows `MissingPermission` in place of the body without
 the Add's Permission. The list is the parent route (`settings/domains.tsx`); where sibling pages share

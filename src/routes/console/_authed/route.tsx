@@ -1,11 +1,13 @@
 import { createFileRoute, redirect } from '@tanstack/react-router'
 
+import { NotFoundPage } from '../../../components/NotFoundPage.tsx'
 import { clearStaffQueries } from '../../../queryClient.ts'
 import { hasErrorStatus } from '../../../utils/apiErrors.ts'
 import { Route as consoleLoginRoute } from '../sign-in.tsx'
 
 export const Route = createFileRoute('/console/_authed')({
   staticData: { providesMain: true },
+  notFoundComponent: NotFoundPage,
   // Guarded by the Staff member session: anything but a signed-in Staff member (no cookie, an
   // expired one, or an Instance without the Staff sign-in, where the whole surface answers 404)
   // goes to the login. What the License switches on decides whether an Edition's section shows
