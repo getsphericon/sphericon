@@ -187,6 +187,7 @@ func TestSiteOrderImportResumesAndCountsEachStoreOnce(t *testing.T) {
 				return rows[0]
 			}
 			assert.True(t, summary().LastActivityAt.Null, "authorizing a store and registering live orders is not activity")
+			assert.Equal(t, []siteapi.ServiceUse{siteapi.ServiceUseEvents}, summary().Uses, "no import was started yet")
 			clock.Advance(2 * time.Minute)
 			_, err = owner.SiteStreamImportsUpdate(ctx, &siteapi.SetStreamImportInput{SyncMode: "unknown", Parameters: siteapi.ImportStreamParameters{}},
 				siteapi.SiteStreamImportsUpdateParams(run))
@@ -196,6 +197,7 @@ func TestSiteOrderImportResumesAndCountsEachStoreOnce(t *testing.T) {
 			waiting := runStreamImport(t, env, owner, run)
 			assert.Equal(t, siteapi.StreamImportStateRunning, waiting.State, "the second page is unavailable")
 			assert.Equal(t, siteapi.StreamImportProgress{Processed: 1}, waiting.Progress)
+			assert.Equal(t, []siteapi.ServiceUse{siteapi.ServiceUseImports, siteapi.ServiceUseEvents}, summary().Uses)
 			assert.WithinDuration(t, clock.Now().Truncate(time.Second), time.Time(summary().LastActivityAt.Value), 0)
 			// test writes: a different stream completes while the Order page waits to be tried again.
 			customers := streamImportAt{WorkspaceID: workspace, ConnectionID: account.ID, StreamID: "customers"}

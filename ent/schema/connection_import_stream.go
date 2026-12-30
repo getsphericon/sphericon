@@ -38,6 +38,9 @@ func (ConnectionImportStream) Fields() []ent.Field {
 		field.JSON("settings", importstream.Settings{}).Sensitive(),
 		// Where the import's run stands.
 		field.Enum("import_state").GoType(importstream.Phase("")).Annotations(Machine()),
+		// When a run of the import was first started. A save of the settings puts the stream back to
+		// idle and keeps this.
+		field.Time("import_started_at").Optional().Nillable().Annotations(Latch()),
 		field.JSON("progress", importstream.Progress{}),
 		// The adapter's opaque position of the next historical page.
 		field.Bytes("checkpoint").Optional().Sensitive(),

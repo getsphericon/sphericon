@@ -51804,6 +51804,7 @@
           "provider_stopped",
           "provider_refused",
           "needs_attention",
+          "needs_setup",
           "working"
         ],
         "description": "The one status of a Connection, in the order it is decided: the first that holds (ADR 0327)."

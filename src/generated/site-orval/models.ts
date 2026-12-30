@@ -7295,6 +7295,7 @@ export const ConnectionStatus = {
   provider_stopped: 'provider_stopped',
   provider_refused: 'provider_refused',
   needs_attention: 'needs_attention',
+  needs_setup: 'needs_setup',
   working: 'working',
 } as const;
 
@@ -13059,6 +13060,19 @@ export interface SendingWindowWeek {
 }
 
 /**
+ * Something the Workspace does with an outside service that sends no messages.
+ */
+export type ServiceUse = typeof ServiceUse[keyof typeof ServiceUse];
+
+
+export const ServiceUse = {
+  imports: 'imports',
+  events: 'events',
+  adAudiences: 'adAudiences',
+  warehouseFeed: 'warehouseFeed',
+} as const;
+
+/**
  * How a set_field of the console gets its value, as the contract's `SetFieldValue` is discriminated
  */
 export type SetFieldValueKind = typeof SetFieldValueKind[keyof typeof SetFieldValueKind];
@@ -16722,9 +16736,13 @@ export interface SiteDataSourceDefinition {
  */
 export interface SiteDataSourceSummary {
   providerId: string;
+  /** The uses that are on in the Workspace. What the service could do is in the catalog. */
+  uses: ServiceUse[];
   connectionCount: number;
   enabledCount: number;
   attentionCount: number;
+  /** The Connections whose status is `needs_setup`. */
+  needsSetupCount: number;
   disabled: boolean;
   /** Latest observed delivery or synchronization, including from paused connections. */
   lastActivityAt: Timestamp | null;

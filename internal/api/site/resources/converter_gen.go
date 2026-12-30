@@ -2957,6 +2957,8 @@ func (c *ConverterImpl) ConnectionStatusToResource(source connectionstatus.Statu
 	switch source {
 	case connectionstatus.NeedsAttention:
 		siteapiConnectionStatus = site.ConnectionStatusNeedsAttention
+	case connectionstatus.NeedsSetup:
+		siteapiConnectionStatus = site.ConnectionStatusNeedsSetup
 	case connectionstatus.Paused:
 		siteapiConnectionStatus = site.ConnectionStatusPaused
 	case connectionstatus.ProviderRefused:
@@ -4102,15 +4104,20 @@ func (c *ConverterImpl) CustomerImportPreviewToResource(source connections.Custo
 func (c *ConverterImpl) DataSourceToResource(source datasources.Summary) site.SiteDataSourceSummary {
 	var siteapiSiteDataSourceSummary site.SiteDataSourceSummary
 	siteapiSiteDataSourceSummary.ProviderID = providerIDOut(source.ProviderID)
+	siteapiSiteDataSourceSummary.Uses = make([]site.ServiceUse, len(source.Uses))
+	for i := 0; i < len(source.Uses); i++ {
+		siteapiSiteDataSourceSummary.Uses[i] = c.ServiceUseToResource(source.Uses[i])
+	}
 	siteapiSiteDataSourceSummary.ConnectionCount = source.Totals.ConnectionCount
 	siteapiSiteDataSourceSummary.EnabledCount = source.Totals.EnabledCount
 	siteapiSiteDataSourceSummary.AttentionCount = source.Totals.AttentionCount
+	siteapiSiteDataSourceSummary.NeedsSetupCount = source.Totals.NeedsSetupCount
 	siteapiSiteDataSourceSummary.Disabled = source.Totals.Disabled
 	siteapiSiteDataSourceSummary.LastActivityAt = nilTimestamp(source.Totals.LastActivityAt)
 	siteapiSiteDataSourceSummary.CanViewLiveEvents = source.CanViewLiveEvents
 	siteapiSiteDataSourceSummary.ConnectionActivity = make([]site.SiteConnectionActivity, len(source.ConnectionActivity))
-	for i := 0; i < len(source.ConnectionActivity); i++ {
-		siteapiSiteDataSourceSummary.ConnectionActivity[i] = c.ConnectionActivityToResource(source.ConnectionActivity[i])
+	for j := 0; j < len(source.ConnectionActivity); j++ {
+		siteapiSiteDataSourceSummary.ConnectionActivity[j] = c.ConnectionActivityToResource(source.ConnectionActivity[j])
 	}
 	return siteapiSiteDataSourceSummary
 }
@@ -8743,6 +8750,22 @@ func (c *ConverterImpl) SendingWindowToResource(source sendingwindow.Setting) si
 	siteapiSiteSendingWindow.Country = nilCountryCode(source.Country)
 	siteapiSiteSendingWindow.Days = c.sendingwindowWeekToSiteapiSendingWindowWeek(source.Days())
 	return siteapiSiteSendingWindow
+}
+func (c *ConverterImpl) ServiceUseToResource(source datasources.Use) site.ServiceUse {
+	var siteapiServiceUse site.ServiceUse
+	switch source {
+	case datasources.UseAdAudiences:
+		siteapiServiceUse = site.ServiceUseAdAudiences
+	case datasources.UseEvents:
+		siteapiServiceUse = site.ServiceUseEvents
+	case datasources.UseImports:
+		siteapiServiceUse = site.ServiceUseImports
+	case datasources.UseWarehouseFeed:
+		siteapiServiceUse = site.ServiceUseWarehouseFeed
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiServiceUse
 }
 func (c *ConverterImpl) SetupChecklistToResource(source setupchecklist.Checklist) site.SiteSetupProgress {
 	var siteapiSiteSetupProgress site.SiteSetupProgress

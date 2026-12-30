@@ -2308,6 +2308,9 @@ func ScopedEntities() []*ScopedEntity {
 				b.SetDisplayName(src.DisplayName)
 				b.SetSettings(src.Settings)
 				b.SetImportState(src.ImportState)
+				if src.ImportStartedAt != nil {
+					b.SetImportStartedAt(*src.ImportStartedAt)
+				}
 				b.SetProgress(src.Progress)
 				if !reflect.ValueOf(src.Checkpoint).IsZero() {
 					b.SetCheckpoint(src.Checkpoint)

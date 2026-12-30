@@ -424,9 +424,11 @@ function serveRetired(services: SiteDataSourceSummary[] = []) {
 
 const retiredService: SiteDataSourceSummary = {
   providerId: 'retired-service',
+  uses: [],
   connectionCount: 1,
   enabledCount: 1,
   attentionCount: 0,
+  needsSetupCount: 0,
   disabled: false,
   lastActivityAt: null,
   canViewLiveEvents: false,

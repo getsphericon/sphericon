@@ -18,6 +18,8 @@ type Totals struct {
 	ConnectionCount int32
 	EnabledCount    int32
 	AttentionCount  int32
+	// NeedsSetupCount is how many of them wait for their setup; the caller counts them.
+	NeedsSetupCount int32
 	Disabled        bool
 	LastActivityAt  *time.Time
 }

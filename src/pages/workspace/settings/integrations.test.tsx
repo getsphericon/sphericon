@@ -113,9 +113,11 @@ const CATALOG: SiteProviderCatalogEntry[] = [leadAds, neither, workflow, push, S
 function summary(overrides: Partial<SiteDataSourceSummary>): SiteDataSourceSummary {
   return {
     providerId: leadAds.providerId,
+    uses: [],
     connectionCount: 1,
     enabledCount: 1,
     attentionCount: 0,
+    needsSetupCount: 0,
     disabled: false,
     lastActivityAt: null,
     canViewLiveEvents: false,
@@ -188,7 +190,11 @@ test.each(SCREENS)(
   async ({ width, height }) => {
     await browser.viewport(width, height)
     serve([
-      summary({ connectionActivity: [activity(45)], lastActivityAt: '2026-01-03T00:00:00Z' }),
+      summary({
+        uses: ['imports'],
+        connectionActivity: [activity(45)],
+        lastActivityAt: '2026-01-03T00:00:00Z',
+      }),
       summary({ providerId: neither.providerId, connectionActivity: [activity(46)] }),
     ])
 
@@ -199,8 +205,8 @@ test.each(SCREENS)(
       .toBeVisible()
     const leads = screen.getByRole('row', { name: /Example Lead Ads/ })
     await expect.element(leads.getByText('Imports', { exact: true })).toBeInTheDocument()
-    await expect.element(leads.getByText('Ad audiences', { exact: true })).toBeInTheDocument()
-    await expect.element(leads.getByText('Events', { exact: true })).not.toBeInTheDocument()
+    // The catalog offers Ad audiences too, and none is on.
+    await expect.element(leads.getByText('Ad audiences', { exact: true })).not.toBeInTheDocument()
     await expect
       .element(leads.getByRole('time'))
       .toHaveAttribute('datetime', '2026-01-03T00:00:00Z')
@@ -388,7 +394,7 @@ test('a Member reads the guide of a service in use without granting access', asy
 
   await screen.getByRole('link', { name: 'Segment' }).click()
   await expect.element(screen.getByRole('heading', { name: 'Authentication' })).toBeVisible()
-  await expect.element(screen.getByRole('link', { name: 'Add connection' })).not.toBeInTheDocument()
+  await expect.element(screen.getByRole('link', { name: 'Add input' })).not.toBeInTheDocument()
   await expectAccessible()
 })
 
@@ -549,11 +555,11 @@ test('manages an unfamiliar Event source from the catalog and the configured lis
   const guide = screen.getByText(setupSection.body, { exact: true })
   await expect.element(guide).toBeVisible()
   expect(inputs).toEqual([])
-  const addConnection = async (name: string) => {
-    const add = screen.getByRole('dialog', { name: 'Add connection' })
-    await screen.getByRole('link', { name: 'Add connection' }).click()
+  const addInput = async (name: string) => {
+    const add = screen.getByRole('dialog', { name: 'Add input' })
+    await screen.getByRole('link', { name: 'Add input' }).click()
     await add.getByRole('textbox', { name: 'Input name' }).fill(name)
-    await add.getByRole('button', { name: 'Add connection' }).click()
+    await add.getByRole('button', { name: 'Add input' }).click()
     const issued = screen.getByRole('dialog', { name })
     await expect
       .element(issued.getByRole('textbox', { name: /^Copy this Key now/ }))
@@ -562,8 +568,8 @@ test('manages an unfamiliar Event source from the catalog and the configured lis
     await expect.element(screen.getByRole('link', { name })).toBeVisible()
   }
 
-  await addConnection('Website')
-  await addConnection('Backend')
+  await addInput('Website')
+  await addInput('Backend')
 
   const website = screen.getByRole('row', { name: /Website/ })
   await website.getByRole('button', { name: 'More actions' }).click()
@@ -642,7 +648,7 @@ test('a workflow guide of the catalog has its instructions and leads to API acce
   expect(sample.element().textContent).toContain('POST https://crm.example.com/api/events')
   expect(sample.element().textContent).toContain('Authorization: Bearer WORKSPACE_API_TOKEN')
   expect(sample.element().textContent).toContain('"action": "setup.test"')
-  await expect.element(screen.getByRole('link', { name: 'Add connection' })).not.toBeInTheDocument()
+  await expect.element(screen.getByRole('link', { name: 'Add input' })).not.toBeInTheDocument()
   await expect.element(screen.getByRole('table')).not.toBeInTheDocument()
   await expectAccessible()
   await screen.getByRole('link', { name: 'API access' }).click()
@@ -842,4 +848,23 @@ test('a source with nothing on still says how many of its stores ask for a Membe
 
   const stores = screen.getByRole('row', { name: /Shopify/ })
   await expect.element(stores.getByText('1 needs attention')).toBeVisible()
+})
+
+test('a service whose only Connection waits for its setup says so, and what is missing', async () => {
+  serve([
+    summary({
+      enabledCount: 0,
+      needsSetupCount: 1,
+      disabled: true,
+      connectionActivity: [activity(45)],
+    }),
+  ])
+  const { screen } = await renderWithRouter(<IntegrationsPage />, INTEGRATIONS)
+
+  const row = screen.getByRole('row', { name: /Example Lead Ads/ })
+  await row.getByRole('button', { name: 'Needs setup' }).click()
+
+  await expect
+    .element(screen.getByText(/verification settings are not saved, so no events are received/))
+    .toBeVisible()
 })

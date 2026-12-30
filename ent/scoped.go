@@ -31998,6 +31998,24 @@ func (x *ConnectionImportStreamScopedCreate) SetImportState(v importstream.Phase
 
 const RoleOf_ConnectionImportStreamScopedCreate_SetImportState = RoleStep
 
+// SetImportStartedAt sets the "import_started_at" field.
+func (x *ConnectionImportStreamScopedCreate) SetImportStartedAt(v time.Time) *ConnectionImportStreamScopedCreate {
+	x.set = append(x.set, func(b *ConnectionImportStreamCreate) { b.SetImportStartedAt(v) })
+	return x
+}
+
+const RoleOf_ConnectionImportStreamScopedCreate_SetImportStartedAt = RoleStep
+
+// SetNillableImportStartedAt sets the "import_started_at" field if the given value is not nil.
+func (x *ConnectionImportStreamScopedCreate) SetNillableImportStartedAt(v *time.Time) *ConnectionImportStreamScopedCreate {
+	if v != nil {
+		x.SetImportStartedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_ConnectionImportStreamScopedCreate_SetNillableImportStartedAt = RoleStep
+
 // SetProgress sets the "progress" field.
 func (x *ConnectionImportStreamScopedCreate) SetProgress(v importstream.Progress) *ConnectionImportStreamScopedCreate {
 	x.set = append(x.set, func(b *ConnectionImportStreamCreate) { b.SetProgress(v) })
@@ -32263,6 +32281,38 @@ func (x *ConnectionImportStreamScopedUpdateOne) SetNillableImportState(v *import
 const RoleOf_ConnectionImportStreamScopedUpdateOne_SetNillableImportState = RoleStep
 
 const SetsState_ConnectionImportStreamScopedUpdateOne_SetNillableImportState = "ImportState"
+
+// SetImportStartedAt sets the "import_started_at" field.
+func (x *ConnectionImportStreamScopedUpdateOne) SetImportStartedAt(v time.Time) *ConnectionImportStreamScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionImportStreamUpdateOne) { b.SetImportStartedAt(v) })
+	return x
+}
+
+const RoleOf_ConnectionImportStreamScopedUpdateOne_SetImportStartedAt = RoleStep
+
+const SetsState_ConnectionImportStreamScopedUpdateOne_SetImportStartedAt = "ImportStartedAt"
+
+// SetNillableImportStartedAt sets the "import_started_at" field if the given value is not nil.
+func (x *ConnectionImportStreamScopedUpdateOne) SetNillableImportStartedAt(v *time.Time) *ConnectionImportStreamScopedUpdateOne {
+	if v != nil {
+		x.SetImportStartedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_ConnectionImportStreamScopedUpdateOne_SetNillableImportStartedAt = RoleStep
+
+const SetsState_ConnectionImportStreamScopedUpdateOne_SetNillableImportStartedAt = "ImportStartedAt"
+
+// ClearImportStartedAt clears the value of the "import_started_at" field.
+func (x *ConnectionImportStreamScopedUpdateOne) ClearImportStartedAt() *ConnectionImportStreamScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionImportStreamUpdateOne) { b.ClearImportStartedAt() })
+	return x
+}
+
+const RoleOf_ConnectionImportStreamScopedUpdateOne_ClearImportStartedAt = RoleStep
+
+const ClearsState_ConnectionImportStreamScopedUpdateOne_ClearImportStartedAt = "ImportStartedAt"
 
 // SetProgress sets the "progress" field.
 func (x *ConnectionImportStreamScopedUpdateOne) SetProgress(v importstream.Progress) *ConnectionImportStreamScopedUpdateOne {
@@ -32539,6 +32589,38 @@ func (x *ConnectionImportStreamScopedUpdate) SetNillableImportState(v *importstr
 const RoleOf_ConnectionImportStreamScopedUpdate_SetNillableImportState = RoleStep
 
 const SetsState_ConnectionImportStreamScopedUpdate_SetNillableImportState = "ImportState"
+
+// SetImportStartedAt sets the "import_started_at" field.
+func (x *ConnectionImportStreamScopedUpdate) SetImportStartedAt(v time.Time) *ConnectionImportStreamScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionImportStreamUpdate) { b.SetImportStartedAt(v) })
+	return x
+}
+
+const RoleOf_ConnectionImportStreamScopedUpdate_SetImportStartedAt = RoleStep
+
+const SetsState_ConnectionImportStreamScopedUpdate_SetImportStartedAt = "ImportStartedAt"
+
+// SetNillableImportStartedAt sets the "import_started_at" field if the given value is not nil.
+func (x *ConnectionImportStreamScopedUpdate) SetNillableImportStartedAt(v *time.Time) *ConnectionImportStreamScopedUpdate {
+	if v != nil {
+		x.SetImportStartedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_ConnectionImportStreamScopedUpdate_SetNillableImportStartedAt = RoleStep
+
+const SetsState_ConnectionImportStreamScopedUpdate_SetNillableImportStartedAt = "ImportStartedAt"
+
+// ClearImportStartedAt clears the value of the "import_started_at" field.
+func (x *ConnectionImportStreamScopedUpdate) ClearImportStartedAt() *ConnectionImportStreamScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionImportStreamUpdate) { b.ClearImportStartedAt() })
+	return x
+}
+
+const RoleOf_ConnectionImportStreamScopedUpdate_ClearImportStartedAt = RoleStep
+
+const ClearsState_ConnectionImportStreamScopedUpdate_ClearImportStartedAt = "ImportStartedAt"
 
 // SetProgress sets the "progress" field.
 func (x *ConnectionImportStreamScopedUpdate) SetProgress(v importstream.Progress) *ConnectionImportStreamScopedUpdate {

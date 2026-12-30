@@ -8425,6 +8425,8 @@ func (s ConnectionStatus) Validate() error {
 		return nil
 	case "needs_attention":
 		return nil
+	case "needs_setup":
+		return nil
 	case "working":
 		return nil
 	default:
@@ -28461,6 +28463,21 @@ func (s SentByLeafKind) Validate() error {
 	}
 }
 
+func (s ServiceUse) Validate() error {
+	switch s {
+	case "imports":
+		return nil
+	case "events":
+		return nil
+	case "adAudiences":
+		return nil
+	case "warehouseFeed":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
 func (s *SetFieldClear) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -36710,6 +36727,34 @@ func (s *SiteDataSourceSummary) Validate() error {
 	}
 
 	var failures []validate.FieldError
+	if err := func() error {
+		if s.Uses == nil {
+			return errors.New("nil is invalid value")
+		}
+		var failures []validate.FieldError
+		for i, elem := range s.Uses {
+			if err := func() error {
+				if err := elem.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				failures = append(failures, validate.FieldError{
+					Name:  fmt.Sprintf("[%d]", i),
+					Error: err,
+				})
+			}
+		}
+		if len(failures) > 0 {
+			return &validate.Error{Fields: failures}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "uses",
+			Error: err,
+		})
+	}
 	if err := func() error {
 		if s.ConnectionActivity == nil {
 			return errors.New("nil is invalid value")

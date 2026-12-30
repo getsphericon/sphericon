@@ -2500,6 +2500,8 @@ func (c *ConverterImpl) ConnectionStatusToResource(source connectionstatus.Statu
 	switch source {
 	case connectionstatus.NeedsAttention:
 		externalapiConnectionStatus = external.ConnectionStatusNeedsAttention
+	case connectionstatus.NeedsSetup:
+		externalapiConnectionStatus = external.ConnectionStatusNeedsSetup
 	case connectionstatus.Paused:
 		externalapiConnectionStatus = external.ConnectionStatusPaused
 	case connectionstatus.ProviderRefused:

@@ -186,9 +186,11 @@ test('the accounts of a service are listed with their activity, each leading to 
     getSiteDataSourcesListMockHandler([
       {
         providerId: provider.providerId,
+        uses: [],
         connectionCount: 2,
         enabledCount: 1,
         attentionCount: 0,
+        needsSetupCount: 0,
         disabled: false,
         lastActivityAt: '2026-12-17T10:00:00Z',
         canViewLiveEvents: false,
@@ -250,7 +252,7 @@ test('a single service page lets a manager authorize a store and open Event sour
     destinations: [CONNECTION, NEW_CONNECTION],
   })
   const connections = screen.getByRole('region', { name: 'Connections' })
-  const addInput = screen.getByRole('link', { name: 'Add connection' }).first()
+  const addInput = screen.getByRole('link', { name: 'Add input' })
   await expect.element(addInput).toHaveAttribute('href', `${PLATFORM}/inputs/new`)
   await expect.element(screen.getByText(instructions)).toBeVisible()
   await connections.getByRole('link', { name: 'Add connection' }).click()

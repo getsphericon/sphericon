@@ -87,6 +87,20 @@ func (_c *ConnectionImportStreamCreate) SetImportState(v importstream.Phase) *Co
 	return _c
 }
 
+// SetImportStartedAt sets the "import_started_at" field.
+func (_c *ConnectionImportStreamCreate) SetImportStartedAt(v time.Time) *ConnectionImportStreamCreate {
+	_c.mutation.SetImportStartedAt(v)
+	return _c
+}
+
+// SetNillableImportStartedAt sets the "import_started_at" field if the given value is not nil.
+func (_c *ConnectionImportStreamCreate) SetNillableImportStartedAt(v *time.Time) *ConnectionImportStreamCreate {
+	if v != nil {
+		_c.SetImportStartedAt(*v)
+	}
+	return _c
+}
+
 // SetProgress sets the "progress" field.
 func (_c *ConnectionImportStreamCreate) SetProgress(v importstream.Progress) *ConnectionImportStreamCreate {
 	_c.mutation.SetProgress(v)
@@ -320,6 +334,10 @@ func (_c *ConnectionImportStreamCreate) createSpec() (*ConnectionImportStream, *
 	if value, ok := _c.mutation.ImportState(); ok {
 		_spec.SetField(connectionimportstream.FieldImportState, field.TypeEnum, value)
 		_node.ImportState = value
+	}
+	if value, ok := _c.mutation.ImportStartedAt(); ok {
+		_spec.SetField(connectionimportstream.FieldImportStartedAt, field.TypeTime, value)
+		_node.ImportStartedAt = &value
 	}
 	if value, ok := _c.mutation.Progress(); ok {
 		_spec.SetField(connectionimportstream.FieldProgress, field.TypeJSON, value)

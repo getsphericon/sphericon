@@ -32,6 +32,8 @@ const (
 	FieldSettings = "settings"
 	// FieldImportState holds the string denoting the import_state field in the database.
 	FieldImportState = "import_state"
+	// FieldImportStartedAt holds the string denoting the import_started_at field in the database.
+	FieldImportStartedAt = "import_started_at"
 	// FieldProgress holds the string denoting the progress field in the database.
 	FieldProgress = "progress"
 	// FieldCheckpoint holds the string denoting the checkpoint field in the database.
@@ -77,6 +79,7 @@ var Columns = []string{
 	FieldDisplayName,
 	FieldSettings,
 	FieldImportState,
+	FieldImportStartedAt,
 	FieldProgress,
 	FieldCheckpoint,
 	FieldOccurredBefore,
@@ -161,6 +164,11 @@ func ByDisplayName(opts ...sql.OrderTermOption) OrderOption {
 // ByImportState orders the results by the import_state field.
 func ByImportState(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldImportState, opts...).ToFunc()
+}
+
+// ByImportStartedAt orders the results by the import_started_at field.
+func ByImportStartedAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldImportStartedAt, opts...).ToFunc()
 }
 
 // ByOccurredBefore orders the results by the occurred_before field.

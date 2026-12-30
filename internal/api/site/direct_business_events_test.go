@@ -83,8 +83,8 @@ func directBusinessEventJourney(t *testing.T, env *testhelper.TestEnv) {
 	require.NoError(t, err)
 	assert.Equal(t, unsaved, reception.Address)
 	assert.True(t, reception.Configured)
-	disabled := supportDeskDisabled(t, owner)
-	assert.False(t, disabled)
+	saved := supportDeskStanding(t, owner, row.ID)
+	assert.Equal(t, supportDeskReading{status: siteapi.ConnectionStatusWorking}, saved)
 	other := env.SiteActor(t, fixtures.OwnerJaneEmail)
 	_, err = other.SiteConnectionsGetReception(ctx, siteapi.SiteConnectionsGetReceptionParams{
 		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.GlobexID), ConnectionID: row.ID,
@@ -190,15 +190,24 @@ func callbackRequest(ctx context.Context, input *v1.VerifyCallbackRequest, addre
 	return req
 }
 
-func supportDeskDisabled(t *testing.T, owner *siteapi.Client) bool {
+// supportDeskReading is how a Connection of the support desk reads on its page and in the list of Integrations.
+type supportDeskReading struct {
+	status                siteapi.ConnectionStatus
+	disabled              bool
+	needsSetup, attention int32
+}
+
+func supportDeskStanding(t *testing.T, owner *siteapi.Client, connection siteapi.EntityID) supportDeskReading {
 	t.Helper()
+	account, err := owner.SiteConnectionsGet(t.Context(), siteapi.SiteConnectionsGetParams{WorkspaceID: acme(), ConnectionID: connection})
+	require.NoError(t, err)
 	sources, err := owner.SiteDataSourcesList(t.Context(), siteapi.SiteDataSourcesListParams{WorkspaceID: acme()})
 	require.NoError(t, err)
 	desk, found := lo.Find(sources, func(s siteapi.SiteDataSourceSummary) bool {
 		return s.ProviderID == integrationstest.SupportDeskProviderID
 	})
 	require.True(t, found)
-	return desk.Disabled
+	return supportDeskReading{status: account.Status, disabled: desk.Disabled, needsSetup: desk.NeedsSetupCount, attention: desk.AttentionCount}
 }
 
 // assertAddressBeforeSettings returns the address a Connection has before its verification settings are
@@ -211,8 +220,11 @@ func assertAddressBeforeSettings(t *testing.T, env *testhelper.TestEnv, connecti
 	require.NoError(t, err)
 	require.False(t, unsaved.Address.Null)
 	assert.False(t, unsaved.Configured)
-	disabled := supportDeskDisabled(t, owner)
-	assert.True(t, disabled)
+	waiting := supportDeskStanding(t, owner, connection)
+	assert.Equal(t, siteapi.ConnectionStatusNeedsSetup, waiting.status)
+	assert.True(t, waiting.disabled)
+	assert.EqualValues(t, 1, waiting.needsSetup)
+	assert.Zero(t, waiting.attention)
 	early := integrationstest.SupportDeskClosure(secret, "ticket-closed-0", "user:export-subject", "7")
 	// test writes: a callback that arrives before the settings are saved is refused.
 	refused := env.Serve(callbackRequest(ctx, early, unsaved.Address.Value))

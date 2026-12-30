@@ -387,14 +387,12 @@ func (d *madeSecretDesk) needsAttention() bool {
 	d.t.Helper()
 	rows, err := d.owner.SiteDataSourcesList(d.t.Context(), siteapi.SiteDataSourcesListParams{WorkspaceID: acme()})
 	require.NoError(d.t, err)
-	for _, source := range rows {
-		if source.ProviderID == integrationstest.SupportDeskProviderID {
-			require.EqualValues(d.t, 1, source.ConnectionCount)
-			return source.AttentionCount == 1
-		}
-	}
-	require.FailNow(d.t, "the desk is no Data source")
-	return false
+	source, found := lo.Find(rows, func(row siteapi.SiteDataSourceSummary) bool {
+		return row.ProviderID == integrationstest.SupportDeskProviderID
+	})
+	require.True(d.t, found, "the desk is no Data source")
+	require.EqualValues(d.t, 1, source.ConnectionCount)
+	return source.AttentionCount == 1
 }
 
 func TestSiteARefusedReapplyFailsTheSubscriptionAndNeedsAttention(t *testing.T) {

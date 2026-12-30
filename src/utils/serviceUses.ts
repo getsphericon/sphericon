@@ -1,10 +1,8 @@
-import type { SiteProviderCatalogEntry } from '../generated/site-orval/models.ts'
+import type { ServiceUse, SiteProviderCatalogEntry } from '../generated/site-orval/models.ts'
 import { takesWarehouseFeed } from './catalogEntry.ts'
 
-export type ServiceUse = 'imports' | 'events' | 'adAudiences' | 'warehouseFeed'
-
-// What an outside service that does not send does for the Workspace, by what the catalog says of its
-// Provider: nothing for one the catalog no longer lists.
+// What an outside service that does not send offers, by what the catalog says of its Provider:
+// nothing for one the catalog no longer lists. What the Workspace uses is in the service's summary.
 export function serviceUses(entry: SiteProviderCatalogEntry | undefined): ServiceUse[] {
   const source = entry?.dataSource
   const uses: [ServiceUse, boolean][] = [

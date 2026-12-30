@@ -17048,6 +17048,7 @@ const (
 	ConnectionStatusProviderStopped  ConnectionStatus = "provider_stopped"
 	ConnectionStatusProviderRefused  ConnectionStatus = "provider_refused"
 	ConnectionStatusNeedsAttention   ConnectionStatus = "needs_attention"
+	ConnectionStatusNeedsSetup       ConnectionStatus = "needs_setup"
 	ConnectionStatusWorking          ConnectionStatus = "working"
 )
 
@@ -17059,6 +17060,7 @@ func (ConnectionStatus) AllValues() []ConnectionStatus {
 		ConnectionStatusProviderStopped,
 		ConnectionStatusProviderRefused,
 		ConnectionStatusNeedsAttention,
+		ConnectionStatusNeedsSetup,
 		ConnectionStatusWorking,
 	}
 }
@@ -17075,6 +17077,8 @@ func (s ConnectionStatus) MarshalText() ([]byte, error) {
 	case ConnectionStatusProviderRefused:
 		return []byte(s), nil
 	case ConnectionStatusNeedsAttention:
+		return []byte(s), nil
+	case ConnectionStatusNeedsSetup:
 		return []byte(s), nil
 	case ConnectionStatusWorking:
 		return []byte(s), nil
@@ -17100,6 +17104,9 @@ func (s *ConnectionStatus) UnmarshalText(data []byte) error {
 		return nil
 	case ConnectionStatusNeedsAttention:
 		*s = ConnectionStatusNeedsAttention
+		return nil
+	case ConnectionStatusNeedsSetup:
+		*s = ConnectionStatusNeedsSetup
 		return nil
 	case ConnectionStatusWorking:
 		*s = ConnectionStatusWorking
@@ -72905,6 +72912,63 @@ func (s *SentByLeafKind) UnmarshalText(data []byte) error {
 	}
 }
 
+// Something the Workspace does with an outside service that sends no messages.
+// Ref: #/components/schemas/ServiceUse
+type ServiceUse string
+
+const (
+	ServiceUseImports       ServiceUse = "imports"
+	ServiceUseEvents        ServiceUse = "events"
+	ServiceUseAdAudiences   ServiceUse = "adAudiences"
+	ServiceUseWarehouseFeed ServiceUse = "warehouseFeed"
+)
+
+// AllValues returns all ServiceUse values.
+func (ServiceUse) AllValues() []ServiceUse {
+	return []ServiceUse{
+		ServiceUseImports,
+		ServiceUseEvents,
+		ServiceUseAdAudiences,
+		ServiceUseWarehouseFeed,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ServiceUse) MarshalText() ([]byte, error) {
+	switch s {
+	case ServiceUseImports:
+		return []byte(s), nil
+	case ServiceUseEvents:
+		return []byte(s), nil
+	case ServiceUseAdAudiences:
+		return []byte(s), nil
+	case ServiceUseWarehouseFeed:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ServiceUse) UnmarshalText(data []byte) error {
+	switch ServiceUse(data) {
+	case ServiceUseImports:
+		*s = ServiceUseImports
+		return nil
+	case ServiceUseEvents:
+		*s = ServiceUseEvents
+		return nil
+	case ServiceUseAdAudiences:
+		*s = ServiceUseAdAudiences
+		return nil
+	case ServiceUseWarehouseFeed:
+		*s = ServiceUseWarehouseFeed
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // A Set field that removes the Custom field's value from the Contact.
 // Ref: #/components/schemas/SetFieldClear
 type SetFieldClear struct {
@@ -85631,11 +85695,15 @@ func (s *SiteDataSourceDefinition) SetImportStreams(val []SiteImportStream) {
 // outside service.
 // Ref: #/components/schemas/SiteDataSourceSummary
 type SiteDataSourceSummary struct {
-	ProviderID      string `json:"providerId"`
-	ConnectionCount int32  `json:"connectionCount"`
-	EnabledCount    int32  `json:"enabledCount"`
-	AttentionCount  int32  `json:"attentionCount"`
-	Disabled        bool   `json:"disabled"`
+	ProviderID string `json:"providerId"`
+	// The uses that are on in the Workspace. What the service could do is in the catalog.
+	Uses            []ServiceUse `json:"uses"`
+	ConnectionCount int32        `json:"connectionCount"`
+	EnabledCount    int32        `json:"enabledCount"`
+	AttentionCount  int32        `json:"attentionCount"`
+	// The Connections whose status is `needs_setup`.
+	NeedsSetupCount int32 `json:"needsSetupCount"`
+	Disabled        bool  `json:"disabled"`
 	// Latest observed delivery or synchronization, including from paused connections.
 	LastActivityAt NilTimestamp `json:"lastActivityAt"`
 	// Whether the configured Event source can be inspected in Live Events.
@@ -85646,6 +85714,11 @@ type SiteDataSourceSummary struct {
 // GetProviderID returns the value of ProviderID.
 func (s *SiteDataSourceSummary) GetProviderID() string {
 	return s.ProviderID
+}
+
+// GetUses returns the value of Uses.
+func (s *SiteDataSourceSummary) GetUses() []ServiceUse {
+	return s.Uses
 }
 
 // GetConnectionCount returns the value of ConnectionCount.
@@ -85661,6 +85734,11 @@ func (s *SiteDataSourceSummary) GetEnabledCount() int32 {
 // GetAttentionCount returns the value of AttentionCount.
 func (s *SiteDataSourceSummary) GetAttentionCount() int32 {
 	return s.AttentionCount
+}
+
+// GetNeedsSetupCount returns the value of NeedsSetupCount.
+func (s *SiteDataSourceSummary) GetNeedsSetupCount() int32 {
+	return s.NeedsSetupCount
 }
 
 // GetDisabled returns the value of Disabled.
@@ -85688,6 +85766,11 @@ func (s *SiteDataSourceSummary) SetProviderID(val string) {
 	s.ProviderID = val
 }
 
+// SetUses sets the value of Uses.
+func (s *SiteDataSourceSummary) SetUses(val []ServiceUse) {
+	s.Uses = val
+}
+
 // SetConnectionCount sets the value of ConnectionCount.
 func (s *SiteDataSourceSummary) SetConnectionCount(val int32) {
 	s.ConnectionCount = val
@@ -85701,6 +85784,11 @@ func (s *SiteDataSourceSummary) SetEnabledCount(val int32) {
 // SetAttentionCount sets the value of AttentionCount.
 func (s *SiteDataSourceSummary) SetAttentionCount(val int32) {
 	s.AttentionCount = val
+}
+
+// SetNeedsSetupCount sets the value of NeedsSetupCount.
+func (s *SiteDataSourceSummary) SetNeedsSetupCount(val int32) {
+	s.NeedsSetupCount = val
 }
 
 // SetDisabled sets the value of Disabled.

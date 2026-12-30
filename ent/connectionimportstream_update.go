@@ -78,6 +78,26 @@ func (_u *ConnectionImportStreamUpdate) SetNillableImportState(v *importstream.P
 	return _u
 }
 
+// SetImportStartedAt sets the "import_started_at" field.
+func (_u *ConnectionImportStreamUpdate) SetImportStartedAt(v time.Time) *ConnectionImportStreamUpdate {
+	_u.mutation.SetImportStartedAt(v)
+	return _u
+}
+
+// SetNillableImportStartedAt sets the "import_started_at" field if the given value is not nil.
+func (_u *ConnectionImportStreamUpdate) SetNillableImportStartedAt(v *time.Time) *ConnectionImportStreamUpdate {
+	if v != nil {
+		_u.SetImportStartedAt(*v)
+	}
+	return _u
+}
+
+// ClearImportStartedAt clears the value of the "import_started_at" field.
+func (_u *ConnectionImportStreamUpdate) ClearImportStartedAt() *ConnectionImportStreamUpdate {
+	_u.mutation.ClearImportStartedAt()
+	return _u
+}
+
 // SetProgress sets the "progress" field.
 func (_u *ConnectionImportStreamUpdate) SetProgress(v importstream.Progress) *ConnectionImportStreamUpdate {
 	_u.mutation.SetProgress(v)
@@ -269,6 +289,12 @@ func (_u *ConnectionImportStreamUpdate) sqlSave(ctx context.Context) (_node int,
 	if value, ok := _u.mutation.ImportState(); ok {
 		_spec.SetField(connectionimportstream.FieldImportState, field.TypeEnum, value)
 	}
+	if value, ok := _u.mutation.ImportStartedAt(); ok {
+		_spec.SetField(connectionimportstream.FieldImportStartedAt, field.TypeTime, value)
+	}
+	if _u.mutation.ImportStartedAtCleared() {
+		_spec.ClearField(connectionimportstream.FieldImportStartedAt, field.TypeTime)
+	}
 	if value, ok := _u.mutation.Progress(); ok {
 		_spec.SetField(connectionimportstream.FieldProgress, field.TypeJSON, value)
 	}
@@ -369,6 +395,26 @@ func (_u *ConnectionImportStreamUpdateOne) SetNillableImportState(v *importstrea
 	if v != nil {
 		_u.SetImportState(*v)
 	}
+	return _u
+}
+
+// SetImportStartedAt sets the "import_started_at" field.
+func (_u *ConnectionImportStreamUpdateOne) SetImportStartedAt(v time.Time) *ConnectionImportStreamUpdateOne {
+	_u.mutation.SetImportStartedAt(v)
+	return _u
+}
+
+// SetNillableImportStartedAt sets the "import_started_at" field if the given value is not nil.
+func (_u *ConnectionImportStreamUpdateOne) SetNillableImportStartedAt(v *time.Time) *ConnectionImportStreamUpdateOne {
+	if v != nil {
+		_u.SetImportStartedAt(*v)
+	}
+	return _u
+}
+
+// ClearImportStartedAt clears the value of the "import_started_at" field.
+func (_u *ConnectionImportStreamUpdateOne) ClearImportStartedAt() *ConnectionImportStreamUpdateOne {
+	_u.mutation.ClearImportStartedAt()
 	return _u
 }
 
@@ -592,6 +638,12 @@ func (_u *ConnectionImportStreamUpdateOne) sqlSave(ctx context.Context) (_node *
 	}
 	if value, ok := _u.mutation.ImportState(); ok {
 		_spec.SetField(connectionimportstream.FieldImportState, field.TypeEnum, value)
+	}
+	if value, ok := _u.mutation.ImportStartedAt(); ok {
+		_spec.SetField(connectionimportstream.FieldImportStartedAt, field.TypeTime, value)
+	}
+	if _u.mutation.ImportStartedAtCleared() {
+		_spec.ClearField(connectionimportstream.FieldImportStartedAt, field.TypeTime)
 	}
 	if value, ok := _u.mutation.Progress(); ok {
 		_spec.SetField(connectionimportstream.FieldProgress, field.TypeJSON, value)

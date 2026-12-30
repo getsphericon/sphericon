@@ -1239,6 +1239,7 @@ type Converter interface {
 	// goverter:map Totals.ConnectionCount ConnectionCount
 	// goverter:map Totals.EnabledCount EnabledCount
 	// goverter:map Totals.AttentionCount AttentionCount
+	// goverter:map Totals.NeedsSetupCount NeedsSetupCount
 	// goverter:map Totals.Disabled Disabled
 	// goverter:map Totals.LastActivityAt LastActivityAt
 	DataSourceToResource(source datasources.Summary) siteapi.SiteDataSourceSummary
@@ -2052,6 +2053,8 @@ type Converter interface {
 	ProviderLimitWarningToResource(source providerlimit.Warning) siteapi.ProviderLimitWarning
 	// goverter:enum:transform value
 	ConnectionStatusToResource(source connectionstatus.Status) siteapi.ConnectionStatus
+	// goverter:enum:transform value
+	ServiceUseToResource(source datasources.Use) siteapi.ServiceUse
 	// goverter:enum:transform value
 	ConnectionTroubleToResource(source connectionstatus.Trouble) siteapi.ConnectionTrouble
 	// goverter:enum:transform value

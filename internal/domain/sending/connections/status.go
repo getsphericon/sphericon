@@ -64,8 +64,10 @@ func (m *Module) statusFacts(ctx context.Context, s *ent.Scoped, catalog []provi
 			NotOffered:        lo.HasKey(notOfferedIDs, row.ID),
 		}
 		if store, ok := stores[row.ProviderID]; ok {
-			values, found := sealedByID[row.ID]
-			facts.Unauthorized = found && storeOf(store, values).Unauthorized()
+			if values, found := sealedByID[row.ID]; found {
+				saved := storeOf(store, values)
+				facts.Unauthorized, facts.AwaitsSetup = saved.Unauthorized(), saved.AwaitsSetup()
+			}
 		}
 		factsByID[row.ID] = facts
 	}

@@ -86,6 +86,11 @@ func DisplayName(v string) predicate.ConnectionImportStream {
 	return predicate.ConnectionImportStream(sql.FieldEQ(FieldDisplayName, v))
 }
 
+// ImportStartedAt applies equality check predicate on the "import_started_at" field. It's identical to ImportStartedAtEQ.
+func ImportStartedAt(v time.Time) predicate.ConnectionImportStream {
+	return predicate.ConnectionImportStream(sql.FieldEQ(FieldImportStartedAt, v))
+}
+
 // Checkpoint applies equality check predicate on the "checkpoint" field. It's identical to CheckpointEQ.
 func Checkpoint(v []byte) predicate.ConnectionImportStream {
 	return predicate.ConnectionImportStream(sql.FieldEQ(FieldCheckpoint, v))
@@ -384,6 +389,56 @@ func ImportStateNotIn(vs ...importstream.Phase) predicate.ConnectionImportStream
 		v[i] = vs[i]
 	}
 	return predicate.ConnectionImportStream(sql.FieldNotIn(FieldImportState, v...))
+}
+
+// ImportStartedAtEQ applies the EQ predicate on the "import_started_at" field.
+func ImportStartedAtEQ(v time.Time) predicate.ConnectionImportStream {
+	return predicate.ConnectionImportStream(sql.FieldEQ(FieldImportStartedAt, v))
+}
+
+// ImportStartedAtNEQ applies the NEQ predicate on the "import_started_at" field.
+func ImportStartedAtNEQ(v time.Time) predicate.ConnectionImportStream {
+	return predicate.ConnectionImportStream(sql.FieldNEQ(FieldImportStartedAt, v))
+}
+
+// ImportStartedAtIn applies the In predicate on the "import_started_at" field.
+func ImportStartedAtIn(vs ...time.Time) predicate.ConnectionImportStream {
+	return predicate.ConnectionImportStream(sql.FieldIn(FieldImportStartedAt, vs...))
+}
+
+// ImportStartedAtNotIn applies the NotIn predicate on the "import_started_at" field.
+func ImportStartedAtNotIn(vs ...time.Time) predicate.ConnectionImportStream {
+	return predicate.ConnectionImportStream(sql.FieldNotIn(FieldImportStartedAt, vs...))
+}
+
+// ImportStartedAtGT applies the GT predicate on the "import_started_at" field.
+func ImportStartedAtGT(v time.Time) predicate.ConnectionImportStream {
+	return predicate.ConnectionImportStream(sql.FieldGT(FieldImportStartedAt, v))
+}
+
+// ImportStartedAtGTE applies the GTE predicate on the "import_started_at" field.
+func ImportStartedAtGTE(v time.Time) predicate.ConnectionImportStream {
+	return predicate.ConnectionImportStream(sql.FieldGTE(FieldImportStartedAt, v))
+}
+
+// ImportStartedAtLT applies the LT predicate on the "import_started_at" field.
+func ImportStartedAtLT(v time.Time) predicate.ConnectionImportStream {
+	return predicate.ConnectionImportStream(sql.FieldLT(FieldImportStartedAt, v))
+}
+
+// ImportStartedAtLTE applies the LTE predicate on the "import_started_at" field.
+func ImportStartedAtLTE(v time.Time) predicate.ConnectionImportStream {
+	return predicate.ConnectionImportStream(sql.FieldLTE(FieldImportStartedAt, v))
+}
+
+// ImportStartedAtIsNil applies the IsNil predicate on the "import_started_at" field.
+func ImportStartedAtIsNil() predicate.ConnectionImportStream {
+	return predicate.ConnectionImportStream(sql.FieldIsNull(FieldImportStartedAt))
+}
+
+// ImportStartedAtNotNil applies the NotNil predicate on the "import_started_at" field.
+func ImportStartedAtNotNil() predicate.ConnectionImportStream {
+	return predicate.ConnectionImportStream(sql.FieldNotNull(FieldImportStartedAt))
 }
 
 // CheckpointEQ applies the EQ predicate on the "checkpoint" field.

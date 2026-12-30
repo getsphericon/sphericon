@@ -139,6 +139,15 @@ func (m *Module) TurnedOn(ctx context.Context, s *ent.Scoped, connectionID int64
 	return s.WarehouseFeed().Query().Where(turnedOn(connectionID)).Exist(ctx)
 }
 
+// Connections are the Connections that have a feed, a paused one too.
+func (m *Module) Connections(ctx context.Context, s *ent.Scoped) (map[int64]bool, error) {
+	rows, err := s.WarehouseFeed().Query().Where(warehousefeed.FeedStateNEQ(warehousefeedstate.FeedOff)).All(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return lo.SliceToMap(rows, func(row *ent.WarehouseFeed) (int64, bool) { return row.ConnectionID, true }), nil
+}
+
 // LastLoads is when a table of each Connection's feed was last loaded whole, for those that were.
 func (m *Module) LastLoads(ctx context.Context, s *ent.Scoped) (map[int64]*time.Time, error) {
 	rows, err := s.WarehouseFeedTable().Query().Where(warehousefeedtable.LastLoadedAtNotNil()).WithFeed().

@@ -204,7 +204,7 @@ function PlatformInputs({
   return (
     <DataTable
       attributes={{
-        table: { 'aria-label': t(($) => $.settings.eventSources.connections) },
+        table: { 'aria-label': t(($) => $.settings.eventSources.inputs) },
       }}
       data={showArchived ? archived : kept}
       toolbarFilter={
@@ -226,11 +226,11 @@ function PlatformInputs({
         getSiteAttentionGetSuspenseQueryOptions(workspaceId).queryKey,
       ]}
       emptyState={
-        <EmptyState title={t(($) => $.settings.eventSources.noConnections)}>
+        <EmptyState title={t(($) => $.settings.eventSources.noInputs)}>
           {canAdd && (
             <EmptyState.Actions>
               <EmptyAddLink
-                label={t(($) => $.settings.eventSources.addConnection)}
+                label={t(($) => $.settings.eventSources.addInput)}
                 to={newInputRoute.to}
                 params={{ workspaceId, providerId: platform }}
                 search
@@ -287,7 +287,7 @@ function AddInputLink({ workspaceId, platform }: PlatformAddress) {
   const { t } = useTranslation()
   return (
     <AddButtonLink
-      label={t(($) => $.settings.eventSources.addConnection)}
+      label={t(($) => $.settings.eventSources.addInput)}
       to={newInputRoute.to}
       params={{ workspaceId, providerId: platform }}
       search
@@ -355,9 +355,7 @@ function PlatformInputRowActions({
         leftSection={canManage ? <Icon icon={IconPencil} /> : <Icon icon={IconEye} />}
         {...link}
       >
-        {canManage
-          ? t(($) => $.actions.edit)
-          : t(($) => $.settings.eventSources.connectionSettings)}
+        {canManage ? t(($) => $.actions.edit) : t(($) => $.settings.eventSources.inputSettings)}
       </MenuItemLink>
       {canManage && <EventSourceInputActions path={path} source={source} />}
     </RowActionsMenu>
@@ -383,7 +381,7 @@ function PlatformInputDialog() {
   return (
     <RoutedDialog
       list={platformRoute.to}
-      title={source?.inputName ?? t(($) => $.settings.eventSources.connectionSettings)}
+      title={source?.inputName ?? t(($) => $.settings.eventSources.inputSettings)}
       returnFocus
     >
       {() =>

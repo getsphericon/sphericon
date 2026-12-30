@@ -4,10 +4,13 @@ import (
 	"context"
 	"time"
 
+	"entgo.io/ent/dialect/sql"
 	"github.com/riverqueue/river"
+	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/businesseventdelivery"
+	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
@@ -87,20 +90,32 @@ func (m *Module) Unsettled(ctx context.Context, s *ent.Scoped, ids []int64) ([]i
 	return unsettled, err
 }
 
-// LastReceived reads when each Connection's newest delivery arrived, by the index over its keys, never aggregating the
-// store's history (ADR 0324): a store has few Connections, and each costs one row.
+// LastReceived reads when each Connection's newest delivery arrived, in one query however many there are, by the
+// index over its keys and never aggregating the store's history (ADR 0324): each Connection costs one row.
 func (m *Module) LastReceived(ctx context.Context, s *ent.Scoped, ids []int64) (map[int64]*time.Time, error) {
-	latest := make(map[int64]*time.Time, len(ids))
-	for _, id := range ids {
-		row, err := s.BusinessEventDelivery().Query().Where(businesseventdelivery.ConnectionID(id)).
-			Order(ent.Desc(businesseventdelivery.FieldID)).Select(businesseventdelivery.FieldCreatedAt).First(ctx)
-		if ent.IsNotFound(err) {
-			continue
-		}
-		if err != nil {
-			return nil, err
-		}
-		latest[id] = &row.CreatedAt
+	rows, err := s.BusinessEventDelivery().Query().Where(newestOfEach(ids)).
+		Select(businesseventdelivery.FieldConnectionID, businesseventdelivery.FieldCreatedAt).All(ctx)
+	if err != nil {
+		return nil, err
+	}
+	latest := make(map[int64]*time.Time, len(rows))
+	for _, row := range rows {
+		latest[row.ConnectionID] = &row.CreatedAt
 	}
 	return latest, nil
+}
+
+// newestOfEach matches the newest delivery of each Connection of ids: a subquery of one row for each, which ent's
+// predicates cannot say.
+func newestOfEach(ids []int64) predicate.BusinessEventDelivery {
+	return func(sel *sql.Selector) {
+		dialect := sql.Dialect(sel.Dialect())
+		each := dialect.Table(connection.Table)
+		kept := dialect.Table(businesseventdelivery.Table).As("kept")
+		newest := dialect.Select(kept.C(businesseventdelivery.FieldID)).From(kept).
+			Where(sql.ColumnsEQ(kept.C(businesseventdelivery.FieldConnectionID), each.C(connection.FieldID))).
+			OrderBy(sql.Desc(kept.C(businesseventdelivery.FieldID))).Limit(1)
+		sel.Where(sql.In(sel.C(businesseventdelivery.FieldID),
+			dialect.Select().AppendSelectExprAs(newest, "newest_id").From(each).Where(sql.In(each.C(connection.FieldID), lo.ToAnySlice(ids)...))))
+	}
 }

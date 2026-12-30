@@ -22,6 +22,7 @@
   revision: 1
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
+# Started once and saved since: the list of Integrations still counts it (usecase/datasources).
 - id: 985003
   workspace_id: 2
   connection_id: 985003
@@ -29,6 +30,7 @@
   display_name: Customers
   settings: '{}'
   import_state: idle
+  import_started_at: '{{daysAgo 1}}'
   progress: '{}'
   revision: 1
   created_at: '{{daysAgo 1}}'

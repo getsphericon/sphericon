@@ -41,7 +41,7 @@ export function NewPlatformInputModal() {
   return (
     <RoutedDialog
       list={platformRoute.to}
-      title={t(($) => $.settings.eventSources.addConnection)}
+      title={t(($) => $.settings.eventSources.addInput)}
       allowed={can(workspace, 'event_sources:manage')}
       pending={pending}
     >
@@ -137,7 +137,7 @@ function NewPlatformInput({
           )}
         </form.AppField>
         <FormActions
-          submitLabel={t(($) => $.settings.eventSources.addConnection)}
+          submitLabel={t(($) => $.settings.eventSources.addInput)}
           loading={add.isPending}
           onCancel={onCancel}
         />

@@ -2,6 +2,7 @@ package datasources_test
 
 import (
 	"context"
+	"fmt"
 	"testing"
 	"time"
 
@@ -107,6 +108,11 @@ func TestAConnectionWhoseProviderIsNotListedIsHereUnlessItHasASender(t *testing.
 	activity := lo.KeyBy(lo.FlatMap(rows, func(row datasources.Summary, _ int) []connections.ConnectionActivity { return row.ConnectionActivity }),
 		func(c connections.ConnectionActivity) int64 { return c.ConnectionID })
 
+	// What is on shows without the catalog: Acme's stores have a topic subscription, and its account of
+	// Twilio an Ad audience and a Warehouse feed.
+	uses := usesByProvider(rows)
+	assert.Equal(t, []datasources.Use{datasources.UseEvents}, uses["shopify"])
+	assert.Equal(t, []datasources.Use{datasources.UseAdAudiences, datasources.UseWarehouseFeed}, uses["twilio"])
 	assert.Contains(t, activity, int64(fixtures.ConnectionAcmeShopifyID))
 	assert.NotContains(t, activity, *sender.ConnectionID)
 	// The last activity of an account that takes Ad audiences is the last list it was sent.
@@ -115,3 +121,53 @@ func TestAConnectionWhoseProviderIsNotListedIsHereUnlessItHasASender(t *testing.
 	require.NotNil(t, synced)
 	assert.WithinDuration(t, env.FixturesNow().AddDate(0, 0, -1), *synced, time.Second)
 }
+
+func usesByProvider(rows []datasources.Summary) map[providers.ID][]datasources.Use {
+	return lo.SliceToMap(rows, func(row datasources.Summary) (providers.ID, []datasources.Use) { return row.ProviderID, row.Uses })
+}
+
+// An import counts once it was started, whatever its settings were saved as since, and a reception
+// set up by hand counts with what verifies it.
+func TestAStartedImportAndASetUpReceptionAreUses(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.WithProviderExecutor(providerexec.NewRegistry()))
+
+	rows, err := testhelper.Module[*datasources.UseCase](env).List(t.Context(), env.DB.Scoped(fixtures.GlobexID))
+
+	require.NoError(t, err)
+	uses := usesByProvider(rows)
+	assert.Equal(t, []datasources.Use{datasources.UseImports, datasources.UseEvents}, uses["shopify"])
+	assert.Equal(t, []datasources.Use{datasources.UseEvents}, uses["fixture-reception-rewrap"])
+}
+
+// The list costs the same number of queries for one Connection and for twenty of two services.
+func TestTheListRunsTheSameQueriesForOneConnectionAndTwenty(t *testing.T) {
+	registry := providerexec.NewRegistry()
+	require.NoError(t, registry.Register(integrationstest.SupportDesk{}.Provider()))
+	env := testhelper.Setup(t, testhelper.WithProviderExecutor(registry))
+	list := testhelper.Module[*datasources.UseCase](env)
+	accounts := testhelper.Module[*connections.Module](env)
+	s := env.DB.Scoped(fixtures.UnheldID)
+	queries := testhelper.CountQueries(env)
+
+	one, err := list.List(t.Context(), s)
+	require.NoError(t, err)
+	require.Equal(t, []providers.ID{"shopify"}, lo.Map(one, providerOf))
+	oneQueries := queries.Load()
+
+	for i := range 19 {
+		// test writes: the number of Connections is what is under test.
+		_, err := accounts.Create(t.Context(), s, connections.CreateInput{
+			Name: fmt.Sprintf("Desk %d", i), ProviderID: integrationstest.SupportDeskProviderID, Authorization: map[string]string{},
+		})
+		require.NoError(t, err)
+	}
+	queries.Store(0)
+	twenty, err := list.List(t.Context(), s)
+	require.NoError(t, err)
+	require.Equal(t, []providers.ID{integrationstest.SupportDeskProviderID, "shopify"}, lo.Map(twenty, providerOf))
+
+	assert.Positive(t, oneQueries)
+	assert.Equal(t, oneQueries, queries.Load())
+}
+
+func providerOf(row datasources.Summary, _ int) providers.ID { return row.ProviderID }

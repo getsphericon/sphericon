@@ -36413,6 +36413,8 @@ func (s *ConnectionStatus) Decode(d *jx.Decoder) error {
 		*s = ConnectionStatusProviderRefused
 	case ConnectionStatusNeedsAttention:
 		*s = ConnectionStatusNeedsAttention
+	case ConnectionStatusNeedsSetup:
+		*s = ConnectionStatusNeedsSetup
 	case ConnectionStatusWorking:
 		*s = ConnectionStatusWorking
 	default:

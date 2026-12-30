@@ -21306,6 +21306,7 @@ const (
 	ConnectionStatusProviderStopped  ConnectionStatus = "provider_stopped"
 	ConnectionStatusProviderRefused  ConnectionStatus = "provider_refused"
 	ConnectionStatusNeedsAttention   ConnectionStatus = "needs_attention"
+	ConnectionStatusNeedsSetup       ConnectionStatus = "needs_setup"
 	ConnectionStatusWorking          ConnectionStatus = "working"
 )
 
@@ -21317,6 +21318,7 @@ func (ConnectionStatus) AllValues() []ConnectionStatus {
 		ConnectionStatusProviderStopped,
 		ConnectionStatusProviderRefused,
 		ConnectionStatusNeedsAttention,
+		ConnectionStatusNeedsSetup,
 		ConnectionStatusWorking,
 	}
 }
@@ -21333,6 +21335,8 @@ func (s ConnectionStatus) MarshalText() ([]byte, error) {
 	case ConnectionStatusProviderRefused:
 		return []byte(s), nil
 	case ConnectionStatusNeedsAttention:
+		return []byte(s), nil
+	case ConnectionStatusNeedsSetup:
 		return []byte(s), nil
 	case ConnectionStatusWorking:
 		return []byte(s), nil
@@ -21358,6 +21362,9 @@ func (s *ConnectionStatus) UnmarshalText(data []byte) error {
 		return nil
 	case ConnectionStatusNeedsAttention:
 		*s = ConnectionStatusNeedsAttention
+		return nil
+	case ConnectionStatusNeedsSetup:
+		*s = ConnectionStatusNeedsSetup
 		return nil
 	case ConnectionStatusWorking:
 		*s = ConnectionStatusWorking

@@ -765,7 +765,7 @@ func init() {
 	// connectionimportstream.DisplayNameValidator is a validator for the "display_name" field. It is called by the builders before save.
 	connectionimportstream.DisplayNameValidator = connectionimportstreamDescDisplayName.Validators[0].(func(string) error)
 	// connectionimportstreamDescRevision is the schema descriptor for revision field.
-	connectionimportstreamDescRevision := connectionimportstreamFields[8].Descriptor()
+	connectionimportstreamDescRevision := connectionimportstreamFields[9].Descriptor()
 	// connectionimportstream.DefaultRevision holds the default value on creation for the revision field.
 	connectionimportstream.DefaultRevision = connectionimportstreamDescRevision.Default.(int64)
 	connectionlimiterMixin := schema.ConnectionLimiter{}.Mixin()

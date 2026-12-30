@@ -16,6 +16,7 @@ import { ROW_LOGO } from '../../../components/rowLogo.ts'
 import { TableSkeleton } from '../../../components/Skeletons.tsx'
 import { StatusIndicator } from '../../../components/StatusIndicator.tsx'
 import type {
+  ServiceUse,
   SiteDataSourceSummary,
   SiteWorkspaceResource,
 } from '../../../generated/site-orval/models.ts'
@@ -27,8 +28,6 @@ import { Route as newIntegrationRoute } from '../../../routes/workspaces/$worksp
 import { catalogEntry } from '../../../utils/catalogEntry.ts'
 import { dataSourceLink, integrationConnectionLink } from '../../../utils/dataSourceLink.ts'
 import { can } from '../../../utils/permissions.ts'
-import { serviceUses } from '../../../utils/serviceUses.ts'
-import type { ServiceUse } from '../../../utils/serviceUses.ts'
 import { DataSourceLogo } from './DataSourceLogo.tsx'
 import { ServiceUseBadges } from './ServiceUseBadges.tsx'
 import { SettingsFrame } from './SettingsFrame.tsx'
@@ -130,11 +129,11 @@ function IntegrationsTable({ workspace }: { workspace: SiteWorkspaceResource }) 
         {
           id: 'uses',
           header: t(($) => $.settings.outsideServices.usedFor),
-          cell: ({ row }) => <ServiceUses uses={serviceUses(row.original.entry)} />,
+          cell: ({ row }) => <ServiceUses uses={row.original.summary.uses} />,
         },
         {
           id: 'connections',
-          header: t(($) => $.settings.eventSources.connections),
+          header: t(($) => $.settings.outsideServices.connections),
           accessorFn: ({ summary }) => summary.connectionCount,
           meta: { align: 'end' },
         },
@@ -203,6 +202,16 @@ function ServiceStatus({ summary }: { summary: SiteDataSourceSummary }) {
   const { t } = useTranslation()
   // A service that is off can still ask for a Member: a held store, or one whose reception is not set up.
   if (summary.disabled && summary.attentionCount === 0) {
+    if (summary.needsSetupCount > 0) {
+      return (
+        <StatusIndicator
+          type="notStarted"
+          details={[t(($) => $.settings.connections.statusDetails.needsSetup)]}
+        >
+          {t(($) => $.settings.connections.status.needsSetup)}
+        </StatusIndicator>
+      )
+    }
     return (
       <StatusIndicator type="stopped">{t(($) => $.settings.eventSources.disabled)}</StatusIndicator>
     )

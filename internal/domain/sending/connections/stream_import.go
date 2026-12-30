@@ -333,6 +333,9 @@ func (m *Module) run(ctx context.Context, s *ent.Scoped, command StreamImportCom
 		if err := m.saveStreamIn(ctx, lock, id, access.account, streamUpdate{id: streamID, state: next}); err != nil {
 			return err
 		}
+		if err := markImportStarted(ctx, ts, id, streamID, m.now()); err != nil {
+			return err
+		}
 		if err := m.runImport(ctx, ts, target, next.Progress, fromBeginning); err != nil {
 			return err
 		}
