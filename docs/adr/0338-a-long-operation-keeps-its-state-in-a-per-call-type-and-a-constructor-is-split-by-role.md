@@ -5,10 +5,10 @@ build: [3484, 3485, 3486, 3487, 3488, 3489, 3490, 3491, 3492, 3493, 3494, 3495, 
 
 # A long operation keeps its state in a per-call type, and a constructor is split by role
 
-> Amends [[0104-a-use-case-has-one-call-contract]]: a use case package may export several role
-> types, each built by its own `New<Role>`. Amends [[0167-a-domain-operation-has-the-call-contract-of-a-use-case]]
-> with a limit on every function's parameters, the unexported ones and the constructors included.
-> Builds on [[0112-an-operation-belongs-to-the-module-that-owns-its-subject]] and
+> Builds on [[0104-a-use-case-has-one-call-contract]] (a use case package may export several role types, each
+> built by its own `New<Role>`), [[0167-a-domain-operation-has-the-call-contract-of-a-use-case]] (a limit on every
+> function's parameters, the unexported ones and the constructors included),
+> [[0112-an-operation-belongs-to-the-module-that-owns-its-subject]] and
 > [[0312-a-domain-rule-lives-in-a-stateless-package-and-the-operation-around-it-is-the-shell]].
 
 ## Context

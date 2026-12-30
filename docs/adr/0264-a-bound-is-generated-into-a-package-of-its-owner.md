@@ -4,10 +4,9 @@ build: [2759, 2769]
 
 # A bound is generated into a package of its owner
 
-> Extends [[0107-a-domain-module-checks-every-input-to-its-writes]]: its bounds, generated into Go
-> constants, are generated into the package of the owner that writes the field. Extends
-> [[0253-the-types-ent-stores-are-a-vocabulary-below-the-kernel]] and settles the question it left
-> open: whether the bounds of stored fields get a package of their own.
+> Builds on [[0107-a-domain-module-checks-every-input-to-its-writes]], whose bounds, generated into Go constants,
+> go into the package of the owner that writes the field, and on
+> [[0253-the-types-ent-stores-are-a-vocabulary-below-the-kernel]].
 
 ## Context
 

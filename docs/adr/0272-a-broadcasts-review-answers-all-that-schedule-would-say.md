@@ -4,10 +4,9 @@ build: [2837, 2838]
 
 # A Broadcast's review answers all that Schedule would say
 
-> Amends [[0132-what-an-injected-agent-could-do-is-bounded-by-origin-marks-an-egress-lock-and-review]]
-> (what the review carries) and
-> [[0149-a-broadcasts-audience-is-chosen-explicitly-and-counted-before-it-is-armed]] (the count is also in
-> the review).
+> Builds on [[0132-what-an-injected-agent-could-do-is-bounded-by-origin-marks-an-egress-lock-and-review]] (what
+> the review carries) and [[0149-a-broadcasts-audience-is-chosen-explicitly-and-counted-before-it-is-armed]] (the
+> count is also in the review).
 
 ## Context
 

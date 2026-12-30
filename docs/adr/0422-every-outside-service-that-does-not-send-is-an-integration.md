@@ -4,10 +4,10 @@ build: [4334, 4335, 4336, 4337]
 
 # Every outside service that does not send is an Integration, in one section with one page for its account
 
-Amends [[0297-settings-group-provider-uses-by-task]] (the settings menu and what Data sources holds),
+Builds on [[0297-settings-group-provider-uses-by-task]] (the settings menu and what Data sources holds),
 [[0259-a-docs-link-a-release-carries-answers-for-good]] (where the guide of a Provider is registered) and
-[[0348-every-add-has-an-address-and-a-search-param-never-picks-the-screen]] (the addresses under `data-sources/platforms`
-and `ad-platforms`). Builds on [[0319-the-app-has-no-code-for-a-particular-provider]],
+[[0348-every-add-has-an-address-and-a-search-param-never-picks-the-screen]] (the addresses under
+`data-sources/platforms` and `ad-platforms`). Builds on [[0319-the-app-has-no-code-for-a-particular-provider]],
 [[0335-one-catalog-for-all-external-providers]] and
 [[0402-an-ad-audience-holds-the-people-of-a-segment-version]].
 

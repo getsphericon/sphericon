@@ -1,7 +1,6 @@
 # Linking a Sign-in provider asks for a fresh proof and tells the owner
 
-> Amends [[0048-sign-in-providers-prove-an-email-and-replace-only-the-password]] (linking while
-> signed in).
+> Builds on [[0048-sign-in-providers-prove-an-email-and-replace-only-the-password]] (linking while signed in).
 
 ## Context
 

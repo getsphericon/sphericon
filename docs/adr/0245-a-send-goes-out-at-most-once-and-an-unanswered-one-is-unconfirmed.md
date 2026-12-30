@@ -5,9 +5,9 @@ terms: [Unconfirmed]
 
 # A send goes out at most once, and an unanswered one is Unconfirmed
 
-> Amends [[0222-the-external-api-follows-http-standards-then-stripes-practice]] (how an
-> `Idempotency-Key` is settled and what it replays) and [[0015-outbound-send-single-chokepoint]] (what
-> a claim holds and what a retry may do).
+> Builds on [[0222-the-external-api-follows-http-standards-then-stripes-practice]] (how an `Idempotency-Key` is
+> settled and what it replays) and [[0015-outbound-send-single-chokepoint]] (what a claim holds and what a retry
+> may do).
 
 ## Context
 

@@ -4,12 +4,12 @@ build: [3821, 3886, 3887]
 
 # A recipient reads the browser's language, and the interface is in the Instance's
 
-> Amends [[0121-a-preference-page-per-destination-and-only-the-person-lifts-a-refusal]] (the language of the
-> Preference page), [[0255-the-author-writes-the-footer-and-the-system-supplies-what-it-lacks]] (the language of the
-> lines the system supplies) and [[0013-double-opt-in-confirmation]] (what the Workspace writes in the confirmation
-> email). Keeps the rule of
-> [[0096-a-user-regional-format-is-a-locale-for-display-never-a-pattern-or-a-workspace-default]] that the language of
-> the UI is the Instance's.
+> Builds on [[0121-a-preference-page-per-destination-and-only-the-person-lifts-a-refusal]] (the language of the
+> Preference page), [[0255-the-author-writes-the-footer-and-the-system-supplies-what-it-lacks]] (the language of
+> the lines the system supplies) and [[0013-double-opt-in-confirmation]] (what the Workspace writes in the
+> confirmation email). Keeps the rule of
+> [[0096-a-user-regional-format-is-a-locale-for-display-never-a-pattern-or-a-workspace-default]] that the language
+> of the UI is the Instance's.
 
 ## Context
 

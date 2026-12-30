@@ -4,9 +4,10 @@ build: done
 
 # Money is an exact decimal in the currency's main unit
 
-Amends [[0064-revenue-is-read-from-order-events-and-credited-to-the-last-clicked-message]] (how an amount is stored, and
-where the decimal places of a currency come from) and
-[[0191-revenue-per-recipient-is-attributed-revenue-over-the-same-tracked-messages]] (the unit its figures are answered in).
+Builds on [[0064-revenue-is-read-from-order-events-and-credited-to-the-last-clicked-message]] (how an amount is
+stored, and where the decimal places of a currency come from) and
+[[0191-revenue-per-recipient-is-attributed-revenue-over-the-same-tracked-messages]] (the unit its figures are
+answered in).
 
 ## Context
 

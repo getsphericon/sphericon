@@ -4,10 +4,10 @@ build: [3577, 3578, 3579, 3580, 3581]
 
 # An adapter reads older settings, and a fault stops one Connection
 
-Amends [[0293-one-provider-implementation-runs-embedded-or-over-grpc]] (the check of every affected
-version before a switch) and [[0335-one-catalog-for-all-external-providers]] (the app and the executors
-deployed together, from 1.0). Applies [[0033-upgrades-add-within-a-major-and-never-stop-a-running-instance]]
-to a Provider's settings.
+Builds on [[0293-one-provider-implementation-runs-embedded-or-over-grpc]] (the check of every affected version
+before a switch) and [[0335-one-catalog-for-all-external-providers]] (the app and the executors deployed
+together, from 1.0). Applies [[0033-upgrades-add-within-a-major-and-never-stop-a-running-instance]] to a
+Provider's settings.
 
 ## Context
 

@@ -4,7 +4,7 @@ build: done
 
 # An account with keys of its own keeps one token
 
-Amends [[0336-data-sources-receive-events-independently-of-imports]] (how an account is authorized).
+Builds on [[0336-data-sources-receive-events-independently-of-imports]] (how an account is authorized).
 
 ## Context
 

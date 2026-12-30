@@ -1,5 +1,5 @@
 ---
-build: [3312]
+build: [3312, 3367]
 ---
 
 # The Team page admits people by Invitations, a Join link and Join domains
@@ -45,9 +45,12 @@ Brevo and Linear for the bulk invite.
 - **A Join link is one shared link that admits anyone who follows it, as a `member`.** A Workspace has none
   until someone with `members:manage` creates it, and at most one at a time. It expires 30 days after it is
   created (Slack's term; Zulip, Rocket.Chat and Discourse expire theirs too), has no use limit, and is revoked
-  or replaced by a new one at any time, which ends the old one at once. It also ends when its creator may no
-  longer invite: a Deactivation, a removal or a lower Role
-  ([[0325-a-join-link-ends-with-its-creators-access-and-a-join-domains-notices-move-only-when-it-is-turned-on]]).
+  or replaced by a new one at any time, which ends the old one at once. It also ends when its creator is
+  Deactivated or removed, or gets a Role that may not invite
+  ([[0354-invitations-and-a-join-link-work-only-while-their-author-may-invite]]), in the same transaction, audited
+  as `join_link.revoke` with the system as the actor: otherwise it keeps admitting anyone for up to 30 days, from
+  wherever its creator pasted it. The Deactivation and removal dialogs say so, and a member who manages the team
+  makes a new one in one step.
   Its Role is always `member`, as in four of the five products that say: a leaked link must not hand out admin.
   Its token is stored encrypted under the Encryption key, not hashed, so the invite dialog and the Access tab
   show it again to copy, as Zulip, Mattermost, Discourse, Rocket.Chat and Notion do; none of the products we
@@ -80,10 +83,12 @@ Brevo and Linear for the bulk invite.
   the link, and a Domain join to the member who last turned Domain join on, naming the person and the way in,
   one Notice per join. Each of them chose it with a "Tell me when someone joins" box, ticked by default, when
   creating the link or turning the switch on, and the Workspace keeps that choice with the link and with the
-  switch. Saving the switch while it is on moves the Notices to nobody else (ADR 0325). When that member has
-  left, nobody is told. The joiner is not mailed. Every product that says anything about this tells someone once
-  per join, and none sends a digest: the inviter in Zulip, Discourse and Slack, everyone present in Mattermost
-  and PostHog, and four of the five let it be turned off. Slack's link creator ticks the same box.
+  switch. The member told of a Domain join, and their choice, change only when the switch goes from off to on.
+  That member stops the Notices by turning the switch off and on again unticked; nobody else can stop them for
+  them. When that member has left, nobody is told. The joiner is not mailed. Every product that says anything
+  about this tells someone once per join, and none sends a digest: the inviter in Zulip, Discourse and Slack,
+  everyone present in Mattermost and PostHog, and four of the five let it be turned off. Slack's link creator
+  ticks the same box.
 
 ## Considered options
 
@@ -102,6 +107,8 @@ Brevo and Linear for the bulk invite.
   more than the inviter.
 - **No Notice, the members list and the Audit log only.** This was the rule for a Domain join, and we dropped it:
   every product that answers tells someone.
+- **A Domain join tells whoever last saved the switch.** We did this and dropped it: another Admin who saved the
+  team settings took the Notices over without knowing.
 - **A daily limit of invited addresses per Workspace.** We did this and dropped it: each new Workspace would raise
   it.
 

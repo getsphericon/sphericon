@@ -4,8 +4,8 @@ build: [2805]
 
 # The assistant recommends from detected signals and never sends
 
-> Extends [[0139-workspace-skills-and-inline-intents-on-an-instance-configured-model]] from intents a
-> Member asks for to Recommendations the assistant makes on its own.
+> Builds on [[0139-workspace-skills-and-inline-intents-on-an-instance-configured-model]], whose intents a Member
+> asks for; a Recommendation the assistant makes on its own.
 
 ## Context
 

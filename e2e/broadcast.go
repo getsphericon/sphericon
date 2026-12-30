@@ -57,7 +57,7 @@ func (w *Workspace) SendBroadcastTo(segment Segment, b Broadcast) {
 }
 
 // ActivateBroadcast is a person's activation of a draft: it saves a Segment of all Contacts (the
-// empty Condition: a Segment like any other, ADR 0202), sets it and schedules the Broadcast for now,
+// empty Condition: a Segment like any other, ADR 0149), sets it and schedules the Broadcast for now,
 // with the Workspace's own token, which carries the send scope an agent's token does not.
 func (w *Workspace) ActivateBroadcast(id externalapi.EntityID) {
 	w.t.Helper()
@@ -83,7 +83,7 @@ func (w *Workspace) activate(id, segment externalapi.EntityID) {
 }
 
 // createBroadcast makes the email draft through the external API's email endpoint, from the Doc.
-// Its audience is chosen later (ADR 0202): activate sets it.
+// Its audience is chosen later (ADR 0149): activate sets it.
 func (w *Workspace) createBroadcast(b Broadcast) externalapi.EntityID {
 	w.t.Helper()
 	email := externalapi.EmailBroadcastVariantInput{

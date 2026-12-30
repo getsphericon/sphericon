@@ -153,7 +153,7 @@ type Deps struct {
 	// OrganizationPeople reads the people of an Organization over its Workspaces (ADR 0411).
 	OrganizationPeople *organizationpeople.Module
 	// TeamMembers lists the members and changes a Membership with the credentials and the Join link
-	// that go with it (a use case, ADRs 0318 and 0325).
+	// that go with it (a use case, ADRs 0318 and 0317).
 	TeamMembers *teammembers.UseCase
 	// OrganizationDeletion deletes an Organization and says what stands in the way.
 	OrganizationDeletion *organizationdeletion.UseCase

@@ -5,9 +5,8 @@ terms: [Import stream]
 
 # Data sources receive events independently of imports
 
-Amends [[0294-direct-business-events-and-imports-share-a-connection]] and
-[[0295-event-sources-use-platform-adapters]]. Extends
-[[0335-one-catalog-for-all-external-providers]].
+Builds on [[0294-direct-business-events-and-imports-share-a-connection]],
+[[0295-event-sources-use-platform-adapters]] and [[0335-one-catalog-for-all-external-providers]].
 
 A store offers orders, customers and subscriptions together. A support desk may report a closed ticket without offering
 an import or any way for the app to register a subscription. So receiving a Business event must not require an order

@@ -527,7 +527,7 @@ func TestAMemberWhoLeftRejoinsByTheLinkThatIsStillValid(t *testing.T) {
 
 // Delete for good ends a Deactivation too: the person may join again like anyone (ADR 0318), by a
 // link someone else made. The Join link the removed member had made ends with the removal, by the
-// system, and a person following it is told it has ended (ADR 0325).
+// system, and a person following it is told it has ended (ADR 0317).
 func TestADeactivatedMemberDeletedForGoodRejoinsByAnotherLinkAndTheirOwnEnded(t *testing.T) {
 	env := testhelper.Setup(t)
 	lou := env.SiteActor(t, fixtures.InitechLapsedLouEmail)

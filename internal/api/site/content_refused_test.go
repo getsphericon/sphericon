@@ -13,7 +13,7 @@ import (
 )
 
 // Content that cannot render is refused where it is saved, with the reason (ADR 0040): a document
-// whose link holds a broken Liquid tag renders to a body that cannot (ADR 0216).
+// whose link holds a broken Liquid tag renders to a body that cannot (ADR 0040).
 func TestSiteRefusesContentThatCannotRender(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)

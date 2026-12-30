@@ -4,7 +4,7 @@ build: [2896, 2897]
 
 # An SMS Broadcast refused for its content is held
 
-> Amends [[0079-one-outbound-send-for-every-channel]] (the set of refusals) and extends
+> Builds on [[0079-one-outbound-send-for-every-channel]] (the set of refusals) and brings
 > [[0269-a-broadcast-that-bounces-too-much-is-held-until-a-person-continues-it]] to SMS.
 
 ## Context

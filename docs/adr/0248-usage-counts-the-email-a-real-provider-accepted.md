@@ -4,9 +4,8 @@ build: [2606, 2611]
 
 # Usage counts the email a real provider accepted
 
-> Amends [[0009-usage-metering-and-operator-holds]] and
-> [[0027-usage-period-close-and-peak-maintenance]]: which messages `emails_sent` counts, and how the
-> peak of Contacts and a closed period are written.
+> Builds on [[0009-usage-metering-and-operator-holds]] and [[0027-usage-period-close-and-peak-maintenance]]: which
+> messages `emails_sent` counts, and how the peak of Contacts and a closed period are written.
 
 ## Context
 

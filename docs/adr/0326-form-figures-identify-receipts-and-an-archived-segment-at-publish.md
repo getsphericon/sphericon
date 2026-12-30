@@ -4,7 +4,7 @@ build: [3363, 3365, 3366]
 
 # On-site form figures, Identify receipts and an archived Segment at Publish
 
-Amends [[0095-on-site-form-figures-are-kept-in-a-daily-rollup-and-forms-take-no-attribution]],
+Builds on [[0095-on-site-form-figures-are-kept-in-a-daily-rollup-and-forms-take-no-attribution]],
 [[0295-event-sources-use-platform-adapters]] and
 [[0316-a-segment-keeps-a-version-of-its-condition-for-each-edit-and-every-use-pins-one]].
 

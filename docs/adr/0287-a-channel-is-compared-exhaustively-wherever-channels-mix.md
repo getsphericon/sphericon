@@ -4,8 +4,8 @@ build: [2891]
 
 # A Channel is compared exhaustively wherever Channels mix
 
-> Amends [[0210-a-broadcasts-pages-and-contract-are-per-channel]] (its listed exceptions: Automation
-> steps, Integrations, Suppressions).
+> Builds on [[0210-a-broadcasts-pages-and-contract-are-per-channel]] (its listed exceptions: Automation steps,
+> Integrations, Suppressions).
 
 ## Context
 

@@ -1,8 +1,8 @@
 # Sessions are golang-jwt tokens with typed claims
 
-> Amends [[0020-session-expiry-epoch-and-two-step-login]] (the library a session is signed and
-> parsed with). Its session rules stand: an expiry that is enforced, the session epoch, the
-> two-step login and one issuer of the cookie, `auth.Sessions`.
+> Builds on [[0020-session-expiry-epoch-and-two-step-login]] (the library a session is signed and parsed with).
+> Its session rules stand: an expiry that is enforced, the session epoch, the two-step login and one issuer of the
+> cookie, `auth.Sessions`.
 
 ## Context
 

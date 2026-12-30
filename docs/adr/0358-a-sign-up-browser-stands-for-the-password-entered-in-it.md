@@ -4,8 +4,9 @@ build: done
 
 # A Sign-up browser stands for the password entered in it
 
-> Amends [[0030-email-verification-gates-access]] (the Sign-up browser's value, who sets it, what the link carries)
-> and [[0223-sign-up-shows-when-verification-mail-can-be-requested-again]] (a request of the link binds no browser).
+> Builds on [[0030-email-verification-gates-access]] (the Sign-up browser's value, who sets it, what the link
+> carries) and [[0223-sign-up-shows-when-verification-mail-can-be-requested-again]] (a request of the link binds
+> no browser).
 
 ## Context
 

@@ -4,8 +4,7 @@ build: done
 
 # The bootstrap token mints one API token and is then spent
 
-Amends [[0022-audit-log-ee-captured-at-scoped-client]]: the bootstrap token's mint is no longer left out
-of the Audit log.
+Builds on [[0022-audit-log-ee-captured-at-scoped-client]]: the bootstrap token's mint is in the Audit log.
 
 ## Context
 

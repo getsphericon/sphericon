@@ -66191,7 +66191,7 @@ func (s *PostalAddressCountry) SetName(val string) {
 	s.Name = val
 }
 
-// A field of a Postal address, apart from the country that chooses its format (ADR 0183).
+// A field of a Postal address, apart from the country that chooses its format (ADR 0156).
 // Ref: #/components/schemas/PostalAddressField
 type PostalAddressField string
 
@@ -81845,7 +81845,7 @@ type SiteBroadcastSummary struct {
 	// The Channel the broadcast sends on, fixed when it was created: its own pages and endpoints are this
 	// Channel's.
 	Channel BroadcastChannel `json:"channel"`
-	// The segment the broadcast goes to; null while its audience is not chosen (ADR 0202).
+	// The segment the broadcast goes to; null while its audience is not chosen (ADR 0149).
 	Segment NilSegmentRef `json:"segment"`
 	// The topic the broadcast belongs to (ADR 0276); null for none.
 	TopicID NilEntityID `json:"topicId"`
@@ -85606,7 +85606,7 @@ type SiteCreateEmailBroadcastInput struct {
 	// Internal broadcast name.
 	Name Name `json:"name"`
 	// The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted
-	// leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 400 until
+	// leaves the audience to be chosen later (ADR 0149): Send and Schedule refuse the draft with 400 until
 	// an update names one. An archived segment is refused with 400.
 	SegmentID OptEntityID `json:"segmentId"`
 	// The topic the broadcast belongs to (ADR 0276): an opt-out of it stops the broadcast's email, and its
@@ -86252,7 +86252,7 @@ type SiteCreateSMSBroadcastInput struct {
 	// Internal broadcast name.
 	Name Name `json:"name"`
 	// The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted
-	// leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 400 until
+	// leaves the audience to be chosen later (ADR 0149): Send and Schedule refuse the draft with 400 until
 	// an update names one. An archived segment is refused with 400.
 	SegmentID OptEntityID `json:"segmentId"`
 	// The topic the broadcast belongs to (ADR 0276): an opt-out of it stops the broadcast's email, and its
@@ -86393,7 +86393,7 @@ type SiteCreateTelegramBroadcastInput struct {
 	// Internal broadcast name.
 	Name Name `json:"name"`
 	// The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted
-	// leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 400 until
+	// leaves the audience to be chosen later (ADR 0149): Send and Schedule refuse the draft with 400 until
 	// an update names one. An archived segment is refused with 400.
 	SegmentID OptEntityID `json:"segmentId"`
 	// The topic the broadcast belongs to (ADR 0276): an opt-out of it stops the broadcast's email, and its
@@ -86498,7 +86498,7 @@ func (s *SiteCreateTelegramBroadcastInput) SetVariants(val []TelegramBroadcastVa
 }
 
 // Request body for creating a template from the console: the fields its form holds, a blank text `”`
-// and no document `null` (ADR 0206). A template is written in the editor (`doc`, ADR 0216); the server
+// and no document `null` (ADR 0206). A template is written in the editor (`doc`, ADR 0040); the server
 // renders its body.
 // Ref: #/components/schemas/SiteCreateTemplateInput
 type SiteCreateTemplateInput struct {
@@ -86667,7 +86667,7 @@ type SiteCreateWhatsAppBroadcastInput struct {
 	// Internal broadcast name.
 	Name Name `json:"name"`
 	// The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted
-	// leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 400 until
+	// leaves the audience to be chosen later (ADR 0149): Send and Schedule refuse the draft with 400 until
 	// an update names one. An archived segment is refused with 400.
 	SegmentID OptEntityID `json:"segmentId"`
 	// The topic the broadcast belongs to (ADR 0276): an opt-out of it stops the broadcast's email, and its
@@ -88031,7 +88031,7 @@ type SiteEmailBroadcastResource struct {
 	// Internal broadcast name.
 	Name Name `json:"name"`
 	// The segment the broadcast goes to; null while its audience is not chosen, which Send, Schedule and
-	// the review refuse (ADR 0202). Once the broadcast leaves draft it pins the segment's latest version
+	// the review refuse (ADR 0149). Once the broadcast leaves draft it pins the segment's latest version
 	// (`segmentVersion`), which its recipients are resolved from. A change to an archived segment is
 	// refused with 400; the stored one written again is kept, archived or not.
 	SegmentID NilEntityID `json:"segmentId"`
@@ -98301,7 +98301,7 @@ func (s *SitePersonalTokenResource) SetCreatedAt(val Timestamp) {
 // SitePersonalTokensDeleteNoContent is response for SitePersonalTokensDelete operation.
 type SitePersonalTokensDeleteNoContent struct{}
 
-// The Workspace's postal address as the console edits it (ADR 0183, ADR 0206): every field of the
+// The Workspace's postal address as the console edits it (ADR 0156, ADR 0206): every field of the
 // layout, a field its country does not use or the Workspace left blank read as `”`.
 // Ref: #/components/schemas/SitePostalAddress
 type SitePostalAddress struct {
@@ -102523,7 +102523,7 @@ type SiteSMSBroadcastResource struct {
 	// Internal broadcast name.
 	Name Name `json:"name"`
 	// The segment the broadcast goes to; null while its audience is not chosen, which Send, Schedule and
-	// the review refuse (ADR 0202). Once the broadcast leaves draft it pins the segment's latest version
+	// the review refuse (ADR 0149). Once the broadcast leaves draft it pins the segment's latest version
 	// (`segmentVersion`), which its recipients are resolved from. A change to an archived segment is
 	// refused with 400; the stored one written again is kept, archived or not.
 	SegmentID NilEntityID `json:"segmentId"`
@@ -106716,7 +106716,7 @@ type SiteTelegramBroadcastResource struct {
 	// Internal broadcast name.
 	Name Name `json:"name"`
 	// The segment the broadcast goes to; null while its audience is not chosen, which Send, Schedule and
-	// the review refuse (ADR 0202). Once the broadcast leaves draft it pins the segment's latest version
+	// the review refuse (ADR 0149). Once the broadcast leaves draft it pins the segment's latest version
 	// (`segmentVersion`), which its recipients are resolved from. A change to an archived segment is
 	// refused with 400; the stored one written again is kept, archived or not.
 	SegmentID NilEntityID `json:"segmentId"`
@@ -109306,7 +109306,7 @@ type SiteUpdateEmailBroadcastInput struct {
 	// Internal broadcast name.
 	Name Name `json:"name"`
 	// The segment the broadcast goes to; null while its audience is not chosen, which Send, Schedule and
-	// the review refuse (ADR 0202). Once the broadcast leaves draft it pins the segment's latest version
+	// the review refuse (ADR 0149). Once the broadcast leaves draft it pins the segment's latest version
 	// (`segmentVersion`), which its recipients are resolved from. A change to an archived segment is
 	// refused with 400; the stored one written again is kept, archived or not.
 	SegmentID NilEntityID `json:"segmentId"`
@@ -110534,7 +110534,7 @@ type SiteUpdateSMSBroadcastInput struct {
 	// Internal broadcast name.
 	Name Name `json:"name"`
 	// The segment the broadcast goes to; null while its audience is not chosen, which Send, Schedule and
-	// the review refuse (ADR 0202). Once the broadcast leaves draft it pins the segment's latest version
+	// the review refuse (ADR 0149). Once the broadcast leaves draft it pins the segment's latest version
 	// (`segmentVersion`), which its recipients are resolved from. A change to an archived segment is
 	// refused with 400; the stored one written again is kept, archived or not.
 	SegmentID NilEntityID `json:"segmentId"`
@@ -111000,7 +111000,7 @@ type SiteUpdateTelegramBroadcastInput struct {
 	// Internal broadcast name.
 	Name Name `json:"name"`
 	// The segment the broadcast goes to; null while its audience is not chosen, which Send, Schedule and
-	// the review refuse (ADR 0202). Once the broadcast leaves draft it pins the segment's latest version
+	// the review refuse (ADR 0149). Once the broadcast leaves draft it pins the segment's latest version
 	// (`segmentVersion`), which its recipients are resolved from. A change to an archived segment is
 	// refused with 400; the stored one written again is kept, archived or not.
 	SegmentID NilEntityID `json:"segmentId"`
@@ -111819,7 +111819,7 @@ type SiteUpdateWhatsAppBroadcastInput struct {
 	// Internal broadcast name.
 	Name Name `json:"name"`
 	// The segment the broadcast goes to; null while its audience is not chosen, which Send, Schedule and
-	// the review refuse (ADR 0202). Once the broadcast leaves draft it pins the segment's latest version
+	// the review refuse (ADR 0149). Once the broadcast leaves draft it pins the segment's latest version
 	// (`segmentVersion`), which its recipients are resolved from. A change to an archived segment is
 	// refused with 400; the stored one written again is kept, archived or not.
 	SegmentID NilEntityID `json:"segmentId"`
@@ -114442,7 +114442,7 @@ type SiteWhatsAppBroadcastResource struct {
 	// Internal broadcast name.
 	Name Name `json:"name"`
 	// The segment the broadcast goes to; null while its audience is not chosen, which Send, Schedule and
-	// the review refuse (ADR 0202). Once the broadcast leaves draft it pins the segment's latest version
+	// the review refuse (ADR 0149). Once the broadcast leaves draft it pins the segment's latest version
 	// (`segmentVersion`), which its recipients are resolved from. A change to an archived segment is
 	// refused with 400; the stored one written again is kept, archived or not.
 	SegmentID NilEntityID `json:"segmentId"`

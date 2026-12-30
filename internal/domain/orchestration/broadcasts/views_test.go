@@ -46,7 +46,7 @@ func TestViewsCarryTheFigures(t *testing.T) {
 }
 
 // A create through the views returns the lint of the body it rendered from the document (ADR 0040,
-// ADR 0216).
+// ADR 0040).
 func TestViewsCreateReadReturnsTheWarningsOfTheRender(t *testing.T) {
 	env := testhelper.Setup(t)
 	v := testhelper.Module[*broadcasts.Views](env)

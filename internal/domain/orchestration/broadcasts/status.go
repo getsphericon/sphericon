@@ -122,7 +122,7 @@ type versionPin struct {
 // arms the Broadcast and pins the Segment's latest version, returning to draft drops the pin, a
 // Schedule or a Send of a scheduled Broadcast adopts the Segment's then latest version (story 13),
 // and every other move (the plan and the resume of a job) keeps the pin. A draft with no Segment chosen does not leave draft
-// (ErrAudienceNotChosen, ADR 0202). An archived
+// (ErrAudienceNotChosen, ADR 0149). An archived
 // Segment takes no part in new work (ADR 0100), so arming a draft that still names one is
 // ErrSegmentArchived, naming it.
 func (p versionPin) pinVersion(ctx context.Context, s *ent.Scoped, from, to sendstate.State, u *ent.BroadcastScopedUpdate) error {

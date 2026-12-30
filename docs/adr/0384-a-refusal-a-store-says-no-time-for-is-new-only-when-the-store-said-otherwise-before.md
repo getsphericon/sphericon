@@ -4,7 +4,7 @@ build: done
 
 # A refusal a store says no time for is new only when the store said otherwise before
 
-Amends [[0154-consent-observations-apply-in-the-order-they-occurred]] and
+Builds on [[0154-consent-observations-apply-in-the-order-they-occurred]] and
 [[0339-a-business-event-is-about-one-person-and-creates-a-contact-as-a-claim]].
 
 ## Context

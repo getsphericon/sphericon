@@ -4,7 +4,7 @@ build: done
 
 # The app makes the secret of a subscription's address
 
-Amends [[0388-a-topic-subscription-keeps-what-its-service-made-and-is-applied-again]].
+Builds on [[0388-a-topic-subscription-keeps-what-its-service-made-and-is-applied-again]].
 
 ## Context
 

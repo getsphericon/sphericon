@@ -1,5 +1,5 @@
 ---
-build: none
+build: [4444]
 terms: [Broadcast series, series issue]
 ---
 
@@ -22,10 +22,10 @@ send-class (ADR 0065).
 
 - **A Broadcast series holds a Channel, an audience, Message content, an Integration, a schedule and,
   optionally, a feed.** The audience is a Segment; all Contacts is one with no conditions
-  ([[0202-a-broadcasts-audience-is-a-segment-chosen-in-its-editor]]). A series is a Versioned definition: an
-  edit writes a draft, Publish makes it live and is send-class (`broadcasts:send`, and `mcp:send` over MCP, ADR
-  0016), Revert drops the draft, Deactivate stops its occurrences and Archive retires it once nothing of it is
-  sending. An issue in flight when it is deactivated finishes, as a Broadcast does.
+  ([[0149-a-broadcasts-audience-is-chosen-explicitly-and-counted-before-it-is-armed]]). A series is a Versioned
+  definition: an edit writes a draft, Publish makes it live and is send-class (`broadcasts:send`, and `mcp:send`
+  over MCP, ADR 0016), Revert drops the draft, Deactivate stops its occurrences and Archive retires it once
+  nothing of it is sending. An issue in flight when it is deactivated finishes, as a Broadcast does.
 - **Publish is refused while the series' From is on no verified Sending domain**, its own From or else its
   Integration's ([[0233-a-send-starts-only-from-a-verified-sending-domain]]).
 - **Publish pins the Segment's version in the live version**, as Schedule does for a Broadcast, and each issue

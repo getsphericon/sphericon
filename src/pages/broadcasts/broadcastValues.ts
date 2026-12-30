@@ -13,7 +13,7 @@ import type {
 
 // The edit form of every Channel holds its Broadcast as `/ui` reads it (ADR 0203, ADR 0206, ADR
 // 0210): its name, its content in the shape of its Channel, its Segment (null while its audience is
-// not chosen, ADR 0202) and its Integration (null for the Channel's default). What the Channels'
+// not chosen, ADR 0149) and its Integration (null for the Channel's default). What the Channels'
 // updates share are the fields besides the content.
 export type BroadcastValues = z.input<
   | typeof zSiteUpdateEmailBroadcastInput

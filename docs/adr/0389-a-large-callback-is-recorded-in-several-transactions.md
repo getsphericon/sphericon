@@ -4,7 +4,7 @@ build: done
 
 # A large callback is recorded in several transactions
 
-Amends [[0254-a-providers-inbound-callbacks-are-parsed-by-its-go-adapter]] (write before answering).
+Builds on [[0254-a-providers-inbound-callbacks-are-parsed-by-its-go-adapter]] (when a callback is answered).
 
 ## Context
 

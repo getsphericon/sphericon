@@ -5,7 +5,7 @@ build: done
 # An Ad audience holds the people of a Segment version and nobody else
 
 Builds on [[0316-a-segment-keeps-a-version-of-its-condition-for-each-edit-and-every-use-pins-one]] and
-[[0350-each-subscription-and-import-stream-keeps-its-own-state-and-runs-in-the-background]]. Amends
+[[0350-each-subscription-and-import-stream-keeps-its-own-state-and-runs-in-the-background]], and on
 [[0387-an-oauth-callback-is-verified-before-anything-is-answered-about-its-account]] (a Provider that signs no
 callback).
 

@@ -4,7 +4,7 @@ build: done
 
 # A topic subscription keeps what its service made and is applied again
 
-Amends [[0336-data-sources-receive-events-independently-of-imports]] and
+Builds on [[0336-data-sources-receive-events-independently-of-imports]] and
 [[0350-each-subscription-and-import-stream-keeps-its-own-state-and-runs-in-the-background]].
 
 ## Context

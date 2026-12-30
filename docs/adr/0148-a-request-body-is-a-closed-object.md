@@ -1,6 +1,6 @@
 # A request body is a closed object
 
-> Amends [[0016-mcp-surface-projection-of-external-api]] (what MCP refuses) and
+> Builds on [[0016-mcp-surface-projection-of-external-api]] (what MCP refuses) and
 > [[0103-every-error-is-the-default-problem-response]] (an unknown property is a decoding error).
 
 ## Context

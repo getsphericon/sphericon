@@ -11,7 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
-// Address is a Workspace's physical mailing address (ADR 0183).
+// Address is a Workspace's physical mailing address (ADR 0156).
 type Address struct {
 	Country     string
 	Line1       string

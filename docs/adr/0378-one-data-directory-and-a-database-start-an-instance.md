@@ -4,7 +4,7 @@ build: done
 
 # One data directory and a database start an Instance
 
-Amends [[0376-an-instance-can-make-its-own-keys]] and
+Builds on [[0376-an-instance-can-make-its-own-keys]] and
 [[0172-the-configuration-is-the-process-environment-read-by-one-library]].
 
 ## Context

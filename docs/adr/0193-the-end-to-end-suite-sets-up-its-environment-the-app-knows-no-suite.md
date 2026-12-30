@@ -34,6 +34,5 @@ exercised what an Owner does: publish the record the product shows, then verify.
 - A verification that the product's own records do not satisfy fails the suite.
 - Two Workspaces claiming one Join domain no longer both verify in the suite: only the published token
   does, as in production.
-- Amends the "Sending domain verification uses a harness-only DNS lookup" decision of ADR 0024 and the
-  e2e note of ADR 0117. The Go test harness keeps its own seams (`testhelper.WithTXTLookup`,
+- The Go test harness keeps its own seams (`testhelper.WithTXTLookup`,
   `testhelper.WithMailResolver`), which override the container in-process and touch no production code.

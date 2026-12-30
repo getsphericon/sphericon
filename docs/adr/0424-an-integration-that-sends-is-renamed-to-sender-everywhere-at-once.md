@@ -5,8 +5,8 @@ build: [4333]
 # An integration that sends is renamed to Sender everywhere at once, the database included
 
 Builds on [[0422-every-outside-service-that-does-not-send-is-an-integration]], which gave the word Integration to the
-outside service and left this rename for later. Makes one exception to [[0368-a-removal-takes-two-releases]]. Amends
-[[0061-access-to-an-operation-is-declared-in-the-contract]] (the Permission and the scopes of Senders).
+outside service and left this rename for later. Makes one exception to [[0368-a-removal-takes-two-releases]]. Takes
+[[0061-access-to-an-operation-is-declared-in-the-contract]] with it (the Permission and the scopes of Senders).
 
 ## Context
 

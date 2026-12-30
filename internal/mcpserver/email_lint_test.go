@@ -48,7 +48,7 @@ func codes(findings []map[string]any) []string {
 	return out
 }
 
-// The lint renders the document as a save would and stores nothing (ADR 0216, ADR 0218). Its warnings read
+// The lint renders the document as a save would and stores nothing (ADR 0040, ADR 0218). Its warnings read
 // the message: here the invisible character in the subject.
 func TestMCPEmailLintReturnsWarningsAndSavesNothing(t *testing.T) {
 	env := testhelper.Setup(t)

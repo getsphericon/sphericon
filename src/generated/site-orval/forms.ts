@@ -7133,7 +7133,7 @@ export const PostalAddress = zod.object({
   "locality": zod.string().exactOptional().describe('City or town'),
   "region": zod.string().exactOptional().describe('Region code where the country lists regions, otherwise its name'),
   "postalCode": zod.string().exactOptional().describe('Postal code')
-}).describe('A Workspace’s physical mailing address in the layout of its country (ADR 0183).');
+}).describe('A Workspace’s physical mailing address in the layout of its country (ADR 0156).');
 
 export type PostalAddress = zod.input<typeof PostalAddress>;
 export type PostalAddressOutput = zod.output<typeof PostalAddress>;
@@ -7153,7 +7153,7 @@ export const PostalAddressCountries = zod.object({
 export type PostalAddressCountries = zod.input<typeof PostalAddressCountries>;
 export type PostalAddressCountriesOutput = zod.output<typeof PostalAddressCountries>;
 
-export const PostalAddressField = zod.enum(['line1', 'line2', 'line3', 'sublocality', 'locality', 'region', 'postalCode']).describe('A field of a Postal address, apart from the country that chooses its format (ADR 0183).');
+export const PostalAddressField = zod.enum(['line1', 'line2', 'line3', 'sublocality', 'locality', 'region', 'postalCode']).describe('A field of a Postal address, apart from the country that chooses its format (ADR 0156).');
 
 export type PostalAddressField = zod.input<typeof PostalAddressField>;
 export type PostalAddressFieldOutput = zod.output<typeof PostalAddressField>;
@@ -8812,7 +8812,7 @@ export type SplitTestHoursOutput = zod.output<typeof SplitTestHours>;
 
 export const SiteBroadcastFields = zod.object({
   "name": Name.describe('Internal broadcast name'),
-  "segmentId": zod.union([EntityId,zod.null()]).describe('The segment the broadcast goes to; null while its audience is not chosen, which Send,\nSchedule and the review refuse (ADR 0202). Once the broadcast leaves draft it pins the\nsegment\'s latest version (`segmentVersion`), which its recipients are resolved from. A change to an archived segment is refused with 400; the stored one written again\nis kept, archived or not.'),
+  "segmentId": zod.union([EntityId,zod.null()]).describe('The segment the broadcast goes to; null while its audience is not chosen, which Send,\nSchedule and the review refuse (ADR 0149). Once the broadcast leaves draft it pins the\nsegment\'s latest version (`segmentVersion`), which its recipients are resolved from. A change to an archived segment is refused with 400; the stored one written again\nis kept, archived or not.'),
   "topicId": zod.union([EntityId,zod.null()]).describe('The topic the broadcast belongs to (ADR 0276); null for none. It is chosen while the broadcast is a draft and fixed with its content. An unknown or archived topic is refused with 400; the stored one written again is kept.'),
   "integrationId": zod.union([EntityId,zod.null()]).describe('Sending integration, of the broadcast\'s Channel; null means the Channel\'s default. A change to an archived integration, or to one of another Channel, is refused with 400; the stored one written again is kept.'),
   "testShare": zod.union([SplitTestShare,zod.null()]).describe('The percent of the audience that receives a Split test\'s test share, 10 to 100. Read while the broadcast has more than one Variant, where null takes `splitTestDefaults`'),
@@ -9031,7 +9031,7 @@ export const SiteBroadcastSummary = zod.object({
   "id": EntityId.describe('Unique identifier'),
   "name": Name.describe('Internal broadcast name'),
   "channel": BroadcastChannel.describe('The Channel the broadcast sends on, fixed when it was created: its own pages and endpoints are this Channel\'s'),
-  "segment": zod.union([SegmentRef,zod.null()]).describe('The segment the broadcast goes to; null while its audience is not chosen (ADR 0202)'),
+  "segment": zod.union([SegmentRef,zod.null()]).describe('The segment the broadcast goes to; null while its audience is not chosen (ADR 0149)'),
   "topicId": zod.union([EntityId,zod.null()]).describe('The topic the broadcast belongs to (ADR 0276); null for none'),
   "sendState": BroadcastSendState.describe('Where the broadcast is in its sending'),
   "segmentVersion": zod.union([VersionNumber,zod.null()]).describe('The version of its segment the broadcast pinned when it was last scheduled or sent (ADR 0316): its recipients are resolved from that version\'s condition, so a later edit of the segment changes nothing for it. Null on a draft, which follows the segment\'s latest version; Unschedule and Cancel to draft drop the pin, and Schedule again, on a scheduled broadcast too, pins the then latest one'),
@@ -9665,7 +9665,7 @@ export type SiteControlGroupResourceOutput = zod.output<typeof SiteControlGroupR
 
 export const SiteCreateBroadcastFields = zod.object({
   "name": Name.describe('Internal broadcast name'),
-  "segmentId": EntityId.exactOptional().describe('The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 400 until an update names one. An archived segment is refused with 400.'),
+  "segmentId": EntityId.exactOptional().describe('The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0149): Send and Schedule refuse the draft with 400 until an update names one. An archived segment is refused with 400.'),
   "topicId": zod.union([EntityId,zod.null()]).exactOptional().describe('The topic the broadcast belongs to (ADR 0276): an opt-out of it stops the broadcast\'s email, and its unsubscribe link leaves the topic. Null or omitted is none. An unknown or archived topic is refused with 400.'),
   "integrationId": zod.union([EntityId,zod.null()]).exactOptional().describe('Sending integration, of the broadcast\'s Channel; null or omitted means the Channel\'s default. An archived integration, or one of another Channel, is refused with 400.'),
   "testShare": zod.union([SplitTestShare,zod.null()]).exactOptional().describe('The percent of the audience that receives a Split test\'s test share, 10 to 100. Read while the broadcast has more than one Variant, where omitted or null takes the default (`splitTestDefaults` of a broadcast)'),
@@ -9734,7 +9734,7 @@ export const siteCreateEmailBroadcastInputVariantsMax = 8;
 
 export const SiteCreateEmailBroadcastInput = zod.object({
   "name": Name.describe('Internal broadcast name'),
-  "segmentId": EntityId.exactOptional().describe('The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 400 until an update names one. An archived segment is refused with 400.'),
+  "segmentId": EntityId.exactOptional().describe('The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0149): Send and Schedule refuse the draft with 400 until an update names one. An archived segment is refused with 400.'),
   "topicId": zod.union([EntityId,zod.null()]).exactOptional().describe('The topic the broadcast belongs to (ADR 0276): an opt-out of it stops the broadcast\'s email, and its unsubscribe link leaves the topic. Null or omitted is none. An unknown or archived topic is refused with 400.'),
   "integrationId": zod.union([EntityId,zod.null()]).exactOptional().describe('Sending integration, of the broadcast\'s Channel; null or omitted means the Channel\'s default. An archived integration, or one of another Channel, is refused with 400.'),
   "testShare": zod.union([SplitTestShare,zod.null()]).exactOptional().describe('The percent of the audience that receives a Split test\'s test share, 10 to 100. Read while the broadcast has more than one Variant, where omitted or null takes the default (`splitTestDefaults` of a broadcast)'),
@@ -10086,7 +10086,7 @@ export const siteCreateSmsBroadcastInputVariantsMax = 8;
 
 export const SiteCreateSmsBroadcastInput = zod.object({
   "name": Name.describe('Internal broadcast name'),
-  "segmentId": EntityId.exactOptional().describe('The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 400 until an update names one. An archived segment is refused with 400.'),
+  "segmentId": EntityId.exactOptional().describe('The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0149): Send and Schedule refuse the draft with 400 until an update names one. An archived segment is refused with 400.'),
   "topicId": zod.union([EntityId,zod.null()]).exactOptional().describe('The topic the broadcast belongs to (ADR 0276): an opt-out of it stops the broadcast\'s email, and its unsubscribe link leaves the topic. Null or omitted is none. An unknown or archived topic is refused with 400.'),
   "integrationId": zod.union([EntityId,zod.null()]).exactOptional().describe('Sending integration, of the broadcast\'s Channel; null or omitted means the Channel\'s default. An archived integration, or one of another Channel, is refused with 400.'),
   "testShare": zod.union([SplitTestShare,zod.null()]).exactOptional().describe('The percent of the audience that receives a Split test\'s test share, 10 to 100. Read while the broadcast has more than one Variant, where omitted or null takes the default (`splitTestDefaults` of a broadcast)'),
@@ -10133,7 +10133,7 @@ export const siteCreateTelegramBroadcastInputVariantsMax = 8;
 
 export const SiteCreateTelegramBroadcastInput = zod.object({
   "name": Name.describe('Internal broadcast name'),
-  "segmentId": EntityId.exactOptional().describe('The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 400 until an update names one. An archived segment is refused with 400.'),
+  "segmentId": EntityId.exactOptional().describe('The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0149): Send and Schedule refuse the draft with 400 until an update names one. An archived segment is refused with 400.'),
   "topicId": zod.union([EntityId,zod.null()]).exactOptional().describe('The topic the broadcast belongs to (ADR 0276): an opt-out of it stops the broadcast\'s email, and its unsubscribe link leaves the topic. Null or omitted is none. An unknown or archived topic is refused with 400.'),
   "integrationId": zod.union([EntityId,zod.null()]).exactOptional().describe('Sending integration, of the broadcast\'s Channel; null or omitted means the Channel\'s default. An archived integration, or one of another Channel, is refused with 400.'),
   "testShare": zod.union([SplitTestShare,zod.null()]).exactOptional().describe('The percent of the audience that receives a Split test\'s test share, 10 to 100. Read while the broadcast has more than one Variant, where omitted or null takes the default (`splitTestDefaults` of a broadcast)'),
@@ -10152,7 +10152,7 @@ export const SiteCreateTemplateInput = zod.object({
   "previewText": PreviewText.exactOptional().describe('The line an inbox shows after the subject; empty for none'),
   "style": MessageStyleInput.exactOptional().describe('The message\'s style; without one the template takes the Workspace\'s Brand kit'),
   "doc": zod.union([zod.array(EmailBlock),zod.null()]).exactOptional().describe('The message\'s document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 400 with every reason and nothing is stored. Null is as omitted: a template made without one is empty.')
-}).describe('Request body for creating a template from the console: the fields its form holds, a blank text\n`\'\'` and no document `null` (ADR 0206). A template is written in the editor (`doc`, ADR 0216); the\nserver renders its body.');
+}).describe('Request body for creating a template from the console: the fields its form holds, a blank text\n`\'\'` and no document `null` (ADR 0206). A template is written in the editor (`doc`, ADR 0040); the\nserver renders its body.');
 
 export type SiteCreateTemplateInput = zod.input<typeof SiteCreateTemplateInput>;
 export type SiteCreateTemplateInputOutput = zod.output<typeof SiteCreateTemplateInput>;
@@ -10201,7 +10201,7 @@ export const siteCreateWhatsAppBroadcastInputVariantsMax = 8;
 
 export const SiteCreateWhatsAppBroadcastInput = zod.object({
   "name": Name.describe('Internal broadcast name'),
-  "segmentId": EntityId.exactOptional().describe('The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 400 until an update names one. An archived segment is refused with 400.'),
+  "segmentId": EntityId.exactOptional().describe('The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0149): Send and Schedule refuse the draft with 400 until an update names one. An archived segment is refused with 400.'),
   "topicId": zod.union([EntityId,zod.null()]).exactOptional().describe('The topic the broadcast belongs to (ADR 0276): an opt-out of it stops the broadcast\'s email, and its unsubscribe link leaves the topic. Null or omitted is none. An unknown or archived topic is refused with 400.'),
   "integrationId": zod.union([EntityId,zod.null()]).exactOptional().describe('Sending integration, of the broadcast\'s Channel; null or omitted means the Channel\'s default. An archived integration, or one of another Channel, is refused with 400.'),
   "testShare": zod.union([SplitTestShare,zod.null()]).exactOptional().describe('The percent of the audience that receives a Split test\'s test share, 10 to 100. Read while the broadcast has more than one Variant, where omitted or null takes the default (`splitTestDefaults` of a broadcast)'),
@@ -10469,7 +10469,7 @@ export const SiteEmailBroadcastResource = zod.object({
   "progress": zod.union([SiteBroadcastProgress,zod.null()]).describe('Progress and ETA while the broadcast is sending; null otherwise'),
   "stats": SiteEmailBroadcastFigures.describe('Delivery figures, those of the broadcast\'s Channel'),
   "name": Name.describe('Internal broadcast name'),
-  "segmentId": zod.union([EntityId,zod.null()]).describe('The segment the broadcast goes to; null while its audience is not chosen, which Send,\nSchedule and the review refuse (ADR 0202). Once the broadcast leaves draft it pins the\nsegment\'s latest version (`segmentVersion`), which its recipients are resolved from. A change to an archived segment is refused with 400; the stored one written again\nis kept, archived or not.'),
+  "segmentId": zod.union([EntityId,zod.null()]).describe('The segment the broadcast goes to; null while its audience is not chosen, which Send,\nSchedule and the review refuse (ADR 0149). Once the broadcast leaves draft it pins the\nsegment\'s latest version (`segmentVersion`), which its recipients are resolved from. A change to an archived segment is refused with 400; the stored one written again\nis kept, archived or not.'),
   "topicId": zod.union([EntityId,zod.null()]).describe('The topic the broadcast belongs to (ADR 0276); null for none. It is chosen while the broadcast is a draft and fixed with its content. An unknown or archived topic is refused with 400; the stored one written again is kept.'),
   "integrationId": zod.union([EntityId,zod.null()]).describe('Sending integration, of the broadcast\'s Channel; null means the Channel\'s default. A change to an archived integration, or to one of another Channel, is refused with 400; the stored one written again is kept.'),
   "testShare": zod.union([SplitTestShare,zod.null()]).describe('The percent of the audience that receives a Split test\'s test share, 10 to 100. Read while the broadcast has more than one Variant, where null takes `splitTestDefaults`'),
@@ -12150,7 +12150,7 @@ export const SitePostalAddress = zod.object({
   "locality": zod.string().describe('City or town'),
   "region": zod.string().describe('Region code where the country lists regions, otherwise its name'),
   "postalCode": zod.string().describe('Postal code')
-}).describe('The Workspace\'s postal address as the console edits it (ADR 0183, ADR 0206): every field of\nthe layout, a field its country does not use or the Workspace left blank read as `\'\'`.');
+}).describe('The Workspace\'s postal address as the console edits it (ADR 0156, ADR 0206): every field of\nthe layout, a field its country does not use or the Workspace left blank read as `\'\'`.');
 
 export type SitePostalAddress = zod.input<typeof SitePostalAddress>;
 export type SitePostalAddressOutput = zod.output<typeof SitePostalAddress>;
@@ -13266,7 +13266,7 @@ export const SiteSmsBroadcastResource = zod.object({
   "progress": zod.union([SiteBroadcastProgress,zod.null()]).describe('Progress and ETA while the broadcast is sending; null otherwise'),
   "stats": SiteSmsBroadcastFigures.describe('Delivery figures, those of the broadcast\'s Channel'),
   "name": Name.describe('Internal broadcast name'),
-  "segmentId": zod.union([EntityId,zod.null()]).describe('The segment the broadcast goes to; null while its audience is not chosen, which Send,\nSchedule and the review refuse (ADR 0202). Once the broadcast leaves draft it pins the\nsegment\'s latest version (`segmentVersion`), which its recipients are resolved from. A change to an archived segment is refused with 400; the stored one written again\nis kept, archived or not.'),
+  "segmentId": zod.union([EntityId,zod.null()]).describe('The segment the broadcast goes to; null while its audience is not chosen, which Send,\nSchedule and the review refuse (ADR 0149). Once the broadcast leaves draft it pins the\nsegment\'s latest version (`segmentVersion`), which its recipients are resolved from. A change to an archived segment is refused with 400; the stored one written again\nis kept, archived or not.'),
   "topicId": zod.union([EntityId,zod.null()]).describe('The topic the broadcast belongs to (ADR 0276); null for none. It is chosen while the broadcast is a draft and fixed with its content. An unknown or archived topic is refused with 400; the stored one written again is kept.'),
   "integrationId": zod.union([EntityId,zod.null()]).describe('Sending integration, of the broadcast\'s Channel; null means the Channel\'s default. A change to an archived integration, or to one of another Channel, is refused with 400; the stored one written again is kept.'),
   "testShare": zod.union([SplitTestShare,zod.null()]).describe('The percent of the audience that receives a Split test\'s test share, 10 to 100. Read while the broadcast has more than one Variant, where null takes `splitTestDefaults`'),
@@ -13438,7 +13438,7 @@ export const SiteTelegramBroadcastResource = zod.object({
   "progress": zod.union([SiteBroadcastProgress,zod.null()]).describe('Progress and ETA while the broadcast is sending; null otherwise'),
   "stats": SiteTelegramBroadcastFigures.describe('Delivery figures, those of the broadcast\'s Channel'),
   "name": Name.describe('Internal broadcast name'),
-  "segmentId": zod.union([EntityId,zod.null()]).describe('The segment the broadcast goes to; null while its audience is not chosen, which Send,\nSchedule and the review refuse (ADR 0202). Once the broadcast leaves draft it pins the\nsegment\'s latest version (`segmentVersion`), which its recipients are resolved from. A change to an archived segment is refused with 400; the stored one written again\nis kept, archived or not.'),
+  "segmentId": zod.union([EntityId,zod.null()]).describe('The segment the broadcast goes to; null while its audience is not chosen, which Send,\nSchedule and the review refuse (ADR 0149). Once the broadcast leaves draft it pins the\nsegment\'s latest version (`segmentVersion`), which its recipients are resolved from. A change to an archived segment is refused with 400; the stored one written again\nis kept, archived or not.'),
   "topicId": zod.union([EntityId,zod.null()]).describe('The topic the broadcast belongs to (ADR 0276); null for none. It is chosen while the broadcast is a draft and fixed with its content. An unknown or archived topic is refused with 400; the stored one written again is kept.'),
   "integrationId": zod.union([EntityId,zod.null()]).describe('Sending integration, of the broadcast\'s Channel; null means the Channel\'s default. A change to an archived integration, or to one of another Channel, is refused with 400; the stored one written again is kept.'),
   "testShare": zod.union([SplitTestShare,zod.null()]).describe('The percent of the audience that receives a Split test\'s test share, 10 to 100. Read while the broadcast has more than one Variant, where null takes `splitTestDefaults`'),
@@ -13746,7 +13746,7 @@ export const siteUpdateEmailBroadcastInputFromEmailMax = 320;
 
 export const SiteUpdateEmailBroadcastInput = zod.object({
   "name": Name.describe('Internal broadcast name'),
-  "segmentId": zod.union([EntityId,zod.null()]).describe('The segment the broadcast goes to; null while its audience is not chosen, which Send,\nSchedule and the review refuse (ADR 0202). Once the broadcast leaves draft it pins the\nsegment\'s latest version (`segmentVersion`), which its recipients are resolved from. A change to an archived segment is refused with 400; the stored one written again\nis kept, archived or not.'),
+  "segmentId": zod.union([EntityId,zod.null()]).describe('The segment the broadcast goes to; null while its audience is not chosen, which Send,\nSchedule and the review refuse (ADR 0149). Once the broadcast leaves draft it pins the\nsegment\'s latest version (`segmentVersion`), which its recipients are resolved from. A change to an archived segment is refused with 400; the stored one written again\nis kept, archived or not.'),
   "topicId": zod.union([EntityId,zod.null()]).describe('The topic the broadcast belongs to (ADR 0276); null for none. It is chosen while the broadcast is a draft and fixed with its content. An unknown or archived topic is refused with 400; the stored one written again is kept.'),
   "integrationId": zod.union([EntityId,zod.null()]).describe('Sending integration, of the broadcast\'s Channel; null means the Channel\'s default. A change to an archived integration, or to one of another Channel, is refused with 400; the stored one written again is kept.'),
   "testShare": zod.union([SplitTestShare,zod.null()]).describe('The percent of the audience that receives a Split test\'s test share, 10 to 100. Read while the broadcast has more than one Variant, where null takes `splitTestDefaults`'),
@@ -13915,7 +13915,7 @@ export const siteUpdateSmsBroadcastInputVariantsMax = 8;
 
 export const SiteUpdateSmsBroadcastInput = zod.object({
   "name": Name.describe('Internal broadcast name'),
-  "segmentId": zod.union([EntityId,zod.null()]).describe('The segment the broadcast goes to; null while its audience is not chosen, which Send,\nSchedule and the review refuse (ADR 0202). Once the broadcast leaves draft it pins the\nsegment\'s latest version (`segmentVersion`), which its recipients are resolved from. A change to an archived segment is refused with 400; the stored one written again\nis kept, archived or not.'),
+  "segmentId": zod.union([EntityId,zod.null()]).describe('The segment the broadcast goes to; null while its audience is not chosen, which Send,\nSchedule and the review refuse (ADR 0149). Once the broadcast leaves draft it pins the\nsegment\'s latest version (`segmentVersion`), which its recipients are resolved from. A change to an archived segment is refused with 400; the stored one written again\nis kept, archived or not.'),
   "topicId": zod.union([EntityId,zod.null()]).describe('The topic the broadcast belongs to (ADR 0276); null for none. It is chosen while the broadcast is a draft and fixed with its content. An unknown or archived topic is refused with 400; the stored one written again is kept.'),
   "integrationId": zod.union([EntityId,zod.null()]).describe('Sending integration, of the broadcast\'s Channel; null means the Channel\'s default. A change to an archived integration, or to one of another Channel, is refused with 400; the stored one written again is kept.'),
   "testShare": zod.union([SplitTestShare,zod.null()]).describe('The percent of the audience that receives a Split test\'s test share, 10 to 100. Read while the broadcast has more than one Variant, where null takes `splitTestDefaults`'),
@@ -13954,7 +13954,7 @@ export const siteUpdateTelegramBroadcastInputVariantsMax = 8;
 
 export const SiteUpdateTelegramBroadcastInput = zod.object({
   "name": Name.describe('Internal broadcast name'),
-  "segmentId": zod.union([EntityId,zod.null()]).describe('The segment the broadcast goes to; null while its audience is not chosen, which Send,\nSchedule and the review refuse (ADR 0202). Once the broadcast leaves draft it pins the\nsegment\'s latest version (`segmentVersion`), which its recipients are resolved from. A change to an archived segment is refused with 400; the stored one written again\nis kept, archived or not.'),
+  "segmentId": zod.union([EntityId,zod.null()]).describe('The segment the broadcast goes to; null while its audience is not chosen, which Send,\nSchedule and the review refuse (ADR 0149). Once the broadcast leaves draft it pins the\nsegment\'s latest version (`segmentVersion`), which its recipients are resolved from. A change to an archived segment is refused with 400; the stored one written again\nis kept, archived or not.'),
   "topicId": zod.union([EntityId,zod.null()]).describe('The topic the broadcast belongs to (ADR 0276); null for none. It is chosen while the broadcast is a draft and fixed with its content. An unknown or archived topic is refused with 400; the stored one written again is kept.'),
   "integrationId": zod.union([EntityId,zod.null()]).describe('Sending integration, of the broadcast\'s Channel; null means the Channel\'s default. A change to an archived integration, or to one of another Channel, is refused with 400; the stored one written again is kept.'),
   "testShare": zod.union([SplitTestShare,zod.null()]).describe('The percent of the audience that receives a Split test\'s test share, 10 to 100. Read while the broadcast has more than one Variant, where null takes `splitTestDefaults`'),
@@ -14073,7 +14073,7 @@ export const siteUpdateWhatsAppBroadcastInputVariantsMax = 8;
 
 export const SiteUpdateWhatsAppBroadcastInput = zod.object({
   "name": Name.describe('Internal broadcast name'),
-  "segmentId": zod.union([EntityId,zod.null()]).describe('The segment the broadcast goes to; null while its audience is not chosen, which Send,\nSchedule and the review refuse (ADR 0202). Once the broadcast leaves draft it pins the\nsegment\'s latest version (`segmentVersion`), which its recipients are resolved from. A change to an archived segment is refused with 400; the stored one written again\nis kept, archived or not.'),
+  "segmentId": zod.union([EntityId,zod.null()]).describe('The segment the broadcast goes to; null while its audience is not chosen, which Send,\nSchedule and the review refuse (ADR 0149). Once the broadcast leaves draft it pins the\nsegment\'s latest version (`segmentVersion`), which its recipients are resolved from. A change to an archived segment is refused with 400; the stored one written again\nis kept, archived or not.'),
   "topicId": zod.union([EntityId,zod.null()]).describe('The topic the broadcast belongs to (ADR 0276); null for none. It is chosen while the broadcast is a draft and fixed with its content. An unknown or archived topic is refused with 400; the stored one written again is kept.'),
   "integrationId": zod.union([EntityId,zod.null()]).describe('Sending integration, of the broadcast\'s Channel; null means the Channel\'s default. A change to an archived integration, or to one of another Channel, is refused with 400; the stored one written again is kept.'),
   "testShare": zod.union([SplitTestShare,zod.null()]).describe('The percent of the audience that receives a Split test\'s test share, 10 to 100. Read while the broadcast has more than one Variant, where null takes `splitTestDefaults`'),
@@ -14423,7 +14423,7 @@ export const SiteWhatsAppBroadcastResource = zod.object({
   "progress": zod.union([SiteBroadcastProgress,zod.null()]).describe('Progress and ETA while the broadcast is sending; null otherwise'),
   "stats": SiteWhatsAppBroadcastFigures.describe('Delivery figures, those of the broadcast\'s Channel'),
   "name": Name.describe('Internal broadcast name'),
-  "segmentId": zod.union([EntityId,zod.null()]).describe('The segment the broadcast goes to; null while its audience is not chosen, which Send,\nSchedule and the review refuse (ADR 0202). Once the broadcast leaves draft it pins the\nsegment\'s latest version (`segmentVersion`), which its recipients are resolved from. A change to an archived segment is refused with 400; the stored one written again\nis kept, archived or not.'),
+  "segmentId": zod.union([EntityId,zod.null()]).describe('The segment the broadcast goes to; null while its audience is not chosen, which Send,\nSchedule and the review refuse (ADR 0149). Once the broadcast leaves draft it pins the\nsegment\'s latest version (`segmentVersion`), which its recipients are resolved from. A change to an archived segment is refused with 400; the stored one written again\nis kept, archived or not.'),
   "topicId": zod.union([EntityId,zod.null()]).describe('The topic the broadcast belongs to (ADR 0276); null for none. It is chosen while the broadcast is a draft and fixed with its content. An unknown or archived topic is refused with 400; the stored one written again is kept.'),
   "integrationId": zod.union([EntityId,zod.null()]).describe('Sending integration, of the broadcast\'s Channel; null means the Channel\'s default. A change to an archived integration, or to one of another Channel, is refused with 400; the stored one written again is kept.'),
   "testShare": zod.union([SplitTestShare,zod.null()]).describe('The percent of the audience that receives a Split test\'s test share, 10 to 100. Read while the broadcast has more than one Variant, where null takes `splitTestDefaults`'),
@@ -16164,7 +16164,7 @@ export const SiteAuthSignInProviderAuthorizationGetParams = zod.object({
 
 export const SiteAuthSignInProviderAuthorizationGetQueryParams = zod.object({
   "return_to": zod.string().exactOptional().describe('A relative in-app path to land on after signing in'),
-  "invitation": zod.string().exactOptional().describe('The token of an Invitation link: the sign-in then accepts that Invitation when the\nprovider\'s trusted email is the invited address, and an Invitation opens a closed\nSign-up for that address (ADR 0042). A mismatch creates nothing. A User with a Second factor\naccepts it on the Invitation page, after the second step.'),
+  "invitation": zod.string().exactOptional().describe('The token of an Invitation link: the sign-in then accepts that Invitation when the\nprovider\'s trusted email is the invited address, and an Invitation opens a closed\nSign-up for that address (ADR 0237). A mismatch creates nothing. A User with a Second factor\naccepts it on the Invitation page, after the second step.'),
   "join": zod.string().exactOptional().describe('The token of a Join link (ADR 0317): the sign-in then joins that Workspace as a member, a\nJoin link opens a closed Sign-up, and an unusable link or a Deactivated member refuses the\nsign-in (`join_link_invalid`, `access_removed`). A User with a Second factor joins on the Join\nlink page, after the second step.')
 })
 

@@ -648,7 +648,7 @@ var (
 	// not scheduled; the refusal names the reason.
 	ErrAudienceUncountable = validation.Refuse("broadcasts: the audience cannot be counted", i18n.ErrorsBroadcastAudienceUncountable)
 	// ErrAudienceNotChosen: a draft leaves draft, or is reviewed to, before its Segment is chosen
-	// (ADR 0202). It is not scheduled or sent: it names nobody. The refusal names the Broadcast's
+	// (ADR 0149). It is not scheduled or sent: it names nobody. The refusal names the Broadcast's
 	// segmentId even where the request carries none (Send, Schedule, the review), so the editor
 	// places it on its field (ADR 0203).
 	ErrAudienceNotChosen = validation.RefuseField(fieldname.SegmentID, "broadcasts: the audience is not chosen", i18n.ErrorsBroadcastAudienceNotChosen)
@@ -695,7 +695,7 @@ var (
 // default. Content is required: its Channel is the Broadcast's, fixed from then on (ADR 0080).
 // SegmentID and IntegrationID reference rows of the same Workspace; the scoped client refuses a
 // foreign one with ent.ErrNotInWorkspace, and the Integration must be of the Broadcast's Channel.
-// A nil SegmentID leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the
+// A nil SegmentID leaves the audience to be chosen later (ADR 0149): Send and Schedule refuse the
 // draft with ErrAudienceNotChosen until an edit names its Segment.
 type CreateInput struct {
 	Name    *string
@@ -714,7 +714,7 @@ type CreateInput struct {
 
 // UpdateInput is a patch of a draft Broadcast: a field that keeps leaves the stored value, a clear
 // drops it. Name cannot be cleared. A cleared SegmentID leaves the audience to be chosen again
-// (ADR 0202), and a cleared IntegrationID is the Channel's default. A nil Content keeps the
+// (ADR 0149), and a cleared IntegrationID is the Channel's default. A nil Content keeps the
 // content; one of another Channel is ErrChannelFixed.
 type UpdateInput struct {
 	// Revision is the Broadcast's revision the edit was made on (ADR 0119); nil names none, and
@@ -936,7 +936,7 @@ func (m *Module) requireKeptTopic(ctx context.Context, s *ent.Scoped, b *ent.Bro
 }
 
 // keptAudience is the Segment a draft Broadcast goes to, which leaving draft pins the latest version
-// of: ErrAudienceNotChosen while it names none (ADR 0202), the refusal of keptSegment for one that is
+// of: ErrAudienceNotChosen while it names none (ADR 0149), the refusal of keptSegment for one that is
 // gone or archived. The move out of draft and the review both ask it, so they cannot drift.
 func keptAudience(ctx context.Context, owner *segments.Module, s *ent.Scoped, b *ent.Broadcast) (*ent.Segment, error) {
 	if b.SegmentID == nil {
@@ -1318,7 +1318,7 @@ type SetSegmentInput struct {
 	SegmentID int64
 }
 
-// SetSegment points a draft at a Segment, which chooses its audience (ADR 0202). It never schedules
+// SetSegment points a draft at a Segment, which chooses its audience (ADR 0149). It never schedules
 // or sends.
 func (m *Module) SetSegment(ctx context.Context, s *ent.Scoped, id int64, in SetSegmentInput) (*ent.Broadcast, error) {
 	if _, err := keptSegment(ctx, m.segments, s, in.SegmentID); err != nil {
@@ -1331,7 +1331,7 @@ func (m *Module) SetSegment(ctx context.Context, s *ent.Scoped, id int64, in Set
 	return m.editDraft(ctx, s, id, editOfDraft(s, id, &in.Revision).SetSegmentID(in.SegmentID))
 }
 
-// ClearSegment leaves a draft's audience to be chosen again (ADR 0202), on the Revision the change
+// ClearSegment leaves a draft's audience to be chosen again (ADR 0149), on the Revision the change
 // was made on: Send and Schedule refuse it until a Segment is set. Clearing a cleared Segment
 // changes nothing but the Revision it is checked against.
 func (m *Module) ClearSegment(ctx context.Context, s *ent.Scoped, id, revision int64) (*ent.Broadcast, error) {

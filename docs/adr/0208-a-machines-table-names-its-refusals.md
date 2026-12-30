@@ -4,10 +4,9 @@ build: done
 
 # A machine's table names its refusals
 
-> Amends the "One error" decision of
-> [[0046-lifecycles-are-stateless-tables-with-a-compare-and-swap-write]], and applies the 409 of
-> review rule 15 in [[0109-a-state-is-a-machine-or-a-latch-declared-in-the-schema]] to every state
-> refusal.
+> Builds on the "One error" decision of [[0046-lifecycles-are-stateless-tables-with-a-compare-and-swap-write]],
+> and applies the 409 of review rule 15 in [[0109-a-state-is-a-machine-or-a-latch-declared-in-the-schema]] to
+> every state refusal.
 
 ## Context
 

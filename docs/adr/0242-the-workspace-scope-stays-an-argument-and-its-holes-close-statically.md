@@ -4,9 +4,9 @@ build: [2560, 2561, 2562, 2563, 2564, 2565, 2566, 2567, 2568, 2569, 2570]
 
 # The Workspace scope stays an argument, and its holes close statically
 
-> Amends [[0017-workspace-scoping-generated-scoped-client]]: it restates why the scope is not read from
-> the context, gives the reference check to the database, makes `workspace_id` write-once, and
-> replaces the list of raw-client packages with a type.
+> Builds on [[0017-workspace-scoping-generated-scoped-client]]: why the scope is not read from the context, which
+> references the database checks, a `workspace_id` written once, and a type in place of a list of raw-client
+> packages.
 
 ## Context
 

@@ -6324,7 +6324,7 @@
             "name": "invitation",
             "in": "query",
             "required": false,
-            "description": "The token of an Invitation link: the sign-in then accepts that Invitation when the\nprovider's trusted email is the invited address, and an Invitation opens a closed\nSign-up for that address (ADR 0042). A mismatch creates nothing. A User with a Second factor\naccepts it on the Invitation page, after the second step.",
+            "description": "The token of an Invitation link: the sign-in then accepts that Invitation when the\nprovider's trusted email is the invited address, and an Invitation opens a closed\nSign-up for that address (ADR 0237). A mismatch creates nothing. A User with a Second factor\naccepts it on the Invitation page, after the second step.",
             "schema": {
               "type": "string"
             },
@@ -48816,7 +48816,7 @@
             "description": "Postal code"
           }
         },
-        "description": "A Workspace’s physical mailing address in the layout of its country (ADR 0183)."
+        "description": "A Workspace’s physical mailing address in the layout of its country (ADR 0156)."
       },
       "PostalAddressCountries": {
         "type": "object",
@@ -48847,7 +48847,7 @@
       "PostalAddressField": {
         "type": "string",
         "enum": ["line1", "line2", "line3", "sublocality", "locality", "region", "postalCode"],
-        "description": "A field of a Postal address, apart from the country that chooses its format (ADR 0183)."
+        "description": "A field of a Postal address, apart from the country that chooses its format (ADR 0156)."
       },
       "PostalAddressFormat": {
         "type": "object",
@@ -54351,7 +54351,7 @@
                 "type": "null"
               }
             ],
-            "description": "The segment the broadcast goes to; null while its audience is not chosen, which Send,\nSchedule and the review refuse (ADR 0202). Once the broadcast leaves draft it pins the\nsegment's latest version (`segmentVersion`), which its recipients are resolved from. A change to an archived segment is refused with 400; the stored one written again\nis kept, archived or not."
+            "description": "The segment the broadcast goes to; null while its audience is not chosen, which Send,\nSchedule and the review refuse (ADR 0149). Once the broadcast leaves draft it pins the\nsegment's latest version (`segmentVersion`), which its recipients are resolved from. A change to an archived segment is refused with 400; the stored one written again\nis kept, archived or not."
           },
           "topicId": {
             "anyOf": [
@@ -55149,7 +55149,7 @@
                 "type": "null"
               }
             ],
-            "description": "The segment the broadcast goes to; null while its audience is not chosen (ADR 0202)"
+            "description": "The segment the broadcast goes to; null while its audience is not chosen (ADR 0149)"
           },
           "topicId": {
             "anyOf": [
@@ -57004,7 +57004,7 @@
           },
           "segmentId": {
             "$ref": "#/components/schemas/EntityId",
-            "description": "The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 400 until an update names one. An archived segment is refused with 400."
+            "description": "The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0149): Send and Schedule refuse the draft with 400 until an update names one. An archived segment is refused with 400."
           },
           "topicId": {
             "anyOf": [
@@ -57193,7 +57193,7 @@
           },
           "segmentId": {
             "$ref": "#/components/schemas/EntityId",
-            "description": "The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 400 until an update names one. An archived segment is refused with 400."
+            "description": "The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0149): Send and Schedule refuse the draft with 400 until an update names one. An archived segment is refused with 400."
           },
           "topicId": {
             "anyOf": [
@@ -57592,7 +57592,7 @@
           },
           "segmentId": {
             "$ref": "#/components/schemas/EntityId",
-            "description": "The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 400 until an update names one. An archived segment is refused with 400."
+            "description": "The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0149): Send and Schedule refuse the draft with 400 until an update names one. An archived segment is refused with 400."
           },
           "topicId": {
             "anyOf": [
@@ -57689,7 +57689,7 @@
           },
           "segmentId": {
             "$ref": "#/components/schemas/EntityId",
-            "description": "The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 400 until an update names one. An archived segment is refused with 400."
+            "description": "The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0149): Send and Schedule refuse the draft with 400 until an update names one. An archived segment is refused with 400."
           },
           "topicId": {
             "anyOf": [
@@ -57798,7 +57798,7 @@
             "description": "The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 400 with every reason and nothing is stored. Null is as omitted: a template made without one is empty."
           }
         },
-        "description": "Request body for creating a template from the console: the fields its form holds, a blank text\n`''` and no document `null` (ADR 0206). A template is written in the editor (`doc`, ADR 0216); the\nserver renders its body.",
+        "description": "Request body for creating a template from the console: the fields its form holds, a blank text\n`''` and no document `null` (ADR 0206). A template is written in the editor (`doc`, ADR 0040); the\nserver renders its body.",
         "additionalProperties": false
       },
       "SiteCreateTokenInput": {
@@ -57863,7 +57863,7 @@
           },
           "segmentId": {
             "$ref": "#/components/schemas/EntityId",
-            "description": "The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 400 until an update names one. An archived segment is refused with 400."
+            "description": "The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0149): Send and Schedule refuse the draft with 400 until an update names one. An archived segment is refused with 400."
           },
           "topicId": {
             "anyOf": [
@@ -58773,7 +58773,7 @@
                 "type": "null"
               }
             ],
-            "description": "The segment the broadcast goes to; null while its audience is not chosen, which Send,\nSchedule and the review refuse (ADR 0202). Once the broadcast leaves draft it pins the\nsegment's latest version (`segmentVersion`), which its recipients are resolved from. A change to an archived segment is refused with 400; the stored one written again\nis kept, archived or not."
+            "description": "The segment the broadcast goes to; null while its audience is not chosen, which Send,\nSchedule and the review refuse (ADR 0149). Once the broadcast leaves draft it pins the\nsegment's latest version (`segmentVersion`), which its recipients are resolved from. A change to an archived segment is refused with 400; the stored one written again\nis kept, archived or not."
           },
           "topicId": {
             "anyOf": [
@@ -63008,7 +63008,7 @@
             "description": "Postal code"
           }
         },
-        "description": "The Workspace's postal address as the console edits it (ADR 0183, ADR 0206): every field of\nthe layout, a field its country does not use or the Workspace left blank read as `''`."
+        "description": "The Workspace's postal address as the console edits it (ADR 0156, ADR 0206): every field of\nthe layout, a field its country does not use or the Workspace left blank read as `''`."
       },
       "SitePreferenceChannel": {
         "type": "string",
@@ -66473,7 +66473,7 @@
                 "type": "null"
               }
             ],
-            "description": "The segment the broadcast goes to; null while its audience is not chosen, which Send,\nSchedule and the review refuse (ADR 0202). Once the broadcast leaves draft it pins the\nsegment's latest version (`segmentVersion`), which its recipients are resolved from. A change to an archived segment is refused with 400; the stored one written again\nis kept, archived or not."
+            "description": "The segment the broadcast goes to; null while its audience is not chosen, which Send,\nSchedule and the review refuse (ADR 0149). Once the broadcast leaves draft it pins the\nsegment's latest version (`segmentVersion`), which its recipients are resolved from. A change to an archived segment is refused with 400; the stored one written again\nis kept, archived or not."
           },
           "topicId": {
             "anyOf": [
@@ -67188,7 +67188,7 @@
                 "type": "null"
               }
             ],
-            "description": "The segment the broadcast goes to; null while its audience is not chosen, which Send,\nSchedule and the review refuse (ADR 0202). Once the broadcast leaves draft it pins the\nsegment's latest version (`segmentVersion`), which its recipients are resolved from. A change to an archived segment is refused with 400; the stored one written again\nis kept, archived or not."
+            "description": "The segment the broadcast goes to; null while its audience is not chosen, which Send,\nSchedule and the review refuse (ADR 0149). Once the broadcast leaves draft it pins the\nsegment's latest version (`segmentVersion`), which its recipients are resolved from. A change to an archived segment is refused with 400; the stored one written again\nis kept, archived or not."
           },
           "topicId": {
             "anyOf": [
@@ -68141,7 +68141,7 @@
                 "type": "null"
               }
             ],
-            "description": "The segment the broadcast goes to; null while its audience is not chosen, which Send,\nSchedule and the review refuse (ADR 0202). Once the broadcast leaves draft it pins the\nsegment's latest version (`segmentVersion`), which its recipients are resolved from. A change to an archived segment is refused with 400; the stored one written again\nis kept, archived or not."
+            "description": "The segment the broadcast goes to; null while its audience is not chosen, which Send,\nSchedule and the review refuse (ADR 0149). Once the broadcast leaves draft it pins the\nsegment's latest version (`segmentVersion`), which its recipients are resolved from. A change to an archived segment is refused with 400; the stored one written again\nis kept, archived or not."
           },
           "topicId": {
             "anyOf": [
@@ -68650,7 +68650,7 @@
                 "type": "null"
               }
             ],
-            "description": "The segment the broadcast goes to; null while its audience is not chosen, which Send,\nSchedule and the review refuse (ADR 0202). Once the broadcast leaves draft it pins the\nsegment's latest version (`segmentVersion`), which its recipients are resolved from. A change to an archived segment is refused with 400; the stored one written again\nis kept, archived or not."
+            "description": "The segment the broadcast goes to; null while its audience is not chosen, which Send,\nSchedule and the review refuse (ADR 0149). Once the broadcast leaves draft it pins the\nsegment's latest version (`segmentVersion`), which its recipients are resolved from. A change to an archived segment is refused with 400; the stored one written again\nis kept, archived or not."
           },
           "topicId": {
             "anyOf": [
@@ -68806,7 +68806,7 @@
                 "type": "null"
               }
             ],
-            "description": "The segment the broadcast goes to; null while its audience is not chosen, which Send,\nSchedule and the review refuse (ADR 0202). Once the broadcast leaves draft it pins the\nsegment's latest version (`segmentVersion`), which its recipients are resolved from. A change to an archived segment is refused with 400; the stored one written again\nis kept, archived or not."
+            "description": "The segment the broadcast goes to; null while its audience is not chosen, which Send,\nSchedule and the review refuse (ADR 0149). Once the broadcast leaves draft it pins the\nsegment's latest version (`segmentVersion`), which its recipients are resolved from. A change to an archived segment is refused with 400; the stored one written again\nis kept, archived or not."
           },
           "topicId": {
             "anyOf": [
@@ -69133,7 +69133,7 @@
                 "type": "null"
               }
             ],
-            "description": "The segment the broadcast goes to; null while its audience is not chosen, which Send,\nSchedule and the review refuse (ADR 0202). Once the broadcast leaves draft it pins the\nsegment's latest version (`segmentVersion`), which its recipients are resolved from. A change to an archived segment is refused with 400; the stored one written again\nis kept, archived or not."
+            "description": "The segment the broadcast goes to; null while its audience is not chosen, which Send,\nSchedule and the review refuse (ADR 0149). Once the broadcast leaves draft it pins the\nsegment's latest version (`segmentVersion`), which its recipients are resolved from. A change to an archived segment is refused with 400; the stored one written again\nis kept, archived or not."
           },
           "topicId": {
             "anyOf": [
@@ -70276,7 +70276,7 @@
                 "type": "null"
               }
             ],
-            "description": "The segment the broadcast goes to; null while its audience is not chosen, which Send,\nSchedule and the review refuse (ADR 0202). Once the broadcast leaves draft it pins the\nsegment's latest version (`segmentVersion`), which its recipients are resolved from. A change to an archived segment is refused with 400; the stored one written again\nis kept, archived or not."
+            "description": "The segment the broadcast goes to; null while its audience is not chosen, which Send,\nSchedule and the review refuse (ADR 0149). Once the broadcast leaves draft it pins the\nsegment's latest version (`segmentVersion`), which its recipients are resolved from. A change to an archived segment is refused with 400; the stored one written again\nis kept, archived or not."
           },
           "topicId": {
             "anyOf": [

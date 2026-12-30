@@ -5,8 +5,7 @@ terms: [System event catalogue]
 
 # The contract defines each System event and where it can be used
 
-Extends ADRs 0069, 0181, 0222 and 0287. Amends ADRs 0054, 0133 and 0153 on action
-selection and ADR 0263 on the relationship between a bus name and a public action.
+Builds on ADRs 0054, 0069, 0133, 0153, 0181, 0222, 0263 and 0287.
 
 The registry and webhook samples can agree perfectly while the console omits a welcome
 Trigger and the API accepts a Trigger on an erased Contact. An action being recorded, an

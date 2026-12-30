@@ -4,8 +4,8 @@ build: done
 
 # Every request is measured at the edge, and ogen measures its operations
 
-> Extends [[0018-metrics-opt-in-internal-listener]]: what reaches `/metrics` about HTTP. The order
-> of [[0025-rate-limiting-hybrid-store-workspace-key]] gains an outermost layer.
+> Builds on [[0018-metrics-opt-in-internal-listener]] (what reaches `/metrics` about HTTP) and
+> [[0025-rate-limiting-hybrid-store-workspace-key]], whose order gains an outermost layer.
 
 Only the ogen servers measured HTTP: each operation has a span and `ogen.server.*` metrics, from the
 global providers `telemetry.Setup` installs. A request that no operation answered was not measured

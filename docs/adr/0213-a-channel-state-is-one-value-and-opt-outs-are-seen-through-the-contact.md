@@ -5,10 +5,10 @@ build: [2232, 2233, 2234, 2235, 2236, 2238, 2239, 2240, 2242]
 # A Channel state is one value, and opt-outs are seen through the Contact
 
 > Builds the email part of [[0141-a-destinations-consent-history-is-read-from-its-evidentiary-events]]
-> first, and amends it: one consent read replaces the SMS consent read. Amends
+> first: one consent read serves every Channel. Builds on
 > [[0138-contacts-come-in-by-a-mapped-csv-import-and-leave-by-a-streamed-csv-export]] (the export's
 > Channel state is the contract's value) and [[0075-destinations-are-contact-attributes-or-bindings]]
-> (its "has Telegram" condition and the `sms` one give way to one leaf).
+> (one leaf tests a Channel).
 
 ## Context
 

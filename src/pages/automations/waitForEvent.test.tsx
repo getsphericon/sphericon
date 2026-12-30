@@ -183,7 +183,7 @@ const NUDGE: AutomationStep = {
 }
 const LATER: EmailStep = { ...WELCOME, id: stepId(32), subject: 'Later' }
 
-// The email steps as a Save sends them: the document, never the body read beside it (ADR 0216).
+// The email steps as a Save sends them: the document, never the body read beside it (ADR 0040).
 const WELCOME_SENT = omit(WELCOME, ['body'])
 const LATER_SENT = omit(LATER, ['body'])
 

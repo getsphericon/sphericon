@@ -4,10 +4,9 @@ build: [3241, 3245, 3247, 3248, 3249, 3250, 3251, 3252]
 
 # A domain rule lives in a stateless package, and the operation around it is the shell
 
-> Extends [[0102-the-core-is-layered-and-an-operation-across-modules-is-a-use-case]] with a kind of
-> package inside a context, and [[0195-a-core-port-has-an-outside-party-the-edition-or-several-implementations-behind-it]]
-> with how a rule takes a fact lazily. Amends review rule 11 and adds review rule 23. Builds on
-> [[0311-every-enum-column-is-a-vocabulary-type]].
+> Builds on [[0102-the-core-is-layered-and-an-operation-across-modules-is-a-use-case]] (a kind of package inside a
+> context), [[0195-a-core-port-has-an-outside-party-the-edition-or-several-implementations-behind-it]] (how a rule
+> takes a fact lazily) and [[0311-every-enum-column-is-a-vocabulary-type]]. Review rules 11 and 23 hold it.
 
 ## Context
 

@@ -93,7 +93,7 @@ func (Workspace) Fields() []ent.Field {
 			Optional().
 			Nillable().
 			NotEmpty(),
-		// Structured Postal address (ADR 0183), absent as a whole.
+		// Structured Postal address (ADR 0156), absent as a whole.
 		field.String("postal_country").Optional().Nillable().NotEmpty(),
 		field.String("postal_line1").Optional().Nillable().NotEmpty(),
 		field.String("postal_line2").Optional().Nillable().NotEmpty(),

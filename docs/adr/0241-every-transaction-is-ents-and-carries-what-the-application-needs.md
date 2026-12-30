@@ -4,8 +4,8 @@ build: done
 
 # Every transaction is ent's, and carries what the application needs
 
-> Amends [[0107-a-domain-module-checks-every-input-to-its-writes]]: a hook that moves another
-> module's log has no guard. It records the change in any transaction and refuses it outside one.
+> Builds on [[0107-a-domain-module-checks-every-input-to-its-writes]]: a hook that moves another module's log has
+> no guard. It records the change in any transaction and refuses it outside one.
 
 ## Context
 

@@ -25971,7 +25971,7 @@ type CreateEmailBroadcastInput struct {
 	// Internal broadcast name.
 	Name Name `json:"name"`
 	// The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted
-	// leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 400 until
+	// leaves the audience to be chosen later (ADR 0149): Send and Schedule refuse the draft with 400 until
 	// an update or a change of its segment names one. An archived segment is refused with 400.
 	SegmentID OptEntityID `json:"segmentId"`
 	// The topic the broadcast belongs to (ADR 0276): an opt-out of it stops the broadcast's email, and its
@@ -26356,7 +26356,7 @@ type CreateSMSBroadcastInput struct {
 	// Internal broadcast name.
 	Name Name `json:"name"`
 	// The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted
-	// leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 400 until
+	// leaves the audience to be chosen later (ADR 0149): Send and Schedule refuse the draft with 400 until
 	// an update or a change of its segment names one. An archived segment is refused with 400.
 	SegmentID OptEntityID `json:"segmentId"`
 	// The topic the broadcast belongs to (ADR 0276): an opt-out of it stops the broadcast's email, and its
@@ -26563,7 +26563,7 @@ type CreateTelegramBroadcastInput struct {
 	// Internal broadcast name.
 	Name Name `json:"name"`
 	// The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted
-	// leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 400 until
+	// leaves the audience to be chosen later (ADR 0149): Send and Schedule refuse the draft with 400 until
 	// an update or a change of its segment names one. An archived segment is refused with 400.
 	SegmentID OptEntityID `json:"segmentId"`
 	// The topic the broadcast belongs to (ADR 0276): an opt-out of it stops the broadcast's email, and its
@@ -26876,7 +26876,7 @@ type CreateWhatsAppBroadcastInput struct {
 	// Internal broadcast name.
 	Name Name `json:"name"`
 	// The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted
-	// leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 400 until
+	// leaves the audience to be chosen later (ADR 0149): Send and Schedule refuse the draft with 400 until
 	// an update or a change of its segment names one. An archived segment is refused with 400.
 	SegmentID OptEntityID `json:"segmentId"`
 	// The topic the broadcast belongs to (ADR 0276): an opt-out of it stops the broadcast's email, and its
@@ -59710,7 +59710,7 @@ func (s *PickBroadcastWinnerInput) SetVariantID(val EntityID) {
 
 type PinnedAPIVersion string
 
-// A Workspace’s physical mailing address in the layout of its country (ADR 0183).
+// A Workspace’s physical mailing address in the layout of its country (ADR 0156).
 // Ref: #/components/schemas/PostalAddress
 type PostalAddress struct {
 	// ISO 3166-1 alpha-2 country code.

@@ -16,7 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// The console creates a draft before its audience is chosen (ADR 0202): it names no Segment,
+// The console creates a draft before its audience is chosen (ADR 0149): it names no Segment,
 // Schedule and the review refuse it under segmentId, and the edit that names the Segment of all
 // contacts lets it be scheduled.
 func TestSiteBroadcastCreatedWithoutAnAudienceIsScheduledOnceChosen(t *testing.T) {
@@ -56,7 +56,7 @@ func TestSiteBroadcastCreatedWithoutAnAudienceIsScheduledOnceChosen(t *testing.T
 	require.NoError(t, schedule(chosen.Revision))
 }
 
-// A null segmentId unchooses a draft's audience (ADR 0202, ADR 0203): the editor writes the
+// A null segmentId unchooses a draft's audience (ADR 0149, ADR 0203): the editor writes the
 // Broadcast whole, so clearing the audience field clears the Segment, and Schedule then refuses it
 // under segmentId.
 func TestSiteBroadcastAudienceIsUnchosenByANullSegment(t *testing.T) {

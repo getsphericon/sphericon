@@ -1,5 +1,5 @@
 ---
-build: [3058, 3067, 3068]
+build: [3058, 3067, 3068, 3269]
 ---
 
 # Display rules: the browser decides when, the server decides whom
@@ -16,14 +16,15 @@ Segment. sphericon has no cart model and no GeoIP. Decided in the display rules 
 - **The browser decides when and where; the server decides whom.** The tracker applies the triggers and the page
   rules; the audience is the server's, and the browser learns only which forms it admits
   ([[0090-on-site-forms-load-from-a-host-of-their-own]]).
-- **The first trigger that fires shows the form**
-  ([[0314-an-on-site-form-shows-on-its-first-trigger-and-only-while-its-conditions-hold]]). The triggers of a
-  popup, a slide-in and a bar are a delay, a scroll depth, exit intent on a desktop (none on a phone: the
-  vendors' substitutes are unreliable) and an Event the tracker records on the page (`track('added_to_cart')`);
-  a form with none shows at once. Or only by hand: a click on an element the author names by a CSS selector, or
-  a call from the site's code. An embedded form has no trigger: it shows where its Placement is, when its
-  conditions hold.
-- **The conditions must all hold**: the Page rules, the visit, the audience and the schedule.
+- **The first trigger that fires shows the form**, as in popup tools. The triggers of a popup, a slide-in and a
+  bar are a delay, a scroll depth, exit intent on a desktop (none on a phone: the vendors' substitutes are
+  unreliable) and an Event the tracker records on the page (`track('added_to_cart')`); a form with none shows at
+  once. A Display in a popup or a slide-in takes the same triggers
+  ([[0328-a-display-shares-the-page-with-on-site-forms-by-one-priority]]). Or only by hand: a click on an
+  element the author names by a CSS selector, or a call from the site's code, and then no other trigger counts.
+  An embedded form has no trigger: it shows where its Placement is, when its conditions hold.
+- **The conditions must all hold**: the Page rules, the visit, the audience and the schedule. A trigger is the
+  moment, a condition is what must be true at it, as survey tools keep the two apart.
 - **On a phone a popup opens from its teaser** by default, as Drip does, since Google ranks pages
   with intrusive interstitials lower; the author may turn it off.
 - **Page rules:** URL include and exclude (equals, contains, starts with, `*`), and the device. **The visit:**
@@ -45,6 +46,6 @@ Segment. sphericon has no cart model and no GeoIP. Decided in the display rules 
 ## Considered options
 
 - **Triggers combined with AND.** We did this and dropped it: "after ten seconds or on exit intent" took two
-  forms, and on a phone, where exit intent never fires, a form that asked for it never showed (ADR 0314).
+  forms, and on a phone, where exit intent never fires, a form that asked for it never showed.
 - **A copy of the Segment's Condition in the form's version.** We did this and dropped it: a copy can drift
   from its Segment (ADR 0316).

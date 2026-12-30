@@ -4,9 +4,9 @@ build: done
 
 # A webhook delivery says what made the change
 
-> Amends [[0420-a-webhook-endpoint-leaves-out-the-changes-of-the-api-tokens-it-names]] (which requests leave a mark, and
-> that the payload does not carry it) and [[0345-a-webhook-endpoint-keeps-its-deliveries-and-redelivers]] (the body of a
-> delivery).
+> Builds on [[0420-a-webhook-endpoint-leaves-out-the-changes-of-the-api-tokens-it-names]] (which requests leave a
+> mark, and what the payload carries) and [[0345-a-webhook-endpoint-keeps-its-deliveries-and-redelivers]] (the
+> body of a delivery).
 
 ## Context
 

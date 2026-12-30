@@ -4,7 +4,7 @@ build: [3822, 3828, 3829, 3835, 3837]
 
 # A Site message is shown only with Tracker consent and measured only when tracked
 
-Amends [[0296-the-browser-refreshes-tracker-consent-and-on-site-forms-together]] (Tracker consent now gates Site
+Builds on [[0296-the-browser-refreshes-tracker-consent-and-on-site-forms-together]] (Tracker consent gates Site
 messages too).
 
 ## Context

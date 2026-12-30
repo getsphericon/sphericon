@@ -60,7 +60,7 @@ func (Broadcast) Fields() []ent.Field {
 			Annotations(Authored{}).
 			Optional().
 			Nillable(),
-		// The Segment the Broadcast goes to; nil while its audience is not chosen (ADR 0202), which
+		// The Segment the Broadcast goes to; nil while its audience is not chosen (ADR 0149), which
 		// only a draft may be. All contacts is a Segment like any other, whose Condition is empty.
 		field.Int64("segment_id").
 			Annotations(Authored{}).

@@ -4,9 +4,9 @@ build: [3414, 3415, 3416, 3417, 3420, 3421, 3422, 3423, 3424, 3425, 3426]
 
 # Each surface owns its transport contract
 
-> Amends [[0111-every-entry-point-is-a-driver-that-calls-one-operation-of-the-core]] on shared
-> TypeSpec models and [[0103-every-error-is-the-default-problem-response]] on shared error bodies.
-> The rule that a driver calls one operation of the core stands.
+> Builds on [[0111-every-entry-point-is-a-driver-that-calls-one-operation-of-the-core]] (shared TypeSpec models)
+> and [[0103-every-error-is-the-default-problem-response]] (shared error bodies). A driver still calls one
+> operation of the core.
 
 A Topic has one rule for when it can be archived. Its external API needs a stable representation
 for integrations, its console table shows related senders, and a picker needs only enough to

@@ -4,9 +4,9 @@ build: [2364, 2365, 2366, 2367, 2368]
 
 # Logs stay on stdout and join traces by id; telemetry leaves only over OTLP
 
-> Extends [[0018-metrics-opt-in-internal-listener]] and
-> [[0204-every-request-is-measured-at-the-edge-and-ogen-measures-its-operations]]: what the app
-> measures beyond the edge, and how an operator's backend receives it.
+> Builds on [[0018-metrics-opt-in-internal-listener]] and
+> [[0204-every-request-is-measured-at-the-edge-and-ogen-measures-its-operations]]: what the app measures beyond
+> the edge, and how an operator's backend receives it.
 
 An operator should see why a request was slow or failed without reading the code. The app already
 has spans and metrics at the HTTP edge, per ogen operation and per river job, and one JSON access

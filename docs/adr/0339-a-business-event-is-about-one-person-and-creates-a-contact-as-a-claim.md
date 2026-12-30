@@ -4,7 +4,7 @@ build: [3463]
 
 # A Business event is about one person and creates a Contact as a claim
 
-Amends [[0294-direct-business-events-and-imports-share-a-connection]] and
+Builds on [[0294-direct-business-events-and-imports-share-a-connection]] and
 [[0336-data-sources-receive-events-independently-of-imports]].
 
 ## Context

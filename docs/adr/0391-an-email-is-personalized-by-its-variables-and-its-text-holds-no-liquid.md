@@ -4,10 +4,10 @@ build: done
 
 # An email is personalized by its variables, and its text holds no Liquid
 
-Amends [[0218-an-email-is-written-in-blocknote-and-rendered-to-html-in-go]] (a variable has a
-fallback, a text holds no Liquid, and no condition is planned) and
-[[0136-a-wait-for-event-keeps-the-event-that-ended-it-for-later-steps]] (how an email names a property
-of an Event).
+Builds on [[0218-an-email-is-written-in-blocknote-and-rendered-to-html-in-go]] (a variable has a fallback, a
+text holds no Liquid, and no condition is planned) and
+[[0136-a-wait-for-event-keeps-the-event-that-ended-it-for-later-steps]] (how an email names a property of an
+Event).
 
 ## Context
 

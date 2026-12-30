@@ -11,7 +11,7 @@ None of it protected anyone:
 
 - **The authors are the Workspace's own members**, writing to the Workspace's own audience. No client writes the
   body: it is the server's render of the message's document
-  ([[0216-an-email-is-always-written-as-the-editors-document]]). What a body can do to a recipient, its author
+  ([[0040-email-content-is-html-authored-in-an-embedded-editor]]). What a body can do to a recipient, its author
   can do by writing it, with or without the sanitizer.
 - **A mail client runs no script.** Gmail, Outlook and Apple Mail drop scripts, event handlers,
   forms and `javascript:` URLs themselves; the sanitizer removed what never runs.

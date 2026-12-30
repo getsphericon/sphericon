@@ -4,9 +4,9 @@ build: [3192]
 
 # A callback sent only to the account's address reaches its Integration through the Connection
 
-> Amends [[0294-direct-business-events-and-imports-share-a-connection]] (a logical endpoint per
-> Connection for business callbacks; delivery reports and replies on the Sending integration's Ingest
-> hook) and builds on [[0308-callback-setup-reads-before-it-writes-and-never-takes-a-sender-another-route-holds]].
+> Builds on [[0294-direct-business-events-and-imports-share-a-connection]] (a logical endpoint per Connection for
+> business callbacks; delivery reports and replies on the Sending integration's Ingest hook) and
+> [[0308-callback-setup-reads-before-it-writes-and-never-takes-a-sender-another-route-holds]].
 
 ## Context
 

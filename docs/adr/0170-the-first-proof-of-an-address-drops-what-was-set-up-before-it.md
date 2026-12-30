@@ -1,8 +1,8 @@
 # The first proof of an address drops what was set up before it
 
-> Amends [[0048-sign-in-providers-prove-an-email-and-replace-only-the-password]] (what the first
-> proof clears) and [[0052-a-passkey-replaces-the-password-and-the-second-factor]] (Passkeys set up
-> before the proof go with it).
+> Builds on [[0048-sign-in-providers-prove-an-email-and-replace-only-the-password]] (what the first proof clears)
+> and [[0052-a-passkey-replaces-the-password-and-the-second-factor]] (Passkeys set up before the proof go with
+> it).
 
 ## Context
 

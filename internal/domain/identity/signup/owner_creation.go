@@ -46,7 +46,7 @@ type CreatedOwner struct {
 	Workspace    string
 }
 
-// CreateOwner is the Instance operator's way to make an Owner from a shell (ADR 0042): a Verified
+// CreateOwner is the Instance operator's way to make an Owner from a shell (ADR 0237): a Verified
 // User with a generated password, their Organization and their first Workspace. The Organization is
 // named in.Organization, else by the company of the address, else by the User; on selfhosted the
 // Instance's Organization is joined once it exists, and a name given for it is

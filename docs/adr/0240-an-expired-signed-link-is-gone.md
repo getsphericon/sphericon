@@ -4,8 +4,8 @@ build: [2508]
 
 # An expired signed link is Gone
 
-> Amends the 400 of rule 15 in `docs/standards/review-rules.md`: a reference that is unknown or
-> broken stays `invalid_reference`, an expired one no longer does.
+> Rule 15 in `docs/standards/review-rules.md` answers a reference that is unknown or broken with 400
+> `invalid_reference`. An expired one is not that.
 
 A mailed link a person opens (a confirmation, ADR 0013; an email verification, ADR 0229) is a signed
 reference. One that aged out answered two ways: a hand-built 410 in one handler, and the broken

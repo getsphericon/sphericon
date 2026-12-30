@@ -5,7 +5,7 @@ terms: [Visitor, Tracker consent]
 
 # The Visitor cookie is the site's, not the host's
 
-> Amends [[0093-the-tracker-waits-for-storage-consent-when-asked]] (which cookie the tracker writes).
+> Builds on [[0093-the-tracker-waits-for-storage-consent-when-asked]] (which cookie the tracker writes).
 
 ## Context
 

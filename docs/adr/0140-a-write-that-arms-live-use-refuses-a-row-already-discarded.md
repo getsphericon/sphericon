@@ -1,5 +1,5 @@
 ---
-build: none
+build: [4443]
 ---
 
 # A write that arms Live use refuses a row already discarded

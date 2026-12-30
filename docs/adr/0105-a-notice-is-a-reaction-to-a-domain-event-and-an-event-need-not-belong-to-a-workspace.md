@@ -1,9 +1,8 @@
 # A notice is a reaction to a domain event, and an event need not belong to a Workspace
 
-> Amends [[0101-a-domain-event-is-a-river-job-for-each-consumer-that-wants-it]]: an event belongs to a
-> Workspace or to the Instance, and only a Workspace's event can be an Event with a row. Replaces the
-> owner-notice seam of [[0102-the-core-is-layered-and-an-operation-across-modules-is-a-use-case]]
-> ("the Owners' notices sit with the Owners").
+> Builds on [[0101-a-domain-event-is-a-river-job-for-each-consumer-that-wants-it]] (an event belongs to a
+> Workspace or to the Instance, and only a Workspace's event can be an Event with a row) and
+> [[0102-the-core-is-layered-and-an-operation-across-modules-is-a-use-case]] (where the Owners' notices sit).
 
 ## Context
 

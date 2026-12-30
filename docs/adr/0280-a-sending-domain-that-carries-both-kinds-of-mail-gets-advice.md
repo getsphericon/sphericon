@@ -4,8 +4,7 @@ build: [2884]
 
 # A Sending domain that carries both kinds of mail gets advice, not a rule
 
-> Extends [[0005-transactional-send-surface]] (the
-> surfaces share a Sending domain's reputation).
+> Builds on [[0005-transactional-send-surface]] (the surfaces share a Sending domain's reputation).
 
 ## Context
 

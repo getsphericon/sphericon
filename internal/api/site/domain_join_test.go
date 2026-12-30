@@ -335,7 +335,7 @@ func TestAMemberCannotReadOrSwitchDomainJoin(t *testing.T) {
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
 }
 
-// Saving the switch while it is on changes neither the member told nor their choice (ADR 0325);
+// Saving the switch while it is on changes neither the member told nor their choice (ADR 0317);
 // turning it on from off makes the one who did the member told, with their choice.
 func TestSavingDomainJoinWhileOnKeepsTheMemberToldAndTurningItOnTakesOver(t *testing.T) {
 	env := testhelper.Setup(t)

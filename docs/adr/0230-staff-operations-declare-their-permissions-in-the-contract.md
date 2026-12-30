@@ -4,8 +4,8 @@ build: [2422]
 
 # Staff operations declare their permissions in the contract
 
-> Amends [[0069-contract-extensions-are-declared-with-typed-decorators]]: `@everyOperationDeclares`
-> covers the Staff surfaces too.
+> Builds on [[0069-contract-extensions-are-declared-with-typed-decorators]]: `@everyOperationDeclares` covers the
+> Staff surfaces too.
 
 ADR 0061 declares the Permissions an operation requires in the contract, and ADR 0069 makes
 `@everyOperationDeclares` refuse a surface whose operation declares none, on `/api`, `/service` and

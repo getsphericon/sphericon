@@ -29,7 +29,7 @@ func TestExternalBroadcastRefusesAPropertyTheContractDoesNotDeclare(t *testing.T
 		{"in the Variant", func(body map[string]any) {
 			body["variants"].([]any)[0].(map[string]any)["subjct"] = "Hello"
 		}, "/variants/0/subjct"},
-		{"a body in the content, which is the render of its document (ADR 0216)", func(body map[string]any) {
+		{"a body in the content, which is the render of its document (ADR 0040)", func(body map[string]any) {
 			body["variants"].([]any)[0].(map[string]any)["body"] = "<p>Hello</p>"
 		}, "/variants/0/body"},
 	}

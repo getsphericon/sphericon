@@ -4,9 +4,8 @@ build: [3503]
 
 # Lists page by number, and only a feed reads by cursor
 
-> Amends [[0222-the-external-api-follows-http-standards-then-stripes-practice]] ("Every list pages
-> by cursor") and [[0022-audit-log-ee-captured-at-scoped-client]] (the Audit log's cursor
-> pagination).
+> Builds on [[0222-the-external-api-follows-http-standards-then-stripes-practice]] (how a list pages) and
+> [[0022-audit-log-ee-captured-at-scoped-client]] (the pages of the Audit log).
 
 Lists had two ways to page. `/api` read every list by an opaque cursor, with no total. `/site` read
 most of its lists by page number, with an exact total, and a few by cursor. So the contract had

@@ -132,7 +132,7 @@ tables and controls use the width their layout provides.
   Channel (a `Select` with none picked, since it cannot change later; the Channels that can send
   are grouped first, and one without a provider can still be picked, its editor setting one up,
   ADR 0298). Create makes the draft and opens its editor, where everything else is set, a
-  Broadcast's audience included (ADR 0202); there is no create page that repeats the editor.
+  Broadcast's audience included (ADR 0149); there is no create page that repeats the editor.
 - A text about the whole page or form (what it is for, what can't be changed once it is created)
   is a description under the title (Cloudscape's form header), not an info alert: Cloudscape keeps
   the info alert from replacing regular content. A text about one field is that field's

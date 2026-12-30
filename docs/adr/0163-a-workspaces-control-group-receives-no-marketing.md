@@ -4,8 +4,8 @@ build: [1466]
 
 # A Workspace's Control group receives no marketing
 
-> Amends [[0001-send-eligibility-model]] (a layer for the Control group). The measure ADR 0152 (no
-> holdout in a Broadcast) and ADR 0157 (no send-time optimisation yet) point to.
+> Builds on [[0001-send-eligibility-model]] (a layer for the Control group). The measure ADR 0152 (no holdout in a
+> Broadcast) and ADR 0157 (no send-time optimisation yet) point to.
 
 ## Context
 

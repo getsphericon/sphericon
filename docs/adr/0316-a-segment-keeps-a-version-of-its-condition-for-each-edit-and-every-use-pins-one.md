@@ -5,9 +5,9 @@ terms: [Segment version]
 
 # A Segment keeps a version of its Condition for each edit, and every use pins one
 
-Amends [[0089-display-rules-the-browser-decides-when-the-server-decides-whom]],
+Builds on [[0089-display-rules-the-browser-decides-when-the-server-decides-whom]],
 [[0135-a-broadcast-series-makes-an-ordinary-broadcast-at-each-occurrence]],
-[[0202-a-broadcasts-audience-is-a-segment-chosen-in-its-editor]] and
+[[0149-a-broadcasts-audience-is-chosen-explicitly-and-counted-before-it-is-armed]] and
 [[0283-the-contacts-of-a-segment-are-erased-by-hand]].
 
 Editing a Segment must not change who an armed use reaches, since the edit needs only a write scope (ADR 0065). And a

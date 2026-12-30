@@ -1,8 +1,8 @@
 # An unchecked operation keeps every rule of its owner's rows
 
-> Refines [[0110-an-unchecked-operation-lives-where-only-a-use-case-can-import-it]]: it said an
-> unchecked write "still checks its own input; only the rule across modules is the use case's". This
-> says what its own input covers, and how the use case runs its rule on the row the write replaces.
+> Builds on [[0110-an-unchecked-operation-lives-where-only-a-use-case-can-import-it]] (an unchecked write still
+> checks its own input): what its own input covers, and how the use case runs its rule on the row the write
+> replaces.
 
 ## Context
 

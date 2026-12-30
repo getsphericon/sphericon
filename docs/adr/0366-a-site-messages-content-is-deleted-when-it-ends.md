@@ -4,11 +4,11 @@ build: [3822, 3827, 3828, 3833, 3837, 3838]
 
 # A Site message's content is deleted when it ends, and its record stays
 
-Amends [[0021-gdpr-erasure-and-export]] (the Data export holds the content of live Site messages, and an
+Builds on [[0021-gdpr-erasure-and-export]] (the Data export holds the content of live Site messages, and an
 opt-out on `site` goes with its Contact),
-[[0322-a-site-message-keeps-one-state-for-every-device-and-ends-for-good]] (what the stored content becomes)
-and [[0323-a-site-message-is-shown-only-with-tracker-consent-and-measured-only-when-tracked]] (how long an
-opt-out on `site` lasts).
+[[0322-a-site-message-keeps-one-state-for-every-device-and-ends-for-good]] (what the stored content becomes) and
+[[0323-a-site-message-is-shown-only-with-tracker-consent-and-measured-only-when-tracked]] (how long an opt-out
+on `site` lasts).
 
 ## Context
 

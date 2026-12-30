@@ -4,8 +4,7 @@ build: [4065]
 
 # A Sign-up item is one line of text with the operator's links, and the app keeps no document
 
-> Amends [[0062-sign-up-items-the-operator-sets-and-every-decision-is-recorded]]: a Sign-up item no longer has a
-> title and a Legal document. It has one line of text, with links to the documents the operator publishes itself.
+> Builds on [[0062-sign-up-items-the-operator-sets-and-every-decision-is-recorded]] (what a Sign-up item holds).
 
 ## Context
 

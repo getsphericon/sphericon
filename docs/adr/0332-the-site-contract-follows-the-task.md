@@ -4,7 +4,7 @@ build: [3414, 3417, 3418, 3419, 3420, 3421, 3422, 3423, 3424, 3425, 3426]
 
 # The site contract follows the task
 
-> Applies [[0331-each-surface-owns-its-transport-contract]]. Amends
+> Applies [[0331-each-surface-owns-its-transport-contract]]. Builds on
 > [[0203-a-console-form-edits-the-site-resource-as-it-is]] and
 > [[0206-the-site-contract-takes-a-console-forms-values-as-they-are]] on the shape of a write,
 > and [[0103-every-error-is-the-default-problem-response]] on the site error body.

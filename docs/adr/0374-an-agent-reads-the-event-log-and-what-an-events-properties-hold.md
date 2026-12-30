@@ -4,9 +4,9 @@ build: done
 
 # An agent reads the Event log, and what an Event's properties hold
 
-Amends [[0132-what-an-injected-agent-could-do-is-bounded-by-origin-marks-an-egress-lock-and-review]]
-(what `events:read` puts before an agent) and
-[[0153-a-conditions-event-test-filters-the-events-it-counts-by-their-properties]] (a suggestion was a key alone).
+Builds on [[0132-what-an-injected-agent-could-do-is-bounded-by-origin-marks-an-egress-lock-and-review]] (what
+`events:read` puts before an agent) and
+[[0153-a-conditions-event-test-filters-the-events-it-counts-by-their-properties]] (what a suggestion holds).
 
 ## Context
 

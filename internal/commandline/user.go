@@ -9,7 +9,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 )
 
-// ReportOwnerCreated reports `sphericon user create-owner` (ADR 0042): the Owner, its first
+// ReportOwnerCreated reports `sphericon user create-owner` (ADR 0237): the Owner, its first
 // Workspace, its Organization and the one-time password, or that the email is taken and nothing changed.
 func ReportOwnerCreated(w io.Writer, email string, owner signup.CreatedOwner, err error) error {
 	switch {

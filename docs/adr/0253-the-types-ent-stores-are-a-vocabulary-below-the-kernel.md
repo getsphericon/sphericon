@@ -4,9 +4,9 @@ build: [2657, 2658, 2659, 2660, 2661, 2662, 2663]
 
 # The types ent stores are a vocabulary below the kernel
 
-> Extends [[0102-the-core-is-layered-and-an-operation-across-modules-is-a-use-case]]: a fifth tier
-> under the kernel. Keeps [[0244-an-email-address-is-a-typed-value-in-its-email-case-its-domain-in-ascii]]'s
-> typed values as they are.
+> Builds on [[0102-the-core-is-layered-and-an-operation-across-modules-is-a-use-case]]: a fifth tier under the
+> kernel. Keeps [[0244-an-email-address-is-a-typed-value-in-its-email-case-its-domain-in-ascii]]'s typed values as
+> they are.
 
 ## Context
 

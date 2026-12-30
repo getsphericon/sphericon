@@ -4,7 +4,7 @@ build: done
 
 # A variable is for what an operator knows better than the product
 
-Amends [[0172-the-configuration-is-the-process-environment-read-by-one-library]] (which settings have a
+Builds on [[0172-the-configuration-is-the-process-environment-read-by-one-library]] (which settings have a
 variable, and what the start refuses), [[0026-operator-console-and-abuse-detector]],
 [[0030-email-verification-gates-access]], [[0031-no-endpoint-confirms-an-address-is-taken]] and
 [[0044-history-arrives-as-a-backfill-and-a-live-event-never-claims-to-be-old]] (the variables they name).

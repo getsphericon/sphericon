@@ -11,7 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/signup"
 )
 
-// userCommand is the `user` group. `create-owner <email> <name...>` (ADR 0042) makes an Owner
+// userCommand is the `user` group. `create-owner <email> <name...>` (ADR 0237) makes an Owner
 // from a shell, with no Sign-up, with their Organization (`--organization` names it) and first
 // Workspace (ADR 0411).
 // `reset-second-factor <email>` (ADR 0020) is the way back in for a User locked out of

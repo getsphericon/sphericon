@@ -1,8 +1,7 @@
 # An Invitation link verifies an address but proves nothing
 
-> Amends [[0030-email-verification-gates-access]] (what the Invitation link stands for) and
-> [[0051-a-workspace-admits-users-by-a-verified-join-domain]] (the Invitation accept is no longer a
-> proof point).
+> Builds on [[0030-email-verification-gates-access]] (what the Invitation link stands for) and
+> [[0051-a-workspace-admits-users-by-a-verified-join-domain]] (what is a proof point).
 
 ## Context
 

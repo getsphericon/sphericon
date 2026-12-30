@@ -4,11 +4,10 @@ build: [2787, 2788, 2789]
 
 # The customer's server replaces a Contact's email and phone, and its opt-outs follow them
 
-> Amends [[0072-identify-writes-a-contacts-core-attributes]] (alias keys are not overwritten),
-> [[0171-an-identify-through-the-collect-key-is-a-claim-until-the-customers-server-proves-it]] (a
-> proven Identify fills alias keys) and
-> [[0258-a-server-only-event-sources-identify-declares-custom-fields-by-use]] (a server-only Event
-> source's Identify is proven as the API's upsert is).
+> Builds on [[0072-identify-writes-a-contacts-core-attributes]] (when an alias key is overwritten),
+> [[0171-an-identify-through-the-collect-key-is-a-claim-until-the-customers-server-proves-it]] (a proven Identify
+> fills alias keys) and [[0258-a-server-only-event-sources-identify-declares-custom-fields-by-use]] (a server-only
+> Event source's Identify is proven as the API's upsert is).
 
 ## Context
 

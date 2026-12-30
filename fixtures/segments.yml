@@ -250,7 +250,7 @@
   updated_at: '2026-01-01 00:00:00'
 
 # All contacts of each Workspace a fixture Broadcast goes to everyone in: a Segment like any other,
-# whose Condition is the empty one (ADR 0202).
+# whose Condition is the empty one (ADR 0149).
 - id: 60001 # fixture: SegmentAllContactsAcme
   revision: 1
   version: 1

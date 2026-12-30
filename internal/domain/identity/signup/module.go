@@ -1,7 +1,7 @@
 // Package signup is the Sign-up (GLOSSARY, ADR 0030, ADR 0031, ADR 0102), a domain module of
 // identity without a table, and every step that makes a User Verified: the Sign-up itself, with
 // verification required or off, the verification link, the reset link of an Unverified User, an
-// Owner made from a shell (ADR 0042), a provider sign-in that creates or takes over a User, and the
+// Owner made from a shell (ADR 0237), a provider sign-in that creates or takes over a User, and the
 // completion of a pending sign-up. It sits above the users module and the Second factors, neither
 // of which owns the Sign-up: each step writes the User's part through the users module's ...In
 // functions, which hold the rules of the User's rows, and makes no Workspace.

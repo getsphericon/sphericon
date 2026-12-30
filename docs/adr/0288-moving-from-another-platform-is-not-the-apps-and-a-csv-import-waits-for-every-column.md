@@ -4,7 +4,8 @@ build: [2882]
 
 # Moving from another platform is not the app's, and a CSV import waits for every column
 
-> Amends [[0138-contacts-come-in-by-a-mapped-csv-import-and-leave-by-a-streamed-csv-export]] (a header the app does not know is ignored).
+> Builds on [[0138-contacts-come-in-by-a-mapped-csv-import-and-leave-by-a-streamed-csv-export]] (what becomes of a
+> header the app does not know).
 
 ## Context
 

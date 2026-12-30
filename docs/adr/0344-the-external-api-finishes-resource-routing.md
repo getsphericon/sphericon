@@ -4,10 +4,9 @@ build: [3515]
 
 # The external API finishes resource routing
 
-> Amends [[0222-the-external-api-follows-http-standards-then-stripes-practice]] (errors an operation
-> declares, the Data source an integrator writes through),
-> [[0330-every-url-follows-resource-routing]] (the remaining verbs and the one non-id path
-> parameter) and [[0103-every-error-is-the-default-problem-response]] (for `/api` only).
+> Builds on [[0222-the-external-api-follows-http-standards-then-stripes-practice]] (errors an operation declares,
+> the Data source an integrator writes through), [[0330-every-url-follows-resource-routing]] (the remaining verbs
+> and the one non-id path parameter) and [[0103-every-error-is-the-default-problem-response]] (for `/api` only).
 
 ADR 0222 set the external API's baseline and ADR 0330 its URL grammar. The contract followed the baseline: the
 version header, merge-patch, `If-Match`, `Idempotency-Key`, problem codes and rate-limit headers were built. The

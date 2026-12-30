@@ -4,9 +4,10 @@ build: done
 
 # Compose keeps the running app until the new release has migrated
 
-> Amends [[0033-upgrades-add-within-a-major-and-never-stop-a-running-instance]] (how the rule is kept under Docker
-> Compose, and what the state row holds) and [[0380-each-release-carries-a-compose-file-that-needs-no-settings]]
-> (an Upgrade is two commands, a first start stays one).
+> Builds on [[0033-upgrades-add-within-a-major-and-never-stop-a-running-instance]] (how the rule is kept under
+> Docker Compose, and what the state row holds) and
+> [[0380-each-release-carries-a-compose-file-that-needs-no-settings]] (an Upgrade is two commands, a first start
+> stays one).
 
 ## Context
 

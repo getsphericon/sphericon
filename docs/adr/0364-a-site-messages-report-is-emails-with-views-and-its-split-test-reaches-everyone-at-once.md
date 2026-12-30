@@ -6,7 +6,7 @@ build: [3822, 3835, 3836, 3839]
 
 Applies [[0211-workspace-analytics-are-per-channel]],
 [[0286-an-automations-report-is-per-channel-and-per-step]] and
-[[0083-clicks-on-every-channel-and-attribution-across-them]] to `site`. Amends
+[[0083-clicks-on-every-channel-and-attribution-across-them]] to `site`. Builds on
 [[0152-a-broadcast-tests-its-variants-on-a-share-and-sends-the-winner-to-the-rest]] (a Split test on `site`).
 
 ## Context

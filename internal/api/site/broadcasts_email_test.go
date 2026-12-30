@@ -86,7 +86,7 @@ func TestSiteEmailBroadcastCreateWithoutContentTakesEmailsDefaults(t *testing.T)
 	require.NoError(t, err)
 	kit := getBrandKit(t, c, acme())
 	assert.Equal(t, siteapi.SiteEmailBroadcastVariant{ID: created.Variants[0].ID, Channel: siteapi.SiteEmailBroadcastVariantChannelEmail, Style: testhelper.SiteKitStyle(kit)}, created.Variants[0])
-	assert.True(t, created.SegmentID.Null, "the audience is chosen later (ADR 0202)")
+	assert.True(t, created.SegmentID.Null, "the audience is chosen later (ADR 0149)")
 }
 
 // A Broadcast of another Channel is not found through email's endpoints: Acme's SMS draft and its

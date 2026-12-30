@@ -4,10 +4,10 @@ build: [3822, 3827, 3833, 3834, 3839, 3840]
 
 # A Site message is sent when it is stored and ends when its source is stopped
 
-Amends [[0150-a-sending-broadcast-is-cancelled-and-a-deactivated-automation-may-end-its-enrollments]]
-(Cancel of a Broadcast on `site`), [[0212-deactivating-an-automation-ends-its-enrollments]] (what else
-Deactivate ends) and [[0322-a-site-message-keeps-one-state-for-every-device-and-ends-for-good]] (a stop
-joins the ways a message ends).
+Builds on [[0150-a-sending-broadcast-is-cancelled-and-a-deactivated-automation-may-end-its-enrollments]] (Cancel
+of a Broadcast on `site`), [[0212-deactivating-an-automation-ends-its-enrollments]] (what else Deactivate ends)
+and [[0322-a-site-message-keeps-one-state-for-every-device-and-ends-for-good]] (a stop joins the ways a message
+ends).
 
 ## Context
 

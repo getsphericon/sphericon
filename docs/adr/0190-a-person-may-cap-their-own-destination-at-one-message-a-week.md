@@ -5,9 +5,9 @@ terms: [Personal frequency cap]
 
 # A person may cap their own Destination at one marketing message a week
 
-> Amends [[0121-a-preference-page-per-destination-and-only-the-person-lifts-a-refusal]] (a choice on
-> the page besides opting out) and [[0137-a-frequency-cap-limits-marketing-messages-per-destination]]
-> (a cap the person sets).
+> Builds on [[0121-a-preference-page-per-destination-and-only-the-person-lifts-a-refusal]] (a choice on the page
+> besides opting out) and [[0137-a-frequency-cap-limits-marketing-messages-per-destination]] (a cap the person
+> sets).
 
 ## Context
 

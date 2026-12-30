@@ -4,8 +4,8 @@ build: [2849, 2850, 2852, 2853, 2854, 2855, 2856]
 
 # A Topic is an optional Sending source over several senders
 
-> Amends [[0001-send-eligibility-model]] (hand-authored Topics were refused as the consent unit; they are
-> now an optional one), [[0012-bulk-sender-compliance-one-click-unsubscribe]] (the source a link carries),
+> Builds on [[0001-send-eligibility-model]] (the consent unit),
+> [[0012-bulk-sender-compliance-one-click-unsubscribe]] (the source a link carries),
 > [[0121-a-preference-page-per-destination-and-only-the-person-lifts-a-refusal]] (what the page lists) and
 > [[0135-a-broadcast-series-makes-an-ordinary-broadcast-at-each-occurrence]] (a series may have a Topic).
 

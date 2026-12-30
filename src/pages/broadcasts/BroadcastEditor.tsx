@@ -137,7 +137,7 @@ function DeliveryModal({
 // form (none on a Channel without one) are its own. A draft goes out by Send now or Schedule, as the
 // checklist's Send row says: each delivers the saved content, so its button waits while the form
 // holds an edit or a write is pending. Its review (ADR 0132) is read afresh first: a draft the
-// server would not deliver (one with no audience, ADR 0202) is refused there, at its field, and
+// server would not deliver (one with no audience, ADR 0149) is refused there, at its field, and
 // nothing opens. The confirmation shows the review and the Recipients it would take now (ADR 0149),
 // and delivers on the revision the review was read on (ADR 0119), once it is confirmed. A delivered
 // Broadcast is followed on its report, its Channel's (broadcastRoutes).

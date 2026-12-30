@@ -53,7 +53,7 @@ function emailStep(n: number, subject: string): EmailStep {
 const FIRST = emailStep(11, 'Hi')
 const SECOND = emailStep(12, 'Bye')
 
-// The steps as a Save sends them: the document, never the body read beside it (ADR 0216).
+// The steps as a Save sends them: the document, never the body read beside it (ADR 0040).
 const FIRST_SENT = omit(FIRST, ['body'])
 const SECOND_SENT = omit(SECOND, ['body'])
 

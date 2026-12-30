@@ -8,12 +8,8 @@ build: [3146, 3147, 3148, 3149]
 > ready-made library), [[0205-a-console-form-is-a-tanstack-form-and-its-save-blocks]],
 > [[0206-the-site-contract-takes-a-console-forms-values-as-they-are]],
 > [[0293-one-provider-implementation-runs-embedded-or-over-grpc]] and
-> [[0298-the-first-real-send-completes-setup]].
->
-> Amends [[0305-the-console-reads-business-decisions-and-submits-one-operation]]: its paragraph on
-> installed Providers (the server exposing ordered, typed fields with their labels, requirements,
-> defaults, write-only flags and choice dependencies, and the console picking the controls) is
-> replaced by the decisions below. The rest of ADR 0305 stands.
+> [[0298-the-first-real-send-completes-setup]]. One submission calls one operation
+> ([[0305-the-console-reads-business-decisions-and-submits-one-operation]]).
 
 A Provider's manifest describes the fields a Member fills in (an account's credentials, a sender's
 settings) in JSON Schema, and sphericon read it through two hand-written subsets, one on the server

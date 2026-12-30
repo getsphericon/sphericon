@@ -1,12 +1,12 @@
 # An Identify through the collect key is a claim until the customer's server proves it
 
-> Amends [[0002-unified-contact-identity]] (Identify moves a Visitor only
-> with a proof), [[0006-custom-fields-not-traits]] (the collect key declares none),
+> Builds on [[0002-unified-contact-identity]] (Identify moves a Visitor only with a proof),
+> [[0006-custom-fields-not-traits]] (the collect key declares none),
 > [[0072-identify-writes-a-contacts-core-attributes]] (a claim only fills),
-> [[0075-destinations-are-contact-attributes-or-bindings]] (a Visitor's Binding reaches no
-> Contact), [[0086-a-form-submit-binds-only-an-anonymous-visitor-and-only-fills-a-known-contact]]
-> (a submit fills no alias key), [[0088-phone-consent-from-an-on-site-form-comes-from-a-message-the-person-sends]]
-> and [[0160-a-tracked-links-identity-token-binds-only-an-anonymous-visitor]].
+> [[0075-destinations-are-contact-attributes-or-bindings]] (a Visitor's Binding reaches no Contact),
+> [[0086-a-form-submit-binds-only-an-anonymous-visitor-and-only-fills-a-known-contact]] (a submit fills no alias
+> key), [[0088-phone-consent-from-an-on-site-form-comes-from-a-message-the-person-sends]] and
+> [[0160-a-tracked-links-identity-token-binds-only-an-anonymous-visitor]].
 
 ## Context
 

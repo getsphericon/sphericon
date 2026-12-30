@@ -46,4 +46,7 @@ What the page asks of a particular Provider comes from the Provider's manifest (
 - **The whole setup in a modal with fewer fields.** DNS still takes hours, and a dialog has no address.
 - **A wizard with a screen per step.** DNS would block the steps that do not depend on it.
 - **A review step before the save.** It repeated what was typed and hid the password, so it caught no mistake.
+- **Saving the account first and its sender after it**, with a typed result that says which of the two was saved,
+  and an outcome of each submission kept for 24 hours under an ID in the browser's tab, so that a lost reply could
+  be recovered. We did this and dropped it: one request that saves both or nothing leaves nothing to recover.
 - **Save the draft and come back.** It saves a draft the author did not ask to save.

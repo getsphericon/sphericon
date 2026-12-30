@@ -4,11 +4,10 @@ build: [3270, 3271, 3272]
 
 # A Form submit that fails a bot check is answered with success and recorded as spam
 
-Amends ADRs 0088 and 0095. Proof-of-work (ADR 0088) makes each submit cost a bot time but does not
-stop one: a victim's address typed into public forms many times slows the bot, not the mail that
-address receives. Spamhaus asks for a honeypot beside a captcha, M3AAWG's sender practices for a
-minimum fill time and for watching one address across forms, and open source senders answer a caught
-bot with a fake success.
+Builds on ADRs 0088 and 0095. Proof-of-work (ADR 0088) makes each submit cost a bot time but does not stop one:
+a victim's address typed into public forms many times slows the bot, not the mail that address receives.
+Spamhaus asks for a honeypot beside a captcha, M3AAWG's sender practices for a minimum fill time and for
+watching one address across forms, and open source senders answer a caught bot with a fake success.
 
 ## Decisions
 

@@ -39,7 +39,7 @@ reload. An unknown ID must never select another record. A repair linked from Nee
 attention has an address even when the repair takes one field.
 
 Keep a short choice, rename or confirmation in a dialog. The name and immutable choices that create a draft
-(ADR 0202) fit here. Creating the draft opens its editor. A dialog that an Add button opens has a path that ends
+(ADR 0149) fit here. Creating the draft opens its editor. A dialog that an Add button opens has a path that ends
 in `/new`, and a search param never decides which screen or record is open
 ([[0348-every-add-has-an-address-and-a-search-param-never-picks-the-screen]]).
 
@@ -60,9 +60,9 @@ A Provider's setup is the manifest's JSON Schema, which reaches the console as i
 server checks the values with a standard validator
 ([[0307-a-providers-setup-is-standard-json-schema-drawn-by-rjsf-and-checked-by-a-validator]]).
 
-One submission calls one server operation. When a person supplies an account and its
-first sender together, the server saves both or neither (ADR 0306, #3141). When choosing a number requires a saved account, saving the account and
-choosing the number are separate tasks. The second has an address the person can return to.
+One submission calls one server operation. When a person supplies an account and its first sender together, the
+server saves both or neither (ADR 0298, #3141). When choosing a number requires a saved account, saving the
+account and choosing the number are separate tasks. The second has an address the person can return to.
 
 This gives the console more specific contracts to maintain. In return each page can
 show the query, form and mutation directly. One request by itself guarantees neither

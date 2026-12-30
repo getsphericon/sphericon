@@ -1,8 +1,7 @@
 # A Tracking domain is held by the Workspace its TXT record names
 
-> Amends [[0038-tracking-domains-are-core-and-the-edge-is-not]] (what verifies a host) and
-> [[0071-a-tracking-domain-is-the-workspaces-own-not-a-sending-domains]] (how long a retired host
-> stays).
+> Builds on [[0038-tracking-domains-are-core-and-the-edge-is-not]] (what verifies a host) and
+> [[0071-a-tracking-domain-is-the-workspaces-own-not-a-sending-domains]] (how long a retired host stays).
 
 ## Context
 

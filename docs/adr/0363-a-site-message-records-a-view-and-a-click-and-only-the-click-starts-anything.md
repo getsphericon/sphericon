@@ -4,12 +4,12 @@ build: [3822, 3835]
 
 # A Site message records a view and a click, and only the click starts anything
 
-Amends [[0301-the-contract-defines-each-system-event-and-where-it-can-be-used]] (two rows of the consumer
+Builds on [[0301-the-contract-defines-each-system-event-and-where-it-can-be-used]] (two rows of the consumer
 matrix), [[0302-public-events-describe-changes-and-their-outcomes]] (`message.clicked` on `site`),
 [[0122-an-automation-branches-into-nested-paths-that-rejoin]] and
-[[0124-an-automation-chooses-a-path-by-condition-by-weight-or-by-an-awaited-event]] (a view of the
-Enrollment's own message is tested and awaited) and
-[[0123-engagement-history-is-unknown-for-an-untracked-destination]] (its counts on `site`).
+[[0124-an-automation-chooses-a-path-by-condition-by-weight-or-by-an-awaited-event]] (a view of the Enrollment's
+own message is tested and awaited) and [[0123-engagement-history-is-unknown-for-an-untracked-destination]] (its
+counts on `site`).
 
 ## Context
 

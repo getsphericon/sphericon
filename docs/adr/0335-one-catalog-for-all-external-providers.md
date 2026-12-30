@@ -4,7 +4,7 @@ build: [3430, 3431, 3432, 3433, 3434, 3435, 3436, 3437, 3438, 3439, 3440, 3441, 
 
 # One catalog for all external Providers
 
-Amends [[0293-one-provider-implementation-runs-embedded-or-over-grpc]] and
+Builds on [[0293-one-provider-implementation-runs-embedded-or-over-grpc]] and
 [[0319-the-app-has-no-code-for-a-particular-provider]].
 
 Two lists of constructors would let the embedded catalog drift from the remote one. An adapter would

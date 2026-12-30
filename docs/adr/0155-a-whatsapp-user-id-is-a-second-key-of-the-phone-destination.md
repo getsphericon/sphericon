@@ -4,9 +4,8 @@ build: [3193]
 
 # A WhatsApp user id is a second key of the phone Destination
 
-> Amends [[0075-destinations-are-contact-attributes-or-bindings]] (the business-scoped user id it left
-> unmodelled) and [[0077-consent-on-the-new-channels]] (WhatsApp's own marketing opt-out is a Channel
-> stop).
+> Builds on [[0075-destinations-are-contact-attributes-or-bindings]] (the business-scoped user id) and
+> [[0077-consent-on-the-new-channels]] (WhatsApp's own marketing opt-out is a Channel stop).
 
 ## Context
 

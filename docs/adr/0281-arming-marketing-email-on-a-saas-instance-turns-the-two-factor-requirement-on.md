@@ -4,9 +4,9 @@ build: [2883, 2885]
 
 # Arming marketing email on a `saas` Instance turns the Two-factor requirement on
 
-> Amends [[0020-session-expiry-epoch-and-two-step-login]] and
-> [[0052-a-passkey-replaces-the-password-and-the-second-factor]] (the Two-factor requirement is a Workspace's
-> choice), in the shape of [[0268-marketing-email-on-a-saas-instance-is-armed-after-a-person-states-the-list-consented]].
+> Builds on [[0020-session-expiry-epoch-and-two-step-login]] and
+> [[0052-a-passkey-replaces-the-password-and-the-second-factor]] (the Two-factor requirement), in the shape of
+> [[0268-marketing-email-on-a-saas-instance-is-armed-after-a-person-states-the-list-consented]].
 
 ## Context
 

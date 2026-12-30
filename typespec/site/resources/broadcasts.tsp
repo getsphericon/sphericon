@@ -242,7 +242,7 @@ model SiteBroadcastFields {
 
   /**
    * The segment the broadcast goes to; null while its audience is not chosen, which Send,
-   * Schedule and the review refuse (ADR 0202). Once the broadcast leaves draft it pins the
+   * Schedule and the review refuse (ADR 0149). Once the broadcast leaves draft it pins the
    * segment's latest version (`segmentVersion`), which its recipients are resolved from. A change to an archived segment is refused with 400; the stored one written again
    * is kept, archived or not.
    */
@@ -404,7 +404,7 @@ model SiteBroadcastSummary {
   /** The Channel the broadcast sends on, fixed when it was created: its own pages and endpoints are this Channel's */
   channel: BroadcastChannel;
 
-  /** The segment the broadcast goes to; null while its audience is not chosen (ADR 0202) */
+  /** The segment the broadcast goes to; null while its audience is not chosen (ADR 0149) */
   segment: SegmentRef | null;
 
   /** The topic the broadcast belongs to (ADR 0276); null for none */
@@ -430,7 +430,7 @@ model SiteCreateBroadcastFields {
   /** Internal broadcast name */
   name: Name;
 
-  /** The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 400 until an update names one. An archived segment is refused with 400. */
+  /** The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0149): Send and Schedule refuse the draft with 400 until an update names one. An archived segment is refused with 400. */
   segmentId?: EntityId;
 
   /** The topic the broadcast belongs to (ADR 0276): an opt-out of it stops the broadcast's email, and its unsubscribe link leaves the topic. Null or omitted is none. An unknown or archived topic is refused with 400. */

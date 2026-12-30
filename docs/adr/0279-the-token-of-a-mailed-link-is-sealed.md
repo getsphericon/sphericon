@@ -4,8 +4,8 @@ build: [2873]
 
 # The token of a mailed link is sealed
 
-> Amends [[0012-bulk-sender-compliance-one-click-unsubscribe]], [[0013-double-opt-in-confirmation]]
-> and [[0278-a-customers-server-gets-a-preference-page-link-that-only-narrows]] (what a link's token shows).
+> Builds on [[0012-bulk-sender-compliance-one-click-unsubscribe]], [[0013-double-opt-in-confirmation]] and
+> [[0278-a-customers-server-gets-a-preference-page-link-that-only-narrows]] (what a link's token shows).
 
 ## Context
 

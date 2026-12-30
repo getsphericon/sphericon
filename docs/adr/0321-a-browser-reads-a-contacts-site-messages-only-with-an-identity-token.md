@@ -4,7 +4,7 @@ build: [3822, 3823, 3827, 3829, 3830]
 
 # A browser reads a Contact's Site messages only with an Identity token
 
-Amends [[0171-an-identify-through-the-collect-key-is-a-claim-until-the-customers-server-proves-it]] (the
+Builds on [[0171-an-identify-through-the-collect-key-is-a-claim-until-the-customers-server-proves-it]] (the
 tracker's token gains a renewal hook, and `reset()` reaches every tab).
 
 ## Context

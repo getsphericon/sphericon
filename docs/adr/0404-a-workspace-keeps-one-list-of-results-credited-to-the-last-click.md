@@ -4,9 +4,10 @@ build: [4012, 4013, 4014, 4015, 4016, 4017, 4018, 4019, 4020, 4021, 4094, 4095, 
 
 # A Workspace keeps one list of Results, each credited to the last click on any Channel
 
-Extends [[0064-revenue-is-read-from-order-events-and-credited-to-the-last-clicked-message]] and
-[[0083-clicks-on-every-channel-and-attribution-across-them]] (their credit, of Orders alone, serves any Event the
-Workspace names). Amends [[0192-a-splits-paths-are-compared-with-its-first-by-a-test-that-may-be-read-at-any-time]] and
+Builds on [[0064-revenue-is-read-from-order-events-and-credited-to-the-last-clicked-message]] and
+[[0083-clicks-on-every-channel-and-attribution-across-them]] (their credit, of Orders alone, serves any Event
+the Workspace names), and on
+[[0192-a-splits-paths-are-compared-with-its-first-by-a-test-that-may-be-read-at-any-time]] and
 [[0163-a-workspaces-control-group-receives-no-marketing]] (what their reports compare).
 
 ## Context

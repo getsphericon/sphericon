@@ -4,9 +4,9 @@ build: done
 
 # A machine is named after the state it tracks
 
-> Refines [[0109-a-state-is-a-machine-or-a-latch-declared-in-the-schema]]: it declared each state
-> field's form in the schema; this names a machine's field by its form and by the state it tracks,
-> and has the generation refuse a machine named otherwise.
+> Builds on [[0109-a-state-is-a-machine-or-a-latch-declared-in-the-schema]], which declares each state field's
+> form in the schema: a machine's field is named by its form and by the state it tracks, and the generation
+> refuses a machine named otherwise.
 
 ## Context
 

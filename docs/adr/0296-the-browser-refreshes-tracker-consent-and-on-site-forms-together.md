@@ -5,9 +5,9 @@ terms: [Tracker consent, Form host]
 
 # The browser refreshes Tracker consent and On-site forms together
 
-Amends ADRs 0059, 0090, 0092 and 0093. A visitor can stay on a page through a publication,
-a stop or a change of the Workspace default. Loading rules only at startup misses those changes.
-Filtering Events at the server alone would still let a browser create a Visitor before permission.
+Builds on ADRs 0059, 0090, 0092 and 0093. A visitor can stay on a page through a publication, a stop or a change
+of the Workspace default. Loading rules only at startup misses those changes. Filtering Events at the server
+alone would still let a browser create a Visitor before permission.
 
 ## One installation
 

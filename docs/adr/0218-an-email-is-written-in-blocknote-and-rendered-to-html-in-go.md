@@ -46,7 +46,7 @@ read in a browser at desktop and phone widths.
    ([[0391-an-email-is-personalized-by-its-variables-and-its-text-holds-no-liquid]]). Styles: bold, italic,
    underline, strike, and text and background color as BlockNote's nine named colors.
 3. **A message's document is BlockNote's `Block[]`, stored as the editor gives it.** It is the `doc` of
-   [[0216-an-email-is-always-written-as-the-editors-document]]: written on every entry point, the body rendered
+   [[0040-email-content-is-html-authored-in-an-embedded-editor]]: written on every entry point, the body rendered
    from it in the same save. The server checks a document by the schema and refuses one that does not fit, with
    the reason; it repairs nothing (ADR 0040). Pasted content the schema lacks (a level-4 heading, a CSS color)
    is to be brought into the schema by the editor, through BlockNote's `pasteHandler` option, so that a Member's

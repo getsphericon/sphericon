@@ -4,8 +4,8 @@ build: [2157]
 
 # The /site contract takes a console form's values as they are
 
-> Extends [[0203-a-console-form-edits-the-site-resource-as-it-is]] from the edit of a resource to
-> every console form.
+> Builds on [[0203-a-console-form-edits-the-site-resource-as-it-is]], from the edit of a resource to every console
+> form.
 
 ADR 0203 made a resource's edit read and write one model. The rest of the console still converted: an inventory
 of `src/` found a trim before a dozen submits and in 14 schema fields, `''`↔`null` pairs, secrets masked on read
@@ -28,7 +28,7 @@ server's `errors` at their keys, so the contract takes over each of them.
 - **A secret is never read back.** An update that carries it blank or absent keeps the stored one.
 - **A write ignores the fields its kind does not use.** A body that declares the fields of every kind (a Rule
   action's) is read by its kind. An email message is its `doc`
-  ([[0216-an-email-is-always-written-as-the-editors-document]]).
+  ([[0040-email-content-is-html-authored-in-an-embedded-editor]]).
 - **The server fills what it defaults**: an Integration's name and whether it is the default; an
   unchanged postal address is not checked again.
 - **The contract takes what the input gives**: a sending window keyed by weekday with `HH:MM`

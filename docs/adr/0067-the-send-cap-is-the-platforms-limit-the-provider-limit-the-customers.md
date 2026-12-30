@@ -15,6 +15,15 @@ capacity ([[0137-a-frequency-cap-limits-marketing-messages-per-destination]]).
   every Instance; the app says so: "the limits of your provider account, so a large send does not trip them". It
   belongs to the Connection, as does what the provider says about the account, and every Sender through the
   Connection shares it ([[0327-a-connection-owns-its-accounts-standing-and-its-provider-limit]]).
+  It works the same on every Channel, with these starting values:
+  - Telegram: 30 a second, the platform's documented constant, filled in when the bot is connected; the user may
+    lower it.
+  - WhatsApp: read from the provider's API like SES's quota, the phone number's throughput as the per-second
+    value, which is that number's own, and the messaging limit as the 24-hour value, which its Connection's
+    numbers share ([[0403-a-whatsapp-number-has-a-limit-and-a-standing-of-its-own-under-its-connections]]). Meta
+    counts unique people, not messages, which a send of one message per Contact makes nearly the same.
+  - SMS: the user's value only, optional: the limits vary by provider and are rarely readable.
+  - Web push and mobile push: none by default.
 - **Send cap** (GLOSSARY): the most messages a Workspace may send per rolling 24 hours, across all its Senders.
   A Staff member sets it in the Staff console, and the Workspace cannot change it.
   - **`saas` only.** A self-hosted Instance does not limit what its Workspaces send: its operator
@@ -23,6 +32,8 @@ capacity ([[0137-a-frequency-cap-limits-marketing-messages-per-destination]]).
     console, the app or the send path.
   - **Per Workspace, per day only.** Per Sender, a second Sender would get round it. The platform's risk is
     volume, not speed: the speed belongs to the Provider limit.
+  - **One cap counts every Channel**, each message once: spam by SMS or messenger harms the platform as much as
+    spam by email.
   - **It follows the rule of the Provider limit's maximum per 24 hours**, and with both the stricter decides: a
     rolling count by the hour, whose last tenth a Broadcast leaves free
     ([[0406-broadcasts-leave-a-tenth-of-a-maximum-per-24-hours-free]]). A spent Send cap is a **Deferral**, not
@@ -42,6 +53,8 @@ capacity ([[0137-a-frequency-cap-limits-marketing-messages-per-destination]]).
   Workspace's commercial terms allow is managed outside and acts through Staff holds. The Send cap is
   reputation protection, like Workspace suspension (ADR 0007), and holds no commercial meaning; its
   name and copy carry none.
+- **Warmup is email's alone.** It is a notion of sender reputation; its SMS counterpart (10DLC registration and
+  carrier tiers) lives at the provider, as it does for messengers.
 - **What the provider says about the account counts too:**
   - Where the provider tells no quota (an SMTP server, an SES-compatible service without the call), the limit is
     the one a user sets, or none, as many SMTP servers have no limit.
@@ -63,6 +76,7 @@ capacity ([[0137-a-frequency-cap-limits-marketing-messages-per-destination]]).
 - **The core derives the cap from the Tracking domain's state**: policy of the hosted offering
   written into the core; rejected.
 - **A Send cap per Sender**: spread over as many Senders as the Workspace adds; rejected.
+- **A Send cap per Channel**: six numbers for Staff to keep by hand; rejected.
 - **A Send cap on every Instance with the Enterprise features**: the self-hosted operator does not
   need to limit its own sending, and an Instance default it could not override per Workspace
   without the key would be a trap; rejected.

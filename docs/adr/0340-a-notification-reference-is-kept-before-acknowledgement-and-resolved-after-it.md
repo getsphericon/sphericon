@@ -4,9 +4,8 @@ build: [3463]
 
 # A Notification reference is kept before acknowledgement and resolved after it
 
-Amends [[0294-direct-business-events-and-imports-share-a-connection]] and
-[[0336-data-sources-receive-events-independently-of-imports]], which deferred notifications that
-need a second read.
+Builds on [[0294-direct-business-events-and-imports-share-a-connection]] and
+[[0336-data-sources-receive-events-independently-of-imports]].
 
 ## Context
 

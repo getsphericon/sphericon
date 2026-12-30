@@ -21,17 +21,22 @@ tell a person from a script.
   Staff member turns it either way in both Modes. While the Instance has no User, sign-up is open
   whatever the switch, so the first run is unchanged. A closed switch admits that first User only:
   the transaction that creates it holds a lock while the Instance has no User, so of two first
-  sign-ups one is refused. `sphericon user create-owner` works whatever
-  the switch.
+  sign-ups one is refused.
+- **`sphericon user create-owner <email> <name...>` makes an Owner from a shell**, whatever the switch, so a
+  Self-hoster can take the first Workspace before anyone who reaches the fresh Instance does. It creates a
+  Verified User with their Organization and its first Workspace (the same transaction as a sign-up with the
+  verification gate off) and a generated password it prints once. The bootstrap token does not do it: it mints an
+  API token on the oldest Workspace and creates no User.
 - **A closed sign-up admits only what an Owner already allowed.** An Invitation still creates its User. So does
   a Join link, behind the bot check, since it names no address and anyone holding it can trigger it
   ([[0317-the-team-page-admits-people-by-invitations-a-join-link-and-join-domains]]). A Sign-in provider creates
   a new User only for an address on a verified Join domain whose Workspace has the Domain join switch on; the
   Domain join happens in the transaction that creates the User
   ([[0051-a-workspace-admits-users-by-a-verified-join-domain]]). Any other new address, and a password sign-up
-  on a Join domain, is refused with `signup_closed`, which tells the person to ask for an Invitation or to use a
-  Sign-in provider. A provider that does not run the mailbox (GitHub) proves the address by a link mailed to it
-  first ([[0048-sign-in-providers-prove-an-email-and-replace-only-the-password]]).
+  on a Join domain, is refused with `403` `signup_closed` and creates nothing. The refusal tells the person to
+  ask for an Invitation or to use a Sign-in provider. A provider that does not run the mailbox (GitHub) proves
+  the address by a link mailed to it first
+  ([[0048-sign-in-providers-prove-an-email-and-replace-only-the-password]]).
 - **The Mode alone still decides verification.** An open `selfhosted` Instance creates Verified
   Users at once, as before (ADR 0030); the console says so next to the switch. ADR 0170 already drops
   what a squatter set up when the real owner first proves the address.
@@ -59,9 +64,13 @@ tell a person from a script.
 - **Sign-up always open, in both Modes.** We did this and dropped it: a self-hosted Instance faces the internet too.
 - **Keep it always open and guard it**: a self-hosted Instance would accept strangers it was
   never set up for, with Verified Users and no mail; rejected.
-- **An environment variable for the switch** (ADR 0042's `SPHERICON_SIGNUP_OPEN`): the Instance's
+- **An environment variable for the switch** (`SPHERICON_SIGNUP_OPEN`). We did this and dropped it: the Instance's
   settings live in the Staff console (ADR 0063), and a Staff member needs to close sign-up during an
-  attack without a redeploy; rejected.
+  attack without a redeploy.
+- **Closed from the first run**: safer for a public host, but every first run needs a CLI step before the UI
+  works, against the try-it-in-a-minute path; rejected.
+- **A one-time setup page for the first Owner** (as Gitea and Mattermost have): the same race, moved
+  to the setup page, unless it is guarded by a token; rejected for the CLI step.
 - **Verification turned on by an open sign-up in `selfhosted`**: the Mode would no longer be the one
   thing that decides it, and opening sign-up would depend on a configured mail provider; rejected.
 - **Proof-of-work (ALTCHA, as On-site forms use, ADR 0088)**: no keys and no vendor, but a Sign-up

@@ -4,9 +4,9 @@ build: done
 
 # An Event names its person by any alias key and claims someone new
 
-Amends [[0002-unified-contact-identity]] (an Event only attached to an existing Contact) and builds what
-[[0344-the-external-api-finishes-resource-routing]] says of `POST /events`: a Contact an Event creates
-is a claim without consent.
+Builds on [[0002-unified-contact-identity]] (what an Event does to a Contact) and on what
+[[0344-the-external-api-finishes-resource-routing]] says of `POST /events`: a Contact an Event creates is a
+claim without consent.
 
 ## Context
 

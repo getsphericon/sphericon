@@ -233,7 +233,7 @@ func codesOf(tb testing.TB, v any) []string {
 func (a *Agent) SaveBroadcast(d Draft) externalapi.EntityID {
 	a.w.t.Helper()
 	out := a.mustCall("email_broadcasts_create", map[string]any{
-		// The audience is chosen later (ADR 0202): the person's activation sets it.
+		// The audience is chosen later (ADR 0149): the person's activation sets it.
 		"name":      "e2e agent draft " + uniq(),
 		"fromEmail": a.w.FromEmail,
 		"variants": []any{map[string]any{

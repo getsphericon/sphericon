@@ -1,10 +1,8 @@
 # The Send cap a Workspace starts with belongs to suspension
 
-> Amends [[0067-the-send-cap-is-the-platforms-limit-the-provider-limit-the-customers]] (where the
-> default Send cap lives), [[0102-the-core-is-layered-and-an-operation-across-modules-is-a-use-case]]
-> (the Workspace creation composed twice) and
-> [[0112-an-operation-belongs-to-the-module-that-owns-its-subject]] (the Sign-up and the Workspace
-> creation kept as use cases for this read).
+> Builds on [[0067-the-send-cap-is-the-platforms-limit-the-provider-limit-the-customers]] (the default Send cap),
+> [[0102-the-core-is-layered-and-an-operation-across-modules-is-a-use-case]] and
+> [[0112-an-operation-belongs-to-the-module-that-owns-its-subject]] (where the Workspace creation is composed).
 
 ## Context
 

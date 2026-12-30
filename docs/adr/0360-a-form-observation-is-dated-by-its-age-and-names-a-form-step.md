@@ -4,11 +4,9 @@ build: done
 
 # A Form observation is dated by its age and names a Form step
 
-> Amends [[0356-a-collect-batch-answers-each-event-and-reads-its-time-as-an-age]] (the age of a time covered
-> `/collect/events` only) [[0095-on-site-form-figures-are-kept-in-a-daily-rollup-and-forms-take-no-attribution]]
-> (no step funnel) and
-> [[0313-an-on-site-form-branches-on-questions-and-the-server-picks-its-form-result]] (the daily rollup
-> was to gain the Form step as a dimension).
+> Builds on [[0356-a-collect-batch-answers-each-event-and-reads-its-time-as-an-age]] (the age of a time),
+> [[0095-on-site-form-figures-are-kept-in-a-daily-rollup-and-forms-take-no-attribution]] (the figures of a form)
+> and [[0313-an-on-site-form-branches-on-questions-and-the-server-picks-its-form-result]] (the step funnel).
 
 ## Context
 

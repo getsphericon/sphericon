@@ -4,8 +4,8 @@ build: done
 
 # An Edition is a module outside this repository
 
-Refines [[0014-open-core-boundary]] and [[0393-the-core-names-no-edition-and-a-program-hands-it-one]]:
-the seam stays as it was, and the code behind it is no longer in this tree.
+Builds on [[0014-open-core-boundary]] and [[0393-the-core-names-no-edition-and-a-program-hands-it-one]], whose
+seam an edition uses from outside this tree.
 
 ## Context
 

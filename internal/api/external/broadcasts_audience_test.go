@@ -251,7 +251,7 @@ func TestExternalTagOfAPinnedVersionIsReleasedOnceTheBroadcastIsSent(t *testing.
 	require.NoError(t, deleteTag(), "a sent Broadcast pins nothing that can still act")
 }
 
-// A create names a Broadcast's Segment or leaves its audience to be chosen later (ADR 0202): left
+// A create names a Broadcast's Segment or leaves its audience to be chosen later (ADR 0149): left
 // out, the draft names no Segment and Schedule refuses it until a change of its Segment chooses one.
 // All contacts is a Segment like any other.
 func TestExternalBroadcastCreateNamesItsAudience(t *testing.T) {

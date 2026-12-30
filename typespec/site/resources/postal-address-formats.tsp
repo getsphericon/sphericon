@@ -2,7 +2,7 @@ using TypeSpec.Http;
 
 namespace Sphericon;
 
-/** A field of a Postal address, apart from the country that chooses its format (ADR 0183). */
+/** A field of a Postal address, apart from the country that chooses its format (ADR 0156). */
 enum PostalAddressField {
   line1,
   line2,

@@ -4,8 +4,8 @@ build: [1963, 1964, 1965, 1966, 1967, 1968, 1969, 1970, 1971]
 
 # A table is read only where its owner could be imported
 
-> Amends [[0102-the-core-is-layered-and-an-operation-across-modules-is-a-use-case]]: "a use case or
-> another module may read it directly" now holds only where the reader may import the table's owner.
+> Builds on [[0102-the-core-is-layered-and-an-operation-across-modules-is-a-use-case]] (who may read another
+> module's table directly).
 
 ## Context
 

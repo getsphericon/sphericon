@@ -4,7 +4,7 @@ build: done
 
 # The long tail uses the API, and a mapping source comes later without scripts
 
-Extends [[0336-data-sources-receive-events-independently-of-imports]].
+Builds on [[0336-data-sources-receive-events-independently-of-imports]].
 
 A service without an adapter reaches a Workspace through the HTTP API, called by its own code or
 by a workflow service such as Zapier, Make or n8n, with a scoped token. No generic incoming

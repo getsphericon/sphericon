@@ -5,7 +5,7 @@ terms: [Site message, Inbox item]
 
 # A Site message is one Outbound message with a Display and an Inbox item, addressed to the Contact
 
-Amends [[0074-one-integration-per-channel-and-integration-bound-destinations]].
+Builds on [[0074-one-integration-per-channel-and-integration-bound-destinations]].
 
 A Broadcast or an Automation should reach a known Contact on the customer's own website, on a page
 and in a list the person returns to (getsphericon/sphericon#3036, decided in

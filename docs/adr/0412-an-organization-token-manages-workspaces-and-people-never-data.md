@@ -5,8 +5,8 @@ terms: [Organization token]
 
 # An Organization token manages Workspaces and people, never their data
 
-> Amends [[0016-mcp-surface-projection-of-external-api]] and [[0365-a-person-approves-what-an-agent-sends]] (an agent
-> may be connected to an Organization, and what of it waits for a person).
+> Builds on [[0016-mcp-surface-projection-of-external-api]] and [[0365-a-person-approves-what-an-agent-sends]] (an
+> agent may be connected to an Organization, and what of it waits for a person).
 
 ## Context
 

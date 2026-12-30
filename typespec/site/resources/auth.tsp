@@ -368,7 +368,7 @@ namespace SiteAuth {
 
     /** The token of an Invitation link: the sign-in then accepts that Invitation when the
      * provider's trusted email is the invited address, and an Invitation opens a closed
-     * Sign-up for that address (ADR 0042). A mismatch creates nothing. A User with a Second factor
+     * Sign-up for that address (ADR 0237). A mismatch creates nothing. A User with a Second factor
      * accepts it on the Invitation page, after the second step. */
     @query invitation?: string,
 

@@ -4,8 +4,8 @@ build: [1722]
 
 # An operation declares its effect, and the MCP hints follow it
 
-> Amends [[0016-mcp-surface-projection-of-external-api]] (where a tool's behaviour hints come from, and
-> where send-class is declared).
+> Builds on [[0016-mcp-surface-projection-of-external-api]] (where a tool's behaviour hints come from, and where
+> send-class is declared).
 
 ## Context
 

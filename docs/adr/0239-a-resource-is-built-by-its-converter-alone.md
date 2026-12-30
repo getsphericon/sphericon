@@ -4,8 +4,8 @@ build: [2504, 2512, 2513, 2514, 2515, 2516]
 
 # A resource is built by its converter alone
 
-> Amends [[0197-a-response-carries-every-property-it-has-null-when-it-has-no-value]]: no field of a
-> response converter is left to its handler, so no handler sets one on its paths.
+> Builds on [[0197-a-response-carries-every-property-it-has-null-when-it-has-no-value]]: no field of a response
+> converter is left to its handler, so no handler sets one on its paths.
 
 ADR 0197 let a response converter leave a field to its handler (`goverter:ignore`) when the handler
 set it on every path. About 45 fields of the console's and `/api`'s resources were finished that way:

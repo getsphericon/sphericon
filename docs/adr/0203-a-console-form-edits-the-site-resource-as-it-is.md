@@ -4,9 +4,9 @@ build: [2083, 2084, 2085, 2086, 2087, 2088, 2089, 2090, 2091, 2092, 2093, 2094, 
 
 # A console form edits the /site resource as it is
 
-> Amends [[0119-an-edit-names-the-revision-it-was-made-on]] and
-> [[0197-a-response-carries-every-property-it-has-null-when-it-has-no-value]] for `/site`: an update
-> there takes the whole resource, not a merge patch. `/api` keeps both ADRs as they are.
+> An update on `/site` takes the whole resource, unlike the merge patch of `/api`
+> ([[0119-an-edit-names-the-revision-it-was-made-on]],
+> [[0197-a-response-carries-every-property-it-has-null-when-it-has-no-value]]).
 
 `/site` is the surface made for the console, yet every console form translated it. A resource was read in one
 shape and edited in another, and the form wrote a third:

@@ -4,10 +4,11 @@ build: [4288, 4289, 4290, 4291, 4292]
 
 # A Webhook delivery that waits is kept until its turn
 
-Amends [[0416-a-429-pauses-the-receiver-and-one-receiver-never-takes-every-worker]] (where the end of a pause is kept,
-what pauses, what ends a pause, and what holds a Redelivery),
-[[0345-a-webhook-endpoint-keeps-its-deliveries-and-redelivers]] (what a disabled endpoint does with a kept delivery, and
-when a Redelivery is sent) and [[0039-outbound-calls-to-third-party-hooks]] (the retry horizon, and a `503`).
+Builds on [[0416-a-429-pauses-the-receiver-and-one-receiver-never-takes-every-worker]] (where the end of a pause
+is kept, what pauses, what ends a pause, and what holds a Redelivery),
+[[0345-a-webhook-endpoint-keeps-its-deliveries-and-redelivers]] (what a disabled endpoint does with a kept
+delivery, and when a Redelivery is sent) and [[0039-outbound-calls-to-third-party-hooks]] (the retry horizon,
+and a `503`).
 
 ## Context
 

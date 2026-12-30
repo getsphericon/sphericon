@@ -4,10 +4,11 @@ build: [3371, 3372, 3373, 4062, 4092, 4203, 4307]
 
 # A Connection owns its account's standing and its Provider limit
 
-Amends [[0023-send-rate-limit-per-integration]], [[0067-the-send-cap-is-the-platforms-limit-the-provider-limit-the-customers]],
+Builds on [[0023-send-rate-limit-per-integration]],
+[[0067-the-send-cap-is-the-platforms-limit-the-provider-limit-the-customers]],
 [[0168-state-written-by-jobs-lives-beside-the-edited-row]] and
-[[0292-a-connection-can-serve-several-sending-integrations]] (where the limits and the provider's
-readings live).
+[[0292-a-connection-can-serve-several-sending-integrations]] (where the limits and the provider's readings
+live).
 
 ## Context
 

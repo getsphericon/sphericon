@@ -5,9 +5,9 @@ terms: [Sync run]
 
 # Each subscription and Import stream keeps its own state and runs in the background
 
-Amends [[0294-direct-business-events-and-imports-share-a-connection]] and
-[[0336-data-sources-receive-events-independently-of-imports]] (where the state is kept and what
-drives an import).
+Builds on [[0294-direct-business-events-and-imports-share-a-connection]] and
+[[0336-data-sources-receive-events-independently-of-imports]] (where the state is kept and what drives an
+import).
 
 ## Context
 

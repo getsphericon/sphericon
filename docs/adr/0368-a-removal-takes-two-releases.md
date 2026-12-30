@@ -4,9 +4,8 @@ build: done
 
 # A removal takes two releases, so the previous release runs on the new schema
 
-Amends [[0200-until-1-0-a-migration-keeps-no-data-of-earlier-releases]] (a column or a table is no longer
-dropped or renamed in the release that stops using it) and
-[[0033-upgrades-add-within-a-major-and-never-stop-a-running-instance]] (the same holds between two Majors).
+Builds on [[0200-until-1-0-a-migration-keeps-no-data-of-earlier-releases]] and
+[[0033-upgrades-add-within-a-major-and-never-stop-a-running-instance]] (how a column or a table is removed).
 
 ## Context
 

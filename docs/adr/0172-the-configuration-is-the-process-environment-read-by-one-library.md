@@ -1,8 +1,6 @@
 # The configuration is the process environment, read by one library
 
-> Amends [[0060-an-instance-runs-in-one-mode]] (an empty `SPHERICON_ENV` no longer counts as
-> development, and `SPHERICON_MODE=saas` no longer refuses a start for want of the settings only a
-> deployment gives).
+> Builds on [[0060-an-instance-runs-in-one-mode]] (the Mode).
 
 ## Context
 

@@ -5,11 +5,9 @@ terms: [Built-in provider]
 
 # The app has no code for a particular Provider
 
-Amends [[0254-a-providers-inbound-callbacks-are-parsed-by-its-go-adapter]],
-[[0058-a-test-inbox-is-a-provider-the-send-path-does-not-know]],
-[[0297-settings-group-provider-uses-by-task]],
-[[0298-the-first-real-send-completes-setup]] and
-[[0306-retrying-sender-setup-keeps-the-saved-account]].
+Builds on [[0254-a-providers-inbound-callbacks-are-parsed-by-its-go-adapter]],
+[[0058-a-test-inbox-is-a-provider-the-send-path-does-not-know]], [[0297-settings-group-provider-uses-by-task]]
+and [[0298-the-first-real-send-completes-setup]].
 
 The contract, the backend and the console grew a typed config kind per Provider: a sender's fields
 for SMS, Telegram checks, an SES configuration-set warning, setup steps chosen by a Provider's id.

@@ -47,7 +47,7 @@ click outside by default. WCAG 2.2 bans no interstitial, but 2.4.11 (focus not o
   Send-eligibility, nor the Inbox item: a person who never opens a matching page still has the
   message in the Inbox. An On-site form's Display rules hold the same Page rules.
 - **When on a page.** A `popup` or a `slide-in` Display takes an On-site form's triggers
-  ([[0314-an-on-site-form-shows-on-its-first-trigger-and-only-while-its-conditions-hold]]), at once by default;
+  ([[0089-display-rules-the-browser-decides-when-the-server-decides-whom]]), at once by default;
   a `bar` and an `embedded` one show when the page loads.
 - **One On-site priority for forms and Displays.** The one overlay per page view
   ([[0092-an-on-site-form-shows-once-per-page-view-at-most-and-never-again-after-a-submit]]) is shared by

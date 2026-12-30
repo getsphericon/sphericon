@@ -4,12 +4,10 @@ build: done
 
 # Invitations and a Join link work only while their author may invite
 
-> Amends [[0050-a-user-deletes-themself-at-once-and-the-audit-log-keeps-their-name]] (a pending
-> Invitation outlived its sender),
-> [[0318-a-removed-member-is-deactivated-and-comes-back-only-by-reactivation]] (Invitations a
-> Deactivated member sent stayed valid) and
-> [[0325-a-join-link-ends-with-its-creators-access-and-a-join-domains-notices-move-only-when-it-is-turned-on]]
-> (a Join link outlived its creator's Role).
+> Builds on [[0050-a-user-deletes-themself-at-once-and-the-audit-log-keeps-their-name]] (what becomes of a pending
+> Invitation), [[0318-a-removed-member-is-deactivated-and-comes-back-only-by-reactivation]] (what a Deactivation
+> ends) and [[0317-the-team-page-admits-people-by-invitations-a-join-link-and-join-domains]] (when a Join link
+> ends).
 
 ## Context
 

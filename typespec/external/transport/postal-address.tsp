@@ -1,6 +1,6 @@
 namespace Sphericon;
 
-/** A Workspace’s physical mailing address in the layout of its country (ADR 0183). */
+/** A Workspace’s physical mailing address in the layout of its country (ADR 0156). */
 model PostalAddress {
   /** ISO 3166-1 alpha-2 country code */
   country: string;

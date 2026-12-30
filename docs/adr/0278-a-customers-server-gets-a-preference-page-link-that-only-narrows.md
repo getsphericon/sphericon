@@ -4,9 +4,8 @@ build: [2857]
 
 # A customer's server gets a Preference page link that only narrows
 
-> Amends [[0121-a-preference-page-per-destination-and-only-the-person-lifts-a-refusal]] (one more link to
-> the page). [[0270-the-customers-server-lifts-only-the-opt-outs-it-recorded]] declines a
-> link that also widens.
+> Builds on [[0121-a-preference-page-per-destination-and-only-the-person-lifts-a-refusal]] (one more link to the
+> page). [[0270-the-customers-server-lifts-only-the-opt-outs-it-recorded]] declines a link that also widens.
 
 ## Context
 

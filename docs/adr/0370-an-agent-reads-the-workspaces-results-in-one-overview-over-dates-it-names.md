@@ -4,7 +4,7 @@ build: done
 
 # An agent reads the Workspace's results in one overview, over dates it names
 
-Amends [[0211-workspace-analytics-are-per-channel]] (`/api` had no analytics).
+Builds on [[0211-workspace-analytics-are-per-channel]].
 
 ## Context
 

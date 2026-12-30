@@ -4,8 +4,7 @@ build: done
 
 # A collect batch answers each Event, and an Event's time is read as an age
 
-> Amends [[0025-rate-limiting-hybrid-store-workspace-key]] (an Event over its size cap refused the whole
-> batch, before the decoder ran).
+> Builds on [[0025-rate-limiting-hybrid-store-workspace-key]] (an Event over its size cap).
 
 ## Context
 

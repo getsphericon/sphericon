@@ -50595,7 +50595,7 @@
                 "type": "null"
               }
             ],
-            "description": "Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR 0202). Once the broadcast leaves draft it pins the segment's latest version (`segmentVersion`), which its recipients are resolved from. The name is the segment's own, current one (ADR 0316): a rename shows at once."
+            "description": "Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR 0149). Once the broadcast leaves draft it pins the segment's latest version (`segmentVersion`), which its recipients are resolved from. The name is the segment's own, current one (ADR 0316): a rename shows at once."
           },
           "topicId": {
             "anyOf": [
@@ -56267,7 +56267,7 @@
           },
           "segmentId": {
             "$ref": "#/components/schemas/EntityId",
-            "description": "The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 400 until an update or a change of its segment names one. An archived segment is refused with 400."
+            "description": "The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0149): Send and Schedule refuse the draft with 400 until an update or a change of its segment names one. An archived segment is refused with 400."
           },
           "topicId": {
             "anyOf": [
@@ -56585,7 +56585,7 @@
           },
           "segmentId": {
             "$ref": "#/components/schemas/EntityId",
-            "description": "The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 400 until an update or a change of its segment names one. An archived segment is refused with 400."
+            "description": "The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0149): Send and Schedule refuse the draft with 400 until an update or a change of its segment names one. An archived segment is refused with 400."
           },
           "topicId": {
             "anyOf": [
@@ -56962,7 +56962,7 @@
           },
           "segmentId": {
             "$ref": "#/components/schemas/EntityId",
-            "description": "The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 400 until an update or a change of its segment names one. An archived segment is refused with 400."
+            "description": "The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0149): Send and Schedule refuse the draft with 400 until an update or a change of its segment names one. An archived segment is refused with 400."
           },
           "topicId": {
             "anyOf": [
@@ -57078,7 +57078,7 @@
           },
           "segmentId": {
             "$ref": "#/components/schemas/EntityId",
-            "description": "The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 400 until an update or a change of its segment names one. An archived segment is refused with 400."
+            "description": "The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0149): Send and Schedule refuse the draft with 400 until an update or a change of its segment names one. An archived segment is refused with 400."
           },
           "topicId": {
             "anyOf": [
@@ -57303,7 +57303,7 @@
           },
           "segmentId": {
             "$ref": "#/components/schemas/EntityId",
-            "description": "The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 400 until an update or a change of its segment names one. An archived segment is refused with 400."
+            "description": "The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0149): Send and Schedule refuse the draft with 400 until an update or a change of its segment names one. An archived segment is refused with 400."
           },
           "topicId": {
             "anyOf": [
@@ -59004,7 +59004,7 @@
                 "type": "null"
               }
             ],
-            "description": "Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR 0202). All contacts is a segment whose condition is empty. Once the broadcast leaves draft it pins the segment's latest version (`segmentVersion`), which its recipients are resolved from."
+            "description": "Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR 0149). All contacts is a segment whose condition is empty. Once the broadcast leaves draft it pins the segment's latest version (`segmentVersion`), which its recipients are resolved from."
           },
           "topicId": {
             "anyOf": [
@@ -70121,7 +70121,7 @@
             "description": "Postal code"
           }
         },
-        "description": "A Workspace’s physical mailing address in the layout of its country (ADR 0183)."
+        "description": "A Workspace’s physical mailing address in the layout of its country (ADR 0156)."
       },
       "PreferenceLinkResource": {
         "type": "object",
@@ -74451,7 +74451,7 @@
                 "type": "null"
               }
             ],
-            "description": "Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR 0202). All contacts is a segment whose condition is empty. Once the broadcast leaves draft it pins the segment's latest version (`segmentVersion`), which its recipients are resolved from."
+            "description": "Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR 0149). All contacts is a segment whose condition is empty. Once the broadcast leaves draft it pins the segment's latest version (`segmentVersion`), which its recipients are resolved from."
           },
           "topicId": {
             "anyOf": [
@@ -77259,7 +77259,7 @@
                 "type": "null"
               }
             ],
-            "description": "Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR 0202). All contacts is a segment whose condition is empty. Once the broadcast leaves draft it pins the segment's latest version (`segmentVersion`), which its recipients are resolved from."
+            "description": "Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR 0149). All contacts is a segment whose condition is empty. Once the broadcast leaves draft it pins the segment's latest version (`segmentVersion`), which its recipients are resolved from."
           },
           "topicId": {
             "anyOf": [
@@ -82865,7 +82865,7 @@
                 "type": "null"
               }
             ],
-            "description": "Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR 0202). All contacts is a segment whose condition is empty. Once the broadcast leaves draft it pins the segment's latest version (`segmentVersion`), which its recipients are resolved from."
+            "description": "Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR 0149). All contacts is a segment whose condition is empty. Once the broadcast leaves draft it pins the segment's latest version (`segmentVersion`), which its recipients are resolved from."
           },
           "topicId": {
             "anyOf": [

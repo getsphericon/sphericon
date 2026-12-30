@@ -57,6 +57,6 @@ first Staff member and provides recovery when nobody can sign in.
   in the same transaction as the change. Record who acted, the target, and the access changed.
   Keep passwords, invitation links, and TOTP secrets out of the log.
 
-This amends ADR 0026's CLI-only creation and single set of Staff privileges. Staff members retain
-their separate identity from [ADR 0008](0008-operator-separate-identity.md). The console and its
-license boundaries follow [ADR 0063](0063-every-instance-has-a-staff-console-and-sign-up-is-always-open.md).
+Staff members have a separate identity from [ADR 0008](0008-operator-separate-identity.md). The console
+and its license boundaries follow
+[ADR 0063](0063-every-instance-has-a-staff-console-and-sign-up-is-always-open.md).

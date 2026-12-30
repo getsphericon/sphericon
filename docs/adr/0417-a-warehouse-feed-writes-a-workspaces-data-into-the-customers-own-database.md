@@ -6,7 +6,7 @@ terms: [Warehouse feed]
 # A Warehouse feed writes a Workspace's data into the customer's own database
 
 Answers [[0261-export-streams-are-removed]], which left a continuous feed to be designed again from a scenario.
-The Export streams were pulled; this feed pushes. Amends
+The Export streams were pulled; this feed pushes. Builds on
 [[0021-gdpr-erasure-and-export]] (where an Erasure reaches).
 
 ## Context

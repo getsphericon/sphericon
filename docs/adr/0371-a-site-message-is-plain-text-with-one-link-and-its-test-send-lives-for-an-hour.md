@@ -4,10 +4,11 @@ build: [3822, 3827, 3832, 3841]
 
 # A Site message is plain text with one link, and its Test send lives for an hour
 
-Amends [[0256-a-test-send-and-the-preview-show-the-real-mail]] (a Test send on `site` is stored and goes to a
-Contact), [[0320-a-site-message-is-one-outbound-message-with-a-display-and-an-inbox-item]] (the link and the button
-are one address), [[0322-a-site-message-keeps-one-state-for-every-device-and-ends-for-good]] (when a Test send ends)
-and [[0369-a-site-reads-the-inbox-through-one-subscription-of-the-browser-sdk]] (an item's text and its link).
+Builds on [[0256-a-test-send-and-the-preview-show-the-real-mail]] (a Test send on `site` is stored and goes to a
+Contact), [[0320-a-site-message-is-one-outbound-message-with-a-display-and-an-inbox-item]] (the link and the
+button are one address), [[0322-a-site-message-keeps-one-state-for-every-device-and-ends-for-good]] (when a Test
+send ends) and [[0369-a-site-reads-the-inbox-through-one-subscription-of-the-browser-sdk]] (an item's text and
+its link).
 
 ## Context
 

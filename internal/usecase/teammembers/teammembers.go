@@ -1,4 +1,4 @@
-// Package teammembers is the use case of a Workspace's members (GLOSSARY, ADRs 0318, 0325, 0354 and
+// Package teammembers is the use case of a Workspace's members (GLOSSARY, ADRs 0318, 0317, 0354 and
 // 0411): the list of them and the changes of a Membership, each answered with whether
 // the member made the Workspace's standing Join link, and the Deactivation of a person in every
 // Workspace of an Organization at once. It composes the memberships module, which decides

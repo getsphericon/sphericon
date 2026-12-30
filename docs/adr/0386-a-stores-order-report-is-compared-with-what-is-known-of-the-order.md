@@ -4,7 +4,7 @@ build: done
 
 # A store's order report is compared with what is known of the order
 
-> Amends [[0064-revenue-is-read-from-order-events-and-credited-to-the-last-clicked-message]],
+> Builds on [[0064-revenue-is-read-from-order-events-and-credited-to-the-last-clicked-message]],
 > [[0249-a-repeated-order-fact-repeats-its-lines]],
 > [[0294-direct-business-events-and-imports-share-a-connection]],
 > [[0324-a-stores-order-delivery-is-a-receipt-once-it-is-settled]] and

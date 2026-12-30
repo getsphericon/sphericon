@@ -11,9 +11,13 @@ dropping what it does not model (Outlook conditional comments, `<head>`, `<style
 
 - **One format on every surface.** Templates, Broadcasts, Automation steps, Transactional sends, the external API and MCP
   all carry the same Message content. No input accepts MJML.
-- **A message is the editor's document, and the server builds the HTML** in the same save and stores both. No surface writes
-  HTML, and the editor has no source mode ([[0216-an-email-is-always-written-as-the-editors-document]]). A document that
-  cannot be rendered is refused, so a stored document always has its HTML and they never disagree.
+- **A message is the editor's document, and the server builds the HTML** in the same save and stores both. The
+  document is the `doc` of a Template, a Broadcast and an Automation's email step on every entry point, and the
+  lint takes it too. The HTML, the `body`, is read back and never written, and the editor has no source mode. A
+  document that cannot be rendered is refused, so a stored document always has its HTML and they never disagree.
+- **What the editor does not model cannot be sent**: Outlook conditional comments and VML, a `<head>`, `<style>`
+  and `@media` rules, classes. HTML made elsewhere is converted to a document before it is written, with those
+  left out: an agent does it from the schema.
 - **The editor is BlockNote, in the core, and the render is Go**
   ([[0218-an-email-is-written-in-blocknote-and-rendered-to-html-in-go]]). Its inputs are capped (size, depth, count of
   blocks). Saving renders; the send path never renders a document.

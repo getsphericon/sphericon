@@ -4,11 +4,11 @@ build: [2693, 2696, 2697, 2699]
 
 # A server-only Event source's Identify declares Custom fields by use
 
-> Amends [[0236-a-customer-data-platform-forwards-through-an-event-source-of-its-own]]: an Identify
-> through a server-only Event source declares the Custom fields it names, and an Identify's traits
-> are its `traits`, else its `context.traits`. Leaves
-> [[0171-an-identify-through-the-collect-key-is-a-claim-until-the-customers-server-proves-it]]
-> as it is: the tracker declares no Custom field, proven or not.
+> Builds on [[0236-a-customer-data-platform-forwards-through-an-event-source-of-its-own]]: an Identify through a
+> server-only Event source declares the Custom fields it names, and an Identify's traits are its `traits`, else
+> its `context.traits`. Leaves
+> [[0171-an-identify-through-the-collect-key-is-a-claim-until-the-customers-server-proves-it]] as it is: the
+> tracker declares no Custom field, proven or not.
 
 ## Context
 

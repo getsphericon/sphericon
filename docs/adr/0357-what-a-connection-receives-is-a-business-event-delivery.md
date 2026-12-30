@@ -4,8 +4,8 @@ build: done
 
 # What a Connection receives is a Business event delivery
 
-> Amends [[0324-a-stores-order-delivery-is-a-receipt-once-it-is-settled]] and
-> [[0344-the-external-api-finishes-resource-routing]], which call it a store order delivery.
+> Builds on [[0324-a-stores-order-delivery-is-a-receipt-once-it-is-settled]] and
+> [[0344-the-external-api-finishes-resource-routing]].
 
 ## Context
 

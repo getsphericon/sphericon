@@ -4,7 +4,7 @@ build: [4241]
 
 # The console edits a Contact's Custom fields as changes
 
-> Amends [[0203-a-console-form-edits-the-site-resource-as-it-is]] and
+> Builds on [[0203-a-console-form-edits-the-site-resource-as-it-is]] and
 > [[0205-a-console-form-is-a-tanstack-form-and-its-save-blocks]] for one member of one resource, under
 > [[0332-the-site-contract-follows-the-task]].
 

@@ -4,13 +4,12 @@ build: [1592]
 
 # A frequency cap counts each Destination a message is claimed for, after Send-eligibility
 
-> Amends [[0137-a-frequency-cap-limits-marketing-messages-per-destination]] (what is counted, the
-> order of the checks, the takeover of a claim, who decides between Skipped and Deferral, and the
-> record of a wait), [[0134-marketing-sms-waits-for-the-workspaces-sending-window-in-the-recipients-time]]
-> (the record of a wait and the shape of the Workspace's settings),
-> [[0015-outbound-send-single-chokepoint]] (the order of Outbound send) and
-> [[0159-an-enrollment-explains-its-path-and-a-path-preview-shows-one-without-effects]] (a send the
-> Path preview would defer).
+> Builds on [[0137-a-frequency-cap-limits-marketing-messages-per-destination]] (what is counted, the order of the
+> checks, the takeover of a claim, who decides between Skipped and Deferral, and the record of a wait),
+> [[0134-marketing-sms-waits-for-the-workspaces-sending-window-in-the-recipients-time]] (the record of a wait and
+> the shape of the Workspace's settings), [[0015-outbound-send-single-chokepoint]] (the order of Outbound send)
+> and [[0159-an-enrollment-explains-its-path-and-a-path-preview-shows-one-without-effects]] (a send the Path
+> preview would defer).
 
 ## Context
 

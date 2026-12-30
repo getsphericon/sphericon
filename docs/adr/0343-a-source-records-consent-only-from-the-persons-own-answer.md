@@ -4,7 +4,7 @@ build: [3463]
 
 # A source records consent only from the person's own answer
 
-Extends [[0339-a-business-event-is-about-one-person-and-creates-a-contact-as-a-claim]].
+Builds on [[0339-a-business-event-is-about-one-person-and-creates-a-contact-as-a-claim]].
 
 Incoming data never grants marketing consent, with one exception: a native adapter of a service
 that records each person's own answer to a consent question, such as an ad lead form or a form

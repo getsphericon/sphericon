@@ -4,8 +4,8 @@ build: [3187]
 
 # A WhatsApp number has a limit and a standing of its own under its Connection's
 
-Amends [[0327-a-connection-owns-its-accounts-standing-and-its-provider-limit]] (an Integration has no
-limit of its own; a refusing account holds every Integration through it).
+Builds on [[0327-a-connection-owns-its-accounts-standing-and-its-provider-limit]] (where a limit belongs, and
+what a refusing account holds).
 
 ## Context
 

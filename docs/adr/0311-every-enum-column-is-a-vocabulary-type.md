@@ -4,8 +4,8 @@ build: [3242, 3243, 3244, 3245, 3246]
 
 # Every enum column is a vocabulary type
 
-> Extends [[0253-the-types-ent-stores-are-a-vocabulary-below-the-kernel]]: the closed sets a table stores
-> join the vocabulary too. [[0312-a-domain-rule-lives-in-a-stateless-package-and-the-operation-around-it-is-the-shell]]
+> Builds on [[0253-the-types-ent-stores-are-a-vocabulary-below-the-kernel]]: the closed sets a table stores join
+> the vocabulary too. [[0312-a-domain-rule-lives-in-a-stateless-package-and-the-operation-around-it-is-the-shell]]
 > builds on it.
 
 ## Context

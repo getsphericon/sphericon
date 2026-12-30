@@ -43,7 +43,7 @@ depend on a check.
   refused when it is saved, the one case the footer blocks: it has no Sending source and no footer.
 - **The Postal address is written in its country's local layout** in the footer, the fields as the person typed
   them (no transliteration of a region picked from a list), and the country named in its own language, for every
-  country ([[0183-a-postal-address-is-structured-by-its-country]]).
+  country ([[0156-marketing-email-is-armed-only-with-a-postal-address]]).
 
 ## Considered options
 

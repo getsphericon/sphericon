@@ -4,8 +4,8 @@ build: [3186]
 
 # A library another repository uses is a module of its own under libs
 
-> Amends [[0304-libraries-live-beside-the-application-in-one-module]], which keeps libraries in the root
-> Go module and names a separate module as the way out when consumers need independent versions.
+> Builds on [[0304-libraries-live-beside-the-application-in-one-module]] (where a library lives, and when it
+> becomes a module of its own).
 
 ## Context
 

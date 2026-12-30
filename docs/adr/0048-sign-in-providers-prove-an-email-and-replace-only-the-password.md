@@ -5,7 +5,7 @@ link. The open core lets a visitor sign up or log in with a **Sign-in provider**
 GitHub next) from `/sign-up` and `/sign-in`. The provider's proof of an address counts as proof
 (a Verified email), and the provider replaces only the password step: an enrolled Second factor,
 the Login throttle, a Workspace's Two-factor requirement and the sign-up gates keep working
-as they do for email and password (ADR 0020, ADR 0030, ADR 0042). Per-Workspace federation
+as they do for email and password (ADR 0020, ADR 0030, ADR 0237). Per-Workspace federation
 (SAML or OIDC of an organization, SCIM) stays Enterprise (ADR 0014); "SSO" is on the GLOSSARY's
 Avoid list for this concept.
 

@@ -1,3 +1,7 @@
+---
+build: [1753, 1754, 1755]
+---
+
 # Marketing email is armed only with a postal address
 
 ## Context
@@ -28,10 +32,22 @@ missing address is a fault in the email itself.
 - **It holds on every Instance and for every Workspace**, whatever the recipients' country: the core
   picks no rule by jurisdiction (ADR 0062), and it does not know the recipients'. It concerns marketing
   email only, not Transactional email and not the other Channels.
-- **An address is fields, required by its country's format**
-  ([[0183-a-postal-address-is-structured-by-its-country]]). A city and a country are not one; a PO box or a
-  commercial mail receiving agency's mailbox is an address line. Nothing is geocoded or checked against a
-  postal service.
+- **An address is fields, not text**: a country (ISO 3166-1 alpha-2) and the lines its format names (three address
+  lines, sublocality, locality, region, postal code). "No address" is none at all, and clearing it makes it none; a
+  field the country's format does not use is refused. A PO box or a commercial mail receiving agency's mailbox is an
+  address line. Nothing is geocoded or checked against a postal service.
+- **A country's format decides what is required and how it is written**, from `github.com/bojanz/address`
+  (Google's libaddressinput data, the CLDR country list): its required fields and its region list are checked on
+  save, and a missing one is refused on its own field. The first address line is required in every country, over
+  the format (four formats leave it optional), so a city and a country alone never pass. A postal code that does
+  not match the country's pattern is a warning, not a refusal: the data may lag a real code, and a sender must
+  never be left unable to send.
+- **Arming checks only that an address is there** and never re-validates it: a newer release of the format data does
+  not stop a send.
+- **The console reads the formats through a typed `/site` operation** and renders the form of the chosen country
+  from it.
+- **The email writes the address in its country's local layout**, one line per line of the format, the fields as
+  typed and the country named in its own language, for every country, and the same lines in the text part (ADR 0255).
 - **The earlier signs help, they do not decide**: a Content check (ADR 0130) shows the missing address in
   the editor before Schedule or Publish; Needs attention (ADR 0209) shows it while the Workspace has an
   email Integration and no address; the external `GET /workspace` returns `postalAddress`, read-only, so
@@ -43,7 +59,12 @@ missing address is a fault in the email itself.
 ## Rejected
 
 - **Free text, any that is not empty.** We decided this and dropped it: it arms a send with "Berlin,
-  Germany", which is no address.
+  Germany", which is no address. A heuristic warning beside it (no digit, one line) would be a guess about every
+  country's addresses.
+- **Verification with a postal service**: no service covers every country, and email platforms do not
+  do it.
+- **The address in Latin script with the country's name in English.** We decided this and dropped it when the
+  footer became the author's, in the sender's own language (ADR 0255).
 - **A warning only**: an agent or a hurried person sends past it, and the mail goes out unlawful in the
   one place the law names.
 - **A Hold reason**: it would stop a send already going out and make the problem known after the fact,

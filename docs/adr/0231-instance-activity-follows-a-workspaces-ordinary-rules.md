@@ -4,9 +4,7 @@ build: [2419, 2420]
 
 # Instance activity follows a Workspace's ordinary rules
 
-> Amends [[0225-staff-choose-a-workspace-for-instance-activity-events]]: replaces how the facts
-> reach the Activity Workspace, when a selection takes effect, the refusal to delete the Activity
-> Workspace, and its "Identity and deletion" section.
+> Builds on [[0225-staff-choose-a-workspace-for-instance-activity-events]] (the Activity Workspace).
 
 ADR 0225 records how Users and Workspaces adopt the app as Events in a Workspace Staff select. It
 was built as exceptions to the rules every Workspace follows: a recording path of its own through

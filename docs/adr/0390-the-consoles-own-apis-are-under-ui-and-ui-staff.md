@@ -4,11 +4,11 @@ build: done
 
 # The consoles' own APIs are under `/ui` and `/ui-staff`
 
-Amends [[0026-operator-console-and-abuse-detector]] and
-[[0063-every-instance-has-a-staff-console-and-sign-up-is-always-open]] (the prefix of the Staff API
-and of the job queue's UI), [[0330-every-url-follows-resource-routing]] (the contracts it names keep
-their names, under new prefixes) and [[0036-paths-embedded-in-sent-mail-and-customer-sites-outlive-a-major]]
-(the sign-in callback in its table).
+Builds on [[0026-operator-console-and-abuse-detector]] and
+[[0063-every-instance-has-a-staff-console-and-sign-up-is-always-open]] (the prefix of the Staff API and of the
+job queue's UI), [[0330-every-url-follows-resource-routing]] (the contracts it names keep their names, under new
+prefixes) and [[0036-paths-embedded-in-sent-mail-and-customer-sites-outlive-a-major]] (the sign-in callback in
+its table).
 
 ## Context
 

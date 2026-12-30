@@ -501,7 +501,7 @@ type SetDomainJoinInput struct {
 // records who did (the Membership Opener) and their answer to "Tell me when someone joins"
 // (NotifyMe), which Notice delivery reads when a person joins (ADR 0317). A save while it is on, and
 // switching it off, keep both: the member told stops the notices by turning it off and on again
-// (ADR 0325). The Workspace lock the transaction takes makes the read of the switch current.
+// (ADR 0317). The Workspace lock the transaction takes makes the read of the switch current.
 func (m *Module) SetDomainJoin(ctx context.Context, s *ent.Scoped, revision *int64, in SetDomainJoinInput) (*ent.Workspace, error) {
 	var saved *ent.Workspace
 	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked) error {

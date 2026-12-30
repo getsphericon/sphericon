@@ -5,7 +5,7 @@ namespace Sphericon;
 
 /**
  * Request body for creating a template from the console: the fields its form holds, a blank text
- * `''` and no document `null` (ADR 0206). A template is written in the editor (`doc`, ADR 0216); the
+ * `''` and no document `null` (ADR 0206). A template is written in the editor (`doc`, ADR 0040); the
  * server renders its body.
  */
 model SiteCreateTemplateInput {

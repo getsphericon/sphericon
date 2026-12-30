@@ -4,8 +4,8 @@ build: done
 
 # Each server SDK lives in a repository of its own
 
-> Amends [[0291-the-core-uses-elv2-and-the-sdks-use-mit]]: the server SDKs and their MIT licenses leave this
-> repository. The browser SDK stays.
+> Builds on [[0291-the-core-uses-elv2-and-the-sdks-use-mit]] (the licenses). The browser SDK stays in this
+> repository.
 
 ## Context
 

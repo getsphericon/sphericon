@@ -43,7 +43,7 @@ type CreateBroadcastValues = z.input<typeof createSchema>
 
 // A new Broadcast is made from what it cannot be without (docs/standards/ui.md, "Page header"):
 // its name and its Channel, which it keeps from then on (ADR 0080). Create makes the draft and opens
-// its editor, where the rest is written, its audience included (ADR 0202). Opened from a Segment's
+// its editor, where the rest is written, its audience included (ADR 0149). Opened from a Segment's
 // page, it names that Segment, and the draft starts with it as its audience.
 // The dialog is over the list, at an address of its own (ADR 0348).
 export function NewBroadcastModal() {

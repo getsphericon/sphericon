@@ -4,8 +4,8 @@ build: done
 
 # What a stream reads after its connection is live, and a phone names a person
 
-Amends [[0339-a-business-event-is-about-one-person-and-creates-a-contact-as-a-claim]] (who a Business
-event creates), [[0044-history-arrives-as-a-backfill-and-a-live-event-never-claims-to-be-old]] and
+Builds on [[0339-a-business-event-is-about-one-person-and-creates-a-contact-as-a-claim]] (who a Business event
+creates), [[0044-history-arrives-as-a-backfill-and-a-live-event-never-claims-to-be-old]] and
 [[0350-each-subscription-and-import-stream-keeps-its-own-state-and-runs-in-the-background]] (what a
 reconciliation brings).
 

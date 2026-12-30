@@ -4,10 +4,9 @@ build: [2874, 2875, 2876, 2877, 2878]
 
 # A property test reads a list by one element that passes a filter
 
-> Amends [[0133-a-trigger-exit-or-goal-matches-an-event-by-its-action-and-properties]],
+> Builds on [[0133-a-trigger-exit-or-goal-matches-an-event-by-its-action-and-properties]],
 > [[0153-a-conditions-event-test-filters-the-events-it-counts-by-their-properties]] and
-> [[0180-a-property-test-runs-in-postgres-as-one-sql-json-path]] (a property that holds a list failed
-> every test).
+> [[0180-a-property-test-runs-in-postgres-as-one-sql-json-path]] (how a property is tested).
 
 ## Context
 

@@ -4,9 +4,9 @@ build: [2831]
 
 # The customer's server lifts only the opt-outs it recorded
 
-> Amends [[0121-a-preference-page-per-destination-and-only-the-person-lifts-a-refusal]] (one exception to
-> "only the person lifts a refusal"), [[0016-mcp-surface-projection-of-external-api]] (the rule stays whole
-> for agents) and [[0213-a-channel-state-is-one-value-and-opt-outs-are-seen-through-the-contact]] (a new `via`).
+> Builds on [[0121-a-preference-page-per-destination-and-only-the-person-lifts-a-refusal]] (one exception to "only
+> the person lifts a refusal"), [[0016-mcp-surface-projection-of-external-api]] (the rule stays whole for agents)
+> and [[0213-a-channel-state-is-one-value-and-opt-outs-are-seen-through-the-contact]] (a new `via`).
 
 ## Context
 

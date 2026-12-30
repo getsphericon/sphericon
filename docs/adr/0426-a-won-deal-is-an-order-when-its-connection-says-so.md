@@ -4,7 +4,7 @@ build: [4394]
 
 # A won deal is an Order when its Connection says so
 
-Amends [[0064-revenue-is-read-from-order-events-and-credited-to-the-last-clicked-message]] and
+Builds on [[0064-revenue-is-read-from-order-events-and-credited-to-the-last-clicked-message]] and
 [[0355-orders-are-read-only-from-what-the-shops-server-reports]]: a CRM's won deal can report an Order too.
 
 ## Context

@@ -4,13 +4,12 @@ build: [1102, 1680, 1683, 1684, 1691]
 
 # A web push Binding reaches a Contact only by proof, and its browser's reports keep it current
 
-> Amends [[0171-an-identify-through-the-collect-key-is-a-claim-until-the-customers-server-proves-it]]
-> (a proven Identify announces the Bindings it hands over on every Channel, and the tracker's push
-> reports carry the Identity token), [[0077-consent-on-the-new-channels]] (an explicit subscribe is
-> web push's reversal in the Channel), [[0093-the-tracker-waits-for-storage-consent-when-asked]]
-> (the push calls under Tracker consent) and
-> [[0121-a-preference-page-per-destination-and-only-the-person-lifts-a-refusal]] (what the page
-> shows for a web push Destination).
+> Builds on [[0171-an-identify-through-the-collect-key-is-a-claim-until-the-customers-server-proves-it]] (a proven
+> Identify announces the Bindings it hands over on every Channel, and the tracker's push reports carry the
+> Identity token), [[0077-consent-on-the-new-channels]] (an explicit subscribe is web push's reversal in the
+> Channel), [[0093-the-tracker-waits-for-storage-consent-when-asked]] (the push calls under Tracker consent) and
+> [[0121-a-preference-page-per-destination-and-only-the-person-lifts-a-refusal]] (what the page shows for a web
+> push Destination).
 
 ## Context
 

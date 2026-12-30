@@ -287,7 +287,7 @@ func TestUpdatePatchClearsANullAndKeepsAnAbsentField(t *testing.T) {
 	require.NotNil(t, b.SegmentID, "an absent field keeps the stored value")
 	assert.Equal(t, seg, *b.SegmentID)
 
-	// A cleared Segment leaves the audience to be chosen again (ADR 0202).
+	// A cleared Segment leaves the audience to be chosen again (ADR 0149).
 	b, err = m.UpdateOn(ctx, s, broadcasts.OnChannel{Channel: channels.Email, ID: fixtures.BroadcastDraftID}, broadcasts.UpdateInput{Revision: new(testhelper.BroadcastRevisionIn(ctx, t, s, fixtures.BroadcastDraftID)),
 		SegmentID: patch.Clear[int64](),
 	})

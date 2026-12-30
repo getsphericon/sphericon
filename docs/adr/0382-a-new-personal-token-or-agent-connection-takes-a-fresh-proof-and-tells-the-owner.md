@@ -4,7 +4,7 @@ build: done
 
 # A new Personal token or Agent connection takes a proof of identity and tells the owner
 
-Amends [[0052-a-passkey-replaces-the-password-and-the-second-factor]],
+Builds on [[0052-a-passkey-replaces-the-password-and-the-second-factor]],
 [[0170-the-first-proof-of-an-address-drops-what-was-set-up-before-it]] and
 [[0198-account-notices-for-email-and-password-changes]].
 

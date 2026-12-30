@@ -4,8 +4,8 @@ build: [2609, 2628, 2629, 2630, 2683]
 
 # An owner key is declared on the edge, and the generator builds it
 
-> Amends [[0017-workspace-scoping-generated-scoped-client]] ("References agree about their owner"):
-> which references the database checks against their owner, and how a key is declared.
+> Builds on [[0017-workspace-scoping-generated-scoped-client]] ("References agree about their owner"): which
+> references the database checks against their owner, and how a key is declared.
 
 ## Context
 

@@ -1,12 +1,10 @@
 ---
-build: [3180, 3152, 3181]
+build: [3122, 3138, 3139, 3140, 3141, 3142, 3143, 3180, 3152, 3181]
 ---
 
 # Callback setup reads before it writes and never takes a sender another route holds
 
-> Builds on [[0306-retrying-sender-setup-keeps-the-saved-account]] (check an unconfirmed change at the
-> Provider, repair it explicitly) and [[0292-a-connection-can-serve-several-sending-integrations]]
-> (exclusive resources), for the SMS Channel.
+> Builds on [[0292-a-connection-can-serve-several-sending-integrations]] (exclusive resources).
 
 ## Context
 
@@ -22,6 +20,11 @@ doing it for one Provider in the core is not.
 
 ## Decisions
 
+- **An unconfirmed change at the Provider is checked before it is made again**, on every Channel. When the answer to
+  a change is lost, the app cannot tell whether it was made, and repeating it blind can discard incoming updates.
+  Where the Provider lets the app read the result, the server reads it by itself, and a confirmed change lets setup
+  go on. Where it does not, the change stays unconfirmed, and the saved account offers an explicit repair. Nothing
+  makes the change again by itself, and no time that passes resolves an unknown result.
 - **The adapter declares Callback setup.** `CAPABILITY_SMS_CALLBACK_SETUP` in its manifest says it can
   both point a sender's callbacks at a URL (`ConfigureSMSCallback`) and read where they point
   (`ReadSMSCallback`). The integrations registry refuses an adapter that declares one without
@@ -32,7 +35,7 @@ doing it for one Provider in the core is not.
   capability means this sender has no callback to set, as an alphanumeric sender ID has none: the sender
   connects with no Callback setup. The app judges ours, free or held.
 - **Read before writing again.** After a lost reply the app reads. Its own address confirms the change;
-  anything else, or a failed read, leaves the setup unconfirmed (ADR 0306), which is stored as `manual`.
+  anything else, or a failed read, leaves the setup unconfirmed, which is stored as `manual`.
   Repeating the write blind could take a sender that changed hands meanwhile.
 - **Repair takes only a free sender.** The explicit repair applies the address when the read shows no
   address and nothing holding the route. A sender pointed elsewhere stays as it is, whoever pointed it:

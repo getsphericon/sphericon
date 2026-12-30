@@ -4,11 +4,10 @@ build: done
 
 # A Provider says why it did not answer and how long to wait
 
-Amends [[0293-one-provider-implementation-runs-embedded-or-over-grpc]] (the outcomes an adapter
-classifies), [[0351-a-failing-provider-is-paused-and-never-takes-every-worker]] (the wait after a
-provider's own throttle) and
-[[0406-broadcasts-leave-a-tenth-of-a-maximum-per-24-hours-free]] (the ceiling of an hour on a Deferral
-the provider caused).
+Builds on [[0293-one-provider-implementation-runs-embedded-or-over-grpc]] (the outcomes an adapter classifies),
+[[0351-a-failing-provider-is-paused-and-never-takes-every-worker]] (the wait after a provider's own throttle)
+and [[0406-broadcasts-leave-a-tenth-of-a-maximum-per-24-hours-free]] (the ceiling of an hour on a Deferral the
+provider caused).
 
 ## Context
 

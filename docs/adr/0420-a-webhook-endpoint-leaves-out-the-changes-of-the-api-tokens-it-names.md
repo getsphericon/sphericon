@@ -4,7 +4,8 @@ build: done
 
 # A Webhook endpoint leaves out the changes of the API tokens it names
 
-> Amends [[0345-a-webhook-endpoint-keeps-its-deliveries-and-redelivers]] (which endpoints a delivery is kept for).
+> Builds on [[0345-a-webhook-endpoint-keeps-its-deliveries-and-redelivers]] (which endpoints a delivery is kept
+> for).
 
 ## Context
 

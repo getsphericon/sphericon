@@ -4,8 +4,8 @@ build: [2495, 2496, 2497, 2498, 3062]
 
 # Contact intake suggests a likely typo of a big mailbox domain
 
-> Amends [[0117-contact-intake-refuses-a-new-address-at-a-domain-without-mail]]: every intake path also
-> checks an address for a likely typo of its domain, and the check is a warning on all of them.
+> Builds on [[0117-contact-intake-refuses-a-new-address-at-a-domain-without-mail]]: every intake path also checks
+> an address for a likely typo of its domain, and the check is a warning on all of them.
 
 A person who types `jane@gmial.com` into a sign-up form never gets the Confirmation and never learns
 why, and a Workspace whose list holds such addresses mails nobody at them. ADR 0117 catches a typo

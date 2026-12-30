@@ -4,9 +4,9 @@ build: done
 
 # A person approves what an agent sends, each time or, for one address, in advance
 
-Amends [[0016-mcp-surface-projection-of-external-api]] (the send lock) and
-[[0132-what-an-injected-agent-could-do-is-bounded-by-origin-marks-an-egress-lock-and-review]] (what a
-send over MCP needs).
+Builds on [[0016-mcp-surface-projection-of-external-api]] (the send lock) and
+[[0132-what-an-injected-agent-could-do-is-bounded-by-origin-marks-an-egress-lock-and-review]] (what a send over
+MCP needs).
 
 ## Context
 

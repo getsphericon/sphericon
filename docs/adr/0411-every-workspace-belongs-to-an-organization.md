@@ -5,12 +5,13 @@ terms: [Organization Owner, Billing member, Organization audit log]
 
 # Every Workspace belongs to an Organization, which holds people and no data
 
-> Amends [[0004-multi-user-workspaces-via-membership]] (access has a second level above the Membership),
+> Builds on [[0004-multi-user-workspaces-via-membership]] (access has a second level above the Membership),
 > [[0009-usage-metering-and-operator-holds]] (who opens the Account link, and what a Staff hold is set on),
-> [[0043-workspaces-have-no-slug-and-are-deleted-softly]] (who creates a Workspace, and the name of the first one),
-> [[0050-a-user-deletes-themself-at-once-and-the-audit-log-keeps-their-name]] (when a User may delete themself),
-> [[0317-the-team-page-admits-people-by-invitations-a-join-link-and-join-domains]] (an Invitation to several Workspaces, and
-> what the daily limit counts) and [[0352-the-sidebar-reads-from-the-workspace-to-the-person]] (the Workspace's menu).
+> [[0043-workspaces-have-no-slug-and-are-deleted-softly]] (who creates a Workspace, and the name of the first
+> one), [[0050-a-user-deletes-themself-at-once-and-the-audit-log-keeps-their-name]] (when a User may delete
+> themself), [[0317-the-team-page-admits-people-by-invitations-a-join-link-and-join-domains]] (an Invitation to
+> several Workspaces, and what the daily limit counts) and
+> [[0352-the-sidebar-reads-from-the-workspace-to-the-person]] (the Workspace's menu).
 
 ## Context
 

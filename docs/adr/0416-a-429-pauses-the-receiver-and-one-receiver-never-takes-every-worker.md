@@ -4,7 +4,7 @@ build: done
 
 # A 429 pauses the receiver, and one receiver never takes every worker
 
-Amends [[0039-outbound-calls-to-third-party-hooks]] (what a 429 does, and to which calls). It follows
+Builds on [[0039-outbound-calls-to-third-party-hooks]] (what a 429 does, and to which calls). It follows
 [[0351-a-failing-provider-is-paused-and-never-takes-every-worker]], which decided the same for Providers.
 
 ## Context

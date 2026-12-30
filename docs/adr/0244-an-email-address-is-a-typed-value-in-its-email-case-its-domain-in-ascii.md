@@ -4,10 +4,10 @@ build: [2584, 2585, 2586, 2587, 2588]
 
 # An email address is a typed value in its Email case, its domain in ASCII
 
-> Extends the Email case, and with it [[0051-a-workspace-admits-users-by-a-verified-join-domain]] and
-> [[0071-a-tracking-domain-is-the-workspaces-own-not-a-sending-domains]], which already hold a domain
-> lower case with IDN as punycode, to every stored email address. Applies
-> [[0107-a-domain-module-checks-every-input-to-its-writes]] to the address.
+> Applies the Email case, and the rule of [[0051-a-workspace-admits-users-by-a-verified-join-domain]] and
+> [[0071-a-tracking-domain-is-the-workspaces-own-not-a-sending-domains]] that a domain is held lower case with IDN
+> as punycode, to every stored email address. Applies [[0107-a-domain-module-checks-every-input-to-its-writes]] to
+> the address.
 
 ## Context
 

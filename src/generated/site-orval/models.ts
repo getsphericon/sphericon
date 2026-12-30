@@ -12050,7 +12050,7 @@ export interface PickBroadcastWinnerInput {
 }
 
 /**
- * A Workspace’s physical mailing address in the layout of its country (ADR 0183).
+ * A Workspace’s physical mailing address in the layout of its country (ADR 0156).
  */
 export interface PostalAddress {
   /** ISO 3166-1 alpha-2 country code */
@@ -12087,7 +12087,7 @@ export interface PostalAddressCountries {
 }
 
 /**
- * A field of a Postal address, apart from the country that chooses its format (ADR 0183).
+ * A field of a Postal address, apart from the country that chooses its format (ADR 0156).
  */
 export type PostalAddressField = typeof PostalAddressField[keyof typeof PostalAddressField];
 
@@ -14772,7 +14772,7 @@ export interface SiteBroadcastFields {
   name: Name;
   /**
      * The segment the broadcast goes to; null while its audience is not chosen, which Send,
-     * Schedule and the review refuse (ADR 0202). Once the broadcast leaves draft it pins the
+     * Schedule and the review refuse (ADR 0149). Once the broadcast leaves draft it pins the
      * segment's latest version (`segmentVersion`), which its recipients are resolved from. A change to an archived segment is refused with 400; the stored one written again
      * is kept, archived or not.
      */
@@ -15133,7 +15133,7 @@ export interface SiteBroadcastSummary {
   name: Name;
   /** The Channel the broadcast sends on, fixed when it was created: its own pages and endpoints are this Channel's */
   channel: BroadcastChannel;
-  /** The segment the broadcast goes to; null while its audience is not chosen (ADR 0202) */
+  /** The segment the broadcast goes to; null while its audience is not chosen (ADR 0149) */
   segment: SegmentRef | null;
   /** The topic the broadcast belongs to (ADR 0276); null for none */
   topicId: EntityId | null;
@@ -16057,7 +16057,7 @@ export interface SiteControlGroupResource {
 export interface SiteCreateBroadcastFields {
   /** Internal broadcast name */
   name: Name;
-  /** The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 400 until an update names one. An archived segment is refused with 400. */
+  /** The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0149): Send and Schedule refuse the draft with 400 until an update names one. An archived segment is refused with 400. */
   segmentId?: EntityId;
   /** The topic the broadcast belongs to (ADR 0276): an opt-out of it stops the broadcast's email, and its unsubscribe link leaves the topic. Null or omitted is none. An unknown or archived topic is refused with 400. */
   topicId?: EntityId | null;
@@ -16138,7 +16138,7 @@ export interface SiteCreateContactInput {
 export interface SiteCreateEmailBroadcastInput {
   /** Internal broadcast name */
   name: Name;
-  /** The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 400 until an update names one. An archived segment is refused with 400. */
+  /** The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0149): Send and Schedule refuse the draft with 400 until an update names one. An archived segment is refused with 400. */
   segmentId?: EntityId;
   /** The topic the broadcast belongs to (ADR 0276): an opt-out of it stops the broadcast's email, and its unsubscribe link leaves the topic. Null or omitted is none. An unknown or archived topic is refused with 400. */
   topicId?: EntityId | null;
@@ -16609,7 +16609,7 @@ export interface SmsBroadcastVariantInput {
 export interface SiteCreateSmsBroadcastInput {
   /** Internal broadcast name */
   name: Name;
-  /** The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 400 until an update names one. An archived segment is refused with 400. */
+  /** The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0149): Send and Schedule refuse the draft with 400 until an update names one. An archived segment is refused with 400. */
   segmentId?: EntityId;
   /** The topic the broadcast belongs to (ADR 0276): an opt-out of it stops the broadcast's email, and its unsubscribe link leaves the topic. Null or omitted is none. An unknown or archived topic is refused with 400. */
   topicId?: EntityId | null;
@@ -16681,7 +16681,7 @@ export interface TelegramBroadcastVariantInput {
 export interface SiteCreateTelegramBroadcastInput {
   /** Internal broadcast name */
   name: Name;
-  /** The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 400 until an update names one. An archived segment is refused with 400. */
+  /** The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0149): Send and Schedule refuse the draft with 400 until an update names one. An archived segment is refused with 400. */
   segmentId?: EntityId;
   /** The topic the broadcast belongs to (ADR 0276): an opt-out of it stops the broadcast's email, and its unsubscribe link leaves the topic. Null or omitted is none. An unknown or archived topic is refused with 400. */
   topicId?: EntityId | null;
@@ -16703,7 +16703,7 @@ export interface SiteCreateTelegramBroadcastInput {
 
 /**
  * Request body for creating a template from the console: the fields its form holds, a blank text
- * `''` and no document `null` (ADR 0206). A template is written in the editor (`doc`, ADR 0216); the
+ * `''` and no document `null` (ADR 0206). A template is written in the editor (`doc`, ADR 0040); the
  * server renders its body.
  */
 export interface SiteCreateTemplateInput {
@@ -16772,7 +16772,7 @@ export interface WhatsAppBroadcastVariantInput {
 export interface SiteCreateWhatsAppBroadcastInput {
   /** Internal broadcast name */
   name: Name;
-  /** The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 400 until an update names one. An archived segment is refused with 400. */
+  /** The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0149): Send and Schedule refuse the draft with 400 until an update names one. An archived segment is refused with 400. */
   segmentId?: EntityId;
   /** The topic the broadcast belongs to (ADR 0276): an opt-out of it stops the broadcast's email, and its unsubscribe link leaves the topic. Null or omitted is none. An unknown or archived topic is refused with 400. */
   topicId?: EntityId | null;
@@ -17200,7 +17200,7 @@ export interface SiteEmailBroadcastResource {
   name: Name;
   /**
      * The segment the broadcast goes to; null while its audience is not chosen, which Send,
-     * Schedule and the review refuse (ADR 0202). Once the broadcast leaves draft it pins the
+     * Schedule and the review refuse (ADR 0149). Once the broadcast leaves draft it pins the
      * segment's latest version (`segmentVersion`), which its recipients are resolved from. A change to an archived segment is refused with 400; the stored one written again
      * is kept, archived or not.
      */
@@ -19907,7 +19907,7 @@ export interface SitePendingSignup {
 }
 
 /**
- * The Workspace's postal address as the console edits it (ADR 0183, ADR 0206): every field of
+ * The Workspace's postal address as the console edits it (ADR 0156, ADR 0206): every field of
  * the layout, a field its country does not use or the Workspace left blank read as `''`.
  */
 export interface SitePostalAddress {
@@ -21598,7 +21598,7 @@ export interface SiteSmsBroadcastResource {
   name: Name;
   /**
      * The segment the broadcast goes to; null while its audience is not chosen, which Send,
-     * Schedule and the review refuse (ADR 0202). Once the broadcast leaves draft it pins the
+     * Schedule and the review refuse (ADR 0149). Once the broadcast leaves draft it pins the
      * segment's latest version (`segmentVersion`), which its recipients are resolved from. A change to an archived segment is refused with 400; the stored one written again
      * is kept, archived or not.
      */
@@ -21879,7 +21879,7 @@ export interface SiteTelegramBroadcastResource {
   name: Name;
   /**
      * The segment the broadcast goes to; null while its audience is not chosen, which Send,
-     * Schedule and the review refuse (ADR 0202). Once the broadcast leaves draft it pins the
+     * Schedule and the review refuse (ADR 0149). Once the broadcast leaves draft it pins the
      * segment's latest version (`segmentVersion`), which its recipients are resolved from. A change to an archived segment is refused with 400; the stored one written again
      * is kept, archived or not.
      */
@@ -22358,7 +22358,7 @@ export interface SiteUpdateEmailBroadcastInput {
   name: Name;
   /**
      * The segment the broadcast goes to; null while its audience is not chosen, which Send,
-     * Schedule and the review refuse (ADR 0202). Once the broadcast leaves draft it pins the
+     * Schedule and the review refuse (ADR 0149). Once the broadcast leaves draft it pins the
      * segment's latest version (`segmentVersion`), which its recipients are resolved from. A change to an archived segment is refused with 400; the stored one written again
      * is kept, archived or not.
      */
@@ -22650,7 +22650,7 @@ export interface SiteUpdateSmsBroadcastInput {
   name: Name;
   /**
      * The segment the broadcast goes to; null while its audience is not chosen, which Send,
-     * Schedule and the review refuse (ADR 0202). Once the broadcast leaves draft it pins the
+     * Schedule and the review refuse (ADR 0149). Once the broadcast leaves draft it pins the
      * segment's latest version (`segmentVersion`), which its recipients are resolved from. A change to an archived segment is refused with 400; the stored one written again
      * is kept, archived or not.
      */
@@ -22721,7 +22721,7 @@ export interface SiteUpdateTelegramBroadcastInput {
   name: Name;
   /**
      * The segment the broadcast goes to; null while its audience is not chosen, which Send,
-     * Schedule and the review refuse (ADR 0202). Once the broadcast leaves draft it pins the
+     * Schedule and the review refuse (ADR 0149). Once the broadcast leaves draft it pins the
      * segment's latest version (`segmentVersion`), which its recipients are resolved from. A change to an archived segment is refused with 400; the stored one written again
      * is kept, archived or not.
      */
@@ -22910,7 +22910,7 @@ export interface SiteUpdateWhatsAppBroadcastInput {
   name: Name;
   /**
      * The segment the broadcast goes to; null while its audience is not chosen, which Send,
-     * Schedule and the review refuse (ADR 0202). Once the broadcast leaves draft it pins the
+     * Schedule and the review refuse (ADR 0149). Once the broadcast leaves draft it pins the
      * segment's latest version (`segmentVersion`), which its recipients are resolved from. A change to an archived segment is refused with 400; the stored one written again
      * is kept, archived or not.
      */
@@ -23562,7 +23562,7 @@ export interface SiteWhatsAppBroadcastResource {
   name: Name;
   /**
      * The segment the broadcast goes to; null while its audience is not chosen, which Send,
-     * Schedule and the review refuse (ADR 0202). Once the broadcast leaves draft it pins the
+     * Schedule and the review refuse (ADR 0149). Once the broadcast leaves draft it pins the
      * segment's latest version (`segmentVersion`), which its recipients are resolved from. A change to an archived segment is refused with 400; the stored one written again
      * is kept, archived or not.
      */
@@ -24992,7 +24992,7 @@ export type SiteAuthSignInProviderAuthorizationGetParams = {
   /**
    * The token of an Invitation link: the sign-in then accepts that Invitation when the
    * provider's trusted email is the invited address, and an Invitation opens a closed
-   * Sign-up for that address (ADR 0042). A mismatch creates nothing. A User with a Second factor
+   * Sign-up for that address (ADR 0237). A mismatch creates nothing. A User with a Second factor
    * accepts it on the Invitation page, after the second step.
    */
   invitation?: string;

@@ -4,8 +4,8 @@ build: [2455, 2456, 2457, 2458]
 
 # A send starts only from a verified Sending domain
 
-> Amends [[0010-sending-domains-native-dkim]]: the send gate is also asked when a send starts, and
-> its hold is left to a domain that loses its verification after the start.
+> Builds on [[0010-sending-domains-native-dkim]]: the send gate is also asked when a send starts, and its hold is
+> left to a domain that loses its verification after the start.
 
 An email Integration is saved with any From, and a Broadcast saved with no From of its own sends
 from the Integration's. Nothing checked that From before the send: a Workspace that connected its

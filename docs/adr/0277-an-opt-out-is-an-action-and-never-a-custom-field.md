@@ -4,7 +4,7 @@ build: [2847, 2848, 2851]
 
 # An opt-out is an Action, and never a Custom field
 
-> Amends [[0270-the-customers-server-lifts-only-the-opt-outs-it-recorded]] (one more `via`).
+> Builds on [[0270-the-customers-server-lifts-only-the-opt-outs-it-recorded]] (one more `via`).
 
 ## Context
 

@@ -30,7 +30,7 @@ export interface ChecklistProps {
 export const checklistProps: ChecklistProps = { open: null, onOpen: noop, sendRow: null }
 
 // The fields every Channel's Broadcast holds besides its content, as its form holds them: its name,
-// its Segment (null while its audience is not chosen, ADR 0202), its Topic (null for none, ADR 0276)
+// its Segment (null while its audience is not chosen, ADR 0149), its Topic (null for none, ADR 0276)
 // and its Integration (null for the Channel's default).
 type BroadcastBasics = Pick<BroadcastValues, 'name' | 'segmentId' | 'topicId' | 'integrationId'>
 const blankBasics: BroadcastBasics = {
@@ -124,7 +124,7 @@ export const BroadcastShell = withFieldGroup({
         fields: [group.getFormFieldName('segmentId'), group.getFormFieldName('topicId')],
         panel: (
           <Stack gap="sm">
-            {/* It has no default: a draft is made before its audience is chosen (ADR 0202), and
+            {/* It has no default: a draft is made before its audience is chosen (ADR 0149), and
                 Send and Schedule refuse it at this field until it is. */}
             <AudienceChoices
               workspaceId={workspaceId}

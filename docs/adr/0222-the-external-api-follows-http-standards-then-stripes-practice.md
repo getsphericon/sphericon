@@ -4,10 +4,9 @@ build: [2323]
 
 # The external API follows HTTP's standards, then Stripe's practice
 
-> Amends [[0119-an-edit-names-the-revision-it-was-made-on]] (the revision travels as `ETag` and
-> `If-Match`), [[0103-every-error-is-the-default-problem-response]] (every problem carries a code;
-> field errors are a list) and [[0025-rate-limiting-hybrid-store-workspace-key]] (`RateLimit` and
-> `RateLimit-Policy` replace `X-RateLimit-*`).
+> Builds on [[0119-an-edit-names-the-revision-it-was-made-on]] (the revision travels as `ETag` and `If-Match`),
+> [[0103-every-error-is-the-default-problem-response]] (every problem carries a code; field errors are a list) and
+> [[0025-rate-limiting-hybrid-store-workspace-key]] (`RateLimit` and `RateLimit-Policy` replace `X-RateLimit-*`).
 
 The external `/api` grew one operation at a time, each shaped by the decision of its day, and graded against an
 outside baseline it fell short in ways an integrator met on the first call: no version anywhere; an update was a

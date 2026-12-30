@@ -260,7 +260,7 @@ model SiteWorkspaceResource {
   revision: Revision;
 }
 
-/** The Workspace's postal address as the console edits it (ADR 0183, ADR 0206): every field of
+/** The Workspace's postal address as the console edits it (ADR 0156, ADR 0206): every field of
  * the layout, a field its country does not use or the Workspace left blank read as `''`. */
 model SitePostalAddress {
   /** ISO 3166-1 alpha-2 country code */

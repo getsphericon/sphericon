@@ -4,8 +4,9 @@ build: done
 
 # A Provider's manifest names the request headers and the categories the app takes
 
-Amends [[0254-a-providers-inbound-callbacks-are-parsed-by-its-go-adapter]] and
-[[0307-a-providers-setup-is-standard-json-schema-drawn-by-rjsf-and-checked-by-a-validator]] (`x-callback-headers`).
+Builds on [[0254-a-providers-inbound-callbacks-are-parsed-by-its-go-adapter]] and
+[[0307-a-providers-setup-is-standard-json-schema-drawn-by-rjsf-and-checked-by-a-validator]]
+(`x-callback-headers`).
 
 ## Context
 

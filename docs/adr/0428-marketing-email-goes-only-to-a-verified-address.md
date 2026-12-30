@@ -5,13 +5,12 @@ terms: [Verified address, emailVerified, email.verified]
 
 # Marketing email goes only to a Verified address
 
-> Amends [[0013-double-opt-in-confirmation]] (the policy, its default and grandfathering),
+> Builds on [[0013-double-opt-in-confirmation]] (the policy and its default),
 > [[0088-phone-consent-from-an-on-site-form-comes-from-a-message-the-person-sends]] (a form's email),
-> [[0268-marketing-email-on-a-saas-instance-is-armed-after-a-person-states-the-list-consented]] (when the
-> Consent statement is asked),
-> [[0274-an-email-confirmation-follows-the-person-to-a-new-address-and-a-phones-does-not]] (marketing after a
-> change of address) and [[0339-a-business-event-is-about-one-person-and-creates-a-contact-as-a-claim]] (a
-> consent alone no longer opens marketing email).
+> [[0268-marketing-email-on-a-saas-instance-is-armed-after-a-person-states-the-list-consented]] (when the Consent
+> statement is asked), [[0274-an-email-confirmation-follows-the-person-to-a-new-address-and-a-phones-does-not]]
+> (marketing after a change of address) and
+> [[0339-a-business-event-is-about-one-person-and-creates-a-contact-as-a-claim]] (what opens marketing email).
 
 ## Context
 
