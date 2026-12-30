@@ -13,7 +13,7 @@ export const CanvasStep = createContext<FormStep>('capture')
 export const CanvasFormat = createContext<SiteOnsiteFormFormat>('popup')
 
 /** Whether a document holds an answer control, which makes it a form and not a banner. */
-export function hasAnswerControl(document: FormDocument): boolean {
+function hasAnswerControl(document: FormDocument): boolean {
   return document.root.props.capture.some((block) => 'single' in onsiteFormRules.blocks[block.type])
 }
 
