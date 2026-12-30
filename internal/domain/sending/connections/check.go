@@ -131,7 +131,7 @@ func (m *Module) checkProvider(ctx context.Context, s *ent.Scoped, row *ent.Conn
 	if auth.Setup.Keyed {
 		return m.checkKeyed(ctx, s, auth)
 	}
-	if auth.Setup.Bound() {
+	if auth.Setup.ConnectsAccount {
 		feed, err := m.checkedFeed(ctx, s, row.ID, auth.Setup.AccountCapabilities)
 		if err != nil {
 			return CheckReport{}, err

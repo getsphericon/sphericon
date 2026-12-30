@@ -160,27 +160,22 @@ func ConsentQuestion(reception *v1.EventReception, formID, questionID string) (*
 	return nil, nil
 }
 
-func (s Setup) RequireDataSource() error {
-	if s.DataSource == nil {
-		return ErrSetupUnsupported
-	}
-	return nil
-}
-
-// RequireAccountOrigin refuses the binding of an account that neither gives the app data nor takes it
-// (a Data source, an Ad platform or a database of a Warehouse feed).
+// RequireAccountOrigin refuses the binding of an account that is neither connected by its Provider's
+// manifest (connectsAccount) nor of a Provider that asks nothing of an account.
 func (s Setup) RequireAccountOrigin() error {
-	if !s.Bound() {
+	if !s.ConnectsAccount && !s.AccountFree {
 		return ErrSetupUnsupported
 	}
 	return nil
 }
 
-func (s Setup) RequireDataSourceAccount() error {
-	if s.Account == nil {
+// RequireConnectableAccount refuses to list the options of a setting of an account that the Member does
+// not connect (connectsAccount).
+func (s Setup) RequireConnectableAccount() error {
+	if !s.ConnectsAccount || s.Account == nil {
 		return ErrSetupUnsupported
 	}
-	return s.RequireDataSource()
+	return nil
 }
 
 // RequireSMS refuses the account of a Provider that describes no SMS senders.
