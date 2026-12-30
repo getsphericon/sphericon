@@ -1,5 +1,71 @@
 # Changelog
 
+## [0.30.0](https://github.com/getsphericon/sphericon/compare/v0.29.1...v0.30.0) (2026-12-30)
+
+
+### ⚠ BREAKING CHANGES
+
+* **integrations:** PATCH /integrations/{integrationId} and the MCP tool of it answer 409 to a config that names another, paused Connection. Upgrade: resume the Connection before moving a sender to it.
+* **connections:** a Connection of /api and the MCP tools no longer has needsAttention and has status instead. Upgrade: in a client of /api that reads needsAttention, read status; needs_attention, settings_unusable, provider_stopped and provider_refused ask for a look, paused and working do not.
+* **events:** the list of Events takes occurredAfter and occurredBefore, not createdAfter and createdBefore. Upgrade: in a client of /api that filters Events by createdAfter or createdBefore, send occurredAfter and occurredBefore; the old names are ignored, and the list comes back unfiltered.
+
+### Features
+
+* **audit:** declare the Audit log's actions once in the core ([#4274](https://github.com/getsphericon/sphericon/issues/4274)) ([13f4b0d](https://github.com/getsphericon/sphericon/commit/13f4b0d520cfeea235836b71f3048ecdd0792fa4))
+* **automations:** give the steps that send a queue of their own ([#4239](https://github.com/getsphericon/sphericon/issues/4239)) ([cf97f80](https://github.com/getsphericon/sphericon/commit/cf97f8025eacf1d3b058a0562c7b338777e248bb))
+* **automations:** queue a few sends of each account and keep the rest waiting on the Enrollment ([#4327](https://github.com/getsphericon/sphericon/issues/4327)) ([546a020](https://github.com/getsphericon/sphericon/commit/546a020ea6f00e6d921c452c55cc00900c670b08))
+* **broadcasts:** show a broadcast's audience under its name in the list ([f5a15a5](https://github.com/getsphericon/sphericon/commit/f5a15a506f6abd5334684130c600099ffb005e03))
+* **connections:** authorize a Connection's account in one module ([#4301](https://github.com/getsphericon/sphericon/issues/4301)) ([ccf7c9a](https://github.com/getsphericon/sphericon/commit/ccf7c9aeb2a5b0d1d4e5b9c820ae2f1c0a3d90db))
+* **connections:** connect and check an account by one rule of its manifest ([#4344](https://github.com/getsphericon/sphericon/issues/4344)) ([994ecf8](https://github.com/getsphericon/sphericon/commit/994ecf83c7e26c4a9d4726509a57f6edd4bd4ee9))
+* **connections:** give a Connection one status, decided by the server ([#4298](https://github.com/getsphericon/sphericon/issues/4298)) ([ee0eb06](https://github.com/getsphericon/sphericon/commit/ee0eb0618341af1663e63c2e5eb25f650ffe53ca)), refs [#4203](https://github.com/getsphericon/sphericon/issues/4203)
+* **connections:** say on which channels an account takes a new sender, or why on none ([#4276](https://github.com/getsphericon/sphericon/issues/4276)) ([6674145](https://github.com/getsphericon/sphericon/commit/6674145428b44cc9f509d8e3f8443b1ec6f504e2))
+* **connections:** say why a Data source needs attention ([#4311](https://github.com/getsphericon/sphericon/issues/4311)) ([e788baa](https://github.com/getsphericon/sphericon/commit/e788baa575f0256e3e4fcfd34aa87dcb564c44de))
+* **contacts:** edit a contact's custom fields in the console ([#4250](https://github.com/getsphericon/sphericon/issues/4250)) ([63305ac](https://github.com/getsphericon/sphericon/commit/63305ac6619b74e5741395f3634991d89a8e78bd)), refs [#4241](https://github.com/getsphericon/sphericon/issues/4241)
+* **contacts:** name what a Business event's claim of a person left out ([#4272](https://github.com/getsphericon/sphericon/issues/4272)) ([a103c99](https://github.com/getsphericon/sphericon/commit/a103c9971f901719cac62ce1b1e6abd48e7de8dd))
+* **contacts:** show a contact's messages, segments and automations ([#4251](https://github.com/getsphericon/sphericon/issues/4251)) ([f249231](https://github.com/getsphericon/sphericon/commit/f249231f01fb3a2f2cb4336161788fbab26d1773)), refs [#4242](https://github.com/getsphericon/sphericon/issues/4242)
+* **contacts:** show first whether a contact can be written to ([#4231](https://github.com/getsphericon/sphericon/issues/4231)) ([644e7a9](https://github.com/getsphericon/sphericon/commit/644e7a93fb0c8a34d4a4de50d32dfdcc4de57741))
+* **data-sources:** open an input and a Connection by their path on a platform's page ([#4278](https://github.com/getsphericon/sphericon/issues/4278)) ([a861347](https://github.com/getsphericon/sphericon/commit/a861347ac48a3a5af6d6be0117012377fc30f0a1))
+* **dev:** run the dev stack in the saas Mode ([8a08297](https://github.com/getsphericon/sphericon/commit/8a08297dfef763949f3a7312fdf86fe244076468))
+* **events:** order the Event log and a Contact's activity by when an Event happened ([#4236](https://github.com/getsphericon/sphericon/issues/4236)) ([9c347bd](https://github.com/getsphericon/sphericon/commit/9c347bd2069cbc74f69e6648bdbca1ac593c4a25))
+* **integrations:** refuse a move of a sender to a paused Connection ([#4310](https://github.com/getsphericon/sphericon/issues/4310)) ([a72246e](https://github.com/getsphericon/sphericon/commit/a72246e24f7a10e9d44fd4a0b77ce55f7bbbc270))
+* **preferences:** say what the person receives and keep one prominent action ([#4273](https://github.com/getsphericon/sphericon/issues/4273)) ([41a8270](https://github.com/getsphericon/sphericon/commit/41a82704f6085896c18ae822072fffae16b1046e))
+* say in Live Events which traits of an Identify were left out ([#4237](https://github.com/getsphericon/sphericon/issues/4237)) ([8559ca4](https://github.com/getsphericon/sphericon/commit/8559ca4403d7c9488559a00d06b233b3c00cb0eb))
+* **team:** show on the Access tab only what stays, and ask the rest when it matters ([185399e](https://github.com/getsphericon/sphericon/commit/185399e48dbd05ff5041d616cb5b7d35ab2da9e7))
+* **webhooks:** keep, show and send in order the deliveries that wait ([#4299](https://github.com/getsphericon/sphericon/issues/4299)) ([0f73e10](https://github.com/getsphericon/sphericon/commit/0f73e108977a081eb30fb8fb23cf9514c935e72a))
+* **webhooks:** let an endpoint leave out the changes of the API tokens it names ([#4331](https://github.com/getsphericon/sphericon/issues/4331)) ([270ddff](https://github.com/getsphericon/sphericon/commit/270ddff5568ee2e71f2bea0351b9b0fbd444ca7e))
+* **webhooks:** say in every delivery what made the change ([#4332](https://github.com/getsphericon/sphericon/issues/4332)) ([ee6e61e](https://github.com/getsphericon/sphericon/commit/ee6e61e84c165fcdf7d2b03b5c9b4d8f4223cf3a))
+
+
+### Bug Fixes
+
+* **auth:** stop the verification mail from asking to set a password ([9254a30](https://github.com/getsphericon/sphericon/commit/9254a30c64db79cac327da438ba6760b6ab3994a))
+* **ci:** fuzz every Fuzz target of the module, config included ([#4254](https://github.com/getsphericon/sphericon/issues/4254)) ([4c60ded](https://github.com/getsphericon/sphericon/commit/4c60ded954c8bced8d9246ad956ad4ebd028da4f))
+* **connections:** offer the check of an account exactly where it is made ([#4319](https://github.com/getsphericon/sphericon/issues/4319)) ([7d50160](https://github.com/getsphericon/sphericon/commit/7d5016009a5e18e691e40c92844e4de241df888c)), refs [#4308](https://github.com/getsphericon/sphericon/issues/4308)
+* **connections:** take the guide of a Provider from its manifest ([#4346](https://github.com/getsphericon/sphericon/issues/4346)) ([ef2e90a](https://github.com/getsphericon/sphericon/commit/ef2e90a1953dac9db073075565f5577e0a0be3a0))
+* **console:** call what sends a sender, never an integration ([#4345](https://github.com/getsphericon/sphericon/issues/4345)) ([b13266f](https://github.com/getsphericon/sphericon/commit/b13266fa7f9f77cd3afc1142c09ee08f8f7fa226))
+* **console:** keep the description under a page's title on one line ([5e7a101](https://github.com/getsphericon/sphericon/commit/5e7a1014fcdf275424aa5d79553de1b785771f8a))
+* **contacts:** name a Business event's phone that is not text as left out ([#4309](https://github.com/getsphericon/sphericon/issues/4309)) ([51284bd](https://github.com/getsphericon/sphericon/commit/51284bddc0fc7f5e6927c2e87f86fda240ed2c9e))
+* **contacts:** name an Identify's phone that is not text as left out in Live Events ([#4318](https://github.com/getsphericon/sphericon/issues/4318)) ([348a356](https://github.com/getsphericon/sphericon/commit/348a3564ca458cb8492f9464a47d7bc8ab7bda4f))
+* **data-sources:** offer an Event source input the actions of its state ([#4296](https://github.com/getsphericon/sphericon/issues/4296)) ([e455705](https://github.com/getsphericon/sphericon/commit/e4557050fdba444e06f3d79ed12873baf834d85a)), refs [#4206](https://github.com/getsphericon/sphericon/issues/4206)
+* **events:** select the Event log's period by when an Event happened ([#4261](https://github.com/getsphericon/sphericon/issues/4261)) ([a686e5f](https://github.com/getsphericon/sphericon/commit/a686e5fc0615b5699a4e2bdb2b4481568a94f9e6)), refs [#4247](https://github.com/getsphericon/sphericon/issues/4247)
+* **forms:** keep a form's observations over a refresh of the configuration ([#4312](https://github.com/getsphericon/sphericon/issues/4312)) ([e0e84ee](https://github.com/getsphericon/sphericon/commit/e0e84eeacc965b9e42e3e33cda4bb11a1420eff6))
+* **forms:** keep a Teaser's click and a form's close over a refresh of the configuration ([#4321](https://github.com/getsphericon/sphericon/issues/4321)) ([6a195a3](https://github.com/getsphericon/sphericon/commit/6a195a38431f3abe1066cb85f14bd0a81a43bb35))
+* **forms:** name the Visitor of a form submitted during a refresh of the configuration ([#4326](https://github.com/getsphericon/sphericon/issues/4326)) ([6f15848](https://github.com/getsphericon/sphericon/commit/6f15848213c30096f5dbf8d5ffe3d422fdfa30d4)), refs [#4324](https://github.com/getsphericon/sphericon/issues/4324)
+* **logging:** keep why a service a request needs did not answer ([#4329](https://github.com/getsphericon/sphericon/issues/4329)) ([322c834](https://github.com/getsphericon/sphericon/commit/322c834a7e5beb1b92e0e512cd6865e3b9250964))
+* **logging:** log no fault when a client leaves while its answer is written ([#4322](https://github.com/getsphericon/sphericon/issues/4322)) ([dacfec9](https://github.com/getsphericon/sphericon/commit/dacfec934d4457cc49e5ebd0480008c2c9a73f1f))
+* **logs:** drop the queue's own line of a failed job ([#4297](https://github.com/getsphericon/sphericon/issues/4297)) ([b1c952c](https://github.com/getsphericon/sphericon/commit/b1c952c8afe88fde6401a3ef0ebace650007caa0))
+* **logs:** keep a customer's silent receiver out of the log ([#4252](https://github.com/getsphericon/sphericon/issues/4252)) ([bb704ec](https://github.com/getsphericon/sphericon/commit/bb704ec0bad4a513c7d534f6d5591ac842455a0f))
+* **logs:** keep what is the customers' own out of the log ([#4227](https://github.com/getsphericon/sphericon/issues/4227)) ([3d72383](https://github.com/getsphericon/sphericon/commit/3d7238367642fd932f37f15a5c32ec0830dc1a59))
+* **orders:** advise an Order Updated only where it corrects the Order ([#4256](https://github.com/getsphericon/sphericon/issues/4256)) ([18dc416](https://github.com/getsphericon/sphericon/commit/18dc416f1758eb5974152dc60329412c59c382bb))
+* **preferences:** promise messages about the account and orders only on an email page ([#4253](https://github.com/getsphericon/sphericon/issues/4253)) ([8de9a31](https://github.com/getsphericon/sphericon/commit/8de9a31646a88d810e4bd1f4e2638be2af144f61))
+* **providers:** keep why the provider catalog is unavailable ([#4328](https://github.com/getsphericon/sphericon/issues/4328)) ([a12311d](https://github.com/getsphericon/sphericon/commit/a12311d076679aa43e45ac60d243fbbb35482269))
+* **sending:** bring a send that found no place back in less than a second ([#4240](https://github.com/getsphericon/sphericon/issues/4240)) ([864f1ee](https://github.com/getsphericon/sphericon/commit/864f1ee9f4085df22f860272d25c94cbc8647d3d))
+* **settings:** show an account's streams and topics in Test connection ([#4270](https://github.com/getsphericon/sphericon/issues/4270)) ([9a1de37](https://github.com/getsphericon/sphericon/commit/9a1de37bafdbe7e0517383f3c7586dc0869e9b36))
+* **sources:** wait for the COMMIT of an Event source item whose request ended ([#4257](https://github.com/getsphericon/sphericon/issues/4257)) ([6517deb](https://github.com/getsphericon/sphericon/commit/6517deb9d70811b858909110831329345e33126c)), refs [#4246](https://github.com/getsphericon/sphericon/issues/4246)
+* **tracker:** keep track() and identify() over a refresh of the configuration ([#4323](https://github.com/getsphericon/sphericon/issues/4323)) ([7eb7506](https://github.com/getsphericon/sphericon/commit/7eb7506cb0f9dd186cd5c2b2d1fd2d7f63978fab)), refs [#4315](https://github.com/getsphericon/sphericon/issues/4315)
+* **webhooks:** leave the URL out of the text of a failed outbound call ([#4255](https://github.com/getsphericon/sphericon/issues/4255)) ([b2fa133](https://github.com/getsphericon/sphericon/commit/b2fa1336bcb2f2b026a1656ee846c05a68cb9103))
+* **webhooks:** pause a receiver that answers 429 and leave workers to the others ([#4260](https://github.com/getsphericon/sphericon/issues/4260)) ([5badd16](https://github.com/getsphericon/sphericon/commit/5badd16c53b04821140a5da8d641c02fa0071c49))
+
 ## [0.29.1](https://github.com/getsphericon/sphericon/compare/v0.29.0...v0.29.1) (2026-12-29)
 
 
