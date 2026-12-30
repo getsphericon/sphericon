@@ -1,0 +1,32 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+# CodeRabbit reviews pull requests here. Its check is not required to merge. What is not set below is its default,
+# which already reads every AGENTS.md and skips lock files and the folders named gen and generated.
+reviews:
+  # It would write into the pull request's description, which is the author's own text and is checked
+  # (check:pr-body, check:upgrade).
+  high_level_summary: false
+  auto_review:
+    # The first push alone: reviews are limited per hour, and pr:merge pushes a rebase each time main moves.
+    # `@coderabbitai review` asks for another one.
+    auto_incremental_review: false
+    ignore_title_keywords:
+      - 'chore(main): release'
+  # The generated files of .gitattributes that the defaults do not skip. An exclusion always wins here, so the
+  # patterns step around the hand-written part of ent/.
+  path_filters:
+    - '!ent/!(schema|template)/**'
+    - '!ent/!(entc|generate).go'
+    - '!openapi/*.openapi.json'
+    - '!packages/analytics/api.typedoc.json'
+    - '!internal/server/assets/{t,display,solver}.js'
+    - '!**/*.gen.ts'
+    - '!**/*_gen.go'
+    - '!**/*_gen_test.go'
+knowledge_base:
+  code_guidelines:
+    # Without applyTo a guideline applies to its own directory alone.
+    filePatterns:
+      - files: 'CODING_STANDARDS.md,docs/standards/review-rules.md'
+        applyTo: '**/*'
+      - files: 'docs/standards/ui.md'
+        applyTo: 'src/**'
