@@ -42,6 +42,16 @@ func (e *adExecutor) DeleteAdAudience(ctx context.Context, _ *integrationv1.Dele
 	return &integrationv1.DeleteAdAudienceResponse{}, nil
 }
 
+func (e *adExecutor) LoadWarehouseTable(ctx context.Context, _ *integrationv1.WarehouseTableTarget, _ providerexec.WarehouseRemovalList, _ providerexec.WarehouseRowList) (*integrationv1.LoadWarehouseTableResponse, error) {
+	e.record(ctx, "load")
+	return &integrationv1.LoadWarehouseTableResponse{}, nil
+}
+
+func (e *adExecutor) SwapWarehouseTable(ctx context.Context, _ *integrationv1.WarehouseTableTarget) (*integrationv1.SwapWarehouseTableResponse, error) {
+	e.record(ctx, "swap")
+	return &integrationv1.SwapWarehouseTableResponse{}, nil
+}
+
 func adRouter(t *testing.T) (*providerexecutor.Router, *adExecutor, *testClock) {
 	t.Helper()
 	executor := &adExecutor{flakyExecutor: &flakyExecutor{}, given: map[string]time.Duration{}}
@@ -60,7 +70,7 @@ func replaceList(t *testing.T, router *providerexecutor.Router) error {
 	return err
 }
 
-func TestOnlyAListHasTheLongTimeout(t *testing.T) {
+func TestOnlyAListAndAWarehouseTableHaveTheLongTimeout(t *testing.T) {
 	router, executor, _ := adRouter(t)
 	err := replaceList(t, router)
 	require.NoError(t, err)
@@ -68,8 +78,15 @@ func TestOnlyAListHasTheLongTimeout(t *testing.T) {
 	require.NoError(t, err)
 	_, err = router.DeleteAdAudience(t.Context(), &integrationv1.DeleteAdAudienceRequest{ProviderId: "vonage", AccountId: "a", ExternalId: "1"})
 	require.NoError(t, err)
+	table := &integrationv1.WarehouseTableTarget{ProviderId: "vonage", SettingsVersion: 1, Feed: "x"}
+	_, err = router.LoadWarehouseTable(t.Context(), table, nil, nil)
+	require.NoError(t, err)
+	_, err = router.SwapWarehouseTable(t.Context(), table)
+	require.NoError(t, err)
 
 	assert.InDelta(t, providerexec.MaxCallDuration, executor.given["replace"], float64(time.Second))
+	assert.InDelta(t, providerexec.MaxCallDuration, executor.given["load"], float64(time.Second))
+	assert.InDelta(t, providerexec.MaxCallDuration, executor.given["swap"], float64(time.Second))
 	assert.InDelta(t, 15*time.Second, executor.given["read"], float64(time.Second))
 	assert.InDelta(t, 15*time.Second, executor.given["delete"], float64(time.Second))
 }
