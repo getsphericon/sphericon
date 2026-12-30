@@ -705,6 +705,9 @@ test('adds a banner in a bar, which the editor asks for no email, button or than
         },
       },
     })
+  // The canvas is a document of its own, which names its frame once it has loaded.
+  const canvas = browser.frameLocator(browser.getByTitle('Form canvas'))
+  await expect.element(canvas.getByText('Announcement')).toBeVisible()
   await expectAccessible()
 })
 
