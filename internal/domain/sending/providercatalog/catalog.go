@@ -122,7 +122,14 @@ type Entry struct {
 	UseSchemas map[Capability]string
 	// SendingChannels are the Channels the Provider sends on, in the Channels' order: the ones its use
 	// schemas are for.
-	SendingChannels   []channels.Channel
+	SendingChannels []channels.Channel
+	// Sends is a Provider that sends messages, whether or not the app can send through it: one is among
+	// the Sending providers, and any other among the integrations (ADR 0422).
+	Sends bool
+	// TakesConnections is a Provider used through a Connection for what it does besides sending,
+	// whatever holds its setup back now (ADR 0422): the operator's OAuth app, an upgrade, a Role.
+	// Whether an account can be connected on this Instance is CanConnectAccount.
+	TakesConnections  bool
 	SendersPerAccount SendersPerAccount
 	AccountNoun       string
 	AccountNounPlural string
@@ -427,6 +434,8 @@ func (m *Module) entry(ctx context.Context, observation providerexecutor.Observa
 		AccountSchema:       accountJSON,
 		UseSchemas:          uses,
 		SendingChannels:     sendingChannels(uses),
+		Sends:               sends(manifest),
+		TakesConnections:    takesConnections(manifest),
 		SendersPerAccount:   sendersPerAccount,
 		AccountNoun:         noun,
 		AccountNounPlural:   nounPlural,
@@ -815,11 +824,34 @@ func connectsAccount(manifest *integrationv1.ProviderManifest) bool {
 	return authorizes && !onlySends
 }
 
-// sends is whether the Provider offers a sending Capability: what it sends is its Capabilities', not its id's.
+// takesConnections is what Entry.TakesConnections says of the manifest: its account is connected, or
+// its Data source works through a Connection that needs no account.
+func takesConnections(manifest *integrationv1.ProviderManifest) bool {
+	return connectsAccount(manifest) || connectionDataSource(manifest)
+}
+
+// sends is whether the Provider declares a sending Capability: what it sends is its Capabilities', not
+// its id's.
 func sends(manifest *integrationv1.ProviderManifest) bool {
-	return slices.ContainsFunc(sendingCapabilities, func(capability integrationv1.Capability) bool {
-		return slices.Contains(capabilitiesOf(manifest), capability)
-	})
+	return slices.ContainsFunc(manifest.GetCapabilities(), isSending)
+}
+
+// isSending is whether the Capability sends messages. A Channel the app does not send on counts too,
+// since its Provider is no outside service that only gives or takes data. The switch names every
+// Capability of the contract (review rule 19), so one a later release adds is placed by whoever takes it.
+func isSending(capability integrationv1.Capability) bool {
+	switch capability {
+	case integrationv1.Capability_CAPABILITY_EMAIL_SEND, integrationv1.Capability_CAPABILITY_SMS_SEND,
+		integrationv1.Capability_CAPABILITY_TELEGRAM_BOT, integrationv1.Capability_CAPABILITY_WHATSAPP_SEND,
+		integrationv1.Capability_CAPABILITY_MOBILE_PUSH_SEND:
+		return true
+	case integrationv1.Capability_CAPABILITY_UNSPECIFIED, integrationv1.Capability_CAPABILITY_DELIVERY_CALLBACK,
+		integrationv1.Capability_CAPABILITY_HOOK_SETUP, integrationv1.Capability_CAPABILITY_WHATSAPP_TEMPLATES,
+		integrationv1.Capability_CAPABILITY_WAREHOUSE_FEED:
+		return false
+	}
+	// A number of a later contract, which this release cannot read.
+	return false
 }
 
 func httpsURL(raw string) string {

@@ -31,6 +31,15 @@ func (UnimplementedHandler) SiteAdAudiencesList(ctx context.Context, params Site
 	return r, ht.ErrNotImplemented
 }
 
+// SiteAdAudiencesListOfConnection implements SiteAdAudiences_listOfConnection operation.
+//
+// List the Ad audiences of a Connection, of whatever Segments, for the Connection's page.
+//
+// GET /workspaces/{workspaceId}/connections/{connectionId}/ad-audiences
+func (UnimplementedHandler) SiteAdAudiencesListOfConnection(ctx context.Context, params SiteAdAudiencesListOfConnectionParams) (r []SiteConnectionAdAudience, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // SiteAdAudiencesSync implements SiteAdAudiences_sync operation.
 //
 // Send the list now, or try the deletion of a turned-off Ad audience now.
@@ -1509,7 +1518,9 @@ func (UnimplementedHandler) SiteCustomFieldsUpdate(ctx context.Context, req *Sit
 
 // SiteDataSourcesList implements SiteDataSources_list operation.
 //
-// Read the summaries of configured services in the Workspace.
+// Read the summaries of the outside services in use in the Workspace: every one that sends no
+// messages, whatever else it does, and an account whose Provider the catalog no longer lists and which
+// has no sender (ADR 0422).
 //
 // GET /workspaces/{workspaceId}/data-sources
 func (UnimplementedHandler) SiteDataSourcesList(ctx context.Context, params SiteDataSourcesListParams) (r []SiteDataSourceSummary, _ error) {

@@ -10,7 +10,7 @@ import { renderWithRouter } from '../../../../test/renderWithRouter.tsx'
 import { connection } from '../../../../test/sendingProviders.ts'
 import { siteRefusal } from '../../../../test/siteRefusal.ts'
 import { worker } from '../../../../test/worker.ts'
-import { clearStoreOAuth, readStoreOAuth } from '../../../../utils/storeOAuth.ts'
+import { clearOAuthDraft, readOAuthDraft } from '../../../../utils/oauthDraft.ts'
 import { ConnectionAccountSettings } from './ConnectionAccountSettings.tsx'
 import { NewAccountConnection } from './NewAccountConnection.tsx'
 
@@ -63,7 +63,6 @@ function serveStarts(...answers: Array<() => Response>) {
 const redirect = () => HttpResponse.json({ authorizationUrl: AUTHORIZATION_URL }, { status: 201 })
 
 test('authorizing again asks for several settings and shows a refusal under its field', async () => {
-  onTestFinished(() => clearStoreOAuth('101'))
   const sent = serveStarts(
     () =>
       siteRefusal(400, {
@@ -79,7 +78,6 @@ test('authorizing again asks for several settings and shows a refusal under its 
       connection={authorized}
       entry={severalProperties}
       canManage
-      page="adPlatforms"
       onDelete={vi.fn<() => void>()}
     />,
   )
@@ -99,22 +97,20 @@ test('authorizing again asks for several settings and shows a refusal under its 
   await dialog.getByRole('button', { name: 'Continue to authorization' }).click()
 
   await expect
-    .poll(() => readStoreOAuth('101'))
-    .toEqual({ providerId: 'shopify', page: 'adPlatforms', state: '101.attempt' })
-  expect(sent.at(-1)).toEqual({
-    name: 'North store',
-    providerId: 'shopify',
-    connectionId: authorized.id,
-    authorization: {
-      shop: 'north.example.com',
-      zone: 'south',
-      accessKey: 'example-access-key',
-    },
-  })
+    .poll(() => sent.at(-1))
+    .toEqual({
+      name: 'North store',
+      providerId: 'shopify',
+      connectionId: authorized.id,
+      authorization: {
+        shop: 'north.example.com',
+        zone: 'south',
+        accessKey: 'example-access-key',
+      },
+    })
 })
 
 test('authorizing again an account with one setting leaves at once', async () => {
-  onTestFinished(() => clearStoreOAuth('101'))
   const sent = serveStarts(redirect)
   worker.use(getSiteConnectionsCatalogMockHandler([oneProperty]))
   const { screen } = await renderWithRouter(
@@ -130,13 +126,12 @@ test('authorizing again an account with one setting leaves at once', async () =>
   await screen.getByRole('button', { name: 'Reauthorize' }).click()
 
   await expect
-    .poll(() => readStoreOAuth('101'))
-    .toEqual({ providerId: 'shopify', state: '101.attempt' })
-  expect(sent).toEqual([{ name: '', providerId: 'shopify', connectionId: authorized.id }])
+    .poll(() => sent)
+    .toEqual([{ name: '', providerId: 'shopify', connectionId: authorized.id }])
 })
 
 test('a new Connection keeps its name and account for the return, and no other setting', async () => {
-  onTestFinished(() => clearStoreOAuth('101'))
+  onTestFinished(() => clearOAuthDraft('101'))
   serveStarts(redirect)
   const form = (
     <NewAccountConnection
@@ -154,7 +149,7 @@ test('a new Connection keeps its name and account for the return, and no other s
   await screen.getByRole('button', { name: 'Continue to authorization' }).click()
 
   await expect
-    .poll(() => readStoreOAuth('101'))
+    .poll(() => readOAuthDraft('101'))
     .toEqual({
       providerId: 'shopify',
       state: '101.attempt',

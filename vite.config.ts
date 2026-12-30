@@ -75,6 +75,7 @@ const BROWSER_LOGIC = [
   'src/pages/workspace/settings/sendingRules.test.ts',
   'src/components/segments/conditionText.test.ts',
   'src/components/conditions/fieldOperators.test.ts',
+  'src/components/sending-setup/senderLink.test.ts',
   'src/components/telegram/telegramHtml.test.ts',
   'src/console/format.test.ts',
   'src/pages/auth/signupSurveySchema.test.ts',

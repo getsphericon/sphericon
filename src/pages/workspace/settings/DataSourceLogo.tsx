@@ -13,11 +13,9 @@ import {
 import { Icon } from '../../../components/Icon.tsx'
 import { ProviderLogo } from '../../../components/ProviderLogo.tsx'
 import type { SiteProviderCatalogEntry } from '../../../generated/site-orval/models.ts'
-import { dataSourceKind } from '../../../utils/dataSourceLink.ts'
+import { isGuide } from '../../../utils/serviceUses.ts'
 
-const providerIcons = { adapter: IconDatabase, guide: IconRoute }
-
-// The mark of a source a Provider supplies.
+// The mark of an outside service, by its Provider.
 export function DataSourceLogo({
   entry,
   workspaceId,
@@ -27,12 +25,11 @@ export function DataSourceLogo({
   workspaceId: string
   size?: number
 }) {
-  const kind = (entry && dataSourceKind(entry)) ?? 'adapter'
   return (
     <ProviderLogo
       entry={entry}
       workspaceId={workspaceId}
-      fallbackIcon={providerIcons[kind]}
+      fallbackIcon={entry && isGuide(entry) ? IconRoute : IconDatabase}
       size={size}
     />
   )

@@ -8,6 +8,7 @@ type OperationName = string
 const (
 	SiteAdAudiencesLeaveOperation                                 OperationName = "SiteAdAudiencesLeave"
 	SiteAdAudiencesListOperation                                  OperationName = "SiteAdAudiencesList"
+	SiteAdAudiencesListOfConnectionOperation                      OperationName = "SiteAdAudiencesListOfConnection"
 	SiteAdAudiencesSyncOperation                                  OperationName = "SiteAdAudiencesSync"
 	SiteAdAudiencesTakeVersionOperation                           OperationName = "SiteAdAudiencesTakeVersion"
 	SiteAdAudiencesTurnOffOperation                               OperationName = "SiteAdAudiencesTurnOff"

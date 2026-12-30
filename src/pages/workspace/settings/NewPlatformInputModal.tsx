@@ -21,9 +21,9 @@ import {
   useSiteEventSourcesAddInput,
 } from '../../../generated/site-orval/site-event-sources/site-event-sources.ts'
 import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
-import { Route as platformRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources_/platforms/$platform.tsx'
-import { Route as newRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources_/platforms/$platform/inputs/new.tsx'
-import { dataSourceEntry } from '../../../utils/catalogEntry.ts'
+import { Route as platformRoute } from '../../../routes/workspaces/$workspaceId/settings/integrations_/$providerId.tsx'
+import { Route as newRoute } from '../../../routes/workspaces/$workspaceId/settings/integrations_/$providerId/inputs/new.tsx'
+import { catalogEntry } from '../../../utils/catalogEntry.ts'
 import { can } from '../../../utils/permissions.ts'
 import { workspaceOptions } from '../../../utils/workspace.ts'
 import { ProviderSetupNotice } from './ProviderSetupNotice.tsx'
@@ -33,7 +33,7 @@ import { useShowIssuedKey } from './useShowIssuedKey.ts'
 // Key is shown by the page's dialog of issued Keys, which takes this one's place.
 export function NewPlatformInputModal() {
   const { t } = useTranslation()
-  const { workspaceId, platform } = newRoute.useParams()
+  const { workspaceId, providerId: platform } = newRoute.useParams()
   const { data: workspace } = useSuspenseQuery(workspaceOptions(workspaceId))
   // The Key is shown once, so the dialog stays until the create is answered.
   const pending = useIsMutating({ mutationKey: getSiteEventSourcesAddInputMutationKey() }) > 0
@@ -82,7 +82,7 @@ function NewPlatformInput({
   const { data: catalog } = useSuspenseQuery(
     getSiteConnectionsCatalogSuspenseQueryOptions(workspaceId),
   )
-  const entry = dataSourceEntry(catalog, platform)
+  const entry = catalogEntry(catalog, platform)
   const defaultValues: SiteCreateEventSourceInput = { name: '', serverOnly: false }
   const form = useAppForm({
     defaultValues,

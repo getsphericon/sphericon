@@ -112,11 +112,12 @@ func TestSiteEventSourceKeyElevationWorksDuringAnAdapterOutage(t *testing.T) {
 	globex := testhelper.EID[siteapi.EntityID](fixtures.GlobexID)
 	summaries, err := env.SiteActor(t, fixtures.MemberMaryEmail).SiteDataSourcesList(ctx, siteapi.SiteDataSourcesListParams{WorkspaceID: globex})
 	require.NoError(t, err)
-	require.Equal(t, []string{"segment"}, lo.Map(summaries, dataSourceProviderID))
-	assert.EqualValues(t, 2, summaries[0].EnabledCount)
-	assert.EqualValues(t, 2, summaries[0].AttentionCount)
-	assert.True(t, summaries[0].LastActivityAt.Null)
-	assert.True(t, summaries[0].CanViewLiveEvents)
+	service, listed := lo.Find(summaries, func(s siteapi.SiteDataSourceSummary) bool { return s.ProviderID == "segment" })
+	require.True(t, listed)
+	assert.EqualValues(t, 2, service.EnabledCount)
+	assert.EqualValues(t, 2, service.AttentionCount)
+	assert.True(t, service.LastActivityAt.Null)
+	assert.True(t, service.CanViewLiveEvents)
 
 	// test writes: replace the Key on elevation while the chosen adapter cannot answer.
 	rotated, err := env.SiteActor(t, fixtures.OwnerJaneEmail).SiteEventSourcesUpdate(ctx,

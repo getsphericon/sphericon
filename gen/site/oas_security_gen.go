@@ -36,6 +36,7 @@ func findAuthorization(h http.Header, prefix string) (string, bool) {
 var operationRolesAPIKeyAuth = map[string][]string{
 	SiteAdAudiencesLeaveOperation:                            []string{},
 	SiteAdAudiencesListOperation:                             []string{},
+	SiteAdAudiencesListOfConnectionOperation:                 []string{},
 	SiteAdAudiencesSyncOperation:                             []string{},
 	SiteAdAudiencesTakeVersionOperation:                      []string{},
 	SiteAdAudiencesTurnOffOperation:                          []string{},

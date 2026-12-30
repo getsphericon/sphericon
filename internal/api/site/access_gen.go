@@ -14,6 +14,7 @@ import (
 // refused to everyone.
 var operationAccess = map[siteapi.OperationName]access{
 	siteapi.SiteAdAudiencesLeaveOperation:                                 {workspace: true, permissions: []memberships.Permission{memberships.PermAdAudiencesManage}},
+	siteapi.SiteAdAudiencesListOfConnectionOperation:                      {workspace: true},
 	siteapi.SiteAdAudiencesListOperation:                                  {workspace: true},
 	siteapi.SiteAdAudiencesSyncOperation:                                  {workspace: true, permissions: []memberships.Permission{memberships.PermAdAudiencesManage}},
 	siteapi.SiteAdAudiencesTakeVersionOperation:                           {workspace: true, permissions: []memberships.Permission{memberships.PermAdAudiencesManage}},

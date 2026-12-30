@@ -6,12 +6,16 @@ import type {
   SiteEventSourceResource,
   SiteTrackingAttempt,
 } from '../../../generated/site-orval/models.ts'
-import { getSiteConnectionsCatalogMockHandler } from '../../../generated/site-orval/site-connections/site-connections.msw.ts'
+import {
+  getSiteConnectionsCatalogMockHandler,
+  getSiteConnectionsListMockHandler,
+} from '../../../generated/site-orval/site-connections/site-connections.msw.ts'
 import { getSiteEventSourcesListMockHandler } from '../../../generated/site-orval/site-event-sources/site-event-sources.msw.ts'
+import { getSiteIntegrationsListMockHandler } from '../../../generated/site-orval/site-integrations/site-integrations.msw.ts'
 import { getSiteWorkspacesListMockHandler } from '../../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { Route as liveRoute } from '../../../routes/workspaces/$workspaceId/live-events.tsx'
-import { Route as overviewRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources_/platforms/$platform.tsx'
-import { Route as inputRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources_/platforms/$platform/inputs/$inputId.tsx'
+import { Route as overviewRoute } from '../../../routes/workspaces/$workspaceId/settings/integrations_/$providerId.tsx'
+import { Route as inputRoute } from '../../../routes/workspaces/$workspaceId/settings/integrations_/$providerId/inputs/$inputId.tsx'
 import { answerOf } from '../../../test/answers.ts'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { page, testId, TIMESTAMPS, workspace } from '../../../test/payloads.ts'
@@ -79,7 +83,9 @@ test('follows the selected input to Live Events and keeps it on refresh', async 
   worker.use(
     getSiteWorkspacesListMockHandler([workspace()]),
     getSiteConnectionsCatalogMockHandler([]),
+    getSiteConnectionsListMockHandler([]),
     getSiteEventSourcesListMockHandler([website, backend]),
+    getSiteIntegrationsListMockHandler([]),
     http.get<{ workspaceId: string }>(getSiteLiveEventsListUrl(':workspaceId'), ({ request }) =>
       HttpResponse.json(page(answerOf(attempts, new URL(request.url).searchParams.get('inputId')))),
     ),
@@ -90,7 +96,7 @@ test('follows the selected input to Live Events and keeps it on refresh', async 
   ]
   const { screen, router } = await renderWithRouter(<PlatformSourcePage />, {
     route: overviewRoute,
-    initialPath: `/workspaces/${workspaceId}/settings/data-sources/platforms/segment/inputs/${website.inputId}`,
+    initialPath: `/workspaces/${workspaceId}/settings/integrations/segment/inputs/${website.inputId}`,
     destinations,
   })
 

@@ -28,9 +28,12 @@ import type {
   SiteAdAudienceList,
   SiteAdAudienceResource,
   SiteAdAudienceStatement,
+  SiteConnectionAdAudience,
   SiteTurnOnAdAudienceInput
 } from '../models.ts';
 
+
+export const getSiteAdAudiencesListOfConnectionResponseMock = (overrideResponse?: SiteConnectionAdAudience[]): SiteConnectionAdAudience[] => (overrideResponse ?? Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({segmentId: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), segmentName: faker.string.alpha({length: {min: 10, max: 20}}), audience: {id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), connectionId: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), connectionName: faker.string.alpha({length: {min: 10, max: 20}}), providerId: faker.string.alpha({length: {min: 10, max: 20}}), providerName: faker.string.alpha({length: {min: 10, max: 20}}), minimumMembers: faker.number.int(), name: faker.string.alpha({length: {min: 10, max: 20}}), segmentVersion: faker.number.int(), wanted: faker.helpers.arrayElement(Object.values(SiteAdAudienceWanted)), state: faker.helpers.arrayElement(Object.values(SiteAdAudienceState)), issue: faker.helpers.arrayElement([faker.helpers.arrayElement(Object.values(SiteAdAudienceIssue)),null,]), hold: faker.helpers.arrayElement([faker.helpers.arrayElement(Object.values(SiteAdAudienceHold)),null,]), peopleSent: faker.number.int(), lastListAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), listMayStand: faker.datatype.boolean(), nextSyncAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), statedAt: faker.date.past().toISOString().slice(0, 19) + 'Z', statedBy: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}),null,])}})))
 
 export const getSiteAdAudiencesListResponseMock = (overrideResponse: Partial<Extract<SiteAdAudienceList, object>> = {}): SiteAdAudienceList => ({items: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), connectionId: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), connectionName: faker.string.alpha({length: {min: 10, max: 20}}), providerId: faker.string.alpha({length: {min: 10, max: 20}}), providerName: faker.string.alpha({length: {min: 10, max: 20}}), minimumMembers: faker.number.int(), name: faker.string.alpha({length: {min: 10, max: 20}}), segmentVersion: faker.number.int(), wanted: faker.helpers.arrayElement(Object.values(SiteAdAudienceWanted)), state: faker.helpers.arrayElement(Object.values(SiteAdAudienceState)), issue: faker.helpers.arrayElement([faker.helpers.arrayElement(Object.values(SiteAdAudienceIssue)),null,]), hold: faker.helpers.arrayElement([faker.helpers.arrayElement(Object.values(SiteAdAudienceHold)),null,]), peopleSent: faker.number.int(), lastListAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), listMayStand: faker.datatype.boolean(), nextSyncAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), statedAt: faker.date.past().toISOString().slice(0, 19) + 'Z', statedBy: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}),null,])})), connections: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({connectionId: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), name: faker.string.alpha({length: {min: 10, max: 20}}), providerId: faker.string.alpha({length: {min: 10, max: 20}}), providerName: faker.string.alpha({length: {min: 10, max: 20}}), minimumMembers: faker.number.int()})), ...overrideResponse})
 
@@ -40,6 +43,18 @@ export const getSiteAdAudiencesSyncResponseMock = (overrideResponse: Partial<Ext
 
 export const getSiteAdAudiencesTakeVersionResponseMock = (overrideResponse: Partial<Extract<SiteAdAudienceResource, object>> = {}): SiteAdAudienceResource => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), connectionId: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), connectionName: faker.string.alpha({length: {min: 10, max: 20}}), providerId: faker.string.alpha({length: {min: 10, max: 20}}), providerName: faker.string.alpha({length: {min: 10, max: 20}}), minimumMembers: faker.number.int(), name: faker.string.alpha({length: {min: 10, max: 20}}), segmentVersion: faker.number.int(), wanted: faker.helpers.arrayElement(Object.values(SiteAdAudienceWanted)), state: faker.helpers.arrayElement(Object.values(SiteAdAudienceState)), issue: faker.helpers.arrayElement([faker.helpers.arrayElement(Object.values(SiteAdAudienceIssue)),null,]), hold: faker.helpers.arrayElement([faker.helpers.arrayElement(Object.values(SiteAdAudienceHold)),null,]), peopleSent: faker.number.int(), lastListAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), listMayStand: faker.datatype.boolean(), nextSyncAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), statedAt: faker.date.past().toISOString().slice(0, 19) + 'Z', statedBy: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}),null,]), ...overrideResponse})
 
+
+export const getSiteAdAudiencesListOfConnectionMockHandler = (overrideResponse?: SiteConnectionAdAudience[] | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string }>>[0]) => Promise<SiteConnectionAdAudience[]> | SiteConnectionAdAudience[]), options?: RequestHandlerOptions) => {
+  return http.get<{ workspaceId: string; connectionId: string }>('*/ui/workspaces/:workspaceId/connections/:connectionId/ad-audiences', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string }>>[0]) => {
+
+
+    return HttpResponse.json(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getSiteAdAudiencesListOfConnectionResponseMock(),
+      { status: 200
+      })
+  }, options)
+}
 
 export const getSiteAdAudiencesListMockHandler = (overrideResponse?: SiteAdAudienceList | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; segmentId: string }>>[0]) => Promise<SiteAdAudienceList> | SiteAdAudienceList), options?: RequestHandlerOptions) => {
   return http.get<{ workspaceId: string; segmentId: string }>('*/ui/workspaces/:workspaceId/segments/:segmentId/ad-audiences', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; segmentId: string }>>[0]) => {
@@ -109,6 +124,7 @@ export const getSiteAdAudiencesTurnOffMockHandler = (overrideResponse?: void | (
   }, options)
 }
 export const getSiteAdAudiencesMock = () => [
+  getSiteAdAudiencesListOfConnectionMockHandler(),
   getSiteAdAudiencesListMockHandler(),
   getSiteAdAudiencesTurnOnMockHandler(),
   getSiteAdAudiencesLeaveMockHandler(),
