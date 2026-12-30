@@ -38,7 +38,7 @@ func oauthDatabase() providerexec.Provider {
 	platform := &integrationstest.AdPlatform{}
 	manifest := platform.Manifest()
 	manifest.ProviderId, manifest.DisplayName = "fixture-oauth-database", "Example OAuth Database"
-	manifest.AdAudiences, manifest.DataSource = nil, &integrationv1.DataSourceDefinition{}
+	manifest.AdAudiences, manifest.AdSpend, manifest.DataSource = nil, nil, &integrationv1.DataSourceDefinition{}
 	return providerexec.Provider{Manifest: manifest, Connection: platform, OAuth: platform}
 }
 
