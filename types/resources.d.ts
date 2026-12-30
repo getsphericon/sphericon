@@ -4813,13 +4813,32 @@ export default interface Resources {
       "outsideServices": {
         "add": "Add integration",
         "attentionCount": "{{count, number}} needs attention" | "{{count, number}} need attention",
+        "categories": {
+          "advertising": "Advertising",
+          "automation": "Automation",
+          "cdp": "Customer data platforms",
+          "chat": "Chat apps",
+          "commerce": "Commerce",
+          "crm": "CRM",
+          "database": "Databases",
+          "email": "Email",
+          "forms": "Forms",
+          "messaging": "Messaging",
+          "payments": "Payments",
+          "push": "Push notifications",
+          "scheduling": "Scheduling",
+          "sms": "SMS",
+          "support": "Support"
+        },
         "connected": "Connected",
         "empty": "No integrations",
         "enabledCount": "{{enabled, number}} of {{total, number}} enabled",
-        "externalServices": "External services",
+        "guide": "Guide",
         "loadError": "Failed to load the integrations",
         "none": "This instance has no integrations",
+        "otherServices": "Other services",
         "platformDescription": "Receive events from {{platform}} through a webhook",
+        "search": "Search integrations",
         "service": "Service",
         "title": "Integrations",
         "usedFor": "Used for",
@@ -4827,8 +4846,7 @@ export default interface Resources {
           "adAudiences": "Ad audiences",
           "events": "Events",
           "imports": "Imports"
-        },
-        "workflows": "Workflow tools"
+        }
       },
       "personalTokens": {
         "add": "Add personal token",

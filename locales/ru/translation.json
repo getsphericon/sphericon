@@ -5141,13 +5141,32 @@
       "attentionCount_few": "{{count, number}} требуют внимания",
       "attentionCount_many": "{{count, number}} требуют внимания",
       "attentionCount_other": "{{count, number}} требуют внимания",
+      "categories": {
+        "advertising": "Реклама",
+        "automation": "Автоматизация",
+        "cdp": "Платформы клиентских данных",
+        "chat": "Мессенджеры",
+        "commerce": "Интернет-торговля",
+        "crm": "CRM",
+        "database": "Базы данных",
+        "email": "Email",
+        "forms": "Формы",
+        "messaging": "Сообщения",
+        "payments": "Платежи",
+        "push": "Пуш-уведомления",
+        "scheduling": "Запись на встречи",
+        "sms": "SMS",
+        "support": "Поддержка"
+      },
       "connected": "Подключён",
       "empty": "Нет интеграций",
       "enabledCount": "Включено {{enabled, number}} из {{total, number}}",
-      "externalServices": "Внешние сервисы",
+      "guide": "Инструкция",
       "loadError": "Не удалось загрузить интеграции",
       "none": "В этой инсталляции нет интеграций",
+      "otherServices": "Другие сервисы",
       "platformDescription": "Получайте события из {{platform}} через вебхук",
+      "search": "Поиск интеграций",
       "service": "Сервис",
       "title": "Интеграции",
       "usedFor": "Для чего",
@@ -5155,8 +5174,7 @@
         "adAudiences": "Рекламные аудитории",
         "events": "События",
         "imports": "Импорт"
-      },
-      "workflows": "Инструменты сценариев"
+      }
     },
     "personalTokens": {
       "add": "Добавить личный токен",

@@ -5031,13 +5031,32 @@
       "attentionCount_one": "{{count, number}} requiere atención",
       "attentionCount_many": "{{count, number}} requieren atención",
       "attentionCount_other": "{{count, number}} requieren atención",
+      "categories": {
+        "advertising": "Publicidad",
+        "automation": "Automatización",
+        "cdp": "Plataformas de datos de clientes",
+        "chat": "Apps de mensajería",
+        "commerce": "Comercio electrónico",
+        "crm": "CRM",
+        "database": "Bases de datos",
+        "email": "Correo",
+        "forms": "Formularios",
+        "messaging": "Mensajería",
+        "payments": "Pagos",
+        "push": "Notificaciones push",
+        "scheduling": "Reserva de reuniones",
+        "sms": "SMS",
+        "support": "Soporte"
+      },
       "connected": "Conectada",
       "empty": "No hay integraciones",
       "enabledCount": "{{enabled, number}} de {{total, number}} activadas",
-      "externalServices": "Servicios externos",
+      "guide": "Guía",
       "loadError": "Error al cargar las integraciones",
       "none": "Esta instancia no tiene ninguna integración",
+      "otherServices": "Otros servicios",
       "platformDescription": "Recibe eventos de {{platform}} mediante un webhook",
+      "search": "Buscar integraciones",
       "service": "Servicio",
       "title": "Integraciones",
       "usedFor": "Uso",
@@ -5045,8 +5064,7 @@
         "adAudiences": "Audiencias publicitarias",
         "events": "Eventos",
         "imports": "Importaciones"
-      },
-      "workflows": "Herramientas de flujos de trabajo"
+      }
     },
     "personalTokens": {
       "add": "Añadir token personal",

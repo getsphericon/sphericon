@@ -213,7 +213,7 @@ function gridToolbar({
 }
 
 // The one empty state of a search or filter that matches nothing, with its Clear action.
-function NoMatchState({ onClear }: { onClear: () => void }) {
+export function NoMatchState({ onClear }: { onClear: () => void }) {
   const { t } = useTranslation()
   return (
     <EmptyState title={t(($) => $.table.noSearchResults)}>

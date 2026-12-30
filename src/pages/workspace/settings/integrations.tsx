@@ -1,4 +1,4 @@
-import { Badge, EmptyState, Group, Text } from '@mantine/core'
+import { EmptyState, Group, Text } from '@mantine/core'
 import { IconActivity, IconSettings } from '@tabler/icons-react'
 import { useSuspenseQueries } from '@tanstack/react-query'
 import { Outlet } from '@tanstack/react-router'
@@ -29,6 +29,7 @@ import { can } from '../../../utils/permissions.ts'
 import { serviceUses } from '../../../utils/serviceUses.ts'
 import type { ServiceUse } from '../../../utils/serviceUses.ts'
 import { DataSourceLogo } from './DataSourceLogo.tsx'
+import { ServiceUseBadges } from './ServiceUseBadges.tsx'
 import { SettingsFrame } from './SettingsFrame.tsx'
 
 // Settings → Integrations: the outside services in use that do not send (ADR 0422).
@@ -189,17 +190,12 @@ function IntegrationsTable({ workspace }: { workspace: SiteWorkspaceResource }) 
 }
 
 function ServiceUses({ uses }: { uses: ServiceUse[] }) {
-  const { t } = useTranslation()
   if (uses.length === 0) {
     return '-'
   }
   return (
     <Group gap="xs" wrap="nowrap" w="max-content">
-      {uses.map((use) => (
-        <Badge key={use} variant="light" color="gray">
-          {t(($) => $.settings.outsideServices.uses[use])}
-        </Badge>
-      ))}
+      <ServiceUseBadges uses={uses} />
     </Group>
   )
 }

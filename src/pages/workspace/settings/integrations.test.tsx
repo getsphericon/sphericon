@@ -70,8 +70,18 @@ const leadAds = siteProvider({
   displayName: 'Example Lead Ads',
   dataSource: { subscriptionTopics: [], importStreams: SHOPIFY_DATA_SOURCE.importStreams },
   adAudiences: { minimumMembers: 100 },
+  categories: [
+    { id: 'advertising', title: 'Advertising' },
+    { id: 'commerce', title: 'Commerce' },
+  ],
 })
-const neither = siteProvider({ providerId: 'example-notes', displayName: 'Example Notes' })
+// A Category the console has no text for, as of an operator's own adapter.
+const neither = siteProvider({
+  providerId: 'example-notes',
+  displayName: 'Example Notes',
+  description: 'Keeps what the team writes down',
+  categories: [{ id: 'example-notebooks', title: 'Notebooks' }],
+})
 const workflow: SiteProviderCatalogEntry = siteProvider({
   providerId: 'workflow-guide',
   displayName: 'Workflow guide',
@@ -283,15 +293,54 @@ test.each(SCREENS)(
       `${SERVICES}/example-notes`,
       `${SERVICES}/workflow-guide`,
     ])
-    await expect
-      .element(catalog.getByRole('heading', { name: 'External services' }))
-      .toBeInTheDocument()
-    await expect
-      .element(catalog.getByRole('heading', { name: 'Workflow tools' }))
-      .toBeInTheDocument()
+    const groups = catalog.getByRole('heading', { level: 3 }).elements()
+    expect(groups.map((heading) => heading.textContent)).toEqual([
+      'Advertising',
+      'Notebooks',
+      'Other services',
+    ])
+    await expect.element(lead.getByText('Imports', { exact: true })).toBeInTheDocument()
+    await expect.element(lead.getByText('Ad audiences', { exact: true })).toBeInTheDocument()
+    const guide = catalog.getByRole('link', { name: /^Workflow guide/ })
+    await expect.element(guide.getByText('Guide', { exact: true })).toBeInTheDocument()
     await expectAccessible()
   },
 )
+
+test('the catalog is searched and a service opened by keyboard', async () => {
+  serve([])
+  const { screen, router } = await renderWithRouter(<IntegrationsPage />, {
+    ...INTEGRATIONS,
+    initialPath: `${SERVICES}/new`,
+    destinations: [
+      ...INTEGRATIONS.destinations,
+      { route: platformRoute, ui: <PlatformSourcePage /> },
+    ],
+  })
+  const catalog = screen.getByRole('dialog', { name: 'Add integration' })
+  const search = catalog.getByRole('searchbox', { name: 'Search integrations' })
+  const notes = catalog.getByRole('link', { name: /^Example Notes/ })
+  const lead = catalog.getByRole('link', { name: /^Example Lead Ads/ })
+  await expect.element(lead).toBeVisible()
+  search.element().focus()
+
+  await userEvent.keyboard('nothing like it')
+  await expect.element(catalog.getByText('No matching records')).toBeVisible()
+  await expectAccessible()
+  await catalog.getByRole('button', { name: 'Clear filter' }).click()
+  await expect.element(lead).toBeVisible()
+  await expect.element(search).toHaveValue('')
+
+  search.element().focus()
+  await userEvent.keyboard('PLE not')
+  await expect.element(lead).not.toBeInTheDocument()
+  await expect.element(notes).toBeVisible()
+  await userEvent.keyboard('{Tab}')
+  await expect.element(notes).toHaveFocus()
+  await userEvent.keyboard('{Enter}')
+
+  await expect.poll(() => router.state.location.pathname).toBe(`${SERVICES}/example-notes`)
+})
 
 test('the address of the catalog says it is not for a Member who may not manage integrations', async () => {
   serve([], [])
@@ -556,7 +605,7 @@ test('a workflow guide of the catalog has its instructions and leads to API acce
   })
   await screen.getByRole('link', { name: 'Add integration' }).click()
   const catalog = screen.getByRole('dialog', { name: 'Add integration' })
-  const guide = catalog.getByRole('link', { name: 'Workflow guide' })
+  const guide = catalog.getByRole('link', { name: /^Workflow guide/ })
   await expect.element(guide).toBeVisible()
   await expect.element(catalog.getByText('Connected', { exact: true })).not.toBeInTheDocument()
   await guide.click()
