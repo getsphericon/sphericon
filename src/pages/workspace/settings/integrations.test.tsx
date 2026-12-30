@@ -29,7 +29,8 @@ import { getSiteTokensListMockHandler } from '../../../generated/site-orval/site
 import { getSiteWorkspacesListMockHandler } from '../../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { Route as apiKeysRoute } from '../../../routes/workspaces/$workspaceId/settings/api-keys.tsx'
 import { Route as integrationsRoute } from '../../../routes/workspaces/$workspaceId/settings/integrations.tsx'
-import { Route as newIntegrationRoute } from '../../../routes/workspaces/$workspaceId/settings/integrations/new.tsx'
+import { Route as catalogRoute } from '../../../routes/workspaces/$workspaceId/settings/integrations/catalog.tsx'
+import { Route as connectedRoute } from '../../../routes/workspaces/$workspaceId/settings/integrations/index.tsx'
 import { Route as platformRoute } from '../../../routes/workspaces/$workspaceId/settings/integrations_/$providerId.tsx'
 import { Route as platformInputRoute } from '../../../routes/workspaces/$workspaceId/settings/integrations_/$providerId/inputs/$inputId.tsx'
 import { Route as newInputRoute } from '../../../routes/workspaces/$workspaceId/settings/integrations_/$providerId/inputs/new.tsx'
@@ -48,18 +49,21 @@ import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount } from '../../../test/routeMount.ts'
 import { worker } from '../../../test/worker.ts'
 import { ApiKeysPage } from './api-keys.tsx'
-import { IntegrationCatalogModal } from './IntegrationCatalog.tsx'
-import { IntegrationsPage } from './integrations.tsx'
+import { IntegrationCatalog } from './IntegrationCatalog.tsx'
+import { ConnectedIntegrations, IntegrationsPage } from './integrations.tsx'
 import { NewPlatformInputModal } from './NewPlatformInputModal.tsx'
 import { PlatformInputModal, PlatformSourcePage } from './platform-source.tsx'
 
 const INTEGRATIONS = {
   ...routeMount(integrationsRoute, { workspaceId: '101' }),
-  destinations: [{ route: newIntegrationRoute, ui: <IntegrationCatalogModal /> }],
+  destinations: [
+    { route: connectedRoute, ui: <ConnectedIntegrations /> },
+    { route: catalogRoute, ui: <IntegrationCatalog /> },
+  ],
 }
 const SERVICES = '/workspaces/101/settings/integrations'
 
-// The widths of a phone and of a desktop: a table and a dialog are laid out differently on each.
+// The widths of a phone and of a desktop: a table and a catalog are laid out differently on each.
 const SCREENS = [
   { screenName: 'a desktop', width: 1280, height: 800 },
   { screenName: 'a phone', width: 390, height: 844 },
@@ -257,15 +261,31 @@ test.each([
   await expect.element(screen.getByRole('link', { name: link })).toHaveAttribute('href', href)
 })
 
-test('a Member who may not manage integrations sees the list and is offered no Add', async () => {
+test('a Member who may not manage integrations sees the list and is offered no Add and no catalog', async () => {
   serve([summary({ connectionActivity: [activity(45)] })], [])
 
   const { screen } = await renderWithRouter(<IntegrationsPage />, INTEGRATIONS)
 
   await expect.element(screen.getByRole('link', { name: 'Example Lead Ads' })).toBeVisible()
   await expect
+    .element(screen.getByRole('tab', { name: 'Connected' }))
+    .toHaveAttribute('aria-selected', 'true')
+  await expect.element(screen.getByRole('tab', { name: 'Catalog' })).not.toBeInTheDocument()
+  await expect
     .element(screen.getByRole('link', { name: 'Add integration' }))
     .not.toBeInTheDocument()
+})
+
+test('the Add of the header opens the catalog, which offers no Add of its own', async () => {
+  serve([summary({ connectionActivity: [activity(45)] })])
+  const { screen, router } = await renderWithRouter(<IntegrationsPage />, INTEGRATIONS)
+
+  const add = screen.getByRole('link', { name: 'Add integration' })
+  await add.click()
+
+  await expect.element(screen.getByRole('tabpanel', { name: 'Catalog' })).toBeVisible()
+  expect(router.state.location.pathname).toBe(`${SERVICES}/catalog`)
+  await expect.element(add).not.toBeInTheDocument()
 })
 
 test('an empty list offers the first integration', async () => {
@@ -275,8 +295,8 @@ test('an empty list offers the first integration', async () => {
 
   await expect.element(screen.getByText('No integrations')).toBeVisible()
   await expect
-    .element(screen.getByRole('link', { name: 'Add integration' }).first())
-    .toHaveAttribute('href', `${SERVICES}/new`)
+    .element(screen.getByRole('tabpanel').getByRole('link', { name: 'Add integration' }))
+    .toHaveAttribute('href', `${SERVICES}/catalog`)
   await expectAccessible()
 })
 
@@ -288,10 +308,10 @@ test.each(SCREENS)(
 
     const { screen } = await renderWithRouter(<IntegrationsPage />, {
       ...INTEGRATIONS,
-      initialPath: `${SERVICES}/new`,
+      initialPath: `${SERVICES}/catalog`,
     })
 
-    const catalog = screen.getByRole('dialog', { name: 'Add integration' })
+    const catalog = screen.getByRole('tabpanel', { name: 'Catalog' })
     const lead = catalog.getByRole('link', { name: /^Example Lead Ads/ })
     await expect.element(lead).toHaveAttribute('href', `${SERVICES}/example-lead-ads`)
     await expect.element(lead.getByText('Connected', { exact: true })).toBeInTheDocument()
@@ -301,7 +321,7 @@ test.each(SCREENS)(
       `${SERVICES}/example-notes`,
       `${SERVICES}/workflow-guide`,
     ])
-    const groups = catalog.getByRole('heading', { level: 3 }).elements()
+    const groups = catalog.getByRole('heading', { level: 2 }).elements()
     expect(groups.map((heading) => heading.textContent)).toEqual([
       'Advertising',
       'Notebooks',
@@ -319,13 +339,13 @@ test('the catalog is searched and a service opened by keyboard', async () => {
   serve([])
   const { screen, router } = await renderWithRouter(<IntegrationsPage />, {
     ...INTEGRATIONS,
-    initialPath: `${SERVICES}/new`,
+    initialPath: `${SERVICES}/catalog`,
     destinations: [
       ...INTEGRATIONS.destinations,
       { route: platformRoute, ui: <PlatformSourcePage /> },
     ],
   })
-  const catalog = screen.getByRole('dialog', { name: 'Add integration' })
+  const catalog = screen.getByRole('tabpanel', { name: 'Catalog' })
   const search = catalog.getByRole('searchbox', { name: 'Search integrations' })
   const notes = catalog.getByRole('link', { name: /^Example Notes/ })
   const lead = catalog.getByRole('link', { name: /^Example Lead Ads/ })
@@ -356,10 +376,10 @@ test('a catalog with nothing but sending services says that there are no integra
 
   const { screen } = await renderWithRouter(<IntegrationsPage />, {
     ...INTEGRATIONS,
-    initialPath: `${SERVICES}/new`,
+    initialPath: `${SERVICES}/catalog`,
   })
 
-  const catalog = screen.getByRole('dialog', { name: 'Add integration' })
+  const catalog = screen.getByRole('tabpanel', { name: 'Catalog' })
   await expect.element(catalog.getByText('This instance has no integrations')).toBeVisible()
   await expect.element(catalog.getByRole('searchbox')).not.toBeInTheDocument()
   await expectAccessible()
@@ -370,12 +390,13 @@ test('the address of the catalog says it is not for a Member who may not manage 
 
   const { screen } = await renderWithRouter(<IntegrationsPage />, {
     ...INTEGRATIONS,
-    initialPath: `${SERVICES}/new`,
+    initialPath: `${SERVICES}/catalog`,
   })
 
-  const catalog = screen.getByRole('dialog', { name: 'Add integration' })
-  await expect.element(catalog).toBeVisible()
-  await expect.element(catalog.getByRole('link')).not.toBeInTheDocument()
+  await expect.element(screen.getByText(/^You do not have permission to add this/)).toBeVisible()
+  await expect.element(screen.getByRole('searchbox')).not.toBeInTheDocument()
+  await expect.element(screen.getByRole('tab', { name: 'Catalog' })).not.toBeInTheDocument()
+  await expectAccessible()
 })
 
 test('a Member reads the guide of a service in use without granting access', async () => {
@@ -437,16 +458,16 @@ test('a source with forwarded events and account operations shows both setup sec
   await expect
     .element(screen.getByRole('row', { name: /Segment/ }).getByRole('link', { name: 'Segment' }))
     .toHaveAttribute('href', destination)
-  const addSource = screen.getByRole('link', { name: 'Add integration' })
-  const catalog = screen.getByRole('dialog', { name: 'Add integration' })
-  await addSource.click()
+  const openCatalog = screen.getByRole('tab', { name: 'Catalog' })
+  const catalog = screen.getByRole('tabpanel', { name: 'Catalog' })
+  await openCatalog.click()
   await expect
     .element(catalog.getByRole('link', { name: /^Segment/ }))
     .toHaveAttribute('href', destination)
   await expect.element(catalog.getByText('Connected', { exact: true })).toBeVisible()
-  await userEvent.keyboard('{Escape}')
+  await screen.getByRole('tab', { name: 'Connected' }).click()
   await expect.element(catalog).not.toBeInTheDocument()
-  await addSource.click()
+  await openCatalog.click()
   const tile = catalog.getByRole('link', { name: /^Segment/ })
   tile.element().focus()
   await userEvent.keyboard('{Enter}')
@@ -544,8 +565,8 @@ test('manages an unfamiliar Event source from the catalog and the configured lis
     ],
   })
 
-  const openCatalog = screen.getByRole('link', { name: 'Add integration' })
-  const catalog = screen.getByRole('dialog', { name: 'Add integration' })
+  const openCatalog = screen.getByRole('tab', { name: 'Catalog' })
+  const catalog = screen.getByRole('tabpanel', { name: 'Catalog' })
   const tile = catalog.getByRole('link', { name: /^Example Event Feed/ })
   await openCatalog.click()
   const providerPath = '/workspaces/101/settings/integrations/' + providerId
@@ -627,8 +648,8 @@ test('a workflow guide of the catalog has its instructions and leads to API acce
       { route: apiKeysRoute, ui: <ApiKeysPage /> },
     ],
   })
-  await screen.getByRole('link', { name: 'Add integration' }).click()
-  const catalog = screen.getByRole('dialog', { name: 'Add integration' })
+  await screen.getByRole('tab', { name: 'Catalog' }).click()
+  const catalog = screen.getByRole('tabpanel', { name: 'Catalog' })
   const guide = catalog.getByRole('link', { name: /^Workflow guide/ })
   await expect.element(guide).toBeVisible()
   await expect.element(catalog.getByText('Connected', { exact: true })).not.toBeInTheDocument()

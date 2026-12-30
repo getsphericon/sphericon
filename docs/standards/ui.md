@@ -125,7 +125,8 @@ tables and controls use the width their layout provides.
   Add, and a chevron beside it opens the other ways ("Import CSV"), named "More ways to add
   contacts". Add never opens a menu itself, so its click does not change when a collection gains
   a way of adding. The empty state's button carries the same label ("Add automation"). What acts on the table (Refresh, an export, a delete of
-  every row) is not in the header but at the table ("Lists and tables").
+  every row) is not in the header but at the table ("Lists and tables"). The Add of Integrations opens a
+  tab, its catalog, and is not shown on that tab (ADR 0422).
 - A resource that is authored after it exists (an Automation, a Broadcast) is created from a modal
   that asks only what it cannot be without, or cannot change later: its name, a Broadcast's
   Channel (a `Select` with none picked, since it cannot change later; the Channels that can send

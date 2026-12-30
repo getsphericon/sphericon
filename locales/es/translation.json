@@ -5151,6 +5151,10 @@
       "platformDescription": "Recibe eventos de {{platform}} mediante un webhook",
       "search": "Buscar integraciones",
       "service": "Servicio",
+      "tabs": {
+        "catalog": "Catálogo",
+        "connected": "Conectadas"
+      },
       "title": "Integraciones",
       "unavailable": "Esta integración no está disponible",
       "usedFor": "Uso",

@@ -6,7 +6,8 @@ build: [3561, 3564, 3565, 3566, 3567, 3568, 3569, 3570, 3571]
 # Every Add has an address, and a search param never picks the screen
 
 > **Amended by [[0422-every-outside-service-that-does-not-send-is-an-integration]]:** `data-sources/platforms/$platform` and `ad-platforms`
-> become `integrations/$providerId`, and a Connection there is a page, not a dialog.
+> become `integrations/$providerId`, and a Connection there is a page, not a dialog. The catalog of Integrations is a
+> tab, `integrations/catalog`, not a dialog at `/new`.
 
 > **Amended by [[0372-a-modal-form-with-unsaved-edits-asks-before-it-closes]]:** closing a dialog that
 > holds unsaved edits asks first.

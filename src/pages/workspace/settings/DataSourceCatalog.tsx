@@ -89,7 +89,7 @@ export function DataSourceCatalogModal() {
       {() => (
         <Stack>
           {builtInGroups.map(({ title, choices }) => (
-            <ChoiceGroup key={title} title={title}>
+            <ChoiceGroup key={title} title={title} order={3}>
               {choices.map(({ source, ...choice }) => (
                 <ChoiceLink
                   key={source}

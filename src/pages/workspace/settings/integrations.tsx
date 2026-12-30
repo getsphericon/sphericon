@@ -1,7 +1,7 @@
-import { EmptyState, Group, Text } from '@mantine/core'
+import { EmptyState, Group, Tabs, Text } from '@mantine/core'
 import { IconActivity, IconSettings } from '@tabler/icons-react'
-import { useSuspenseQueries } from '@tanstack/react-query'
-import { Outlet } from '@tanstack/react-router'
+import { useSuspenseQueries, useSuspenseQuery } from '@tanstack/react-query'
+import { Link, Outlet, useMatch } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
 import { DataTable } from '../../../components/DataTable.tsx'
@@ -24,47 +24,105 @@ import { getSiteConnectionsCatalogSuspenseQueryOptions } from '../../../generate
 import { getSiteDataSourcesListSuspenseQueryOptions } from '../../../generated/site-orval/site-data-sources/site-data-sources.ts'
 import { Route as liveEventsRoute } from '../../../routes/workspaces/$workspaceId/live-events.tsx'
 import { Route as integrationsRoute } from '../../../routes/workspaces/$workspaceId/settings/integrations.tsx'
-import { Route as newIntegrationRoute } from '../../../routes/workspaces/$workspaceId/settings/integrations/new.tsx'
+import { Route as catalogRoute } from '../../../routes/workspaces/$workspaceId/settings/integrations/catalog.tsx'
+import { Route as connectedRoute } from '../../../routes/workspaces/$workspaceId/settings/integrations/index.tsx'
 import { catalogEntry } from '../../../utils/catalogEntry.ts'
 import { dataSourceLink, integrationConnectionLink } from '../../../utils/dataSourceLink.ts'
 import { can } from '../../../utils/permissions.ts'
+import { workspaceOptions } from '../../../utils/workspace.ts'
 import { DataSourceLogo } from './DataSourceLogo.tsx'
 import { ServiceUseBadges } from './ServiceUseBadges.tsx'
 import { SettingsFrame } from './SettingsFrame.tsx'
 
-// Settings → Integrations: the outside services in use that do not send (ADR 0422).
+// Settings → Integrations: the outside services that do not send (ADR 0422), those in use and the
+// catalog of all of them, each tab a path of its own (ADR 0348).
 export function IntegrationsPage() {
   const { workspaceId } = integrationsRoute.useParams()
   const { t } = useTranslation()
+  const onCatalog = useMatch({ from: catalogRoute.id, shouldThrow: false }) !== undefined
+  const openTab = onCatalog ? catalogRoute.to : integrationsRoute.to
   return (
     <SettingsFrame
       workspaceId={workspaceId}
       title={t(($) => $.settings.outsideServices.title)}
       description="integrations"
+      // On the catalog itself the Add would lead to the tab already open.
       renderAdd={(workspace) =>
+        !onCatalog &&
         can(workspace, 'integrations:manage') && (
           <AddButtonLink
             label={t(($) => $.settings.outsideServices.add)}
-            to={newIntegrationRoute.to}
+            to={catalogRoute.to}
             params={{ workspaceId }}
-            search
+            resetScroll
           />
         )
       }
     >
-      {(workspace) => (
-        <>
-          <QueryBoundary
-            fallback={<TableSkeleton />}
-            errorTitle={t(($) => $.settings.outsideServices.loadError)}
-          >
-            <IntegrationsTable workspace={workspace} />
-          </QueryBoundary>
-          <Outlet />
-        </>
-      )}
+      {(workspace) => {
+        const adds = can(workspace, 'integrations:manage')
+        return (
+          <Tabs value={openTab}>
+            <Tabs.List aria-label={t(($) => $.settings.outsideServices.title)}>
+              {[
+                {
+                  to: integrationsRoute.to,
+                  label: t(($) => $.settings.outsideServices.tabs.connected),
+                  shown: true,
+                },
+                {
+                  to: catalogRoute.to,
+                  label: t(($) => $.settings.outsideServices.tabs.catalog),
+                  shown: adds,
+                },
+              ]
+                .filter(({ shown }) => shown)
+                .map(({ to, label }) => (
+                  <Tabs.Tab
+                    key={to}
+                    value={to}
+                    renderRoot={(props) => (
+                      <Link
+                        {...props}
+                        to={to}
+                        params={{ workspaceId }}
+                        preload="intent"
+                        activeOptions={{ exact: true }}
+                      />
+                    )}
+                  >
+                    {label}
+                  </Tabs.Tab>
+                ))}
+            </Tabs.List>
+            {/* A catalog address without its tab has no panel either: nothing would label it. */}
+            {onCatalog && !adds ? (
+              <Outlet />
+            ) : (
+              <Tabs.Panel value={openTab} pt="md">
+                <Outlet />
+              </Tabs.Panel>
+            )}
+          </Tabs>
+        )
+      }}
     </SettingsFrame>
   )
+}
+
+export function ConnectedIntegrations() {
+  const { t } = useTranslation()
+  const { workspaceId } = connectedRoute.useParams()
+  const { data: workspace } = useSuspenseQuery(workspaceOptions(workspaceId))
+  // The page draws its tabs once the Workspace is loaded.
+  return workspace ? (
+    <QueryBoundary
+      fallback={<TableSkeleton />}
+      errorTitle={t(($) => $.settings.outsideServices.loadError)}
+    >
+      <IntegrationsTable workspace={workspace} />
+    </QueryBoundary>
+  ) : null
 }
 
 // A service with one Connection and nothing else is that Connection; any other has a page to choose
@@ -107,9 +165,9 @@ function IntegrationsTable({ workspace }: { workspace: SiteWorkspaceResource }) 
             <EmptyState.Actions>
               <EmptyAddLink
                 label={t(($) => $.settings.outsideServices.add)}
-                to={newIntegrationRoute.to}
+                to={catalogRoute.to}
                 params={{ workspaceId }}
-                search
+                resetScroll
               />
             </EmptyState.Actions>
           )}

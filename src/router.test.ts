@@ -50,7 +50,8 @@ import { Route as newPersonalTokenRoute } from './routes/workspaces/$workspaceId
 import { Route as dataSourcesRoute } from './routes/workspaces/$workspaceId/settings/data-sources.tsx'
 import { Route as newDataSourceRoute } from './routes/workspaces/$workspaceId/settings/data-sources/new.tsx'
 import { Route as newSendingDomainRoute } from './routes/workspaces/$workspaceId/settings/domains/new.tsx'
-import { Route as newIntegrationRoute } from './routes/workspaces/$workspaceId/settings/integrations/new.tsx'
+import { Route as integrationCatalogRoute } from './routes/workspaces/$workspaceId/settings/integrations/catalog.tsx'
+import { Route as connectedIntegrationsRoute } from './routes/workspaces/$workspaceId/settings/integrations/index.tsx'
 import { Route as newConnectionRoute } from './routes/workspaces/$workspaceId/settings/integrations_/$providerId/connections/new.tsx'
 import { Route as newInputRoute } from './routes/workspaces/$workspaceId/settings/integrations_/$providerId/inputs/new.tsx'
 import { Route as newProviderRoute } from './routes/workspaces/$workspaceId/settings/sending-providers/new.tsx'
@@ -358,7 +359,6 @@ test('a user with no Organization to name is never sent to the screen', async ()
 
 test.each([
   { address: 'data-sources/new', route: newDataSourceRoute },
-  { address: 'integrations/new', route: newIntegrationRoute },
   { address: 'domains/new', route: newSendingDomainRoute },
   { address: 'team/invitations/new', route: newTeamInvitationRoute },
   { address: 'team/access/join-domains/new', route: newJoinDomainRoute },
@@ -382,7 +382,9 @@ test.each([
   { address: 'team', route: teamMembersRoute },
   { address: 'team/invitations', route: teamInvitationsRoute },
   { address: 'team/access', route: teamAccessRoute },
-])('the Team tab at settings/$address has a route of its own', ({ address, route }) => {
+  { address: 'integrations', route: connectedIntegrationsRoute },
+  { address: 'integrations/catalog', route: integrationCatalogRoute },
+])('the tab at settings/$address has a route of its own', ({ address, route }) => {
   const matches = newRouter().matchRoutes(`/workspaces/1/settings/${address}`)
   expect(matches.at(-1)?.routeId).toBe(route.id)
 })
