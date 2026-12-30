@@ -38,8 +38,8 @@ type warehouse struct {
 	// stop, while set, is called once a load has written stopAfter rows, and ends it there.
 	stop      context.CancelFunc
 	stopAfter int
-	// loads counts the calls for the Events.
-	loads int
+	// loads are the ids of the Events that each call for them handed over.
+	loads [][]int64
 	// during, while set, is called once a load has arrived, before the database is asked.
 	during func()
 }
@@ -52,13 +52,28 @@ func (w *warehouse) Provider() integrations.Provider {
 
 func (w *warehouse) LoadWarehouseTable(ctx context.Context, target *v1.WarehouseTableTarget, removals integrations.WarehouseRemovalList, rows integrations.WarehouseRowList) (*v1.LoadWarehouseTableResponse, error) {
 	if target.GetTable().GetName() == string(warehousefeedstate.Events) {
-		w.loads++
+		rows = w.recorded(rows)
 	}
 	if during := w.during; during != nil {
 		w.during = nil
 		during()
 	}
 	return w.Warehouse.LoadWarehouseTable(ctx, target, removals, w.stopping(rows))
+}
+
+func (w *warehouse) recorded(rows integrations.WarehouseRowList) integrations.WarehouseRowList {
+	call := len(w.loads)
+	w.loads = append(w.loads, []int64{})
+	return func(yield func(*v1.WarehouseRow, error) bool) {
+		for row, err := range rows {
+			if err == nil {
+				w.loads[call] = append(w.loads[call], row.GetEvent().GetId())
+			}
+			if !yield(row, err) {
+				return
+			}
+		}
+	}
 }
 
 func (w *warehouse) stopping(rows integrations.WarehouseRowList) integrations.WarehouseRowList {

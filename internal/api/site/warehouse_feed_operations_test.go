@@ -3,6 +3,7 @@ package site_test
 import (
 	"context"
 	"net/http"
+	"slices"
 	"testing"
 	"time"
 
@@ -121,15 +122,14 @@ func TestSiteWarehouseFeedLoadsNowBesideTheInterval(t *testing.T) {
 	added := d.record(plain)
 	d.settle()
 	d.clock.Advance(time.Hour)
-	before := d.warehouse.loads
+	d.warehouse.loads = nil
 
 	asked := d.do("load now", connection)
 	assert.True(t, asked.Value.Loading)
 	assert.True(t, d.do("load now", connection).Value.Loading, "asked for twice")
 	d.work()
 
-	assert.Equal(t, before+1, d.warehouse.loads)
-	assert.Contains(t, d.rows(), added.ID)
+	assert.Equal(t, [][]int64{{added.ID}}, d.warehouse.loads)
 	d.assertInStep()
 	assert.False(t, d.feed(connection).Value.Loading)
 	assert.Equal(t, planned, d.table(connection).NextLoadAt.Value)
@@ -146,20 +146,21 @@ func TestSiteWarehouseFeedLoadsNowBesideTheInterval(t *testing.T) {
 func TestSiteWarehouseFeedStartsNoSecondLoadWhileOneRuns(t *testing.T) {
 	d := newFeedDriver(t)
 	connection := d.started()
-	d.record(plain)
+	added := d.record(plain)
 	d.settle()
 	d.do("load now", connection)
-	before := d.warehouse.loads
+	d.warehouse.loads = nil
 
 	out := d.loadDuring(func() {
+		asked := slices.Clone(d.warehouse.loads)
 		assert.True(t, d.do("load now", connection).Value.Loading)
 		d.work()
-		assert.Equal(t, before+1, d.warehouse.loads, "the job queued meanwhile finds the table held")
+		assert.Equal(t, asked, d.warehouse.loads, "the job queued meanwhile finds the table held")
 	})
 	require.NoError(t, out.Err)
 	d.work()
 
-	assert.Equal(t, before+1, d.warehouse.loads)
+	assert.Equal(t, [][]int64{{added.ID}}, d.warehouse.loads)
 	d.assertInStep()
 }
 
