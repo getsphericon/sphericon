@@ -21,6 +21,7 @@ import {
 } from '../../../../generated/site-orval/site-warehouse-feeds/site-warehouse-feeds.msw.ts'
 import { expectAccessible } from '../../../../test/expectAccessible.ts'
 import { testId } from '../../../../test/payloads.ts'
+import { idle } from '../../../../test/queryClients.ts'
 import { renderWithRouter } from '../../../../test/renderWithRouter.tsx'
 import { settingOf } from '../../../../test/settings.ts'
 import { worker } from '../../../../test/worker.ts'
@@ -42,6 +43,7 @@ function turnedOn(
           name: 'events',
           state: 'following',
           startOverReason: null,
+          rowsSent: null,
           lastLoadedAt: '2026-01-01T10:00:00Z',
           nextLoadAt: '2026-01-01T16:00:00Z',
           error: null,
@@ -82,58 +84,40 @@ test('turns the feed on at the chosen interval and shows its first load', async 
     getSiteWarehouseFeedsGetMockHandler(() => current),
     getSiteWarehouseFeedsTurnOnMockHandler(async ({ request }) => {
       inputs.push(await request.json())
-      current = turnedOn({ state: 'first', lastLoadedAt: null }, { loading: true })
+      current = turnedOn({ state: 'first', rowsSent: 1200, lastLoadedAt: null }, { loading: true })
       return current
     }),
   )
   const screen = await open()
-  const interval = screen.getByRole('combobox', { name: 'Load interval' })
-  await expect.element(interval).toHaveValue('Every 3 hours')
+  const interval = screen.getByRole('radiogroup', { name: 'Load interval' })
+  await expect.element(interval.getByRole('radio', { name: 'Every 3 hours' })).toBeChecked()
   await expectAccessible()
 
-  await interval.click()
-  await screen.getByRole('option', { name: 'Every 6 hours' }).click()
+  await interval.getByRole('radio', { name: 'Every 6 hours' }).click()
   await screen.getByRole('button', { name: 'Turn on' }).click()
 
-  await expect.element(screen.getByText('The whole history is being loaded')).toBeVisible()
+  await expect.element(settingOf(screen, 'State')).toHaveTextContent('Loading')
+  await expect.element(settingOf(screen, 'Table events')).toMatchTextContent('1,200')
   await expect.element(settingOf(screen, 'Load interval')).toHaveTextContent('Every 6 hours')
   expect(inputs).toEqual([{ interval: '6h' }])
 })
 
-test('shows how far behind a failing table is and when it is tried again', async () => {
+test('says that a table fails and when it is tried again, and opens the reason', async () => {
   const nextLoadAt = new Date(Date.now() + 20 * 60_000).toISOString()
   worker.use(
     getSiteWarehouseFeedsGetMockHandler(turnedOn({ error: 'service_unavailable', nextLoadAt })),
   )
   const screen = await open()
+  await expect.element(settingOf(screen, 'State')).toHaveTextContent('Failing')
   const table = settingOf(screen, 'Table events')
-  await expect.element(table).toMatchTextContent('Has everything up to')
-  await expect.element(table).toMatchTextContent('The last load failed')
-  await expect.element(table).toMatchTextContent('The database did not answer.')
-  await expect.element(table).toMatchTextContent('Next try in 20 minutes')
+  await expect.element(table).toMatchTextContent('in 20 minutes')
+
+  await table.getByRole('button', { name: 'The last load failed' }).click()
+  await expect.element(screen.getByRole('dialog')).toBeVisible()
   await expectAccessible()
 })
 
-test('says what to do about a table that stopped', async () => {
-  worker.use(
-    getSiteWarehouseFeedsGetMockHandler(
-      turnedOn({
-        error: 'permission_denied',
-        nextLoadAt: null,
-        stoppedAt: '2026-01-01T13:00:00Z',
-      }),
-    ),
-  )
-  const screen = await open()
-  const table = settingOf(screen, 'Table events')
-  await expect.element(table).toMatchTextContent('Loading stopped')
-  await expect.element(table).toMatchTextContent('The database user lacks a permission.')
-  await expect.element(table).toMatchTextContent('save this connection’s credentials again')
-  await expect.element(table).not.toMatchTextContent('Next try')
-  await expectAccessible()
-})
-
-test('lists the recent loads with their rows and errors', async () => {
+test('lists the recent loads with their results and rows', async () => {
   const loaded: SyncRun = {
     id: testId(1),
     kind: 'warehouse_feed',
@@ -155,9 +139,9 @@ test('lists the recent loads with their rows and errors', async () => {
   )
   const screen = await open()
   const runs = screen.getByRole('table', { name: 'Recent loads' })
+  await expect.element(runs.getByText('Failed')).toBeVisible()
   await expect.element(runs.getByText('Succeeded')).toBeVisible()
   await expect.element(runs.getByText('1,234')).toBeVisible()
-  await expect.element(runs.getByText(/The database rejected the credentials/)).toBeVisible()
   await expectAccessible()
 })
 
@@ -179,12 +163,14 @@ test('loads now, pauses and resumes', async () => {
 
   await screen.getByRole('button', { name: 'Pause' }).click()
   await expect.element(state).toHaveTextContent('Paused')
-  await expect.element(loadNow).toHaveAttribute('data-disabled')
+  await loadNow.hover()
+  await expect.element(screen.getByRole('tooltip')).toBeVisible()
   await expectAccessible()
 
   await screen.getByRole('button', { name: 'Resume' }).click()
   await expect.element(state).toHaveTextContent('On')
-  await expect.element(loadNow).not.toHaveAttribute('data-disabled')
+  await loadNow.click()
+  await expect.element(state).toHaveTextContent('Loading')
 })
 
 test('changes the load interval', async () => {
@@ -202,8 +188,7 @@ test('changes the load interval', async () => {
 
   await screen.getByRole('button', { name: 'Edit load interval' }).click()
   const dialog = screen.getByRole('dialog', { name: 'Load interval' })
-  await dialog.getByRole('combobox', { name: 'Load interval' }).click()
-  await screen.getByRole('option', { name: 'Every 30 minutes' }).click()
+  await dialog.getByRole('radio', { name: 'Every 30 minutes' }).click()
   await dialog.getByRole('button', { name: 'Save' }).click()
 
   await expect.element(dialog).not.toBeInTheDocument()
@@ -211,7 +196,7 @@ test('changes the load interval', async () => {
   expect(inputs).toEqual([{ interval: '30m' }])
 })
 
-test('says what stays in the database before it turns the feed off', async () => {
+test('asks before it turns the feed off', async () => {
   let current = turnedOn({})
   const turnedOff: string[] = []
   worker.use(
@@ -230,7 +215,6 @@ test('says what stays in the database before it turns the feed off', async () =>
   }
 
   await ask()
-  await expect.element(dialog).toMatchTextContent('the tables stay in your database as they are')
   await expectAccessible()
   await dialog.getByRole('button', { name: 'Cancel' }).click()
   await expect.element(dialog).not.toBeInTheDocument()
@@ -242,14 +226,17 @@ test('says what stays in the database before it turns the feed off', async () =>
   expect(turnedOff).toEqual([expect.stringContaining(testId(45))])
 })
 
-test('starts the feed over once that is confirmed, and says why everything is loaded again', async () => {
+test('starts the feed over once that is confirmed', async () => {
   let current = turnedOn({})
   const asked: string[] = []
   worker.use(
     getSiteWarehouseFeedsGetMockHandler(() => current),
     getSiteWarehouseFeedsStartOverMockHandler(({ request }) => {
       asked.push(new URL(request.url).pathname)
-      current = turnedOn({ state: 'again', startOverReason: 'by_hand' }, { loading: true })
+      current = turnedOn(
+        { state: 'again', startOverReason: 'by_hand', rowsSent: 0 },
+        { loading: true },
+      )
       return current
     }),
   )
@@ -261,7 +248,6 @@ test('starts the feed over once that is confirmed, and says why everything is lo
   }
 
   await ask()
-  await expect.element(dialog).toMatchTextContent('needs room for a second copy')
   await expectAccessible()
   await dialog.getByRole('button', { name: 'Cancel' }).click()
   await expect.element(dialog).not.toBeInTheDocument()
@@ -269,26 +255,25 @@ test('starts the feed over once that is confirmed, and says why everything is lo
 
   await ask()
   await dialog.getByRole('button', { name: 'Start over' }).click()
-  const table = settingOf(screen, 'Table events')
-  await expect.element(table).toMatchTextContent('Everything is being loaded again')
-  await expect.element(table).toMatchTextContent('A member started the feed over')
-  await expect.element(table).toMatchTextContent('reports show the data from before')
+  await expect.element(settingOf(screen, 'State')).toHaveTextContent('Loading')
   expect(asked).toEqual([expect.stringContaining(testId(45))])
   await expectAccessible()
 })
 
-test('a paused feed is not started over', async () => {
-  worker.use(
-    getSiteWarehouseFeedsGetMockHandler(
-      turnedOn({ state: 'again', startOverReason: 'stood_still' }, { state: 'paused' }),
-    ),
-  )
+test('a paused feed is not started over, and says when it can be', async () => {
+  worker.use(getSiteWarehouseFeedsGetMockHandler(turnedOn({}, { state: 'paused' })))
   const screen = await open()
-  await expect
-    .element(settingOf(screen, 'Table events'))
-    .toMatchTextContent('waits until the feed is resumed')
   await screen.getByRole('button', { name: 'Warehouse feed actions' }).click()
-  await expect.element(screen.getByRole('menuitem', { name: 'Start over' })).toBeDisabled()
+  const startOver = screen.getByRole('menuitem', { name: 'Start over' })
+  await startOver.hover()
+  await expect.element(screen.getByRole('tooltip')).toBeVisible()
+
+  await startOver.click({ force: true })
+  await idle()
+  await expect
+    .element(screen.getByRole('dialog', { name: 'Start the Warehouse feed over' }))
+    .not.toBeInTheDocument()
+  await expectAccessible()
 })
 
 test('a Member who may not manage integrations sees a feed that is on and changes nothing', async () => {

@@ -24,7 +24,8 @@ import {
 } from '../../../../generated/site-orval/site-warehouse-feeds/site-warehouse-feeds.ts'
 import { useConfirmation } from '../../../../hooks/useConfirmation.tsx'
 import { useMutationFeedback } from '../../../../hooks/useMutationFeedback.ts'
-import { useIntervalLabels, useIntervalOptions } from './warehouseFeedIntervals.ts'
+import { WarehouseFeedIntervalField } from './WarehouseFeedIntervalField.tsx'
+import { useIntervalLabels } from './warehouseFeedIntervals.ts'
 import { WarehouseFeedStartOver } from './WarehouseFeedStartOver.tsx'
 
 interface ControlsProps {
@@ -91,7 +92,7 @@ export function WarehouseFeedActions({ workspaceId, connectionId, feed }: Contro
       {feed.state === 'paused' ? (
         <>
           <Tooltip
-            label={t(($) => $.settings.warehouseFeed.loadNowPaused)}
+            label={t(($) => $.settings.warehouseFeed.availableOnceResumed)}
             events={{ hover: true, focus: true, touch: true }}
           >
             <Button
@@ -160,7 +161,6 @@ function IntervalForm({
   onClose,
 }: ControlsProps & { onClose: () => void }) {
   const { t } = useTranslation()
-  const options = useIntervalOptions()
   const feedback = useMutationFeedback()
   const initial: SiteUpdateWarehouseFeedInput = { interval: feed.interval }
   const form = useAppForm({
@@ -192,16 +192,7 @@ function IntervalForm({
     <>
       <SaveForm form={form} pending={update.isPending}>
         <Stack>
-          <form.AppField name="interval">
-            {(field) => (
-              <field.SelectField
-                required
-                allowDeselect={false}
-                label={t(($) => $.settings.warehouseFeed.interval)}
-                data={options}
-              />
-            )}
-          </form.AppField>
+          <WarehouseFeedIntervalField form={form} fields={{ interval: 'interval' }} />
           <FormActions loading={update.isPending} onCancel={onClose} />
         </Stack>
       </SaveForm>

@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 
-import { SiteWarehouseFeedInterval } from '../../../../generated/site-orval/models.ts'
+import type { SiteWarehouseFeedInterval } from '../../../../generated/site-orval/models.ts'
 
 export function useIntervalLabels(): Record<SiteWarehouseFeedInterval, string> {
   const { t } = useTranslation()
@@ -13,9 +13,4 @@ export function useIntervalLabels(): Record<SiteWarehouseFeedInterval, string> {
     '12h': hours(12),
     '24h': hours(24),
   }
-}
-
-export function useIntervalOptions() {
-  const labels = useIntervalLabels()
-  return Object.values(SiteWarehouseFeedInterval).map((value) => ({ value, label: labels[value] }))
 }

@@ -5453,20 +5453,30 @@ export default interface Resources {
       "warehouseFeed": {
         "actions": "Warehouse feed actions",
         "authorizeAgain": "Fix the cause, then save this connection’s credentials again. The load goes on from where it stopped.",
-        "description": "A continuous copy of this workspace’s data in your own database, for your reports. The content of messages is not sent.",
+        "availableOnceResumed": "Available after the feed is resumed",
+        "description": "A continuous copy of this workspace’s data in your own database, for your reports. The text of the messages you receive is sent, the content of those you send is not.",
         "editInterval": "Edit load interval",
+        "errorActions": {
+          "authorizationRejected": "Check the credentials in this connection",
+          "permissionDenied": "Let the database user create tables, write to them and delete from them",
+          "recordsRejected": "Ask your instance operator",
+          "settingsRejected": "Check the settings in this connection",
+          "setupRequired": "Connect a database made for the feed alone",
+          "unavailable": "Check that the database is running and reachable"
+        },
         "errors": {
-          "authorizationRejected": "The database rejected the credentials. Check them in this connection.",
-          "permissionDenied": "The database user lacks a permission. Let it create tables, write to them and delete from them.",
-          "recordsRejected": "The database could not take some of the rows. Ask your instance operator.",
-          "requestRefused": "The database refused the load and gave no closer reason.",
-          "settingsRejected": "The database no longer accepts the saved settings. Check them in this connection.",
-          "setupRequired": "The database has a table with this name that the feed did not create. Connect a database made for the feed alone.",
-          "unavailable": "The database did not answer. Check that it is running and reachable.",
-          "unsupported": "This connection can no longer take this table."
+          "authorizationRejected": "The database rejected the credentials",
+          "permissionDenied": "The database user lacks a permission",
+          "recordsRejected": "The database could not take some of the rows",
+          "requestRefused": "The database refused the load and gave no closer reason",
+          "settingsRejected": "The database no longer accepts the saved settings",
+          "setupRequired": "The database has a table with this name that the feed did not create",
+          "unavailable": "The database did not answer",
+          "unsupported": "This connection can no longer take this table"
         },
         "every30Minutes": "Every 30 minutes",
         "everyHours": "Every hour" | "Every {{count, number}} hours",
+        "failing": "Failing",
         "firstLoad": "The whole history is being loaded",
         "firstLoadPaused": "The load of the whole history is paused",
         "interval": "Load interval",
@@ -5477,7 +5487,6 @@ export default interface Resources {
         "loadError": "Could not load the Warehouse feed",
         "loadNow": "Load now",
         "loadNowError": "Could not start the load",
-        "loadNowPaused": "Available after the feed is resumed",
         "loadStarted": "The load has started",
         "loadStopped": "Loading stopped",
         "loading": "Loading",
@@ -5491,6 +5500,7 @@ export default interface Resources {
         "resume": "Resume",
         "resumeError": "Could not resume the Warehouse feed",
         "resumed": "The Warehouse feed is resumed",
+        "rowsSoFar": "{{count, number}} row sent so far" | "{{count, number}} rows sent so far",
         "runs": {
           "empty": "No loads yet",
           "loadError": "Could not load the recent loads",
@@ -5504,11 +5514,11 @@ export default interface Resources {
           "error": "Could not start the Warehouse feed over",
           "loading": "Everything is being loaded again",
           "loadingPaused": "The load of everything again waits until the feed is resumed",
-          "meanwhile": "Until that is done, reports show the data from before.",
+          "meanwhile": "Until that is done, reports show the data from before",
           "reasons": {
-            "byHand": "A member started the feed over.",
-            "databaseMoved": "This instance’s own database was moved to another server or restored from a backup.",
-            "stoodStill": "The feed did not load for so long that it can no longer tell what was deleted meanwhile."
+            "byHand": "A member started the feed over",
+            "databaseMoved": "This instance’s own database was moved to another server or restored from a backup",
+            "stoodStill": "The feed did not load for so long that it can no longer tell what was deleted meanwhile"
           },
           "title": "Start the Warehouse feed over"
         },
@@ -5517,7 +5527,7 @@ export default interface Resources {
         "title": "Warehouse feed",
         "triedAgain": "Next try",
         "turnOff": "Turn off",
-        "turnOffDescription": "Nothing more is loaded, and the tables stay in your database as they are. People erased in this workspace from now on stay in those tables until you delete the tables or turn the feed on again. Turned on again within a month, the feed loads the whole history anew. Later it needs the database connected again.",
+        "turnOffDescription": "Nothing more is loaded, and the tables stay in your database as they are. People erased in this workspace from now on stay in those tables until you delete the tables or turn the feed on again. You can turn it on again at any time: the feed knows its tables and loads the whole history anew.",
         "turnOffError": "Could not turn off the Warehouse feed",
         "turnOffTitle": "Turn off Warehouse feed",
         "turnOn": "Turn on",

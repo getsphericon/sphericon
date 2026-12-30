@@ -25,8 +25,9 @@ import {
 import { useMutationFeedback } from '../../../../hooks/useMutationFeedback.ts'
 import { useWarehouseFeedErrors } from './useWarehouseFeedErrors.ts'
 import { WarehouseFeedActions, WarehouseFeedIntervalSetting } from './WarehouseFeedControls.tsx'
-import { useIntervalOptions } from './warehouseFeedIntervals.ts'
+import { WarehouseFeedIntervalField } from './WarehouseFeedIntervalField.tsx'
 import { WarehouseFeedRuns } from './WarehouseFeedRuns.tsx'
+import { feedStatus, tableStatus } from './warehouseFeedStatus.ts'
 
 // How often the page asks how far a load is, or whether a failing table goes on: the server does both by
 // itself.
@@ -128,18 +129,34 @@ function TurnedOnFeed({
 
 function FeedStatus({ feed }: { feed: SiteWarehouseFeedSettings }) {
   const { t } = useTranslation()
-  if (feed.state === 'paused') {
-    return (
-      <StatusIndicator type="stopped">{t(($) => $.settings.warehouseFeed.paused)}</StatusIndicator>
-    )
+  switch (feedStatus(feed)) {
+    case 'stopped':
+      return (
+        <StatusIndicator type="error">
+          {t(($) => $.settings.warehouseFeed.loadStopped)}
+        </StatusIndicator>
+      )
+    case 'failing':
+      return (
+        <StatusIndicator type="error">{t(($) => $.settings.warehouseFeed.failing)}</StatusIndicator>
+      )
+    case 'paused':
+      return (
+        <StatusIndicator type="stopped">
+          {t(($) => $.settings.warehouseFeed.paused)}
+        </StatusIndicator>
+      )
+    case 'loading':
+      return (
+        <StatusIndicator type="inProgress">
+          {t(($) => $.settings.warehouseFeed.loading)}
+        </StatusIndicator>
+      )
+    case 'on':
+      return (
+        <StatusIndicator type="success">{t(($) => $.settings.warehouseFeed.on)}</StatusIndicator>
+      )
   }
-  return feed.loading ? (
-    <StatusIndicator type="inProgress">
-      {t(($) => $.settings.warehouseFeed.loading)}
-    </StatusIndicator>
-  ) : (
-    <StatusIndicator type="success">{t(($) => $.settings.warehouseFeed.on)}</StatusIndicator>
-  )
 }
 
 function useStartOverReasons(): Record<SiteWarehouseFeedStartOverReason, string> {
@@ -151,29 +168,74 @@ function useStartOverReasons(): Record<SiteWarehouseFeedStartOverReason, string>
   }
 }
 
-function TableState({ table, paused }: { table: SiteWarehouseFeedTable; paused: boolean }) {
+interface TableProps {
+  table: SiteWarehouseFeedTable
+  paused: boolean
+}
+
+// The status of a table, whose details say why it is in that state. What to do about it is beside it (TableState).
+function TableStatus({ table, paused }: TableProps) {
   const { t } = useTranslation()
   const errors = useWarehouseFeedErrors()
   const reasons = useStartOverReasons()
-  return (
-    <Stack gap="xs">
-      {table.state === 'first' && (
-        <StatusIndicator type={paused ? 'stopped' : 'inProgress'}>
+  const loading = paused ? 'stopped' : 'inProgress'
+  switch (tableStatus(table)) {
+    case 'stopped':
+      return (
+        <StatusIndicator type="error" details={table.error ? [errors[table.error].reason] : []}>
+          {t(($) => $.settings.warehouseFeed.loadStopped)}
+        </StatusIndicator>
+      )
+    case 'failing':
+      return (
+        <StatusIndicator type="error" details={table.error ? [errors[table.error].reason] : []}>
+          {t(($) => $.settings.warehouseFeed.lastLoadFailed)}
+        </StatusIndicator>
+      )
+    case 'first':
+      return (
+        <StatusIndicator type={loading}>
           {paused
             ? t(($) => $.settings.warehouseFeed.firstLoadPaused)
             : t(($) => $.settings.warehouseFeed.firstLoad)}
         </StatusIndicator>
+      )
+    case 'again':
+      return (
+        <StatusIndicator
+          type={loading}
+          details={table.startOverReason ? [reasons[table.startOverReason]] : []}
+        >
+          {paused
+            ? t(($) => $.settings.warehouseFeed.startOver.loadingPaused)
+            : t(($) => $.settings.warehouseFeed.startOver.loading)}
+        </StatusIndicator>
+      )
+    case 'following':
+      return null
+  }
+}
+
+function TableState({ table, paused }: TableProps) {
+  const { t } = useTranslation()
+  const errors = useWarehouseFeedErrors()
+  const action = table.error && errors[table.error].action
+  return (
+    <Stack gap="xs">
+      <TableStatus table={table} paused={paused} />
+      {action && <Text size="sm">{action}</Text>}
+      {table.stoppedAt && (
+        <Text size="sm">{t(($) => $.settings.warehouseFeed.authorizeAgain)}</Text>
       )}
-      {table.startOverReason && (
-        <>
-          <StatusIndicator type={paused ? 'stopped' : 'inProgress'}>
-            {paused
-              ? t(($) => $.settings.warehouseFeed.startOver.loadingPaused)
-              : t(($) => $.settings.warehouseFeed.startOver.loading)}
-          </StatusIndicator>
-          <Text size="sm">{reasons[table.startOverReason]}</Text>
-          <Text size="sm">{t(($) => $.settings.warehouseFeed.startOver.meanwhile)}</Text>
-        </>
+      {table.error && table.nextLoadAt && !paused && (
+        <Text size="sm">
+          {t(($) => $.settings.warehouseFeed.triedAgain)} <RelativeTime value={table.nextLoadAt} />
+        </Text>
+      )}
+      {table.rowsSent !== null && (
+        <Text size="sm">
+          {t(($) => $.settings.warehouseFeed.rowsSoFar, { count: table.rowsSent })}
+        </Text>
       )}
       {table.lastLoadedAt && (
         <Text size="sm">
@@ -181,24 +243,8 @@ function TableState({ table, paused }: { table: SiteWarehouseFeedTable; paused: 
           <RelativeTime value={table.lastLoadedAt} />
         </Text>
       )}
-      {table.error && (
-        <>
-          <StatusIndicator type="error">
-            {table.stoppedAt
-              ? t(($) => $.settings.warehouseFeed.loadStopped)
-              : t(($) => $.settings.warehouseFeed.lastLoadFailed)}
-          </StatusIndicator>
-          <Text size="sm">{errors[table.error]}</Text>
-          {table.stoppedAt && (
-            <Text size="sm">{t(($) => $.settings.warehouseFeed.authorizeAgain)}</Text>
-          )}
-          {table.nextLoadAt && !paused && (
-            <Text size="sm">
-              {t(($) => $.settings.warehouseFeed.triedAgain)}{' '}
-              <RelativeTime value={table.nextLoadAt} />
-            </Text>
-          )}
-        </>
+      {table.startOverReason && (
+        <Text size="sm">{t(($) => $.settings.warehouseFeed.startOver.meanwhile)}</Text>
       )}
     </Stack>
   )
@@ -206,7 +252,6 @@ function TableState({ table, paused }: { table: SiteWarehouseFeedTable; paused: 
 
 function TurnOnForm({ workspaceId, connectionId }: Omit<WarehouseFeedProps, 'canManage'>) {
   const { t } = useTranslation()
-  const options = useIntervalOptions()
   const feedback = useMutationFeedback()
   const initial: SiteTurnOnWarehouseFeedInput = { interval: '3h' }
   const form = useAppForm({
@@ -232,25 +277,21 @@ function TurnOnForm({ workspaceId, connectionId }: Omit<WarehouseFeedProps, 'can
     return turnOn.mutateAsync({ workspaceId, connectionId, data: value })
   }
   return (
-    <SaveForm form={form} pending={turnOn.isPending}>
-      <Stack>
-        <Text size="sm">{t(($) => $.settings.warehouseFeed.ownDatabase)}</Text>
-        <form.AppField name="interval">
-          {(field) => (
-            <field.SelectField
-              required
-              allowDeselect={false}
-              label={t(($) => $.settings.warehouseFeed.interval)}
-              data={options}
-            />
-          )}
-        </form.AppField>
-        <Group>
-          <Button type="submit" loading={turnOn.isPending}>
-            {t(($) => $.settings.warehouseFeed.turnOn)}
-          </Button>
-        </Group>
-      </Stack>
-    </SaveForm>
+    <>
+      <SaveForm form={form} pending={turnOn.isPending}>
+        <Stack>
+          <Text size="sm">{t(($) => $.settings.warehouseFeed.ownDatabase)}</Text>
+          <WarehouseFeedIntervalField form={form} fields={{ interval: 'interval' }} />
+          <Group>
+            <Button type="submit" loading={turnOn.isPending}>
+              {t(($) => $.settings.warehouseFeed.turnOn)}
+            </Button>
+          </Group>
+        </Stack>
+      </SaveForm>
+      <form.AppForm>
+        <form.LeaveGuard message={t(($) => $.leave.message)} pending={turnOn.isPending} />
+      </form.AppForm>
+    </>
   )
 }

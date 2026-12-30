@@ -1,4 +1,4 @@
-import { Menu } from '@mantine/core'
+import { Menu, Tooltip } from '@mantine/core'
 import { IconRefresh } from '@tabler/icons-react'
 import { useTranslation } from 'react-i18next'
 
@@ -31,10 +31,24 @@ export function WarehouseFeedStartOver({
         ),
     },
   })
+  if (paused) {
+    // It says when it is available, on hover and focus, so it is `data-disabled` rather than `disabled`
+    // (docs/standards/ui.md, "Disabled actions").
+    return (
+      <Tooltip
+        label={t(($) => $.settings.warehouseFeed.availableOnceResumed)}
+        events={{ hover: true, focus: true, touch: true }}
+      >
+        <Menu.Item leftSection={<Icon icon={IconRefresh} />} data-disabled>
+          {t(($) => $.settings.warehouseFeed.startOver.action)}
+        </Menu.Item>
+      </Tooltip>
+    )
+  }
   return (
     <Menu.Item
       leftSection={<Icon icon={IconRefresh} />}
-      disabled={paused || startOver.isPending}
+      disabled={startOver.isPending}
       onClick={() =>
         confirm({
           title: t(($) => $.settings.warehouseFeed.startOver.title),

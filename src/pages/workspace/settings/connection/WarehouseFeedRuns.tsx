@@ -65,7 +65,7 @@ export function WarehouseFeedRuns({
             accessorKey: 'finishedAt',
             header: t(($) => $.settings.streamImport.runs.finished),
             cell: ({ row: { original: run } }) =>
-              run.finishedAt ? <RelativeTime value={run.finishedAt} /> : null,
+              run.finishedAt ? <RelativeTime value={run.finishedAt} /> : '-',
           },
           {
             accessorKey: 'runState',
@@ -75,13 +75,14 @@ export function WarehouseFeedRuns({
                 <Text size="sm">
                   {t(($) => $.settings.streamImport.runs.results[run.runState])}
                 </Text>
-                {run.error && <Text size="xs">{errors[run.error.code]}</Text>}
+                {run.error && <Text size="xs">{errors[run.error.code].reason}</Text>}
               </Stack>
             ),
           },
           {
             accessorKey: 'counts',
             header: t(($) => $.settings.warehouseFeed.runs.rows),
+            meta: { align: 'end' },
             cell: ({ row }) => formatNumber(row.original.counts.processed),
           },
         ]}
