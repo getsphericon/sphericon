@@ -156,7 +156,9 @@ function Enrollment({
       <SaveForm form={form} pending={confirming}>
         <Stack>
           <form.AppField name="code">
-            {(field) => <field.OneTimeCodeField label={t(($) => $.security.codeLabel)} />}
+            {(field) => (
+              <field.OneTimeCodeField label={t(($) => $.security.codeLabel)} focusOnMount />
+            )}
           </form.AppField>
           <FormActions
             submitLabel={t(($) => $.security.confirmButton)}

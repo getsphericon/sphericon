@@ -77,13 +77,14 @@ function serve(over: Partial<SitePasskeyList> = {}) {
   )
 }
 
-test('the list shows each Passkey with its last use', async () => {
+test('the list shows each Passkey with the day it was added and its last use', async () => {
   serve({ items: [LAPTOP, PHONE] })
   const { screen } = await renderWithRouter(<Passkeys />)
 
   await expect.element(screen.getByText('My laptop')).toBeVisible()
   await expectAccessible()
-  await expect.element(screen.getByText('Never used')).toBeVisible()
+  await expect.element(screen.getByText(/^Added .*2026 · Never used$/)).toBeVisible()
+  await expect.element(screen.getByText(/^Added .*2026 · Last used .*2026$/)).toBeVisible()
   await expect.element(screen.getByText('My phone')).toBeVisible()
 })
 

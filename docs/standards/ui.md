@@ -283,6 +283,10 @@ page writes nothing for it.
   input, above the error (the theme's `inputWrapperOrder`). A departure from Mantine and Cloudscape,
   which put it over the input: under it, fields side by side keep their inputs on one line whether
   they have a description or not, and a label stays next to its input.
+- A label stands over its input by the gap Mantine puts between the input and its description, half
+  of `xs` (the theme's `InputWrapper`). A departure from Mantine, which leaves none, so the label
+  touches the input's border: [Cloudscape's form field](https://cloudscape.design/components/form-field/)
+  has a gap there too. No screen sets its own.
 - Fields side by side are a `Group align="flex-start"` (or a `SimpleGrid`), never `flex-end`: the
   labels line up, and an error or description under one field moves no other. A button that acts
   on one input or removes it (Send beside an address, Remove at the end of a row) goes in that

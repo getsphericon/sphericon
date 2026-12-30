@@ -814,8 +814,10 @@
     "workspaceUpdate": "Ajustes del espacio de trabajo cambiados"
   },
   "authenticatorSetup": {
+    "hideSecret": "Ocultar clave de configuración",
     "qrAlt": "Código QR para la aplicación de autenticación",
-    "secretLabel": "O introduce esta clave"
+    "secretLabel": "Clave de configuración",
+    "showSecret": "Mostrar clave de configuración"
   },
   "authLayout": {
     "highlightAutomations": "Automatizaciones que reaccionan a eventos y funcionan solas",
@@ -2203,7 +2205,7 @@
     "login": {
       "codeLabel": "Código de autenticación",
       "emailLabel": "Correo electrónico",
-      "enrolmentDescription": "Escanea el código QR con tu aplicación de autenticación o introduce la clave de configuración",
+      "enrolmentDescription": "Escanea el código QR con tu aplicación de autenticación",
       "enrolmentTitle": "Configurar la autenticación en dos pasos",
       "errorMessage": "No se pudo iniciar sesión. Revisa tus datos e inténtalo de nuevo.",
       "errorTitle": "No se pudo iniciar sesión",
@@ -4206,6 +4208,7 @@
     "passkeys": {
       "addButton": "Añadir llave de acceso",
       "added": "Llave de acceso añadida",
+      "addedOn": "Añadida el {{date}}",
       "addErrorTitle": "No se pudo añadir la llave de acceso",
       "empty": "Aún no tienes llaves de acceso. Una llave de acceso te permite iniciar sesión con tu dispositivo, sin escribir correo ni contraseña.",
       "lastUsed": "Usada por última vez el {{date}}",
@@ -4236,7 +4239,7 @@
     "regenerateErrorTitle": "No se pudieron generar los códigos de recuperación",
     "regenerateTitle": "Generar nuevos códigos de recuperación",
     "savedCodes": "Ya los he guardado",
-    "scanHint": "Escanea el código QR con tu aplicación de autenticación o introduce la clave y luego escribe el código que muestre",
+    "scanHint": "Escanea el código QR con tu aplicación de autenticación y escribe el código que muestre",
     "setUpDescription": "Necesitas una aplicación de autenticación en tu teléfono o equipo para escanear un código QR",
     "setUpTitle": "Activar la autenticación en dos pasos",
     "startErrorTitle": "No se pudo iniciar la configuración",
