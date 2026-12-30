@@ -1021,6 +1021,11 @@ var (
 		{Name: "channel", Type: field.TypeEnum, Enums: []string{"email", "telegram", "sms", "whatsapp"}},
 		{Name: "from_email", Type: field.TypeString, Nullable: true},
 		{Name: "segment_version", Type: field.TypeInt64, Nullable: true},
+		{Name: "test_share", Type: field.TypeInt, Nullable: true},
+		{Name: "winner_metric", Type: field.TypeEnum, Nullable: true, Enums: []string{"click_rate", "revenue_per_recipient"}},
+		{Name: "test_duration", Type: field.TypeInt, Nullable: true},
+		{Name: "test_ends_at", Type: field.TypeTime, Nullable: true},
+		{Name: "winner_verdict", Type: field.TypeEnum, Nullable: true, Enums: []string{"picked_by_hand", "significant", "no_significant_winner"}},
 		{Name: "send_state", Type: field.TypeEnum, Enums: []string{"draft", "scheduled", "sending", "sent", "failed", "cancelled"}},
 		{Name: "scheduled_at", Type: field.TypeTime, Nullable: true},
 		{Name: "local_date", Type: field.TypeTime, Nullable: true, SchemaType: map[string]string{"postgres": "date"}},
@@ -1051,31 +1056,31 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "broadcasts_segments_segment",
-				Columns:    []*schema.Column{BroadcastsColumns[25]},
+				Columns:    []*schema.Column{BroadcastsColumns[30]},
 				RefColumns: []*schema.Column{SegmentsColumns[0]},
 				OnDelete:   schema.Restrict,
 			},
 			{
 				Symbol:     "broadcasts_integrations_integration",
-				Columns:    []*schema.Column{BroadcastsColumns[26]},
+				Columns:    []*schema.Column{BroadcastsColumns[31]},
 				RefColumns: []*schema.Column{IntegrationsColumns[0]},
 				OnDelete:   schema.Restrict,
 			},
 			{
 				Symbol:     "broadcasts_topics_topic",
-				Columns:    []*schema.Column{BroadcastsColumns[27]},
+				Columns:    []*schema.Column{BroadcastsColumns[32]},
 				RefColumns: []*schema.Column{TopicsColumns[0]},
 				OnDelete:   schema.Restrict,
 			},
 			{
 				Symbol:     "broadcasts_users_bounces_accepter",
-				Columns:    []*schema.Column{BroadcastsColumns[28]},
+				Columns:    []*schema.Column{BroadcastsColumns[33]},
 				RefColumns: []*schema.Column{UsersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "broadcasts_workspaces_broadcasts",
-				Columns:    []*schema.Column{BroadcastsColumns[29]},
+				Columns:    []*schema.Column{BroadcastsColumns[34]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -1084,22 +1089,22 @@ var (
 			{
 				Name:    "broadcast_workspace_id_segment_id",
 				Unique:  false,
-				Columns: []*schema.Column{BroadcastsColumns[29], BroadcastsColumns[25]},
+				Columns: []*schema.Column{BroadcastsColumns[34], BroadcastsColumns[30]},
 			},
 			{
 				Name:    "broadcast_workspace_id_integration_id",
 				Unique:  false,
-				Columns: []*schema.Column{BroadcastsColumns[29], BroadcastsColumns[26]},
+				Columns: []*schema.Column{BroadcastsColumns[34], BroadcastsColumns[31]},
 			},
 			{
 				Name:    "broadcasts_workspace_id_topic_id",
 				Unique:  false,
-				Columns: []*schema.Column{BroadcastsColumns[29], BroadcastsColumns[27]},
+				Columns: []*schema.Column{BroadcastsColumns[34], BroadcastsColumns[32]},
 			},
 			{
 				Name:    "broadcast_bounces_accepted_by",
 				Unique:  false,
-				Columns: []*schema.Column{BroadcastsColumns[28]},
+				Columns: []*schema.Column{BroadcastsColumns[33]},
 			},
 		},
 	}
@@ -1182,6 +1187,7 @@ var (
 		{Name: "id", Type: field.TypeInt64, Increment: true},
 		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "in_test", Type: field.TypeBool, Default: false},
 		{Name: "deferred_until", Type: field.TypeTime, Nullable: true},
 		{Name: "deferral_cause", Type: field.TypeEnum, Nullable: true, Enums: []string{"provider_limit", "send_cap", "provider", "provider_not_answering", "sending_window", "frequency_cap"}},
 		{Name: "deferred_since", Type: field.TypeTime, Nullable: true},
@@ -1190,6 +1196,7 @@ var (
 		{Name: "unsubscribed_at", Type: field.TypeTime, Nullable: true},
 		{Name: "broadcast_id", Type: field.TypeInt64},
 		{Name: "contact_id", Type: field.TypeInt64, Nullable: true},
+		{Name: "variant_id", Type: field.TypeInt64, Nullable: true},
 		{Name: "workspace_id", Type: field.TypeInt64},
 	}
 	// BroadcastRecipientsTable holds the schema information for the "broadcast_recipients" table.
@@ -1200,19 +1207,25 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "broadcast_recipients_broadcasts_recipients",
-				Columns:    []*schema.Column{BroadcastRecipientsColumns[9]},
+				Columns:    []*schema.Column{BroadcastRecipientsColumns[10]},
 				RefColumns: []*schema.Column{BroadcastsColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
 			{
 				Symbol:     "broadcast_recipients_contacts_contact",
-				Columns:    []*schema.Column{BroadcastRecipientsColumns[10]},
+				Columns:    []*schema.Column{BroadcastRecipientsColumns[11]},
 				RefColumns: []*schema.Column{ContactsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
+				Symbol:     "broadcast_recipients_broadcast_variants_variant",
+				Columns:    []*schema.Column{BroadcastRecipientsColumns[12]},
+				RefColumns: []*schema.Column{BroadcastVariantsColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
 				Symbol:     "broadcast_recipients_workspaces_broadcast_recipients",
-				Columns:    []*schema.Column{BroadcastRecipientsColumns[11]},
+				Columns:    []*schema.Column{BroadcastRecipientsColumns[13]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -1221,17 +1234,27 @@ var (
 			{
 				Name:    "broadcast_recipients_workspace_id_broadcast_id_contact_id",
 				Unique:  true,
-				Columns: []*schema.Column{BroadcastRecipientsColumns[11], BroadcastRecipientsColumns[9], BroadcastRecipientsColumns[10]},
+				Columns: []*schema.Column{BroadcastRecipientsColumns[13], BroadcastRecipientsColumns[10], BroadcastRecipientsColumns[11]},
 			},
 			{
 				Name:    "broadcast_recipients_workspace_id_contact_id",
 				Unique:  false,
-				Columns: []*schema.Column{BroadcastRecipientsColumns[11], BroadcastRecipientsColumns[10]},
+				Columns: []*schema.Column{BroadcastRecipientsColumns[13], BroadcastRecipientsColumns[11]},
+			},
+			{
+				Name:    "broadcast_recipients_workspace_id_variant_id",
+				Unique:  false,
+				Columns: []*schema.Column{BroadcastRecipientsColumns[13], BroadcastRecipientsColumns[12]},
+			},
+			{
+				Name:    "broadcast_recipients_workspace_id_broadcast_id_variant_id",
+				Unique:  false,
+				Columns: []*schema.Column{BroadcastRecipientsColumns[13], BroadcastRecipientsColumns[10], BroadcastRecipientsColumns[12]},
 			},
 			{
 				Name:    "broadcast_recipients_backlog",
 				Unique:  false,
-				Columns: []*schema.Column{BroadcastRecipientsColumns[11], BroadcastRecipientsColumns[9], BroadcastRecipientsColumns[7], BroadcastRecipientsColumns[0]},
+				Columns: []*schema.Column{BroadcastRecipientsColumns[13], BroadcastRecipientsColumns[10], BroadcastRecipientsColumns[8], BroadcastRecipientsColumns[0]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "queue_at IS NOT NULL",
 				},
@@ -1244,6 +1267,7 @@ var (
 		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "position", Type: field.TypeInt},
+		{Name: "won_at", Type: field.TypeTime, Nullable: true},
 		{Name: "subject", Type: field.TypeString, Nullable: true},
 		{Name: "preview_text", Type: field.TypeString, Nullable: true},
 		{Name: "style", Type: field.TypeJSON, Nullable: true},
@@ -1268,13 +1292,13 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "broadcast_variants_broadcasts_variants",
-				Columns:    []*schema.Column{BroadcastVariantsColumns[17]},
+				Columns:    []*schema.Column{BroadcastVariantsColumns[18]},
 				RefColumns: []*schema.Column{BroadcastsColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
 			{
 				Symbol:     "broadcast_variants_workspaces_broadcast_variants",
-				Columns:    []*schema.Column{BroadcastVariantsColumns[18]},
+				Columns:    []*schema.Column{BroadcastVariantsColumns[19]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -1283,7 +1307,7 @@ var (
 			{
 				Name:    "broadcast_variants_workspace_id_broadcast_id_position",
 				Unique:  true,
-				Columns: []*schema.Column{BroadcastVariantsColumns[18], BroadcastVariantsColumns[17], BroadcastVariantsColumns[3]},
+				Columns: []*schema.Column{BroadcastVariantsColumns[19], BroadcastVariantsColumns[18], BroadcastVariantsColumns[3]},
 			},
 		},
 	}
@@ -7977,7 +8001,8 @@ func init() {
 	}
 	BroadcastRecipientsTable.ForeignKeys[0].RefTable = BroadcastsTable
 	BroadcastRecipientsTable.ForeignKeys[1].RefTable = ContactsTable
-	BroadcastRecipientsTable.ForeignKeys[2].RefTable = WorkspacesTable
+	BroadcastRecipientsTable.ForeignKeys[2].RefTable = BroadcastVariantsTable
+	BroadcastRecipientsTable.ForeignKeys[3].RefTable = WorkspacesTable
 	BroadcastRecipientsTable.Annotation = &entsql.Annotation{
 		Table: "broadcast_recipients",
 	}

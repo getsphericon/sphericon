@@ -6435,6 +6435,176 @@ func (s BroadcastSendState) Validate() error {
 	}
 }
 
+func (s *BroadcastVariantFigures) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.VariantID.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "variantId",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if s.SkippedByReason == nil {
+			return errors.New("nil is invalid value")
+		}
+		var failures []validate.FieldError
+		for i, elem := range s.SkippedByReason {
+			if err := func() error {
+				if err := elem.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				failures = append(failures, validate.FieldError{
+					Name:  fmt.Sprintf("[%d]", i),
+					Error: err,
+				})
+			}
+		}
+		if len(failures) > 0 {
+			return &validate.Error{Fields: failures}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "skippedByReason",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if s.WaitingByCause == nil {
+			return errors.New("nil is invalid value")
+		}
+		var failures []validate.FieldError
+		for i, elem := range s.WaitingByCause {
+			if err := func() error {
+				if err := elem.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				failures = append(failures, validate.FieldError{
+					Name:  fmt.Sprintf("[%d]", i),
+					Error: err,
+				})
+			}
+		}
+		if len(failures) > 0 {
+			return &validate.Error{Fields: failures}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "waitingByCause",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := (validate.Float{}).Validate(float64(s.ClickRate)); err != nil {
+			return errors.Wrap(err, "float")
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "clickRate",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := (validate.Float{}).Validate(float64(s.UnsubscribeRate)); err != nil {
+			return errors.Wrap(err, "float")
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "unsubscribeRate",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := (validate.Float{}).Validate(float64(s.FailureRate)); err != nil {
+			return errors.Wrap(err, "float")
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "failureRate",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.OpenedCount.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "openedCount",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.OpenRate.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "openRate",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.Revenue.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "revenue",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.RevenuePerRecipient.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "revenuePerRecipient",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
 func (s *BusinessEventDelivery) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -24104,6 +24274,29 @@ func (s PersonalTokenLifetimeDays) Validate() error {
 	return nil
 }
 
+func (s *PickBroadcastWinnerInput) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.VariantID.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "variantId",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
 func (s *PostalAddressCountries) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -25348,6 +25541,8 @@ func (s ReviewWarningCode) Validate() error {
 	case "provider_limit":
 		return nil
 	case "volume_jump":
+		return nil
+	case "split_test_variants":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
@@ -32475,6 +32670,24 @@ func (s *SiteBroadcastReview) Validate() error {
 		})
 	}
 	if err := func() error {
+		if value, ok := s.SampleSize.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "sampleSize",
+			Error: err,
+		})
+	}
+	if err := func() error {
 		if s.Refusals == nil {
 			return errors.New("nil is invalid value")
 		}
@@ -32713,6 +32926,42 @@ func (s *SiteBroadcastSummary) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "schedule",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.WinnerVariantID.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "winnerVariantId",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.WinnerVerdict.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "winnerVerdict",
 			Error: err,
 		})
 	}
@@ -34885,6 +35134,60 @@ func (s *SiteCreateEmailBroadcastInput) Validate() error {
 		})
 	}
 	if err := func() error {
+		if value, ok := s.TestShare.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "testShare",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.WinnerMetric.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "winnerMetric",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.TestDuration.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "testDuration",
+			Error: err,
+		})
+	}
+	if err := func() error {
 		if value, ok := s.FromEmail.Get(); ok {
 			if err := func() error {
 				if err := value.Validate(); err != nil {
@@ -34909,7 +35212,7 @@ func (s *SiteCreateEmailBroadcastInput) Validate() error {
 		if err := (validate.Array{
 			MinLength:    1,
 			MinLengthSet: true,
-			MaxLength:    1,
+			MaxLength:    8,
 			MaxLengthSet: true,
 		}).ValidateLength(len(s.Variants)); err != nil {
 			return errors.Wrap(err, "array")
@@ -35722,13 +36025,67 @@ func (s *SiteCreateSMSBroadcastInput) Validate() error {
 		})
 	}
 	if err := func() error {
+		if value, ok := s.TestShare.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "testShare",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.WinnerMetric.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "winnerMetric",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.TestDuration.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "testDuration",
+			Error: err,
+		})
+	}
+	if err := func() error {
 		if s.Variants == nil {
 			return nil // optional
 		}
 		if err := (validate.Array{
 			MinLength:    1,
 			MinLengthSet: true,
-			MaxLength:    1,
+			MaxLength:    8,
 			MaxLengthSet: true,
 		}).ValidateLength(len(s.Variants)); err != nil {
 			return errors.Wrap(err, "array")
@@ -35865,13 +36222,67 @@ func (s *SiteCreateTelegramBroadcastInput) Validate() error {
 		})
 	}
 	if err := func() error {
+		if value, ok := s.TestShare.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "testShare",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.WinnerMetric.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "winnerMetric",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.TestDuration.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "testDuration",
+			Error: err,
+		})
+	}
+	if err := func() error {
 		if s.Variants == nil {
 			return nil // optional
 		}
 		if err := (validate.Array{
 			MinLength:    1,
 			MinLengthSet: true,
-			MaxLength:    1,
+			MaxLength:    8,
 			MaxLengthSet: true,
 		}).ValidateLength(len(s.Variants)); err != nil {
 			return errors.Wrap(err, "array")
@@ -36163,13 +36574,67 @@ func (s *SiteCreateWhatsAppBroadcastInput) Validate() error {
 		})
 	}
 	if err := func() error {
+		if value, ok := s.TestShare.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "testShare",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.WinnerMetric.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "winnerMetric",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.TestDuration.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "testDuration",
+			Error: err,
+		})
+	}
+	if err := func() error {
 		if s.Variants == nil {
 			return nil // optional
 		}
 		if err := (validate.Array{
 			MinLength:    1,
 			MinLengthSet: true,
-			MaxLength:    1,
+			MaxLength:    8,
 			MaxLengthSet: true,
 		}).ValidateLength(len(s.Variants)); err != nil {
 			return errors.Wrap(err, "array")
@@ -36989,6 +37454,42 @@ func (s *SiteEmailBroadcastFigures) Validate() error {
 		})
 	}
 	if err := func() error {
+		if s.Variants == nil {
+			return errors.New("nil is invalid value")
+		}
+		if err := (validate.Array{
+			MinLength:    0,
+			MinLengthSet: false,
+			MaxLength:    8,
+			MaxLengthSet: true,
+		}).ValidateLength(len(s.Variants)); err != nil {
+			return errors.Wrap(err, "array")
+		}
+		var failures []validate.FieldError
+		for i, elem := range s.Variants {
+			if err := func() error {
+				if err := elem.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				failures = append(failures, validate.FieldError{
+					Name:  fmt.Sprintf("[%d]", i),
+					Error: err,
+				})
+			}
+		}
+		if len(failures) > 0 {
+			return &validate.Error{Fields: failures}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "variants",
+			Error: err,
+		})
+	}
+	if err := func() error {
 		if err := s.OpenedCount.Validate(); err != nil {
 			return err
 		}
@@ -37160,6 +37661,42 @@ func (s *SiteEmailBroadcastResource) Validate() error {
 		})
 	}
 	if err := func() error {
+		if value, ok := s.WinnerVariantID.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "winnerVariantId",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.WinnerVerdict.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "winnerVerdict",
+			Error: err,
+		})
+	}
+	if err := func() error {
 		if err := s.Revision.Validate(); err != nil {
 			return err
 		}
@@ -37167,6 +37704,17 @@ func (s *SiteEmailBroadcastResource) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "revision",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.SplitTestDefaults.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "splitTestDefaults",
 			Error: err,
 		})
 	}
@@ -37265,13 +37813,67 @@ func (s *SiteEmailBroadcastResource) Validate() error {
 		})
 	}
 	if err := func() error {
+		if value, ok := s.TestShare.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "testShare",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.WinnerMetric.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "winnerMetric",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.TestDuration.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "testDuration",
+			Error: err,
+		})
+	}
+	if err := func() error {
 		if s.Variants == nil {
 			return errors.New("nil is invalid value")
 		}
 		if err := (validate.Array{
 			MinLength:    1,
 			MinLengthSet: true,
-			MaxLength:    1,
+			MaxLength:    8,
 			MaxLengthSet: true,
 		}).ValidateLength(len(s.Variants)); err != nil {
 			return errors.Wrap(err, "array")
@@ -46375,6 +46977,42 @@ func (s *SiteSMSBroadcastFigures) Validate() error {
 		})
 	}
 	if err := func() error {
+		if s.Variants == nil {
+			return errors.New("nil is invalid value")
+		}
+		if err := (validate.Array{
+			MinLength:    0,
+			MinLengthSet: false,
+			MaxLength:    8,
+			MaxLengthSet: true,
+		}).ValidateLength(len(s.Variants)); err != nil {
+			return errors.Wrap(err, "array")
+		}
+		var failures []validate.FieldError
+		for i, elem := range s.Variants {
+			if err := func() error {
+				if err := elem.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				failures = append(failures, validate.FieldError{
+					Name:  fmt.Sprintf("[%d]", i),
+					Error: err,
+				})
+			}
+		}
+		if len(failures) > 0 {
+			return &validate.Error{Fields: failures}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "variants",
+			Error: err,
+		})
+	}
+	if err := func() error {
 		if err := (validate.Float{}).Validate(float64(s.DeliveryRate)); err != nil {
 			return errors.Wrap(err, "float")
 		}
@@ -46474,6 +47112,42 @@ func (s *SiteSMSBroadcastResource) Validate() error {
 		})
 	}
 	if err := func() error {
+		if value, ok := s.WinnerVariantID.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "winnerVariantId",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.WinnerVerdict.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "winnerVerdict",
+			Error: err,
+		})
+	}
+	if err := func() error {
 		if err := s.Revision.Validate(); err != nil {
 			return err
 		}
@@ -46481,6 +47155,17 @@ func (s *SiteSMSBroadcastResource) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "revision",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.SplitTestDefaults.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "splitTestDefaults",
 			Error: err,
 		})
 	}
@@ -46579,13 +47264,67 @@ func (s *SiteSMSBroadcastResource) Validate() error {
 		})
 	}
 	if err := func() error {
+		if value, ok := s.TestShare.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "testShare",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.WinnerMetric.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "winnerMetric",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.TestDuration.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "testDuration",
+			Error: err,
+		})
+	}
+	if err := func() error {
 		if s.Variants == nil {
 			return errors.New("nil is invalid value")
 		}
 		if err := (validate.Array{
 			MinLength:    1,
 			MinLengthSet: true,
-			MaxLength:    1,
+			MaxLength:    8,
 			MaxLengthSet: true,
 		}).ValidateLength(len(s.Variants)); err != nil {
 			return errors.Wrap(err, "array")
@@ -48567,6 +49306,85 @@ func (s *SiteSkippedOrganizationInvitation) Validate() error {
 	return nil
 }
 
+func (s *SiteSplitTestDefaultDurations) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.OnClickRate.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "onClickRate",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.OnRevenue.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "onRevenue",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s *SiteSplitTestDefaults) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.TestShare.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "testShare",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.WinnerMetric.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "winnerMetric",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.TestDuration.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "testDuration",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
 func (s *SiteStartConnectionOAuthInput) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -49044,6 +49862,42 @@ func (s *SiteTelegramBroadcastFigures) Validate() error {
 			Error: err,
 		})
 	}
+	if err := func() error {
+		if s.Variants == nil {
+			return errors.New("nil is invalid value")
+		}
+		if err := (validate.Array{
+			MinLength:    0,
+			MinLengthSet: false,
+			MaxLength:    8,
+			MaxLengthSet: true,
+		}).ValidateLength(len(s.Variants)); err != nil {
+			return errors.Wrap(err, "array")
+		}
+		var failures []validate.FieldError
+		for i, elem := range s.Variants {
+			if err := func() error {
+				if err := elem.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				failures = append(failures, validate.FieldError{
+					Name:  fmt.Sprintf("[%d]", i),
+					Error: err,
+				})
+			}
+		}
+		if len(failures) > 0 {
+			return &validate.Error{Fields: failures}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "variants",
+			Error: err,
+		})
+	}
 	if len(failures) > 0 {
 		return &validate.Error{Fields: failures}
 	}
@@ -49133,6 +49987,42 @@ func (s *SiteTelegramBroadcastResource) Validate() error {
 		})
 	}
 	if err := func() error {
+		if value, ok := s.WinnerVariantID.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "winnerVariantId",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.WinnerVerdict.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "winnerVerdict",
+			Error: err,
+		})
+	}
+	if err := func() error {
 		if err := s.Revision.Validate(); err != nil {
 			return err
 		}
@@ -49140,6 +50030,17 @@ func (s *SiteTelegramBroadcastResource) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "revision",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.SplitTestDefaults.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "splitTestDefaults",
 			Error: err,
 		})
 	}
@@ -49238,13 +50139,67 @@ func (s *SiteTelegramBroadcastResource) Validate() error {
 		})
 	}
 	if err := func() error {
+		if value, ok := s.TestShare.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "testShare",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.WinnerMetric.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "winnerMetric",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.TestDuration.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "testDuration",
+			Error: err,
+		})
+	}
+	if err := func() error {
 		if s.Variants == nil {
 			return errors.New("nil is invalid value")
 		}
 		if err := (validate.Array{
 			MinLength:    1,
 			MinLengthSet: true,
-			MaxLength:    1,
+			MaxLength:    8,
 			MaxLengthSet: true,
 		}).ValidateLength(len(s.Variants)); err != nil {
 			return errors.Wrap(err, "array")
@@ -50547,13 +51502,67 @@ func (s *SiteUpdateEmailBroadcastInput) Validate() error {
 		})
 	}
 	if err := func() error {
+		if value, ok := s.TestShare.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "testShare",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.WinnerMetric.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "winnerMetric",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.TestDuration.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "testDuration",
+			Error: err,
+		})
+	}
+	if err := func() error {
 		if s.Variants == nil {
 			return errors.New("nil is invalid value")
 		}
 		if err := (validate.Array{
 			MinLength:    1,
 			MinLengthSet: true,
-			MaxLength:    1,
+			MaxLength:    8,
 			MaxLengthSet: true,
 		}).ValidateLength(len(s.Variants)); err != nil {
 			return errors.Wrap(err, "array")
@@ -51012,13 +52021,67 @@ func (s *SiteUpdateSMSBroadcastInput) Validate() error {
 		})
 	}
 	if err := func() error {
+		if value, ok := s.TestShare.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "testShare",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.WinnerMetric.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "winnerMetric",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.TestDuration.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "testDuration",
+			Error: err,
+		})
+	}
+	if err := func() error {
 		if s.Variants == nil {
 			return errors.New("nil is invalid value")
 		}
 		if err := (validate.Array{
 			MinLength:    1,
 			MinLengthSet: true,
-			MaxLength:    1,
+			MaxLength:    8,
 			MaxLengthSet: true,
 		}).ValidateLength(len(s.Variants)); err != nil {
 			return errors.Wrap(err, "array")
@@ -51173,13 +52236,67 @@ func (s *SiteUpdateTelegramBroadcastInput) Validate() error {
 		})
 	}
 	if err := func() error {
+		if value, ok := s.TestShare.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "testShare",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.WinnerMetric.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "winnerMetric",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.TestDuration.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "testDuration",
+			Error: err,
+		})
+	}
+	if err := func() error {
 		if s.Variants == nil {
 			return errors.New("nil is invalid value")
 		}
 		if err := (validate.Array{
 			MinLength:    1,
 			MinLengthSet: true,
-			MaxLength:    1,
+			MaxLength:    8,
 			MaxLengthSet: true,
 		}).ValidateLength(len(s.Variants)); err != nil {
 			return errors.Wrap(err, "array")
@@ -51501,13 +52618,67 @@ func (s *SiteUpdateWhatsAppBroadcastInput) Validate() error {
 		})
 	}
 	if err := func() error {
+		if value, ok := s.TestShare.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "testShare",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.WinnerMetric.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "winnerMetric",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.TestDuration.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "testDuration",
+			Error: err,
+		})
+	}
+	if err := func() error {
 		if s.Variants == nil {
 			return errors.New("nil is invalid value")
 		}
 		if err := (validate.Array{
 			MinLength:    1,
 			MinLengthSet: true,
-			MaxLength:    1,
+			MaxLength:    8,
 			MaxLengthSet: true,
 		}).ValidateLength(len(s.Variants)); err != nil {
 			return errors.Wrap(err, "array")
@@ -52519,6 +53690,42 @@ func (s *SiteWhatsAppBroadcastFigures) Validate() error {
 		})
 	}
 	if err := func() error {
+		if s.Variants == nil {
+			return errors.New("nil is invalid value")
+		}
+		if err := (validate.Array{
+			MinLength:    0,
+			MinLengthSet: false,
+			MaxLength:    8,
+			MaxLengthSet: true,
+		}).ValidateLength(len(s.Variants)); err != nil {
+			return errors.Wrap(err, "array")
+		}
+		var failures []validate.FieldError
+		for i, elem := range s.Variants {
+			if err := func() error {
+				if err := elem.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				failures = append(failures, validate.FieldError{
+					Name:  fmt.Sprintf("[%d]", i),
+					Error: err,
+				})
+			}
+		}
+		if len(failures) > 0 {
+			return &validate.Error{Fields: failures}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "variants",
+			Error: err,
+		})
+	}
+	if err := func() error {
 		if err := (validate.Float{}).Validate(float64(s.DeliveryRate)); err != nil {
 			return errors.Wrap(err, "float")
 		}
@@ -52618,6 +53825,42 @@ func (s *SiteWhatsAppBroadcastResource) Validate() error {
 		})
 	}
 	if err := func() error {
+		if value, ok := s.WinnerVariantID.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "winnerVariantId",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.WinnerVerdict.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "winnerVerdict",
+			Error: err,
+		})
+	}
+	if err := func() error {
 		if err := s.Revision.Validate(); err != nil {
 			return err
 		}
@@ -52625,6 +53868,17 @@ func (s *SiteWhatsAppBroadcastResource) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "revision",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.SplitTestDefaults.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "splitTestDefaults",
 			Error: err,
 		})
 	}
@@ -52723,13 +53977,67 @@ func (s *SiteWhatsAppBroadcastResource) Validate() error {
 		})
 	}
 	if err := func() error {
+		if value, ok := s.TestShare.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "testShare",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.WinnerMetric.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "winnerMetric",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.TestDuration.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "testDuration",
+			Error: err,
+		})
+	}
+	if err := func() error {
 		if s.Variants == nil {
 			return errors.New("nil is invalid value")
 		}
 		if err := (validate.Array{
 			MinLength:    1,
 			MinLengthSet: true,
-			MaxLength:    1,
+			MaxLength:    8,
 			MaxLengthSet: true,
 		}).ValidateLength(len(s.Variants)); err != nil {
 			return errors.Wrap(err, "array")
@@ -54105,6 +55413,65 @@ func (s SplitStepType) Validate() error {
 	default:
 		return errors.Errorf("invalid value: %v", s)
 	}
+}
+
+func (s SplitTestHours) Validate() error {
+	alias := (int32)(s)
+	if err := (validate.Int{
+		MinSet:        true,
+		Min:           1,
+		MaxSet:        true,
+		Max:           72,
+		MinExclusive:  false,
+		MaxExclusive:  false,
+		MultipleOfSet: false,
+		MultipleOf:    0,
+		Pattern:       nil,
+	}).Validate(int64(alias)); err != nil {
+		return errors.Wrap(err, "int")
+	}
+	return nil
+}
+
+func (s *SplitTestSampleSize) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := (validate.Float{}).Validate(float64(s.Lift)); err != nil {
+			return errors.Wrap(err, "float")
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "lift",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s SplitTestShare) Validate() error {
+	alias := (int32)(s)
+	if err := (validate.Int{
+		MinSet:        true,
+		Min:           10,
+		MaxSet:        true,
+		Max:           100,
+		MinExclusive:  false,
+		MaxExclusive:  false,
+		MultipleOfSet: false,
+		MultipleOf:    0,
+		Pattern:       nil,
+	}).Validate(int64(alias)); err != nil {
+		return errors.Wrap(err, "int")
+	}
+	return nil
 }
 
 func (s *StandingOptOut) Validate() error {
@@ -59351,6 +60718,30 @@ func (s WhatsappUnsubscribedHistoryEventAction) Validate() error {
 func (s WhatsappUnsubscribedHistoryEventChannel) Validate() error {
 	switch s {
 	case "whatsapp":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s WinnerMetric) Validate() error {
+	switch s {
+	case "click_rate":
+		return nil
+	case "revenue_per_recipient":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s WinnerVerdict) Validate() error {
+	switch s {
+	case "picked_by_hand":
+		return nil
+	case "significant":
+		return nil
+	case "no_significant_winner":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)

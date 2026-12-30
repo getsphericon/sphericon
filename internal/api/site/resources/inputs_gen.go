@@ -41,6 +41,7 @@ import (
 	broadcasts "github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	onsiteforms "github.com/getsphericon/sphericon/internal/domain/orchestration/onsiteforms"
 	rules "github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
+	splitsettings "github.com/getsphericon/sphericon/internal/domain/orchestration/stateless/splitsettings"
 	webhookendpoints "github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 	workspaceresults "github.com/getsphericon/sphericon/internal/domain/orchestration/workspaceresults"
 	adaudiences "github.com/getsphericon/sphericon/internal/domain/sending/adaudiences"
@@ -1323,6 +1324,8 @@ func (c *InputsImpl) EmailBroadcastCreate(source *site.SiteCreateEmailBroadcastI
 		pString := nameIn((*source).Name)
 		broadcastsCreateInput.Name = &pString
 		broadcastsCreateInput.Content = emailCreateContent(c, (*source))
+		broadcastsCreateInput.MoreContent = emailMoreContent(c, (*source))
+		broadcastsCreateInput.Split = c.siteapiSiteCreateEmailBroadcastInputToSplitsettingsPatch((*source))
 		broadcastsCreateInput.TopicID = nilEntityIDPtrIn((*source).TopicID)
 		broadcastsCreateInput.SegmentID = entityIDPtrIn((*source).SegmentID)
 		broadcastsCreateInput.IntegrationID = nilEntityIDPtrIn((*source).IntegrationID)
@@ -1332,10 +1335,11 @@ func (c *InputsImpl) EmailBroadcastCreate(source *site.SiteCreateEmailBroadcastI
 func (c *InputsImpl) EmailBroadcastUpdate(source *site.SiteUpdateEmailBroadcastInput) broadcasts.UpdateInput {
 	var broadcastsUpdateInput broadcasts.UpdateInput
 	if source != nil {
-		broadcastsUpdateInput.VariantID = emailVariantID((*source))
 		broadcastsUpdateInput.Revision = noRevision((*source).Revision)
 		broadcastsUpdateInput.Name = nameSet((*source).Name)
-		broadcastsUpdateInput.Content = emailContentPatch(c, (*source))
+		broadcastsUpdateInput.Content = emailContentPatch((*source).FromEmail)
+		broadcastsUpdateInput.Variants = emailVariants(c, (*source).Variants)
+		broadcastsUpdateInput.Split = c.siteapiSiteUpdateEmailBroadcastInputToSplitsettingsPatch((*source))
 		broadcastsUpdateInput.TopicID = nilEntityIDSet((*source).TopicID)
 		broadcastsUpdateInput.SegmentID = nilEntityIDSet((*source).SegmentID)
 		broadcastsUpdateInput.IntegrationID = nilEntityIDSet((*source).IntegrationID)
@@ -2894,6 +2898,8 @@ func (c *InputsImpl) SmsBroadcastCreate(source *site.SiteCreateSMSBroadcastInput
 		pString := nameIn((*source).Name)
 		broadcastsCreateInput.Name = &pString
 		broadcastsCreateInput.Content = smsCreateContent(c, (*source))
+		broadcastsCreateInput.MoreContent = smsMoreContent(c, (*source))
+		broadcastsCreateInput.Split = c.siteapiSiteCreateSMSBroadcastInputToSplitsettingsPatch((*source))
 		broadcastsCreateInput.TopicID = nilEntityIDPtrIn((*source).TopicID)
 		broadcastsCreateInput.SegmentID = entityIDPtrIn((*source).SegmentID)
 		broadcastsCreateInput.IntegrationID = nilEntityIDPtrIn((*source).IntegrationID)
@@ -2903,10 +2909,11 @@ func (c *InputsImpl) SmsBroadcastCreate(source *site.SiteCreateSMSBroadcastInput
 func (c *InputsImpl) SmsBroadcastUpdate(source *site.SiteUpdateSMSBroadcastInput) broadcasts.UpdateInput {
 	var broadcastsUpdateInput broadcasts.UpdateInput
 	if source != nil {
-		broadcastsUpdateInput.VariantID = smsVariantID((*source))
 		broadcastsUpdateInput.Revision = noRevision((*source).Revision)
 		broadcastsUpdateInput.Name = nameSet((*source).Name)
-		broadcastsUpdateInput.Content = smsContentPatch(c, (*source))
+		// broadcastsUpdateInput.Content: ignore
+		broadcastsUpdateInput.Variants = smsVariants(c, (*source).Variants)
+		broadcastsUpdateInput.Split = c.siteapiSiteUpdateSMSBroadcastInputToSplitsettingsPatch((*source))
 		broadcastsUpdateInput.TopicID = nilEntityIDSet((*source).TopicID)
 		broadcastsUpdateInput.SegmentID = nilEntityIDSet((*source).SegmentID)
 		broadcastsUpdateInput.IntegrationID = nilEntityIDSet((*source).IntegrationID)
@@ -3030,6 +3037,8 @@ func (c *InputsImpl) TelegramBroadcastCreate(source *site.SiteCreateTelegramBroa
 		pString := nameIn((*source).Name)
 		broadcastsCreateInput.Name = &pString
 		broadcastsCreateInput.Content = telegramCreateContent(c, (*source))
+		broadcastsCreateInput.MoreContent = telegramMoreContent(c, (*source))
+		broadcastsCreateInput.Split = c.siteapiSiteCreateTelegramBroadcastInputToSplitsettingsPatch((*source))
 		broadcastsCreateInput.TopicID = nilEntityIDPtrIn((*source).TopicID)
 		broadcastsCreateInput.SegmentID = entityIDPtrIn((*source).SegmentID)
 		broadcastsCreateInput.IntegrationID = nilEntityIDPtrIn((*source).IntegrationID)
@@ -3039,10 +3048,11 @@ func (c *InputsImpl) TelegramBroadcastCreate(source *site.SiteCreateTelegramBroa
 func (c *InputsImpl) TelegramBroadcastUpdate(source *site.SiteUpdateTelegramBroadcastInput) broadcasts.UpdateInput {
 	var broadcastsUpdateInput broadcasts.UpdateInput
 	if source != nil {
-		broadcastsUpdateInput.VariantID = telegramVariantID((*source))
 		broadcastsUpdateInput.Revision = noRevision((*source).Revision)
 		broadcastsUpdateInput.Name = nameSet((*source).Name)
-		broadcastsUpdateInput.Content = telegramContentPatch(c, (*source))
+		// broadcastsUpdateInput.Content: ignore
+		broadcastsUpdateInput.Variants = telegramVariants(c, (*source).Variants)
+		broadcastsUpdateInput.Split = c.siteapiSiteUpdateTelegramBroadcastInputToSplitsettingsPatch((*source))
 		broadcastsUpdateInput.TopicID = nilEntityIDSet((*source).TopicID)
 		broadcastsUpdateInput.SegmentID = nilEntityIDSet((*source).SegmentID)
 		broadcastsUpdateInput.IntegrationID = nilEntityIDSet((*source).IntegrationID)
@@ -3365,6 +3375,8 @@ func (c *InputsImpl) WhatsAppBroadcastCreate(source *site.SiteCreateWhatsAppBroa
 		pString := nameIn((*source).Name)
 		broadcastsCreateInput.Name = &pString
 		broadcastsCreateInput.Content = whatsAppCreateContent(c, (*source))
+		broadcastsCreateInput.MoreContent = whatsAppMoreContent(c, (*source))
+		broadcastsCreateInput.Split = c.siteapiSiteCreateWhatsAppBroadcastInputToSplitsettingsPatch((*source))
 		broadcastsCreateInput.TopicID = nilEntityIDPtrIn((*source).TopicID)
 		broadcastsCreateInput.SegmentID = entityIDPtrIn((*source).SegmentID)
 		broadcastsCreateInput.IntegrationID = nilEntityIDPtrIn((*source).IntegrationID)
@@ -3374,10 +3386,11 @@ func (c *InputsImpl) WhatsAppBroadcastCreate(source *site.SiteCreateWhatsAppBroa
 func (c *InputsImpl) WhatsAppBroadcastUpdate(source *site.SiteUpdateWhatsAppBroadcastInput) broadcasts.UpdateInput {
 	var broadcastsUpdateInput broadcasts.UpdateInput
 	if source != nil {
-		broadcastsUpdateInput.VariantID = whatsAppVariantID((*source))
 		broadcastsUpdateInput.Revision = noRevision((*source).Revision)
 		broadcastsUpdateInput.Name = nameSet((*source).Name)
-		broadcastsUpdateInput.Content = whatsAppContentPatch(c, (*source))
+		// broadcastsUpdateInput.Content: ignore
+		broadcastsUpdateInput.Variants = whatsAppVariants(c, (*source).Variants)
+		broadcastsUpdateInput.Split = c.siteapiSiteUpdateWhatsAppBroadcastInputToSplitsettingsPatch((*source))
 		broadcastsUpdateInput.TopicID = nilEntityIDSet((*source).TopicID)
 		broadcastsUpdateInput.SegmentID = nilEntityIDSet((*source).SegmentID)
 		broadcastsUpdateInput.IntegrationID = nilEntityIDSet((*source).IntegrationID)
@@ -3564,6 +3577,34 @@ func (c *InputsImpl) siteapiSendingWindowWeekInputToSendingwindowWeek(source sit
 	sendingwindowWeek.Sunday = c.siteapiSendingWindowDayInputToSendingwindowDay(source.Sunday)
 	return sendingwindowWeek
 }
+func (c *InputsImpl) siteapiSiteCreateEmailBroadcastInputToSplitsettingsPatch(source site.SiteCreateEmailBroadcastInput) splitsettings.Patch {
+	var splitsettingsPatch splitsettings.Patch
+	splitsettingsPatch.TestShare = splitShareIn(source.TestShare)
+	splitsettingsPatch.WinnerMetric = splitMetricIn(source.WinnerMetric)
+	splitsettingsPatch.TestDuration = splitHoursIn(source.TestDuration)
+	return splitsettingsPatch
+}
+func (c *InputsImpl) siteapiSiteCreateSMSBroadcastInputToSplitsettingsPatch(source site.SiteCreateSMSBroadcastInput) splitsettings.Patch {
+	var splitsettingsPatch splitsettings.Patch
+	splitsettingsPatch.TestShare = splitShareIn(source.TestShare)
+	splitsettingsPatch.WinnerMetric = splitMetricIn(source.WinnerMetric)
+	splitsettingsPatch.TestDuration = splitHoursIn(source.TestDuration)
+	return splitsettingsPatch
+}
+func (c *InputsImpl) siteapiSiteCreateTelegramBroadcastInputToSplitsettingsPatch(source site.SiteCreateTelegramBroadcastInput) splitsettings.Patch {
+	var splitsettingsPatch splitsettings.Patch
+	splitsettingsPatch.TestShare = splitShareIn(source.TestShare)
+	splitsettingsPatch.WinnerMetric = splitMetricIn(source.WinnerMetric)
+	splitsettingsPatch.TestDuration = splitHoursIn(source.TestDuration)
+	return splitsettingsPatch
+}
+func (c *InputsImpl) siteapiSiteCreateWhatsAppBroadcastInputToSplitsettingsPatch(source site.SiteCreateWhatsAppBroadcastInput) splitsettings.Patch {
+	var splitsettingsPatch splitsettings.Patch
+	splitsettingsPatch.TestShare = splitShareIn(source.TestShare)
+	splitsettingsPatch.WinnerMetric = splitMetricIn(source.WinnerMetric)
+	splitsettingsPatch.TestDuration = splitHoursIn(source.TestDuration)
+	return splitsettingsPatch
+}
 func (c *InputsImpl) siteapiSiteOrderFeedRuleInputToOrderoriginRule(source site.SiteOrderFeedRuleInput) orderorigin.Rule {
 	var orderoriginRule orderorigin.Rule
 	orderoriginRule.System = source.System
@@ -3617,6 +3658,34 @@ func (c *InputsImpl) siteapiSiteSignupItemAnswerToConsentanswersAnswer(source si
 	consentanswersAnswer.Version = int32ToInt(source.Version)
 	consentanswersAnswer.Accepted = boolIn(source.Accepted)
 	return consentanswersAnswer
+}
+func (c *InputsImpl) siteapiSiteUpdateEmailBroadcastInputToSplitsettingsPatch(source site.SiteUpdateEmailBroadcastInput) splitsettings.Patch {
+	var splitsettingsPatch splitsettings.Patch
+	splitsettingsPatch.TestShare = splitShareSet(source.TestShare)
+	splitsettingsPatch.WinnerMetric = splitMetricSet(source.WinnerMetric)
+	splitsettingsPatch.TestDuration = splitHoursSet(source.TestDuration)
+	return splitsettingsPatch
+}
+func (c *InputsImpl) siteapiSiteUpdateSMSBroadcastInputToSplitsettingsPatch(source site.SiteUpdateSMSBroadcastInput) splitsettings.Patch {
+	var splitsettingsPatch splitsettings.Patch
+	splitsettingsPatch.TestShare = splitShareSet(source.TestShare)
+	splitsettingsPatch.WinnerMetric = splitMetricSet(source.WinnerMetric)
+	splitsettingsPatch.TestDuration = splitHoursSet(source.TestDuration)
+	return splitsettingsPatch
+}
+func (c *InputsImpl) siteapiSiteUpdateTelegramBroadcastInputToSplitsettingsPatch(source site.SiteUpdateTelegramBroadcastInput) splitsettings.Patch {
+	var splitsettingsPatch splitsettings.Patch
+	splitsettingsPatch.TestShare = splitShareSet(source.TestShare)
+	splitsettingsPatch.WinnerMetric = splitMetricSet(source.WinnerMetric)
+	splitsettingsPatch.TestDuration = splitHoursSet(source.TestDuration)
+	return splitsettingsPatch
+}
+func (c *InputsImpl) siteapiSiteUpdateWhatsAppBroadcastInputToSplitsettingsPatch(source site.SiteUpdateWhatsAppBroadcastInput) splitsettings.Patch {
+	var splitsettingsPatch splitsettings.Patch
+	splitsettingsPatch.TestShare = splitShareSet(source.TestShare)
+	splitsettingsPatch.WinnerMetric = splitMetricSet(source.WinnerMetric)
+	splitsettingsPatch.TestDuration = splitHoursSet(source.TestDuration)
+	return splitsettingsPatch
 }
 func (c *InputsImpl) siteapiWhatsAppButtonValueToWhatsappmessageButton(source site.WhatsAppButtonValue) whatsappmessage.Button {
 	var whatsappmessageButton whatsappmessage.Button

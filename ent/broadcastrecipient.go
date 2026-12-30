@@ -11,6 +11,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
+	"github.com/getsphericon/sphericon/ent/broadcastvariant"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
@@ -31,6 +32,10 @@ type BroadcastRecipient struct {
 	BroadcastID int64 `json:"broadcast_id,omitempty"`
 	// ContactID holds the value of the "contact_id" field.
 	ContactID int64 `json:"contact_id,omitempty"`
+	// VariantID holds the value of the "variant_id" field.
+	VariantID *int64 `json:"variant_id,omitempty"`
+	// InTest holds the value of the "in_test" field.
+	InTest bool `json:"in_test,omitempty"`
 	// DeferredUntil holds the value of the "deferred_until" field.
 	DeferredUntil *time.Time `json:"deferred_until,omitempty"`
 	// DeferralCause holds the value of the "deferral_cause" field.
@@ -57,9 +62,11 @@ type BroadcastRecipientEdges struct {
 	Broadcast *Broadcast `json:"broadcast,omitempty"`
 	// Contact holds the value of the contact edge.
 	Contact *Contact `json:"contact,omitempty"`
+	// Variant holds the value of the variant edge.
+	Variant *BroadcastVariant `json:"variant,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [3]bool
+	loadedTypes [4]bool
 }
 
 // WorkspaceOrErr returns the Workspace value or an error if the edge
@@ -95,12 +102,25 @@ func (e BroadcastRecipientEdges) ContactOrErr() (*Contact, error) {
 	return nil, &NotLoadedError{edge: "contact"}
 }
 
+// VariantOrErr returns the Variant value or an error if the edge
+// was not loaded in eager-loading, or loaded but was not found.
+func (e BroadcastRecipientEdges) VariantOrErr() (*BroadcastVariant, error) {
+	if e.Variant != nil {
+		return e.Variant, nil
+	} else if e.loadedTypes[3] {
+		return nil, &NotFoundError{label: broadcastvariant.Label}
+	}
+	return nil, &NotLoadedError{edge: "variant"}
+}
+
 // scanValues returns the types for scanning values from sql.Rows.
 func (*BroadcastRecipient) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case broadcastrecipient.FieldID, broadcastrecipient.FieldWorkspaceID, broadcastrecipient.FieldBroadcastID, broadcastrecipient.FieldContactID:
+		case broadcastrecipient.FieldInTest:
+			values[i] = new(sql.NullBool)
+		case broadcastrecipient.FieldID, broadcastrecipient.FieldWorkspaceID, broadcastrecipient.FieldBroadcastID, broadcastrecipient.FieldContactID, broadcastrecipient.FieldVariantID:
 			values[i] = new(sql.NullInt64)
 		case broadcastrecipient.FieldDeferralCause:
 			values[i] = new(sql.NullString)
@@ -156,6 +176,19 @@ func (_m *BroadcastRecipient) assignValues(columns []string, values []any) error
 				return fmt.Errorf("unexpected type %T for field contact_id", values[i])
 			} else if value.Valid {
 				_m.ContactID = value.Int64
+			}
+		case broadcastrecipient.FieldVariantID:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field variant_id", values[i])
+			} else if value.Valid {
+				_m.VariantID = new(int64)
+				*_m.VariantID = value.Int64
+			}
+		case broadcastrecipient.FieldInTest:
+			if value, ok := values[i].(*sql.NullBool); !ok {
+				return fmt.Errorf("unexpected type %T for field in_test", values[i])
+			} else if value.Valid {
+				_m.InTest = value.Bool
 			}
 		case broadcastrecipient.FieldDeferredUntil:
 			if value, ok := values[i].(*sql.NullTime); !ok {
@@ -227,6 +260,11 @@ func (_m *BroadcastRecipient) QueryContact() *ContactQuery {
 	return NewBroadcastRecipientClient(_m.config).QueryContact(_m)
 }
 
+// QueryVariant queries the "variant" edge of the BroadcastRecipient entity.
+func (_m *BroadcastRecipient) QueryVariant() *BroadcastVariantQuery {
+	return NewBroadcastRecipientClient(_m.config).QueryVariant(_m)
+}
+
 // Update returns a builder for updating this BroadcastRecipient.
 // Note that you need to call BroadcastRecipient.Unwrap() before calling this method if this BroadcastRecipient
 // was returned from a transaction, and the transaction was committed or rolled back.
@@ -264,6 +302,14 @@ func (_m *BroadcastRecipient) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("contact_id=")
 	builder.WriteString(fmt.Sprintf("%v", _m.ContactID))
+	builder.WriteString(", ")
+	if v := _m.VariantID; v != nil {
+		builder.WriteString("variant_id=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
+	builder.WriteString(", ")
+	builder.WriteString("in_test=")
+	builder.WriteString(fmt.Sprintf("%v", _m.InTest))
 	builder.WriteString(", ")
 	if v := _m.DeferredUntil; v != nil {
 		builder.WriteString("deferred_until=")

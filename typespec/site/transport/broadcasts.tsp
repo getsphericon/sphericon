@@ -235,6 +235,79 @@ model ScheduleBroadcastInput {
   schedule: BroadcastScheduleInput;
 }
 
+/** A Split test's group size against the size needed */
+model SplitTestSampleSize {
+  /** Test recipients per Variant */
+  perVariant: int32;
+
+  /** Messages per Variant needed to see `lift` on the recent click rate (two-sided alpha 0.05, power 0.8); absent without recent clicks */
+  needed?: int32;
+
+  /** The relative lift `needed` is for (0–1) */
+  lift: float64;
+}
+
+/** How the Winner was picked */
+enum WinnerVerdict {
+  /** A person picked it */
+  picked_by_hand,
+
+  /** It led the next Variant at 95% confidence */
+  significant,
+
+  /** It led, below 95% confidence */
+  no_significant_winner,
+}
+
+/** The figure a Split test's Winner is picked by (ADR 0152) */
+enum WinnerMetric {
+  /** Clicked messages over tracked ones */
+  click_rate,
+
+  /** The revenue of the orders credited to a Variant over its tracked messages */
+  revenue_per_recipient,
+}
+
+/** The percent of a Split test's audience that receives the test share (ADR 0152) */
+@minValue(10)
+@maxValue(100)
+scalar SplitTestShare extends int32;
+
+/** How many hours a Split test's window stays open after the last message of the test share went out (ADR 0152) */
+@minValue(1)
+@maxValue(72)
+scalar SplitTestHours extends int32;
+
+/** The Variant picked as the Winner of a Split test */
+@example(#{ variantId: "bv_01HZX3K8M2Q7V4N9P5R6T1WYAB" })
+model PickBroadcastWinnerInput {
+  /** The id of one of the broadcast's Variants */
+  variantId: EntityId;
+}
+
+/**
+ * What one Variant of a Split test did (ADR 0152), counted as the broadcast's own figures are.
+ * Recipients of the rest that wait for a Winner belong to no Variant yet.
+ */
+model BroadcastVariantFigures {
+  /** The Variant the figures are of */
+  variantId: EntityId;
+
+  ...BroadcastFigures;
+
+  /** Tracked messages that were opened; null on a Channel that cannot tell */
+  openedCount: OpenCount | null;
+
+  /** Unique opens over tracked messages sent (0-1); null on a Channel that reports no opens */
+  openRate: OpenRate | null;
+
+  /** Orders credited to the broadcast by a click on this Variant, and their net revenue (ADR 0064) */
+  revenue: MessageRevenue;
+
+  /** The Variant's attributed revenue over its tracked messages (ADR 0191) */
+  revenuePerRecipient: RevenuePerRecipient;
+}
+
 /**
  * The delivery figures every Channel reports of a broadcast, derived from its recipients and their
  * messages: a Broadcast's summary answers them, and each Channel's figures on /ui spread them beside

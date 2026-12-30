@@ -302,3 +302,27 @@ func (h *Handlers) WhatsappBroadcastsUnschedule(ctx context.Context, params exte
 func (h *Handlers) WhatsappBroadcastsCancel(ctx context.Context, params externalapi.WhatsappBroadcastsCancelParams) (*externalapi.BroadcastSummaryHeaders, error) {
 	return h.cancelOn(ctx, channels.WhatsApp, params.BroadcastID)
 }
+
+func (h *Handlers) pickWinnerOn(ctx context.Context, ch channels.Channel, id externalapi.EntityID, req *externalapi.PickBroadcastWinnerInput) (*externalapi.BroadcastSummaryHeaders, error) {
+	return summarized(h.BroadcastViews.PickWinnerOn(ctx, auth.TokenScoped(ctx), onChannel(ch, id), resources.EntityKey(req.VariantID)))
+}
+
+// EmailBroadcastsPickWinner picks the Winner of a Split test by hand (ADR 0152).
+func (h *Handlers) EmailBroadcastsPickWinner(ctx context.Context, req *externalapi.PickBroadcastWinnerInput, params externalapi.EmailBroadcastsPickWinnerParams) (*externalapi.BroadcastSummaryHeaders, error) {
+	return h.pickWinnerOn(ctx, channels.Email, params.BroadcastID, req)
+}
+
+// SMSBroadcastsPickWinner picks the Winner of a Split test by hand (ADR 0152).
+func (h *Handlers) SMSBroadcastsPickWinner(ctx context.Context, req *externalapi.PickBroadcastWinnerInput, params externalapi.SMSBroadcastsPickWinnerParams) (*externalapi.BroadcastSummaryHeaders, error) {
+	return h.pickWinnerOn(ctx, channels.SMS, params.BroadcastID, req)
+}
+
+// TelegramBroadcastsPickWinner picks the Winner of a Split test by hand (ADR 0152).
+func (h *Handlers) TelegramBroadcastsPickWinner(ctx context.Context, req *externalapi.PickBroadcastWinnerInput, params externalapi.TelegramBroadcastsPickWinnerParams) (*externalapi.BroadcastSummaryHeaders, error) {
+	return h.pickWinnerOn(ctx, channels.Telegram, params.BroadcastID, req)
+}
+
+// WhatsappBroadcastsPickWinner picks the Winner of a Split test by hand (ADR 0152).
+func (h *Handlers) WhatsappBroadcastsPickWinner(ctx context.Context, req *externalapi.PickBroadcastWinnerInput, params externalapi.WhatsappBroadcastsPickWinnerParams) (*externalapi.BroadcastSummaryHeaders, error) {
+	return h.pickWinnerOn(ctx, channels.WhatsApp, params.BroadcastID, req)
+}

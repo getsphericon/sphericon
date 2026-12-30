@@ -7,10 +7,10 @@ import { PageSkeleton } from '../../../components/Skeletons.tsx'
 import { TelegramPreview } from '../../../components/telegram/TelegramPreview.tsx'
 import { getSiteTelegramBroadcastsGetSuspenseQueryOptions } from '../../../generated/site-orval/site-broadcasts/site-broadcasts.ts'
 import { Route as telegramReportRoute } from '../../../routes/workspaces/$workspaceId/telegram-broadcasts/$broadcastId/report.tsx'
-import { variantOf } from '../../../utils/broadcastVariant.ts'
 import type { ChannelFigures } from '../BroadcastFigures.tsx'
 import { BroadcastPreviewButton } from '../BroadcastPreview.tsx'
 import { BroadcastReportView } from '../report.tsx'
+import { VariantMessages } from '../VariantMessages.tsx'
 
 // Telegram adds no figure to those every Channel has: it gives only the acceptance of a message,
 // and cannot tell an open or a delivery.
@@ -52,7 +52,10 @@ function TelegramBroadcastReport() {
       details={null}
       preview={
         <BroadcastPreviewButton>
-          <TelegramPreview content={variantOf(broadcast)} />
+          <VariantMessages
+            variants={broadcast.variants}
+            render={(variant) => <TelegramPreview content={variant} />}
+          />
         </BroadcastPreviewButton>
       }
     />

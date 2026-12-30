@@ -79,11 +79,14 @@ enum ReviewWarningCode {
 
   /** An email broadcast of more than 1,000 recipients, and more than twice the most its sending domain sent in one day over the last 90 days */
   volume_jump,
+
+  /** More than two Variants on an audience under `smallAudience` */
+  split_test_variants,
 }
 
 /** The figures behind a warning; each is present for the warnings it is about */
 model ReviewWarningFigures {
-  /** The recipients the broadcast would take now (`send_cap`, `provider_limit`, `volume_jump`) */
+  /** The recipients the broadcast would take now (`send_cap`, `provider_limit`, `volume_jump`, `split_test_variants`) */
   recipients?: int32;
 
   /** The messages per 24 hours the send cap or the Provider limit lets broadcasts send (`send_cap`, `provider_limit`) */
@@ -97,6 +100,12 @@ model ReviewWarningFigures {
 
   /** The most messages the sending domain sent in one day over the last 90 days, in the workspace's time zone, test sends left out; zero without history (`volume_jump`) */
   busiestDay?: int32;
+
+  /** How many Variants the broadcast has (`split_test_variants`) */
+  variants?: int32;
+
+  /** The recipients under which so many Variants are warned of (`split_test_variants`) */
+  smallAudience?: int32;
 
   /** The Connection whose Provider limit it is (`provider_limit`) */
   connection?: ReviewWarningConnection;

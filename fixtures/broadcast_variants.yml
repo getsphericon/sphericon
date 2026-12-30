@@ -4504,3 +4504,366 @@
   link_tracking: true
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+# Duet: the Variants of its Split tests, named A, B and C.
+- id: 9777010 # fixture: BroadcastVariantDuetDraftA
+  workspace_id: 977700
+  broadcast_id: 977701
+  position: 0
+  subject: A
+  from_name: Duet
+  body: "<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">Lorem ipsum learning content.</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n"
+  doc: '[{"type":"paragraph","content":[{"type":"text","text":"Lorem ipsum learning content.","styles":{}}]}]'
+  style: '{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4}'
+  link_preview: true
+  link_tracking: true
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 9777011 # fixture: BroadcastVariantDuetDraftB
+  workspace_id: 977700
+  broadcast_id: 977701
+  position: 1
+  subject: B
+  from_name: Duet
+  body: "<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">Lorem ipsum learning content.</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n"
+  doc: '[{"type":"paragraph","content":[{"type":"text","text":"Lorem ipsum learning content.","styles":{}}]}]'
+  style: '{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4}'
+  link_preview: true
+  link_tracking: true
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 9777020 # fixture: BroadcastVariantDuetTestingA
+  workspace_id: 977700
+  broadcast_id: 977702
+  position: 0
+  subject: A
+  from_name: Duet
+  body: "<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">Lorem ipsum learning content.</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n"
+  doc: '[{"type":"paragraph","content":[{"type":"text","text":"Lorem ipsum learning content.","styles":{}}]}]'
+  style: '{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4}'
+  link_preview: true
+  link_tracking: true
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 9777021 # fixture: BroadcastVariantDuetTestingB
+  workspace_id: 977700
+  broadcast_id: 977702
+  position: 1
+  subject: B
+  from_name: Duet
+  body: "<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">Lorem ipsum learning content.</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n"
+  doc: '[{"type":"paragraph","content":[{"type":"text","text":"Lorem ipsum learning content.","styles":{}}]}]'
+  style: '{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4}'
+  link_preview: true
+  link_tracking: true
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 9777030 # fixture: BroadcastVariantDuetHeldA
+  workspace_id: 977700
+  broadcast_id: 977703
+  position: 0
+  subject: A
+  from_name: Duet
+  body: "<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">Lorem ipsum learning content.</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n"
+  doc: '[{"type":"paragraph","content":[{"type":"text","text":"Lorem ipsum learning content.","styles":{}}]}]'
+  style: '{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4}'
+  link_preview: true
+  link_tracking: true
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 9777031 # fixture: BroadcastVariantDuetHeldB
+  workspace_id: 977700
+  broadcast_id: 977703
+  position: 1
+  subject: B
+  from_name: Duet
+  body: "<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">Lorem ipsum learning content.</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n"
+  doc: '[{"type":"paragraph","content":[{"type":"text","text":"Lorem ipsum learning content.","styles":{}}]}]'
+  style: '{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4}'
+  link_preview: true
+  link_tracking: true
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 9777040 # fixture: BroadcastVariantDuetWholeA
+  workspace_id: 977700
+  broadcast_id: 977704
+  position: 0
+  subject: A
+  from_name: Duet
+  body: "<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">Lorem ipsum learning content.</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n"
+  doc: '[{"type":"paragraph","content":[{"type":"text","text":"Lorem ipsum learning content.","styles":{}}]}]'
+  style: '{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4}'
+  link_preview: true
+  link_tracking: true
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 9777041 # fixture: BroadcastVariantDuetWholeB
+  workspace_id: 977700
+  broadcast_id: 977704
+  position: 1
+  subject: B
+  from_name: Duet
+  body: "<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">Lorem ipsum learning content.</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n"
+  doc: '[{"type":"paragraph","content":[{"type":"text","text":"Lorem ipsum learning content.","styles":{}}]}]'
+  style: '{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4}'
+  link_preview: true
+  link_tracking: true
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 9777050 # fixture: BroadcastVariantDuetWithdrawnA
+  workspace_id: 977700
+  broadcast_id: 977705
+  position: 0
+  subject: A
+  from_name: Duet
+  body: "<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">Lorem ipsum learning content.</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n"
+  doc: '[{"type":"paragraph","content":[{"type":"text","text":"Lorem ipsum learning content.","styles":{}}]}]'
+  style: '{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4}'
+  link_preview: true
+  link_tracking: true
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 9777051 # fixture: BroadcastVariantDuetWithdrawnB
+  workspace_id: 977700
+  broadcast_id: 977705
+  position: 1
+  subject: B
+  from_name: Duet
+  body: "<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">Lorem ipsum learning content.</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n"
+  doc: '[{"type":"paragraph","content":[{"type":"text","text":"Lorem ipsum learning content.","styles":{}}]}]'
+  style: '{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4}'
+  link_preview: true
+  link_tracking: true
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 9777060 # fixture: BroadcastVariantDuetTrioA
+  workspace_id: 977700
+  broadcast_id: 977706
+  position: 0
+  subject: A
+  from_name: Duet
+  body: "<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">Lorem ipsum learning content.</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n"
+  doc: '[{"type":"paragraph","content":[{"type":"text","text":"Lorem ipsum learning content.","styles":{}}]}]'
+  style: '{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4}'
+  link_preview: true
+  link_tracking: true
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 9777061 # fixture: BroadcastVariantDuetTrioB
+  workspace_id: 977700
+  broadcast_id: 977706
+  position: 1
+  subject: B
+  from_name: Duet
+  body: "<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">Lorem ipsum learning content.</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n"
+  doc: '[{"type":"paragraph","content":[{"type":"text","text":"Lorem ipsum learning content.","styles":{}}]}]'
+  style: '{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4}'
+  link_preview: true
+  link_tracking: true
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 9777062 # fixture: BroadcastVariantDuetTrioC
+  workspace_id: 977700
+  broadcast_id: 977706
+  position: 2
+  subject: C
+  from_name: Duet
+  body: "<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">Lorem ipsum learning content.</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n"
+  doc: '[{"type":"paragraph","content":[{"type":"text","text":"Lorem ipsum learning content.","styles":{}}]}]'
+  style: '{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4}'
+  link_preview: true
+  link_tracking: true
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 9777070 # fixture: BroadcastVariantDuetRevenueA
+  workspace_id: 977700
+  broadcast_id: 977707
+  position: 0
+  subject: A
+  from_name: Duet
+  body: "<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">Lorem ipsum learning content.</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n"
+  doc: '[{"type":"paragraph","content":[{"type":"text","text":"Lorem ipsum learning content.","styles":{}}]}]'
+  style: '{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4}'
+  link_preview: true
+  link_tracking: true
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 9777071 # fixture: BroadcastVariantDuetRevenueB
+  workspace_id: 977700
+  broadcast_id: 977707
+  position: 1
+  subject: B
+  from_name: Duet
+  body: "<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">Lorem ipsum learning content.</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n"
+  doc: '[{"type":"paragraph","content":[{"type":"text","text":"Lorem ipsum learning content.","styles":{}}]}]'
+  style: '{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4}'
+  link_preview: true
+  link_tracking: true
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 9777080 # fixture: BroadcastVariantDuetLastSendA
+  workspace_id: 977700
+  broadcast_id: 977708
+  position: 0
+  subject: A
+  from_name: Duet
+  body: "<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">Lorem ipsum learning content.</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n"
+  doc: '[{"type":"paragraph","content":[{"type":"text","text":"Lorem ipsum learning content.","styles":{}}]}]'
+  style: '{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4}'
+  link_preview: true
+  link_tracking: true
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 9777081 # fixture: BroadcastVariantDuetLastSendB
+  workspace_id: 977700
+  broadcast_id: 977708
+  position: 1
+  subject: B
+  from_name: Duet
+  body: "<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">Lorem ipsum learning content.</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n"
+  doc: '[{"type":"paragraph","content":[{"type":"text","text":"Lorem ipsum learning content.","styles":{}}]}]'
+  style: '{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4}'
+  link_preview: true
+  link_tracking: true
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 9777090 # fixture: BroadcastVariantDuetDeferredA
+  workspace_id: 977700
+  broadcast_id: 977709
+  position: 0
+  subject: A
+  from_name: Duet
+  body: "<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">Lorem ipsum learning content.</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n"
+  doc: '[{"type":"paragraph","content":[{"type":"text","text":"Lorem ipsum learning content.","styles":{}}]}]'
+  style: '{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4}'
+  link_preview: true
+  link_tracking: true
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 9777091 # fixture: BroadcastVariantDuetDeferredB
+  workspace_id: 977700
+  broadcast_id: 977709
+  position: 1
+  subject: B
+  from_name: Duet
+  body: "<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">Lorem ipsum learning content.</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n"
+  doc: '[{"type":"paragraph","content":[{"type":"text","text":"Lorem ipsum learning content.","styles":{}}]}]'
+  style: '{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4}'
+  link_preview: true
+  link_tracking: true
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 9777100 # fixture: BroadcastVariantDuetNoRestA
+  workspace_id: 977700
+  broadcast_id: 977710
+  position: 0
+  subject: A
+  from_name: Duet
+  body: "<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">Lorem ipsum learning content.</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n"
+  doc: '[{"type":"paragraph","content":[{"type":"text","text":"Lorem ipsum learning content.","styles":{}}]}]'
+  style: '{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4}'
+  link_preview: true
+  link_tracking: true
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 9777101 # fixture: BroadcastVariantDuetNoRestB
+  workspace_id: 977700
+  broadcast_id: 977710
+  position: 1
+  subject: B
+  from_name: Duet
+  body: "<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">Lorem ipsum learning content.</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n"
+  doc: '[{"type":"paragraph","content":[{"type":"text","text":"Lorem ipsum learning content.","styles":{}}]}]'
+  style: '{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4}'
+  link_preview: true
+  link_tracking: true
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 9777110 # fixture: BroadcastVariantDuetTextedA
+  workspace_id: 977700
+  broadcast_id: 977711
+  position: 0
+  text: A
+  link_preview: true
+  link_tracking: true
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 9777111 # fixture: BroadcastVariantDuetTextedB
+  workspace_id: 977700
+  broadcast_id: 977711
+  position: 1
+  text: B
+  link_preview: true
+  link_tracking: true
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 9777120 # fixture: BroadcastVariantDuetTextsUntrackedA
+  workspace_id: 977700
+  broadcast_id: 977712
+  position: 0
+  text: A
+  link_preview: true
+  link_tracking: true
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 9777121 # fixture: BroadcastVariantDuetTextsUntrackedB
+  workspace_id: 977700
+  broadcast_id: 977712
+  position: 1
+  text: B
+  link_preview: true
+  link_tracking: false
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 9777130 # fixture: BroadcastVariantDuetTextsTrioA
+  workspace_id: 977700
+  broadcast_id: 977713
+  position: 0
+  text: A
+  link_preview: true
+  link_tracking: true
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 9777131 # fixture: BroadcastVariantDuetTextsTrioB
+  workspace_id: 977700
+  broadcast_id: 977713
+  position: 1
+  text: B
+  link_preview: true
+  link_tracking: true
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 9777132 # fixture: BroadcastVariantDuetTextsTrioC
+  workspace_id: 977700
+  broadcast_id: 977713
+  position: 2
+  text: C
+  link_preview: true
+  link_tracking: true
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 9777140 # fixture: BroadcastVariantDuetNobodyA
+  workspace_id: 977700
+  broadcast_id: 977714
+  position: 0
+  subject: A
+  from_name: Duet
+  body: "<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">Lorem ipsum learning content.</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n"
+  doc: '[{"type":"paragraph","content":[{"type":"text","text":"Lorem ipsum learning content.","styles":{}}]}]'
+  style: '{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4}'
+  link_preview: true
+  link_tracking: true
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 9777141 # fixture: BroadcastVariantDuetNobodyB
+  workspace_id: 977700
+  broadcast_id: 977714
+  position: 1
+  subject: B
+  from_name: Duet
+  body: "<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">Lorem ipsum learning content.</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n"
+  doc: '[{"type":"paragraph","content":[{"type":"text","text":"Lorem ipsum learning content.","styles":{}}]}]'
+  style: '{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4}'
+  link_preview: true
+  link_tracking: true
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'

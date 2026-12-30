@@ -37,6 +37,7 @@ import { BroadcastReportHold } from './BroadcastHold.tsx'
 import { BroadcastProgress } from './BroadcastProgress.tsx'
 import { useCancelBroadcast } from './cancelBroadcast.tsx'
 import { useUnscheduleBroadcast } from './unscheduleBroadcast.tsx'
+import { VariantFigures } from './VariantFigures.tsx'
 
 // The per-link figures load beside the report: while they fail or are empty, the report stays.
 function BroadcastLinks({
@@ -102,7 +103,7 @@ export function BroadcastReportView({
   contentHeldAt,
   onReplaceTemplate,
 }: {
-  broadcast: SiteBroadcastState & Pick<SiteBroadcastFields, 'name' | 'segmentId'>
+  broadcast: SiteBroadcastState & Pick<SiteBroadcastFields, 'name' | 'segmentId' | 'testShare'>
   channel: BroadcastChannel
   stats: SiteBroadcastFigures
   figures: ChannelFigures
@@ -255,6 +256,9 @@ export function BroadcastReportView({
       <Tabs defaultValue="figures">
         <Tabs.List>
           <Tabs.Tab value="figures">{t(($) => $.broadcastReport.allFigures)}</Tabs.Tab>
+          {stats.variants.length > 0 && (
+            <Tabs.Tab value="variants">{t(($) => $.broadcasts.splitTest.variants)}</Tabs.Tab>
+          )}
           {tabs.map((tab) => (
             <Tabs.Tab key={tab.value} value={tab.value}>
               {tab.label}
@@ -277,6 +281,11 @@ export function BroadcastReportView({
             )}
           </Stack>
         </Tabs.Panel>
+        {stats.variants.length > 0 && (
+          <Tabs.Panel value="variants" pt="md">
+            <VariantFigures broadcast={broadcast} variants={stats.variants} />
+          </Tabs.Panel>
+        )}
         {tabs.map((tab) => (
           <Tabs.Panel key={tab.value} value={tab.value} pt="md">
             {tab.panel}

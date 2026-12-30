@@ -13,6 +13,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/dialect/sql/sqljson"
 	"entgo.io/ent/schema/field"
+	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/ent/broadcastvariant"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/telegram"
@@ -37,6 +38,26 @@ func (_u *BroadcastVariantUpdate) Where(ps ...predicate.BroadcastVariant) *Broad
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *BroadcastVariantUpdate) SetUpdatedAt(v time.Time) *BroadcastVariantUpdate {
 	_u.mutation.SetUpdatedAt(v)
+	return _u
+}
+
+// SetWonAt sets the "won_at" field.
+func (_u *BroadcastVariantUpdate) SetWonAt(v time.Time) *BroadcastVariantUpdate {
+	_u.mutation.SetWonAt(v)
+	return _u
+}
+
+// SetNillableWonAt sets the "won_at" field if the given value is not nil.
+func (_u *BroadcastVariantUpdate) SetNillableWonAt(v *time.Time) *BroadcastVariantUpdate {
+	if v != nil {
+		_u.SetWonAt(*v)
+	}
+	return _u
+}
+
+// ClearWonAt clears the value of the "won_at" field.
+func (_u *BroadcastVariantUpdate) ClearWonAt() *BroadcastVariantUpdate {
+	_u.mutation.ClearWonAt()
 	return _u
 }
 
@@ -268,9 +289,45 @@ func (_u *BroadcastVariantUpdate) ClearWhatsappContent() *BroadcastVariantUpdate
 	return _u
 }
 
+// AddRecipientIDs adds the "recipients" edge to the BroadcastRecipient entity by IDs.
+func (_u *BroadcastVariantUpdate) AddRecipientIDs(ids ...int64) *BroadcastVariantUpdate {
+	_u.mutation.AddRecipientIDs(ids...)
+	return _u
+}
+
+// AddRecipients adds the "recipients" edges to the BroadcastRecipient entity.
+func (_u *BroadcastVariantUpdate) AddRecipients(v ...*BroadcastRecipient) *BroadcastVariantUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddRecipientIDs(ids...)
+}
+
 // Mutation returns the BroadcastVariantMutation object of the builder.
 func (_u *BroadcastVariantUpdate) Mutation() *BroadcastVariantMutation {
 	return _u.mutation
+}
+
+// ClearRecipients clears all "recipients" edges to the BroadcastRecipient entity.
+func (_u *BroadcastVariantUpdate) ClearRecipients() *BroadcastVariantUpdate {
+	_u.mutation.ClearRecipients()
+	return _u
+}
+
+// RemoveRecipientIDs removes the "recipients" edge to BroadcastRecipient entities by IDs.
+func (_u *BroadcastVariantUpdate) RemoveRecipientIDs(ids ...int64) *BroadcastVariantUpdate {
+	_u.mutation.RemoveRecipientIDs(ids...)
+	return _u
+}
+
+// RemoveRecipients removes "recipients" edges to BroadcastRecipient entities.
+func (_u *BroadcastVariantUpdate) RemoveRecipients(v ...*BroadcastRecipient) *BroadcastVariantUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveRecipientIDs(ids...)
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -340,6 +397,12 @@ func (_u *BroadcastVariantUpdate) sqlSave(ctx context.Context) (_node int, err e
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(broadcastvariant.FieldUpdatedAt, field.TypeTime, value)
+	}
+	if value, ok := _u.mutation.WonAt(); ok {
+		_spec.SetField(broadcastvariant.FieldWonAt, field.TypeTime, value)
+	}
+	if _u.mutation.WonAtCleared() {
+		_spec.ClearField(broadcastvariant.FieldWonAt, field.TypeTime)
 	}
 	if value, ok := _u.mutation.Subject(); ok {
 		_spec.SetField(broadcastvariant.FieldSubject, field.TypeString, value)
@@ -423,6 +486,51 @@ func (_u *BroadcastVariantUpdate) sqlSave(ctx context.Context) (_node int, err e
 	if _u.mutation.WhatsappContentCleared() {
 		_spec.ClearField(broadcastvariant.FieldWhatsappContent, field.TypeJSON)
 	}
+	if _u.mutation.RecipientsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: true,
+			Table:   broadcastvariant.RecipientsTable,
+			Columns: []string{broadcastvariant.RecipientsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(broadcastrecipient.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedRecipientsIDs(); len(nodes) > 0 && !_u.mutation.RecipientsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: true,
+			Table:   broadcastvariant.RecipientsTable,
+			Columns: []string{broadcastvariant.RecipientsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(broadcastrecipient.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RecipientsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: true,
+			Table:   broadcastvariant.RecipientsTable,
+			Columns: []string{broadcastvariant.RecipientsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(broadcastrecipient.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
@@ -448,6 +556,26 @@ type BroadcastVariantUpdateOne struct {
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *BroadcastVariantUpdateOne) SetUpdatedAt(v time.Time) *BroadcastVariantUpdateOne {
 	_u.mutation.SetUpdatedAt(v)
+	return _u
+}
+
+// SetWonAt sets the "won_at" field.
+func (_u *BroadcastVariantUpdateOne) SetWonAt(v time.Time) *BroadcastVariantUpdateOne {
+	_u.mutation.SetWonAt(v)
+	return _u
+}
+
+// SetNillableWonAt sets the "won_at" field if the given value is not nil.
+func (_u *BroadcastVariantUpdateOne) SetNillableWonAt(v *time.Time) *BroadcastVariantUpdateOne {
+	if v != nil {
+		_u.SetWonAt(*v)
+	}
+	return _u
+}
+
+// ClearWonAt clears the value of the "won_at" field.
+func (_u *BroadcastVariantUpdateOne) ClearWonAt() *BroadcastVariantUpdateOne {
+	_u.mutation.ClearWonAt()
 	return _u
 }
 
@@ -679,9 +807,45 @@ func (_u *BroadcastVariantUpdateOne) ClearWhatsappContent() *BroadcastVariantUpd
 	return _u
 }
 
+// AddRecipientIDs adds the "recipients" edge to the BroadcastRecipient entity by IDs.
+func (_u *BroadcastVariantUpdateOne) AddRecipientIDs(ids ...int64) *BroadcastVariantUpdateOne {
+	_u.mutation.AddRecipientIDs(ids...)
+	return _u
+}
+
+// AddRecipients adds the "recipients" edges to the BroadcastRecipient entity.
+func (_u *BroadcastVariantUpdateOne) AddRecipients(v ...*BroadcastRecipient) *BroadcastVariantUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddRecipientIDs(ids...)
+}
+
 // Mutation returns the BroadcastVariantMutation object of the builder.
 func (_u *BroadcastVariantUpdateOne) Mutation() *BroadcastVariantMutation {
 	return _u.mutation
+}
+
+// ClearRecipients clears all "recipients" edges to the BroadcastRecipient entity.
+func (_u *BroadcastVariantUpdateOne) ClearRecipients() *BroadcastVariantUpdateOne {
+	_u.mutation.ClearRecipients()
+	return _u
+}
+
+// RemoveRecipientIDs removes the "recipients" edge to BroadcastRecipient entities by IDs.
+func (_u *BroadcastVariantUpdateOne) RemoveRecipientIDs(ids ...int64) *BroadcastVariantUpdateOne {
+	_u.mutation.RemoveRecipientIDs(ids...)
+	return _u
+}
+
+// RemoveRecipients removes "recipients" edges to BroadcastRecipient entities.
+func (_u *BroadcastVariantUpdateOne) RemoveRecipients(v ...*BroadcastRecipient) *BroadcastVariantUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveRecipientIDs(ids...)
 }
 
 // Where appends a list predicates to the BroadcastVariantUpdate builder.
@@ -782,6 +946,12 @@ func (_u *BroadcastVariantUpdateOne) sqlSave(ctx context.Context) (_node *Broadc
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(broadcastvariant.FieldUpdatedAt, field.TypeTime, value)
 	}
+	if value, ok := _u.mutation.WonAt(); ok {
+		_spec.SetField(broadcastvariant.FieldWonAt, field.TypeTime, value)
+	}
+	if _u.mutation.WonAtCleared() {
+		_spec.ClearField(broadcastvariant.FieldWonAt, field.TypeTime)
+	}
 	if value, ok := _u.mutation.Subject(); ok {
 		_spec.SetField(broadcastvariant.FieldSubject, field.TypeString, value)
 	}
@@ -863,6 +1033,51 @@ func (_u *BroadcastVariantUpdateOne) sqlSave(ctx context.Context) (_node *Broadc
 	}
 	if _u.mutation.WhatsappContentCleared() {
 		_spec.ClearField(broadcastvariant.FieldWhatsappContent, field.TypeJSON)
+	}
+	if _u.mutation.RecipientsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: true,
+			Table:   broadcastvariant.RecipientsTable,
+			Columns: []string{broadcastvariant.RecipientsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(broadcastrecipient.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedRecipientsIDs(); len(nodes) > 0 && !_u.mutation.RecipientsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: true,
+			Table:   broadcastvariant.RecipientsTable,
+			Columns: []string{broadcastvariant.RecipientsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(broadcastrecipient.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RecipientsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: true,
+			Table:   broadcastvariant.RecipientsTable,
+			Columns: []string{broadcastvariant.RecipientsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(broadcastrecipient.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &BroadcastVariant{config: _u.config}

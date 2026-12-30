@@ -58,6 +58,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/onsiteforms"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/stateless/splitsettings"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/versioneddefinition"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/workspaceresults"
@@ -172,6 +173,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookdisabled"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
 	"github.com/getsphericon/sphericon/internal/vocabulary/whatsappmessage"
+	"github.com/getsphericon/sphericon/internal/vocabulary/winnermetric"
+	"github.com/getsphericon/sphericon/internal/vocabulary/winnerverdict"
 	"github.com/getsphericon/sphericon/libs/calendar/localcalendar"
 	"github.com/getsphericon/sphericon/libs/email-editor/emailblocks"
 	"github.com/getsphericon/sphericon/libs/sms"
@@ -271,6 +274,12 @@ import (
 // goverter:extend ruleActions
 // goverter:extend timeSet
 // goverter:extend openCount
+// goverter:extend nilWinnerMetric
+// goverter:extend nilWinnerVerdict
+// goverter:extend nilSplitTestShare
+// goverter:extend nilSplitTestHours
+// goverter:extend nilOpenCount
+// goverter:extend nilOpenRate
 // goverter:extend automationChannelFigure
 // goverter:extend automationEmailFiguresChannel
 // goverter:extend automationSmsFiguresChannel
@@ -295,6 +304,7 @@ import (
 // goverter:extend optAttentionContentRefusals
 // goverter:extend optAttentionProviderLimit
 // goverter:extend optReviewWarningConnection
+// goverter:extend optSplitTestSampleSize
 // goverter:extend optTrackingReason
 // goverter:extend nilSkippedReason
 // goverter:extend nilMailboxProvider
@@ -669,6 +679,8 @@ type Converter interface {
 	AttentionContentRefusalsToResource(source needsattentionreport.ContentRefusals) siteapi.AttentionContentRefusals
 	AttentionProviderLimitToResource(source needsattentionreport.ProviderLimit) siteapi.AttentionProviderLimit
 	ReviewWarningConnectionToResource(source broadcasts.WarningConnection) siteapi.ReviewWarningConnection
+	// goverter:map Needed | optInt32
+	SplitTestSampleSizeToResource(source broadcasts.SampleSize) siteapi.SplitTestSampleSize
 
 	// What needs attention maps whole from the module's items; an absent subject, start, hold
 	// reason or rate is left out.
@@ -760,6 +772,7 @@ type Converter interface {
 	// goverter:map Broadcast Schedule | nilSchedule
 	// goverter:map Stats | broadcastFigures
 	// goverter:map Segment | nilSegmentRef
+	// goverter:map Broadcast WinnerVariantID | winnerVariantID
 	BroadcastToSummary(source broadcasts.View) siteapi.SiteBroadcastSummary
 	// A Segment as a use names it (ADR 0316): live, with its latest version.
 	SegmentRefToResource(source segments.Ref) siteapi.SegmentRef
@@ -790,6 +803,21 @@ type Converter interface {
 	// goverter:map Cancelled CancelledCount
 	// goverter:map Untracked UntrackedCount
 	BroadcastFiguresToResource(source broadcasts.Figures) siteapi.BroadcastFigures
+	// What one Variant of a Split test did (ADR 0152), counted as the Broadcast's figures are.
+	// goverter:autoMap Figures
+	// goverter:autoMap Earned
+	// goverter:map Figures.Recipients RecipientsTotal
+	// goverter:map Figures.Sent SentCount
+	// goverter:map Figures.Skipped SkippedCount
+	// goverter:map Figures.Pending PendingCount
+	// goverter:map Figures.Opened OpenedCount
+	// goverter:map Figures.Clicked ClickedCount
+	// goverter:map Figures.Unsubscribed UnsubscribedCount
+	// goverter:map Figures.Failed FailedCount
+	// goverter:map Figures.Unconfirmed UnconfirmedCount
+	// goverter:map Figures.Cancelled CancelledCount
+	// goverter:map Figures.Untracked UntrackedCount
+	BroadcastVariantFiguresToResource(source broadcasts.VariantFigures) siteapi.BroadcastVariantFigures
 	// The figure of one Result of the Results list, as a report shows it (ADR 0404).
 	// goverter:autoMap Figure
 	WorkspaceResultFigureToResource(source workspaceresults.ResultFigure) siteapi.WorkspaceResultNamedFigure
@@ -802,6 +830,9 @@ type Converter interface {
 	// goverter:map Broadcast Schedule | nilSchedule
 	// goverter:map . Stats | emailBroadcastStats
 	// goverter:map Progress | nilBroadcastProgress
+	// goverter:map Broadcast WinnerVariantID | winnerVariantID
+	// goverter:map Broadcast WinnerPickable | winnerPickable
+	// goverter:map . SplitTestDefaults | splitTestDefaults
 	EmailBroadcastToResource(source broadcasts.View) siteapi.SiteEmailBroadcastResource
 	// The result of an email Broadcast's Test send: the address it went out from and whether a Test
 	// inbox captured it.
@@ -816,6 +847,9 @@ type Converter interface {
 	// goverter:map Broadcast Schedule | nilSchedule
 	// goverter:map . Stats | smsBroadcastStats
 	// goverter:map Progress | nilBroadcastProgress
+	// goverter:map Broadcast WinnerVariantID | winnerVariantID
+	// goverter:map Broadcast WinnerPickable | winnerPickable
+	// goverter:map . SplitTestDefaults | splitTestDefaults
 	SmsBroadcastToResource(source broadcasts.View) siteapi.SiteSMSBroadcastResource
 	// An SMS Broadcast's figures: those every Channel reports, the deliveries with their rate and the
 	// sends a Sending window judged by a single zone, which SMS always reports, and what it earned.
@@ -845,6 +879,9 @@ type Converter interface {
 	// goverter:map Broadcast Schedule | nilSchedule
 	// goverter:map . Stats | whatsAppBroadcastStats
 	// goverter:map Progress | nilBroadcastProgress
+	// goverter:map Broadcast WinnerVariantID | winnerVariantID
+	// goverter:map Broadcast WinnerPickable | winnerPickable
+	// goverter:map . SplitTestDefaults | splitTestDefaults
 	WhatsAppBroadcastToResource(source broadcasts.View) siteapi.SiteWhatsAppBroadcastResource
 	// A WhatsApp Broadcast's figures: those every Channel reports, the sends a Sending window judged
 	// by a single zone, and what it earned.
@@ -874,6 +911,9 @@ type Converter interface {
 	// goverter:map Broadcast Schedule | nilSchedule
 	// goverter:map . Stats | telegramBroadcastStats
 	// goverter:map Progress | nilBroadcastProgress
+	// goverter:map Broadcast WinnerVariantID | winnerVariantID
+	// goverter:map Broadcast WinnerPickable | winnerPickable
+	// goverter:map . SplitTestDefaults | splitTestDefaults
 	TelegramBroadcastToResource(source broadcasts.View) siteapi.SiteTelegramBroadcastResource
 	// A Telegram Broadcast's figures: those every Channel reports, and what it earned.
 	// goverter:autoMap Figures
@@ -1781,6 +1821,7 @@ type Converter interface {
 	// goverter:map FinishesAt | optTimestamp
 	// goverter:map SendingDomain | optNonEmpty
 	// goverter:map BusiestDay | optInt32
+	// goverter:map SmallAudience | optInt32
 	ReviewWarningFiguresToResource(source broadcasts.WarningFigures) siteapi.ReviewWarningFigures
 	// An author's User, token and client are columns of its row, nested in the contract, each only
 	// when the author has one.
@@ -1974,6 +2015,10 @@ type Converter interface {
 	ContactExportSourceToResource(source contactsource.Source) siteapi.ContactExportSource
 	// goverter:enum:transform value
 	HoldReasonToResource(source holdreason.Reason) siteapi.HoldReason
+	// goverter:enum:transform value
+	WinnerVerdictToResource(source winnerverdict.Verdict) siteapi.WinnerVerdict
+	// goverter:enum:transform value
+	WinnerMetricToResource(source winnermetric.Metric) siteapi.WinnerMetric
 	// goverter:enum:transform value
 	TemplateStandingToResource(source templatestanding.Standing) siteapi.TemplateHoldStanding
 	// goverter:map Step StepID
@@ -2348,6 +2393,14 @@ func openCount(n int) siteapi.OpenCount {
 
 func openRate(v float32) siteapi.OpenRate {
 	return siteapi.OpenRate{Value: v, Confidence: openFigureConfidence}
+}
+
+func nilOpenCount(v *int) siteapi.NilOpenCount {
+	return convert.NilVia[siteapi.NilOpenCount](v, openCount)
+}
+
+func nilOpenRate(v *float32) siteapi.NilOpenRate {
+	return convert.NilVia[siteapi.NilOpenRate](v, openRate)
 }
 
 // nilInt32 renders a limit: null when there is none.
@@ -3550,6 +3603,11 @@ func optReviewWarningConnection(c Converter, v *broadcasts.WarningConnection) si
 	return convert.OptVia[siteapi.OptReviewWarningConnection](v, c.ReviewWarningConnectionToResource)
 }
 
+// optSplitTestSampleSize is a Split test's sample size, absent where a review has none.
+func optSplitTestSampleSize(c Converter, v *broadcasts.SampleSize) siteapi.OptSplitTestSampleSize {
+	return convert.OptVia[siteapi.OptSplitTestSampleSize](v, c.SplitTestSampleSizeToResource)
+}
+
 func optAttentionContentRefusals(c Converter, v *needsattentionreport.ContentRefusals) siteapi.OptAttentionContentRefusals {
 	return convert.OptVia[siteapi.OptAttentionContentRefusals](v, c.AttentionContentRefusalsToResource)
 }
@@ -4494,4 +4552,55 @@ func organizationScopes(*oauthclients.Request) []siteapi.OrganizationTokenScope 
 	return lo.Map(organizationtokens.Scopes, func(s organizationtokens.Scope, _ int) siteapi.OrganizationTokenScope {
 		return siteapi.OrganizationTokenScope(s)
 	})
+}
+
+// winnerVariantID is the id of the Winner of a Split test (ADR 0152), null before one is picked.
+func winnerVariantID(b *ent.Broadcast) siteapi.NilEntityID {
+	var out siteapi.NilEntityID
+	if winner := broadcasts.WinnerOf(b.Edges.Variants); winner != nil {
+		out.SetTo(convert.ID[siteapi.EntityID](winner.ID))
+	} else {
+		out.SetToNull()
+	}
+	return out
+}
+
+// nilWinnerVerdict is how the Winner of a Split test was picked, null before one is.
+func nilWinnerVerdict(c Converter, v *winnerverdict.Verdict) siteapi.NilWinnerVerdict {
+	return convert.NilVia[siteapi.NilWinnerVerdict](v, c.WinnerVerdictToResource)
+}
+
+func nilWinnerMetric(c Converter, v *winnermetric.Metric) siteapi.NilWinnerMetric {
+	return convert.NilVia[siteapi.NilWinnerMetric](v, c.WinnerMetricToResource)
+}
+
+func splitTestShare(percent int) siteapi.SplitTestShare {
+	return siteapi.SplitTestShare(narrow.Int32(percent))
+}
+
+func splitTestHours(hours int) siteapi.SplitTestHours {
+	return siteapi.SplitTestHours(narrow.Int32(hours))
+}
+
+func nilSplitTestShare(v *int) siteapi.NilSplitTestShare {
+	return convert.NilVia[siteapi.NilSplitTestShare](v, splitTestShare)
+}
+
+func nilSplitTestHours(v *int) siteapi.NilSplitTestHours {
+	return convert.NilVia[siteapi.NilSplitTestHours](v, splitTestHours)
+}
+
+// winnerPickable is whether a person can pick the Winner of the Broadcast now (ADR 0152).
+func winnerPickable(b *ent.Broadcast) bool { return broadcasts.WinnerPickable(b) }
+
+// splitTestDefaults are the settings a Split test takes where its author sets none (ADR 0152), the same
+// for every Broadcast: its editor shows them and states none of its own.
+func splitTestDefaults(c Converter, _ broadcasts.View) siteapi.SiteSplitTestDefaults {
+	return siteapi.SiteSplitTestDefaults{
+		TestShare: splitTestShare(splitsettings.DefaultTestShare), WinnerMetric: c.WinnerMetricToResource(splitsettings.DefaultMetric),
+		TestDuration: siteapi.SiteSplitTestDefaultDurations{
+			OnClickRate: splitTestHours(splitsettings.DefaultHours(winnermetric.ClickRate)),
+			OnRevenue:   splitTestHours(splitsettings.DefaultHours(winnermetric.RevenuePerRecipient)),
+		},
+	}
 }

@@ -69,6 +69,9 @@ const DRAFT = {
   topicId: null,
   integrationId: null,
   fromEmail: '',
+  testShare: null,
+  winnerMetric: null,
+  testDuration: null,
   variants: [
     {
       id: testId(9),

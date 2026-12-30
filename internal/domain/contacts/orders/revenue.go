@@ -72,6 +72,13 @@ func (r *Revenues) CreditedToBroadcasts(ctx context.Context, s *ent.Scoped, ids 
 	return history(ctx, s, ids, order.FieldBroadcastID, order.BroadcastIDIn(ids...))
 }
 
+// CreditedThrough reads the figures of those of the Orders credited to the Broadcast that through
+// selects by the message credited, such as those of one Variant of a Split test (ADR 0152), keyed by
+// the Broadcast.
+func (r *Revenues) CreditedThrough(ctx context.Context, s *ent.Scoped, broadcastID int64, through predicate.Order) (HistoryFigures, error) {
+	return history(ctx, s, []int64{broadcastID}, order.FieldBroadcastID, order.And(order.BroadcastID(broadcastID), through))
+}
+
 // CreditedToAutomationsOver reads the figures of the given Automations from the Movements that
 // fell in the window w, [w.Since, w.Until), only: the Orders completed then, and the net change of
 // their revenue then. A late financial fact can revise the figures of a past period (ADR 0064).

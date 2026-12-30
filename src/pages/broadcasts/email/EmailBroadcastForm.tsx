@@ -1,5 +1,6 @@
 import { Accordion, Group, Stack } from '@mantine/core'
 import { useSelector } from '@tanstack/react-form'
+import { isEqual, omit, range } from 'es-toolkit'
 import { useTranslation } from 'react-i18next'
 import * as z from 'zod'
 
@@ -8,15 +9,23 @@ import { MarketingEmailNotices } from '../../../components/MarketingEmailNotices
 import { isBuiltIn } from '../../../components/sending-setup/senderSetup.ts'
 import { submitRefusals } from '../../../forms/refusals.ts'
 import { withForm } from '../../../forms/useAppForm.ts'
-import { SiteUpdateEmailBroadcastInput as zSiteUpdateEmailBroadcastInput } from '../../../generated/site-orval/forms.ts'
+import {
+  SiteUpdateEmailBroadcastInput as zSiteUpdateEmailBroadcastInput,
+  siteUpdateEmailBroadcastInputVariantsMax,
+  siteUpdateEmailBroadcastInputVariantsMin,
+} from '../../../generated/site-orval/forms.ts'
 import type { SiteEmailBroadcastResource } from '../../../generated/site-orval/models.ts'
 import { Route as workspaceRoute } from '../../../routes/workspaces/$workspaceId/route.tsx'
+import { variantLetter } from '../../../utils/broadcastVariant.ts'
 import { formatMailbox } from '../../../utils/emailAddress.ts'
 import { NOTHING_BOUND } from '../../../utils/mergeTags.ts'
 import { BLANK_STYLE } from '../../../utils/messageStyle.ts'
 import { BASICS, BroadcastShell, checklistProps } from '../BroadcastForm.tsx'
+import { refusedVariants } from '../refusedVariants.ts'
 import { SenderSelect } from '../SenderSelect.tsx'
+import { SPLIT_SETTINGS, splitTestProps, SplitTestSettings } from '../SplitTestSettings.tsx'
 import { useBroadcastSender } from '../useBroadcastSender.ts'
+import { VariantTabs } from '../VariantTabs.tsx'
 import { DomainChoicePaging, FromAddressInputs, FromDomainHints } from './FromAddressInputs.tsx'
 import { useEmailSendingDomains } from './useEmailSendingDomains.ts'
 
@@ -28,8 +37,8 @@ import { useEmailSendingDomains } from './useEmailSendingDomains.ts'
 export const emailBroadcastUpdate = zSiteUpdateEmailBroadcastInput.extend({
   variants: z
     .array(zSiteUpdateEmailBroadcastInput.shape.variants.element.required({ doc: true }))
-    .min(1)
-    .max(1),
+    .min(siteUpdateEmailBroadcastInputVariantsMin)
+    .max(siteUpdateEmailBroadcastInputVariantsMax),
 })
 export type EmailBroadcastValues = z.input<typeof emailBroadcastUpdate>
 
@@ -47,6 +56,9 @@ const blankEmail: EmailBroadcastValues = {
     },
   ],
   fromEmail: '',
+  testShare: null,
+  winnerMetric: null,
+  testDuration: null,
   segmentId: null,
   topicId: null,
   integrationId: null,
@@ -59,12 +71,24 @@ const noWarnings: Required<Pick<SiteEmailBroadcastResource, 'warnings'>> = { war
 export const EmailBroadcastForm = withForm({
   defaultValues: blankEmail,
   validators: { onDynamic: emailBroadcastUpdate, onSubmitAsync: submitRefusals },
-  props: { ...checklistProps, ...noWarnings },
-  render: function Render({ form, warnings, ...props }) {
+  props: { ...checklistProps, ...splitTestProps, ...noWarnings },
+  render: function Render({ form, warnings, splitTestDefaults, ...props }) {
     const { t } = useTranslation()
     const { workspaceId } = workspaceRoute.useParams()
     // The From and the subject, not the content: its document changes with every keystroke.
     const fromName = useSelector(form.store, (state) => state.values.variants[0]?.fromName ?? '')
+    const count = useSelector(form.store, (state) => state.values.variants.length)
+    const refused = useSelector(
+      form.store,
+      (state) => refusedVariants(state.fieldMeta, state.values.variants.length),
+      { compare: isEqual },
+    )
+    const variants = range(count)
+    // Each field of a Variant is named with its letter once there is more than one.
+    const ofVariant = (label: string, index: number) =>
+      count === 1
+        ? label
+        : t(($) => $.broadcasts.splitTest.fieldOfVariant, { label, letter: variantLetter(index) })
     const fromEmail = useSelector(form.store, (state) => state.values.fromEmail)
     const subject = useSelector(form.store, (state) => state.values.variants[0]?.subject ?? '')
     const integrationId = useSelector(form.store, (state) => state.values.integrationId)
@@ -98,7 +122,11 @@ export const EmailBroadcastForm = withForm({
               : sender.summary,
           done: sender.done,
           warn: sender.warn || verification.unverified || verification.noDomain,
-          fields: ['variants[0].fromName', 'fromEmail', 'integrationId'],
+          fields: [
+            ...variants.map((index) => `variants[${index}].fromName`),
+            'fromEmail',
+            'integrationId',
+          ],
           panel: (
             <Stack gap="sm">
               <form.AppField name="integrationId">
@@ -117,11 +145,20 @@ export const EmailBroadcastForm = withForm({
                   <Accordion.Panel>
                     <Stack gap="xs">
                       <Group grow align="flex-start">
-                        <form.AppField name="variants[0].fromName">
-                          {(field) => (
-                            <field.TextField label={t(($) => $.broadcasts.fromNameLabel)} />
-                          )}
-                        </form.AppField>
+                        <Stack gap="xs">
+                          {variants.map((index) => (
+                            <form.AppField key={index} name={`variants[${index}].fromName`}>
+                              {(field) => (
+                                <field.TextField
+                                  label={ofVariant(
+                                    t(($) => $.broadcasts.fromNameLabel),
+                                    index,
+                                  )}
+                                />
+                              )}
+                            </form.AppField>
+                          ))}
+                        </Stack>
                         {/* The From's address, shown as its local part beside a domain picked from
                             the verified Sending domains (ADR 0010): a widget's own shape. The field
                             is the address as the contract writes it, which the server trims and
@@ -151,14 +188,31 @@ export const EmailBroadcastForm = withForm({
             summary: subject || t(($) => $.broadcasts.checklist.subjectEmpty),
             done: subject.trim() !== '',
             form,
-            fields: ['variants[0].subject', 'variants[0].previewText'],
+            fields: variants.flatMap((index) => [
+              `variants[${index}].subject`,
+              `variants[${index}].previewText`,
+            ]),
             // The preview text is read after the subject in an inbox, so it is written beside it.
             panel: (
               <Stack gap="sm">
-                <form.AppField name="variants[0].subject">
-                  {(field) => <field.TextField label={t(($) => $.broadcasts.subjectLabel)} />}
-                </form.AppField>
-                <PreviewTextField form={form} fields={{ previewText: 'variants[0].previewText' }} />
+                {variants.map((index) => (
+                  <Stack gap="sm" key={index}>
+                    <form.AppField name={`variants[${index}].subject`}>
+                      {(field) => (
+                        <field.TextField
+                          label={ofVariant(
+                            t(($) => $.broadcasts.subjectLabel),
+                            index,
+                          )}
+                        />
+                      )}
+                    </form.AppField>
+                    <PreviewTextField
+                      form={form}
+                      fields={{ previewText: `variants[${index}].previewText` }}
+                    />
+                  </Stack>
+                ))}
               </Stack>
             ),
           },
@@ -166,17 +220,38 @@ export const EmailBroadcastForm = withForm({
       >
         {/* A message is its document of Email blocks in its style, from which the server renders
             the body with the preview text (ADR 0218). */}
-        <EmailContentFields
-          form={form}
-          fields={{
-            subject: 'variants[0].subject',
-            previewText: 'variants[0].previewText',
-            style: 'variants[0].style',
-            doc: 'variants[0].doc',
+        <VariantTabs
+          count={count}
+          max={siteUpdateEmailBroadcastInputVariantsMax}
+          refused={refused}
+          settings={
+            <SplitTestSettings
+              form={form}
+              fields={SPLIT_SETTINGS}
+              splitTestDefaults={splitTestDefaults}
+            />
+          }
+          onAdd={() => {
+            const last = form.state.values.variants.at(-1)
+            if (last) {
+              form.pushFieldValue('variants', omit(last, ['id']))
+            }
           }}
-          bound={NOTHING_BOUND}
-          warnings={warnings}
-          fromTemplate
+          onRemove={(index) => void form.removeFieldValue('variants', index)}
+          render={(index) => (
+            <EmailContentFields
+              form={form}
+              fields={{
+                subject: `variants[${index}].subject`,
+                previewText: `variants[${index}].previewText`,
+                style: `variants[${index}].style`,
+                doc: `variants[${index}].doc`,
+              }}
+              bound={NOTHING_BOUND}
+              warnings={warnings}
+              fromTemplate
+            />
+          )}
         />
       </BroadcastShell>
     )

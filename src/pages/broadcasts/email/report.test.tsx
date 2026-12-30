@@ -80,6 +80,7 @@ const STATS = {
   },
   mailboxProviders: [],
   results: [],
+  variants: [],
 }
 
 const BROADCAST = {
@@ -88,6 +89,8 @@ const BROADCAST = {
   segmentId: null,
   segmentVersion: null,
   fromEmail: '',
+  testEndsAt: null,
+  winnerVariantId: null,
   variants: [{ channel: 'email', subject: 'Read this', body: '<p></p>' }],
   sendState: 'sent',
   stats: STATS,

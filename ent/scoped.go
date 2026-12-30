@@ -191,6 +191,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookwait"
 	"github.com/getsphericon/sphericon/internal/vocabulary/whatsappmessage"
 	"github.com/getsphericon/sphericon/internal/vocabulary/whatsappobservation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/winnermetric"
+	"github.com/getsphericon/sphericon/internal/vocabulary/winnerverdict"
 	"github.com/getsphericon/sphericon/internal/vocabulary/zonejudgment"
 	"github.com/getsphericon/sphericon/libs/email-editor/emailblocks"
 	"github.com/jackc/pgerrcode"
@@ -393,6 +395,14 @@ var foreignKeys = sync.OnceValue(func() map[string]foreignKey {
 		serves[column{"broadcast_recipients", "contact_id"}] = map[string]edgeRef{}
 	}
 	serves[column{"broadcast_recipients", "contact_id"}]["BroadcastRecipient"] = edgeRef{edge: "contact", entity: "Contact"}
+	if serves[column{"broadcast_recipients", "variant_id"}] == nil {
+		serves[column{"broadcast_recipients", "variant_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"broadcast_recipients", "variant_id"}]["BroadcastRecipient"] = edgeRef{edge: "variant", entity: "BroadcastVariant"}
+	if serves[column{"broadcast_recipients", "variant_id"}] == nil {
+		serves[column{"broadcast_recipients", "variant_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"broadcast_recipients", "variant_id"}]["BroadcastVariant"] = edgeRef{edge: "recipients", entity: "BroadcastRecipient"}
 	if serves[column{"broadcast_variants", "broadcast_id"}] == nil {
 		serves[column{"broadcast_variants", "broadcast_id"}] = map[string]edgeRef{}
 	}
@@ -19074,6 +19084,96 @@ func (x *BroadcastScopedCreate) SetNillableIntegrationID(v *int64) *BroadcastSco
 
 const RoleOf_BroadcastScopedCreate_SetNillableIntegrationID = RoleStep
 
+// SetTestShare sets the "test_share" field.
+func (x *BroadcastScopedCreate) SetTestShare(v int) *BroadcastScopedCreate {
+	x.set = append(x.set, func(b *BroadcastCreate) { b.SetTestShare(v) })
+	return x
+}
+
+const RoleOf_BroadcastScopedCreate_SetTestShare = RoleStep
+
+// SetNillableTestShare sets the "test_share" field if the given value is not nil.
+func (x *BroadcastScopedCreate) SetNillableTestShare(v *int) *BroadcastScopedCreate {
+	if v != nil {
+		x.SetTestShare(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastScopedCreate_SetNillableTestShare = RoleStep
+
+// SetWinnerMetric sets the "winner_metric" field.
+func (x *BroadcastScopedCreate) SetWinnerMetric(v winnermetric.Metric) *BroadcastScopedCreate {
+	x.set = append(x.set, func(b *BroadcastCreate) { b.SetWinnerMetric(v) })
+	return x
+}
+
+const RoleOf_BroadcastScopedCreate_SetWinnerMetric = RoleStep
+
+// SetNillableWinnerMetric sets the "winner_metric" field if the given value is not nil.
+func (x *BroadcastScopedCreate) SetNillableWinnerMetric(v *winnermetric.Metric) *BroadcastScopedCreate {
+	if v != nil {
+		x.SetWinnerMetric(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastScopedCreate_SetNillableWinnerMetric = RoleStep
+
+// SetTestDuration sets the "test_duration" field.
+func (x *BroadcastScopedCreate) SetTestDuration(v int) *BroadcastScopedCreate {
+	x.set = append(x.set, func(b *BroadcastCreate) { b.SetTestDuration(v) })
+	return x
+}
+
+const RoleOf_BroadcastScopedCreate_SetTestDuration = RoleStep
+
+// SetNillableTestDuration sets the "test_duration" field if the given value is not nil.
+func (x *BroadcastScopedCreate) SetNillableTestDuration(v *int) *BroadcastScopedCreate {
+	if v != nil {
+		x.SetTestDuration(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastScopedCreate_SetNillableTestDuration = RoleStep
+
+// SetTestEndsAt sets the "test_ends_at" field.
+func (x *BroadcastScopedCreate) SetTestEndsAt(v time.Time) *BroadcastScopedCreate {
+	x.set = append(x.set, func(b *BroadcastCreate) { b.SetTestEndsAt(v) })
+	return x
+}
+
+const RoleOf_BroadcastScopedCreate_SetTestEndsAt = RoleStep
+
+// SetNillableTestEndsAt sets the "test_ends_at" field if the given value is not nil.
+func (x *BroadcastScopedCreate) SetNillableTestEndsAt(v *time.Time) *BroadcastScopedCreate {
+	if v != nil {
+		x.SetTestEndsAt(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastScopedCreate_SetNillableTestEndsAt = RoleStep
+
+// SetWinnerVerdict sets the "winner_verdict" field.
+func (x *BroadcastScopedCreate) SetWinnerVerdict(v winnerverdict.Verdict) *BroadcastScopedCreate {
+	x.set = append(x.set, func(b *BroadcastCreate) { b.SetWinnerVerdict(v) })
+	return x
+}
+
+const RoleOf_BroadcastScopedCreate_SetWinnerVerdict = RoleStep
+
+// SetNillableWinnerVerdict sets the "winner_verdict" field if the given value is not nil.
+func (x *BroadcastScopedCreate) SetNillableWinnerVerdict(v *winnerverdict.Verdict) *BroadcastScopedCreate {
+	if v != nil {
+		x.SetWinnerVerdict(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastScopedCreate_SetNillableWinnerVerdict = RoleStep
+
 // SetSendState sets the "send_state" field.
 func (x *BroadcastScopedCreate) SetSendState(v sendstate.State) *BroadcastScopedCreate {
 	x.set = append(x.set, func(b *BroadcastCreate) { b.SetSendState(v) })
@@ -19884,6 +19984,164 @@ func (x *BroadcastScopedUpdateOne) ClearIntegrationID() *BroadcastScopedUpdateOn
 }
 
 const RoleOf_BroadcastScopedUpdateOne_ClearIntegrationID = RoleStep
+
+// SetTestShare sets the "test_share" field.
+func (x *BroadcastScopedUpdateOne) SetTestShare(v int) *BroadcastScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastUpdateOne) { b.SetTestShare(v) })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdateOne_SetTestShare = RoleStep
+
+// SetNillableTestShare sets the "test_share" field if the given value is not nil.
+func (x *BroadcastScopedUpdateOne) SetNillableTestShare(v *int) *BroadcastScopedUpdateOne {
+	if v != nil {
+		x.SetTestShare(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdateOne_SetNillableTestShare = RoleStep
+
+// AddTestShare adds value to the "test_share" field.
+func (x *BroadcastScopedUpdateOne) AddTestShare(v int) *BroadcastScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastUpdateOne) { b.AddTestShare(v) })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdateOne_AddTestShare = RoleStep
+
+// ClearTestShare clears the value of the "test_share" field.
+func (x *BroadcastScopedUpdateOne) ClearTestShare() *BroadcastScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastUpdateOne) { b.ClearTestShare() })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdateOne_ClearTestShare = RoleStep
+
+// SetWinnerMetric sets the "winner_metric" field.
+func (x *BroadcastScopedUpdateOne) SetWinnerMetric(v winnermetric.Metric) *BroadcastScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastUpdateOne) { b.SetWinnerMetric(v) })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdateOne_SetWinnerMetric = RoleStep
+
+// SetNillableWinnerMetric sets the "winner_metric" field if the given value is not nil.
+func (x *BroadcastScopedUpdateOne) SetNillableWinnerMetric(v *winnermetric.Metric) *BroadcastScopedUpdateOne {
+	if v != nil {
+		x.SetWinnerMetric(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdateOne_SetNillableWinnerMetric = RoleStep
+
+// ClearWinnerMetric clears the value of the "winner_metric" field.
+func (x *BroadcastScopedUpdateOne) ClearWinnerMetric() *BroadcastScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastUpdateOne) { b.ClearWinnerMetric() })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdateOne_ClearWinnerMetric = RoleStep
+
+// SetTestDuration sets the "test_duration" field.
+func (x *BroadcastScopedUpdateOne) SetTestDuration(v int) *BroadcastScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastUpdateOne) { b.SetTestDuration(v) })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdateOne_SetTestDuration = RoleStep
+
+// SetNillableTestDuration sets the "test_duration" field if the given value is not nil.
+func (x *BroadcastScopedUpdateOne) SetNillableTestDuration(v *int) *BroadcastScopedUpdateOne {
+	if v != nil {
+		x.SetTestDuration(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdateOne_SetNillableTestDuration = RoleStep
+
+// AddTestDuration adds value to the "test_duration" field.
+func (x *BroadcastScopedUpdateOne) AddTestDuration(v int) *BroadcastScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastUpdateOne) { b.AddTestDuration(v) })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdateOne_AddTestDuration = RoleStep
+
+// ClearTestDuration clears the value of the "test_duration" field.
+func (x *BroadcastScopedUpdateOne) ClearTestDuration() *BroadcastScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastUpdateOne) { b.ClearTestDuration() })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdateOne_ClearTestDuration = RoleStep
+
+// SetTestEndsAt sets the "test_ends_at" field.
+func (x *BroadcastScopedUpdateOne) SetTestEndsAt(v time.Time) *BroadcastScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastUpdateOne) { b.SetTestEndsAt(v) })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdateOne_SetTestEndsAt = RoleStep
+
+const SetsState_BroadcastScopedUpdateOne_SetTestEndsAt = "TestEndsAt"
+
+// SetNillableTestEndsAt sets the "test_ends_at" field if the given value is not nil.
+func (x *BroadcastScopedUpdateOne) SetNillableTestEndsAt(v *time.Time) *BroadcastScopedUpdateOne {
+	if v != nil {
+		x.SetTestEndsAt(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdateOne_SetNillableTestEndsAt = RoleStep
+
+const SetsState_BroadcastScopedUpdateOne_SetNillableTestEndsAt = "TestEndsAt"
+
+// ClearTestEndsAt clears the value of the "test_ends_at" field.
+func (x *BroadcastScopedUpdateOne) ClearTestEndsAt() *BroadcastScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastUpdateOne) { b.ClearTestEndsAt() })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdateOne_ClearTestEndsAt = RoleStep
+
+const ClearsState_BroadcastScopedUpdateOne_ClearTestEndsAt = "TestEndsAt"
+
+// SetWinnerVerdict sets the "winner_verdict" field.
+func (x *BroadcastScopedUpdateOne) SetWinnerVerdict(v winnerverdict.Verdict) *BroadcastScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastUpdateOne) { b.SetWinnerVerdict(v) })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdateOne_SetWinnerVerdict = RoleStep
+
+const SetsState_BroadcastScopedUpdateOne_SetWinnerVerdict = "WinnerVerdict"
+
+// SetNillableWinnerVerdict sets the "winner_verdict" field if the given value is not nil.
+func (x *BroadcastScopedUpdateOne) SetNillableWinnerVerdict(v *winnerverdict.Verdict) *BroadcastScopedUpdateOne {
+	if v != nil {
+		x.SetWinnerVerdict(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdateOne_SetNillableWinnerVerdict = RoleStep
+
+const SetsState_BroadcastScopedUpdateOne_SetNillableWinnerVerdict = "WinnerVerdict"
+
+// ClearWinnerVerdict clears the value of the "winner_verdict" field.
+func (x *BroadcastScopedUpdateOne) ClearWinnerVerdict() *BroadcastScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastUpdateOne) { b.ClearWinnerVerdict() })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdateOne_ClearWinnerVerdict = RoleStep
+
+const ClearsState_BroadcastScopedUpdateOne_ClearWinnerVerdict = "WinnerVerdict"
 
 // SetSendState sets the "send_state" field.
 func (x *BroadcastScopedUpdateOne) SetSendState(v sendstate.State) *BroadcastScopedUpdateOne {
@@ -20829,6 +21087,164 @@ func (x *BroadcastScopedUpdate) ClearIntegrationID() *BroadcastScopedUpdate {
 }
 
 const RoleOf_BroadcastScopedUpdate_ClearIntegrationID = RoleStep
+
+// SetTestShare sets the "test_share" field.
+func (x *BroadcastScopedUpdate) SetTestShare(v int) *BroadcastScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastUpdate) { b.SetTestShare(v) })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdate_SetTestShare = RoleStep
+
+// SetNillableTestShare sets the "test_share" field if the given value is not nil.
+func (x *BroadcastScopedUpdate) SetNillableTestShare(v *int) *BroadcastScopedUpdate {
+	if v != nil {
+		x.SetTestShare(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdate_SetNillableTestShare = RoleStep
+
+// AddTestShare adds value to the "test_share" field.
+func (x *BroadcastScopedUpdate) AddTestShare(v int) *BroadcastScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastUpdate) { b.AddTestShare(v) })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdate_AddTestShare = RoleStep
+
+// ClearTestShare clears the value of the "test_share" field.
+func (x *BroadcastScopedUpdate) ClearTestShare() *BroadcastScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastUpdate) { b.ClearTestShare() })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdate_ClearTestShare = RoleStep
+
+// SetWinnerMetric sets the "winner_metric" field.
+func (x *BroadcastScopedUpdate) SetWinnerMetric(v winnermetric.Metric) *BroadcastScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastUpdate) { b.SetWinnerMetric(v) })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdate_SetWinnerMetric = RoleStep
+
+// SetNillableWinnerMetric sets the "winner_metric" field if the given value is not nil.
+func (x *BroadcastScopedUpdate) SetNillableWinnerMetric(v *winnermetric.Metric) *BroadcastScopedUpdate {
+	if v != nil {
+		x.SetWinnerMetric(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdate_SetNillableWinnerMetric = RoleStep
+
+// ClearWinnerMetric clears the value of the "winner_metric" field.
+func (x *BroadcastScopedUpdate) ClearWinnerMetric() *BroadcastScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastUpdate) { b.ClearWinnerMetric() })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdate_ClearWinnerMetric = RoleStep
+
+// SetTestDuration sets the "test_duration" field.
+func (x *BroadcastScopedUpdate) SetTestDuration(v int) *BroadcastScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastUpdate) { b.SetTestDuration(v) })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdate_SetTestDuration = RoleStep
+
+// SetNillableTestDuration sets the "test_duration" field if the given value is not nil.
+func (x *BroadcastScopedUpdate) SetNillableTestDuration(v *int) *BroadcastScopedUpdate {
+	if v != nil {
+		x.SetTestDuration(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdate_SetNillableTestDuration = RoleStep
+
+// AddTestDuration adds value to the "test_duration" field.
+func (x *BroadcastScopedUpdate) AddTestDuration(v int) *BroadcastScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastUpdate) { b.AddTestDuration(v) })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdate_AddTestDuration = RoleStep
+
+// ClearTestDuration clears the value of the "test_duration" field.
+func (x *BroadcastScopedUpdate) ClearTestDuration() *BroadcastScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastUpdate) { b.ClearTestDuration() })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdate_ClearTestDuration = RoleStep
+
+// SetTestEndsAt sets the "test_ends_at" field.
+func (x *BroadcastScopedUpdate) SetTestEndsAt(v time.Time) *BroadcastScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastUpdate) { b.SetTestEndsAt(v) })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdate_SetTestEndsAt = RoleStep
+
+const SetsState_BroadcastScopedUpdate_SetTestEndsAt = "TestEndsAt"
+
+// SetNillableTestEndsAt sets the "test_ends_at" field if the given value is not nil.
+func (x *BroadcastScopedUpdate) SetNillableTestEndsAt(v *time.Time) *BroadcastScopedUpdate {
+	if v != nil {
+		x.SetTestEndsAt(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdate_SetNillableTestEndsAt = RoleStep
+
+const SetsState_BroadcastScopedUpdate_SetNillableTestEndsAt = "TestEndsAt"
+
+// ClearTestEndsAt clears the value of the "test_ends_at" field.
+func (x *BroadcastScopedUpdate) ClearTestEndsAt() *BroadcastScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastUpdate) { b.ClearTestEndsAt() })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdate_ClearTestEndsAt = RoleStep
+
+const ClearsState_BroadcastScopedUpdate_ClearTestEndsAt = "TestEndsAt"
+
+// SetWinnerVerdict sets the "winner_verdict" field.
+func (x *BroadcastScopedUpdate) SetWinnerVerdict(v winnerverdict.Verdict) *BroadcastScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastUpdate) { b.SetWinnerVerdict(v) })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdate_SetWinnerVerdict = RoleStep
+
+const SetsState_BroadcastScopedUpdate_SetWinnerVerdict = "WinnerVerdict"
+
+// SetNillableWinnerVerdict sets the "winner_verdict" field if the given value is not nil.
+func (x *BroadcastScopedUpdate) SetNillableWinnerVerdict(v *winnerverdict.Verdict) *BroadcastScopedUpdate {
+	if v != nil {
+		x.SetWinnerVerdict(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdate_SetNillableWinnerVerdict = RoleStep
+
+const SetsState_BroadcastScopedUpdate_SetNillableWinnerVerdict = "WinnerVerdict"
+
+// ClearWinnerVerdict clears the value of the "winner_verdict" field.
+func (x *BroadcastScopedUpdate) ClearWinnerVerdict() *BroadcastScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastUpdate) { b.ClearWinnerVerdict() })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdate_ClearWinnerVerdict = RoleStep
+
+const ClearsState_BroadcastScopedUpdate_ClearWinnerVerdict = "WinnerVerdict"
 
 // SetSendState sets the "send_state" field.
 func (x *BroadcastScopedUpdate) SetSendState(v sendstate.State) *BroadcastScopedUpdate {
@@ -23162,6 +23578,42 @@ func (x *BroadcastRecipientScopedCreate) SetNillableContactID(v *int64) *Broadca
 
 const RoleOf_BroadcastRecipientScopedCreate_SetNillableContactID = RoleStep
 
+// SetVariantID sets the "variant_id" field.
+func (x *BroadcastRecipientScopedCreate) SetVariantID(v int64) *BroadcastRecipientScopedCreate {
+	x.set = append(x.set, func(b *BroadcastRecipientCreate) { b.SetVariantID(v) })
+	return x
+}
+
+const RoleOf_BroadcastRecipientScopedCreate_SetVariantID = RoleStep
+
+// SetNillableVariantID sets the "variant_id" field if the given value is not nil.
+func (x *BroadcastRecipientScopedCreate) SetNillableVariantID(v *int64) *BroadcastRecipientScopedCreate {
+	if v != nil {
+		x.SetVariantID(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastRecipientScopedCreate_SetNillableVariantID = RoleStep
+
+// SetInTest sets the "in_test" field.
+func (x *BroadcastRecipientScopedCreate) SetInTest(v bool) *BroadcastRecipientScopedCreate {
+	x.set = append(x.set, func(b *BroadcastRecipientCreate) { b.SetInTest(v) })
+	return x
+}
+
+const RoleOf_BroadcastRecipientScopedCreate_SetInTest = RoleStep
+
+// SetNillableInTest sets the "in_test" field if the given value is not nil.
+func (x *BroadcastRecipientScopedCreate) SetNillableInTest(v *bool) *BroadcastRecipientScopedCreate {
+	if v != nil {
+		x.SetInTest(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastRecipientScopedCreate_SetNillableInTest = RoleStep
+
 // SetDeferredUntil sets the "deferred_until" field.
 func (x *BroadcastRecipientScopedCreate) SetDeferredUntil(v time.Time) *BroadcastRecipientScopedCreate {
 	x.set = append(x.set, func(b *BroadcastRecipientCreate) { b.SetDeferredUntil(v) })
@@ -23285,6 +23737,14 @@ func (x *BroadcastRecipientScopedCreate) SetContact(v *Contact) *BroadcastRecipi
 }
 
 const RoleOf_BroadcastRecipientScopedCreate_SetContact = RoleStep
+
+// SetVariant sets the "variant" edge to the BroadcastVariant entity.
+func (x *BroadcastRecipientScopedCreate) SetVariant(v *BroadcastVariant) *BroadcastRecipientScopedCreate {
+	x.set = append(x.set, func(b *BroadcastRecipientCreate) { b.SetVariant(v) })
+	return x
+}
+
+const RoleOf_BroadcastRecipientScopedCreate_SetVariant = RoleStep
 
 const (
 	TypeOf_BroadcastRecipientScopedCreate                        = TypeScopedCreate
@@ -23430,6 +23890,38 @@ func (u *BroadcastRecipientScopedUpsert) ClearContactID() *BroadcastRecipientSco
 }
 
 const RoleOf_BroadcastRecipientScopedUpsert_ClearContactID = RoleStep
+
+// UpdateVariantID sets the "variant_id" field to the value that was provided on create.
+func (u *BroadcastRecipientScopedUpsert) UpdateVariantID() *BroadcastRecipientScopedUpsert {
+	u.u.SetExcluded(broadcastrecipient.FieldVariantID)
+	return u
+}
+
+const RoleOf_BroadcastRecipientScopedUpsert_UpdateVariantID = RoleStep
+
+// ClearVariantID clears the value of the "variant_id" field.
+func (u *BroadcastRecipientScopedUpsert) ClearVariantID() *BroadcastRecipientScopedUpsert {
+	u.u.SetNull(broadcastrecipient.FieldVariantID)
+	return u
+}
+
+const RoleOf_BroadcastRecipientScopedUpsert_ClearVariantID = RoleStep
+
+// SetInTest sets the "in_test" field.
+func (u *BroadcastRecipientScopedUpsert) SetInTest(v bool) *BroadcastRecipientScopedUpsert {
+	u.u.Set(broadcastrecipient.FieldInTest, v)
+	return u
+}
+
+const RoleOf_BroadcastRecipientScopedUpsert_SetInTest = RoleStep
+
+// UpdateInTest sets the "in_test" field to the value that was provided on create.
+func (u *BroadcastRecipientScopedUpsert) UpdateInTest() *BroadcastRecipientScopedUpsert {
+	u.u.SetExcluded(broadcastrecipient.FieldInTest)
+	return u
+}
+
+const RoleOf_BroadcastRecipientScopedUpsert_UpdateInTest = RoleStep
 
 // SetDeferredUntil sets the "deferred_until" field.
 func (u *BroadcastRecipientScopedUpsert) SetDeferredUntil(v time.Time) *BroadcastRecipientScopedUpsert {
@@ -23802,6 +24294,50 @@ func (x *BroadcastRecipientScopedUpdateOne) ClearContactID() *BroadcastRecipient
 
 const RoleOf_BroadcastRecipientScopedUpdateOne_ClearContactID = RoleStep
 
+// SetVariantID sets the "variant_id" field.
+func (x *BroadcastRecipientScopedUpdateOne) SetVariantID(v int64) *BroadcastRecipientScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastRecipientUpdateOne) { b.SetVariantID(v) })
+	return x
+}
+
+const RoleOf_BroadcastRecipientScopedUpdateOne_SetVariantID = RoleStep
+
+// SetNillableVariantID sets the "variant_id" field if the given value is not nil.
+func (x *BroadcastRecipientScopedUpdateOne) SetNillableVariantID(v *int64) *BroadcastRecipientScopedUpdateOne {
+	if v != nil {
+		x.SetVariantID(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastRecipientScopedUpdateOne_SetNillableVariantID = RoleStep
+
+// ClearVariantID clears the value of the "variant_id" field.
+func (x *BroadcastRecipientScopedUpdateOne) ClearVariantID() *BroadcastRecipientScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastRecipientUpdateOne) { b.ClearVariantID() })
+	return x
+}
+
+const RoleOf_BroadcastRecipientScopedUpdateOne_ClearVariantID = RoleStep
+
+// SetInTest sets the "in_test" field.
+func (x *BroadcastRecipientScopedUpdateOne) SetInTest(v bool) *BroadcastRecipientScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastRecipientUpdateOne) { b.SetInTest(v) })
+	return x
+}
+
+const RoleOf_BroadcastRecipientScopedUpdateOne_SetInTest = RoleStep
+
+// SetNillableInTest sets the "in_test" field if the given value is not nil.
+func (x *BroadcastRecipientScopedUpdateOne) SetNillableInTest(v *bool) *BroadcastRecipientScopedUpdateOne {
+	if v != nil {
+		x.SetInTest(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastRecipientScopedUpdateOne_SetNillableInTest = RoleStep
+
 // SetDeferredUntil sets the "deferred_until" field.
 func (x *BroadcastRecipientScopedUpdateOne) SetDeferredUntil(v time.Time) *BroadcastRecipientScopedUpdateOne {
 	x.set = append(x.set, func(b *BroadcastRecipientUpdateOne) { b.SetDeferredUntil(v) })
@@ -23990,6 +24526,22 @@ func (x *BroadcastRecipientScopedUpdateOne) ClearContact() *BroadcastRecipientSc
 
 const RoleOf_BroadcastRecipientScopedUpdateOne_ClearContact = RoleStep
 
+// SetVariant sets the "variant" edge to the BroadcastVariant entity.
+func (x *BroadcastRecipientScopedUpdateOne) SetVariant(v *BroadcastVariant) *BroadcastRecipientScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastRecipientUpdateOne) { b.SetVariant(v) })
+	return x
+}
+
+const RoleOf_BroadcastRecipientScopedUpdateOne_SetVariant = RoleStep
+
+// ClearVariant clears the "variant" edge to the BroadcastVariant entity.
+func (x *BroadcastRecipientScopedUpdateOne) ClearVariant() *BroadcastRecipientScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastRecipientUpdateOne) { b.ClearVariant() })
+	return x
+}
+
+const RoleOf_BroadcastRecipientScopedUpdateOne_ClearVariant = RoleStep
+
 // Save updates the BroadcastRecipient.
 func (x *BroadcastRecipientScopedUpdateOne) Save(ctx context.Context) (*BroadcastRecipient, error) {
 	return x.save(ctx, "update", skipUnchanged)
@@ -24123,6 +24675,50 @@ func (x *BroadcastRecipientScopedUpdate) ClearContactID() *BroadcastRecipientSco
 }
 
 const RoleOf_BroadcastRecipientScopedUpdate_ClearContactID = RoleStep
+
+// SetVariantID sets the "variant_id" field.
+func (x *BroadcastRecipientScopedUpdate) SetVariantID(v int64) *BroadcastRecipientScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastRecipientUpdate) { b.SetVariantID(v) })
+	return x
+}
+
+const RoleOf_BroadcastRecipientScopedUpdate_SetVariantID = RoleStep
+
+// SetNillableVariantID sets the "variant_id" field if the given value is not nil.
+func (x *BroadcastRecipientScopedUpdate) SetNillableVariantID(v *int64) *BroadcastRecipientScopedUpdate {
+	if v != nil {
+		x.SetVariantID(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastRecipientScopedUpdate_SetNillableVariantID = RoleStep
+
+// ClearVariantID clears the value of the "variant_id" field.
+func (x *BroadcastRecipientScopedUpdate) ClearVariantID() *BroadcastRecipientScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastRecipientUpdate) { b.ClearVariantID() })
+	return x
+}
+
+const RoleOf_BroadcastRecipientScopedUpdate_ClearVariantID = RoleStep
+
+// SetInTest sets the "in_test" field.
+func (x *BroadcastRecipientScopedUpdate) SetInTest(v bool) *BroadcastRecipientScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastRecipientUpdate) { b.SetInTest(v) })
+	return x
+}
+
+const RoleOf_BroadcastRecipientScopedUpdate_SetInTest = RoleStep
+
+// SetNillableInTest sets the "in_test" field if the given value is not nil.
+func (x *BroadcastRecipientScopedUpdate) SetNillableInTest(v *bool) *BroadcastRecipientScopedUpdate {
+	if v != nil {
+		x.SetInTest(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastRecipientScopedUpdate_SetNillableInTest = RoleStep
 
 // SetDeferredUntil sets the "deferred_until" field.
 func (x *BroadcastRecipientScopedUpdate) SetDeferredUntil(v time.Time) *BroadcastRecipientScopedUpdate {
@@ -24312,6 +24908,22 @@ func (x *BroadcastRecipientScopedUpdate) ClearContact() *BroadcastRecipientScope
 
 const RoleOf_BroadcastRecipientScopedUpdate_ClearContact = RoleStep
 
+// SetVariant sets the "variant" edge to the BroadcastVariant entity.
+func (x *BroadcastRecipientScopedUpdate) SetVariant(v *BroadcastVariant) *BroadcastRecipientScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastRecipientUpdate) { b.SetVariant(v) })
+	return x
+}
+
+const RoleOf_BroadcastRecipientScopedUpdate_SetVariant = RoleStep
+
+// ClearVariant clears the "variant" edge to the BroadcastVariant entity.
+func (x *BroadcastRecipientScopedUpdate) ClearVariant() *BroadcastRecipientScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastRecipientUpdate) { b.ClearVariant() })
+	return x
+}
+
+const RoleOf_BroadcastRecipientScopedUpdate_ClearVariant = RoleStep
+
 // build makes the ent update on the client of s.
 func (x *BroadcastRecipientScopedUpdate) build(s *Scoped) *BroadcastRecipientUpdate {
 	b := s.c.BroadcastRecipient.Update().Where(s.inBroadcastRecipient(x.where...)...)
@@ -24408,6 +25020,19 @@ func (s *Scoped) writeBroadcastVariant(ctx context.Context, verb string, where [
 func (s *Scoped) refusedParentsBroadcastVariant(ctx context.Context, err error, ms ...*BroadcastVariantMutation) error {
 	if err == nil || !IsConstraintError(err) {
 		return err
+	}
+	{
+		var ids []int64
+		for _, m := range ms {
+			ids = append(ids, m.RecipientsIDs()...)
+		}
+		slices.Sort(ids)
+		ids = slices.Compact(ids)
+		if len(ids) > 0 {
+			if n, countErr := s.c.BroadcastRecipient.Query().Where(broadcastrecipient.IDIn(ids...), broadcastrecipient.WorkspaceID(s.ws)).Count(ctx); countErr == nil && n < len(ids) {
+				return fmt.Errorf("recipients: BroadcastRecipient: %w", ErrNotInWorkspace)
+			}
+		}
 	}
 	return err
 }
@@ -24631,6 +25256,24 @@ func (x *BroadcastVariantScopedCreate) SetPosition(v int) *BroadcastVariantScope
 
 const RoleOf_BroadcastVariantScopedCreate_SetPosition = RoleStep
 
+// SetWonAt sets the "won_at" field.
+func (x *BroadcastVariantScopedCreate) SetWonAt(v time.Time) *BroadcastVariantScopedCreate {
+	x.set = append(x.set, func(b *BroadcastVariantCreate) { b.SetWonAt(v) })
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedCreate_SetWonAt = RoleStep
+
+// SetNillableWonAt sets the "won_at" field if the given value is not nil.
+func (x *BroadcastVariantScopedCreate) SetNillableWonAt(v *time.Time) *BroadcastVariantScopedCreate {
+	if v != nil {
+		x.SetWonAt(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedCreate_SetNillableWonAt = RoleStep
+
 // SetSubject sets the "subject" field.
 func (x *BroadcastVariantScopedCreate) SetSubject(v string) *BroadcastVariantScopedCreate {
 	x.set = append(x.set, func(b *BroadcastVariantCreate) { b.SetSubject(v) })
@@ -24805,6 +25448,22 @@ func (x *BroadcastVariantScopedCreate) SetWhatsappContent(v *whatsappmessage.Con
 
 const RoleOf_BroadcastVariantScopedCreate_SetWhatsappContent = RoleStep
 
+// AddRecipientIDs adds the "recipients" edge to the BroadcastRecipient entity by IDs.
+func (x *BroadcastVariantScopedCreate) AddRecipientIDs(ids ...int64) *BroadcastVariantScopedCreate {
+	x.set = append(x.set, func(b *BroadcastVariantCreate) { b.AddRecipientIDs(ids...) })
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedCreate_AddRecipientIDs = RoleStep
+
+// AddRecipients adds the "recipients" edges to the BroadcastRecipient entity.
+func (x *BroadcastVariantScopedCreate) AddRecipients(v ...*BroadcastRecipient) *BroadcastVariantScopedCreate {
+	x.set = append(x.set, func(b *BroadcastVariantCreate) { b.AddRecipients(v...) })
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedCreate_AddRecipients = RoleStep
+
 // SetBroadcast sets the "broadcast" edge to the Broadcast entity.
 func (x *BroadcastVariantScopedCreate) SetBroadcast(v *Broadcast) *BroadcastVariantScopedCreate {
 	x.set = append(x.set, func(b *BroadcastVariantCreate) { b.SetBroadcast(v) })
@@ -24938,6 +25597,38 @@ func (x *BroadcastVariantScopedUpdateOne) SetUpdatedAt(v time.Time) *BroadcastVa
 }
 
 const RoleOf_BroadcastVariantScopedUpdateOne_SetUpdatedAt = RoleStep
+
+// SetWonAt sets the "won_at" field.
+func (x *BroadcastVariantScopedUpdateOne) SetWonAt(v time.Time) *BroadcastVariantScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastVariantUpdateOne) { b.SetWonAt(v) })
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedUpdateOne_SetWonAt = RoleStep
+
+const SetsState_BroadcastVariantScopedUpdateOne_SetWonAt = "WonAt"
+
+// SetNillableWonAt sets the "won_at" field if the given value is not nil.
+func (x *BroadcastVariantScopedUpdateOne) SetNillableWonAt(v *time.Time) *BroadcastVariantScopedUpdateOne {
+	if v != nil {
+		x.SetWonAt(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedUpdateOne_SetNillableWonAt = RoleStep
+
+const SetsState_BroadcastVariantScopedUpdateOne_SetNillableWonAt = "WonAt"
+
+// ClearWonAt clears the value of the "won_at" field.
+func (x *BroadcastVariantScopedUpdateOne) ClearWonAt() *BroadcastVariantScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastVariantUpdateOne) { b.ClearWonAt() })
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedUpdateOne_ClearWonAt = RoleStep
+
+const ClearsState_BroadcastVariantScopedUpdateOne_ClearWonAt = "WonAt"
 
 // SetSubject sets the "subject" field.
 func (x *BroadcastVariantScopedUpdateOne) SetSubject(v string) *BroadcastVariantScopedUpdateOne {
@@ -25237,6 +25928,46 @@ func (x *BroadcastVariantScopedUpdateOne) ClearWhatsappContent() *BroadcastVaria
 
 const RoleOf_BroadcastVariantScopedUpdateOne_ClearWhatsappContent = RoleStep
 
+// AddRecipientIDs adds the "recipients" edge to the BroadcastRecipient entity by IDs.
+func (x *BroadcastVariantScopedUpdateOne) AddRecipientIDs(ids ...int64) *BroadcastVariantScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastVariantUpdateOne) { b.AddRecipientIDs(ids...) })
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedUpdateOne_AddRecipientIDs = RoleStep
+
+// AddRecipients adds the "recipients" edges to the BroadcastRecipient entity.
+func (x *BroadcastVariantScopedUpdateOne) AddRecipients(v ...*BroadcastRecipient) *BroadcastVariantScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastVariantUpdateOne) { b.AddRecipients(v...) })
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedUpdateOne_AddRecipients = RoleStep
+
+// ClearRecipients clears the "recipients" edges to the BroadcastRecipient entity.
+func (x *BroadcastVariantScopedUpdateOne) ClearRecipients() *BroadcastVariantScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastVariantUpdateOne) { b.ClearRecipients() })
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedUpdateOne_ClearRecipients = RoleStep
+
+// RemoveRecipientIDs removes the "recipients" edge to BroadcastRecipient entities by IDs.
+func (x *BroadcastVariantScopedUpdateOne) RemoveRecipientIDs(ids ...int64) *BroadcastVariantScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastVariantUpdateOne) { b.RemoveRecipientIDs(ids...) })
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedUpdateOne_RemoveRecipientIDs = RoleStep
+
+// RemoveRecipients removes "recipients" edges to BroadcastRecipient entities.
+func (x *BroadcastVariantScopedUpdateOne) RemoveRecipients(v ...*BroadcastRecipient) *BroadcastVariantScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastVariantUpdateOne) { b.RemoveRecipients(v...) })
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedUpdateOne_RemoveRecipients = RoleStep
+
 // Save updates the BroadcastVariant.
 func (x *BroadcastVariantScopedUpdateOne) Save(ctx context.Context) (*BroadcastVariant, error) {
 	return x.save(ctx, "update", skipUnchanged)
@@ -25326,6 +26057,38 @@ func (x *BroadcastVariantScopedUpdate) SetUpdatedAt(v time.Time) *BroadcastVaria
 }
 
 const RoleOf_BroadcastVariantScopedUpdate_SetUpdatedAt = RoleStep
+
+// SetWonAt sets the "won_at" field.
+func (x *BroadcastVariantScopedUpdate) SetWonAt(v time.Time) *BroadcastVariantScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastVariantUpdate) { b.SetWonAt(v) })
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedUpdate_SetWonAt = RoleStep
+
+const SetsState_BroadcastVariantScopedUpdate_SetWonAt = "WonAt"
+
+// SetNillableWonAt sets the "won_at" field if the given value is not nil.
+func (x *BroadcastVariantScopedUpdate) SetNillableWonAt(v *time.Time) *BroadcastVariantScopedUpdate {
+	if v != nil {
+		x.SetWonAt(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedUpdate_SetNillableWonAt = RoleStep
+
+const SetsState_BroadcastVariantScopedUpdate_SetNillableWonAt = "WonAt"
+
+// ClearWonAt clears the value of the "won_at" field.
+func (x *BroadcastVariantScopedUpdate) ClearWonAt() *BroadcastVariantScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastVariantUpdate) { b.ClearWonAt() })
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedUpdate_ClearWonAt = RoleStep
+
+const ClearsState_BroadcastVariantScopedUpdate_ClearWonAt = "WonAt"
 
 // SetSubject sets the "subject" field.
 func (x *BroadcastVariantScopedUpdate) SetSubject(v string) *BroadcastVariantScopedUpdate {
@@ -25624,6 +26387,46 @@ func (x *BroadcastVariantScopedUpdate) ClearWhatsappContent() *BroadcastVariantS
 }
 
 const RoleOf_BroadcastVariantScopedUpdate_ClearWhatsappContent = RoleStep
+
+// AddRecipientIDs adds the "recipients" edge to the BroadcastRecipient entity by IDs.
+func (x *BroadcastVariantScopedUpdate) AddRecipientIDs(ids ...int64) *BroadcastVariantScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastVariantUpdate) { b.AddRecipientIDs(ids...) })
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedUpdate_AddRecipientIDs = RoleStep
+
+// AddRecipients adds the "recipients" edges to the BroadcastRecipient entity.
+func (x *BroadcastVariantScopedUpdate) AddRecipients(v ...*BroadcastRecipient) *BroadcastVariantScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastVariantUpdate) { b.AddRecipients(v...) })
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedUpdate_AddRecipients = RoleStep
+
+// ClearRecipients clears the "recipients" edges to the BroadcastRecipient entity.
+func (x *BroadcastVariantScopedUpdate) ClearRecipients() *BroadcastVariantScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastVariantUpdate) { b.ClearRecipients() })
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedUpdate_ClearRecipients = RoleStep
+
+// RemoveRecipientIDs removes the "recipients" edge to BroadcastRecipient entities by IDs.
+func (x *BroadcastVariantScopedUpdate) RemoveRecipientIDs(ids ...int64) *BroadcastVariantScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastVariantUpdate) { b.RemoveRecipientIDs(ids...) })
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedUpdate_RemoveRecipientIDs = RoleStep
+
+// RemoveRecipients removes "recipients" edges to BroadcastRecipient entities.
+func (x *BroadcastVariantScopedUpdate) RemoveRecipients(v ...*BroadcastRecipient) *BroadcastVariantScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastVariantUpdate) { b.RemoveRecipients(v...) })
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedUpdate_RemoveRecipients = RoleStep
 
 // build makes the ent update on the client of s.
 func (x *BroadcastVariantScopedUpdate) build(s *Scoped) *BroadcastVariantUpdate {

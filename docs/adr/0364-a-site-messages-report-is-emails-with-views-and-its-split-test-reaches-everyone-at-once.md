@@ -47,8 +47,9 @@ Omnisend run for days or weeks and show the winner to later visitors, and Braze 
   nobody waiting for a message while the test runs.
 - **It ends 7 days after the last message was stored, or at the Expiry if that is earlier.** The author sets no
   duration.
-- **The report then names the Winner, or says there is no significant one**, by ADR 0152's tests. Nothing is
-  sent, and no message changes (ADR 0361): the result is for the next Broadcast. There is no pick by hand, as
+- **The report then names the Winner, or says there is no significant one**, by ADR 0152's rule (the
+  leader against the runner-up, read once). Nothing is sent, and no message changes (ADR 0361): the result
+  is for the next Broadcast. There is no pick by hand, as
   nothing waits for it. The figures go on counting after the test; the result does not move.
 - **The winner metric is the click rate over sent, or the Revenue per recipient**, as on every Channel. Never
   click-to-view: Variants may differ in Format (ADR 0328), and a `popup` is seen by more people than an

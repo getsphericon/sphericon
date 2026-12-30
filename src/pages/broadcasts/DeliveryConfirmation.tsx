@@ -15,6 +15,7 @@ import type {
   ReviewWarning,
   SiteBroadcastFields,
   SiteSendingWindowForecastInput,
+  SplitTestSampleSize,
   SiteBroadcastScheduleInput,
   SiteBroadcastState,
 } from '../../generated/site-orval/models.ts'
@@ -49,6 +50,8 @@ export function DeliveryConfirmation({
   broadcast,
   channel,
   recipients,
+  testRecipients,
+  sampleSize,
   refusals,
   warnings,
   schedule,
@@ -63,6 +66,10 @@ export function DeliveryConfirmation({
   channel: BroadcastChannel
   // The Recipients the review counted; undefined while no audience is chosen.
   recipients: number | undefined
+  // How many of them are in the test share of a Split test (ADR 0152); undefined without one.
+  testRecipients: number | undefined
+  // Each Variant's test group against the size needed; undefined without a Split test.
+  sampleSize: SplitTestSampleSize | undefined
   // Every reason Schedule would refuse the Broadcast, which the editor also placed on their fields.
   refusals: readonly SiteReviewRefusal[]
   // What the review warns of; none of it blocks.
@@ -103,6 +110,8 @@ export function DeliveryConfirmation({
               channel={channel}
               segmentId={broadcast.segmentId}
               recipients={recipients}
+              testRecipients={testRecipients}
+              sampleSize={sampleSize}
               schedule={schedule}
             />
           ) : null}
@@ -168,12 +177,16 @@ function Recipients({
   channel,
   segmentId,
   recipients,
+  testRecipients,
+  sampleSize,
   schedule,
 }: {
   broadcast: ConfirmedBroadcast
   channel: BroadcastChannel
   segmentId: string
   recipients: number
+  testRecipients: number | undefined
+  sampleSize: SplitTestSampleSize | undefined
   schedule: SiteBroadcastScheduleInput | null
 }) {
   const { t } = useTranslation()
@@ -186,6 +199,10 @@ function Recipients({
   return (
     <>
       <Text>{t(($) => $.broadcasts.scheduleConfirm.recipients, { count: recipients })}</Text>
+      {testRecipients !== undefined && (
+        <Text>{t(($) => $.broadcasts.splitTest.testRecipients, { count: testRecipients })}</Text>
+      )}
+      {sampleSize !== undefined && <SampleSize size={sampleSize} />}
       {asksTheServer(channel, schedule) && (
         <QueryBoundary
           fallback={<Skeleton height={24} />}
@@ -193,6 +210,30 @@ function Recipients({
         >
           <OutsideWindow audience={audience} schedule={schedule} recipients={recipients} />
         </QueryBoundary>
+      )}
+    </>
+  )
+}
+
+// A Split test's group per Variant against the size needed to see a lift on the recent click
+// rate (ADR 0152): advice, which never holds the button back.
+function SampleSize({ size }: { size: SplitTestSampleSize }) {
+  const { t } = useTranslation()
+  const { formatPercent } = useFormat()
+  const { perVariant, needed, lift } = size
+  return (
+    <>
+      <Text>{t(($) => $.broadcasts.scheduleConfirm.sampleSize, { count: perVariant })}</Text>
+      {needed !== undefined && (
+        <Text>
+          {t(($) => $.broadcasts.scheduleConfirm.sampleSizeNeeded, {
+            needed,
+            lift: formatPercent(lift),
+          })}
+        </Text>
+      )}
+      {needed !== undefined && perVariant < needed && (
+        <Text>{t(($) => $.broadcasts.scheduleConfirm.sampleSizeSmall)}</Text>
       )}
     </>
   )
@@ -303,6 +344,19 @@ function Warnings({ warnings }: { warnings: readonly ReviewWarning[] }) {
             recipients,
             finishesAt:
               finishesAt === undefined ? '' : formatInZone(finishesAt, locale, workspace?.timezone),
+          }),
+        },
+      ]
+    }
+    if (w.code === 'split_test_variants') {
+      return [
+        {
+          code: w.code,
+          text: t(($) => $.broadcasts.scheduleConfirm.splitTestVariants, {
+            variants: 0,
+            recipients: 0,
+            smallAudience: 0,
+            ...w.figures,
           }),
         },
       ]

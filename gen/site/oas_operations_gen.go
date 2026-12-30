@@ -80,6 +80,7 @@ const (
 	SiteBroadcastsContinueOperation                               OperationName = "SiteBroadcastsContinue"
 	SiteBroadcastsGetOperation                                    OperationName = "SiteBroadcastsGet"
 	SiteBroadcastsListOperation                                   OperationName = "SiteBroadcastsList"
+	SiteBroadcastsPickWinnerOperation                             OperationName = "SiteBroadcastsPickWinner"
 	SiteBroadcastsReviewOperation                                 OperationName = "SiteBroadcastsReview"
 	SiteBroadcastsScheduleOperation                               OperationName = "SiteBroadcastsSchedule"
 	SiteBroadcastsSendOperation                                   OperationName = "SiteBroadcastsSend"

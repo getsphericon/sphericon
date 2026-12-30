@@ -144,6 +144,19 @@ func refuseNotHeldForReview(b *ent.Broadcast) error {
 // Broadcast no longer sending, or held again, is
 // lifecycle.ErrInvalidTransition (a stale wake); one with nothing left to send settles.
 func (d *Delivery) resume(ctx context.Context, s *ent.Scoped, id int64) error {
+	return d.wake(ctx, s, id, func() error { return d.putBack(ctx, s, id) })
+}
+
+// release is the wake of a pick (ADR 0152), which gave the rest its place in the backlog (releaseRest):
+// it records the pace and fills the places, as resume does. Nothing snoozed the jobs of the test share,
+// so a Recipient of it still to go keeps its job, or the wait of its Deferral.
+func (d *Delivery) release(ctx context.Context, s *ent.Scoped, id int64) error {
+	return d.wake(ctx, s, id, func() error { return nil })
+}
+
+// wake schedules the sends Broadcast id has left, once back has put in the backlog those that lost
+// their place.
+func (d *Delivery) wake(ctx context.Context, s *ent.Scoped, id int64, back func() error) error {
 	b, err := load(ctx, s, id)
 	if err != nil {
 		return err
@@ -152,7 +165,7 @@ func (d *Delivery) resume(ctx context.Context, s *ent.Scoped, id int64) error {
 		return fmt.Errorf("%w: broadcast %d is not sending", lifecycle.ErrInvalidTransition, id)
 	}
 	ids, err := s.BroadcastRecipient().Query().
-		Where(broadcastrecipient.BroadcastID(id), Pending()).
+		Where(append(notWaiting(b), broadcastrecipient.BroadcastID(id), Pending())...).
 		Order(ent.Asc(broadcastrecipient.FieldDueAt), ent.Asc(broadcastrecipient.FieldID)).
 		IDs(ctx)
 	if err != nil {
@@ -161,7 +174,7 @@ func (d *Delivery) resume(ctx context.Context, s *ent.Scoped, id int64) error {
 	if len(ids) == 0 {
 		return finalize(ctx, s, d.bus, d.segments, id, d.now())
 	}
-	if err := d.putBack(ctx, s, id); err != nil {
+	if err := back(); err != nil {
 		return err
 	}
 	return d.schedule(ctx, s, id, ids)
@@ -171,8 +184,13 @@ func (d *Delivery) resume(ctx context.Context, s *ent.Scoped, id int64) error {
 // its due moment when that is later (ADR 0157).
 func (d *Delivery) putBack(ctx context.Context, s *ent.Scoped, id int64) error {
 	now := d.now()
+	// The rest of a Split test waiting for its Winner has no place in the backlog to return to.
+	b, err := s.Broadcast().Query().Where(broadcast.ID(id)).Select(broadcast.FieldTestShare).Only(ctx)
+	if err != nil {
+		return fmt.Errorf("read broadcast %d: %w", id, err)
+	}
 	// The clip keeps the two appends below from sharing one array.
-	queued := slices.Clip([]predicate.BroadcastRecipient{broadcastrecipient.BroadcastID(id), broadcastrecipient.QueueAtIsNil(), Pending()})
+	queued := slices.Clip(append([]predicate.BroadcastRecipient{broadcastrecipient.BroadcastID(id), broadcastrecipient.QueueAtIsNil(), Pending()}, notWaiting(b)...))
 	early, err := s.BroadcastRecipient().Query().
 		Where(append(queued, broadcastrecipient.DueAtGT(now))...).
 		Select(broadcastrecipient.FieldID, broadcastrecipient.FieldDueAt).

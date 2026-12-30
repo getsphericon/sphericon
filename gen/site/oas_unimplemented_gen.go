@@ -822,6 +822,19 @@ func (UnimplementedHandler) SiteBroadcastsList(ctx context.Context, params SiteB
 	return r, ht.ErrNotImplemented
 }
 
+// SiteBroadcastsPickWinner implements SiteBroadcasts_pickWinner operation.
+//
+// Pick the Winner of a Split test by hand (ADR 0152) while its `winnerPickable` is true: the rest of
+// the audience is sent the Winner's content at once, and a broadcast already sent, which has no rest
+// left, only gets its Winner marked. The pick is final, so a second one is a 409, and so is a
+// broadcast that is no Split test or is neither sending nor sent. A Variant the broadcast has none of
+// is a 400 naming `variantId`.
+//
+// POST /workspaces/{workspaceId}/broadcasts/{broadcastId}/pick-winner
+func (UnimplementedHandler) SiteBroadcastsPickWinner(ctx context.Context, req *PickBroadcastWinnerInput, params SiteBroadcastsPickWinnerParams) (r *SiteBroadcastSummary, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // SiteBroadcastsReview implements SiteBroadcasts_review operation.
 //
 // What sending or scheduling the broadcast would approve (ADR 0132, ADR 0272): every author of a

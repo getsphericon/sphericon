@@ -35,6 +35,8 @@ type View struct {
 	// which Get alone reads.
 	MailboxProviders []mailboxproviders.Figures
 	Earned           Earned
+	// Variants are the figures of each Variant of a Split test (ADR 0152), which its own reads show.
+	Variants []VariantFigures
 	// Results is the figure of every Result of the list over the Broadcast's messages (ADR 0404),
 	// which its own reads show.
 	Results    []workspaceresults.ResultFigure
@@ -44,7 +46,9 @@ type View struct {
 	Due        Due
 	Warnings   []emailrender.Finding
 	Recipients *int
-	Unsent     *int
+	// TestRecipients is how many of Recipients a Split test's test share would take.
+	TestRecipients *int
+	Unsent         *int
 	// Segment is the Segment the Broadcast goes to as it is now, read live (ADR 0316): nil while the
 	// audience is not chosen.
 	Segment *segments.Ref
@@ -64,13 +68,15 @@ type DetailFigures struct {
 
 	// MailboxProviders is the split of the messages by Mailbox provider (ADR 0185).
 	MailboxProviders []mailboxproviders.Figures
+	// Variants are the figures of each Variant of a Split test (ADR 0152).
+	Variants []VariantFigures
 	// Results are the Results after a click of the Broadcast (ADR 0404).
 	Results []workspaceresults.ResultFigure
 }
 
 // DetailFigures are the View's figures as a Channel's own read answers them.
 func (v View) DetailFigures() DetailFigures {
-	return DetailFigures{Figures: v.Stats.Figures(), MachineOpens: v.MachineOpens, Earned: v.Earned, MailboxProviders: v.MailboxProviders, Due: v.Due, Results: v.Results}
+	return DetailFigures{Figures: v.Stats.Figures(), MachineOpens: v.MachineOpens, Earned: v.Earned, MailboxProviders: v.MailboxProviders, Due: v.Due, Variants: v.Variants, Results: v.Results}
 }
 
 // Views are the Module's operations answered with the View: the figures, the Progress and the lint
@@ -155,6 +161,10 @@ func (v *Views) read(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) (View
 	if err != nil {
 		return View{}, err
 	}
+	view.Variants, err = v.variantFigures(ctx, s, b)
+	if err != nil {
+		return View{}, err
+	}
 	return view, nil
 }
 
@@ -163,7 +173,7 @@ func (v *Views) read(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) (View
 // empty without a read of them: its revenue is read only for the Reporting currency it is empty in,
 // and its lint is read.
 func (v *Views) draft(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) (View, error) {
-	view := View{Broadcast: b, Stats: Stats{Channel: b.Channel}}
+	view := View{Broadcast: b, Stats: Stats{Channel: b.Channel}, Variants: []VariantFigures{}}
 	segment, err := v.m.segmentRef(ctx, s, b)
 	if err != nil {
 		return View{}, err
@@ -250,6 +260,7 @@ func (v *Views) ScheduleAt(ctx context.Context, s *ent.Scoped, id int64, in Sche
 		return View{}, err
 	}
 	view.Recipients = &scheduled.Recipients
+	view.TestRecipients = scheduled.TestRecipients
 	return view, nil
 }
 
@@ -289,6 +300,15 @@ func (v *Views) Cancel(ctx context.Context, s *ent.Scoped, id int64) (View, erro
 // Continue lifts a Broadcast's review Hold (Module.Continue) and returns its view.
 func (v *Views) Continue(ctx context.Context, s *ent.Scoped, id, revision int64) (View, error) {
 	b, err := v.m.Continue(ctx, s, id, revision)
+	if err != nil {
+		return View{}, err
+	}
+	return v.figured(ctx, s, b)
+}
+
+// PickWinner picks the Winner of a Split test by hand (Module.PickWinner) and returns its view.
+func (v *Views) PickWinner(ctx context.Context, s *ent.Scoped, id, variantID int64) (View, error) {
+	b, err := v.m.PickWinner(ctx, s, id, variantID)
 	if err != nil {
 		return View{}, err
 	}
@@ -394,6 +414,8 @@ type Report struct {
 	// Due is how a Local-time schedule spread the sending (ADR 0157).
 	Due
 
+	// Variants are the figures of each Variant of a Split test (ADR 0152).
+	Variants []VariantFigures
 	// Results are the Results after a click of the Broadcast (ADR 0404).
 	Results []workspaceresults.ResultFigure
 
@@ -433,8 +455,12 @@ func (v *Views) Report(ctx context.Context, s *ent.Scoped, id int64) (Report, er
 	if err != nil {
 		return Report{}, err
 	}
+	variants, err := v.variantFigures(ctx, s, b)
+	if err != nil {
+		return Report{}, err
+	}
 	return Report{
-		Results: results, MachineOpens: machine, SendState: b.SendState, HoldReason: b.HoldReason, Figures: detail.Stats.Figures(), Earned: earned,
+		Variants: variants, Results: results, MachineOpens: machine, SendState: b.SendState, HoldReason: b.HoldReason, Figures: detail.Stats.Figures(), Earned: earned,
 		MailboxProviders: providers, Due: detail.Due, ResumesAt: lo.FromPtr(detail.Progress).ResumesAt,
 	}, nil
 }

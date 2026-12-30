@@ -53,10 +53,16 @@ model SiteBroadcastReview {
   /** The recipients the broadcast would take now, the count Schedule answers (ADR 0149): absent while no audience is chosen or the audience cannot be counted */
   recipients?: int32;
 
+  /** Of `recipients`, how many the test share of a Split test would take; absent for a broadcast that is no Split test */
+  testRecipients?: int32;
+
+  /** The size of a Split test's groups; absent for a broadcast that is no Split test or has no countable audience */
+  sampleSize?: SplitTestSampleSize;
+
   /** Every reason Schedule and Send would refuse the broadcast now, using form field names; empty for a broadcast that is ready */
   refusals: SiteReviewRefusal[];
 
-  /** Everything the broadcast would go out with that deserves a look and blocks nothing (ADR 0272): the content checks of an email, the send cap or the Provider limit, a jump in the sending domain's volume. Empty for a broadcast with none, and always for a channel other than email beyond the send cap and the Provider limit */
+  /** Everything the broadcast would go out with that deserves a look and blocks nothing (ADR 0272): the content checks of an email, the send cap or the Provider limit, a jump in the sending domain's volume. Empty for a broadcast with none, and always for a channel other than email beyond the send cap, the Provider limit and the Variants of a Split test */
   warnings: ReviewWarning[];
 }
 
@@ -140,7 +146,7 @@ model SiteEmailBroadcastVariant {
  */
 @takesTheRead(SiteEmailBroadcastVariant)
 model SiteEmailBroadcastVariantInput {
-  /** The id of the Variant the editor read; omitted is the Broadcast's one Variant. An id the Broadcast has no Variant of is refused with 400. */
+  /** The id of the Variant the editor read; omitted is the Variant at its place in the list when no Variant names an id, else a new one. An id the Broadcast has no Variant of is refused with 400. */
   id?: EntityId;
 
   /** The Channel the content is for: the broadcast's own, which an update cannot change */
@@ -196,7 +202,7 @@ model SiteTelegramBroadcastVariant {
 }
 
 model SiteTelegramBroadcastVariantInput {
-  /** The id of the Variant the editor read; omitted is the Broadcast's one Variant. An id the Broadcast has no Variant of is refused with 400. */
+  /** The id of the Variant the editor read; omitted is the Variant at its place in the list when no Variant names an id, else a new one. An id the Broadcast has no Variant of is refused with 400. */
   id?: EntityId;
 
   ...SiteTelegramBroadcastVariantOf<TelegramButtonInput>;
@@ -223,7 +229,7 @@ model SiteSmsBroadcastVariant {
 }
 
 model SiteSmsBroadcastVariantInput {
-  /** The id of the Variant the editor read; omitted is the Broadcast's one Variant. An id the Broadcast has no Variant of is refused with 400. */
+  /** The id of the Variant the editor read; omitted is the Variant at its place in the list when no Variant names an id, else a new one. An id the Broadcast has no Variant of is refused with 400. */
   id?: EntityId;
 
   ...SiteSmsBroadcastVariantFields;
@@ -247,15 +253,24 @@ model SiteBroadcastFields {
 
   /** Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 400; the stored one written again is kept. */
   integrationId: EntityId | null;
+
+  /** The percent of the audience that receives a Split test's test share, 10 to 100. Read while the broadcast has more than one Variant, where null takes `splitTestDefaults` */
+  testShare: SplitTestShare | null;
+
+  /** What a Split test's Winner is picked by. Null takes `splitTestDefaults` on a Split test */
+  winnerMetric: WinnerMetric | null;
+
+  /** How many hours the test window stays open, 1 to 72. Null takes the one of the Winner metric in `splitTestDefaults` */
+  testDuration: SplitTestHours | null;
 }
 
 /** The fields of a broadcast its editor writes: those every Channel's has and its content, read with the broadcast as they are, and written whole by an update (ADR 0203) */
 model SiteBroadcastFieldsOf<Variant> {
   ...SiteBroadcastFields;
 
-  /** What the broadcast says: its Variants, each in the shape of its Channel (ADR 0152). One for now. */
+  /** What the broadcast says: its Variants, each in the shape of its Channel (ADR 0152). One, or up to 8 for a Split test. */
   @minItems(1)
-  @maxItems(1)
+  @maxItems(8)
   variants: Variant[];
 }
 
@@ -285,6 +300,15 @@ model SiteBroadcastLifecycle {
   /** When the broadcast is scheduled to send, or null while it is not scheduled */
   schedule: BroadcastSchedule | null;
 
+  /** When the Split test's window ends: the test duration after the last message of the test share went out. Null until it did, and for a broadcast that is no Split test */
+  testEndsAt: Timestamp | null;
+
+  /** The Variant picked as the Winner of the Split test; null while none is */
+  winnerVariantId: EntityId | null;
+
+  /** How it was picked, read once; null while no Winner is */
+  winnerVerdict: WinnerVerdict | null;
+
   /** When the broadcast finished sending */
   sentAt: Timestamp | null;
 
@@ -313,6 +337,26 @@ model SiteBroadcastFigures {
   /** Each Result after a click (ADR 0404) */
   @maxItems(20)
   results: WorkspaceResultNamedFigure[];
+
+  /** The figures of each Variant of a Split test, in the Variants' order; empty for a broadcast that is no Split test */
+  @maxItems(8)
+  variants: BroadcastVariantFigures[];
+}
+
+/** How many hours a Split test lasts by default, by its Winner metric */
+model SiteSplitTestDefaultDurations {
+  /** Picked by `click_rate` */
+  onClickRate: SplitTestHours;
+
+  /** Picked by `revenue_per_recipient` */
+  onRevenue: SplitTestHours;
+}
+
+/** What a Split test takes for each setting left empty (ADR 0152), for an editor to show */
+model SiteSplitTestDefaults {
+  testShare: SplitTestShare;
+  winnerMetric: WinnerMetric;
+  testDuration: SiteSplitTestDefaultDurations;
 }
 
 /** What every Channel's broadcast shows beside the fields its editor writes and its figures: its lifecycle and its progress (ADR 0210) */
@@ -322,6 +366,12 @@ model SiteBroadcastState {
   id: EntityId;
 
   ...SiteBroadcastLifecycle;
+
+  /** Whether a person can pick the Winner of its Split test now: until one is picked, while it is sending or, with no rest left to wait, sent */
+  winnerPickable: boolean;
+
+  /** What its Split test takes for a setting left empty */
+  splitTestDefaults: SiteSplitTestDefaults;
 
   /** Progress and ETA while the broadcast is sending; null otherwise */
   progress: SiteBroadcastProgress | null;
@@ -365,6 +415,9 @@ model SiteBroadcastSummary {
   /** The recipients the broadcast would take at the moment it was scheduled: its audience's contacts with a destination on its Channel that is neither suppressed nor unsubscribed (ADR 0149). Answered by Schedule only. It is the count at Schedule, not a promise: recipients are resolved at send time from the pinned segment version (ADR 0316). */
   recipients?: int32;
 
+  /** Of `recipients`, how many the test share of a Split test would take; absent for a broadcast that is no Split test */
+  testRecipients?: int32;
+
   /** The recipients Cancel left unsent: those with no message when it landed (ADR 0150). A message already handed to the provider goes out and is not counted. Answered by Cancel only. */
   unsent?: int32;
 
@@ -385,6 +438,15 @@ model SiteCreateBroadcastFields {
 
   /** Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An archived integration, or one of another Channel, is refused with 400. */
   integrationId?: EntityId | null;
+
+  /** The percent of the audience that receives a Split test's test share, 10 to 100. Read while the broadcast has more than one Variant, where omitted or null takes the default (`splitTestDefaults` of a broadcast) */
+  testShare?: SplitTestShare | null;
+
+  /** What a Split test's Winner is picked by. Omitted or null takes the default on a Split test */
+  winnerMetric?: WinnerMetric | null;
+
+  /** How many hours the test window stays open, 1 to 72. Omitted or null takes the default of the Winner metric */
+  testDuration?: SplitTestHours | null;
 }
 
 /** Request body for the share of a broadcast's audience outside its Sending window: the segment it goes to, as the console names it, and a moment */
@@ -569,6 +631,15 @@ interface SiteBroadcasts {
   cancel(...ResourceParameters<SiteBroadcastSummary>):
     | SiteBroadcastSummary
     | SiteErrorResponse;
+
+  /** Pick the Winner of a Split test by hand (ADR 0152) while its `winnerPickable` is true: the rest of the audience is sent the Winner's content at once, and a broadcast already sent, which has no rest left, only gets its Winner marked. The pick is final, so a second one is a 409, and so is a broadcast that is no Split test or is neither sending nor sent. A Variant the broadcast has none of is a 400 naming `variantId`. */
+  @action("pick-winner")
+  @autoRoute
+  @requiresPermissions(#[])
+  pickWinner(
+    ...ResourceParameters<SiteBroadcastSummary>,
+    @body body: PickBroadcastWinnerInput,
+  ): SiteBroadcastSummary | SiteErrorResponse;
 
   /**
    * Continue a broadcast held for hard bounces (`high_bounces`, ADR 0269) or SMS content refusals

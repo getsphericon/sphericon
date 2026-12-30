@@ -742,6 +742,7 @@ const BROADCAST_FIGURES = {
   revenue: { ...NO_REVENUE, reportingCurrency: null },
   revenuePerRecipient: NO_REVENUE_PER_RECIPIENT,
   results: [],
+  variants: [],
 }
 
 // SMS's figures of a Broadcast that sent nothing yet.
@@ -781,6 +782,9 @@ export function broadcastSummary(fields: Partial<SiteBroadcastSummary> = {}): Si
     holdReason: null,
     templateHold: null,
     schedule: null,
+    testEndsAt: null,
+    winnerVariantId: null,
+    winnerVerdict: null,
     sentAt: null,
     failedAt: null,
     archivedAt: null,
@@ -789,6 +793,13 @@ export function broadcastSummary(fields: Partial<SiteBroadcastSummary> = {}): Si
     stats: SUMMARY_FIGURES,
     ...fields,
   }
+}
+
+// What a Split test takes for a setting left empty, as every Broadcast carries it (ADR 0152).
+const SPLIT_TEST_DEFAULTS = {
+  testShare: 20,
+  winnerMetric: 'click_rate',
+  testDuration: { onClickRate: 4, onRevenue: 24 },
 }
 
 // A Broadcast as its Channel's endpoint reads it (ADR 0210): the fields every Channel's has, its
@@ -802,6 +813,14 @@ function broadcastRead(stats: object, content: object, fields: Record<string, un
     holdReason: null,
     templateHold: null,
     schedule: null,
+    testShare: null,
+    winnerMetric: null,
+    testDuration: null,
+    testEndsAt: null,
+    winnerVariantId: null,
+    winnerVerdict: null,
+    winnerPickable: false,
+    splitTestDefaults: SPLIT_TEST_DEFAULTS,
     sentAt: null,
     failedAt: null,
     stats,

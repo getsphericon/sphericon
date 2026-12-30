@@ -51,7 +51,7 @@ model SiteWhatsAppBroadcastVariant {
 }
 
 model SiteWhatsAppBroadcastVariantInput {
-  /** The id of the Variant the editor read; omitted is the Broadcast's one Variant */
+  /** The id of the Variant the editor read; omitted is the Variant at its place in the list when no Variant names an id, else a new one */
   id?: EntityId;
 
   ...SiteWhatsAppBroadcastVariantFields;
@@ -70,9 +70,9 @@ model SiteWhatsAppBroadcastResource {
 model SiteCreateWhatsAppBroadcastInput {
   ...SiteCreateBroadcastFields;
 
-  /** What the broadcast says, one Variant for now */
+  /** What the broadcast says, one Variant, or up to 8 for a Split test (ADR 0152) */
   @minItems(1)
-  @maxItems(1)
+  @maxItems(8)
   variants?: WhatsAppBroadcastVariantInput[];
 }
 

@@ -198,6 +198,9 @@ func (newTable tableOf) fire(ctx context.Context, s *ent.Scoped, id int64, c cha
 				// A reschedule keeps the same status, so the status check alone cannot fence it.
 				u.Where(broadcast.ScheduledAtEQ(*c.scheduledAt))
 			}
+			if to == sendstate.Sent {
+				u.Where(windowKnown())
+			}
 			if set != nil {
 				set(u)
 			}

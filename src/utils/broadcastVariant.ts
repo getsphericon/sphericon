@@ -1,9 +1,14 @@
-// The Variant a Broadcast's page reads: a Broadcast holds one for now (ADR 0152), and every reader
-// takes it through here, so the Split test changes one place.
+// The first Variant of a Broadcast (ADR 0152): the one a place with room for one message shows,
+// and the one a Test send and a sender check read.
 export function variantOf<V>(broadcast: { variants: readonly V[] }): V {
   const [variant] = broadcast.variants
   if (variant === undefined) {
     throw new Error('a Broadcast has at least one Variant')
   }
   return variant
+}
+
+// How a Variant is called in the console: A, B, C, by its place.
+export function variantLetter(index: number): string {
+  return String.fromCodePoint(65 + index)
 }

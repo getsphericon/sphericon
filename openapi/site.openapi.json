@@ -10616,6 +10616,75 @@
         "x-required-permissions": []
       }
     },
+    "/workspaces/{workspaceId}/broadcasts/{broadcastId}/pick-winner": {
+      "post": {
+        "operationId": "SiteBroadcasts_pickWinner",
+        "description": "Pick the Winner of a Split test by hand (ADR 0152) while its `winnerPickable` is true: the rest of the audience is sent the Winner's content at once, and a broadcast already sent, which has no rest left, only gets its Winner marked. The pick is final, so a second one is a 409, and so is a broadcast that is no Split test or is neither sending nor sent. A Variant the broadcast has none of is a 400 naming `variantId`.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SiteBroadcastSummaryKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/SiteBroadcastSummaryKey.broadcastId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteBroadcastSummary"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Broadcasts"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PickBroadcastWinnerInput"
+              }
+            }
+          }
+        },
+        "x-required-permissions": []
+      }
+    },
     "/workspaces/{workspaceId}/broadcasts/{broadcastId}/review": {
       "get": {
         "operationId": "SiteBroadcasts_review",
@@ -36073,6 +36142,147 @@
         "enum": ["draft", "scheduled", "sending", "sent", "failed", "cancelled"],
         "description": "Where a Broadcast is in its sending"
       },
+      "BroadcastVariantFigures": {
+        "type": "object",
+        "required": [
+          "variantId",
+          "recipientsTotal",
+          "sentCount",
+          "skippedCount",
+          "skippedByReason",
+          "waitingByCause",
+          "failedCount",
+          "unconfirmedCount",
+          "pendingCount",
+          "cancelledCount",
+          "clickedCount",
+          "untrackedCount",
+          "unsubscribedCount",
+          "clickRate",
+          "unsubscribeRate",
+          "failureRate",
+          "openedCount",
+          "openRate",
+          "revenue",
+          "revenuePerRecipient"
+        ],
+        "properties": {
+          "variantId": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "The Variant the figures are of"
+          },
+          "recipientsTotal": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Number of recipients the broadcast targets"
+          },
+          "sentCount": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Messages successfully handed to the provider"
+          },
+          "skippedCount": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Recipients skipped at send time: no destination any more, or an opt-out that landed after planning"
+          },
+          "skippedByReason": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SkippedReasonCount"
+            },
+            "description": "The skipped recipients by Skipped reason (ADR 0178): every reason of the closed list in its order, one none was skipped for at zero; they add up to `skippedCount`"
+          },
+          "waitingByCause": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DeferralCauseCount"
+            },
+            "description": "The pending recipients whose send waits now, by the cause of its latest Deferral (ADR 0178): every cause of the closed list in its order, one none waits for at zero; all zero once the broadcast is no longer sending"
+          },
+          "failedCount": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Messages that failed to send"
+          },
+          "unconfirmedCount": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Messages handed to the provider whose answer never came (ADR 0245): they may or may not have gone out, and are never sent again. Not in `sentCount`"
+          },
+          "pendingCount": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Recipients whose send has not ended yet; none on a cancelled broadcast but a message already handed over"
+          },
+          "cancelledCount": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Recipients a Cancel left unsent: no message was created for them (ADR 0150). Zero unless the broadcast is cancelled."
+          },
+          "clickedCount": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Tracked messages that were clicked"
+          },
+          "untrackedCount": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Messages sent that are not tracked: sent untracked, or whose tracking was withdrawn since (ADR 0120). They count in no click figure, and the tracked messages are the sent count less these."
+          },
+          "unsubscribedCount": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Recipients that unsubscribed via this broadcast"
+          },
+          "clickRate": {
+            "type": "number",
+            "format": "float",
+            "description": "Unique clicks ÷ tracked messages sent (0–1)"
+          },
+          "unsubscribeRate": {
+            "type": "number",
+            "format": "float",
+            "description": "Unsubscribes ÷ messages sent (0–1)"
+          },
+          "failureRate": {
+            "type": "number",
+            "format": "float",
+            "description": "Send failures ÷ recipients targeted (0–1)"
+          },
+          "openedCount": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OpenCount"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Tracked messages that were opened; null on a Channel that cannot tell"
+          },
+          "openRate": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OpenRate"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Unique opens over tracked messages sent (0-1); null on a Channel that reports no opens"
+          },
+          "revenue": {
+            "$ref": "#/components/schemas/MessageRevenue",
+            "description": "Orders credited to the broadcast by a click on this Variant, and their net revenue (ADR 0064)"
+          },
+          "revenuePerRecipient": {
+            "$ref": "#/components/schemas/RevenuePerRecipient",
+            "description": "The Variant's attributed revenue over its tracked messages (ADR 0191)"
+          }
+        },
+        "description": "What one Variant of a Split test did (ADR 0152), counted as the broadcast's own figures are.\nRecipients of the rest that wait for a Winner belong to no Variant yet."
+      },
       "BusinessEventDelivery": {
         "type": "object",
         "required": ["id", "kind", "outcome", "receivedAt"],
@@ -48511,6 +48721,23 @@
         "maximum": 3650,
         "description": "How many days a Personal token lasts from its minting: 1 to 3650"
       },
+      "PickBroadcastWinnerInput": {
+        "type": "object",
+        "required": ["variantId"],
+        "properties": {
+          "variantId": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "The id of one of the broadcast's Variants"
+          }
+        },
+        "description": "The Variant picked as the Winner of a Split test",
+        "examples": [
+          {
+            "variantId": "bv_01HZX3K8M2Q7V4N9P5R6T1WYAB"
+          }
+        ],
+        "additionalProperties": false
+      },
       "PostalAddress": {
         "type": "object",
         "required": ["country", "line1"],
@@ -49415,7 +49642,7 @@
       },
       "ReviewWarningCode": {
         "type": "string",
-        "enum": ["content", "send_cap", "provider_limit", "volume_jump"],
+        "enum": ["content", "send_cap", "provider_limit", "volume_jump", "split_test_variants"],
         "description": "What a review warns of (ADR 0272)"
       },
       "ReviewWarningConnection": {
@@ -49438,7 +49665,7 @@
           "recipients": {
             "type": "integer",
             "format": "int32",
-            "description": "The recipients the broadcast would take now (`send_cap`, `provider_limit`, `volume_jump`)"
+            "description": "The recipients the broadcast would take now (`send_cap`, `provider_limit`, `volume_jump`, `split_test_variants`)"
           },
           "perDay": {
             "type": "integer",
@@ -49457,6 +49684,16 @@
             "type": "integer",
             "format": "int32",
             "description": "The most messages the sending domain sent in one day over the last 90 days, in the workspace's time zone, test sends left out; zero without history (`volume_jump`)"
+          },
+          "variants": {
+            "type": "integer",
+            "format": "int32",
+            "description": "How many Variants the broadcast has (`split_test_variants`)"
+          },
+          "smallAudience": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The recipients under which so many Variants are warned of (`split_test_variants`)"
           },
           "connection": {
             "$ref": "#/components/schemas/ReviewWarningConnection",
@@ -54049,7 +54286,15 @@
       },
       "SiteBroadcastFields": {
         "type": "object",
-        "required": ["name", "segmentId", "topicId", "integrationId"],
+        "required": [
+          "name",
+          "segmentId",
+          "topicId",
+          "integrationId",
+          "testShare",
+          "winnerMetric",
+          "testDuration"
+        ],
         "properties": {
           "name": {
             "$ref": "#/components/schemas/Name",
@@ -54087,6 +54332,39 @@
               }
             ],
             "description": "Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 400; the stored one written again is kept."
+          },
+          "testShare": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SplitTestShare"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The percent of the audience that receives a Split test's test share, 10 to 100. Read while the broadcast has more than one Variant, where null takes `splitTestDefaults`"
+          },
+          "winnerMetric": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WinnerMetric"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What a Split test's Winner is picked by. Null takes `splitTestDefaults` on a Split test"
+          },
+          "testDuration": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SplitTestHours"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How many hours the test window stays open, 1 to 72. Null takes the one of the Winner metric in `splitTestDefaults`"
           }
         },
         "description": "The fields every Channel's editor writes beside its content: read with the broadcast as they are, and written whole by an update (ADR 0203, ADR 0210)"
@@ -54114,7 +54392,8 @@
           "firstDueAt",
           "lastDueAt",
           "notYetDueCount",
-          "results"
+          "results",
+          "variants"
         ],
         "properties": {
           "recipientsTotal": {
@@ -54238,6 +54517,14 @@
             },
             "maxItems": 20,
             "description": "Each Result after a click (ADR 0404)"
+          },
+          "variants": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BroadcastVariantFigures"
+            },
+            "maxItems": 8,
+            "description": "The figures of each Variant of a Split test, in the Variants' order; empty for a broadcast that is no Split test"
           }
         },
         "description": "The figures every Channel's broadcast reports on its own read, and what it earned: each Channel's figures spread them and add its own (ADR 0210)"
@@ -54250,6 +54537,9 @@
           "holdReason",
           "templateHold",
           "schedule",
+          "testEndsAt",
+          "winnerVariantId",
+          "winnerVerdict",
           "sentAt",
           "failedAt",
           "archivedAt",
@@ -54305,6 +54595,39 @@
               }
             ],
             "description": "When the broadcast is scheduled to send, or null while it is not scheduled"
+          },
+          "testEndsAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the Split test's window ends: the test duration after the last message of the test share went out. Null until it did, and for a broadcast that is no Split test"
+          },
+          "winnerVariantId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The Variant picked as the Winner of the Split test; null while none is"
+          },
+          "winnerVerdict": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WinnerVerdict"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How it was picked, read once; null while no Winner is"
           },
           "sentAt": {
             "anyOf": [
@@ -54518,6 +54841,15 @@
             "format": "int32",
             "description": "The recipients the broadcast would take now, the count Schedule answers (ADR 0149): absent while no audience is chosen or the audience cannot be counted"
           },
+          "testRecipients": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Of `recipients`, how many the test share of a Split test would take; absent for a broadcast that is no Split test"
+          },
+          "sampleSize": {
+            "$ref": "#/components/schemas/SplitTestSampleSize",
+            "description": "The size of a Split test's groups; absent for a broadcast that is no Split test or has no countable audience"
+          },
           "refusals": {
             "type": "array",
             "items": {
@@ -54530,7 +54862,7 @@
             "items": {
               "$ref": "#/components/schemas/ReviewWarning"
             },
-            "description": "Everything the broadcast would go out with that deserves a look and blocks nothing (ADR 0272): the content checks of an email, the send cap or the Provider limit, a jump in the sending domain's volume. Empty for a broadcast with none, and always for a channel other than email beyond the send cap and the Provider limit"
+            "description": "Everything the broadcast would go out with that deserves a look and blocks nothing (ADR 0272): the content checks of an email, the send cap or the Provider limit, a jump in the sending domain's volume. Empty for a broadcast with none, and always for a channel other than email beyond the send cap, the Provider limit and the Variants of a Split test"
           }
         },
         "description": "The Broadcast review with form-ready reasons Schedule and Send would refuse it."
@@ -54563,12 +54895,17 @@
           "holdReason",
           "templateHold",
           "schedule",
+          "testEndsAt",
+          "winnerVariantId",
+          "winnerVerdict",
           "sentAt",
           "failedAt",
           "archivedAt",
           "revision",
           "createdAt",
           "updatedAt",
+          "winnerPickable",
+          "splitTestDefaults",
           "progress"
         ],
         "properties": {
@@ -54624,6 +54961,39 @@
             ],
             "description": "When the broadcast is scheduled to send, or null while it is not scheduled"
           },
+          "testEndsAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the Split test's window ends: the test duration after the last message of the test share went out. Null until it did, and for a broadcast that is no Split test"
+          },
+          "winnerVariantId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The Variant picked as the Winner of the Split test; null while none is"
+          },
+          "winnerVerdict": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WinnerVerdict"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How it was picked, read once; null while no Winner is"
+          },
           "sentAt": {
             "anyOf": [
               {
@@ -54669,6 +55039,14 @@
             "$ref": "#/components/schemas/Timestamp",
             "description": "Last update timestamp"
           },
+          "winnerPickable": {
+            "type": "boolean",
+            "description": "Whether a person can pick the Winner of its Split test now: until one is picked, while it is sending or, with no rest left to wait, sent"
+          },
+          "splitTestDefaults": {
+            "$ref": "#/components/schemas/SiteSplitTestDefaults",
+            "description": "What its Split test takes for a setting left empty"
+          },
           "progress": {
             "anyOf": [
               {
@@ -54696,6 +55074,9 @@
           "holdReason",
           "templateHold",
           "schedule",
+          "testEndsAt",
+          "winnerVariantId",
+          "winnerVerdict",
           "sentAt",
           "failedAt",
           "archivedAt",
@@ -54787,6 +55168,39 @@
             ],
             "description": "When the broadcast is scheduled to send, or null while it is not scheduled"
           },
+          "testEndsAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the Split test's window ends: the test duration after the last message of the test share went out. Null until it did, and for a broadcast that is no Split test"
+          },
+          "winnerVariantId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The Variant picked as the Winner of the Split test; null while none is"
+          },
+          "winnerVerdict": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WinnerVerdict"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How it was picked, read once; null while no Winner is"
+          },
           "sentAt": {
             "anyOf": [
               {
@@ -54836,6 +55250,11 @@
             "type": "integer",
             "format": "int32",
             "description": "The recipients the broadcast would take at the moment it was scheduled: its audience's contacts with a destination on its Channel that is neither suppressed nor unsubscribed (ADR 0149). Answered by Schedule only. It is the count at Schedule, not a promise: recipients are resolved at send time from the pinned segment version (ADR 0316)."
+          },
+          "testRecipients": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Of `recipients`, how many the test share of a Split test would take; absent for a broadcast that is no Split test"
           },
           "unsent": {
             "type": "integer",
@@ -56542,6 +56961,39 @@
               }
             ],
             "description": "Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An archived integration, or one of another Channel, is refused with 400."
+          },
+          "testShare": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SplitTestShare"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The percent of the audience that receives a Split test's test share, 10 to 100. Read while the broadcast has more than one Variant, where omitted or null takes the default (`splitTestDefaults` of a broadcast)"
+          },
+          "winnerMetric": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WinnerMetric"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What a Split test's Winner is picked by. Omitted or null takes the default on a Split test"
+          },
+          "testDuration": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SplitTestHours"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How many hours the test window stays open, 1 to 72. Omitted or null takes the default of the Winner metric"
           }
         },
         "description": "The fields every Channel's create takes beside its content (ADR 0210)"
@@ -56699,6 +57151,39 @@
             ],
             "description": "Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An archived integration, or one of another Channel, is refused with 400."
           },
+          "testShare": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SplitTestShare"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The percent of the audience that receives a Split test's test share, 10 to 100. Read while the broadcast has more than one Variant, where omitted or null takes the default (`splitTestDefaults` of a broadcast)"
+          },
+          "winnerMetric": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WinnerMetric"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What a Split test's Winner is picked by. Omitted or null takes the default on a Split test"
+          },
+          "testDuration": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SplitTestHours"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How many hours the test window stays open, 1 to 72. Omitted or null takes the default of the Winner metric"
+          },
           "fromEmail": {
             "anyOf": [
               {
@@ -56716,8 +57201,8 @@
               "$ref": "#/components/schemas/EmailBroadcastVariantInput"
             },
             "minItems": 1,
-            "maxItems": 1,
-            "description": "What the broadcast says, one Variant for now; omitted is an empty subject and body from the integration's default sender"
+            "maxItems": 8,
+            "description": "What the broadcast says, one Variant, or up to 8 for a Split test (ADR 0152); omitted is an empty subject and body from the integration's default sender"
           }
         },
         "description": "Request body for creating an email broadcast: an omitted field takes its default",
@@ -57065,14 +57550,47 @@
             ],
             "description": "Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An archived integration, or one of another Channel, is refused with 400."
           },
+          "testShare": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SplitTestShare"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The percent of the audience that receives a Split test's test share, 10 to 100. Read while the broadcast has more than one Variant, where omitted or null takes the default (`splitTestDefaults` of a broadcast)"
+          },
+          "winnerMetric": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WinnerMetric"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What a Split test's Winner is picked by. Omitted or null takes the default on a Split test"
+          },
+          "testDuration": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SplitTestHours"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How many hours the test window stays open, 1 to 72. Omitted or null takes the default of the Winner metric"
+          },
           "variants": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/SmsBroadcastVariantInput"
             },
             "minItems": 1,
-            "maxItems": 1,
-            "description": "What the broadcast says, one Variant for now; omitted is an empty text with link tracking on"
+            "maxItems": 8,
+            "description": "What the broadcast says, one Variant, or up to 8 for a Split test (ADR 0152); omitted is an empty text with link tracking on"
           }
         },
         "description": "Request body for creating an SMS broadcast: an omitted field takes its default. A Workspace with no SMS integration is refused with 400.",
@@ -57129,14 +57647,47 @@
             ],
             "description": "Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An archived integration, or one of another Channel, is refused with 400."
           },
+          "testShare": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SplitTestShare"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The percent of the audience that receives a Split test's test share, 10 to 100. Read while the broadcast has more than one Variant, where omitted or null takes the default (`splitTestDefaults` of a broadcast)"
+          },
+          "winnerMetric": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WinnerMetric"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What a Split test's Winner is picked by. Omitted or null takes the default on a Split test"
+          },
+          "testDuration": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SplitTestHours"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How many hours the test window stays open, 1 to 72. Omitted or null takes the default of the Winner metric"
+          },
           "variants": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/TelegramBroadcastVariantInput"
             },
             "minItems": 1,
-            "maxItems": 1,
-            "description": "What the broadcast says, one Variant for now; omitted is an empty text with no image, no buttons, the link preview on and no unsubscribe button"
+            "maxItems": 8,
+            "description": "What the broadcast says, one Variant, or up to 8 for a Split test (ADR 0152); omitted is an empty text with no image, no buttons, the link preview on and no unsubscribe button"
           }
         },
         "description": "Request body for creating a Telegram broadcast: an omitted field takes its default. A Workspace with no Telegram integration is refused with 400.",
@@ -57270,14 +57821,47 @@
             ],
             "description": "Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An archived integration, or one of another Channel, is refused with 400."
           },
+          "testShare": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SplitTestShare"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The percent of the audience that receives a Split test's test share, 10 to 100. Read while the broadcast has more than one Variant, where omitted or null takes the default (`splitTestDefaults` of a broadcast)"
+          },
+          "winnerMetric": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WinnerMetric"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What a Split test's Winner is picked by. Omitted or null takes the default on a Split test"
+          },
+          "testDuration": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SplitTestHours"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How many hours the test window stays open, 1 to 72. Omitted or null takes the default of the Winner metric"
+          },
           "variants": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/WhatsAppBroadcastVariantInput"
             },
             "minItems": 1,
-            "maxItems": 1,
-            "description": "What the broadcast says, one Variant for now"
+            "maxItems": 8,
+            "description": "What the broadcast says, one Variant, or up to 8 for a Split test (ADR 0152)"
           }
         },
         "description": "Request body for creating a WhatsApp broadcast. A Workspace with no WhatsApp integration is refused with 400.",
@@ -57712,6 +58296,7 @@
           "lastDueAt",
           "notYetDueCount",
           "results",
+          "variants",
           "openedCount",
           "machineOpenedCount",
           "deliveredCount",
@@ -57847,6 +58432,14 @@
             "maxItems": 20,
             "description": "Each Result after a click (ADR 0404)"
           },
+          "variants": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BroadcastVariantFigures"
+            },
+            "maxItems": 8,
+            "description": "The figures of each Variant of a Split test, in the Variants' order; empty for a broadcast that is no Split test"
+          },
           "openedCount": {
             "$ref": "#/components/schemas/OpenCount",
             "description": "Tracked messages that were opened"
@@ -57912,18 +58505,26 @@
           "holdReason",
           "templateHold",
           "schedule",
+          "testEndsAt",
+          "winnerVariantId",
+          "winnerVerdict",
           "sentAt",
           "failedAt",
           "archivedAt",
           "revision",
           "createdAt",
           "updatedAt",
+          "winnerPickable",
+          "splitTestDefaults",
           "progress",
           "stats",
           "name",
           "segmentId",
           "topicId",
           "integrationId",
+          "testShare",
+          "winnerMetric",
+          "testDuration",
           "variants",
           "fromEmail"
         ],
@@ -57980,6 +58581,39 @@
             ],
             "description": "When the broadcast is scheduled to send, or null while it is not scheduled"
           },
+          "testEndsAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the Split test's window ends: the test duration after the last message of the test share went out. Null until it did, and for a broadcast that is no Split test"
+          },
+          "winnerVariantId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The Variant picked as the Winner of the Split test; null while none is"
+          },
+          "winnerVerdict": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WinnerVerdict"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How it was picked, read once; null while no Winner is"
+          },
           "sentAt": {
             "anyOf": [
               {
@@ -58024,6 +58658,14 @@
           "updatedAt": {
             "$ref": "#/components/schemas/Timestamp",
             "description": "Last update timestamp"
+          },
+          "winnerPickable": {
+            "type": "boolean",
+            "description": "Whether a person can pick the Winner of its Split test now: until one is picked, while it is sending or, with no rest left to wait, sent"
+          },
+          "splitTestDefaults": {
+            "$ref": "#/components/schemas/SiteSplitTestDefaults",
+            "description": "What its Split test takes for a setting left empty"
           },
           "progress": {
             "anyOf": [
@@ -58077,14 +58719,47 @@
             ],
             "description": "Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 400; the stored one written again is kept."
           },
+          "testShare": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SplitTestShare"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The percent of the audience that receives a Split test's test share, 10 to 100. Read while the broadcast has more than one Variant, where null takes `splitTestDefaults`"
+          },
+          "winnerMetric": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WinnerMetric"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What a Split test's Winner is picked by. Null takes `splitTestDefaults` on a Split test"
+          },
+          "testDuration": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SplitTestHours"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How many hours the test window stays open, 1 to 72. Null takes the one of the Winner metric in `splitTestDefaults`"
+          },
           "variants": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/SiteEmailBroadcastVariant"
             },
             "minItems": 1,
-            "maxItems": 1,
-            "description": "What the broadcast says: its Variants, each in the shape of its Channel (ADR 0152). One for now."
+            "maxItems": 8,
+            "description": "What the broadcast says: its Variants, each in the shape of its Channel (ADR 0152). One, or up to 8 for a Split test."
           },
           "fromEmail": {
             "type": "string",
@@ -58162,7 +58837,7 @@
         "properties": {
           "id": {
             "$ref": "#/components/schemas/EntityId",
-            "description": "The id of the Variant the editor read; omitted is the Broadcast's one Variant. An id the Broadcast has no Variant of is refused with 400."
+            "description": "The id of the Variant the editor read; omitted is the Variant at its place in the list when no Variant names an id, else a new one. An id the Broadcast has no Variant of is refused with 400."
           },
           "channel": {
             "type": "string",
@@ -65340,6 +66015,7 @@
           "lastDueAt",
           "notYetDueCount",
           "results",
+          "variants",
           "singleZoneCount",
           "deliveredCount",
           "undeliveredCount",
@@ -65469,6 +66145,14 @@
             "maxItems": 20,
             "description": "Each Result after a click (ADR 0404)"
           },
+          "variants": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BroadcastVariantFigures"
+            },
+            "maxItems": 8,
+            "description": "The figures of each Variant of a Split test, in the Variants' order; empty for a broadcast that is no Split test"
+          },
           "singleZoneCount": {
             "type": "integer",
             "format": "int32",
@@ -65506,18 +66190,26 @@
           "holdReason",
           "templateHold",
           "schedule",
+          "testEndsAt",
+          "winnerVariantId",
+          "winnerVerdict",
           "sentAt",
           "failedAt",
           "archivedAt",
           "revision",
           "createdAt",
           "updatedAt",
+          "winnerPickable",
+          "splitTestDefaults",
           "progress",
           "stats",
           "name",
           "segmentId",
           "topicId",
           "integrationId",
+          "testShare",
+          "winnerMetric",
+          "testDuration",
           "variants"
         ],
         "properties": {
@@ -65573,6 +66265,39 @@
             ],
             "description": "When the broadcast is scheduled to send, or null while it is not scheduled"
           },
+          "testEndsAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the Split test's window ends: the test duration after the last message of the test share went out. Null until it did, and for a broadcast that is no Split test"
+          },
+          "winnerVariantId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The Variant picked as the Winner of the Split test; null while none is"
+          },
+          "winnerVerdict": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WinnerVerdict"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How it was picked, read once; null while no Winner is"
+          },
           "sentAt": {
             "anyOf": [
               {
@@ -65617,6 +66342,14 @@
           "updatedAt": {
             "$ref": "#/components/schemas/Timestamp",
             "description": "Last update timestamp"
+          },
+          "winnerPickable": {
+            "type": "boolean",
+            "description": "Whether a person can pick the Winner of its Split test now: until one is picked, while it is sending or, with no rest left to wait, sent"
+          },
+          "splitTestDefaults": {
+            "$ref": "#/components/schemas/SiteSplitTestDefaults",
+            "description": "What its Split test takes for a setting left empty"
           },
           "progress": {
             "anyOf": [
@@ -65670,14 +66403,47 @@
             ],
             "description": "Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 400; the stored one written again is kept."
           },
+          "testShare": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SplitTestShare"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The percent of the audience that receives a Split test's test share, 10 to 100. Read while the broadcast has more than one Variant, where null takes `splitTestDefaults`"
+          },
+          "winnerMetric": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WinnerMetric"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What a Split test's Winner is picked by. Null takes `splitTestDefaults` on a Split test"
+          },
+          "testDuration": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SplitTestHours"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How many hours the test window stays open, 1 to 72. Null takes the one of the Winner metric in `splitTestDefaults`"
+          },
           "variants": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/SiteSmsBroadcastVariant"
             },
             "minItems": 1,
-            "maxItems": 1,
-            "description": "What the broadcast says: its Variants, each in the shape of its Channel (ADR 0152). One for now."
+            "maxItems": 8,
+            "description": "What the broadcast says: its Variants, each in the shape of its Channel (ADR 0152). One, or up to 8 for a Split test."
           },
           "contentHeldAt": {
             "$ref": "#/components/schemas/Timestamp",
@@ -65737,7 +66503,7 @@
         "properties": {
           "id": {
             "$ref": "#/components/schemas/EntityId",
-            "description": "The id of the Variant the editor read; omitted is the Broadcast's one Variant. An id the Broadcast has no Variant of is refused with 400."
+            "description": "The id of the Variant the editor read; omitted is the Variant at its place in the list when no Variant names an id, else a new one. An id the Broadcast has no Variant of is refused with 400."
           },
           "channel": {
             "type": "string",
@@ -65772,6 +66538,37 @@
           }
         },
         "description": "The longest text the SMS provider sends (Twilio: 1,600 characters in GSM-7, 700 in UCS-2)"
+      },
+      "SiteSplitTestDefaultDurations": {
+        "type": "object",
+        "required": ["onClickRate", "onRevenue"],
+        "properties": {
+          "onClickRate": {
+            "$ref": "#/components/schemas/SplitTestHours",
+            "description": "Picked by `click_rate`"
+          },
+          "onRevenue": {
+            "$ref": "#/components/schemas/SplitTestHours",
+            "description": "Picked by `revenue_per_recipient`"
+          }
+        },
+        "description": "How many hours a Split test lasts by default, by its Winner metric"
+      },
+      "SiteSplitTestDefaults": {
+        "type": "object",
+        "required": ["testShare", "winnerMetric", "testDuration"],
+        "properties": {
+          "testShare": {
+            "$ref": "#/components/schemas/SplitTestShare"
+          },
+          "winnerMetric": {
+            "$ref": "#/components/schemas/WinnerMetric"
+          },
+          "testDuration": {
+            "$ref": "#/components/schemas/SiteSplitTestDefaultDurations"
+          }
+        },
+        "description": "What a Split test takes for each setting left empty (ADR 0152), for an editor to show"
       },
       "SiteStartConnectionOAuthInput": {
         "type": "object",
@@ -65962,7 +66759,8 @@
           "firstDueAt",
           "lastDueAt",
           "notYetDueCount",
-          "results"
+          "results",
+          "variants"
         ],
         "properties": {
           "recipientsTotal": {
@@ -66086,6 +66884,14 @@
             },
             "maxItems": 20,
             "description": "Each Result after a click (ADR 0404)"
+          },
+          "variants": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BroadcastVariantFigures"
+            },
+            "maxItems": 8,
+            "description": "The figures of each Variant of a Split test, in the Variants' order; empty for a broadcast that is no Split test"
           }
         },
         "description": "The delivery figures of a Telegram broadcast: those every Channel reports, and what it earned.\nTelegram gives only the acceptance of a message, and cannot tell an open or a delivery."
@@ -66099,18 +66905,26 @@
           "holdReason",
           "templateHold",
           "schedule",
+          "testEndsAt",
+          "winnerVariantId",
+          "winnerVerdict",
           "sentAt",
           "failedAt",
           "archivedAt",
           "revision",
           "createdAt",
           "updatedAt",
+          "winnerPickable",
+          "splitTestDefaults",
           "progress",
           "stats",
           "name",
           "segmentId",
           "topicId",
           "integrationId",
+          "testShare",
+          "winnerMetric",
+          "testDuration",
           "variants"
         ],
         "properties": {
@@ -66166,6 +66980,39 @@
             ],
             "description": "When the broadcast is scheduled to send, or null while it is not scheduled"
           },
+          "testEndsAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the Split test's window ends: the test duration after the last message of the test share went out. Null until it did, and for a broadcast that is no Split test"
+          },
+          "winnerVariantId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The Variant picked as the Winner of the Split test; null while none is"
+          },
+          "winnerVerdict": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WinnerVerdict"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How it was picked, read once; null while no Winner is"
+          },
           "sentAt": {
             "anyOf": [
               {
@@ -66210,6 +67057,14 @@
           "updatedAt": {
             "$ref": "#/components/schemas/Timestamp",
             "description": "Last update timestamp"
+          },
+          "winnerPickable": {
+            "type": "boolean",
+            "description": "Whether a person can pick the Winner of its Split test now: until one is picked, while it is sending or, with no rest left to wait, sent"
+          },
+          "splitTestDefaults": {
+            "$ref": "#/components/schemas/SiteSplitTestDefaults",
+            "description": "What its Split test takes for a setting left empty"
           },
           "progress": {
             "anyOf": [
@@ -66263,14 +67118,47 @@
             ],
             "description": "Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 400; the stored one written again is kept."
           },
+          "testShare": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SplitTestShare"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The percent of the audience that receives a Split test's test share, 10 to 100. Read while the broadcast has more than one Variant, where null takes `splitTestDefaults`"
+          },
+          "winnerMetric": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WinnerMetric"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What a Split test's Winner is picked by. Null takes `splitTestDefaults` on a Split test"
+          },
+          "testDuration": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SplitTestHours"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How many hours the test window stays open, 1 to 72. Null takes the one of the Winner metric in `splitTestDefaults`"
+          },
           "variants": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/SiteTelegramBroadcastVariant"
             },
             "minItems": 1,
-            "maxItems": 1,
-            "description": "What the broadcast says: its Variants, each in the shape of its Channel (ADR 0152). One for now."
+            "maxItems": 8,
+            "description": "What the broadcast says: its Variants, each in the shape of its Channel (ADR 0152). One, or up to 8 for a Split test."
           }
         },
         "description": "A Telegram broadcast as its editor and its report read it (ADR 0210)"
@@ -66332,7 +67220,7 @@
         "properties": {
           "id": {
             "$ref": "#/components/schemas/EntityId",
-            "description": "The id of the Variant the editor read; omitted is the Broadcast's one Variant. An id the Broadcast has no Variant of is refused with 400."
+            "description": "The id of the Variant the editor read; omitted is the Variant at its place in the list when no Variant names an id, else a new one. An id the Broadcast has no Variant of is refused with 400."
           },
           "channel": {
             "type": "string",
@@ -67131,7 +68019,17 @@
       },
       "SiteUpdateEmailBroadcastInput": {
         "type": "object",
-        "required": ["name", "segmentId", "topicId", "integrationId", "variants", "fromEmail"],
+        "required": [
+          "name",
+          "segmentId",
+          "topicId",
+          "integrationId",
+          "testShare",
+          "winnerMetric",
+          "testDuration",
+          "variants",
+          "fromEmail"
+        ],
         "properties": {
           "name": {
             "$ref": "#/components/schemas/Name",
@@ -67170,14 +68068,47 @@
             ],
             "description": "Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 400; the stored one written again is kept."
           },
+          "testShare": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SplitTestShare"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The percent of the audience that receives a Split test's test share, 10 to 100. Read while the broadcast has more than one Variant, where null takes `splitTestDefaults`"
+          },
+          "winnerMetric": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WinnerMetric"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What a Split test's Winner is picked by. Null takes `splitTestDefaults` on a Split test"
+          },
+          "testDuration": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SplitTestHours"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How many hours the test window stays open, 1 to 72. Null takes the one of the Winner metric in `splitTestDefaults`"
+          },
           "variants": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/SiteEmailBroadcastVariantInput"
             },
             "minItems": 1,
-            "maxItems": 1,
-            "description": "What the broadcast says: its Variants, each in the shape of its Channel (ADR 0152). One for now."
+            "maxItems": 8,
+            "description": "What the broadcast says: its Variants, each in the shape of its Channel (ADR 0152). One, or up to 8 for a Split test."
           },
           "fromEmail": {
             "type": "string",
@@ -67202,6 +68133,15 @@
           "schedule": {
             "description": "The resource's `schedule` as read: taken and ignored"
           },
+          "testEndsAt": {
+            "description": "The resource's `testEndsAt` as read: taken and ignored"
+          },
+          "winnerVariantId": {
+            "description": "The resource's `winnerVariantId` as read: taken and ignored"
+          },
+          "winnerVerdict": {
+            "description": "The resource's `winnerVerdict` as read: taken and ignored"
+          },
           "sentAt": {
             "description": "The resource's `sentAt` as read: taken and ignored"
           },
@@ -67219,6 +68159,12 @@
           },
           "updatedAt": {
             "description": "The resource's `updatedAt` as read: taken and ignored"
+          },
+          "winnerPickable": {
+            "description": "The resource's `winnerPickable` as read: taken and ignored"
+          },
+          "splitTestDefaults": {
+            "description": "The resource's `splitTestDefaults` as read: taken and ignored"
           },
           "progress": {
             "description": "The resource's `progress` as read: taken and ignored"
@@ -67583,7 +68529,16 @@
       },
       "SiteUpdateSmsBroadcastInput": {
         "type": "object",
-        "required": ["name", "segmentId", "topicId", "integrationId", "variants"],
+        "required": [
+          "name",
+          "segmentId",
+          "topicId",
+          "integrationId",
+          "testShare",
+          "winnerMetric",
+          "testDuration",
+          "variants"
+        ],
         "properties": {
           "name": {
             "$ref": "#/components/schemas/Name",
@@ -67622,14 +68577,47 @@
             ],
             "description": "Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 400; the stored one written again is kept."
           },
+          "testShare": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SplitTestShare"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The percent of the audience that receives a Split test's test share, 10 to 100. Read while the broadcast has more than one Variant, where null takes `splitTestDefaults`"
+          },
+          "winnerMetric": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WinnerMetric"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What a Split test's Winner is picked by. Null takes `splitTestDefaults` on a Split test"
+          },
+          "testDuration": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SplitTestHours"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How many hours the test window stays open, 1 to 72. Null takes the one of the Winner metric in `splitTestDefaults`"
+          },
           "variants": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/SiteSmsBroadcastVariantInput"
             },
             "minItems": 1,
-            "maxItems": 1,
-            "description": "What the broadcast says: its Variants, each in the shape of its Channel (ADR 0152). One for now."
+            "maxItems": 8,
+            "description": "What the broadcast says: its Variants, each in the shape of its Channel (ADR 0152). One, or up to 8 for a Split test."
           },
           "id": {
             "description": "The resource's `id` as read: taken and ignored"
@@ -67649,6 +68637,15 @@
           "schedule": {
             "description": "The resource's `schedule` as read: taken and ignored"
           },
+          "testEndsAt": {
+            "description": "The resource's `testEndsAt` as read: taken and ignored"
+          },
+          "winnerVariantId": {
+            "description": "The resource's `winnerVariantId` as read: taken and ignored"
+          },
+          "winnerVerdict": {
+            "description": "The resource's `winnerVerdict` as read: taken and ignored"
+          },
           "sentAt": {
             "description": "The resource's `sentAt` as read: taken and ignored"
           },
@@ -67666,6 +68663,12 @@
           },
           "updatedAt": {
             "description": "The resource's `updatedAt` as read: taken and ignored"
+          },
+          "winnerPickable": {
+            "description": "The resource's `winnerPickable` as read: taken and ignored"
+          },
+          "splitTestDefaults": {
+            "description": "The resource's `splitTestDefaults` as read: taken and ignored"
           },
           "progress": {
             "description": "The resource's `progress` as read: taken and ignored"
@@ -67682,7 +68685,16 @@
       },
       "SiteUpdateTelegramBroadcastInput": {
         "type": "object",
-        "required": ["name", "segmentId", "topicId", "integrationId", "variants"],
+        "required": [
+          "name",
+          "segmentId",
+          "topicId",
+          "integrationId",
+          "testShare",
+          "winnerMetric",
+          "testDuration",
+          "variants"
+        ],
         "properties": {
           "name": {
             "$ref": "#/components/schemas/Name",
@@ -67721,14 +68733,47 @@
             ],
             "description": "Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 400; the stored one written again is kept."
           },
+          "testShare": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SplitTestShare"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The percent of the audience that receives a Split test's test share, 10 to 100. Read while the broadcast has more than one Variant, where null takes `splitTestDefaults`"
+          },
+          "winnerMetric": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WinnerMetric"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What a Split test's Winner is picked by. Null takes `splitTestDefaults` on a Split test"
+          },
+          "testDuration": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SplitTestHours"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How many hours the test window stays open, 1 to 72. Null takes the one of the Winner metric in `splitTestDefaults`"
+          },
           "variants": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/SiteTelegramBroadcastVariantInput"
             },
             "minItems": 1,
-            "maxItems": 1,
-            "description": "What the broadcast says: its Variants, each in the shape of its Channel (ADR 0152). One for now."
+            "maxItems": 8,
+            "description": "What the broadcast says: its Variants, each in the shape of its Channel (ADR 0152). One, or up to 8 for a Split test."
           },
           "id": {
             "description": "The resource's `id` as read: taken and ignored"
@@ -67748,6 +68793,15 @@
           "schedule": {
             "description": "The resource's `schedule` as read: taken and ignored"
           },
+          "testEndsAt": {
+            "description": "The resource's `testEndsAt` as read: taken and ignored"
+          },
+          "winnerVariantId": {
+            "description": "The resource's `winnerVariantId` as read: taken and ignored"
+          },
+          "winnerVerdict": {
+            "description": "The resource's `winnerVerdict` as read: taken and ignored"
+          },
           "sentAt": {
             "description": "The resource's `sentAt` as read: taken and ignored"
           },
@@ -67765,6 +68819,12 @@
           },
           "updatedAt": {
             "description": "The resource's `updatedAt` as read: taken and ignored"
+          },
+          "winnerPickable": {
+            "description": "The resource's `winnerPickable` as read: taken and ignored"
+          },
+          "splitTestDefaults": {
+            "description": "The resource's `splitTestDefaults` as read: taken and ignored"
           },
           "progress": {
             "description": "The resource's `progress` as read: taken and ignored"
@@ -67952,7 +69012,16 @@
       },
       "SiteUpdateWhatsAppBroadcastInput": {
         "type": "object",
-        "required": ["name", "segmentId", "topicId", "integrationId", "variants"],
+        "required": [
+          "name",
+          "segmentId",
+          "topicId",
+          "integrationId",
+          "testShare",
+          "winnerMetric",
+          "testDuration",
+          "variants"
+        ],
         "properties": {
           "name": {
             "$ref": "#/components/schemas/Name",
@@ -67991,14 +69060,47 @@
             ],
             "description": "Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 400; the stored one written again is kept."
           },
+          "testShare": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SplitTestShare"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The percent of the audience that receives a Split test's test share, 10 to 100. Read while the broadcast has more than one Variant, where null takes `splitTestDefaults`"
+          },
+          "winnerMetric": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WinnerMetric"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What a Split test's Winner is picked by. Null takes `splitTestDefaults` on a Split test"
+          },
+          "testDuration": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SplitTestHours"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How many hours the test window stays open, 1 to 72. Null takes the one of the Winner metric in `splitTestDefaults`"
+          },
           "variants": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/SiteWhatsAppBroadcastVariantInput"
             },
             "minItems": 1,
-            "maxItems": 1,
-            "description": "What the broadcast says: its Variants, each in the shape of its Channel (ADR 0152). One for now."
+            "maxItems": 8,
+            "description": "What the broadcast says: its Variants, each in the shape of its Channel (ADR 0152). One, or up to 8 for a Split test."
           },
           "id": {
             "description": "The resource's `id` as read: taken and ignored"
@@ -68018,6 +69120,15 @@
           "schedule": {
             "description": "The resource's `schedule` as read: taken and ignored"
           },
+          "testEndsAt": {
+            "description": "The resource's `testEndsAt` as read: taken and ignored"
+          },
+          "winnerVariantId": {
+            "description": "The resource's `winnerVariantId` as read: taken and ignored"
+          },
+          "winnerVerdict": {
+            "description": "The resource's `winnerVerdict` as read: taken and ignored"
+          },
           "sentAt": {
             "description": "The resource's `sentAt` as read: taken and ignored"
           },
@@ -68035,6 +69146,12 @@
           },
           "updatedAt": {
             "description": "The resource's `updatedAt` as read: taken and ignored"
+          },
+          "winnerPickable": {
+            "description": "The resource's `winnerPickable` as read: taken and ignored"
+          },
+          "splitTestDefaults": {
+            "description": "The resource's `splitTestDefaults` as read: taken and ignored"
           },
           "progress": {
             "description": "The resource's `progress` as read: taken and ignored"
@@ -68698,6 +69815,7 @@
           "lastDueAt",
           "notYetDueCount",
           "results",
+          "variants",
           "singleZoneCount",
           "deliveredCount",
           "readCount",
@@ -68827,6 +69945,14 @@
             "maxItems": 20,
             "description": "Each Result after a click (ADR 0404)"
           },
+          "variants": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BroadcastVariantFigures"
+            },
+            "maxItems": 8,
+            "description": "The figures of each Variant of a Split test, in the Variants' order; empty for a broadcast that is no Split test"
+          },
           "singleZoneCount": {
             "type": "integer",
             "format": "int32",
@@ -68864,18 +69990,26 @@
           "holdReason",
           "templateHold",
           "schedule",
+          "testEndsAt",
+          "winnerVariantId",
+          "winnerVerdict",
           "sentAt",
           "failedAt",
           "archivedAt",
           "revision",
           "createdAt",
           "updatedAt",
+          "winnerPickable",
+          "splitTestDefaults",
           "progress",
           "stats",
           "name",
           "segmentId",
           "topicId",
           "integrationId",
+          "testShare",
+          "winnerMetric",
+          "testDuration",
           "variants"
         ],
         "properties": {
@@ -68931,6 +70065,39 @@
             ],
             "description": "When the broadcast is scheduled to send, or null while it is not scheduled"
           },
+          "testEndsAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the Split test's window ends: the test duration after the last message of the test share went out. Null until it did, and for a broadcast that is no Split test"
+          },
+          "winnerVariantId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The Variant picked as the Winner of the Split test; null while none is"
+          },
+          "winnerVerdict": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WinnerVerdict"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How it was picked, read once; null while no Winner is"
+          },
           "sentAt": {
             "anyOf": [
               {
@@ -68975,6 +70142,14 @@
           "updatedAt": {
             "$ref": "#/components/schemas/Timestamp",
             "description": "Last update timestamp"
+          },
+          "winnerPickable": {
+            "type": "boolean",
+            "description": "Whether a person can pick the Winner of its Split test now: until one is picked, while it is sending or, with no rest left to wait, sent"
+          },
+          "splitTestDefaults": {
+            "$ref": "#/components/schemas/SiteSplitTestDefaults",
+            "description": "What its Split test takes for a setting left empty"
           },
           "progress": {
             "anyOf": [
@@ -69028,14 +70203,47 @@
             ],
             "description": "Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 400; the stored one written again is kept."
           },
+          "testShare": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SplitTestShare"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The percent of the audience that receives a Split test's test share, 10 to 100. Read while the broadcast has more than one Variant, where null takes `splitTestDefaults`"
+          },
+          "winnerMetric": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WinnerMetric"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What a Split test's Winner is picked by. Null takes `splitTestDefaults` on a Split test"
+          },
+          "testDuration": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SplitTestHours"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How many hours the test window stays open, 1 to 72. Null takes the one of the Winner metric in `splitTestDefaults`"
+          },
           "variants": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/SiteWhatsAppBroadcastVariant"
             },
             "minItems": 1,
-            "maxItems": 1,
-            "description": "What the broadcast says: its Variants, each in the shape of its Channel (ADR 0152). One for now."
+            "maxItems": 8,
+            "description": "What the broadcast says: its Variants, each in the shape of its Channel (ADR 0152). One, or up to 8 for a Split test."
           }
         },
         "description": "A WhatsApp broadcast as its editor and its report read it (ADR 0210)"
@@ -69081,7 +70289,7 @@
         "properties": {
           "id": {
             "$ref": "#/components/schemas/EntityId",
-            "description": "The id of the Variant the editor read; omitted is the Broadcast's one Variant"
+            "description": "The id of the Variant the editor read; omitted is the Variant at its place in the list when no Variant names an id, else a new one"
           },
           "channel": {
             "type": "string",
@@ -70430,6 +71638,42 @@
         },
         "description": "A Split, as a request writes it. Its paths' weights sum to 100.",
         "additionalProperties": false
+      },
+      "SplitTestHours": {
+        "type": "integer",
+        "format": "int32",
+        "minimum": 1,
+        "maximum": 72,
+        "description": "How many hours a Split test's window stays open after the last message of the test share went out (ADR 0152)"
+      },
+      "SplitTestSampleSize": {
+        "type": "object",
+        "required": ["perVariant", "lift"],
+        "properties": {
+          "perVariant": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Test recipients per Variant"
+          },
+          "needed": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Messages per Variant needed to see `lift` on the recent click rate (two-sided alpha 0.05, power 0.8); absent without recent clicks"
+          },
+          "lift": {
+            "type": "number",
+            "format": "double",
+            "description": "The relative lift `needed` is for (0–1)"
+          }
+        },
+        "description": "A Split test's group size against the size needed"
+      },
+      "SplitTestShare": {
+        "type": "integer",
+        "format": "int32",
+        "minimum": 10,
+        "maximum": 100,
+        "description": "The percent of a Split test's audience that receives the test share (ADR 0152)"
       },
       "StandingOptOut": {
         "type": "object",
@@ -74474,6 +75718,16 @@
             }
           ]
         }
+      },
+      "WinnerMetric": {
+        "type": "string",
+        "enum": ["click_rate", "revenue_per_recipient"],
+        "description": "The figure a Split test's Winner is picked by (ADR 0152)"
+      },
+      "WinnerVerdict": {
+        "type": "string",
+        "enum": ["picked_by_hand", "significant", "no_significant_winner"],
+        "description": "How the Winner was picked"
       },
       "WithinLastTest": {
         "type": "object",

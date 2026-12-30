@@ -24,6 +24,7 @@ type Mutation struct {
 	updated_at         *time.Time
 	position           *int
 	addposition        *int
+	won_at             *time.Time
 	subject            *string
 	preview_text       *string
 	style              **emailblocks.Style
@@ -42,6 +43,9 @@ type Mutation struct {
 	clearedFields      map[string]struct{}
 	workspace          *int64
 	clearedworkspace   bool
+	recipients         map[int64]struct{}
+	removedrecipients  map[int64]struct{}
+	clearedrecipients  bool
 	broadcast          *int64
 	clearedbroadcast   bool
 	predicates         []predicate.BroadcastVariant
@@ -174,6 +178,38 @@ func (m *Mutation) AddedPosition() (r int, exists bool) {
 func (m *Mutation) ResetPosition() {
 	m.position = nil
 	m.addposition = nil
+}
+
+// SetWonAt sets the "won_at" field.
+func (m *Mutation) SetWonAt(t time.Time) {
+	m.won_at = &t
+}
+
+// WonAt returns the value of the "won_at" field in the mutation.
+func (m *Mutation) WonAt() (r time.Time, exists bool) {
+	v := m.won_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearWonAt clears the value of the "won_at" field.
+func (m *Mutation) ClearWonAt() {
+	m.won_at = nil
+	m.clearedFields[FieldWonAt] = struct{}{}
+}
+
+// WonAtCleared returns if the "won_at" field was cleared in this mutation.
+func (m *Mutation) WonAtCleared() bool {
+	_, ok := m.clearedFields[FieldWonAt]
+	return ok
+}
+
+// ResetWonAt resets all changes to the "won_at" field.
+func (m *Mutation) ResetWonAt() {
+	m.won_at = nil
+	delete(m.clearedFields, FieldWonAt)
 }
 
 // SetSubject sets the "subject" field.
@@ -625,6 +661,60 @@ func (m *Mutation) ResetWorkspace() {
 	m.clearedworkspace = false
 }
 
+// AddRecipientIDs adds the "recipients" edge to the BroadcastRecipient entity by ids.
+func (m *Mutation) AddRecipientIDs(ids ...int64) {
+	if m.recipients == nil {
+		m.recipients = make(map[int64]struct{})
+	}
+	for i := range ids {
+		m.recipients[ids[i]] = struct{}{}
+	}
+}
+
+// ClearRecipients clears the "recipients" edge to the BroadcastRecipient entity.
+func (m *Mutation) ClearRecipients() {
+	m.clearedrecipients = true
+}
+
+// RecipientsCleared reports if the "recipients" edge to the BroadcastRecipient entity was cleared.
+func (m *Mutation) RecipientsCleared() bool {
+	return m.clearedrecipients
+}
+
+// RemoveRecipientIDs removes the "recipients" edge to the BroadcastRecipient entity by IDs.
+func (m *Mutation) RemoveRecipientIDs(ids ...int64) {
+	if m.removedrecipients == nil {
+		m.removedrecipients = make(map[int64]struct{})
+	}
+	for i := range ids {
+		delete(m.recipients, ids[i])
+		m.removedrecipients[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedRecipients returns the removed IDs of the "recipients" edge to the BroadcastRecipient entity.
+func (m *Mutation) RemovedRecipientsIDs() (ids []int64) {
+	for id := range m.removedrecipients {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// RecipientsIDs returns the "recipients" edge IDs in the mutation.
+func (m *Mutation) RecipientsIDs() (ids []int64) {
+	for id := range m.recipients {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetRecipients resets all changes to the "recipients" edge.
+func (m *Mutation) ResetRecipients() {
+	m.recipients = nil
+	m.clearedrecipients = false
+	m.removedrecipients = nil
+}
+
 // ClearBroadcast clears the "broadcast" edge to the Broadcast entity.
 func (m *Mutation) ClearBroadcast() {
 	m.clearedbroadcast = true
@@ -686,7 +776,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 18)
+	fields := make([]string, 0, 19)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -701,6 +791,9 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.position != nil {
 		fields = append(fields, FieldPosition)
+	}
+	if m.won_at != nil {
+		fields = append(fields, FieldWonAt)
 	}
 	if m.subject != nil {
 		fields = append(fields, FieldSubject)
@@ -759,6 +852,8 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.BroadcastID()
 	case FieldPosition:
 		return m.Position()
+	case FieldWonAt:
+		return m.WonAt()
 	case FieldSubject:
 		return m.Subject()
 	case FieldPreviewText:
@@ -835,6 +930,13 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetPosition(v)
+		return nil
+	case FieldWonAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetWonAt(v)
 		return nil
 	case FieldSubject:
 		v, ok := value.(string)
@@ -972,6 +1074,9 @@ func (m *Mutation) AddField(name string, value ent.Value) error {
 // mutation.
 func (m *Mutation) ClearedFields() []string {
 	var fields []string
+	if m.FieldCleared(FieldWonAt) {
+		fields = append(fields, FieldWonAt)
+	}
 	if m.FieldCleared(FieldSubject) {
 		fields = append(fields, FieldSubject)
 	}
@@ -1019,6 +1124,9 @@ func (m *Mutation) FieldCleared(name string) bool {
 // error if the field is not defined in the schema.
 func (m *Mutation) ClearField(name string) error {
 	switch name {
+	case FieldWonAt:
+		m.ClearWonAt()
+		return nil
 	case FieldSubject:
 		m.ClearSubject()
 		return nil
@@ -1075,6 +1183,9 @@ func (m *Mutation) ResetField(name string) error {
 	case FieldPosition:
 		m.ResetPosition()
 		return nil
+	case FieldWonAt:
+		m.ResetWonAt()
+		return nil
 	case FieldSubject:
 		m.ResetSubject()
 		return nil
@@ -1120,9 +1231,12 @@ func (m *Mutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *Mutation) AddedEdges() []string {
-	edges := make([]string, 0, 2)
+	edges := make([]string, 0, 3)
 	if m.workspace != nil {
 		edges = append(edges, EdgeWorkspace)
+	}
+	if m.recipients != nil {
+		edges = append(edges, EdgeRecipients)
 	}
 	if m.broadcast != nil {
 		edges = append(edges, EdgeBroadcast)
@@ -1138,6 +1252,12 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 		if id := m.workspace; id != nil {
 			return []ent.Value{*id}
 		}
+	case EdgeRecipients:
+		ids := make([]ent.Value, 0, len(m.recipients))
+		for id := range m.recipients {
+			ids = append(ids, id)
+		}
+		return ids
 	case EdgeBroadcast:
 		if id := m.broadcast; id != nil {
 			return []ent.Value{*id}
@@ -1148,21 +1268,35 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *Mutation) RemovedEdges() []string {
-	edges := make([]string, 0, 2)
+	edges := make([]string, 0, 3)
+	if m.removedrecipients != nil {
+		edges = append(edges, EdgeRecipients)
+	}
 	return edges
 }
 
 // RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
 // the given name in this mutation.
 func (m *Mutation) RemovedIDs(name string) []ent.Value {
+	switch name {
+	case EdgeRecipients:
+		ids := make([]ent.Value, 0, len(m.removedrecipients))
+		for id := range m.removedrecipients {
+			ids = append(ids, id)
+		}
+		return ids
+	}
 	return nil
 }
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *Mutation) ClearedEdges() []string {
-	edges := make([]string, 0, 2)
+	edges := make([]string, 0, 3)
 	if m.clearedworkspace {
 		edges = append(edges, EdgeWorkspace)
+	}
+	if m.clearedrecipients {
+		edges = append(edges, EdgeRecipients)
 	}
 	if m.clearedbroadcast {
 		edges = append(edges, EdgeBroadcast)
@@ -1176,6 +1310,8 @@ func (m *Mutation) EdgeCleared(name string) bool {
 	switch name {
 	case EdgeWorkspace:
 		return m.clearedworkspace
+	case EdgeRecipients:
+		return m.clearedrecipients
 	case EdgeBroadcast:
 		return m.clearedbroadcast
 	}
@@ -1202,6 +1338,9 @@ func (m *Mutation) ResetEdge(name string) error {
 	switch name {
 	case EdgeWorkspace:
 		m.ResetWorkspace()
+		return nil
+	case EdgeRecipients:
+		m.ResetRecipients()
 		return nil
 	case EdgeBroadcast:
 		m.ResetBroadcast()

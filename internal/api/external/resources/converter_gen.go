@@ -114,6 +114,8 @@ import (
 	webhookdisabled "github.com/getsphericon/sphericon/internal/vocabulary/webhookdisabled"
 	webhookerror "github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
 	whatsappmessage "github.com/getsphericon/sphericon/internal/vocabulary/whatsappmessage"
+	winnermetric "github.com/getsphericon/sphericon/internal/vocabulary/winnermetric"
+	winnerverdict "github.com/getsphericon/sphericon/internal/vocabulary/winnerverdict"
 	localcalendar "github.com/getsphericon/sphericon/libs/calendar/localcalendar"
 	window "github.com/getsphericon/sphericon/libs/calendar/window"
 	emailblocks "github.com/getsphericon/sphericon/libs/email-editor/emailblocks"
@@ -1776,9 +1778,13 @@ func (c *ConverterImpl) BroadcastReportToResource(source broadcasts.Report) exte
 	externalapiBroadcastReport.Revenue = c.MessageRevenueToResource(source.Earned.Revenue)
 	externalapiBroadcastReport.RevenuePerRecipient = c.RevenuePerRecipientToResource(source.Earned.RevenuePerRecipient)
 	externalapiBroadcastReport.MailboxProviders = c.MailboxProvidersToResources(source.MailboxProviders)
+	externalapiBroadcastReport.Variants = make([]external.BroadcastVariantFigures, len(source.Variants))
+	for k := 0; k < len(source.Variants); k++ {
+		externalapiBroadcastReport.Variants[k] = c.BroadcastVariantFiguresToResource(source.Variants[k])
+	}
 	externalapiBroadcastReport.Results = make([]external.WorkspaceResultNamedFigure, len(source.Results))
-	for k := 0; k < len(source.Results); k++ {
-		externalapiBroadcastReport.Results[k] = c.WorkspaceResultFigureToResource(source.Results[k])
+	for l := 0; l < len(source.Results); l++ {
+		externalapiBroadcastReport.Results[l] = c.WorkspaceResultFigureToResource(source.Results[l])
 	}
 	externalapiBroadcastReport.FirstDueAt = nilTimestamp(source.Due.FirstDueAt)
 	externalapiBroadcastReport.LastDueAt = nilTimestamp(source.Due.LastDueAt)
@@ -1796,6 +1802,8 @@ func (c *ConverterImpl) BroadcastReviewToResource(source broadcasts.Review) exte
 		externalapiBroadcastReview.Hosts[i] = c.ReviewHostToResource(source.Hosts[i])
 	}
 	externalapiBroadcastReview.Recipients = optInt32(source.Recipients)
+	externalapiBroadcastReview.TestRecipients = optInt32(source.TestRecipients)
+	externalapiBroadcastReview.SampleSize = optSplitTestSampleSize(c, source.SampleSize)
 	externalapiBroadcastReview.Refusals = reviewRefusals(source.Refusals)
 	externalapiBroadcastReview.Warnings = make([]external.ReviewWarning, len(source.Warnings))
 	for j := 0; j < len(source.Warnings); j++ {
@@ -1873,21 +1881,47 @@ func (c *ConverterImpl) BroadcastToSummary(source broadcasts.View) external.Broa
 	}
 	externalapiBroadcastSummary.SegmentVersion = nilVersionNumber(pInt643)
 	externalapiBroadcastSummary.Schedule = nilSchedule(source.Broadcast)
+	var pInt *int
+	if source.Broadcast != nil {
+		pInt = source.Broadcast.TestShare
+	}
+	externalapiBroadcastSummary.TestShare = nilInt32(pInt)
+	var pWinnermetricMetric *winnermetric.Metric
+	if source.Broadcast != nil {
+		pWinnermetricMetric = source.Broadcast.WinnerMetric
+	}
+	externalapiBroadcastSummary.WinnerMetric = nilWinnerMetric(c, pWinnermetricMetric)
+	var pInt2 *int
+	if source.Broadcast != nil {
+		pInt2 = source.Broadcast.TestDuration
+	}
+	externalapiBroadcastSummary.TestDuration = nilInt32(pInt2)
 	var pTimeTime *time.Time
 	if source.Broadcast != nil {
-		pTimeTime = source.Broadcast.SentAt
+		pTimeTime = source.Broadcast.TestEndsAt
 	}
-	externalapiBroadcastSummary.SentAt = nilTimestamp(pTimeTime)
+	externalapiBroadcastSummary.TestEndsAt = nilTimestamp(pTimeTime)
+	externalapiBroadcastSummary.WinnerVariantID = winnerVariantID(source.Broadcast)
+	var pWinnerverdictVerdict *winnerverdict.Verdict
+	if source.Broadcast != nil {
+		pWinnerverdictVerdict = source.Broadcast.WinnerVerdict
+	}
+	externalapiBroadcastSummary.WinnerVerdict = nilWinnerVerdict(c, pWinnerverdictVerdict)
 	var pTimeTime2 *time.Time
 	if source.Broadcast != nil {
-		pTimeTime2 = source.Broadcast.FailedAt
+		pTimeTime2 = source.Broadcast.SentAt
 	}
-	externalapiBroadcastSummary.FailedAt = nilTimestamp(pTimeTime2)
+	externalapiBroadcastSummary.SentAt = nilTimestamp(pTimeTime2)
 	var pTimeTime3 *time.Time
 	if source.Broadcast != nil {
-		pTimeTime3 = source.Broadcast.ArchivedAt
+		pTimeTime3 = source.Broadcast.FailedAt
 	}
-	externalapiBroadcastSummary.ArchivedAt = nilTimestamp(pTimeTime3)
+	externalapiBroadcastSummary.FailedAt = nilTimestamp(pTimeTime3)
+	var pTimeTime4 *time.Time
+	if source.Broadcast != nil {
+		pTimeTime4 = source.Broadcast.ArchivedAt
+	}
+	externalapiBroadcastSummary.ArchivedAt = nilTimestamp(pTimeTime4)
 	var pInt644 *int64
 	if source.Broadcast != nil {
 		pInt644 = &source.Broadcast.Revision
@@ -1895,25 +1929,56 @@ func (c *ConverterImpl) BroadcastToSummary(source broadcasts.View) external.Broa
 	if pInt644 != nil {
 		externalapiBroadcastSummary.Revision = revision(*pInt644)
 	}
-	var pTimeTime4 *time.Time
-	if source.Broadcast != nil {
-		pTimeTime4 = &source.Broadcast.CreatedAt
-	}
-	externalapiBroadcastSummary.CreatedAt = c.pTimeTimeToExternalapiTimestamp(pTimeTime4)
 	var pTimeTime5 *time.Time
 	if source.Broadcast != nil {
-		pTimeTime5 = &source.Broadcast.UpdatedAt
+		pTimeTime5 = &source.Broadcast.CreatedAt
 	}
-	externalapiBroadcastSummary.UpdatedAt = c.pTimeTimeToExternalapiTimestamp(pTimeTime5)
+	externalapiBroadcastSummary.CreatedAt = c.pTimeTimeToExternalapiTimestamp(pTimeTime5)
+	var pTimeTime6 *time.Time
+	if source.Broadcast != nil {
+		pTimeTime6 = &source.Broadcast.UpdatedAt
+	}
+	externalapiBroadcastSummary.UpdatedAt = c.pTimeTimeToExternalapiTimestamp(pTimeTime6)
 	var pHoldreasonReason *holdreason.Reason
 	if source.Broadcast != nil {
 		pHoldreasonReason = source.Broadcast.HoldReason
 	}
 	externalapiBroadcastSummary.HoldReason = nilHoldReason(c, pHoldreasonReason)
 	externalapiBroadcastSummary.Recipients = optInt32(source.Recipients)
+	externalapiBroadcastSummary.TestRecipients = optInt32(source.TestRecipients)
 	externalapiBroadcastSummary.Unsent = optInt32(source.Unsent)
 	externalapiBroadcastSummary.Stats = broadcastFigures(c, source.Stats)
 	return externalapiBroadcastSummary
+}
+func (c *ConverterImpl) BroadcastVariantFiguresToResource(source broadcasts.VariantFigures) external.BroadcastVariantFigures {
+	var externalapiBroadcastVariantFigures external.BroadcastVariantFigures
+	externalapiBroadcastVariantFigures.VariantID = EntityID(source.VariantID)
+	externalapiBroadcastVariantFigures.RecipientsTotal = count(source.Figures.Recipients)
+	externalapiBroadcastVariantFigures.SentCount = count(source.Figures.Sent)
+	externalapiBroadcastVariantFigures.SkippedCount = count(source.Figures.Skipped)
+	externalapiBroadcastVariantFigures.SkippedByReason = make([]external.SkippedReasonCount, len(source.Figures.SkippedByReason))
+	for i := 0; i < len(source.Figures.SkippedByReason); i++ {
+		externalapiBroadcastVariantFigures.SkippedByReason[i] = c.SkippedReasonCountToResource(source.Figures.SkippedByReason[i])
+	}
+	externalapiBroadcastVariantFigures.WaitingByCause = make([]external.DeferralCauseCount, len(source.Figures.WaitingByCause))
+	for j := 0; j < len(source.Figures.WaitingByCause); j++ {
+		externalapiBroadcastVariantFigures.WaitingByCause[j] = c.DeferralCauseCountToResource(source.Figures.WaitingByCause[j])
+	}
+	externalapiBroadcastVariantFigures.FailedCount = count(source.Figures.Failed)
+	externalapiBroadcastVariantFigures.UnconfirmedCount = count(source.Figures.Unconfirmed)
+	externalapiBroadcastVariantFigures.PendingCount = count(source.Figures.Pending)
+	externalapiBroadcastVariantFigures.CancelledCount = count(source.Figures.Cancelled)
+	externalapiBroadcastVariantFigures.ClickedCount = count(source.Figures.Clicked)
+	externalapiBroadcastVariantFigures.UntrackedCount = count(source.Figures.Untracked)
+	externalapiBroadcastVariantFigures.UnsubscribedCount = count(source.Figures.Unsubscribed)
+	externalapiBroadcastVariantFigures.ClickRate = source.Figures.ClickRate
+	externalapiBroadcastVariantFigures.UnsubscribeRate = source.Figures.UnsubscribeRate
+	externalapiBroadcastVariantFigures.FailureRate = source.Figures.FailureRate
+	externalapiBroadcastVariantFigures.OpenedCount = nilOpenCount(source.Figures.Opened)
+	externalapiBroadcastVariantFigures.OpenRate = nilOpenRate(source.Figures.OpenRate)
+	externalapiBroadcastVariantFigures.Revenue = c.MessageRevenueToResource(source.Earned.Revenue)
+	externalapiBroadcastVariantFigures.RevenuePerRecipient = c.RevenuePerRecipientToResource(source.Earned.RevenuePerRecipient)
+	return externalapiBroadcastVariantFigures
 }
 func (c *ConverterImpl) BusinessEventDeliveriesToResources(source []*ent.BusinessEventDelivery) []external.BusinessEventDeliveryResource {
 	var externalapiBusinessEventDeliveryResourceList []external.BusinessEventDeliveryResource
@@ -3196,6 +3261,12 @@ func (c *ConverterImpl) EmailBroadcastToResource(source *ent.Broadcast) external
 		externalapiEmailBroadcastResource.SendState = c.BroadcastSendStateToResource((*source).SendState)
 		externalapiEmailBroadcastResource.SegmentVersion = nilVersionNumber((*source).SegmentVersion)
 		externalapiEmailBroadcastResource.Schedule = nilSchedule(source)
+		externalapiEmailBroadcastResource.TestShare = nilInt32((*source).TestShare)
+		externalapiEmailBroadcastResource.WinnerMetric = nilWinnerMetric(c, (*source).WinnerMetric)
+		externalapiEmailBroadcastResource.TestDuration = nilInt32((*source).TestDuration)
+		externalapiEmailBroadcastResource.TestEndsAt = nilTimestamp((*source).TestEndsAt)
+		externalapiEmailBroadcastResource.WinnerVariantID = winnerVariantID(source)
+		externalapiEmailBroadcastResource.WinnerVerdict = nilWinnerVerdict(c, (*source).WinnerVerdict)
 		externalapiEmailBroadcastResource.SentAt = nilTimestamp((*source).SentAt)
 		externalapiEmailBroadcastResource.FailedAt = nilTimestamp((*source).FailedAt)
 		externalapiEmailBroadcastResource.ArchivedAt = nilTimestamp((*source).ArchivedAt)
@@ -4956,6 +5027,8 @@ func (c *ConverterImpl) ReviewWarningCodeToResource(source broadcasts.WarningCod
 		externalapiReviewWarningCode = external.ReviewWarningCodeProviderLimit
 	case broadcasts.WarningSendCap:
 		externalapiReviewWarningCode = external.ReviewWarningCodeSendCap
+	case broadcasts.WarningSplitTestVariants:
+		externalapiReviewWarningCode = external.ReviewWarningCodeSplitTestVariants
 	case broadcasts.WarningVolumeJump:
 		externalapiReviewWarningCode = external.ReviewWarningCodeVolumeJump
 	default:
@@ -4976,6 +5049,8 @@ func (c *ConverterImpl) ReviewWarningFiguresToResource(source broadcasts.Warning
 	externalapiReviewWarningFigures.FinishesAt = optTimestamp(source.FinishesAt)
 	externalapiReviewWarningFigures.SendingDomain = optNonEmpty(source.SendingDomain)
 	externalapiReviewWarningFigures.BusiestDay = optInt32(source.BusiestDay)
+	externalapiReviewWarningFigures.Variants = optInt32(source.Variants)
+	externalapiReviewWarningFigures.SmallAudience = optInt32(source.SmallAudience)
 	externalapiReviewWarningFigures.Connection = optReviewWarningConnection(c, source.Connection)
 	return externalapiReviewWarningFigures
 }
@@ -5745,6 +5820,12 @@ func (c *ConverterImpl) SmsBroadcastToResource(source *ent.Broadcast) external.S
 		externalapiSMSBroadcastResource.SendState = c.BroadcastSendStateToResource((*source).SendState)
 		externalapiSMSBroadcastResource.SegmentVersion = nilVersionNumber((*source).SegmentVersion)
 		externalapiSMSBroadcastResource.Schedule = nilSchedule(source)
+		externalapiSMSBroadcastResource.TestShare = nilInt32((*source).TestShare)
+		externalapiSMSBroadcastResource.WinnerMetric = nilWinnerMetric(c, (*source).WinnerMetric)
+		externalapiSMSBroadcastResource.TestDuration = nilInt32((*source).TestDuration)
+		externalapiSMSBroadcastResource.TestEndsAt = nilTimestamp((*source).TestEndsAt)
+		externalapiSMSBroadcastResource.WinnerVariantID = winnerVariantID(source)
+		externalapiSMSBroadcastResource.WinnerVerdict = nilWinnerVerdict(c, (*source).WinnerVerdict)
 		externalapiSMSBroadcastResource.SentAt = nilTimestamp((*source).SentAt)
 		externalapiSMSBroadcastResource.FailedAt = nilTimestamp((*source).FailedAt)
 		externalapiSMSBroadcastResource.ArchivedAt = nilTimestamp((*source).ArchivedAt)
@@ -5864,6 +5945,13 @@ func (c *ConverterImpl) SplitStepToResource(source automations.SplitView) (exter
 		externalapiSplitStep.Paths[i] = externalapiSplitPath
 	}
 	return externalapiSplitStep, nil
+}
+func (c *ConverterImpl) SplitTestSampleSizeToResource(source broadcasts.SampleSize) external.SplitTestSampleSize {
+	var externalapiSplitTestSampleSize external.SplitTestSampleSize
+	externalapiSplitTestSampleSize.PerVariant = count(source.PerVariant)
+	externalapiSplitTestSampleSize.Needed = optInt32(source.Needed)
+	externalapiSplitTestSampleSize.Lift = source.Lift
+	return externalapiSplitTestSampleSize
 }
 func (c *ConverterImpl) StandingOptOutToResource(source contactconsent.OptOut) external.StandingOptOut {
 	var externalapiStandingOptOut external.StandingOptOut
@@ -6260,6 +6348,12 @@ func (c *ConverterImpl) TelegramBroadcastToResource(source *ent.Broadcast) exter
 		externalapiTelegramBroadcastResource.SendState = c.BroadcastSendStateToResource((*source).SendState)
 		externalapiTelegramBroadcastResource.SegmentVersion = nilVersionNumber((*source).SegmentVersion)
 		externalapiTelegramBroadcastResource.Schedule = nilSchedule(source)
+		externalapiTelegramBroadcastResource.TestShare = nilInt32((*source).TestShare)
+		externalapiTelegramBroadcastResource.WinnerMetric = nilWinnerMetric(c, (*source).WinnerMetric)
+		externalapiTelegramBroadcastResource.TestDuration = nilInt32((*source).TestDuration)
+		externalapiTelegramBroadcastResource.TestEndsAt = nilTimestamp((*source).TestEndsAt)
+		externalapiTelegramBroadcastResource.WinnerVariantID = winnerVariantID(source)
+		externalapiTelegramBroadcastResource.WinnerVerdict = nilWinnerVerdict(c, (*source).WinnerVerdict)
 		externalapiTelegramBroadcastResource.SentAt = nilTimestamp((*source).SentAt)
 		externalapiTelegramBroadcastResource.FailedAt = nilTimestamp((*source).FailedAt)
 		externalapiTelegramBroadcastResource.ArchivedAt = nilTimestamp((*source).ArchivedAt)
@@ -7108,6 +7202,12 @@ func (c *ConverterImpl) WhatsAppBroadcastToResource(source *ent.Broadcast) exter
 		externalapiWhatsAppBroadcastResource.SendState = c.BroadcastSendStateToResource((*source).SendState)
 		externalapiWhatsAppBroadcastResource.SegmentVersion = nilVersionNumber((*source).SegmentVersion)
 		externalapiWhatsAppBroadcastResource.Schedule = nilSchedule(source)
+		externalapiWhatsAppBroadcastResource.TestShare = nilInt32((*source).TestShare)
+		externalapiWhatsAppBroadcastResource.WinnerMetric = nilWinnerMetric(c, (*source).WinnerMetric)
+		externalapiWhatsAppBroadcastResource.TestDuration = nilInt32((*source).TestDuration)
+		externalapiWhatsAppBroadcastResource.TestEndsAt = nilTimestamp((*source).TestEndsAt)
+		externalapiWhatsAppBroadcastResource.WinnerVariantID = winnerVariantID(source)
+		externalapiWhatsAppBroadcastResource.WinnerVerdict = nilWinnerVerdict(c, (*source).WinnerVerdict)
 		externalapiWhatsAppBroadcastResource.SentAt = nilTimestamp((*source).SentAt)
 		externalapiWhatsAppBroadcastResource.FailedAt = nilTimestamp((*source).FailedAt)
 		externalapiWhatsAppBroadcastResource.ArchivedAt = nilTimestamp((*source).ArchivedAt)
@@ -7215,6 +7315,32 @@ func (c *ConverterImpl) WhatsAppUserKeyToExport(source *ent.WhatsAppUserKey) ext
 		externalapiContactExportWhatsappUserID.CreatedAt = timestamp((*source).CreatedAt)
 	}
 	return externalapiContactExportWhatsappUserID
+}
+func (c *ConverterImpl) WinnerMetricToResource(source winnermetric.Metric) external.WinnerMetric {
+	var externalapiWinnerMetric external.WinnerMetric
+	switch source {
+	case winnermetric.ClickRate:
+		externalapiWinnerMetric = external.WinnerMetricClickRate
+	case winnermetric.RevenuePerRecipient:
+		externalapiWinnerMetric = external.WinnerMetricRevenuePerRecipient
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return externalapiWinnerMetric
+}
+func (c *ConverterImpl) WinnerVerdictToResource(source winnerverdict.Verdict) external.WinnerVerdict {
+	var externalapiWinnerVerdict external.WinnerVerdict
+	switch source {
+	case winnerverdict.NoSignificantWinner:
+		externalapiWinnerVerdict = external.WinnerVerdictNoSignificantWinner
+	case winnerverdict.PickedByHand:
+		externalapiWinnerVerdict = external.WinnerVerdictPickedByHand
+	case winnerverdict.Significant:
+		externalapiWinnerVerdict = external.WinnerVerdictSignificant
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return externalapiWinnerVerdict
 }
 func (c *ConverterImpl) WorkspaceETagged(source external.WorkspaceResource) external.WorkspaceResourceHeaders {
 	var externalapiWorkspaceResourceHeaders external.WorkspaceResourceHeaders

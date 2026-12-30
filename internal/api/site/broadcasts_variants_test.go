@@ -2,6 +2,7 @@ package site_test
 
 import (
 	"net/http"
+	"slices"
 	"testing"
 
 	"github.com/samber/lo"
@@ -17,19 +18,19 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 )
 
-// A Broadcast holds one Variant for now (ADR 0152): a create with two is a 400 naming `variants`,
-// and nothing is stored.
-func TestSiteBroadcastRefusesASecondVariant(t *testing.T) {
+// A Broadcast holds at most eight Variants (ADR 0152): a create with nine is a 400 naming
+// `variants`, and nothing is stored.
+func TestSiteBroadcastRefusesANinthVariant(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	c := env.SiteActorVia(t, fixtures.OwnerJohnEmail, siteapi.WithRequestEditor(testhelper.EditBody(func(body map[string]any) {
 		variants := body["variants"].([]any)
-		body["variants"] = append(variants, variants[0])
+		body["variants"] = slices.Repeat(variants, 9)
 	})))
 
-	_, err := c.SiteSMSBroadcastsCreate(ctx, &siteapi.SiteCreateSMSBroadcastInput{Name: "Two variants", Variants: testhelper.SiteSMSVariants("Hi")},
+	_, err := c.SiteSMSBroadcastsCreate(ctx, &siteapi.SiteCreateSMSBroadcastInput{Name: "Nine variants", Variants: testhelper.SiteSMSVariants("Hi")},
 		siteapi.SiteSMSBroadcastsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
-	stored, existsErr := env.DB.Scoped(fixtures.AcmeID).Broadcast().Query().Where(broadcast.Name("Two variants")).Exist(ctx)
+	stored, existsErr := env.DB.Scoped(fixtures.AcmeID).Broadcast().Query().Where(broadcast.Name("Nine variants")).Exist(ctx)
 
 	require.NoError(t, existsErr)
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
@@ -85,6 +86,8 @@ func TestSiteBroadcastCreateRecordsItsContent(t *testing.T) {
 	bookkeeping := []string{
 		broadcastvariant.FieldID, broadcastvariant.FieldCreatedAt, broadcastvariant.FieldUpdatedAt, broadcastvariant.FieldWorkspaceID,
 		broadcastvariant.FieldBroadcastID, broadcastvariant.FieldPosition,
+		// Set by the pick of a Split test's Winner (ADR 0152), which records its own entry.
+		broadcastvariant.FieldWonAt,
 	}
 
 	// test writes: an SMS draft

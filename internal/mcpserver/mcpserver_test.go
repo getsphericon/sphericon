@@ -94,7 +94,7 @@ var (
 	}
 	changeViaPost = []string{
 		"automations_archive", "automations_deactivate", "automations_revert", "automations_unarchive",
-		"email_broadcasts_archive", "email_broadcasts_cancel", "email_broadcasts_unarchive", "sms_broadcasts_archive", "sms_broadcasts_cancel", "sms_broadcasts_unarchive", "telegram_broadcasts_archive", "telegram_broadcasts_cancel", "telegram_broadcasts_unarchive", "whatsapp_broadcasts_archive", "whatsapp_broadcasts_cancel", "whatsapp_broadcasts_unarchive", "privacy_erasures_create", "contacts_upsert_batch", "engagement_tracking_grants_create", "engagement_tracking_refusals_create",
+		"email_broadcasts_archive", "email_broadcasts_cancel", "email_broadcasts_pick_winner", "email_broadcasts_unarchive", "sms_broadcasts_archive", "sms_broadcasts_cancel", "sms_broadcasts_pick_winner", "sms_broadcasts_unarchive", "telegram_broadcasts_archive", "telegram_broadcasts_cancel", "telegram_broadcasts_pick_winner", "telegram_broadcasts_unarchive", "whatsapp_broadcasts_archive", "whatsapp_broadcasts_cancel", "whatsapp_broadcasts_pick_winner", "whatsapp_broadcasts_unarchive", "privacy_erasures_create", "contacts_upsert_batch", "engagement_tracking_grants_create", "engagement_tracking_refusals_create",
 		"connections_pause", "connections_resume", "stream_imports_start", "stream_imports_pause", "stream_imports_resume",
 		"warehouse_feeds_turn_on", "warehouse_feeds_load", "warehouse_feeds_pause", "warehouse_feeds_resume", "warehouse_feeds_start_over", "warehouse_feeds_turn_off",
 		"rules_deactivate", "rules_revert", "segments_archive", "segments_unarchive", "sending_domains_verify", "business_event_deliveries_retry",

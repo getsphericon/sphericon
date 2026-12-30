@@ -107,10 +107,17 @@ function WhatsAppBroadcastEditForm({ broadcast }: { broadcast: SiteWhatsAppBroad
       channel="whatsapp"
       form={form}
       submits={submits}
+      splitTest={broadcast.variants.length > 1}
       saving={update.isPending}
       testSend={<WhatsAppTestSendForm broadcast={broadcast} />}
     >
-      {(checklist) => <WhatsAppBroadcastForm form={form} {...checklist} />}
+      {(checklist) => (
+        <WhatsAppBroadcastForm
+          form={form}
+          splitTestDefaults={broadcast.splitTestDefaults}
+          {...checklist}
+        />
+      )}
     </BroadcastEditor>
   )
 }

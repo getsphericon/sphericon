@@ -5,6 +5,8 @@ import (
 	"errors"
 	"fmt"
 
+	"github.com/samber/lo"
+
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
@@ -44,14 +46,23 @@ func (m *Module) ReplaceTemplate(ctx context.Context, s *ent.Scoped, id int64, i
 	if err := refuseNotHeldForTemplate(b); err != nil {
 		return nil, err
 	}
-	if err := checkContent(in.Content, 0); err != nil {
+	if err := checkContent(variantAt, in.Content, 0); err != nil {
 		return nil, err
 	}
 	if err := m.checkReplacement(ctx, s, b, in.Content); err != nil {
 		return nil, err
 	}
+	// Which Variants are written asks Meta too, so it is read before the lock.
+	read, err := getWithVariants(ctx, s, id)
+	if err != nil {
+		return nil, err
+	}
+	targets, err := m.replacedVariants(ctx, s, read)
+	if err != nil {
+		return nil, err
+	}
 	err = m.bus.WithinOneEntryTx(ctx, s, func(ts *ent.Scoped) (*ent.AuditChange, error) {
-		change, err := m.writeReplacement(ctx, ts, id, in)
+		change, err := m.writeReplacement(ctx, ts, id, targets, in)
 		if err != nil {
 			return nil, err
 		}
@@ -82,12 +93,12 @@ func (m *Module) checkReplacement(ctx context.Context, s *ent.Scoped, b *ent.Bro
 
 // writeReplacement writes the content, lifts both records of the hold and approves what was written.
 // It answers the change of the content, for the Audit entry.
-func (m *Module) writeReplacement(ctx context.Context, s *ent.Scoped, id int64, in ReplaceTemplateInput) (*ent.AuditChange, error) {
+func (m *Module) writeReplacement(ctx context.Context, s *ent.Scoped, id int64, targets []*ent.BroadcastVariant, in ReplaceTemplateInput) (*ent.AuditChange, error) {
 	cur, err := getWithVariants(ctx, s, id)
 	if err != nil {
 		return nil, db.NotFoundAs(err, ErrNotFound)
 	}
-	before, err := variantOf(cur)
+	before, err := variantsOf(cur)
 	if err != nil {
 		return nil, err
 	}
@@ -101,9 +112,10 @@ func (m *Module) writeReplacement(ctx context.Context, s *ent.Scoped, id int64, 
 		return nil, err
 	}
 	written := whatsappmessage.Content(in.Content)
-	after, err := s.BroadcastVariant().UpdateOneID(before.ID).SetWhatsappContent(&written).Save(ctx)
-	if err != nil {
-		return nil, fmt.Errorf("write the content of broadcast %d: %w", id, err)
+	for _, v := range targets {
+		if err := s.BroadcastVariant().UpdateOneID(v.ID).SetWhatsappContent(&written).Exec(ctx); err != nil {
+			return nil, fmt.Errorf("write the content of broadcast %d: %w", id, err)
+		}
 	}
 	if err := m.out.LiftBroadcastTemplateHold(ctx, s, id); err != nil {
 		return nil, err
@@ -122,7 +134,31 @@ func (m *Module) writeReplacement(ctx context.Context, s *ent.Scoped, id int64, 
 	if err := m.hosts.Confirm(ctx, s, hosts); err != nil {
 		return nil, err
 	}
-	return contentChange(replaced, before, after), nil
+	return contentChange(replaced, editedVariants{before: before, after: replaced.Edges.Variants}), nil
+}
+
+// replacedVariants are the Variants of b another template is written to: the only one, or those of a
+// Split test whose template Meta no longer offers, all of them when it offers each.
+func (m *Module) replacedVariants(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) ([]*ent.BroadcastVariant, error) {
+	variants, err := variantsOf(b)
+	if err != nil || len(variants) == 1 {
+		return variants, err
+	}
+	var refused []*ent.BroadcastVariant
+	for _, v := range variants {
+		_, err := m.out.CheckWhatsAppTemplate(ctx, s, b.IntegrationID, outboundmessages.WhatsAppContent(lo.FromPtr(v.WhatsappContent)))
+		if _, ok := errors.AsType[*validation.RefusalError](err); ok {
+			refused = append(refused, v)
+			continue
+		}
+		if err != nil {
+			return nil, err
+		}
+	}
+	if len(refused) == 0 {
+		return variants, nil
+	}
+	return refused, nil
 }
 
 func refuseNotHeldForTemplate(b *ent.Broadcast) error {
@@ -167,19 +203,24 @@ func RefusedTemplateSubscriber() events.Subscriber {
 			if err != nil {
 				return fmt.Errorf("read broadcast %d for its refused template: %w", e.BroadcastID, err)
 			}
-			v, err := variantOf(b)
-			if err != nil || b.SendState != sendstate.Sending || v.WhatsappContent == nil {
+			variants, err := variantsOf(b)
+			if err != nil || b.SendState != sendstate.Sending {
 				return err
 			}
 			source := templateholds.Source{BroadcastID: b.ID}
-			hold, ok := outboundmessages.ReportedHold(outboundmessages.SourceTemplate{
-				Source:  source,
-				Content: outboundmessages.WhatsAppContent(*v.WhatsappContent), IntegrationID: b.IntegrationID,
-			}, e)
-			if !ok {
-				return nil
+			for _, v := range variants {
+				if v.WhatsappContent == nil {
+					continue
+				}
+				hold, ok := outboundmessages.ReportedHold(outboundmessages.SourceTemplate{
+					Source:  source,
+					Content: outboundmessages.WhatsAppContent(*v.WhatsappContent), IntegrationID: b.IntegrationID,
+				}, e)
+				if ok {
+					return templateholds.New().Record(ctx, s, source, hold)
+				}
 			}
-			return templateholds.New().Record(ctx, s, source, hold)
+			return nil
 		},
 	}
 }

@@ -1098,3 +1098,13 @@
   written_xid: '10'
 # {{end}}
 # {{end}}
+# Duet: the Order credited to the click of Texted's second Variant.
+- id: 977711
+  order_id: 977711
+  currency: 'USD'
+  kind: 'completed'
+  change: '20.00'
+  occurred_at: '{{hoursAgo 1}}'
+  workspace_id: 977700
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'

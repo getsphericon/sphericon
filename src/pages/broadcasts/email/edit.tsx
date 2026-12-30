@@ -101,11 +101,17 @@ function EmailBroadcastEditForm({ broadcast }: { broadcast: SiteEmailBroadcastRe
       channel="email"
       form={form}
       submits={submits}
+      splitTest={broadcast.variants.length > 1}
       saving={update.isPending}
       testSend={<EmailTestSendForm path={path} />}
     >
       {(checklist) => (
-        <EmailBroadcastForm form={form} warnings={broadcast.warnings ?? []} {...checklist} />
+        <EmailBroadcastForm
+          form={form}
+          splitTestDefaults={broadcast.splitTestDefaults}
+          warnings={broadcast.warnings ?? []}
+          {...checklist}
+        />
       )}
     </BroadcastEditor>
   )

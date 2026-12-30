@@ -7,9 +7,9 @@ import { PageSkeleton } from '../../../components/Skeletons.tsx'
 import { SmsMessage } from '../../../components/sms/SmsMessage.tsx'
 import { getSiteSmsBroadcastsGetSuspenseQueryOptions } from '../../../generated/site-orval/site-broadcasts/site-broadcasts.ts'
 import { Route as smsReportRoute } from '../../../routes/workspaces/$workspaceId/sms-broadcasts/$broadcastId/report.tsx'
-import { variantOf } from '../../../utils/broadcastVariant.ts'
 import { BroadcastPreviewButton } from '../BroadcastPreview.tsx'
 import { BroadcastReportView } from '../report.tsx'
+import { VariantMessages } from '../VariantMessages.tsx'
 import { useSmsFigures } from './SmsFigures.tsx'
 
 // An SMS Broadcast's report (ADR 0210), read through SMS's endpoint: its figures (delivered and
@@ -45,7 +45,10 @@ function SmsBroadcastReport() {
       details={null}
       preview={
         <BroadcastPreviewButton>
-          <SmsMessage text={variantOf(broadcast).text} />
+          <VariantMessages
+            variants={broadcast.variants}
+            render={(variant) => <SmsMessage text={variant.text} />}
+          />
         </BroadcastPreviewButton>
       }
     />

@@ -10386,3 +10386,457 @@
   workspace_id: 977100
   created_at: '{{now}}'
   updated_at: '{{now}}'
+# Duet: the messages of the test shares of its Split tests, by the ids of their Recipients.
+# {{range $i := seq 1 14}}
+- id: '977702{{printf "%03d" $i}}'
+  kind: broadcast
+  sending_source: broadcasts
+  idempotency_key: 'broadcast:977702{{printf "%03d" $i}}'
+  channel: email
+  destination: 'reader-977700{{printf "%03d" $i}}@duet.example.com'
+  delivery_state: sent
+  tracked: true
+  tracking_decided_at: '{{hoursAgo 1}}'
+  sent_at: '{{hoursAgo 1}}'
+  claimed_at: '{{hoursAgo 1}}'
+  broadcast_id: 977702
+  integration_id: 977701
+  broadcast_recipient_id: '977702{{printf "%03d" $i}}'
+  contact_id: '977700{{printf "%03d" $i}}'
+  workspace_id: 977700
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+# {{end}}
+# {{range $i := seq 15 28}}
+- id: '977702{{printf "%03d" $i}}'
+  kind: broadcast
+  sending_source: broadcasts
+  idempotency_key: 'broadcast:977702{{printf "%03d" $i}}'
+  channel: email
+  destination: 'reader-977700{{printf "%03d" $i}}@duet.example.com'
+  delivery_state: sent
+  tracked: true
+  tracking_decided_at: '{{hoursAgo 1}}'
+  sent_at: '{{hoursAgo 1}}'
+  claimed_at: '{{hoursAgo 1}}'
+  broadcast_id: 977702
+  integration_id: 977701
+  broadcast_recipient_id: '977702{{printf "%03d" $i}}'
+  contact_id: '977700{{printf "%03d" $i}}'
+  workspace_id: 977700
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+# {{end}}
+# {{range $i := seq 1 4}}
+- id: '977703{{printf "%03d" $i}}'
+  kind: broadcast
+  sending_source: broadcasts
+  idempotency_key: 'broadcast:977703{{printf "%03d" $i}}'
+  channel: email
+  destination: 'reader-977700{{printf "%03d" $i}}@duet.example.com'
+  delivery_state: sent
+  tracked: true
+  tracking_decided_at: '{{hoursAgo 1}}'
+  sent_at: '{{hoursAgo 1}}'
+  claimed_at: '{{hoursAgo 1}}'
+  broadcast_id: 977703
+  integration_id: 977701
+  broadcast_recipient_id: '977703{{printf "%03d" $i}}'
+  contact_id: '977700{{printf "%03d" $i}}'
+  workspace_id: 977700
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+# {{end}}
+# {{range $i := seq 5 8}}
+- id: '977703{{printf "%03d" $i}}'
+  kind: broadcast
+  sending_source: broadcasts
+  idempotency_key: 'broadcast:977703{{printf "%03d" $i}}'
+  channel: email
+  destination: 'reader-977700{{printf "%03d" $i}}@duet.example.com'
+  delivery_state: sent
+  tracked: true
+  tracking_decided_at: '{{hoursAgo 1}}'
+  sent_at: '{{hoursAgo 1}}'
+  claimed_at: '{{hoursAgo 1}}'
+  broadcast_id: 977703
+  integration_id: 977701
+  broadcast_recipient_id: '977703{{printf "%03d" $i}}'
+  contact_id: '977700{{printf "%03d" $i}}'
+  workspace_id: 977700
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+# {{end}}
+# {{range $i := seq 1 20}}
+- id: '977704{{printf "%03d" $i}}'
+  kind: broadcast
+  sending_source: broadcasts
+  idempotency_key: 'broadcast:977704{{printf "%03d" $i}}'
+  channel: email
+  destination: 'reader-977700{{printf "%03d" $i}}@duet.example.com'
+  delivery_state: sent
+  tracked: true
+  tracking_decided_at: '{{hoursAgo 1}}'
+  sent_at: '{{hoursAgo 1}}'
+  claimed_at: '{{hoursAgo 1}}'
+  broadcast_id: 977704
+  integration_id: 977701
+  broadcast_recipient_id: '977704{{printf "%03d" $i}}'
+  contact_id: '977700{{printf "%03d" $i}}'
+  workspace_id: 977700
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+# {{end}}
+# {{range $i := seq 21 40}}
+- id: '977704{{printf "%03d" $i}}'
+  kind: broadcast
+  sending_source: broadcasts
+  idempotency_key: 'broadcast:977704{{printf "%03d" $i}}'
+  channel: email
+  destination: 'reader-977700{{printf "%03d" $i}}@duet.example.com'
+  delivery_state: sent
+  tracked: true
+  tracking_decided_at: '{{hoursAgo 1}}'
+  sent_at: '{{hoursAgo 1}}'
+  claimed_at: '{{hoursAgo 1}}'
+  broadcast_id: 977704
+  integration_id: 977701
+  broadcast_recipient_id: '977704{{printf "%03d" $i}}'
+  contact_id: '977700{{printf "%03d" $i}}'
+  workspace_id: 977700
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+# {{end}}
+# {{range $i := seq 1 4}}
+- id: '977705{{printf "%03d" $i}}'
+  kind: broadcast
+  sending_source: broadcasts
+  idempotency_key: 'broadcast:977705{{printf "%03d" $i}}'
+  channel: email
+  destination: 'reader-977700{{printf "%03d" $i}}@duet.example.com'
+  delivery_state: sent
+  tracked: true
+  tracking_decided_at: '{{hoursAgo 1}}'
+  sent_at: '{{hoursAgo 1}}'
+  claimed_at: '{{hoursAgo 1}}'
+  clicked_at: '{{hoursAgo 1}}'
+  broadcast_id: 977705
+  integration_id: 977701
+  broadcast_recipient_id: '977705{{printf "%03d" $i}}'
+  contact_id: '977700{{printf "%03d" $i}}'
+  workspace_id: 977700
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+# {{end}}
+# {{range $i := seq 5 6}}
+- id: '977705{{printf "%03d" $i}}'
+  kind: broadcast
+  sending_source: broadcasts
+  idempotency_key: 'broadcast:977705{{printf "%03d" $i}}'
+  channel: email
+  destination: 'reader-977700{{printf "%03d" $i}}@duet.example.com'
+  delivery_state: sent
+  tracked: true
+  tracking_decided_at: '{{hoursAgo 1}}'
+  sent_at: '{{hoursAgo 1}}'
+  claimed_at: '{{hoursAgo 1}}'
+  broadcast_id: 977705
+  integration_id: 977701
+  broadcast_recipient_id: '977705{{printf "%03d" $i}}'
+  contact_id: '977700{{printf "%03d" $i}}'
+  workspace_id: 977700
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+# {{end}}
+# {{range $i := seq 7 10}}
+- id: '977705{{printf "%03d" $i}}'
+  kind: broadcast
+  sending_source: broadcasts
+  idempotency_key: 'broadcast:977705{{printf "%03d" $i}}'
+  channel: email
+  destination: 'reader-977700{{printf "%03d" $i}}@duet.example.com'
+  delivery_state: sent
+  tracked: true
+  tracking_decided_at: '{{hoursAgo 1}}'
+  sent_at: '{{hoursAgo 1}}'
+  claimed_at: '{{hoursAgo 1}}'
+  tracking_withdrawn_at: '{{hoursAgo 1}}'
+  broadcast_id: 977705
+  integration_id: 977701
+  broadcast_recipient_id: '977705{{printf "%03d" $i}}'
+  contact_id: '977700{{printf "%03d" $i}}'
+  workspace_id: 977700
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+# {{end}}
+# {{range $i := seq 11 18}}
+- id: '977705{{printf "%03d" $i}}'
+  kind: broadcast
+  sending_source: broadcasts
+  idempotency_key: 'broadcast:977705{{printf "%03d" $i}}'
+  channel: email
+  destination: 'reader-977700{{printf "%03d" $i}}@duet.example.com'
+  delivery_state: sent
+  tracked: true
+  tracking_decided_at: '{{hoursAgo 1}}'
+  sent_at: '{{hoursAgo 1}}'
+  claimed_at: '{{hoursAgo 1}}'
+  clicked_at: '{{hoursAgo 1}}'
+  tracking_withdrawn_at: '{{hoursAgo 1}}'
+  broadcast_id: 977705
+  integration_id: 977701
+  broadcast_recipient_id: '977705{{printf "%03d" $i}}'
+  contact_id: '977700{{printf "%03d" $i}}'
+  workspace_id: 977700
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+# {{end}}
+# {{range $i := seq 19 20}}
+- id: '977705{{printf "%03d" $i}}'
+  kind: broadcast
+  sending_source: broadcasts
+  idempotency_key: 'broadcast:977705{{printf "%03d" $i}}'
+  channel: email
+  destination: 'reader-977700{{printf "%03d" $i}}@duet.example.com'
+  delivery_state: sent
+  tracked: true
+  tracking_decided_at: '{{hoursAgo 1}}'
+  sent_at: '{{hoursAgo 1}}'
+  claimed_at: '{{hoursAgo 1}}'
+  broadcast_id: 977705
+  integration_id: 977701
+  broadcast_recipient_id: '977705{{printf "%03d" $i}}'
+  contact_id: '977700{{printf "%03d" $i}}'
+  workspace_id: 977700
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+# {{end}}
+# {{range $i := seq 1 13}}
+- id: '977706{{printf "%03d" $i}}'
+  kind: broadcast
+  sending_source: broadcasts
+  idempotency_key: 'broadcast:977706{{printf "%03d" $i}}'
+  channel: email
+  destination: 'reader-977700{{printf "%03d" $i}}@duet.example.com'
+  delivery_state: sent
+  tracked: true
+  tracking_decided_at: '{{hoursAgo 1}}'
+  sent_at: '{{hoursAgo 1}}'
+  claimed_at: '{{hoursAgo 1}}'
+  broadcast_id: 977706
+  integration_id: 977701
+  broadcast_recipient_id: '977706{{printf "%03d" $i}}'
+  contact_id: '977700{{printf "%03d" $i}}'
+  workspace_id: 977700
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+# {{end}}
+# {{range $i := seq 14 26}}
+- id: '977706{{printf "%03d" $i}}'
+  kind: broadcast
+  sending_source: broadcasts
+  idempotency_key: 'broadcast:977706{{printf "%03d" $i}}'
+  channel: email
+  destination: 'reader-977700{{printf "%03d" $i}}@duet.example.com'
+  delivery_state: sent
+  tracked: true
+  tracking_decided_at: '{{hoursAgo 1}}'
+  sent_at: '{{hoursAgo 1}}'
+  claimed_at: '{{hoursAgo 1}}'
+  broadcast_id: 977706
+  integration_id: 977701
+  broadcast_recipient_id: '977706{{printf "%03d" $i}}'
+  contact_id: '977700{{printf "%03d" $i}}'
+  workspace_id: 977700
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+# {{end}}
+# {{range $i := seq 27 39}}
+- id: '977706{{printf "%03d" $i}}'
+  kind: broadcast
+  sending_source: broadcasts
+  idempotency_key: 'broadcast:977706{{printf "%03d" $i}}'
+  channel: email
+  destination: 'reader-977700{{printf "%03d" $i}}@duet.example.com'
+  delivery_state: sent
+  tracked: true
+  tracking_decided_at: '{{hoursAgo 1}}'
+  sent_at: '{{hoursAgo 1}}'
+  claimed_at: '{{hoursAgo 1}}'
+  broadcast_id: 977706
+  integration_id: 977701
+  broadcast_recipient_id: '977706{{printf "%03d" $i}}'
+  contact_id: '977700{{printf "%03d" $i}}'
+  workspace_id: 977700
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+# {{end}}
+# {{range $i := seq 1 20}}
+- id: '977707{{printf "%03d" $i}}'
+  kind: broadcast
+  sending_source: broadcasts
+  idempotency_key: 'broadcast:977707{{printf "%03d" $i}}'
+  channel: email
+  destination: 'reader-977700{{printf "%03d" $i}}@duet.example.com'
+  delivery_state: sent
+  tracked: true
+  tracking_decided_at: '{{hoursAgo 1}}'
+  sent_at: '{{hoursAgo 1}}'
+  claimed_at: '{{hoursAgo 1}}'
+  broadcast_id: 977707
+  integration_id: 977701
+  broadcast_recipient_id: '977707{{printf "%03d" $i}}'
+  contact_id: '977700{{printf "%03d" $i}}'
+  workspace_id: 977700
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+# {{end}}
+# {{range $i := seq 21 40}}
+- id: '977707{{printf "%03d" $i}}'
+  kind: broadcast
+  sending_source: broadcasts
+  idempotency_key: 'broadcast:977707{{printf "%03d" $i}}'
+  channel: email
+  destination: 'reader-977700{{printf "%03d" $i}}@duet.example.com'
+  delivery_state: sent
+  tracked: true
+  tracking_decided_at: '{{hoursAgo 1}}'
+  sent_at: '{{hoursAgo 1}}'
+  claimed_at: '{{hoursAgo 1}}'
+  broadcast_id: 977707
+  integration_id: 977701
+  broadcast_recipient_id: '977707{{printf "%03d" $i}}'
+  contact_id: '977700{{printf "%03d" $i}}'
+  workspace_id: 977700
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+# {{end}}
+- id: 977708001 # fixture: OutboundMessageDuetLastSendGone
+  kind: broadcast
+  sending_source: broadcasts
+  idempotency_key: 'broadcast:977708001'
+  channel: email
+  destination: 'reader-977700001@duet.example.com'
+  delivery_state: sent
+  tracked: true
+  tracking_decided_at: '{{hoursAgo 1}}'
+  sent_at: '{{hoursAgo 1}}'
+  claimed_at: '{{hoursAgo 1}}'
+  broadcast_id: 977708
+  integration_id: 977701
+  broadcast_recipient_id: 977708001
+  contact_id: 977700001
+  workspace_id: 977700
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 977708002 # fixture: OutboundMessageDuetLastSendGoing
+  kind: broadcast
+  sending_source: broadcasts
+  idempotency_key: 'broadcast:977708002'
+  channel: email
+  destination: 'reader-977700002@duet.example.com'
+  delivery_state: pending
+  lease_ends_at: '{{hoursAhead 1}}'
+  claimed_at: '{{hoursAgo 1}}'
+  broadcast_id: 977708
+  integration_id: 977701
+  broadcast_recipient_id: 977708002
+  contact_id: 977700002
+  workspace_id: 977700
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 977709001 # fixture: OutboundMessageDuetDeferredGone
+  kind: broadcast
+  sending_source: broadcasts
+  idempotency_key: 'broadcast:977709001'
+  channel: email
+  destination: 'reader-977700001@duet.example.com'
+  delivery_state: sent
+  tracked: true
+  tracking_decided_at: '{{hoursAgo 1}}'
+  sent_at: '{{hoursAgo 1}}'
+  claimed_at: '{{hoursAgo 1}}'
+  broadcast_id: 977709
+  integration_id: 977701
+  broadcast_recipient_id: 977709001
+  contact_id: 977700001
+  workspace_id: 977700
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 977710001 # fixture: OutboundMessageDuetNoRestFirst
+  kind: broadcast
+  sending_source: broadcasts
+  idempotency_key: 'broadcast:977710001'
+  channel: email
+  destination: 'reader-977700001@duet.example.com'
+  delivery_state: sent
+  tracked: true
+  tracking_decided_at: '{{hoursAgo 1}}'
+  sent_at: '{{hoursAgo 1}}'
+  claimed_at: '{{hoursAgo 1}}'
+  broadcast_id: 977710
+  integration_id: 977701
+  broadcast_recipient_id: 977710001
+  contact_id: 977700001
+  workspace_id: 977700
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 977710002 # fixture: OutboundMessageDuetNoRestSecond
+  kind: broadcast
+  sending_source: broadcasts
+  idempotency_key: 'broadcast:977710002'
+  channel: email
+  destination: 'reader-977700002@duet.example.com'
+  delivery_state: sent
+  tracked: true
+  tracking_decided_at: '{{hoursAgo 1}}'
+  sent_at: '{{hoursAgo 1}}'
+  claimed_at: '{{hoursAgo 1}}'
+  broadcast_id: 977710
+  integration_id: 977701
+  broadcast_recipient_id: 977710002
+  contact_id: 977700002
+  workspace_id: 977700
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+# {{range $i := seq 1 3}}
+- id: '977711{{printf "%03d" $i}}'
+  kind: broadcast
+  sending_source: broadcasts
+  idempotency_key: 'broadcast:977711{{printf "%03d" $i}}'
+  channel: sms
+  destination: '+16175700{{printf "%03d" $i}}'
+  delivery_state: sent
+  tracked: true
+  tracking_decided_at: '{{hoursAgo 1}}'
+  sent_at: '{{hoursAgo 1}}'
+  window_zones: one_zone
+  claimed_at: '{{hoursAgo 1}}'
+  broadcast_id: 977711
+  integration_id: 977702
+  broadcast_recipient_id: '977711{{printf "%03d" $i}}'
+  contact_id: '977700{{printf "%03d" $i}}'
+  workspace_id: 977700
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+# {{end}}
+- id: 977711004 # fixture: OutboundMessageDuetTextedBuyer
+  kind: broadcast
+  sending_source: broadcasts
+  idempotency_key: 'broadcast:977711004'
+  channel: sms
+  destination: '+16175700004'
+  delivery_state: sent
+  tracked: true
+  tracking_decided_at: '{{hoursAgo 1}}'
+  sent_at: '{{hoursAgo 1}}'
+  window_zones: one_zone
+  claimed_at: '{{hoursAgo 1}}'
+  clicked_at: '{{hoursAgo 1}}'
+  broadcast_id: 977711
+  integration_id: 977702
+  broadcast_recipient_id: 977711004
+  contact_id: 977700004
+  workspace_id: 977700
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'

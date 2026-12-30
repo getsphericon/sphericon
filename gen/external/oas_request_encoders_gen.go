@@ -220,6 +220,20 @@ func encodeEmailBroadcastsCreateRequest(
 	return nil
 }
 
+func encodeEmailBroadcastsPickWinnerRequest(
+	req *PickBroadcastWinnerInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
 func encodeEmailBroadcastsScheduleRequest(
 	req *ScheduleBroadcastInput,
 	r *http.Request,
@@ -580,6 +594,20 @@ func encodeSMSBroadcastsCreateRequest(
 	return nil
 }
 
+func encodeSMSBroadcastsPickWinnerRequest(
+	req *PickBroadcastWinnerInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
 func encodeSMSBroadcastsScheduleRequest(
 	req *ScheduleBroadcastInput,
 	r *http.Request,
@@ -764,6 +792,20 @@ func encodeTagsApplyRequest(
 
 func encodeTelegramBroadcastsCreateRequest(
 	req *CreateTelegramBroadcastInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeTelegramBroadcastsPickWinnerRequest(
+	req *PickBroadcastWinnerInput,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
@@ -1030,6 +1072,20 @@ func encodeWebhooksUpdateRequest(
 
 func encodeWhatsappBroadcastsCreateRequest(
 	req *CreateWhatsAppBroadcastInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeWhatsappBroadcastsPickWinnerRequest(
+	req *PickBroadcastWinnerInput,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"

@@ -25,6 +25,7 @@ export default defineConfig({
       'automations.exitReason.*',
       'automations.skippedReason.*',
       'broadcasts.createTitles.*',
+      'broadcasts.splitTest.verdict.*',
       'capturedMessages.surfaces.*',
       'channelStates.*',
       'settings.outsideServices.categories.*',

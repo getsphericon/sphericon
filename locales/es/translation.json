@@ -175,6 +175,7 @@
     "broadcastCancelErrorTitle": "No se pudo cancelar la campaña",
     "broadcastContinueErrorTitle": "No se pudo continuar la campaña",
     "broadcastLoadErrorTitle": "No se pudieron cargar las campañas",
+    "broadcastPickWinnerErrorTitle": "No se pudo elegir la ganadora",
     "broadcastRestoreErrorTitle": "No se pudo restaurar la campaña",
     "broadcastSaveErrorTitle": "No se pudo guardar la campaña",
     "broadcastSendErrorTitle": "No se pudo enviar la campaña",
@@ -1603,8 +1604,14 @@
       "recipients_many": "Ahora llegaría a {{count, number}} de destinatarios: los contactos de su audiencia que pueden recibirla en su canal. Quién la recibe se decide al enviar.",
       "recipients_other": "Ahora llegaría a {{count, number}} destinatarios: los contactos de su audiencia que pueden recibirla en su canal. Quién la recibe se decide al enviar.",
       "refusals": "Tal como está, se rechazaría",
+      "sampleSize_one": "Cada variante recibe {{count, number}} destinatario de la parte de prueba",
+      "sampleSize_many": "Cada variante recibe {{count, number}} destinatarios de la parte de prueba",
+      "sampleSize_other": "Cada variante recibe {{count, number}} destinatarios de la parte de prueba",
+      "sampleSizeNeeded": "Para ver una mejora del {{lift}} en tu tasa de clics reciente, cada variante necesita {{needed, number}}",
+      "sampleSizeSmall": "Prueba solo diferencias grandes: el nombre del remitente, la oferta o el formato",
       "sendCap": "El tope de envío permite a las campañas {{perDay, number}} mensajes cada 24 horas, y al empezar la campaña no quedan suficientes para los {{recipients, number}} destinatarios, así que terminaría aproximadamente el {{finishesAt}}.",
       "span": "El envío empieza el {{startsAt}} y termina el {{endsAt}}, en tu zona horaria",
+      "splitTestVariants": "{{variants, number}} variantes para {{recipients, number}} destinatarios: con menos de {{smallAudience, number}}, prueba dos, para que cada grupo sea mayor.",
       "title": "¿Programar esta campaña?",
       "volumeJump": "Esta campaña va a {{recipients, number}} destinatarios, más del doble del máximo que {{domain}} envió en un día durante los últimos 90 días ({{busiestDay, number}}). Empieza con un segmento más pequeño.",
       "warnings": "Conviene revisarlo antes de que salga"
@@ -1636,6 +1643,52 @@
     "senderDefault": "Predeterminado del espacio de trabajo · {{sender}}",
     "senderUnavailable": "{{sender}} (no disponible)",
     "sendNowReview": "Enviar ahora…",
+    "splitTest": {
+      "addVariant": "Añadir variante",
+      "columns": {
+        "clickRate": "Tasa de clics",
+        "openRate": "Tasa de apertura",
+        "pick": "Elección de la ganadora",
+        "revenue": "Ingresos",
+        "sent": "Enviados",
+        "unsubscribes": "Bajas",
+        "variant": "Variante"
+      },
+      "fieldOfVariant": "{{label}} (variante {{letter}})",
+      "limitReached": "Has alcanzado el límite de {{limit, number}} variantes",
+      "metrics": {
+        "click_rate": "Tasa de clics",
+        "revenue_per_recipient": "Ingresos por destinatario"
+      },
+      "noLocalTime": "No disponible en una prueba A/B: el resto se envía después de la prueba",
+      "pick": {
+        "action": "Elegir la variante {{letter}}",
+        "confirm": "Elegir ganadora",
+        "description": "La variante {{letter}} se envía de inmediato al resto de la audiencia. La elección es definitiva.",
+        "title": "Elegir la ganadora"
+      },
+      "removeVariant": "Quitar variante {{letter}}",
+      "testDurationDescription": "Se cuenta desde el último mensaje de la parte de prueba",
+      "testDurationLabel": "Duración de la prueba, horas",
+      "testEnded": "La prueba terminó {{date}}",
+      "testEnds": "La prueba termina {{date}}",
+      "testRecipients_one": "{{count, number}} de ellos está en la parte de prueba",
+      "testRecipients_many": "{{count, number}} de ellos están en la parte de prueba",
+      "testRecipients_other": "{{count, number}} de ellos están en la parte de prueba",
+      "testShareDescription": "Porcentaje de la audiencia repartido entre las variantes; el resto recibe la ganadora",
+      "testShareLabel": "Parte de prueba",
+      "title": "Prueba A/B",
+      "variant": "Variante {{letter}}",
+      "variants": "Variantes",
+      "verdict": {
+        "no_significant_winner": "Sin ganadora significativa: la variante {{letter}} va por delante, con menos del 95% de confianza",
+        "picked_by_hand": "La variante {{letter}} se eligió a mano como ganadora",
+        "significant": "La variante {{letter}} ganó la prueba"
+      },
+      "winner": "Ganadora",
+      "winnerMetricDescription": "Por qué se elige la ganadora",
+      "winnerMetricLabel": "Métrica de la ganadora"
+    },
     "stats": {
       "bounced": "Rebotados",
       "cancelled": "Cancelados",
@@ -3282,6 +3335,7 @@
     "broadcastTemplateReplaced": "Plantilla sustituida. El envío se reanuda.",
     "broadcastUnscheduled": "La campaña vuelve a ser un borrador y no se enviará a la hora programada",
     "broadcastUpdated": "Campaña actualizada",
+    "broadcastWinnerPicked": "Ganadora elegida",
     "contactCreated": "Contacto creado",
     "contactErased": "Contacto borrado",
     "contactUpdated": "Contacto actualizado",

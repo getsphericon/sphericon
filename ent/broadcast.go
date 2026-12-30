@@ -19,6 +19,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/winnermetric"
+	"github.com/getsphericon/sphericon/internal/vocabulary/winnerverdict"
 )
 
 // Broadcast is the model entity for the Broadcast schema.
@@ -50,6 +52,16 @@ type Broadcast struct {
 	SegmentVersion *int64 `json:"segment_version,omitempty"`
 	// IntegrationID holds the value of the "integration_id" field.
 	IntegrationID *int64 `json:"integration_id,omitempty"`
+	// TestShare holds the value of the "test_share" field.
+	TestShare *int `json:"test_share,omitempty"`
+	// WinnerMetric holds the value of the "winner_metric" field.
+	WinnerMetric *winnermetric.Metric `json:"winner_metric,omitempty"`
+	// TestDuration holds the value of the "test_duration" field.
+	TestDuration *int `json:"test_duration,omitempty"`
+	// TestEndsAt holds the value of the "test_ends_at" field.
+	TestEndsAt *time.Time `json:"test_ends_at,omitempty"`
+	// WinnerVerdict holds the value of the "winner_verdict" field.
+	WinnerVerdict *winnerverdict.Verdict `json:"winner_verdict,omitempty"`
 	// SendState holds the value of the "send_state" field.
 	SendState sendstate.State `json:"send_state,omitempty"`
 	// ScheduledAt holds the value of the "scheduled_at" field.
@@ -200,11 +212,11 @@ func (*Broadcast) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case broadcast.FieldID, broadcast.FieldWorkspaceID, broadcast.FieldRevision, broadcast.FieldSegmentID, broadcast.FieldTopicID, broadcast.FieldSegmentVersion, broadcast.FieldIntegrationID, broadcast.FieldBouncesAcceptedBy:
+		case broadcast.FieldID, broadcast.FieldWorkspaceID, broadcast.FieldRevision, broadcast.FieldSegmentID, broadcast.FieldTopicID, broadcast.FieldSegmentVersion, broadcast.FieldIntegrationID, broadcast.FieldTestShare, broadcast.FieldTestDuration, broadcast.FieldBouncesAcceptedBy:
 			values[i] = new(sql.NullInt64)
-		case broadcast.FieldName, broadcast.FieldChannel, broadcast.FieldFromEmail, broadcast.FieldSendState, broadcast.FieldLocalTime, broadcast.FieldHoldReason:
+		case broadcast.FieldName, broadcast.FieldChannel, broadcast.FieldFromEmail, broadcast.FieldWinnerMetric, broadcast.FieldWinnerVerdict, broadcast.FieldSendState, broadcast.FieldLocalTime, broadcast.FieldHoldReason:
 			values[i] = new(sql.NullString)
-		case broadcast.FieldCreatedAt, broadcast.FieldUpdatedAt, broadcast.FieldArchivedAt, broadcast.FieldScheduledAt, broadcast.FieldLocalDate, broadcast.FieldSendingStartedAt, broadcast.FieldSentAt, broadcast.FieldFailedAt, broadcast.FieldCancelledAt, broadcast.FieldBounceHeldAt, broadcast.FieldBouncesAcceptedAt, broadcast.FieldContentHeldAt, broadcast.FieldContentAcceptedAt, broadcast.FieldLastScheduledAt, broadcast.FieldFirstDueAt, broadcast.FieldLastDueAt:
+		case broadcast.FieldCreatedAt, broadcast.FieldUpdatedAt, broadcast.FieldArchivedAt, broadcast.FieldTestEndsAt, broadcast.FieldScheduledAt, broadcast.FieldLocalDate, broadcast.FieldSendingStartedAt, broadcast.FieldSentAt, broadcast.FieldFailedAt, broadcast.FieldCancelledAt, broadcast.FieldBounceHeldAt, broadcast.FieldBouncesAcceptedAt, broadcast.FieldContentHeldAt, broadcast.FieldContentAcceptedAt, broadcast.FieldLastScheduledAt, broadcast.FieldFirstDueAt, broadcast.FieldLastDueAt:
 			values[i] = new(sql.NullTime)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -304,6 +316,41 @@ func (_m *Broadcast) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.IntegrationID = new(int64)
 				*_m.IntegrationID = value.Int64
+			}
+		case broadcast.FieldTestShare:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field test_share", values[i])
+			} else if value.Valid {
+				_m.TestShare = new(int)
+				*_m.TestShare = int(value.Int64)
+			}
+		case broadcast.FieldWinnerMetric:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field winner_metric", values[i])
+			} else if value.Valid {
+				_m.WinnerMetric = new(winnermetric.Metric)
+				*_m.WinnerMetric = winnermetric.Metric(value.String)
+			}
+		case broadcast.FieldTestDuration:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field test_duration", values[i])
+			} else if value.Valid {
+				_m.TestDuration = new(int)
+				*_m.TestDuration = int(value.Int64)
+			}
+		case broadcast.FieldTestEndsAt:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field test_ends_at", values[i])
+			} else if value.Valid {
+				_m.TestEndsAt = new(time.Time)
+				*_m.TestEndsAt = value.Time
+			}
+		case broadcast.FieldWinnerVerdict:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field winner_verdict", values[i])
+			} else if value.Valid {
+				_m.WinnerVerdict = new(winnerverdict.Verdict)
+				*_m.WinnerVerdict = winnerverdict.Verdict(value.String)
 			}
 		case broadcast.FieldSendState:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -544,6 +591,31 @@ func (_m *Broadcast) String() string {
 	builder.WriteString(", ")
 	if v := _m.IntegrationID; v != nil {
 		builder.WriteString("integration_id=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
+	builder.WriteString(", ")
+	if v := _m.TestShare; v != nil {
+		builder.WriteString("test_share=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
+	builder.WriteString(", ")
+	if v := _m.WinnerMetric; v != nil {
+		builder.WriteString("winner_metric=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
+	builder.WriteString(", ")
+	if v := _m.TestDuration; v != nil {
+		builder.WriteString("test_duration=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
+	builder.WriteString(", ")
+	if v := _m.TestEndsAt; v != nil {
+		builder.WriteString("test_ends_at=")
+		builder.WriteString(v.Format(time.ANSIC))
+	}
+	builder.WriteString(", ")
+	if v := _m.WinnerVerdict; v != nil {
+		builder.WriteString("winner_verdict=")
 		builder.WriteString(fmt.Sprintf("%v", *v))
 	}
 	builder.WriteString(", ")

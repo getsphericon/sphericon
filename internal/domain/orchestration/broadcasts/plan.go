@@ -7,24 +7,25 @@ import (
 	"slices"
 	"time"
 
-	"github.com/getsphericon/sphericon/internal/kernel/validation"
-
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/ent/contact"
+	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/stateless/localdue"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/stateless/pacing"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/stateless/testshare"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
+	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
@@ -142,9 +143,16 @@ func (d *Delivery) plan(ctx context.Context, s *ent.Scoped, id int64, c change) 
 	if err != nil {
 		return nil, err
 	}
-	// The content's own check on what is written, the one its save made (Content.Check).
-	if verr := content.Check(linkLength); verr != nil {
-		return nil, d.failPlan(ctx, s, b.ID, fmt.Errorf("broadcast %d: content does not render: %w", b.ID, verr), d.now())
+	// The content's own check on what is written, the one its save made (Content.Check), for each
+	// Variant.
+	contents, err := contentsOf(b)
+	if err != nil {
+		return nil, err
+	}
+	for _, content := range contents {
+		if verr := content.Check(linkLength); verr != nil {
+			return nil, d.failPlan(ctx, s, b.ID, fmt.Errorf("broadcast %d: content does not render: %w", b.ID, verr), d.now())
+		}
 	}
 
 	// The Broadcast is read again: begin has pinned the version of a draft's Segment. An audience
@@ -163,8 +171,18 @@ func (d *Delivery) plan(ctx context.Context, s *ent.Scoped, id int64, c change) 
 
 	// Re-read the full row set so the returned ids are complete and retry-safe
 	// (independent of which rows this attempt actually inserted), in the order they are due.
+	// A Winner picked while the rows were written is given to those the pick did not see; the rows
+	// still waiting for one are no part of what is sent now.
+	waiting, err := d.releaseWaiting(ctx, s, b.ID)
+	if err != nil {
+		return nil, err
+	}
+	where := []predicate.BroadcastRecipient{broadcastrecipient.BroadcastID(b.ID)}
+	if waiting {
+		where = append(where, broadcastrecipient.Not(waitingRest()))
+	}
 	ids, err := s.BroadcastRecipient().Query().
-		Where(broadcastrecipient.BroadcastID(b.ID)).
+		Where(where...).
 		Order(ent.Asc(broadcastrecipient.FieldDueAt), ent.Asc(broadcastrecipient.FieldID)).
 		IDs(ctx)
 	if err != nil {
@@ -182,12 +200,34 @@ func (d *Delivery) plan(ctx context.Context, s *ent.Scoped, id int64, c change) 
 		return nil, fmt.Errorf("%w: broadcast %d was cancelled while it was planned", lifecycle.ErrInvalidTransition, b.ID)
 	}
 
+	// A test share nobody fell into starts its window now.
+	if err := settleTestWindow(ctx, d.bus, s, b.ID, d.now()); err != nil {
+		return nil, err
+	}
 	if len(ids) == 0 {
 		if err := finalize(ctx, s, d.bus, d.segments, b.ID, d.now()); err != nil {
 			return nil, err
 		}
 	}
 	return ids, nil
+}
+
+// releaseWaiting gives the Winner of Broadcast id, once one is picked, to the recipients still
+// waiting for it, and reports whether the Broadcast is a Split test with its rest still waiting.
+func (d *Delivery) releaseWaiting(ctx context.Context, s *ent.Scoped, id int64) (bool, error) {
+	b, err := getWithVariants(ctx, s, id)
+	if err != nil {
+		return false, fmt.Errorf("load broadcast %d: %w", id, err)
+	}
+	if !isSplitTest(b) {
+		return false, nil
+	}
+	winner := WinnerOf(b.Edges.Variants)
+	if winner == nil {
+		return true, nil
+	}
+	_, err = releaseRest(ctx, s, id, winner.ID, d.now())
+	return false, err
 }
 
 // A local-time plan commits all batches and the span together. The row lock
@@ -247,10 +287,36 @@ func (d *Delivery) insertRecipients(ctx context.Context, s *ent.Scoped, current 
 // scheduled time when that is later.
 func (d *Delivery) writeRecipients(ctx context.Context, s *ent.Scoped, current *ent.Broadcast, planned []plannedRecipient) error {
 	start := lo.Latest(d.now(), lo.FromPtr(current.ScheduledAt))
+	b, err := getWithVariants(ctx, s, current.ID)
+	if err != nil {
+		return err
+	}
+	variants, err := variantsOf(b)
+	if err != nil {
+		return err
+	}
+	// The Variant each recipient is sent, and whether it is in the test share of a Split test (ADR
+	// 0152). Outside the share it waits for the Winner, with no place in the backlog, unless one is
+	// picked already.
+	winner := WinnerOf(variants)
+	share := testshare.Share{BroadcastID: b.ID, Percent: lo.FromPtr(b.TestShare), Variants: len(variants)}
+	assign := func(contactID int64) (variant *ent.BroadcastVariant, inTest bool) {
+		if len(variants) == 1 {
+			return variants[0], false
+		}
+		if in, i := share.Assign(contactID); in {
+			return variants[i], true
+		}
+		return winner, false
+	}
 	for chunk := range slices.Chunk(planned, recipientInsertChunk) {
 		builders := lo.Map(chunk, func(r plannedRecipient, _ int) *ent.BroadcastRecipientScopedCreate {
 			create := s.BroadcastRecipient().Create().SetBroadcastID(current.ID).SetContactID(r.contactID)
-			create.SetQueueAt(lo.FromPtrOr(r.dueAt, start))
+			variant, inTest := assign(r.contactID)
+			create.SetInTest(inTest)
+			if variant != nil {
+				create.SetVariantID(variant.ID).SetQueueAt(lo.FromPtrOr(r.dueAt, start))
+			}
 			if r.dueAt != nil {
 				create.SetDueAt(*r.dueAt)
 			}
@@ -435,16 +501,45 @@ func (a audiences) matching(ctx context.Context, s *ent.Scoped, ch channels.Chan
 // if it ran now, on the Instance clock: an estimate for a scheduled Broadcast, whose audience is
 // taken when it starts. ErrNoAudience when its plan would fail it instead.
 func (m *Module) AudienceSize(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) (int, error) {
-	var n int
+	count, err := m.audienceCount(ctx, s, b)
+	return count.Recipients, err
+}
+
+// AudienceCount is the Contacts a plan would take (ADR 0149).
+type AudienceCount struct {
+	Recipients int
+	// TestRecipients is how many of them would be in the test share of a Split test (ADR 0152); nil
+	// for a Broadcast that is none.
+	TestRecipients *int
+}
+
+// audienceCount is AudienceSize with the size of a Split test's test share. b is loaded with its
+// Variants.
+func (m *Module) audienceCount(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) (AudienceCount, error) {
+	var count AudienceCount
 	err := m.audiences.reading(ctx, s, func(ts *ent.Scoped) error {
 		audience, err := m.audiences.of(ctx, ts, b)
 		if err != nil {
 			return err
 		}
-		n, err = audience.Count(ctx)
-		return err
+		if !isSplitTest(b) || b.TestShare == nil {
+			count.Recipients, err = audience.Count(ctx)
+			return err
+		}
+		// The share is decided Contact by Contact, as the plan decides it, so the two agree.
+		ids, err := audience.IDs(ctx)
+		if err != nil {
+			return err
+		}
+		share := testshare.Share{BroadcastID: b.ID, Percent: *b.TestShare, Variants: len(b.Edges.Variants)}
+		count.Recipients = len(ids)
+		count.TestRecipients = new(lo.CountBy(ids, func(id int64) bool {
+			in, _ := share.Assign(id)
+			return in
+		}))
+		return nil
 	})
-	return n, err
+	return count, err
 }
 
 // callsPerRecipient is how many calls to the provider each of the recipients makes, in their

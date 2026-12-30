@@ -14,6 +14,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/winnermetric"
+	"github.com/getsphericon/sphericon/internal/vocabulary/winnerverdict"
 )
 
 // Mutation represents an operation that mutates the Broadcast nodes in the graph.
@@ -30,6 +32,13 @@ type Mutation struct {
 	from_email              *emailaddress.Address
 	segment_version         *int64
 	addsegment_version      *int64
+	test_share              *int
+	addtest_share           *int
+	winner_metric           *winnermetric.Metric
+	test_duration           *int
+	addtest_duration        *int
+	test_ends_at            *time.Time
+	winner_verdict          *winnerverdict.Verdict
 	send_state              *sendstate.State
 	scheduled_at            *time.Time
 	local_date              *time.Time
@@ -428,6 +437,208 @@ func (m *Mutation) IntegrationIDCleared() bool {
 func (m *Mutation) ResetIntegrationID() {
 	m.integration = nil
 	delete(m.clearedFields, FieldIntegrationID)
+}
+
+// SetTestShare sets the "test_share" field.
+func (m *Mutation) SetTestShare(i int) {
+	m.test_share = &i
+	m.addtest_share = nil
+}
+
+// TestShare returns the value of the "test_share" field in the mutation.
+func (m *Mutation) TestShare() (r int, exists bool) {
+	v := m.test_share
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// AddTestShare adds i to the "test_share" field.
+func (m *Mutation) AddTestShare(i int) {
+	if m.addtest_share != nil {
+		*m.addtest_share += i
+	} else {
+		m.addtest_share = &i
+	}
+}
+
+// AddedTestShare returns the value that was added to the "test_share" field in this mutation.
+func (m *Mutation) AddedTestShare() (r int, exists bool) {
+	v := m.addtest_share
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearTestShare clears the value of the "test_share" field.
+func (m *Mutation) ClearTestShare() {
+	m.test_share = nil
+	m.addtest_share = nil
+	m.clearedFields[FieldTestShare] = struct{}{}
+}
+
+// TestShareCleared returns if the "test_share" field was cleared in this mutation.
+func (m *Mutation) TestShareCleared() bool {
+	_, ok := m.clearedFields[FieldTestShare]
+	return ok
+}
+
+// ResetTestShare resets all changes to the "test_share" field.
+func (m *Mutation) ResetTestShare() {
+	m.test_share = nil
+	m.addtest_share = nil
+	delete(m.clearedFields, FieldTestShare)
+}
+
+// SetWinnerMetric sets the "winner_metric" field.
+func (m *Mutation) SetWinnerMetric(w winnermetric.Metric) {
+	m.winner_metric = &w
+}
+
+// WinnerMetric returns the value of the "winner_metric" field in the mutation.
+func (m *Mutation) WinnerMetric() (r winnermetric.Metric, exists bool) {
+	v := m.winner_metric
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearWinnerMetric clears the value of the "winner_metric" field.
+func (m *Mutation) ClearWinnerMetric() {
+	m.winner_metric = nil
+	m.clearedFields[FieldWinnerMetric] = struct{}{}
+}
+
+// WinnerMetricCleared returns if the "winner_metric" field was cleared in this mutation.
+func (m *Mutation) WinnerMetricCleared() bool {
+	_, ok := m.clearedFields[FieldWinnerMetric]
+	return ok
+}
+
+// ResetWinnerMetric resets all changes to the "winner_metric" field.
+func (m *Mutation) ResetWinnerMetric() {
+	m.winner_metric = nil
+	delete(m.clearedFields, FieldWinnerMetric)
+}
+
+// SetTestDuration sets the "test_duration" field.
+func (m *Mutation) SetTestDuration(i int) {
+	m.test_duration = &i
+	m.addtest_duration = nil
+}
+
+// TestDuration returns the value of the "test_duration" field in the mutation.
+func (m *Mutation) TestDuration() (r int, exists bool) {
+	v := m.test_duration
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// AddTestDuration adds i to the "test_duration" field.
+func (m *Mutation) AddTestDuration(i int) {
+	if m.addtest_duration != nil {
+		*m.addtest_duration += i
+	} else {
+		m.addtest_duration = &i
+	}
+}
+
+// AddedTestDuration returns the value that was added to the "test_duration" field in this mutation.
+func (m *Mutation) AddedTestDuration() (r int, exists bool) {
+	v := m.addtest_duration
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearTestDuration clears the value of the "test_duration" field.
+func (m *Mutation) ClearTestDuration() {
+	m.test_duration = nil
+	m.addtest_duration = nil
+	m.clearedFields[FieldTestDuration] = struct{}{}
+}
+
+// TestDurationCleared returns if the "test_duration" field was cleared in this mutation.
+func (m *Mutation) TestDurationCleared() bool {
+	_, ok := m.clearedFields[FieldTestDuration]
+	return ok
+}
+
+// ResetTestDuration resets all changes to the "test_duration" field.
+func (m *Mutation) ResetTestDuration() {
+	m.test_duration = nil
+	m.addtest_duration = nil
+	delete(m.clearedFields, FieldTestDuration)
+}
+
+// SetTestEndsAt sets the "test_ends_at" field.
+func (m *Mutation) SetTestEndsAt(t time.Time) {
+	m.test_ends_at = &t
+}
+
+// TestEndsAt returns the value of the "test_ends_at" field in the mutation.
+func (m *Mutation) TestEndsAt() (r time.Time, exists bool) {
+	v := m.test_ends_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearTestEndsAt clears the value of the "test_ends_at" field.
+func (m *Mutation) ClearTestEndsAt() {
+	m.test_ends_at = nil
+	m.clearedFields[FieldTestEndsAt] = struct{}{}
+}
+
+// TestEndsAtCleared returns if the "test_ends_at" field was cleared in this mutation.
+func (m *Mutation) TestEndsAtCleared() bool {
+	_, ok := m.clearedFields[FieldTestEndsAt]
+	return ok
+}
+
+// ResetTestEndsAt resets all changes to the "test_ends_at" field.
+func (m *Mutation) ResetTestEndsAt() {
+	m.test_ends_at = nil
+	delete(m.clearedFields, FieldTestEndsAt)
+}
+
+// SetWinnerVerdict sets the "winner_verdict" field.
+func (m *Mutation) SetWinnerVerdict(w winnerverdict.Verdict) {
+	m.winner_verdict = &w
+}
+
+// WinnerVerdict returns the value of the "winner_verdict" field in the mutation.
+func (m *Mutation) WinnerVerdict() (r winnerverdict.Verdict, exists bool) {
+	v := m.winner_verdict
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearWinnerVerdict clears the value of the "winner_verdict" field.
+func (m *Mutation) ClearWinnerVerdict() {
+	m.winner_verdict = nil
+	m.clearedFields[FieldWinnerVerdict] = struct{}{}
+}
+
+// WinnerVerdictCleared returns if the "winner_verdict" field was cleared in this mutation.
+func (m *Mutation) WinnerVerdictCleared() bool {
+	_, ok := m.clearedFields[FieldWinnerVerdict]
+	return ok
+}
+
+// ResetWinnerVerdict resets all changes to the "winner_verdict" field.
+func (m *Mutation) ResetWinnerVerdict() {
+	m.winner_verdict = nil
+	delete(m.clearedFields, FieldWinnerVerdict)
 }
 
 // SetSendState sets the "send_state" field.
@@ -1305,7 +1516,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 29)
+	fields := make([]string, 0, 34)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -1341,6 +1552,21 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.integration != nil {
 		fields = append(fields, FieldIntegrationID)
+	}
+	if m.test_share != nil {
+		fields = append(fields, FieldTestShare)
+	}
+	if m.winner_metric != nil {
+		fields = append(fields, FieldWinnerMetric)
+	}
+	if m.test_duration != nil {
+		fields = append(fields, FieldTestDuration)
+	}
+	if m.test_ends_at != nil {
+		fields = append(fields, FieldTestEndsAt)
+	}
+	if m.winner_verdict != nil {
+		fields = append(fields, FieldWinnerVerdict)
 	}
 	if m.send_state != nil {
 		fields = append(fields, FieldSendState)
@@ -1425,6 +1651,16 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.SegmentVersion()
 	case FieldIntegrationID:
 		return m.IntegrationID()
+	case FieldTestShare:
+		return m.TestShare()
+	case FieldWinnerMetric:
+		return m.WinnerMetric()
+	case FieldTestDuration:
+		return m.TestDuration()
+	case FieldTestEndsAt:
+		return m.TestEndsAt()
+	case FieldWinnerVerdict:
+		return m.WinnerVerdict()
 	case FieldSendState:
 		return m.SendState()
 	case FieldScheduledAt:
@@ -1559,6 +1795,41 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetIntegrationID(v)
 		return nil
+	case FieldTestShare:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTestShare(v)
+		return nil
+	case FieldWinnerMetric:
+		v, ok := value.(winnermetric.Metric)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetWinnerMetric(v)
+		return nil
+	case FieldTestDuration:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTestDuration(v)
+		return nil
+	case FieldTestEndsAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTestEndsAt(v)
+		return nil
+	case FieldWinnerVerdict:
+		v, ok := value.(winnerverdict.Verdict)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetWinnerVerdict(v)
+		return nil
 	case FieldSendState:
 		v, ok := value.(sendstate.State)
 		if !ok {
@@ -1692,6 +1963,12 @@ func (m *Mutation) AddedFields() []string {
 	if m.addsegment_version != nil {
 		fields = append(fields, FieldSegmentVersion)
 	}
+	if m.addtest_share != nil {
+		fields = append(fields, FieldTestShare)
+	}
+	if m.addtest_duration != nil {
+		fields = append(fields, FieldTestDuration)
+	}
 	return fields
 }
 
@@ -1704,6 +1981,10 @@ func (m *Mutation) AddedField(name string) (ent.Value, bool) {
 		return m.AddedRevision()
 	case FieldSegmentVersion:
 		return m.AddedSegmentVersion()
+	case FieldTestShare:
+		return m.AddedTestShare()
+	case FieldTestDuration:
+		return m.AddedTestDuration()
 	}
 	return nil, false
 }
@@ -1726,6 +2007,20 @@ func (m *Mutation) AddField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddSegmentVersion(v)
+		return nil
+	case FieldTestShare:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddTestShare(v)
+		return nil
+	case FieldTestDuration:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddTestDuration(v)
 		return nil
 	}
 	return fmt.Errorf("unknown Broadcast numeric field %s", name)
@@ -1752,6 +2047,21 @@ func (m *Mutation) ClearedFields() []string {
 	}
 	if m.FieldCleared(FieldIntegrationID) {
 		fields = append(fields, FieldIntegrationID)
+	}
+	if m.FieldCleared(FieldTestShare) {
+		fields = append(fields, FieldTestShare)
+	}
+	if m.FieldCleared(FieldWinnerMetric) {
+		fields = append(fields, FieldWinnerMetric)
+	}
+	if m.FieldCleared(FieldTestDuration) {
+		fields = append(fields, FieldTestDuration)
+	}
+	if m.FieldCleared(FieldTestEndsAt) {
+		fields = append(fields, FieldTestEndsAt)
+	}
+	if m.FieldCleared(FieldWinnerVerdict) {
+		fields = append(fields, FieldWinnerVerdict)
 	}
 	if m.FieldCleared(FieldScheduledAt) {
 		fields = append(fields, FieldScheduledAt)
@@ -1832,6 +2142,21 @@ func (m *Mutation) ClearField(name string) error {
 		return nil
 	case FieldIntegrationID:
 		m.ClearIntegrationID()
+		return nil
+	case FieldTestShare:
+		m.ClearTestShare()
+		return nil
+	case FieldWinnerMetric:
+		m.ClearWinnerMetric()
+		return nil
+	case FieldTestDuration:
+		m.ClearTestDuration()
+		return nil
+	case FieldTestEndsAt:
+		m.ClearTestEndsAt()
+		return nil
+	case FieldWinnerVerdict:
+		m.ClearWinnerVerdict()
 		return nil
 	case FieldScheduledAt:
 		m.ClearScheduledAt()
@@ -1924,6 +2249,21 @@ func (m *Mutation) ResetField(name string) error {
 		return nil
 	case FieldIntegrationID:
 		m.ResetIntegrationID()
+		return nil
+	case FieldTestShare:
+		m.ResetTestShare()
+		return nil
+	case FieldWinnerMetric:
+		m.ResetWinnerMetric()
+		return nil
+	case FieldTestDuration:
+		m.ResetTestDuration()
+		return nil
+	case FieldTestEndsAt:
+		m.ResetTestEndsAt()
+		return nil
+	case FieldWinnerVerdict:
+		m.ResetWinnerVerdict()
 		return nil
 	case FieldSendState:
 		m.ResetSendState()

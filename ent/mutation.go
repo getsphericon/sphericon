@@ -245,6 +245,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookwait"
 	"github.com/getsphericon/sphericon/internal/vocabulary/whatsappmessage"
 	"github.com/getsphericon/sphericon/internal/vocabulary/whatsappobservation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/winnermetric"
+	"github.com/getsphericon/sphericon/internal/vocabulary/winnerverdict"
 	"github.com/getsphericon/sphericon/internal/vocabulary/zonejudgment"
 	"github.com/getsphericon/sphericon/libs/email-editor/emailblocks"
 	"github.com/shopspring/decimal"
@@ -6936,6 +6938,91 @@ func (m *BroadcastMutation) OldIntegrationID(ctx context.Context) (v *int64, err
 	return oldValue.IntegrationID, nil
 }
 
+// OldTestShare returns the old "test_share" field's value of the Broadcast entity.
+// If the Broadcast object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BroadcastMutation) OldTestShare(ctx context.Context) (v *int, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldTestShare is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldTestShare requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTestShare: %w", err)
+	}
+	return oldValue.TestShare, nil
+}
+
+// OldWinnerMetric returns the old "winner_metric" field's value of the Broadcast entity.
+// If the Broadcast object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BroadcastMutation) OldWinnerMetric(ctx context.Context) (v *winnermetric.Metric, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldWinnerMetric is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldWinnerMetric requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWinnerMetric: %w", err)
+	}
+	return oldValue.WinnerMetric, nil
+}
+
+// OldTestDuration returns the old "test_duration" field's value of the Broadcast entity.
+// If the Broadcast object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BroadcastMutation) OldTestDuration(ctx context.Context) (v *int, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldTestDuration is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldTestDuration requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTestDuration: %w", err)
+	}
+	return oldValue.TestDuration, nil
+}
+
+// OldTestEndsAt returns the old "test_ends_at" field's value of the Broadcast entity.
+// If the Broadcast object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BroadcastMutation) OldTestEndsAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldTestEndsAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldTestEndsAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTestEndsAt: %w", err)
+	}
+	return oldValue.TestEndsAt, nil
+}
+
+// OldWinnerVerdict returns the old "winner_verdict" field's value of the Broadcast entity.
+// If the Broadcast object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BroadcastMutation) OldWinnerVerdict(ctx context.Context) (v *winnerverdict.Verdict, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldWinnerVerdict is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldWinnerVerdict requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWinnerVerdict: %w", err)
+	}
+	return oldValue.WinnerVerdict, nil
+}
+
 // OldSendState returns the old "send_state" field's value of the Broadcast entity.
 // If the Broadcast object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -7254,6 +7341,16 @@ func (m *BroadcastMutation) OldField(ctx context.Context, name string) (ent.Valu
 		return m.OldSegmentVersion(ctx)
 	case broadcast.FieldIntegrationID:
 		return m.OldIntegrationID(ctx)
+	case broadcast.FieldTestShare:
+		return m.OldTestShare(ctx)
+	case broadcast.FieldWinnerMetric:
+		return m.OldWinnerMetric(ctx)
+	case broadcast.FieldTestDuration:
+		return m.OldTestDuration(ctx)
+	case broadcast.FieldTestEndsAt:
+		return m.OldTestEndsAt(ctx)
+	case broadcast.FieldWinnerVerdict:
+		return m.OldWinnerVerdict(ctx)
 	case broadcast.FieldSendState:
 		return m.OldSendState(ctx)
 	case broadcast.FieldScheduledAt:
@@ -7836,6 +7933,40 @@ func (m *BroadcastRecipientMutation) OldContactID(ctx context.Context) (v int64,
 	return oldValue.ContactID, nil
 }
 
+// OldVariantID returns the old "variant_id" field's value of the BroadcastRecipient entity.
+// If the BroadcastRecipient object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BroadcastRecipientMutation) OldVariantID(ctx context.Context) (v *int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldVariantID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldVariantID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldVariantID: %w", err)
+	}
+	return oldValue.VariantID, nil
+}
+
+// OldInTest returns the old "in_test" field's value of the BroadcastRecipient entity.
+// If the BroadcastRecipient object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BroadcastRecipientMutation) OldInTest(ctx context.Context) (v bool, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldInTest is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldInTest requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldInTest: %w", err)
+	}
+	return oldValue.InTest, nil
+}
+
 // OldDeferredUntil returns the old "deferred_until" field's value of the BroadcastRecipient entity.
 // If the BroadcastRecipient object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -7953,6 +8084,10 @@ func (m *BroadcastRecipientMutation) OldField(ctx context.Context, name string) 
 		return m.OldBroadcastID(ctx)
 	case broadcastrecipient.FieldContactID:
 		return m.OldContactID(ctx)
+	case broadcastrecipient.FieldVariantID:
+		return m.OldVariantID(ctx)
+	case broadcastrecipient.FieldInTest:
+		return m.OldInTest(ctx)
 	case broadcastrecipient.FieldDeferredUntil:
 		return m.OldDeferredUntil(ctx)
 	case broadcastrecipient.FieldDeferralCause:
@@ -8163,6 +8298,23 @@ func (m *BroadcastVariantMutation) OldPosition(ctx context.Context) (v int, err 
 		return v, fmt.Errorf("querying old value for OldPosition: %w", err)
 	}
 	return oldValue.Position, nil
+}
+
+// OldWonAt returns the old "won_at" field's value of the BroadcastVariant entity.
+// If the BroadcastVariant object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BroadcastVariantMutation) OldWonAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldWonAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldWonAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWonAt: %w", err)
+	}
+	return oldValue.WonAt, nil
 }
 
 // OldSubject returns the old "subject" field's value of the BroadcastVariant entity.
@@ -8401,6 +8553,8 @@ func (m *BroadcastVariantMutation) OldField(ctx context.Context, name string) (e
 		return m.OldBroadcastID(ctx)
 	case broadcastvariant.FieldPosition:
 		return m.OldPosition(ctx)
+	case broadcastvariant.FieldWonAt:
+		return m.OldWonAt(ctx)
 	case broadcastvariant.FieldSubject:
 		return m.OldSubject(ctx)
 	case broadcastvariant.FieldPreviewText:

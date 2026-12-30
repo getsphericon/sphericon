@@ -115,6 +115,13 @@ func (m *Module) progressOf(ctx context.Context, s *ent.Scoped, b *ent.Broadcast
 	if p.Remaining == 0 || b.HoldReason != nil {
 		return p, nil
 	}
+	// The rest of a Split test goes when its Winner is picked, which no limit tells.
+	if b.TestShare != nil {
+		waiting, err := s.BroadcastRecipient().Query().Where(broadcastrecipient.BroadcastID(b.ID), waitingRest(), Pending()).Exist(ctx)
+		if err != nil || waiting {
+			return p, err
+		}
+	}
 	route, err := m.out.Route(ctx, s, b.Channel, b.IntegrationID)
 	if err != nil {
 		return nil, err

@@ -490,6 +490,12 @@ type Handler interface {
 	//
 	// GET /email-broadcasts/{broadcastId}/segment
 	EmailBroadcastsGetSegment(ctx context.Context, params EmailBroadcastsGetSegmentParams) (*BroadcastSummaryHeaders, error)
+	// EmailBroadcastsPickWinner implements EmailBroadcasts_pickWinner operation.
+	//
+	// Pick a Split test's Winner once it is sending; the rest gets its content. Final.
+	//
+	// POST /email-broadcasts/{broadcastId}/pick-winner
+	EmailBroadcastsPickWinner(ctx context.Context, req *PickBroadcastWinnerInput, params EmailBroadcastsPickWinnerParams) (*BroadcastSummaryHeaders, error)
 	// EmailBroadcastsReport implements EmailBroadcasts_report operation.
 	//
 	// Read the delivery report: sent, skipped, failed, opened and clicked counts, the orders and revenue
@@ -1079,6 +1085,12 @@ type Handler interface {
 	//
 	// GET /sms-broadcasts/{broadcastId}/segment
 	SMSBroadcastsGetSegment(ctx context.Context, params SMSBroadcastsGetSegmentParams) (*BroadcastSummaryHeaders, error)
+	// SMSBroadcastsPickWinner implements SmsBroadcasts_pickWinner operation.
+	//
+	// Pick a Split test's Winner once it is sending; the rest gets its content. Final.
+	//
+	// POST /sms-broadcasts/{broadcastId}/pick-winner
+	SMSBroadcastsPickWinner(ctx context.Context, req *PickBroadcastWinnerInput, params SMSBroadcastsPickWinnerParams) (*BroadcastSummaryHeaders, error)
 	// SMSBroadcastsReport implements SmsBroadcasts_report operation.
 	//
 	// Read the delivery report: sent, skipped, failed, opened and clicked counts, the orders and revenue
@@ -1430,6 +1442,12 @@ type Handler interface {
 	//
 	// GET /telegram-broadcasts/{broadcastId}/segment
 	TelegramBroadcastsGetSegment(ctx context.Context, params TelegramBroadcastsGetSegmentParams) (*BroadcastSummaryHeaders, error)
+	// TelegramBroadcastsPickWinner implements TelegramBroadcasts_pickWinner operation.
+	//
+	// Pick a Split test's Winner once it is sending; the rest gets its content. Final.
+	//
+	// POST /telegram-broadcasts/{broadcastId}/pick-winner
+	TelegramBroadcastsPickWinner(ctx context.Context, req *PickBroadcastWinnerInput, params TelegramBroadcastsPickWinnerParams) (*BroadcastSummaryHeaders, error)
 	// TelegramBroadcastsReport implements TelegramBroadcasts_report operation.
 	//
 	// Read the delivery report: sent, skipped, failed, opened and clicked counts, the orders and revenue
@@ -1872,6 +1890,12 @@ type Handler interface {
 	//
 	// GET /whatsapp-broadcasts/{broadcastId}/segment
 	WhatsappBroadcastsGetSegment(ctx context.Context, params WhatsappBroadcastsGetSegmentParams) (*BroadcastSummaryHeaders, error)
+	// WhatsappBroadcastsPickWinner implements WhatsappBroadcasts_pickWinner operation.
+	//
+	// Pick a Split test's Winner once it is sending; the rest gets its content. Final.
+	//
+	// POST /whatsapp-broadcasts/{broadcastId}/pick-winner
+	WhatsappBroadcastsPickWinner(ctx context.Context, req *PickBroadcastWinnerInput, params WhatsappBroadcastsPickWinnerParams) (*BroadcastSummaryHeaders, error)
 	// WhatsappBroadcastsReport implements WhatsappBroadcasts_report operation.
 	//
 	// Read the delivery report: sent, skipped, failed, opened and clicked counts, the orders and revenue

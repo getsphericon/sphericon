@@ -31,7 +31,11 @@ type Review struct {
 	SegmentVersion *int64
 	Hosts          []knownhosts.Reviewed
 	Recipients     *int
-	Refusals       []Refusal
+	// TestRecipients is how many of Recipients a Split test's test share would take.
+	TestRecipients *int
+	// SampleSize sets a Split test's groups against the size a comparison needs; nil without one.
+	SampleSize *SampleSize
+	Refusals   []Refusal
 	// Warnings are what the Broadcast would go out with that deserves a look and blocks nothing.
 	Warnings []Warning
 }
@@ -80,6 +84,10 @@ func (m *Module) Review(ctx context.Context, s *ent.Scoped, id int64, in ReviewI
 	if err != nil {
 		return Review{}, err
 	}
+	size, err := m.sampleSizeOf(ctx, s, b, audience.testRecipients)
+	if err != nil {
+		return Review{}, err
+	}
 	found, err := hostsOf(b)
 	if err != nil {
 		return Review{}, err
@@ -88,7 +96,7 @@ func (m *Module) Review(ctx context.Context, s *ent.Scoped, id int64, in ReviewI
 	if err != nil {
 		return Review{}, err
 	}
-	return Review{Revision: b.Revision, Authors: authors, SegmentAuthor: segmentAuthor, SegmentVersion: audience.segmentVersion, Hosts: hosts, Recipients: audience.recipients, Refusals: refusals, Warnings: warnings}, nil
+	return Review{Revision: b.Revision, Authors: authors, SegmentAuthor: segmentAuthor, SegmentVersion: audience.segmentVersion, Hosts: hosts, Recipients: audience.recipients, TestRecipients: audience.testRecipients, SampleSize: size, Refusals: refusals, Warnings: warnings}, nil
 }
 
 // ReviewLocal is Review for a planned start as the console names it, read on the Workspace's clock.
@@ -108,6 +116,7 @@ func (m *Module) ReviewLocal(ctx context.Context, s *ent.Scoped, id int64, in Lo
 type countedAudience struct {
 	segmentVersion *int64
 	recipients     *int
+	testRecipients *int
 }
 
 // refusalsAndCount gathers what Schedule would stop at: the rules it and Send ask, each deciding its
@@ -131,7 +140,7 @@ func (m *Module) refusalsAndCount(ctx context.Context, s *ent.Scoped, b *ent.Bro
 	// A draft and a scheduled Broadcast are counted on their Segment's latest version, the one Schedule
 	// would pin (a scheduled one adopts it, ADR 0316); a Broadcast past them holds the version it pinned.
 	counted := *b
-	var recipients *int
+	var recipients, testRecipients *int
 	if b.SegmentVersion == nil || b.SendState == sendstate.Scheduled {
 		seg, err := keptAudience(ctx, m.segments, s, b)
 		if err := refuse(err); err != nil {
@@ -142,13 +151,13 @@ func (m *Module) refusalsAndCount(ctx context.Context, s *ent.Scoped, b *ent.Bro
 		}
 	}
 	if counted.SegmentVersion != nil {
-		n, err := m.AudienceSize(ctx, s, &counted)
+		n, err := m.audienceCount(ctx, s, &counted)
 		err = uncountable(err)
 		if err := refuse(err); err != nil {
 			return nil, countedAudience{}, err
 		}
 		if err == nil {
-			recipients = &n
+			recipients, testRecipients = &n.Recipients, n.TestRecipients
 		}
 	}
 	// The template is read from Meta, which the claim does outside its transaction (checkTemplate).
@@ -158,7 +167,7 @@ func (m *Module) refusalsAndCount(ctx context.Context, s *ent.Scoped, b *ent.Bro
 			return nil, countedAudience{}, err
 		}
 	}
-	return refusals, countedAudience{segmentVersion: counted.SegmentVersion, recipients: recipients}, nil
+	return refusals, countedAudience{segmentVersion: counted.SegmentVersion, recipients: recipients, testRecipients: testRecipients}, nil
 }
 
 // lastSegmentAuthor is the author of the Segment id with the latest write: nil without a Segment
