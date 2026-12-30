@@ -97,7 +97,7 @@ func TestSiteConnectionCapabilityActivation(t *testing.T) {
 			require.NoError(t, err)
 			_, err = addSMS(limited, "+15555550103")
 			refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-			assert.Contains(t, map[string]string(refused.Fields)["config.connectionId"], "This account lacks the required permission. Grant it in the provider account, then check the connection again.")
+			assert.Contains(t, map[string]string(refused.Fields)["config.connectionId"], "This account lacks the required permission. Grant it in the provider account, then try again.")
 			provider.sms.Store(int32(v1.CheckState_CHECK_STATE_UNKNOWN))
 			assert.Contains(t, check(limited), siteapi.ConnectionFeatureCheck{
 				Capability: siteapi.ProviderCapabilitySMSSend, Availability: siteapi.ConnectionCheckStateUnknown,

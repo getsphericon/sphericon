@@ -57,8 +57,8 @@ model ConnectionResource {
   /** The one status of the Connection (ADR 0327): the first of its values that holds, in their order. `standing` says why the account is held or warned. */
   status: ConnectionStatus;
 
-  /** What is wrong with a Data source alone, each that holds now, in the order of the values, paused or held or not; empty when nothing is. */
-  troubles: DataSourceTrouble[];
+  /** What is wrong with one use of the Connection alone, each that holds now, in the order of the values, paused or held or not; empty when nothing is. */
+  troubles: ConnectionTrouble[];
 
   /** The Channels a sender can be added on now; none when `senderBlockedBy` says why. What a check of the account finds is not counted. */
   senderChannels: IntegrationChannel[];
@@ -149,15 +149,15 @@ enum ConnectionStatus {
   /** The provider refuses the credentials: every Integration through the Connection is held until they are replaced. */
   provider_refused,
 
-  /** Nothing holds it, and a Member should look: the provider has put the account on probation or in its sandbox or does not answer it, or a Data source lacks an authorization, has a delivery to settle, a topic subscription not confirmed, or a topic or Import stream no longer offered. What one Integration through it needs is not counted, nor is a quota that could not be read or a spent Provider limit. */
+  /** Nothing holds it, and a Member should look: the provider has put the account on probation or in its sandbox or does not answer it, or a Data source lacks an authorization, has a delivery to settle, a topic subscription not confirmed, or a topic or Import stream no longer offered, or its Warehouse feed stopped or keeps failing. What one Integration through it needs is not counted, nor is a quota that could not be read or a spent Provider limit. */
   needs_attention,
 
   /** None of the above. */
   working,
 }
 
-/** Something wrong with a Data source alone that a Member should settle. */
-enum DataSourceTrouble {
+/** Something wrong with one use of a Connection alone, a Data source or a Warehouse feed, that a Member should settle. */
+enum ConnectionTrouble {
   /** It has no authorization the app can use. */
   unauthorized,
 
@@ -169,6 +169,9 @@ enum DataSourceTrouble {
 
   /** Its adapter no longer offers a topic or an Import stream. */
   notOffered,
+
+  /** Its Warehouse feed stopped, or fails for longer than a short outage. A paused one is not told of, nor is that of a paused or held Connection. */
+  warehouseFeed,
 }
 
 /** A reason to look at a Connection's account. */
@@ -484,6 +487,9 @@ model ConnectionFeatureCheck {
 
   /** The property of the account schema that is wrong; only beside `setupRequired`, when known. */
   setting?: string;
+
+  /** True when `setting` has no value; absent for one whose value is wrong. */
+  settingBlank?: boolean;
 
   /** The rights the account lacks, as the service names them, such as `CREATE VIEW`; only beside `permissionDenied`, when known. */
   missingRights?: string[];

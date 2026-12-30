@@ -4082,6 +4082,7 @@ export const ConnectionFeatureCheck = zod.object({
   "availability": ConnectionCheckState,
   "issue": ConnectionCheckIssue.exactOptional().describe('Absent when the check found nothing in the feature\'s way.'),
   "setting": zod.string().exactOptional().describe('The property of the account schema that is wrong; only beside `setupRequired`, when known.'),
+  "settingBlank": zod.boolean().exactOptional().describe('True when `setting` has no value; absent for one whose value is wrong.'),
   "missingRights": zod.array(zod.string()).exactOptional().describe('The rights the account lacks, as the service names them, such as `CREATE VIEW`; only beside `permissionDenied`, when known.'),
   "hookState": ConnectionHookState.exactOptional().describe('Present for delivery callbacks only.'),
   "foreignTables": zod.array(SiteWarehouseFeedTableName).exactOptional().describe('The tables of a Warehouse feed whose names are taken in the database by tables the feed did not make: it needs a database of its own. Present for a Warehouse feed only.')
@@ -4236,10 +4237,10 @@ export const ConnectionStatus = zod.enum(['paused', 'settings_unusable', 'provid
 export type ConnectionStatus = zod.input<typeof ConnectionStatus>;
 export type ConnectionStatusOutput = zod.output<typeof ConnectionStatus>;
 
-export const DataSourceTrouble = zod.enum(['unauthorized', 'unsettledDelivery', 'unconfirmedTopic', 'notOffered']).describe('Something wrong with a Data source alone that a Member should settle.');
+export const ConnectionTrouble = zod.enum(['unauthorized', 'unsettledDelivery', 'unconfirmedTopic', 'notOffered', 'warehouseFeed']).describe('Something wrong with one use of a Connection alone, a Data source or a Warehouse feed, that a Member should settle.');
 
-export type DataSourceTrouble = zod.input<typeof DataSourceTrouble>;
-export type DataSourceTroubleOutput = zod.output<typeof DataSourceTrouble>;
+export type ConnectionTrouble = zod.input<typeof ConnectionTrouble>;
+export type ConnectionTroubleOutput = zod.output<typeof ConnectionTrouble>;
 
 export const IntegrationChannel = zod.enum(['email', 'telegram', 'sms', 'whatsapp']).describe('Delivery channel an integration belongs to');
 
@@ -4280,7 +4281,7 @@ export const ConnectionDetails = zod.object({
   "providerLimit": ProviderLimitStatus.describe('The Provider limit as enforced: the lower of the one set and the quota the provider reports, the one set on a tie'),
   "standing": ConnectionStanding.describe('What the provider says about this Connection\'s account (ADR 0327): read once for every Integration through it, never per Integration.'),
   "status": ConnectionStatus.describe('The one status of the Connection (ADR 0327): the first of its values that holds, in their order. `standing` says why the account is held or warned.'),
-  "troubles": zod.array(DataSourceTrouble).describe('What is wrong with a Data source alone, each that holds now, in the order of the values, paused or held or not; empty when nothing is.'),
+  "troubles": zod.array(ConnectionTrouble).describe('What is wrong with one use of the Connection alone, each that holds now, in the order of the values, paused or held or not; empty when nothing is.'),
   "senderChannels": zod.array(IntegrationChannel).describe('The Channels a sender can be added on now; none when `senderBlockedBy` says why. What a check of the account finds is not counted.'),
   "senderBlockedBy": zod.union([ConnectionSenderBlocker,zod.null()]).describe('Why no sender can be added now; null when one can.'),
   "revision": Revision.describe('The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored (ADR 0205). What the provider says of the account does not move it, nor does a token refresh or a store synchronization'),
@@ -4344,7 +4345,7 @@ export const ConnectionResource = zod.object({
   "providerLimit": ProviderLimitStatus.describe('The Provider limit as enforced: the lower of the one set and the quota the provider reports, the one set on a tie'),
   "standing": ConnectionStanding.describe('What the provider says about this Connection\'s account (ADR 0327): read once for every Integration through it, never per Integration.'),
   "status": ConnectionStatus.describe('The one status of the Connection (ADR 0327): the first of its values that holds, in their order. `standing` says why the account is held or warned.'),
-  "troubles": zod.array(DataSourceTrouble).describe('What is wrong with a Data source alone, each that holds now, in the order of the values, paused or held or not; empty when nothing is.'),
+  "troubles": zod.array(ConnectionTrouble).describe('What is wrong with one use of the Connection alone, each that holds now, in the order of the values, paused or held or not; empty when nothing is.'),
   "senderChannels": zod.array(IntegrationChannel).describe('The Channels a sender can be added on now; none when `senderBlockedBy` says why. What a check of the account finds is not counted.'),
   "senderBlockedBy": zod.union([ConnectionSenderBlocker,zod.null()]).describe('Why no sender can be added now; null when one can.'),
   "revision": Revision.describe('The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored (ADR 0205). What the provider says of the account does not move it, nor does a token refresh or a store synchronization')
@@ -13971,6 +13972,7 @@ export const SiteWarehouseFeedTable = zod.object({
   "rowsSent": zod.union([zod.int(),zod.null()]).describe('How many rows went so far while the whole history is loaded; null for a table that follows.'),
   "lastLoadedAt": zod.union([Timestamp,zod.null()]).describe('The table has everything written up to this time; null until the first load ends.'),
   "nextLoadAt": zod.union([Timestamp,zod.null()]).describe('When the load of the interval goes on or the next one starts, or a failed one is tried again; null for a table that stopped. A load a Member asked for does not move it.'),
+  "awaitsAnswerUntil": zod.union([Timestamp,zod.null()]).describe('By when the call to the database that has gone unanswered for over a minute is given up, so that the next one starts; null while there is none. That of a process that was killed is one too.'),
   "error": zod.union([SyncRunErrorCode,zod.null()]).describe('Why the last load failed; null once one succeeds. It is tried again after a pause that grows with the failures in a row, up to the interval of the feed.'),
   "stoppedAt": zod.union([Timestamp,zod.null()]).describe('When the loads stopped at a failure no other try mends, such as a refused password or a missing right; null while they go on. They go on once the Connection is authorized again.')
 }).describe('One table of a Warehouse feed. Each is loaded on its own, so one that fails does not stop the others.');

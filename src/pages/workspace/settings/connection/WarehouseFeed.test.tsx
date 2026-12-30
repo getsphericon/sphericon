@@ -10,6 +10,7 @@ import type {
   SyncRun,
   SyncRunErrorCode,
 } from '../../../../generated/site-orval/models.ts'
+import { getSiteConnectionsGetMockHandler } from '../../../../generated/site-orval/site-connections/site-connections.msw.ts'
 import {
   getSiteWarehouseFeedsGetMockHandler,
   getSiteWarehouseFeedsListSyncRunsMockHandler,
@@ -67,6 +68,7 @@ function turnedOn(
           rowsSent: null,
           lastLoadedAt: '2026-01-01T10:00:00Z',
           nextLoadAt: '2026-01-01T16:00:00Z',
+          awaitsAnswerUntil: null,
           error: null,
           stoppedAt: null,
           ...table,
@@ -88,7 +90,10 @@ function runsPage(items: SyncRun[]) {
 }
 
 beforeEach(() => {
-  worker.use(getSiteWarehouseFeedsListSyncRunsMockHandler(runsPage([])))
+  worker.use(
+    getSiteWarehouseFeedsListSyncRunsMockHandler(runsPage([])),
+    getSiteConnectionsGetMockHandler(),
+  )
 })
 
 async function open(canManage = true) {
@@ -271,6 +276,22 @@ test('loads now, pauses and resumes', async () => {
   await expect.element(state).toHaveTextContent('On')
   await loadNow.click()
   await expect.element(state).toHaveTextContent('Loading')
+})
+
+test('says that a table waits for the answer to its last call, and that no load has started', async () => {
+  const awaitsAnswerUntil = new Date(Date.now() + 12 * 60_000).toISOString()
+  worker.use(
+    getSiteWarehouseFeedsGetMockHandler(turnedOn({ awaitsAnswerUntil }, { loading: true })),
+    getSiteWarehouseFeedsLoadMockHandler(turnedOn({ awaitsAnswerUntil }, { loading: true })),
+  )
+  const screen = await open()
+  await expect
+    .element(settingOf(screen, 'Table events'))
+    .toMatchTextContent('starts after the answer, at the latest in 12 minutes')
+
+  await screen.getByRole('button', { name: 'Load now' }).click()
+  await expect.element(screen.getByText(/^No table can be loaded yet/)).toBeVisible()
+  await expect.element(screen.getByText('The load has started')).not.toBeInTheDocument()
 })
 
 test('changes the load interval', async () => {

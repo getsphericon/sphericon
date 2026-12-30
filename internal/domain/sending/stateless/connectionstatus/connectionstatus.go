@@ -22,7 +22,8 @@ const (
 	Working Status = "working"
 )
 
-// Trouble is one thing wrong with a Data source alone that a Member should settle, as /ui carries it.
+// Trouble is one thing wrong with one use of a Connection alone, a Data source or a Warehouse feed, that a Member
+// should settle, as /ui carries it.
 type Trouble string
 
 const (
@@ -34,6 +35,9 @@ const (
 	TroubleUnconfirmedTopic Trouble = "unconfirmedTopic"
 	// TroubleNotOffered: the adapter no longer offers a topic or an Import stream.
 	TroubleNotOffered Trouble = "notOffered"
+	// TroubleWarehouseFeed: the Warehouse feed stopped, or fails for longer than a short outage. The feeds are kept
+	// above the Connections, so it is no Fact of theirs (Troubled).
+	TroubleWarehouseFeed Trouble = "warehouseFeed"
 )
 
 // Facts is what the status of a Connection is decided from. A quota that could not be read and a
@@ -91,6 +95,14 @@ func Of(f Facts) Status {
 		return NeedsAttention
 	}
 	return Working
+}
+
+// Troubled is the status with one trouble more: a pause and a hold come before it.
+func (s Status) Troubled() Status {
+	if s == Working {
+		return NeedsAttention
+	}
+	return s
 }
 
 // AsksForAMember reports a status that asks a Member to do something: a hold, or what needs

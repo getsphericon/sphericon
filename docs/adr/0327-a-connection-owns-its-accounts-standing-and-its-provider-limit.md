@@ -54,9 +54,10 @@ Region, never per sender.
   probation, the sandbox and a provider that does not answer, and the one status covers a Data
   source's trouble too: no authorization (a reception not yet set up by hand leaves the store off
   instead), a delivery to settle, a topic subscription not confirmed,
-  a topic or an Import stream no longer offered. A quota that could not be read and a spent Provider
+  a topic or an Import stream no longer offered, and a Warehouse feed that stopped or keeps failing,
+  as Needs attention tells of it. A quota that could not be read and a spent Provider
   limit are not in it: mail goes on, or goes on later by itself. The status of a sender is its own.
-  The console's read names each of the Data source's troubles that holds, a paused or held Connection's too,
+  The console's read names each of these troubles that holds, a paused or held Connection's too,
   and the status says them in its details.
 - **A Built-in provider is a fact about the Provider**, from its manifest, never read from an
   Integration having no Connection: an Integration of any other Provider without one is a fault.

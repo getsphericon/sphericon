@@ -7045,6 +7045,8 @@ export interface ConnectionFeatureCheck {
   issue?: ConnectionCheckIssue;
   /** The property of the account schema that is wrong; only beside `setupRequired`, when known. */
   setting?: string;
+  /** True when `setting` has no value; absent for one whose value is wrong. */
+  settingBlank?: boolean;
   /** The rights the account lacks, as the service names them, such as `CREATE VIEW`; only beside `permissionDenied`, when known. */
   missingRights?: string[];
   /** Present for delivery callbacks only. */
@@ -7297,16 +7299,17 @@ export const ConnectionStatus = {
 } as const;
 
 /**
- * Something wrong with a Data source alone that a Member should settle.
+ * Something wrong with one use of a Connection alone, a Data source or a Warehouse feed, that a Member should settle.
  */
-export type DataSourceTrouble = typeof DataSourceTrouble[keyof typeof DataSourceTrouble];
+export type ConnectionTrouble = typeof ConnectionTrouble[keyof typeof ConnectionTrouble];
 
 
-export const DataSourceTrouble = {
+export const ConnectionTrouble = {
   unauthorized: 'unauthorized',
   unsettledDelivery: 'unsettledDelivery',
   unconfirmedTopic: 'unconfirmedTopic',
   notOffered: 'notOffered',
+  warehouseFeed: 'warehouseFeed',
 } as const;
 
 /**
@@ -7379,8 +7382,8 @@ export interface ConnectionDetails {
   standing: ConnectionStanding;
   /** The one status of the Connection (ADR 0327): the first of its values that holds, in their order. `standing` says why the account is held or warned. */
   status: ConnectionStatus;
-  /** What is wrong with a Data source alone, each that holds now, in the order of the values, paused or held or not; empty when nothing is. */
-  troubles: DataSourceTrouble[];
+  /** What is wrong with one use of the Connection alone, each that holds now, in the order of the values, paused or held or not; empty when nothing is. */
+  troubles: ConnectionTrouble[];
   /** The Channels a sender can be added on now; none when `senderBlockedBy` says why. What a check of the account finds is not counted. */
   senderChannels: IntegrationChannel[];
   /** Why no sender can be added now; null when one can. */
@@ -7455,8 +7458,8 @@ export interface ConnectionResource {
   standing: ConnectionStanding;
   /** The one status of the Connection (ADR 0327): the first of its values that holds, in their order. `standing` says why the account is held or warned. */
   status: ConnectionStatus;
-  /** What is wrong with a Data source alone, each that holds now, in the order of the values, paused or held or not; empty when nothing is. */
-  troubles: DataSourceTrouble[];
+  /** What is wrong with one use of the Connection alone, each that holds now, in the order of the values, paused or held or not; empty when nothing is. */
+  troubles: ConnectionTrouble[];
   /** The Channels a sender can be added on now; none when `senderBlockedBy` says why. What a check of the account finds is not counted. */
   senderChannels: IntegrationChannel[];
   /** Why no sender can be added now; null when one can. */
@@ -22794,6 +22797,8 @@ export interface SiteWarehouseFeedTable {
   lastLoadedAt: Timestamp | null;
   /** When the load of the interval goes on or the next one starts, or a failed one is tried again; null for a table that stopped. A load a Member asked for does not move it. */
   nextLoadAt: Timestamp | null;
+  /** By when the call to the database that has gone unanswered for over a minute is given up, so that the next one starts; null while there is none. That of a process that was killed is one too. */
+  awaitsAnswerUntil: Timestamp | null;
   /** Why the last load failed; null once one succeeds. It is tried again after a pause that grows with the failures in a row, up to the interval of the feed. */
   error: SyncRunErrorCode | null;
   /** When the loads stopped at a failure no other try mends, such as a refused password or a missing right; null while they go on. They go on once the Connection is authorized again. */

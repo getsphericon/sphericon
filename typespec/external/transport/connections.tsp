@@ -121,7 +121,7 @@ enum ConnectionStatus {
   /** The provider refuses the credentials: every Integration through the Connection is held until they are replaced. */
   provider_refused,
 
-  /** Nothing holds it, and a Member should look: the provider has put the account on probation or in its sandbox or does not answer it, or a Data source lacks an authorization, has a delivery to settle, a topic subscription not confirmed, or a topic or Import stream no longer offered. What one Integration through it needs is not counted, nor is a quota that could not be read or a spent Provider limit. */
+  /** Nothing holds it, and a Member should look: the provider has put the account on probation or in its sandbox or does not answer it, or a Data source lacks an authorization, has a delivery to settle, a topic subscription not confirmed, or a topic or Import stream no longer offered, or its Warehouse feed stopped or keeps failing. What one Integration through it needs is not counted, nor is a quota that could not be read or a spent Provider limit. */
   needs_attention,
 
   /** None of the above. */

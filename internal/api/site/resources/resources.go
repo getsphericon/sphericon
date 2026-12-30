@@ -1104,6 +1104,7 @@ type Converter interface {
 	// goverter:map ForeignTables | optForeignTables
 	// goverter:map MissingRights | optMissingRights
 	// goverter:map Setting | optNonEmpty
+	// goverter:map SettingBlank | optTrue
 	ConnectionFeatureCheckToResource(source connections.FeatureCheck) siteapi.ConnectionFeatureCheck
 	// goverter:enum:transform value
 	ConnectionCheckStateToResource(source connections.CheckState) siteapi.ConnectionCheckState
@@ -1199,15 +1200,18 @@ type Converter interface {
 	// goverter:map LoadState State
 	// goverter:map StartOverReason | nilStartOverReason
 	// goverter:context rowsSent
+	// goverter:context awaited
 	// goverter:map TableName RowsSent | nilRowsSent
+	// goverter:map TableName AwaitsAnswerUntil | nilAwaited
 	// goverter:map LastLoadedAt | nilTimestamp
 	// goverter:map . NextLoadAt | nextLoadAt
 	// goverter:map StoppedAt | nilTimestamp
 	// goverter:map ErrorCode Error | nilSyncRunErrorCode
-	WarehouseFeedTableToResource(source *ent.WarehouseFeedTable, rowsSent map[warehousefeedstate.Table]int64) siteapi.SiteWarehouseFeedTable
+	WarehouseFeedTableToResource(source *ent.WarehouseFeedTable, rowsSent map[warehousefeedstate.Table]int64, awaited map[warehousefeedstate.Table]time.Time) siteapi.SiteWarehouseFeedTable
 	// goverter:context rowsSent
+	// goverter:context awaited
 	// goverter:map Paused State | warehouseFeedState
-	WarehouseFeedToResource(source warehousefeeds.Feed, rowsSent map[warehousefeedstate.Table]int64) siteapi.SiteWarehouseFeedSettings
+	WarehouseFeedToResource(source warehousefeeds.Feed, rowsSent map[warehousefeedstate.Table]int64, awaited map[warehousefeedstate.Table]time.Time) siteapi.SiteWarehouseFeedSettings
 	// goverter:enum:transform value
 	ConnectionDeleteBlockerToResource(source connections.DeleteBlocker) siteapi.ConnectionDeleteBlocker
 	// goverter:map DeleteBlockedBy | connectionDeleteBlocker
@@ -2049,7 +2053,7 @@ type Converter interface {
 	// goverter:enum:transform value
 	ConnectionStatusToResource(source connectionstatus.Status) siteapi.ConnectionStatus
 	// goverter:enum:transform value
-	DataSourceTroubleToResource(source connectionstatus.Trouble) siteapi.DataSourceTrouble
+	ConnectionTroubleToResource(source connectionstatus.Trouble) siteapi.ConnectionTrouble
 	// goverter:enum:transform value
 	ConnectionStandingWarningToResource(source providerlimit.StandingWarning) siteapi.ConnectionStandingWarning
 	// goverter:enum:transform value

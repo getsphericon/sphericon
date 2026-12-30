@@ -8432,6 +8432,23 @@ func (s ConnectionStatus) Validate() error {
 	}
 }
 
+func (s ConnectionTrouble) Validate() error {
+	switch s {
+	case "unauthorized":
+		return nil
+	case "unsettledDelivery":
+		return nil
+	case "unconfirmedTopic":
+		return nil
+	case "notOffered":
+		return nil
+	case "warehouseFeed":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
 func (s *ConsentAutomation) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -13805,21 +13822,6 @@ func (s *DNSRecord) Validate() error {
 func (s DNSRecordType) Validate() error {
 	switch s {
 	case "TXT":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
-func (s DataSourceTrouble) Validate() error {
-	switch s {
-	case "unauthorized":
-		return nil
-	case "unsettledDelivery":
-		return nil
-	case "unconfirmedTopic":
-		return nil
-	case "notOffered":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)

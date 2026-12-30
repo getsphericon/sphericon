@@ -63,6 +63,9 @@ model SiteWarehouseFeedTable {
   /** When the load of the interval goes on or the next one starts, or a failed one is tried again; null for a table that stopped. A load a Member asked for does not move it. */
   nextLoadAt: Timestamp | null;
 
+  /** By when the call to the database that has gone unanswered for over a minute is given up, so that the next one starts; null while there is none. That of a process that was killed is one too. */
+  awaitsAnswerUntil: Timestamp | null;
+
   /** Why the last load failed; null once one succeeds. It is tried again after a pause that grows with the failures in a row, up to the interval of the feed. */
   error: SyncRunErrorCode | null;
 

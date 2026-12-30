@@ -101,3 +101,17 @@ func TestTheHoldsAndATroubleAskForAMember(t *testing.T) {
 		assert.Equal(t, asks, status.AsksForAMember(), status)
 	}
 }
+
+// A trouble that a module above finds shows on a Connection that works, and takes the place of no pause and no hold.
+func TestOneTroubleMoreShowsUnderAPauseAndAHold(t *testing.T) {
+	for status, want := range map[connectionstatus.Status]connectionstatus.Status{
+		connectionstatus.Working:          connectionstatus.NeedsAttention,
+		connectionstatus.NeedsAttention:   connectionstatus.NeedsAttention,
+		connectionstatus.Paused:           connectionstatus.Paused,
+		connectionstatus.SettingsUnusable: connectionstatus.SettingsUnusable,
+		connectionstatus.ProviderStopped:  connectionstatus.ProviderStopped,
+		connectionstatus.ProviderRefused:  connectionstatus.ProviderRefused,
+	} {
+		assert.Equal(t, want, status.Troubled(), status)
+	}
+}

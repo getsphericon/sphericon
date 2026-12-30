@@ -1,6 +1,8 @@
 package resources
 
 import (
+	"time"
+
 	"github.com/getsphericon/sphericon/ent"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/insights/warehousefeeds"
@@ -13,7 +15,7 @@ func WarehouseFeed(c Converter, feed warehousefeeds.Feed) *siteapi.SiteWarehouse
 	if !feed.TurnedOn {
 		return &siteapi.SiteWarehouseFeed{Feed: siteapi.NilSiteWarehouseFeedSettings{Null: true}}
 	}
-	return &siteapi.SiteWarehouseFeed{Feed: siteapi.NewNilSiteWarehouseFeedSettings(c.WarehouseFeedToResource(feed, feed.RowsSent))}
+	return &siteapi.SiteWarehouseFeed{Feed: siteapi.NewNilSiteWarehouseFeedSettings(c.WarehouseFeedToResource(feed, feed.RowsSent, feed.AwaitsAnswerUntil))}
 }
 
 func warehouseFeedState(paused bool) siteapi.SiteWarehouseFeedState {
@@ -53,4 +55,12 @@ func nilStartOverReason(c Converter, reason *warehousefeedstate.StartOverReason)
 func nilRowsSent(table warehousefeedstate.Table, rowsSent map[warehousefeedstate.Table]int64) siteapi.NilInt64 {
 	sent, loading := rowsSent[table]
 	return siteapi.NilInt64{Value: sent, Null: !loading}
+}
+
+// nilAwaited is null for a table whose last call was answered, or is not awaited for long.
+//
+// goverter:context awaited
+func nilAwaited(table warehousefeedstate.Table, awaited map[warehousefeedstate.Table]time.Time) siteapi.NilTimestamp {
+	until, waits := awaited[table]
+	return siteapi.NilTimestamp{Value: siteapi.Timestamp(until), Null: !waits}
 }

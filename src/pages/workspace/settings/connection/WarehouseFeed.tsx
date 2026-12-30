@@ -1,5 +1,5 @@
 import { Button, DataList, Group, Stack, Text, Title } from '@mantine/core'
-import { useSuspenseQuery } from '@tanstack/react-query'
+import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { QueryBoundary } from '../../../../components/QueryBoundary.tsx'
@@ -20,6 +20,7 @@ import type {
   SiteWarehouseFeedStartOverReason,
   SiteWarehouseFeedTable,
 } from '../../../../generated/site-orval/models.ts'
+import { getSiteConnectionsGetQueryOptions } from '../../../../generated/site-orval/site-connections/site-connections.ts'
 import {
   getSiteWarehouseFeedsGetSuspenseQueryOptions,
   useSiteWarehouseFeedsTurnOn,
@@ -71,6 +72,11 @@ function FeedState({ workspaceId, connectionId, provider, canManage }: Warehouse
     ...getSiteWarehouseFeedsGetSuspenseQueryOptions(workspaceId, connectionId),
     refetchInterval: (query) => refetchWhile(query.state.data?.feed),
   })
+  // A feed that stops, or goes on, changes the status of the Connection, which the head of the page shows.
+  useQuery({
+    ...getSiteConnectionsGetQueryOptions(workspaceId, connectionId),
+    refetchInterval: refetchWhile(feed),
+  })
   if (feed) {
     return (
       <TurnedOnFeed
@@ -83,7 +89,7 @@ function FeedState({ workspaceId, connectionId, provider, canManage }: Warehouse
     )
   }
   return canManage ? (
-    <TurnOnForm workspaceId={workspaceId} connectionId={connectionId} />
+    <TurnOnForm workspaceId={workspaceId} connectionId={connectionId} provider={provider} />
   ) : (
     <Text size="sm">{t(($) => $.settings.warehouseFeed.off)}</Text>
   )
@@ -248,6 +254,12 @@ function TableState({
           <RelativeTime ticking value={table.nextLoadAt} />
         </Text>
       )}
+      {table.awaitsAnswerUntil && !table.error && !paused && (
+        <Text size="sm">
+          {t(($) => $.settings.warehouseFeed.awaitsAnswer)}{' '}
+          <RelativeTime ticking value={table.awaitsAnswerUntil} />
+        </Text>
+      )}
       {tableStatus(table) === 'waiting' && table.nextLoadAt && !paused && (
         <Text size="sm">
           {t(($) => $.settings.warehouseFeed.startOver.starts)}{' '}
@@ -279,7 +291,8 @@ function TableState({
 function TurnOnForm({
   workspaceId,
   connectionId,
-}: Omit<WarehouseFeedProps, 'canManage' | 'provider'>) {
+  provider,
+}: Omit<WarehouseFeedProps, 'canManage'>) {
   const { t } = useTranslation()
   const feedback = useMutationFeedback()
   const initial: SiteTurnOnWarehouseFeedInput = { interval: '3h' }
@@ -310,6 +323,7 @@ function TurnOnForm({
       <SaveForm form={form} pending={turnOn.isPending}>
         <Stack>
           <Text size="sm">{t(($) => $.settings.warehouseFeed.ownDatabase)}</Text>
+          <SetupGuideLink provider={provider} />
           <WarehouseFeedIntervalField form={form} fields={{ interval: 'interval' }} />
           <Group>
             <Button type="submit" loading={turnOn.isPending}>

@@ -1,5 +1,5 @@
 import { http, HttpResponse } from 'msw'
-import { beforeEach, expect, test } from 'vitest'
+import { beforeEach, expect, test, vi } from 'vitest'
 import { page as browser, userEvent } from 'vitest/browser'
 
 import { BusinessOperationLeftOut } from '../../../generated/site-orval/models.ts'
@@ -536,6 +536,41 @@ test("a store that needs attention names each of its troubles in the status's de
   await expect
     .element(screen.getByText('The service no longer offers a subscription or import.'))
     .toBeVisible()
+})
+
+test('the head of an open page follows the Warehouse feed that stops', async () => {
+  const reports = siteProvider({
+    providerId: 'example-warehouse',
+    capabilities: ['warehouseFeed'],
+    sends: false,
+    takesConnections: true,
+  })
+  let current: ConnectionDetails = { ...store, providerId: reports.providerId }
+  worker.use(
+    getSiteConnectionsCatalogMockHandler([reports]),
+    getSiteWorkspacesListMockHandler([workspace({ role: 'member' })]),
+    getSiteConnectionsListMockHandler(() => [current]),
+    getSiteConnectionsGetMockHandler(() => current),
+    getSiteWarehouseFeedsGetMockHandler({
+      feed: { state: 'running', loading: false, interval: '6h', tables: [] },
+    }),
+  )
+  vi.useFakeTimers({
+    toFake: ['setInterval', 'clearInterval', 'setTimeout', 'clearTimeout', 'Date'],
+  })
+  try {
+    const { screen } = await openStore(reports.providerId)
+    await expect.element(screen.getByText('OK', { exact: true })).toBeVisible()
+
+    current = { ...current, status: 'needs_attention', troubles: ['warehouseFeed'] }
+    await vi.advanceTimersByTimeAsync(10_000)
+    await screen.getByRole('button', { name: 'Needs attention' }).click()
+    await expect
+      .element(screen.getByText('The Warehouse feed has stopped or keeps failing.'))
+      .toBeVisible()
+  } finally {
+    vi.useRealTimers()
+  }
 })
 
 test('a Member can read store authorization and callback verification rules', async () => {
@@ -1588,7 +1623,22 @@ test.for<{ name: string; found: Partial<ConnectionCheck>; said: RegExp }>([
         },
       ],
     },
-    said: /not for this feature: “Database name”/,
+    said: /cannot use what “Database name” names/,
+  },
+  {
+    name: 'the setting that the feed needs and nobody filled in',
+    found: {
+      features: [
+        {
+          capability: 'warehouseFeed',
+          availability: 'unavailable',
+          issue: 'setupRequired',
+          setting: 'database',
+          settingBlank: true,
+        },
+      ],
+    },
+    said: /needs a value in “Database name”, which is blank/,
   },
   {
     name: 'a setup that is not finished, with nothing about callbacks',
@@ -1597,7 +1647,7 @@ test.for<{ name: string; found: Partial<ConnectionCheck>; said: RegExp }>([
         { capability: 'warehouseFeed', availability: 'unavailable', issue: 'setupRequired' },
       ],
     },
-    said: /setup is not finished/,
+    said: /not set up as needed, here or at the provider/,
   },
   {
     name: 'the setting that keeps the account closed',

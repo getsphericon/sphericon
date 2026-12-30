@@ -6,7 +6,7 @@ import type {
   ConnectionResource,
   ConnectionStandingWarning,
   ConnectionStatus,
-  DataSourceTrouble,
+  ConnectionTrouble,
   HoldReason,
 } from '../../../../generated/site-orval/models.ts'
 
@@ -18,7 +18,7 @@ export function ConnectionStatusIndicator({
   connection: Pick<ConnectionResource, 'status' | 'standing' | 'troubles'>
 }) {
   const { t } = useTranslation()
-  // What the provider says that needs a look; a Data source's own trouble is in `troubles`.
+  // What the provider says that needs a look; that of one use of the Connection is in `troubles`.
   const warnings: Record<ConnectionStandingWarning, string | undefined> = {
     providerQuotaUnavailable: undefined,
     providerStopped: undefined,
@@ -27,11 +27,12 @@ export function ConnectionStatusIndicator({
     providerSilent: t(($) => $.settings.connections.statusDetails.silent),
   }
   const reasons = standing.warnings.map((warning) => warnings[warning]).filter(Boolean)
-  const troubleWords: Record<DataSourceTrouble, string> = {
+  const troubleWords: Record<ConnectionTrouble, string> = {
     unauthorized: t(($) => $.settings.connections.statusDetails.unauthorized),
     unsettledDelivery: t(($) => $.settings.connections.statusDetails.unsettledDelivery),
     unconfirmedTopic: t(($) => $.settings.connections.statusDetails.unconfirmedTopic),
     notOffered: t(($) => $.settings.connections.statusDetails.notOffered),
+    warehouseFeed: t(($) => $.settings.connections.statusDetails.warehouseFeed),
   }
   const statuses: Record<
     ConnectionStatus,

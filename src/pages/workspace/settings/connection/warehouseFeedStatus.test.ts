@@ -4,7 +4,7 @@ import type {
   SiteWarehouseFeedSettings,
   SiteWarehouseFeedTable,
 } from '../../../../generated/site-orval/models.ts'
-import { feedStatus, tableStatus } from './warehouseFeedStatus.ts'
+import { askedLoad, feedStatus, tableStatus } from './warehouseFeedStatus.ts'
 
 const loaded: SiteWarehouseFeedTable = {
   name: 'events',
@@ -13,6 +13,7 @@ const loaded: SiteWarehouseFeedTable = {
   rowsSent: null,
   lastLoadedAt: '2026-01-01T10:00:00Z',
   nextLoadAt: '2026-01-01T16:00:00Z',
+  awaitsAnswerUntil: null,
   error: null,
   stoppedAt: null,
 }
@@ -48,4 +49,19 @@ test.each<[ReturnType<typeof tableStatus>, SiteWarehouseFeedTable]>([
   ['following', loaded],
 ])('a table is %s when that is what to act on first', (shown, table) => {
   expect(tableStatus(table)).toBe(shown)
+})
+
+const unanswered: SiteWarehouseFeedTable = {
+  ...loaded,
+  name: 'tags',
+  awaitsAnswerUntil: '2026-01-01T13:00:00Z',
+}
+
+test.each<[ReturnType<typeof askedLoad>, SiteWarehouseFeedTable[]]>([
+  ['all', [loaded, failing]],
+  ['some', [loaded, stopped]],
+  ['some', [unanswered, loaded]],
+  ['none', [unanswered, stopped]],
+])('a load asked for starts now for %s of the tables', (starts, tables) => {
+  expect(askedLoad(tables)).toBe(starts)
 })

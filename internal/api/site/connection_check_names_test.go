@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"net/http"
+	"strings"
 	"testing"
 
 	"github.com/getsphericon/integrations"
@@ -17,7 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// inspectedWarehouse is a database whose check a test changes.
+// inspectedWarehouse is a database whose check a test changes, with a setting that may stay blank.
 type inspectedWarehouse struct {
 	*integrationstest.Warehouse
 
@@ -28,6 +29,8 @@ type inspectedWarehouse struct {
 func (w *inspectedWarehouse) Provider() integrations.Provider {
 	provider := w.Warehouse.Provider()
 	provider.Connection = w
+	provider.Manifest.AccountSchemaJson = strings.Replace(provider.Manifest.GetAccountSchemaJson(),
+		`"properties":{`, `"properties":{"schema":{"type":"string","title":"Schema"},`, 1)
 	return provider
 }
 
@@ -71,6 +74,8 @@ func TestSiteConnectionCheckNamesWhatStandsInTheWayOfAFeed(t *testing.T) {
 			Issue: siteapi.NewOptConnectionCheckIssue(issue), Setting: setting, MissingRights: rights,
 		}
 	}
+	blank := feature(setup, siteapi.NewOptString("schema"))
+	blank.SettingBlank = siteapi.NewOptBool(true)
 	tests := []struct {
 		name    string
 		found   func(*v1.CheckConnectionResponse)
@@ -80,13 +85,15 @@ func TestSiteConnectionCheckNamesWhatStandsInTheWayOfAFeed(t *testing.T) {
 		refusal string
 	}{
 		{"rights", lacking(refused, "CREATE VIEW", "DROP TABLE", "user@example.com said no"), siteapi.OptString{},
-			feature(denied, siteapi.OptString{}, "CREATE VIEW", "DROP TABLE"), "lacks the rights CREATE VIEW and DROP TABLE"},
+			feature(denied, siteapi.OptString{}, "CREATE VIEW", "DROP TABLE"), "lacks the rights CREATE VIEW and DROP TABLE. Grant them, then try again"},
 		{"only what is no name of a right", lacking(refused, "Code: 497."), siteapi.OptString{},
 			feature(denied, siteapi.OptString{}), "lacks the required permission"},
 		{"a setting that only the feed cannot use", lacking(wrong("database")), siteapi.OptString{},
-			feature(setup, siteapi.NewOptString("database")), "The account works, but not for this feature: “Database”"},
+			feature(setup, siteapi.NewOptString("database")), "this feature cannot use what “Database” names"},
+		{"a setting that only the feed needs and nobody filled in", lacking(wrong("schema")), siteapi.OptString{},
+			blank, "needs a value in “Schema”, which is blank"},
 		{"no setting of the Provider's", lacking(wrong("engine Ordinary")), siteapi.OptString{},
-			feature(setup, siteapi.OptString{}), "provider's instructions describe for this feature"},
+			feature(setup, siteapi.OptString{}), "Something is not set up as this feature needs"},
 		{"a setting of a closed account", closed(wrong("database")), siteapi.NewOptString("database"),
 			feature(setup, siteapi.NewOptString("database")), "This value of Database does not work"},
 		{"an old server", closed(&v1.Issue{Kind: v1.IssueKind_ISSUE_KIND_UNSUPPORTED}), siteapi.OptString{},

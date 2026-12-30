@@ -94,7 +94,7 @@ func TestSiteWarehouseFeedIsCheckedBeforeItIsTurnedOnBesideAnotherUse(t *testing
 
 	_, err := turnOnFeed(t, d.owner, d.initech, connection)
 	refusal := testhelper.SiteMessage(testhelper.SiteRefusal(t, err, http.StatusBadRequest))
-	assert.Contains(t, refusal, "not for this feature: “Database”")
+	assert.Contains(t, refusal, "cannot use what “Database” names")
 	assert.Empty(t, d.checked(connection), "a feed that was refused is not one")
 }
 

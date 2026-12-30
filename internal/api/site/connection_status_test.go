@@ -39,16 +39,16 @@ func TestSiteDataSourcesCountTheStoresByTheirStatus(t *testing.T) {
 		assert.Equal(t, want, statuses[testhelper.EID[siteapi.EntityID](id)], "Connection %d", id)
 	}
 
-	troubles := lo.SliceToMap(connections, func(c siteapi.ConnectionResource) (siteapi.EntityID, []siteapi.DataSourceTrouble) {
+	troubles := lo.SliceToMap(connections, func(c siteapi.ConnectionResource) (siteapi.EntityID, []siteapi.ConnectionTrouble) {
 		return c.ID, c.Troubles
 	})
 	// A held store and a paused one list their troubles under the status of the hold or the pause.
-	for id, want := range map[int64][]siteapi.DataSourceTrouble{
+	for id, want := range map[int64][]siteapi.ConnectionTrouble{
 		fixtures.ConnectionInitechWorkingStoreID:      {},
-		fixtures.ConnectionInitechUnauthorizedStoreID: {siteapi.DataSourceTroubleUnauthorized},
-		fixtures.ConnectionInitechRefusedStoreID:      {siteapi.DataSourceTroubleUnsettledDelivery},
+		fixtures.ConnectionInitechUnauthorizedStoreID: {siteapi.ConnectionTroubleUnauthorized},
+		fixtures.ConnectionInitechRefusedStoreID:      {siteapi.ConnectionTroubleUnsettledDelivery},
 		fixtures.ConnectionInitechPausedRefusedStoreID: {
-			siteapi.DataSourceTroubleUnconfirmedTopic, siteapi.DataSourceTroubleNotOffered,
+			siteapi.ConnectionTroubleUnconfirmedTopic, siteapi.ConnectionTroubleNotOffered,
 		},
 	} {
 		assert.Equal(t, want, troubles[testhelper.EID[siteapi.EntityID](id)], "Connection %d", id)

@@ -40,3 +40,17 @@ export function tableStatus({
   const later = nextLoadAt !== null && Date.parse(nextLoadAt) > Date.now()
   return state === 'again' && later ? 'waiting' : state
 }
+
+/**
+ * For how many of the tables a load that was just asked for starts now: not for one that stopped, nor for one whose
+ * last call has no answer yet.
+ */
+export function askedLoad(tables: SiteWarehouseFeedTable[]): 'all' | 'some' | 'none' {
+  const waiting = tables.filter(
+    ({ stoppedAt, awaitsAnswerUntil }) => stoppedAt !== null || awaitsAnswerUntil !== null,
+  )
+  if (waiting.length === 0) {
+    return 'all'
+  }
+  return waiting.length < tables.length ? 'some' : 'none'
+}

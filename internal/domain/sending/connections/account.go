@@ -3,6 +3,7 @@ package connections
 import (
 	"context"
 	"errors"
+	"slices"
 
 	"github.com/samber/lo"
 
@@ -23,7 +24,7 @@ type Account struct {
 	Connection *ent.Connection
 	Sent24h    int
 	Status     connectionstatus.Status
-	// Troubles is what is wrong with a Data source alone, paused or held or not.
+	// Troubles is what is wrong with one use of it alone, paused or held or not.
 	Troubles   []connectionstatus.Trouble
 	NewSenders NewSenders
 	// CanCheck tells that a check of the account is not refused as unsupported.
@@ -32,6 +33,13 @@ type Account struct {
 
 // Standing is what the provider last said about the account.
 func (a Account) Standing() providerlimit.Standing { return providerlimit.StandingOf(a.Connection) }
+
+// WithTrouble is the account with a trouble that a module above found.
+func (a Account) WithTrouble(trouble connectionstatus.Trouble) Account {
+	a.Troubles = append(slices.Clone(a.Troubles), trouble)
+	a.Status = a.Status.Troubled()
+	return a
+}
 
 // Accounts reads the accounts of the Workspace in name order.
 func (m *Module) Accounts(ctx context.Context, s *ent.Scoped) ([]Account, error) {

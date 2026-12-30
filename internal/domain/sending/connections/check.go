@@ -150,6 +150,7 @@ func (m *Module) checkProvider(ctx context.Context, s *ent.Scoped, row *ent.Conn
 			Credentials: auth.SendCredentials(), warehouseFeed: feed,
 		})
 		result := checkReport(report, auth.Setup.Account, reportedCapabilities(auth.Setup.AccountCapabilities, feed), false)
+		markBlank(result.Features, auth.Authorization)
 		addResourceChecks(&result, report, auth.Setup.DataSource)
 		return result, nil
 	}
@@ -245,6 +246,14 @@ func checkReport(
 	return result
 }
 
+// markBlank tells which of the settings that the features cannot use have no value among those of the account.
+func markBlank(features []FeatureCheck, settings map[string]string) {
+	for i := range features {
+		feature := &features[i]
+		feature.SettingBlank = feature.Setting != "" && settings[feature.Setting] == ""
+	}
+}
+
 // RequireCapability refuses a known denial. An inconclusive read-only probe leaves activation
 // available because Providers may lack a read-only operation for a permission they grant.
 func (r CheckReport) RequireCapability(capability providercatalog.Capability, field string) error {
@@ -276,6 +285,8 @@ func (r CheckReport) RequireVerifiedCapability(capability providercatalog.Capabi
 func (r CheckReport) refuseFeature(feature *FeatureCheck, field string) error {
 	const text = "connections: account capability unavailable"
 	switch {
+	case feature.Setting != "" && r.Setting == "" && feature.SettingBlank:
+		return validation.RefuseField(field, text, i18n.ErrorsConnectionFeatureSettingBlank).Args(map[string]any{"Field": r.schema.TitleOf(feature.Setting)})
 	case feature.Setting != "" && r.Setting == "":
 		return validation.RefuseField(field, text, i18n.ErrorsConnectionFeatureSettingWrong).Args(map[string]any{"Field": r.schema.TitleOf(feature.Setting)})
 	case feature.Setting != "":
@@ -393,6 +404,7 @@ func (m *Module) checkOAuthAuthorization(ctx context.Context, row *ent.Connectio
 		warehouseFeed: feed,
 	})
 	result := checkReport(report, config.AccountSchema(), reportedCapabilities(providercatalog.AccountCapabilities(manifest), feed), false)
+	markBlank(result.Features, auth.Settings)
 	addResourceChecks(&result, report, manifest.GetDataSource())
 	if result.Access != CheckAvailable {
 		return result

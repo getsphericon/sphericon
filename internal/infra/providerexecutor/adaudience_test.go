@@ -141,3 +141,20 @@ func assertNeverTheTestCall(t *testing.T, send func(*testing.T, *providerexecuto
 	require.NoError(t, err)
 	assert.Equal(t, 1, executor.lists)
 }
+
+func (e *adExecutor) CheckConnection(ctx context.Context, req *integrationv1.CheckConnectionRequest) (*integrationv1.CheckConnectionResponse, error) {
+	e.record(ctx, "check of "+req.GetWarehouseFeed())
+	return e.flakyExecutor.CheckConnection(ctx, req)
+}
+
+// A warehouse takes up to 25 seconds for what the check of a feed tries, and the request that waits for it runs for 30.
+func TestACheckThatAsksAboutAWarehouseFeedHasMoreTime(t *testing.T) {
+	router, executor, _ := adRouter(t)
+	for _, feed := range []string{"", "a feed"} {
+		_, err := router.CheckConnection(t.Context(), &integrationv1.CheckConnectionRequest{ProviderId: "vonage", SettingsVersion: 1, WarehouseFeed: feed})
+		require.NoError(t, err)
+	}
+
+	assert.InDelta(t, 15*time.Second, executor.given["check of "], float64(time.Second))
+	assert.InDelta(t, 27*time.Second, executor.given["check of a feed"], float64(time.Second))
+}
