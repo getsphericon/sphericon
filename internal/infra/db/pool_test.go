@@ -2,6 +2,7 @@ package db_test
 
 import (
 	"context"
+	"database/sql/driver"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -74,4 +75,23 @@ func TestPoolMetricsAppearInScrape(t *testing.T) {
 	} {
 		assert.Regexp(t, series, text)
 	}
+}
+
+// jsonbArray is a jsonb[] given as the text of an array, as river's InsertMany gives the args of its jobs.
+type jsonbArray string
+
+func (a jsonbArray) Value() (driver.Value, error) { return string(a), nil }
+
+// pgx decodes such a text and encodes it again, and no number may lose a digit on the way.
+func TestAnArrayOfJSONKeepsItsNumbersAsTheyAreWritten(t *testing.T) {
+	sqlDB, err := db.OpenSQLDB(testConfig(t).DatabaseURL, config.DBPool{MaxOpenConns: 1})
+	require.NoError(t, err)
+	t.Cleanup(func() { cleanup.Close(sqlDB, "sqlDB") })
+
+	var stored string
+	err = sqlDB.QueryRowContext(t.Context(), "SELECT ($1::jsonb[])[1]::text",
+		jsonbArray(`{"{\"id\": 9007199254740993, \"price\": 1234567890.123456789}"}`)).Scan(&stored)
+
+	require.NoError(t, err)
+	assert.Equal(t, `{"id": 9007199254740993, "price": 1234567890.123456789}`, stored)
 }

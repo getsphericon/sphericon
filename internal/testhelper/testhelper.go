@@ -618,10 +618,10 @@ func Setup(t *testing.T, opts ...Option) *TestEnv {
 		txDB = proc.cleaner.DB(t)
 	} else {
 		cfg.DatabaseURL = st.database(t)
-		txDB, err = sql.Open("pgx", cfg.DatabaseURL)
+		// Production's pool: what commits goes to the database as the application sends it.
+		txDB, err = db.OpenSQLDB(cfg.DatabaseURL, config.DBPool{MaxOpenConns: committedConns})
 		require.NoError(t, err)
 		t.Cleanup(func() { cleanup.Close(txDB, "committed env") })
-		txDB.SetMaxOpenConns(committedConns)
 	}
 
 	st.seedInstance(t, txDB, &cfg)
