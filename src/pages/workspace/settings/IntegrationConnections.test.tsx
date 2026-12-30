@@ -252,7 +252,7 @@ test('a single service page lets a manager authorize a store and open Event sour
     destinations: [CONNECTION, NEW_CONNECTION],
   })
   const connections = screen.getByRole('region', { name: 'Connections' })
-  const addInput = screen.getByRole('link', { name: 'Add connection' }).first()
+  const addInput = screen.getByRole('link', { name: 'Add input' })
   await expect.element(addInput).toHaveAttribute('href', `${PLATFORM}/inputs/new`)
   await expect.element(screen.getByText(instructions)).toBeVisible()
   await connections.getByRole('link', { name: 'Add connection' }).click()

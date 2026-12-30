@@ -152,7 +152,7 @@ function ConnectionTable({ workspace, providerId, provider }: IntegrationConnect
           canAdd && <AddButtonLink variant="default" label={addLabel} {...addLink} />
         }
         emptyState={
-          <EmptyState title={t(($) => $.settings.eventSources.noConnections)}>
+          <EmptyState title={t(($) => $.settings.store.noConnections)}>
             {canAdd && (
               <EmptyState.Actions>
                 <ButtonLink variant="default" {...addLink}>

@@ -9,6 +9,6 @@ export const Route = createFileRoute(
   head: (context) =>
     workspacePageHead(
       context,
-      i18n.t(($) => $.settings.eventSources.addConnection),
+      i18n.t(($) => $.settings.eventSources.addInput),
     ),
 })

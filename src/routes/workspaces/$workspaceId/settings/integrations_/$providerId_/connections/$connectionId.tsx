@@ -34,6 +34,6 @@ export const Route = createFileRoute(
   head: (context) =>
     workspacePageHead(
       context,
-      i18n.t(($) => $.settings.eventSources.connectionSettings),
+      i18n.t(($) => $.settings.store.connectionSettings),
     ),
 })

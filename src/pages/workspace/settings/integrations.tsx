@@ -133,7 +133,7 @@ function IntegrationsTable({ workspace }: { workspace: SiteWorkspaceResource }) 
         },
         {
           id: 'connections',
-          header: t(($) => $.settings.eventSources.connections),
+          header: t(($) => $.settings.outsideServices.connections),
           accessorFn: ({ summary }) => summary.connectionCount,
           meta: { align: 'end' },
         },

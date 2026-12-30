@@ -394,7 +394,7 @@ test('a Member reads the guide of a service in use without granting access', asy
 
   await screen.getByRole('link', { name: 'Segment' }).click()
   await expect.element(screen.getByRole('heading', { name: 'Authentication' })).toBeVisible()
-  await expect.element(screen.getByRole('link', { name: 'Add connection' })).not.toBeInTheDocument()
+  await expect.element(screen.getByRole('link', { name: 'Add input' })).not.toBeInTheDocument()
   await expectAccessible()
 })
 
@@ -555,11 +555,11 @@ test('manages an unfamiliar Event source from the catalog and the configured lis
   const guide = screen.getByText(setupSection.body, { exact: true })
   await expect.element(guide).toBeVisible()
   expect(inputs).toEqual([])
-  const addConnection = async (name: string) => {
-    const add = screen.getByRole('dialog', { name: 'Add connection' })
-    await screen.getByRole('link', { name: 'Add connection' }).click()
+  const addInput = async (name: string) => {
+    const add = screen.getByRole('dialog', { name: 'Add input' })
+    await screen.getByRole('link', { name: 'Add input' }).click()
     await add.getByRole('textbox', { name: 'Input name' }).fill(name)
-    await add.getByRole('button', { name: 'Add connection' }).click()
+    await add.getByRole('button', { name: 'Add input' }).click()
     const issued = screen.getByRole('dialog', { name })
     await expect
       .element(issued.getByRole('textbox', { name: /^Copy this Key now/ }))
@@ -568,8 +568,8 @@ test('manages an unfamiliar Event source from the catalog and the configured lis
     await expect.element(screen.getByRole('link', { name })).toBeVisible()
   }
 
-  await addConnection('Website')
-  await addConnection('Backend')
+  await addInput('Website')
+  await addInput('Backend')
 
   const website = screen.getByRole('row', { name: /Website/ })
   await website.getByRole('button', { name: 'More actions' }).click()
@@ -648,7 +648,7 @@ test('a workflow guide of the catalog has its instructions and leads to API acce
   expect(sample.element().textContent).toContain('POST https://crm.example.com/api/events')
   expect(sample.element().textContent).toContain('Authorization: Bearer WORKSPACE_API_TOKEN')
   expect(sample.element().textContent).toContain('"action": "setup.test"')
-  await expect.element(screen.getByRole('link', { name: 'Add connection' })).not.toBeInTheDocument()
+  await expect.element(screen.getByRole('link', { name: 'Add input' })).not.toBeInTheDocument()
   await expect.element(screen.getByRole('table')).not.toBeInTheDocument()
   await expectAccessible()
   await screen.getByRole('link', { name: 'API access' }).click()
