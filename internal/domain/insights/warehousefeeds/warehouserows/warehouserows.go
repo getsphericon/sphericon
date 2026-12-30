@@ -17,13 +17,14 @@ import (
 )
 
 // Converter is implemented by ConverterImpl (converter_gen.go). The version of a row is its write stamp:
-// the later of two writes has the greater one.
+// the later of two writes has the greater one. A table sent whole has no stamp, and its caller sets the
+// version.
 //
 // goverter:converter
 // goverter:output:file ./converter_gen.go
 // goverter:matchIgnoreCase
 // goverter:ignoreUnexported
-// goverter:extend version
+// goverter:extend Version
 // goverter:extend moment
 // goverter:extend decimalText
 type Converter interface {
@@ -46,10 +47,14 @@ type Converter interface {
 	// goverter:map WrittenXid Version
 	// goverter:map Change Amount
 	OrderMovement(source *ent.OrderMovement) *v1.WarehouseOrderMovement
+	// goverter:ignore Version
+	Broadcast(source *ent.Broadcast) *v1.WarehouseBroadcast
+	// goverter:ignore Version
+	Automation(source *ent.Automation) *v1.WarehouseAutomation
 }
 
-// version is a transaction's id, which stays far below the bound for as long as a Postgres server lives.
-func version(xid uint64) int64 { return int64(min(xid, math.MaxInt64)) }
+// Version is a transaction's id, which stays far below the bound for as long as a Postgres server lives.
+func Version(xid uint64) int64 { return int64(min(xid, math.MaxInt64)) }
 
 func moment(at time.Time) *timestamppb.Timestamp { return timestamppb.New(at) }
 

@@ -60,9 +60,13 @@ const (
 	Orders Table = "orders"
 	// OrderMovements is the changes of the Orders' revenue, which revenue is the sum of (ADR 0064).
 	OrderMovements Table = "order_movements"
+	// Broadcasts is the names of the Broadcasts, by the ids the other tables carry.
+	Broadcasts Table = "broadcasts"
+	// Automations is the names of the Automations, by the ids the other tables carry.
+	Automations Table = "automations"
 )
 
-var tables = closedset.Order[Table]{Events: 0, Orders: 1, OrderMovements: 2}
+var tables = closedset.Order[Table]{Events: 0, Orders: 1, OrderMovements: 2, Broadcasts: 3, Automations: 4}
 
 // Values is every Table, as an ent enum column takes them.
 func (Table) Values() []string { return tables.Values() }

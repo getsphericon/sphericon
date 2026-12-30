@@ -51,6 +51,12 @@ func (r *Removals) Horizon(ctx context.Context) (uint64, error) {
 	return postgres.SafeHorizon(ctx, r.unscoped)
 }
 
+// Stamp is the id of a new transaction, greater than every one handed out before it: the version of the
+// rows of a table that has no write stamp, taken before they are read.
+func (r *Removals) Stamp(ctx context.Context) (uint64, error) {
+	return postgres.NewTransactionID(ctx, r.unscoped)
+}
+
 // List is the removals of the kinds in the span from the Workspace of s, in the order they were written.
 func (r *Removals) List(ctx context.Context, s *ent.Scoped, span Span, kinds []analyticsremovalkind.Kind) ([]*ent.AnalyticsRemoval, error) {
 	return r.unscoped.AnalyticsRemoval.Query().

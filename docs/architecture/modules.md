@@ -230,10 +230,13 @@ keeps the log of removals it reads (`internal/domain/insights/analyticsstore`). 
 reads the same log and the same write stamp (`ent/schema.WrittenXIDMixin`). It is `internal/domain/insights/warehousefeeds`:
 what a Member turned on, how far each table was loaded, and the job that makes one call at a time
 (`Module.Load`). A table of the feed is a constant of `warehousefeedstate.Table`, a method of the goverter
-converter `warehouserows` and a case of `definitionOf`; its columns are the contract's
+converter `warehouserows` and a case of `definitionOf`, which follows it by the write stamp or, a small table
+of names, sends it whole in each run; its columns are the contract's
 (`integrations.WarehouseTables`). What a failed load leads to is the rule `insights/stateless/feedretry`; the loads are
 Sync runs, which `connections` keeps (`Module.RecordFeedCall`), and a new authorization of the Connection gives a stopped
 table another try (`connections.AuthorizedArgs`, `Module.GoOn`). It holds no raw client: `analyticsstore.Removals` reads the log, which belongs to no Workspace.
+The views of the System events that the table of Events carries are described in the same module (`viewsOf`),
+from the contract's catalogue (`systemevent.Actions`, `systemevent.PropertiesOf`).
 Besides the tiers, `internal/` holds the drivers, the wiring (with `internal/healthcheck`, the
 image's HEALTHCHECK command), the packages of the repository's own commands (component `tools`:
 `contractcopy`, `upgradecheck`, `scopegen`, `goverterenum`, `entgen` (the rules of

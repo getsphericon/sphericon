@@ -11,10 +11,12 @@ import (
 	providerexec "github.com/getsphericon/integrations"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/riverqueue/river"
+	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/warehousefeedtable"
 	"github.com/getsphericon/sphericon/internal/domain/insights/analyticsstore"
+	"github.com/getsphericon/sphericon/internal/domain/insights/warehousefeeds/warehouserows"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
@@ -184,7 +186,7 @@ func (m *Module) call(ctx context.Context, s *ent.Scoped, c *claim) (answer, err
 	return m.connections.CallAs(ctx, s, binding, func(as connections.AccountBinding) (answer, bool, error) {
 		result, err := m.loadAs(ctx, s, c, &v1.WarehouseTableTarget{
 			ProviderId: string(as.ProviderID), SettingsVersion: as.Version, Credentials: as.Credentials, Oauth: as.OAuth,
-			Feed: feed, Table: contractOf(c.row.TableName),
+			Feed: feed, Table: contractOf(c.row.TableName), Views: viewsOf(c.row.TableName),
 		})
 		return result, result.code == syncrun.AuthorizationRejected, err
 	})
@@ -222,6 +224,8 @@ type load struct {
 	removed []*ent.AnalyticsRemoval
 	// before is the oldest transaction running when the call was prepared.
 	before uint64
+	// version is that of the rows of a table sent whole (definition.whole).
+	version int64
 	// preparedAt is when it was: what was written before is in the load.
 	preparedAt time.Time
 	// sent is how many rows the call handed over.
@@ -247,9 +251,16 @@ func (m *Module) prepare(ctx context.Context, s *ent.Scoped, row *ent.WarehouseF
 	}
 	l.removed, err = m.removals.List(ctx, s, analyticsstore.Span{
 		After: analyticsstore.Mark{XID: row.RemovedXid, Last: row.RemovedLast}, Before: before, Limit: callRemovals,
-	}, []analyticsremovalkind.Kind{analyticsremovalkind.Contact, l.table.removed})
+	}, lo.Compact([]analyticsremovalkind.Kind{analyticsremovalkind.Contact, l.table.removed}))
 	if err != nil {
 		return nil, err
+	}
+	if l.table.whole != nil {
+		stamp, err := m.removals.Stamp(ctx)
+		if err != nil {
+			return nil, err
+		}
+		l.version = warehouserows.Version(stamp)
 	}
 	l.moreRemovals = len(l.removed) == callRemovals
 	l.removedTo = analyticsstore.Mark{XID: before}
@@ -285,7 +296,7 @@ func (l *load) rows(ctx context.Context, s *ent.Scoped) providerexec.WarehouseRo
 			return
 		}
 		for sent := 0; sent < callRows; sent += rowsPage {
-			page, err := l.table.rows(ctx, s, analyticsstore.Span{After: l.loadedTo, Before: l.before, Limit: rowsPage})
+			page, err := l.page(ctx, s)
 			if err != nil {
 				yield(nil, err)
 				return
@@ -306,6 +317,14 @@ func (l *load) rows(ctx context.Context, s *ent.Scoped) providerexec.WarehouseRo
 	}
 }
 
+// page reads the next rows of the load.
+func (l *load) page(ctx context.Context, s *ent.Scoped) ([]record, error) {
+	if l.table.whole != nil {
+		return l.table.whole(ctx, s, l.loadedTo.Last, rowsPage, l.version)
+	}
+	return l.table.rows(ctx, s, analyticsstore.Span{After: l.loadedTo, Before: l.before, Limit: rowsPage})
+}
+
 // hold keeps the table for as long as the call about to be made may write.
 func (m *Module) hold(ctx context.Context, s *ent.Scoped, c *claim) error {
 	c.leaseEndsAt = m.now().Add(callLease)
@@ -322,13 +341,13 @@ func claimed(s *ent.Scoped, c *claim) *ent.WarehouseFeedTableScopedUpdate {
 }
 
 // advance moves the table past what the database took, and says whether more is to be loaded now. What was
-// written during a first load follows it at once.
+// written during a first load follows it at once, but in a table sent whole the next run has it anyway.
 func (m *Module) advance(ctx context.Context, s *ent.Scoped, c *claim, l *load) (more bool, err error) {
 	now := m.now()
 	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
 		first := c.row.LoadState == warehousefeedstate.LoadFirst
 		done := !l.moreRemovals && !l.more
-		more = !done || first
+		more = !done || (first && l.table.whole == nil)
 		call := connections.FeedCall{StartedAt: c.startedAt, Rows: l.sent, More: !done}
 		if err := m.connections.RecordFeedCall(ctx, ts, c.table(), call); err != nil {
 			return err
