@@ -15,6 +15,9 @@ import (
 
 const (
 	operationTimeout = 15 * time.Second
+	// feedCheckTimeout bounds a check that asks about a Warehouse feed: a warehouse may take 25 seconds to make and
+	// drop what the check tries, and the request that waits for it runs for 30 (server.Timeouts).
+	feedCheckTimeout = 27 * time.Second
 	// maxRequestsPerProvider is how many calls to a Provider the requests of a replica make at once.
 	// Its workers are held to their share instead, so that background work never takes a request's room.
 	maxRequestsPerProvider = 16

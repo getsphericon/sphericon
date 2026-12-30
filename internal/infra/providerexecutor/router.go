@@ -594,6 +594,9 @@ func (r *Router) ListConsentForms(ctx context.Context, req *integrationv1.ListCo
 func checking(request *integrationv1.CheckConnectionRequest) call {
 	operation := asking(request.GetProviderId(), credentialsUnlessOAuth(request.GetCredentials(), request.GetOauth()))
 	operation.check = true
+	if request.GetWarehouseFeed() != "" {
+		operation.timeout = feedCheckTimeout
+	}
 	return operation
 }
 
