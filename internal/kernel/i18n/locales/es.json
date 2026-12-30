@@ -583,7 +583,7 @@
   "errors.ad_audience_stopped": "la plataforma ya no tiene esta lista: vuelve a activar la audiencia publicitaria",
   "errors.ad_audience_connection": "elige una conexión con una plataforma publicitaria",
   "errors.warehouse_feed_turned_on": "La copia ya está activada en esta conexión",
-  "errors.warehouse_feed_foreign_tables": "La base de datos ya tiene tablas con los nombres que usa esta copia, y no las creó ella. Crea una base de datos solo para esta copia y conéctala.",
+  "errors.warehouse_feed_foreign_tables": "La base de datos ya tiene tablas con los nombres que usa esta copia, y no las creó ella. Crea una base de datos o un esquema solo para esta copia y conéctalo.",
   "errors.warehouse_feed_not_offered": "Esta conexión no admite la copia en el almacén de datos",
   "errors.warehouse_feed_turned_off": "La copia no está activada en esta conexión",
   "errors.warehouse_feed_paused": "La copia está en pausa: reanúdala primero",

@@ -14,6 +14,7 @@ import type {
   SiteProviderCatalogEntry,
   SiteReception,
   SiteTopicSubscription,
+  SiteWarehouseFeedSettings,
   StreamImport,
 } from '../../../generated/site-orval/models.ts'
 import { getSiteAdAudiencesListOfConnectionMockHandler } from '../../../generated/site-orval/site-ad-audiences/site-ad-audiences.msw.ts'
@@ -659,6 +660,13 @@ function orderRun(state: StreamImport['state'], processed: number): StreamImport
   }
 }
 
+const runningFeed: SiteWarehouseFeedSettings = {
+  state: 'running',
+  loading: false,
+  interval: '3h',
+  tables: [],
+}
+
 test('reviews all affected store and sending uses before pausing the account', async () => {
   let record = store
   worker.use(
@@ -705,6 +713,46 @@ test('reviews all affected store and sending uses before pausing the account', a
   await expect.element(screen.getByText('No verified deliveries yet.')).toBeVisible()
   await openStoreActions(screen)
   await expect.element(screen.getByRole('menuitem', { name: 'Resume uses' })).toBeVisible()
+})
+
+test.for([
+  { name: 'a feed that is on, beside an import', feed: runningFeed, listed: ['Warehouse feed'] },
+  { name: 'an import alone', feed: null, listed: [] },
+])('a database names what uses it before a pause: $name', async ({ feed, listed }) => {
+  const reports = siteProvider({
+    providerId: 'example-database',
+    displayName: 'Example Database',
+    capabilities: ['warehouseFeed'],
+    ...(SHOPIFY_SETUP_PROVIDER.dataSource && { dataSource: SHOPIFY_SETUP_PROVIDER.dataSource }),
+    sends: false,
+    takesConnections: true,
+  })
+  const account = { ...store, providerId: reports.providerId }
+  worker.use(
+    getSiteConnectionsCatalogMockHandler([reports]),
+    getSiteConnectionsListTopicSubscriptionsMockHandler([]),
+    getSiteWorkspacesListMockHandler([workspace({ permissions: ['integrations:manage'] })]),
+    getSiteConnectionsListMockHandler([account]),
+    getSiteConnectionsGetMockHandler(account),
+    getSiteConnectionsListBusinessEventDeliveriesMockHandler(page([])),
+    getSiteWarehouseFeedsGetMockHandler({ feed }),
+    getSiteConnectionsDependenciesMockHandler({
+      topicSubscriptions: false,
+      adAudiences: false,
+      discardedDeliveries: 0,
+      deleteBlockedBy: null,
+      senders: [],
+    }),
+  )
+
+  const { screen } = await openStore(reports.providerId)
+  await openStoreActions(screen)
+  await screen.getByRole('menuitem', { name: 'Pause all uses' }).click()
+  const impact = screen.getByRole('dialog', { name: 'Pause all uses' })
+  await expect.element(impact.getByText('Order and customer imports')).toBeVisible()
+  await idle()
+  const uses = impact.getByRole('listitem').elements()
+  expect(uses.map((use) => use.textContent)).toEqual(['Order and customer imports', ...listed])
 })
 
 test('offers to reauthorize the same store when the connection check reports a missing grant', async () => {

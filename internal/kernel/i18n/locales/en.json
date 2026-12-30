@@ -581,7 +581,7 @@
   "errors.ad_audience_stopped": "the platform no longer has this list: turn the ad audience on again",
   "errors.ad_audience_connection": "choose a connection to an ad platform",
   "errors.warehouse_feed_turned_on": "The feed is already turned on in this connection",
-  "errors.warehouse_feed_foreign_tables": "The database already has tables with the names this feed uses, and this feed did not create them. Create a database for this feed alone and connect it.",
+  "errors.warehouse_feed_foreign_tables": "The database already has tables with the names this feed uses, and this feed did not create them. Create a database or a schema for this feed alone and connect it.",
   "errors.warehouse_feed_not_offered": "This connection cannot take a warehouse feed",
   "errors.warehouse_feed_turned_off": "The feed is not turned on in this connection",
   "errors.warehouse_feed_paused": "The feed is paused: resume it first",

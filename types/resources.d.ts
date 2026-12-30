@@ -4208,7 +4208,7 @@ export default interface Resources {
         "balancePermission": "Permission to read the balance",
         "callbacksSetupRequired": "Finish setting up signed delivery callbacks.",
         "featureSettingWrong": "The account works, but not for this feature: “{{setting}}” is blank, or what it names cannot be used here, for example because of the database's engine. The provider's instructions say what is needed.",
-        "foreignTables": "The database already has tables with these names: {{tables, list}}. This feed did not create them, so it needs a database of its own: create one and connect it.",
+        "foreignTables": "The database already has tables with these names: {{tables, list}}. This feed did not create them, so it needs a database or a schema of its own: create one and connect it.",
         "hookConfigured": "A signature secret is saved.",
         "hookSetupRequired": "The delivery callback is waiting for setup.",
         "hookVerified": "The callback is verified.",
@@ -5518,7 +5518,7 @@ export default interface Resources {
           "permissionDenied": "Let the database user create tables, write to them and delete from them",
           "recordsRejected": "Ask your instance operator",
           "settingsRejected": "Check the settings in this connection, then what the provider's instructions ask of the database",
-          "setupRequired": "Connect a database made for the feed alone",
+          "setupRequired": "Give this feed a database or a schema of its own",
           "unavailable": "Check that the database is running and reachable"
         },
         "errors": {
@@ -5549,7 +5549,7 @@ export default interface Resources {
         "loading": "Loading",
         "off": "The Warehouse feed is off. A member who may manage integrations can turn it on.",
         "on": "On",
-        "ownDatabase": "Connect a database made for the feed alone. The whole history is loaded first, then what changed at each interval.",
+        "ownDatabase": "The feed needs a place of its own: a database, or a schema where this connection has a setting for one. The whole history is loaded first, then what changed at each interval.",
         "pause": "Pause",
         "pauseError": "Could not pause the Warehouse feed",
         "paused": "Paused",
