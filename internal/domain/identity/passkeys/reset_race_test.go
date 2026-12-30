@@ -15,8 +15,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// A registration takes the User's row lock before it checks the ceremony's session epoch, so a
-// Second factor reset that got there first is seen, and no Passkey outlives it.
+// A registration takes the User's row lock before it checks their session epoch, so a Second factor
+// reset that got there first is seen, and no Passkey outlives it.
 func TestARegistrationQueuedBehindAResetStoresNoPasskey(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.Committed())
 	party, err := passkeys.NewRelyingParty(env.AppURL, "passkeys-test-ceremony-secret")
@@ -45,7 +45,7 @@ func TestARegistrationQueuedBehindAResetStoresNoPasskey(t *testing.T) {
 	)
 
 	require.NoError(t, errs["a reset"])
-	require.ErrorIs(t, errs["a registration"], passkeys.ErrCeremony)
+	require.ErrorIs(t, errs["a registration"], users.ErrSessionEnded)
 	held := passkeysOf(t, env, pat.ID)
 	assert.Empty(t, held)
 }

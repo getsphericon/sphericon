@@ -54,7 +54,7 @@ func TestAProviderAccountIsNotUnlinkedForASessionEndedSinceTheUserWasRead(t *tes
 		ID: fixtures.MaryGoogleIdentityID, Proof: users.IdentityProof{Password: fixtures.MemberMaryPassword},
 	})
 
-	require.ErrorIs(t, err, users.ErrIdentityProofRequired)
+	require.ErrorIs(t, err, users.ErrSessionEnded)
 	held, err := acc.Identities(t.Context(), mary.ID)
 	require.NoError(t, err)
 	subjects := lo.Map(held, func(i *ent.UserIdentity, _ int) string { return i.Subject })

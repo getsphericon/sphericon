@@ -184,14 +184,40 @@ func TestAProfileChangeAskingForNothingWritesNothing(t *testing.T) {
 	assert.Equal(t, r.john.UpdatedAt, stored.UpdatedAt)
 }
 
+// A password change lands only while the proof of the current one holds.
+func TestAPasswordIsNotChangedForASessionEndedSinceTheUserWasRead(t *testing.T) {
+	r := newProfileRig(t)
+	// test writes: the sessions end between the read of the User and the change
+	require.NoError(t, r.acc.EndSessions(t.Context(), r.john.ID))
+
+	_, err := r.profile.ChangeProfile(t.Context(), r.john,
+		users.ProfileChange{NewPassword: patch.Set("newsecret123"), CurrentPassword: fixtures.OwnerJohnPassword})
+
+	require.ErrorIs(t, err, users.ErrSessionEnded)
+	stored := r.stored(t)
+	assert.Equal(t, r.john.PasswordHash, stored.PasswordHash)
+}
+
+// step runs a step of u under proof (WithinProvenTx) that ends in result, and reports whether it ran.
+func (r profileRig) step(t *testing.T, u *ent.User, proof users.IdentityProof, result error) (ran bool, err error) {
+	t.Helper()
+	err = r.profile.WithinProvenTx(t.Context(), u, users.ProvenStep{Proof: proof, Run: func(*ent.Client, *ent.User) error {
+		ran = true
+		return result
+	}})
+	return ran, err
+}
+
 func TestAUserWithAPasswordProvesTheirIdentityWithIt(t *testing.T) {
 	r := newProfileRig(t)
 
-	right := r.profile.ProveIdentity(t.Context(), r.john, users.IdentityProof{Password: fixtures.OwnerJohnPassword})
-	wrong := r.profile.ProveIdentity(t.Context(), r.john, users.IdentityProof{Password: "wrong", ProviderLoginAt: time.Now()})
+	right, rightErr := r.step(t, r.john, users.IdentityProof{Password: fixtures.OwnerJohnPassword}, nil)
+	wrong, wrongErr := r.step(t, r.john, users.IdentityProof{Password: "wrong", ProviderLoginAt: time.Now()}, nil)
 
-	require.NoError(t, right)
-	require.ErrorIs(t, wrong, login.ErrPasswordIncorrect, "a fresh session proof never stands in for a password the User has")
+	require.NoError(t, rightErr)
+	assert.True(t, right)
+	require.ErrorIs(t, wrongErr, login.ErrPasswordIncorrect, "a fresh session proof never stands in for a password the User has")
+	assert.False(t, wrong)
 }
 
 // ADR 0048: a User with no password proves their identity with a fresh session proof, which
@@ -201,9 +227,151 @@ func TestAUserWithNoPasswordProvesTheirIdentityWithAFreshSessionProof(t *testing
 	pia, err := r.acc.User(t.Context(), fixtures.ProviderOnlyPiaID)
 	require.NoError(t, err)
 
-	fresh := r.profile.ProveIdentity(t.Context(), pia, users.IdentityProof{PasskeyCheckAt: r.now()})
-	stale := r.profile.ProveIdentity(t.Context(), pia, users.IdentityProof{Password: "anything"})
+	fresh, freshErr := r.step(t, pia, users.IdentityProof{PasskeyCheckAt: r.now()}, nil)
+	stale, staleErr := r.step(t, pia, users.IdentityProof{Password: "anything"}, nil)
 
-	require.NoError(t, fresh)
-	require.ErrorIs(t, stale, users.ErrIdentityProofRequired)
+	require.NoError(t, freshErr)
+	assert.True(t, fresh)
+	require.ErrorIs(t, staleErr, users.ErrIdentityProofRequired)
+	assert.False(t, stale)
+}
+
+// The proof is of the User as the request read them: a step does not run once their sessions ended
+// or their password changed since, though the proof itself was right.
+func TestAStepIsRefusedOnceTheUserMovedSinceTheProof(t *testing.T) {
+	for name, move := range map[string]func(r profileRig) error{
+		"the sessions ended": func(r profileRig) error {
+			return r.acc.EndSessions(t.Context(), r.john.ID)
+		},
+		"the password changed": func(r profileRig) error {
+			_, err := r.profile.ChangeProfile(t.Context(), r.john, users.ProfileChange{NewPassword: patch.Set("newsecret123"), CurrentPassword: fixtures.OwnerJohnPassword})
+			return err
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			r := newProfileRig(t)
+			moved := move(r)
+			require.NoError(t, moved)
+
+			ran, err := r.step(t, r.john, users.IdentityProof{Password: fixtures.OwnerJohnPassword}, nil)
+
+			require.ErrorIs(t, err, users.ErrSessionEnded)
+			assert.False(t, ran)
+		})
+	}
+}
+
+func TestAStepOfAUserWhoIsGoneIsRefused(t *testing.T) {
+	env := testhelper.Setup(t)
+	r := profileRigOver(t, env, time.Now)
+	paz := env.DB.User.GetX(t.Context(), fixtures.PendingPazID)
+	require.NoError(t, env.Bus.WithinTx(t.Context(), func(tx *ent.Client) error {
+		// test writes: the User goes between the read of them and the step
+		return tx.User.DeleteOneID(paz.ID).Exec(t.Context())
+	}))
+
+	ran, err := r.step(t, paz, users.IdentityProof{Password: fixtures.PendingPazPassword}, nil)
+
+	require.ErrorIs(t, err, users.ErrSessionEnded)
+	assert.False(t, ran)
+}
+
+// countingRig is the env's Users on a clock that stands still, whose Login throttle's delay runs
+// from the failures-th failure on.
+func countingRig(t *testing.T, failures int) profileRig {
+	t.Helper()
+	clock := testhelper.NewClock(time.Now())
+	env := testhelper.Setup(t, testhelper.WithRateLimits(config.RateLimits{LoginFailures: failures}), testhelper.WithClock(clock.Now))
+	return profileRigOver(t, env, clock.Now)
+}
+
+// A refused proof counts on the Login throttle though its step never ran: once the delay runs, the
+// right password is refused too.
+func TestARefusedProofCountsThoughTheStepNeverRan(t *testing.T) {
+	refusals := make([]error, 5)
+	r := countingRig(t, len(refusals))
+
+	for i := range refusals {
+		_, refusals[i] = r.step(t, r.john, users.IdentityProof{Password: "wrong"}, nil)
+	}
+	ran, err := r.step(t, r.john, users.IdentityProof{Password: fixtures.OwnerJohnPassword}, nil)
+
+	require.Equal(t, slices.Repeat([]error{login.ErrPasswordIncorrect}, len(refusals)), refusals)
+	throttled(t, err)
+	assert.False(t, ran)
+}
+
+// A wrong Second factor code counts too, though the step's transaction rolled back, and the throttle
+// is consulted before a code of a User with no password either.
+func TestAWrongCodeCountsAndIsNotTakenWhileTheDelayRuns(t *testing.T) {
+	errWrong := errors.New("wrong code")
+	refusals := make([]error, 5)
+	r := countingRig(t, len(refusals))
+	pia, err := r.acc.User(t.Context(), fixtures.ProviderOnlyPiaID)
+	require.NoError(t, err)
+	ran := false
+	step := func(result error) error {
+		ran = false
+		return r.profile.WithinCodeProvenTx(t.Context(), pia, users.CodeStep{
+			Proof: users.IdentityProof{PasskeyCheckAt: r.now()}, Wrong: errWrong,
+			Run: func(*ent.Client, *ent.User) error {
+				ran = true
+				return result
+			},
+		})
+	}
+
+	for i := range refusals {
+		refusals[i] = step(errWrong)
+	}
+	right := step(nil)
+
+	require.Equal(t, slices.Repeat([]error{errWrong}, len(refusals)), refusals)
+	throttled(t, right)
+	assert.False(t, ran)
+}
+
+func TestAStepThatFailsLeavesNothing(t *testing.T) {
+	r := newProfileRig(t)
+	errStep := errors.New("the step failed")
+
+	err := r.profile.WithinProvenTx(t.Context(), r.john, users.ProvenStep{
+		Proof: users.IdentityProof{Password: fixtures.OwnerJohnPassword},
+		Run: func(tx *ent.Client, held *ent.User) error {
+			// test writes: the write the failed step must not leave behind
+			if _, err := r.acc.BumpSessionEpochIn(t.Context(), tx, held.ID); err != nil {
+				return err
+			}
+			return errStep
+		},
+	})
+
+	require.ErrorIs(t, err, errStep)
+	stored := r.stored(t)
+	assert.Equal(t, r.john.SessionEpoch, stored.SessionEpoch)
+}
+
+// A step waits for a change of the User in flight: a sign-out everywhere that is not committed yet
+// when the step starts ends the proof all the same.
+func TestAStepQueuedBehindTheEndOfTheSessionsIsRefused(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.Committed())
+	r := profileRigOver(t, env, time.Now)
+	release := env.HoldOpen(t, env.Unscoped.Scoped(fixtures.AcmeID), func(ts *ent.Scoped) error {
+		unscoped, err := env.Bus.UnscopedIn(ts)
+		if err != nil {
+			return err
+		}
+		// test writes: the end of the sessions is the write racing the step
+		return unscoped.User.UpdateOneID(r.john.ID).AddSessionEpoch(1).Exec(t.Context())
+	})
+	ran := false
+
+	errs := env.QueueBehind(t, release, testhelper.Writer{Name: "a step", Run: func() error {
+		var err error
+		ran, err = r.step(t, r.john, users.IdentityProof{Password: fixtures.OwnerJohnPassword}, nil)
+		return err
+	}})
+
+	require.ErrorIs(t, errs["a step"], users.ErrSessionEnded)
+	assert.False(t, ran)
 }

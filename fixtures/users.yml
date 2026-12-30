@@ -1779,3 +1779,11 @@
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   email_verified_at: '2026-01-01 00:00:00'
+# Paz has a password, a pending Second factor (second_factors.yml) and no Membership.
+- id: 1340000 # fixture: PendingPaz
+  name: Paz
+  email: paz@pendingfactor.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'

@@ -109,7 +109,7 @@ func TestARemovalProvenBeforeTheSessionsEndedRemovesNothing(t *testing.T) {
 
 	_, err := m.Remove(t.Context(), pat, passkeys.RemoveInput{ID: fixtures.PasskeyPatLaptopID, Proof: users.IdentityProof{Password: fixtures.PasskeyPatPassword}})
 
-	require.ErrorIs(t, err, users.ErrIdentityProofRequired)
+	require.ErrorIs(t, err, users.ErrSessionEnded)
 	held := passkeysOf(t, env, pat.ID)
 	assert.Equal(t, []int64{fixtures.PasskeyPatLaptopID}, held)
 }
@@ -129,6 +129,23 @@ func TestRegisteringAPasskeyTakesTheIdentityProof(t *testing.T) {
 	require.ErrorIs(t, err, login.ErrPasswordIncorrect)
 	after := passkeysOf(t, env, pat.ID)
 	assert.Equal(t, before, after)
+}
+
+// A ceremony finishes only on the sessions it was begun under, whoever proves their identity since.
+func TestACeremonyBegunBeforeTheSessionsEndedRegistersNothing(t *testing.T) {
+	env, m := setup(t)
+	begun, err := m.BeginRegistration(t.Context(), user(t, env, fixtures.PasskeyPatID))
+	require.NoError(t, err)
+	response := env.NewAuthenticator(t).Attest(begun.Options)
+	// test writes: the sessions end between the two steps of the ceremony
+	require.NoError(t, testhelper.Module[*users.Module](env).EndSessions(t.Context(), fixtures.PasskeyPatID))
+	pat := user(t, env, fixtures.PasskeyPatID)
+
+	_, err = m.FinishRegistration(t.Context(), pat, passkeys.Registration{Proof: users.IdentityProof{Password: fixtures.PasskeyPatPassword}, Ceremony: begun.Ceremony, Response: response, Name: "Pat's phone"})
+
+	require.ErrorIs(t, err, passkeys.ErrCeremony)
+	held := passkeysOf(t, env, pat.ID)
+	assert.Equal(t, []int64{fixtures.PasskeyPatLaptopID}, held)
 }
 
 func TestANameLeftBlankRefusesTheRegistrationBeforeAnyProof(t *testing.T) {

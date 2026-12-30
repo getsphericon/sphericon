@@ -14877,6 +14877,18 @@ const (
 	PayGoalID = 1020002
 	// PayGoalName is from fixtures/workspaces.
 	PayGoalName = "Pay goal"
+	// PendingPazEmail is from fixtures/users.
+	PendingPazEmail = "paz@pendingfactor.test"
+	// PendingPazID is from fixtures/users.
+	PendingPazID = 1340000
+	// PendingPazName is from fixtures/users.
+	PendingPazName = "Paz"
+	// PendingPazPassword is from fixtures/users.
+	PendingPazPassword = "password"
+	// PendingPazSecondFactorID is from fixtures/second_factors.
+	PendingPazSecondFactorID = 1340000
+	// PendingPazSecondFactorTotpSecret is from fixtures/second_factors.
+	PendingPazSecondFactorTotpSecret = "JBSWY3DPEHPK3PXP"
 	// PendingSignupExpiredEmail is from fixtures/pending_signups.
 	PendingSignupExpiredEmail = "gone.visitor@gmail.com"
 	// PendingSignupExpiredID is from fixtures/pending_signups.

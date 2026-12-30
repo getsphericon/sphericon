@@ -59,7 +59,7 @@ replace the second step, and a wrong one feeds the same counter.
   derived from the User's session epoch, password hash, last accepted TOTP step and count of unused
   Recovery codes. Every successful second step moves one of them, so the challenge works once
   without a store of spent challenges and holds across instances. The second step re-checks that
-  binding inside its transaction with the User row locked (`SELECT … FOR UPDATE`), so two steps
+  binding inside its transaction with the User row locked (`SELECT … FOR NO KEY UPDATE`), so two steps
   racing on one challenge (one TOTP, one Recovery code) cannot both start a session. Only the second step resets the
   Login throttle counter: resetting it on the password step would let a password holder guess codes
   without end.
@@ -80,9 +80,9 @@ and atomically compare the secret, confirmation moment, enrollment identity, acc
 password hash and session epoch that were checked. A stale operation fails; it is never retried
 against a different enrollment. This prevents a delayed Start from replacing an active factor and
 a delayed Confirm from activating a replacement secret or undoing a Reset.
-What is checked is also what the request was made with: a change the User asks for reads their row in
-its transaction and is refused (identity proof required) when the session epoch or password hash has
-moved since the session and the proof of identity were checked.
+What is checked is also what the request was made with: a change the User asks for locks their row in
+its transaction and is refused (the session ended) when the session epoch, which every change of the
+password moves, has moved since the session and the proof of identity were checked.
 
 Every operation fences the User row before changing Recovery codes. The factor move, code writes,
 epoch bump and audit publication commit together. Login keeps its User row lock while checking the

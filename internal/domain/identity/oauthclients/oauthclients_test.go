@@ -207,7 +207,7 @@ func TestAnApprovalOfAnEndedSessionStoresNoCode(t *testing.T) {
 
 	_, err := s.Decide(t.Context(), approval)
 
-	require.ErrorIs(t, err, oauthclients.ErrSessionEnded)
+	require.ErrorIs(t, err, users.ErrSessionEnded)
 	minted, err := env.Unscoped.OAuthCode.Query().Where(oauthcode.CodeChallenge(approval.CodeChallenge), oauthcode.WorkspaceID(fixtures.AcmeID)).IDs(t.Context())
 	require.NoError(t, err)
 	assert.Empty(t, minted)

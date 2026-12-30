@@ -236,30 +236,18 @@ type RemoveInput struct {
 }
 
 // Remove deletes the Passkey in.ID of the User u once they prove their identity with in.Proof
-// (users.Profile.ProveIdentity), and bumps the session epoch, ending every session of the User, in
+// (users.Profile.WithinProvenTx), and bumps the session epoch, ending every session of the User, in
 // one transaction, which publishes identityevents.PasskeyChange (the owner is told, ADR 0105).
 // ErrPasskeyNotFound when the Passkey is not theirs; ErrLastSignIn when it is the last way the
-// User can sign in; users.ErrIdentityProofRequired when the session epoch or the password moved off
-// u, the ones the session and the proof were checked against.
+// User can sign in.
 func (p *Module) Remove(ctx context.Context, u *ent.User, in RemoveInput) (Removal, error) {
-	if err := p.profile.ProveIdentity(ctx, u, in.Proof); err != nil {
-		return Removal{}, err
-	}
 	userID, id := u.ID, in.ID
 	var removal Removal
-	err := p.bus.WithinTx(ctx, func(tx *ent.Client) error {
-		// The User row is locked first, the order of every change of the User's Second factor and
-		// Passkeys (a Second factor reset bumps the User, then removes the Passkeys): a removal and
-		// a reset queue on it rather than deadlock, and two removals of one User's last ways to sign
-		// in check them one after the other.
-		held, err := p.users.LockIn(ctx, tx, userID)
-		if err != nil {
-			return err
-		}
-		// The removal renews the session it is asked on, so not one that ended since the proof.
-		if err := users.RequireStillProven(held, u); err != nil {
-			return err
-		}
+	// The step holds the User row first, the order of every change of the User's Second factor and
+	// Passkeys (a Second factor reset bumps the User, then removes the Passkeys): a removal and
+	// a reset queue on it rather than deadlock, and two removals of one User's last ways to sign
+	// in check them one after the other.
+	err := p.profile.WithinProvenTx(ctx, u, users.ProvenStep{Proof: in.Proof, Run: func(tx *ent.Client, held *ent.User) error {
 		row, err := tx.Passkey.Query().Where(passkey.ID(id), passkey.UserID(userID)).Only(ctx)
 		if err != nil {
 			return db.NotFoundAs(err, ErrPasskeyNotFound)
@@ -286,7 +274,7 @@ func (p *Module) Remove(ctx context.Context, u *ent.User, in RemoveInput) (Remov
 		}
 		removal = Removal{User: saved, Passkey: row, NoneLeft: !others}
 		return p.bus.PublishIn(ctx, tx, &identityevents.PasskeyChange{Action: identityevents.NameUserPasskeyRemoved, UserID: held.ID, Email: held.Email.String(), Name: row.Name})
-	})
+	}})
 	if err != nil {
 		return Removal{}, err
 	}
@@ -345,7 +333,7 @@ type Registration struct {
 
 // FinishRegistration completes the ceremony begun for the User u and stores the Passkey under its
 // name (checked first), once the User proves their identity with in.Proof
-// (users.Profile.ProveIdentity). One transaction spends the
+// (users.Profile.WithinProvenTx). One transaction spends the
 // challenge, stores the Passkey and publishes identityevents.PasskeyChange (the owner is told, ADR 0105);
 // it returns the stored Passkey. The session
 // epoch stays: a new way to sign in takes nothing from the sessions already open (ADR 0052).
@@ -358,77 +346,71 @@ func (p *Module) FinishRegistration(ctx context.Context, u *ent.User, in Registr
 	if err != nil {
 		return nil, err
 	}
-	if err := p.profile.ProveIdentity(ctx, u, in.Proof); err != nil {
-		return nil, err
-	}
-	row, err := p.finishRegistration(ctx, u.ID, in.Ceremony, in.Response, name)
+	var row *ent.Passkey
+	err = p.profile.WithinProvenTx(ctx, u, users.ProvenStep{Proof: in.Proof, Run: func(tx *ent.Client, held *ent.User) error {
+		var err error
+		row, err = p.registerIn(ctx, tx, held, Registration{Ceremony: in.Ceremony, Response: in.Response, Name: name})
+		return err
+	}})
 	if CeremonyFailed(err) {
 		return nil, fmt.Errorf("%w: %w", ErrRegistrationFailed, err)
 	}
-	return row, err
-}
-
-func (p *Module) finishRegistration(ctx context.Context, userID int64, ceremony string, response []byte, name string) (*ent.Passkey, error) {
-	if !p.Available() {
-		return nil, ErrPasskeysUnavailable
-	}
-	claims, session, err := p.open(ceremony, PurposeRegistration)
-	if err != nil || claims.UID != userID {
-		return nil, ErrCeremony
-	}
-	parsed, err := protocol.ParseCredentialCreationResponseBytes(response)
-	if err != nil {
-		return nil, fmt.Errorf("%w: %w", ErrPasskeyRefused, err)
-	}
-	var row *ent.Passkey
-	err = p.bus.WithinTx(ctx, func(tx *ent.Client) error {
-		// The User row is locked before the epoch is checked, as Remove locks it: a Second factor reset
-		// or a first proof of the address either commits first, and the ceremony's epoch is past, or
-		// waits for this registration and then removes its Passkey.
-		u, err := p.users.LockIn(ctx, tx, userID)
-		if err != nil {
-			return err
-		}
-		if !sessions.Current(u, claims.Epoch) {
-			return ErrCeremony
-		}
-		cred, err := p.party.wa.CreateCredential(waUser{u: u}, *session, parsed)
-		if err != nil {
-			return fmt.Errorf("%w: %w", ErrPasskeyRefused, err)
-		}
-		if err := p.spend(ctx, tx, session.Challenge); err != nil {
-			return err
-		}
-		create := tx.Passkey.Create().
-			SetUserID(userID).
-			SetCredentialID(cred.ID).
-			SetPublicKey(cred.PublicKey).
-			SetSignCount(int64(cred.Authenticator.SignCount)).
-			SetBackupEligible(cred.Flags.BackupEligible).
-			SetBackupState(cred.Flags.BackupState).
-			SetAaguid(cred.Authenticator.AAGUID).
-			SetAttestationType(cred.AttestationType).
-			SetName(name)
-		if len(cred.Transport) > 0 {
-			transports := make([]string, len(cred.Transport))
-			for i, t := range cred.Transport {
-				transports[i] = string(t)
-			}
-			create.SetTransports(transports)
-		}
-		if err := constraints.Write(ctx, tx, func() error {
-			var cerr error
-			row, cerr = create.Save(ctx)
-			return cerr
-		}); err != nil {
-			return err
-		}
-		return p.bus.PublishIn(ctx, tx, &identityevents.PasskeyChange{Action: identityevents.NameUserPasskeyAdded, UserID: u.ID, Email: u.Email.String(), Name: row.Name})
-	})
 	if err != nil {
 		return nil, err
 	}
 	return row, nil
+}
+
+// registerIn finishes the ceremony of in on the transaction tx, which holds the row of the User u, and
+// stores the Passkey under in.Name, checked by the caller.
+func (p *Module) registerIn(ctx context.Context, tx *ent.Client, u *ent.User, in Registration) (*ent.Passkey, error) {
+	if !p.Available() {
+		return nil, ErrPasskeysUnavailable
+	}
+	claims, session, err := p.open(in.Ceremony, PurposeRegistration)
+	// A ceremony begun on a session that has ended since is past: a Second factor reset or a first
+	// proof of the address either commits before this transaction, and the epoch has moved, or waits
+	// for it and then removes its Passkey.
+	if err != nil || claims.UID != u.ID || !sessions.Current(u, claims.Epoch) {
+		return nil, ErrCeremony
+	}
+	parsed, err := protocol.ParseCredentialCreationResponseBytes(in.Response)
+	if err != nil {
+		return nil, fmt.Errorf("%w: %w", ErrPasskeyRefused, err)
+	}
+	cred, err := p.party.wa.CreateCredential(waUser{u: u}, *session, parsed)
+	if err != nil {
+		return nil, fmt.Errorf("%w: %w", ErrPasskeyRefused, err)
+	}
+	if err := p.spend(ctx, tx, session.Challenge); err != nil {
+		return nil, err
+	}
+	create := tx.Passkey.Create().
+		SetUserID(u.ID).
+		SetCredentialID(cred.ID).
+		SetPublicKey(cred.PublicKey).
+		SetSignCount(int64(cred.Authenticator.SignCount)).
+		SetBackupEligible(cred.Flags.BackupEligible).
+		SetBackupState(cred.Flags.BackupState).
+		SetAaguid(cred.Authenticator.AAGUID).
+		SetAttestationType(cred.AttestationType).
+		SetName(in.Name)
+	if len(cred.Transport) > 0 {
+		transports := make([]string, len(cred.Transport))
+		for i, t := range cred.Transport {
+			transports[i] = string(t)
+		}
+		create.SetTransports(transports)
+	}
+	var row *ent.Passkey
+	if err := constraints.Write(ctx, tx, func() error {
+		var cerr error
+		row, cerr = create.Save(ctx)
+		return cerr
+	}); err != nil {
+		return nil, err
+	}
+	return row, p.bus.PublishIn(ctx, tx, &identityevents.PasskeyChange{Action: identityevents.NameUserPasskeyAdded, UserID: u.ID, Email: u.Email.String(), Name: row.Name})
 }
 
 // spend records a challenge as used; ErrChallengeSpent when it already was.

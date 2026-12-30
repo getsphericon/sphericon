@@ -10,7 +10,6 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/apitoken"
 	"github.com/getsphericon/sphericon/ent/membership"
-	"github.com/getsphericon/sphericon/ent/user"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships/access"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
@@ -38,7 +37,7 @@ type PersonalInput struct {
 	// LifetimeDays is how many days the token lasts from its minting; nil, it never expires.
 	LifetimeDays *int
 	// User is the User of the caller's session and Proof the proof of identity they offer
-	// (users.Profile.ProveIdentity).
+	// (users.Profile.WithinProvenTx).
 	User  *ent.User
 	Proof users.IdentityProof
 }
@@ -54,9 +53,9 @@ func GrantableScopes(role memberrole.Role) []tokenscope.PersonalScope {
 // MintPersonal mints a Personal token of caller, the User's Membership of the Workspace s: a
 // credential like an Agent connection but of no agent (ADR 0061). Its scopes are bounded by memberships.MayGrant, as an
 // Agent connection's are on the consent screen: the first one beyond caller's Role refuses the whole
-// token. It takes the proof of identity of in (users.Profile.ProveIdentity), which must still hold
-// where the token is written (users.RequireStillProven), and the owner is told by mail (ADR 0382).
-// There the User's row and then the Membership are read, both locked for share: a Membership without
+// token. It takes the proof of identity of in, which must still hold where the token is written
+// (users.Profile.WithinProvenTx), and the owner is told by mail (ADR 0382).
+// There, under the lock of the User's row, the Membership is read locked for share: one without
 // access is workspaces.ErrNotFound, and its Role decides the scopes. The Role of caller only refuses
 // early, before the password is hashed.
 // It is returned with its Membership and that Membership's User, and its secret, shown once.
@@ -69,24 +68,14 @@ func (m *Module) MintPersonal(ctx context.Context, s *ent.Scoped, caller *ent.Me
 	if err := memberships.MayGrant(caller.Role, scopes); err != nil {
 		return Minted{}, err
 	}
-	if err := m.profile.ProveIdentity(ctx, in.User, in.Proof); err != nil {
-		return Minted{}, err
-	}
 	var expiresAt *time.Time
 	if in.LifetimeDays != nil {
 		expiresAt = new(m.now().AddDate(0, 0, *in.LifetimeDays))
 	}
 	var minted Minted
-	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
-		unscoped, err := m.bus.UnscopedIn(ts)
+	err = m.profile.WithinProvenTx(ctx, in.User, users.ProvenStep{Proof: in.Proof, Run: func(tx *ent.Client, held *ent.User) error {
+		ts, err := m.bus.JoinIn(tx, s)
 		if err != nil {
-			return err
-		}
-		held, err := unscoped.User.Query().Where(user.ID(in.User.ID)).ForShare().Only(ctx)
-		if err != nil {
-			return err
-		}
-		if err := users.RequireStillProven(held, in.User); err != nil {
 			return err
 		}
 		member, err := ts.Membership().Query().
@@ -111,7 +100,7 @@ func (m *Module) MintPersonal(ctx context.Context, s *ent.Scoped, caller *ent.Me
 			return err
 		}
 		return m.bus.PublishIn(ctx, ts, created(identityevents.NameUserPersonalTokenCreated, held, minted.Token))
-	})
+	}})
 	if err != nil {
 		return Minted{}, err
 	}

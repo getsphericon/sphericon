@@ -17,7 +17,7 @@ import (
 // The unique constraints of the tables this package writes (ADR 0106).
 var _ = db.Declare(
 	db.Fault("recoverycode_user_id_code_hash", "the codes are drawn at random, and replaceCodesIn deletes the User's set before it writes the next"),
-	db.Fault("second_factors_user_id_key", "the first enrollment inserts the factor row ON CONFLICT (user_id) DO NOTHING, and a concurrent one that finds it fails as a stale change"),
+	db.Fault("second_factors_user_id_key", "the first enrollment inserts the factor row ON CONFLICT (user_id) DO NOTHING, and a concurrent one waits for the User row and then finds the factor"),
 )
 
 // RecoveryCodeCount is the size of a Recovery code set.

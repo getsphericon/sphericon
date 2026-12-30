@@ -300,21 +300,28 @@ type LinkStarted struct {
 }
 
 // StartLink begins linking a provider account to the signed-in User u (ADR 0048, ADR 0176): it
-// asks the same fresh proof of identity as adding a Passkey (users.Profile.ProveIdentity: the
+// asks the same fresh proof of identity as adding a Passkey (users.Profile.WithinProvenTx: the
 // password, or a provider login or Passkey check of the last few minutes for a User without one),
 // then draws a flow that names u, which the callback completes (linkIdentity). A proof that does
-// not hold is the users module's refusal, before any flow; signinprovider.ErrProviderUnknown for a
-// provider the Instance does not offer. The callback lands on the account's settings.
+// not hold is the users module's refusal, before any flow. The step stores nothing: it runs there
+// because the proof is given there, and a session that ended meanwhile starts no flow.
+// signinprovider.ErrProviderUnknown for a provider the Instance does not offer. The callback lands on
+// the account's settings.
 func (m *ProviderEntry) StartLink(ctx context.Context, u *ent.User, in LinkStartInput) (*LinkStarted, error) {
-	if err := m.profile.ProveIdentity(ctx, u, in.Proof); err != nil {
-		return nil, err
-	}
-	authURL, flow, err := m.providers.Start(in.Provider, "")
+	var started *LinkStarted
+	err := m.profile.WithinProvenTx(ctx, u, users.ProvenStep{Proof: in.Proof, Run: func(_ *ent.Client, held *ent.User) error {
+		authURL, flow, err := m.providers.Start(in.Provider, "")
+		if err != nil {
+			return err
+		}
+		flow.LinkUserID = held.ID
+		started = &LinkStarted{AuthURL: authURL, Flow: flow}
+		return nil
+	}})
 	if err != nil {
 		return nil, err
 	}
-	flow.LinkUserID = u.ID
-	return &LinkStarted{AuthURL: authURL, Flow: flow}, nil
+	return started, nil
 }
 
 // linkIdentity finishes a link flow: only the browser whose live session is the User's the flow
