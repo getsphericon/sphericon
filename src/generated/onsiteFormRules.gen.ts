@@ -3,6 +3,9 @@
 export const onsiteFormRules = {
   "maxBlocks": 50,
   "markup": "\u003c[A-Za-z/!?][^\u003e]*\u003e",
+  "signupFormats": [
+    "popup"
+  ],
   "slots": {
     "capture": [
       "Heading",

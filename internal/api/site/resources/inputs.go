@@ -230,7 +230,14 @@ type Inputs interface {
 	WebhookAttemptOutcomeIn(source siteapi.WebhookAttemptOutcome) webhookattemptoutcome.Outcome
 
 	// goverter:ignore Page
+	// goverter:map Purpose Purposes
+	// goverter:map Sort Sort | onsiteFormsSortIn
 	OnsiteFormList(source siteapi.SiteOnsiteFormsListParams) onsiteforms.ListInput
+
+	// goverter:enum:transform value
+	OnsiteFormPurpose(source siteapi.SiteOnsiteFormPurpose) onsiteformdef.Purpose
+	// goverter:enum:transform value
+	OnsiteFormsSort(source siteapi.SiteOnsiteFormsSort) onsiteforms.Sort
 
 	// goverter:enum:transform value
 	OnsiteFormFormat(source siteapi.SiteOnsiteFormFormat) onsiteformdef.Format
@@ -1904,6 +1911,11 @@ func enrollmentProgressStateIn(c Inputs, o siteapi.OptEnrollmentProgressState) r
 // automationsSortIn is what the Automation list is ordered by: empty for the default.
 func automationsSortIn(c Inputs, o siteapi.OptSiteAutomationsSort) automations.Sort {
 	return convert.Via(o, c.AutomationsSort)
+}
+
+// onsiteFormsSortIn is what the On-site form list is ordered by: empty for the default.
+func onsiteFormsSortIn(c Inputs, o siteapi.OptSiteOnsiteFormsSort) onsiteforms.Sort {
+	return convert.Via(o, c.OnsiteFormsSort)
 }
 
 // contactsSortIn is what the Contacts list is ordered by: empty for the default.

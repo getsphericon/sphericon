@@ -6155,6 +6155,7 @@ func (c *ConverterImpl) OnsiteFormDetail(source *ent.OnsiteForm) *site.SiteOnsit
 		siteapiSiteOnsiteFormDetail.ArchivedAt = nilTimestamp((*source).ArchivedAt)
 		siteapiSiteOnsiteFormDetail.LiveVersion = onsiteFormVersionNumber((*source).LiveVersion())
 		siteapiSiteOnsiteFormDetail.DraftVersion = onsiteFormVersionNumber((*source).DraftVersion())
+		siteapiSiteOnsiteFormDetail.Purpose = onsiteFormPurpose(source)
 		siteapiSiteOnsiteFormDetail.Definition = editableOnsiteForm(c, source)
 		siteapiSiteOnsiteFormDetail.LiveSegment = nilLiveSegment(source)
 		pSiteapiSiteOnsiteFormDetail = &siteapiSiteOnsiteFormDetail
@@ -6199,6 +6200,8 @@ func (c *ConverterImpl) OnsiteFormListItem(source onsiteforms.ListItem) site.Sit
 	siteapiSiteOnsiteFormListItem.ArchivedAt = nilTimestamp(source.ArchivedAt)
 	siteapiSiteOnsiteFormListItem.LiveVersion = onsiteFormVersionNumber(source.LiveVersion)
 	siteapiSiteOnsiteFormListItem.DraftVersion = onsiteFormVersionNumber(source.DraftVersion)
+	siteapiSiteOnsiteFormListItem.Purpose = c.OnsiteFormPurpose(source.Purpose)
+	siteapiSiteOnsiteFormListItem.Priority = c.OnsiteFormPriority(source.Priority)
 	siteapiSiteOnsiteFormListItem.Views = source.Views
 	siteapiSiteOnsiteFormListItem.SubmitRate = site.NewNilFloat64FromPtr(source.SubmitRate)
 	siteapiSiteOnsiteFormListItem.NewContacts = source.NewContacts
@@ -6217,6 +6220,18 @@ func (c *ConverterImpl) OnsiteFormPriority(source onsiteformdef.Priority) site.S
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return siteapiSiteOnsiteFormPriority
+}
+func (c *ConverterImpl) OnsiteFormPurpose(source onsiteformdef.Purpose) site.SiteOnsiteFormPurpose {
+	var siteapiSiteOnsiteFormPurpose site.SiteOnsiteFormPurpose
+	switch source {
+	case onsiteformdef.PurposeCapture:
+		siteapiSiteOnsiteFormPurpose = site.SiteOnsiteFormPurposeCapture
+	case onsiteformdef.PurposeNotice:
+		siteapiSiteOnsiteFormPurpose = site.SiteOnsiteFormPurposeNotice
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiSiteOnsiteFormPurpose
 }
 func (c *ConverterImpl) OnsiteFormReport(source onsiteforms.Report) site.OnsiteFormReport {
 	var siteapiOnsiteFormReport site.OnsiteFormReport

@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/go-faster/jx"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -80,4 +81,81 @@ func TestOnsiteFormArchiveAndRestoreMoveBetweenLists(t *testing.T) {
 	archived, err = member.SiteOnsiteFormsList(t.Context(), params)
 	require.NoError(t, err)
 	assert.Empty(t, archived.Items)
+}
+
+func TestOnsiteFormListTellsBannersFromFormsAndOrdersByPriority(t *testing.T) {
+	env := testhelper.Setup(t)
+	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	workspace := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
+	banner := onsiteFormDocument(`{"type":"Heading","props":{"id":"headline","text":"Sale"}}`, "")
+	signup := onsiteFormDocument(`{"type":"Email","props":{"id":"email","label":"Email"}},
+		{"type":"Button","props":{"id":"submit","label":"Join","action":"submit"}}`,
+		`{"type":"Heading","props":{"id":"thanks","text":"Thanks"}}`)
+	create := func(name string, content jx.Raw, priority siteapi.SiteOnsiteFormPriority) *siteapi.SiteOnsiteFormResource {
+		// test writes: the list is read over forms of both purposes and every priority.
+		form, err := owner.SiteOnsiteFormsCreate(t.Context(), &siteapi.SiteOnsiteFormCreateInput{
+			Name:   siteapi.Name(name),
+			Format: siteapi.NewOptSiteOnsiteFormFormat(siteapi.SiteOnsiteFormFormatBar),
+			Definition: siteapi.SiteOnsiteFormDefinition{
+				Content: content, Audience: siteapi.SiteOnsiteFormAudienceEveryone,
+				Priority: siteapi.NewOptSiteOnsiteFormPriority(priority),
+			},
+		}, siteapi.SiteOnsiteFormsCreateParams{WorkspaceID: workspace})
+		require.NoError(t, err)
+		return form
+	}
+	low := create("Listed low banner", banner, siteapi.SiteOnsiteFormPriorityLow)
+	create("Listed high form", signup, siteapi.SiteOnsiteFormPriorityHigh)
+	create("Listed normal form", signup, siteapi.SiteOnsiteFormPriorityNormal)
+	live := create("Listed high banner", banner, siteapi.SiteOnsiteFormPriorityHigh)
+
+	// A published form is listed as its live version, whatever its draft has become.
+	// test writes: the banner goes live and its draft then turns into a low-priority form.
+	published, err := owner.SiteOnsiteFormsPublish(t.Context(), &siteapi.RevisionInput{Revision: live.Revision},
+		siteapi.SiteOnsiteFormsPublishParams{WorkspaceID: workspace, OnsiteFormID: live.ID})
+	require.NoError(t, err)
+	_, err = owner.SiteOnsiteFormsUpdate(t.Context(), &siteapi.SiteOnsiteFormInput{
+		Name: siteapi.Name(published.Name),
+		Definition: siteapi.SiteOnsiteFormDefinition{
+			Content: signup, Audience: siteapi.SiteOnsiteFormAudienceEveryone,
+			Priority: siteapi.NewOptSiteOnsiteFormPriority(siteapi.SiteOnsiteFormPriorityLow),
+		},
+	}, siteapi.SiteOnsiteFormsUpdateParams{WorkspaceID: workspace, OnsiteFormID: live.ID})
+	require.NoError(t, err)
+
+	// Every page holds one form, so the filter and the order are read over all of them.
+	names := func(params siteapi.SiteOnsiteFormsListParams) []string {
+		params.WorkspaceID, params.Search = workspace, siteapi.NewOptString("Listed")
+		params.PageSize = siteapi.NewOptInt32(1)
+		var listed []string
+		for page := int32(1); ; page++ {
+			params.Page = siteapi.NewOptInt32(page)
+			got, err := owner.SiteOnsiteFormsList(t.Context(), params)
+			require.NoError(t, err)
+			for _, item := range got.Items {
+				listed = append(listed, item.Name)
+			}
+			if len(got.Items) == 0 {
+				return listed
+			}
+		}
+	}
+	byPriority := siteapi.NewOptSiteOnsiteFormsSort(siteapi.SiteOnsiteFormsSortPriority)
+	assert.Equal(t, []string{"Listed high banner", "Listed high form", "Listed normal form", "Listed low banner"},
+		names(siteapi.SiteOnsiteFormsListParams{Sort: byPriority}))
+	assert.Equal(t, []string{"Listed low banner", "Listed normal form", "Listed high banner", "Listed high form"},
+		names(siteapi.SiteOnsiteFormsListParams{Sort: byPriority, Direction: siteapi.NewOptSortDirection(siteapi.SortDirectionAsc)}))
+	assert.Equal(t, []string{"Listed high banner", "Listed low banner"},
+		names(siteapi.SiteOnsiteFormsListParams{Purpose: []siteapi.SiteOnsiteFormPurpose{siteapi.SiteOnsiteFormPurposeNotice}}))
+	assert.Equal(t, []string{"Listed normal form", "Listed high form"},
+		names(siteapi.SiteOnsiteFormsListParams{Purpose: []siteapi.SiteOnsiteFormPurpose{siteapi.SiteOnsiteFormPurposeCapture}}))
+
+	detail, err := owner.SiteOnsiteFormsGet(t.Context(), siteapi.SiteOnsiteFormsGetParams{WorkspaceID: workspace, OnsiteFormID: low.ID})
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.SiteOnsiteFormPurposeNotice, detail.Purpose)
+}
+
+func onsiteFormDocument(capture, success string) jx.Raw {
+	return jx.Raw(`{"root":{"props":{"theme":{"background":"#ffffff","text":"#172b4d","accent":"#1459c7","accentText":"#ffffff"},"capture":[` +
+		capture + `],"success":[` + success + `]}},"content":[]}`)
 }

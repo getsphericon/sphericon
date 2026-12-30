@@ -1070,6 +1070,7 @@
   "errors.onsite_form.email_field": "Add an email field.",
   "errors.onsite_form.submit_button": "Add a submit button.",
   "errors.onsite_form.success": "Add content to the success step.",
+  "errors.onsite_form.placement": "Name the placement of the embedded form.",
   "errors.organization_already_owner": "this person is an owner of the organization already",
   "errors.organization_hand_over_needs_owner": "hand the organization over to an owner of one of its workspaces",
   "errors.organization_last_owner": "you are the only owner of this organization: appoint another owner or hand the organization over first",

@@ -11379,6 +11379,11 @@ export const SiteOnsiteFormCreateInput = zod.object({
 export type SiteOnsiteFormCreateInput = zod.input<typeof SiteOnsiteFormCreateInput>;
 export type SiteOnsiteFormCreateInputOutput = zod.output<typeof SiteOnsiteFormCreateInput>;
 
+export const SiteOnsiteFormPurpose = zod.enum(['capture', 'notice']).describe('What an On-site form\'s content does, read from its blocks.');
+
+export type SiteOnsiteFormPurpose = zod.input<typeof SiteOnsiteFormPurpose>;
+export type SiteOnsiteFormPurposeOutput = zod.output<typeof SiteOnsiteFormPurpose>;
+
 export const SiteOnsiteFormReadURLRule = zod.object({
   "operator": SiteOnsiteFormURLMatch,
   "value": zod.string()
@@ -11464,6 +11469,7 @@ export const SiteOnsiteFormDetail = zod.object({
   "archivedAt": zod.union([Timestamp,zod.null()]).describe('When the form was archived, or null while kept.'),
   "liveVersion": zod.union([zod.int(),zod.null()]).describe('The published version number, or null before the first publication.'),
   "draftVersion": zod.union([zod.int(),zod.null()]).describe('The unpublished version number, or null when there are no draft changes.'),
+  "purpose": SiteOnsiteFormPurpose.describe('What the live version does, or the draft of a form never published.'),
   "definition": SiteOnsiteFormEditableDefinition.exactOptional(),
   "liveSegment": zod.union([SiteOnsiteFormLiveSegment,zod.null()]).describe('The segment version the live version pinned, which the draft\'s own `segmentVersion` (null until it is published) hides; null while nothing is published or its audience selects no segment')
 }).describe('Publication status and the draft definition, or the live definition when no draft exists.');
@@ -11491,6 +11497,8 @@ export const SiteOnsiteFormListItem = zod.object({
   "archivedAt": zod.union([Timestamp,zod.null()]).describe('When the form was archived, or null while kept.'),
   "liveVersion": zod.union([zod.int(),zod.null()]).describe('The published version number, or null before the first publication.'),
   "draftVersion": zod.union([zod.int(),zod.null()]).describe('The unpublished version number, or null when there are no draft changes.'),
+  "purpose": SiteOnsiteFormPurpose.describe('What the live version does, or the draft of a form never published.'),
+  "priority": SiteOnsiteFormPriority.describe('The On-site priority of the live version, or of the draft of a form never published.'),
   "views": zod.int().describe('Recorded views over the last 30 Report days.'),
   "submitRate": zod.union([zod.number(),zod.null()]).describe('Period submits divided by period views, or null when there are no recorded views.'),
   "newContacts": zod.int().describe('New Contacts created by this form over the last 30 Report days.')
@@ -11533,11 +11541,17 @@ export const SiteOnsiteFormStatus = zod.object({
   "activityState": SiteOnsiteFormActivityState,
   "archivedAt": zod.union([Timestamp,zod.null()]).describe('When the form was archived, or null while kept.'),
   "liveVersion": zod.union([zod.int(),zod.null()]).describe('The published version number, or null before the first publication.'),
-  "draftVersion": zod.union([zod.int(),zod.null()]).describe('The unpublished version number, or null when there are no draft changes.')
+  "draftVersion": zod.union([zod.int(),zod.null()]).describe('The unpublished version number, or null when there are no draft changes.'),
+  "purpose": SiteOnsiteFormPurpose.describe('What the live version does, or the draft of a form never published.')
 }).describe('Publication state without the versioned definitions.');
 
 export type SiteOnsiteFormStatus = zod.input<typeof SiteOnsiteFormStatus>;
 export type SiteOnsiteFormStatusOutput = zod.output<typeof SiteOnsiteFormStatus>;
+
+export const SiteOnsiteFormsSort = zod.enum(['priority']).describe('What the On-site form list is ordered by.');
+
+export type SiteOnsiteFormsSort = zod.input<typeof SiteOnsiteFormsSort>;
+export type SiteOnsiteFormsSortOutput = zod.output<typeof SiteOnsiteFormsSort>;
 
 export const SiteOptionalConsentDecision = zod.enum(['accepted', 'declined', 'withdrawn']).describe('A User\'s current answer to an optional consent: the decision of their latest Consent record on\nit (ADR 0062)');
 
@@ -19264,7 +19278,10 @@ export const SiteOnsiteFormsListQueryParams = zod.object({
   "page": zod.int().min(siteOnsiteFormsListQueryPageMin).default(siteOnsiteFormsListQueryPageDefault).describe('Page number (1-based)'),
   "pageSize": zod.int().min(siteOnsiteFormsListQueryPageSizeMin).max(siteOnsiteFormsListQueryPageSizeMax).default(siteOnsiteFormsListQueryPageSizeDefault).describe('Page size'),
   "archived": zod.boolean().exactOptional().describe('true lists the archived resources instead of the kept ones; the default hides them'),
-  "search": zod.string().exactOptional().describe('Text contained in the name or identifying text of a record')
+  "search": zod.string().exactOptional().describe('Text contained in the name or identifying text of a record'),
+  "purpose": zod.array(SiteOnsiteFormPurpose).exactOptional().describe('Keeps the forms with one of these purposes; every form when absent.'),
+  "sort": SiteOnsiteFormsSort.exactOptional().describe('What the list is ordered by; the default is the id, the newest first.'),
+  "direction": SortDirection.exactOptional().describe('The direction of the order by priority; the default is desc, the high ones first.')
 })
 
 export const SiteOnsiteFormsListResponse = zod.object({

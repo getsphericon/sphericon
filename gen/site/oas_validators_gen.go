@@ -40934,6 +40934,17 @@ func (s *SiteOnsiteFormDetail) Validate() error {
 		})
 	}
 	if err := func() error {
+		if err := s.Purpose.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "purpose",
+			Error: err,
+		})
+	}
+	if err := func() error {
 		if value, ok := s.Definition.Get(); ok {
 			if err := func() error {
 				if err := value.Validate(); err != nil {
@@ -41365,6 +41376,28 @@ func (s *SiteOnsiteFormListItem) Validate() error {
 		})
 	}
 	if err := func() error {
+		if err := s.Purpose.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "purpose",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.Priority.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "priority",
+			Error: err,
+		})
+	}
+	if err := func() error {
 		if value, ok := s.SubmitRate.Get(); ok {
 			if err := func() error {
 				if err := (validate.Float{}).Validate(float64(value)); err != nil {
@@ -41418,6 +41451,17 @@ func (s SiteOnsiteFormPriority) Validate() error {
 	case "normal":
 		return nil
 	case "low":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s SiteOnsiteFormPurpose) Validate() error {
+	switch s {
+	case "capture":
+		return nil
+	case "notice":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
@@ -41647,6 +41691,15 @@ func (s *SiteOnsiteFormsListOK) Validate() error {
 		return &validate.Error{Fields: failures}
 	}
 	return nil
+}
+
+func (s SiteOnsiteFormsSort) Validate() error {
+	switch s {
+	case "priority":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
 }
 
 func (s *SiteOptionalConsent) Validate() error {

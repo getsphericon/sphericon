@@ -150014,6 +150014,10 @@ func (s *SiteOnsiteFormDetail) encodeFields(e *jx.Encoder) {
 		s.DraftVersion.Encode(e)
 	}
 	{
+		e.FieldStart("purpose")
+		s.Purpose.Encode(e)
+	}
+	{
 		if s.Definition.Set {
 			e.FieldStart("definition")
 			s.Definition.Encode(e)
@@ -150025,17 +150029,18 @@ func (s *SiteOnsiteFormDetail) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSiteOnsiteFormDetail = [10]string{
-	0: "id",
-	1: "name",
-	2: "format",
-	3: "revision",
-	4: "activityState",
-	5: "archivedAt",
-	6: "liveVersion",
-	7: "draftVersion",
-	8: "definition",
-	9: "liveSegment",
+var jsonFieldsNameOfSiteOnsiteFormDetail = [11]string{
+	0:  "id",
+	1:  "name",
+	2:  "format",
+	3:  "revision",
+	4:  "activityState",
+	5:  "archivedAt",
+	6:  "liveVersion",
+	7:  "draftVersion",
+	8:  "purpose",
+	9:  "definition",
+	10: "liveSegment",
 }
 
 // Decode decodes SiteOnsiteFormDetail from json.
@@ -150129,6 +150134,16 @@ func (s *SiteOnsiteFormDetail) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"draftVersion\"")
 			}
+		case "purpose":
+			requiredBitSet[1] |= 1 << 0
+			if err := func() error {
+				if err := s.Purpose.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"purpose\"")
+			}
 		case "definition":
 			if err := func() error {
 				s.Definition.Reset()
@@ -150140,7 +150155,7 @@ func (s *SiteOnsiteFormDetail) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"definition\"")
 			}
 		case "liveSegment":
-			requiredBitSet[1] |= 1 << 1
+			requiredBitSet[1] |= 1 << 2
 			if err := func() error {
 				if err := s.LiveSegment.Decode(d); err != nil {
 					return err
@@ -150160,7 +150175,7 @@ func (s *SiteOnsiteFormDetail) Decode(d *jx.Decoder) error {
 	var failures []validate.FieldError
 	for i, mask := range [2]uint8{
 		0b11111111,
-		0b00000010,
+		0b00000101,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -150965,6 +150980,14 @@ func (s *SiteOnsiteFormListItem) encodeFields(e *jx.Encoder) {
 		s.DraftVersion.Encode(e)
 	}
 	{
+		e.FieldStart("purpose")
+		s.Purpose.Encode(e)
+	}
+	{
+		e.FieldStart("priority")
+		s.Priority.Encode(e)
+	}
+	{
 		e.FieldStart("views")
 		e.Int64(s.Views)
 	}
@@ -150978,7 +151001,7 @@ func (s *SiteOnsiteFormListItem) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSiteOnsiteFormListItem = [11]string{
+var jsonFieldsNameOfSiteOnsiteFormListItem = [13]string{
 	0:  "id",
 	1:  "name",
 	2:  "format",
@@ -150987,9 +151010,11 @@ var jsonFieldsNameOfSiteOnsiteFormListItem = [11]string{
 	5:  "archivedAt",
 	6:  "liveVersion",
 	7:  "draftVersion",
-	8:  "views",
-	9:  "submitRate",
-	10: "newContacts",
+	8:  "purpose",
+	9:  "priority",
+	10: "views",
+	11: "submitRate",
+	12: "newContacts",
 }
 
 // Decode decodes SiteOnsiteFormListItem from json.
@@ -151083,8 +151108,28 @@ func (s *SiteOnsiteFormListItem) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"draftVersion\"")
 			}
-		case "views":
+		case "purpose":
 			requiredBitSet[1] |= 1 << 0
+			if err := func() error {
+				if err := s.Purpose.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"purpose\"")
+			}
+		case "priority":
+			requiredBitSet[1] |= 1 << 1
+			if err := func() error {
+				if err := s.Priority.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"priority\"")
+			}
+		case "views":
+			requiredBitSet[1] |= 1 << 2
 			if err := func() error {
 				v, err := d.Int64()
 				s.Views = int64(v)
@@ -151096,7 +151141,7 @@ func (s *SiteOnsiteFormListItem) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"views\"")
 			}
 		case "submitRate":
-			requiredBitSet[1] |= 1 << 1
+			requiredBitSet[1] |= 1 << 3
 			if err := func() error {
 				if err := s.SubmitRate.Decode(d); err != nil {
 					return err
@@ -151106,7 +151151,7 @@ func (s *SiteOnsiteFormListItem) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"submitRate\"")
 			}
 		case "newContacts":
-			requiredBitSet[1] |= 1 << 2
+			requiredBitSet[1] |= 1 << 4
 			if err := func() error {
 				v, err := d.Int64()
 				s.NewContacts = int64(v)
@@ -151128,7 +151173,7 @@ func (s *SiteOnsiteFormListItem) Decode(d *jx.Decoder) error {
 	var failures []validate.FieldError
 	for i, mask := range [2]uint8{
 		0b11111111,
-		0b00000111,
+		0b00011111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -151417,6 +151462,46 @@ func (s SiteOnsiteFormPriority) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *SiteOnsiteFormPriority) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes SiteOnsiteFormPurpose as json.
+func (s SiteOnsiteFormPurpose) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes SiteOnsiteFormPurpose from json.
+func (s *SiteOnsiteFormPurpose) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode SiteOnsiteFormPurpose to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch SiteOnsiteFormPurpose(v) {
+	case SiteOnsiteFormPurposeCapture:
+		*s = SiteOnsiteFormPurposeCapture
+	case SiteOnsiteFormPurposeNotice:
+		*s = SiteOnsiteFormPurposeNotice
+	default:
+		*s = SiteOnsiteFormPurpose(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s SiteOnsiteFormPurpose) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *SiteOnsiteFormPurpose) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }

@@ -18741,6 +18741,17 @@ export interface SiteOnsiteFormCreateInput {
   revision?: unknown;
 }
 
+/**
+ * What an On-site form's content does, read from its blocks.
+ */
+export type SiteOnsiteFormPurpose = typeof SiteOnsiteFormPurpose[keyof typeof SiteOnsiteFormPurpose];
+
+
+export const SiteOnsiteFormPurpose = {
+  capture: 'capture',
+  notice: 'notice',
+} as const;
+
 export interface SiteOnsiteFormReadURLRule {
   operator: SiteOnsiteFormURLMatch;
   value: string;
@@ -18855,6 +18866,8 @@ export interface SiteOnsiteFormDetail {
   liveVersion: number | null;
   /** The unpublished version number, or null when there are no draft changes. */
   draftVersion: number | null;
+  /** What the live version does, or the draft of a form never published. */
+  purpose: SiteOnsiteFormPurpose;
   definition?: SiteOnsiteFormEditableDefinition;
   /** The segment version the live version pinned, which the draft's own `segmentVersion` (null until it is published) hides; null while nothing is published or its audience selects no segment */
   liveSegment: SiteOnsiteFormLiveSegment | null;
@@ -18886,6 +18899,10 @@ export interface SiteOnsiteFormListItem {
   liveVersion: number | null;
   /** The unpublished version number, or null when there are no draft changes. */
   draftVersion: number | null;
+  /** What the live version does, or the draft of a form never published. */
+  purpose: SiteOnsiteFormPurpose;
+  /** The On-site priority of the live version, or of the draft of a form never published. */
+  priority: SiteOnsiteFormPriority;
   /** Recorded views over the last 30 Report days. */
   views: number;
   /** Period submits divided by period views, or null when there are no recorded views. */
@@ -18938,7 +18955,19 @@ export interface SiteOnsiteFormStatus {
   liveVersion: number | null;
   /** The unpublished version number, or null when there are no draft changes. */
   draftVersion: number | null;
+  /** What the live version does, or the draft of a form never published. */
+  purpose: SiteOnsiteFormPurpose;
 }
+
+/**
+ * What the On-site form list is ordered by.
+ */
+export type SiteOnsiteFormsSort = typeof SiteOnsiteFormsSort[keyof typeof SiteOnsiteFormsSort];
+
+
+export const SiteOnsiteFormsSort = {
+  priority: 'priority',
+} as const;
 
 /**
  * A User's current answer to an optional consent: the decision of their latest Consent record on
@@ -24314,6 +24343,15 @@ export type SiteMessagesListFilterKindParameter = MessageKind[];
  */
 export type SiteMessagesListFilterSearchParameter = string;
 
+export type SiteOnsiteFormsListFilterDirectionParameter = SortDirection;
+
+/**
+ * Keeps the forms with one of these purposes; every form when absent.
+ */
+export type SiteOnsiteFormsListFilterPurposeParameter = SiteOnsiteFormPurpose[];
+
+export type SiteOnsiteFormsListFilterSortParameter = SiteOnsiteFormsSort;
+
 /**
  * The first Report day, a date in the Workspace time zone. Without it, the 30 days that end on `to`. With either date, `range` is not read.
  */
@@ -25543,6 +25581,15 @@ export type SiteOnsiteFormsListParams = {
   archived?: ArchivedFilterParameter;
   /** Text contained in the name or identifying text of a record */
   search?: SiteListSearchParameter;
+  /** Keeps the forms with one of these purposes; every form when absent. */
+  purpose?: SiteOnsiteFormsListFilterPurposeParameter;
+  /** What the On-site form list is ordered by. */
+  sort?: SiteOnsiteFormsListFilterSortParameter;
+  /**
+   * Direction of a list's order. Only the surfaces with a sortable list import this file, so the
+   * others do not carry an unused schema.
+   */
+  direction?: SiteOnsiteFormsListFilterDirectionParameter;
 };
 
 /**

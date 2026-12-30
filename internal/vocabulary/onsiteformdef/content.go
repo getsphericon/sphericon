@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
+	"slices"
 )
 
 // Content holds Puck Data verbatim. An incomplete draft can be saved, but only a document
@@ -91,6 +92,34 @@ func (c Content) Answers() (Answers, error) {
 		}
 	}
 	return answers, nil
+}
+
+// AnswerControls are the types of the blocks a visitor answers with: a field, a checkbox or the
+// submit button, each held once by a form and only in its capture step.
+func AnswerControls() []string {
+	var types []string
+	for _, def := range blocks() {
+		if def.single {
+			types = append(types, def.name)
+		}
+	}
+	return types
+}
+
+// Purpose reads what the document does: one with no answer control only shows a notice. The list's
+// filter reads the same from the stored document (onsiteforms.asksInput).
+func (c Content) Purpose() Purpose {
+	var doc document
+	if err := json.Unmarshal(c.raw, &doc); err != nil {
+		return PurposeNotice
+	}
+	controls := AnswerControls()
+	for _, block := range doc.Root.Props.Capture {
+		if slices.Contains(controls, block.Type) {
+			return PurposeCapture
+		}
+	}
+	return PurposeNotice
 }
 
 // TargetHosts lists the hosts reached by links and images in both steps.

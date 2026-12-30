@@ -359,8 +359,11 @@ type Converter interface {
 	// goverter:map DraftVersion DraftVersion | onsiteFormVersionNumber
 	// goverter:map . Definition | editableOnsiteForm
 	// goverter:map . LiveSegment | nilLiveSegment
+	// goverter:map . Purpose | onsiteFormPurpose
 	OnsiteFormDetail(source *ent.OnsiteForm) *siteapi.SiteOnsiteFormDetail
 
+	// goverter:enum:transform value
+	OnsiteFormPurpose(source onsiteformdef.Purpose) siteapi.SiteOnsiteFormPurpose
 	// goverter:enum:transform value
 	OnsiteFormAudience(source onsiteformdef.Audience) siteapi.SiteOnsiteFormAudience
 	// goverter:enum:transform value
@@ -2697,6 +2700,11 @@ func nilScheduleOf(schedule broadcasts.Schedule) siteapi.NilBroadcastSchedule {
 		return siteapi.NilBroadcastSchedule{Null: true}
 	}
 	panic(fmt.Sprintf("unknown schedule %T", schedule))
+}
+
+// onsiteFormPurpose reads what the form is from the version the list reads it from.
+func onsiteFormPurpose(source *ent.OnsiteForm) siteapi.SiteOnsiteFormPurpose {
+	return siteapi.SiteOnsiteFormPurpose(onsiteforms.Shown(source).Content.Purpose())
 }
 
 func onsiteFormVersionNumber(v *ent.OnsiteFormVersion) siteapi.NilInt32 {

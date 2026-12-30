@@ -127,6 +127,8 @@ func TestPublishedOnsiteFormRemainsStableAcrossDraftEdits(t *testing.T) {
 		Definition: siteapi.SiteOnsiteFormDefinition{
 			Content:  testFormDocument(`{"type":"Heading","props":{"id":"headline","text":"Unpublished headline"}}`, ""),
 			Audience: siteapi.SiteOnsiteFormAudienceEveryone,
+			// Another place on the site, and no other rule.
+			Placement: siteapi.NewOptString("footer"),
 		},
 	}, siteapi.SiteOnsiteFormsUpdateParams{WorkspaceID: workspace, OnsiteFormID: published.ID})
 	require.NoError(t, err)
@@ -159,7 +161,9 @@ func TestPublishedOnsiteFormRemainsStableAcrossDraftEdits(t *testing.T) {
 	second := findForm(replaced)
 	assert.NotEqual(t, first.Version, second.Version)
 	assert.Equal(t, formsapi.SiteOnsiteFormFormatEmbedded, second.Format)
-	assert.Empty(t, second.Rules)
+	replacedRules, err := second.Rules.MarshalJSON()
+	require.NoError(t, err)
+	assert.JSONEq(t, `{"placement":"footer"}`, string(replacedRules))
 	assert.Equal(t, http.StatusNotFound, request(contentPath, "").Code)
 	newContent := request("content"+acme+"&id="+string(second.ID)+"&version="+string(second.Version), "")
 	require.Equal(t, http.StatusOK, newContent.Code)
@@ -431,4 +435,43 @@ func TestOnsiteFormScheduleUsesWorkspaceTimeAndRefusesEmptyWindows(t *testing.T)
 	require.True(t, found, "an active form remains in public configuration before its display window")
 	assert.Equal(t, time.Date(2031, 6, 1, 14, 0, 0, 0, time.UTC), time.Time(form.StartsAt.Value).UTC())
 	assert.Equal(t, time.Date(2031, 6, 1, 15, 0, 0, 0, time.UTC), time.Time(form.EndsAt.Value).UTC())
+}
+
+func TestOnsiteFormPublishAsksWhatItsFormatNeeds(t *testing.T) {
+	env := testhelper.Setup(t)
+	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	workspace := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
+	banner := testFormDocument(`{"type":"Heading","props":{"id":"headline","text":"Sale"}},
+		{"type":"UrlButton","props":{"id":"link","label":"Shop","url":"https://shop.example.com/sale"}}`, "")
+
+	// publish saves a draft of the format that holds the banner and publishes it.
+	publish := func(t *testing.T, name string, format siteapi.SiteOnsiteFormFormat, placement siteapi.OptString) error {
+		t.Helper()
+		// test writes: a draft of the format holds a banner, whose publication is being checked.
+		draft, err := owner.SiteOnsiteFormsCreate(t.Context(), &siteapi.SiteOnsiteFormCreateInput{
+			Name: siteapi.Name(name), Format: siteapi.NewOptSiteOnsiteFormFormat(format),
+			Definition: siteapi.SiteOnsiteFormDefinition{Content: banner, Audience: siteapi.SiteOnsiteFormAudienceEveryone, Placement: placement},
+		}, siteapi.SiteOnsiteFormsCreateParams{WorkspaceID: workspace})
+		require.NoError(t, err)
+
+		// test writes: Publish is the public validation boundary for a saved version.
+		_, err = owner.SiteOnsiteFormsPublish(t.Context(), &siteapi.RevisionInput{Revision: draft.Revision},
+			siteapi.SiteOnsiteFormsPublishParams{WorkspaceID: workspace, OnsiteFormID: draft.ID})
+		return err
+	}
+	offers := siteapi.NewOptString("offers")
+
+	slideIn := publish(t, "Slide-in banner", siteapi.SiteOnsiteFormFormatSlideIn, siteapi.OptString{})
+	require.NoError(t, slideIn)
+	bar := publish(t, "Bar banner", siteapi.SiteOnsiteFormFormatBar, siteapi.OptString{})
+	require.NoError(t, bar)
+	embedded := publish(t, "Embedded banner", siteapi.SiteOnsiteFormFormatEmbedded, offers)
+	require.NoError(t, embedded)
+
+	popup := publish(t, "Popup banner", siteapi.SiteOnsiteFormFormatPopup, siteapi.OptString{})
+	asked := testhelper.SiteRefusal(t, popup, http.StatusBadRequest)
+	assert.NotEmpty(t, asked.Fields["definition.content.root.props.capture"], "a popup asks for an answer")
+	placeless := publish(t, "Placeless banner", siteapi.SiteOnsiteFormFormatEmbedded, siteapi.OptString{})
+	nowhere := testhelper.SiteRefusal(t, placeless, http.StatusBadRequest)
+	assert.NotEmpty(t, nowhere.Fields["definition.placement"], "an embedded form needs a Placement")
 }

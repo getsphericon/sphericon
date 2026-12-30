@@ -1084,6 +1084,7 @@
   "errors.onsite_form.email_field": "Añade un campo de correo electrónico.",
   "errors.onsite_form.submit_button": "Añade un botón de envío.",
   "errors.onsite_form.success": "Añade contenido al paso de éxito.",
+  "errors.onsite_form.placement": "Indica la ubicación del formulario integrado.",
   "errors.organization_already_owner": "esta persona ya es propietaria de la organización",
   "errors.organization_hand_over_needs_owner": "transfiere la organización al propietario de uno de sus espacios de trabajo",
   "errors.organization_last_owner": "eres el único propietario de esta organización: primero nombra a otro propietario o transfiere la organización",
