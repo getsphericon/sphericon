@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 
+import { Route as privacyRoute } from '../routes/workspaces/$workspaceId/settings/privacy.tsx'
 import { WorkspaceSettingNotice } from './WorkspaceSettingNotice.tsx'
 
 interface ConsentStatementNoticeProps {
@@ -16,6 +17,7 @@ export function ConsentStatementNotice({ workspaceId }: ConsentStatementNoticePr
       workspaceId={workspaceId}
       missing={(workspace) => workspace.consentStatementRequired}
       text={t(($) => $.consentStatementNotice.text)}
+      to={privacyRoute.to}
       link={t(($) => $.consentStatementNotice.link)}
       loadError={t(($) => $.consentStatementNotice.loadError)}
     />

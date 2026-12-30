@@ -106,3 +106,33 @@ test('without their Permissions the Audit log and Webhooks are not offered, Priv
     .element(screen.getByRole('link', { name: 'Privacy and consent', exact: true }))
     .toBeInTheDocument()
 })
+
+test('the pages are under their headings in the order of the menu', async () => {
+  const { screen } = await renderWithRouter(
+    <SettingsNavbar workspaceId="1" />,
+    routeMount(teamRoute, { workspaceId: '1' }),
+  )
+
+  await expect.element(screen.getByRole('link', { name: 'Audit log' })).toBeVisible()
+  const under = (heading: string) =>
+    screen
+      .getByRole('region', { name: heading })
+      .getByRole('link')
+      .elements()
+      .map((link) => link.textContent)
+  expect(under('Workspace')).toEqual([
+    'General',
+    'Team',
+    'Security',
+    'Privacy and consent',
+    'Audit log',
+  ])
+  expect(under('Sending')).toEqual(['Sending providers', 'Domains', 'Sending rules', 'Topics'])
+  expect(under('Connect')).toEqual([
+    'Data sources',
+    'Integrations',
+    'AI agents',
+    'API access',
+    'Webhooks',
+  ])
+})

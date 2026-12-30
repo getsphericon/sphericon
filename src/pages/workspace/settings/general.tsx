@@ -6,7 +6,6 @@ import { useTranslation } from 'react-i18next'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { Setting } from '../../../components/Setting.tsx'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
-import { ConsentStatementSection } from '../../../components/workspace-settings/ConsentStatementSection.tsx'
 import { postalCodeAdvice } from '../../../components/workspace-settings/PostalAddressFields.tsx'
 import { WorkspaceForm } from '../../../components/workspace-settings/WorkspaceForm.tsx'
 import type {
@@ -21,11 +20,8 @@ import {
 import { getSiteWorkspacesGetSuspenseQueryOptions } from '../../../generated/site-orval/site-workspaces/site-workspaces.ts'
 import { Route as workspaceRoute } from '../../../routes/workspaces/$workspaceId/route.tsx'
 import { can } from '../../../utils/permissions.ts'
-import { SendCapSection } from '../SendCapSection.tsx'
 import { DangerZoneSection } from './DangerZoneSection.tsx'
-import { EngagementTrackingDefaultSection } from './EngagementTrackingDefaultSection.tsx'
-import { RevenueSettingsSection } from './RevenueSettingsSection.tsx'
-import { SendingRulesSection } from './SendingRulesSection.tsx'
+import { RevenueSettingRows } from './RevenueSettingRows.tsx'
 import { SettingsFrame } from './SettingsFrame.tsx'
 
 // The postal address as lines of text, in its country's layout, the country last.
@@ -58,7 +54,8 @@ function AddressLines({ address }: { address: SitePostalAddress }) {
   )
 }
 
-// The Workspace's name, postal address and time zone, each shown as read and edited alone.
+// The Workspace's name, postal address, time zone, Reporting currency and Attribution window, each
+// shown as read and edited alone.
 function GeneralSettings({ workspace }: { workspace: SiteWorkspaceResource }) {
   const { t } = useTranslation()
   const workspaceId = workspace.id
@@ -125,6 +122,7 @@ function GeneralSettings({ workspace }: { workspace: SiteWorkspaceResource }) {
           <WorkspaceForm workspaceId={workspaceId} setting="timezone" onClose={close} />
         )}
       />
+      <RevenueSettingRows workspace={workspace} />
     </DataList>
   )
 }
@@ -140,13 +138,6 @@ export function GeneralPage() {
           <QueryBoundary fallback={<BlockSkeleton />} errorTitle={t(($) => $.settings.errorTitle)}>
             <GeneralSettings workspace={workspace} />
           </QueryBoundary>
-          <RevenueSettingsSection workspace={workspace} />
-          <ConsentStatementSection workspace={workspace} />
-          <EngagementTrackingDefaultSection workspace={workspace} />
-          <SendingRulesSection workspace={workspace} />
-          {/* The Send cap counts the sends of every Channel (ADR 0067), so it sits beside the
-          Sending rules, which hold across Channels too, not on one Channel's page. */}
-          <SendCapSection sendCap={workspace.sendCap} />
           <DangerZoneSection workspace={workspace} />
         </Stack>
       )}

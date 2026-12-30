@@ -2,7 +2,7 @@ import { assert, expect, test } from 'vitest'
 
 import type { SiteTopicResource, SiteTopicsList200 } from '../../generated/site-orval/models.ts'
 import { getSiteTopicsListMockHandler } from '../../generated/site-orval/site-topics/site-topics.msw.ts'
-import { Route as topicsRoute } from '../../routes/workspaces/$workspaceId/topics.tsx'
+import { Route as topicsRoute } from '../../routes/workspaces/$workspaceId/settings/topics.tsx'
 import { answerOf } from '../../test/answers.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { page, testId, TIMESTAMPS } from '../../test/payloads.ts'

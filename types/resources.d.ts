@@ -4572,6 +4572,11 @@ export default interface Resources {
         "url": "URL to paste into the platform",
         "waitingForEvents": "Waiting for events"
       },
+      "groups": {
+        "connect": "Connect",
+        "sending": "Sending",
+        "workspace": "Workspace"
+      },
       "identitySecret": {
         "description": "Prove who is signed in on your site. Your server signs an identity token (a JWT, HS256) with this secret for the signed-in person: their subjectId as sub, their email or phone, and an exp at most a day ahead. An identify that carries the token may update the person's details and gives them the Telegram chats started in that browser; one without it only fills what is empty.",
         "generate": "Generate secret",
@@ -4995,7 +5000,6 @@ export default interface Resources {
         "editWindow": "Edit attribution window",
         "errorTitle": "Could not save the revenue settings",
         "loadError": "Failed to load the revenue settings",
-        "title": "Revenue",
         "windowDescription": "An order is credited to the message whose link its contact last clicked within this many days (1 to 90). A change applies only to orders that arrive afterwards.",
         "windowLabel": "Attribution window (days)"
       },

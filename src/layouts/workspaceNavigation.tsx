@@ -2,7 +2,6 @@ import {
   IconActivity,
   IconBroadcast,
   IconChartBar,
-  IconHash,
   IconLayoutDashboard,
   IconMailOff,
   IconMailbox,
@@ -41,7 +40,6 @@ import { Route as segmentsRoute } from '../routes/workspaces/$workspaceId/segmen
 import { Route as suppressionsRoute } from '../routes/workspaces/$workspaceId/suppressions.tsx'
 import { Route as tagsRoute } from '../routes/workspaces/$workspaceId/tags/index.tsx'
 import { Route as templatesRoute } from '../routes/workspaces/$workspaceId/templates/index.tsx'
-import { Route as topicsRoute } from '../routes/workspaces/$workspaceId/topics.tsx'
 import { resourceIcons } from '../utils/resourceIcons.ts'
 import type { WorkspaceNavPage, WorkspaceNavSearch } from './WorkspaceNavLink.tsx'
 
@@ -85,7 +83,6 @@ export function useWorkspaceNavigation(): WorkspaceNavEntry[] {
       label: t(($) => $.nav.segments),
       icon: <Icon icon={resourceIcons.segment} />,
     },
-    { route: topicsRoute, label: t(($) => $.nav.topics), icon: <Icon icon={IconHash} /> },
     { route: tagsRoute, label: t(($) => $.nav.tags), icon: <Icon icon={IconTag} /> },
     {
       route: customFieldsRoute,

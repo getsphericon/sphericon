@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next'
 import { useNotify } from '../../hooks/useNotify.ts'
 import { Route as settingsRoute } from '../../routes/workspaces/$workspaceId/settings/_general/index.tsx'
 import { Route as domainsRoute } from '../../routes/workspaces/$workspaceId/settings/domains.tsx'
+import { Route as privacyRoute } from '../../routes/workspaces/$workspaceId/settings/privacy.tsx'
 import {
   getApiErrorMessage,
   isConsentStatementRequiredError,
@@ -40,14 +41,18 @@ export function usePublishRefusal(workspaceId: string) {
   }
 
   return (error: unknown): boolean => {
-    // The postal address and the Consent statement are both set on the general settings page.
-    if (isPostalAddressRequiredError(error) || isConsentStatementRequiredError(error)) {
+    if (isPostalAddressRequiredError(error)) {
       return refuse(
         error,
-        isPostalAddressRequiredError(error)
-          ? t(($) => $.postalAddressNotice.link)
-          : t(($) => $.consentStatementNotice.link),
+        t(($) => $.postalAddressNotice.link),
         () => void navigate({ to: settingsRoute.to, params: { workspaceId } }),
+      )
+    }
+    if (isConsentStatementRequiredError(error)) {
+      return refuse(
+        error,
+        t(($) => $.consentStatementNotice.link),
+        () => void navigate({ to: privacyRoute.to, params: { workspaceId } }),
       )
     }
     if (isUnverifiedFromError(error)) {

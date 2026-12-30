@@ -23,8 +23,8 @@ import { Route as automationsReportRoute } from '../../routes/workspaces/$worksp
 import {
   Route as topicsRoute,
   topicListParams,
-} from '../../routes/workspaces/$workspaceId/topics.tsx'
-import { Route as newTopicRoute } from '../../routes/workspaces/$workspaceId/topics/new.tsx'
+} from '../../routes/workspaces/$workspaceId/settings/topics.tsx'
+import { Route as newTopicRoute } from '../../routes/workspaces/$workspaceId/settings/topics/new.tsx'
 import { withPage } from '../../searchSchemas.ts'
 import { broadcastRoutes } from '../../utils/broadcastRoutes.ts'
 import { TopicModal } from './TopicModal.tsx'
