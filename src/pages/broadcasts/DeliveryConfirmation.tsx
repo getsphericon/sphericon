@@ -24,7 +24,7 @@ import {
 } from '../../generated/site-orval/site-broadcasts/site-broadcasts.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
-import { Route as settingsRoute } from '../../routes/workspaces/$workspaceId/settings/_general/index.tsx'
+import { Route as privacyRoute } from '../../routes/workspaces/$workspaceId/settings/privacy.tsx'
 import { formatDateTime as formatInZone } from '../../utils/datetime.ts'
 import { hasSendingWindow } from '../../utils/sendingRules.ts'
 import { workspaceOptions } from '../../utils/workspace.ts'
@@ -122,7 +122,7 @@ export function DeliveryConfirmation({
                 {r.code === SiteErrorCode.consent_statement_required && (
                   <>
                     {' '}
-                    <AnchorLink to={settingsRoute.to} params={{ workspaceId }}>
+                    <AnchorLink to={privacyRoute.to} params={{ workspaceId }}>
                       {t(($) => $.consentStatementNotice.link)}
                     </AnchorLink>
                   </>

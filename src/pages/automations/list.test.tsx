@@ -27,6 +27,7 @@ import { getSiteCustomFieldsListMockHandler } from '../../generated/site-orval/s
 import { Route as automationsRoute } from '../../routes/workspaces/$workspaceId/automations.tsx'
 import { Route as settingsRoute } from '../../routes/workspaces/$workspaceId/settings/_general/index.tsx'
 import { Route as domainsRoute } from '../../routes/workspaces/$workspaceId/settings/domains.tsx'
+import { Route as privacyRoute } from '../../routes/workspaces/$workspaceId/settings/privacy.tsx'
 import { answerOf } from '../../test/answers.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import {
@@ -305,6 +306,34 @@ test('a Publish refused for the missing postal address links to the setting', as
   await expect
     .poll(() => router.state.location.pathname)
     .toBe(routeMount(settingsRoute, { workspaceId: '101' }).initialPath)
+})
+
+test('a Publish refused for a missing Consent statement links to Privacy and consent', async () => {
+  worker.use(
+    getSiteAutomationsListMockHandler(page([NURTURE])),
+    getSiteAutomationsReviewMockHandler(EMPTY_PUBLICATION_REVIEW),
+    getSiteAutomationsGetMockHandler(NURTURE),
+    http.post<{ workspaceId: string; automationId: string }, RevisionInput>(
+      getSiteAutomationsPublishUrl(':workspaceId', ':automationId'),
+      () =>
+        siteRefusal(409, {
+          fields: {},
+          form: 'state that your list agreed',
+          code: 'consent_statement_required',
+        }),
+    ),
+  )
+
+  const { screen, router } = await renderWithRouter(<AutomationsListPage />, LIST_ROUTE)
+  await screen.getByRole('button', { name: 'More actions' }).click()
+  await screen.getByRole('menuitem', { name: 'Publish' }).click()
+  await confirmPublish(screen, PUBLISH_DIALOG)
+
+  await expect.element(screen.getByText(/state that your list agreed/)).toBeInTheDocument()
+  await screen.getByRole('button', { name: 'State it in the workspace settings' }).click()
+  await expect
+    .poll(() => router.state.location.pathname)
+    .toBe(routeMount(privacyRoute, { workspaceId: '101' }).initialPath)
 })
 
 test('a Publish refused for an unverified From links to Domains', async () => {

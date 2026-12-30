@@ -684,6 +684,11 @@ func WorkspacesWorkspaceIdSettingsSendingProvidersProviderIdAccountsNew(workspac
 	return applink.NewEndpoint("/workspaces/{workspaceId}/settings/sending-providers/{providerId}/accounts/new").Link(workspaceId, providerId)
 }
 
+// WorkspacesWorkspaceIdSettingsSendingRules is the link of the app's page /workspaces/$workspaceId/settings/sending-rules.
+func WorkspacesWorkspaceIdSettingsSendingRules(workspaceId string) applink.Link {
+	return applink.NewEndpoint("/workspaces/{workspaceId}/settings/sending-rules").Link(workspaceId)
+}
+
 // WorkspacesWorkspaceIdSettingsTeam is the link of the app's page /workspaces/$workspaceId/settings/team.
 func WorkspacesWorkspaceIdSettingsTeam(workspaceId string) applink.Link {
 	return applink.NewEndpoint("/workspaces/{workspaceId}/settings/team").Link(workspaceId)
@@ -707,6 +712,16 @@ func WorkspacesWorkspaceIdSettingsTeamInvitations(workspaceId string) applink.Li
 // WorkspacesWorkspaceIdSettingsTeamInvitationsNew is the link of the app's page /workspaces/$workspaceId/settings/team/invitations/new.
 func WorkspacesWorkspaceIdSettingsTeamInvitationsNew(workspaceId string) applink.Link {
 	return applink.NewEndpoint("/workspaces/{workspaceId}/settings/team/invitations/new").Link(workspaceId)
+}
+
+// WorkspacesWorkspaceIdSettingsTopics is the link of the app's page /workspaces/$workspaceId/settings/topics.
+func WorkspacesWorkspaceIdSettingsTopics(workspaceId string) applink.Link {
+	return applink.NewEndpoint("/workspaces/{workspaceId}/settings/topics").Link(workspaceId)
+}
+
+// WorkspacesWorkspaceIdSettingsTopicsNew is the link of the app's page /workspaces/$workspaceId/settings/topics/new.
+func WorkspacesWorkspaceIdSettingsTopicsNew(workspaceId string) applink.Link {
+	return applink.NewEndpoint("/workspaces/{workspaceId}/settings/topics/new").Link(workspaceId)
 }
 
 // WorkspacesWorkspaceIdSettingsWebhooks is the link of the app's page /workspaces/$workspaceId/settings/webhooks.
@@ -772,16 +787,6 @@ func WorkspacesWorkspaceIdTemplatesNew(workspaceId string) applink.Link {
 // WorkspacesWorkspaceIdTemplatesTemplateIdEdit is the link of the app's page /workspaces/$workspaceId/templates/$templateId/edit.
 func WorkspacesWorkspaceIdTemplatesTemplateIdEdit(workspaceId, templateId string) applink.Link {
 	return applink.NewEndpoint("/workspaces/{workspaceId}/templates/{templateId}/edit").Link(workspaceId, templateId)
-}
-
-// WorkspacesWorkspaceIdTopics is the link of the app's page /workspaces/$workspaceId/topics.
-func WorkspacesWorkspaceIdTopics(workspaceId string) applink.Link {
-	return applink.NewEndpoint("/workspaces/{workspaceId}/topics").Link(workspaceId)
-}
-
-// WorkspacesWorkspaceIdTopicsNew is the link of the app's page /workspaces/$workspaceId/topics/new.
-func WorkspacesWorkspaceIdTopicsNew(workspaceId string) applink.Link {
-	return applink.NewEndpoint("/workspaces/{workspaceId}/topics/new").Link(workspaceId)
 }
 
 // WorkspacesWorkspaceIdWhatsappBroadcastsBroadcastIdEdit is the link of the app's page /workspaces/$workspaceId/whatsapp-broadcasts/$broadcastId/edit.

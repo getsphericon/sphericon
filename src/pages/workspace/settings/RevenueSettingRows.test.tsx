@@ -1,7 +1,10 @@
+import { DataList } from '@mantine/core'
 import { omit } from 'es-toolkit'
 import { http } from 'msw'
 import { expect, test } from 'vitest'
 
+import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
+import { BlockSkeleton } from '../../../components/Skeletons.tsx'
 import type {
   Permission,
   SiteRevenueSettingsResource,
@@ -20,7 +23,7 @@ import { revisioned } from '../../../test/revisioned.ts'
 import { settingOf } from '../../../test/settings.ts'
 import { siteRefusal } from '../../../test/siteRefusal.ts'
 import { worker } from '../../../test/worker.ts'
-import { RevenueSettingsSection } from './RevenueSettingsSection.tsx'
+import { RevenueSettingRows } from './RevenueSettingRows.tsx'
 
 const workspace = (permissions: Permission[]): SiteWorkspaceResource =>
   workspacePayload({
@@ -36,6 +39,15 @@ const unset: SiteRevenueSettingsResource = {
   attributionWindowDays: 5,
   revision: 1,
 }
+
+// The rows in a list of their own, as the general settings hold them.
+const rows = (permissions: Permission[]) => (
+  <QueryBoundary fallback={<BlockSkeleton />} errorTitle="Could not load">
+    <DataList>
+      <RevenueSettingRows workspace={workspace(permissions)} />
+    </DataList>
+  </QueryBoundary>
+)
 
 // A Workspace with no Reporting currency yet, for who configures revenue. Returns the sent updates.
 function serveRevenue(): unknown[] {
@@ -59,9 +71,7 @@ function serveRevenue(): unknown[] {
 
 test('revenue:configure chooses the reporting currency in its modal', async () => {
   const bodies = serveRevenue()
-  const { screen } = await renderWithRouter(
-    <RevenueSettingsSection workspace={workspace(['revenue:configure'])} />,
-  )
+  const { screen } = await renderWithRouter(rows(['revenue:configure']))
 
   await expect.element(settingOf(screen, 'Reporting currency').getByText('-')).toBeInTheDocument()
   const pencil = screen.getByRole('button', { name: 'Edit reporting currency' })
@@ -84,9 +94,7 @@ test('revenue:configure chooses the reporting currency in its modal', async () =
 // A read gives a currency not chosen yet as null, which the update takes and keeps (ADR 0206).
 test('revenue:configure saves the attribution window before a currency is chosen', async () => {
   const bodies = serveRevenue()
-  const { screen } = await renderWithRouter(
-    <RevenueSettingsSection workspace={workspace(['revenue:configure'])} />,
-  )
+  const { screen } = await renderWithRouter(rows(['revenue:configure']))
 
   await expect
     .element(settingOf(screen, 'Attribution window (days)').getByText('5'))
@@ -113,7 +121,7 @@ test('without revenue:configure both values show as text', async () => {
       authoritativeOrderFeeds: [],
     }),
   )
-  const { screen } = await renderWithRouter(<RevenueSettingsSection workspace={workspace([])} />)
+  const { screen } = await renderWithRouter(rows([]))
 
   await expect.element(settingOf(screen, 'Reporting currency').getByText('USD')).toBeInTheDocument()
   await expect
@@ -134,9 +142,7 @@ test('says why when the server refuses the currency, and keeps the modal open', 
         }),
     ),
   )
-  const { screen } = await renderWithRouter(
-    <RevenueSettingsSection workspace={workspace(['revenue:configure'])} />,
-  )
+  const { screen } = await renderWithRouter(rows(['revenue:configure']))
 
   await screen.getByRole('button', { name: 'Edit reporting currency' }).click()
   const dialog = screen.getByRole('dialog')

@@ -4801,6 +4801,11 @@
       "url": "URL para pegar en la plataforma",
       "waitingForEvents": "Esperando eventos"
     },
+    "groups": {
+      "connect": "Conexiones",
+      "sending": "Envío",
+      "workspace": "Espacio de trabajo"
+    },
     "identitySecret": {
       "description": "Demuestra quién ha iniciado sesión en tu sitio. Tu servidor firma con este secreto un token de identidad (un JWT, HS256) para la persona que ha iniciado sesión: su subjectId como sub, su correo o teléfono y un exp de como máximo un día. Una identificación que lleva el token puede actualizar los datos de la persona y le asigna los chats de Telegram iniciados en ese navegador; una sin él solo rellena lo que está vacío.",
       "generate": "Generar secreto",
@@ -5237,7 +5242,6 @@
       "editWindow": "Editar la ventana de atribución",
       "errorTitle": "No se pudieron guardar los ajustes de ingresos",
       "loadError": "Error al cargar los ajustes de ingresos",
-      "title": "Ingresos",
       "windowDescription": "Un pedido se atribuye al mensaje cuyo enlace pulsó por última vez su contacto en este número de días (de 1 a 90). Un cambio solo afecta a los pedidos que lleguen después.",
       "windowLabel": "Ventana de atribución (días)"
     },

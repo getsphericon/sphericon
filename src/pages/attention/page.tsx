@@ -31,6 +31,7 @@ import { Route as automationReportRoute } from '../../routes/workspaces/$workspa
 import { Route as generalRoute } from '../../routes/workspaces/$workspaceId/settings/_general/index.tsx'
 import { Route as domainsRoute } from '../../routes/workspaces/$workspaceId/settings/domains.tsx'
 import { Route as inputRoute } from '../../routes/workspaces/$workspaceId/settings/integrations_/$providerId/inputs/$inputId.tsx'
+import { Route as privacyRoute } from '../../routes/workspaces/$workspaceId/settings/privacy.tsx'
 import { Route as webhooksRoute } from '../../routes/workspaces/$workspaceId/settings/webhooks.tsx'
 import { Route as suppressionsRoute } from '../../routes/workspaces/$workspaceId/suppressions.tsx'
 import { ACTION_LABELS, KINDS, nameOf } from '../../utils/attention.ts'
@@ -119,7 +120,7 @@ const ACTIONS = {
       }),
   },
   postalAddress: workspacePage(generalRoute.to),
-  consentStatement: workspacePage(generalRoute.to),
+  consentStatement: workspacePage(privacyRoute.to),
   webhooks: workspacePage(webhooksRoute.to),
   suppressions: workspacePage(suppressionsRoute.to),
   eventSources: {

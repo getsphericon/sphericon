@@ -1457,7 +1457,7 @@ test('a draft the server would refuse lists every refusal, placed on its fields 
 })
 
 // A review that lists the missing Consent statement (ADR 0268) leads to where it is given.
-test('a missing consent statement is listed with a link to the workspace settings', async () => {
+test('a missing consent statement is listed with a link to Privacy and consent', async () => {
   serve('draft')
   worker.use(
     getSiteBroadcastsReviewMockHandler(
@@ -1476,7 +1476,7 @@ test('a missing consent statement is listed with a link to the workspace setting
     .toHaveTextContent('State that your list agreed State it in the workspace settings')
   await expect
     .element(dialog.getByRole('link', { name: 'State it in the workspace settings' }))
-    .toHaveAttribute('href', expect.stringContaining('/settings'))
+    .toHaveAttribute('href', expect.stringContaining('/settings/privacy'))
   await expect.element(dialog.getByRole('button', { name: 'Send broadcast' })).toBeDisabled()
 })
 

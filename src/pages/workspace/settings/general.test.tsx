@@ -1,5 +1,6 @@
 import { http, HttpResponse } from 'msw'
 import { beforeEach, expect, test } from 'vitest'
+import { userEvent } from 'vitest/browser'
 
 import { PostalAddressField } from '../../../generated/site-orval/models.ts'
 import type {
@@ -18,7 +19,6 @@ import {
 } from '../../../generated/site-orval/site-workspace-results/site-workspace-results.msw.ts'
 import {
   getSiteWorkspacesGetRevenueSettingsMockHandler,
-  getSiteWorkspacesGetSendingRulesMockHandler,
   getSiteWorkspacesGetControlGroupMockHandler,
   getSiteWorkspacesGetControlGroupReportMockHandler,
   getSiteWorkspacesListMockHandler,
@@ -130,12 +130,6 @@ const revenueSettings = getSiteWorkspacesGetRevenueSettingsMockHandler({
   authoritativeOrderFeeds: [],
 })
 
-const sendingRules = getSiteWorkspacesGetSendingRulesMockHandler({
-  frequencyCaps: [],
-  sendingWindows: [],
-  revision: 1,
-})
-
 const controlGroup = [
   getSiteWorkspacesGetControlGroupMockHandler({
     enabled: false,
@@ -157,7 +151,7 @@ const workspace: SiteWorkspaceResource = workspacePayload({
 })
 
 beforeEach(() => {
-  worker.use(countries, formats, revenueSettings, sendingRules, ...controlGroup, ...results)
+  worker.use(countries, formats, revenueSettings, ...controlGroup, ...results)
 })
 
 // The handlers that serve the Workspace as the list and the read give it.
@@ -461,7 +455,10 @@ test('two settings of one Workspace save in turn, and the last write wins', asyn
   await readAgain()
 
   await expect.element(settingOf(screen, 'Time zone').getByText('Asia/Tokyo')).toBeInTheDocument()
-  dialog = await openSetting(screen, 'Edit workspace name')
+  // On a page this short the toasts of the two saves lie over the pencil: the keyboard opens it.
+  screen.getByRole('button', { name: 'Edit workspace name' }).element().focus()
+  await userEvent.keyboard('{Enter}')
+  dialog = screen.getByRole('dialog')
   await dialog.getByLabelText(/^Workspace name/).fill('Acme Two')
   await dialog.getByRole('button', { name: 'Save' }).click()
   await expect.poll(() => stored.current.name).toBe('Acme Two')
@@ -722,27 +719,22 @@ test('shows a successful save warning on the postal code until it changes', asyn
   await expect.element(screen.getByText(warning)).not.toBeInTheDocument()
 })
 
-test('shows the Send cap the platform set beside the Sending rules', async () => {
-  const capped = { ...workspace, sendCap: { perDay: 5000, sentLast24h: 1200 } }
-  worker.use(...workspaceHandlers(capped))
+test('holds the facts of the Workspace and none of the settings that have a page', async () => {
+  worker.use(...workspaceHandlers(workspace))
 
   const { screen } = await renderWithRouter(<GeneralPage />, GENERAL_ROUTE)
 
-  await expect.element(screen.getByRole('heading', { name: 'Send cap' })).toBeInTheDocument()
-  await expect.element(screen.getByText('5,000 per 24 hours')).toBeInTheDocument()
-  await expect.element(screen.getByText('Set by the platform')).toBeInTheDocument()
-  await expect.element(screen.getByText('Sent in the last 24 h: 1,200 / 5,000')).toBeInTheDocument()
-})
-
-test('shows no Send cap when none applies', async () => {
-  const uncapped = { ...workspace, sendCap: null }
-  worker.use(...workspaceHandlers(uncapped))
-
-  const { screen } = await renderWithRouter(<GeneralPage />, GENERAL_ROUTE)
-
+  await expect.element(settingOf(screen, 'Reporting currency').getByText('-')).toBeInTheDocument()
   await expect
-    .element(settingOf(screen, 'Workspace name').getByText('Acme', { exact: true }))
+    .element(settingOf(screen, 'Attribution window (days)').getByText('5'))
     .toBeInTheDocument()
-  await expect.element(screen.getByRole('heading', { name: 'Send cap' })).not.toBeInTheDocument()
-  await expect.element(screen.getByText('Set by the platform')).not.toBeInTheDocument()
+  await expect
+    .poll(() =>
+      screen
+        .getByRole('heading', { level: 2 })
+        .elements()
+        .map((h) => h.textContent),
+    )
+    .toEqual(['Danger zone'])
+  await expectAccessible()
 })

@@ -19,7 +19,7 @@ import {
 import { useCloseDialog } from '../../hooks/useCloseDialog.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
-import { Route as topicsRoute } from '../../routes/workspaces/$workspaceId/topics.tsx'
+import { Route as topicsRoute } from '../../routes/workspaces/$workspaceId/settings/topics.tsx'
 
 type TopicToRename = Pick<SiteTopicResource, 'id' | 'name'>
 
