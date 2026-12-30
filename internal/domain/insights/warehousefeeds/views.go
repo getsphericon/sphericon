@@ -36,8 +36,10 @@ func viewOf(action string) *v1.WarehouseView {
 	for _, property := range systemevent.PropertiesOf(action) {
 		name := lo.SnakeCase(property.Key)
 		// What sent the message and the Channel are typed columns already. The mark of a machine says
-		// nothing in a view that leaves such rows out.
-		if slices.Contains(viewColumns, name) || property.ContactAddress || (view.GetWithoutMachine() && property.Key == events.MachineProperty) {
+		// nothing in a view that leaves such rows out, and that of a captured message in none: no table has
+		// such an Event (eventRows).
+		if slices.Contains(viewColumns, name) || property.ContactAddress || property.Key == events.CapturedProperty ||
+			(view.GetWithoutMachine() && property.Key == events.MachineProperty) {
 			continue
 		}
 		view.Properties = append(view.Properties, &v1.WarehouseViewProperty{
