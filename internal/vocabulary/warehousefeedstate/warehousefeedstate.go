@@ -69,8 +69,13 @@ func (i Interval) Duration() time.Duration {
 
 // Table is a table of a feed, by the name it has in every database.
 //
-// It is a closed enum (rule 19 of docs/standards/review-rules.md): a new table is added by adding its
-// constant and its definition in internal/domain/insights/warehousefeeds, then following the lint errors.
+// It is a closed enum (rule 19 of docs/standards/review-rules.md). A new table starts in the contract, the
+// WarehouseTables of the integrations module. Here it needs
+//   - its constant and its place in the order below, then `mise run generate`;
+//   - its name in both API contracts: WarehouseFeedTableName and SiteWarehouseFeedTableName in typespec/;
+//   - a method of warehouserows.Converter, which maps its rows, and a definition in warehousefeeds/tables.go;
+//   - for a table read by a cursor, a write stamp in its ent schema (schema.FeedRead);
+//   - for a table whose rows are deleted, a kind of analyticsremovalkind.
 type Table string
 
 const (
