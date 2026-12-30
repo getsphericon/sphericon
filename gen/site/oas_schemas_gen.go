@@ -116199,6 +116199,7 @@ const (
 	SyncRunErrorCodePermissionDenied      SyncRunErrorCode = "permission_denied"
 	SyncRunErrorCodeSetupRequired         SyncRunErrorCode = "setup_required"
 	SyncRunErrorCodeSettingsRejected      SyncRunErrorCode = "settings_rejected"
+	SyncRunErrorCodeForeignTables         SyncRunErrorCode = "foreign_tables"
 	SyncRunErrorCodeRecordsRejected       SyncRunErrorCode = "records_rejected"
 	SyncRunErrorCodeStreamUnsupported     SyncRunErrorCode = "stream_unsupported"
 	SyncRunErrorCodeServiceUnavailable    SyncRunErrorCode = "service_unavailable"
@@ -116212,6 +116213,7 @@ func (SyncRunErrorCode) AllValues() []SyncRunErrorCode {
 		SyncRunErrorCodePermissionDenied,
 		SyncRunErrorCodeSetupRequired,
 		SyncRunErrorCodeSettingsRejected,
+		SyncRunErrorCodeForeignTables,
 		SyncRunErrorCodeRecordsRejected,
 		SyncRunErrorCodeStreamUnsupported,
 		SyncRunErrorCodeServiceUnavailable,
@@ -116229,6 +116231,8 @@ func (s SyncRunErrorCode) MarshalText() ([]byte, error) {
 	case SyncRunErrorCodeSetupRequired:
 		return []byte(s), nil
 	case SyncRunErrorCodeSettingsRejected:
+		return []byte(s), nil
+	case SyncRunErrorCodeForeignTables:
 		return []byte(s), nil
 	case SyncRunErrorCodeRecordsRejected:
 		return []byte(s), nil
@@ -116257,6 +116261,9 @@ func (s *SyncRunErrorCode) UnmarshalText(data []byte) error {
 		return nil
 	case SyncRunErrorCodeSettingsRejected:
 		*s = SyncRunErrorCodeSettingsRejected
+		return nil
+	case SyncRunErrorCodeForeignTables:
+		*s = SyncRunErrorCodeForeignTables
 		return nil
 	case SyncRunErrorCodeRecordsRejected:
 		*s = SyncRunErrorCodeRecordsRejected

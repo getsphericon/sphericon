@@ -176,7 +176,7 @@ func StartOverReasonValidator(sor warehousefeedstate.StartOverReason) error {
 // ErrorCodeValidator is a validator for the "error_code" field enum values. It is called by the builders before save.
 func ErrorCodeValidator(ec syncrun.ErrorCode) error {
 	switch ec {
-	case "authorization_rejected", "permission_denied", "setup_required", "settings_rejected", "records_rejected", "stream_unsupported", "service_unavailable", "request_refused":
+	case "authorization_rejected", "permission_denied", "setup_required", "settings_rejected", "foreign_tables", "records_rejected", "stream_unsupported", "service_unavailable", "request_refused":
 		return nil
 	default:
 		return fmt.Errorf("warehousefeedtable: invalid enum value for error_code field: %q", ec)

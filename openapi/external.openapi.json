@@ -75109,6 +75109,7 @@
           "permission_denied",
           "setup_required",
           "settings_rejected",
+          "foreign_tables",
           "records_rejected",
           "stream_unsupported",
           "service_unavailable",

@@ -22773,6 +22773,7 @@ export const SyncRunErrorCode = {
   permission_denied: 'permission_denied',
   setup_required: 'setup_required',
   settings_rejected: 'settings_rejected',
+  foreign_tables: 'foreign_tables',
   records_rejected: 'records_rejected',
   stream_unsupported: 'stream_unsupported',
   service_unavailable: 'service_unavailable',

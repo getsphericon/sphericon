@@ -655,8 +655,16 @@ enum SyncRunState {
 enum SyncRunErrorCode {
   authorizationRejected: "authorization_rejected",
   permissionDenied: "permission_denied",
+
+  /** Something has to be put right at the service. A check of the Connection may tell more. */
   setupRequired: "setup_required",
+
+  /** A setting is wrong. A check of the Connection names it. */
   settingsRejected: "settings_rejected",
+
+  /** The names a Warehouse feed uses are taken by tables or views it did not make. */
+  foreignTables: "foreign_tables",
+
   recordsRejected: "records_rejected",
   streamUnsupported: "stream_unsupported",
   serviceUnavailable: "service_unavailable",

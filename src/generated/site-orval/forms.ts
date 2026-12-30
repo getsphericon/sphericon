@@ -13959,7 +13959,7 @@ export const SiteWarehouseFeedStartOverReason = zod.enum(['stood_still', 'databa
 export type SiteWarehouseFeedStartOverReason = zod.input<typeof SiteWarehouseFeedStartOverReason>;
 export type SiteWarehouseFeedStartOverReasonOutput = zod.output<typeof SiteWarehouseFeedStartOverReason>;
 
-export const SyncRunErrorCode = zod.enum(['authorization_rejected', 'permission_denied', 'setup_required', 'settings_rejected', 'records_rejected', 'stream_unsupported', 'service_unavailable', 'request_refused']).describe('Why a read of a Sync run failed, from the app\'s own closed set.');
+export const SyncRunErrorCode = zod.enum(['authorization_rejected', 'permission_denied', 'setup_required', 'settings_rejected', 'foreign_tables', 'records_rejected', 'stream_unsupported', 'service_unavailable', 'request_refused']).describe('Why a read of a Sync run failed, from the app\'s own closed set.');
 
 export type SyncRunErrorCode = zod.input<typeof SyncRunErrorCode>;
 export type SyncRunErrorCodeOutput = zod.output<typeof SyncRunErrorCode>;

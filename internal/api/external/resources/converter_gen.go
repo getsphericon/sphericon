@@ -6100,6 +6100,8 @@ func (c *ConverterImpl) SyncRunErrorCodeToResource(source syncrun.ErrorCode) ext
 	switch source {
 	case syncrun.AuthorizationRejected:
 		externalapiSyncRunErrorCode = external.SyncRunErrorCodeAuthorizationRejected
+	case syncrun.ForeignTables:
+		externalapiSyncRunErrorCode = external.SyncRunErrorCodeForeignTables
 	case syncrun.PermissionDenied:
 		externalapiSyncRunErrorCode = external.SyncRunErrorCodePermissionDenied
 	case syncrun.RecordsRejected:

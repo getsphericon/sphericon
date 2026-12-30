@@ -76,7 +76,9 @@ type claim struct {
 	operation string
 	// authorization is the one the call was opened under, as the Connection stores it.
 	authorization string
-	startedAt     time.Time
+	// account is the one the call is made to.
+	account   connections.AccountBinding
+	startedAt time.Time
 	// leaseEndsAt is until when the call about to be made may write.
 	leaseEndsAt time.Time
 	// handed says a call was handed over and nothing was heard of it yet: it may still write.
@@ -215,6 +217,7 @@ func (m *Module) call(ctx context.Context, s *ent.Scoped, c *claim) (answer, err
 	var unanswered error
 	result, err := m.connections.CallAs(ctx, s, binding, func(as connections.AccountBinding) (answer, bool, error) {
 		var result answer
+		c.account = as
 		result, unanswered = m.loadAs(ctx, s, c, &v1.WarehouseTableTarget{
 			ProviderId: string(as.ProviderID), SettingsVersion: as.Version, Credentials: as.Credentials, Oauth: as.OAuth,
 			Feed: feed, Table: contractOf(c.row.TableName), Views: viewsOf(c.row.TableName),
@@ -280,6 +283,8 @@ func (m *Module) loadAs(ctx context.Context, s *ent.Scoped, c *claim, target *v1
 // heard is what the database answered to the call that hands l over, or that nothing was heard of it.
 func (c *claim) heard(response interface {
 	GetIssue() *v1.Issue
+	GetForeignTable() bool
+	GetForeignViews() []string
 	GetIncompleteReload() bool
 }, l *load, err error,
 ) (answer, error) {
@@ -289,7 +294,8 @@ func (c *claim) heard(response interface {
 	}
 	c.handed = false
 	if response.GetIssue().GetKind() != v1.IssueKind_ISSUE_KIND_UNSPECIFIED {
-		return answer{code: connections.IssueCode(response.GetIssue()), incomplete: response.GetIncompleteReload()}, nil
+		foreign := response.GetForeignTable() || len(response.GetForeignViews()) != 0
+		return answer{code: c.account.LoadFailure(response.GetIssue(), foreign), incomplete: response.GetIncompleteReload()}, nil
 	}
 	return answer{load: l}, nil
 }

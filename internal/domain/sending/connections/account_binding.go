@@ -28,6 +28,8 @@ type AccountBinding struct {
 	Credentials map[string]string
 	OAuth       *v1.OAuthConnection
 	definition  *v1.DataSourceDefinition
+	// schema is that of the account's settings, nil for an account without any.
+	schema      *providercatalog.Schema
 	accountFree bool
 	sealed      string
 	// keyed is the account OAuth is the token of, nil for one that has no keys of its own.
@@ -81,7 +83,7 @@ func (m *Module) GetAccountBinding(ctx context.Context, s *ent.Scoped, id int64,
 			return AccountBinding{}, errSettingsChanged
 		}
 		return AccountBinding{ProviderID: grant.ProviderID, Version: version, AccountID: StableAccountID(grant),
-			OAuth: &v1.OAuthConnection{Account: *grant.ExternalAccount, AccessToken: auth.AccessToken, Settings: auth.Settings}, definition: setup.Manifest.GetDataSource(), sealed: grant.AuthorizationEncrypted}, nil
+			OAuth: &v1.OAuthConnection{Account: *grant.ExternalAccount, AccessToken: auth.AccessToken, Settings: auth.Settings}, definition: setup.Manifest.GetDataSource(), schema: setup.AccountSchema(), sealed: grant.AuthorizationEncrypted}, nil
 	}
 	account, err := m.openAccount(ctx, row)
 	if err != nil {
@@ -101,9 +103,9 @@ func (m *Module) GetAccountBinding(ctx context.Context, s *ent.Scoped, id int64,
 		if account, err = m.authorizeKeyed(ctx, s, account, ""); err != nil {
 			return AccountBinding{}, err
 		}
-		return AccountBinding{ProviderID: account.Provider, Version: account.Version, AccountID: origin, OAuth: account.oauth, definition: account.Setup.DataSource, sealed: account.sealed, keyed: &account}, nil
+		return AccountBinding{ProviderID: account.Provider, Version: account.Version, AccountID: origin, OAuth: account.oauth, definition: account.Setup.DataSource, schema: account.Setup.Account, sealed: account.sealed, keyed: &account}, nil
 	}
-	return AccountBinding{ProviderID: account.Provider, Version: account.Version, AccountID: origin, Credentials: account.SendCredentials(), definition: account.Setup.DataSource, accountFree: account.Setup.AccountFree, sealed: account.sealed}, nil
+	return AccountBinding{ProviderID: account.Provider, Version: account.Version, AccountID: origin, Credentials: account.SendCredentials(), definition: account.Setup.DataSource, schema: account.Setup.Account, accountFree: account.Setup.AccountFree, sealed: account.sealed}, nil
 }
 
 type authorizationCheck struct {

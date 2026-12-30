@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 
 import { QueryBoundary } from '../../../../components/QueryBoundary.tsx'
 import { RelativeTime } from '../../../../components/RelativeTime.tsx'
+import { SetupGuideLink } from '../../../../components/sending-setup/SetupGuideLink.tsx'
 import { SettingItem } from '../../../../components/Setting.tsx'
 import { BlockSkeleton } from '../../../../components/Skeletons.tsx'
 import { StatusIndicator } from '../../../../components/StatusIndicator.tsx'
@@ -13,6 +14,7 @@ import { SaveForm } from '../../../../forms/SaveForm.tsx'
 import { useAppForm } from '../../../../forms/useAppForm.ts'
 import { SiteTurnOnWarehouseFeedInput as zSiteTurnOnWarehouseFeedInput } from '../../../../generated/site-orval/forms.ts'
 import type {
+  SiteProviderCatalogEntry,
   SiteTurnOnWarehouseFeedInput,
   SiteWarehouseFeedSettings,
   SiteWarehouseFeedStartOverReason,
@@ -35,6 +37,7 @@ const PROGRESS_REFETCH_MS = 10_000
 interface WarehouseFeedProps {
   workspaceId: string
   connectionId: string
+  provider: SiteProviderCatalogEntry
   /** Whether the Member may turn the feed on and change it; the rest only see its state. */
   canManage: boolean
 }
@@ -60,7 +63,7 @@ export function WarehouseFeed(props: WarehouseFeedProps) {
 const refetchWhile = (feed: SiteWarehouseFeedSettings | null | undefined) =>
   feed?.state === 'running' ? PROGRESS_REFETCH_MS : false
 
-function FeedState({ workspaceId, connectionId, canManage }: WarehouseFeedProps) {
+function FeedState({ workspaceId, connectionId, provider, canManage }: WarehouseFeedProps) {
   const { t } = useTranslation()
   const {
     data: { feed },
@@ -73,6 +76,7 @@ function FeedState({ workspaceId, connectionId, canManage }: WarehouseFeedProps)
       <TurnedOnFeed
         workspaceId={workspaceId}
         connectionId={connectionId}
+        provider={provider}
         canManage={canManage}
         feed={feed}
       />
@@ -104,7 +108,7 @@ function TurnedOnFeed({
             key={table.name}
             label={t(($) => $.settings.warehouseFeed.table, { name: table.name })}
           >
-            <TableState table={table} paused={feed.state === 'paused'} />
+            <TableState table={table} paused={feed.state === 'paused'} provider={props.provider} />
           </SettingItem>
         ))}
       </DataList>
@@ -222,14 +226,19 @@ function TableStatus({ table, paused }: TableProps) {
   }
 }
 
-function TableState({ table, paused }: TableProps) {
+function TableState({
+  table,
+  paused,
+  provider,
+}: TableProps & { provider: SiteProviderCatalogEntry }) {
   const { t } = useTranslation()
   const errors = useWarehouseFeedErrors()
-  const action = table.error && errors[table.error].action
+  const failure = table.error && errors[table.error]
   return (
     <Stack gap="xs">
       <TableStatus table={table} paused={paused} />
-      {action && <Text size="sm">{action}</Text>}
+      {failure?.action && <Text size="sm">{failure.action}</Text>}
+      {failure?.instructions && <SetupGuideLink provider={provider} />}
       {table.stoppedAt && (
         <Text size="sm">{t(($) => $.settings.warehouseFeed.authorizeAgain)}</Text>
       )}
@@ -267,7 +276,10 @@ function TableState({ table, paused }: TableProps) {
   )
 }
 
-function TurnOnForm({ workspaceId, connectionId }: Omit<WarehouseFeedProps, 'canManage'>) {
+function TurnOnForm({
+  workspaceId,
+  connectionId,
+}: Omit<WarehouseFeedProps, 'canManage' | 'provider'>) {
   const { t } = useTranslation()
   const feedback = useMutationFeedback()
   const initial: SiteTurnOnWarehouseFeedInput = { interval: '3h' }

@@ -5485,6 +5485,7 @@
         "empty": "No runs yet",
         "errors": {
           "authorization_rejected": "The service rejected the authorization.",
+          "foreign_tables": "The database holds tables that are not this app's.",
           "permission_denied": "The account lacks a permission this stream needs.",
           "records_rejected": "Some records could not be saved.",
           "request_refused": "The service refused the request.",
@@ -5641,19 +5642,21 @@
       "editInterval": "Edit load interval",
       "errorActions": {
         "authorizationRejected": "Check the credentials in this connection",
+        "foreignTables": "Give this feed a database or a schema of its own",
         "permissionDenied": "Let the database user create tables, write to them and delete from them",
         "recordsRejected": "Ask your instance operator",
-        "settingsRejected": "Check the settings in this connection, then what the provider's instructions ask of the database",
-        "setupRequired": "Give this feed a database or a schema of its own",
+        "settingsRejected": "Choose “Test connection” in the account actions to see which setting, then correct it",
+        "setupRequired": "Choose “Test connection” in the account actions, which may tell more, and compare the database with the provider's instructions",
         "unavailable": "Check that the database is running and reachable"
       },
       "errors": {
         "authorizationRejected": "The database rejected the credentials",
+        "foreignTables": "The database has tables or views with this feed's names that this feed did not create",
         "permissionDenied": "The database user lacks a permission",
         "recordsRejected": "The database could not take some of the rows",
         "requestRefused": "The database refused the load and gave no closer reason",
-        "settingsRejected": "The database refused the load because of how it or this connection is set up",
-        "setupRequired": "The database has a table with this name that this feed did not create",
+        "settingsRejected": "A setting of this connection does not work",
+        "setupRequired": "Something in the database has to be put right",
         "unavailable": "The database did not answer",
         "unsupported": "This connection can no longer take this table"
       },

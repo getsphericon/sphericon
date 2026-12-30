@@ -8,6 +8,7 @@ import type {
   SiteWarehouseFeedSettings,
   SiteWarehouseFeedTable,
   SyncRun,
+  SyncRunErrorCode,
 } from '../../../../generated/site-orval/models.ts'
 import {
   getSiteWarehouseFeedsGetMockHandler,
@@ -22,7 +23,7 @@ import {
 } from '../../../../generated/site-orval/site-warehouse-feeds/site-warehouse-feeds.msw.ts'
 import { showPage } from '../../../../i18n.ts'
 import { expectAccessible } from '../../../../test/expectAccessible.ts'
-import { testId } from '../../../../test/payloads.ts'
+import { siteProvider, testId } from '../../../../test/payloads.ts'
 import { idle } from '../../../../test/queryClients.ts'
 import { renderWithRouter } from '../../../../test/renderWithRouter.tsx'
 import { settingOf } from '../../../../test/settings.ts'
@@ -37,6 +38,15 @@ const loadedRun: SyncRun = {
   finishedAt: '2026-01-01T10:01:00Z',
   counts: { created: 0, updated: 0, skipped: 0, processed: 1234 },
 }
+
+const GUIDE = 'https://example.com/guide'
+
+const database = siteProvider({
+  providerId: 'example-database',
+  displayName: 'Example Database',
+  capabilities: ['warehouseFeed'],
+  documentationUrl: GUIDE,
+})
 
 const off: SiteWarehouseFeed = { feed: null }
 
@@ -83,7 +93,12 @@ beforeEach(() => {
 
 async function open(canManage = true) {
   const { screen } = await renderWithRouter(
-    <WarehouseFeed workspaceId="101" connectionId={testId(45)} canManage={canManage} />,
+    <WarehouseFeed
+      workspaceId="101"
+      connectionId={testId(45)}
+      provider={database}
+      canManage={canManage}
+    />,
   )
   return screen
 }
@@ -127,6 +142,34 @@ test('says that a table fails and when it is tried again, and opens the reason',
   await expect.element(screen.getByRole('dialog')).toBeVisible()
   await expectAccessible()
 })
+
+test.for([
+  {
+    error: 'settings_rejected',
+    says: 'A setting of this connection does not work',
+    guides: [GUIDE],
+  },
+  {
+    error: 'setup_required',
+    says: 'Something in the database has to be put right',
+    guides: [GUIDE],
+  },
+  { error: 'foreign_tables', says: 'that this feed did not create', guides: [GUIDE] },
+  { error: 'authorization_rejected', says: 'The database rejected the credentials', guides: [] },
+] satisfies { error: SyncRunErrorCode; says: string; guides: string[] }[])(
+  'a load that stopped says why, by its answer: $error',
+  async ({ error, says, guides }) => {
+    worker.use(
+      getSiteWarehouseFeedsGetMockHandler(turnedOn({ error, stoppedAt: '2026-01-01T10:00:00Z' })),
+    )
+    const screen = await open()
+    const table = settingOf(screen, 'Table events')
+    await table.getByRole('button', { name: 'Loading stopped' }).click()
+    await expect.element(screen.getByRole('dialog')).toMatchTextContent(says)
+    const link = table.getByRole('link', { name: 'How to connect Example Database' })
+    expect(link.elements().map((element) => element.getAttribute('href'))).toEqual(guides)
+  },
+)
 
 test('lists the recent loads with their results and rows', async () => {
   const failed: SyncRun = {

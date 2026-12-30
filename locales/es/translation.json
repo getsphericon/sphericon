@@ -5613,6 +5613,7 @@
         "empty": "Aún no hay ejecuciones",
         "errors": {
           "authorization_rejected": "El servicio rechazó la autorización.",
+          "foreign_tables": "La base de datos tiene tablas que no creó la aplicación.",
           "permission_denied": "La cuenta no tiene un permiso que este flujo necesita.",
           "records_rejected": "No se pudieron guardar algunos registros.",
           "request_refused": "El servicio rechazó la solicitud.",
@@ -5769,19 +5770,21 @@
       "editInterval": "Editar intervalo de carga",
       "errorActions": {
         "authorizationRejected": "Revisa las credenciales en esta conexión",
+        "foreignTables": "Dale a esta copia una base de datos o un esquema propio",
         "permissionDenied": "Permite al usuario de la base de datos crear tablas, escribir en ellas y borrar de ellas",
         "recordsRejected": "Pregunta al operador de tu instancia",
-        "settingsRejected": "Revisa los ajustes de esta conexión y, después, lo que las instrucciones del proveedor piden a la base de datos",
-        "setupRequired": "Dale a esta copia una base de datos o un esquema propio",
+        "settingsRejected": "Elige «Probar conexión» en las acciones de la cuenta para ver cuál es y corrígelo",
+        "setupRequired": "Elige «Probar conexión» en las acciones de la cuenta, que puede decir más, y compara la base de datos con las instrucciones del proveedor",
         "unavailable": "Comprueba que la base de datos funciona y está accesible"
       },
       "errors": {
         "authorizationRejected": "La base de datos rechazó las credenciales",
+        "foreignTables": "La base de datos tiene tablas o vistas con los nombres de esta copia que no creó ella",
         "permissionDenied": "Al usuario de la base de datos le falta un permiso",
         "recordsRejected": "La base de datos no pudo aceptar algunas filas",
         "requestRefused": "La base de datos rechazó la carga sin indicar el motivo",
-        "settingsRejected": "La base de datos rechazó la carga por su configuración o por la de esta conexión",
-        "setupRequired": "La base de datos tiene una tabla con este nombre que no creó esta copia",
+        "settingsRejected": "Un ajuste de esta conexión no funciona",
+        "setupRequired": "Hay que corregir algo en la base de datos",
         "unavailable": "La base de datos no respondió",
         "unsupported": "Esta conexión ya no puede recibir esta tabla"
       },

@@ -20,7 +20,7 @@ const (
 // allows in the database, first.
 func Stops(code syncrun.ErrorCode) bool {
 	switch code {
-	case syncrun.AuthorizationRejected, syncrun.PermissionDenied, syncrun.SetupRequired, syncrun.SettingsRejected:
+	case syncrun.AuthorizationRejected, syncrun.PermissionDenied, syncrun.SetupRequired, syncrun.SettingsRejected, syncrun.ForeignTables:
 		return true
 	case syncrun.RecordsRejected, syncrun.StreamUnsupported, syncrun.ServiceUnavailable, syncrun.RequestRefused:
 	}
