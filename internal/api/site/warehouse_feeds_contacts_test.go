@@ -136,3 +136,16 @@ func TestSiteWarehouseFeedFollowsTheCatalogueOfTags(t *testing.T) {
 	assert.Contains(t, d.tagNames(), int64(fixtures.TagInitechID))
 	assert.Equal(t, []int64{fixtures.TagInitechID}, d.contacts()[fixtures.ContactErasableID]["tag_ids"])
 }
+
+func TestSiteWarehouseFeedSendsTheNumbersOfCustomFieldsWhole(t *testing.T) {
+	d := newFeedDriver(t)
+	// test writes: a number a float64 cannot hold, stored as it is, is the subject
+	require.NoError(t, d.scope().Contact().UpdateOneID(fixtures.ContactErasableID).
+		SetCustomFields(map[string]any{"account": json.Number("9007199254740993")}).Exec(t.Context()))
+	d.settle()
+
+	d.started()
+
+	fields, _ := d.contacts()[fixtures.ContactErasableID]["custom_fields"].(json.RawMessage)
+	assert.Equal(t, `{"account":9007199254740993}`, string(fields))
+}

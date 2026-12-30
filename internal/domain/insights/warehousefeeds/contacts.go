@@ -4,12 +4,14 @@ import (
 	"context"
 
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
+	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/tag"
 	"github.com/getsphericon/sphericon/internal/domain/insights/analyticsstore"
+	"github.com/getsphericon/sphericon/internal/infra/db"
 )
 
 // contactRows are the Contacts written within the span, each with the Tags it has now: a change of those
@@ -24,8 +26,20 @@ func contactRows(ctx context.Context, s *ent.Scoped, span analyticsstore.Span) (
 	if err != nil {
 		return nil, err
 	}
+	var documents []db.Document
+	err = s.Contact().Query().Where(contact.IDIn(lo.Map(contacts, func(c *ent.Contact, _ int) int64 { return c.ID })...)).
+		Modify(db.SelectDocument(contact.FieldCustomFields)).Scan(ctx, &documents)
+	if err != nil {
+		return nil, err
+	}
+	// The numbers of the Custom fields go as they are stored, every digit of them.
+	fields, err := db.ExactDocuments[map[string]any](documents)
+	if err != nil {
+		return nil, err
+	}
 	out := make([]record, len(contacts))
 	for i, c := range contacts {
+		c.CustomFields = fields[c.ID]
 		row, err := rowsOf.Contact(c)
 		if err != nil {
 			return nil, err
