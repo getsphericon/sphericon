@@ -23,18 +23,15 @@ func (SweepWarehouseFeedsArgs) Kind() string { return "warehouse_feeds_sweep" }
 type SweepWarehouseFeedsWorker struct {
 	river.WorkerDefaults[SweepWarehouseFeedsArgs]
 
-	unscoped *ent.Unscoped
-	feeds    *warehousefeeds.Module
+	feeds *warehousefeeds.Module
 }
 
-func NewSweepWarehouseFeedsWorker(unscoped *ent.Unscoped, feeds *warehousefeeds.Module) *SweepWarehouseFeedsWorker {
-	return &SweepWarehouseFeedsWorker{unscoped: unscoped, feeds: feeds}
+func NewSweepWarehouseFeedsWorker(feeds *warehousefeeds.Module) *SweepWarehouseFeedsWorker {
+	return &SweepWarehouseFeedsWorker{feeds: feeds}
 }
 
 func (w *SweepWarehouseFeedsWorker) Work(ctx context.Context, _ *river.Job[SweepWarehouseFeedsArgs]) error {
-	return jobextension.QueueDue(ctx,
-		func(ctx context.Context) ([]warehousefeeds.LoadArgs, error) { return w.feeds.Due(ctx, w.unscoped) },
-		func(args warehousefeeds.LoadArgs) river.JobArgs { return args })
+	return jobextension.QueueDue(ctx, w.feeds.Due, func(args warehousefeeds.LoadArgs) river.JobArgs { return args })
 }
 
 // LoadWarehouseTableWorker makes one call of a table's load, and comes back while more is to be loaded, so

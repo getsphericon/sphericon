@@ -3,6 +3,8 @@ package warehousefeeds
 import (
 	"context"
 
+	"github.com/samber/lo"
+
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/warehousefeed"
@@ -163,12 +165,7 @@ func (m *Module) changeFeed(ctx context.Context, s *ent.Scoped, connectionID int
 
 // enqueueAll queues the load of every table of the feed. The job of one with none due ends at once.
 func (m *Module) enqueueAll(ctx context.Context, s *ent.Scoped, row *ent.WarehouseFeed) error {
-	for _, table := range row.Edges.Tables {
-		if err := m.enqueue(ctx, s, table.ID); err != nil {
-			return err
-		}
-	}
-	return nil
+	return m.enqueue(ctx, s, lo.Map(row.Edges.Tables, func(table *ent.WarehouseFeedTable, _ int) int64 { return table.ID })...)
 }
 
 // turnedOn is the feed of the Connection that was not turned off.

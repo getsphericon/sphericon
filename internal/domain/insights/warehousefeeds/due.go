@@ -2,7 +2,13 @@ package warehousefeeds
 
 import (
 	"context"
+	"encoding/json"
+	"fmt"
 	"time"
+
+	"github.com/riverqueue/river"
+	"github.com/riverqueue/river/rivertype"
+	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connection"
@@ -11,25 +17,75 @@ import (
 	"github.com/getsphericon/sphericon/ent/warehousefeedtable"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
+	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
 	"github.com/getsphericon/sphericon/internal/vocabulary/warehousefeedstate"
 )
 
 // Due lists, across Workspaces, the jobs of the tables whose load is due and no job holds. A suspended
 // Workspace keeps its feed: it sends no message.
-func (m *Module) Due(ctx context.Context, u *ent.Unscoped) ([]LoadArgs, error) {
-	rows, err := u.WarehouseFeedTable.Query().
-		Where(m.due(), loadable()).
-		Order(ent.Asc(warehousefeedtable.FieldNextLoadAt, warehousefeedtable.FieldID)).
-		Select(warehousefeedtable.FieldID, warehousefeedtable.FieldWorkspaceID).
-		All(ctx)
+func (m *Module) Due(ctx context.Context) ([]LoadArgs, error) {
+	var out []LoadArgs
+	err := m.bus.WithinUnscopedTx(ctx, func(u *ent.Unscoped) error {
+		rows, err := u.WarehouseFeedTable.Query().
+			Where(m.due(), loadable()).
+			Order(ent.Asc(warehousefeedtable.FieldNextLoadAt, warehousefeedtable.FieldID)).
+			Select(warehousefeedtable.FieldID, warehousefeedtable.FieldWorkspaceID).
+			All(ctx)
+		if err != nil || len(rows) == 0 {
+			return err
+		}
+		out, err = m.jobsAfterRunning(ctx, u, lo.Map(rows, func(row *ent.WarehouseFeedTable, _ int) LoadArgs {
+			return LoadArgs{WorkspaceID: row.WorkspaceID, TableID: row.ID}
+		}))
+		return err
+	})
+	return out, err
+}
+
+// enqueue has the loads of the tables made now, those among them that are due.
+func (m *Module) enqueue(ctx context.Context, s *ent.Scoped, tableIDs ...int64) error {
+	jobs, err := m.jobsAfterRunning(ctx, s, lo.Map(tableIDs, func(id int64, _ int) LoadArgs {
+		return LoadArgs{WorkspaceID: s.WorkspaceID(), TableID: id}
+	}))
 	if err != nil {
-		return nil, err
+		return err
 	}
-	out := make([]LoadArgs, len(rows))
-	for i, row := range rows {
-		out[i] = loadArgs(row.WorkspaceID, row.ID)
+	for _, args := range jobs {
+		if err := m.bus.EnqueueNowIn(ctx, s, args, nil); err != nil {
+			return err
+		}
 	}
-	return out, nil
+	return nil
+}
+
+// maxRunning is the most jobs under way that are read, the newest: each process runs a few.
+const maxRunning = 1000
+
+// jobsAfterRunning has each job of a table that has one under way follow that one. A process that was killed
+// leaves its jobs running until river gives them up, an hour later, and river lets no unique job stand beside a
+// running one of the same args. So the job that follows names the one that runs, and there is one of it however
+// often it is queued. It does no harm beside a job that lives: the lease of the table, and not its job, keeps
+// a second call off (claim), and the job that finds the table held ends.
+func (m *Module) jobsAfterRunning(ctx context.Context, in events.InTx, jobs []LoadArgs) ([]LoadArgs, error) {
+	rows, err := m.bus.JobsIn(ctx, in, river.NewJobListParams().
+		Queues(jobkind.QueueWarehouseFeeds).Kinds(LoadArgs{}.Kind()).States(rivertype.JobStateRunning).
+		OrderBy(river.JobListOrderByID, river.SortOrderDesc).First(maxRunning))
+	if err != nil {
+		return nil, fmt.Errorf("warehousefeeds: the jobs under way: %w", err)
+	}
+	newest := map[int64]int64{}
+	for _, row := range rows {
+		var running LoadArgs
+		if err := json.Unmarshal(row.EncodedArgs, &running); err != nil {
+			return nil, fmt.Errorf("warehousefeeds: job %d: %w", row.ID, err)
+		}
+		newest[running.TableID] = max(newest[running.TableID], row.ID)
+	}
+	return lo.Map(jobs, func(job LoadArgs, _ int) LoadArgs {
+		job.After = newest[job.TableID]
+		return job
+	}), nil
 }
 
 // due is a wanted table that no job holds.

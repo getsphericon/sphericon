@@ -55,21 +55,15 @@ type LoadArgs struct {
 	jobkind.Workspace
 
 	TableID int64 `json:"table_id"`
+	// After is the job of the table that ran when this one was queued, 0 for none (jobsAfterRunning).
+	After int64 `json:"after,omitempty"`
 }
 
 func (LoadArgs) Kind() string { return "warehouse_feed_load" }
 
-// InsertOpts gives a table one job at a time (jobkind.QueuedOnce).
+// InsertOpts gives a table one job at a time (jobkind.QueuedOnce), and one more to follow a job that runs.
 func (LoadArgs) InsertOpts() river.InsertOpts {
 	return river.InsertOpts{UniqueOpts: jobkind.QueuedOnce(), Queue: jobkind.QueueWarehouseFeeds}
-}
-
-func loadArgs(workspaceID, tableID int64) LoadArgs {
-	return LoadArgs{WorkspaceID: workspaceID, TableID: tableID}
-}
-
-func (m *Module) enqueue(ctx context.Context, s *ent.Scoped, tableID int64) error {
-	return m.bus.EnqueueNowIn(ctx, s, loadArgs(s.WorkspaceID(), tableID), nil)
 }
 
 // errHeld ends a load before its call: since the table was claimed its feed was paused or turned off, or its

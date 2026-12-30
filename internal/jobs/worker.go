@@ -453,7 +453,7 @@ func corePeriodic(deps Deps) []jobextension.Registration {
 		// Queue the call due for each Ad audience: a new list, a reading of its state or its deletion (ADR 0402).
 		jobextension.Scheduled[SweepAdAudiencesArgs](jobextension.Every(adAudienceSweep), NewSweepAdAudiencesWorker(unscoped, deps.AdAudiences, deps.Clock)),
 		// Queue the load due for each table of a Warehouse feed (ADR 0417).
-		jobextension.Scheduled[SweepWarehouseFeedsArgs](jobextension.Every(warehouseFeedSweep), NewSweepWarehouseFeedsWorker(unscoped, deps.WarehouseFeeds)),
+		jobextension.Scheduled[SweepWarehouseFeedsArgs](jobextension.Every(warehouseFeedSweep), NewSweepWarehouseFeedsWorker(deps.WarehouseFeeds)),
 		// Apply the confirmed topic subscriptions again, so that one a service removed comes back.
 		jobextension.Scheduled[SweepTopicSubscriptionsArgs](jobextension.Every(topicSweep), NewSweepTopicSubscriptionsWorker(unscoped, deps.Connections, deps.Clock)),
 		// Re-validate every Sending domain's DKIM DNS periodically so a record
