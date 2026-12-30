@@ -1,11 +1,9 @@
-import { DataList, Stack, Title } from '@mantine/core'
+import { Stack } from '@mantine/core'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import type * as z from 'zod'
 
-import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { Setting } from '../../../components/Setting.tsx'
-import { BlockSkeleton } from '../../../components/Skeletons.tsx'
 import { FormActions } from '../../../forms/FormActions.tsx'
 import { refusedBy } from '../../../forms/refusals.ts'
 import type { Refused } from '../../../forms/refusals.ts'
@@ -125,7 +123,9 @@ function RevenueForm({
   )
 }
 
-function RevenueSettings({ workspace }: { workspace: SiteWorkspaceResource }) {
+// RevenueSettingRows are the rows of the Workspace's Reporting currency and Attribution window
+// (ADR 0064) in the list of the general settings. Every member sees them.
+export function RevenueSettingRows({ workspace }: { workspace: SiteWorkspaceResource }) {
   const { t } = useTranslation()
   const workspaceId = workspace.id
   const { data } = useSuspenseQuery(
@@ -135,7 +135,7 @@ function RevenueSettings({ workspace }: { workspace: SiteWorkspaceResource }) {
   const canEdit = can(workspace, 'revenue:configure')
   const errorTitle = t(($) => $.settings.revenue.loadError)
   return (
-    <DataList>
+    <>
       <Setting
         label={t(($) => $.settings.revenue.currencyLabel)}
         value={data.reportingCurrency}
@@ -154,23 +154,6 @@ function RevenueSettings({ workspace }: { workspace: SiteWorkspaceResource }) {
           <RevenueForm workspaceId={workspaceId} setting="attributionWindowDays" onClose={close} />
         )}
       />
-    </DataList>
-  )
-}
-
-// RevenueSettingsSection holds the Workspace's Reporting currency and Attribution window
-// (ADR 0064). Every member sees them.
-export function RevenueSettingsSection({ workspace }: { workspace: SiteWorkspaceResource }) {
-  const { t } = useTranslation()
-  return (
-    <Stack gap="xs">
-      <Title order={2}>{t(($) => $.settings.revenue.title)}</Title>
-      <QueryBoundary
-        fallback={<BlockSkeleton />}
-        errorTitle={t(($) => $.settings.revenue.loadError)}
-      >
-        <RevenueSettings workspace={workspace} />
-      </QueryBoundary>
-    </Stack>
+    </>
   )
 }

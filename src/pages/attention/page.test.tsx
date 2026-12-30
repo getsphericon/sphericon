@@ -893,3 +893,17 @@ test('a quiet Event source links to the Automations whose triggers it explains',
     .element(screen.getByRole('link', { name: 'Segment onboarding' }))
     .toHaveAttribute('href', `/workspaces/101/automations/${testId(100)}/report`)
 })
+
+test('a missing Consent statement links to Privacy and consent', async () => {
+  worker.use(
+    getSiteAttentionGetMockHandler({
+      items: [attentionItem({ kind: 'consentStatementMissing', severity: 'blocked' })],
+    }),
+  )
+
+  const { screen } = await renderWithRouter(<AttentionPage />, mount)
+
+  await expect
+    .element(screen.getByRole('link', { name: 'State that the list agreed' }))
+    .toHaveAttribute('href', '/workspaces/101/settings/privacy')
+})

@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 
+import { Route as generalRoute } from '../routes/workspaces/$workspaceId/settings/_general/index.tsx'
 import { WorkspaceSettingNotice } from './WorkspaceSettingNotice.tsx'
 
 interface PostalAddressNoticeProps {
@@ -15,6 +16,7 @@ export function PostalAddressNotice({ workspaceId }: PostalAddressNoticeProps) {
       workspaceId={workspaceId}
       missing={(workspace) => workspace.postalAddress === null}
       text={t(($) => $.postalAddressNotice.text)}
+      to={generalRoute.to}
       link={t(($) => $.postalAddressNotice.link)}
       loadError={t(($) => $.postalAddressNotice.loadError)}
     />

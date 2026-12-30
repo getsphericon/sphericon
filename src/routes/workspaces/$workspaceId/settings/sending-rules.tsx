@@ -3,10 +3,10 @@ import { createFileRoute } from '@tanstack/react-router'
 import { i18n } from '../../../../i18n.ts'
 import { workspacePageHead } from '../../../../utils/pageHead.ts'
 
-export const Route = createFileRoute('/workspaces/$workspaceId/topics/new')({
+export const Route = createFileRoute('/workspaces/$workspaceId/settings/sending-rules')({
   head: (context) =>
     workspacePageHead(
       context,
-      i18n.t(($) => $.topics.createTitle),
+      i18n.t(($) => $.settings.sendingRules.title),
     ),
 })

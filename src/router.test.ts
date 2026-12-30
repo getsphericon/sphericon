@@ -60,9 +60,9 @@ import { Route as newJoinDomainRoute } from './routes/workspaces/$workspaceId/se
 import { Route as teamMembersRoute } from './routes/workspaces/$workspaceId/settings/team/index.tsx'
 import { Route as teamInvitationsRoute } from './routes/workspaces/$workspaceId/settings/team/invitations.tsx'
 import { Route as newTeamInvitationRoute } from './routes/workspaces/$workspaceId/settings/team/invitations/new.tsx'
+import { Route as newTopicRoute } from './routes/workspaces/$workspaceId/settings/topics/new.tsx'
 import { Route as newWebhookRoute } from './routes/workspaces/$workspaceId/settings/webhooks/new.tsx'
 import { Route as newSuppressionRoute } from './routes/workspaces/$workspaceId/suppressions/new.tsx'
-import { Route as newTopicRoute } from './routes/workspaces/$workspaceId/topics/new.tsx'
 import { Route as newWorkspaceRoute } from './routes/workspaces/new.tsx'
 import { staffLicense, staffMe, testId, workspace as workspacePayload } from './test/payloads.ts'
 import { staffProblem } from './test/problem.ts'
@@ -392,7 +392,7 @@ test.each([
   { address: 'broadcasts/new', route: newBroadcastRoute },
   { address: 'onsite-forms/new', route: newOnsiteFormRoute },
   { address: 'suppressions/new', route: newSuppressionRoute },
-  { address: 'topics/new', route: newTopicRoute },
+  { address: 'settings/topics/new', route: newTopicRoute },
 ])('the dialog at $address has a route of its own, not a record’s', ({ address, route }) => {
   const matches = newRouter().matchRoutes(`/workspaces/1/${address}`)
   expect(matches.at(-1)?.fullPath).toBe(route.fullPath)
