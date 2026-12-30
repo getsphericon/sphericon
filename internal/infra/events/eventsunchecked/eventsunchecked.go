@@ -11,6 +11,7 @@ package eventsunchecked
 import (
 	"context"
 	"encoding/json"
+	"maps"
 	"slices"
 
 	"github.com/samber/lo"
@@ -18,6 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/forgotten"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
@@ -138,7 +140,8 @@ func (m *Module) EraseSubject(ctx context.Context, s *ent.Scoped, subj Subject) 
 
 // forget clears phone and addresses from the Events that still carry them once the subject's own are
 // deleted or anonymized: another Contact's, of the time it had them. Whatever repeats the value goes
-// with the column that holds it: the subject id, the link, the source id and each property.
+// with the column that holds it: the subject id, the link, the source id and each property. An Event
+// none of whose properties repeats a value keeps them unwritten.
 func forget(ctx context.Context, s *ent.Scoped, phone string, addresses []emailaddress.Address) error {
 	var carrying []predicate.Event
 	if len(addresses) > 0 {
@@ -151,13 +154,25 @@ func forget(ctx context.Context, s *ent.Scoped, phone string, addresses []emaila
 		return nil
 	}
 	rows, err := s.Event().Query().Where(event.Or(carrying...)).
-		Select(event.FieldID, event.FieldEmail, event.FieldPhone, event.FieldSubjectID, event.FieldURL, event.FieldSourceID, event.FieldProperties).All(ctx)
+		Select(event.FieldID, event.FieldEmail, event.FieldPhone, event.FieldSubjectID, event.FieldURL, event.FieldSourceID).All(ctx)
 	if err != nil {
 		return err
 	}
+	// What stays of a property is written back, so its numbers are read as they were written.
+	properties := make(map[int64]map[string]any, len(rows))
+	for _, chunk := range lo.Chunk(lo.Map(rows, func(e *ent.Event, _ int) int64 { return e.ID }), eraseChunk) {
+		read, err := db.ExactDocuments[map[string]any](ctx, s.Event().Query().Where(event.IDIn(chunk...)).Modify, event.FieldProperties)
+		if err != nil {
+			return err
+		}
+		maps.Copy(properties, read)
+	}
 	values := forgotten.Of(append(lo.Map(addresses, func(a emailaddress.Address, _ int) string { return a.String() }), phone)...)
 	for _, e := range rows {
-		update := s.Event().UpdateOneID(e.ID).SetProperties(values.Without(e.Properties))
+		update := s.Event().UpdateOneID(e.ID)
+		if values.Within(properties[e.ID]) {
+			update.SetProperties(values.Without(properties[e.ID]))
+		}
 		if e.Email != nil && slices.Contains(addresses, *e.Email) {
 			update.ClearEmail()
 		}

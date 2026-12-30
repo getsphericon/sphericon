@@ -30,6 +30,10 @@ func (v Values) In(text string) bool {
 	})
 }
 
+// Within reports whether a property repeats one of the values, in its name or in its value, at any
+// depth: whether Without would take anything from properties.
+func (v Values) Within(properties map[string]any) bool { return v.within(properties) }
+
 // Without is properties less each one that repeats one of the values, in its name or in its value;
 // an object keeps its other properties, and a list goes whole.
 func (v Values) Without(properties map[string]any) map[string]any {

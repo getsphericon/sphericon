@@ -9318,6 +9318,22 @@
   workspace_id: 3374000
   occurred_at: '2026-01-02 00:00:00'
   created_at: '2026-01-02 00:00:00'
+- id: 3374024 # fixture: EventUnheldMonaOrdered
+  contact_id: 3374000
+  email: left@unheld.test
+  action: plan_upgraded
+  properties: '{"destination":"left@unheld.test","orderId":9007199254740993,"order":{"amount":1234567890.123456789,"ids":[9007199254740993]}}'
+  workspace_id: 3374000
+  occurred_at: '2026-01-02 00:00:00'
+  created_at: '2026-01-02 00:00:00'
+- id: 3374025 # fixture: EventUnheldMonaInvoiced
+  contact_id: 3374000
+  email: left@unheld.test
+  action: plan_upgraded
+  properties: '{"orderId":9007199254740993,"order":{"amount":1234567890.123456789,"ids":[9007199254740993]}}'
+  workspace_id: 3374000
+  occurred_at: '2026-01-02 00:00:00'
+  created_at: '2026-01-02 00:00:00'
 # The Events of the Cursor Workspace: the paging of the Events list, and an action whose properties
 # differ in type from one Event to the other. `plan` is text in both, `items` a list and then null.
 - id: 944101 # fixture: SxCursorEventA

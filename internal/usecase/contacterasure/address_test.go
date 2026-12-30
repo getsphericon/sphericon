@@ -1,6 +1,7 @@
 package contacterasure_test
 
 import (
+	"encoding/json"
 	"testing"
 
 	"github.com/samber/lo"
@@ -13,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/trackingattempt"
 	"github.com/getsphericon/sphericon/ent/webhookdelivery"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
@@ -94,6 +96,48 @@ func TestAnErasureOfAFormerAddressLeavesTheContactItsEvents(t *testing.T) {
 	clicked := env.Unscoped.Event.GetX(ctx, fixtures.EventUnheldMonaClickedID)
 	assert.Equal(t, map[string]any{"channel": "email", "surface": "transactional"}, clicked.Properties, "what repeats the address goes")
 	assert.Empty(t, clicked.URL)
+}
+
+// Another Contact's Event that repeats the address loses that property and keeps every digit of the
+// numbers beside it, at any depth.
+func TestAnErasureOfAFormerAddressKeepsTheDigitsOfTheNumbersBesideIt(t *testing.T) {
+	env := testhelper.Setup(t)
+
+	err := erase(t, env, fixtures.UnheldID, contacterasure.Identifier{Address: new(unheldAddress)})
+	require.NoError(t, err)
+
+	e := env.Unscoped.Event.GetX(t.Context(), fixtures.EventUnheldMonaOrderedID)
+	properties := exactProperties(t, env, fixtures.EventUnheldMonaOrderedID)
+	assert.Nil(t, e.Email)
+	assert.Equal(t, map[string]any{
+		"orderId": json.Number("9007199254740993"),
+		"order":   map[string]any{"amount": json.Number("1234567890.123456789"), "ids": []any{json.Number("9007199254740993")}},
+	}, properties)
+}
+
+// An Event whose address stands only in its own column loses it there, and its properties are as
+// they were sent.
+func TestAnErasureOfAFormerAddressLeavesPropertiesThatDoNotRepeatIt(t *testing.T) {
+	env := testhelper.Setup(t)
+
+	err := erase(t, env, fixtures.UnheldID, contacterasure.Identifier{Address: new(unheldAddress)})
+	require.NoError(t, err)
+
+	e := env.Unscoped.Event.GetX(t.Context(), fixtures.EventUnheldMonaInvoicedID)
+	properties := exactProperties(t, env, fixtures.EventUnheldMonaInvoicedID)
+	assert.Nil(t, e.Email)
+	assert.Equal(t, map[string]any{
+		"orderId": json.Number("9007199254740993"),
+		"order":   map[string]any{"amount": json.Number("1234567890.123456789"), "ids": []any{json.Number("9007199254740993")}},
+	}, properties)
+}
+
+// exactProperties are the properties of the Event with each number as it is stored.
+func exactProperties(t *testing.T, env *testhelper.TestEnv, id int64) map[string]any {
+	t.Helper()
+	documents, err := db.ExactDocuments[map[string]any](t.Context(), env.Unscoped.Event.Query().Where(event.ID(id)).Modify, event.FieldProperties)
+	require.NoError(t, err)
+	return documents[id]
 }
 
 // The copies of an Event a Contact's Enrollment and Rule Firing keep lose the address the Contact had
