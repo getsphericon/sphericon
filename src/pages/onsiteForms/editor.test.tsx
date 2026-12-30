@@ -41,6 +41,7 @@ const detail = {
   id: '200',
   name: 'Newsletter signup',
   format: 'popup',
+  purpose: 'capture',
   activityState: 'inactive',
   liveVersion: null,
   draftVersion: 1,
@@ -94,7 +95,7 @@ test('creates a popup from an empty list, updates its thank-you step and reopens
       async ({ request }) => {
         const body = await request.json()
         stored.definition = { ...body.definition, segmentVersion: null }
-        listed.push({ ...detail, newContacts: 0, views: 0, submitRate: null })
+        listed.push({ ...detail, priority: 'normal', newContacts: 0, views: 0, submitRate: null })
         return HttpResponse.json(detail)
       },
     ),
@@ -484,7 +485,7 @@ test('saves and reopens Display rules while keeping the existing Segment', async
   await browser.getByRole('textbox', { name: 'UTM source' }).fill('newsletter')
   await browser.getByRole('combobox', { name: 'Entry referrer' }).selectOptions('contains')
   await browser.getByRole('textbox', { name: 'Entry referrer value' }).fill('example.com')
-  await browser.getByRole('combobox', { name: 'Form priority' }).selectOptions('high')
+  await browser.getByRole('combobox', { name: 'On-site priority' }).selectOptions('high')
   await browser.getByRole('spinbutton', { name: 'Days before showing again' }).fill('14')
   await browser.getByRole('checkbox', { name: 'Schedule display' }).click()
   await browser.getByRole('textbox', { name: 'Starts at' }).fill('2027-01-10T09:30')
@@ -635,4 +636,104 @@ test('a Display rule switched on without its value blocks the save with its mess
     .element(browser.getByText('Enter both a start and an end for scheduled display.').first())
     .toBeVisible()
   expect(saves).toEqual([])
+})
+
+test('adds a banner in a bar, which the editor asks for no email, button or thank-you step', async () => {
+  await browser.viewport(1280, 900)
+  const creates: SiteOnsiteFormCreateInput[] = []
+  const saves: SiteOnsiteFormInput[] = []
+  const stored: SiteOnsiteFormDetail = { ...detail, format: 'bar', purpose: 'notice' }
+  worker.use(
+    getSiteBrandKitGetMockHandler(UNSAVED_BRAND_KIT),
+    http.get<{ workspaceId: string }>(getSiteOnsiteFormsListUrl(':workspaceId'), () =>
+      HttpResponse.json(page([])),
+    ),
+    getSiteOnsiteFormsGetMockHandler(() => stored),
+    http.post<{ workspaceId: string }, SiteOnsiteFormCreateInput>(
+      getSiteOnsiteFormsCreateUrl(':workspaceId'),
+      async ({ request }) => {
+        const body = await request.json()
+        creates.push(body)
+        stored.definition = { ...body.definition, segmentVersion: null }
+        return HttpResponse.json(stored)
+      },
+    ),
+    http.put<{ workspaceId: string; onsiteFormId: string }, SiteOnsiteFormInput>(
+      getSiteOnsiteFormsUpdateUrl(':workspaceId', ':onsiteFormId'),
+      async ({ request }) => {
+        const body = await request.json()
+        saves.push(body)
+        stored.definition = { ...body.definition, segmentVersion: null }
+        return HttpResponse.json({ ...stored, revision: detail.revision + 1 })
+      },
+    ),
+  )
+  await renderWithRouter(<OnsiteFormsListPage />, {
+    ...routeMount(listRoute, { workspaceId }),
+    destinations: [
+      { route: newRoute, ui: <NewOnsiteFormModal /> },
+      { route: editRoute, ui: <OnsiteFormEditorPage /> },
+    ],
+  })
+  await browser.getByRole('link', { name: 'Add on-site form' }).first().click()
+  const create = browser.getByRole('dialog', { name: 'Create on-site form' })
+  await create.getByRole('radio', { name: 'Banner' }).click()
+  await expect.element(create.getByRole('radio', { name: 'Popup' })).not.toBeInTheDocument()
+  await create.getByRole('radio', { name: 'Bar' }).click()
+  await create.getByRole('textbox', { name: 'Name' }).fill('Sale')
+  await expectAccessible()
+  await create.getByRole('button', { name: 'Continue' }).click()
+
+  await expect.element(browser.getByRole('heading', { name: /^Edit / })).toBeVisible()
+  expect(creates[0]).toMatchObject({
+    format: 'bar',
+    definition: { content: { root: { props: { success: [] } } } },
+  })
+  await expect
+    .element(browser.getByRole('radio', { name: 'Thank-you step' }))
+    .not.toBeInTheDocument()
+  await selectBlock('Link button')
+  await browser.getByRole('textbox', { name: 'Destination URL' }).fill('https://shop.example/sale')
+  await browser.getByRole('button', { name: 'Save draft' }).click()
+  await expect
+    .poll(() => saves.at(-1)?.definition.content)
+    .toMatchObject({
+      root: {
+        props: {
+          capture: [{ type: 'Heading' }, { type: 'UrlButton' }],
+          success: [],
+        },
+      },
+    })
+  await expectAccessible()
+})
+
+test('asks an embedded form for its Placement and offers it no trigger', async () => {
+  await browser.viewport(1280, 900)
+  const stored: SiteOnsiteFormDetail = {
+    ...detail,
+    format: 'embedded',
+    definition: {
+      segmentVersion: null,
+      audience: 'everyone',
+      placement: 'newsletter',
+      content: popup({ heading: 'Signup' }),
+    },
+  }
+  worker.use(getSiteOnsiteFormsGetMockHandler(() => stored))
+  await renderWithRouter(
+    <OnsiteFormEditorPage />,
+    routeMount(editRoute, { workspaceId, onsiteFormId: detail.id }),
+  )
+  await expect.element(browser.getByRole('button', { name: 'Save draft' })).toBeDisabled()
+  await browser.getByRole('button', { name: 'Display rules' }).click()
+  await expect
+    .element(browser.getByRole('textbox', { name: 'Placement name' }))
+    .toHaveValue('newsletter')
+  await expect
+    .element(browser.getByRole('spinbutton', { name: 'Delay (seconds)' }))
+    .not.toBeInTheDocument()
+  await browser.getByRole('textbox', { name: 'Placement name' }).fill('')
+  await browser.getByRole('button', { name: 'Save draft' }).click()
+  await expect.element(browser.getByRole('textbox', { name: 'Placement name' })).toBeInvalid()
 })

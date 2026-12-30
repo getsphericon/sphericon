@@ -14,7 +14,7 @@ import { Route } from '../../routes/workspaces/$workspaceId/onsite-forms_/$onsit
 import { FormLifecycleActions } from './actions.tsx'
 import { FormPublication } from './publication.tsx'
 import { OnsiteFormReport } from './report.tsx'
-import { FormFormat, FormStatus, FormsTrail } from './state.tsx'
+import { FormFormat, FormPurpose, FormStatus, FormsTrail } from './state.tsx'
 
 export function OnsiteFormDetailPage() {
   const { t } = useTranslation()
@@ -46,7 +46,7 @@ function OnsiteFormDetail() {
             </ResourceActionsMenu>
           ) : (
             <>
-              {form.format === 'popup' && form.definition && (
+              {form.definition && (
                 <EditLink target={{ to: editRoute.to, params: { workspaceId, onsiteFormId } }} />
               )}
               <ResourceActionsChevron label={t(($) => $.onsiteForms.actions)}>
@@ -63,12 +63,18 @@ function OnsiteFormDetail() {
             <FormFormat format={form.format} />
           </DataList.ItemValue>
         </DataList.Item>
+        <DataList.Item>
+          <DataList.ItemLabel>{t(($) => $.onsiteForms.purpose)}</DataList.ItemLabel>
+          <DataList.ItemValue>
+            <FormPurpose purpose={form.purpose} />
+          </DataList.ItemValue>
+        </DataList.Item>
       </DataList>
       <Stack component="section" aria-labelledby="onsite-form-report">
         <Title id="onsite-form-report" order={2}>
           {t(($) => $.onsiteForms.reportTitle, { name: form.name })}
         </Title>
-        <OnsiteFormReport workspaceId={workspaceId} id={onsiteFormId} />
+        <OnsiteFormReport workspaceId={workspaceId} id={onsiteFormId} purpose={form.purpose} />
       </Stack>
     </Stack>
   )

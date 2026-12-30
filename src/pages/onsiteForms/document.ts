@@ -5,13 +5,52 @@ import { createContext } from 'react'
 
 import type { Refusal } from '../../forms/refusals.ts'
 import { onsiteFormRules } from '../../generated/onsiteFormRules.gen.ts'
+import { SiteOnsiteFormPurpose } from '../../generated/site-orval/models.ts'
+import type { SiteOnsiteFormFormat } from '../../generated/site-orval/models.ts'
 
 export const CanvasStep = createContext<FormStep>('capture')
+
+export const CanvasFormat = createContext<SiteOnsiteFormFormat>('popup')
+
+/** Whether a document holds an answer control, which makes it a form and not a banner. */
+export function hasAnswerControl(document: FormDocument): boolean {
+  return document.root.props.capture.some((block) => 'single' in onsiteFormRules.blocks[block.type])
+}
+
+/** Whether the server's publication rules ask this form for the email, the submit button and the
+ * success step: always for the formats it names, and else once the form has an answer control. */
+export function asksSignup(format: SiteOnsiteFormFormat, document: FormDocument): boolean {
+  return (
+    onsiteFormRules.signupFormats.some((asked) => asked === format) || hasAnswerControl(document)
+  )
+}
 
 export function starterDocument(
   t: TFunction,
   theme: FormDocument['root']['props']['theme'],
+  purpose: SiteOnsiteFormPurpose,
 ): FormDocument {
+  if (purpose === SiteOnsiteFormPurpose.notice) {
+    return {
+      root: {
+        props: {
+          theme,
+          capture: [
+            {
+              type: 'Heading',
+              props: { id: 'heading', text: t(($) => $.onsiteForms.bannerHeadline) },
+            },
+            {
+              type: 'UrlButton',
+              props: { id: 'link', label: t(($) => $.onsiteForms.bannerButton), url: '' },
+            },
+          ],
+          success: [],
+        },
+      },
+      content: [],
+    }
+  }
   return {
     root: {
       props: {
@@ -45,7 +84,11 @@ export const CanvasFieldError = createContext<
   (blockId: string, field: string) => string | undefined
 >(() => undefined)
 
-export function documentErrors(t: TFunction, document: FormDocument): Refusal[] {
+export function documentErrors(
+  t: TFunction,
+  format: SiteOnsiteFormFormat,
+  document: FormDocument,
+): Refusal[] {
   const issues: Refusal[] = []
   const controls = new Set<string>()
   for (const step of Object.values(FormStep)) {
@@ -67,6 +110,9 @@ export function documentErrors(t: TFunction, document: FormDocument): Refusal[] 
       controls.add(block.type)
       issues.push(...blockFieldErrors(t, block, { at, step }))
     }
+  }
+  if (!asksSignup(format, document)) {
+    return issues
   }
   for (const [type, rule] of Object.entries(onsiteFormRules.blocks)) {
     if ('required' in rule && !controls.has(type)) {

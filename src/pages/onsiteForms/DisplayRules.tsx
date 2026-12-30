@@ -28,6 +28,7 @@ import type {
   FormEntryCampaign,
   SiteOnsiteFormDetail,
   SiteOnsiteFormEditableDefinition,
+  SiteOnsiteFormFormat,
   SiteOnsiteFormReadURLRule as SiteOnsiteFormReadUrlRule,
 } from '../../generated/site-orval/models.ts'
 import { getSiteSegmentsGetQueryOptions } from '../../generated/site-orval/site-segments/site-segments.ts'
@@ -191,68 +192,41 @@ function PinnedSegmentVersion({
   )
 }
 
-export function DisplayRules({
-  workspaceId,
-  liveSegment,
+// Where an embedded form stands, or how and when another one opens.
+function OpenRules({
+  format,
   definition,
-  savedDefinition,
-  issues,
-  onChange,
+  errorAt,
+  update,
 }: {
-  workspaceId: string
-  liveSegment: SiteOnsiteFormDetail['liveSegment']
+  format: SiteOnsiteFormFormat
   definition: Definition
-  savedDefinition: Definition
-  issues: readonly Refusal[]
-  onChange: (value: Definition) => void
+  errorAt: (path: string) => ReactNode
+  update: (patch: RulePatch) => void
 }) {
   const { t } = useTranslation()
-  function errorAt(path: string, parent?: string) {
-    const message = issues.find((issue) => issue.path === path || issue.path === parent)?.message
-    return message && <span role="alert">{message}</span>
+  // An embedded form is part of the page: it has a place there and no moment of its own.
+  if (format === 'embedded') {
+    return (
+      <TextInput
+        label={t(($) => $.onsiteForms.placement)}
+        description={t(($) => $.onsiteForms.placementDescription)}
+        error={errorAt('placement')}
+        required
+        value={definition.placement ?? ''}
+        onChange={(event) => update({ placement: event.currentTarget.value || undefined })}
+      />
+    )
   }
-
-  function update(patch: RulePatch) {
-    const next = Object.assign({ ...definition }, patch)
-    for (const [key, value] of Object.entries(patch)) {
-      if (value === undefined) {
-        Reflect.deleteProperty(next, key)
-      }
-    }
-    onChange(next)
-  }
-
   let mode: 'automatic' | 'site' | 'selector' = 'automatic'
   if (definition.clickSelector !== undefined) {
     mode = 'selector'
   } else if (definition.manual) {
     mode = 'site'
   }
-  const originalAudience = savedDefinition.audience
-  const audiences: Choice<Definition['audience']>[] = [
-    { value: SiteOnsiteFormAudience.anonymous, label: t(($) => $.onsiteForms.display.anonymous) },
-    { value: SiteOnsiteFormAudience.everyone, label: t(($) => $.onsiteForms.display.everyone) },
-    { value: SiteOnsiteFormAudience.known, label: t(($) => $.onsiteForms.display.known) },
-  ]
-  if (originalAudience === 'inSegment' || originalAudience === 'notInSegment') {
-    audiences.push({
-      value: originalAudience,
-      label: t(($) => $.onsiteForms.display[originalAudience]),
-    })
-  }
-
-  const campaignFields: { key: keyof FormEntryCampaign; label: string }[] = [
-    { key: 'source', label: t(($) => $.onsiteForms.display.source) },
-    { key: 'medium', label: t(($) => $.onsiteForms.display.medium) },
-    { key: 'campaign', label: t(($) => $.onsiteForms.display.campaign) },
-    { key: 'term', label: t(($) => $.onsiteForms.display.term) },
-    { key: 'content', label: t(($) => $.onsiteForms.display.content) },
-  ]
-  const schedule = definition.schedule
-  const frequency = definition.closeFrequency ?? 'afterDays'
 
   return (
-    <Stack>
+    <>
       <Radio.Group
         label={t(($) => $.onsiteForms.display.open)}
         withBlockChildren
@@ -320,14 +294,79 @@ export function DisplayRules({
           onChange={(event) => update({ clickSelector: event.currentTarget.value })}
         />
       )}
-      <Checkbox
-        label={t(($) => $.onsiteForms.display.direct)}
-        description={t(($) => $.onsiteForms.display.teaser)}
-        checked={definition.showPopupDirectly ?? false}
-        onChange={(event) =>
-          update({ showPopupDirectly: event.currentTarget.checked || undefined })
-        }
-      />
+    </>
+  )
+}
+
+export function DisplayRules({
+  format,
+  workspaceId,
+  liveSegment,
+  definition,
+  savedDefinition,
+  issues,
+  onChange,
+}: {
+  format: SiteOnsiteFormFormat
+  workspaceId: string
+  liveSegment: SiteOnsiteFormDetail['liveSegment']
+  definition: Definition
+  savedDefinition: Definition
+  issues: readonly Refusal[]
+  onChange: (value: Definition) => void
+}) {
+  const { t } = useTranslation()
+  function errorAt(path: string, parent?: string) {
+    const message = issues.find((issue) => issue.path === path || issue.path === parent)?.message
+    return message && <span role="alert">{message}</span>
+  }
+
+  function update(patch: RulePatch) {
+    const next = Object.assign({ ...definition }, patch)
+    for (const [key, value] of Object.entries(patch)) {
+      if (value === undefined) {
+        Reflect.deleteProperty(next, key)
+      }
+    }
+    onChange(next)
+  }
+
+  const originalAudience = savedDefinition.audience
+  const audiences: Choice<Definition['audience']>[] = [
+    { value: SiteOnsiteFormAudience.anonymous, label: t(($) => $.onsiteForms.display.anonymous) },
+    { value: SiteOnsiteFormAudience.everyone, label: t(($) => $.onsiteForms.display.everyone) },
+    { value: SiteOnsiteFormAudience.known, label: t(($) => $.onsiteForms.display.known) },
+  ]
+  if (originalAudience === 'inSegment' || originalAudience === 'notInSegment') {
+    audiences.push({
+      value: originalAudience,
+      label: t(($) => $.onsiteForms.display[originalAudience]),
+    })
+  }
+
+  const campaignFields: { key: keyof FormEntryCampaign; label: string }[] = [
+    { key: 'source', label: t(($) => $.onsiteForms.display.source) },
+    { key: 'medium', label: t(($) => $.onsiteForms.display.medium) },
+    { key: 'campaign', label: t(($) => $.onsiteForms.display.campaign) },
+    { key: 'term', label: t(($) => $.onsiteForms.display.term) },
+    { key: 'content', label: t(($) => $.onsiteForms.display.content) },
+  ]
+  const schedule = definition.schedule
+  const frequency = definition.closeFrequency ?? 'afterDays'
+
+  return (
+    <Stack>
+      <OpenRules format={format} definition={definition} errorAt={errorAt} update={update} />
+      {format === 'popup' && (
+        <Checkbox
+          label={t(($) => $.onsiteForms.display.direct)}
+          description={t(($) => $.onsiteForms.display.teaser)}
+          checked={definition.showPopupDirectly ?? false}
+          onChange={(event) =>
+            update({ showPopupDirectly: event.currentTarget.checked || undefined })
+          }
+        />
+      )}
 
       <Fieldset legend={t(($) => $.onsiteForms.display.conditions)}>
         <SimpleGrid cols={{ base: 1, sm: 2 }}>
