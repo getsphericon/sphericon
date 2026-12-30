@@ -78,7 +78,7 @@ test('counts a phone popup when its Teaser opens, and counts Escape as a dismiss
     clientEventId: expect.any(String),
     step: 'capture',
     device: 'mobile',
-    library: { name: '@sphericon/analytics', version: '1' },
+    library: { name: '@sphericon/analytics', version: '2' },
     occurredAt: expect.any(String),
     sentAt: expect.any(String),
   }

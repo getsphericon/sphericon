@@ -912,6 +912,7 @@ var (
 	ErrorsVerifyLinkInvalid                               = ID{key: "errors.verify_link_invalid"}
 	ErrorsVerifyLinkStale                                 = ID{key: "errors.verify_link_stale"}
 	ErrorsVerifyPasswordNeeded                            = ID{key: "errors.verify_password_needed"}
+	ErrorsVisitUrlInvalid                                 = ID{key: "errors.visit_url_invalid"}
 	ErrorsVisitorIdRequired                               = ID{key: "errors.visitor_id_required"}
 	ErrorsWarehouseFeedConnectionHeld                     = ID{key: "errors.warehouse_feed_connection_held"}
 	ErrorsWarehouseFeedConnectionPaused                   = ID{key: "errors.warehouse_feed_connection_paused"}

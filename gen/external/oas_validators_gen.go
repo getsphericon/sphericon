@@ -13195,6 +13195,8 @@ func (s CountSystemEventAction) Validate() error {
 		return nil
 	case "onsite_form.submitted":
 		return nil
+	case "visit.started":
+		return nil
 	case "contact.created":
 		return nil
 	case "message.clicked":
@@ -35566,6 +35568,8 @@ func (s SystemEventAction) Validate() error {
 	case "onsite_form.clicked":
 		return nil
 	case "onsite_form.submitted":
+		return nil
+	case "visit.started":
 		return nil
 	case "contact.created":
 		return nil

@@ -13,6 +13,7 @@ const (
 	ReservedPrefixWhatsapp         = "whatsapp."
 	ReservedPrefixMessage          = "message."
 	ReservedPrefixOnsiteForm       = "onsite_form."
+	ReservedPrefixVisit            = "visit."
 	ReservedPrefixAudit            = "audit."
 	ReservedPrefixNeedsAttention   = "needs_attention."
 	ReservedPrefixSuppression      = "suppression."
@@ -30,6 +31,7 @@ var ReservedPrefixes = []string{
 	ReservedPrefixWhatsapp,
 	ReservedPrefixMessage,
 	ReservedPrefixOnsiteForm,
+	ReservedPrefixVisit,
 	ReservedPrefixAudit,
 	ReservedPrefixNeedsAttention,
 	ReservedPrefixSuppression,

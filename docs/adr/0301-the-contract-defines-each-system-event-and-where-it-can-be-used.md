@@ -86,7 +86,7 @@ Webhook means a live delivery. Explicit means only an endpoint naming that actio
 | whatsapp.engagement_tracking_granted, whatsapp.engagement_tracking_denied                       | yes     | yes   | yes  | yes   | yes  | yes  | yes  | yes      |
 | automation.enrolled, automation.completed, automation.goal_reached, automation.exited           | yes     | yes   | yes  | yes   | yes  | yes  | yes  | yes      |
 | automation.failed                                                                               | yes     | yes   | –    | –     | –    | –    | –    | yes      |
-| onsite_form.shown, onsite_form.closed                                                           | yes     | yes   | –    | –     | –    | –    | –    | yes      |
+| onsite_form.shown, onsite_form.closed, visit.started                                            | yes     | yes   | –    | –     | –    | –    | –    | yes      |
 | onsite_form.submitted, onsite_form.clicked                                                      | yes     | yes   | yes  | yes   | yes  | yes  | yes  | yes      |
 | suppression.added, suppression.lifted                                                           | –       | –     | –    | –     | –    | –    | –    | explicit |
 | needs_attention.opened, needs_attention.resolved, audit.entry                                   | –       | –     | –    | –     | –    | –    | –    | explicit |

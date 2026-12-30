@@ -12901,6 +12901,8 @@ func (s CountSystemEventAction) Validate() error {
 		return nil
 	case "onsite_form.submitted":
 		return nil
+	case "visit.started":
+		return nil
 	case "contact.created":
 		return nil
 	case "message.clicked":
@@ -56250,6 +56252,8 @@ func (s SystemEventAction) Validate() error {
 		return nil
 	case "onsite_form.submitted":
 		return nil
+	case "visit.started":
+		return nil
 	case "contact.created":
 		return nil
 	case "message.clicked":
@@ -56463,6 +56467,11 @@ func (s SystemHistoryEventSum) Validate() error {
 		return nil
 	case OnsiteFormSubmittedHistoryEventSystemHistoryEventSum:
 		if err := s.OnsiteFormSubmittedHistoryEvent.Validate(); err != nil {
+			return err
+		}
+		return nil
+	case VisitStartedHistoryEventSystemHistoryEventSum:
+		if err := s.VisitStartedHistoryEvent.Validate(); err != nil {
 			return err
 		}
 		return nil
@@ -58072,6 +58081,38 @@ func (s UserName) Validate() error {
 		return errors.Wrap(err, "string")
 	}
 	return nil
+}
+
+func (s *VisitStartedHistoryEvent) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Action.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "action",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s VisitStartedHistoryEventAction) Validate() error {
+	switch s {
+	case "visit.started":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
 }
 
 func (s *WaitEventMatcher) Validate() error {

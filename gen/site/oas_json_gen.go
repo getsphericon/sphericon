@@ -42067,6 +42067,8 @@ func (s *CountSystemEventAction) Decode(d *jx.Decoder) error {
 		*s = CountSystemEventActionOnsiteFormClicked
 	case CountSystemEventActionOnsiteFormSubmitted:
 		*s = CountSystemEventActionOnsiteFormSubmitted
+	case CountSystemEventActionVisitStarted:
+		*s = CountSystemEventActionVisitStarted
 	case CountSystemEventActionContactCreated:
 		*s = CountSystemEventActionContactCreated
 	case CountSystemEventActionMessageClicked:
@@ -77066,6 +77068,50 @@ func (s NilVersionNumber) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *NilVersionNumber) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes VisitStartedEventProperties as json.
+func (o NilVisitStartedEventProperties) Encode(e *jx.Encoder) {
+	if o.Null {
+		e.Null()
+		return
+	}
+	o.Value.Encode(e)
+}
+
+// Decode decodes VisitStartedEventProperties from json.
+func (o *NilVisitStartedEventProperties) Decode(d *jx.Decoder) error {
+	if o == nil {
+		return errors.New("invalid: unable to decode NilVisitStartedEventProperties to nil")
+	}
+	if d.Next() == jx.Null {
+		if err := d.Null(); err != nil {
+			return err
+		}
+
+		var v VisitStartedEventProperties
+		o.Value = v
+		o.Null = true
+		return nil
+	}
+	o.Null = false
+	if err := o.Value.Decode(d); err != nil {
+		return err
+	}
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s NilVisitStartedEventProperties) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *NilVisitStartedEventProperties) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -202909,6 +202955,8 @@ func (s *SystemEventAction) Decode(d *jx.Decoder) error {
 		*s = SystemEventActionOnsiteFormClicked
 	case SystemEventActionOnsiteFormSubmitted:
 		*s = SystemEventActionOnsiteFormSubmitted
+	case SystemEventActionVisitStarted:
+		*s = SystemEventActionVisitStarted
 	case SystemEventActionContactCreated:
 		*s = SystemEventActionContactCreated
 	case SystemEventActionMessageClicked:
@@ -203329,6 +203377,27 @@ func (s SystemHistoryEventSum) encodeFields(e *jx.Encoder) {
 		e.Str("onsite_form.submitted")
 		{
 			s := s.OnsiteFormSubmittedHistoryEvent
+			{
+				_ = s.Channel
+				e.FieldStart("channel")
+				e.Null()
+			}
+			{
+				e.FieldStart("properties")
+				s.Properties.Encode(e)
+			}
+			{
+				if s.Redacted.Set {
+					e.FieldStart("redacted")
+					s.Redacted.Encode(e)
+				}
+			}
+		}
+	case VisitStartedHistoryEventSystemHistoryEventSum:
+		e.FieldStart("action")
+		e.Str("visit.started")
+		{
+			s := s.VisitStartedHistoryEvent
 			{
 				_ = s.Channel
 				e.FieldStart("channel")
@@ -204373,6 +204442,9 @@ func (s *SystemHistoryEventSum) Decode(d *jx.Decoder) error {
 				case "onsite_form.submitted":
 					s.Type = OnsiteFormSubmittedHistoryEventSystemHistoryEventSum
 					found = true
+				case "visit.started":
+					s.Type = VisitStartedHistoryEventSystemHistoryEventSum
+					found = true
 				case "contact.created":
 					s.Type = ContactCreatedHistoryEventSystemHistoryEventSum
 					found = true
@@ -204548,6 +204620,10 @@ func (s *SystemHistoryEventSum) Decode(d *jx.Decoder) error {
 		}
 	case OnsiteFormSubmittedHistoryEventSystemHistoryEventSum:
 		if err := s.OnsiteFormSubmittedHistoryEvent.Decode(d); err != nil {
+			return err
+		}
+	case VisitStartedHistoryEventSystemHistoryEventSum:
+		if err := s.VisitStartedHistoryEvent.Decode(d); err != nil {
 			return err
 		}
 	case ContactCreatedHistoryEventSystemHistoryEventSum:
@@ -210302,6 +210378,504 @@ func (s VersionNumber) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *VersionNumber) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *VisitStartedEventProperties) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *VisitStartedEventProperties) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("url")
+		e.Str(s.URL)
+	}
+	{
+		if s.Referrer.Set {
+			e.FieldStart("referrer")
+			s.Referrer.Encode(e)
+		}
+	}
+	{
+		if s.UtmSource.Set {
+			e.FieldStart("utm_source")
+			s.UtmSource.Encode(e)
+		}
+	}
+	{
+		if s.UtmMedium.Set {
+			e.FieldStart("utm_medium")
+			s.UtmMedium.Encode(e)
+		}
+	}
+	{
+		if s.UtmCampaign.Set {
+			e.FieldStart("utm_campaign")
+			s.UtmCampaign.Encode(e)
+		}
+	}
+	{
+		if s.UtmTerm.Set {
+			e.FieldStart("utm_term")
+			s.UtmTerm.Encode(e)
+		}
+	}
+	{
+		if s.UtmContent.Set {
+			e.FieldStart("utm_content")
+			s.UtmContent.Encode(e)
+		}
+	}
+	{
+		if s.UtmID.Set {
+			e.FieldStart("utm_id")
+			s.UtmID.Encode(e)
+		}
+	}
+	{
+		if s.Gclid.Set {
+			e.FieldStart("gclid")
+			s.Gclid.Encode(e)
+		}
+	}
+	{
+		if s.Gbraid.Set {
+			e.FieldStart("gbraid")
+			s.Gbraid.Encode(e)
+		}
+	}
+	{
+		if s.Wbraid.Set {
+			e.FieldStart("wbraid")
+			s.Wbraid.Encode(e)
+		}
+	}
+	{
+		if s.Msclkid.Set {
+			e.FieldStart("msclkid")
+			s.Msclkid.Encode(e)
+		}
+	}
+	{
+		if s.Fbclid.Set {
+			e.FieldStart("fbclid")
+			s.Fbclid.Encode(e)
+		}
+	}
+	{
+		if s.Ttclid.Set {
+			e.FieldStart("ttclid")
+			s.Ttclid.Encode(e)
+		}
+	}
+}
+
+var jsonFieldsNameOfVisitStartedEventProperties = [14]string{
+	0:  "url",
+	1:  "referrer",
+	2:  "utm_source",
+	3:  "utm_medium",
+	4:  "utm_campaign",
+	5:  "utm_term",
+	6:  "utm_content",
+	7:  "utm_id",
+	8:  "gclid",
+	9:  "gbraid",
+	10: "wbraid",
+	11: "msclkid",
+	12: "fbclid",
+	13: "ttclid",
+}
+
+// Decode decodes VisitStartedEventProperties from json.
+func (s *VisitStartedEventProperties) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode VisitStartedEventProperties to nil")
+	}
+	var requiredBitSet [2]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "url":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				v, err := d.Str()
+				s.URL = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"url\"")
+			}
+		case "referrer":
+			if err := func() error {
+				s.Referrer.Reset()
+				if err := s.Referrer.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"referrer\"")
+			}
+		case "utm_source":
+			if err := func() error {
+				s.UtmSource.Reset()
+				if err := s.UtmSource.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"utm_source\"")
+			}
+		case "utm_medium":
+			if err := func() error {
+				s.UtmMedium.Reset()
+				if err := s.UtmMedium.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"utm_medium\"")
+			}
+		case "utm_campaign":
+			if err := func() error {
+				s.UtmCampaign.Reset()
+				if err := s.UtmCampaign.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"utm_campaign\"")
+			}
+		case "utm_term":
+			if err := func() error {
+				s.UtmTerm.Reset()
+				if err := s.UtmTerm.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"utm_term\"")
+			}
+		case "utm_content":
+			if err := func() error {
+				s.UtmContent.Reset()
+				if err := s.UtmContent.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"utm_content\"")
+			}
+		case "utm_id":
+			if err := func() error {
+				s.UtmID.Reset()
+				if err := s.UtmID.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"utm_id\"")
+			}
+		case "gclid":
+			if err := func() error {
+				s.Gclid.Reset()
+				if err := s.Gclid.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"gclid\"")
+			}
+		case "gbraid":
+			if err := func() error {
+				s.Gbraid.Reset()
+				if err := s.Gbraid.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"gbraid\"")
+			}
+		case "wbraid":
+			if err := func() error {
+				s.Wbraid.Reset()
+				if err := s.Wbraid.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"wbraid\"")
+			}
+		case "msclkid":
+			if err := func() error {
+				s.Msclkid.Reset()
+				if err := s.Msclkid.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"msclkid\"")
+			}
+		case "fbclid":
+			if err := func() error {
+				s.Fbclid.Reset()
+				if err := s.Fbclid.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"fbclid\"")
+			}
+		case "ttclid":
+			if err := func() error {
+				s.Ttclid.Reset()
+				if err := s.Ttclid.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"ttclid\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode VisitStartedEventProperties")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [2]uint8{
+		0b00000001,
+		0b00000000,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfVisitStartedEventProperties) {
+					name = jsonFieldsNameOfVisitStartedEventProperties[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *VisitStartedEventProperties) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *VisitStartedEventProperties) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *VisitStartedHistoryEvent) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *VisitStartedHistoryEvent) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("action")
+		s.Action.Encode(e)
+	}
+	{
+		_ = s.Channel
+		e.FieldStart("channel")
+		e.Null()
+	}
+	{
+		e.FieldStart("properties")
+		s.Properties.Encode(e)
+	}
+	{
+		if s.Redacted.Set {
+			e.FieldStart("redacted")
+			s.Redacted.Encode(e)
+		}
+	}
+}
+
+var jsonFieldsNameOfVisitStartedHistoryEvent = [4]string{
+	0: "action",
+	1: "channel",
+	2: "properties",
+	3: "redacted",
+}
+
+// Decode decodes VisitStartedHistoryEvent from json.
+func (s *VisitStartedHistoryEvent) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode VisitStartedHistoryEvent to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "action":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.Action.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"action\"")
+			}
+		case "channel":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				if err := d.Null(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"channel\"")
+			}
+		case "properties":
+			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				if err := s.Properties.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"properties\"")
+			}
+		case "redacted":
+			if err := func() error {
+				s.Redacted.Reset()
+				if err := s.Redacted.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"redacted\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode VisitStartedHistoryEvent")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000111,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfVisitStartedHistoryEvent) {
+					name = jsonFieldsNameOfVisitStartedHistoryEvent[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *VisitStartedHistoryEvent) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *VisitStartedHistoryEvent) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes VisitStartedHistoryEventAction as json.
+func (s VisitStartedHistoryEventAction) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes VisitStartedHistoryEventAction from json.
+func (s *VisitStartedHistoryEventAction) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode VisitStartedHistoryEventAction to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch VisitStartedHistoryEventAction(v) {
+	case VisitStartedHistoryEventActionVisitStarted:
+		*s = VisitStartedHistoryEventActionVisitStarted
+	default:
+		*s = VisitStartedHistoryEventAction(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s VisitStartedHistoryEventAction) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *VisitStartedHistoryEventAction) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }

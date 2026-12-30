@@ -422,6 +422,30 @@ model OnsiteFormEventProperties {
   versionId: EntityId;
 }
 
+/** Where a visit started and where it came from. An address is kept without its query, its fragment
+ * and its credentials; of the query only the `utm_*` parameters and the click IDs below are kept,
+ * each under its own name. A `utm_*` parameter not named here is in the row's `properties` alone. */
+model VisitStartedEventProperties {
+  /** The entry page: its scheme, host and path */
+  url: string;
+
+  /** The page the person came from: its scheme, host and path */
+  referrer?: string;
+
+  utm_source?: string;
+  utm_medium?: string;
+  utm_campaign?: string;
+  utm_term?: string;
+  utm_content?: string;
+  utm_id?: string;
+  gclid?: string;
+  gbraid?: string;
+  wbraid?: string;
+  msclkid?: string;
+  fbclid?: string;
+  ttclid?: string;
+}
+
 enum MessageOutcomeReason {
   ...SkippedReason,
   invalid_content,
@@ -505,6 +529,13 @@ model OnsiteFormSubmittedHistoryEvent is SystemEventOf<
   SystemEventAction.onsiteFormSubmitted,
   null,
   OnsiteFormEventProperties | null
+>;
+
+@systemEvent(visitStartedPolicy)
+model VisitStartedHistoryEvent is SystemEventOf<
+  SystemEventAction.visitStarted,
+  null,
+  VisitStartedEventProperties | null
 >;
 
 @systemEvent(contactCreatedPolicy)
@@ -822,6 +853,7 @@ union SystemHistoryEvent {
   `onsite_form.closed`: OnsiteFormClosedHistoryEvent,
   `onsite_form.clicked`: OnsiteFormClickedHistoryEvent,
   `onsite_form.submitted`: OnsiteFormSubmittedHistoryEvent,
+  `visit.started`: VisitStartedHistoryEvent,
   `contact.created`: ContactCreatedHistoryEvent,
   `contact.erased`: ContactErasedHistoryEvent,
   `message.clicked`: MessageClickedHistoryEvent,

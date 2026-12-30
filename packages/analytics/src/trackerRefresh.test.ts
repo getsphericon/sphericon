@@ -37,7 +37,8 @@ test('calls made while the configuration is refreshed arrive once, in order, wit
       (config) => config,
     ),
     http.post<never, CollectEventsInput>('/collect/events', async ({ request }) => {
-      const { events } = await request.json()
+      const body = await request.json()
+      const events = body.events.filter(({ action }) => action !== 'visit.started')
       tracked.push(...events.map(({ action, occurredAt }) => [action, occurredAt]))
       for (const { action, visitorId } of events) {
         visitors.set(action, visitorId)

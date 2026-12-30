@@ -2777,6 +2777,7 @@ export default interface Resources {
       "telegramResubscribed": "Came back to Telegram",
       "telegramUnbound": "Telegram chat unbound",
       "telegramUnsubscribed": "Unsubscribed from Telegram",
+      "visitStarted": "Started a visit to the site",
       "whatsappConfirmed": "Confirmed WhatsApp opt-in",
       "whatsappEngagementTrackingDenied": "Refused WhatsApp click tracking",
       "whatsappEngagementTrackingGranted": "Agreed to WhatsApp click tracking",

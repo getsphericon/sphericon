@@ -48,15 +48,20 @@ type ClientEventID string
 // Ref: #/components/schemas/CollectEventInput
 type CollectEventInput struct {
 	VisitorID string `json:"visitorId"`
-	// The customer's own action, 1 to 255 characters; one in the namespace of a System event is refused.
-	// An order event (`Order Completed` and the rest) is an ordinary Event here: the collect key is
-	// public, so Orders and revenue are read only from what the shop's server reports over the external
-	// API, an Event source or a Connection.
+	// The customer's own action, 1 to 255 characters; one in the namespace of a System event is refused,
+	// except `visit.started`, which the tracker sends by itself. A visit that goes on (the same Visitor's
+	// last one started less than 30 minutes before, from the same site and with the same campaign) is
+	// accepted and not recorded again. An order event (`Order Completed` and the rest) is an ordinary
+	// Event here: the collect key is public, so Orders and revenue are read only from what the shop's
+	// server reports over the external API, an Event source or a Connection.
 	Action string `json:"action"`
 	// Generate one ID per Event and reuse it whenever the Event is sent again: a repeat in the same
 	// Workspace is accepted and not recorded again.
 	ClientEventID ClientEventID `json:"clientEventId"`
-	// Any JSON object, kept as sent.
+	// Any JSON object, kept as sent. Of a `visit.started` only `url` (the entry page) and `referrer` are
+	// read: each is kept without its query, its fragment and its credentials, and of the entry page's
+	// query the `utm_*` parameters and the click IDs (`gclid`, `gbraid`, `wbraid`, `msclkid`, `fbclid`,
+	// `ttclid`) are kept as properties of their own.
 	Properties OptNilJSONObject `json:"properties"`
 	// When the Event happened, by the client's clock. The server reads it as an age against `sentAt`; left
 	// out, or later than `sentAt`, the Event happened when it was received.

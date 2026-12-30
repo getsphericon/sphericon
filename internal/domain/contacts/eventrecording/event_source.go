@@ -60,7 +60,8 @@ func (m *Module) RecordFromSource(ctx context.Context, s *ent.Scoped, delivery S
 }
 
 // recordDelivered records in, an Event of delivery, in one transaction that rechecks the admission
-// first. complete adds what is the Event's own once its identity is reserved.
+// first. complete adds what is the Event's own once its identity is reserved. A new page may start a visit
+// (visitors.StartVisitIn).
 func (m *Module) recordDelivered(ctx context.Context, s *ent.Scoped, delivery SourceDelivery, in Input,
 	complete func(context.Context, *ent.Scoped, *events.CollectedEvent) error,
 ) error {
@@ -73,7 +74,12 @@ func (m *Module) recordDelivered(ctx context.Context, s *ent.Scoped, delivery So
 		collected := m.collected(ts, in, in.Door.Namespace)
 		collected.EventSourceInputID = delivery.Input.ID
 		itemCtx := trackingintake.At(ctx, 0)
-		_, err := m.accept(itemCtx, ts, in, collected, func() error { return complete(itemCtx, ts, collected) })
+		_, err := m.accept(itemCtx, ts, in, collected, func() error {
+			if err := complete(itemCtx, ts, collected); err != nil || in.Action != visitors.ActionPageView {
+				return err
+			}
+			return m.visitors.StartVisitIn(causedBy(itemCtx, in), ts, collected)
+		})
 		return err
 	})
 }

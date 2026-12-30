@@ -2937,6 +2937,7 @@
     "telegramResubscribed": "Volvió a Telegram",
     "telegramUnbound": "Chat de Telegram desvinculado",
     "telegramUnsubscribed": "Se dio de baja de Telegram",
+    "visitStarted": "Inició una visita al sitio",
     "whatsappConfirmed": "Confirmó la suscripción por WhatsApp",
     "whatsappEngagementTrackingDenied": "Rechazó el seguimiento de clics de WhatsApp",
     "whatsappEngagementTrackingGranted": "Aceptó el seguimiento de clics de WhatsApp",

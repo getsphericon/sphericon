@@ -2,8 +2,10 @@ import { formClient } from './formClient.ts'
 import type { FormDisplayContext } from './formDisplay.ts'
 import { observeFormNavigation } from './formNavigation.ts'
 import type { FormConfig } from './generated/forms/models.ts'
-import type { TrackerConfig } from './index.ts'
+import type { TrackerConfig, TrackerConsent } from './index.ts'
 import { loadFormDisplay } from './loadFormDisplay.ts'
+import type { VisitContext } from './visit.ts'
+import { observeVisits } from './visit.ts'
 
 const POLICY_LIFETIME_MS = 60_000
 const POLICY_TIMEOUT_MS = 5000
@@ -17,15 +19,17 @@ export function formOrigin(config: TrackerConfig, scriptOrigin: string | undefin
 export function observeWorkspaceConfig(
   config: TrackerConfig,
   scriptOrigin: string | undefined,
-  context: FormDisplayContext & {
-    apply: (policy: FormConfig | null, expiresAt: number) => void
-    suspend: () => void
-    confirm: () => void
-  },
+  context: FormDisplayContext &
+    VisitContext & {
+      apply: (policy: FormConfig | null, expiresAt: number) => void
+      suspend: () => void
+      confirm: () => void
+    },
 ) {
   const origin = formOrigin(config, scriptOrigin)
   const client = formClient(origin)
   const display = loadFormDisplay(origin, config.collectKey, context)
+  const visits = observeVisits(config.collectKey, context)
   let timer: number | undefined
   let loading = false
   let nextCheck = 0
@@ -90,6 +94,7 @@ export function observeWorkspaceConfig(
       nextCheck = expiresAt
       loading = false
       context.apply(policy, expiresAt)
+      visits.count()
       display.refresh(policy.forms, expiresAt)
       context.confirm()
       check()
@@ -105,14 +110,22 @@ export function observeWorkspaceConfig(
   document.addEventListener('visibilitychange', check)
   window.addEventListener('pageshow', check)
   observeFormNavigation(() => {
+    visits.navigate()
     display.navigate()
     check()
   })
   void load('default')
   return {
     check,
-    track: display.track,
-    consentChanged: display.consentChanged,
+    track: (action: string) => {
+      visits.active()
+      display.track(action)
+    },
+    consentChanged: (state: TrackerConsent) => {
+      visits.consentChanged(state)
+      display.consentChanged(state)
+    },
+    endVisit: visits.end,
     refreshAudience: display.refreshAudience,
   }
 }

@@ -341,7 +341,7 @@
           },
           "action": {
             "type": "string",
-            "description": "The customer's own action, 1 to 255 characters; one in the namespace of a System event is\nrefused. An order event (`Order Completed` and the rest) is an ordinary Event here: the\ncollect key is public, so Orders and revenue are read only from what the shop's server\nreports over the external API, an Event source or a Connection",
+            "description": "The customer's own action, 1 to 255 characters; one in the namespace of a System event is\nrefused, except `visit.started`, which the tracker sends by itself. A visit that goes on (the\nsame Visitor's last one started less than 30 minutes before, from the same site and with the\nsame campaign) is accepted and not recorded again. An order event (`Order Completed` and the rest) is an ordinary Event here: the\ncollect key is public, so Orders and revenue are read only from what the shop's server\nreports over the external API, an Event source or a Connection",
             "x-untrusted": true
           },
           "clientEventId": {
@@ -357,7 +357,7 @@
                 "type": "null"
               }
             ],
-            "description": "Any JSON object, kept as sent",
+            "description": "Any JSON object, kept as sent. Of a `visit.started` only `url` (the entry page) and `referrer`\nare read: each is kept without its query, its fragment and its credentials, and of the entry\npage's query the `utm_*` parameters and the click IDs (`gclid`, `gbraid`, `wbraid`, `msclkid`,\n`fbclid`, `ttclid`) are kept as properties of their own",
             "x-untrusted": true
           },
           "occurredAt": {

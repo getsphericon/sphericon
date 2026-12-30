@@ -18,6 +18,7 @@ enum ReservedActionPrefix {
   whatsapp: "whatsapp.",
   message: "message.",
   onsiteForm: "onsite_form.",
+  visit: "visit.",
   audit: "audit.",
   needsAttention: "needs_attention.",
   suppression: "suppression.",
@@ -32,6 +33,9 @@ enum SystemEventAction {
   onsiteFormClosed: "onsite_form.closed",
   onsiteFormClicked: "onsite_form.clicked",
   onsiteFormSubmitted: "onsite_form.submitted",
+
+  /** A visit to the website started: the person came to it, or came back. */
+  visitStarted: "visit.started",
 
   /** A Contact was created */
   contactCreated: "contact.created",
@@ -275,6 +279,13 @@ model OnsiteFormSubmittedHistoryEvent is SystemEventOf<
   SystemEventAction.onsiteFormSubmitted,
   null,
   OnsiteFormEventProperties
+>;
+
+@systemEvent(visitStartedPolicy)
+model VisitStartedHistoryEvent is SystemEventOf<
+  SystemEventAction.visitStarted,
+  null,
+  VisitStartedEventProperties
 >;
 
 @systemEvent(contactCreatedPolicy)
@@ -608,6 +619,17 @@ model OnsiteFormEventProperties {
   versionId: string;
 }
 
+model VisitStartedEventProperties {
+  url: string;
+  referrer: string;
+  utm_source: string;
+  utm_medium: string;
+  utm_campaign: string;
+  utm_term: string;
+  utm_content: string;
+  utm_id: string;
+}
+
 model ContactCreatedEventProperties {
   createdVia: string;
 }
@@ -748,6 +770,7 @@ union SystemHistoryEvent {
   `onsite_form.closed`: OnsiteFormClosedHistoryEvent,
   `onsite_form.clicked`: OnsiteFormClickedHistoryEvent,
   `onsite_form.submitted`: OnsiteFormSubmittedHistoryEvent,
+  `visit.started`: VisitStartedHistoryEvent,
   `contact.created`: ContactCreatedHistoryEvent,
   `contact.erased`: ContactErasedHistoryEvent,
   `message.clicked`: MessageClickedHistoryEvent,

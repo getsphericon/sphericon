@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/visitors"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/reportday"
@@ -50,7 +51,7 @@ func (m *UseCase) RecentActivity(ctx context.Context, s *ent.Scoped, day string)
 	var actions []RecentActivityItem
 	err = s.Event().Query().Where(event.ContactIDNotNil(), events.HumanOnly(),
 		event.OccurredAtGTE(window.Since), event.OccurredAtLT(window.Until),
-		event.ActionIn(slices.Concat([]string{orders.ActionCompleted, "page.view", systemevent.OnsiteFormClicked, systemevent.OnsiteFormClosed,
+		event.ActionIn(slices.Concat([]string{orders.ActionCompleted, visitors.ActionPageView, systemevent.VisitStarted, systemevent.OnsiteFormClicked, systemevent.OnsiteFormClosed,
 			systemevent.OnsiteFormSubmitted, systemevent.EmailOpened, systemevent.MessageClicked, systemevent.SmsReceived, systemevent.TelegramReceived,
 		}, lo.Values(systemevent.UnsubscribedActions))...)).
 		Modify(func(sel *sql.Selector) {

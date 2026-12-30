@@ -769,6 +769,11 @@ model OnsiteFormSubmittedWebhookEvent is WebhookEventOf<
   CustomerEventWebhookData
 >;
 
+model VisitStartedWebhookEvent is WebhookEventOf<
+  "visit.started",
+  CustomerEventWebhookData
+>;
+
 model ContactCreatedWebhookEvent is WebhookEventOf<
   "contact.created",
   ContactCreatedWebhookData
@@ -990,6 +995,7 @@ union WebhookEvent {
   `onsite_form.closed`: OnsiteFormClosedWebhookEvent,
   `onsite_form.clicked`: OnsiteFormClickedWebhookEvent,
   `onsite_form.submitted`: OnsiteFormSubmittedWebhookEvent,
+  `visit.started`: VisitStartedWebhookEvent,
   `contact.created`: ContactCreatedWebhookEvent,
   `contact.erased`: ContactErasedWebhookEvent,
   `email.opened`: EmailOpenedWebhookEvent,
