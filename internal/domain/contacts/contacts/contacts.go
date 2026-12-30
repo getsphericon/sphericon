@@ -55,6 +55,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/emailverifiedvia"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 )
 
@@ -193,8 +194,9 @@ type UpsertInput struct {
 
 	// Claimed marks an assertion nobody proved: an Identify through the public collect key
 	// without the customer's proof (ADR 0171). Its keys still resolve or create the Contact, and
-	// a Contact it creates gets everything; a Contact that exists gains no alias key and only the
-	// attributes and Custom fields it has no value of, never a replaced or cleared one.
+	// a Contact it creates gets everything but a Verified address (EmailVerified is dropped, ADR 0428);
+	// a Contact that exists gains no alias key and only the attributes and Custom fields it has no
+	// value of, never a replaced or cleared one.
 	Claimed bool
 
 	// VouchedKeys marks a write the customer's server vouches for: an Identify through a
@@ -597,6 +599,9 @@ func (m *Module) upsertIn(ctx context.Context, s *ent.Scoped, via createdvia.Via
 	in, err := prepared(in)
 	if err != nil {
 		return Result{}, err
+	}
+	if in.Claimed {
+		in.EmailVerified = patch.Keep[emailverifiedvia.Via]()
 	}
 	phone, err := upsertedPhone(ctx, s, in)
 	phoneLeftOut := in.LeavesOutBadPhone && validation.IsRefusal(err) && (lo.FromPtr(in.SubjectID) != "" || in.Email != nil)

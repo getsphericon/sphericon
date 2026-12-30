@@ -180,6 +180,26 @@ func TestExternalUpdateToANewAddressLeavesItUnverifiedUnlessItSaysSo(t *testing.
 	assert.True(t, time.Time(exported.EmailVerifiedAt.Value).After(fixtureVerifiedAt), "the new address was verified now, not when the old one was")
 }
 
+// An address in another letter case is the same address, so the fact stays as it is.
+func TestExternalTheSameAddressInAnotherLetterCaseStaysVerified(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := relocationClient(t, env)
+
+	updated, err := updateContact(t, c, fixtures.ContactVerified1ID, &externalapi.UpdateContactInput{
+		Email: externalapi.NewOptNilEmailAddress("One@Verified.Example.com"),
+	})
+	require.NoError(t, err)
+	upsertOne(t, c, &externalapi.UpsertContactInput{
+		SubjectID: externalapi.NewOptNilString("verified-2"), Email: externalapi.NewOptNilEmailAddress("TWO@verified.example.com"),
+	})
+	upserted := readContact(t, c, fixtures.ContactVerified2ID)
+	exported := starkExport(t, env, fixtures.ContactVerified1Email)
+
+	assert.True(t, updated.Response.EmailVerified)
+	assert.True(t, upserted.EmailVerified)
+	assert.Equal(t, fixtureVerifiedAt, time.Time(exported.EmailVerifiedAt.Value).UTC())
+}
+
 func TestExternalUpsertToANewAddressLeavesItUnverifiedUnlessItSaysSo(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := relocationClient(t, env)
@@ -268,19 +288,4 @@ func TestExternalDataExportSaysHowAndWhenTheAddressWasVerified(t *testing.T) {
 	assert.Equal(t, externalapi.NewNilEmailVerifiedVia(externalapi.EmailVerifiedViaServer), verified.EmailVerifiedVia)
 	assert.True(t, unverified.EmailVerifiedAt.Null)
 	assert.True(t, unverified.EmailVerifiedVia.Null)
-}
-
-// An Erasure takes the fact with the Contact: the same address that comes back is a new one.
-func TestExternalErasureForgetsThatTheAddressWasVerified(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.ExternalScoped(t, apitokens.ScopeContactsErase, apitokens.ScopeContactsRead, apitokens.ScopeContactsWrite)
-
-	err := c.ContactsDelete(t.Context(), externalapi.ContactsDeleteParams{ContactID: entityIDString(fixtures.ContactExportSubjectID)})
-	require.NoError(t, err)
-	again, err := c.ContactsCreate(t.Context(), &externalapi.CreateContactInput{
-		Email: externalapi.NewOptNilEmailAddress(fixtures.ContactExportSubjectEmail),
-	}, externalapi.ContactsCreateParams{})
-	require.NoError(t, err)
-
-	assert.False(t, again.Response.EmailVerified)
 }

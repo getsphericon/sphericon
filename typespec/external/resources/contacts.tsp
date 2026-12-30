@@ -147,7 +147,8 @@ model UpsertContactInput {
   email?: EmailAddress | null;
 
   /** Whether your site verified that the address is the person's: `true` verifies it, `false` takes
-   * that back. A new address starts out not verified. Refused without an address. No consent is recorded */
+   * that back. A new address starts out not verified. It is ignored when the contact keeps another
+   * address than the item's `email`, and refused when the contact has none. No consent is recorded */
   emailVerified?: boolean;
 
   /** Phone number — an alias key, stored in E.164 (`+14155550100`). A number without a country code

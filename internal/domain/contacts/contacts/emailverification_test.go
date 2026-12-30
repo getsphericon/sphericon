@@ -15,18 +15,23 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailverifiedvia"
 )
 
-// A Contact is not verified by the door it came through (ADR 0428).
-func TestNoDoorVerifiesTheAddressOfAContactItCreates(t *testing.T) {
+// Nobody proved a claim, so it says nothing of the address, not of a new Contact's either (ADR 0171,
+// ADR 0428): the Contact is written, and its address is not verified.
+func TestAClaimSaysNothingOfTheAddress(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*contacts.Module](env)
 	stark := env.DB.Scoped(fixtures.StarkID)
+	for name, in := range map[string]contacts.UpsertInput{
+		"of a new Contact":             {Email: new("claimed@verified.example.com")},
+		"of a new Contact without one": {SubjectID: new("claimed-1")},
+		"of a Contact that holds it":   {Email: new(fixtures.ContactStarkMoverEmail)},
+	} {
+		t.Run(name, func(t *testing.T) {
+			in.EmailVerified = patch.Set(emailverifiedvia.Server)
 
-	for _, door := range createdvia.Via("").Values() {
-		t.Run(door, func(t *testing.T) {
-			res, err := m.Upsert(t.Context(), stark, createdvia.Via(door), contacts.UpsertInput{Email: new(door + "@doors.example.com")})
+			res, err := m.Upsert(t.Context(), stark, createdvia.Tracker, in.Proven(false))
+
 			require.NoError(t, err)
-
-			assert.True(t, res.Created)
 			assert.Nil(t, contacts.VerificationOf(res.Contact))
 		})
 	}

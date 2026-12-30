@@ -16,7 +16,14 @@ func TestAfter(t *testing.T) {
 	first := time.Date(2026, 11, 1, 10, 0, 0, 0, time.UTC)
 	now := first.Add(time.Hour)
 	standing := &emailverification.Verification{Via: emailverifiedvia.Import, VerifiedAt: first}
+	serverFirst := &emailverification.Verification{Via: emailverifiedvia.Server, VerifiedAt: first}
 	verifiedNow := &emailverification.Verification{Via: emailverifiedvia.Server, VerifiedAt: now}
+	byConnection := &emailverification.Verification{Via: emailverifiedvia.Connection, VerifiedAt: first}
+	provenNow := &emailverification.Verification{Via: emailverifiedvia.Person, VerifiedAt: now}
+	importedNow := &emailverification.Verification{Via: emailverifiedvia.Import, VerifiedAt: now}
+	proves := patch.Set(emailverifiedvia.Person)
+	imports := patch.Set(emailverifiedvia.Import)
+	vouches := patch.Set(emailverifiedvia.Connection)
 	verifies := patch.Set(emailverifiedvia.Server)
 	takesBack := patch.Clear[emailverifiedvia.Via]()
 	silent := patch.Keep[emailverifiedvia.Via]()
@@ -33,6 +40,12 @@ func TestAfter(t *testing.T) {
 		{"a verified address nobody speaks of", standing, false, silent, standing},
 		{"a verified address is verified again", standing, false, verifies, standing},
 		{"a verified address is taken back", standing, false, takesBack, nil},
+		{"a connection's word gives way to the server's", byConnection, false, verifies, verifiedNow},
+		{"a connection's word gives way to the person's", byConnection, false, proves, provenNow},
+		{"a connection's word gives way to an import's", byConnection, false, imports, importedNow},
+		{"a connection vouches again", byConnection, false, vouches, byConnection},
+		{"a connection vouches for an address the server verified", serverFirst, false, vouches, serverFirst},
+		{"the person confirms an address the server verified", serverFirst, false, proves, serverFirst},
 		{"a new address nobody speaks of", standing, true, silent, nil},
 		{"a new address is verified by the same write", standing, true, verifies, verifiedNow},
 		{"a new address is taken back", standing, true, takesBack, nil},

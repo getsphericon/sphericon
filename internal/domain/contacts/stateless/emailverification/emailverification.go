@@ -27,15 +27,24 @@ type Write struct {
 	At   time.Time
 }
 
-// After is the fact once w is done to a Contact whose address had standing: a new address starts out
-// not verified, and an address verified already keeps how and when it first was.
+// After is the fact once w is done to a Contact whose address had standing. A new address starts out
+// not verified. An address verified already keeps how and when it first was, but that a Connection's
+// word gives way to any other proof, which takes its place with its own time: the address then stays
+// verified when that word is withdrawn. Such a replacement is not an address that became verified:
+// it was before, so only a nil standing or a new address makes one.
 func After(standing *Verification, w Write) *Verification {
 	if w.NewAddress || w.Said.IsClear() {
 		standing = nil
 	}
 	via, says := w.Said.Get()
-	if standing != nil || !says {
+	if !says || (standing != nil && !givesWay(standing.Via, via)) {
 		return standing
 	}
 	return &Verification{Via: via, VerifiedAt: w.At}
+}
+
+// givesWay reports whether a standing fact is replaced by a new one: somebody's word for the
+// subscribers of a Connection is the weakest proof, and the others are not ranked.
+func givesWay(standing, via emailverifiedvia.Via) bool {
+	return standing == emailverifiedvia.Connection && via != emailverifiedvia.Connection
 }

@@ -25793,33 +25793,32 @@ func (s *CreateConnectionInput) SetSender(val OptFirstSenderInput) {
 type CreateContactInput struct {
 	// The customer's own user id — an alias key.
 	SubjectID OptNilString `json:"subjectId"`
-	// Email address — optional; any alias key may be absent.
+	// Email address — an alias key; each is optional.
 	Email OptNilEmailAddress `json:"email"`
-	// Your site verified that the `email` is the person's, which is no consent.
+	// Your site verified that the `email` is the person's, which is no consent. Refused without one.
 	EmailVerified OptBool `json:"emailVerified"`
 	// Phone number — an alias key, stored in E.164 (`+14155550100`). Without a country code it is read
-	// with the contact's `country`.
+	// with the contact's `country`; refused on `phone` if it does not parse.
 	Phone OptNilString `json:"phone"`
 	// First name.
 	FirstName OptNilContactName `json:"firstName"`
 	// Last name.
 	LastName OptNilContactName `json:"lastName"`
-	// IANA time zone identifier.
+	// IANA time zone.
 	TimeZone OptNilTimeZoneName `json:"timeZone"`
 	// ISO 3166-1 alpha-2 country code.
 	Country OptNilCountryCode `json:"country"`
-	// BCP 47 tag of the language the contact reads in.
+	// BCP 47 tag of the contact's language.
 	Locale OptNilLocaleTag `json:"locale"`
 	// Date of birth.
 	Birthday OptNilDate `json:"birthday"`
 	// City.
 	City OptNilContactCity `json:"city"`
-	// Https URL of the contact's photo.
+	// Https URL of the photo.
 	Avatar OptNilImageURL `json:"avatar"`
-	// Typed custom field values keyed by the field's machine key. A new key's first value sets the field's
-	// type: a boolean, a number, a date (`2026-01-15T10:00:00Z`, or `2026-01-15T10:00:00` and `2026-01-15`
-	// in the Workspace time zone) or text. Send a date without time as `YYYY-MM-DD`, not a JavaScript
-	// `Date`, which may shift the day.
+	// Custom field values by machine key. A new key's first value sets its type: a boolean, a number, a
+	// date (`2026-01-15T10:00:00Z`, or `2026-01-15T10:00:00` and `2026-01-15` in the Workspace time zone)
+	// or text. Send a date without time as `YYYY-MM-DD`, not a JavaScript `Date`, which may shift the day.
 	CustomFields OptNilJSONObject `json:"customFields"`
 }
 
@@ -78591,31 +78590,30 @@ type UpdateContactInput struct {
 	// Email address — an alias key.
 	Email OptNilEmailAddress `json:"email"`
 	// `true`: your site verified that the email is the person's, which is no consent; `false` takes it
-	// back. A new `email` starts out not verified.
+	// back. A new `email` starts unverified. Refused when the contact has no email.
 	EmailVerified OptBool `json:"emailVerified"`
 	// Phone number — an alias key, stored in E.164 (`+14155550100`). Without a country code it is read
-	// with the contact's `country`.
+	// with the contact's `country`; refused on `phone` if it does not parse.
 	Phone OptNilString `json:"phone"`
 	// First name.
 	FirstName OptNilContactName `json:"firstName"`
 	// Last name.
 	LastName OptNilContactName `json:"lastName"`
-	// IANA time zone identifier.
+	// IANA time zone.
 	TimeZone OptNilTimeZoneName `json:"timeZone"`
 	// ISO 3166-1 alpha-2 country code.
 	Country OptNilCountryCode `json:"country"`
-	// BCP 47 tag of the language the contact reads in.
+	// BCP 47 tag of the contact's language.
 	Locale OptNilLocaleTag `json:"locale"`
 	// Date of birth.
 	Birthday OptNilDate `json:"birthday"`
 	// City.
 	City OptNilContactCity `json:"city"`
-	// Https URL of the contact's photo.
+	// Https URL of the photo.
 	Avatar OptNilImageURL `json:"avatar"`
-	// Typed custom field values keyed by the field's machine key. A new key's first value sets the field's
-	// type: a boolean, a number, a date (`2026-01-15T10:00:00Z`, or `2026-01-15T10:00:00` and `2026-01-15`
-	// in the Workspace time zone) or text. Send a date without time as `YYYY-MM-DD`, not a JavaScript
-	// `Date`, which may shift the day.
+	// Custom field values by machine key. A new key's first value sets its type: a boolean, a number, a
+	// date (`2026-01-15T10:00:00Z`, or `2026-01-15T10:00:00` and `2026-01-15` in the Workspace time zone)
+	// or text. Send a date without time as `YYYY-MM-DD`, not a JavaScript `Date`, which may shift the day.
 	CustomFields OptNilJSONObject `json:"customFields"`
 }
 
@@ -80069,7 +80067,8 @@ type UpsertContactInput struct {
 	// Email address — an alias key.
 	Email OptNilEmailAddress `json:"email"`
 	// Whether your site verified that the address is the person's: `true` verifies it, `false` takes that
-	// back. A new address starts out not verified. Refused without an address. No consent is recorded.
+	// back. A new address starts out not verified. It is ignored when the contact keeps another address
+	// than the item's `email`, and refused when the contact has none. No consent is recorded.
 	EmailVerified OptBool `json:"emailVerified"`
 	// Phone number — an alias key, stored in E.164 (`+14155550100`). A number without a country code is
 	// read with the contact's `country`; one that does not parse is refused on `phone`.

@@ -56437,11 +56437,11 @@
                 "type": "null"
               }
             ],
-            "description": "Email address — optional; any alias key may be absent"
+            "description": "Email address — an alias key; each is optional"
           },
           "emailVerified": {
             "type": "boolean",
-            "description": "Your site verified that the `email` is the person's, which is no consent"
+            "description": "Your site verified that the `email` is the person's, which is no consent. Refused without one"
           },
           "phone": {
             "anyOf": [
@@ -56452,7 +56452,7 @@
                 "type": "null"
               }
             ],
-            "description": "Phone number — an alias key, stored in E.164 (`+14155550100`). Without a country code it is\nread with the contact's `country`"
+            "description": "Phone number — an alias key, stored in E.164 (`+14155550100`). Without a country code it is\nread with the contact's `country`; refused on `phone` if it does not parse"
           },
           "firstName": {
             "anyOf": [
@@ -56485,7 +56485,7 @@
                 "type": "null"
               }
             ],
-            "description": "IANA time zone identifier"
+            "description": "IANA time zone"
           },
           "country": {
             "anyOf": [
@@ -56507,7 +56507,7 @@
                 "type": "null"
               }
             ],
-            "description": "BCP 47 tag of the language the contact reads in"
+            "description": "BCP 47 tag of the contact's language"
           },
           "birthday": {
             "anyOf": [
@@ -56541,7 +56541,7 @@
                 "type": "null"
               }
             ],
-            "description": "https URL of the contact's photo"
+            "description": "https URL of the photo"
           },
           "customFields": {
             "anyOf": [
@@ -56552,7 +56552,7 @@
                 "type": "null"
               }
             ],
-            "description": "Typed custom field values keyed by the field's machine key. A new key's first value sets the\nfield's type: a boolean, a number, a date (`2026-01-15T10:00:00Z`, or `2026-01-15T10:00:00`\nand `2026-01-15` in the Workspace time zone) or text. Send a date without time as `YYYY-MM-DD`,\nnot a JavaScript `Date`, which may shift the day"
+            "description": "Custom field values by machine key. A new key's first value sets its type: a boolean,\na number, a date (`2026-01-15T10:00:00Z`, or `2026-01-15T10:00:00` and `2026-01-15` in the\nWorkspace time zone) or text. Send a date without time as `YYYY-MM-DD`, not a JavaScript\n`Date`, which may shift the day"
           }
         },
         "description": "Request body for creating a contact",
@@ -79826,7 +79826,7 @@
           },
           "emailVerified": {
             "type": "boolean",
-            "description": "`true`: your site verified that the email is the person's, which is no consent; `false` takes it\nback. A new `email` starts out not verified"
+            "description": "`true`: your site verified that the email is the person's, which is no consent; `false` takes it\nback. A new `email` starts unverified. Refused when the contact has no email"
           },
           "phone": {
             "anyOf": [
@@ -79837,7 +79837,7 @@
                 "type": "null"
               }
             ],
-            "description": "Phone number — an alias key, stored in E.164 (`+14155550100`). Without a country code it is\nread with the contact's `country`"
+            "description": "Phone number — an alias key, stored in E.164 (`+14155550100`). Without a country code it is\nread with the contact's `country`; refused on `phone` if it does not parse"
           },
           "firstName": {
             "anyOf": [
@@ -79870,7 +79870,7 @@
                 "type": "null"
               }
             ],
-            "description": "IANA time zone identifier"
+            "description": "IANA time zone"
           },
           "country": {
             "anyOf": [
@@ -79892,7 +79892,7 @@
                 "type": "null"
               }
             ],
-            "description": "BCP 47 tag of the language the contact reads in"
+            "description": "BCP 47 tag of the contact's language"
           },
           "birthday": {
             "anyOf": [
@@ -79926,7 +79926,7 @@
                 "type": "null"
               }
             ],
-            "description": "https URL of the contact's photo"
+            "description": "https URL of the photo"
           },
           "customFields": {
             "anyOf": [
@@ -79937,7 +79937,7 @@
                 "type": "null"
               }
             ],
-            "description": "Typed custom field values keyed by the field's machine key. A new key's first value sets the\nfield's type: a boolean, a number, a date (`2026-01-15T10:00:00Z`, or `2026-01-15T10:00:00`\nand `2026-01-15` in the Workspace time zone) or text. Send a date without time as `YYYY-MM-DD`,\nnot a JavaScript `Date`, which may shift the day"
+            "description": "Custom field values by machine key. A new key's first value sets its type: a boolean,\na number, a date (`2026-01-15T10:00:00Z`, or `2026-01-15T10:00:00` and `2026-01-15` in the\nWorkspace time zone) or text. Send a date without time as `YYYY-MM-DD`, not a JavaScript\n`Date`, which may shift the day"
           }
         },
         "description": "Request body for updating a contact, a JSON Merge Patch (ADR 0222): a field it leaves out keeps\nits value and `null` clears it. The Contact's Revision is the request's `If-Match`, not a field.",
@@ -80786,7 +80786,7 @@
           },
           "emailVerified": {
             "type": "boolean",
-            "description": "Whether your site verified that the address is the person's: `true` verifies it, `false` takes\nthat back. A new address starts out not verified. Refused without an address. No consent is recorded"
+            "description": "Whether your site verified that the address is the person's: `true` verifies it, `false` takes\nthat back. A new address starts out not verified. It is ignored when the contact keeps another\naddress than the item's `email`, and refused when the contact has none. No consent is recorded"
           },
           "phone": {
             "anyOf": [
