@@ -33,7 +33,7 @@ export function ConnectionActions({
   canManage,
   menuLabel,
   accessOnPage = false,
-  canCheck = true,
+  canCheck,
   onReauthorize,
   onDelete,
 }: {
@@ -45,7 +45,7 @@ export function ConnectionActions({
   // The label of a page header's menu button (a ResourceActionsMenu); a row's menu has none.
   menuLabel?: string
   accessOnPage?: boolean
-  canCheck?: boolean
+  canCheck: boolean
   onReauthorize?: () => void
   onDelete?: () => void
 }) {

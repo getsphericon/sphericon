@@ -51,15 +51,12 @@ func loadInto(ctx context.Context, router *providerexecutor.Router, database str
 	return err
 }
 
-// failTwoDatabases fails the loads into two databases often enough to pause each, and a Provider with one
-// service behind it.
-func failTwoDatabases(t *testing.T, router *providerexecutor.Router) {
+// failLoads makes loads into the database that reach it and fail for the reason.
+func failLoads(t *testing.T, router *providerexecutor.Router, database string, times int, reason string) {
 	t.Helper()
-	for _, database := range []string{"one", "two"} {
-		for range 3 {
-			err := loadInto(t.Context(), router, database)
-			require.Error(t, err)
-		}
+	for range times {
+		err := loadInto(t.Context(), router, database)
+		require.ErrorContains(t, err, reason)
 	}
 }
 
@@ -67,7 +64,9 @@ func TestADeadDatabaseHoldsOnlyItsOwnLoads(t *testing.T) {
 	router := databasesRouter(t, func(_ context.Context, database string) error {
 		return map[string]error{"one": context.DeadlineExceeded, "two": context.DeadlineExceeded}[database]
 	})
-	failTwoDatabases(t, router)
+	// Five failures in a row pause an account, and two such accounts a Provider with one service behind it.
+	failLoads(t, router, "one", 5, "deadline exceeded")
+	failLoads(t, router, "two", 5, "deadline exceeded")
 
 	err := loadInto(t.Context(), router, "one")
 	_, held := providerexecutor.Postponed(err)
@@ -81,7 +80,9 @@ func TestAnUnreachableExecutorHoldsEveryLoad(t *testing.T) {
 	router := databasesRouter(t, func(context.Context, string) error {
 		return status.Error(codes.Unavailable, "connection refused")
 	})
-	failTwoDatabases(t, router)
+	// Too few to pause either account, and together enough to pause the Provider.
+	failLoads(t, router, "one", 3, "connection refused")
+	failLoads(t, router, "two", 2, "connection refused")
 
 	err := loadInto(t.Context(), router, "healthy")
 	_, held := providerexecutor.Postponed(err)

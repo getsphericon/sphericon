@@ -4,6 +4,7 @@ package ent
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"time"
@@ -20,6 +21,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/rulefiring"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
 	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
@@ -319,6 +321,54 @@ func (_c *AutomationRunCreate) SetNillableDeferralCause(v *deferralcause.Cause) 
 	return _c
 }
 
+// SetQueueAt sets the "queue_at" field.
+func (_c *AutomationRunCreate) SetQueueAt(v time.Time) *AutomationRunCreate {
+	_c.mutation.SetQueueAt(v)
+	return _c
+}
+
+// SetNillableQueueAt sets the "queue_at" field if the given value is not nil.
+func (_c *AutomationRunCreate) SetNillableQueueAt(v *time.Time) *AutomationRunCreate {
+	if v != nil {
+		_c.SetQueueAt(*v)
+	}
+	return _c
+}
+
+// SetQueueChannel sets the "queue_channel" field.
+func (_c *AutomationRunCreate) SetQueueChannel(v channels.Channel) *AutomationRunCreate {
+	_c.mutation.SetQueueChannel(v)
+	return _c
+}
+
+// SetNillableQueueChannel sets the "queue_channel" field if the given value is not nil.
+func (_c *AutomationRunCreate) SetNillableQueueChannel(v *channels.Channel) *AutomationRunCreate {
+	if v != nil {
+		_c.SetQueueChannel(*v)
+	}
+	return _c
+}
+
+// SetQueueIntegrationID sets the "queue_integration_id" field.
+func (_c *AutomationRunCreate) SetQueueIntegrationID(v int64) *AutomationRunCreate {
+	_c.mutation.SetQueueIntegrationID(v)
+	return _c
+}
+
+// SetNillableQueueIntegrationID sets the "queue_integration_id" field if the given value is not nil.
+func (_c *AutomationRunCreate) SetNillableQueueIntegrationID(v *int64) *AutomationRunCreate {
+	if v != nil {
+		_c.SetQueueIntegrationID(*v)
+	}
+	return _c
+}
+
+// SetQueueChain sets the "queue_chain" field.
+func (_c *AutomationRunCreate) SetQueueChain(v json.RawMessage) *AutomationRunCreate {
+	_c.mutation.SetQueueChain(v)
+	return _c
+}
+
 // SetFailureKind sets the "failure_kind" field.
 func (_c *AutomationRunCreate) SetFailureKind(v runstate.FailureKind) *AutomationRunCreate {
 	_c.mutation.SetFailureKind(v)
@@ -522,6 +572,11 @@ func (_c *AutomationRunCreate) check() error {
 			return &ValidationError{Name: "deferral_cause", err: fmt.Errorf(`ent: validator failed for field "AutomationRun.deferral_cause": %w`, err)}
 		}
 	}
+	if v, ok := _c.mutation.QueueChannel(); ok {
+		if err := automationrun.QueueChannelValidator(v); err != nil {
+			return &ValidationError{Name: "queue_channel", err: fmt.Errorf(`ent: validator failed for field "AutomationRun.queue_channel": %w`, err)}
+		}
+	}
 	if v, ok := _c.mutation.FailureKind(); ok {
 		if err := automationrun.FailureKindValidator(v); err != nil {
 			return &ValidationError{Name: "failure_kind", err: fmt.Errorf(`ent: validator failed for field "AutomationRun.failure_kind": %w`, err)}
@@ -651,6 +706,22 @@ func (_c *AutomationRunCreate) createSpec() (*AutomationRun, *sqlgraph.CreateSpe
 	if value, ok := _c.mutation.DeferralCause(); ok {
 		_spec.SetField(automationrun.FieldDeferralCause, field.TypeEnum, value)
 		_node.DeferralCause = &value
+	}
+	if value, ok := _c.mutation.QueueAt(); ok {
+		_spec.SetField(automationrun.FieldQueueAt, field.TypeTime, value)
+		_node.QueueAt = &value
+	}
+	if value, ok := _c.mutation.QueueChannel(); ok {
+		_spec.SetField(automationrun.FieldQueueChannel, field.TypeEnum, value)
+		_node.QueueChannel = &value
+	}
+	if value, ok := _c.mutation.QueueIntegrationID(); ok {
+		_spec.SetField(automationrun.FieldQueueIntegrationID, field.TypeInt64, value)
+		_node.QueueIntegrationID = &value
+	}
+	if value, ok := _c.mutation.QueueChain(); ok {
+		_spec.SetField(automationrun.FieldQueueChain, field.TypeJSON, value)
+		_node.QueueChain = value
 	}
 	if value, ok := _c.mutation.FailureKind(); ok {
 		_spec.SetField(automationrun.FieldFailureKind, field.TypeEnum, value)
@@ -1031,6 +1102,84 @@ func (u *AutomationRunUpsert) ClearDeferralCause() *AutomationRunUpsert {
 	return u
 }
 
+// SetQueueAt sets the "queue_at" field.
+func (u *AutomationRunUpsert) SetQueueAt(v time.Time) *AutomationRunUpsert {
+	u.Set(automationrun.FieldQueueAt, v)
+	return u
+}
+
+// UpdateQueueAt sets the "queue_at" field to the value that was provided on create.
+func (u *AutomationRunUpsert) UpdateQueueAt() *AutomationRunUpsert {
+	u.SetExcluded(automationrun.FieldQueueAt)
+	return u
+}
+
+// ClearQueueAt clears the value of the "queue_at" field.
+func (u *AutomationRunUpsert) ClearQueueAt() *AutomationRunUpsert {
+	u.SetNull(automationrun.FieldQueueAt)
+	return u
+}
+
+// SetQueueChannel sets the "queue_channel" field.
+func (u *AutomationRunUpsert) SetQueueChannel(v channels.Channel) *AutomationRunUpsert {
+	u.Set(automationrun.FieldQueueChannel, v)
+	return u
+}
+
+// UpdateQueueChannel sets the "queue_channel" field to the value that was provided on create.
+func (u *AutomationRunUpsert) UpdateQueueChannel() *AutomationRunUpsert {
+	u.SetExcluded(automationrun.FieldQueueChannel)
+	return u
+}
+
+// ClearQueueChannel clears the value of the "queue_channel" field.
+func (u *AutomationRunUpsert) ClearQueueChannel() *AutomationRunUpsert {
+	u.SetNull(automationrun.FieldQueueChannel)
+	return u
+}
+
+// SetQueueIntegrationID sets the "queue_integration_id" field.
+func (u *AutomationRunUpsert) SetQueueIntegrationID(v int64) *AutomationRunUpsert {
+	u.Set(automationrun.FieldQueueIntegrationID, v)
+	return u
+}
+
+// UpdateQueueIntegrationID sets the "queue_integration_id" field to the value that was provided on create.
+func (u *AutomationRunUpsert) UpdateQueueIntegrationID() *AutomationRunUpsert {
+	u.SetExcluded(automationrun.FieldQueueIntegrationID)
+	return u
+}
+
+// AddQueueIntegrationID adds v to the "queue_integration_id" field.
+func (u *AutomationRunUpsert) AddQueueIntegrationID(v int64) *AutomationRunUpsert {
+	u.Add(automationrun.FieldQueueIntegrationID, v)
+	return u
+}
+
+// ClearQueueIntegrationID clears the value of the "queue_integration_id" field.
+func (u *AutomationRunUpsert) ClearQueueIntegrationID() *AutomationRunUpsert {
+	u.SetNull(automationrun.FieldQueueIntegrationID)
+	return u
+}
+
+// SetQueueChain sets the "queue_chain" field.
+func (u *AutomationRunUpsert) SetQueueChain(v json.RawMessage) *AutomationRunUpsert {
+	u.Set(automationrun.FieldQueueChain, v)
+	return u
+}
+
+// UpdateQueueChain sets the "queue_chain" field to the value that was provided on create.
+func (u *AutomationRunUpsert) UpdateQueueChain() *AutomationRunUpsert {
+	u.SetExcluded(automationrun.FieldQueueChain)
+	return u
+}
+
+// ClearQueueChain clears the value of the "queue_chain" field.
+func (u *AutomationRunUpsert) ClearQueueChain() *AutomationRunUpsert {
+	u.SetNull(automationrun.FieldQueueChain)
+	return u
+}
+
 // SetFailureKind sets the "failure_kind" field.
 func (u *AutomationRunUpsert) SetFailureKind(v runstate.FailureKind) *AutomationRunUpsert {
 	u.Set(automationrun.FieldFailureKind, v)
@@ -1406,6 +1555,97 @@ func (u *AutomationRunUpsertOne) UpdateDeferralCause() *AutomationRunUpsertOne {
 func (u *AutomationRunUpsertOne) ClearDeferralCause() *AutomationRunUpsertOne {
 	return u.Update(func(s *AutomationRunUpsert) {
 		s.ClearDeferralCause()
+	})
+}
+
+// SetQueueAt sets the "queue_at" field.
+func (u *AutomationRunUpsertOne) SetQueueAt(v time.Time) *AutomationRunUpsertOne {
+	return u.Update(func(s *AutomationRunUpsert) {
+		s.SetQueueAt(v)
+	})
+}
+
+// UpdateQueueAt sets the "queue_at" field to the value that was provided on create.
+func (u *AutomationRunUpsertOne) UpdateQueueAt() *AutomationRunUpsertOne {
+	return u.Update(func(s *AutomationRunUpsert) {
+		s.UpdateQueueAt()
+	})
+}
+
+// ClearQueueAt clears the value of the "queue_at" field.
+func (u *AutomationRunUpsertOne) ClearQueueAt() *AutomationRunUpsertOne {
+	return u.Update(func(s *AutomationRunUpsert) {
+		s.ClearQueueAt()
+	})
+}
+
+// SetQueueChannel sets the "queue_channel" field.
+func (u *AutomationRunUpsertOne) SetQueueChannel(v channels.Channel) *AutomationRunUpsertOne {
+	return u.Update(func(s *AutomationRunUpsert) {
+		s.SetQueueChannel(v)
+	})
+}
+
+// UpdateQueueChannel sets the "queue_channel" field to the value that was provided on create.
+func (u *AutomationRunUpsertOne) UpdateQueueChannel() *AutomationRunUpsertOne {
+	return u.Update(func(s *AutomationRunUpsert) {
+		s.UpdateQueueChannel()
+	})
+}
+
+// ClearQueueChannel clears the value of the "queue_channel" field.
+func (u *AutomationRunUpsertOne) ClearQueueChannel() *AutomationRunUpsertOne {
+	return u.Update(func(s *AutomationRunUpsert) {
+		s.ClearQueueChannel()
+	})
+}
+
+// SetQueueIntegrationID sets the "queue_integration_id" field.
+func (u *AutomationRunUpsertOne) SetQueueIntegrationID(v int64) *AutomationRunUpsertOne {
+	return u.Update(func(s *AutomationRunUpsert) {
+		s.SetQueueIntegrationID(v)
+	})
+}
+
+// AddQueueIntegrationID adds v to the "queue_integration_id" field.
+func (u *AutomationRunUpsertOne) AddQueueIntegrationID(v int64) *AutomationRunUpsertOne {
+	return u.Update(func(s *AutomationRunUpsert) {
+		s.AddQueueIntegrationID(v)
+	})
+}
+
+// UpdateQueueIntegrationID sets the "queue_integration_id" field to the value that was provided on create.
+func (u *AutomationRunUpsertOne) UpdateQueueIntegrationID() *AutomationRunUpsertOne {
+	return u.Update(func(s *AutomationRunUpsert) {
+		s.UpdateQueueIntegrationID()
+	})
+}
+
+// ClearQueueIntegrationID clears the value of the "queue_integration_id" field.
+func (u *AutomationRunUpsertOne) ClearQueueIntegrationID() *AutomationRunUpsertOne {
+	return u.Update(func(s *AutomationRunUpsert) {
+		s.ClearQueueIntegrationID()
+	})
+}
+
+// SetQueueChain sets the "queue_chain" field.
+func (u *AutomationRunUpsertOne) SetQueueChain(v json.RawMessage) *AutomationRunUpsertOne {
+	return u.Update(func(s *AutomationRunUpsert) {
+		s.SetQueueChain(v)
+	})
+}
+
+// UpdateQueueChain sets the "queue_chain" field to the value that was provided on create.
+func (u *AutomationRunUpsertOne) UpdateQueueChain() *AutomationRunUpsertOne {
+	return u.Update(func(s *AutomationRunUpsert) {
+		s.UpdateQueueChain()
+	})
+}
+
+// ClearQueueChain clears the value of the "queue_chain" field.
+func (u *AutomationRunUpsertOne) ClearQueueChain() *AutomationRunUpsertOne {
+	return u.Update(func(s *AutomationRunUpsert) {
+		s.ClearQueueChain()
 	})
 }
 
@@ -1960,6 +2200,97 @@ func (u *AutomationRunUpsertBulk) UpdateDeferralCause() *AutomationRunUpsertBulk
 func (u *AutomationRunUpsertBulk) ClearDeferralCause() *AutomationRunUpsertBulk {
 	return u.Update(func(s *AutomationRunUpsert) {
 		s.ClearDeferralCause()
+	})
+}
+
+// SetQueueAt sets the "queue_at" field.
+func (u *AutomationRunUpsertBulk) SetQueueAt(v time.Time) *AutomationRunUpsertBulk {
+	return u.Update(func(s *AutomationRunUpsert) {
+		s.SetQueueAt(v)
+	})
+}
+
+// UpdateQueueAt sets the "queue_at" field to the value that was provided on create.
+func (u *AutomationRunUpsertBulk) UpdateQueueAt() *AutomationRunUpsertBulk {
+	return u.Update(func(s *AutomationRunUpsert) {
+		s.UpdateQueueAt()
+	})
+}
+
+// ClearQueueAt clears the value of the "queue_at" field.
+func (u *AutomationRunUpsertBulk) ClearQueueAt() *AutomationRunUpsertBulk {
+	return u.Update(func(s *AutomationRunUpsert) {
+		s.ClearQueueAt()
+	})
+}
+
+// SetQueueChannel sets the "queue_channel" field.
+func (u *AutomationRunUpsertBulk) SetQueueChannel(v channels.Channel) *AutomationRunUpsertBulk {
+	return u.Update(func(s *AutomationRunUpsert) {
+		s.SetQueueChannel(v)
+	})
+}
+
+// UpdateQueueChannel sets the "queue_channel" field to the value that was provided on create.
+func (u *AutomationRunUpsertBulk) UpdateQueueChannel() *AutomationRunUpsertBulk {
+	return u.Update(func(s *AutomationRunUpsert) {
+		s.UpdateQueueChannel()
+	})
+}
+
+// ClearQueueChannel clears the value of the "queue_channel" field.
+func (u *AutomationRunUpsertBulk) ClearQueueChannel() *AutomationRunUpsertBulk {
+	return u.Update(func(s *AutomationRunUpsert) {
+		s.ClearQueueChannel()
+	})
+}
+
+// SetQueueIntegrationID sets the "queue_integration_id" field.
+func (u *AutomationRunUpsertBulk) SetQueueIntegrationID(v int64) *AutomationRunUpsertBulk {
+	return u.Update(func(s *AutomationRunUpsert) {
+		s.SetQueueIntegrationID(v)
+	})
+}
+
+// AddQueueIntegrationID adds v to the "queue_integration_id" field.
+func (u *AutomationRunUpsertBulk) AddQueueIntegrationID(v int64) *AutomationRunUpsertBulk {
+	return u.Update(func(s *AutomationRunUpsert) {
+		s.AddQueueIntegrationID(v)
+	})
+}
+
+// UpdateQueueIntegrationID sets the "queue_integration_id" field to the value that was provided on create.
+func (u *AutomationRunUpsertBulk) UpdateQueueIntegrationID() *AutomationRunUpsertBulk {
+	return u.Update(func(s *AutomationRunUpsert) {
+		s.UpdateQueueIntegrationID()
+	})
+}
+
+// ClearQueueIntegrationID clears the value of the "queue_integration_id" field.
+func (u *AutomationRunUpsertBulk) ClearQueueIntegrationID() *AutomationRunUpsertBulk {
+	return u.Update(func(s *AutomationRunUpsert) {
+		s.ClearQueueIntegrationID()
+	})
+}
+
+// SetQueueChain sets the "queue_chain" field.
+func (u *AutomationRunUpsertBulk) SetQueueChain(v json.RawMessage) *AutomationRunUpsertBulk {
+	return u.Update(func(s *AutomationRunUpsert) {
+		s.SetQueueChain(v)
+	})
+}
+
+// UpdateQueueChain sets the "queue_chain" field to the value that was provided on create.
+func (u *AutomationRunUpsertBulk) UpdateQueueChain() *AutomationRunUpsertBulk {
+	return u.Update(func(s *AutomationRunUpsert) {
+		s.UpdateQueueChain()
+	})
+}
+
+// ClearQueueChain clears the value of the "queue_chain" field.
+func (u *AutomationRunUpsertBulk) ClearQueueChain() *AutomationRunUpsertBulk {
+	return u.Update(func(s *AutomationRunUpsert) {
+		s.ClearQueueChain()
 	})
 }
 

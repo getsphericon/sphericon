@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/domain/insights/analyticsstore"
 	"github.com/getsphericon/sphericon/internal/domain/insights/warehousefeeds/warehouserows"
+	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/vocabulary/analyticsremovalkind"
 	"github.com/getsphericon/sphericon/internal/vocabulary/warehousefeedstate"
 )
@@ -72,8 +73,20 @@ func eventRows(ctx context.Context, s *ent.Scoped, span analyticsstore.Span) ([]
 	if err != nil {
 		return nil, err
 	}
+	var documents []db.Document
+	err = s.Event().Query().Where(event.IDIn(lo.Map(events, func(e *ent.Event, _ int) int64 { return e.ID })...)).
+		Modify(db.SelectDocument(event.FieldProperties)).Scan(ctx, &documents)
+	if err != nil {
+		return nil, err
+	}
+	// The properties go as they were sent, numbers included.
+	properties, err := db.ExactDocuments[map[string]any](documents)
+	if err != nil {
+		return nil, err
+	}
 	out := make([]record, len(events))
 	for i, e := range events {
+		e.Properties = properties[e.ID]
 		row, err := rowsOf.Event(e)
 		if err != nil {
 			return nil, err

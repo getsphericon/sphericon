@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/sendingplaces"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
@@ -55,7 +56,7 @@ type Delivery struct {
 	out       *outboundmessages.Module
 	audiences audiences
 	segments  *segments.Module
-	carried   *carried
+	places    *sendingplaces.Places
 }
 
 // NewDelivery builds the delivery over the bus that records a Broadcast's start, the Outbound
@@ -63,7 +64,7 @@ type Delivery struct {
 // resolves its audience (ADR 0347: it reads the Event and Order tests from the sets it was made to)
 // and the Segments an audience is kept on.
 func NewDelivery(bus *events.Bus, out *outboundmessages.Module, conditions *condition.Module, segs *segments.Module, now func() time.Time) *Delivery {
-	return &Delivery{now: now, bus: bus, out: out, audiences: newAudiences(bus, out, conditions), segments: segs, carried: &carried{}}
+	return &Delivery{now: now, bus: bus, out: out, audiences: newAudiences(bus, out, conditions), segments: segs, places: sendingplaces.New(bus, recipientPlaces, now)}
 }
 
 // SendRecipient hands one recipient's email to Outbound send, then settles the Broadcast if
@@ -141,7 +142,7 @@ func (d *Delivery) deliver(ctx context.Context, s *ent.Scoped, rec *ent.Broadcas
 	if err != nil {
 		return err
 	}
-	d.observe(ctx, s, b, res)
+	d.places.Observe(ctx, s, routeOf(b), res)
 	if res.SkippedReason == skipreason.ContactErased {
 		return d.closeUnsent(ctx, s, b, rec) // erased since it was read above
 	}

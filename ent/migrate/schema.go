@@ -521,6 +521,10 @@ var (
 		{Name: "resume_at", Type: field.TypeTime, Nullable: true},
 		{Name: "deferred_since", Type: field.TypeTime, Nullable: true},
 		{Name: "deferral_cause", Type: field.TypeEnum, Nullable: true, Enums: []string{"provider_limit", "send_cap", "provider", "provider_not_answering", "sending_window", "frequency_cap"}},
+		{Name: "queue_at", Type: field.TypeTime, Nullable: true},
+		{Name: "queue_channel", Type: field.TypeEnum, Nullable: true, Enums: []string{"email", "telegram", "sms", "whatsapp"}},
+		{Name: "queue_integration_id", Type: field.TypeInt64, Nullable: true},
+		{Name: "queue_chain", Type: field.TypeJSON, Nullable: true},
 		{Name: "failure_kind", Type: field.TypeEnum, Nullable: true, Enums: []string{"execution", "invalid_body", "timeout", "blocked_address", "http_status", "network", "dns", "connection_refused", "connection_reset", "tls", "protocol"}},
 		{Name: "failure_status", Type: field.TypeInt, Nullable: true},
 		{Name: "failure_excerpt", Type: field.TypeString, Nullable: true},
@@ -538,31 +542,31 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "automation_runs_automations_runs",
-				Columns:    []*schema.Column{AutomationRunsColumns[24]},
+				Columns:    []*schema.Column{AutomationRunsColumns[28]},
 				RefColumns: []*schema.Column{AutomationsColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
 			{
 				Symbol:     "automation_runs_contacts_contact",
-				Columns:    []*schema.Column{AutomationRunsColumns[25]},
+				Columns:    []*schema.Column{AutomationRunsColumns[29]},
 				RefColumns: []*schema.Column{ContactsColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
 			{
 				Symbol:     "automation_runs_rule_firings_firing",
-				Columns:    []*schema.Column{AutomationRunsColumns[26]},
+				Columns:    []*schema.Column{AutomationRunsColumns[30]},
 				RefColumns: []*schema.Column{RuleFiringsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "automation_runs_automation_versions_runs",
-				Columns:    []*schema.Column{AutomationRunsColumns[27]},
+				Columns:    []*schema.Column{AutomationRunsColumns[31]},
 				RefColumns: []*schema.Column{AutomationVersionsColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
 			{
 				Symbol:     "automation_runs_workspaces_automation_runs",
-				Columns:    []*schema.Column{AutomationRunsColumns[28]},
+				Columns:    []*schema.Column{AutomationRunsColumns[32]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -571,7 +575,7 @@ var (
 			{
 				Name:    "automation_runs_active_enrollment",
 				Unique:  true,
-				Columns: []*schema.Column{AutomationRunsColumns[28], AutomationRunsColumns[24], AutomationRunsColumns[25], AutomationRunsColumns[15]},
+				Columns: []*schema.Column{AutomationRunsColumns[32], AutomationRunsColumns[28], AutomationRunsColumns[29], AutomationRunsColumns[15]},
 				Annotation: &entsql.IndexAnnotation{
 					Where:            "progress_state = 'active'",
 					NullsNotDistinct: true,
@@ -580,22 +584,22 @@ var (
 			{
 				Name:    "automation_runs_workspace_automation_contact_ordinal",
 				Unique:  true,
-				Columns: []*schema.Column{AutomationRunsColumns[28], AutomationRunsColumns[24], AutomationRunsColumns[25], AutomationRunsColumns[14]},
+				Columns: []*schema.Column{AutomationRunsColumns[32], AutomationRunsColumns[28], AutomationRunsColumns[29], AutomationRunsColumns[14]},
 			},
 			{
 				Name:    "automation_runs_workspace_automation_trigger_source",
 				Unique:  true,
-				Columns: []*schema.Column{AutomationRunsColumns[28], AutomationRunsColumns[24], AutomationRunsColumns[9]},
+				Columns: []*schema.Column{AutomationRunsColumns[32], AutomationRunsColumns[28], AutomationRunsColumns[9]},
 			},
 			{
 				Name:    "automation_runs_workspace_automation_firing",
 				Unique:  true,
-				Columns: []*schema.Column{AutomationRunsColumns[28], AutomationRunsColumns[24], AutomationRunsColumns[26]},
+				Columns: []*schema.Column{AutomationRunsColumns[32], AutomationRunsColumns[28], AutomationRunsColumns[30]},
 			},
 			{
 				Name:    "automation_runs_occurrence",
 				Unique:  true,
-				Columns: []*schema.Column{AutomationRunsColumns[28], AutomationRunsColumns[24], AutomationRunsColumns[25], AutomationRunsColumns[10]},
+				Columns: []*schema.Column{AutomationRunsColumns[32], AutomationRunsColumns[28], AutomationRunsColumns[29], AutomationRunsColumns[10]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "occurrence IS NOT NULL",
 				},
@@ -603,32 +607,40 @@ var (
 			{
 				Name:    "automation_runs_workspace_automation_enrolling_step",
 				Unique:  true,
-				Columns: []*schema.Column{AutomationRunsColumns[28], AutomationRunsColumns[24], AutomationRunsColumns[11], AutomationRunsColumns[12]},
+				Columns: []*schema.Column{AutomationRunsColumns[32], AutomationRunsColumns[28], AutomationRunsColumns[11], AutomationRunsColumns[12]},
 			},
 			{
 				Name:    "automationrun_workspace_id_firing_id",
 				Unique:  false,
-				Columns: []*schema.Column{AutomationRunsColumns[28], AutomationRunsColumns[26]},
+				Columns: []*schema.Column{AutomationRunsColumns[32], AutomationRunsColumns[30]},
 			},
 			{
 				Name:    "automationrun_workspace_id_contact_id_firing_id",
 				Unique:  false,
-				Columns: []*schema.Column{AutomationRunsColumns[28], AutomationRunsColumns[25], AutomationRunsColumns[26]},
+				Columns: []*schema.Column{AutomationRunsColumns[32], AutomationRunsColumns[29], AutomationRunsColumns[30]},
 			},
 			{
 				Name:    "automationrun_workspace_id_version_id",
 				Unique:  false,
-				Columns: []*schema.Column{AutomationRunsColumns[28], AutomationRunsColumns[27]},
+				Columns: []*schema.Column{AutomationRunsColumns[32], AutomationRunsColumns[31]},
 			},
 			{
 				Name:    "automationrun_workspace_id_automation_id_began_at",
 				Unique:  false,
-				Columns: []*schema.Column{AutomationRunsColumns[28], AutomationRunsColumns[24], AutomationRunsColumns[6]},
+				Columns: []*schema.Column{AutomationRunsColumns[32], AutomationRunsColumns[28], AutomationRunsColumns[6]},
 			},
 			{
 				Name:    "automationrun_workspace_id_automation_id_ended_at",
 				Unique:  false,
-				Columns: []*schema.Column{AutomationRunsColumns[28], AutomationRunsColumns[24], AutomationRunsColumns[16]},
+				Columns: []*schema.Column{AutomationRunsColumns[32], AutomationRunsColumns[28], AutomationRunsColumns[16]},
+			},
+			{
+				Name:    "automation_runs_backlog",
+				Unique:  false,
+				Columns: []*schema.Column{AutomationRunsColumns[32], AutomationRunsColumns[22], AutomationRunsColumns[23], AutomationRunsColumns[21], AutomationRunsColumns[0]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "queue_at IS NOT NULL AND progress_state = 'active'",
+				},
 			},
 		},
 	}

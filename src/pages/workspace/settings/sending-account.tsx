@@ -85,6 +85,7 @@ function SendingAccount() {
             connection={connection}
             senders={ownSenders}
             canManage={can(workspace, 'integrations:manage')}
+            canCheck={connection.canCheck}
             accessOnPage
             menuLabel={t(($) => $.settings.sendingProviders.account.actions)}
             onDelete={() =>
@@ -121,7 +122,7 @@ function AccountSections({
   const access = useAccountAccess({
     connection,
     workspaceId: workspace.id,
-    canCheck: canManage,
+    canCheck: canManage && connection.canCheck,
     senders,
   })
   return (

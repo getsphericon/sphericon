@@ -240,6 +240,16 @@ func (r CheckReport) RequireCapability(capability providercatalog.Capability, fi
 	return validation.RefuseField(field, "connections: provider does not offer the capability", i18n.ErrorsProviderSetupUnsupported)
 }
 
+// RequireVerifiedCapability also refuses an inconclusive probe, with ErrVerificationUnavailable.
+func (r CheckReport) RequireVerifiedCapability(capability providercatalog.Capability, field string) error {
+	for _, feature := range r.Features {
+		if feature.Capability == capability && feature.Availability == CheckUnknown {
+			return ErrVerificationUnavailable
+		}
+	}
+	return r.RequireCapability(capability, field)
+}
+
 // issueKey words the issue of a check for a Member.
 func issueKey(issue CheckIssue) i18n.ID {
 	switch issue {
@@ -298,7 +308,11 @@ func (m *Module) checkOAuth(ctx context.Context, s *ent.Scoped, id int64) (Check
 	if refused, ok := errors.AsType[*issueError](err); ok {
 		return CheckReport{Access: CheckUnknown, Issue: refused.issue}, nil
 	}
-	if refusal, ok := errors.AsType[*validation.RefusalError](err); ok && refusal.Kind() == validation.KindUnavailable {
+	// A refresh of the grant needs the Provider's OAuth setup: without one, as below, the check says it
+	// could not ask. An authorized external account is never refused as unsupported
+	// (accountcheck.Checkable).
+	refusal, ok := errors.AsType[*validation.RefusalError](err)
+	if ok && refusal.Kind() == validation.KindUnavailable || errors.Is(err, providercatalog.ErrSetupUnsupported) {
 		return CheckReport{Access: CheckUnknown, Issue: IssueTemporarilyUnavailable}, ctx.Err()
 	}
 	if err != nil {

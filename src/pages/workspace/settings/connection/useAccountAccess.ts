@@ -97,8 +97,9 @@ export function useConnectionCheck({
 
 // What the connection check says of an account: `confirmed` when the Provider answered, `refused`
 // when it answered that access is not there, `unconfirmed` when the check failed or the Provider
-// could not say. The check is a manager of integrations' (its permission): the page runs it when it
-// opens and again on request, and another reader has no check, so `report` stays empty.
+// could not say. The check is a manager of integrations' (its permission), of an account that has one
+// (the Connection's `canCheck`): the page runs it when it opens and again on request. Otherwise there
+// is no check, so `report` stays empty.
 export function useAccountAccess({
   connection,
   workspaceId,

@@ -1,6 +1,7 @@
 package orders
 
 import (
+	"bytes"
 	"cmp"
 	"encoding/json"
 	"time"
@@ -39,7 +40,18 @@ type FinancialInput struct {
 	Anonymous bool `json:"anonymous,omitempty"`
 	// Lines are the lines of the products of a Completed or Updated: null when it sent none, which
 	// differs from an empty list that says the Order has no line. They hold no personal identifier.
-	Lines []Line `json:"lines,omitzero"`
+	Lines InputLines `json:"lines,omitzero"`
+}
+
+// InputLines are the lines of a FinancialInput.
+type InputLines []Line
+
+// UnmarshalJSON keeps each number of a line as it was sent: the queue's own decoder would make it a
+// float64, and the Order would keep a price rounded.
+func (l *InputLines) UnmarshalJSON(data []byte) error {
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	decoder.UseNumber()
+	return decoder.Decode((*[]Line)(l))
 }
 
 // FinancialInputOf selects the validated financial properties while the original Event and its

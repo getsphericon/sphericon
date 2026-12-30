@@ -9,8 +9,7 @@ import (
 )
 
 func TestCheckable(t *testing.T) {
-	assert.True(t, accountcheck.Checkable(true, false, false), "a Provider that authorizes by OAuth")
-	assert.True(t, accountcheck.Checkable(false, true, false), "an authorized external account")
-	assert.True(t, accountcheck.Checkable(false, false, true), "settings the Workspace may change")
-	assert.False(t, accountcheck.Checkable(false, false, false), "a Connection the Instance operator holds")
+	assert.True(t, accountcheck.Checkable(true, true), "an authorized external account")
+	assert.True(t, accountcheck.Checkable(false, false), "settings the Provider takes")
+	assert.False(t, accountcheck.Checkable(false, true), "a setup that takes no check")
 }

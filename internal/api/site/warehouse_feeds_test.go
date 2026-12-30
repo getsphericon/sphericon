@@ -2,6 +2,7 @@ package site_test
 
 import (
 	"context"
+	"encoding/json"
 	"net/http"
 	"testing"
 	"time"
@@ -213,9 +214,9 @@ func (d *feedDriver) assertInStep() {
 // record stores an Event of Initech.
 func (d *feedDriver) record(edit func(create *ent.EventScopedCreate)) *ent.Event {
 	d.t.Helper()
+	// test writes: an Event written while the feed runs is the subject
 	create := d.scope().Event().Create().SetAction("page.viewed")
 	edit(create)
-	// test writes: an Event written while the feed runs is the subject
 	e, err := create.Save(d.t.Context())
 	require.NoError(d.t, err)
 	return e
@@ -338,7 +339,9 @@ func TestSiteWarehouseFeedGoesOnAfterAProcessStoppedInTheMiddle(t *testing.T) {
 	d.env.DeleteJobs(t, warehousefeeds.LoadArgs{})
 
 	ctx, stop := context.WithCancel(t.Context())
+	defer stop()
 	d.warehouse.stop, d.warehouse.stopAfter = stop, 2
+	// test writes: a load whose process stops in the middle is the operation under test
 	out := testhelper.Module[*warehousefeeds.Module](d.env).Load(ctx, d.scope(), table.ID)
 	require.ErrorIs(t, out.Err, context.Canceled)
 	part := d.rows()
@@ -426,15 +429,19 @@ func TestSiteWarehouseFeedSendsNeitherCapturedMessagesNorAddresses(t *testing.T)
 	debugged := d.record(func(create *ent.EventScopedCreate) {
 		create.SetEmail("debug@example.com").SetPhone("+15550123").SetMachine(true).SetProperties(map[string]any{"plan": "gold"})
 	})
+	bare := d.record(plain)
 	d.settle()
 	d.started()
 
 	require.NotContains(t, d.rows(), captured.ID)
-	row, found := lo.Find(d.database().Rows("events"), func(row map[string]any) bool { return row["id"] == debugged.ID })
-	require.True(t, found)
+	rows := lo.KeyBy(d.database().Rows("events"), func(row map[string]any) any { return row["id"] })
+	require.Contains(t, rows, any(debugged.ID))
+	row := rows[debugged.ID]
 	assert.Equal(t, true, row["machine"])
-	properties, _ := row["properties"].(string)
-	assert.JSONEq(t, `{"plan":"gold"}`, properties)
+	properties, _ := row["properties"].(json.RawMessage)
+	assert.JSONEq(t, `{"plan":"gold"}`, string(properties))
+	none, _ := rows[bare.ID]["properties"].(json.RawMessage)
+	assert.JSONEq(t, `{}`, string(none))
 	assert.NotContains(t, row, "email")
 	assert.NotContains(t, row, "phone")
 	assert.NotContains(t, lo.Values(row), any("debug@example.com"))

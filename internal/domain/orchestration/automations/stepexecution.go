@@ -10,6 +10,7 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
@@ -17,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/notifies"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/sendingplaces"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/stateless/arrival"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -46,7 +48,7 @@ type RunStepArgs struct {
 	RunID  int64             `json:"run_id"`
 	StepID automationstep.ID `json:"step_id"`
 	// Sends says that the Step sends. It chooses the queue as the job is inserted and is not stored: the
-	// job stays in its queue.
+	// job stays in its queue, and its worker reads it off that.
 	Sends bool `json:"-"`
 }
 
@@ -91,7 +93,8 @@ func (RunHTTPStepArgs) InsertOpts() river.InsertOpts {
 // StepExecution walks Enrollments through their Automation's steps (ADR 0112): one operation
 // executes one step of one Enrollment, moves it and queues the job of the next step in the same
 // transaction, and the Enrollments an Event or a Rule starts are made with the job of their first
-// step. It is this module's, beside the Enrollment's lifecycle it moves, and composes only modules
+// step. A step that sends gets a turn in the backlog there in place of its job (ADR 0419). It is this
+// module's, beside the Enrollment's lifecycle it moves, and composes only modules
 // below orchestration: a tag step's change of the Contact's Tags is the Contacts module's
 // (contacts.Module.ApplyTagIn, RemoveTagIn) and a send step is one Outbound send. It holds no raw database
 // client: a job adapter loads the Enrollment's row, builds the Workspace scope from it (the job
@@ -107,6 +110,8 @@ type StepExecution struct {
 	conditions *condition.Module
 	// trees keeps the decoded trees of the versions Enrollments step through (versionTrees).
 	trees *versionTrees
+	// places are those of the sending accounts in the queue of the Steps that send (backlog.go).
+	places *sendingplaces.Places
 }
 
 // NewStepExecution builds the Step execution. The bus runs a move and the job that follows it in
@@ -114,7 +119,8 @@ type StepExecution struct {
 // orders a send against an exit of the Enrollment. The Instance clock times waits and resumes.
 func NewStepExecution(bus *events.Bus, out *outboundmessages.Module, effects *StepEffects, fence Fencer, now func() time.Time) *StepExecution {
 	return &StepExecution{out: out, effects: effects, fence: fence, now: now,
-		enrollmentEvents: newEnrollmentEvents(bus), conditions: condition.New(now), trees: newVersionTrees()}
+		enrollmentEvents: newEnrollmentEvents(bus), conditions: condition.New(now), trees: newVersionTrees(),
+		places: sendingplaces.New(bus, stepPlaces, now)}
 }
 
 // StepEffects applies a Step's Contact edits, Notifications and opt-outs while advancing its
@@ -249,8 +255,8 @@ func (r EnrollOnRuleResult) SkipDetail() string {
 
 // EnrollOnRule enrolls the Contact in the Automation for a Rule's Action that fired on the Event
 // stored with in.SourceID, by the entry checks and the Entry policy of the live version as a Trigger
-// does (ADR 0127), and queues the job of its first step in the same transaction: a failed queue
-// insert leaves no Enrollment that nothing will move, and a retry starts over. It reports no
+// does (ADR 0127), and queues the job of its first step, or gives it its turn in the backlog, in the
+// same transaction: a failed queue insert leaves no Enrollment that nothing will move, and a retry starts over. It reports no
 // Enrollment, and queues nothing, when the entry checks refused it (with their reason) or the Firing
 // made one already. An Enrollment an exit or goal Event recorded since that Event ended at once is
 // made, with no step queued (enrollOnRule).
@@ -270,10 +276,11 @@ func (m *StepExecution) startOnTrigger(ctx context.Context, s *ent.Scoped, autom
 }
 
 // start makes the Enrollment makeEnrollment makes and, when a step is to run, queues the job of its first
-// step, the one the Enrollment begins on, in one transaction: the transaction the Contact's lock is
-// held in until both commit.
+// step, the one the Enrollment begins on, or gives it its turn in the backlog, in one transaction: the
+// transaction the Contact's lock is held in until both commit.
 func (m *StepExecution) start(ctx context.Context, s *ent.Scoped, makeEnrollment func(ts *ent.Scoped) (entered, error)) (EnrollOnRuleResult, error) {
 	var made EnrollOnRuleResult
+	var waits *turn
 	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
 		e, err := makeEnrollment(ts)
 		made = EnrollOnRuleResult{Skipped: e.skipped}
@@ -281,21 +288,34 @@ func (m *StepExecution) start(ctx context.Context, s *ent.Scoped, makeEnrollment
 			return err
 		}
 		made.Enrolled = true
-		return m.enqueueFirst(ctx, ts, e)
+		waits, err = m.enqueueFirst(ctx, ts, e)
+		return err
 	})
 	if err != nil {
 		return EnrollOnRuleResult{}, err
 	}
+	m.fillAfter(ctx, s, waits)
 	return made, nil
 }
 
-// enqueueFirst queues the job of the first step of the Enrollment e made, when a step is to run.
-func (m *StepExecution) enqueueFirst(ctx context.Context, s *ent.Scoped, e entered) error {
+// enqueueFirst queues the job of the first step of the Enrollment e made, when a step is to run. One
+// that sends waits in the backlog instead: its turn is returned, for its account to be filled once the
+// transaction s is bound to has committed (fillAfter).
+func (m *StepExecution) enqueueFirst(ctx context.Context, s *ent.Scoped, e entered) (*turn, error) {
 	if e.first == nil {
-		return nil
+		return nil, nil
 	}
-	// A first Step that is a wait is due later: its job runs then.
-	return m.bus.EnqueueIn(ctx, s, stepJob(s, e.runID, *e.first), scheduled(e.due))
+	waits, err := m.turnAt(ctx, s, *e.first)
+	if err != nil {
+		return nil, err
+	}
+	if waits == nil {
+		// A first Step that is a wait is due later: its job runs then.
+		return nil, m.bus.EnqueueIn(ctx, s, stepJob(s, e.runID, *e.first), scheduled(e.due))
+	}
+	u := s.AutomationRun().Update().Where(automationrun.ID(e.runID))
+	waits.arrive(u)
+	return waits, u.Exec(ctx)
 }
 
 // standing loads the Enrollment runID and the version it began on, when the Enrollment can still
@@ -530,9 +550,10 @@ func chosen(b automationstep.Branch, truths []conditiontree.Truth) *pathTaken {
 // refusal skips the Step with its reason and the Enrollment goes on. An inactive or archived target
 // takes no entry, so none is judged or recorded there (`inactive_target`), nor does one whose live version
 // has a date Trigger since this version was published (`date_trigger`, ADR 0126). The Enrollment made has
-// its first Step's job queued with it.
+// its first Step's job, or its turn in the backlog, from the same transaction.
 func (m *StepExecution) enrollStep(ctx context.Context, s *ent.Scoped, run *ent.AutomationRun, at place, p automationstep.Enroll) error {
-	return m.advance(ctx, s, run.ID, at, stepMove{contactID: run.ContactID, decide: func(ts *ent.Scoped, now time.Time) (leaving, error) {
+	var entrant *turn
+	err := m.advance(ctx, s, run.ID, at, stepMove{contactID: run.ContactID, decide: func(ts *ent.Scoped, now time.Time) (leaving, error) {
 		o := origin{
 			Action: lo.FromPtr(run.EventAction), OccurredAt: now, Properties: run.EventProperties,
 			Cause: byStep{runID: run.ID, step: at.step}, Chain: run.Chain, BegunOnRunID: run.ID,
@@ -556,8 +577,14 @@ func (m *StepExecution) enrollStep(ctx context.Context, s *ent.Scoped, run *ent.
 			}
 			return leaving{skipped: e.skipped}, nil
 		}
-		return leaving{}, m.enqueueFirst(ctx, ts, e)
+		entrant, err = m.enqueueFirst(ctx, ts, e)
+		return leaving{}, err
 	}})
+	if err != nil {
+		return err
+	}
+	m.fillAfter(ctx, s, entrant)
+	return nil
 }
 
 // setFieldStep runs a Set field step (ADR 0125): the Contact's Custom field takes the literal, the
@@ -726,6 +753,7 @@ func (call executingStep) send(ctx context.Context, s *ent.Scoped) error {
 		res, sendErr = m.out.Send(ctx, s, req)
 		return sendErr
 	})
+	m.places.Observe(ctx, s, sendingplaces.RouteOf(content.Channel(), st.Step.Integration()), res)
 	if stale(err) {
 		return m.settleLeft(ctx, s, run.ID, at.step)
 	}
@@ -741,11 +769,12 @@ func (call executingStep) send(ctx context.Context, s *ent.Scoped) error {
 		return m.settleLeft(ctx, s, run.ID, at.step) // erased since it was read above, its Enrollment too
 	}
 	// A Hold or a Deferral waits and asks again later (an Automation step cannot snooze, so it
-	// queues itself). A Deferral records its wait on the Enrollment (ADR 0178).
+	// queues itself). A Deferral records its wait on the Enrollment (ADR 0178). A held one takes no
+	// place meanwhile: other sends of its account may not be held.
 	now := m.now()
 	if retry := res.Retry(0, now); retry.Wanted {
 		if res.Outcome == outboundmessages.Deferral {
-			return m.wait(ctx, s, run, *call.step, deferral{since: lo.FromPtr(run.DeferredSince), cause: res.Cause, until: now.Add(retry.After)}, now)
+			return m.wait(ctx, s, run, *call.step, deferral{since: lo.FromPtr(run.DeferredSince), cause: res.Cause, until: now.Add(retry.After), own: !res.Until.IsZero()}, now)
 		}
 		return m.requeue(ctx, s, run.ID, *call.step, now.Add(retry.After))
 	}
@@ -799,8 +828,8 @@ func waitedOf(run *ent.AutomationRun) outboundmessages.Waited {
 	return outboundmessages.Waited{Since: *run.DeferredSince, Cause: lo.FromPtr(run.DeferralCause)}
 }
 
-// wait records that the send of step is deferred, as d says, and queues the step again for d.until,
-// in one transaction: the first Deferral at the Step (d.since zero) waits
+// wait records that the send of step is deferred, as d says, and queues the step again for d.until or
+// puts it back in the backlog (queueAgain), in one transaction: the first Deferral at the Step (d.since zero) waits
 // since now, a later one keeps its moment. An Enrollment that moved on or ended meanwhile records
 // nothing and queues nothing, so the message an earlier attempt left is settled here (settleLeft).
 func (m *StepExecution) wait(ctx context.Context, s *ent.Scoped, run *ent.AutomationRun, step automationstep.Step, d deferral, now time.Time) error {
@@ -811,7 +840,7 @@ func (m *StepExecution) wait(ctx context.Context, s *ent.Scoped, run *ent.Automa
 		if err := deferRun(ctx, ts, run.ID, step.ID, d); err != nil {
 			return err
 		}
-		return m.bus.EnqueueIn(ctx, ts, stepJob(ts, run.ID, step), scheduled(&d.until))
+		return m.queueAgain(ctx, ts, run.ID, step, d)
 	})
 	if stale(err) {
 		return m.settleLeft(ctx, s, run.ID, step.ID)
@@ -843,7 +872,8 @@ type place struct {
 // advance moves the Enrollment off the Step it stands on, in one transaction with mv's own writes
 // and the Step records of the move (ADR 0124): onto the next Step, which it reaches then, queueing
 // the job that runs it (at the due moment of a wait, which holds the Enrollment on itself until
-// then, and at once otherwise), or, with no next Step,
+// then, and at once otherwise; a Step that sends gets its job from the backlog, as its account has a
+// place, ADR 0419), or, with no next Step,
 // to its end: it completes, on the Step it left, and nothing is queued. The next Step is the one
 // after the Step left (Index.Next) or, down a fork's path, the path's first Step or, for an empty path, the Step after the fork (Index.Enter). A move that finds
 // the Enrollment gone or elsewhere, or its Contact gone, writes nothing and returns nil.
@@ -853,6 +883,7 @@ func (m *StepExecution) advance(ctx context.Context, s *ent.Scoped, runID int64,
 		next, more = from.index.Enter(mv.path.id)
 	}
 	now := m.now()
+	var waits *turn
 	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
 		if mv.contactID != 0 {
 			_, locked, err := m.lockContact(ctx, ts, mv.contactID)
@@ -882,7 +913,10 @@ func (m *StepExecution) advance(ctx context.Context, s *ent.Scoped, runID int64,
 			if err != nil {
 				return err
 			}
-			if err := advanceRun(ctx, ts, runID, from.step, next.ID, arrival.DueAt(arrived)); err != nil {
+			if waits, err = m.turnAt(ctx, ts, *next); err != nil {
+				return err
+			}
+			if err := advanceRun(ctx, ts, runID, from.step, next.ID, footing{resumeAt: arrival.DueAt(arrived), turn: waits}); err != nil {
 				return err
 			}
 			if err := leave(ctx, ts, runID, from.step, now, how); err != nil {
@@ -897,9 +931,16 @@ func (m *StepExecution) advance(ctx context.Context, s *ent.Scoped, runID int64,
 		if err := reach(ctx, ts, runID, next.ID, now, arrived); err != nil {
 			return err
 		}
+		if waits != nil {
+			return nil
+		}
 		return m.bus.EnqueueIn(ctx, ts, stepJob(ts, runID, *next), scheduled(arrival.DueAt(arrived)))
 	})
-	return quiet(err)
+	if err != nil {
+		return quiet(err)
+	}
+	m.fillAfter(ctx, s, waits)
+	return nil
 }
 
 // end completes the Enrollment on the End it stands on (ADR 0124), the End's record stamped in

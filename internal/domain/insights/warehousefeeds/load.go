@@ -62,7 +62,7 @@ func (LoadArgs) InsertOpts() river.InsertOpts {
 }
 
 func loadArgs(workspaceID, tableID int64) LoadArgs {
-	return LoadArgs{Workspace: jobkind.Workspace{WorkspaceID: workspaceID}, TableID: tableID}
+	return LoadArgs{WorkspaceID: workspaceID, TableID: tableID}
 }
 
 func (m *Module) enqueue(ctx context.Context, s *ent.Scoped, tableID int64) error {

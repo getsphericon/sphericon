@@ -3,6 +3,7 @@ package sources_test
 import (
 	"context"
 	"net/http"
+	"strings"
 	"testing"
 	"time"
 
@@ -13,6 +14,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/internal/domain/contacts/eventsourceintake"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventsources"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -117,6 +119,31 @@ func TestIdentifyUsesTrustAfterAnInputIsDowngradedDuringNormalization(t *testing
 	assert.Equal(t, "Clear", *after.FirstName)
 	assert.Equal(t, fixtures.ContactStarkFullEmail, after.Email.String())
 	assert.Equal(t, new("Berlin"), after.City)
+}
+
+func TestADeliveryItsSenderDidNotWaitForSaysSo(t *testing.T) {
+	registry := providerexec.NewRegistry()
+	require.NoError(t, registry.Register(segment.New()))
+	ctx, leave := context.WithCancel(t.Context())
+	defer leave()
+	adapter := transitioningAdapter{Registry: registry, transition: func(ctx context.Context) error {
+		leave()
+		return ctx.Err()
+	}}
+	env := setup(t, testhelper.WithProviderExecutor(adapter))
+	workspace := env.DB.Scoped(fixtures.StarkID)
+	source, err := workspace.EventSource().Get(t.Context(), fixtures.EventSourceStarkSegmentID)
+	require.NoError(t, err)
+	input, err := workspace.EventSourceInput().Get(t.Context(), fixtures.EventSourceStarkSegmentDefaultID)
+	require.NoError(t, err)
+
+	// test writes: the delivery under test, which its sender leaves during normalization.
+	_, err = testhelper.Module[*eventsourceintake.Module](env).Receive(ctx, workspace, eventsourceintake.Request{
+		Source: source, Input: input, Body: strings.NewReader("{}"),
+	})
+
+	require.ErrorIs(t, err, context.Canceled)
+	require.ErrorContains(t, err, "event source normalization unavailable")
 }
 
 func TestTrackRefusesAKeyRevokedDuringNormalization(t *testing.T) {

@@ -1,6 +1,7 @@
 package schema
 
 import (
+	"encoding/json"
 	"time"
 
 	"entgo.io/ent"
@@ -12,6 +13,7 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationindex"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
 	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
@@ -175,14 +177,38 @@ func (AutomationRun) Fields() []ent.Field {
 		// are cleared by the write that moves the Enrollment off the Step, and are null while its
 		// send is not deferred.
 		field.Time("deferred_since").
-			Annotations(Attribute("records since when the send of the current Step waits; set by its Deferral, cleared by the move off the Step")).
+			Annotations(Attribute("records since when the send of the current Step waits; set as it enters the backlog and by its Deferral, cleared by the move off the Step")).
 			Optional().
 			Nillable(),
 		field.Enum("deferral_cause").
 			GoType(deferralcause.Cause("")).
-			Annotations(Attribute("records why the send of the current Step waits; set by its Deferral, cleared by the move off the Step")).
+			Annotations(Attribute("records why the send of the current Step waits; set as it enters the backlog and by its Deferral, cleared by the move off the Step")).
 			Optional().
 			Nillable(),
+		// From when the Enrollment waits in the backlog of its sending account for a job (ADR 0419): set
+		// while it stands on a Step that sends and no job is queued for it, to the moment it may be
+		// queued from (its arrival, or the end of a Deferral), and cleared when its job is
+		// inserted and by every move off the Step.
+		field.Time("queue_at").
+			Annotations(Attribute("the Enrollment's place in the backlog: set as it reaches a Step that sends or waits there, cleared as its job is queued and by the move off the Step")).
+			Optional().
+			Nillable(),
+		// What the Step sends through, written with queue_at and kept after its job is queued, whose end
+		// gives its place to the next of the same account: the Channel, and the Integration the Step names,
+		// 0 for the Channel's default, which is read as it is then. Zero and not null, so that the backlog's
+		// index gives the Enrollments of a route in their order.
+		field.Enum("queue_channel").
+			GoType(channels.Channel("")).
+			Optional().
+			Nillable(),
+		field.Int64("queue_integration_id").
+			Optional().
+			Nillable().
+			Annotations(NoKey{Reason: "a copy of the Integration the Step names, 0 for the Channel's default: one that is gone sends nothing and holds the send, as it does for the Step"}),
+		// The chain its job is queued in (events.ChainMetadata): the job is inserted while another Enrollment's
+		// ends, and must carry its own.
+		field.JSON("queue_chain", json.RawMessage{}).
+			Optional(),
 		// Why a failed enrollment failed, set by an HTTP step (ADR 0039): the closed error
 		// kind, the receiver's status for http_status, and the first 1 KiB of its answer.
 		// Erased with the row (ADR 0021).
@@ -274,5 +300,10 @@ func (AutomationRun) Indexes() []ent.Index {
 		// key.
 		index.Fields("workspace_id", "automation_id", "began_at"),
 		index.Fields("workspace_id", "automation_id", "ended_at"),
+		// The backlog of a sending account, the Enrollments waiting longest first in each of its routes
+		// (ADR 0419). An Enrollment that ended is not in it, whatever release ended it.
+		index.Fields("workspace_id", "queue_channel", "queue_integration_id", "queue_at", "id").
+			Annotations(entsql.IndexWhere(automationindex.BacklogWhere)).
+			StorageKey(automationindex.Backlog),
 	}
 }

@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
-	"log/slog"
 	"net/http"
 	"net/url"
 	"slices"
@@ -61,26 +60,26 @@ func (t *Turnstile) Verify(ctx context.Context, c Challenge) error {
 	}
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, t.url, strings.NewReader(form.Encode()))
 	if err != nil {
-		return t.unavailable(ctx, c, err)
+		return unavailable(err)
 	}
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 	resp, err := t.http.Do(req)
 	if err != nil {
-		return t.unavailable(ctx, c, err)
+		return unavailable(err)
 	}
 	defer func() { _ = resp.Body.Close() }()
 	if resp.StatusCode >= http.StatusInternalServerError {
 		// The vendor failing: the visitor did nothing wrong and may try again.
-		return t.unavailable(ctx, c, fmt.Errorf("siteverify answered %d", resp.StatusCode))
+		return unavailable(fmt.Errorf("siteverify answered %d", resp.StatusCode))
 	}
 	var answer turnstileAnswer
 	if err := json.NewDecoder(io.LimitReader(resp.Body, maxAnswer)).Decode(&answer); err != nil {
-		return t.unavailable(ctx, c, fmt.Errorf("decode the answer: %w", err))
+		return unavailable(fmt.Errorf("decode the answer: %w", err))
 	}
 	if !answer.Success {
 		// A 4xx carries the same answer: the vendor says why it refused.
 		if slices.ContainsFunc(answer.ErrorCodes, notTheVisitors) {
-			return t.unavailable(ctx, c, fmt.Errorf("siteverify refused with %v", answer.ErrorCodes))
+			return unavailable(fmt.Errorf("siteverify refused with %v", answer.ErrorCodes))
 		}
 		return ErrFailed
 	}
@@ -94,7 +93,7 @@ func (t *Turnstile) Verify(ctx context.Context, c Challenge) error {
 // mend by trying again with the same widget: the vendor failing (internal-error), the operator's
 // secret missing or wrong (missing-input-secret, invalid-input-secret: nobody can pass until the
 // operator fixes it, so the visitor is told the check is unavailable, which is retryable, and the
-// operator reads the warning in the log, rather than told they failed a check they cannot pass), and
+// operator reads the cause in the log, rather than told they failed a check they cannot pass), and
 // a request this adapter built badly (bad-request). Every other code refuses the token itself:
 // missing, invalid or spent (timeout-or-duplicate).
 func notTheVisitors(code string) bool {
@@ -106,9 +105,9 @@ func notTheVisitors(code string) bool {
 	}
 }
 
-func (t *Turnstile) unavailable(ctx context.Context, c Challenge, err error) error {
-	slog.WarnContext(ctx, "botcheck: turnstile could not be asked", "action", c.Action, "error", err)
-	return ErrUnavailable
+// unavailable is ErrUnavailable with its cause, for the log of the refused request.
+func unavailable(cause error) error {
+	return fmt.Errorf("%w: %w", ErrUnavailable, cause)
 }
 
 // idempotencyKey is a random version 4 UUID: one per call, as the vendor asks.

@@ -63,7 +63,7 @@ type Converter interface {
 }
 
 // Version is a transaction's id, which stays far below the bound for as long as a Postgres server lives.
-func Version(xid uint64) int64 { return int64(min(xid, math.MaxInt64)) } //nolint:gosec // bounded in the same line
+func Version(xid uint64) int64 { return int64(min(xid, math.MaxInt64)) }
 
 func moment(at time.Time) *timestamppb.Timestamp { return timestamppb.New(at) }
 

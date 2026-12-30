@@ -5,6 +5,9 @@ build: done
 
 # The Connection's bucket alone sets the pace of a send
 
+> **Amended by [[0419-an-automations-sends-wait-on-their-enrollments-and-the-queue-holds-a-few-of-each-account]]:** an Automation's sends have places
+> too, and the rest wait on their Enrollments. The known cost of 8 accounts of 1 a second is gone.
+
 Amends [[0023-send-rate-limit-per-integration]] (pacing at enqueue time, the size of the per-second
 bucket), [[0398-the-queue-holds-a-few-recipient-jobs-of-each-sending-account]] (places and pacing),
 [[0150-a-sending-broadcast-is-cancelled-and-a-deactivated-automation-may-end-its-enrollments]] (a
@@ -166,9 +169,9 @@ send no faster (95 to 97 a second against 95 to 97), so the default pools are ke
   under the Send cap once.
 - A replica's bound of a window has no expiry: it rises only as its account sends.
 - A send that waits holds its worker for up to 1.5 seconds, an Automation's one of the 8 of their queue.
-- **Known cost:** 8 accounts of 1 a second with a backlog of Automation sends each send about half of
-  their limit, with 5 of the 8 workers busy on average. Most of
-  their runs of a Step send nothing.
+- 8 accounts of 1 a second with a backlog of Automation sends each sent about half of their limit, and most
+  of their runs of a Step sent nothing. They now keep the limit
+  ([[0419-an-automations-sends-wait-on-their-enrollments-and-the-queue-holds-a-few-of-each-account]]).
 - **Known cost:** a release from before the queue does not work it. After a return to one, the sends
   queued there wait until a release that has it runs again.
 - **Known cost:** the sends of a second may pass the limit by more than a tenth on a machine that
