@@ -37,7 +37,7 @@ func viewOf(action string) *v1.WarehouseView {
 		name := lo.SnakeCase(property.Key)
 		// What sent the message and the Channel are typed columns already. The mark of a machine says
 		// nothing in a view that leaves such rows out.
-		if slices.Contains(viewColumns, name) || (view.GetWithoutMachine() && property.Key == events.MachineProperty) {
+		if slices.Contains(viewColumns, name) || property.ContactAddress || (view.GetWithoutMachine() && property.Key == events.MachineProperty) {
 			continue
 		}
 		view.Properties = append(view.Properties, &v1.WarehouseViewProperty{

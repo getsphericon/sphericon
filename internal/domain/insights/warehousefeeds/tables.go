@@ -2,6 +2,7 @@ package warehousefeeds
 
 import (
 	"context"
+	"maps"
 
 	providerexec "github.com/getsphericon/integrations"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
@@ -14,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/insights/warehousefeeds/warehouserows"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/vocabulary/analyticsremovalkind"
+	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 	"github.com/getsphericon/sphericon/internal/vocabulary/warehousefeedstate"
 )
 
@@ -91,6 +93,9 @@ func eventRows(ctx context.Context, s *ent.Scoped, span analyticsstore.Span) ([]
 	out := make([]record, len(events))
 	for i, e := range events {
 		e.Properties = properties[e.ID]
+		// A System event keeps copies of the address and the phone, which go in `contacts` alone (ADR 0417).
+		// A customer's own event goes with all its properties.
+		maps.DeleteFunc(e.Properties, func(key string, _ any) bool { return systemevent.HoldsContactAddress(e.Action, key) })
 		row, err := rowsOf.Event(e)
 		if err != nil {
 			return nil, err

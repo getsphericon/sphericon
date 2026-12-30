@@ -341,6 +341,7 @@ const extensions = {
   requiresOrganizationScopes: 'x-required-organization-scopes',
   requiresServiceScopes: 'x-required-scopes',
   untrusted: 'x-untrusted',
+  contactAddress: 'x-contact-address',
   allowedWhileWithheld: 'x-allowed-while-withheld',
   ofDeletedWorkspace: 'x-of-deleted-workspace',
   grantable: 'x-grant-permissions',
@@ -854,6 +855,7 @@ export const $decorators = {
     requiresServiceScopes: listOf('requiresServiceScopes'),
     // The property carries text a caller wrote (ADR 0016).
     untrusted: flag('untrusted'),
+    contactAddress: flag('contactAddress'),
     // A User withheld by the Two-factor requirement may call it (ADR 0020).
     allowedWhileWithheld: flag('allowedWhileWithheld'),
     // The operation names a Workspace in its deletion window, which has no Membership (ADR 0330).

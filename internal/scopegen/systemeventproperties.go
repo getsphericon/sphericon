@@ -3,6 +3,7 @@ package scopegen
 import (
 	"fmt"
 	"maps"
+	"regexp"
 	"slices"
 	"strings"
 )
@@ -34,6 +35,13 @@ func systemEventPropertyRows(doc Document) ([]string, error) {
 			if err != nil {
 				return nil, fmt.Errorf("%s: property %q: %w", action, key, err)
 			}
+			address, err := schemas.contactAddress(key, keys[key])
+			if err != nil {
+				return nil, fmt.Errorf("%s: %w", action, err)
+			}
+			if address {
+				kind += ", ContactAddress: true"
+			}
 			fields = append(fields, fmt.Sprintf("{Key: %q, Type: %s}", key, kind))
 		}
 		rows = append(rows, fmt.Sprintf("%s: {%s}", valueName(action), strings.Join(fields, ", ")))
@@ -59,4 +67,29 @@ func (s eventSchemas) propertyType(field eventSchema) (string, error) {
 	default:
 		return "", fmt.Errorf("unsupported type %q", kind)
 	}
+}
+
+// addressName is what the name of a property holding an address or a phone says.
+var addressName = regexp.MustCompile(`(?i)address|destination|e-?mail|phone|recipient`)
+
+// contactAddress is the property's @contactAddress mark. A text property that is named like an address
+// and lacks the mark fails the generation, so that a new one is not sent by being forgotten. So does an
+// address inside a list of objects, which no reader of the mark would see.
+func (s eventSchemas) contactAddress(key string, field eventSchema) (bool, error) {
+	if field.Items != nil {
+		item := *field.Items
+		if item.Ref != "" {
+			item = s.resolve(item.Ref)
+		}
+		for nested, value := range item.Properties {
+			found, err := s.contactAddress(nested, value)
+			if found || err != nil {
+				return false, fmt.Errorf("property %q: an address inside a list is not supported: %q", key, nested)
+			}
+		}
+	}
+	if !field.Address && addressName.MatchString(key) && slices.Contains(strings.Split(s.filterKind(field), "|"), "string") {
+		return false, fmt.Errorf("property %q is named like an address or a phone: mark it @contactAddress", key)
+	}
+	return field.Address, nil
 }

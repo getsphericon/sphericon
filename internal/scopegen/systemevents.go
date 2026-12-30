@@ -19,6 +19,7 @@ type eventSchema struct {
 	Ref           string                 `json:"$ref"`
 	Enum          []string               `json:"enum"`
 	Items         *eventSchema           `json:"items"`
+	Address       bool                   `json:"x-contact-address"`
 	AnyOf         []eventSchema          `json:"anyOf"`
 	OneOf         []eventSchema          `json:"oneOf"`
 	Properties    map[string]eventSchema `json:"properties"`

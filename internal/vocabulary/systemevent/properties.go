@@ -1,5 +1,7 @@
 package systemevent
 
+import "slices"
+
 // PropertyType is what the contract says a property of a System event holds.
 //
 // It is a closed enum (rule 19 of docs/standards/review-rules.md).
@@ -19,7 +21,15 @@ const (
 type Property struct {
 	Key  string
 	Type PropertyType
+	// ContactAddress says the property holds a person's address or phone (@contactAddress).
+	ContactAddress bool
 }
 
 // PropertiesOf are the properties the contract declares for the action's Events, by key.
 func PropertiesOf(action string) []Property { return properties[action] }
+
+// HoldsContactAddress reports whether the property of the action's Events holds a person's address or
+// phone. It is false for every property of a customer's own action.
+func HoldsContactAddress(action, key string) bool {
+	return slices.ContainsFunc(properties[action], func(p Property) bool { return p.Key == key && p.ContactAddress })
+}

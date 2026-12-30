@@ -13,6 +13,10 @@ model Contact {
   @extension("x-untrusted", true)
   name: string;
 
+  // expect-next-line: sphericon/raw-extension
+  @extension("x-contact-address", true)
+  phone: string;
+
   @extension("x-something-else", true)
   email: string;
 }

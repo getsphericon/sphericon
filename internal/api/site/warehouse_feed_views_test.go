@@ -60,7 +60,9 @@ func (d *feedDriver) recordEveryAction() map[string]map[string]any {
 		for _, property := range systemevent.PropertiesOf(action) {
 			stored, read := sample(d.t, property.Type)
 			properties[property.Key] = stored
-			columns[lo.SnakeCase(property.Key)] = read
+			if !property.ContactAddress {
+				columns[lo.SnakeCase(property.Key)] = read
+			}
 		}
 		columns = lo.OmitByKeys(columns, []string{"broadcast_id", "automation_id", "channel"})
 		if events.IsEngagement(action) {
@@ -90,6 +92,34 @@ func TestSiteWarehouseFeedHasAViewForEverySystemEvent(t *testing.T) {
 
 	assert.Equal(t, want, d.shown(want))
 	require.Contains(t, want[systemevent.MessageClicked], "sending_domain")
+}
+
+func TestSiteWarehouseFeedSendsNoAddressOrPhoneOfASystemEvent(t *testing.T) {
+	const email, telegramUser, oldPhone, newPhone = "moved.from@example.com", "7000123456", "+15550123", "+15550124"
+	d := newFeedDriver(t)
+	recorded := func(action string, properties map[string]any) int64 {
+		return d.record(func(create *ent.EventScopedCreate) { create.SetAction(action).SetProperties(properties) }).ID
+	}
+	sent := recorded(systemevent.MessageSent, map[string]any{"destination": email, "surface": "said"})
+	recorded(systemevent.MessageClicked, map[string]any{"destination": email})
+	recorded(systemevent.TelegramUnsubscribed, map[string]any{"destination": telegramUser})
+	recorded(systemevent.WhatsappNumberChanged, map[string]any{"oldPhone": oldPhone, "newPhone": newPhone})
+	own := recorded("account.invited", map[string]any{"email": "invited@example.com"})
+	d.settle()
+
+	d.started()
+
+	tables := append([]string{"events"}, lo.Map(systemevent.Actions, func(action string, _ int) string { return viewName(action) })...)
+	held, err := json.Marshal(lo.Map(tables, func(name string, _ int) []map[string]any { return d.database().Rows(name) }))
+	require.NoError(t, err)
+	for _, address := range []string{email, telegramUser, oldPhone, newPhone} {
+		assert.NotContains(t, string(held), address)
+	}
+	rows := d.rowsByID("events")
+	kept, _ := rows[sent]["properties"].(json.RawMessage)
+	assert.JSONEq(t, `{"surface":"said"}`, string(kept))
+	custom, _ := rows[own]["properties"].(json.RawMessage)
+	assert.JSONEq(t, `{"email":"invited@example.com"}`, string(custom), "a customer's own event goes whole")
 }
 
 // Every run names the views again, so a property an event gains reaches a view of a table made before.
