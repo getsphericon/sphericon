@@ -1,16 +1,12 @@
 ---
-status: accepted
 build: [2857]
 ---
 
 # A customer's server gets a Preference page link that only narrows
 
-> **Amended by [[0279-the-token-of-a-mailed-link-is-sealed]]:**
-> the token of the link is sealed.
-
 > Amends [[0121-a-preference-page-per-destination-and-only-the-person-lifts-a-refusal]] (one more link to
-> the page). It answers the option [[0270-the-customers-server-lifts-only-the-opt-outs-it-recorded]] left for
-> later.
+> the page). [[0270-the-customers-server-lifts-only-the-opt-outs-it-recorded]] declines a
+> link that also widens.
 
 ## Context
 
@@ -21,7 +17,8 @@ sources. The customer's server knows who is signed in; it does not prove that th
 ## Decisions
 
 - **An API token gets a link to the Preference page of one email Destination**, valid for 24 hours. It names
-  no message and no source, so the page opens with nothing first.
+  no message and no source, so the page opens with nothing first. Its token is sealed, so the link shows no
+  address ([[0279-the-token-of-a-mailed-link-is-sealed]]).
 - **The page it opens narrows at once.** Leaving a source takes no proof, from any link (ADR 0121).
 - **It is never fresh proof of the address.** A return to a source, or from everything, sends the fresh link
   to the address, as from a message older than 7 days, and the person finishes there.

@@ -1,17 +1,4 @@
----
-status: accepted
----
-
 # Identify writes a Contact's core attributes
-
-> **Amended by [[0265-the-customers-server-replaces-a-contacts-email-and-phone-and-its-opt-outs-follow-them]]:**
-> an assertion of the customer's server (a server-only Event source, a proven Identify, the batch
-> upsert) replaces the email and phone of a Contact it finds by its `subjectId`; every other write
-> still only fills an alias key.
-
-> **Amended by [[0171-an-identify-through-the-collect-key-is-a-claim-until-the-customers-server-proves-it]]:**
-> an Identify without an Identity token only fills: on a Contact that exists it writes only the core
-> attributes it has no value of. A proven Identify writes them as below.
 
 A Contact's core attributes are the ones sphericon itself reads (its time zone, its country) and the
 ones most marketing platforms model as standard (Segment's reserved traits, Braze's standard
@@ -28,13 +15,19 @@ attribute only when the Contact had none.
   names Segment reserves where it has one. No Custom field may take one of those keys, from any
   source. A `first_name` trait is an ordinary Custom field: one spelling is reserved, not every
   spelling someone might type.
-- **An asserted value overwrites.** Identify and the external API's upsert both replace a core
+- **An asserted value overwrites.** A proven Identify and the external API's upsert both replace a core
   attribute with the value they are given, as Segment, Braze and HubSpot do; `null` clears it and an
   absent key keeps it, the JSON Merge Patch rule of an update. One rule for both doors: a name that
   changes through the tracker and not through the API could not be explained.
-- **Alias keys are not overwritten.** `subjectId`, `email` and `phone` still only fill a Contact that
-  has none (ADR 0002): they resolve identity and are unique per Workspace, so overwriting them would
-  move a Contact's identity or collide with another Contact's. As traits they are ignored.
+- **A claim only fills.** An Identify through the public collect key without an Identity token writes, on a
+  Contact that exists, only the core attributes it has no value of
+  ([[0171-an-identify-through-the-collect-key-is-a-claim-until-the-customers-server-proves-it]]).
+- **Alias keys are filled, not overwritten, with one exception.** They resolve identity and are unique per
+  Workspace, so overwriting them would move a Contact's identity or collide with another Contact's
+  (ADR 0002). An assertion of the customer's server (a server-only Event source, a proven Identify, the
+  batch upsert) replaces the `email` and `phone` of a Contact it finds by its `subjectId`, which anchors
+  it ([[0265-the-customers-server-replaces-a-contacts-email-and-phone-and-its-opt-outs-follow-them]]).
+  `subjectId` is never replaced.
 - **An invalid value is dropped, not refused.** A trait that is no valid value of its attribute (an
   unknown time zone, `USA` as a country, a photo URL that is not https) is not stored, and the rest of
   the Identify succeeds: it comes from a visitor's browser, and refusing it would lose the binding of

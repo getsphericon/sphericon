@@ -1,12 +1,8 @@
 ---
-status: accepted
 build: [2693, 2696, 2697, 2699]
 ---
 
 # A server-only Event source's Identify declares Custom fields by use
-
-> **Amended by [[0265-the-customers-server-replaces-a-contacts-email-and-phone-and-its-opt-outs-follow-them]]:**
-> its Identify replaces the email and phone of a Contact it finds by its `subjectId`.
 
 > Amends [[0236-a-customer-data-platform-forwards-through-an-event-source-of-its-own]]: an Identify
 > through a server-only Event source declares the Custom fields it names, and an Identify's traits
@@ -31,7 +27,9 @@ Identify created a Contact with its `userId` alone.
 ## Decision
 
 - **Who and what are two questions.** Whether an Identify is proven (an Identity token, or a
-  server-only Event source) decides alias keys, core attributes and the Visitor's move. Whether its
+  server-only Event source) decides alias keys, core attributes and the Visitor's move; it replaces the
+  email and phone of a Contact it finds by its `subjectId`
+  ([[0265-the-customers-server-replaces-a-contacts-email-and-phone-and-its-opt-outs-follow-them]]). Whether its
   content comes from the customer's servers (the API, an import, a server-only Event source)
   decides whether it may declare a Custom field. The contacts module answers both from what its
   caller says of the sender; no caller picks known fields itself.

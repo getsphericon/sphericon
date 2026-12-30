@@ -1,28 +1,25 @@
 # One Integration per Channel, and Destinations bound to their Integration
 
-> **Amended by [[0320-a-site-message-is-one-outbound-message-with-a-display-and-an-inbox-item]]:**
-> a seventh Channel, `site`, whose Destination is the Contact itself, sent through one Built-in
-> provider Integration per Workspace.
-
-sphericon sends email only. The Integration already carries a `channel` with `sms` reserved, and
-Send-eligibility is keyed by (channel, Destination), but nothing beyond email was designed. Adding
-SMS, WhatsApp, Telegram, web push and mobile push showed two things the email model never had to
-face: one provider account may serve several channels (Twilio, Bird and Vonage send SMS and
-WhatsApp), and on most new channels an address only works through the connection that obtained it.
-The research behind this was done for the map issue
-(getsphericon/sphericon#916).
+sphericon was made for email. Adding SMS, WhatsApp, Telegram, web push and mobile push showed two things the
+email model never had to face: one provider account may serve several channels (Twilio, Bird and Vonage send SMS
+and WhatsApp), and on most new channels an address only works through the connection that obtained it. The
+research behind this was done for the map issue (getsphericon/sphericon#916).
 
 ## Decisions
 
-- **Six Channels:** `email`, `sms`, `whatsapp`, `telegram`, `web_push`, `mobile_push`. WhatsApp is
+- **Seven Channels:** `email`, `sms`, `whatsapp`, `telegram`, `web_push`, `mobile_push`, `site`. WhatsApp is
   its own Channel although its Destination is usually a phone number: its consent, its content (a
   template approved by Meta) and its address (a business-scoped user id may stand in for the
   number) all differ from SMS. Web push and mobile push are separate: a browser subscription and a
-  user of an app are different addresses with different credentials.
+  user of an app are different addresses with different credentials. `site` shows a message on the
+  customer's own site: its Destination is the Contact itself, sent through one Built-in provider
+  Integration per Workspace ([[0320-a-site-message-is-one-outbound-message-with-a-display-and-an-inbox-item]]).
 - **An Integration serves exactly one Channel.** A provider account used for SMS and WhatsApp is two
-  Integrations, and the credentials are entered twice. The default per (Workspace, Channel), the
-  Send route, the Provider limit and the Ingest hook all stay one per Integration, unchanged. A
-  multi-channel Integration would split each of them inside one row.
+  Integrations, through one Connection that holds its credentials
+  ([[0292-a-connection-can-serve-several-sending-integrations]]). The default per (Workspace, Channel), the Send
+  route and the Ingest hook stay one per Integration; the Provider limit is the Connection's
+  ([[0327-a-connection-owns-its-accounts-standing-and-its-provider-limit]]). A multi-channel Integration would
+  split each of them inside one row.
 - **A Destination may be bound to its Integration.** A Telegram chat is reachable only by the bot
   the person wrote to, a WhatsApp business-scoped user id only within one business portfolio, a web
   push subscription only with the key it was made for, a mobile push user only in one app. Such a

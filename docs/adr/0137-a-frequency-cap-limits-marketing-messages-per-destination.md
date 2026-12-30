@@ -1,17 +1,8 @@
 ---
-status: accepted
 build: [1592]
 ---
 
 # A frequency cap limits marketing messages per Destination
-
-> **Amended by [[0190-a-person-may-cap-their-own-destination-at-one-message-a-week]]:** a person may
-> cap their own Destination at one marketing message a week; the stricter cap holds.
-
-> **Amended by [[0178-a-frequency-cap-counts-each-destination-a-message-is-claimed-for-after-eligibility]]:**
-> each Destination a marketing message is claimed for is counted in a record of its own, after
-> Send-eligibility and the Sending window; a takeover counts nothing again; Outbound send decides
-> between Skipped and Deferral, and a wait is recorded where it waits.
 
 Nothing limits how many messages one person gets. The Send cap bounds a Workspace's day and the
 Provider limit an Integration's pace; neither looks at the recipient. Florida's telephone
@@ -30,9 +21,9 @@ in full when it is retried.
   SMS, stricter than Florida's rule because it counts every subject, and none on email and Telegram.
   A Workspace may change or remove any cap. The app keeps no table of laws (ADR 0062); the Workspace
   answers for its choice.
-- **Existing Workspaces get the SMS default too**, and their settings show it from then on: a
-  Workspace already sending marketing SMS is the one the rule is for. Its live Automations may start
-  deferring and its Broadcasts skipping a few Recipients; the reports say so.
+- **A person may set a stricter cap for their own Destination**, one marketing message a week; the stricter
+  of it and the Workspace's holds
+  ([[0190-a-person-may-cap-their-own-destination-at-one-message-a-week]]).
 - **The caps and the sending window are changed in the app by `workspace:update`**, and each change
   is audited (ADR 0022). The external API only reads the Workspace, so no Connection can widen them
   (ADR 0132).
@@ -43,8 +34,9 @@ in full when it is retried.
 - **It counts by Destination**, the number, the address or the chat, never by Contact. The law speaks
   of the number, and a Destination stays one when two Contacts of one person are merged (ADR 0128).
   What counts is the marketing messages to it in the period that are sent (accepted by the provider)
-  or claimed and not yet given up; a message that failed or was skipped frees its place. An Erasure
-  clears the Destination on the Outbound messages (ADR 0021), so the count restarts.
+  or claimed and not yet given up; a message that failed or was skipped frees its place. Each Destination
+  a message is claimed for is counted in a record of its own, and an Erasure deletes it, so the count
+  restarts ([[0178-a-frequency-cap-counts-each-destination-a-message-is-claimed-for-after-eligibility]]).
 - **Transactional sends count against the Send cap and the Provider limit but not here.** Those two
   protect the platform's and the provider's capacity, which every message uses; the frequency cap
   protects the person from marketing, and a receipt is what they asked for.
@@ -59,25 +51,19 @@ in full when it is retried.
   reason ADR 0124, ADR 0126 and ADR 0134 bound every wait).
 - **No exception.** No Automation or series is outside the cap: on SMS that would be a way around the
   law. When several messages are due together, the first to be claimed counts first.
-- **The window is read before the cap.** A message outside its sending window is deferred by the
+- **Send-eligibility and the window are read before the cap.** An unsubscribed Contact's send is Skipped,
+  not deferred. A message outside its sending window is deferred by the
   window alone; the cap is read when it is retried, so a count that has aged out overnight does not
   skip a Recipient at 8:00. Each Destination is counted on its own, so what releases together at the
   window's opening is capped per Destination, not as a whole.
 - **It is exact.** The check and the claim of the Outbound message happen in one transaction that
-  holds an advisory lock on the Workspace, the Channel and the Destination, taken after the Workspace
-  freeze check and released when the claim commits, before the provider is called. The send path
+  holds an advisory lock on the Workspace, the Channel and the Destination, released when the claim
+  commits, before the provider is called. The send path
   takes no Contact lock, so this lock joins no lock order with the Contact's (ADR 0046's fence of an
   in-flight send is unchanged). Two messages to one Destination claimed at once cannot both take the
   last place.
 - **It is shown.** The reports of a Broadcast, a series and an Automation count what the cap skipped
   or deferred. It is normal, so Needs attention does not show it.
-
-## Consequences
-
-- Outbound send gains the cap check under an advisory lock per Destination, a Skipped reason, and a
-  Deferral for Automation sends bounded by one period; the Workspace gains its caps per Channel and
-  country; a migration gives every Workspace the SMS default.
-- Reports count the cap's skips and deferrals.
 
 ## Considered options
 

@@ -1,16 +1,8 @@
----
-status: accepted
----
-
 # The first proof of an address drops what was set up before it
 
 > Amends [[0048-sign-in-providers-prove-an-email-and-replace-only-the-password]] (what the first
 > proof clears) and [[0052-a-passkey-replaces-the-password-and-the-second-factor]] (Passkeys set up
 > before the proof go with it).
-
-> **Amended by [[0382-a-new-personal-token-or-agent-connection-takes-a-fresh-proof-and-tells-the-owner]]:**
-> a later password change or reset still drops no Personal token or Agent connection; its mail says
-> so, and one action revokes them all.
 
 ## Context
 
@@ -40,12 +32,13 @@ nothing at all but set the new password.
   first proof, calls `secondfactors.ClearFactorAndPasskeysIn` (the factor, the codes and the
   Passkeys, as a reset does, with nothing to clear being no error) and `apitokens.RevokeOfUser` in each Workspace of the
   User; `users` drops the Linked identities with the password.
-- **Only the first proof.** An address already proven keeps everything: a later reset link is a
-  plain password change, and a provider link of a proven address adds an identity and drops
-  nothing. The verify link of an Unverified User and a provider's take-over of one are first proofs
-  too, but such a User could not sign in, so no credential was set up to drop. The pending Join link
-  their Sign-up stored is replaced by the one of the proving step (ADR 0317). A confirmed email change
-  stamps the new address from empty as well, but it proves an address the signed-in User chose for
+- **Only the first proof.** An address already proven keeps everything: a later reset link is a plain password
+  change, which drops no Personal token or Agent connection; its mail says so, and one action revokes them all
+  ([[0382-a-new-personal-token-or-agent-connection-takes-a-fresh-proof-and-tells-the-owner]]). A provider link
+  of a proven address adds an identity and drops nothing. The verify link of an Unverified User and a provider's
+  take-over of one are first proofs too, but such a User could not sign in, so no credential was set up to drop.
+  The pending Join link their Sign-up stored is replaced by the one of the proving step (ADR 0317). A confirmed
+  email change stamps the new address from empty as well, but it proves an address the signed-in User chose for
   their own account, so it drops nothing. Undoing that change drops what was added since it
   ([[0198-account-notices-for-email-and-password-changes]]).
 

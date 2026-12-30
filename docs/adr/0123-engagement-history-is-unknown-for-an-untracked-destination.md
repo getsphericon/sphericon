@@ -1,17 +1,10 @@
 ---
-status: accepted
 build: [1593, 1594, 1563]
 ---
 
 # Engagement history is unknown for an untracked Destination
 
-> **Amended by [[0363-a-site-message-records-a-view-and-a-click-and-only-the-click-starts-anything]]:**
-> a count of `site.viewed` or of `message.clicked` on `site` is unknown while the Contact is not tracked there.
-
-> **Amended by [[0301-the-contract-defines-each-system-event-and-where-it-can-be-used]]**
-> An engagement count spanning Channels is unknown if any selected Destination is untracked.
-
-A Condition counts Events: "did `email.clicked` at most 0 times in the last 90 days" is how a
+A Condition counts Events: "did `message.clicked` on email at most 0 times in the last 90 days" is how a
 Workspace finds the people its mail no longer reaches, and drops them (clicks rather than opens: a
 mail client's privacy proxy opens messages no one read). Since ADR 0120, a Destination whose
 Engagement tracking consent is `denied`, or that falls under a `dont_track` default, has no clicks
@@ -22,15 +15,17 @@ reaches every Segment, Rule and Branch that counts engagement.
 
 ## Decision
 
-- **A test of engagement history is unknown for a Contact whose Destination on that Channel is not
-  tracked now**: a count of `email.opened` or `email.clicked` against the Contact's email, of
-  `sms.clicked` against its phone, of `telegram.clicked` against its Bindings (unknown when any of
-  them is not tracked), in either direction
-  ("at least" and "at most"). "Not tracked" is the Destination's effective state today: its
-  Engagement tracking consent, or the Workspace's default where none is recorded. It does not look
-  at which days of the window were tracked: someone tracked for 80 of 90 days and not today is
-  unknown, which errs on the side of the person. A Contact with no Destination on that Channel keeps
-  the two-valued test: nothing was sent there to be tracked.
+- **A test of engagement history is unknown for a Contact whose Destination on that Channel is not tracked
+  now**, in either direction ("at least" and "at most"): a count of `email.opened`, or of `message.clicked` on
+  the Channels it names. On Telegram it is unknown when any of the Contact's Bindings is not tracked, and on
+  `site`, for `site.viewed` as well, while the Contact is not tracked there
+  ([[0363-a-site-message-records-a-view-and-a-click-and-only-the-click-starts-anything]]). A count that spans
+  Channels is unknown if any selected Destination is untracked
+  ([[0301-the-contract-defines-each-system-event-and-where-it-can-be-used]]). "Not tracked" is the Destination's
+  effective state today: its Engagement tracking consent, or the Workspace's default where none is recorded. It
+  does not look at which days of the window were tracked: someone tracked for 80 of 90 days and not today is
+  unknown, which errs on the side of the person. A Contact with no Destination on that Channel keeps the
+  two-valued test: nothing was sent there to be tracked.
 - **Unknown passes through the tree by Kleene's rules**, as in ADR 0122: `AND` is false if any side
   is false, `OR` true if any side is true, `NOT` keeps unknown. A Segment and a Rule read an unknown
   result as no match, as `WHERE` does in SQL, so the person is neither "engaged" nor "unengaged". A

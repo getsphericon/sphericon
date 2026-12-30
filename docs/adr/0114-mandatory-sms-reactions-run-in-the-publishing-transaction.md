@@ -1,13 +1,5 @@
 # Mandatory SMS and Telegram consent reactions run in the publishing transaction
 
-> **Ordered by [[0154-consent-observations-apply-in-the-order-they-occurred]]:** distinct
-> observations apply in the order they occurred, an older one only joins the history, a tie goes to
-> the refusal.
-
-> **Amended by #1236:** the stop's subscriber also publishes the customer-facing
-> `sms.unsubscribed` when the opt-out is new (ADR 0115). It is a projection of that transition for
-> the Contact; the facts below stay internal.
-
 An SMS stop or a provider's verdict that a number is unreachable is an internal semantic fact.
 Publishing it runs its mandatory subscriber inside the same transaction: the stop records the
 Unsubscribe and withdraws Confirmation together, and the unreachable verdict records Suppression.
@@ -28,10 +20,11 @@ subscriber. Mandatory changes retain their transaction and table ownership.
 - **Publish meaning, not a raw provider error.** The provider adapter interprets a refusal into
   a semantic verdict. A subscriber must not reload a mutable Integration merely to reinterpret
   its historical provider code. A transient or ambiguous refusal must not suppress a number.
-- **Internal facts stay internal.** The new SMS facts have no customer-facing Event projection,
-  Rules or Automations trigger, or Webhook payload. The existing `sms.confirmed`, `sms.received`
-  and delivery Events retain their meanings. Unknown numbers remain subject to stop and
-  suppression rules without creating a Contact.
+- **Internal facts stay internal.** The SMS facts have no customer-facing Event projection, Rules or Automations
+  trigger, or Webhook payload. When a stop is a new opt-out of a Contact, its subscriber publishes the
+  customer-facing `sms.unsubscribed` beside it, a projection of that transition
+  ([[0115-broadcast-unsubscribe-attribution-follows-the-fact-and-survives-erasure]]). Unknown numbers remain
+  subject to stop and suppression rules without creating a Contact.
 - **The synchronous seam is transactional.** It receives the publisher's transaction scope and
   propagates refusals and failures. `OnStored` remains an after-commit callback and is not used
   for mandatory changes. Infrastructure knows no domain module: wiring registers subscribers.
@@ -92,7 +85,7 @@ a new action, not redelivery identified by the permanent link token.
 A Telegram callback without a valid `update_id` is malformed input: refuse it with HTTP 400
 before state changes or a receipt claim. Missing, null or invalid ids must not become fabricated
 source identities. This provider-input validation does not change the general failure policy
-for other Presets or turn a genuine transform failure into malformed input.
+for other providers.
 
 Button acknowledgement stays outside the receipt-gated consent reaction. After successful
 transaction completion, attempt `answerCallbackQuery` even for a duplicate callback. Its failure
@@ -100,10 +93,10 @@ is logged without failing the HTTP 200 response; it neither retries the consent 
 queues another domain event or durable acknowledgement job. A failed transaction schedules no
 successful-commit acknowledgement.
 
-The guarantee is consumption of an already accepted observation. It establishes no chronological
-order for distinct observations first delivered late or concurrently, or across bots. Designing
-that ordering is separate. Existing Channel-wide consent scope, source-scoped link opt-outs,
-Contact/Visitor fanout, attribution and receipt Erasure rules remain unchanged. Token rotation
+A receipt guarantees that an accepted observation is consumed once. Distinct observations, delivered
+late, concurrently or through two bots, apply in the order they occurred: an older one only joins the
+history, and a tie goes to the refusal
+([[0154-consent-observations-apply-in-the-order-they-occurred]]). Token rotation
 keeps the Integration's source identity; a newly created Integration is a new source.
 
 Check the HTTP interface before asynchronous work runs: reversals followed by redelivery in

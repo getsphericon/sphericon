@@ -1,18 +1,15 @@
----
-status: accepted
----
-
 # One attribute concept: typed Custom fields, auto-created — no schemaless traits
-
-> **Amended by [[0171-an-identify-through-the-collect-key-is-a-claim-until-the-customers-server-proves-it]]:**
-> the collect key declares no Custom field: Identify writes a trait only to a Custom field the
-> Workspace has defined and drops the rest, proven or not.
 
 Every Contact attribute beyond the core fields is a **Custom field**: a workspace-defined, typed,
 named definition. There is no second, schemaless "trait" concept living alongside it. When an
-unknown key arrives — from Identify or an Event payload — it is **auto-created** as a Custom field
-with an inferred type (declared-by-use), but from that first sight it is a first-class, typed,
-renameable definition, not an anonymous key in a bag.
+unknown key arrives from the customer's own server (the API, or an Identify through a server-only Event
+source, [[0258-a-server-only-event-sources-identify-declares-custom-fields-by-use]]) or from an import,
+it is **auto-created** as a Custom field with an inferred type (declared-by-use), but from that first
+sight it is a first-class, typed, renameable definition, not an anonymous key in a bag.
+
+The public collect key declares none: an Identify through it writes a trait only to a Custom field the
+Workspace has defined and drops the rest, proven or not, since the proof says who the person is, not
+what fields exist ([[0171-an-identify-through-the-collect-key-is-a-claim-until-the-customers-server-proves-it]]).
 
 The core fields are the alias keys (subject_id, email, phone) and the core attributes: the ones
 sphericon itself reads and the ones most marketing platforms model as standard (first and last name,
@@ -32,14 +29,12 @@ a real, typed, named field catalogue to target.
   notions for one job, an explicit "promote" step nobody maintains, and an ungoverned trait
   space that the segment builder can't safely surface. (See [[GLOSSARY.md]] Anti-vocabulary →
   Trait.)
-- **Schema-first: reject unknown keys until declared.** Rejected: breaks the tracker/API
-  ingest ergonomics — a customer sending `identify(id, {plan})` would silently lose `plan`
-  until an admin declared it. Declared-by-use keeps ingest frictionless.
+- **Schema-first: reject unknown keys until declared, at every door.** Rejected: breaks the ergonomics of
+  ingest from the customer's server, which would lose `plan` until an admin declared it. Declared-by-use
+  keeps that ingest frictionless.
 
 ## Consequences
 
-- Ingest must infer a type on first sight of a key and create the Custom field; later values of
-  a conflicting type need a coercion/widening policy (implementation detail, not fixed here).
 - Segment rules range over core fields + Custom fields uniformly; there is no "trait vs field"
   distinction to expose in the builder.
 - The CDP term "trait" is anti-vocabulary; everything is a Custom field. This composes with

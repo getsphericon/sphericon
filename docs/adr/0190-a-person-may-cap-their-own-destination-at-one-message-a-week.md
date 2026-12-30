@@ -5,11 +5,6 @@ terms: [Personal frequency cap]
 
 # A person may cap their own Destination at one marketing message a week
 
-> **Amended by [[0121-a-preference-page-per-destination-and-only-the-person-lifts-a-refusal]]:**
-> clearing the cap takes the proof value only the page's verification constructs; a Merge records the
-> cap again on the Destination the survivor keeps, with the provenance `merge`, as it records a
-> refusal.
-
 > Amends [[0121-a-preference-page-per-destination-and-only-the-person-lifts-a-refusal]] (a choice on
 > the page besides opting out) and [[0137-a-frequency-cap-limits-marketing-messages-per-destination]]
 > (a cap the person sets).
@@ -39,8 +34,9 @@ and claim of an Outbound message (ADR 0137, 0178).
   Transactional messages, confirmations and the page's fresh links are outside it, as they are outside
   the Frequency cap.
 - **Setting it narrows, clearing it widens** (ADR 0121): anyone may set it (the person from any link
-  however old, a member, the API, MCP), and only the person clears it, on fresh proof of the address.
-  The contract has no operation that clears it. Each change is an Event
+  however old, a member, the API, MCP), and only the person clears it, on fresh proof of the address: the
+  writer takes the proof value only the page's verification constructs. The contract has no operation that
+  clears it. Each change is an Event
   (`<channel>.frequency_reduced`, `<channel>.frequency_restored`).
 - **It goes with the Destination**: an Erasure clears it (ADR 0021), and a Merge keeps it, since it is
   the Destination's, not the Contact's (ADR 0128); being a narrowing, it is also recorded again on the
@@ -57,8 +53,3 @@ and claim of an Outbound message (ADR 0137, 0178).
   the Workspace's for nothing.
 - **A digest series kept when the person leaves `broadcasts`**: leaving `broadcasts` leaves every
   series (ADR 0135), and the digest is the sender's to build.
-
-## Consequences
-
-- A Skipped reason and a Deferral cause gain `personal_frequency_cap`.
-- Glossary: **Personal frequency cap**, **Frequency cap**, **Preference page**.

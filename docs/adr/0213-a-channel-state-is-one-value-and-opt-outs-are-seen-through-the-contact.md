@@ -1,12 +1,8 @@
 ---
-status: accepted
 build: [2232, 2233, 2234, 2235, 2236, 2238, 2239, 2240, 2242]
 ---
 
 # A Channel state is one value, and opt-outs are seen through the Contact
-
-> **Amended by [[0270-the-customers-server-lifts-only-the-opt-outs-it-recorded]]:**
-> an opt-out recorded by an API token has the `via` `api`, which a later opt-out by another route takes over.
 
 > Builds the email part of [[0141-a-destinations-consent-history-is-read-from-its-evidentiary-events]]
 > first, and amends it: one consent read replaces the SMS consent read. Amends
@@ -20,7 +16,7 @@ A member asking "who opted out of what" finds the answer scattered: Timeline row
 email answered but not the scope, an SMS and a Telegram section on the Contact's page and no email
 one, a Broadcast's unsubscribe count that leads nowhere, and the CSV export, the one place that holds
 every Contact's opt-outs. Nothing in the API or MCP reads an email opt-out back, though both record
-one. ADR 0141 decided a Consent history on the Contact's page and it is not built.
+one.
 
 The products compared (Customer.io, Braze, Klaviyo, Mailchimp, Brevo, Iterable, Intercom, Loops,
 Kit, listmonk, Mautic, Keila, Notifuse) all show opt-outs on the person's page, and none has a page
@@ -57,7 +53,10 @@ chat bound) say the same thing a second and third way.
   0121): a dimmed line says only the person returns, from the preference link of any message.
 - **An Unsubscribe row says how the person stopped on every Channel**, email included, where it
   adds `one_click` (the `List-Unsubscribe-Post` of a mailbox provider) to the ways a link, a hand or
-  an import already name. It is not personal data, so it outlives an Erasure with the row.
+  an import already name. An opt-out an API token recorded says `api`, which a later opt-out by another
+  route takes over ([[0270-the-customers-server-lifts-only-the-opt-outs-it-recorded]]), and one a Rule or an
+  Automation recorded says `action` ([[0277-an-opt-out-is-an-action-and-never-a-custom-field]]). It is not
+  personal data, so it outlives an Erasure with the row.
 - **The Workspace-wide view is the Contacts list, not a page.** The list filters by a Channel's state
   on each Channel the export covers, and by the Sending source an email address opted out of, the
   source matched exactly. The Activity page filters Events by Broadcast and by Automation, and a

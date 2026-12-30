@@ -1,20 +1,12 @@
----
-status: accepted
----
-
 # Marketing email is armed only with a postal address
-
-> **Amended by [[0183-a-postal-address-is-structured-by-its-country]]:** the Postal address is fields validated by its country's format; a city and a country are not an address, a PO box or a commercial mail receiving agency's mailbox is an address line.
-
-> Amends [[0056-marketing-email-is-always-html-with-a-derived-text-part]] (the footer's postal address
-> is never empty).
 
 ## Context
 
-The footer of a marketing email carries the Workspace's postal address beside the unsubscribe link
-(ADR 0012, ADR 0056). When the address is empty the footer prints nothing and the email goes out
-anyway: no check warns or stops a Broadcast or an Automation, and the external `GET /workspace` does
-not return the address, so an agent preparing a send cannot see it missing.
+A marketing email carries the Workspace's postal address beside the unsubscribe link: the author's `{{
+postal_address }}`, or the address the system appends when the author wrote none
+([[0056-marketing-email-is-always-html-with-a-derived-text-part]],
+[[0255-the-author-writes-the-footer-and-the-system-supplies-what-it-lacks]]). A Workspace with no address would
+send without one.
 
 CAN-SPAM requires a valid physical postal address in every commercial email: a street address, a PO
 box registered with the Postal Service, or a mailbox at a commercial mail receiving agency. Email platforms require the address before a business can send (when its
@@ -36,8 +28,10 @@ missing address is a fault in the email itself.
 - **It holds on every Instance and for every Workspace**, whatever the recipients' country: the core
   picks no rule by jurisdiction (ADR 0062), and it does not know the recipients'. It concerns marketing
   email only, not Transactional email and not the other Channels.
-- **An address is non-empty text after trimming**, several lines in free form. A PO box or a virtual
-  office is fine; nothing is geocoded or checked further.
+- **An address is fields, required by its country's format**
+  ([[0183-a-postal-address-is-structured-by-its-country]]). A city and a country are not one; a PO box or a
+  commercial mail receiving agency's mailbox is an address line. Nothing is geocoded or checked against a
+  postal service.
 - **The earlier signs help, they do not decide**: a Content check (ADR 0130) shows the missing address in
   the editor before Schedule or Publish; Needs attention (ADR 0209) shows it while the Workspace has an
   email Integration and no address; the external `GET /workspace` returns `postalAddress`, read-only, so
@@ -46,15 +40,10 @@ missing address is a fault in the email itself.
 - **A Test send needs none.** It goes to the sender (ADR 0132), not to recipients, and its Content check
   still shows the gap.
 
-## Consequences
-
-- The refusal `postal_address_required` on the arming operations of `/api`, `/site` and MCP; the
-  Workspace settings refuse an empty address while marketing email is armed.
-- `postalAddress` on the external Workspace resource.
-- Glossary: **Postal address**.
-
 ## Rejected
 
+- **Free text, any that is not empty.** We decided this and dropped it: it arms a send with "Berlin,
+  Germany", which is no address.
 - **A warning only**: an agent or a hurried person sends past it, and the mail goes out unlawful in the
   one place the law names.
 - **A Hold reason**: it would stop a send already going out and make the problem known after the fact,

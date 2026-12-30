@@ -1,12 +1,8 @@
 ---
-status: accepted
 build: [2832, 2833]
 ---
 
 # An email Confirmation follows the person to a new address, and a phone's does not
-
-> **Amended by [[0428-marketing-email-goes-only-to-a-verified-address]]:** the Confirmation still follows, but the new address is not
-> verified, so marketing email waits until it is.
 
 > Amends [[0265-the-customers-server-replaces-a-contacts-email-and-phone-and-its-opt-outs-follow-them]] (a
 > Confirmation stayed with the old address on every Channel) and
@@ -14,12 +10,11 @@ build: [2832, 2833]
 
 ## Context
 
-When a Contact's email or phone changes, its Unsubscribes follow and its Confirmation stays behind (ADR
-0265). A subscribed person who changes their address therefore stops getting marketing: on email where the
-Workspace requires confirmed opt-in, on SMS always (ADR 0077). Nothing tells the person, the Workspace or the
-integration.
+When a Contact's email or phone changes, its Unsubscribes follow (ADR 0265). If its Confirmation stayed behind,
+a subscribed person who changes their address would lose the consent they gave, and nothing would tell the
+person, the Workspace or the integration.
 
-ADR 0265 read a Confirmation as proof that the person controls a mailbox. For the person it is something else:
+A Confirmation can be read as proof that the person controls a mailbox. For the person it is something else:
 they subscribed as a user of the service, the mail is part of their account, and the address is where the
 account is reached. Someone who updates it expects the mail to follow, as their refusals already do.
 
@@ -31,11 +26,14 @@ CFR 64.1200(f)(9)), and carriers give a dropped number to someone else.
 
 - **An email Confirmation follows its Contact to the new address**, by every write that changes the address,
   the same ones its Unsubscribes follow by, in the same transaction. The old address keeps its own.
+- **The consent follows, the verification does not.** The new address is not a Verified address until the
+  customer's server vouches for it or the person confirms, and marketing email waits for that
+  ([[0428-marketing-email-goes-only-to-a-verified-address]]).
 - **It is recorded as carried**: the new address's Confirmation has the provenance `carried`, the weakest of
   all, so any consent given at the new address replaces it. The consent history shows it was carried by a
   change of address, never as confirmed at the new one.
-- **It starts nothing.** Its `marketing.confirmed` Event is history, as a `grandfathered` one is: no welcome
-  Automation, no webhook. The person did not just subscribe.
+- **It starts nothing.** Its `email.confirmed` Event is history: no welcome Automation, no webhook. The person
+  did not just subscribe.
 - **What stands on the new address wins.** A Suppression stays, an `everything` opt-out stays and then nothing
   is carried, and a Confirmation already there is kept.
 - **A phone's Confirmation is not carried**, on SMS or WhatsApp. The new number needs its own.
@@ -58,6 +56,6 @@ CFR 64.1200(f)(9)), and carriers give a dropped number to someone else.
 
 ## Consequences
 
-- A mistyped new address gets marketing until its owner leaves or complains, or the mail bounces.
-- A Workspace that requires confirmed opt-in may mail an address that never confirmed itself; its history says
-  why.
+- Where the Workspace has turned the Verified address rule off, a mistyped new address gets marketing until its
+  owner leaves or complains, or the mail bounces.
+- An address may hold a Confirmation that was never given at it; its history says why.

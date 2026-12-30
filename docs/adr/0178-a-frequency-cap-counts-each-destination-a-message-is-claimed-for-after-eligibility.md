@@ -1,16 +1,8 @@
 ---
-status: accepted
 build: [1592]
 ---
 
 # A frequency cap counts each Destination a message is claimed for, after Send-eligibility
-
-> **Revised before it was built** (#1592): a final Outcome outranks a temporary one, so an unsubscribed
-> Contact's send is Skipped rather than deferred; what the Enrollment does next is ADR 0081's and ADR
-> 0127's (an unsubscribe from the Automation exits only the Enrollment active when it arrives).
-
-> **Amended by [[0419-an-automations-sends-wait-on-their-enrollments-and-the-queue-holds-a-few-of-each-account]]:** an Enrollment also records its wait
-> while it stands in the backlog of its sending account, before its first Deferral.
 
 > Amends [[0137-a-frequency-cap-limits-marketing-messages-per-destination]] (what is counted, the
 > order of the checks, the takeover of a claim, who decides between Skipped and Deferral, and the
@@ -48,8 +40,9 @@ Sending window; an Automation's send is deferred in both cases first.
 - **Outbound send runs: replay, the Erasure check, holds (the Workspace freeze first), the targets,
   Send-eligibility of each target, the Sending window, then under the lock the frequency cap of each
   target and the claim; then render, the Provider limit and the Send cap, the provider call.** A final
-  Outcome outranks a temporary one: an unsubscribed Contact's send is Skipped, never deferred. The cap is the
-  last check before the claim, and the holds stay first.
+  Outcome outranks a temporary one: an unsubscribed Contact's send is Skipped, never deferred. What the
+  Enrollment does next is ADR 0081's and ADR 0127's. The cap is the last check before the claim, and the
+  holds stay first.
 - **A send Skipped by Send-eligibility is recorded as a decided Outbound message**, as today, without a
   claim: nothing goes to the provider.
 
@@ -88,11 +81,13 @@ Sending window; an Automation's send is deferred in both cases first.
 
 ### The record of a wait
 
-- **A wait is recorded where it waits.** An Enrollment carries since when and why it waits at its step,
-  cleared when it moves on; a Broadcast Recipient carries why it is deferred beside until when; an
-  Outbound message keeps since when and why it waited once it is decided. The causes are one list: the
-  Provider limit, the Send cap, the provider, the Sending window, the Frequency cap. The reports count
-  what waits now and what the cap skipped from these, and the Enrollment's timeline shows them.
+- **A wait is recorded where it waits.** An Enrollment carries since when and why it waits at its step, cleared
+  when it moves on, from its arrival in the backlog of its sending account, before any Deferral
+  ([[0419-an-automations-sends-wait-on-their-enrollments-and-the-queue-holds-a-few-of-each-account]]); a
+  Broadcast Recipient carries why it is deferred beside until when; an Outbound message keeps since when and why
+  it waited once it is decided. The causes are one list: the Provider limit, the Send cap, the provider, the
+  Sending window, the Frequency cap. The reports count what waits now and what the cap skipped from these, and
+  the Enrollment's timeline shows them.
 - **The Path preview reads the cap without a lock or a claim** and shows a send it would defer as
   deferred, with the cause and until when, and as Skipped only when it would be: a send at the
   bound of its wait, or one for a number whose Sending window never opens.
@@ -101,17 +96,8 @@ Sending window; an Automation's send is deferred in both cases first.
 
 - **The caps and the sending windows are rows per Channel and country**: a row with no country is the
   Channel's, and a country's row outranks it for a number of that country. A cap row with no maximum
-  removes the cap there; a period runs from one minute to seven days. A new Workspace gets the SMS
-  default as a row, and a migration gives one to every Workspace (ADR 0137).
-
-## Consequences
-
-- Outbound send changes its order: the targets and Send-eligibility move before the claim, the claim
-  and the count run in one transaction under the Destination's lock.
-- A count table with its Erasure and a seven-day cleanup; the caps and windows as tables of the
-  Workspace; the Enrollment, the Broadcast Recipient and the Outbound message gain the record of a wait.
-- The Skipped reasons and the Deferral causes become closed lists in the code and the contracts.
-- The Path preview's verdict gains "deferred".
+  removes the cap there; a period runs from one minute to seven days. A Channel with no row has its default
+  (ADR 0137).
 
 ## Considered options
 

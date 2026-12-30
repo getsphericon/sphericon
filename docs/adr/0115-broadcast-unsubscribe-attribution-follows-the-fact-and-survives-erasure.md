@@ -1,28 +1,14 @@
----
-status: accepted
----
-
 # Broadcast unsubscribe attribution follows the fact and survives Erasure
-
-> **Extended by [[0116-the-event-journal-retains-explicit-anonymous-replay-inputs]]:** attribution
-> retains the earliest accepted observation for a received message, so distinct source-specific
-> and everything opt-outs and their replays converge regardless of handling order.
->
-> **Amended by #1236:** an SMS opt-out has a customer-facing Event, as email's and Telegram's
-> have. A new opt-out of a Contact's number records `sms.unsubscribed`, which Webhook endpoints,
-> Rules and Automations receive; a repeated STOP records none. It names a Broadcast or an
-> Automation only where this ADR attributes the opt-out: the link of a text the person received.
-> It is a projection of the transition, not the attribution fact: the Broadcast still counts
-> through the internal `message.unsubscribed` alone, and the internal SMS facts stay internal.
 
 A Broadcast's unsubscribe count is a reaction to an accepted opt-out, independently retried,
 and may lag behind it. The opt-out, the Confirmation it withdraws and the Enrollment it ends
-still commit together (ADR 0102). This replaces the glossary's same-transaction count promise;
-it does not defer the changes that stop sending.
+still commit together (ADR 0102): only the count waits, never the changes that stop sending.
 
-Email, Telegram and SMS attribution follow the same rule through one consumer. Keep the existing
-email and Telegram System events; the missing SMS attribution fact is internal, with no new
-customer-facing SMS Event, Automation or Rule trigger, or Webhook payload in this change.
+Every Channel's attribution follows the same rule through one consumer, from an internal fact,
+`message.unsubscribed`. The customer-facing Event is apart from it: a new opt-out of a Contact records
+`<channel>.unsubscribed`, which Webhook endpoints, Rules and Automations receive, and a repeated STOP
+records none. That Event names a Broadcast or an Automation only where the opt-out is attributed to it,
+and it is a projection of the transition, not what the count reads.
 
 Only a person's action on a received message, through its unsubscribe link or button, attributes
 the opt-out to that Broadcast. A standalone Channel stop names no Broadcast. A provider refusing
@@ -34,6 +20,9 @@ not make that new Broadcast the cause of the opt-out.
 - A retry counts nothing twice. Attribution keeps the time of the accepted opt-out, not the
   time its consumer ran. An already standing opt-out creates no new attribution merely because
   another link was clicked.
+- A message can have two accepted opt-outs, of its source and then of everything. The earliest one is
+  kept, so replays converge whatever the order of handling
+  ([[0116-the-event-journal-retains-explicit-anonymous-replay-inputs]]).
 - An attribution accepted before Erasure must still reach the anonymous report if its consumer
   runs afterwards. Already counted attribution also survives Erasure. This must not depend on
   finding the erased Contact or on retaining the original event's personal fields.

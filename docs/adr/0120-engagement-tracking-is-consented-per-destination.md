@@ -4,26 +4,14 @@ build: [1584, 1585, 1586, 1587, 1588, 1589, 1590, 1591, 1595]
 
 # Engagement tracking is consented per Destination, and an untracked message leaves the rates
 
-> **Amended by [[0123-engagement-history-is-unknown-for-an-untracked-destination]]:** a Condition's
-> count of engagement is unknown for a Destination that is not tracked, so refusing tracking never
-> reads as never opening.
->
-> **Amended by [[0122-an-automation-branches-into-nested-paths-that-rejoin]]:** a Branch's test of an
-> untracked message is unknown, and the Branch must name the path unknown takes.
->
-> **Amended by [[0121-a-preference-page-per-destination-and-only-the-person-lifts-a-refusal]]:** the
-> tracking page and its separate footer link are the Preference page, and a standing `denied` gives
-> way only to the person's own grant there, no longer to a member's.
-
-Every Broadcast and Automation email carries an open pixel and rewritten click links, and nobody
-can refuse them: not the recipient, not the Workspace. An SMS Broadcast may keep its links as
-written, but that is the author's switch, not the person's (ADR 0083). The pixel reads the
-recipient's device, so ePrivacy art. 5(3) applies to it as it does to the tracker's cookie
-(ADR 0093). The CNIL's recommendation on tracking pixels in email (deliberation 2026-042 of
-12 March 2026) makes the recipient's consent the rule, and after a withdrawal the sender must stop
-honouring the pixels of mail already sent. Rewritten links are not covered by it directly, but the
-same consent rule of art. 82 of the French data protection act applies to them. A Workspace that
-writes to French recipients has no way to comply today.
+Broadcast and Automation emails carry an open pixel and rewritten click links, which the recipient and the
+Workspace must be able to refuse. An SMS Broadcast may keep its links as written, but that is the author's
+switch, not the person's (ADR 0083). The pixel reads the recipient's device, so ePrivacy art. 5(3) applies to it
+as it does to the tracker's cookie (ADR 0093). The CNIL's recommendation on tracking pixels in email
+(deliberation 2026-042 of 12 March 2026) makes the recipient's consent the rule, and after a withdrawal the
+sender must stop honouring the pixels of mail already sent. Rewritten links are not covered by it directly, but
+the same consent rule of art. 82 of the French data protection act applies to them. A Workspace that writes to
+French recipients has to be able to comply.
 
 The consent the tracker waits for (ADR 0093) is about a browser on the customer's site; it says
 nothing about a message in a mailbox. The two differ in subject (a Visitor, a Destination), in who
@@ -38,8 +26,8 @@ after the component it governs; "storage" read as data retention.
   tracked links. Like a Confirmation, its truth is a System event,
   `<channel>.engagement_tracking_granted` or `<channel>.engagement_tracking_denied`, with a derived
   row per Destination that the send path reads. It exists on every Channel that tracks
-  engagement: email, SMS and Telegram today, and WhatsApp and web push once they send their tracked
-  links (ADR 0083).
+  engagement: email, SMS, Telegram and WhatsApp today, and web push and `site` once they send
+  ([[0323-a-site-message-is-shown-only-with-tracker-consent-and-measured-only-when-tracked]]).
 - **The Workspace's Engagement tracking default** (`track` or `dont_track`) decides for a
   Destination with no fact. It is `track` until the Workspace changes it; the core picks no default
   by country, as it ships no legal text (ADR 0062).
@@ -76,28 +64,21 @@ after the component it governs; "storage" read as data retention.
   stays: whether it was collected lawfully is the Workspace's question, and the Workspace made the
   change. A default turned back to `track` applies to the messages rendered from then on.
 - **Who sets it, by provenance:**
-  - `page`: the person, on a public page reached from a message to that Destination;
+  - `page`: the person, on the Preference page
+    ([[0121-a-preference-page-per-destination-and-only-the-person-lifts-a-refusal]]);
   - `manual`: a member of the Workspace, on the Contact card;
   - `imported`: the customer, through the API or an import;
   - `onsite_form`: an optional checkbox of an On-site form, for the email typed into it.
 
   A `denied` applies from any source. A standing `denied` is replaced only by a `granted` from
-  `page` or `manual`: only the person, or a member acting on their request, undoes a refusal, never
-  an import or a form. A `granted` from `imported` or `onsite_form` applies where nothing is
-  recorded or a `granted` stands.
+  `page`: only the person undoes a refusal, never a member, an import or a form. A `granted` from any
+  other source applies where nothing is recorded or a `granted` stands.
 
-- **A form's grant has the standing of the email consent it comes with.** Under single opt-in it is
-  recorded with the Form submit; under require-confirmed-opt-in it is carried by the confirmation
-  link and recorded when the person confirms. Consent typed by someone else is none (ADR 0088), and
-  a grant is no stronger than the address it rides with.
-- **The page** is reached by a signed link that names the Channel, the Destination and the
-  Workspace, like an unsubscribe link, so it works after the Contact is gone. `GET` shows the
-  current choice and changes nothing; `POST` changes it (ADR 0012's split). It changes only that
-  Destination on that Channel. The footer of every Broadcast and Automation email carries the link
-  beside the unsubscribe link; SMS, Telegram and Transactional messages carry it only where the
-  author puts its variable. It is not a page of every Sending source. When no Contact holds the
-  Destination any more, the page offers only a refusal: a grant would keep the address of a person
-  who was erased, for nothing they asked.
+- **A form's grant has the standing of the email consent it comes with.** When the form sends the
+  confirmation email ([[0428-marketing-email-goes-only-to-a-verified-address]]), the grant is carried by
+  the confirmation link and recorded when the person confirms; otherwise it is recorded with the Form
+  submit. Consent typed by someone else is none (ADR 0088), and a grant is no stronger than the address
+  it rides with.
 - **Erasure keeps a `denied`**, as it keeps an Unsubscribe (on SMS by the number's hash), so a
   re-imported address is not tracked again by the default. A `granted` goes, as a Confirmation does:
   losing it falls back to the default.
@@ -105,28 +86,24 @@ after the component it governs; "storage" read as data retention.
   and Automation messages of the window, and the reports show the untracked ones beside it, so a
   growing share of refusals does not read as falling engagement. The Complaint and Bounce rates do
   not change: delivery is not tracking.
+- **What a test of engagement reads for an untracked message is unknown, not "no".** A Condition's count
+  is unknown for a Destination that is not tracked, so refusing tracking never reads as never opening
+  ([[0123-engagement-history-is-unknown-for-an-untracked-destination]]), and a Branch must name the path
+  unknown takes ([[0122-an-automation-branches-into-nested-paths-that-rejoin]]).
 - **Conditions reach it**: a field per Channel with `granted`, `denied` and not set, read live as the
   SMS reachability field reads Send-eligibility. Its Events trigger like any System event.
 
 ## Consequences
 
-- A migration adds the per-Destination row, the Workspace setting, and `tracked` and the time its
-  tracking was withdrawn on `outbound_messages` (add-only, ADR 0033). The email renderer's `Track`
-  becomes "the surface tracks and the Destination consents"; SMS and Telegram set their
-  `NoLinkTracking` from the same answer, which Telegram's renderer has to learn.
 - Its observations are ordered as every other consent fact's (ADR 0154), on the Destination's
   `everything` stamp, as a Confirmation's are: it has no Sending source.
 - Engagement recording (`outboundmessages/engagement`) resolves the message's Destination and its
   effective consent before it accepts an observation, so ADR 0113's projections never see a refused
   one. A `denied` removes the opens and clicks ADR 0113 keeps on the messages of that Destination,
   which that ADR keeps through Erasure: a withdrawal is not an Erasure, and it takes them.
-- An Automation trigger on `email.opened` or `email.clicked` never fires for an untracked message. For
-  a future branch on "opened", an untracked message's open is unknown, not absent: the branch must
-  route it on purpose.
+- An Automation trigger on an open or a click never fires for an untracked message.
 - Revenue attribution by click (ADR 0083) has nothing to credit for a Destination that refused, and
   an Order credited from one of its clicks before the refusal loses that credit.
-- The API and the import gain the field with its provenance; the On-site form editor gains the
-  checkbox; the confirmation link carries the form's grant.
 
 ## Considered options
 
@@ -148,8 +125,10 @@ after the component it governs; "storage" read as data retention.
   writes to.
 - **Checking consent only at render.** A withdrawal would leave every message already in the
   mailbox reporting opens.
-- **A form's grant recorded at submit whatever the opt-in policy.** Under require-confirmed-opt-in it
-  would make tracking consent the one thing a stranger can give for an address.
+- **A form's grant recorded at submit even when a confirmation email goes out.** It would make tracking
+  consent the one thing a stranger can give for an address.
+- **A member's `granted` lifts a `denied` at the person's request.** We decided this and dropped it: a Workspace
+  could undo a refusal with no trace of the person's will, and the person has the Preference page.
 - **Keeping what was recorded before a withdrawal.** The figures of past windows would stay put,
   but the opens of a person who refused would be kept with no consent behind them.
 - **A deliverability-only mode now.** The CNIL exempts recording the date of a recipient's last open

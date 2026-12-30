@@ -1,13 +1,8 @@
 ---
-status: accepted
 build: [2787, 2788, 2789]
 ---
 
 # The customer's server replaces a Contact's email and phone, and its opt-outs follow them
-
-> **Amended by [[0274-an-email-confirmation-follows-the-person-to-a-new-address-and-a-phones-does-not]]:**
-> an email Confirmation follows its Contact to the new address too, as `carried`; a phone's stays behind and
-> the write warns.
 
 > Amends [[0072-identify-writes-a-contacts-core-attributes]] (alias keys are not overwritten),
 > [[0171-an-identify-through-the-collect-key-is-a-claim-until-the-customers-server-proves-it]] (a
@@ -59,8 +54,9 @@ who opted out of marketing receives it again.
   another value, by any write (`PATCH`, the editor, a replacement above), each Unsubscribe the old
   destination holds on that Channel is recorded for the new one too, with its Sending source, in the
   same transaction. An opt-out is the person's will, not the mailbox's. The old destination keeps
-  its own. A Confirmation and a Suppression do not follow: a Confirmation proves the person controls
-  that mailbox or number, and a bounce or a complaint is a fact of that mailbox.
+  its own. A Suppression does not follow: a bounce or a complaint is a fact of that mailbox. An email
+  Confirmation follows, as `carried`; a phone's stays with its number, and the write warns
+  ([[0274-an-email-confirmation-follows-the-person-to-a-new-address-and-a-phones-does-not]]).
   The carried opt-outs are recorded as one `contact.opt_outs_carried` Event per Channel, which is
   not an unsubscribe: no `<channel>.unsubscribed` is written, no unsubscribe figure counts it and no
   Automation starts on it.
@@ -77,8 +73,10 @@ who opted out of marketing receives it again.
 - **Letting a proven Identify replace the keys only through a server-only Event source.** Rejected:
   an Identity token names the keys it proves, signed by the customer's server, so its email is the
   server's assertion as much as a server-only source's.
-- **Carrying the whole consent state to the new address.** Rejected for the Confirmation and the
-  Suppression, which are facts of the mailbox; kept for the Unsubscribe, which is the person's.
+- **Carrying the whole consent state to the new address.** Rejected for the Suppression, a fact of the
+  mailbox, and for a phone's Confirmation, which is given for one number.
+- **Leaving the email Confirmation with the old address.** We decided this and dropped it: a subscribed person
+  who changed their address stopped getting the mail they had asked for, and nobody was told (ADR 0274).
 
 ## Consequences
 
@@ -86,4 +84,6 @@ who opted out of marketing receives it again.
   `subjectId`.
 - A Contact moved onto an address with a Suppression or an Unsubscribe of its own inherits them: they
   are the address's.
-- Under double opt-in a new address waits for its own Confirmation before marketing reaches it.
+- A new address is not a Verified address until the customer's server vouches for it in the write or the
+  person confirms, and marketing email waits for that
+  ([[0428-marketing-email-goes-only-to-a-verified-address]]).
