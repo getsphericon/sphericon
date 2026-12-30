@@ -14,8 +14,11 @@ import (
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
+	"github.com/getsphericon/sphericon/internal/vocabulary/analyticsremovalkind"
 	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/warehousefeedstate"
 )
@@ -148,4 +151,43 @@ func TestSiteWarehouseFeedSendsTheNumbersOfCustomFieldsWhole(t *testing.T) {
 
 	fields, _ := d.contacts()[fixtures.ContactErasableID]["custom_fields"].(json.RawMessage)
 	assert.Equal(t, `{"account":9007199254740993}`, string(fields))
+}
+
+func TestSiteWarehouseFeedGoesOnAfterAnErasureOfNobodysAddress(t *testing.T) {
+	for name, identifier := range map[string]contacterasure.Identifier{
+		"an email":     {Address: new("nobody@initech.test")},
+		"a phone":      {Address: new("+14155550999")},
+		"a visitor id": {VisitorID: new("vis-of-nobody")},
+	} {
+		t.Run(name, func(t *testing.T) {
+			d := newFeedDriver(t)
+			connection := d.started()
+			// test writes: the Erasure of an address that no Contact has is the subject
+			err := testhelper.Module[*contacterasure.UseCase](d.env).Erase(t.Context(), d.scope(),
+				identifier, contacterasure.Requester{Kind: contactevents.RequestedByAPIToken, ID: 1})
+			require.NoError(t, err)
+			added := d.record(plain)
+			d.nextLoad()
+
+			assert.Contains(t, d.rows(), added.ID)
+			d.assertInStep()
+			d.assertFollowing(connection)
+		})
+	}
+}
+
+// The previous release recorded a removal of the Contact 0 for such an Erasure.
+func TestSiteWarehouseFeedPassesOverARemovalOfNobody(t *testing.T) {
+	d := newFeedDriver(t)
+	connection := d.started()
+	// test writes: the removal a previous release left in the log is the subject
+	require.NoError(t, d.env.Unscoped.AnalyticsRemoval.Create().SetWorkspaceID(fixtures.InitechID).
+		SetKind(analyticsremovalkind.Contact).SetSubjectID(0).Exec(t.Context()))
+	named := d.namesOf(fixtures.ContactErasableID)
+	d.erase(fixtures.ContactErasableID)
+	d.nextLoad()
+
+	d.assertNobodyNamed(fixtures.ContactErasableID, named)
+	d.assertInStep()
+	d.assertFollowing(connection)
 }

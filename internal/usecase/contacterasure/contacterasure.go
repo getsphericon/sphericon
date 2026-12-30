@@ -483,8 +483,12 @@ func (u *UseCase) steps() []step {
 			return u.contacts.DeleteIn(ctx, s, t.ContactID)
 		},
 		// The removal the Analytics store (ADR 0347) and a Warehouse feed (ADR 0417) apply to their
-		// copies, in this transaction: a rolled-back Erasure leaves none.
+		// copies, in this transaction: a rolled-back Erasure leaves none. Without a Contact there is no row of
+		// one in a copy.
 		func(ctx context.Context, s *ent.Scoped, t *Target) error {
+			if t.ContactID == 0 {
+				return nil
+			}
 			return u.analytics.RecordContact(ctx, s, t.ContactID)
 		},
 		u.publishErased,

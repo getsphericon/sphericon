@@ -341,6 +341,10 @@ func (l *load) removals() providerexec.WarehouseRemovalList {
 			}
 			out := &v1.WarehouseRemoval{Removed: &v1.WarehouseRemoval_RowId{RowId: *removal.SubjectID}}
 			if removal.Kind == analyticsremovalkind.Contact {
+				if *removal.SubjectID == 0 {
+					// A release before this one records one for the Erasure of an address that no Contact has.
+					continue
+				}
 				out = &v1.WarehouseRemoval{Removed: &v1.WarehouseRemoval_ContactId{ContactId: *removal.SubjectID}}
 			}
 			if !yield(out, nil) {
