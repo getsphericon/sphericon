@@ -331,6 +331,14 @@ test('a Member without the permission reads why the store cannot be connected', 
   await expectAccessible()
 })
 
+test("a Member without the permission reads on the store's page to ask who manages integrations", async () => {
+  serveStores([])
+  const { screen } = await renderStore()
+  await expect
+    .element(screen.getByText(/^Ask someone who can manage integrations in this workspace/))
+    .toBeVisible()
+})
+
 test('the draft of a refused or granted authorization is kept on the platform', async () => {
   serveStores()
   rememberStoreOAuth('101', 'https://store.example.com/authorize?state=101.attempt', {

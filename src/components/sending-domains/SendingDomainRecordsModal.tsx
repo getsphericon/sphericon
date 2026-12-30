@@ -259,7 +259,7 @@ function agentPrompt(record: SendingDomainResource): string {
     }
     const instruction =
       envelope.state === 'provider_default'
-        ? `If the sender chooses a custom MAIL FROM, ask them to set ${first.host} at the provider and publish these records for it.`
+        ? `If the user chooses a custom MAIL FROM, ask them to set ${first.host} at the provider and publish these records for it.`
         : 'Check the DNS records for the custom MAIL FROM configured at the provider.'
     return [
       '',
@@ -270,13 +270,13 @@ function agentPrompt(record: SendingDomainResource): string {
   return [
     `Set up the Sending domain ${record.domain} (id ${record.id}) in sphericon.`,
     '',
-    'The DMARC record below collects no reports as it is. If the domain has no DMARC record yet, first ask the sender for the address their DMARC report service gives. Add rua=mailto: with that address only when they give one; otherwise publish the record as shown. Never invent an address.',
+    'The DMARC record below collects no reports as it is. If the domain has no DMARC record yet, first ask the user for the address their DMARC report service gives. Add rua=mailto: with that address only when they give one; otherwise publish the record as shown. Never invent an address.',
     '',
     'Publish these DNS records at the DNS provider of the domain (create the ones that are missing, leave the others alone):',
     ...[record.dkimRecord, record.dmarcRecord].map((r) => recordLine(r)),
     ...envelopes,
     '',
-    'The DKIM record is required; DMARC is recommended. Publish no SPF record for the domain: SPF is checked on the envelope of each email integration, which sending_domains_list returns as envelopes.',
+    'The DKIM record is required; DMARC is recommended. Publish no SPF record for the domain: SPF is checked on the envelope of each sender set up for email in the workspace, which sending_domains_list returns as envelopes.',
     `Then call sending_domains_verify for id ${record.id}, wait a minute, and read the domain again with sending_domains_list: it is done when "verified" is true. DNS can take a while to propagate: if it is not, say what is still missing.`,
   ].join('\n')
 }

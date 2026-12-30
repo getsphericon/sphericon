@@ -143,7 +143,7 @@ func TestBroadcastUnknownIntegrationReadsWithoutAPrefix(t *testing.T) {
 		SegmentID:     siteapi.NewOptEntityID(testhelper.EID[siteapi.EntityID](fixtures.SegmentAllContactsAcmeID)),
 	}, siteapi.SiteEmailBroadcastsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 	detail := problemDetail(t, err)
-	assert.Equal(t, "integration not found", detail)
+	assert.Equal(t, "sender not found", detail)
 }
 
 // An Unschedule of a Broadcast that is not scheduled reads the same on both surfaces.

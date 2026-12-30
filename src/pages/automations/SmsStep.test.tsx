@@ -81,7 +81,7 @@ test('an SMS step round-trips: its Integration and text load, an edit saves them
   const { screen, bodies } = await editing()
 
   await nodeButton(screen, 'Send SMS').click()
-  const picker = screen.getByRole('combobox', { name: 'Integration' })
+  const picker = screen.getByRole('combobox', { name: 'Sender' })
   await expect.element(picker).toHaveValue('Acme Twilio')
   await expectAccessible()
   await picker.click()

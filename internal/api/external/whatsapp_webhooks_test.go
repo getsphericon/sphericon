@@ -145,7 +145,7 @@ func TestExternalWhatsAppAFailedStatusTellsTheOwnersOnce(t *testing.T) {
 		return m.Subject, strings.Contains(m.Subject, "stopped sending")
 	})
 	assert.Equal(t, []string{
-		"Action required: the integration " + first + " stopped sending in Acme",
+		"Action required: the sender " + first + " stopped sending in Acme",
 		"Action required: " + connection.Name + " stopped sending in Acme",
 	}, told)
 }
